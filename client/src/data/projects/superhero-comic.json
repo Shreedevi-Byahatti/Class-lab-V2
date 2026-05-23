@@ -15,35 +15,83 @@
       "id": "welcome",
       "title": "Welcome + tour",
       "whatYoullLearn": "How the workspace works",
-      "instructions": "Take 2 minutes to explore. Top nav = tools (➕ Image / 🎬 Video / 💻 Code / 📁 Upload / 🎨 Design). Left panel = your Assets + Output files. Right sidebar = the lesson journey you're on now. Click ▶ Run on any code cell to execute Python in your browser via Pyodide. Read this and click the next task ▶ when you're ready.",
-      "estimatedMinutes": 3
+      "instructions": "Top nav = tools (➕ Image / 🎬 Video / 💻 Code / 📁 Upload / 🎨 Design). Left panel = Assets + Output files. Right sidebar = your lesson journey. Click ▶ Run on any code cell to execute Python in your browser.",
+      "estimatedMinutes": 3,
+      "cta": {
+        "action": "next",
+        "label": "Tour done, let's build",
+        "hint": "Jumps you to the first AI-image task"
+      },
+      "theory": {
+        "title": "What is ClassLab?",
+        "body": "ClassLab is a **mini-Replit + mini-Canva + AI** in one tab. Every project mixes three skills:\n\n• **AI co-creation** — use a model to generate images, video, audio\n• **Code** — Python (in your browser via Pyodide), JS, HTML\n• **Design** — compose pages, add text, layout\n\nEverything you make goes into your **Library** (forever) and a finished project shows up on your **Portfolio**. That's your receipt.\n\n**Pro move:** projects share the same Library, so the cool hero you generate today can be reused in next week's project.",
+        "references": [
+          { "label": "Pyodide — Python in the browser", "url": "https://pyodide.org/" }
+        ]
+      }
     },
     {
       "id": "generate-hero",
       "title": "Generate your superhero portrait",
       "whatYoullLearn": "AI image generation + prompt engineering",
-      "instructions": "Click ➕ Image in the top nav. Use the AI prompt assist (✨) to expand a short idea like \"superhero version of me, comic book style\". Save it as hero.png. Then come back here.",
-      "estimatedMinutes": 2
+      "instructions": "Generate a comic-book superhero portrait. Use ✨ AI write to expand a short idea like \"superhero version of me, comic book style\" into a full prompt. Save as hero.png.",
+      "estimatedMinutes": 2,
+      "cta": {
+        "action": "image",
+        "label": "Generate hero portrait",
+        "hint": "Opens ➕ Image — use ✨ AI write to expand your idea"
+      },
+      "theory": {
+        "title": "Prompt engineering 101",
+        "body": "An AI image model is a **wish-granting genie that takes you literally**. Vague wish = vague image. Specific wish = WOW image.\n\nA great prompt is a **sentence stack** of:\n\n• **Subject** — who/what is in the picture\n• **Style** — comic book / anime / watercolour / photo\n• **Composition** — close-up / full-body / wide shot\n• **Lighting** — dramatic / soft / neon / golden hour\n• **Vibe** — heroic / dreamy / chaotic / cozy\n\n`A superhero portrait of a teen with purple cape, comic book ink + flat colors, dramatic low-angle close-up, dynamic action lighting, heroic mood`\n\nThe ✨ AI write button does this expansion for you — give it a one-liner and it pads in the missing layers.",
+        "references": [
+          { "label": "fal.ai — nano-banana-2 docs", "url": "https://fal.ai/models/fal-ai/nano-banana-2" }
+        ]
+      }
     },
     {
       "id": "generate-strip",
       "title": "Generate a 4-panel comic strip",
       "whatYoullLearn": "Cost-conscious AI engineering — one multi-panel image is 75% cheaper than four single images",
-      "instructions": "Click ➕ Image again. Use the suggested 4-panel prompt (already preloaded in your Library). Save as strip.png. KEY INSIGHT: 4 panels in 1 image = $0.04. Four separate images = $0.16. This is how real AI engineers think.",
-      "estimatedMinutes": 2
+      "instructions": "Generate ONE image that's a 2x2 grid of 4 panels showing your hero's story. Save as strip.png. We'll crop it into 4 panels in code later — way cheaper than 4 separate generations.",
+      "estimatedMinutes": 2,
+      "cta": {
+        "action": "image",
+        "label": "Generate the 4-panel strip",
+        "hint": "One image with 4 panels inside it — we'll slice in Python next"
+      },
+      "theory": {
+        "title": "Why one big image > four small ones",
+        "body": "Every image generation costs money (here: **$0.04 per gen** with Nano Banana). Naively a 4-panel comic = 4 gens = **$0.16**.\n\nBut you can ask for ONE image that contains a `2x2 grid of 4 panels` and crop it in code. That's **$0.04 total — 75% cheaper**. The output is also more visually consistent because all 4 panels share the same artist's brain.\n\nThis is **AI engineering**: figuring out how to do the same thing with fewer API calls. Real engineers at OpenAI, Anthropic, fal all think about this constantly.\n\n**Trade-off:** each panel is smaller resolution. If you need 4K-per-panel, you'd generate separately. For a screen-sized comic, this is the right call.",
+        "references": [
+          { "label": "How LLM pricing works", "url": "https://platform.openai.com/docs/pricing" }
+        ]
+      }
     },
     {
       "id": "generate-cover",
       "title": "Generate a cover base",
       "whatYoullLearn": "Compositional prompting — leaving empty space for text",
-      "instructions": "Click ➕ Image. Generate a cover image with the top third left empty so you can add a title later via code. Save as cover.png.",
-      "estimatedMinutes": 2
+      "instructions": "Generate a cover image with the top third left empty so we can add a title via code later. Save as cover.png.",
+      "estimatedMinutes": 2,
+      "cta": {
+        "action": "image",
+        "label": "Generate the cover base",
+        "hint": "Ask the AI to leave the top third empty for a title"
+      },
+      "theory": {
+        "title": "Composing for negative space",
+        "body": "Designers leave **empty space on purpose** so other elements (text, logos, captions) have room to live. Book covers, movie posters, album art — they're all designed *around* the title.\n\nYou can tell the AI to do this directly: `leave the top third relatively empty for title text`. The model respects the instruction surprisingly well.\n\nThen later in Python we'll use `ImageDraw.text()` to slap a big bold title in that empty zone. **Compose first, decorate later.**\n\nThis is a workflow you'll see in real product teams: a designer drafts the layout grid, the copy team fills in the words, the engineer hooks both together.",
+        "references": [
+          { "label": "Negative space in design", "url": "https://en.wikipedia.org/wiki/Negative_space" }
+        ]
+      }
     },
     {
       "id": "explore",
       "title": "Python: Explore your assets",
       "whatYoullLearn": "PIL.Image.open, .size, .mode",
-      "instructions": "Print the dimensions and color mode of each of the 3 generated images. This is the first move of any image pipeline: know what you have.",
+      "instructions": "Print the dimensions and color mode of each of your 3 generated images. Always know your inputs before you process them.",
       "starterCode": "from PIL import Image\n\nhero = Image.open('hero.png')\nprint('hero:', hero.size, hero.mode)\n# YOUR CODE: do the same for strip.png and cover.png\n",
       "language": "python",
       "hints": [
@@ -52,28 +100,52 @@
         "Full solution:\nfrom PIL import Image\nfor name in ['hero','strip','cover']:\n    img = Image.open(f'{name}.png')\n    print(name, img.size, img.mode)"
       ],
       "validator": "stdout_contains_all:strip,cover",
-      "estimatedMinutes": 3
+      "estimatedMinutes": 3,
+      "cta": {
+        "action": "open-editor",
+        "label": "Open explore.py",
+        "hint": "Focuses this task's code tab — hit ▶ Run to execute"
+      },
+      "theory": {
+        "title": "An image is just a grid of numbers",
+        "body": "When you `Image.open('hero.png')`, PIL gives you back an object representing a **2D grid of pixels**. Each pixel is a tuple of channel values:\n\n• **L** mode = 1 channel (greyscale, 0–255)\n• **RGB** mode = 3 channels (red, green, blue)\n• **RGBA** mode = 4 channels (RGB + alpha for transparency)\n\n`img.size` is `(width, height)` in pixels. `img.mode` tells you which channel layout you've got.\n\nThis matters because the next step (cropping the strip into 4 panels) needs to know the strip's width and height to do the math. **Always inspect your data before transforming it.** This habit will save you in every coding career — from web dev to ML.",
+        "references": [
+          { "label": "PIL Image docs", "url": "https://pillow.readthedocs.io/en/stable/reference/Image.html" }
+        ]
+      }
     },
     {
       "id": "slice",
       "title": "Python: Slice the 4 panels",
       "whatYoullLearn": "PIL.Image.crop, coordinate geometry, indexing into a grid",
-      "instructions": "Your strip image is a 2x2 grid of 4 panels. Crop it into 4 separate files: panel1.png (top-left), panel2.png (top-right), panel3.png (bottom-left), panel4.png (bottom-right). Hint: each panel is half the width and half the height.",
+      "instructions": "Your strip image is a 2x2 grid of 4 panels. Crop into 4 files: panel1.png (top-left) … panel4.png (bottom-right). Each panel is half the width and half the height.",
       "starterCode": "from PIL import Image\n\nstrip = Image.open('strip.png')\nw, h = strip.size\npw, ph = w // 2, h // 2\n\n# YOUR CODE: crop the 4 panels and save them\npanel1 = strip.crop((0, 0, pw, ph))\npanel1.save('panel1.png')\n# panel2 = ...\n# panel3 = ...\n# panel4 = ...\n",
       "language": "python",
       "hints": [
         "crop takes (left, top, right, bottom) — so panel2 starts at (pw, 0) and ends at (w, ph)",
-        "panel3 is the bottom-left: (0, ph, pw, h). panel4 is bottom-right: (pw, ph, w, h)",
-        "Full solution:\nfrom PIL import Image\nstrip = Image.open('strip.png')\nw, h = strip.size\npw, ph = w//2, h//2\nfor i, (l,t,r,b) in enumerate([(0,0,pw,ph),(pw,0,w,ph),(0,ph,pw,h),(pw,ph,w,h)], 1):\n    strip.crop((l,t,r,b)).save(f'panel{i}.png')"
+        "panel3 is bottom-left: (0, ph, pw, h). panel4 is bottom-right: (pw, ph, w, h)",
+        "Full:\nfrom PIL import Image\nstrip = Image.open('strip.png')\nw, h = strip.size\npw, ph = w//2, h//2\nfor i, (l,t,r,b) in enumerate([(0,0,pw,ph),(pw,0,w,ph),(0,ph,pw,h),(pw,ph,w,h)], 1):\n    strip.crop((l,t,r,b)).save(f'panel{i}.png')"
       ],
       "validator": "files_exist:panel1.png,panel2.png,panel3.png,panel4.png",
-      "estimatedMinutes": 6
+      "estimatedMinutes": 6,
+      "cta": {
+        "action": "open-editor",
+        "label": "Open slice.py",
+        "hint": "Fill in the 4 crops, hit ▶ Run"
+      },
+      "theory": {
+        "title": "Coordinate systems (and why y goes down)",
+        "body": "In math class, **y goes up**. On a screen, **y goes down** — `(0,0)` is the top-left pixel. Get this backwards and you'll spend an afternoon hunting an off-by-half-image bug.\n\n`img.crop((left, top, right, bottom))` returns a new image containing only the rectangle from `(left, top)` *inclusive* to `(right, bottom)` *exclusive*. So a 2x2 grid:\n\n```\n(0, 0)─────(w/2, 0)─────(w, 0)\n  │  panel1  │  panel2   │\n  │          │           │\n(0, h/2)─(w/2, h/2)─(w, h/2)\n  │  panel3  │  panel4   │\n  │          │           │\n(0, h)──(w/2, h)──────(w, h)\n```\n\nFour `crop((l,t,r,b))` calls give you the four panels. Bonus move: use a loop over a list of `(l,t,r,b)` tuples — that's the difference between **typing code** and **writing code**.",
+        "references": [
+          { "label": "Screen coordinate systems", "url": "https://en.wikipedia.org/wiki/Computer_graphics#Coordinate_systems" }
+        ]
+      }
     },
     {
       "id": "border",
       "title": "Python: Add a coloured border to each panel",
       "whatYoullLearn": "PIL.ImageOps.expand, looping over files",
-      "instructions": "Loop over panel1.png … panel4.png and add a 20px black border to each. Save the bordered versions as panel1_b.png … panel4_b.png.",
+      "instructions": "Loop over panel1.png … panel4.png and add a 20px black border to each. Save as panel1_b.png … panel4_b.png.",
       "starterCode": "from PIL import Image, ImageOps\n\n# YOUR CODE: loop over panel1.png through panel4.png\n# For each: open, add a border with ImageOps.expand, save as panelN_b.png\nfor i in range(1, 5):\n    pass  # replace pass with your code\n",
       "language": "python",
       "hints": [
@@ -82,13 +154,25 @@
         "Full:\nfrom PIL import Image, ImageOps\nfor i in range(1, 5):\n    img = Image.open(f'panel{i}.png')\n    ImageOps.expand(img, border=20, fill='black').save(f'panel{i}_b.png')"
       ],
       "validator": "files_exist:panel1_b.png,panel2_b.png,panel3_b.png,panel4_b.png",
-      "estimatedMinutes": 4
+      "estimatedMinutes": 4,
+      "cta": {
+        "action": "open-editor",
+        "label": "Open border.py",
+        "hint": "Loop + ImageOps.expand, hit ▶ Run"
+      },
+      "theory": {
+        "title": "Loops: do the same thing 4 times without typing it 4 times",
+        "body": "Bad code:\n\n```\npanel1 = ImageOps.expand(Image.open('panel1.png'), border=20, fill='black')\npanel1.save('panel1_b.png')\npanel2 = ImageOps.expand(Image.open('panel2.png'), border=20, fill='black')\npanel2.save('panel2_b.png')\n# ... repeat for 3 and 4\n```\n\nGreat code:\n\n```\nfor i in range(1, 5):\n    img = Image.open(f'panel{i}.png')\n    ImageOps.expand(img, border=20, fill='black').save(f'panel{i}_b.png')\n```\n\nSame result, **1/4 the code, 0 chance of a typo**. When you want to change the border to 30px you change it in one place. This is **DRY** — *Don't Repeat Yourself* — one of the foundational rules of writing code that doesn't drive you (and future you) insane.",
+        "references": [
+          { "label": "DRY principle", "url": "https://en.wikipedia.org/wiki/Don%27t_repeat_yourself" }
+        ]
+      }
     },
     {
       "id": "cover-text",
       "title": "Python: Add headline + byline to the cover",
       "whatYoullLearn": "PIL.ImageDraw.text, fonts, layering text over images",
-      "instructions": "Open cover.png and draw a big bold headline and a smaller byline near the top. Save as cover_titled.png. (We're using PIL's default font for now; Mini-Canva can do prettier in v2.)",
+      "instructions": "Open cover.png and draw a big bold headline and a smaller byline near the top. Save as cover_titled.png.",
       "starterCode": "from PIL import Image, ImageDraw\n\ncover = Image.open('cover.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\n\nHEADLINE = 'THE RISE OF SHADOWFIRE'\nBYLINE = 'by you, age 14'\n\n# YOUR CODE: draw both strings near the top of the cover\n# Use draw.text((x, y), text, fill='white')\n\ncover.save('cover_titled.png')\nprint('saved cover_titled.png')\n",
       "language": "python",
       "hints": [
@@ -97,7 +181,19 @@
         "Full:\nfrom PIL import Image, ImageDraw\ncover = Image.open('cover.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\ndraw.text((40, 30), 'THE RISE OF SHADOWFIRE', fill='white')\ndraw.text((40, 100), 'by you, age 14', fill='white')\ncover.save('cover_titled.png')"
       ],
       "validator": "files_exist:cover_titled.png",
-      "estimatedMinutes": 5
+      "estimatedMinutes": 5,
+      "cta": {
+        "action": "open-editor",
+        "label": "Open cover-text.py",
+        "hint": "Draw a headline + byline in the empty top of the cover"
+      },
+      "theory": {
+        "title": "Layers: stacking pixels like Photoshop",
+        "body": "An image editor (Photoshop, Figma, Canva) works in **layers** — the background sits on bottom, the title text sits on top, a sticker sits above that. Each layer can be moved, hidden, recoloured without touching the others.\n\nPIL fakes the same idea: you draw on a `Draw(img)` object and each `draw.text()`, `draw.rectangle()`, etc. paints **directly onto** the image's pixels. There's no \"undo this layer later\" — once painted, it's baked in.\n\nWhich is exactly why **you ask the AI to leave empty space first** (last task) — once the cover has dragons + flames everywhere, painting text on top looks awful. Composition first, decoration second.\n\nIn v2 we'll wire up **Mini-Canva** (real layers via react-konva) so you can drag the headline around visually.",
+        "references": [
+          { "label": "ImageDraw — text + shapes", "url": "https://pillow.readthedocs.io/en/stable/reference/ImageDraw.html" }
+        ]
+      }
     },
     {
       "id": "refactor",
@@ -112,7 +208,19 @@
         "Full:\nfrom PIL import Image\ndef build_page(inp, out):\n    Image.open(inp).convert('RGB').save(out)\nbuild_page('cover_titled.png', 'ready_0.png')\nfor i in range(1, 5):\n    build_page(f'panel{i}_b.png', f'ready_{i}.png')\nprint('built 5 ready pages')"
       ],
       "validator": "files_exist:ready_0.png,ready_1.png,ready_2.png,ready_3.png,ready_4.png",
-      "estimatedMinutes": 4
+      "estimatedMinutes": 4,
+      "cta": {
+        "action": "open-editor",
+        "label": "Open refactor.py",
+        "hint": "Wrap the conversion in a function and call it 5 times"
+      },
+      "theory": {
+        "title": "Functions: give it a name, reuse it forever",
+        "body": "A **function** is a chunk of code with a name + inputs + an output. You define it once, you can call it a million times.\n\n```\ndef build_page(inp, out):\n    Image.open(inp).convert('RGB').save(out)\n```\n\nThat one line teaches the program a new verb: `build_page`. Now calling it 5 times is trivial:\n\n```\nbuild_page('cover_titled.png', 'ready_0.png')\nfor i in range(1, 5):\n    build_page(f'panel{i}_b.png', f'ready_{i}.png')\n```\n\nIf tomorrow you decide every page should also get a watermark, you change `build_page` in ONE place and all 5 callers get the new behavior. **This is the superpower of functions.**\n\nReal engineers write functions constantly — for parsing data, calling APIs, validating input. Anything you might do more than once = make it a function.",
+        "references": [
+          { "label": "Python functions tutorial", "url": "https://docs.python.org/3/tutorial/controlflow.html#defining-functions" }
+        ]
+      }
     },
     {
       "id": "pdf",
@@ -126,14 +234,38 @@
         "Full:\nfrom PIL import Image\npages = [Image.open(f'ready_{i}.png').convert('RGB') for i in range(0, 5)]\npages[0].save('comic.pdf', save_all=True, append_images=pages[1:])\nprint('saved comic.pdf')"
       ],
       "validator": "files_exist:comic.pdf",
-      "estimatedMinutes": 4
+      "estimatedMinutes": 4,
+      "cta": {
+        "action": "open-editor",
+        "label": "Open pdf.py",
+        "hint": "Uncomment the .save line and ▶ Run — comic.pdf appears in Output"
+      },
+      "theory": {
+        "title": "Why PDFs are so cool (and so weirdly old)",
+        "body": "PDF was invented by **Adobe in 1993** to solve one problem: when you print or send a document, **it should look identical everywhere** — every computer, every printer, every OS.\n\nThirty years later, PDF is still the most-trusted way to ship a document. Universities, governments, courts, banks — they all require PDFs because the format encodes the layout *exactly*. Pixel for pixel.\n\nUnder the hood, a PDF is a stack of \"pages\", each containing images / text / vector shapes. PIL's `Image.save('comic.pdf', save_all=True, append_images=[...])` writes one page per image and packages them together.\n\nYou just shipped a real, downloadable, printable comic book. Same format Marvel uses. **Pretty cool.**",
+        "references": [
+          { "label": "History of PDF", "url": "https://en.wikipedia.org/wiki/PDF" }
+        ]
+      }
     },
     {
       "id": "wrap",
       "title": "Open your PDF + see it in your portfolio",
       "whatYoullLearn": "Shipping — your project is now on your portfolio forever",
-      "instructions": "Click comic.pdf in the Output folder to open and download. Then click Portfolio in the top nav — your project card is there. This is your first shipped product on ClassLab. 🎉",
-      "estimatedMinutes": 5
+      "instructions": "Click comic.pdf in the Output folder to download. Then check Portfolio in the top nav — your project card is already there. 🎉",
+      "estimatedMinutes": 5,
+      "cta": {
+        "action": "next",
+        "label": "Visit my Portfolio",
+        "hint": "Your comic is now part of your permanent portfolio"
+      },
+      "theory": {
+        "title": "Shipping > perfection",
+        "body": "You just shipped a real product. Title art, 4 illustrated panels, a downloadable PDF — start to finish in ~40 minutes. **The version you ship beats the perfect version you never finish.**\n\nThis is the loop every engineer / designer / creator runs:\n\n1. **Idea** (the comic about a teen superhero)\n2. **Build** (generate, slice, border, title, assemble)\n3. **Ship** (PDF in your Portfolio)\n4. **Iterate** (next time: better prompt, fancier font, music)\n\nYour Portfolio is your **track record**. Show it in interviews, share it with friends, build on it next session. Every project you ship makes the next one easier — and your portfolio more impressive.\n\nGo make another. 🚀",
+        "references": [
+          { "label": "Ship it (37signals)", "url": "https://signalvnoise.com/posts/3527-ship-it" }
+        ]
+      }
     }
   ],
   "outputs": {

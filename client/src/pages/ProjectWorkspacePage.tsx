@@ -9,6 +9,7 @@ import { FAB } from "@/components/workspace/FAB";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
 import { ResizeHandle } from "@/components/shared/ResizeHandle";
 import { GenerateImageModal } from "@/components/tools/GenerateImageModal";
+import { GenerateVideoModal } from "@/components/tools/GenerateVideoModal";
 import { NewCodeFileModal } from "@/components/tools/NewCodeFileModal";
 import { UploadModal } from "@/components/tools/UploadModal";
 import { runPython, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
@@ -226,8 +227,33 @@ export function ProjectWorkspacePage() {
     }
   }
 
-  // Quick-action FAB modal state
-  const [fabOpen, setFabOpen] = useState<"image" | "code" | "upload" | null>(null);
+  // Quick-action modal state — shared between the FAB and the per-step CTA
+  // buttons rendered by LessonSidebar.
+  const [fabOpen, setFabOpen] = useState<"image" | "video" | "code" | "upload" | null>(null);
+
+  function handleTaskCta(action: string, task: { id: string }) {
+    switch (action) {
+      case "image":  setFabOpen("image"); return;
+      case "video":  setFabOpen("video"); return;
+      case "upload": setFabOpen("upload"); return;
+      case "code":   setFabOpen("code"); return;
+      case "design":
+      case "whiteboard":
+        // V2 — open coming-soon modal
+        return;
+      case "open-editor":
+        // Focus the code tab whose id matches the task id (if any)
+        if (tabs.some((t) => t.id === task.id)) setActiveTabId(task.id);
+        return;
+      case "next": {
+        // Advance to the next task in the lesson
+        const idx = lesson?.tasks.findIndex((t) => t.id === task.id) ?? -1;
+        const nextTask = lesson?.tasks[idx + 1];
+        if (nextTask) selectTask(nextTask.id);
+        return;
+      }
+    }
+  }
 
   // Console panel height — draggable via ResizeHandle
   const [consoleHeight, setConsoleHeight] = useState<number>(() => {
@@ -283,6 +309,7 @@ export function ProjectWorkspacePage() {
         open={rightOpen}
         onToggle={toggleSidebar}
         onSelectTask={selectTask}
+        onCtaAction={handleTaskCta}
       />
 
       <FAB
@@ -294,6 +321,7 @@ export function ProjectWorkspacePage() {
       />
 
       {fabOpen === "image"  && <GenerateImageModal projectId={projectId} onClose={() => setFabOpen(null)} />}
+      {fabOpen === "video"  && <GenerateVideoModal projectId={projectId} onClose={() => setFabOpen(null)} />}
       {fabOpen === "code"   && <NewCodeFileModal   projectId={projectId} onClose={() => setFabOpen(null)} />}
       {fabOpen === "upload" && <UploadModal        projectId={projectId} onClose={() => setFabOpen(null)} />}
 

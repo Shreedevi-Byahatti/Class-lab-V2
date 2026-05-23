@@ -2,6 +2,36 @@ import { useEffect, useState } from "react";
 import { useStore } from "@/store";
 import { stickerStyle, StickerSlot } from "@/lib/profile";
 import { ResizeHandle } from "@/components/shared/ResizeHandle";
+import { TheoryPopup } from "./TheoryPopup";
+
+export type LessonTaskCta = {
+  /** Which platform action this step wants the student to take next */
+  action:
+    | "image"
+    | "video"
+    | "design"
+    | "code"
+    | "upload"
+    | "whiteboard"
+    | "open-editor"   // focus an existing code tab (id = the tab id)
+    | "next"          // just advance to the next task
+    | "external";     // open an external link
+  /** Button label shown to the student */
+  label: string;
+  /** Optional one-liner under the button explaining what it does */
+  hint?: string;
+  /** For action="external" */
+  url?: string;
+};
+
+export type LessonTaskTheory = {
+  /** Short headline, e.g. "Why one big image is cheaper than four small ones" */
+  title: string;
+  /** Plain-text body, paragraphs separated by \n\n. Supports basic ** bold ** */
+  body: string;
+  /** Optional resource links shown at the bottom */
+  references?: { label: string; url: string }[];
+};
 
 export type LessonTask = {
   id: string;
@@ -13,6 +43,10 @@ export type LessonTask = {
   starterCode?: string;
   language?: "python" | "javascript" | "html" | "p5js";
   validator?: string;
+  /** Primary call-to-action shown in the NOW panel */
+  cta?: LessonTaskCta;
+  /** Optional theory popover — "📚 Learn the concept" button */
+  theory?: LessonTaskTheory;
 };
 
 export type LessonProject = {
@@ -29,11 +63,15 @@ export function LessonSidebar({
   open,
   onToggle,
   onSelectTask,
+  onCtaAction,
 }: {
   project: LessonProject;
   open: boolean;
   onToggle: () => void;
   onSelectTask: (taskId: string) => void;
+  /** Fired when the student clicks the task's primary CTA. Parent decides
+   *  what to do (open a tool modal, focus an editor tab, mark complete, etc.). */
+  onCtaAction?: (action: LessonTaskCta["action"], task: LessonTask) => void;
 }) {
   const ps = useStore((s) => s.projects[project.id]);
   const currentTaskId = ps?.currentTaskId;
@@ -189,12 +227,88 @@ export function LessonSidebar({
               {currentTask.instructions}
             </p>
           )}
+
+          {/* Primary CTA + Theory pair (Gen-Z action row) */}
+          {(currentTask.cta || currentTask.theory) && (
+            <TaskActions task={currentTask} onCtaAction={onCtaAction} />
+          )}
+
           {currentTask.hints && currentTask.hints.length > 0 && (
             <Hints hints={currentTask.hints} />
           )}
         </div>
       )}
     </aside>
+  );
+}
+
+/**
+ * Renders the primary CTA button + optional "📚 Learn the concept" pill below
+ * the instructions. The CTA action is routed up to ProjectWorkspacePage via
+ * onCtaAction, which knows how to open the right modal / focus the editor.
+ */
+function TaskActions({
+  task,
+  onCtaAction,
+}: {
+  task: LessonTask;
+  onCtaAction?: (action: LessonTaskCta["action"], task: LessonTask) => void;
+}) {
+  const [theoryOpen, setTheoryOpen] = useState(false);
+
+  function fireCta() {
+    if (!task.cta) return;
+    if (task.cta.action === "external" && task.cta.url) {
+      window.open(task.cta.url, "_blank", "noopener,noreferrer");
+      return;
+    }
+    onCtaAction?.(task.cta.action, task);
+  }
+
+  return (
+    <div className="mt-2 space-y-2">
+      {task.cta && (
+        <>
+          <button
+            onClick={fireCta}
+            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-full text-[13px] font-extrabold press-bounce transition-transform"
+            style={{
+              background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
+              color: "#11111b",
+              boxShadow: "0 6px 18px rgba(255,45,135,0.4)",
+            }}
+          >
+            <span>✨</span>
+            <span>{task.cta.label}</span>
+            <span>→</span>
+          </button>
+          {task.cta.hint && (
+            <div className="text-[10px] text-center" style={{ color: "var(--ctp-overlay1)" }}>
+              {task.cta.hint}
+            </div>
+          )}
+        </>
+      )}
+      {task.theory && (
+        <button
+          onClick={() => setTheoryOpen(true)}
+          className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold transition-colors"
+          style={{
+            color: "var(--ctp-mauve)",
+            border: "1px solid var(--ctp-surface0)",
+            background: "rgba(203,166,247,0.06)",
+          }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(203,166,247,0.15)"; }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(203,166,247,0.06)"; }}
+        >
+          <span>📚</span>
+          <span>Learn the concept</span>
+        </button>
+      )}
+      {theoryOpen && task.theory && (
+        <TheoryPopup theory={task.theory} onClose={() => setTheoryOpen(false)} />
+      )}
+    </div>
   );
 }
 
