@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useMatch } from "react-router-dom";
 import { CostCounter } from "./shared/CostCounter";
 import { PyodideBadge } from "./shared/PyodideBadge";
 import { GenerateImageModal } from "./tools/GenerateImageModal";
@@ -13,7 +13,10 @@ type Tool = "image" | "video" | "design" | "code" | "upload" | "whiteboard" | "s
 
 export function TopNav() {
   const [open, setOpen] = useState<Tool>(null);
-  const { projectId } = useParams<{ projectId?: string }>();
+  // TopNav is rendered above <Routes>, so useParams won't see the project id.
+  // useMatch matches against the URL regardless of where in the tree we are.
+  const projectMatch = useMatch("/projects/:projectId");
+  const projectId = projectMatch?.params.projectId;
   const location = useLocation();
   const toggleChatbot = useStore((s) => s.toggleChatbot);
   const inWorkspace = !!projectId;

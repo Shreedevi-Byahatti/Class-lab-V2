@@ -5,12 +5,23 @@ import { useStore } from "@/store";
 
 const ALLOWED_DOMAIN = "@brightchamps.com";
 
+// Dev-only auth bypass — set `localStorage.classlab_dev_bypass = "1"` in browser
+// console. No effect in production (import.meta.env.DEV is false).
+const DEV_BYPASS =
+  typeof window !== "undefined" &&
+  import.meta.env.DEV &&
+  window.localStorage.getItem("classlab_dev_bypass") === "1";
+
 export function AuthGate({ children }: { children: React.ReactNode }) {
-  const [ready, setReady] = useState(false);
-  const [authed, setAuthed] = useState(false);
+  const [ready, setReady] = useState(DEV_BYPASS);
+  const [authed, setAuthed] = useState(DEV_BYPASS);
   const setUser = useStore((s) => s.setUser);
 
   useEffect(() => {
+    if (DEV_BYPASS) {
+      setUser("dev-bypass-user", "Dev Bypass");
+      return;
+    }
     (async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (session?.user) {
