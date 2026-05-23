@@ -5,24 +5,63 @@ export function Modal({
   children,
   onClose,
   size = "md",
+  footer,
 }: {
   title: string;
   children: ReactNode;
   onClose: () => void;
   size?: "sm" | "md" | "lg" | "xl";
+  footer?: ReactNode;
 }) {
   const sizes = { sm: "max-w-md", md: "max-w-xl", lg: "max-w-3xl", xl: "max-w-5xl" }[size];
   return (
-    <div className="fixed inset-0 bg-black/70 grid place-items-center z-50 p-4" onClick={onClose}>
+    <div
+      className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4 animate-fade-in"
+      onClick={onClose}
+      role="presentation"
+    >
       <div
-        className={`panel p-5 w-full ${sizes} max-h-[90vh] overflow-auto`}
+        className={`w-full ${sizes} max-h-[90vh] flex flex-col rounded-md overflow-hidden animate-scale-in`}
+        style={{
+          backgroundColor: "#313338",
+          boxShadow: "0 0 0 1px rgba(0,0,0,0.4), 0 4px 20px rgba(0,0,0,0.5)",
+        }}
         onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
       >
-        <div className="flex items-center justify-between mb-4">
-          <div className="text-lg font-semibold">{title}</div>
-          <button className="btn-ghost text-muted" onClick={onClose} aria-label="Close">✕</button>
+        {/* Header */}
+        <div className="px-4 pt-4 pb-3 flex items-start justify-between shrink-0">
+          <h2 className="text-base font-semibold" style={{ color: "#F2F3F5" }}>{title}</h2>
+          <button
+            onClick={onClose}
+            className="ml-4 -mr-1 -mt-1 w-8 h-8 rounded flex items-center justify-center transition-colors"
+            style={{ color: "#B5BAC1" }}
+            onMouseEnter={(e) => { e.currentTarget.style.color = "#F2F3F5"; }}
+            onMouseLeave={(e) => { e.currentTarget.style.color = "#B5BAC1"; }}
+            aria-label="Close"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
         </div>
-        {children}
+
+        {/* Body */}
+        <div className="px-4 pb-4 overflow-y-auto" style={{ color: "#DBDEE1" }}>
+          {children}
+        </div>
+
+        {/* Footer */}
+        {footer && (
+          <div
+            className="px-4 py-3 flex items-center justify-end gap-2 shrink-0"
+            style={{ backgroundColor: "#2B2D31" }}
+          >
+            {footer}
+          </div>
+        )}
       </div>
     </div>
   );

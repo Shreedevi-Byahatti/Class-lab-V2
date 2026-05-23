@@ -52,8 +52,8 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
 
   if (!ready) {
     return (
-      <div className="h-full grid place-items-center">
-        <div className="text-muted text-sm animate-pulse">Loading ClassLab…</div>
+      <div className="h-full grid place-items-center" style={{ backgroundColor: "#1E1F22" }}>
+        <div className="text-sm animate-pulse" style={{ color: "#B5BAC1" }}>Loading ClassLab…</div>
       </div>
     );
   }
@@ -91,57 +91,89 @@ function LoginScreen() {
   }
 
   return (
-    <div className="h-full grid place-items-center px-4">
-      <div className="w-full max-w-md">
+    <div
+      className="h-full flex items-center justify-center px-4"
+      style={{
+        backgroundColor: "#1E1F22",
+        backgroundImage:
+          "radial-gradient(ellipse at top, rgba(88,101,242,0.15), transparent 60%)",
+      }}
+    >
+      <div
+        className="w-full max-w-[480px] rounded-md p-8 animate-slide-up"
+        style={{
+          backgroundColor: "#313338",
+          boxShadow: "0 8px 16px rgba(0,0,0,0.24)",
+        }}
+      >
         <div className="text-center mb-6">
-          <div className="text-3xl mb-2">🟢</div>
-          <h1 className="text-2xl font-bold tracking-tight">ClassLab</h1>
-          <p className="text-muted text-sm mt-1">Sign in with your BrightChamps email</p>
+          <div
+            className="mx-auto w-12 h-12 rounded-full flex items-center justify-center mb-4"
+            style={{ backgroundColor: "#5865F2" }}
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 2h6v6l4 4v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8l4-4V2z" />
+              <path d="M10 6h4" />
+            </svg>
+          </div>
+          <h1 className="text-2xl font-bold tracking-tight" style={{ color: "#F2F3F5" }}>
+            {sent ? "Check your email" : "Welcome back!"}
+          </h1>
+          <p className="text-sm mt-1" style={{ color: "#B5BAC1" }}>
+            {sent ? "We sent you a magic link." : "We're so excited to see you again!"}
+          </p>
         </div>
 
-        <div className="panel p-6">
-          {sent ? (
-            <div className="text-center space-y-4">
-              <div className="text-4xl">📬</div>
-              <h2 className="text-lg font-semibold">Check your email</h2>
-              <p className="text-sm text-muted">
-                We sent a magic link to <strong className="text-text">{email}</strong>. Click the link to sign in.
-              </p>
-              <button
-                onClick={() => { setSent(false); setEmail(""); }}
-                className="text-accent2 hover:underline text-sm"
+        {sent ? (
+          <div className="text-center space-y-4">
+            <p className="text-sm" style={{ color: "#B5BAC1" }}>
+              We sent a magic link to{" "}
+              <strong style={{ color: "#F2F3F5" }}>{email}</strong>. Click the link to sign in.
+            </p>
+            <button
+              onClick={() => { setSent(false); setEmail(""); }}
+              className="text-sm font-medium hover:underline"
+              style={{ color: "#00A8FC" }}
+            >
+              Use a different email
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={submit} className="space-y-5">
+            <div>
+              <label
+                htmlFor="auth-email"
+                className="block text-[12px] font-bold uppercase tracking-wider mb-2"
+                style={{ color: "#B5BAC1" }}
               >
-                Use a different email
-              </button>
+                Email <span style={{ color: "#F23F43" }}>*</span>
+              </label>
+              <input
+                id="auth-email"
+                type="email"
+                autoFocus
+                required
+                className="input"
+                placeholder={`you${ALLOWED_DOMAIN}`}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
             </div>
-          ) : (
-            <form onSubmit={submit} className="space-y-4">
-              <div>
-                <div className="label mb-1.5">Email</div>
-                <input
-                  type="email"
-                  autoFocus
-                  required
-                  className="input"
-                  placeholder={`you${ALLOWED_DOMAIN}`}
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-              {error && <div className="text-danger text-sm">{error}</div>}
-              <button
-                type="submit"
-                className="btn-primary w-full"
-                disabled={loading || !email}
-              >
-                {loading ? "Sending…" : "Send magic link"}
-              </button>
-              <p className="text-xs text-muted text-center">
-                Only <span className="font-mono">{ALLOWED_DOMAIN}</span> accounts can sign in.
-              </p>
-            </form>
-          )}
-        </div>
+            {error && (
+              <div className="text-sm" style={{ color: "#F23F43" }}>{error}</div>
+            )}
+            <button
+              type="submit"
+              className="btn-primary w-full"
+              disabled={loading || !email}
+            >
+              {loading ? "Sending…" : "Log In"}
+            </button>
+            <p className="text-xs" style={{ color: "#80848E" }}>
+              Only <span className="font-mono" style={{ color: "#B5BAC1" }}>{ALLOWED_DOMAIN}</span> accounts can sign in.
+            </p>
+          </form>
+        )}
       </div>
     </div>
   );

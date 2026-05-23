@@ -2,18 +2,254 @@
 @tailwind components;
 @tailwind utilities;
 
-html, body, #root { height: 100%; }
-body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-*::-webkit-scrollbar { width: 8px; height: 8px; }
-*::-webkit-scrollbar-track { background: transparent; }
-*::-webkit-scrollbar-thumb { background: #243049; border-radius: 4px; }
-*::-webkit-scrollbar-thumb:hover { background: #2d3a55; }
+/* ═══════════════════════════════════════════════════════════════════
+   ClassLab — Discord-inspired UI
+   Mirrors discord.com / discord.com/channels/@me look & feel:
+   - Blurple (#5865F2) primary
+   - Dark greys (#1E1F22 / #2B2D31 / #313338) layered surfaces
+   - gg sans typography (with system fallback)
+   - 4px radius, subtle borders, no glassmorphism
+   ═══════════════════════════════════════════════════════════════════ */
 
-.btn { @apply px-3 py-2 rounded-md font-medium text-sm transition active:translate-y-px; }
-.btn-primary { @apply btn bg-accent text-white hover:bg-accent2; }
-.btn-ghost { @apply btn text-text hover:bg-panel2; }
-.btn-tool { @apply btn-ghost flex items-center gap-1.5 text-text/90; }
-.input { @apply w-full bg-panel2 border border-edge rounded-md px-3 py-2 text-sm outline-none focus:border-accent; }
-.label { @apply text-xs uppercase tracking-wider text-muted font-semibold; }
-.panel { @apply bg-panel border border-edge rounded-lg; }
-.card { @apply bg-panel border border-edge rounded-lg p-4 hover:border-accent/50 transition; }
+/* gg sans — Discord's custom font, served via their CDN */
+@font-face {
+  font-family: "gg sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("https://discord.com/assets/da18e0a512f8a9aca830.woff2") format("woff2");
+}
+@font-face {
+  font-family: "gg sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("https://discord.com/assets/8f7c8e3a0e26bf5e7e69.woff2") format("woff2");
+}
+@font-face {
+  font-family: "gg sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("https://discord.com/assets/a36ec7596f6d3b9aaa30.woff2") format("woff2");
+}
+@font-face {
+  font-family: "gg sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("https://discord.com/assets/4b09fef0f4a6a3a4e3e7.woff2") format("woff2");
+}
+
+@layer base {
+  html { color-scheme: dark; }
+  html, body, #root { height: 100%; }
+  body {
+    background-color: #1E1F22;
+    color: #F2F3F5;
+    font-family: "gg sans", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: #1A1B1E;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: #16171A; }
+
+  *:focus-visible {
+    outline: none !important;
+    box-shadow: 0 0 0 2px rgba(88, 101, 242, 0.4) !important;
+  }
+
+  ::selection { background: rgba(88, 101, 242, 0.4); color: #F2F3F5; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   COMPONENT LAYER — Discord surfaces + controls
+   ═══════════════════════════════════════════════════════════════════ */
+
+@layer components {
+  /* Buttons */
+  .btn {
+    @apply inline-flex items-center justify-center px-4 py-2 rounded text-sm font-medium transition-colors duration-150;
+    min-height: 32px;
+  }
+  .btn-primary {
+    @apply btn text-white;
+    background-color: #5865F2;
+  }
+  .btn-primary:hover:not(:disabled) { background-color: #4752C4; }
+  .btn-primary:active:not(:disabled) { background-color: #3C45A5; }
+  .btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-ghost {
+    @apply px-3 py-2 rounded text-sm font-medium transition-colors duration-150;
+    color: #B5BAC1;
+  }
+  .btn-ghost:hover { color: #F2F3F5; background-color: rgba(255, 255, 255, 0.06); }
+
+  .btn-tool {
+    @apply px-3 py-2 rounded text-sm font-medium transition-colors duration-150 inline-flex items-center gap-1.5;
+    color: #B5BAC1;
+  }
+  .btn-tool:hover:not(:disabled) {
+    color: #F2F3F5;
+    background-color: rgba(255, 255, 255, 0.06);
+  }
+
+  .btn-danger {
+    @apply btn text-white;
+    background-color: #DA373C;
+  }
+  .btn-danger:hover:not(:disabled) { background-color: #A12828; }
+
+  /* Inputs */
+  .input {
+    @apply w-full px-3 py-2 rounded text-sm transition-colors duration-150;
+    background-color: #1E1F22;
+    border: 1px solid #1E1F22;
+    color: #DBDEE1;
+  }
+  .input::placeholder { color: #80848E; }
+  .input:focus {
+    outline: none;
+    border-color: #5865F2;
+  }
+
+  /* Surfaces */
+  .panel {
+    background-color: #2B2D31;
+    border: 1px solid #1E1F22;
+    border-radius: 0.5rem;
+  }
+
+  .card {
+    background-color: #2B2D31;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .card:hover {
+    background-color: #313338;
+    border-color: #3F4147;
+  }
+
+  /* Label */
+  .label {
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    color: #B5BAC1;
+  }
+
+  /* Top-bar nav links */
+  .nav-link {
+    @apply px-3 py-1.5 rounded text-sm font-medium transition-colors duration-150;
+    color: #B5BAC1;
+  }
+  .nav-link:hover { color: #F2F3F5; background-color: rgba(255, 255, 255, 0.06); }
+  .nav-link-active {
+    color: #FFFFFF;
+    background-color: rgba(255, 255, 255, 0.08);
+  }
+
+  /* Chip */
+  .chip {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium transition-colors;
+    background-color: #383A40;
+    color: #DBDEE1;
+  }
+  .chip:hover { background-color: #404249; }
+  .chip-active {
+    background-color: #5865F2;
+    color: #FFFFFF;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   NATIVE form controls — Discord dark treatment
+   ═══════════════════════════════════════════════════════════════════ */
+
+select {
+  background-color: #1E1F22 !important;
+  color: #DBDEE1 !important;
+  border: 1px solid #1E1F22 !important;
+  border-radius: 0.25rem !important;
+  padding: 0.5rem 2.5rem 0.5rem 0.75rem !important;
+  font-size: 0.875rem !important;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%23B5BAC1' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E") !important;
+  background-position: right 0.5rem center !important;
+  background-repeat: no-repeat !important;
+  background-size: 1.25rem !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+}
+select:focus { outline: none !important; border-color: #5865F2 !important; }
+select option { background: #2B2D31; color: #DBDEE1; padding: 0.5rem; }
+
+input[type="text"], input[type="url"], input[type="email"],
+input[type="number"], input[type="search"], input[type="password"],
+input:not([type]) {
+  background-color: #1E1F22 !important;
+  color: #DBDEE1 !important;
+  border-color: #1E1F22 !important;
+}
+input[type="text"]:focus, input[type="url"]:focus, input[type="email"]:focus,
+input[type="number"]:focus, input[type="search"]:focus, input[type="password"]:focus,
+input:not([type]):focus {
+  outline: none !important;
+  border-color: #5865F2 !important;
+  box-shadow: none !important;
+}
+
+input::placeholder, textarea::placeholder { color: #80848E !important; }
+
+textarea {
+  background-color: #1E1F22 !important;
+  color: #DBDEE1 !important;
+  border-color: #1E1F22 !important;
+}
+textarea:focus {
+  outline: none !important;
+  border-color: #5865F2 !important;
+}
+
+input[type="checkbox"], input[type="radio"] {
+  accent-color: #5865F2;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   ANIMATIONS — Discord uses snappy, short transitions
+   ═══════════════════════════════════════════════════════════════════ */
+
+@keyframes scale-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+@keyframes fade-in  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slide-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+.animate-scale-in { animation: scale-in 0.18s cubic-bezier(0.4, 0, 0.2, 1) both; }
+.animate-fade-in  { animation: fade-in 0.15s ease both; }
+.animate-slide-up { animation: slide-up 0.25s cubic-bezier(0.4, 0, 0.2, 1) both; }
+
+a:not([class]) { color: #5865F2; }
+a:not([class]):hover { text-decoration: underline; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

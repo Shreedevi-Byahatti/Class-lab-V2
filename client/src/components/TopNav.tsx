@@ -13,8 +13,6 @@ type Tool = "image" | "video" | "design" | "code" | "upload" | "whiteboard" | "s
 
 export function TopNav() {
   const [open, setOpen] = useState<Tool>(null);
-  // TopNav is rendered above <Routes>, so useParams won't see the project id.
-  // useMatch matches against the URL regardless of where in the tree we are.
   const projectMatch = useMatch("/projects/:projectId");
   const projectId = projectMatch?.params.projectId;
   const location = useLocation();
@@ -22,39 +20,46 @@ export function TopNav() {
   const inWorkspace = !!projectId;
 
   return (
-    <header className="h-12 flex items-center px-3 gap-1 border-b border-edge bg-panel">
-      <Link to="/" className="flex items-center gap-2 mr-2">
-        <span className="text-lg">🟢</span>
-        <span className="font-bold tracking-tight">ClassLab</span>
+    <header
+      className="h-12 flex items-center px-3 gap-1 shrink-0"
+      style={{ backgroundColor: "#2B2D31", borderBottom: "1px solid #1E1F22" }}
+    >
+      {/* Brand */}
+      <Link to="/" className="flex items-center gap-2 mr-2 pr-2 group">
+        <div
+          className="w-7 h-7 rounded-full flex items-center justify-center transition-all"
+          style={{ backgroundColor: "#5865F2" }}
+        >
+          <IconLogo />
+        </div>
+        <span className="font-bold text-[15px] tracking-tight" style={{ color: "#F2F3F5" }}>
+          ClassLab
+        </span>
       </Link>
-      <NavLink to="/" active={location.pathname === "/"}>My Projects</NavLink>
 
-      <div className="mx-2 h-5 w-px bg-edge" />
+      <div className="h-6 w-px mx-1" style={{ backgroundColor: "#1E1F22" }} />
 
-      <ToolButton icon="➕" label="Image" onClick={() => setOpen("image")} disabled={!inWorkspace} />
-      <ToolButton icon="🎬" label="Video" onClick={() => setOpen("video")} disabled={!inWorkspace} />
-      <ToolButton icon="🎨" label="Design" onClick={() => setOpen("design")} disabled={!inWorkspace} />
-      <ToolButton icon="💻" label="Code" onClick={() => setOpen("code")} disabled={!inWorkspace} />
-      <ToolButton icon="📁" label="Upload" onClick={() => setOpen("upload")} disabled={!inWorkspace} />
-      <ToolButton icon="📝" label="Whiteboard" onClick={() => setOpen("whiteboard")} disabled={!inWorkspace} />
-
-      <div className="mx-2 h-5 w-px bg-edge" />
-
-      <NavLink to="/library" active={location.pathname === "/library"}>📚 Library</NavLink>
+      <NavLink to="/" active={location.pathname === "/"}>Projects</NavLink>
+      <NavLink to="/library" active={location.pathname === "/library"}>Library</NavLink>
       <NavLink to="/portfolio" active={location.pathname === "/portfolio"}>Portfolio</NavLink>
+
+      <div className="h-6 w-px mx-2" style={{ backgroundColor: "#1E1F22" }} />
+
+      {/* Tools */}
+      <ToolButton icon={<IconImage />} label="Image" onClick={() => setOpen("image")} disabled={!inWorkspace} />
+      <ToolButton icon={<IconVideo />} label="Video" onClick={() => setOpen("video")} disabled={!inWorkspace} />
+      <ToolButton icon={<IconDesign />} label="Design" onClick={() => setOpen("design")} disabled={!inWorkspace} />
+      <ToolButton icon={<IconCode />} label="Code" onClick={() => setOpen("code")} disabled={!inWorkspace} />
+      <ToolButton icon={<IconUpload />} label="Upload" onClick={() => setOpen("upload")} disabled={!inWorkspace} />
+      <ToolButton icon={<IconBoard />} label="Board" onClick={() => setOpen("whiteboard")} disabled={!inWorkspace} />
 
       <div className="flex-1" />
 
-      <button className="btn-ghost text-xs" onClick={toggleChatbot} title="AI Chatbot">💬</button>
-      <button
-        className="btn-ghost text-xs"
-        onClick={() => setOpen("settings")}
-        title="Settings (API keys)"
-      >
-        ⚙
-      </button>
+      {/* Right cluster */}
       <PyodideBadge />
       <CostCounter />
+      <IconButton title="AI Chatbot" onClick={toggleChatbot}><IconChat /></IconButton>
+      <IconButton title="Settings" onClick={() => setOpen("settings")}><IconGear /></IconButton>
 
       {open === "image" && projectId && (
         <GenerateImageModal projectId={projectId} onClose={() => setOpen(null)} />
@@ -69,10 +74,10 @@ export function TopNav() {
         <UploadModal projectId={projectId} onClose={() => setOpen(null)} />
       )}
       {open === "design" && projectId && (
-        <ComingSoonModal title="🎨 Design" onClose={() => setOpen(null)} />
+        <ComingSoonModal title="Design" onClose={() => setOpen(null)} />
       )}
       {open === "whiteboard" && projectId && (
-        <ComingSoonModal title="📝 Whiteboard" onClose={() => setOpen(null)} />
+        <ComingSoonModal title="Whiteboard" onClose={() => setOpen(null)} />
       )}
       {open === "settings" && <SettingsModal onClose={() => setOpen(null)} />}
     </header>
@@ -89,10 +94,7 @@ function NavLink({
   children: React.ReactNode;
 }) {
   return (
-    <Link
-      to={to}
-      className={`btn-ghost text-sm ${active ? "bg-panel2 text-text" : ""}`}
-    >
+    <Link to={to} className={`nav-link ${active ? "nav-link-active" : ""}`}>
       {children}
     </Link>
   );
@@ -104,7 +106,7 @@ function ToolButton({
   onClick,
   disabled,
 }: {
-  icon: string;
+  icon: React.ReactNode;
   label: string;
   onClick: () => void;
   disabled?: boolean;
@@ -113,23 +115,157 @@ function ToolButton({
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`btn-tool text-sm ${disabled ? "opacity-40 cursor-not-allowed" : ""}`}
-      title={disabled ? "Open a project first" : `${icon} ${label}`}
+      className={`btn-tool ${disabled ? "opacity-40 cursor-not-allowed" : ""}`}
+      title={disabled ? "Open a project first" : label}
     >
-      <span>{icon}</span>
-      <span>{label}</span>
+      <span className="w-[18px] h-[18px] flex items-center justify-center">{icon}</span>
+      <span className="text-[13px]">{label}</span>
+    </button>
+  );
+}
+
+function IconButton({
+  title,
+  onClick,
+  children,
+}: {
+  title: string;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      title={title}
+      aria-label={title}
+      className="w-9 h-9 rounded flex items-center justify-center transition-colors"
+      style={{ color: "#B5BAC1" }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.color = "#F2F3F5";
+        e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.06)";
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.color = "#B5BAC1";
+        e.currentTarget.style.backgroundColor = "transparent";
+      }}
+    >
+      {children}
     </button>
   );
 }
 
 function ComingSoonModal({ title, onClose }: { title: string; onClose: () => void }) {
   return (
-    <div className="fixed inset-0 bg-black/60 grid place-items-center z-50" onClick={onClose}>
-      <div className="panel p-6 max-w-md" onClick={(e) => e.stopPropagation()}>
-        <div className="text-lg font-semibold mb-2">{title}</div>
-        <div className="text-sm text-muted mb-4">Coming in v2. The platform tool registry is wired and ready — adding the modal is a small follow-up.</div>
-        <button className="btn-primary" onClick={onClose}>Got it</button>
+    <div
+      className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 animate-fade-in"
+      onClick={onClose}
+    >
+      <div
+        className="rounded-md max-w-md w-full mx-4 overflow-hidden animate-scale-in"
+        style={{ backgroundColor: "#313338", boxShadow: "0 0 0 1px rgba(0,0,0,0.4), 0 4px 20px rgba(0,0,0,0.5)" }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="px-4 py-4">
+          <div className="text-base font-semibold mb-1" style={{ color: "#F2F3F5" }}>{title}</div>
+          <div className="text-sm" style={{ color: "#B5BAC1" }}>
+            Coming in v2. The platform tool registry is wired and ready — adding the modal is a small follow-up.
+          </div>
+        </div>
+        <div className="px-4 py-3 flex justify-end" style={{ backgroundColor: "#2B2D31" }}>
+          <button className="btn-primary" onClick={onClose}>Got it</button>
+        </div>
       </div>
     </div>
+  );
+}
+
+/* ────────────────────────────────────────────────────────────────────
+   Discord-style outline icons (stroke 2, currentColor)
+   ────────────────────────────────────────────────────────────────── */
+const ICON_PROPS = {
+  width: 18,
+  height: 18,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 2,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+};
+
+function IconLogo() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M9 2h6v6l4 4v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8l4-4V2z" />
+      <path d="M10 6h4" />
+    </svg>
+  );
+}
+
+function IconImage() {
+  return (
+    <svg {...ICON_PROPS}>
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <circle cx="9" cy="9" r="2" />
+      <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+    </svg>
+  );
+}
+function IconVideo() {
+  return (
+    <svg {...ICON_PROPS}>
+      <rect x="3" y="6" width="14" height="12" rx="2" />
+      <path d="m22 8-5 4 5 4z" />
+    </svg>
+  );
+}
+function IconDesign() {
+  return (
+    <svg {...ICON_PROPS}>
+      <path d="M9 19h10a2 2 0 0 0 2-2v-2a4 4 0 0 0-4-4h-1.172L9 16.828z" />
+      <circle cx="7" cy="14" r="3" />
+      <path d="m13 11 4-4" />
+      <path d="M14 6.586 17.414 10" />
+    </svg>
+  );
+}
+function IconCode() {
+  return (
+    <svg {...ICON_PROPS}>
+      <polyline points="16 18 22 12 16 6" />
+      <polyline points="8 6 2 12 8 18" />
+    </svg>
+  );
+}
+function IconUpload() {
+  return (
+    <svg {...ICON_PROPS}>
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <polyline points="17 8 12 3 7 8" />
+      <line x1="12" y1="3" x2="12" y2="15" />
+    </svg>
+  );
+}
+function IconBoard() {
+  return (
+    <svg {...ICON_PROPS}>
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4z" />
+    </svg>
+  );
+}
+function IconChat() {
+  return (
+    <svg {...ICON_PROPS}>
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+    </svg>
+  );
+}
+function IconGear() {
+  return (
+    <svg {...ICON_PROPS}>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+    </svg>
   );
 }
