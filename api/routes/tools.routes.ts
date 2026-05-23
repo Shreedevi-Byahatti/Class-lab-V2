@@ -4,7 +4,6 @@ import { requireAuth } from "../utils/auth.js";
 import {
   generateImage,
   downloadAndStoreImage,
-  IMAGE_MODEL_COST_CENTS,
 } from "../generation/imageGenerator.js";
 import {
   submitVideo,
@@ -13,6 +12,7 @@ import {
   VIDEO_MODEL_COST_CENTS,
 } from "../generation/videoGenerator.js";
 import { buildStoragePath, uploadToStorage } from "../utils/storage.js";
+import { getEffectiveKey } from "../utils/userKeys.js";
 import supabase from "../utils/supabase.js";
 
 const router = Router();
@@ -31,11 +31,18 @@ const ImageBody = z.object({
 router.post("/image", requireAuth, async (req, res) => {
   try {
     const body = ImageBody.parse(req.body);
+    const useOpenAI = body.model === "gpt-image-1";
+    const falKey = useOpenAI ? "" : await getEffectiveKey(req.userId!, "fal_key", "FAL_KEY");
+    const openaiKey = useOpenAI
+      ? await getEffectiveKey(req.userId!, "openai_key", "OPENAI_API_KEY")
+      : undefined;
     const result = await generateImage({
       prompt: body.prompt,
       model: body.model,
       imageUrls: body.imageUrls,
       aspectRatio: body.aspectRatio,
+      falKey,
+      openaiKey,
     });
     const storagePath = buildStoragePath({
       userId: req.userId!,
@@ -92,11 +99,13 @@ const VideoSubmitBody = z.object({
 router.post("/video/submit", requireAuth, async (req, res) => {
   try {
     const body = VideoSubmitBody.parse(req.body);
+    const falKey = await getEffectiveKey(req.userId!, "fal_key", "FAL_KEY");
     const r = await submitVideo({
       imageUrl: body.imageUrl,
       prompt: body.prompt,
       duration: body.duration,
       model: body.model,
+      falKey,
     });
     res.json({ ...r, costCents: VIDEO_MODEL_COST_CENTS[r.model] });
   } catch (e: any) {
@@ -121,7 +130,8 @@ const VideoPollBody = z.object({
 router.post("/video/poll", requireAuth, async (req, res) => {
   try {
     const body = VideoPollBody.parse(req.body);
-    const poll = await pollVideo(body.requestId, body.model);
+    const falKey = await getEffectiveKey(req.userId!, "fal_key", "FAL_KEY");
+    const poll = await pollVideo(body.requestId, body.model, falKey);
     if (poll.status !== "complete") return res.json(poll);
 
     // Persist

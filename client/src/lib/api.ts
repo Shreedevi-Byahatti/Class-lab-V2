@@ -168,6 +168,28 @@ export function apiSaveState(
   return request<{ projectState: ProjectStateRow }>("PUT", `/api/state/${projectId}`, args);
 }
 
+// ── settings (per-user keys) ────────────────────────────────────────────────
+export type SettingsMe = {
+  userId: string;
+  email: string;
+  role: "user" | "admin" | "teacher";
+  hasFalKey: boolean;
+  hasOpenAIKey: boolean;
+};
+export type KeyProvider = "fal" | "openai";
+
+export function apiGetMe() {
+  return request<SettingsMe>("GET", "/api/settings/me");
+}
+
+export function apiSaveKey(provider: KeyProvider, key: string) {
+  return request<{ ok: true }>("POST", `/api/settings/keys/${provider}`, { key });
+}
+
+export function apiDeleteKey(provider: KeyProvider) {
+  return request<{ ok: true }>("DELETE", `/api/settings/keys/${provider}`);
+}
+
 // ── library ─────────────────────────────────────────────────────────────────
 export function apiListLibrary(filters: { kind?: string; source?: string; projectId?: string } = {}) {
   const q = new URLSearchParams();

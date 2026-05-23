@@ -6,9 +6,10 @@ import { GenerateImageModal } from "./tools/GenerateImageModal";
 import { GenerateVideoModal } from "./tools/GenerateVideoModal";
 import { NewCodeFileModal } from "./tools/NewCodeFileModal";
 import { UploadModal } from "./tools/UploadModal";
+import { SettingsModal } from "./settings/SettingsModal";
 import { useStore } from "@/store";
 
-type Tool = "image" | "video" | "design" | "code" | "upload" | "whiteboard" | null;
+type Tool = "image" | "video" | "design" | "code" | "upload" | "whiteboard" | "settings" | null;
 
 export function TopNav() {
   const [open, setOpen] = useState<Tool>(null);
@@ -42,6 +43,13 @@ export function TopNav() {
       <div className="flex-1" />
 
       <button className="btn-ghost text-xs" onClick={toggleChatbot} title="AI Chatbot">💬</button>
+      <button
+        className="btn-ghost text-xs"
+        onClick={() => setOpen("settings")}
+        title="Settings (API keys)"
+      >
+        ⚙
+      </button>
       <PyodideBadge />
       <CostCounter />
 
@@ -63,6 +71,7 @@ export function TopNav() {
       {open === "whiteboard" && projectId && (
         <ComingSoonModal title="📝 Whiteboard" onClose={() => setOpen(null)} />
       )}
+      {open === "settings" && <SettingsModal onClose={() => setOpen(null)} />}
     </header>
   );
 }

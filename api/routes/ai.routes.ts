@@ -2,8 +2,13 @@ import { Router } from "express";
 import { z } from "zod";
 import { requireAuth } from "../utils/auth.js";
 import { expandImagePrompt, generateCode, explainError, chat } from "../generation/aiAssist.js";
+import { getEffectiveKey } from "../utils/userKeys.js";
 
 const router = Router();
+
+async function openaiKeyFor(userId: string): Promise<string> {
+  return getEffectiveKey(userId, "openai_key", "OPENAI_API_KEY");
+}
 
 // POST /api/ai/prompt — expand a short description into a rich image/video prompt
 const PromptBody = z.object({
@@ -14,7 +19,8 @@ const PromptBody = z.object({
 router.post("/prompt", requireAuth, async (req, res) => {
   try {
     const body = PromptBody.parse(req.body);
-    const r = await expandImagePrompt(body);
+    const openaiKey = await openaiKeyFor(req.userId!);
+    const r = await expandImagePrompt({ ...body, openaiKey });
     res.json(r);
   } catch (e: any) {
     res.status(400).json({ error: e?.message ?? "failed" });
@@ -40,7 +46,8 @@ const CodeBody = z.object({
 router.post("/code", requireAuth, async (req, res) => {
   try {
     const body = CodeBody.parse(req.body);
-    const r = await generateCode(body);
+    const openaiKey = await openaiKeyFor(req.userId!);
+    const r = await generateCode({ ...body, openaiKey });
     res.json(r);
   } catch (e: any) {
     res.status(400).json({ error: e?.message ?? "failed" });
@@ -56,7 +63,8 @@ const ExplainBody = z.object({
 router.post("/explain", requireAuth, async (req, res) => {
   try {
     const body = ExplainBody.parse(req.body);
-    const r = await explainError(body);
+    const openaiKey = await openaiKeyFor(req.userId!);
+    const r = await explainError({ ...body, openaiKey });
     res.json(r);
   } catch (e: any) {
     res.status(400).json({ error: e?.message ?? "failed" });
@@ -86,7 +94,8 @@ const ChatBody = z.object({
 router.post("/chat", requireAuth, async (req, res) => {
   try {
     const body = ChatBody.parse(req.body);
-    const r = await chat(body);
+    const openaiKey = await openaiKeyFor(req.userId!);
+    const r = await chat({ ...body, openaiKey });
     res.json(r);
   } catch (e: any) {
     res.status(400).json({ error: e?.message ?? "failed" });

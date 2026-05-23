@@ -1,11 +1,10 @@
 // Image generation via fal.ai (nano-banana-2) and OpenAI (gpt-image-1, optional).
-// Uses the same POST→poll→GET pattern as videoGenerator, via the official @fal-ai/client SDK.
+// Per-user keys: caller passes opts.falKey / opts.openaiKey resolved from user_profiles
+// (or env-var fallback). fal.config() is set per-call to honor per-user keys.
 import { fal } from "@fal-ai/client";
 import axios from "axios";
 import { logFalRequest } from "../utils/falLog.js";
 import { uploadToStorage } from "../utils/storage.js";
-
-fal.config({ credentials: process.env.FAL_KEY ?? "" });
 
 export type ImageModel = "nano-banana-2" | "nano-banana-2-edit" | "gpt-image-1";
 
@@ -18,16 +17,17 @@ export const IMAGE_MODEL_LABEL: Record<ImageModel, string> = {
 export const IMAGE_MODEL_COST_CENTS: Record<ImageModel, number> = {
   "nano-banana-2": 4,
   "nano-banana-2-edit": 4,
-  "gpt-image-1": 2, // approx for 1024x1024
+  "gpt-image-1": 2,
 };
 
 export async function generateImage(opts: {
   prompt: string;
   model?: ImageModel;
-  imageUrls?: string[]; // for image-to-image / edit
+  imageUrls?: string[];
   aspectRatio?: string;
+  falKey: string;
+  openaiKey?: string;
 }): Promise<{ url: string; model: ImageModel; costCents: number; requestId?: string }> {
-  // Auto-select model if image refs provided and caller didn't override.
   const model: ImageModel =
     opts.model ?? (opts.imageUrls?.length ? "nano-banana-2-edit" : "nano-banana-2");
 
@@ -35,7 +35,8 @@ export async function generateImage(opts: {
     return generateWithOpenAI(opts);
   }
 
-  // fal.ai path (default)
+  fal.config({ credentials: opts.falKey });
+
   const endpoint =
     model === "nano-banana-2-edit"
       ? "fal-ai/nano-banana-2/edit"
@@ -58,7 +59,6 @@ export async function generateImage(opts: {
     promptHead: opts.prompt.slice(0, 120),
   });
 
-  // Poll
   for (let i = 0; i < 120; i++) {
     await new Promise((r) => setTimeout(r, 1000));
     const status: any = await fal.queue.status(endpoint, { requestId: request_id, logs: false });
@@ -82,47 +82,34 @@ async function generateWithOpenAI(opts: {
   prompt: string;
   imageUrls?: string[];
   aspectRatio?: string;
+  openaiKey?: string;
 }): Promise<{ url: string; model: ImageModel; costCents: number }> {
-  // Minimal OpenAI gpt-image-1 path; full edit-with-reference flow is in BAD's storyboardGenerator.
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) throw new Error("OPENAI_API_KEY not set");
+  const apiKey = opts.openaiKey ?? process.env.OPENAI_API_KEY;
+  if (!apiKey) throw new Error("No OpenAI API key — add yours in Settings (top-nav ⚙).");
 
   const size = opts.aspectRatio === "9:16" ? "1024x1536" : "1024x1024";
-  const body = {
-    model: "gpt-image-1",
-    prompt: opts.prompt,
-    n: 1,
-    size,
-    quality: "auto",
-  };
+  const body = { model: "gpt-image-1", prompt: opts.prompt, n: 1, size, quality: "auto" };
   const r = await axios.post("https://api.openai.com/v1/images/generations", body, {
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     timeout: 60000,
   });
   const b64 = r.data?.data?.[0]?.b64_json;
   if (!b64) throw new Error("openai returned no image");
-  // Convert b64 to a data URL the caller can store via downloadAndStoreImage.
   const dataUrl = `data:image/png;base64,${b64}`;
   return { url: dataUrl, model: "gpt-image-1", costCents: IMAGE_MODEL_COST_CENTS["gpt-image-1"] };
 }
 
-/**
- * Download a fal.media (or data:) image, upload to our bucket, return public URL.
- */
+/** Download a fal.media (or data:) image, upload to our bucket, return public URL. */
 export async function downloadAndStoreImage(
   sourceUrl: string,
   storagePath: string,
 ): Promise<{ storagePath: string; publicUrl: string }> {
   let buffer: Buffer;
-
   if (sourceUrl.startsWith("data:")) {
     const b64 = sourceUrl.split(",")[1] ?? "";
     buffer = Buffer.from(b64, "base64");
   } else {
-    const resp = await axios.get<ArrayBuffer>(sourceUrl, {
-      responseType: "arraybuffer",
-      timeout: 60000,
-    });
+    const resp = await axios.get<ArrayBuffer>(sourceUrl, { responseType: "arraybuffer", timeout: 60000 });
     buffer = Buffer.from(resp.data);
   }
   return uploadToStorage(storagePath, buffer, "image/png");

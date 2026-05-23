@@ -5,8 +5,6 @@ import axios from "axios";
 import { logFalRequest } from "../utils/falLog.js";
 import { uploadToStorage } from "../utils/storage.js";
 
-fal.config({ credentials: process.env.FAL_KEY ?? "" });
-
 export type VideoModel =
   | "kling-3.0"
   | "kling-2.6-pro"
@@ -42,9 +40,11 @@ export async function submitVideo(opts: {
   prompt: string;
   duration?: number;
   model?: VideoModel;
+  falKey: string;
 }): Promise<{ requestId: string; model: VideoModel; endpoint: string }> {
   const model: VideoModel = opts.model ?? "veo-3.1-fast";
   const endpoint = VIDEO_MODEL_ENDPOINTS[model];
+  fal.config({ credentials: opts.falKey });
 
   const noTextPrompt =
     opts.prompt +
@@ -72,12 +72,14 @@ export async function submitVideo(opts: {
 export async function pollVideo(
   requestId: string,
   model: VideoModel,
+  falKey: string,
 ): Promise<
   | { status: "queued" | "processing" }
   | { status: "complete"; videoUrl: string }
   | { status: "error"; error: string }
 > {
   const endpoint = VIDEO_MODEL_ENDPOINTS[model];
+  fal.config({ credentials: falKey });
   try {
     const statusResp: any = await fal.queue.status(endpoint, { requestId, logs: false });
     if (statusResp.status === "COMPLETED") {

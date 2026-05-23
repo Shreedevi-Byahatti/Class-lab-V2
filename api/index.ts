@@ -5,6 +5,7 @@ import toolsRoutes from "./routes/tools.routes.js";
 import aiRoutes from "./routes/ai.routes.js";
 import stateRoutes from "./routes/state.routes.js";
 import libraryRoutes from "./routes/library.routes.js";
+import settingsRoutes from "./routes/settings.routes.js";
 
 const app = express();
 const PORT = Number(process.env.SERVER_PORT ?? 3001);
@@ -29,6 +30,7 @@ app.use("/api/tools", toolsRoutes);
 app.use("/api/ai", aiRoutes);
 app.use("/api/state", stateRoutes);
 app.use("/api/library", libraryRoutes);
+app.use("/api/settings", settingsRoutes);
 
 app.use((err: any, _req: any, res: any, _next: any) => {
   console.error("[server] error:", err);
