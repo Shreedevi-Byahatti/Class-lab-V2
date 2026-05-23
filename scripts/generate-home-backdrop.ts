@@ -9,32 +9,34 @@ const FAL_KEY = process.env.FAL_KEY;
 if (!FAL_KEY) { console.error("Set FAL_KEY env var first."); process.exit(1); }
 fal.config({ credentials: FAL_KEY });
 
-const PROMPT = `A wide cinematic Gen-Z hero illustration of a wild mad-scientist coding lab.
-Wide cluttered shelf running across the scene, packed with glowing equipment:
-bubbling chunky glass beakers and test tubes filled with neon liquids (hot pink #FF2D87,
-electric mauve #cba6f7, neon yellow #FFFC00, cyan #74c7ec, lime green #a6e3a1), a small
-Bunsen burner with a chunky 3D flame, a vintage CRT monitor showing colorful code on a
-purple screen, stacks of floppy disks, retro robots, a magnifying glass, a tiny rocket on
-a launchpad, glowing crystals, an old book with sparkling pages, sparkly potions, and rising
-puffs of pink and teal smoke. Tiny floating sparkle stars scattered throughout. Thick
-hand-drawn cartoon outlines on every object, chunky 3D claymorphic forms, glossy plastic
-finish, bold flat color blocks. Strong neon backlighting from the bottle interiors casting
-purple-pink glow across the dark navy cluttered counter top.
+const PROMPT = `A wide cinematic 16:9 Gen-Z hero illustration of a wild mad-scientist coding lab.
+BOTTOM HALF of the frame: a cluttered wooden lab counter running edge-to-edge, packed with
+glowing equipment — chunky 3D claymorphic bubbling beakers and test tubes filled with neon
+liquids (hot pink #FF2D87, electric mauve #cba6f7, neon yellow #FFFC00, cyan #74c7ec, lime
+green #a6e3a1), a small Bunsen burner with a flickering 3D flame, a vintage CRT monitor
+showing colorful code on a purple screen, stacks of floppy disks, two retro robots, a
+magnifying glass, a tiny rocket on a launchpad, glowing crystals, an old book with sparkling
+pages, sparkly potions, a cauldron, and rising puffs of pink and teal smoke.
 
-Cosmic dark background (#11111b crust to #1e1e2e base) with a soft radial vignette so the
-entire bottom 50% fades to deep dark navy — heavy dark space for UI overlay. Top half is
-where all the chaotic colorful equipment lives; bottom half is mostly negative space.
+TOP HALF of the frame: mostly empty, calm dark cosmic space (#11111b → #1e1e2e gradient)
+with very few subtle sparkle stars floating around. NO equipment, NO text, NO objects in
+the upper half — just dark sky so a UI title can sit there cleanly. The smoke + sparkles
+from the bottom can drift slightly into the lower portion of the top half.
 
-Mood: chaotic genius, playful Gen-Z energy, bold and cinematic, wild and curious.
+Thick hand-drawn cartoon outlines on every object, chunky 3D claymorphic forms, glossy
+plastic finish, bold flat color blocks. Strong neon backlighting from the bottle interiors
+casting purple-pink glow across the dark wooden counter.
+
+Mood: chaotic genius, playful Gen-Z energy, bold and cinematic.
 No text, no labels, no letters, no logos, no UI chrome.
-Cinematic 21:9 wide aspect ratio. Highly polished 3D rendering.`;
+Cinematic 16:9 widescreen, highly polished 3D rendering.`;
 
 const ENDPOINT = process.env.FAL_ENDPOINT ?? "fal-ai/nano-banana-pro";
 
 async function run() {
   console.log(`[gen] submitting to ${ENDPOINT}`);
   const { request_id } = await fal.queue.submit(ENDPOINT, {
-    input: { prompt: PROMPT, num_images: 1, output_format: "png", aspect_ratio: "21:9" },
+    input: { prompt: PROMPT, num_images: 1, output_format: "png", aspect_ratio: "16:9" },
   });
   console.log(`[gen] request_id: ${request_id}`);
   for (let i = 0; i < 120; i++) {
