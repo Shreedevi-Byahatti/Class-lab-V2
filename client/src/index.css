@@ -188,7 +188,7 @@
 
   /* Top-bar nav links */
   .nav-link {
-    @apply px-3 py-1.5 rounded-md text-sm font-medium transition-colors duration-150;
+    @apply px-3.5 py-1.5 rounded-full text-sm font-semibold transition-all duration-150;
     color: var(--ctp-subtext0);
   }
   .nav-link:hover {
@@ -196,9 +196,11 @@
     background-color: var(--ctp-surface0);
   }
   .nav-link-active {
-    color: var(--ctp-crust);
-    background-color: var(--ctp-mauve);
+    color: #11111b;
+    background: linear-gradient(135deg, var(--ctp-mauve) 0%, var(--snap-pink) 100%);
+    box-shadow: 0 0 0 1px rgba(255,45,135,0.3), 0 4px 14px rgba(255,45,135,0.25);
   }
+  .nav-link-active:hover { background: linear-gradient(135deg, var(--ctp-mauve) 0%, var(--snap-pink) 100%); }
 
   /* Chip */
   .chip {

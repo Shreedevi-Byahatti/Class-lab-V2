@@ -6,6 +6,7 @@ import { EditorTabs, EditorTab } from "@/components/workspace/EditorTabs";
 import { ConsolePanel, ConsoleEntry } from "@/components/workspace/ConsolePanel";
 import { LessonSidebar, LessonProject } from "@/components/workspace/LessonSidebar";
 import { FAB } from "@/components/workspace/FAB";
+import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
 import { GenerateImageModal } from "@/components/tools/GenerateImageModal";
 import { NewCodeFileModal } from "@/components/tools/NewCodeFileModal";
 import { UploadModal } from "@/components/tools/UploadModal";
@@ -227,6 +228,17 @@ export function ProjectWorkspacePage() {
   // Quick-action FAB modal state
   const [fabOpen, setFabOpen] = useState<"image" | "code" | "upload" | null>(null);
 
+  // First-time intro overlay — shown only if the student hasn't dismissed it
+  // before AND hasn't completed any tasks yet (so returning users skip it).
+  const [introOpen, setIntroOpen] = useState(() =>
+    typeof window !== "undefined" &&
+    !localStorage.getItem(`classlab-intro-seen:${projectId}`)
+  );
+  // If they've already done work, don't show intro
+  useEffect(() => {
+    if (project && project.completedTaskIds.length > 0) setIntroOpen(false);
+  }, [project]);
+
   if (!userId) return null;
   if (!lesson) return <div className="p-8 text-muted">Loading project…</div>;
 
@@ -268,6 +280,10 @@ export function ProjectWorkspacePage() {
       {fabOpen === "image"  && <GenerateImageModal projectId={projectId} onClose={() => setFabOpen(null)} />}
       {fabOpen === "code"   && <NewCodeFileModal   projectId={projectId} onClose={() => setFabOpen(null)} />}
       {fabOpen === "upload" && <UploadModal        projectId={projectId} onClose={() => setFabOpen(null)} />}
+
+      {introOpen && (
+        <ProjectIntroOverlay project={lesson} onClose={() => setIntroOpen(false)} />
+      )}
     </div>
   );
 }

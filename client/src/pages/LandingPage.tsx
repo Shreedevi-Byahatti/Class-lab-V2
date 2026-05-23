@@ -43,11 +43,24 @@ export function LandingPage() {
 
   return (
     <div
-      className="aurora-bg h-full overflow-y-auto"
+      className="h-full overflow-y-auto relative"
       style={{ backgroundColor: "var(--ctp-base)" }}
     >
-      <div className="aurora-blob" />
-      <div className="aurora-content max-w-6xl mx-auto px-10 py-10">
+      {/* AI-generated home backdrop (fal.ai nano-banana-pro). Top 40% of the
+          viewport. Fades into base color so UI below it stays readable. */}
+      <div
+        aria-hidden
+        className="absolute top-0 left-0 right-0 pointer-events-none"
+        style={{
+          height: "60vh",
+          backgroundImage: "url(/home-backdrop.png)",
+          backgroundSize: "cover",
+          backgroundPosition: "center top",
+          maskImage: "linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.85) 40%, rgba(0,0,0,0) 100%)",
+          WebkitMaskImage: "linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.85) 40%, rgba(0,0,0,0) 100%)",
+        }}
+      />
+      <div className="relative max-w-6xl mx-auto px-10 py-10">
         {/* Welcome banner */}
         <div
           className="rounded-lg p-6 mb-8 flex items-center justify-between gap-6"

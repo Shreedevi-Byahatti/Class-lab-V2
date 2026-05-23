@@ -8,6 +8,7 @@ import { NewCodeFileModal } from "./tools/NewCodeFileModal";
 import { UploadModal } from "./tools/UploadModal";
 import { SettingsModal } from "./settings/SettingsModal";
 import { ProfileWidget } from "./profile/ProfileWidget";
+import { LevelPill } from "./profile/LevelPill";
 import { useStore } from "@/store";
 
 type Tool = "image" | "video" | "design" | "code" | "upload" | "whiteboard" | "settings" | null;
@@ -22,18 +23,23 @@ export function TopNav() {
 
   return (
     <header
-      className="h-12 flex items-center px-3 gap-1 shrink-0"
+      className="h-14 flex items-center px-3 gap-1 shrink-0"
       style={{ backgroundColor: "var(--ctp-mantle)", borderBottom: "1px solid var(--ctp-crust)" }}
     >
-      {/* Brand */}
+      {/* Brand — AI-generated logo with subtle glow on hover */}
       <Link to="/" className="flex items-center gap-2 mr-2 pr-2 group">
-        <div
-          className="w-7 h-7 rounded-full flex items-center justify-center transition-all"
-          style={{ backgroundColor: "var(--ctp-mauve)" }}
+        <img
+          src="/logo.png"
+          alt="ClassLab"
+          className="w-9 h-9 rounded-lg transition-transform group-hover:scale-110 group-hover:rotate-[-4deg]"
+          style={{
+            filter: "drop-shadow(0 4px 12px rgba(203,166,247,0.4))",
+          }}
+        />
+        <span
+          className="hidden sm:inline font-extrabold text-[16px] tracking-tight hero-text"
+          style={{ letterSpacing: "-0.02em" }}
         >
-          <IconLogo />
-        </div>
-        <span className="font-bold text-[15px] tracking-tight" style={{ color: "var(--ctp-text)" }}>
           ClassLab
         </span>
       </Link>
@@ -62,6 +68,7 @@ export function TopNav() {
       <IconButton title="AI Chatbot" onClick={toggleChatbot}><IconChat /></IconButton>
       <IconButton title="Settings" onClick={() => setOpen("settings")}><IconGear /></IconButton>
       <div className="h-6 w-px mx-1" style={{ backgroundColor: "var(--ctp-crust)" }} />
+      <LevelPill />
       <ProfileWidget />
 
       {open === "image" && projectId && (
