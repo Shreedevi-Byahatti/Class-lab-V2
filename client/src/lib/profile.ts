@@ -34,6 +34,32 @@ export function avatarStyle(id: AvatarId): React.CSSProperties {
   };
 }
 
+// ── Sticker icon sprite (3x3 grid) ────────────────────────────────
+// Generated via fal.ai nano-banana-pro — Gen-Z claymorphic 3D icons.
+// Order: 0=code 1=image 2=video 3=design 4=info 5=ship 6=upload 7=chat 8=settings
+export type StickerSlot =
+  | "code" | "image" | "video"
+  | "design" | "info" | "ship"
+  | "upload" | "chat" | "settings";
+
+const STICKER_INDEX: Record<StickerSlot, number> = {
+  code: 0, image: 1, video: 2,
+  design: 3, info: 4, ship: 5,
+  upload: 6, chat: 7, settings: 8,
+};
+
+export function stickerStyle(slot: StickerSlot): React.CSSProperties {
+  const i = STICKER_INDEX[slot];
+  const col = i % 3;
+  const row = Math.floor(i / 3);
+  return {
+    backgroundImage: "url(/icons-sprite.png)",
+    backgroundSize: "300% 300%",
+    backgroundPosition: `${col * 50}% ${row * 50}%`,
+    backgroundRepeat: "no-repeat",
+  };
+}
+
 // ── Status (Discord-style presence) ───────────────────────────────
 export type Status = "online" | "idle" | "dnd" | "invisible";
 export const STATUS_META: Record<Status, { label: string; color: string }> = {

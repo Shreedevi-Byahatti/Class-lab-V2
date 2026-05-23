@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import projectIndex from "@/data/projects/index.json";
 import { useStore } from "@/store";
+import { stickerStyle } from "@/lib/profile";
 
 type ProjectListEntry = {
   id: string;
@@ -131,11 +132,13 @@ function ContinueHero({
       >
         <div className="p-6 flex items-center gap-6">
           <div
-            className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl shrink-0"
-            style={{ backgroundColor: "var(--ctp-base)" }}
-          >
-            🦸
-          </div>
+            className="w-16 h-16 rounded-2xl shrink-0"
+            style={{
+              ...stickerStyle("ship"),
+              backgroundColor: "var(--ctp-base)",
+              boxShadow: "0 8px 24px rgba(0,0,0,0.3)",
+            }}
+          />
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5 mb-1">
               <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: "var(--ctp-yellow)" }} />
@@ -229,11 +232,12 @@ function ProjectCard({ project, status }: { project: ProjectListEntry; status: "
     >
       <div className="flex items-start gap-3 mb-3">
         <div
-          className="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 transition-all group-hover:rounded-lg"
-          style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-mauve)" }}
-        >
-          🦸
-        </div>
+          className="w-12 h-12 rounded-2xl shrink-0 transition-all group-hover:rounded-lg"
+          style={{
+            ...stickerStyle(status === "done" ? "ship" : status === "in-progress" ? "code" : "image"),
+            backgroundColor: "var(--ctp-base)",
+          }}
+        />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: statusMeta.color }} />

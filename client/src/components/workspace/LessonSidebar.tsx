@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useStore } from "@/store";
+import { stickerStyle, StickerSlot } from "@/lib/profile";
 
 export type LessonTask = {
   id: string;
@@ -181,7 +182,7 @@ export function LessonSidebar({
   );
 }
 
-type TaskCategory = "code" | "image" | "video" | "design" | "info" | "ship";
+type TaskCategory = StickerSlot;
 
 function categoryOf(task: LessonTask): TaskCategory {
   if (task.starterCode) return "code";
@@ -193,29 +194,22 @@ function categoryOf(task: LessonTask): TaskCategory {
   return "info";
 }
 
-const CATEGORY_META: Record<TaskCategory, { color: string; emoji: string }> = {
-  code:   { color: "var(--ctp-mauve)",  emoji: "💻" },
-  image:  { color: "var(--ctp-pink)",   emoji: "🎨" },
-  video:  { color: "var(--ctp-peach)",  emoji: "🎬" },
-  design: { color: "var(--ctp-teal)",   emoji: "🖌️" },
-  ship:   { color: "var(--snap-yellow)", emoji: "🚀" },
-  info:   { color: "var(--ctp-blue)",   emoji: "📖" },
-};
-
+/**
+ * Renders one cell of the AI-generated icons-sprite.png. We use background-image
+ * + clip rather than separate PNGs so the whole sprite ships as a single asset.
+ */
 function CategoryIcon({ category, dimmed }: { category: TaskCategory; dimmed?: boolean }) {
-  const meta = CATEGORY_META[category];
   return (
     <span
-      className="w-6 h-6 rounded-md flex items-center justify-center shrink-0 text-[13px]"
+      className="w-7 h-7 rounded-md shrink-0"
       style={{
-        backgroundColor: dimmed ? "transparent" : `${meta.color}26`, // 26 ≈ 15% alpha
-        border: `1px solid ${dimmed ? "var(--ctp-surface0)" : meta.color + "60"}`,
-        opacity: dimmed ? 0.55 : 1,
+        ...stickerStyle(category),
+        opacity: dimmed ? 0.4 : 1,
+        filter: dimmed ? "grayscale(0.6)" : "none",
+        transition: "filter 0.2s ease, opacity 0.2s ease",
       }}
       title={category}
-    >
-      {meta.emoji}
-    </span>
+    />
   );
 }
 

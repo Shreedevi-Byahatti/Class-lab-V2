@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiListStates, ProjectStateRow } from "@/lib/api";
+import { stickerStyle } from "@/lib/profile";
 
 export function PortfolioPage() {
   const [rows, setRows] = useState<ProjectStateRow[]>([]);
@@ -78,11 +79,12 @@ function Row({ row }: { row: ProjectStateRow }) {
     >
       <div className="flex items-start gap-3">
         <div
-          className="w-10 h-10 rounded-lg flex items-center justify-center text-xl shrink-0"
-          style={{ backgroundColor: "var(--ctp-base)", color: "var(--ctp-mauve)" }}
-        >
-          🏆
-        </div>
+          className="w-10 h-10 rounded-lg shrink-0"
+          style={{
+            ...stickerStyle(isDone ? "ship" : "code"),
+            backgroundColor: "var(--ctp-base)",
+          }}
+        />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 mb-0.5">
             <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: statusMeta.color }} />
