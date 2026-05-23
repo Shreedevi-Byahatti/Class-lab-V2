@@ -82,7 +82,7 @@ export function LandingPage() {
         <div
           className="rounded-lg p-6 mb-8 flex items-center justify-between gap-6"
           style={{
-            backgroundColor: "rgba(24,24,37,0.7)",
+            backgroundColor: "rgba(17,17,27,0.85)",
             backdropFilter: "blur(12px)",
             WebkitBackdropFilter: "blur(12px)",
             border: "1px solid var(--ctp-surface0)",
@@ -154,8 +154,12 @@ function ContinueHero({
         to={`/projects/${project.id}`}
         className="block rounded-2xl overflow-hidden press-bounce transition-all"
         style={{
+          // Solid dark base FIRST so text is readable over the video, then the
+          // colorful gradient on top for the Gen-Z vibe.
           background:
-            "linear-gradient(135deg, rgba(203,166,247,0.18) 0%, rgba(255,45,135,0.15) 60%, rgba(255,252,0,0.10) 100%)",
+            "linear-gradient(135deg, rgba(203,166,247,0.18) 0%, rgba(255,45,135,0.15) 60%, rgba(255,252,0,0.10) 100%), rgba(17,17,27,0.85)",
+          backdropFilter: "blur(12px)",
+          WebkitBackdropFilter: "blur(12px)",
           border: "1px solid var(--ctp-surface0)",
           boxShadow: "0 8px 32px rgba(0,0,0,0.35)",
         }}

@@ -5,12 +5,14 @@ import { useStore } from "@/store";
 
 const ALLOWED_DOMAIN = "@brightchamps.com";
 
-// Dev-only auth bypass — set `localStorage.classlab_dev_bypass = "1"` in browser
-// console. No effect in production (import.meta.env.DEV is false).
+// Dev-only auth bypass — always on when running `pnpm dev` (import.meta.env.DEV
+// is true). Production builds ship with import.meta.env.DEV = false so this is
+// inert there. To force the real login flow in dev, set
+// localStorage.classlab_dev_bypass_off = "1" in the browser console.
 const DEV_BYPASS =
   typeof window !== "undefined" &&
   import.meta.env.DEV &&
-  window.localStorage.getItem("classlab_dev_bypass") === "1";
+  window.localStorage.getItem("classlab_dev_bypass_off") !== "1";
 
 export function AuthGate({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(DEV_BYPASS);

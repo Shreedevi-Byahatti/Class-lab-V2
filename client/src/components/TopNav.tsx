@@ -121,16 +121,46 @@ function ToolButton({
   onClick: () => void;
   disabled?: boolean;
 }) {
+  const [hover, setHover] = useState(false);
   return (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      className={`btn-tool ${disabled ? "opacity-40 cursor-not-allowed" : ""}`}
-      title={disabled ? "Open a project first" : label}
-    >
-      <span className="w-[18px] h-[18px] flex items-center justify-center">{icon}</span>
-      <span className="text-[13px]">{label}</span>
-    </button>
+    <div className="relative" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+      <button
+        onClick={onClick}
+        disabled={disabled}
+        className={`btn-tool ${disabled ? "opacity-40 cursor-not-allowed" : ""}`}
+      >
+        <span className="w-[18px] h-[18px] flex items-center justify-center">{icon}</span>
+        <span className="text-[13px]">{label}</span>
+      </button>
+      {hover && disabled && (
+        <div
+          role="tooltip"
+          className="absolute left-1/2 -translate-x-1/2 top-full mt-2 z-50 pointer-events-none animate-fab-pop whitespace-nowrap"
+        >
+          <div
+            className="px-3 py-2 rounded-lg text-[12px] font-semibold flex items-center gap-2"
+            style={{
+              background: "linear-gradient(135deg, var(--ctp-mantle), var(--ctp-base))",
+              color: "var(--ctp-text)",
+              border: "1px solid var(--ctp-mauve)",
+              boxShadow: "0 8px 24px rgba(0,0,0,0.4), 0 0 24px rgba(203,166,247,0.25)",
+            }}
+          >
+            <span className="text-base">🔒</span>
+            <span>
+              Kick off a project to unlock{" "}
+              <span className="font-extrabold" style={{ color: "var(--snap-yellow)" }}>{label}</span>{" "}
+              in your lab.
+            </span>
+          </div>
+          {/* arrow */}
+          <div
+            className="absolute left-1/2 -translate-x-1/2 -top-1 w-2 h-2 rotate-45"
+            style={{ background: "var(--ctp-mantle)", borderTop: "1px solid var(--ctp-mauve)", borderLeft: "1px solid var(--ctp-mauve)" }}
+          />
+        </div>
+      )}
+    </div>
   );
 }
 
