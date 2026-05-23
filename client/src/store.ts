@@ -399,30 +399,43 @@ export const useStore = create<StoreState>()(
         }),
 
       loadProject: async (projectId) => {
+        // Always ensure local row exists first so persisted state survives.
+        get().ensureProject(projectId);
         try {
           const { projectState } = await apiGetState(projectId);
-          if (projectState?.state) {
-            set((s) => ({
-              projects: {
-                ...s.projects,
-                [projectId]: {
+          if (!projectState?.state) return;
+          // Merge server state in — but local wins for anything that has
+          // already been edited (so we don't lose unsaved local progress).
+          set((s) => {
+            const local = s.projects[projectId];
+            const serverState = projectState.state as Partial<ProjectStateLocal>;
+            // If local has more completed tasks OR a more recent timing
+            // entry, treat local as fresher and keep it.
+            const localTaskCount = local?.completedTaskIds.length ?? 0;
+            const serverTaskCount = serverState.completedTaskIds?.length ?? 0;
+            const localHasMoreWork = localTaskCount > serverTaskCount;
+            const merged: ProjectStateLocal = localHasMoreWork
+              ? { ...local }
+              : {
                   ...newProject(projectId),
-                  ...(projectState.state as Partial<ProjectStateLocal>),
+                  ...serverState,
+                  // Merge codeBuffers: keep any local edit if present
+                  codeBuffers: {
+                    ...(serverState.codeBuffers ?? {}),
+                    ...(local?.codeBuffers ?? {}),
+                  },
                   projectId,
                   totalCostCents: projectState.total_cost_cents,
                   startedAt: new Date(projectState.started_at).getTime(),
                   completedAt: projectState.completed_at
                     ? new Date(projectState.completed_at).getTime()
                     : null,
-                },
-              },
-            }));
-          } else {
-            get().ensureProject(projectId);
-          }
+                };
+            return { projects: { ...s.projects, [projectId]: merged } };
+          });
         } catch (e) {
-          console.error("[store] loadProject failed:", e);
-          get().ensureProject(projectId);
+          // Network/auth failure — local persisted state is already in place.
+          console.warn("[store] loadProject network failed, using local:", e);
         }
       },
 
@@ -455,15 +468,37 @@ export const useStore = create<StoreState>()(
 
 // Debounce server saves on local state changes.
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
+const dirtyProjects = new Set<string>();
 useStore.subscribe((s, prev) => {
   if (s.projects === prev.projects) return;
-  if (saveTimer) clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    // Save whichever project changed most recently — naive: save all that exist
-    for (const projectId of Object.keys(s.projects)) {
-      if (s.projects[projectId] !== prev.projects?.[projectId]) {
-        s.saveProject(projectId).catch(() => {});
-      }
+  for (const projectId of Object.keys(s.projects)) {
+    if (s.projects[projectId] !== prev.projects?.[projectId]) {
+      dirtyProjects.add(projectId);
     }
-  }, 500);
+  }
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(flushPendingSaves, 500);
 });
+
+function flushPendingSaves() {
+  const s = useStore.getState();
+  for (const projectId of Array.from(dirtyProjects)) {
+    s.saveProject(projectId).catch(() => {});
+    dirtyProjects.delete(projectId);
+  }
+}
+
+// Flush any pending saves before the tab closes — best-effort.
+if (typeof window !== "undefined") {
+  window.addEventListener("beforeunload", () => {
+    if (saveTimer) clearTimeout(saveTimer);
+    flushPendingSaves();
+  });
+  // Also flush on tab hide (mobile / switch tab)
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      if (saveTimer) clearTimeout(saveTimer);
+      flushPendingSaves();
+    }
+  });
+}

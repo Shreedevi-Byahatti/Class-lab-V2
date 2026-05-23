@@ -181,6 +181,44 @@ export function LessonSidebar({
   );
 }
 
+type TaskCategory = "code" | "image" | "video" | "design" | "info" | "ship";
+
+function categoryOf(task: LessonTask): TaskCategory {
+  if (task.starterCode) return "code";
+  const t = task.title.toLowerCase();
+  if (t.includes("image") || t.includes("portrait") || t.includes("cover") || t.includes("hero")) return "image";
+  if (t.includes("video") || t.includes("strip") || t.includes("scene")) return "video";
+  if (t.includes("design") || t.includes("paint") || t.includes("draw")) return "design";
+  if (t.includes("open") || t.includes("portfolio") || t.includes("ship") || t.includes("publish")) return "ship";
+  return "info";
+}
+
+const CATEGORY_META: Record<TaskCategory, { color: string; emoji: string }> = {
+  code:   { color: "var(--ctp-mauve)",  emoji: "💻" },
+  image:  { color: "var(--ctp-pink)",   emoji: "🎨" },
+  video:  { color: "var(--ctp-peach)",  emoji: "🎬" },
+  design: { color: "var(--ctp-teal)",   emoji: "🖌️" },
+  ship:   { color: "var(--snap-yellow)", emoji: "🚀" },
+  info:   { color: "var(--ctp-blue)",   emoji: "📖" },
+};
+
+function CategoryIcon({ category, dimmed }: { category: TaskCategory; dimmed?: boolean }) {
+  const meta = CATEGORY_META[category];
+  return (
+    <span
+      className="w-6 h-6 rounded-md flex items-center justify-center shrink-0 text-[13px]"
+      style={{
+        backgroundColor: dimmed ? "transparent" : `${meta.color}26`, // 26 ≈ 15% alpha
+        border: `1px solid ${dimmed ? "var(--ctp-surface0)" : meta.color + "60"}`,
+        opacity: dimmed ? 0.55 : 1,
+      }}
+      title={category}
+    >
+      {meta.emoji}
+    </span>
+  );
+}
+
 function TaskRow({
   task,
   isDone,
@@ -194,6 +232,7 @@ function TaskRow({
   timing?: { startedAt: number; completedAt: number | null; elapsedMs: number };
   onClick: () => void;
 }) {
+  const category = categoryOf(task);
   const bg = isCurrent ? "var(--ctp-surface1)" : "transparent";
   const fg = isCurrent ? "var(--ctp-text)" : isDone ? "var(--ctp-subtext0)" : "var(--ctp-subtext0)";
   return (
@@ -214,7 +253,7 @@ function TaskRow({
         }
       }}
     >
-      <StatusDot isDone={isDone} isCurrent={isCurrent} />
+      <CategoryIcon category={category} dimmed={isDone} />
       <div className="flex-1 min-w-0">
         <div className={`text-[13px] truncate ${isDone ? "line-through" : ""} ${isCurrent ? "font-semibold" : "font-medium"}`}>
           {task.title}
@@ -223,6 +262,7 @@ function TaskRow({
           <TaskTimer estimatedMin={task.estimatedMinutes} timing={timing} isCurrent={isCurrent} isDone={isDone} />
         </div>
       </div>
+      <StatusDot isDone={isDone} isCurrent={isCurrent} />
     </button>
   );
 }

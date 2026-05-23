@@ -359,3 +359,54 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   50%      { box-shadow: 0 0 0 12px rgba(255,45,135,0), 0 0 80px 8px rgba(255,252,0,0.0); }
 }
 .celebration-glow { animation: celebration-glow 1.8s ease-out infinite; }
+
+/* Animated aurora backdrop (Linear/Stripe-style) — 3 drifting blurred blobs.
+   Use on a position:relative container with overflow:hidden. */
+@keyframes aurora-drift-1 {
+  0%, 100% { transform: translate(0, 0)        scale(1);   }
+  33%      { transform: translate(8vw, -4vh)   scale(1.15); }
+  66%      { transform: translate(-6vw, 5vh)   scale(0.9); }
+}
+@keyframes aurora-drift-2 {
+  0%, 100% { transform: translate(0, 0)        scale(1);   }
+  50%      { transform: translate(-10vw, 6vh)  scale(1.2); }
+}
+@keyframes aurora-drift-3 {
+  0%, 100% { transform: translate(0, 0)        scale(1);   }
+  40%      { transform: translate(7vw, 7vh)    scale(0.85); }
+  80%      { transform: translate(-5vw, -6vh)  scale(1.1); }
+}
+
+.aurora-bg { position: relative; overflow: hidden; isolation: isolate; }
+.aurora-bg::before,
+.aurora-bg::after,
+.aurora-bg > .aurora-blob {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 0;
+}
+.aurora-bg::before {
+  width: 36vw; height: 36vw;
+  top: -8vh; left: -6vw;
+  background: var(--ctp-mauve);
+  animation: aurora-drift-1 22s ease-in-out infinite;
+}
+.aurora-bg::after {
+  width: 32vw; height: 32vw;
+  bottom: -10vh; right: -6vw;
+  background: var(--snap-pink);
+  opacity: 0.35;
+  animation: aurora-drift-2 28s ease-in-out infinite;
+}
+.aurora-bg > .aurora-blob {
+  width: 28vw; height: 28vw;
+  top: 35%; left: 45%;
+  background: var(--ctp-blue);
+  opacity: 0.3;
+  animation: aurora-drift-3 26s ease-in-out infinite;
+}
+.aurora-bg > .aurora-content { position: relative; z-index: 1; }
