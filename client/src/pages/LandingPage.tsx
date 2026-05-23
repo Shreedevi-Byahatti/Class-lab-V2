@@ -47,23 +47,27 @@ export function LandingPage() {
       className="h-full overflow-y-auto relative"
       style={{ backgroundColor: "var(--ctp-base)" }}
     >
-      {/* AI hero backdrop — the packed wild-lab image, pushed to the BOTTOM of
-          the visible area so the welcome banner + Continue hero card sit on
-          clean dark space above it, with the beakers + lab equipment glowing
-          underneath. Soft fade-in at the top so it doesn't hard-cut against
-          the welcome banner. */}
-      <img
-        src="/home-backdrop.png"
-        alt=""
+      {/* AI hero backdrop — looping wild-lab video pinned to the BOTTOM of the
+          page so the lab equipment is in the lower band. PNG poster shows
+          instantly while the MP4 loads, and also if the browser refuses
+          autoplay. Top-fade mask so it doesn't hard-cut against the welcome
+          banner sitting above. */}
+      <video
+        autoPlay
+        muted
+        loop
+        playsInline
+        poster="/home-backdrop.png"
+        preload="auto"
         aria-hidden
         className="absolute inset-x-0 bottom-0 w-full pointer-events-none"
         style={{
-          // Render at natural aspect; image's lab-at-top will sit at the
-          // upper edge of this band, dark counter at the very bottom of the page.
           maskImage: "linear-gradient(180deg, transparent 0%, black 18%, black 100%)",
           WebkitMaskImage: "linear-gradient(180deg, transparent 0%, black 18%, black 100%)",
         }}
-      />
+      >
+        <source src="/home-backdrop.mp4" type="video/mp4" />
+      </video>
 
       {/* SVG lab ornaments — extra motion accents up top where the page is
           otherwise empty. They keep the upper area feeling alive. */}
