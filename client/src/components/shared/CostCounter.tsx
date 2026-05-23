@@ -5,7 +5,7 @@ export function CostCounter() {
   return (
     <span
       className="px-2 py-1 rounded text-[11px] font-mono font-medium"
-      style={{ backgroundColor: "#1E1F22", color: "#B5BAC1" }}
+      style={{ backgroundColor: "var(--ctp-base)", color: "var(--ctp-subtext0)" }}
       title="Session cost so far"
     >
       ${(c / 100).toFixed(2)}

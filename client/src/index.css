@@ -3,15 +3,15 @@
 @tailwind utilities;
 
 /* ═══════════════════════════════════════════════════════════════════
-   ClassLab — Discord-inspired UI
-   Mirrors discord.com / discord.com/channels/@me look & feel:
-   - Blurple (#5865F2) primary
-   - Dark greys (#1E1F22 / #2B2D31 / #313338) layered surfaces
-   - gg sans typography (with system fallback)
-   - 4px radius, subtle borders, no glassmorphism
+   ClassLab — Catppuccin Mocha theme (https://github.com/catppuccin/discord)
+   - Surfaces: base #1e1e2e, mantle #181825, crust #11111b, surface0 #313244
+   - Accent: mauve #cba6f7 (primary), blue #89b4fa (links), lavender #b4befe
+   - Text: text #cdd6f4, subtext0 #a6adc8, subtext1 #bac2de
+   - gg sans typography (Discord font, system fallback)
+   - 6px radius, subtle borders
    ═══════════════════════════════════════════════════════════════════ */
 
-/* gg sans — Discord's custom font, served via their CDN */
+/* gg sans — Discord's custom font */
 @font-face {
   font-family: "gg sans";
   font-style: normal;
@@ -41,12 +41,35 @@
   src: url("https://discord.com/assets/4b09fef0f4a6a3a4e3e7.woff2") format("woff2");
 }
 
+:root {
+  /* Catppuccin Mocha tokens — usable anywhere via var() */
+  --ctp-base:     #1e1e2e;
+  --ctp-mantle:   #181825;
+  --ctp-crust:    #11111b;
+  --ctp-surface0: #313244;
+  --ctp-surface1: #45475a;
+  --ctp-surface2: #585b70;
+  --ctp-overlay0: #6c7086;
+  --ctp-overlay1: #7f849c;
+  --ctp-overlay2: #9399b2;
+  --ctp-subtext0: #a6adc8;
+  --ctp-subtext1: #bac2de;
+  --ctp-text:     #cdd6f4;
+  --ctp-mauve:    #cba6f7;
+  --ctp-blue:     #89b4fa;
+  --ctp-lavender: #b4befe;
+  --ctp-green:    #a6e3a1;
+  --ctp-yellow:   #f9e2af;
+  --ctp-red:      #f38ba8;
+  --ctp-peach:    #fab387;
+}
+
 @layer base {
   html { color-scheme: dark; }
   html, body, #root { height: 100%; }
   body {
-    background-color: #1E1F22;
-    color: #F2F3F5;
+    background-color: var(--ctp-base);
+    color: var(--ctp-text);
     font-family: "gg sans", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
     margin: 0;
     -webkit-font-smoothing: antialiased;
@@ -56,91 +79,96 @@
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb {
-    background: #1A1B1E;
+    background: var(--ctp-surface0);
     border-radius: 4px;
   }
-  ::-webkit-scrollbar-thumb:hover { background: #16171A; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ctp-surface1); }
 
   *:focus-visible {
     outline: none !important;
-    box-shadow: 0 0 0 2px rgba(88, 101, 242, 0.4) !important;
+    box-shadow: 0 0 0 2px rgba(203, 166, 247, 0.5) !important; /* mauve */
   }
 
-  ::selection { background: rgba(88, 101, 242, 0.4); color: #F2F3F5; }
+  ::selection { background: rgba(203, 166, 247, 0.4); color: var(--ctp-text); }
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   COMPONENT LAYER — Discord surfaces + controls
+   COMPONENT LAYER — Catppuccin surfaces + controls
    ═══════════════════════════════════════════════════════════════════ */
 
 @layer components {
   /* Buttons */
   .btn {
-    @apply inline-flex items-center justify-center px-4 py-2 rounded text-sm font-medium transition-colors duration-150;
+    @apply inline-flex items-center justify-center px-4 py-2 rounded-md text-sm font-medium transition-colors duration-150;
     min-height: 32px;
   }
   .btn-primary {
-    @apply btn text-white;
-    background-color: #5865F2;
+    @apply btn;
+    background-color: var(--ctp-mauve);
+    color: var(--ctp-crust);
   }
-  .btn-primary:hover:not(:disabled) { background-color: #4752C4; }
-  .btn-primary:active:not(:disabled) { background-color: #3C45A5; }
+  .btn-primary:hover:not(:disabled) { background-color: var(--ctp-lavender); }
+  .btn-primary:active:not(:disabled) { background-color: #b39ddb; }
   .btn-primary:disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }
 
   .btn-ghost {
-    @apply px-3 py-2 rounded text-sm font-medium transition-colors duration-150;
-    color: #B5BAC1;
+    @apply px-3 py-2 rounded-md text-sm font-medium transition-colors duration-150;
+    color: var(--ctp-subtext0);
   }
-  .btn-ghost:hover { color: #F2F3F5; background-color: rgba(255, 255, 255, 0.06); }
+  .btn-ghost:hover {
+    color: var(--ctp-text);
+    background-color: var(--ctp-surface0);
+  }
 
   .btn-tool {
-    @apply px-3 py-2 rounded text-sm font-medium transition-colors duration-150 inline-flex items-center gap-1.5;
-    color: #B5BAC1;
+    @apply px-3 py-2 rounded-md text-sm font-medium transition-colors duration-150 inline-flex items-center gap-1.5;
+    color: var(--ctp-subtext0);
   }
   .btn-tool:hover:not(:disabled) {
-    color: #F2F3F5;
-    background-color: rgba(255, 255, 255, 0.06);
+    color: var(--ctp-text);
+    background-color: var(--ctp-surface0);
   }
 
   .btn-danger {
     @apply btn text-white;
-    background-color: #DA373C;
+    background-color: var(--ctp-red);
+    color: var(--ctp-crust);
   }
-  .btn-danger:hover:not(:disabled) { background-color: #A12828; }
+  .btn-danger:hover:not(:disabled) { background-color: var(--ctp-maroon, #eba0ac); }
 
   /* Inputs */
   .input {
-    @apply w-full px-3 py-2 rounded text-sm transition-colors duration-150;
-    background-color: #1E1F22;
-    border: 1px solid #1E1F22;
-    color: #DBDEE1;
+    @apply w-full px-3 py-2 rounded-md text-sm transition-colors duration-150;
+    background-color: var(--ctp-crust);
+    border: 1px solid var(--ctp-surface0);
+    color: var(--ctp-text);
   }
-  .input::placeholder { color: #80848E; }
+  .input::placeholder { color: var(--ctp-overlay0); }
   .input:focus {
     outline: none;
-    border-color: #5865F2;
+    border-color: var(--ctp-mauve);
   }
 
   /* Surfaces */
   .panel {
-    background-color: #2B2D31;
-    border: 1px solid #1E1F22;
+    background-color: var(--ctp-mantle);
+    border: 1px solid var(--ctp-surface0);
     border-radius: 0.5rem;
   }
 
   .card {
-    background-color: #2B2D31;
-    border: 1px solid transparent;
+    background-color: var(--ctp-mantle);
+    border: 1px solid var(--ctp-surface0);
     border-radius: 0.5rem;
     padding: 1rem;
     transition: background-color 0.15s ease, border-color 0.15s ease;
   }
   .card:hover {
-    background-color: #313338;
-    border-color: #3F4147;
+    background-color: var(--ctp-surface0);
+    border-color: var(--ctp-surface1);
   }
 
   /* Label */
@@ -150,47 +178,50 @@
     text-transform: uppercase;
     letter-spacing: 0.05em;
     font-weight: 700;
-    color: #B5BAC1;
+    color: var(--ctp-subtext0);
   }
 
   /* Top-bar nav links */
   .nav-link {
-    @apply px-3 py-1.5 rounded text-sm font-medium transition-colors duration-150;
-    color: #B5BAC1;
+    @apply px-3 py-1.5 rounded-md text-sm font-medium transition-colors duration-150;
+    color: var(--ctp-subtext0);
   }
-  .nav-link:hover { color: #F2F3F5; background-color: rgba(255, 255, 255, 0.06); }
+  .nav-link:hover {
+    color: var(--ctp-text);
+    background-color: var(--ctp-surface0);
+  }
   .nav-link-active {
-    color: #FFFFFF;
-    background-color: rgba(255, 255, 255, 0.08);
+    color: var(--ctp-crust);
+    background-color: var(--ctp-mauve);
   }
 
   /* Chip */
   .chip {
-    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium transition-colors;
-    background-color: #383A40;
-    color: #DBDEE1;
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors;
+    background-color: var(--ctp-surface0);
+    color: var(--ctp-text);
   }
-  .chip:hover { background-color: #404249; }
+  .chip:hover { background-color: var(--ctp-surface1); }
   .chip-active {
-    background-color: #5865F2;
-    color: #FFFFFF;
+    background-color: var(--ctp-mauve);
+    color: var(--ctp-crust);
   }
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   NATIVE form controls — Discord dark treatment
+   NATIVE form controls — Catppuccin dark treatment
    ═══════════════════════════════════════════════════════════════════ */
 
 select {
-  background-color: #1E1F22 !important;
-  color: #DBDEE1 !important;
-  border: 1px solid #1E1F22 !important;
-  border-radius: 0.25rem !important;
+  background-color: var(--ctp-crust) !important;
+  color: var(--ctp-text) !important;
+  border: 1px solid var(--ctp-surface0) !important;
+  border-radius: 0.375rem !important;
   padding: 0.5rem 2.5rem 0.5rem 0.75rem !important;
   font-size: 0.875rem !important;
   cursor: pointer;
   transition: border-color 0.15s ease;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%23B5BAC1' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E") !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%23cba6f7' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E") !important;
   background-position: right 0.5rem center !important;
   background-repeat: no-repeat !important;
   background-size: 1.25rem !important;
@@ -198,42 +229,42 @@ select {
   -moz-appearance: none !important;
   appearance: none !important;
 }
-select:focus { outline: none !important; border-color: #5865F2 !important; }
-select option { background: #2B2D31; color: #DBDEE1; padding: 0.5rem; }
+select:focus { outline: none !important; border-color: var(--ctp-mauve) !important; }
+select option { background: var(--ctp-mantle); color: var(--ctp-text); padding: 0.5rem; }
 
 input[type="text"], input[type="url"], input[type="email"],
 input[type="number"], input[type="search"], input[type="password"],
 input:not([type]) {
-  background-color: #1E1F22 !important;
-  color: #DBDEE1 !important;
-  border-color: #1E1F22 !important;
+  background-color: var(--ctp-crust) !important;
+  color: var(--ctp-text) !important;
+  border-color: var(--ctp-surface0) !important;
 }
 input[type="text"]:focus, input[type="url"]:focus, input[type="email"]:focus,
 input[type="number"]:focus, input[type="search"]:focus, input[type="password"]:focus,
 input:not([type]):focus {
   outline: none !important;
-  border-color: #5865F2 !important;
+  border-color: var(--ctp-mauve) !important;
   box-shadow: none !important;
 }
 
-input::placeholder, textarea::placeholder { color: #80848E !important; }
+input::placeholder, textarea::placeholder { color: var(--ctp-overlay0) !important; }
 
 textarea {
-  background-color: #1E1F22 !important;
-  color: #DBDEE1 !important;
-  border-color: #1E1F22 !important;
+  background-color: var(--ctp-crust) !important;
+  color: var(--ctp-text) !important;
+  border-color: var(--ctp-surface0) !important;
 }
 textarea:focus {
   outline: none !important;
-  border-color: #5865F2 !important;
+  border-color: var(--ctp-mauve) !important;
 }
 
 input[type="checkbox"], input[type="radio"] {
-  accent-color: #5865F2;
+  accent-color: var(--ctp-mauve);
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   ANIMATIONS — Discord uses snappy, short transitions
+   ANIMATIONS
    ═══════════════════════════════════════════════════════════════════ */
 
 @keyframes scale-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
@@ -244,8 +275,8 @@ input[type="checkbox"], input[type="radio"] {
 .animate-fade-in  { animation: fade-in 0.15s ease both; }
 .animate-slide-up { animation: slide-up 0.25s cubic-bezier(0.4, 0, 0.2, 1) both; }
 
-a:not([class]) { color: #5865F2; }
-a:not([class]):hover { text-decoration: underline; }
+a:not([class]) { color: var(--ctp-blue); }
+a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #74c7ec); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

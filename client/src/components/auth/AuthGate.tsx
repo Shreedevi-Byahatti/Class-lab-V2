@@ -52,8 +52,8 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
 
   if (!ready) {
     return (
-      <div className="h-full grid place-items-center" style={{ backgroundColor: "#1E1F22" }}>
-        <div className="text-sm animate-pulse" style={{ color: "#B5BAC1" }}>Loading ClassLab…</div>
+      <div className="h-full grid place-items-center" style={{ backgroundColor: "var(--ctp-base)" }}>
+        <div className="text-sm animate-pulse" style={{ color: "var(--ctp-subtext0)" }}>Loading ClassLab…</div>
       </div>
     );
   }
@@ -92,48 +92,68 @@ function LoginScreen() {
 
   return (
     <div
-      className="h-full flex items-center justify-center px-4"
-      style={{
-        backgroundColor: "#1E1F22",
-        backgroundImage:
-          "radial-gradient(ellipse at top, rgba(88,101,242,0.15), transparent 60%)",
-      }}
+      className="h-full flex items-center justify-center px-4 relative overflow-hidden"
+      style={{ backgroundColor: "var(--ctp-base)" }}
     >
+      {/* AI-generated backdrop (fal.ai nano-banana-pro, Catppuccin palette) */}
       <div
-        className="w-full max-w-[480px] rounded-md p-8 animate-slide-up"
+        aria-hidden
+        className="absolute inset-0 pointer-events-none"
         style={{
-          backgroundColor: "#313338",
-          boxShadow: "0 8px 16px rgba(0,0,0,0.24)",
+          backgroundImage: "url(/login-backdrop.png)",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          opacity: 0.85,
+        }}
+      />
+      {/* Vignette to ground the centered card */}
+      <div
+        aria-hidden
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(ellipse at center, transparent 0%, rgba(17,17,27,0.55) 55%, rgba(17,17,27,0.85) 100%)",
+        }}
+      />
+
+      <div
+        className="relative w-full max-w-[480px] rounded-md p-8 animate-slide-up"
+        style={{
+          backgroundColor: "rgba(24,24,37,0.85)",
+          backdropFilter: "blur(12px)",
+          WebkitBackdropFilter: "blur(12px)",
+          border: "1px solid rgba(203,166,247,0.15)",
+          boxShadow: "0 16px 48px rgba(17,17,27,0.6)",
         }}
       >
         <div className="text-center mb-6">
           <div
             className="mx-auto w-12 h-12 rounded-full flex items-center justify-center mb-4"
-            style={{ backgroundColor: "#5865F2" }}
+            style={{ backgroundColor: "var(--ctp-mauve)" }}
           >
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
               <path d="M9 2h6v6l4 4v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8l4-4V2z" />
               <path d="M10 6h4" />
             </svg>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight" style={{ color: "#F2F3F5" }}>
+          <h1 className="text-2xl font-bold tracking-tight" style={{ color: "var(--ctp-text)" }}>
             {sent ? "Check your email" : "Welcome back!"}
           </h1>
-          <p className="text-sm mt-1" style={{ color: "#B5BAC1" }}>
+          <p className="text-sm mt-1" style={{ color: "var(--ctp-subtext0)" }}>
             {sent ? "We sent you a magic link." : "We're so excited to see you again!"}
           </p>
         </div>
 
         {sent ? (
           <div className="text-center space-y-4">
-            <p className="text-sm" style={{ color: "#B5BAC1" }}>
+            <p className="text-sm" style={{ color: "var(--ctp-subtext0)" }}>
               We sent a magic link to{" "}
-              <strong style={{ color: "#F2F3F5" }}>{email}</strong>. Click the link to sign in.
+              <strong style={{ color: "var(--ctp-text)" }}>{email}</strong>. Click the link to sign in.
             </p>
             <button
               onClick={() => { setSent(false); setEmail(""); }}
               className="text-sm font-medium hover:underline"
-              style={{ color: "#00A8FC" }}
+              style={{ color: "var(--ctp-blue)" }}
             >
               Use a different email
             </button>
@@ -144,9 +164,9 @@ function LoginScreen() {
               <label
                 htmlFor="auth-email"
                 className="block text-[12px] font-bold uppercase tracking-wider mb-2"
-                style={{ color: "#B5BAC1" }}
+                style={{ color: "var(--ctp-subtext0)" }}
               >
-                Email <span style={{ color: "#F23F43" }}>*</span>
+                Email <span style={{ color: "var(--ctp-red)" }}>*</span>
               </label>
               <input
                 id="auth-email"
@@ -160,7 +180,7 @@ function LoginScreen() {
               />
             </div>
             {error && (
-              <div className="text-sm" style={{ color: "#F23F43" }}>{error}</div>
+              <div className="text-sm" style={{ color: "var(--ctp-red)" }}>{error}</div>
             )}
             <button
               type="submit"
@@ -169,8 +189,8 @@ function LoginScreen() {
             >
               {loading ? "Sending…" : "Log In"}
             </button>
-            <p className="text-xs" style={{ color: "#80848E" }}>
-              Only <span className="font-mono" style={{ color: "#B5BAC1" }}>{ALLOWED_DOMAIN}</span> accounts can sign in.
+            <p className="text-xs" style={{ color: "var(--ctp-overlay0)" }}>
+              Only <span className="font-mono" style={{ color: "var(--ctp-subtext0)" }}>{ALLOWED_DOMAIN}</span> accounts can sign in.
             </p>
           </form>
         )}

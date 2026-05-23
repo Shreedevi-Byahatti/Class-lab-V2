@@ -1,58 +1,58 @@
 import type { Config } from "tailwindcss";
 
-// Discord-inspired palette. Existing class-lab semantic aliases (panel, panel2,
-// edge, accent, text, muted, etc.) are mapped onto Discord's tokens so legacy
-// components inherit the look without per-file changes.
+// Catppuccin Mocha palette (https://github.com/catppuccin/discord)
+// Applied to ClassLab as a Discord-style theme. Existing semantic aliases
+// (panel, panel2, accent, text, muted, etc.) are mapped onto Catppuccin so
+// legacy components inherit the look without per-file changes.
 const config: Config = {
   content: ["./index.html", "./src/**/*.{ts,tsx,js,jsx}"],
   theme: {
     extend: {
       colors: {
-        // Discord palette ───────────────────────────────────────────────
-        blurple: {
-          DEFAULT: "#5865F2",
-          50: "#EEF0FE",
-          100: "#DDE1FD",
-          200: "#BBC4FB",
-          300: "#98A6F9",
-          400: "#7689F6",
-          500: "#5865F2", // primary CTA
-          600: "#4752C4", // hover / pressed
-          700: "#3C45A5",
-          800: "#313885",
-          900: "#262B66",
-        },
-        // Discord neutrals (greys)
-        discord: {
-          black:     "#1E1F22", // darkest — server list rail
-          darker:    "#202225",
-          dark:      "#2B2D31", // sidebar
-          medium:    "#313338", // main bg
-          light:     "#383A40", // hover / input
-          lighter:   "#404249", // inputs hover
-          border:    "#3F4147", // divider
-        },
-        // Status colors
-        success: "#23A55A",
-        warn:    "#F0B232",
-        danger:  "#F23F43",
-        // Text hierarchy
-        "discord-text": {
-          DEFAULT:    "#F2F3F5", // header / strong
-          normal:     "#DBDEE1", // body
-          muted:      "#B5BAC1", // secondary
-          faint:      "#80848E", // tertiary / placeholder
+        // Catppuccin Mocha — Surfaces
+        ctp: {
+          base:     "#1e1e2e", // page bg
+          mantle:   "#181825", // sidebar
+          crust:    "#11111b", // darkest (header, inputs)
+          surface0: "#313244", // raised
+          surface1: "#45475a", // hover
+          surface2: "#585b70",
+          overlay0: "#6c7086",
+          overlay1: "#7f849c",
+          overlay2: "#9399b2",
+          // Catppuccin Mocha — Text
+          subtext0: "#a6adc8",
+          subtext1: "#bac2de",
+          text:     "#cdd6f4",
+          // Catppuccin Mocha — Accents
+          rosewater:"#f5e0dc",
+          flamingo: "#f2cdcd",
+          pink:     "#f5c2e7",
+          mauve:    "#cba6f7",  // primary accent
+          red:      "#f38ba8",
+          maroon:   "#eba0ac",
+          peach:    "#fab387",
+          yellow:   "#f9e2af",
+          green:    "#a6e3a1",
+          teal:     "#94e2d5",
+          sky:      "#89dceb",
+          sapphire: "#74c7ec",
+          blue:     "#89b4fa",  // alt accent for links
+          lavender: "#b4befe",
         },
 
-        // Legacy class-lab aliases (mapped onto Discord palette) ────────
-        bg:      "#1E1F22", // = discord.black (page bg)
-        panel:   "#2B2D31", // = discord.dark
-        panel2:  "#313338", // = discord.medium
-        edge:    "#3F4147", // = discord.border
-        accent:  "#5865F2", // = blurple
-        accent2: "#4752C4", // = blurple-600 (hover)
-        text:    "#F2F3F5", // = discord-text
-        muted:   "#B5BAC1", // = discord-text.muted
+        // Legacy class-lab aliases mapped onto Catppuccin Mocha ────────
+        bg:      "#1e1e2e",  // = ctp.base
+        panel:   "#181825",  // = ctp.mantle
+        panel2:  "#313244",  // = ctp.surface0
+        edge:    "#45475a",  // = ctp.surface1
+        accent:  "#cba6f7",  // = ctp.mauve (primary)
+        accent2: "#b4befe",  // = ctp.lavender
+        success: "#a6e3a1",  // = ctp.green
+        warn:    "#f9e2af",  // = ctp.yellow
+        danger:  "#f38ba8",  // = ctp.red
+        text:    "#cdd6f4",  // = ctp.text
+        muted:   "#a6adc8",  // = ctp.subtext0
       },
       fontFamily: {
         sans: [
@@ -74,11 +74,11 @@ const config: Config = {
         mono: ['"JetBrains Mono"', "Menlo", "Consolas", "ui-monospace", "monospace"],
       },
       borderRadius: {
-        DEFAULT: "0.25rem", // Discord uses tighter corners than the default
+        DEFAULT: "0.375rem",
       },
       boxShadow: {
-        elevated: "0 8px 16px rgba(0,0,0,0.24)",
-        modal:    "0 0 0 1px rgba(0,0,0,0.4), 0 4px 20px rgba(0,0,0,0.5)",
+        elevated: "0 8px 16px rgba(17,17,27,0.4)",
+        modal:    "0 0 0 1px rgba(17,17,27,0.6), 0 8px 32px rgba(17,17,27,0.6)",
       },
     },
   },

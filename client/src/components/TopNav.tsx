@@ -22,28 +22,28 @@ export function TopNav() {
   return (
     <header
       className="h-12 flex items-center px-3 gap-1 shrink-0"
-      style={{ backgroundColor: "#2B2D31", borderBottom: "1px solid #1E1F22" }}
+      style={{ backgroundColor: "var(--ctp-mantle)", borderBottom: "1px solid var(--ctp-crust)" }}
     >
       {/* Brand */}
       <Link to="/" className="flex items-center gap-2 mr-2 pr-2 group">
         <div
           className="w-7 h-7 rounded-full flex items-center justify-center transition-all"
-          style={{ backgroundColor: "#5865F2" }}
+          style={{ backgroundColor: "var(--ctp-mauve)" }}
         >
           <IconLogo />
         </div>
-        <span className="font-bold text-[15px] tracking-tight" style={{ color: "#F2F3F5" }}>
+        <span className="font-bold text-[15px] tracking-tight" style={{ color: "var(--ctp-text)" }}>
           ClassLab
         </span>
       </Link>
 
-      <div className="h-6 w-px mx-1" style={{ backgroundColor: "#1E1F22" }} />
+      <div className="h-6 w-px mx-1" style={{ backgroundColor: "var(--ctp-crust)" }} />
 
       <NavLink to="/" active={location.pathname === "/"}>Projects</NavLink>
       <NavLink to="/library" active={location.pathname === "/library"}>Library</NavLink>
       <NavLink to="/portfolio" active={location.pathname === "/portfolio"}>Portfolio</NavLink>
 
-      <div className="h-6 w-px mx-2" style={{ backgroundColor: "#1E1F22" }} />
+      <div className="h-6 w-px mx-2" style={{ backgroundColor: "var(--ctp-crust)" }} />
 
       {/* Tools */}
       <ToolButton icon={<IconImage />} label="Image" onClick={() => setOpen("image")} disabled={!inWorkspace} />
@@ -139,13 +139,13 @@ function IconButton({
       title={title}
       aria-label={title}
       className="w-9 h-9 rounded flex items-center justify-center transition-colors"
-      style={{ color: "#B5BAC1" }}
+      style={{ color: "var(--ctp-subtext0)" }}
       onMouseEnter={(e) => {
-        e.currentTarget.style.color = "#F2F3F5";
+        e.currentTarget.style.color = "var(--ctp-text)";
         e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.06)";
       }}
       onMouseLeave={(e) => {
-        e.currentTarget.style.color = "#B5BAC1";
+        e.currentTarget.style.color = "var(--ctp-subtext0)";
         e.currentTarget.style.backgroundColor = "transparent";
       }}
     >
@@ -162,16 +162,16 @@ function ComingSoonModal({ title, onClose }: { title: string; onClose: () => voi
     >
       <div
         className="rounded-md max-w-md w-full mx-4 overflow-hidden animate-scale-in"
-        style={{ backgroundColor: "#313338", boxShadow: "0 0 0 1px rgba(0,0,0,0.4), 0 4px 20px rgba(0,0,0,0.5)" }}
+        style={{ backgroundColor: "var(--ctp-base)", boxShadow: "0 0 0 1px rgba(0,0,0,0.4), 0 4px 20px rgba(0,0,0,0.5)" }}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-4 py-4">
-          <div className="text-base font-semibold mb-1" style={{ color: "#F2F3F5" }}>{title}</div>
-          <div className="text-sm" style={{ color: "#B5BAC1" }}>
+          <div className="text-base font-semibold mb-1" style={{ color: "var(--ctp-text)" }}>{title}</div>
+          <div className="text-sm" style={{ color: "var(--ctp-subtext0)" }}>
             Coming in v2. The platform tool registry is wired and ready — adding the modal is a small follow-up.
           </div>
         </div>
-        <div className="px-4 py-3 flex justify-end" style={{ backgroundColor: "#2B2D31" }}>
+        <div className="px-4 py-3 flex justify-end" style={{ backgroundColor: "var(--ctp-mantle)" }}>
           <button className="btn-primary" onClick={onClose}>Got it</button>
         </div>
       </div>

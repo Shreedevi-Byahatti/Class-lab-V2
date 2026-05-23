@@ -23,7 +23,7 @@ export function Modal({
       <div
         className={`w-full ${sizes} max-h-[90vh] flex flex-col rounded-md overflow-hidden animate-scale-in`}
         style={{
-          backgroundColor: "#313338",
+          backgroundColor: "var(--ctp-mantle)",
           boxShadow: "0 0 0 1px rgba(0,0,0,0.4), 0 4px 20px rgba(0,0,0,0.5)",
         }}
         onClick={(e) => e.stopPropagation()}
@@ -32,13 +32,13 @@ export function Modal({
       >
         {/* Header */}
         <div className="px-4 pt-4 pb-3 flex items-start justify-between shrink-0">
-          <h2 className="text-base font-semibold" style={{ color: "#F2F3F5" }}>{title}</h2>
+          <h2 className="text-base font-semibold" style={{ color: "var(--ctp-text)" }}>{title}</h2>
           <button
             onClick={onClose}
             className="ml-4 -mr-1 -mt-1 w-8 h-8 rounded flex items-center justify-center transition-colors"
-            style={{ color: "#B5BAC1" }}
-            onMouseEnter={(e) => { e.currentTarget.style.color = "#F2F3F5"; }}
-            onMouseLeave={(e) => { e.currentTarget.style.color = "#B5BAC1"; }}
+            style={{ color: "var(--ctp-subtext0)" }}
+            onMouseEnter={(e) => { e.currentTarget.style.color = "var(--ctp-text)"; }}
+            onMouseLeave={(e) => { e.currentTarget.style.color = "var(--ctp-subtext0)"; }}
             aria-label="Close"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -49,7 +49,7 @@ export function Modal({
         </div>
 
         {/* Body */}
-        <div className="px-4 pb-4 overflow-y-auto" style={{ color: "#DBDEE1" }}>
+        <div className="px-4 pb-4 overflow-y-auto" style={{ color: "var(--ctp-subtext1)" }}>
           {children}
         </div>
 
@@ -57,7 +57,7 @@ export function Modal({
         {footer && (
           <div
             className="px-4 py-3 flex items-center justify-end gap-2 shrink-0"
-            style={{ backgroundColor: "#2B2D31" }}
+            style={{ backgroundColor: "var(--ctp-mantle)" }}
           >
             {footer}
           </div>
