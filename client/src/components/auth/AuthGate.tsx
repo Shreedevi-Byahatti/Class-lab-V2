@@ -5,14 +5,38 @@ import { useStore } from "@/store";
 
 const ALLOWED_DOMAIN = "@brightchamps.com";
 
-// Dev-only auth bypass — always on when running `pnpm dev` (import.meta.env.DEV
-// is true). Production builds ship with import.meta.env.DEV = false so this is
-// inert there. To force the real login flow in dev, set
-// localStorage.classlab_dev_bypass_off = "1" in the browser console.
-const DEV_BYPASS =
-  typeof window !== "undefined" &&
-  import.meta.env.DEV &&
-  window.localStorage.getItem("classlab_dev_bypass_off") !== "1";
+// Auth bypass — three triggers, in this order of precedence:
+//   1. URL ?bypass=on  → set localStorage flag, persist, reload clean
+//   2. URL ?bypass=off → clear flag, persist, reload clean
+//   3. localStorage classlab_bypass="1" → bypass auth on this device
+//   4. Dev mode (import.meta.env.DEV) → bypass unless explicitly opted out
+//
+// Bypass is per-device (localStorage), so toggling it in your browser doesn't
+// open the app for everyone — only for you.
+function computeBypass(): boolean {
+  if (typeof window === "undefined") return false;
+  const params = new URLSearchParams(window.location.search);
+  const flag = params.get("bypass");
+  if (flag === "on") {
+    window.localStorage.setItem("classlab_bypass", "1");
+    // Strip the param + reload so we don't keep re-running this branch
+    const url = new URL(window.location.href);
+    url.searchParams.delete("bypass");
+    window.location.replace(url.toString());
+    return true;
+  }
+  if (flag === "off") {
+    window.localStorage.removeItem("classlab_bypass");
+    const url = new URL(window.location.href);
+    url.searchParams.delete("bypass");
+    window.location.replace(url.toString());
+    return false;
+  }
+  if (window.localStorage.getItem("classlab_bypass") === "1") return true;
+  if (import.meta.env.DEV && window.localStorage.getItem("classlab_dev_bypass_off") !== "1") return true;
+  return false;
+}
+const DEV_BYPASS = computeBypass();
 
 export function AuthGate({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(DEV_BYPASS);
