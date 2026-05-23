@@ -12,7 +12,7 @@ const PORT = Number(process.env.SERVER_PORT ?? 3001);
 app.use(cors());
 app.use(express.json({ limit: "20mb" }));
 
-app.get("/api/health", (_req, res) => {
+app.get("/api/health", (_req: express.Request, res: express.Response) => {
   res.json({
     ok: true,
     ts: Date.now(),
