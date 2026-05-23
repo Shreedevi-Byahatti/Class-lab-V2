@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useStore } from "@/store";
 import { stickerStyle, StickerSlot } from "@/lib/profile";
+import { ResizeHandle } from "@/components/shared/ResizeHandle";
 
 export type LessonTask = {
   id: string;
@@ -44,6 +45,16 @@ export function LessonSidebar({
     const id = setInterval(() => force((n) => n + 1), 1000);
     return () => clearInterval(id);
   }, []);
+
+  // Step Detail (NOW panel) height — draggable
+  const [stepHeight, setStepHeight] = useState<number>(() => {
+    if (typeof window === "undefined") return 280;
+    const saved = Number(localStorage.getItem("classlab-step-h"));
+    return saved && saved > 80 ? saved : 280;
+  });
+  useEffect(() => {
+    if (typeof window !== "undefined") localStorage.setItem("classlab-step-h", String(stepHeight));
+  }, [stepHeight]);
 
   const totalElapsedMs = computeTotalElapsed(ps?.taskTimings ?? {});
   const totalBudgetMin = project.estimatedMinutes;
@@ -138,13 +149,18 @@ export function LessonSidebar({
         </div>
       </div>
 
+      {/* Drag-handle between task list and the NOW panel */}
+      {currentTask && (
+        <ResizeHandle value={stepHeight} onResize={setStepHeight} minPx={80} maxPx={500} />
+      )}
+
       {/* Current-task instructions pinned at bottom (like Discord's user panel) */}
       {currentTask && (
         <div
-          className="shrink-0 max-h-[42%] overflow-y-auto px-3 py-3 space-y-2"
+          className="shrink-0 overflow-y-auto px-3 py-3 space-y-2"
           style={{
             backgroundColor: "var(--ctp-crust)",
-            borderTop: "1px solid var(--ctp-surface0)",
+            height: stepHeight,
           }}
         >
           <div className="flex items-center gap-2">

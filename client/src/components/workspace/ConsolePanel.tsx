@@ -21,13 +21,8 @@ const KIND_META: Record<ConsoleEntry["kind"], { color: string; label: string; ba
 export function ConsolePanel({ entries, onClear }: { entries: ConsoleEntry[]; onClear: () => void }) {
   return (
     <div
-      className="flex flex-col"
-      style={{
-        backgroundColor: "var(--ctp-base)",
-        borderTop: "1px solid var(--ctp-crust)",
-        maxHeight: "16rem",
-        minHeight: "8rem",
-      }}
+      className="flex flex-col h-full"
+      style={{ backgroundColor: "var(--ctp-base)" }}
     >
       {/* Header */}
       <div

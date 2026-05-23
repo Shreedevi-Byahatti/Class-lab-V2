@@ -1,13 +1,13 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Modal } from "../shared/Modal";
-import { apiAiPrompt, apiGenerateImage } from "@/lib/api";
+import { apiAiPrompt, apiGenerateImage, apiUploadAsset, LibraryAsset } from "@/lib/api";
 import { useStore } from "@/store";
 
 const STYLES = ["comic-book", "anime", "pixar", "watercolour", "noir"] as const;
 const MODELS = [
-  { id: "nano-banana-2",      label: "fal · Nano Banana 2 (default, $0.04)" },
-  { id: "nano-banana-2-edit", label: "fal · Nano Banana 2 Edit (image→image)" },
-  { id: "gpt-image-1",        label: "OpenAI · gpt-image-1 ($0.02)" },
+  { id: "nano-banana-2",      label: "fal · Nano Banana 2 (text → image)" },
+  { id: "nano-banana-2-edit", label: "fal · Nano Banana 2 Edit (image → image)" },
+  { id: "gpt-image-1",        label: "OpenAI · gpt-image-1 (text → image)" },
 ];
 
 export function GenerateImageModal({
@@ -23,13 +23,31 @@ export function GenerateImageModal({
   const [model, setModel] = useState(MODELS[0].id);
   const [filename, setFilename] = useState("image.png");
   const [aspect, setAspect] = useState("1:1");
+  const [sourceUrls, setSourceUrls] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [aiBusy, setAiBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
+  const assets = useStore((s) => s.assets);
+  const project = useStore((s) => s.projects[projectId]);
   const putAsset = useStore((s) => s.putAsset);
   const addAssetToProject = useStore((s) => s.addAssetToProject);
   const bumpCost = useStore((s) => s.bumpCost);
+
+  // Existing project images you can use as a source for image→image gen
+  const projectImages = (project?.assetIds ?? [])
+    .map((id) => assets[id])
+    .filter((a): a is LibraryAsset => !!a && a.kind === "image");
+
+  function toggleSource(url: string) {
+    setSourceUrls((prev) => {
+      const next = prev.includes(url) ? prev.filter((u) => u !== url) : [...prev, url];
+      // Auto-switch model to edit when you add a source
+      if (next.length > 0 && model === "nano-banana-2") setModel("nano-banana-2-edit");
+      if (next.length === 0 && model === "nano-banana-2-edit") setModel("nano-banana-2");
+      return next;
+    });
+  }
 
   async function aiExpand() {
     if (!shortDesc.trim()) return;
@@ -56,6 +74,7 @@ export function GenerateImageModal({
       const r = await apiGenerateImage({
         prompt: prompt.trim(),
         model,
+        imageUrls: sourceUrls.length > 0 ? sourceUrls : undefined,
         aspectRatio: aspect,
         projectId,
         filename,
@@ -81,18 +100,31 @@ export function GenerateImageModal({
           {err && <span className="text-[12px] mr-auto" style={{ color: "var(--ctp-red)" }}>{err}</span>}
           <button className="btn-ghost" onClick={onClose} disabled={busy}>Cancel</button>
           <button className="btn-primary" onClick={generate} disabled={busy || !prompt.trim()}>
-            {busy ? "Generating…" : "Generate"}
+            {busy ? "Generating…" : sourceUrls.length > 0 ? "Remix" : "Generate"}
           </button>
         </>
       }
     >
       <div className="space-y-5">
+        {/* SOURCE IMAGE PICKER — pick existing project images, or upload/webcam new ones */}
+        <SourceImageSection
+          projectId={projectId}
+          projectImages={projectImages}
+          selected={sourceUrls}
+          onToggle={toggleSource}
+          onUploaded={(asset) => {
+            putAsset(asset);
+            addAssetToProject(projectId, asset.id);
+            toggleSource(asset.public_url);
+          }}
+        />
+
         <Field label="Short idea" hint="Let AI expand it into a full prompt">
           <div className="flex items-center gap-2 px-3 py-2 rounded" style={{ backgroundColor: "var(--ctp-crust)" }}>
             <input
               value={shortDesc}
               onChange={(e) => setShortDesc(e.target.value)}
-              placeholder="e.g. a superhero version of me in space"
+              placeholder={sourceUrls.length > 0 ? "e.g. turn me into a superhero in space" : "e.g. a superhero version of me in space"}
               className="flex-1 bg-transparent outline-none text-[14px]"
               style={{ color: "var(--ctp-text)" }}
             />
@@ -164,6 +196,315 @@ export function GenerateImageModal({
         </div>
       </div>
     </Modal>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * Source image picker — thumbnails of project images, plus upload + webcam.
+ * Selected images become `imageUrls` on the generate call, which switches the
+ * model to image→image (Nano Banana 2 Edit).
+ * ─────────────────────────────────────────────────────────────────────────── */
+
+type SourceMode = "browse" | "upload" | "webcam";
+
+function SourceImageSection({
+  projectId,
+  projectImages,
+  selected,
+  onToggle,
+  onUploaded,
+}: {
+  projectId: string;
+  projectImages: LibraryAsset[];
+  selected: string[];
+  onToggle: (url: string) => void;
+  onUploaded: (asset: LibraryAsset) => void;
+}) {
+  const [mode, setMode] = useState<SourceMode>("browse");
+  return (
+    <Field
+      label="Source image (optional)"
+      hint="Pick one or more existing images to remix, OR upload / use your webcam. Empty = text-to-image."
+    >
+      {/* Mode tabs */}
+      <div className="flex items-center gap-1 mb-2">
+        <ModeTab active={mode === "browse"} onClick={() => setMode("browse")}>
+          🖼 From project ({projectImages.length})
+        </ModeTab>
+        <ModeTab active={mode === "upload"} onClick={() => setMode("upload")}>
+          📁 Upload
+        </ModeTab>
+        <ModeTab active={mode === "webcam"} onClick={() => setMode("webcam")}>
+          📷 Webcam
+        </ModeTab>
+      </div>
+
+      {mode === "browse" && (
+        <BrowsePane images={projectImages} selected={selected} onToggle={onToggle} />
+      )}
+      {mode === "upload" && (
+        <UploadPane projectId={projectId} onUploaded={onUploaded} />
+      )}
+      {mode === "webcam" && (
+        <WebcamPane projectId={projectId} onUploaded={onUploaded} />
+      )}
+
+      {selected.length > 0 && (
+        <div className="mt-2 text-[11px] inline-flex items-center gap-1.5 px-2 py-1 rounded-full" style={{ background: "var(--ctp-surface0)", color: "var(--ctp-mauve)" }}>
+          <span className="w-1.5 h-1.5 rounded-full" style={{ background: "var(--ctp-mauve)" }} />
+          {selected.length} source image{selected.length === 1 ? "" : "s"} selected · model auto-set to <span className="font-mono">nano-banana-2-edit</span>
+        </div>
+      )}
+    </Field>
+  );
+}
+
+function ModeTab({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      onClick={onClick}
+      className="px-3 py-1.5 rounded text-[12px] font-semibold transition-colors"
+      style={{
+        backgroundColor: active ? "var(--ctp-mauve)" : "var(--ctp-surface0)",
+        color: active ? "var(--ctp-crust)" : "var(--ctp-subtext1)",
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
+function BrowsePane({
+  images,
+  selected,
+  onToggle,
+}: {
+  images: LibraryAsset[];
+  selected: string[];
+  onToggle: (url: string) => void;
+}) {
+  if (images.length === 0) {
+    return (
+      <div
+        className="rounded p-4 text-[12px] text-center"
+        style={{ background: "var(--ctp-crust)", color: "var(--ctp-subtext0)" }}
+      >
+        No project images yet. Upload one, snap one from your webcam, or generate from text first.
+      </div>
+    );
+  }
+  return (
+    <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
+      {images.map((a) => {
+        const isSelected = selected.includes(a.public_url);
+        return (
+          <button
+            key={a.id}
+            onClick={() => onToggle(a.public_url)}
+            className="relative aspect-square rounded overflow-hidden transition-all"
+            style={{
+              border: isSelected ? "2px solid var(--ctp-mauve)" : "2px solid var(--ctp-surface0)",
+              boxShadow: isSelected ? "0 0 0 2px rgba(203,166,247,0.3)" : "none",
+            }}
+            title={a.filename}
+          >
+            <img src={a.public_url} alt={a.filename} className="w-full h-full object-cover" />
+            {isSelected && (
+              <span
+                className="absolute top-1 right-1 w-5 h-5 rounded-full flex items-center justify-center"
+                style={{ background: "var(--ctp-mauve)", color: "var(--ctp-crust)" }}
+              >
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+async function fileToBase64(file: File | Blob): Promise<string> {
+  const buf = await file.arrayBuffer();
+  const bytes = new Uint8Array(buf);
+  let binary = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + chunk)) as any);
+  }
+  return btoa(binary);
+}
+
+function UploadPane({
+  projectId,
+  onUploaded,
+}: {
+  projectId: string;
+  onUploaded: (a: LibraryAsset) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  async function handle(file: File) {
+    if (!file.type.startsWith("image/")) {
+      setErr("That doesn't look like an image — pick a PNG/JPG/WebP.");
+      return;
+    }
+    setBusy(true);
+    setErr(null);
+    try {
+      const dataBase64 = await fileToBase64(file);
+      const r = await apiUploadAsset({
+        projectId,
+        filename: file.name,
+        mimeType: file.type,
+        dataBase64,
+        kind: "image",
+      });
+      onUploaded(r.asset);
+    } catch (e: any) {
+      setErr(e?.message ?? "upload failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-2">
+      <label
+        onClick={() => inputRef.current?.click()}
+        className="block rounded border-2 border-dashed p-4 text-center cursor-pointer transition-colors"
+        style={{
+          borderColor: "var(--ctp-surface0)",
+          background: "var(--ctp-crust)",
+          color: "var(--ctp-subtext0)",
+        }}
+      >
+        <div className="text-2xl mb-1">📂</div>
+        <div className="text-[13px] font-semibold" style={{ color: "var(--ctp-text)" }}>
+          {busy ? "Uploading…" : "Click or drop an image"}
+        </div>
+        <input
+          ref={inputRef}
+          type="file"
+          accept="image/*"
+          className="sr-only"
+          onChange={(e) => { const f = e.target.files?.[0]; if (f) handle(f); }}
+        />
+      </label>
+      {err && <div className="text-[12px]" style={{ color: "var(--ctp-red)" }}>{err}</div>}
+    </div>
+  );
+}
+
+function WebcamPane({
+  projectId,
+  onUploaded,
+}: {
+  projectId: string;
+  onUploaded: (a: LibraryAsset) => void;
+}) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const [streamReady, setStreamReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [started, setStarted] = useState(false);
+
+  async function start() {
+    setErr(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
+        audio: false,
+      });
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play();
+      }
+      setStreamReady(true);
+      setStarted(true);
+    } catch (e: any) {
+      setErr(e?.name === "NotAllowedError" ? "Camera permission denied." : (e?.message ?? "no camera"));
+    }
+  }
+
+  async function capture() {
+    const v = videoRef.current;
+    if (!v) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = v.videoWidth;
+    canvas.height = v.videoHeight;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.drawImage(v, 0, 0);
+    const blob: Blob | null = await new Promise((r) => canvas.toBlob(r, "image/png"));
+    if (!blob) { setErr("snapshot failed"); return; }
+    setBusy(true);
+    setErr(null);
+    try {
+      const filename = `selfie-${Date.now()}.png`;
+      const dataBase64 = await fileToBase64(blob);
+      const r = await apiUploadAsset({ projectId, filename, mimeType: "image/png", dataBase64, kind: "image" });
+      // Stop the stream
+      streamRef.current?.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+      onUploaded(r.asset);
+    } catch (e: any) {
+      setErr(e?.message ?? "upload failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-2">
+      <div
+        className="relative w-full rounded overflow-hidden"
+        style={{
+          aspectRatio: "16/9",
+          background: "var(--ctp-crust)",
+          border: "1px solid var(--ctp-surface0)",
+        }}
+      >
+        {started ? (
+          <video
+            ref={videoRef}
+            autoPlay
+            playsInline
+            muted
+            className="w-full h-full object-cover"
+            style={{ transform: "scaleX(-1)" }}
+          />
+        ) : (
+          <button
+            onClick={start}
+            className="absolute inset-0 flex flex-col items-center justify-center text-[13px] font-semibold"
+            style={{ color: "var(--ctp-mauve)" }}
+          >
+            <div className="text-3xl mb-1">📷</div>
+            Click to enable camera
+          </button>
+        )}
+      </div>
+      <div className="flex items-center justify-end gap-2">
+        {err && <span className="text-[11px] mr-auto" style={{ color: "var(--ctp-red)" }}>{err}</span>}
+        {started && (
+          <button
+            onClick={capture}
+            disabled={!streamReady || busy}
+            className="px-3 py-1 rounded text-[12px] font-semibold disabled:opacity-50"
+            style={{ background: "var(--ctp-mauve)", color: "var(--ctp-crust)" }}
+          >
+            {busy ? "Saving…" : "📸 Snap + use"}
+          </button>
+        )}
+      </div>
+    </div>
   );
 }
 

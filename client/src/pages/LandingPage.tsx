@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import projectIndex from "@/data/projects/index.json";
 import { useStore } from "@/store";
 import { stickerStyle } from "@/lib/profile";
+import { BubblingBeaker, Flame, OrbitSparkles } from "@/components/lab/LabOrnaments";
 
 type ProjectListEntry = {
   id: string;
@@ -60,6 +61,20 @@ export function LandingPage() {
           WebkitMaskImage: "linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.85) 40%, rgba(0,0,0,0) 100%)",
         }}
       />
+
+      {/* Animated lab ornaments — corner garnishes that loop forever */}
+      <div aria-hidden className="absolute pointer-events-none" style={{ top: "12vh", left: "4vw" }}>
+        <BubblingBeaker size={56} liquid="var(--snap-pink)" glow="rgba(255,45,135,0.5)" />
+      </div>
+      <div aria-hidden className="absolute pointer-events-none" style={{ top: "10vh", right: "5vw" }}>
+        <Flame size={32} />
+      </div>
+      <div aria-hidden className="absolute pointer-events-none" style={{ top: "22vh", right: "14vw", opacity: 0.7 }}>
+        <OrbitSparkles size={80} />
+      </div>
+      <div aria-hidden className="absolute pointer-events-none" style={{ top: "30vh", left: "12vw" }}>
+        <BubblingBeaker size={42} liquid="var(--ctp-teal)" glow="rgba(148,226,213,0.5)" />
+      </div>
       <div className="relative max-w-6xl mx-auto px-10 py-10">
         {/* Welcome banner */}
         <div

@@ -412,3 +412,33 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   animation: aurora-drift-3 26s ease-in-out infinite;
 }
 .aurora-bg > .aurora-content { position: relative; z-index: 1; }
+
+/* ── Lab ornament loops ──────────────────────────────────────────────
+   Used by components/lab/LabOrnaments.tsx — pure-CSS infinite loops
+   that read as "alive" without being distracting.
+   ─────────────────────────────────────────────────────────────────── */
+@keyframes lab-bubble-rise {
+  0%   { transform: translateY(0)    scale(1);   opacity: 0;   }
+  10%  {                              opacity: 0.85; }
+  100% { transform: translateY(-26px) scale(0.6); opacity: 0;   }
+}
+.lab-bubble {
+  animation: lab-bubble-rise 2.4s ease-in infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes lab-flicker {
+  0%, 100% { transform: scale(1)        skewX(0deg);   }
+  20%      { transform: scale(1.04, 0.96) skewX(2deg);  }
+  40%      { transform: scale(0.97, 1.05) skewX(-1deg); }
+  60%      { transform: scale(1.02, 0.98) skewX(1.5deg); }
+  80%      { transform: scale(0.98, 1.03) skewX(-2deg); }
+}
+.lab-flicker { animation: lab-flicker 0.9s ease-in-out infinite; }
+
+@keyframes lab-orbit {
+  from { transform: rotate(0deg);   }
+  to   { transform: rotate(360deg); }
+}
+.lab-orbit { animation: lab-orbit 14s linear infinite; }

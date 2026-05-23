@@ -7,6 +7,7 @@ import { ConsolePanel, ConsoleEntry } from "@/components/workspace/ConsolePanel"
 import { LessonSidebar, LessonProject } from "@/components/workspace/LessonSidebar";
 import { FAB } from "@/components/workspace/FAB";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
+import { ResizeHandle } from "@/components/shared/ResizeHandle";
 import { GenerateImageModal } from "@/components/tools/GenerateImageModal";
 import { NewCodeFileModal } from "@/components/tools/NewCodeFileModal";
 import { UploadModal } from "@/components/tools/UploadModal";
@@ -228,6 +229,16 @@ export function ProjectWorkspacePage() {
   // Quick-action FAB modal state
   const [fabOpen, setFabOpen] = useState<"image" | "code" | "upload" | null>(null);
 
+  // Console panel height — draggable via ResizeHandle
+  const [consoleHeight, setConsoleHeight] = useState<number>(() => {
+    if (typeof window === "undefined") return 192;
+    const saved = Number(localStorage.getItem("classlab-console-h"));
+    return saved && saved > 80 ? saved : 192;
+  });
+  useEffect(() => {
+    if (typeof window !== "undefined") localStorage.setItem("classlab-console-h", String(consoleHeight));
+  }, [consoleHeight]);
+
   // First-time intro overlay — shown only if the student hasn't dismissed it
   // before AND hasn't completed any tasks yet (so returning users skip it).
   const [introOpen, setIntroOpen] = useState(() =>
@@ -246,21 +257,26 @@ export function ProjectWorkspacePage() {
     <div className="h-full flex">
       <FilesPanel projectId={projectId} />
       <div className="flex-1 min-w-0 flex flex-col">
-        <EditorTabs
-          projectId={projectId}
-          tabs={tabs}
-          activeTabId={activeTabId}
-          onActivate={(id) => {
-            setActiveTabId(id);
-            const taskId = id;
-            if (lesson.tasks.some((t) => t.id === taskId)) {
-              selectTask(taskId);
-            }
-          }}
-          onRun={run}
-          running={running}
-        />
-        <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} />
+        <div className="flex-1 min-h-0 flex flex-col">
+          <EditorTabs
+            projectId={projectId}
+            tabs={tabs}
+            activeTabId={activeTabId}
+            onActivate={(id) => {
+              setActiveTabId(id);
+              const taskId = id;
+              if (lesson.tasks.some((t) => t.id === taskId)) {
+                selectTask(taskId);
+              }
+            }}
+            onRun={run}
+            running={running}
+          />
+        </div>
+        <ResizeHandle value={consoleHeight} onResize={setConsoleHeight} minPx={80} maxPx={600} />
+        <div style={{ height: consoleHeight, flexShrink: 0 }}>
+          <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} />
+        </div>
       </div>
       <LessonSidebar
         project={lesson}
