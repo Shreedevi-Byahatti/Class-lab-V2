@@ -1,56 +1,43 @@
+// Magic-link auth restricted to @brightchamps.com — mirrors the BAD project pattern.
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useStore } from "@/store";
 
+const ALLOWED_DOMAIN = "@brightchamps.com";
+
 export function AuthGate({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [authed, setAuthed] = useState(false);
   const setUser = useStore((s) => s.setUser);
-  const studentName = useStore((s) => s.studentName);
-  const [name, setName] = useState(studentName);
 
-  // Establish a session on first mount (anonymous if no auth yet)
   useEffect(() => {
     (async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (session?.user) {
-        setUser(session.user.id);
-        setReady(true);
-        return;
+        applySession(session.user.id, session.user.email);
       }
-      // Anonymous sign-in (must be enabled in Supabase dashboard)
-      const { data, error } = await supabase.auth.signInAnonymously();
-      if (error) {
-        setError(error.message);
-        return;
-      }
-      if (data.user) setUser(data.user.id);
       setReady(true);
     })();
-  }, [setUser]);
-
-  // Track auth changes
-  useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((_evt, session) => {
-      setUser(session?.user?.id ?? null);
+      if (session?.user) {
+        applySession(session.user.id, session.user.email);
+      } else {
+        setUser(null);
+        setAuthed(false);
+      }
     });
     return () => sub.subscription.unsubscribe();
+    function applySession(userId: string, email: string | undefined) {
+      // Defense-in-depth — if a non-allowed email somehow got a session, sign them out.
+      if (!email?.endsWith(ALLOWED_DOMAIN)) {
+        supabase.auth.signOut();
+        return;
+      }
+      const name = email.split("@")[0].replace(/[._]/g, " ");
+      setUser(userId, name);
+      setAuthed(true);
+    }
   }, [setUser]);
-
-  if (error) {
-    return (
-      <div className="h-full grid place-items-center p-8">
-        <div className="panel p-6 max-w-md">
-          <div className="text-danger font-semibold mb-2">Authentication failed</div>
-          <div className="text-sm text-muted mb-4">{error}</div>
-          <div className="text-xs text-muted">
-            Enable <span className="font-mono">Anonymous Sign-Ins</span> in the Supabase dashboard:
-            Authentication → Providers.
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   if (!ready) {
     return (
@@ -60,37 +47,91 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // Once authenticated, ask for student name once (stored locally; no DB).
-  if (!studentName) {
-    return (
-      <div className="h-full grid place-items-center p-8">
-        <div className="panel p-6 max-w-md w-full">
-          <div className="text-xl font-semibold mb-1">Welcome to ClassLab 👋</div>
-          <div className="text-sm text-muted mb-4">What should we call you?</div>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (name.trim()) {
-                useStore.getState().setUser(useStore.getState().userId, name.trim());
-              }
-            }}
-            className="flex gap-2"
-          >
-            <input
-              autoFocus
-              className="input"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Your name"
-            />
-            <button type="submit" className="btn-primary" disabled={!name.trim()}>
-              Start
-            </button>
-          </form>
-        </div>
-      </div>
-    );
+  if (!authed) return <LoginScreen />;
+  return <>{children}</>;
+}
+
+function LoginScreen() {
+  const [email, setEmail] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    if (!email.endsWith(ALLOWED_DOMAIN)) {
+      setError(`Only ${ALLOWED_DOMAIN} email addresses can sign in.`);
+      return;
+    }
+    setLoading(true);
+    try {
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: window.location.origin },
+      });
+      if (error) throw error;
+      setSent(true);
+    } catch (e: any) {
+      setError(e?.message ?? "Failed to send magic link");
+    } finally {
+      setLoading(false);
+    }
   }
 
-  return <>{children}</>;
+  return (
+    <div className="h-full grid place-items-center px-4">
+      <div className="w-full max-w-md">
+        <div className="text-center mb-6">
+          <div className="text-3xl mb-2">🟢</div>
+          <h1 className="text-2xl font-bold tracking-tight">ClassLab</h1>
+          <p className="text-muted text-sm mt-1">Sign in with your BrightChamps email</p>
+        </div>
+
+        <div className="panel p-6">
+          {sent ? (
+            <div className="text-center space-y-4">
+              <div className="text-4xl">📬</div>
+              <h2 className="text-lg font-semibold">Check your email</h2>
+              <p className="text-sm text-muted">
+                We sent a magic link to <strong className="text-text">{email}</strong>. Click the link to sign in.
+              </p>
+              <button
+                onClick={() => { setSent(false); setEmail(""); }}
+                className="text-accent2 hover:underline text-sm"
+              >
+                Use a different email
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={submit} className="space-y-4">
+              <div>
+                <div className="label mb-1.5">Email</div>
+                <input
+                  type="email"
+                  autoFocus
+                  required
+                  className="input"
+                  placeholder={`you${ALLOWED_DOMAIN}`}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
+              {error && <div className="text-danger text-sm">{error}</div>}
+              <button
+                type="submit"
+                className="btn-primary w-full"
+                disabled={loading || !email}
+              >
+                {loading ? "Sending…" : "Send magic link"}
+              </button>
+              <p className="text-xs text-muted text-center">
+                Only <span className="font-mono">{ALLOWED_DOMAIN}</span> accounts can sign in.
+              </p>
+            </form>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 }
