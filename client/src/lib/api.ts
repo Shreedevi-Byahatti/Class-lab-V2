@@ -1,0 +1,179 @@
+// Fetch wrapper that includes the Supabase JWT on every API call.
+import { supabase } from "./supabase";
+
+export type LibraryAsset = {
+  id: string;
+  user_id: string;
+  filename: string;
+  storage_path: string;
+  public_url: string;
+  mime_type: string;
+  kind: "image" | "video" | "audio" | "design" | "code" | "pdf" | "document" | "other";
+  source: "ai-image" | "ai-video" | "ai-audio" | "design-export" | "code-output" | "upload";
+  source_project_id: string | null;
+  cost_cents: number;
+  metadata: Record<string, unknown>;
+  created_at: string;
+};
+
+export type ProjectStateRow = {
+  id: string;
+  user_id: string;
+  project_id: string;
+  state: Record<string, unknown>;
+  started_at: string;
+  completed_at: string | null;
+  total_cost_cents: number;
+};
+
+async function authHeader(): Promise<Record<string, string>> {
+  const { data } = await supabase.auth.getSession();
+  const jwt = data.session?.access_token;
+  return jwt ? { Authorization: `Bearer ${jwt}` } : {};
+}
+
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...(await authHeader()),
+  };
+  const r = await fetch(path, {
+    method,
+    headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  const text = await r.text();
+  let json: any = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch {
+    /* leave as text */
+  }
+  if (!r.ok) {
+    throw new Error(json?.error ?? `${r.status} ${r.statusText}`);
+  }
+  return json as T;
+}
+
+// ── tools ───────────────────────────────────────────────────────────────────
+export function apiGenerateImage(args: {
+  prompt: string;
+  model?: string;
+  imageUrls?: string[];
+  aspectRatio?: string;
+  projectId: string;
+  filename: string;
+}) {
+  return request<{ asset: LibraryAsset; costCents: number }>("POST", "/api/tools/image", args);
+}
+
+export function apiSubmitVideo(args: {
+  prompt: string;
+  imageUrl: string;
+  duration?: number;
+  model?: string;
+}) {
+  return request<{ requestId: string; model: string; endpoint: string; costCents: number }>(
+    "POST",
+    "/api/tools/video/submit",
+    args,
+  );
+}
+
+export function apiPollVideo(args: {
+  requestId: string;
+  model: string;
+  projectId: string;
+  filename: string;
+}) {
+  return request<
+    | { status: "queued" | "processing" }
+    | { status: "complete"; asset: LibraryAsset }
+    | { status: "error"; error: string }
+  >("POST", "/api/tools/video/poll", args);
+}
+
+export function apiUploadAsset(args: {
+  projectId: string;
+  filename: string;
+  mimeType: string;
+  dataBase64: string;
+  kind: LibraryAsset["kind"];
+}) {
+  return request<{ asset: LibraryAsset }>("POST", "/api/tools/upload", args);
+}
+
+export function apiSaveOutput(args: {
+  projectId: string;
+  filename: string;
+  mimeType: string;
+  dataBase64: string;
+  kind: LibraryAsset["kind"];
+  source: "code-output" | "design-export";
+}) {
+  return request<{ asset: LibraryAsset }>("POST", "/api/tools/output", args);
+}
+
+// ── ai assists ──────────────────────────────────────────────────────────────
+export function apiAiPrompt(args: {
+  shortDesc: string;
+  modality?: "image" | "video";
+  styleHint?: string;
+}) {
+  return request<{ prompt: string; costCents: number }>("POST", "/api/ai/prompt", args);
+}
+
+export function apiAiCode(args: {
+  language: "python" | "javascript" | "html" | "p5js";
+  description: string;
+  existingCode?: string;
+  contextFiles?: { name: string; mime: string; widthPx?: number; heightPx?: number }[];
+}) {
+  return request<{ code: string; explanation: string; costCents: number }>("POST", "/api/ai/code", args);
+}
+
+export function apiAiExplain(args: { language: string; code: string; traceback: string }) {
+  return request<{ explanation: string; suggestedFix?: string; costCents: number }>(
+    "POST",
+    "/api/ai/explain",
+    args,
+  );
+}
+
+export function apiAiChat(args: {
+  messages: { role: "user" | "assistant"; content: string }[];
+  context?: {
+    projectTitle?: string;
+    currentTaskTitle?: string;
+    currentCode?: string;
+    recentError?: string;
+  };
+}) {
+  return request<{ reply: string; costCents: number }>("POST", "/api/ai/chat", args);
+}
+
+// ── state ───────────────────────────────────────────────────────────────────
+export function apiGetState(projectId: string) {
+  return request<{ projectState: ProjectStateRow | null }>("GET", `/api/state/${projectId}`);
+}
+
+export function apiListStates() {
+  return request<{ projectStates: ProjectStateRow[] }>("GET", "/api/state");
+}
+
+export function apiSaveState(
+  projectId: string,
+  args: { state: Record<string, unknown>; totalCostCents?: number; completed?: boolean },
+) {
+  return request<{ projectState: ProjectStateRow }>("PUT", `/api/state/${projectId}`, args);
+}
+
+// ── library ─────────────────────────────────────────────────────────────────
+export function apiListLibrary(filters: { kind?: string; source?: string; projectId?: string } = {}) {
+  const q = new URLSearchParams();
+  if (filters.kind) q.set("kind", filters.kind);
+  if (filters.source) q.set("source", filters.source);
+  if (filters.projectId) q.set("projectId", filters.projectId);
+  const qs = q.toString();
+  return request<{ assets: LibraryAsset[] }>("GET", `/api/library${qs ? `?${qs}` : ""}`);
+}

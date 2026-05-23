@@ -1,0 +1,247 @@
+import { Router } from "express";
+import { z } from "zod";
+import { requireAuth } from "../utils/auth.js";
+import {
+  generateImage,
+  downloadAndStoreImage,
+  IMAGE_MODEL_COST_CENTS,
+} from "../generation/imageGenerator.js";
+import {
+  submitVideo,
+  pollVideo,
+  downloadAndStoreVideo,
+  VIDEO_MODEL_COST_CENTS,
+} from "../generation/videoGenerator.js";
+import { buildStoragePath, uploadToStorage } from "../utils/storage.js";
+import supabase from "../utils/supabase.js";
+
+const router = Router();
+
+// ──────────────────────────────────────────────────────────────────────────────
+// POST /api/tools/image — generate AI image, persist to bucket + library_assets
+// ──────────────────────────────────────────────────────────────────────────────
+const ImageBody = z.object({
+  prompt: z.string().min(1).max(2000),
+  model: z.enum(["nano-banana-2", "nano-banana-2-edit", "gpt-image-1"]).optional(),
+  imageUrls: z.array(z.string().url()).optional(),
+  aspectRatio: z.string().optional(),
+  projectId: z.string(),
+  filename: z.string(),
+});
+router.post("/image", requireAuth, async (req, res) => {
+  try {
+    const body = ImageBody.parse(req.body);
+    const result = await generateImage({
+      prompt: body.prompt,
+      model: body.model,
+      imageUrls: body.imageUrls,
+      aspectRatio: body.aspectRatio,
+    });
+    const storagePath = buildStoragePath({
+      userId: req.userId!,
+      projectId: body.projectId,
+      folder: "assets",
+      filename: body.filename,
+    });
+    const stored = await downloadAndStoreImage(result.url, storagePath);
+
+    // Persist library entry
+    const { data: row, error } = await supabase
+      .from("library_assets")
+      .insert({
+        user_id: req.userId,
+        filename: body.filename,
+        storage_path: stored.storagePath,
+        public_url: stored.publicUrl,
+        mime_type: "image/png",
+        kind: "image",
+        source: "ai-image",
+        source_project_id: body.projectId,
+        cost_cents: result.costCents,
+        metadata: { model: result.model, prompt: body.prompt },
+      })
+      .select()
+      .single();
+    if (error) throw new Error(error.message);
+
+    res.json({ asset: row, costCents: result.costCents });
+  } catch (e: any) {
+    res.status(400).json({ error: e?.message ?? "failed" });
+  }
+});
+
+// ──────────────────────────────────────────────────────────────────────────────
+// POST /api/tools/video/submit — start a video gen; client polls /api/tools/video/poll
+// ──────────────────────────────────────────────────────────────────────────────
+const VideoSubmitBody = z.object({
+  prompt: z.string().min(1).max(2000),
+  imageUrl: z.string().url(),
+  duration: z.number().int().min(2).max(10).optional(),
+  model: z
+    .enum([
+      "kling-3.0",
+      "kling-2.6-pro",
+      "veo-3.1",
+      "veo-3.1-fast",
+      "wan-2.2",
+      "minimax-standard",
+      "minimax-pro",
+    ])
+    .optional(),
+});
+router.post("/video/submit", requireAuth, async (req, res) => {
+  try {
+    const body = VideoSubmitBody.parse(req.body);
+    const r = await submitVideo({
+      imageUrl: body.imageUrl,
+      prompt: body.prompt,
+      duration: body.duration,
+      model: body.model,
+    });
+    res.json({ ...r, costCents: VIDEO_MODEL_COST_CENTS[r.model] });
+  } catch (e: any) {
+    res.status(400).json({ error: e?.message ?? "failed" });
+  }
+});
+
+const VideoPollBody = z.object({
+  requestId: z.string(),
+  model: z.enum([
+    "kling-3.0",
+    "kling-2.6-pro",
+    "veo-3.1",
+    "veo-3.1-fast",
+    "wan-2.2",
+    "minimax-standard",
+    "minimax-pro",
+  ]),
+  projectId: z.string(),
+  filename: z.string(),
+});
+router.post("/video/poll", requireAuth, async (req, res) => {
+  try {
+    const body = VideoPollBody.parse(req.body);
+    const poll = await pollVideo(body.requestId, body.model);
+    if (poll.status !== "complete") return res.json(poll);
+
+    // Persist
+    const storagePath = buildStoragePath({
+      userId: req.userId!,
+      projectId: body.projectId,
+      folder: "assets",
+      filename: body.filename,
+    });
+    const stored = await downloadAndStoreVideo(poll.videoUrl, storagePath);
+    const { data: row, error } = await supabase
+      .from("library_assets")
+      .insert({
+        user_id: req.userId,
+        filename: body.filename,
+        storage_path: stored.storagePath,
+        public_url: stored.publicUrl,
+        mime_type: "video/mp4",
+        kind: "video",
+        source: "ai-video",
+        source_project_id: body.projectId,
+        cost_cents: VIDEO_MODEL_COST_CENTS[body.model],
+        metadata: { model: body.model, requestId: body.requestId },
+      })
+      .select()
+      .single();
+    if (error) throw new Error(error.message);
+    res.json({ status: "complete", asset: row });
+  } catch (e: any) {
+    res.status(400).json({ error: e?.message ?? "failed" });
+  }
+});
+
+// ──────────────────────────────────────────────────────────────────────────────
+// POST /api/tools/upload — multipart-ish: client sends base64; we store + register
+// ──────────────────────────────────────────────────────────────────────────────
+const UploadBody = z.object({
+  projectId: z.string(),
+  filename: z.string(),
+  mimeType: z.string(),
+  dataBase64: z.string(),
+  kind: z.enum(["image", "video", "audio", "design", "code", "pdf", "document", "other"]),
+});
+router.post("/upload", requireAuth, async (req, res) => {
+  try {
+    const body = UploadBody.parse(req.body);
+    const buffer = Buffer.from(body.dataBase64, "base64");
+    const storagePath = buildStoragePath({
+      userId: req.userId!,
+      projectId: body.projectId,
+      folder: "assets",
+      filename: body.filename,
+    });
+    const stored = await uploadToStorage(storagePath, buffer, body.mimeType);
+    const { data: row, error } = await supabase
+      .from("library_assets")
+      .insert({
+        user_id: req.userId,
+        filename: body.filename,
+        storage_path: stored.storagePath,
+        public_url: stored.publicUrl,
+        mime_type: body.mimeType,
+        kind: body.kind,
+        source: "upload",
+        source_project_id: body.projectId,
+        cost_cents: 0,
+        metadata: {},
+      })
+      .select()
+      .single();
+    if (error) throw new Error(error.message);
+    res.json({ asset: row });
+  } catch (e: any) {
+    res.status(400).json({ error: e?.message ?? "failed" });
+  }
+});
+
+// ──────────────────────────────────────────────────────────────────────────────
+// POST /api/tools/output — register a code-generated or design-exported output
+// ──────────────────────────────────────────────────────────────────────────────
+const OutputBody = z.object({
+  projectId: z.string(),
+  filename: z.string(),
+  mimeType: z.string(),
+  dataBase64: z.string(),
+  kind: z.enum(["image", "video", "audio", "design", "code", "pdf", "document", "other"]),
+  source: z.enum(["code-output", "design-export"]),
+});
+router.post("/output", requireAuth, async (req, res) => {
+  try {
+    const body = OutputBody.parse(req.body);
+    const buffer = Buffer.from(body.dataBase64, "base64");
+    const storagePath = buildStoragePath({
+      userId: req.userId!,
+      projectId: body.projectId,
+      folder: "output",
+      filename: body.filename,
+    });
+    const stored = await uploadToStorage(storagePath, buffer, body.mimeType);
+    const { data: row, error } = await supabase
+      .from("library_assets")
+      .insert({
+        user_id: req.userId,
+        filename: body.filename,
+        storage_path: stored.storagePath,
+        public_url: stored.publicUrl,
+        mime_type: body.mimeType,
+        kind: body.kind,
+        source: body.source,
+        source_project_id: body.projectId,
+        cost_cents: 0,
+        metadata: {},
+      })
+      .select()
+      .single();
+    if (error) throw new Error(error.message);
+    res.json({ asset: row });
+  } catch (e: any) {
+    res.status(400).json({ error: e?.message ?? "failed" });
+  }
+});
+
+export default router;

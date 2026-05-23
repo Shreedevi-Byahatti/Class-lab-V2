@@ -1,0 +1,243 @@
+import { useEffect, useMemo, useState } from "react";
+import { useParams } from "react-router-dom";
+import { useStore } from "@/store";
+import { FilesPanel } from "@/components/workspace/FilesPanel";
+import { EditorTabs, EditorTab } from "@/components/workspace/EditorTabs";
+import { ConsolePanel, ConsoleEntry } from "@/components/workspace/ConsolePanel";
+import { LessonSidebar, LessonProject } from "@/components/workspace/LessonSidebar";
+import { runPython, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
+import { apiSaveOutput } from "@/lib/api";
+
+export function ProjectWorkspacePage() {
+  const { projectId = "" } = useParams<{ projectId: string }>();
+  const [lesson, setLesson] = useState<LessonProject | null>(null);
+
+  const userId = useStore((s) => s.userId);
+  const project = useStore((s) => s.projects[projectId]);
+  const assets = useStore((s) => s.assets);
+  const rightOpen = useStore((s) => s.rightSidebarOpen);
+  const toggleSidebar = useStore((s) => s.toggleSidebar);
+  const loadProject = useStore((s) => s.loadProject);
+  const ensureProject = useStore((s) => s.ensureProject);
+  const setCurrentTask = useStore((s) => s.setCurrentTask);
+  const markTaskComplete = useStore((s) => s.markTaskComplete);
+  const startTimer = useStore((s) => s.startTimer);
+  const stopTimer = useStore((s) => s.stopTimer);
+  const setCode = useStore((s) => s.setCode);
+  const putAsset = useStore((s) => s.putAsset);
+  const addOutputToProject = useStore((s) => s.addOutputToProject);
+
+  const [activeTabId, setActiveTabId] = useState<string>("");
+  const [consoleEntries, setOutput] = useState<ConsoleEntry[]>([]);
+  const [running, setRunning] = useState(false);
+
+  // Load lesson JSON + project state on mount
+  useEffect(() => {
+    if (!projectId) return;
+    ensureProject(projectId);
+    loadProject(projectId);
+    (async () => {
+      try {
+        const mod = await import(`@/data/projects/${projectId}.json`);
+        const l = mod.default as LessonProject;
+        setLesson(l);
+        // If no current task yet, select first
+        if (!useStore.getState().projects[projectId]?.currentTaskId && l.tasks[0]) {
+          setCurrentTask(projectId, l.tasks[0].id);
+          startTimer(projectId, l.tasks[0].id);
+        }
+      } catch (e) {
+        console.error("failed to load lesson:", e);
+      }
+    })();
+  }, [projectId, ensureProject, loadProject, setCurrentTask, startTimer]);
+
+  // Build editor tabs from lesson tasks that have code + any "free" code files
+  const tabs: EditorTab[] = useMemo(() => {
+    if (!lesson) return [];
+    const taskTabs: EditorTab[] = lesson.tasks
+      .filter((t) => t.starterCode !== undefined || project?.codeBuffers[t.id] !== undefined)
+      .map((t) => ({
+        id: t.id,
+        filename: `${t.id}.${(t.language ?? "python") === "python" ? "py" : "js"}`,
+        language: t.language ?? "python",
+      }));
+    // Free code files created via 💻 Code modal (id prefix "code:")
+    const freeTabs: EditorTab[] = Object.keys(project?.codeBuffers ?? {})
+      .filter((id) => id.startsWith("code:"))
+      .map((id) => ({
+        id,
+        filename: id.slice("code:".length),
+        language: id.endsWith(".html") ? "html" : id.endsWith(".js") ? "javascript" : "python",
+      }));
+    return [...taskTabs, ...freeTabs];
+  }, [lesson, project?.codeBuffers]);
+
+  // Sync active tab with currentTaskId
+  useEffect(() => {
+    if (!project?.currentTaskId) return;
+    setActiveTabId(project.currentTaskId);
+    // Initialize code buffer from starter
+    const task = lesson?.tasks.find((t) => t.id === project.currentTaskId);
+    if (task?.starterCode && project.codeBuffers[task.id] === undefined) {
+      setCode(projectId, task.id, task.starterCode);
+    }
+  }, [project?.currentTaskId, lesson, projectId, project?.codeBuffers, setCode]);
+
+  function selectTask(taskId: string) {
+    // Stop previous timer, start this one's
+    if (project?.currentTaskId && project.currentTaskId !== taskId) {
+      stopTimer(projectId, project.currentTaskId);
+    }
+    setCurrentTask(projectId, taskId);
+    startTimer(projectId, taskId);
+  }
+
+  async function run() {
+    const activeTab = tabs.find((t) => t.id === activeTabId);
+    if (!activeTab) return;
+    const code = project?.codeBuffers[activeTab.id] ?? "";
+    setRunning(true);
+    setOutput((c) => [...c, { kind: "info", text: "▶ Running…", ts: Date.now() }]);
+    try {
+      if (activeTab.language !== "python") {
+        setOutput((c) => [
+          ...c,
+          {
+            kind: "stderr",
+            text: `Runtime "${activeTab.language}" is in v2 — only Python is wired in v1.`,
+            ts: Date.now(),
+          },
+        ]);
+        return;
+      }
+
+      // Fetch any project assets as input files for Pyodide
+      const inputFiles: { name: string; bytes: Uint8Array }[] = [];
+      for (const id of project?.assetIds ?? []) {
+        const a = assets[id];
+        if (!a) continue;
+        try {
+          const r = await fetch(a.public_url);
+          const buf = new Uint8Array(await r.arrayBuffer());
+          inputFiles.push({ name: a.filename, bytes: buf });
+        } catch (e) {
+          console.warn("[run] could not fetch asset", a.filename, e);
+        }
+      }
+
+      const result = await runPython(code, inputFiles);
+      const entries: ConsoleEntry[] = [];
+      if (result.stdout) entries.push({ kind: "stdout", text: result.stdout, ts: Date.now() });
+      if (result.stderr) entries.push({ kind: "stderr", text: result.stderr, ts: Date.now() });
+      if (!result.ok && result.traceback) {
+        entries.push({
+          kind: "traceback",
+          text: result.traceback,
+          code,
+          language: "python",
+          ts: Date.now(),
+        });
+      }
+
+      // Save new files as outputs
+      for (const f of result.newFiles) {
+        const dataUrl = uint8ToDataUrl(f.bytes, f.mimeType);
+        if (f.mimeType.startsWith("image/")) {
+          entries.push({ kind: "image", name: f.name, dataUrl, ts: Date.now() });
+        } else if (f.mimeType === "application/pdf") {
+          entries.push({ kind: "pdf", name: f.name, ts: Date.now() });
+        } else {
+          entries.push({ kind: "info", text: `Saved: ${f.name} (${f.bytes.length} bytes)`, ts: Date.now() });
+        }
+        // Persist to Supabase Output folder
+        try {
+          const dataBase64 = uint8ToBase64(f.bytes);
+          const r = await apiSaveOutput({
+            projectId,
+            filename: f.name,
+            mimeType: f.mimeType,
+            dataBase64,
+            kind: f.mimeType === "application/pdf" ? "pdf" : f.mimeType.startsWith("image/") ? "image" : "other",
+            source: "code-output",
+          });
+          putAsset(r.asset);
+          addOutputToProject(projectId, r.asset.id);
+        } catch (e) {
+          console.warn("[run] failed to save output", f.name, e);
+        }
+      }
+      setOutput((c) => [...c, ...entries]);
+
+      // If task has a validator and the run passed → mark complete
+      const activeTaskDef = lesson?.tasks.find((t) => t.id === activeTabId);
+      if (result.ok && activeTaskDef?.validator) {
+        if (validate(activeTaskDef.validator, result.stdout, result.newFiles.map((f) => f.name))) {
+          stopTimer(projectId, activeTabId);
+          markTaskComplete(projectId, activeTabId);
+          setOutput((c) => [
+            ...c,
+            { kind: "info", text: `✓ Task complete: ${activeTaskDef.title}`, ts: Date.now() },
+          ]);
+        }
+      } else if (result.ok && !activeTaskDef?.validator) {
+        // No validator → run-success counts
+        stopTimer(projectId, activeTabId);
+        markTaskComplete(projectId, activeTabId);
+      }
+    } catch (e: any) {
+      setOutput((c) => [...c, { kind: "stderr", text: e?.message ?? "run failed", ts: Date.now() }]);
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  if (!userId) return null;
+  if (!lesson) return <div className="p-8 text-muted">Loading project…</div>;
+
+  return (
+    <div className="h-full flex">
+      <FilesPanel projectId={projectId} />
+      <div className="flex-1 min-w-0 flex flex-col">
+        <EditorTabs
+          projectId={projectId}
+          tabs={tabs}
+          activeTabId={activeTabId}
+          onActivate={(id) => {
+            setActiveTabId(id);
+            const taskId = id;
+            if (lesson.tasks.some((t) => t.id === taskId)) {
+              selectTask(taskId);
+            }
+          }}
+          onRun={run}
+          running={running}
+        />
+        <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} />
+      </div>
+      <LessonSidebar
+        project={lesson}
+        open={rightOpen}
+        onToggle={toggleSidebar}
+        onSelectTask={selectTask}
+      />
+    </div>
+  );
+}
+
+function validate(rule: string, stdout: string, newFileNames: string[]): boolean {
+  // Minimal validator language. Examples:
+  //   "stdout_contains_all:strip,cover"
+  //   "files_exist:panel1.png,panel2.png,panel3.png,panel4.png"
+  //   "files_exist:comic.pdf"
+  const [op, payload = ""] = rule.split(":");
+  if (op === "stdout_contains_all") {
+    const needles = payload.split(",").map((s) => s.trim()).filter(Boolean);
+    return needles.every((n) => stdout.includes(n));
+  }
+  if (op === "files_exist") {
+    const wanted = payload.split(",").map((s) => s.trim()).filter(Boolean);
+    return wanted.every((w) => newFileNames.includes(w));
+  }
+  return true;
+}

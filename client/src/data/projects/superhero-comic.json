@@ -1,0 +1,143 @@
+{
+  "id": "superhero-comic",
+  "title": "Build Your Superhero Comic Book",
+  "subtitle": "Code a PDF comic about yourself using AI-generated panels.",
+  "ageBand": "9-12",
+  "estimatedMinutes": 40,
+  "thumbnail": "/fallbacks/cover.png",
+  "suggestedTools": [
+    { "tool": "image", "label": "Make hero portrait", "promptTemplate": "Superhero portrait of a teen hero, comic book style, dramatic lighting, full body, vibrant colours", "saveAs": "hero.png" },
+    { "tool": "image", "label": "Make 4-panel strip", "promptTemplate": "4-panel comic strip in a clean 2x2 grid layout on one image with bold black borders between panels, showing a superhero in action across four moments: introduction pose, discovers a threat, battles the threat, victorious pose. Vibrant comic book art style.", "saveAs": "strip.png" },
+    { "tool": "image", "label": "Make cover base", "promptTemplate": "Comic book cover background, superhero in a heroic pose centered, dramatic atmospheric sky, leave the top third relatively empty for title text. Portrait orientation, painterly comic style.", "saveAs": "cover.png" }
+  ],
+  "tasks": [
+    {
+      "id": "welcome",
+      "title": "Welcome + tour",
+      "whatYoullLearn": "How the workspace works",
+      "instructions": "Take 2 minutes to explore. Top nav = tools (➕ Image / 🎬 Video / 💻 Code / 📁 Upload / 🎨 Design). Left panel = your Assets + Output files. Right sidebar = the lesson journey you're on now. Click ▶ Run on any code cell to execute Python in your browser via Pyodide. Read this and click the next task ▶ when you're ready.",
+      "estimatedMinutes": 3
+    },
+    {
+      "id": "generate-hero",
+      "title": "Generate your superhero portrait",
+      "whatYoullLearn": "AI image generation + prompt engineering",
+      "instructions": "Click ➕ Image in the top nav. Use the AI prompt assist (✨) to expand a short idea like \"superhero version of me, comic book style\". Save it as hero.png. Then come back here.",
+      "estimatedMinutes": 2
+    },
+    {
+      "id": "generate-strip",
+      "title": "Generate a 4-panel comic strip",
+      "whatYoullLearn": "Cost-conscious AI engineering — one multi-panel image is 75% cheaper than four single images",
+      "instructions": "Click ➕ Image again. Use the suggested 4-panel prompt (already preloaded in your Library). Save as strip.png. KEY INSIGHT: 4 panels in 1 image = $0.04. Four separate images = $0.16. This is how real AI engineers think.",
+      "estimatedMinutes": 2
+    },
+    {
+      "id": "generate-cover",
+      "title": "Generate a cover base",
+      "whatYoullLearn": "Compositional prompting — leaving empty space for text",
+      "instructions": "Click ➕ Image. Generate a cover image with the top third left empty so you can add a title later via code. Save as cover.png.",
+      "estimatedMinutes": 2
+    },
+    {
+      "id": "explore",
+      "title": "Python: Explore your assets",
+      "whatYoullLearn": "PIL.Image.open, .size, .mode",
+      "instructions": "Print the dimensions and color mode of each of the 3 generated images. This is the first move of any image pipeline: know what you have.",
+      "starterCode": "from PIL import Image\n\nhero = Image.open('hero.png')\nprint('hero:', hero.size, hero.mode)\n# YOUR CODE: do the same for strip.png and cover.png\n",
+      "language": "python",
+      "hints": [
+        "Open another image with Image.open('strip.png')",
+        "Use .size to get a (width, height) tuple",
+        "Full solution:\nfrom PIL import Image\nfor name in ['hero','strip','cover']:\n    img = Image.open(f'{name}.png')\n    print(name, img.size, img.mode)"
+      ],
+      "validator": "stdout_contains_all:strip,cover",
+      "estimatedMinutes": 3
+    },
+    {
+      "id": "slice",
+      "title": "Python: Slice the 4 panels",
+      "whatYoullLearn": "PIL.Image.crop, coordinate geometry, indexing into a grid",
+      "instructions": "Your strip image is a 2x2 grid of 4 panels. Crop it into 4 separate files: panel1.png (top-left), panel2.png (top-right), panel3.png (bottom-left), panel4.png (bottom-right). Hint: each panel is half the width and half the height.",
+      "starterCode": "from PIL import Image\n\nstrip = Image.open('strip.png')\nw, h = strip.size\npw, ph = w // 2, h // 2\n\n# YOUR CODE: crop the 4 panels and save them\npanel1 = strip.crop((0, 0, pw, ph))\npanel1.save('panel1.png')\n# panel2 = ...\n# panel3 = ...\n# panel4 = ...\n",
+      "language": "python",
+      "hints": [
+        "crop takes (left, top, right, bottom) — so panel2 starts at (pw, 0) and ends at (w, ph)",
+        "panel3 is the bottom-left: (0, ph, pw, h). panel4 is bottom-right: (pw, ph, w, h)",
+        "Full solution:\nfrom PIL import Image\nstrip = Image.open('strip.png')\nw, h = strip.size\npw, ph = w//2, h//2\nfor i, (l,t,r,b) in enumerate([(0,0,pw,ph),(pw,0,w,ph),(0,ph,pw,h),(pw,ph,w,h)], 1):\n    strip.crop((l,t,r,b)).save(f'panel{i}.png')"
+      ],
+      "validator": "files_exist:panel1.png,panel2.png,panel3.png,panel4.png",
+      "estimatedMinutes": 6
+    },
+    {
+      "id": "border",
+      "title": "Python: Add a coloured border to each panel",
+      "whatYoullLearn": "PIL.ImageOps.expand, looping over files",
+      "instructions": "Loop over panel1.png … panel4.png and add a 20px black border to each. Save the bordered versions as panel1_b.png … panel4_b.png.",
+      "starterCode": "from PIL import Image, ImageOps\n\n# YOUR CODE: loop over panel1.png through panel4.png\n# For each: open, add a border with ImageOps.expand, save as panelN_b.png\nfor i in range(1, 5):\n    pass  # replace pass with your code\n",
+      "language": "python",
+      "hints": [
+        "ImageOps.expand(img, border=20, fill='black') returns a bordered image",
+        "Use f-strings: f'panel{i}.png' and f'panel{i}_b.png'",
+        "Full:\nfrom PIL import Image, ImageOps\nfor i in range(1, 5):\n    img = Image.open(f'panel{i}.png')\n    ImageOps.expand(img, border=20, fill='black').save(f'panel{i}_b.png')"
+      ],
+      "validator": "files_exist:panel1_b.png,panel2_b.png,panel3_b.png,panel4_b.png",
+      "estimatedMinutes": 4
+    },
+    {
+      "id": "cover-text",
+      "title": "Python: Add headline + byline to the cover",
+      "whatYoullLearn": "PIL.ImageDraw.text, fonts, layering text over images",
+      "instructions": "Open cover.png and draw a big bold headline and a smaller byline near the top. Save as cover_titled.png. (We're using PIL's default font for now; Mini-Canva can do prettier in v2.)",
+      "starterCode": "from PIL import Image, ImageDraw\n\ncover = Image.open('cover.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\n\nHEADLINE = 'THE RISE OF SHADOWFIRE'\nBYLINE = 'by you, age 14'\n\n# YOUR CODE: draw both strings near the top of the cover\n# Use draw.text((x, y), text, fill='white')\n\ncover.save('cover_titled.png')\nprint('saved cover_titled.png')\n",
+      "language": "python",
+      "hints": [
+        "draw.text((40, 30), HEADLINE, fill='white') places the headline near top-left",
+        "Place the byline a bit lower: draw.text((40, 100), BYLINE, fill='white')",
+        "Full:\nfrom PIL import Image, ImageDraw\ncover = Image.open('cover.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\ndraw.text((40, 30), 'THE RISE OF SHADOWFIRE', fill='white')\ndraw.text((40, 100), 'by you, age 14', fill='white')\ncover.save('cover_titled.png')"
+      ],
+      "validator": "files_exist:cover_titled.png",
+      "estimatedMinutes": 5
+    },
+    {
+      "id": "refactor",
+      "title": "Python: Refactor into a build_page function",
+      "whatYoullLearn": "Functions, DRY (Don't Repeat Yourself), reusable code",
+      "instructions": "Define build_page(input_path, output_path) that opens an image and saves it as RGB. Then call it for cover_titled.png + the 4 bordered panels — producing 5 ready_*.png files.",
+      "starterCode": "from PIL import Image\n\ndef build_page(input_path, output_path):\n    # YOUR CODE: open the input, convert to RGB, save as the output\n    pass\n\n# Call it 5 times\nbuild_page('cover_titled.png', 'ready_0.png')\n# for the 4 panels...\n",
+      "language": "python",
+      "hints": [
+        "Inside build_page: Image.open(input_path).convert('RGB').save(output_path)",
+        "Loop: for i in range(1, 5): build_page(f'panel{i}_b.png', f'ready_{i}.png')",
+        "Full:\nfrom PIL import Image\ndef build_page(inp, out):\n    Image.open(inp).convert('RGB').save(out)\nbuild_page('cover_titled.png', 'ready_0.png')\nfor i in range(1, 5):\n    build_page(f'panel{i}_b.png', f'ready_{i}.png')\nprint('built 5 ready pages')"
+      ],
+      "validator": "files_exist:ready_0.png,ready_1.png,ready_2.png,ready_3.png,ready_4.png",
+      "estimatedMinutes": 4
+    },
+    {
+      "id": "pdf",
+      "title": "Python: Build the final PDF",
+      "whatYoullLearn": "Multi-page PDF export, Image.save with append_images",
+      "instructions": "Combine ready_0.png (cover) + ready_1..4.png (panels) into a single PDF called comic.pdf. PIL's .save() supports multi-page PDFs out of the box.",
+      "starterCode": "from PIL import Image\n\n# YOUR CODE: open ready_0..ready_4 as a list of PIL Images,\n# then save the first one as a PDF with append_images=[the others]\npages = []\nfor i in range(0, 5):\n    pages.append(Image.open(f'ready_{i}.png').convert('RGB'))\n\n# pages[0].save('comic.pdf', save_all=True, append_images=pages[1:])\nprint('about to assemble', len(pages), 'pages')\n",
+      "language": "python",
+      "hints": [
+        "Uncomment the .save line — that's literally how PIL builds a multi-page PDF",
+        "Full:\nfrom PIL import Image\npages = [Image.open(f'ready_{i}.png').convert('RGB') for i in range(0, 5)]\npages[0].save('comic.pdf', save_all=True, append_images=pages[1:])\nprint('saved comic.pdf')"
+      ],
+      "validator": "files_exist:comic.pdf",
+      "estimatedMinutes": 4
+    },
+    {
+      "id": "wrap",
+      "title": "Open your PDF + see it in your portfolio",
+      "whatYoullLearn": "Shipping — your project is now on your portfolio forever",
+      "instructions": "Click comic.pdf in the Output folder to open and download. Then click Portfolio in the top nav — your project card is there. This is your first shipped product on ClassLab. 🎉",
+      "estimatedMinutes": 5
+    }
+  ],
+  "outputs": {
+    "primary": "comic.pdf",
+    "portfolioThumbnail": "cover_titled.png"
+  }
+}
