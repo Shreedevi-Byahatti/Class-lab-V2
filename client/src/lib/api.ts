@@ -27,6 +27,14 @@ export type ProjectStateRow = {
 };
 
 async function authHeader(): Promise<Record<string, string>> {
+  // Bypass mode (set via ?bypass=on URL trigger) — sends a header the server
+  // accepts when CLASSLAB_BYPASS_USER_ID is configured in its env.
+  if (
+    typeof window !== "undefined" &&
+    window.localStorage.getItem("classlab_bypass") === "1"
+  ) {
+    return { "X-Classlab-Bypass": "1" };
+  }
   const { data } = await supabase.auth.getSession();
   const jwt = data.session?.access_token;
   return jwt ? { Authorization: `Bearer ${jwt}` } : {};

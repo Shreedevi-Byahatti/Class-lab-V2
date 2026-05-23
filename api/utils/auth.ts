@@ -17,6 +17,18 @@ declare global {
 }
 
 export async function requireAuth(req: Request, res: Response, next: NextFunction) {
+  // ── Temporary bypass mode (only active when CLASSLAB_BYPASS_USER_ID is set
+  // in the server env). Lets the owner skip magic-link auth while Supabase is
+  // rate-limiting. Remove the env var to immediately turn this off. ──
+  const bypassHeader = req.headers["x-classlab-bypass"];
+  const bypassUserId = process.env.CLASSLAB_BYPASS_USER_ID;
+  if (bypassHeader === "1" && bypassUserId) {
+    req.userId = bypassUserId;
+    req.userEmail = "bypass@brightchamps.com";
+    req.userJwt = "";
+    return next();
+  }
+
   const authHeader = req.headers.authorization || "";
   const jwt = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
 
