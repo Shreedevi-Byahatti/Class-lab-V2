@@ -11,37 +11,43 @@ import {
 type Row = {
   provider: KeyProvider;
   label: string;
+  emoji: string;
   blurb: string;
   signupUrl: string;
+  signupLabel: string;
 };
 
 const ROWS: Row[] = [
   {
-    provider: "fal",
-    label: "fal.ai key",
-    blurb: "Used for ➕ Image (Nano Banana) and 🎬 Video (Kling / Veo / WAN / Minimax).",
-    signupUrl: "https://fal.ai/dashboard/keys",
-  },
-  {
     provider: "openai",
-    label: "OpenAI key",
+    label: "OpenAI",
+    emoji: "🤖",
     blurb: "Used for ➕ Image (GPT Image 1) and all ✨ AI assists (prompt-write, code-gen, error-explain, chatbot).",
     signupUrl: "https://platform.openai.com/api-keys",
+    signupLabel: "platform.openai.com",
+  },
+  {
+    provider: "fal",
+    label: "fal.ai",
+    emoji: "🍌",
+    blurb: "Used for ➕ Image (Nano Banana) and 🎬 Video (Kling / Veo / WAN / Minimax).",
+    signupUrl: "https://fal.ai/dashboard/keys",
+    signupLabel: "fal.ai/dashboard/keys",
   },
 ];
 
 export function SettingsModal({ onClose }: { onClose: () => void }) {
   const [me, setMe] = useState<SettingsMe | null>(null);
   const [loading, setLoading] = useState(true);
-  const [err, setErr] = useState<string | null>(null);
+  const [topErr, setTopErr] = useState<string | null>(null);
 
   async function refresh() {
     setLoading(true);
-    setErr(null);
+    setTopErr(null);
     try {
       setMe(await apiGetMe());
     } catch (e: any) {
-      setErr(e?.message ?? "failed to load settings");
+      setTopErr(e?.message ?? "failed to load settings");
     } finally {
       setLoading(false);
     }
@@ -52,19 +58,58 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
   }, []);
 
   return (
-    <Modal title="⚙ Settings" onClose={onClose} size="lg">
-      {loading && <div className="text-sm text-muted">Loading…</div>}
-      {err && <div className="text-danger text-sm mb-3">{err}</div>}
+    <Modal title="Settings" onClose={onClose} size="lg">
+      {loading && (
+        <div className="text-[13px]" style={{ color: "var(--ctp-subtext0)" }}>Loading…</div>
+      )}
+      {topErr && (
+        <div className="text-[13px] mb-3" style={{ color: "var(--ctp-red)" }}>{topErr}</div>
+      )}
+
       {me && (
         <div className="space-y-5">
-          <div className="text-sm text-muted">
-            Signed in as <span className="text-text">{me.email}</span> · role: {me.role}
+          {/* Profile header */}
+          <div
+            className="rounded-lg p-4 flex items-center gap-3"
+            style={{ backgroundColor: "var(--ctp-base)" }}
+          >
+            <div
+              className="w-12 h-12 rounded-full flex items-center justify-center shrink-0"
+              style={{
+                background: "linear-gradient(135deg, var(--ctp-mauve), var(--ctp-blue))",
+                color: "var(--ctp-crust)",
+              }}
+            >
+              <span className="text-lg font-bold">{me.email[0]?.toUpperCase() ?? "?"}</span>
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="text-[14px] font-semibold truncate" style={{ color: "var(--ctp-text)" }}>
+                {me.email}
+              </div>
+              <div className="flex items-center gap-2 mt-0.5">
+                {me.role !== "user" && (
+                  <span
+                    className="text-[10px] uppercase tracking-wide font-bold px-1.5 py-0.5 rounded"
+                    style={{ backgroundColor: "var(--ctp-mauve)", color: "var(--ctp-crust)" }}
+                  >
+                    {me.role}
+                  </span>
+                )}
+                <span className="text-[11px]" style={{ color: "var(--ctp-subtext0)" }}>
+                  ID: {me.userId.slice(0, 8)}…
+                </span>
+              </div>
+            </div>
           </div>
 
-          <div className="text-xs text-muted leading-relaxed">
-            Your keys are stored server-side, per-user, and never sent back to the browser. If you
-            don't set a key here, the platform falls back to the server-level default (if one is
-            configured by an admin). Setting your own key gives you your own billing + rate limits.
+          {/* Section header */}
+          <div>
+            <div className="text-[12px] font-bold uppercase tracking-wide mb-1" style={{ color: "var(--ctp-subtext0)" }}>
+              API keys
+            </div>
+            <p className="text-[12px] leading-relaxed" style={{ color: "var(--ctp-overlay1)" }}>
+              Stored server-side, per-user, never exposed to the browser. If unset, the platform falls back to the server-level default (admin-configured). Setting your own gives you your own billing + rate limits.
+            </p>
           </div>
 
           {ROWS.map((row) => (
@@ -112,9 +157,7 @@ function KeyRow({
   }
 
   async function remove() {
-    if (!confirm(`Remove your ${row.label}? The platform will fall back to the server default.`)) {
-      return;
-    }
+    if (!confirm(`Remove your ${row.label} key? The platform will fall back to the server default.`)) return;
     setBusy(true);
     setErr(null);
     try {
@@ -128,32 +171,66 @@ function KeyRow({
   }
 
   return (
-    <div className="rounded-md border border-edge p-3">
-      <div className="flex items-center justify-between">
-        <div>
-          <div className="text-sm font-medium">
-            {row.label}{" "}
-            {present ? (
-              <span className="ml-1 text-success text-xs">● set</span>
-            ) : (
-              <span className="ml-1 text-muted text-xs">○ not set (using server default)</span>
-            )}
-          </div>
-          <div className="text-xs text-muted mt-0.5">{row.blurb}</div>
+    <div
+      className="rounded-lg p-4"
+      style={{ backgroundColor: "var(--ctp-base)" }}
+    >
+      <div className="flex items-start gap-3">
+        <div
+          className="w-10 h-10 rounded-lg flex items-center justify-center text-xl shrink-0"
+          style={{ backgroundColor: "var(--ctp-surface0)" }}
+        >
+          {row.emoji}
         </div>
-        <div className="flex gap-2">
-          {present && !editing && (
-            <button className="btn-ghost text-xs" onClick={remove} disabled={busy}>
-              Remove
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2">
+            <span className="text-[14px] font-semibold" style={{ color: "var(--ctp-text)" }}>
+              {row.label}
+            </span>
+            <StatusBadge present={present} />
+          </div>
+          <p className="text-[12px] mt-1 leading-relaxed" style={{ color: "var(--ctp-subtext0)" }}>
+            {row.blurb}
+          </p>
+          <a
+            href={row.signupUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="text-[11px] font-medium inline-block mt-1.5 hover:underline"
+            style={{ color: "var(--ctp-blue)" }}
+          >
+            Get a key from {row.signupLabel} →
+          </a>
+        </div>
+        <div className="shrink-0">
+          {!editing && present && (
+            <button
+              onClick={remove}
+              disabled={busy}
+              className="text-[12px] font-medium px-3 py-1.5 rounded transition-colors disabled:opacity-50"
+              style={{ color: "var(--ctp-red)" }}
+              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "rgba(243,139,168,0.1)"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent"; }}
+            >
+              {busy ? "…" : "Remove"}
             </button>
           )}
           {!editing && (
-            <button className="btn-ghost text-xs" onClick={() => setEditing(true)} disabled={busy}>
-              {present ? "Replace" : "Add"}
+            <button
+              onClick={() => setEditing(true)}
+              disabled={busy}
+              className="text-[12px] font-semibold px-3 py-1.5 rounded transition-colors ml-1"
+              style={{
+                backgroundColor: present ? "var(--ctp-surface0)" : "var(--ctp-mauve)",
+                color: present ? "var(--ctp-text)" : "var(--ctp-crust)",
+              }}
+            >
+              {present ? "Replace" : "Add key"}
             </button>
           )}
         </div>
       </div>
+
       {editing && (
         <div className="mt-3 space-y-2">
           <input
@@ -162,37 +239,45 @@ function KeyRow({
             placeholder="Paste key here"
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            className="input w-full text-sm font-mono"
+            className="input font-mono text-[13px]"
           />
-          {err && <div className="text-danger text-xs">{err}</div>}
-          <div className="flex items-center justify-between">
-            <a
-              href={row.signupUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="text-xs text-muted underline"
+          {err && <div className="text-[12px]" style={{ color: "var(--ctp-red)" }}>{err}</div>}
+          <div className="flex items-center justify-end gap-2">
+            <button
+              onClick={() => { setEditing(false); setValue(""); setErr(null); }}
+              disabled={busy}
+              className="btn-ghost text-[12px]"
             >
-              Get a key →
-            </a>
-            <div className="flex gap-2">
-              <button
-                className="btn-ghost text-xs"
-                onClick={() => {
-                  setEditing(false);
-                  setValue("");
-                  setErr(null);
-                }}
-                disabled={busy}
-              >
-                Cancel
-              </button>
-              <button className="btn-primary text-xs" onClick={save} disabled={busy || !value.trim()}>
-                {busy ? "Saving…" : "Save"}
-              </button>
-            </div>
+              Cancel
+            </button>
+            <button
+              onClick={save}
+              disabled={busy || !value.trim()}
+              className="btn-primary text-[12px]"
+            >
+              {busy ? "Saving…" : "Save key"}
+            </button>
           </div>
         </div>
       )}
     </div>
+  );
+}
+
+function StatusBadge({ present }: { present: boolean }) {
+  return (
+    <span
+      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wide font-bold"
+      style={{
+        backgroundColor: present ? "rgba(166,227,161,0.15)" : "rgba(166,173,200,0.15)",
+        color: present ? "var(--ctp-green)" : "var(--ctp-subtext0)",
+      }}
+    >
+      <span
+        className="w-1.5 h-1.5 rounded-full"
+        style={{ backgroundColor: present ? "var(--ctp-green)" : "var(--ctp-overlay0)" }}
+      />
+      {present ? "Active" : "Using server default"}
+    </span>
   );
 }

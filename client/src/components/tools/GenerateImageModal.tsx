@@ -5,9 +5,9 @@ import { useStore } from "@/store";
 
 const STYLES = ["comic-book", "anime", "pixar", "watercolour", "noir"] as const;
 const MODELS = [
-  { id: "nano-banana-2", label: "fal · Nano Banana 2 (default, $0.04)" },
+  { id: "nano-banana-2",      label: "fal · Nano Banana 2 (default, $0.04)" },
   { id: "nano-banana-2-edit", label: "fal · Nano Banana 2 Edit (image→image)" },
-  { id: "gpt-image-1", label: "OpenAI · gpt-image-1 ($0.02)" },
+  { id: "gpt-image-1",        label: "OpenAI · gpt-image-1 ($0.02)" },
 ];
 
 export function GenerateImageModal({
@@ -72,75 +72,87 @@ export function GenerateImageModal({
   }
 
   return (
-    <Modal title="➕ Generate Image" onClose={onClose} size="lg">
-      <div className="space-y-4">
-        {/* Short description + ✨ AI assist */}
-        <div>
-          <div className="label mb-1.5">What do you want? (short idea — let AI expand it)</div>
-          <div className="flex gap-2">
+    <Modal
+      title="Generate Image"
+      onClose={onClose}
+      size="lg"
+      footer={
+        <>
+          {err && <span className="text-[12px] mr-auto" style={{ color: "var(--ctp-red)" }}>{err}</span>}
+          <button className="btn-ghost" onClick={onClose} disabled={busy}>Cancel</button>
+          <button className="btn-primary" onClick={generate} disabled={busy || !prompt.trim()}>
+            {busy ? "Generating…" : "Generate"}
+          </button>
+        </>
+      }
+    >
+      <div className="space-y-5">
+        <Field label="Short idea" hint="Let AI expand it into a full prompt">
+          <div className="flex items-center gap-2 px-3 py-2 rounded" style={{ backgroundColor: "var(--ctp-crust)" }}>
             <input
-              className="input"
               value={shortDesc}
               onChange={(e) => setShortDesc(e.target.value)}
               placeholder="e.g. a superhero version of me in space"
+              className="flex-1 bg-transparent outline-none text-[14px]"
+              style={{ color: "var(--ctp-text)" }}
             />
             <button
-              className="btn-ghost border border-accent text-accent2 whitespace-nowrap"
               onClick={aiExpand}
               disabled={aiBusy || !shortDesc.trim()}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[12px] font-semibold transition-colors disabled:opacity-50"
+              style={{ backgroundColor: "var(--ctp-mauve)", color: "var(--ctp-crust)" }}
             >
-              {aiBusy ? "…" : "✨ Write prompt with AI"}
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3z" /></svg>
+              {aiBusy ? "…" : "AI write"}
             </button>
           </div>
-        </div>
+        </Field>
 
-        {/* Detailed prompt (editable) */}
-        <div>
-          <div className="label mb-1.5">Detailed prompt (edit as needed)</div>
+        <Field label="Detailed prompt" hint="Sent to the model — edit as needed">
           <textarea
-            className="input min-h-24 font-mono text-xs"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             placeholder="The detailed prompt sent to the AI…"
+            className="w-full rounded px-3 py-2 text-[13px] font-mono outline-none min-h-24"
+            style={{
+              backgroundColor: "var(--ctp-crust)",
+              color: "var(--ctp-text)",
+              border: "1px solid var(--ctp-surface0)",
+            }}
           />
-        </div>
+        </Field>
 
-        {/* Style chips */}
-        <div>
-          <div className="label mb-1.5">Style hint</div>
+        <Field label="Style">
           <div className="flex gap-1.5 flex-wrap">
-            {STYLES.map((s) => (
-              <button
-                key={s}
-                onClick={() => setStyle(s)}
-                className={`px-2.5 py-1 rounded-full text-xs border ${
-                  style === s ? "border-accent text-accent2 bg-accent/10" : "border-edge text-muted"
-                }`}
-              >
-                {s}
-              </button>
-            ))}
+            {STYLES.map((s) => {
+              const active = style === s;
+              return (
+                <button
+                  key={s}
+                  onClick={() => setStyle(s)}
+                  className="px-3 py-1 rounded text-[12px] font-semibold transition-colors"
+                  style={{
+                    backgroundColor: active ? "var(--ctp-mauve)" : "var(--ctp-surface0)",
+                    color: active ? "var(--ctp-crust)" : "var(--ctp-subtext1)",
+                  }}
+                >
+                  {s}
+                </button>
+              );
+            })}
           </div>
-        </div>
+        </Field>
 
-        {/* Model + filename + aspect */}
         <div className="grid grid-cols-3 gap-3">
-          <div>
-            <div className="label mb-1.5">Model</div>
+          <Field label="Model">
             <select className="input" value={model} onChange={(e) => setModel(e.target.value)}>
-              {MODELS.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.label}
-                </option>
-              ))}
+              {MODELS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
             </select>
-          </div>
-          <div>
-            <div className="label mb-1.5">Filename</div>
+          </Field>
+          <Field label="Filename">
             <input className="input" value={filename} onChange={(e) => setFilename(e.target.value)} />
-          </div>
-          <div>
-            <div className="label mb-1.5">Aspect</div>
+          </Field>
+          <Field label="Aspect">
             <select className="input" value={aspect} onChange={(e) => setAspect(e.target.value)}>
               <option value="1:1">1:1 (square)</option>
               <option value="16:9">16:9</option>
@@ -148,18 +160,21 @@ export function GenerateImageModal({
               <option value="4:3">4:3</option>
               <option value="3:4">3:4</option>
             </select>
-          </div>
-        </div>
-
-        {err && <div className="text-danger text-sm">{err}</div>}
-
-        <div className="flex justify-end gap-2 pt-2">
-          <button className="btn-ghost" onClick={onClose} disabled={busy}>Cancel</button>
-          <button className="btn-primary" onClick={generate} disabled={busy || !prompt.trim()}>
-            {busy ? "Generating…" : "Generate"}
-          </button>
+          </Field>
         </div>
       </div>
     </Modal>
+  );
+}
+
+function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <div className="text-[12px] font-bold uppercase tracking-wide mb-1.5" style={{ color: "var(--ctp-subtext0)" }}>
+        {label}
+      </div>
+      {children}
+      {hint && <div className="text-[11px] mt-1" style={{ color: "var(--ctp-overlay0)" }}>{hint}</div>}
+    </div>
   );
 }

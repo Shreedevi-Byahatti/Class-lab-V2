@@ -73,16 +73,34 @@ export function ProjectWorkspacePage() {
     return [...taskTabs, ...freeTabs];
   }, [lesson, project?.codeBuffers]);
 
-  // Sync active tab with currentTaskId
+  // Sync active tab with currentTaskId.
+  // Tasks without starterCode (e.g. welcome / generate-hero / wrap) aren't code
+  // tabs, so we keep the editor on the first available code tab in that case
+  // — otherwise Run has nothing to execute.
   useEffect(() => {
-    if (!project?.currentTaskId) return;
-    setActiveTabId(project.currentTaskId);
-    // Initialize code buffer from starter
-    const task = lesson?.tasks.find((t) => t.id === project.currentTaskId);
-    if (task?.starterCode && project.codeBuffers[task.id] === undefined) {
-      setCode(projectId, task.id, task.starterCode);
+    if (tabs.length === 0) return;
+    const currentTaskIsCodeTab =
+      project?.currentTaskId && tabs.some((t) => t.id === project.currentTaskId);
+    const activeIsValid = activeTabId && tabs.some((t) => t.id === activeTabId);
+
+    if (currentTaskIsCodeTab && project?.currentTaskId) {
+      setActiveTabId(project.currentTaskId);
+    } else if (!activeIsValid) {
+      // No valid active tab (and current task isn't a code task) → default to first
+      setActiveTabId(tabs[0].id);
     }
-  }, [project?.currentTaskId, lesson, projectId, project?.codeBuffers, setCode]);
+  }, [project?.currentTaskId, tabs, activeTabId]);
+
+  // Eagerly initialize starter code for EVERY code task, so switching tabs
+  // (or running before opening a task) doesn't show an empty editor.
+  useEffect(() => {
+    if (!lesson || !project) return;
+    for (const task of lesson.tasks) {
+      if (task.starterCode && project.codeBuffers[task.id] === undefined) {
+        setCode(projectId, task.id, task.starterCode);
+      }
+    }
+  }, [lesson, projectId, project, setCode]);
 
   function selectTask(taskId: string) {
     // Stop previous timer, start this one's
@@ -94,8 +112,18 @@ export function ProjectWorkspacePage() {
   }
 
   async function run() {
-    const activeTab = tabs.find((t) => t.id === activeTabId);
-    if (!activeTab) return;
+    const activeTab = tabs.find((t) => t.id === activeTabId) ?? tabs[0];
+    if (!activeTab) {
+      setOutput((c) => [
+        ...c,
+        {
+          kind: "stderr",
+          text: "No code file to run. Click 💻 Code → New File, or open a code task from the lesson sidebar.",
+          ts: Date.now(),
+        },
+      ]);
+      return;
+    }
     const code = project?.codeBuffers[activeTab.id] ?? "";
     setRunning(true);
     setOutput((c) => [...c, { kind: "info", text: "▶ Running…", ts: Date.now() }]);

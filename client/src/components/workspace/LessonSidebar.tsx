@@ -37,7 +37,7 @@ export function LessonSidebar({
   const currentTaskId = ps?.currentTaskId;
   const completed = new Set(ps?.completedTaskIds ?? []);
 
-  // Tick every second to update timers
+  // Tick every second for live timers
   const [, force] = useState(0);
   useEffect(() => {
     const id = setInterval(() => force((n) => n + 1), 1000);
@@ -46,15 +46,24 @@ export function LessonSidebar({
 
   const totalElapsedMs = computeTotalElapsed(ps?.taskTimings ?? {});
   const totalBudgetMin = project.estimatedMinutes;
+  const totalPct = totalElapsedMs / (totalBudgetMin * 60_000);
+  const totalColor = totalPct >= 1 ? "var(--ctp-red)" : totalPct >= 0.5 ? "var(--ctp-yellow)" : "var(--ctp-green)";
 
   if (!open) {
     return (
       <button
-        className="w-8 border-l border-edge bg-panel text-muted hover:text-text"
+        className="w-9 flex flex-col items-center justify-start pt-3 transition-colors"
+        style={{
+          backgroundColor: "var(--ctp-mantle)",
+          color: "var(--ctp-subtext0)",
+          borderLeft: "1px solid var(--ctp-crust)",
+        }}
         onClick={onToggle}
-        title="Open lesson journey"
+        title="Open lesson"
       >
-        ◧
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+          <polyline points="15 18 9 12 15 6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </button>
     );
   }
@@ -62,87 +71,191 @@ export function LessonSidebar({
   const currentTask = project.tasks.find((t) => t.id === currentTaskId);
 
   return (
-    <aside className="w-80 shrink-0 border-l border-edge bg-panel flex flex-col">
-      <div className="px-3 py-2 border-b border-edge flex items-center justify-between">
-        <div>
-          <div className="text-sm font-semibold">{project.title}</div>
-          <div className="text-[10px] text-muted">
+    <aside
+      className="w-72 shrink-0 flex flex-col"
+      style={{
+        backgroundColor: "var(--ctp-mantle)",
+        borderLeft: "1px solid var(--ctp-crust)",
+      }}
+    >
+      {/* Top: project header (like a Discord server header) */}
+      <div
+        className="h-12 px-4 flex items-center justify-between gap-2 shadow-sm"
+        style={{
+          borderBottom: "1px solid var(--ctp-crust)",
+          boxShadow: "0 1px 0 rgba(0,0,0,0.2)",
+        }}
+      >
+        <div className="min-w-0 flex-1">
+          <div className="text-[13px] font-bold truncate" style={{ color: "var(--ctp-text)" }}>
+            {project.title}
+          </div>
+          <div className="text-[10px] font-mono" style={{ color: totalColor }}>
             ⏱ {formatMs(totalElapsedMs)} / {totalBudgetMin}:00
           </div>
         </div>
-        <button className="text-muted hover:text-text" onClick={onToggle} title="Collapse">▶</button>
+        <button
+          onClick={onToggle}
+          className="w-6 h-6 rounded flex items-center justify-center transition-colors"
+          style={{ color: "var(--ctp-subtext0)" }}
+          onMouseEnter={(e) => { e.currentTarget.style.color = "var(--ctp-text)"; e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; }}
+          onMouseLeave={(e) => { e.currentTarget.style.color = "var(--ctp-subtext0)"; e.currentTarget.style.backgroundColor = "transparent"; }}
+          title="Collapse"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
       </div>
 
-      {/* Journey */}
-      <div className="overflow-auto flex-1 min-h-0">
-        <div className="p-2 space-y-0.5">
+      {/* Task list */}
+      <div className="flex-1 min-h-0 overflow-y-auto py-2">
+        <div className="px-2 pt-1 pb-2 flex items-center">
+          <span className="text-[11px] uppercase tracking-wide font-bold" style={{ color: "var(--ctp-subtext0)" }}>
+            Tasks
+          </span>
+          <span className="ml-auto text-[10px] font-mono" style={{ color: "var(--ctp-overlay0)" }}>
+            {completed.size}/{project.tasks.length}
+          </span>
+        </div>
+        <div className="px-2 space-y-px">
           {project.tasks.map((t) => {
             const isDone = completed.has(t.id);
             const isCurrent = t.id === currentTaskId;
             const timing = ps?.taskTimings[t.id];
             return (
-              <button
+              <TaskRow
                 key={t.id}
+                task={t}
+                isDone={isDone}
+                isCurrent={isCurrent}
+                timing={timing}
                 onClick={() => onSelectTask(t.id)}
-                className={`w-full text-left px-2 py-2 rounded text-xs flex items-start gap-2 ${
-                  isCurrent ? "bg-panel2 border border-accent" : "hover:bg-panel2 border border-transparent"
-                }`}
-              >
-                <span className="shrink-0 mt-0.5">
-                  {isDone ? "✓" : isCurrent ? "▶" : "○"}
-                </span>
-                <span className="flex-1">
-                  <span className={isDone ? "text-success" : "text-text"}>{t.title}</span>
-                  <span className="block text-[10px] text-muted mt-0.5">
-                    <TaskTimer estimatedMin={t.estimatedMinutes} timing={timing} isCurrent={isCurrent} isDone={isDone} />
-                  </span>
-                </span>
-              </button>
+              />
             );
           })}
         </div>
-
-        {currentTask && (
-          <div className="p-3 border-t border-edge space-y-2">
-            <div className="label">Now: {currentTask.title}</div>
-            {currentTask.whatYoullLearn && (
-              <div className="text-[10px] text-muted">📚 {currentTask.whatYoullLearn}</div>
-            )}
-            {currentTask.instructions && (
-              <p className="text-xs leading-relaxed">{currentTask.instructions}</p>
-            )}
-            {currentTask.hints && currentTask.hints.length > 0 && (
-              <Hints hints={currentTask.hints} />
-            )}
-          </div>
-        )}
       </div>
+
+      {/* Current-task instructions pinned at bottom (like Discord's user panel) */}
+      {currentTask && (
+        <div
+          className="shrink-0 max-h-[42%] overflow-y-auto px-3 py-3 space-y-2"
+          style={{
+            backgroundColor: "var(--ctp-crust)",
+            borderTop: "1px solid var(--ctp-surface0)",
+          }}
+        >
+          <div className="flex items-center gap-2">
+            <span
+              className="w-1.5 h-1.5 rounded-full animate-pulse"
+              style={{ backgroundColor: "var(--ctp-green)" }}
+            />
+            <span className="text-[10px] uppercase tracking-wide font-bold" style={{ color: "var(--ctp-subtext0)" }}>
+              Now
+            </span>
+          </div>
+          <div className="text-[13px] font-semibold leading-snug" style={{ color: "var(--ctp-text)" }}>
+            {currentTask.title}
+          </div>
+          {currentTask.whatYoullLearn && (
+            <div className="flex items-start gap-1.5 text-[11px]" style={{ color: "var(--ctp-overlay2)" }}>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="shrink-0 mt-0.5">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+              </svg>
+              <span>{currentTask.whatYoullLearn}</span>
+            </div>
+          )}
+          {currentTask.instructions && (
+            <p className="text-[12px] leading-relaxed" style={{ color: "var(--ctp-subtext1)" }}>
+              {currentTask.instructions}
+            </p>
+          )}
+          {currentTask.hints && currentTask.hints.length > 0 && (
+            <Hints hints={currentTask.hints} />
+          )}
+        </div>
+      )}
     </aside>
   );
 }
 
-function Hints({ hints }: { hints: string[] }) {
-  const [revealed, setRevealed] = useState(0);
+function TaskRow({
+  task,
+  isDone,
+  isCurrent,
+  timing,
+  onClick,
+}: {
+  task: LessonTask;
+  isDone: boolean;
+  isCurrent: boolean;
+  timing?: { startedAt: number; completedAt: number | null; elapsedMs: number };
+  onClick: () => void;
+}) {
+  const bg = isCurrent ? "var(--ctp-surface1)" : "transparent";
+  const fg = isCurrent ? "var(--ctp-text)" : isDone ? "var(--ctp-subtext0)" : "var(--ctp-subtext0)";
   return (
-    <details className="text-xs">
-      <summary className="cursor-pointer text-muted hover:text-text">Need help? ({revealed}/{hints.length})</summary>
-      <div className="mt-2 space-y-2">
-        {hints.slice(0, revealed).map((h, i) => (
-          <div key={i} className="bg-panel2 p-2 rounded text-text/90">
-            <span className="text-[10px] text-muted">Hint {i + 1}</span>
-            <pre className="whitespace-pre-wrap mt-1 font-mono text-[11px]">{h}</pre>
-          </div>
-        ))}
-        {revealed < hints.length && (
-          <button
-            className="btn-ghost text-[10px] underline text-accent2"
-            onClick={() => setRevealed((n) => n + 1)}
-          >
-            Reveal next hint
-          </button>
-        )}
+    <button
+      onClick={onClick}
+      className="w-full text-left px-2 py-1.5 rounded flex items-center gap-2 transition-colors group"
+      style={{ backgroundColor: bg, color: fg }}
+      onMouseEnter={(e) => {
+        if (!isCurrent) {
+          e.currentTarget.style.backgroundColor = "var(--ctp-surface0)";
+          e.currentTarget.style.color = "var(--ctp-text)";
+        }
+      }}
+      onMouseLeave={(e) => {
+        if (!isCurrent) {
+          e.currentTarget.style.backgroundColor = "transparent";
+          e.currentTarget.style.color = fg;
+        }
+      }}
+    >
+      <StatusDot isDone={isDone} isCurrent={isCurrent} />
+      <div className="flex-1 min-w-0">
+        <div className={`text-[13px] truncate ${isDone ? "line-through" : ""} ${isCurrent ? "font-semibold" : "font-medium"}`}>
+          {task.title}
+        </div>
+        <div className="text-[10px] font-mono" style={{ color: "var(--ctp-overlay0)" }}>
+          <TaskTimer estimatedMin={task.estimatedMinutes} timing={timing} isCurrent={isCurrent} isDone={isDone} />
+        </div>
       </div>
-    </details>
+    </button>
+  );
+}
+
+function StatusDot({ isDone, isCurrent }: { isDone: boolean; isCurrent: boolean }) {
+  if (isDone) {
+    return (
+      <span
+        className="w-4 h-4 rounded-full flex items-center justify-center shrink-0"
+        style={{ backgroundColor: "var(--ctp-green)" }}
+      >
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="var(--ctp-crust)" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      </span>
+    );
+  }
+  if (isCurrent) {
+    return (
+      <span
+        className="w-3 h-3 rounded-full shrink-0 animate-pulse"
+        style={{
+          backgroundColor: "var(--ctp-mauve)",
+          boxShadow: "0 0 0 2px rgba(203,166,247,0.25)",
+        }}
+      />
+    );
+  }
+  return (
+    <span
+      className="w-3 h-3 rounded-full shrink-0"
+      style={{ border: "2px solid var(--ctp-surface2)" }}
+    />
   );
 }
 
@@ -157,17 +270,73 @@ function TaskTimer({
   isCurrent: boolean;
   isDone: boolean;
 }) {
-  const budget = estimatedMin * 60_000;
   if (isDone && timing) {
-    return <span className="text-success">✓ {formatMs(timing.elapsedMs)}</span>;
+    return <span style={{ color: "var(--ctp-green)" }}>✓ {formatMs(timing.elapsedMs)}</span>;
   }
   if (isCurrent && timing?.startedAt && !timing.completedAt) {
     const elapsed = Date.now() - timing.startedAt;
-    const pct = elapsed / budget;
-    const color = pct >= 1 ? "text-danger" : pct >= 0.5 ? "text-warn" : "text-text";
-    return <span className={color}>⏱ {formatMs(elapsed)} / {estimatedMin}:00</span>;
+    const pct = elapsed / (estimatedMin * 60_000);
+    const color = pct >= 1 ? "var(--ctp-red)" : pct >= 0.5 ? "var(--ctp-yellow)" : "var(--ctp-text)";
+    return <span style={{ color }}>⏱ {formatMs(elapsed)} / {estimatedMin}:00</span>;
   }
-  return <span>⏱ {estimatedMin}:00</span>;
+  return <span>{estimatedMin}:00</span>;
+}
+
+function Hints({ hints }: { hints: string[] }) {
+  const [revealed, setRevealed] = useState(0);
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="text-[11px]">
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="font-semibold inline-flex items-center gap-1 transition-colors"
+        style={{ color: "var(--ctp-blue)" }}
+      >
+        <svg
+          width="10"
+          height="10"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          style={{ transform: open ? "rotate(0deg)" : "rotate(-90deg)", transition: "transform 0.15s ease" }}
+        >
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+        Need help? ({revealed}/{hints.length})
+      </button>
+      {open && (
+        <div className="mt-2 space-y-2">
+          {hints.slice(0, revealed).map((h, i) => (
+            <div
+              key={i}
+              className="rounded px-2 py-1.5"
+              style={{
+                backgroundColor: "var(--ctp-base)",
+                borderLeft: "3px solid var(--ctp-mauve)",
+              }}
+            >
+              <div className="text-[9px] uppercase tracking-wide font-bold mb-0.5" style={{ color: "var(--ctp-mauve)" }}>
+                Hint {i + 1}
+              </div>
+              <pre className="whitespace-pre-wrap font-mono text-[11px]" style={{ color: "var(--ctp-subtext1)" }}>{h}</pre>
+            </div>
+          ))}
+          {revealed < hints.length && (
+            <button
+              onClick={() => setRevealed((n) => n + 1)}
+              className="text-[11px] font-semibold transition-colors"
+              style={{ color: "var(--ctp-blue)" }}
+            >
+              Reveal next hint →
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
 }
 
 function computeTotalElapsed(timings: Record<string, { startedAt: number; completedAt: number | null; elapsedMs: number }>): number {

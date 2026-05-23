@@ -2,11 +2,11 @@ import { useState } from "react";
 import { Modal } from "../shared/Modal";
 import { useStore } from "@/store";
 
-const LANGS: { id: "python" | "javascript" | "html" | "p5js"; label: string; ext: string }[] = [
-  { id: "python", label: "🐍 Python", ext: "py" },
-  { id: "javascript", label: "🟨 JavaScript", ext: "js" },
-  { id: "html", label: "🌐 HTML/CSS", ext: "html" },
-  { id: "p5js", label: "🎨 p5.js", ext: "js" },
+const LANGS: { id: "python" | "javascript" | "html" | "p5js"; label: string; emoji: string; ext: string }[] = [
+  { id: "python",     label: "Python",     emoji: "🐍", ext: "py" },
+  { id: "javascript", label: "JavaScript", emoji: "🟨", ext: "js" },
+  { id: "html",       label: "HTML / CSS", emoji: "🌐", ext: "html" },
+  { id: "p5js",       label: "p5.js",      emoji: "🎨", ext: "js" },
 ];
 
 export function NewCodeFileModal({
@@ -35,31 +35,55 @@ export function NewCodeFileModal({
   }
 
   return (
-    <Modal title="💻 New Code File" onClose={onClose} size="md">
-      <div className="space-y-4">
+    <Modal
+      title="New Code File"
+      onClose={onClose}
+      size="md"
+      footer={
+        <>
+          <button className="btn-ghost" onClick={onClose}>Cancel</button>
+          <button className="btn-primary" onClick={create} disabled={!name.trim()}>Create file</button>
+        </>
+      }
+    >
+      <div className="space-y-5">
         <div>
-          <div className="label mb-1.5">Language / runtime</div>
+          <div className="text-[12px] font-bold uppercase tracking-wide mb-2" style={{ color: "var(--ctp-subtext0)" }}>
+            Language
+          </div>
           <div className="grid grid-cols-2 gap-2">
-            {LANGS.map((l) => (
-              <button
-                key={l.id}
-                onClick={() => setLang(l.id)}
-                className={`px-3 py-2 rounded-md border text-left text-sm ${
-                  lang === l.id ? "border-accent bg-accent/10" : "border-edge text-muted"
-                }`}
-              >
-                {l.label}
-              </button>
-            ))}
+            {LANGS.map((l) => {
+              const active = lang === l.id;
+              return (
+                <button
+                  key={l.id}
+                  onClick={() => setLang(l.id)}
+                  className="px-3 py-3 rounded text-left transition-colors flex items-center gap-3"
+                  style={{
+                    backgroundColor: active ? "var(--ctp-surface1)" : "var(--ctp-crust)",
+                    border: active ? "1px solid var(--ctp-mauve)" : "1px solid var(--ctp-surface0)",
+                  }}
+                >
+                  <span className="text-2xl">{l.emoji}</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-[13px] font-semibold" style={{ color: "var(--ctp-text)" }}>
+                      {l.label}
+                    </div>
+                    <div className="text-[11px] font-mono" style={{ color: "var(--ctp-overlay0)" }}>
+                      .{l.ext}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
+
         <div>
-          <div className="label mb-1.5">File name (no extension)</div>
+          <div className="text-[12px] font-bold uppercase tracking-wide mb-1.5" style={{ color: "var(--ctp-subtext0)" }}>
+            File name <span style={{ color: "var(--ctp-overlay0)" }}>(no extension)</span>
+          </div>
           <input className="input" value={name} onChange={(e) => setName(e.target.value)} autoFocus />
-        </div>
-        <div className="flex justify-end gap-2">
-          <button className="btn-ghost" onClick={onClose}>Cancel</button>
-          <button className="btn-primary" onClick={create} disabled={!name.trim()}>Create</button>
         </div>
       </div>
     </Modal>

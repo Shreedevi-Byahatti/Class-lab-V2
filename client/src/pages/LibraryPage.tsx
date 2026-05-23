@@ -1,6 +1,20 @@
 import { useEffect, useState } from "react";
 import { apiListLibrary, LibraryAsset } from "@/lib/api";
 
+const KIND_FILTERS: { id: string; label: string }[] = [
+  { id: "",        label: "All" },
+  { id: "image",   label: "Images" },
+  { id: "video",   label: "Videos" },
+  { id: "pdf",     label: "PDFs" },
+  { id: "audio",   label: "Audio" },
+];
+const SOURCE_FILTERS: { id: string; label: string }[] = [
+  { id: "ai-image",    label: "AI Image" },
+  { id: "ai-video",    label: "AI Video" },
+  { id: "upload",      label: "Uploads" },
+  { id: "code-output", label: "Code outputs" },
+];
+
 export function LibraryPage() {
   const [assets, setAssets] = useState<LibraryAsset[]>([]);
   const [kind, setKind] = useState<string>("");
@@ -15,42 +29,39 @@ export function LibraryPage() {
   }, [kind, source]);
 
   return (
-    <div className="h-full overflow-auto p-8">
-      <div className="max-w-6xl mx-auto">
-        <h1 className="text-2xl font-bold mb-1">📚 Library</h1>
-        <p className="text-muted mb-6 text-sm">Every asset you've ever made. Reusable across projects.</p>
+    <div className="h-full overflow-y-auto" style={{ backgroundColor: "var(--ctp-base)" }}>
+      <div className="max-w-6xl mx-auto px-10 py-8">
+        {/* Header */}
+        <div className="mb-6">
+          <h1 className="text-2xl font-bold" style={{ color: "var(--ctp-text)" }}>Library</h1>
+          <p className="text-[13px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>
+            Every asset you've ever made. Reusable across projects.
+          </p>
+        </div>
 
-        <div className="flex gap-2 mb-4 flex-wrap text-sm">
-          <Filter label="All" active={!kind} onClick={() => setKind("")} />
-          <Filter label="Images" active={kind === "image"} onClick={() => setKind("image")} />
-          <Filter label="Videos" active={kind === "video"} onClick={() => setKind("video")} />
-          <Filter label="PDFs" active={kind === "pdf"} onClick={() => setKind("pdf")} />
-          <Filter label="Audio" active={kind === "audio"} onClick={() => setKind("audio")} />
-          <div className="mx-2 w-px bg-edge" />
-          <Filter label="From AI" active={source === "ai-image" || source === "ai-video"} onClick={() => setSource(source.startsWith("ai-") ? "" : "ai-image")} />
-          <Filter label="Uploads" active={source === "upload"} onClick={() => setSource(source === "upload" ? "" : "upload")} />
-          <Filter label="Code outputs" active={source === "code-output"} onClick={() => setSource(source === "code-output" ? "" : "code-output")} />
+        {/* Filter bar */}
+        <div
+          className="flex items-center gap-2 mb-5 p-2 rounded flex-wrap"
+          style={{ backgroundColor: "var(--ctp-mantle)" }}
+        >
+          {KIND_FILTERS.map((f) => (
+            <Chip key={f.id} label={f.label} active={kind === f.id} onClick={() => setKind(f.id)} />
+          ))}
+          <span className="w-px h-5 mx-1" style={{ backgroundColor: "var(--ctp-surface0)" }} />
+          {SOURCE_FILTERS.map((f) => (
+            <Chip key={f.id} label={f.label} active={source === f.id} onClick={() => setSource(source === f.id ? "" : f.id)} />
+          ))}
         </div>
 
         {loading ? (
-          <div className="text-muted">Loading…</div>
+          <div className="text-[13px] py-8 text-center" style={{ color: "var(--ctp-overlay0)" }}>
+            Loading…
+          </div>
         ) : assets.length === 0 ? (
-          <div className="text-muted text-sm">Nothing here yet. Generate or upload something in any project — it'll show up here forever.</div>
+          <EmptyState />
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-            {assets.map((a) => (
-              <a key={a.id} href={a.public_url} target="_blank" rel="noreferrer" className="card block">
-                {a.kind === "image" ? (
-                  <img src={a.public_url} alt={a.filename} className="w-full h-32 object-cover rounded mb-2" />
-                ) : (
-                  <div className="w-full h-32 grid place-items-center text-3xl rounded mb-2 bg-panel2">
-                    {a.kind === "video" ? "🎬" : a.kind === "pdf" ? "📕" : a.kind === "audio" ? "🎵" : "📄"}
-                  </div>
-                )}
-                <div className="text-xs truncate font-mono">{a.filename}</div>
-                <div className="text-[10px] text-muted mt-1">{a.source}</div>
-              </a>
-            ))}
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+            {assets.map((a) => <AssetCard key={a.id} asset={a} />)}
           </div>
         )}
       </div>
@@ -58,15 +69,76 @@ export function LibraryPage() {
   );
 }
 
-function Filter({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
+function Chip({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className={`px-2.5 py-1 rounded-full text-xs border ${
-        active ? "border-accent text-accent2 bg-accent/10" : "border-edge text-muted"
-      }`}
+      className="px-3 py-1.5 rounded text-[12px] font-semibold transition-colors"
+      style={{
+        backgroundColor: active ? "var(--ctp-mauve)" : "transparent",
+        color: active ? "var(--ctp-crust)" : "var(--ctp-subtext0)",
+      }}
+      onMouseEnter={(e) => { if (!active) { e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; e.currentTarget.style.color = "var(--ctp-text)"; } }}
+      onMouseLeave={(e) => { if (!active) { e.currentTarget.style.backgroundColor = "transparent"; e.currentTarget.style.color = "var(--ctp-subtext0)"; } }}
     >
       {label}
     </button>
+  );
+}
+
+function AssetCard({ asset }: { asset: LibraryAsset }) {
+  return (
+    <a
+      href={asset.public_url}
+      target="_blank"
+      rel="noreferrer"
+      className="group block rounded-lg overflow-hidden transition-all"
+      style={{
+        backgroundColor: "var(--ctp-mantle)",
+        border: "1px solid var(--ctp-surface0)",
+      }}
+      onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--ctp-mauve)"; }}
+      onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--ctp-surface0)"; }}
+    >
+      {asset.kind === "image" ? (
+        <img
+          src={asset.public_url}
+          alt={asset.filename}
+          className="w-full h-32 object-cover transition-transform group-hover:scale-105"
+        />
+      ) : (
+        <div
+          className="w-full h-32 flex items-center justify-center text-4xl"
+          style={{ backgroundColor: "var(--ctp-base)", color: "var(--ctp-mauve)" }}
+        >
+          {asset.kind === "video" ? "🎬" : asset.kind === "pdf" ? "📕" : asset.kind === "audio" ? "🎵" : "📄"}
+        </div>
+      )}
+      <div className="p-2.5">
+        <div className="text-[12px] font-mono truncate" style={{ color: "var(--ctp-text)" }}>
+          {asset.filename}
+        </div>
+        <div className="text-[10px] mt-0.5" style={{ color: "var(--ctp-overlay0)" }}>
+          {asset.source}
+        </div>
+      </div>
+    </a>
+  );
+}
+
+function EmptyState() {
+  return (
+    <div
+      className="text-center py-16 rounded-lg"
+      style={{ backgroundColor: "var(--ctp-mantle)", border: "1px dashed var(--ctp-surface0)" }}
+    >
+      <div className="text-5xl mb-3">📦</div>
+      <div className="text-[15px] font-semibold mb-1" style={{ color: "var(--ctp-text)" }}>
+        Nothing here yet
+      </div>
+      <div className="text-[13px]" style={{ color: "var(--ctp-subtext0)" }}>
+        Generate or upload something in any project — it'll show up here forever.
+      </div>
+    </div>
   );
 }

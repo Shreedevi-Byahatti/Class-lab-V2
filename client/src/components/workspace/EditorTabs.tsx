@@ -76,55 +76,114 @@ export function EditorTabs({
   return (
     <div className="flex-1 min-h-0 flex flex-col">
       {/* Tab strip */}
-      <div className="flex items-center border-b border-edge bg-panel">
+      <div
+        className="flex items-center"
+        style={{
+          backgroundColor: "var(--ctp-mantle)",
+          borderBottom: "1px solid var(--ctp-surface0)",
+        }}
+      >
         <div className="flex overflow-x-auto">
-          {tabs.map((t) => (
-            <button
-              key={t.id}
-              onClick={() => onActivate(t.id)}
-              className={`px-3 py-2 text-xs font-mono border-r border-edge whitespace-nowrap ${
-                t.id === active.id ? "bg-panel2 text-text" : "text-muted hover:text-text"
-              }`}
-            >
-              {t.filename}
-            </button>
-          ))}
+          {tabs.map((t) => {
+            const isActive = t.id === active.id;
+            return (
+              <button
+                key={t.id}
+                onClick={() => onActivate(t.id)}
+                className="px-3 py-2 text-xs font-mono whitespace-nowrap transition-colors -mb-px border-b-2"
+                style={{
+                  color: isActive ? "var(--ctp-text)" : "var(--ctp-subtext0)",
+                  backgroundColor: isActive ? "var(--ctp-base)" : "transparent",
+                  borderBottomColor: isActive ? "var(--ctp-mauve)" : "transparent",
+                }}
+              >
+                {t.filename}
+              </button>
+            );
+          })}
         </div>
         <div className="flex-1" />
         <button
-          className="btn-ghost text-xs border border-accent2/40 text-accent2 mr-1.5"
           onClick={() => setAiOpen((v) => !v)}
+          className="mr-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[12px] font-semibold transition-colors"
+          style={{
+            color: aiOpen ? "var(--ctp-crust)" : "var(--ctp-mauve)",
+            backgroundColor: aiOpen ? "var(--ctp-mauve)" : "transparent",
+          }}
+          onMouseEnter={(e) => { if (!aiOpen) e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; }}
+          onMouseLeave={(e) => { if (!aiOpen) e.currentTarget.style.backgroundColor = "transparent"; }}
         >
-          ✨ Generate with AI
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+            <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3z" />
+          </svg>
+          Generate with AI
         </button>
         <button
-          className="btn-primary text-xs mr-2"
           onClick={onRun}
           disabled={running}
+          className="mr-2 inline-flex items-center gap-1.5 px-3 py-1 rounded text-[12px] font-semibold transition-colors"
+          style={{
+            color: "var(--ctp-crust)",
+            backgroundColor: running ? "var(--ctp-overlay0)" : "var(--ctp-green)",
+            opacity: running ? 0.6 : 1,
+          }}
+          onMouseEnter={(e) => { if (!running) e.currentTarget.style.backgroundColor = "#94d68f"; }}
+          onMouseLeave={(e) => { if (!running) e.currentTarget.style.backgroundColor = "var(--ctp-green)"; }}
         >
-          {running ? "Running…" : "▶ Run"}
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="5 3 19 12 5 21 5 3" />
+          </svg>
+          {running ? "Running…" : "Run"}
         </button>
       </div>
 
-      {/* AI assist panel */}
+      {/* AI assist panel — Discord composer style */}
       {aiOpen && (
-        <div className="border-b border-edge bg-panel2 p-3 space-y-2">
-          <div className="label">Describe what you want this code to do</div>
-          <div className="flex gap-2">
+        <div
+          className="px-3 py-3 space-y-2 shrink-0"
+          style={{
+            backgroundColor: "var(--ctp-mantle)",
+            borderBottom: "1px solid var(--ctp-crust)",
+          }}
+        >
+          <div className="flex items-center gap-2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ctp-mauve)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+              <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3z" />
+            </svg>
+            <span className="text-[11px] uppercase tracking-wide font-bold" style={{ color: "var(--ctp-subtext0)" }}>
+              Describe what this code should do
+            </span>
+          </div>
+          <div
+            className="flex items-center gap-2 px-3 py-2 rounded"
+            style={{ backgroundColor: "var(--ctp-base)" }}
+          >
             <input
               autoFocus
-              className="input"
               value={aiPrompt}
               onChange={(e) => setAiPrompt(e.target.value)}
-              placeholder={`e.g. crop strip.png into 4 equal panels and save as panel1..panel4.png`}
+              placeholder="e.g. crop strip.png into 4 equal panels and save as panel1..panel4.png"
               onKeyDown={(e) => { if (e.key === "Enter") aiGenerate(); }}
+              className="flex-1 bg-transparent outline-none text-[13px]"
+              style={{ color: "var(--ctp-text)" }}
             />
-            <button className="btn-primary" onClick={aiGenerate} disabled={aiBusy || !aiPrompt.trim()}>
+            <button
+              onClick={() => setAiOpen(false)}
+              className="px-2 py-1 rounded text-[11px] font-medium transition-colors"
+              style={{ color: "var(--ctp-subtext0)" }}
+            >
+              Cancel
+            </button>
+            <button
+              onClick={aiGenerate}
+              disabled={aiBusy || !aiPrompt.trim()}
+              className="px-3 py-1 rounded text-[12px] font-semibold transition-colors disabled:opacity-50"
+              style={{ backgroundColor: "var(--ctp-mauve)", color: "var(--ctp-crust)" }}
+            >
               {aiBusy ? "…" : "Generate"}
             </button>
-            <button className="btn-ghost" onClick={() => setAiOpen(false)}>Cancel</button>
           </div>
-          {aiErr && <div className="text-danger text-xs">{aiErr}</div>}
+          {aiErr && <div className="text-[11px]" style={{ color: "var(--ctp-red)" }}>{aiErr}</div>}
         </div>
       )}
 
