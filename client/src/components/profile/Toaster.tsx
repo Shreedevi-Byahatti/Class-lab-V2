@@ -1,0 +1,123 @@
+import { useEffect } from "react";
+import { useStore } from "@/store";
+import { BADGES } from "@/lib/profile";
+
+/**
+ * Stack of "XP gained" / "level up" / "badge unlocked" toasts in the
+ * bottom-right. Auto-dismiss after 3.5s.
+ */
+export function Toaster() {
+  const toasts = useStore((s) => s.toasts);
+  const dismiss = useStore((s) => s.dismissToast);
+
+  useEffect(() => {
+    if (toasts.length === 0) return;
+    const timers = toasts.map((t) => setTimeout(() => dismiss(t.id), 3500));
+    return () => timers.forEach(clearTimeout);
+  }, [toasts, dismiss]);
+
+  if (toasts.length === 0) return null;
+
+  return (
+    <div
+      className="fixed bottom-4 right-4 z-[150] flex flex-col gap-2 items-end pointer-events-none"
+      role="status"
+      aria-live="polite"
+    >
+      {toasts.slice(-5).map((t) => (
+        <Toast key={t.id} toast={t} />
+      ))}
+    </div>
+  );
+}
+
+function Toast({ toast }: { toast: ReturnType<typeof useStore.getState>["toasts"][number] }) {
+  if (toast.kind === "xp") {
+    return (
+      <div
+        className="pointer-events-auto flex items-center gap-3 px-4 py-2 rounded-lg animate-slide-up"
+        style={{
+          backgroundColor: "var(--ctp-mantle)",
+          border: "1px solid var(--ctp-surface0)",
+          boxShadow: "0 8px 24px rgba(0,0,0,0.4)",
+          minWidth: 220,
+        }}
+      >
+        <div
+          className="w-8 h-8 rounded-full flex items-center justify-center text-[12px] font-bold shrink-0"
+          style={{
+            background: "linear-gradient(135deg, var(--ctp-mauve), var(--ctp-blue))",
+            color: "var(--ctp-crust)",
+          }}
+        >
+          +{toast.amount}
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="text-[12px] font-bold" style={{ color: "var(--ctp-text)" }}>
+            +{toast.amount} XP
+          </div>
+          <div className="text-[11px]" style={{ color: "var(--ctp-subtext0)" }}>
+            {toast.reason}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (toast.kind === "level") {
+    return (
+      <div
+        className="pointer-events-auto px-4 py-3 rounded-lg animate-slide-up"
+        style={{
+          background: "linear-gradient(135deg, var(--ctp-mauve), var(--ctp-blue))",
+          boxShadow: "0 8px 24px rgba(0,0,0,0.4), 0 0 32px rgba(203,166,247,0.4)",
+          minWidth: 240,
+        }}
+      >
+        <div className="flex items-center gap-3">
+          <div className="text-2xl">🎉</div>
+          <div>
+            <div className="text-[10px] uppercase tracking-wider font-bold" style={{ color: "rgba(17,17,27,0.7)" }}>
+              Level up!
+            </div>
+            <div className="text-[15px] font-extrabold" style={{ color: "var(--ctp-crust)" }}>
+              You reached Level {toast.level}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // badge
+  const b = BADGES[toast.badgeId];
+  return (
+    <div
+      className="pointer-events-auto px-4 py-3 rounded-lg animate-slide-up flex items-center gap-3"
+      style={{
+        backgroundColor: "var(--ctp-mantle)",
+        border: "1px solid var(--ctp-mauve)",
+        boxShadow: "0 8px 24px rgba(0,0,0,0.4), 0 0 24px rgba(203,166,247,0.25)",
+        minWidth: 240,
+      }}
+    >
+      <div
+        className="w-10 h-10 rounded-lg flex items-center justify-center text-2xl shrink-0"
+        style={{ backgroundColor: "var(--ctp-surface0)" }}
+      >
+        {b.emoji}
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="text-[10px] uppercase tracking-wider font-bold" style={{ color: "var(--ctp-mauve)" }}>
+          Badge unlocked!
+        </div>
+        <div className="text-[13px] font-bold" style={{ color: "var(--ctp-text)" }}>
+          {b.name}
+        </div>
+        <div className="text-[11px]" style={{ color: "var(--ctp-subtext0)" }}>
+          {b.description}
+        </div>
+      </div>
+    </div>
+  );
+}

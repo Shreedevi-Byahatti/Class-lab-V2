@@ -7,6 +7,7 @@ import { GenerateVideoModal } from "./tools/GenerateVideoModal";
 import { NewCodeFileModal } from "./tools/NewCodeFileModal";
 import { UploadModal } from "./tools/UploadModal";
 import { SettingsModal } from "./settings/SettingsModal";
+import { ProfileWidget } from "./profile/ProfileWidget";
 import { useStore } from "@/store";
 
 type Tool = "image" | "video" | "design" | "code" | "upload" | "whiteboard" | "settings" | null;
@@ -60,6 +61,8 @@ export function TopNav() {
       <CostCounter />
       <IconButton title="AI Chatbot" onClick={toggleChatbot}><IconChat /></IconButton>
       <IconButton title="Settings" onClick={() => setOpen("settings")}><IconGear /></IconButton>
+      <div className="h-6 w-px mx-1" style={{ backgroundColor: "var(--ctp-crust)" }} />
+      <ProfileWidget />
 
       {open === "image" && projectId && (
         <GenerateImageModal projectId={projectId} onClose={() => setOpen(null)} />

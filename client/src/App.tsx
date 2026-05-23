@@ -8,15 +8,22 @@ import { LibraryPage } from "./pages/LibraryPage";
 import { PortfolioPage } from "./pages/PortfolioPage";
 import { getPyodide } from "./lib/pyodide";
 import { useStore } from "./store";
+import { OnboardingModal } from "./components/profile/OnboardingModal";
+import { Toaster } from "./components/profile/Toaster";
 
 export default function App() {
   const setPyodideReady = useStore((s) => s.setPyodideReady);
-  // Fire-and-forget Pyodide warm-up on app boot
+  const tickStreak = useStore((s) => s.tickStreak);
+
+  // Warm Pyodide
   useEffect(() => {
     getPyodide()
       .then(() => setPyodideReady(true))
       .catch((e) => console.warn("[pyodide] warm-up failed:", e));
   }, [setPyodideReady]);
+
+  // Streak: count today as an active day
+  useEffect(() => { tickStreak(); }, [tickStreak]);
 
   return (
     <AuthGate>
@@ -32,6 +39,8 @@ export default function App() {
           </Routes>
         </main>
       </div>
+      <OnboardingModal />
+      <Toaster />
     </AuthGate>
   );
 }
