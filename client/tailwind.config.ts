@@ -41,6 +41,13 @@ const config: Config = {
           lavender: "#b4befe",
         },
 
+        // Snapchat energy accents (used sparingly for celebratory moments) ─
+        snap: {
+          yellow: "#FFFC00",  // ghost yellow — "NEW" badges, FAB
+          pink:   "#FF2D87",  // hot pink — streak fire, level-up bursts
+          flame:  "#FF6B35",  // orange flame
+        },
+
         // Legacy class-lab aliases mapped onto Catppuccin Mocha ────────
         bg:      "#1e1e2e",  // = ctp.base
         panel:   "#181825",  // = ctp.mantle

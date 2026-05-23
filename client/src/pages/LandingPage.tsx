@@ -43,11 +43,11 @@ export function LandingPage() {
           }}
         >
           <div>
-            <h1 className="text-2xl font-bold mb-1" style={{ color: "var(--ctp-text)" }}>
+            <h1 className="text-3xl font-extrabold mb-1 hero-text">
               Hey, {studentName || "friend"} 👋
             </h1>
             <p className="text-[14px]" style={{ color: "var(--ctp-subtext0)" }}>
-              Pick a project below and ship something. Everything you make goes into your portfolio.
+              Pick a project and ship something. Everything you make goes into your portfolio.
             </p>
           </div>
           <div className="hidden md:flex items-center gap-3 text-[13px]">

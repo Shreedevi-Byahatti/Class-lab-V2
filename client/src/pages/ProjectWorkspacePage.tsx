@@ -5,6 +5,10 @@ import { FilesPanel } from "@/components/workspace/FilesPanel";
 import { EditorTabs, EditorTab } from "@/components/workspace/EditorTabs";
 import { ConsolePanel, ConsoleEntry } from "@/components/workspace/ConsolePanel";
 import { LessonSidebar, LessonProject } from "@/components/workspace/LessonSidebar";
+import { FAB } from "@/components/workspace/FAB";
+import { GenerateImageModal } from "@/components/tools/GenerateImageModal";
+import { NewCodeFileModal } from "@/components/tools/NewCodeFileModal";
+import { UploadModal } from "@/components/tools/UploadModal";
 import { runPython, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
 import { apiSaveOutput } from "@/lib/api";
 
@@ -220,6 +224,9 @@ export function ProjectWorkspacePage() {
     }
   }
 
+  // Quick-action FAB modal state
+  const [fabOpen, setFabOpen] = useState<"image" | "code" | "upload" | null>(null);
+
   if (!userId) return null;
   if (!lesson) return <div className="p-8 text-muted">Loading project…</div>;
 
@@ -249,6 +256,18 @@ export function ProjectWorkspacePage() {
         onToggle={toggleSidebar}
         onSelectTask={selectTask}
       />
+
+      <FAB
+        actions={[
+          { id: "image",  label: "Image",  emoji: "🎨", color: "var(--snap-pink)",   onClick: () => setFabOpen("image") },
+          { id: "code",   label: "Code",   emoji: "💻", color: "var(--snap-yellow)", onClick: () => setFabOpen("code") },
+          { id: "upload", label: "Upload", emoji: "📁", color: "var(--ctp-mauve)",   onClick: () => setFabOpen("upload") },
+        ]}
+      />
+
+      {fabOpen === "image"  && <GenerateImageModal projectId={projectId} onClose={() => setFabOpen(null)} />}
+      {fabOpen === "code"   && <NewCodeFileModal   projectId={projectId} onClose={() => setFabOpen(null)} />}
+      {fabOpen === "upload" && <UploadModal        projectId={projectId} onClose={() => setFabOpen(null)} />}
     </div>
   );
 }

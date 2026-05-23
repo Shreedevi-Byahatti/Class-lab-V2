@@ -10,6 +10,7 @@ import { getPyodide } from "./lib/pyodide";
 import { useStore } from "./store";
 import { OnboardingModal } from "./components/profile/OnboardingModal";
 import { Toaster } from "./components/profile/Toaster";
+import { ProjectCompletionCelebration } from "./components/profile/ProjectCompletionCelebration";
 
 export default function App() {
   const setPyodideReady = useStore((s) => s.setPyodideReady);
@@ -41,6 +42,7 @@ export default function App() {
       </div>
       <OnboardingModal />
       <Toaster />
+      <ProjectCompletionCelebration />
     </AuthGate>
   );
 }

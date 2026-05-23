@@ -87,12 +87,13 @@ function Chip({ label, active, onClick }: { label: string; active: boolean; onCl
 }
 
 function AssetCard({ asset }: { asset: LibraryAsset }) {
+  const isNew = Date.now() - new Date(asset.created_at).getTime() < 60 * 60 * 1000;
   return (
     <a
       href={asset.public_url}
       target="_blank"
       rel="noreferrer"
-      className="group block rounded-lg overflow-hidden transition-all"
+      className="group block rounded-lg overflow-hidden transition-all relative"
       style={{
         backgroundColor: "var(--ctp-mantle)",
         border: "1px solid var(--ctp-surface0)",
@@ -100,6 +101,14 @@ function AssetCard({ asset }: { asset: LibraryAsset }) {
       onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--ctp-mauve)"; }}
       onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--ctp-surface0)"; }}
     >
+      {isNew && (
+        <span
+          className="absolute top-2 right-2 z-10 px-2 py-0.5 rounded-full text-[9px] uppercase tracking-wider font-extrabold snap-pulse"
+          style={{ backgroundColor: "var(--snap-pink)", color: "#11111b" }}
+        >
+          New
+        </span>
+      )}
       {asset.kind === "image" ? (
         <img
           src={asset.public_url}

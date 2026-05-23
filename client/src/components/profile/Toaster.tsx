@@ -1,14 +1,27 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useStore } from "@/store";
 import { BADGES } from "@/lib/profile";
+import { Confetti } from "./Confetti";
 
 /**
- * Stack of "XP gained" / "level up" / "badge unlocked" toasts in the
- * bottom-right. Auto-dismiss after 3.5s.
+ * Stack of XP / level / badge toasts in the bottom-right + a confetti
+ * burst when something celebratory happens.
  */
 export function Toaster() {
   const toasts = useStore((s) => s.toasts);
   const dismiss = useStore((s) => s.dismissToast);
+
+  // Fire confetti every time a level-up or badge toast appears.
+  const [confettiKey, setConfettiKey] = useState<number | null>(null);
+  useEffect(() => {
+    const latest = toasts[toasts.length - 1];
+    if (!latest) return;
+    if (latest.kind === "level" || latest.kind === "badge") {
+      setConfettiKey(latest.id);
+      const t = setTimeout(() => setConfettiKey(null), 2800);
+      return () => clearTimeout(t);
+    }
+  }, [toasts]);
 
   useEffect(() => {
     if (toasts.length === 0) return;
@@ -16,18 +29,21 @@ export function Toaster() {
     return () => timers.forEach(clearTimeout);
   }, [toasts, dismiss]);
 
-  if (toasts.length === 0) return null;
-
   return (
-    <div
-      className="fixed bottom-4 right-4 z-[150] flex flex-col gap-2 items-end pointer-events-none"
-      role="status"
-      aria-live="polite"
-    >
-      {toasts.slice(-5).map((t) => (
-        <Toast key={t.id} toast={t} />
-      ))}
-    </div>
+    <>
+      {confettiKey !== null && <Confetti key={confettiKey} />}
+      {toasts.length > 0 && (
+        <div
+          className="fixed bottom-4 right-4 z-[150] flex flex-col gap-2 items-end pointer-events-none"
+          role="status"
+          aria-live="polite"
+        >
+          {toasts.slice(-5).map((t) => (
+            <Toast key={t.id} toast={t} />
+          ))}
+        </div>
+      )}
+    </>
   );
 }
 
@@ -67,20 +83,20 @@ function Toast({ toast }: { toast: ReturnType<typeof useStore.getState>["toasts"
   if (toast.kind === "level") {
     return (
       <div
-        className="pointer-events-auto px-4 py-3 rounded-lg animate-slide-up"
+        className="pointer-events-auto px-4 py-3 rounded-xl animate-slide-up celebration-glow"
         style={{
-          background: "linear-gradient(135deg, var(--ctp-mauve), var(--ctp-blue))",
-          boxShadow: "0 8px 24px rgba(0,0,0,0.4), 0 0 32px rgba(203,166,247,0.4)",
-          minWidth: 240,
+          background: "linear-gradient(135deg, var(--snap-pink) 0%, var(--snap-yellow) 100%)",
+          boxShadow: "0 12px 32px rgba(255,45,135,0.5)",
+          minWidth: 260,
         }}
       >
         <div className="flex items-center gap-3">
-          <div className="text-2xl">🎉</div>
+          <div className="text-3xl">🎉</div>
           <div>
-            <div className="text-[10px] uppercase tracking-wider font-bold" style={{ color: "rgba(17,17,27,0.7)" }}>
+            <div className="text-[10px] uppercase tracking-wider font-extrabold" style={{ color: "rgba(17,17,27,0.85)" }}>
               Level up!
             </div>
-            <div className="text-[15px] font-extrabold" style={{ color: "var(--ctp-crust)" }}>
+            <div className="text-[16px] font-extrabold" style={{ color: "#11111b" }}>
               You reached Level {toast.level}
             </div>
           </div>
