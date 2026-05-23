@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Modal } from "../shared/Modal";
 import {
   apiDeleteKey,
   apiGetMe,
@@ -7,76 +8,40 @@ import {
   SettingsMe,
 } from "@/lib/api";
 
-type Section = {
+type Row = {
   provider: KeyProvider;
-  title: string;
-  blurb: React.ReactNode;
-  placeholder: string;
-  configuredMask: string;
+  label: string;
+  blurb: string;
+  signupUrl: string;
 };
 
-const SECTIONS: Section[] = [
-  {
-    provider: "openai",
-    title: "OpenAI API Key",
-    blurb: (
-      <>
-        Used for{" "}
-        <span className="text-dt-secondary">➕ Image (GPT Image 1)</span> and all{" "}
-        <span className="text-dt-secondary">✨ AI assists</span> (prompt-write, code-gen,
-        error-explain, chatbot). Get a key at{" "}
-        <a
-          href="https://platform.openai.com/api-keys"
-          target="_blank"
-          rel="noreferrer"
-          className="text-brand-400 hover:text-brand-300"
-        >
-          platform.openai.com/api-keys
-        </a>
-        .
-      </>
-    ),
-    placeholder: "sk-proj-...",
-    configuredMask: "sk-...configured",
-  },
+const ROWS: Row[] = [
   {
     provider: "fal",
-    title: "Fal.ai API Key",
-    blurb: (
-      <>
-        Used for{" "}
-        <span className="text-dt-secondary">➕ Image (Nano Banana 2)</span> and{" "}
-        <span className="text-dt-secondary">🎬 Video (Kling, Veo, WAN, Minimax)</span>. Get a
-        key at{" "}
-        <a
-          href="https://fal.ai/dashboard/keys"
-          target="_blank"
-          rel="noreferrer"
-          className="text-brand-400 hover:text-brand-300"
-        >
-          fal.ai/dashboard/keys
-        </a>
-        .
-      </>
-    ),
-    placeholder: "key-id:secret",
-    configuredMask: "fal-...configured",
+    label: "fal.ai key",
+    blurb: "Used for ➕ Image (Nano Banana) and 🎬 Video (Kling / Veo / WAN / Minimax).",
+    signupUrl: "https://fal.ai/dashboard/keys",
+  },
+  {
+    provider: "openai",
+    label: "OpenAI key",
+    blurb: "Used for ➕ Image (GPT Image 1) and all ✨ AI assists (prompt-write, code-gen, error-explain, chatbot).",
+    signupUrl: "https://platform.openai.com/api-keys",
   },
 ];
 
 export function SettingsModal({ onClose }: { onClose: () => void }) {
   const [me, setMe] = useState<SettingsMe | null>(null);
   const [loading, setLoading] = useState(true);
-  const [topError, setTopError] = useState<string | null>(null);
-  const [topSuccess, setTopSuccess] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
 
   async function refresh() {
     setLoading(true);
-    setTopError(null);
+    setErr(null);
     try {
       setMe(await apiGetMe());
     } catch (e: any) {
-      setTopError(e?.message ?? "Failed to load settings");
+      setErr(e?.message ?? "failed to load settings");
     } finally {
       setLoading(false);
     }
@@ -86,186 +51,146 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
     void refresh();
   }, []);
 
-  function flash(kind: "ok" | "err", msg: string) {
-    if (kind === "ok") {
-      setTopSuccess(msg);
-      setTopError(null);
-    } else {
-      setTopError(msg);
-      setTopSuccess(null);
-    }
-    setTimeout(() => {
-      setTopSuccess(null);
-      setTopError(null);
-    }, 3000);
-  }
-
   return (
-    <div
-      className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 animate-backdrop"
-      onClick={onClose}
-      role="presentation"
-    >
-      <div
-        className="bg-surface-100/80 backdrop-blur-xl border border-white/[0.08] rounded-2xl shadow-elevated w-full max-w-md mx-4 p-6 max-h-[90vh] overflow-y-auto animate-scale-in"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="settings-title"
-      >
-        <div className="flex justify-between items-center mb-6">
-          <h2 id="settings-title" className="text-lg font-semibold text-dt-primary">
-            Settings
-          </h2>
-          <button
-            onClick={onClose}
-            className="text-dt-muted hover:text-dt-primary hover:bg-white/[0.06] rounded-lg p-1 transition-colors"
-            aria-label="Close settings"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
-          </button>
+    <Modal title="⚙ Settings" onClose={onClose} size="lg">
+      {loading && <div className="text-sm text-muted">Loading…</div>}
+      {err && <div className="text-danger text-sm mb-3">{err}</div>}
+      {me && (
+        <div className="space-y-5">
+          <div className="text-sm text-muted">
+            Signed in as <span className="text-text">{me.email}</span> · role: {me.role}
+          </div>
+
+          <div className="text-xs text-muted leading-relaxed">
+            Your keys are stored server-side, per-user, and never sent back to the browser. If you
+            don't set a key here, the platform falls back to the server-level default (if one is
+            configured by an admin). Setting your own key gives you your own billing + rate limits.
+          </div>
+
+          {ROWS.map((row) => (
+            <KeyRow
+              key={row.provider}
+              row={row}
+              present={row.provider === "fal" ? me.hasFalKey : me.hasOpenAIKey}
+              onChanged={refresh}
+            />
+          ))}
         </div>
-
-        {loading && <p className="text-sm text-dt-tertiary">Loading…</p>}
-
-        {me && (
-          <>
-            {/* User info */}
-            <div className="mb-6">
-              <p className="text-sm text-dt-tertiary">Signed in as</p>
-              <p className="font-medium text-dt-primary">{me.email}</p>
-              {me.role !== "user" && (
-                <span className="inline-block mt-1 px-2 py-0.5 bg-brand-500/10 text-brand-400 text-xs font-medium rounded-full capitalize">
-                  {me.role}
-                </span>
-              )}
-            </div>
-
-            <p className="text-xs text-dt-tertiary mb-6 leading-relaxed">
-              Your keys are stored server-side, per-user, and never exposed to the browser.
-              If you don't set a key here, ClassLab falls back to the server-level default
-              configured by an admin. Setting your own gives you your own billing + rate
-              limits.
-            </p>
-
-            {SECTIONS.map((section) => (
-              <KeySection
-                key={section.provider}
-                section={section}
-                present={section.provider === "fal" ? me.hasFalKey : me.hasOpenAIKey}
-                onSaved={() => {
-                  refresh();
-                  flash("ok", `${section.title} saved.`);
-                }}
-                onRemoved={() => {
-                  refresh();
-                  flash("ok", `${section.title} removed.`);
-                }}
-                onError={(msg) => flash("err", msg)}
-              />
-            ))}
-          </>
-        )}
-
-        {topError && <p className="mt-4 text-sm text-red-400">{topError}</p>}
-        {topSuccess && <p className="mt-4 text-sm text-emerald-400">{topSuccess}</p>}
-      </div>
-    </div>
+      )}
+    </Modal>
   );
 }
 
-function KeySection({
-  section,
+function KeyRow({
+  row,
   present,
-  onSaved,
-  onRemoved,
-  onError,
+  onChanged,
 }: {
-  section: Section;
+  row: Row;
   present: boolean;
-  onSaved: () => void;
-  onRemoved: () => void;
-  onError: (msg: string) => void;
+  onChanged: () => void;
 }) {
+  const [editing, setEditing] = useState(false);
   const [value, setValue] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [removing, setRemoving] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
 
   async function save() {
-    if (!value.trim()) {
-      onError("Please paste a key.");
-      return;
-    }
-    setSaving(true);
+    if (!value.trim()) return;
+    setBusy(true);
+    setErr(null);
     try {
-      await apiSaveKey(section.provider, value.trim());
+      await apiSaveKey(row.provider, value.trim());
       setValue("");
-      onSaved();
+      setEditing(false);
+      onChanged();
     } catch (e: any) {
-      onError(e?.message ?? "Failed to save key");
+      setErr(e?.message ?? "save failed");
     } finally {
-      setSaving(false);
+      setBusy(false);
     }
   }
 
   async function remove() {
-    setRemoving(true);
+    if (!confirm(`Remove your ${row.label}? The platform will fall back to the server default.`)) {
+      return;
+    }
+    setBusy(true);
+    setErr(null);
     try {
-      await apiDeleteKey(section.provider);
-      onRemoved();
+      await apiDeleteKey(row.provider);
+      onChanged();
     } catch (e: any) {
-      onError(e?.message ?? "Failed to remove key");
+      setErr(e?.message ?? "delete failed");
     } finally {
-      setRemoving(false);
+      setBusy(false);
     }
   }
 
-  const id = `key-${section.provider}`;
-
   return (
-    <div className="border-t border-white/[0.08] pt-6 mt-6 first:mt-0">
-      <h3 className="text-sm font-semibold text-dt-primary mb-1">{section.title}</h3>
-      <p className="text-xs text-dt-tertiary mb-4 leading-relaxed">{section.blurb}</p>
-
-      {present ? (
-        <div className="flex items-center justify-between bg-surface-50 rounded-lg px-4 py-3">
-          <div>
-            <span className="text-sm text-dt-primary font-mono">{section.configuredMask}</span>
-            <span className="ml-2 text-xs text-emerald-400">Active</span>
+    <div className="rounded-md border border-edge p-3">
+      <div className="flex items-center justify-between">
+        <div>
+          <div className="text-sm font-medium">
+            {row.label}{" "}
+            {present ? (
+              <span className="ml-1 text-success text-xs">● set</span>
+            ) : (
+              <span className="ml-1 text-muted text-xs">○ not set (using server default)</span>
+            )}
           </div>
-          <button
-            onClick={remove}
-            disabled={removing}
-            className="text-sm text-red-400 hover:text-red-300 font-medium disabled:opacity-50"
-          >
-            {removing ? "Removing…" : "Remove"}
-          </button>
+          <div className="text-xs text-muted mt-0.5">{row.blurb}</div>
         </div>
-      ) : (
-        <div className="space-y-3">
-          <label htmlFor={id} className="sr-only">{section.title}</label>
+        <div className="flex gap-2">
+          {present && !editing && (
+            <button className="btn-ghost text-xs" onClick={remove} disabled={busy}>
+              Remove
+            </button>
+          )}
+          {!editing && (
+            <button className="btn-ghost text-xs" onClick={() => setEditing(true)} disabled={busy}>
+              {present ? "Replace" : "Add"}
+            </button>
+          )}
+        </div>
+      </div>
+      {editing && (
+        <div className="mt-3 space-y-2">
           <input
-            id={id}
             type="password"
+            autoFocus
+            placeholder="Paste key here"
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder={section.placeholder}
-            className="w-full px-3 py-2 bg-surface-200 border border-white/[0.08] rounded-lg text-sm text-dt-primary placeholder:text-dt-muted focus:ring-2 focus:ring-brand-500/30 focus:border-brand-400"
+            className="input w-full text-sm font-mono"
           />
-          <button
-            onClick={save}
-            disabled={saving || !value}
-            className="w-full px-4 py-2 bg-brand-600 text-white rounded-full text-sm font-medium hover:bg-brand-700 disabled:opacity-50 transition-colors"
-          >
-            {saving ? "Saving…" : `Save ${section.title}`}
-          </button>
+          {err && <div className="text-danger text-xs">{err}</div>}
+          <div className="flex items-center justify-between">
+            <a
+              href={row.signupUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="text-xs text-muted underline"
+            >
+              Get a key →
+            </a>
+            <div className="flex gap-2">
+              <button
+                className="btn-ghost text-xs"
+                onClick={() => {
+                  setEditing(false);
+                  setValue("");
+                  setErr(null);
+                }}
+                disabled={busy}
+              >
+                Cancel
+              </button>
+              <button className="btn-primary text-xs" onClick={save} disabled={busy || !value.trim()}>
+                {busy ? "Saving…" : "Save"}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
