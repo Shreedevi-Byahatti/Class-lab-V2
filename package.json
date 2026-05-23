@@ -4,9 +4,8 @@
   "version": "0.1.0",
   "packageManager": "pnpm@9.0.0",
   "scripts": {
-    "dev": "concurrently -k -n client,server -c green,cyan \"pnpm -F @class-lab/client dev\" \"pnpm -F @class-lab/server dev\"",
-    "build": "pnpm -r build",
-    "lint": "pnpm -r lint",
+    "dev": "concurrently -k -n client,api -c green,cyan \"pnpm -F @class-lab/client dev\" \"pnpm -F @class-lab/api dev\"",
+    "build": "pnpm -F @class-lab/client build",
     "typecheck": "pnpm -r typecheck"
   },
   "devDependencies": {

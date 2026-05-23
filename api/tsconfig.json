@@ -9,11 +9,8 @@
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "strict": true,
-    "outDir": "dist",
-    "rootDir": "src",
-    "declaration": false,
-    "sourceMap": true,
+    "noEmit": true,
     "types": ["node"]
   },
-  "include": ["src/**/*"]
+  "include": ["**/*.ts"]
 }
