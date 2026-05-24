@@ -1,5 +1,7 @@
 import { useEffect } from "react";
+import { Link } from "react-router-dom";
 import type { LessonTaskTheory } from "./LessonSidebar";
+import { categoryMeta, getConcept } from "@/lib/concepts";
 
 /**
  * "📚 Learn the concept" popover. Big Gen-Z gradient header, prose body,
@@ -7,9 +9,13 @@ import type { LessonTaskTheory } from "./LessonSidebar";
  */
 export function TheoryPopup({
   theory,
+  conceptIds,
   onClose,
 }: {
   theory: LessonTaskTheory;
+  /** Concept IDs the host task is mapped to — rendered as clickable cards
+   *  at the bottom so the student jumps straight into the matching Concept page entry. */
+  conceptIds?: string[];
   onClose: () => void;
 }) {
   useEffect(() => {
@@ -80,6 +86,10 @@ export function TheoryPopup({
         <div className="px-6 pb-5 overflow-y-auto max-h-[60vh]" style={{ color: "var(--ctp-subtext1)" }}>
           <Markdown body={theory.body} />
 
+          {conceptIds && conceptIds.length > 0 && (
+            <RelatedConcepts ids={conceptIds} onNavigate={onClose} />
+          )}
+
           {theory.references && theory.references.length > 0 && (
             <div className="mt-6 pt-4 border-t" style={{ borderColor: "var(--ctp-surface0)" }}>
               <div className="text-[11px] uppercase tracking-wider font-extrabold mb-2" style={{ color: "var(--ctp-mauve)" }}>
@@ -124,6 +134,57 @@ export function TheoryPopup({
             Got it ✨
           </button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function RelatedConcepts({ ids, onNavigate }: { ids: string[]; onNavigate: () => void }) {
+  const resolved = ids.map((id) => getConcept(id)).filter((c): c is NonNullable<ReturnType<typeof getConcept>> => !!c);
+  if (resolved.length === 0) return null;
+  return (
+    <div className="mt-6 pt-4 border-t" style={{ borderColor: "var(--ctp-surface0)" }}>
+      <div className="text-[11px] uppercase tracking-wider font-extrabold mb-2" style={{ color: "var(--snap-pink)" }}>
+        ✨ Concept cards you just unlocked
+      </div>
+      <div className="space-y-1.5">
+        {resolved.map((c) => {
+          const meta = categoryMeta(c.category);
+          return (
+            <Link
+              key={c.id}
+              to={`/concepts?focus=${encodeURIComponent(c.id)}`}
+              onClick={onNavigate}
+              className="flex items-center gap-3 rounded-lg px-3 py-2 transition-colors"
+              style={{
+                background: "var(--ctp-mantle)",
+                border: "1px solid var(--ctp-surface0)",
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.borderColor = meta.tint; }}
+              onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--ctp-surface0)"; }}
+            >
+              <span
+                className="w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0"
+                style={{ background: `linear-gradient(135deg, ${meta.tint}, var(--ctp-surface1))` }}
+                aria-hidden
+              >
+                {c.icon}
+              </span>
+              <span className="flex-1 min-w-0">
+                <span className="block text-[9px] uppercase tracking-[0.18em] font-extrabold" style={{ color: meta.tint }}>
+                  {meta.label} · {c.level}
+                </span>
+                <span className="block text-[13px] font-bold leading-tight" style={{ color: "var(--ctp-text)" }}>
+                  {c.title}
+                </span>
+                <span className="block text-[11px] leading-snug truncate" style={{ color: "var(--ctp-subtext0)" }}>
+                  {c.summary}
+                </span>
+              </span>
+              <span className="text-[14px] shrink-0" style={{ color: "var(--ctp-overlay1)" }}>→</span>
+            </Link>
+          );
+        })}
       </div>
     </div>
   );

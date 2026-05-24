@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useStore } from "@/store";
 import {
   allConcepts,
@@ -30,6 +31,18 @@ export function ConceptsPage() {
 
   const [filter, setFilter] = useState<Filter>("all");
   const [openId, setOpenId] = useState<string | null>(null);
+
+  // If we landed via ?focus=<conceptId>, auto-open its drawer and clear the param.
+  const [searchParams, setSearchParams] = useSearchParams();
+  useEffect(() => {
+    const focus = searchParams.get("focus");
+    if (focus) {
+      setOpenId(focus);
+      const next = new URLSearchParams(searchParams);
+      next.delete("focus");
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   const progress = useMemo(() => categoryProgress(profile), [profile]);
 

@@ -2,12 +2,15 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useStore } from "@/store";
 import { FilesPanel } from "@/components/workspace/FilesPanel";
-import { EditorTabs, EditorTab } from "@/components/workspace/EditorTabs";
+import { EditorTabs, EditorTab, PSEUDO_TAB } from "@/components/workspace/EditorTabs";
 import { ConsolePanel, ConsoleEntry } from "@/components/workspace/ConsolePanel";
 import { LessonSidebar, LessonProject, LessonTask } from "@/components/workspace/LessonSidebar";
 import { FAB } from "@/components/workspace/FAB";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
 import { QuizModal } from "@/components/workspace/QuizModal";
+import { ChatPanel } from "@/components/workspace/ChatPanel";
+import { NotesPanel } from "@/components/workspace/NotesPanel";
+import { WhiteboardPanel } from "@/components/workspace/WhiteboardPanel";
 import { ResizeHandle } from "@/components/shared/ResizeHandle";
 import { GenerateImageModal } from "@/components/tools/GenerateImageModal";
 import { GenerateVideoModal } from "@/components/tools/GenerateVideoModal";
@@ -37,9 +40,13 @@ export function ProjectWorkspacePage() {
   const addOutputToProject = useStore((s) => s.addOutputToProject);
   const unlockConcepts = useStore((s) => s.unlockConcepts);
 
-  const [activeTabId, setActiveTabId] = useState<string>("");
+  // Default top-tab is the Chatbot — students land in conversation mode, not
+  // staring at a CodeMirror buffer.
+  const [activeTabId, setActiveTabId] = useState<string>(PSEUDO_TAB.chatbot);
   const [consoleEntries, setOutput] = useState<ConsoleEntry[]>([]);
   const [running, setRunning] = useState(false);
+  // Bottom panel tab: Notes is default; auto-flips to Console when output arrives.
+  const [bottomTab, setBottomTab] = useState<"notes" | "console">("notes");
 
   // Load lesson JSON + project state + library assets on mount
   useEffect(() => {
@@ -90,21 +97,18 @@ export function ProjectWorkspacePage() {
     return [...taskTabs, ...freeTabs];
   }, [lesson, project?.codeBuffers]);
 
-  // Sync active tab with currentTaskId.
-  // Tasks without starterCode (e.g. welcome / generate-hero / wrap) aren't code
-  // tabs, so we keep the editor on the first available code tab in that case
-  // — otherwise Run has nothing to execute.
+  // Sync active tab with currentTaskId. Only auto-switch INTO a code tab when
+  // the student explicitly opens one (via the lesson sidebar "Open …" CTA);
+  // don't yank them away from Chatbot/Whiteboard otherwise.
   useEffect(() => {
-    if (tabs.length === 0) return;
     const currentTaskIsCodeTab =
       project?.currentTaskId && tabs.some((t) => t.id === project.currentTaskId);
-    const activeIsValid = activeTabId && tabs.some((t) => t.id === activeTabId);
-
-    if (currentTaskIsCodeTab && project?.currentTaskId) {
-      setActiveTabId(project.currentTaskId);
-    } else if (!activeIsValid) {
-      // No valid active tab (and current task isn't a code task) → default to first
-      setActiveTabId(tabs[0].id);
+    if (currentTaskIsCodeTab && project?.currentTaskId && activeTabId !== project.currentTaskId) {
+      // Only auto-flip if the student is on a pseudo tab — leaves them alone
+      // if they're already on a different file tab.
+      if (activeTabId === PSEUDO_TAB.chatbot || activeTabId === PSEUDO_TAB.whiteboard) {
+        setActiveTabId(project.currentTaskId);
+      }
     }
   }, [project?.currentTaskId, tabs, activeTabId]);
 
@@ -144,6 +148,9 @@ export function ProjectWorkspacePage() {
     const code = project?.codeBuffers[activeTab.id] ?? "";
     setRunning(true);
     setOutput((c) => [...c, { kind: "info", text: "▶ Running…", ts: Date.now() }]);
+    // Surface the bottom Console tab so the student sees Run output without
+    // having to click around. They can flip back to Notes any time.
+    setBottomTab("console");
     try {
       if (activeTab.language !== "python") {
         setOutput((c) => [
@@ -306,18 +313,53 @@ export function ProjectWorkspacePage() {
             activeTabId={activeTabId}
             onActivate={(id) => {
               setActiveTabId(id);
-              const taskId = id;
-              if (lesson.tasks.some((t) => t.id === taskId)) {
-                selectTask(taskId);
+              if (lesson.tasks.some((t) => t.id === id)) {
+                selectTask(id);
               }
             }}
             onRun={run}
             running={running}
+            chatbotPanel={
+              <ChatPanel
+                projectId={projectId}
+                projectTitle={lesson.title}
+                currentTaskTitle={lesson.tasks.find((t) => t.id === project?.currentTaskId)?.title}
+                currentTaskCode={project?.currentTaskId ? project?.codeBuffers[project.currentTaskId] : undefined}
+              />
+            }
+            whiteboardPanel={
+              <WhiteboardPanel
+                projectId={projectId}
+                currentTaskId={project?.currentTaskId}
+              />
+            }
           />
         </div>
         <ResizeHandle value={consoleHeight} onResize={setConsoleHeight} minPx={80} maxPx={600} />
-        <div style={{ height: consoleHeight, flexShrink: 0 }}>
-          <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} />
+        <div style={{ height: consoleHeight, flexShrink: 0 }} className="flex flex-col">
+          {/* Bottom tab strip */}
+          <div
+            className="flex items-center shrink-0"
+            style={{
+              backgroundColor: "var(--ctp-mantle)",
+              borderTop: "1px solid var(--ctp-surface0)",
+              borderBottom: "1px solid var(--ctp-surface0)",
+            }}
+          >
+            <BottomTab label="📝 Notes" active={bottomTab === "notes"}   tint="var(--ctp-mauve)"  onClick={() => setBottomTab("notes")} />
+            <BottomTab label="💻 Console" active={bottomTab === "console"} tint="var(--ctp-green)" onClick={() => setBottomTab("console")} badge={consoleEntries.length > 0 ? consoleEntries.length : undefined} />
+          </div>
+          <div className="flex-1 min-h-0">
+            {bottomTab === "notes" ? (
+              <NotesPanel
+                projectId={projectId}
+                tasks={lesson.tasks.map((t) => ({ id: t.id, title: t.title }))}
+                defaultTaskId={project?.currentTaskId}
+              />
+            ) : (
+              <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} />
+            )}
+          </div>
         </div>
       </div>
       <LessonSidebar
@@ -357,6 +399,32 @@ export function ProjectWorkspacePage() {
         />
       )}
     </div>
+  );
+}
+
+function BottomTab({
+  label, active, tint, badge, onClick,
+}: { label: string; active: boolean; tint: string; badge?: number; onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      className="relative px-3 py-1.5 text-[11px] font-semibold transition-colors -mb-px border-b-2"
+      style={{
+        color: active ? "var(--ctp-text)" : "var(--ctp-subtext0)",
+        backgroundColor: active ? "var(--ctp-base)" : "transparent",
+        borderBottomColor: active ? tint : "transparent",
+      }}
+    >
+      {label}
+      {badge !== undefined && (
+        <span
+          className="ml-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-extrabold tabular-nums"
+          style={{ background: tint, color: "var(--ctp-crust)" }}
+        >
+          {badge}
+        </span>
+      )}
+    </button>
   );
 }
 

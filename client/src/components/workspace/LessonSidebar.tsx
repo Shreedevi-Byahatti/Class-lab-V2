@@ -344,7 +344,11 @@ function TaskActions({
         </button>
       )}
       {theoryOpen && task.theory && (
-        <TheoryPopup theory={task.theory} onClose={() => setTheoryOpen(false)} />
+        <TheoryPopup
+          theory={task.theory}
+          conceptIds={task.conceptIds}
+          onClose={() => setTheoryOpen(false)}
+        />
       )}
     </div>
   );

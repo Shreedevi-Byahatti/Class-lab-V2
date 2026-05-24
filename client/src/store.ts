@@ -62,6 +62,8 @@ export type PendingGeneration = {
   error?: string;      // non-null = failed; FilesPanel can offer a retry
 };
 
+export type ChatMessage = { role: "user" | "assistant"; content: string; ts: number };
+
 export type ProjectStateLocal = {
   projectId: string;
   currentTaskId?: string;
@@ -72,6 +74,12 @@ export type ProjectStateLocal = {
   outputIds: string[];
   codeBuffers: Record<string, string>;
   designCanvases: Record<string, { konvaJson: unknown; lastEditedAt: number }>;
+  /** Markdown notes per lesson task. Empty string = no notes yet. */
+  notesPerTask: Record<string, string>;
+  /** Persistent chat history with the project's AI buddy. */
+  chatMessages: ChatMessage[];
+  /** Whiteboard snapshots (data URLs) collected via "Snap" in the Whiteboard tab. */
+  whiteboardSnapshots: { dataUrl: string; ts: number; taskId?: string }[];
   startedAt: number;
   completedAt: number | null;
   totalCostCents: number;
@@ -153,6 +161,15 @@ export type StoreState = {
   setCurrentTask(projectId: string, taskId: string): void;
   markTaskComplete(projectId: string, taskId: string): void;
   setCode(projectId: string, taskId: string, code: string): void;
+  /** Per-task notes (debounce externally if needed). */
+  setNotes(projectId: string, taskId: string, notes: string): void;
+  /** Append a chat message to the persistent project history. */
+  appendChat(projectId: string, msg: ChatMessage): void;
+  /** Clear the chat history for this project (e.g. "Start over" button). */
+  clearChat(projectId: string): void;
+  /** Save a whiteboard snapshot, optionally attached to a task. Returns the
+   *  data URL so the caller can paste it into notes. */
+  addWhiteboardSnapshot(projectId: string, dataUrl: string, taskId?: string): void;
   addAssetToProject(projectId: string, assetId: string): void;
   addOutputToProject(projectId: string, assetId: string): void;
   bumpCost(projectId: string, cents: number): void;
@@ -176,6 +193,9 @@ const newProject = (projectId: string): ProjectStateLocal => ({
   outputIds: [],
   codeBuffers: {},
   designCanvases: {},
+  notesPerTask: {},
+  chatMessages: [],
+  whiteboardSnapshots: [],
   startedAt: Date.now(),
   completedAt: null,
   totalCostCents: 0,
@@ -513,6 +533,62 @@ export const useStore = create<StoreState>()(
           };
         }),
 
+      setNotes: (projectId, taskId, notes) =>
+        set((s) => {
+          const p = s.projects[projectId] ?? newProject(projectId);
+          return {
+            projects: {
+              ...s.projects,
+              [projectId]: { ...p, notesPerTask: { ...(p.notesPerTask ?? {}), [taskId]: notes } },
+            },
+          };
+        }),
+
+      appendChat: (projectId, msg) =>
+        set((s) => {
+          const p = s.projects[projectId] ?? newProject(projectId);
+          return {
+            projects: {
+              ...s.projects,
+              [projectId]: { ...p, chatMessages: [...(p.chatMessages ?? []), msg] },
+            },
+          };
+        }),
+
+      clearChat: (projectId) =>
+        set((s) => {
+          const p = s.projects[projectId];
+          if (!p) return s;
+          return {
+            projects: { ...s.projects, [projectId]: { ...p, chatMessages: [] } },
+          };
+        }),
+
+      addWhiteboardSnapshot: (projectId, dataUrl, taskId) =>
+        set((s) => {
+          const p = s.projects[projectId] ?? newProject(projectId);
+          const snap = { dataUrl, ts: Date.now(), taskId };
+          return {
+            projects: {
+              ...s.projects,
+              [projectId]: {
+                ...p,
+                whiteboardSnapshots: [...(p.whiteboardSnapshots ?? []), snap],
+                // also auto-append a markdown image to the task's notes so it's
+                // immediately scannable in the Notes panel
+                notesPerTask: taskId
+                  ? {
+                      ...(p.notesPerTask ?? {}),
+                      [taskId]:
+                        ((p.notesPerTask ?? {})[taskId] ?? "") +
+                        `\n\n![whiteboard ${new Date(snap.ts).toLocaleTimeString()}](${dataUrl})\n`,
+                    }
+                  : p.notesPerTask,
+              },
+            },
+          };
+        }),
+
       addAssetToProject: (projectId, assetId) =>
         set((s) => {
           const p = s.projects[projectId] ?? newProject(projectId);
@@ -643,6 +719,9 @@ export const useStore = create<StoreState>()(
               totalCostCents: Math.max(local?.totalCostCents ?? 0, projectState.total_cost_cents ?? 0),
               startedAt: Math.min(localStartedAt, serverStartedAt),
               completedAt: serverCompletedAt ?? local?.completedAt ?? null,
+              notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
+              chatMessages: local?.chatMessages ?? serverState.chatMessages ?? [],
+              whiteboardSnapshots: union(local?.whiteboardSnapshots, serverState.whiteboardSnapshots),
             };
             return { projects: { ...s.projects, [projectId]: merged } };
           });
@@ -689,6 +768,21 @@ export const useStore = create<StoreState>()(
           if (Object.keys(patch).length > 0) {
             merged.profile = { ...merged.profile, ...patch };
           }
+        }
+        // Backfill project-state fields for projects persisted before
+        // notesPerTask / chatMessages / whiteboardSnapshots existed.
+        if (merged.projects) {
+          merged.projects = Object.fromEntries(
+            Object.entries(merged.projects).map(([id, p]) => [
+              id,
+              {
+                ...p,
+                notesPerTask: p?.notesPerTask ?? {},
+                chatMessages: p?.chatMessages ?? [],
+                whiteboardSnapshots: p?.whiteboardSnapshots ?? [],
+              } as ProjectStateLocal,
+            ]),
+          );
         }
         return merged;
       },
