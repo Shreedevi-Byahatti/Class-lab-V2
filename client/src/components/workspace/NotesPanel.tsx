@@ -67,21 +67,28 @@ export function NotesPanel({
         <select
           value={selectedTaskId}
           onChange={(e) => setSelectedTaskId(e.target.value)}
-          className="font-semibold rounded outline-none pointer-events-auto"
+          className="select-bare font-semibold rounded outline-none pointer-events-auto"
           style={{
             background: "var(--ctp-mantle)",
-            color: "var(--ctp-subtext1)",
+            color: "var(--ctp-text)",
             border: "1px solid var(--ctp-surface0)",
-            maxWidth: 120,
-            fontSize: 9,
-            padding: "1px 4px",
-            height: 18,
+            maxWidth: 180,
+            fontSize: 11,
+            padding: "2px 6px",
+            height: 22,
             lineHeight: "16px",
           }}
           title="Notes for…"
         >
           {tasks.map((t) => (
-            <option key={t.id} value={t.id}>{t.title}</option>
+            <option
+              key={t.id}
+              value={t.id}
+              style={{ color: "var(--ctp-text)", background: "var(--ctp-mantle)", fontSize: 13 }}
+              title={t.title}
+            >
+              {t.title.length > 20 ? `${t.title.slice(0, 20)}…` : t.title}
+            </option>
           ))}
         </select>
         <button

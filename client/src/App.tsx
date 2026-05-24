@@ -16,6 +16,12 @@ import { ProjectCompletionCelebration } from "./components/profile/ProjectComple
 export default function App() {
   const setPyodideReady = useStore((s) => s.setPyodideReady);
   const tickStreak = useStore((s) => s.tickStreak);
+  const theme = useStore((s) => s.profile.theme);
+
+  // Reflect the selected theme onto <html> so the CSS-variable scopes kick in.
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme ?? "dark");
+  }, [theme]);
 
   // Warm Pyodide
   useEffect(() => {

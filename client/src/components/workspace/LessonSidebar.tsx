@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useStore } from "@/store";
 import { stickerStyle, StickerSlot } from "@/lib/profile";
-import { ResizeHandle } from "@/components/shared/ResizeHandle";
 import { TheoryPopup } from "./TheoryPopup";
 
 export type LessonTaskCta = {
@@ -102,6 +101,7 @@ export function LessonSidebar({
   onToggle,
   onSelectTask,
   onCtaAction,
+  onTheoryOpen,
 }: {
   project: LessonProject;
   open: boolean;
@@ -110,6 +110,11 @@ export function LessonSidebar({
   /** Fired when the student clicks the task's primary CTA. Parent decides
    *  what to do (open a tool modal, focus an editor tab, mark complete, etc.). */
   onCtaAction?: (action: LessonTaskCta["action"], task: LessonTask) => void;
+  /** Fired when the secondary "📚 Learn the concept" button is clicked.
+   *  If provided, the parent (workspace) handles surfacing the theory —
+   *  e.g. routing to the LabConcepts tab. If not, the sidebar falls back
+   *  to opening TheoryPopup as a modal in-place. */
+  onTheoryOpen?: (task: LessonTask) => void;
 }) {
   const ps = useStore((s) => s.projects[project.id]);
   const currentTaskId = ps?.currentTaskId;
@@ -121,16 +126,6 @@ export function LessonSidebar({
     const id = setInterval(() => force((n) => n + 1), 1000);
     return () => clearInterval(id);
   }, []);
-
-  // Step Detail (NOW panel) height — draggable
-  const [stepHeight, setStepHeight] = useState<number>(() => {
-    if (typeof window === "undefined") return 280;
-    const saved = Number(localStorage.getItem("classlab-step-h"));
-    return saved && saved > 80 ? saved : 280;
-  });
-  useEffect(() => {
-    if (typeof window !== "undefined") localStorage.setItem("classlab-step-h", String(stepHeight));
-  }, [stepHeight]);
 
   const totalElapsedMs = computeTotalElapsed(ps?.taskTimings ?? {});
   const totalBudgetMin = project.estimatedMinutes;
@@ -155,8 +150,6 @@ export function LessonSidebar({
       </button>
     );
   }
-
-  const currentTask = project.tasks.find((t) => t.id === currentTaskId);
 
   return (
     <aside
@@ -212,71 +205,74 @@ export function LessonSidebar({
             const isCurrent = t.id === currentTaskId;
             const timing = ps?.taskTimings[t.id];
             return (
-              <TaskRow
-                key={t.id}
-                task={t}
-                isDone={isDone}
-                isCurrent={isCurrent}
-                timing={timing}
-                onClick={() => onSelectTask(t.id)}
-              />
+              <div key={t.id}>
+                <TaskRow
+                  task={t}
+                  isDone={isDone}
+                  isCurrent={isCurrent}
+                  timing={timing}
+                  onClick={() => onSelectTask(t.id)}
+                />
+                {/* Accordion: detail panel expands inline under the active task */}
+                {isCurrent && (
+                  <TaskDetail
+                    task={t}
+                    projectId={project.id}
+                    onCtaAction={onCtaAction}
+                    onTheoryOpen={onTheoryOpen}
+                  />
+                )}
+              </div>
             );
           })}
         </div>
       </div>
+    </aside>
+  );
+}
 
-      {/* Drag-handle between task list and the NOW panel */}
-      {currentTask && (
-        <ResizeHandle value={stepHeight} onResize={setStepHeight} minPx={80} maxPx={500} />
-      )}
-
-      {/* Current-task instructions pinned at bottom (like Discord's user panel) */}
-      {currentTask && (
-        <div
-          className="shrink-0 overflow-y-auto px-3 py-3 space-y-2"
-          style={{
-            backgroundColor: "var(--ctp-crust)",
-            height: stepHeight,
-          }}
-        >
-          <div className="flex items-center gap-2">
-            <span
-              className="w-1.5 h-1.5 rounded-full animate-pulse"
-              style={{ backgroundColor: "var(--ctp-green)" }}
-            />
-            <span className="text-[10px] uppercase tracking-wide font-bold" style={{ color: "var(--ctp-subtext0)" }}>
-              Now
-            </span>
-          </div>
-          <div className="text-[13px] font-semibold leading-snug" style={{ color: "var(--ctp-text)" }}>
-            {currentTask.title}
-          </div>
-          {currentTask.whatYoullLearn && (
-            <div className="flex items-start gap-1.5 text-[11px]" style={{ color: "var(--ctp-overlay2)" }}>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="shrink-0 mt-0.5">
-                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-              </svg>
-              <span>{currentTask.whatYoullLearn}</span>
-            </div>
-          )}
-          {currentTask.instructions && (
-            <p className="text-[12px] leading-relaxed" style={{ color: "var(--ctp-subtext1)" }}>
-              {currentTask.instructions}
-            </p>
-          )}
-
-          {/* Primary CTA + Theory pair (Gen-Z action row) */}
-          {(currentTask.cta || currentTask.theory) && (
-            <TaskActions task={currentTask} onCtaAction={onCtaAction} projectId={project.id} />
-          )}
-
-          {currentTask.hints && currentTask.hints.length > 0 && (
-            <Hints hints={currentTask.hints} />
-          )}
+/**
+ * Inline accordion body for the active task. Mirrors the visual treatment
+ * of the old "NOW" pinned panel (crust background, generous spacing) but
+ * sits underneath the row instead of in a separate pane.
+ */
+function TaskDetail({
+  task,
+  projectId,
+  onCtaAction,
+  onTheoryOpen,
+}: {
+  task: LessonTask;
+  projectId: string;
+  onCtaAction?: (action: LessonTaskCta["action"], task: LessonTask) => void;
+  onTheoryOpen?: (task: LessonTask) => void;
+}) {
+  return (
+    <div
+      className="px-3 py-3 mx-1 mt-2 mb-2 space-y-2 rounded-md animate-fade-in"
+      style={{ backgroundColor: "var(--ctp-crust)" }}
+    >
+      {task.whatYoullLearn && (
+        <div className="flex items-start gap-1.5 text-[11px]" style={{ color: "var(--ctp-overlay2)" }}>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="shrink-0 mt-0.5">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+          </svg>
+          <span>{task.whatYoullLearn}</span>
         </div>
       )}
-    </aside>
+      {task.instructions && (
+        <p className="text-[12px] leading-relaxed" style={{ color: "var(--ctp-subtext1)" }}>
+          {task.instructions}
+        </p>
+      )}
+      {(task.cta || task.theory) && (
+        <TaskActions task={task} onCtaAction={onCtaAction} projectId={projectId} onTheoryOpen={onTheoryOpen} />
+      )}
+      {task.hints && task.hints.length > 0 && (
+        <Hints hints={task.hints} />
+      )}
+    </div>
   );
 }
 
@@ -289,10 +285,12 @@ function TaskActions({
   task,
   onCtaAction,
   projectId,
+  onTheoryOpen,
 }: {
   task: LessonTask;
   onCtaAction?: (action: LessonTaskCta["action"], task: LessonTask) => void;
   projectId: string;
+  onTheoryOpen?: (task: LessonTask) => void;
 }) {
   const [theoryOpen, setTheoryOpen] = useState(false);
 
@@ -307,31 +305,13 @@ function TaskActions({
 
   return (
     <div className="mt-2 space-y-2">
-      {task.cta && (
-        <>
-          <button
-            onClick={fireCta}
-            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-full text-[13px] font-extrabold press-bounce transition-transform"
-            style={{
-              background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
-              color: "#11111b",
-              boxShadow: "0 6px 18px rgba(255,45,135,0.4)",
-            }}
-          >
-            <span>✨</span>
-            <span>{task.cta.label}</span>
-            <span>→</span>
-          </button>
-          {task.cta.hint && (
-            <div className="text-[10px] text-center" style={{ color: "var(--ctp-overlay1)" }}>
-              {task.cta.hint}
-            </div>
-          )}
-        </>
-      )}
+      {/* Theory first — students should read the idea before acting on it. */}
       {task.theory && (
         <button
-          onClick={() => setTheoryOpen(true)}
+          onClick={() => {
+            if (onTheoryOpen) onTheoryOpen(task);
+            else setTheoryOpen(true);
+          }}
           className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold transition-colors"
           style={{
             color: "var(--ctp-mauve)",
@@ -343,6 +323,21 @@ function TaskActions({
         >
           <span>📚</span>
           <span>Learn the concept</span>
+        </button>
+      )}
+      {task.cta && (
+        <button
+          onClick={fireCta}
+          className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-full text-[13px] font-extrabold press-bounce transition-transform"
+          style={{
+            background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
+            color: "#11111b",
+            boxShadow: "0 6px 18px rgba(255,45,135,0.4)",
+          }}
+        >
+          <span>✨</span>
+          <span>{task.cta.label}</span>
+          <span>→</span>
         </button>
       )}
       {theoryOpen && task.theory && (
@@ -425,7 +420,10 @@ function TaskRow({
     >
       <CategoryIcon category={category} dimmed={isDone} />
       <div className="flex-1 min-w-0">
-        <div className={`text-[13px] truncate ${isDone ? "line-through" : ""} ${isCurrent ? "font-semibold" : "font-medium"}`}>
+        <div
+          className={`text-[13px] leading-snug ${isCurrent ? "font-semibold" : "font-medium truncate"} ${isDone ? "line-through" : ""}`}
+          title={task.title}
+        >
           {task.title}
         </div>
         <div className="text-[10px] font-mono" style={{ color: "var(--ctp-overlay0)" }}>

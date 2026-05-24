@@ -41,8 +41,12 @@
   src: url("https://discord.com/assets/4b09fef0f4a6a3a4e3e7.woff2") format("woff2");
 }
 
-:root {
-  /* Catppuccin Mocha tokens */
+/* ════════ THEME TOKENS ════════
+ * Default = dark (Catppuccin Mocha). [data-theme="light"] swaps to Latte;
+ * [data-theme="color"] keeps the dark base but boosts the Snap accents so
+ * every gradient/CTA punches harder. Every component reads via var(--*)
+ * so swapping the data-attribute on <html> re-themes the whole app. */
+:root, html[data-theme="dark"] {
   --ctp-base:     #1e1e2e;
   --ctp-mantle:   #181825;
   --ctp-crust:    #11111b;
@@ -62,15 +66,67 @@
   --ctp-yellow:   #f9e2af;
   --ctp-red:      #f38ba8;
   --ctp-peach:    #fab387;
-
-  /* Snapchat energy accents (celebratory moments) */
   --snap-yellow:  #FFFC00;
+  --snap-pink:    #FF2D87;
+  --snap-flame:   #FF6B35;
+}
+
+/* Vibe mode: full Snap-style remix — deeper near-black base, purple-tinted
+ * surfaces, electric violet / cyan / neon-green accents. Every chip pops. */
+html[data-theme="vibe"] {
+  --ctp-base:     #0a0a14;
+  --ctp-mantle:   #14141f;
+  --ctp-crust:    #050509;
+  --ctp-surface0: #2a1f3d;
+  --ctp-surface1: #3d2855;
+  --ctp-surface2: #503375;
+  --ctp-overlay0: #6c5b8c;
+  --ctp-overlay1: #8979a8;
+  --ctp-overlay2: #a596c0;
+  --ctp-subtext0: #c2b5d9;
+  --ctp-subtext1: #d9cfeb;
+  --ctp-text:     #f5e9ff;
+  --ctp-mauve:    #c084fc;
+  --ctp-blue:     #38bdf8;
+  --ctp-lavender: #d8b4fe;
+  --ctp-green:    #4ade80;
+  --ctp-yellow:   #fde047;
+  --ctp-red:      #fb7185;
+  --ctp-peach:    #fb923c;
+  --snap-yellow:  #FFFC00;
+  --snap-pink:    #FF1F7A;
+  --snap-flame:   #FF5722;
+}
+
+/* Light mode: Catppuccin Latte palette — same variable names, light values. */
+html[data-theme="light"] {
+  --ctp-base:     #eff1f5;
+  --ctp-mantle:   #e6e9ef;
+  --ctp-crust:    #dce0e8;
+  --ctp-surface0: #ccd0da;
+  --ctp-surface1: #bcc0cc;
+  --ctp-surface2: #acb0be;
+  --ctp-overlay0: #9ca0b0;
+  --ctp-overlay1: #8c8fa1;
+  --ctp-overlay2: #7c7f93;
+  --ctp-subtext0: #6c6f85;
+  --ctp-subtext1: #5c5f77;
+  --ctp-text:     #4c4f69;
+  --ctp-mauve:    #8839ef;
+  --ctp-blue:     #1e66f5;
+  --ctp-lavender: #7287fd;
+  --ctp-green:    #40a02b;
+  --ctp-yellow:   #df8e1d;
+  --ctp-red:      #d20f39;
+  --ctp-peach:    #fe640b;
+  --snap-yellow:  #f5c518;
   --snap-pink:    #FF2D87;
   --snap-flame:   #FF6B35;
 }
 
 @layer base {
   html { color-scheme: dark; }
+  html[data-theme="light"] { color-scheme: light; }
   html, body, #root { height: 100%; }
   body {
     background-color: var(--ctp-base);
@@ -219,7 +275,7 @@
    NATIVE form controls — Catppuccin dark treatment
    ═══════════════════════════════════════════════════════════════════ */
 
-select {
+select:not(.select-bare) {
   background-color: var(--ctp-crust) !important;
   color: var(--ctp-text) !important;
   border: 1px solid var(--ctp-surface0) !important;
@@ -236,8 +292,16 @@ select {
   -moz-appearance: none !important;
   appearance: none !important;
 }
-select:focus { outline: none !important; border-color: var(--ctp-mauve) !important; }
+select:not(.select-bare):focus { outline: none !important; border-color: var(--ctp-mauve) !important; }
 select option { background: var(--ctp-mantle); color: var(--ctp-text); padding: 0.5rem; }
+
+/* Opt-out for compact in-panel dropdowns (e.g. NotesPanel step picker)
+ * — keeps inline font-size / padding / colors. */
+.select-bare {
+  -webkit-appearance: menulist;
+  appearance: menulist;
+  cursor: pointer;
+}
 
 input[type="text"], input[type="url"], input[type="email"],
 input[type="number"], input[type="search"], input[type="password"],
@@ -256,14 +320,22 @@ input:not([type]):focus {
 
 input::placeholder, textarea::placeholder { color: var(--ctp-overlay0) !important; }
 
-textarea {
+textarea:not(.chat-input) {
   background-color: var(--ctp-crust) !important;
   color: var(--ctp-text) !important;
   border-color: var(--ctp-surface0) !important;
 }
-textarea:focus {
+textarea:not(.chat-input):focus {
   outline: none !important;
   border-color: var(--ctp-mauve) !important;
+}
+/* Opt-out for the LabChat composer — the pill provides the background;
+ * the textarea has to be transparent to blend in. */
+.chat-input {
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 input[type="checkbox"], input[type="radio"] {

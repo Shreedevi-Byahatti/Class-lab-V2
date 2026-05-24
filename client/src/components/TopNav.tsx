@@ -1,17 +1,18 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useMatch } from "react-router-dom";
 import { CostCounter } from "./shared/CostCounter";
 import { CreditCounter } from "./shared/CreditCounter";
 import { GenerateImageModal } from "./tools/GenerateImageModal";
 import { GenerateVideoModal } from "./tools/GenerateVideoModal";
 import { NewCodeFileModal } from "./tools/NewCodeFileModal";
+import { UploadModal } from "./tools/UploadModal";
 import { SettingsModal } from "./settings/SettingsModal";
 import { ProfileWidget } from "./profile/ProfileWidget";
 import { LevelPill } from "./profile/LevelPill";
 import { useStore } from "@/store";
 import { newConceptCount } from "@/lib/concepts";
 
-type Tool = "image" | "video" | "design" | "code" | "settings" | null;
+type Tool = "image" | "video" | "design" | "code" | "upload" | "settings" | null;
 
 export function TopNav() {
   const [open, setOpen] = useState<Tool>(null);
@@ -19,15 +20,39 @@ export function TopNav() {
   const projectId = projectMatch?.params.projectId;
   const location = useLocation();
   const newConcepts = useStore((s) => newConceptCount(s.profile));
+  const profileConcepts = useStore((s) => s.profile.concepts);
   const inWorkspace = !!projectId;
+
+  // Lazy-load the lesson JSON when we're in a workspace, so the workspace
+  // nav can show the project title + live unlocked-concepts counter without
+  // duplicating the load (Vite caches dynamic imports).
+  const [lessonMeta, setLessonMeta] = useState<{ title: string; conceptIds: string[] } | null>(null);
+  useEffect(() => {
+    if (!projectId) { setLessonMeta(null); return; }
+    let cancelled = false;
+    import(`@/data/projects/${projectId}.json`).then((m) => {
+      if (cancelled) return;
+      const lesson = m.default;
+      const conceptIds = Array.from(new Set(
+        (lesson.tasks ?? []).flatMap((t: { conceptIds?: string[] }) => t.conceptIds ?? []),
+      )) as string[];
+      setLessonMeta({ title: lesson.title, conceptIds });
+    }).catch(() => { if (!cancelled) setLessonMeta(null); });
+    return () => { cancelled = true; };
+  }, [projectId]);
+
+  const unlockedInLesson = lessonMeta
+    ? lessonMeta.conceptIds.filter((id) => !!profileConcepts?.[id]).length
+    : 0;
+  const totalInLesson = lessonMeta?.conceptIds.length ?? 0;
 
   return (
     <header
-      className="h-14 flex items-center px-3 gap-1 shrink-0"
+      className="h-14 flex items-center px-3 gap-2 shrink-0"
       style={{ backgroundColor: "var(--ctp-mantle)", borderBottom: "1px solid var(--ctp-crust)" }}
     >
       {/* Brand — AI-generated logo with subtle glow on hover */}
-      <Link to="/" className="flex items-center gap-2 mr-2 pr-2 group">
+      <Link to="/" className="flex items-center gap-2 group shrink-0">
         <img
           src="/logo.png"
           alt="ClassLab"
@@ -44,27 +69,49 @@ export function TopNav() {
         </span>
       </Link>
 
-      <div className="h-6 w-px mx-1" style={{ backgroundColor: "var(--ctp-crust)" }} />
+      {/* In-workspace breadcrumb: project name + live concepts-unlocked
+       *  counter. Replaces the global nav links so the student isn't tempted
+       *  to nav away mid-lesson. */}
+      {inWorkspace ? (
+        <div className="flex-1 flex items-center gap-3 min-w-0 pl-2">
+          <NavSep />
+          <span className="text-[13px] font-bold truncate" style={{ color: "var(--ctp-text)" }}>
+            {lessonMeta?.title ?? "Loading…"}
+          </span>
+          {lessonMeta && (
+            <>
+              <NavSep />
+              <span
+                className="inline-flex items-center gap-1.5 text-[12px] font-bold px-2 py-0.5 rounded-full"
+                style={{
+                  background: "rgba(203,166,247,0.12)",
+                  color: "var(--ctp-mauve)",
+                  border: "1px solid rgba(203,166,247,0.3)",
+                }}
+                title={`${unlockedInLesson} of ${totalInLesson} lesson concepts unlocked`}
+              >
+                ✨ Concepts unlocked: <span className="tabular-nums">{unlockedInLesson}</span>
+                <span style={{ color: "var(--ctp-overlay1)", fontWeight: 600 }}>
+                  /{totalInLesson}
+                </span>
+              </span>
+            </>
+          )}
+        </div>
+      ) : (
+        /* Centred global nav links — only on non-workspace pages */
+        <div className="flex-1 flex items-center justify-center gap-1">
+          <NavLink to="/" active={location.pathname === "/"}>Projects</NavLink>
+          <NavLink to="/library" active={location.pathname === "/library"}>Library</NavLink>
+          <NavLink to="/concepts" active={location.pathname === "/concepts"} badge={newConcepts}>
+            Concepts
+          </NavLink>
+          <NavLink to="/portfolio" active={location.pathname === "/portfolio"}>Portfolio</NavLink>
+        </div>
+      )}
 
-      <NavLink to="/" active={location.pathname === "/"}>Projects</NavLink>
-      <NavLink to="/library" active={location.pathname === "/library"}>Library</NavLink>
-      <NavLink to="/concepts" active={location.pathname === "/concepts"} badge={newConcepts}>
-        Concepts
-      </NavLink>
-      <NavLink to="/portfolio" active={location.pathname === "/portfolio"}>Portfolio</NavLink>
-
-      <div className="h-6 w-px mx-2" style={{ backgroundColor: "var(--ctp-crust)" }} />
-
-      {/* Tools */}
-      <ToolButton icon={<IconImage />} label="Image" onClick={() => setOpen("image")} disabled={!inWorkspace} />
-      <ToolButton icon={<IconVideo />} label="Video" onClick={() => setOpen("video")} disabled={!inWorkspace} />
-      <ToolButton icon={<IconDesign />} label="Design" onClick={() => setOpen("design")} disabled={!inWorkspace} />
-      <ToolButton icon={<IconCode />} label="Code" onClick={() => setOpen("code")} disabled={!inWorkspace} />
-
-      <div className="flex-1" />
-
-      {/* Right cluster — Settings + LabChat icons removed; LabChat lives in
-       *  the workspace as a tab, and Settings moved into ProfileWidget. */}
+      {/* Right cluster */}
+      <PlusMenu onPick={(t) => setOpen(t)} inWorkspace={inWorkspace} />
       <CreditCounter />
       <CostCounter />
       <div className="h-6 w-px mx-1" style={{ backgroundColor: "var(--ctp-crust)" }} />
@@ -80,12 +127,19 @@ export function TopNav() {
       {open === "code" && projectId && (
         <NewCodeFileModal projectId={projectId} onClose={() => setOpen(null)} />
       )}
+      {open === "upload" && projectId && (
+        <UploadModal projectId={projectId} onClose={() => setOpen(null)} />
+      )}
       {open === "design" && projectId && (
         <ComingSoonModal title="Design" onClose={() => setOpen(null)} />
       )}
       {open === "settings" && <SettingsModal onClose={() => setOpen(null)} />}
     </header>
   );
+}
+
+function NavSep() {
+  return <span className="h-5 w-px shrink-0" style={{ background: "var(--ctp-surface0)" }} />;
 }
 
 function NavLink({
@@ -100,17 +154,124 @@ function NavLink({
   badge?: number;
 }) {
   return (
-    <Link to={to} className={`relative nav-link ${active ? "nav-link-active" : ""}`}>
-      {children}
+    <Link to={to} className={`nav-link inline-flex items-center gap-1.5 ${active ? "nav-link-active" : ""}`}>
+      <span>{children}</span>
       {badge !== undefined && badge > 0 && (
         <span
-          className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full text-[9px] font-extrabold flex items-center justify-center snap-pulse"
+          className="min-w-[16px] h-[16px] px-1 rounded-full text-[9px] font-extrabold flex items-center justify-center snap-pulse"
           style={{ backgroundColor: "var(--snap-pink)", color: "#11111b" }}
         >
           {badge}
         </span>
       )}
     </Link>
+  );
+}
+
+/** Top-nav (+) menu: dropdown that opens downward with the project tools.
+ *  Replaces the old floating FAB; lives in the top bar so it's reachable
+ *  from every page. */
+function PlusMenu({
+  onPick,
+  inWorkspace,
+}: {
+  onPick: (tool: Tool) => void;
+  inWorkspace: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    function onClick(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  // Per-tool color identity, matching the old inline tool buttons + FAB.
+  const items: {
+    id: Tool;
+    label: string;
+    emoji: string;
+    color: string;        // base tint for the chip + hover glow
+    gradient: string;     // chip gradient
+  }[] = [
+    { id: "image",  label: "Image",  emoji: "🎨", color: "var(--snap-pink)",   gradient: "linear-gradient(135deg, var(--snap-pink), var(--ctp-mauve))" },
+    { id: "video",  label: "Video",  emoji: "🎬", color: "var(--ctp-red)",     gradient: "linear-gradient(135deg, var(--ctp-red), var(--ctp-peach))" },
+    { id: "design", label: "Design", emoji: "🖌️", color: "var(--ctp-mauve)",   gradient: "linear-gradient(135deg, var(--ctp-mauve), var(--ctp-blue))" },
+    { id: "code",   label: "Code",   emoji: "💻", color: "var(--ctp-green)",   gradient: "linear-gradient(135deg, var(--ctp-green), var(--snap-yellow))" },
+    { id: "upload", label: "Upload", emoji: "📁", color: "var(--ctp-blue)",    gradient: "linear-gradient(135deg, var(--ctp-blue), var(--ctp-sapphire, var(--ctp-mauve)))" },
+  ];
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        onClick={() => setOpen((v) => !v)}
+        title="Add to project"
+        aria-label="Add to project"
+        className="w-8 h-8 rounded-full flex items-center justify-center transition-transform press-bounce"
+        style={{
+          background: "linear-gradient(135deg, var(--snap-yellow), var(--snap-pink))",
+          color: "#11111b",
+          boxShadow: "0 6px 16px rgba(255,45,135,0.4), 0 0 16px rgba(255,252,0,0.25)",
+          transform: open ? "rotate(45deg)" : "none",
+        }}
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+      </button>
+
+      {open && (
+        <div
+          className="absolute right-0 top-full mt-2 w-52 rounded-xl overflow-hidden z-50 animate-scale-in p-1.5"
+          style={{
+            backgroundColor: "var(--ctp-mantle)",
+            border: "1px solid var(--ctp-surface0)",
+            boxShadow: "0 12px 32px rgba(0,0,0,0.55), 0 0 32px rgba(203,166,247,0.12)",
+          }}
+        >
+          {items.map((it) => (
+            <button
+              key={it.id}
+              onClick={() => { if (inWorkspace) { onPick(it.id); setOpen(false); } }}
+              disabled={!inWorkspace}
+              className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg text-[13px] font-bold transition-colors press-bounce disabled:opacity-40 disabled:cursor-not-allowed"
+              style={{ color: "var(--ctp-text)" }}
+              onMouseEnter={(e) => {
+                if (inWorkspace) {
+                  e.currentTarget.style.backgroundColor = "var(--ctp-surface0)";
+                  e.currentTarget.style.boxShadow = `inset 3px 0 0 ${it.color}`;
+                }
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = "transparent";
+                e.currentTarget.style.boxShadow = "none";
+              }}
+              title={inWorkspace ? `Open ${it.label}` : "Open a project first"}
+            >
+              <span
+                className="w-7 h-7 rounded-full flex items-center justify-center text-[13px] shrink-0"
+                style={{ background: it.gradient, boxShadow: `0 2px 8px ${it.color}40` }}
+                aria-hidden
+              >
+                {it.emoji}
+              </span>
+              <span>{it.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 

@@ -42,6 +42,12 @@ export type Profile = {
    *  call (cost table in lib/credits.ts). Used as both a soft budget for
    *  students and a teaching surface — they SEE every call cost something. */
   credits: { balance: number; starter: number };
+  /** Visual theme. Toggleable in Settings. */
+  theme: "light" | "dark" | "vibe";
+  /** When true, "Learn the concept" + quiz render as full-screen modals
+   *  (legacy flow). When false (default), they render inside the LabConcepts
+   *  tab so the student keeps editor context. Toggleable in Settings. */
+  useLegacyPopups?: boolean;
 };
 
 export type ToastEntry =
@@ -126,6 +132,8 @@ export type StoreState = {
   awardXp(amount: number, reason: string): void;
   unlockBadge(id: BadgeId): void;
   tickStreak(): void;
+  setTheme(theme: Profile["theme"]): void;
+  setUseLegacyPopups(on: boolean): void;
 
   // Concept mastery
   /** Records that this task unlocked the given concepts. Concepts already
@@ -219,6 +227,7 @@ const newProfile = (): Profile => ({
   onboarded: false,
   concepts: {},
   credits: { balance: STARTER_CREDITS, starter: STARTER_CREDITS },
+  theme: "dark",
 });
 
 const todayStr = () => new Date().toISOString().slice(0, 10);
@@ -265,6 +274,10 @@ export const useStore = create<StoreState>()(
         set((s) => ({ profile: { ...s.profile, onboarded: true } })),
       restartOnboarding: () =>
         set((s) => ({ profile: { ...s.profile, onboarded: false } })),
+      setTheme: (theme) =>
+        set((s) => ({ profile: { ...s.profile, theme } })),
+      setUseLegacyPopups: (on) =>
+        set((s) => ({ profile: { ...s.profile, useLegacyPopups: on } })),
 
       awardXp: (amount, reason) =>
         set((s) => {
@@ -788,6 +801,7 @@ export const useStore = create<StoreState>()(
           if (!merged.profile.credits) {
             patch.credits = { balance: STARTER_CREDITS, starter: STARTER_CREDITS };
           }
+          if (!merged.profile.theme) patch.theme = "dark";
           if (Object.keys(patch).length > 0) {
             merged.profile = { ...merged.profile, ...patch };
           }

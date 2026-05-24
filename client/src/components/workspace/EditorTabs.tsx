@@ -19,11 +19,12 @@ export type EditorTab = {
 export const PSEUDO_TAB = {
   chatbot: "__chatbot__",
   whiteboard: "__whiteboard__",
+  concepts: "__concepts__",
 } as const;
 export type PseudoTabId = typeof PSEUDO_TAB[keyof typeof PSEUDO_TAB];
 
 function isPseudo(id: string): id is PseudoTabId {
-  return id === PSEUDO_TAB.chatbot || id === PSEUDO_TAB.whiteboard;
+  return id === PSEUDO_TAB.chatbot || id === PSEUDO_TAB.whiteboard || id === PSEUDO_TAB.concepts;
 }
 
 function langExt(lang: EditorTab["language"]) {
@@ -43,6 +44,7 @@ export function EditorTabs({
   running,
   chatbotPanel,
   whiteboardPanel,
+  conceptsPanel,
 }: {
   projectId: string;
   tabs: EditorTab[];
@@ -56,6 +58,8 @@ export function EditorTabs({
   chatbotPanel?: React.ReactNode;
   /** Rendered when the whiteboard pseudo-tab is active. */
   whiteboardPanel?: React.ReactNode;
+  /** Rendered when the LabConcepts pseudo-tab is active. */
+  conceptsPanel?: React.ReactNode;
 }) {
   const setCode = useStore((s) => s.setCode);
   const project = useStore((s) => s.projects[projectId]);
@@ -66,8 +70,9 @@ export function EditorTabs({
   const value = activeFile ? project?.codeBuffers[activeFile.id] ?? "" : "";
   // Build the unified tab list — Chatbot + Whiteboard always present, then files.
   const allTabs: { id: string; label: string; kind: "pseudo" | "file" }[] = [
-    ...(chatbotPanel    ? [{ id: PSEUDO_TAB.chatbot,    label: "💬 LabChat",    kind: "pseudo" as const }] : []),
-    ...(whiteboardPanel ? [{ id: PSEUDO_TAB.whiteboard, label: "🎨 LabBoard",   kind: "pseudo" as const }] : []),
+    ...(chatbotPanel    ? [{ id: PSEUDO_TAB.chatbot,    label: "💬 LabChat",     kind: "pseudo" as const }] : []),
+    ...(whiteboardPanel ? [{ id: PSEUDO_TAB.whiteboard, label: "🎨 LabBoard",    kind: "pseudo" as const }] : []),
+    ...(conceptsPanel   ? [{ id: PSEUDO_TAB.concepts,   label: "📚 LabConcepts", kind: "pseudo" as const }] : []),
     ...tabs.map((t) => ({ id: t.id, label: t.filename, kind: "file" as const })),
   ];
 
@@ -125,8 +130,9 @@ export function EditorTabs({
           {allTabs.map((t) => {
             const isActive = t.id === activeTabId;
             const accent =
-              t.id === PSEUDO_TAB.chatbot   ? "var(--snap-pink)"
+              t.id === PSEUDO_TAB.chatbot    ? "var(--snap-pink)"
             : t.id === PSEUDO_TAB.whiteboard ? "var(--snap-yellow)"
+            : t.id === PSEUDO_TAB.concepts   ? "var(--ctp-mauve)"
             : "var(--ctp-mauve)";
             return (
               <div
@@ -142,6 +148,8 @@ export function EditorTabs({
                   paddingBottom: 6,
                   marginBottom: -1,
                   borderTop:    `2px solid ${isActive ? accent : "transparent"}`,
+                  // pseudo-tab accents already set via the `accent` const
+                  // below; keep the same border on file tabs.
                   borderLeft:   isActive ? "1px solid var(--ctp-surface0)" : "1px solid transparent",
                   borderRight:  isActive ? "1px solid var(--ctp-surface0)" : "1px solid transparent",
                   borderBottom: isActive ? "1px solid var(--ctp-base)" : "1px solid transparent",
@@ -232,6 +240,7 @@ export function EditorTabs({
       {/* Content area swaps based on active tab */}
       {activeTabId === PSEUDO_TAB.chatbot && chatbotPanel}
       {activeTabId === PSEUDO_TAB.whiteboard && whiteboardPanel}
+      {activeTabId === PSEUDO_TAB.concepts && conceptsPanel}
       {!isOnPseudo && activeFile && (
         <div className="flex-1 min-h-0 relative overflow-hidden">
           <div className="absolute inset-0 overflow-auto thin-scroll">

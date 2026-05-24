@@ -5,12 +5,12 @@ import { FilesPanel } from "@/components/workspace/FilesPanel";
 import { EditorTabs, EditorTab, PSEUDO_TAB } from "@/components/workspace/EditorTabs";
 import { ConsolePanel, ConsoleEntry } from "@/components/workspace/ConsolePanel";
 import { LessonSidebar, LessonProject, LessonTask } from "@/components/workspace/LessonSidebar";
-import { FAB } from "@/components/workspace/FAB";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
 import { QuizModal } from "@/components/workspace/QuizModal";
 import { ChatPanel } from "@/components/workspace/ChatPanel";
 import { NotesPanel } from "@/components/workspace/NotesPanel";
 import { WhiteboardPanel } from "@/components/workspace/WhiteboardPanel";
+import { LabConceptsPanel, LabConceptsContent } from "@/components/workspace/LabConceptsPanel";
 import { ResizeHandle } from "@/components/shared/ResizeHandle";
 import { GenerateImageModal } from "@/components/tools/GenerateImageModal";
 import { GenerateVideoModal } from "@/components/tools/GenerateVideoModal";
@@ -53,6 +53,10 @@ export function ProjectWorkspacePage() {
   const [openTabIds, setOpenTabIds] = useState<string[]>([]);
   const [consoleEntries, setOutput] = useState<ConsoleEntry[]>([]);
   const [running, setRunning] = useState(false);
+  // LabConcepts tab content: theory or quiz to render inline. Cleared via the
+  // panel's "Close" button.
+  const [labConcepts, setLabConcepts] = useState<LabConceptsContent>(null);
+  const useLegacyPopups = useStore((s) => !!s.profile.useLegacyPopups);
   // Bottom panel tab: Notes is default; auto-flips to Console when output arrives.
   const [bottomTab, setBottomTab] = useState<"notes" | "console">("notes");
 
@@ -300,7 +304,24 @@ export function ProjectWorkspacePage() {
         // V2 — open coming-soon modal
         return;
       case "quiz":
-        if (task.quiz) setQuizTask(task);
+        if (!task.quiz) return;
+        if (useLegacyPopups) {
+          setQuizTask(task);
+        } else {
+          setLabConcepts({
+            kind: "quiz",
+            quiz: task.quiz,
+            conceptIds: task.conceptIds,
+            projectId,
+            taskId: task.id,
+            onCompleted: () => {
+              stopTimer(projectId, task.id);
+              markTaskComplete(projectId, task.id);
+              unlockConcepts(task.conceptIds ?? [], projectId, task.id);
+            },
+          });
+          setActiveTabId(PSEUDO_TAB.concepts);
+        }
         return;
       case "open-editor":
         // Open + focus the code tab whose id matches the task id (if any).
@@ -398,6 +419,12 @@ export function ProjectWorkspacePage() {
                 currentTaskId={project?.currentTaskId}
               />
             }
+            conceptsPanel={
+              <LabConceptsPanel
+                content={labConcepts}
+                onClear={() => setLabConcepts(null)}
+              />
+            }
           />
         </div>
         <ResizeHandle value={consoleHeight} onResize={setConsoleHeight} minPx={32} maxPx={600} />
@@ -453,14 +480,17 @@ export function ProjectWorkspacePage() {
         onToggle={toggleSidebar}
         onSelectTask={selectTask}
         onCtaAction={handleTaskCta}
-      />
-
-      <FAB
-        actions={[
-          { id: "image",  label: "Image",  emoji: "🎨", color: "var(--snap-pink)",   onClick: () => setFabOpen("image") },
-          { id: "code",   label: "Code",   emoji: "💻", color: "var(--snap-yellow)", onClick: () => setFabOpen("code") },
-          { id: "upload", label: "Upload", emoji: "📁", color: "var(--ctp-mauve)",   onClick: () => setFabOpen("upload") },
-        ]}
+        onTheoryOpen={useLegacyPopups ? undefined : (task) => {
+          if (!task.theory) return;
+          setLabConcepts({
+            kind: "theory",
+            theory: task.theory,
+            conceptIds: task.conceptIds,
+            projectId,
+            taskId: task.id,
+          });
+          setActiveTabId(PSEUDO_TAB.concepts);
+        }}
       />
 
       {fabOpen === "image"  && <GenerateImageModal projectId={projectId} onClose={() => setFabOpen(null)} />}

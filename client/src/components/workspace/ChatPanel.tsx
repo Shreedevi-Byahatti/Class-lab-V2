@@ -175,7 +175,7 @@ export function ChatPanel({
           style={{
             background: "var(--ctp-mantle)",
             border: "1px solid var(--ctp-surface0)",
-            borderRadius: 20,
+            borderRadius: 4,
             boxShadow: "0 10px 30px rgba(0,0,0,0.5)",
             transition: "border-color 150ms ease, box-shadow 150ms ease",
           }}
@@ -192,7 +192,7 @@ export function ChatPanel({
             }}
             placeholder="Ask Concy anything…"
             rows={1}
-            className="block w-full bg-transparent outline-none border-0 resize-none text-[14px]"
+            className="chat-input block w-full resize-none text-[14px]"
             style={{
               color: "var(--ctp-text)",
               maxHeight: 200,
@@ -205,8 +205,10 @@ export function ChatPanel({
           <button
             onClick={send}
             disabled={!input.trim() || busy}
-            className="absolute bottom-2 right-2 w-9 h-9 rounded-full flex items-center justify-center transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+            className="absolute bottom-2 right-2 rounded-full flex items-center justify-center transition-all disabled:opacity-30 disabled:cursor-not-allowed"
             style={{
+              width: "1.8rem",
+              height: "1.8rem",
               background: input.trim() && !busy
                 ? "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))"
                 : "var(--ctp-surface0)",
@@ -216,7 +218,7 @@ export function ChatPanel({
             title="Send (Enter)"
             aria-label="Send"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
               <line x1="22" y1="2" x2="11" y2="13" />
               <polygon points="22 2 15 22 11 13 2 9 22 2" />
             </svg>

@@ -169,15 +169,24 @@ export function ProfileWidget({ onOpenSettings }: { onOpenSettings?: () => void 
                 return (
                   <div
                     key={id}
-                    className="aspect-square rounded flex items-center justify-center text-lg transition-transform hover:scale-110"
+                    className="aspect-square rounded overflow-hidden flex items-center justify-center transition-transform hover:scale-110"
                     style={{
-                      backgroundColor: earned ? "var(--ctp-surface0)" : "var(--ctp-mantle)",
-                      opacity: earned ? 1 : 0.3,
+                      backgroundColor: earned ? "transparent" : "var(--ctp-mantle)",
+                      opacity: earned ? 1 : 0.25,
                       filter: earned ? "none" : "grayscale(100%)",
                     }}
                     title={`${b.name} — ${b.description}`}
                   >
-                    {b.emoji}
+                    <img
+                      src={`/badges/${id}.png`}
+                      alt={b.name}
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        // fall back to emoji if PNG missing
+                        (e.currentTarget as HTMLImageElement).style.display = "none";
+                        (e.currentTarget.parentElement as HTMLElement).textContent = b.emoji;
+                      }}
+                    />
                   </div>
                 );
               })}

@@ -175,10 +175,18 @@ function Toast({ toast }: { toast: ReturnType<typeof useStore.getState>["toasts"
       }}
     >
       <div
-        className="w-10 h-10 rounded-lg flex items-center justify-center text-2xl shrink-0"
+        className="w-12 h-12 rounded-lg overflow-hidden flex items-center justify-center text-2xl shrink-0"
         style={{ backgroundColor: "var(--ctp-surface0)" }}
       >
-        {b.emoji}
+        <img
+          src={`/badges/${toast.badgeId}.png`}
+          alt={b.name}
+          className="w-full h-full object-cover"
+          onError={(e) => {
+            (e.currentTarget as HTMLImageElement).style.display = "none";
+            (e.currentTarget.parentElement as HTMLElement).textContent = b.emoji;
+          }}
+        />
       </div>
       <div className="flex-1 min-w-0">
         <div className="text-[10px] uppercase tracking-wider font-bold" style={{ color: "var(--ctp-mauve)" }}>

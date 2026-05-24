@@ -7,6 +7,7 @@ import {
   KeyProvider,
   SettingsMe,
 } from "@/lib/api";
+import { useStore } from "@/store";
 
 type Row = {
   provider: KeyProvider;
@@ -59,15 +60,23 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
 
   return (
     <Modal title="Settings" onClose={onClose} size="lg">
-      {loading && (
-        <div className="text-[13px]" style={{ color: "var(--ctp-subtext0)" }}>Loading…</div>
-      )}
-      {topErr && (
-        <div className="text-[13px] mb-3" style={{ color: "var(--ctp-red)" }}>{topErr}</div>
-      )}
+      <div className="space-y-5">
+        {/* Theme picker — always rendered (works without an API call). */}
+        <ThemePicker />
+
+        {/* Behavior toggles */}
+        <BehaviorToggles />
+
+        {loading && (
+          <div className="text-[13px]" style={{ color: "var(--ctp-subtext0)" }}>Loading account…</div>
+        )}
+        {topErr && (
+          <div className="text-[13px]" style={{ color: "var(--ctp-red)" }}>{topErr}</div>
+        )}
+      </div>
 
       {me && (
-        <div className="space-y-5">
+        <div className="space-y-5 mt-5">
           {/* Profile header */}
           <div
             className="rounded-lg p-4 flex items-center gap-3"
@@ -260,6 +269,98 @@ function KeyRow({
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function BehaviorToggles() {
+  const useLegacy = useStore((s) => !!s.profile.useLegacyPopups);
+  const setUseLegacy = useStore((s) => s.setUseLegacyPopups);
+  return (
+    <div>
+      <div className="text-[12px] font-bold uppercase tracking-wide mb-2" style={{ color: "var(--ctp-subtext0)" }}>
+        Behavior
+      </div>
+      <button
+        onClick={() => setUseLegacy(!useLegacy)}
+        className="w-full flex items-start gap-3 rounded-lg p-3 text-left transition-colors"
+        style={{ background: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)" }}
+        onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--ctp-mauve)"; }}
+        onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--ctp-surface0)"; }}
+      >
+        <span
+          className="w-9 h-5 rounded-full relative shrink-0 mt-0.5 transition-colors"
+          style={{ background: useLegacy ? "var(--ctp-mauve)" : "var(--ctp-surface1)" }}
+        >
+          <span
+            className="absolute top-0.5 w-4 h-4 rounded-full transition-all"
+            style={{
+              background: "var(--ctp-text)",
+              left: useLegacy ? 18 : 2,
+            }}
+          />
+        </span>
+        <span className="flex-1 min-w-0">
+          <span className="block text-[13px] font-bold" style={{ color: "var(--ctp-text)" }}>
+            Use full-screen popups for theory + quizzes
+          </span>
+          <span className="block text-[11px] mt-0.5" style={{ color: "var(--ctp-subtext0)" }}>
+            Default off — theory + quizzes render inside the <b>LabConcepts</b> tab so you keep editor context. Turn on for the classic modal flow.
+          </span>
+        </span>
+      </button>
+    </div>
+  );
+}
+
+function ThemePicker() {
+  const theme = useStore((s) => s.profile.theme);
+  const setTheme = useStore((s) => s.setTheme);
+  const options: { id: "light" | "dark" | "vibe"; label: string; emoji: string; hint: string; swatch: string[] }[] = [
+    { id: "light", label: "Light", emoji: "☀️", hint: "Bright, calm — Catppuccin Latte", swatch: ["#eff1f5", "#8839ef", "#1e66f5", "#FF2D87"] },
+    { id: "dark",  label: "Dark",  emoji: "🌙", hint: "Cozy, low-glare — Catppuccin Mocha (default)", swatch: ["#1e1e2e", "#cba6f7", "#89b4fa", "#FF2D87"] },
+    { id: "vibe",  label: "Vibe",  emoji: "🎉", hint: "Snap-style neon — deeper base, electric accents", swatch: ["#0a0a14", "#c084fc", "#FFFC00", "#FF1F7A"] },
+  ];
+  return (
+    <div>
+      <div className="text-[12px] font-bold uppercase tracking-wide mb-2" style={{ color: "var(--ctp-subtext0)" }}>
+        Appearance
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        {options.map((o) => {
+          const active = theme === o.id;
+          return (
+            <button
+              key={o.id}
+              onClick={() => setTheme(o.id)}
+              className="rounded-lg p-3 text-left transition-all press-bounce"
+              style={{
+                backgroundColor: "var(--ctp-base)",
+                border: `2px solid ${active ? "var(--ctp-mauve)" : "var(--ctp-surface0)"}`,
+                boxShadow: active ? "0 0 0 3px rgba(203,166,247,0.15)" : "none",
+              }}
+            >
+              <div className="flex items-center gap-1.5 mb-2">
+                <span className="text-base">{o.emoji}</span>
+                <span className="text-[13px] font-bold" style={{ color: "var(--ctp-text)" }}>{o.label}</span>
+                {active && (
+                  <span className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded" style={{ background: "var(--ctp-mauve)", color: "var(--ctp-crust)" }}>
+                    ON
+                  </span>
+                )}
+              </div>
+              <div className="flex gap-1 mb-2">
+                {o.swatch.map((c, i) => (
+                  <span key={i} className="w-5 h-5 rounded" style={{ background: c, border: "1px solid rgba(0,0,0,0.15)" }} />
+                ))}
+              </div>
+              <div className="text-[10px] leading-relaxed" style={{ color: "var(--ctp-subtext0)" }}>
+                {o.hint}
+              </div>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
