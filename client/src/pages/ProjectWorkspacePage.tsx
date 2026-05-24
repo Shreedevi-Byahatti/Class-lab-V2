@@ -97,20 +97,11 @@ export function ProjectWorkspacePage() {
     return [...taskTabs, ...freeTabs];
   }, [lesson, project?.codeBuffers]);
 
-  // Sync active tab with currentTaskId. Only auto-switch INTO a code tab when
-  // the student explicitly opens one (via the lesson sidebar "Open …" CTA);
-  // don't yank them away from Chatbot/Whiteboard otherwise.
-  useEffect(() => {
-    const currentTaskIsCodeTab =
-      project?.currentTaskId && tabs.some((t) => t.id === project.currentTaskId);
-    if (currentTaskIsCodeTab && project?.currentTaskId && activeTabId !== project.currentTaskId) {
-      // Only auto-flip if the student is on a pseudo tab — leaves them alone
-      // if they're already on a different file tab.
-      if (activeTabId === PSEUDO_TAB.chatbot || activeTabId === PSEUDO_TAB.whiteboard) {
-        setActiveTabId(project.currentTaskId);
-      }
-    }
-  }, [project?.currentTaskId, tabs, activeTabId]);
+  // NOTE: no implicit currentTaskId → activeTabId sync. Students explicitly
+  // switch tabs (LabChat / Whiteboard / file) or the lesson sidebar's
+  // "Open …" CTA does it via handleTaskCta. Earlier we re-ran this effect on
+  // every activeTabId change and immediately yanked clicks on the LabChat
+  // tab back to the current code task — which felt broken.
 
   // Eagerly initialize starter code for EVERY code task, so switching tabs
   // (or running before opening a task) doesn't show an empty editor.

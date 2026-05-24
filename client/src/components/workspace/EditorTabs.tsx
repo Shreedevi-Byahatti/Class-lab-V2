@@ -63,8 +63,8 @@ export function EditorTabs({
   const value = activeFile ? project?.codeBuffers[activeFile.id] ?? "" : "";
   // Build the unified tab list — Chatbot + Whiteboard always present, then files.
   const allTabs: { id: string; label: string; kind: "pseudo" | "file" }[] = [
-    ...(chatbotPanel    ? [{ id: PSEUDO_TAB.chatbot,    label: "💬 Chatbot",    kind: "pseudo" as const }] : []),
-    ...(whiteboardPanel ? [{ id: PSEUDO_TAB.whiteboard, label: "📝 Whiteboard", kind: "pseudo" as const }] : []),
+    ...(chatbotPanel    ? [{ id: PSEUDO_TAB.chatbot,    label: "💬 LabChat",    kind: "pseudo" as const }] : []),
+    ...(whiteboardPanel ? [{ id: PSEUDO_TAB.whiteboard, label: "🎨 Whiteboard", kind: "pseudo" as const }] : []),
     ...tabs.map((t) => ({ id: t.id, label: t.filename, kind: "file" as const })),
   ];
 
@@ -110,22 +110,25 @@ export function EditorTabs({
 
   return (
     <div className="flex-1 min-h-0 flex flex-col">
-      {/* Unified tab strip — Chatbot/Whiteboard pseudo-tabs + real files */}
+      {/* Unified tab strip — LabChat/Whiteboard pseudo-tabs + real files.
+       *  Note: Run + AI buttons live INSIDE the code-area now (see below) so
+       *  the tab strip never gets crowded when many files are open. */}
       <div
-        className="flex items-center"
+        className="flex items-center shrink-0"
         style={{
           backgroundColor: "var(--ctp-mantle)",
           borderBottom: "1px solid var(--ctp-surface0)",
         }}
       >
-        <div className="flex overflow-x-auto">
+        <div className="flex overflow-x-auto thin-scroll">
           {allTabs.map((t) => {
             const isActive = t.id === activeTabId;
             return (
               <button
                 key={t.id}
+                type="button"
                 onClick={() => onActivate(t.id)}
-                className={`px-3 py-2 text-xs whitespace-nowrap transition-colors -mb-px border-b-2 ${t.kind === "file" ? "font-mono" : "font-semibold"}`}
+                className={`px-3 py-2 text-xs whitespace-nowrap transition-colors -mb-px border-b-2 shrink-0 ${t.kind === "file" ? "font-mono" : "font-semibold"}`}
                 style={{
                   color: isActive ? "var(--ctp-text)" : "var(--ctp-subtext0)",
                   backgroundColor: isActive ? "var(--ctp-base)" : "transparent",
@@ -134,6 +137,7 @@ export function EditorTabs({
                        : t.id === PSEUDO_TAB.whiteboard ? "var(--snap-yellow)"
                        : "var(--ctp-mauve)")
                     : "transparent",
+                  cursor: "pointer",
                 }}
               >
                 {t.label}
@@ -141,44 +145,6 @@ export function EditorTabs({
             );
           })}
         </div>
-        <div className="flex-1" />
-        {/* Run + AI assist only appear when a real code file is active */}
-        {!isOnPseudo && activeFile && (
-          <>
-            <button
-              onClick={() => setAiOpen((v) => !v)}
-              className="mr-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[12px] font-semibold transition-colors"
-              style={{
-                color: aiOpen ? "var(--ctp-crust)" : "var(--ctp-mauve)",
-                backgroundColor: aiOpen ? "var(--ctp-mauve)" : "transparent",
-              }}
-              onMouseEnter={(e) => { if (!aiOpen) e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; }}
-              onMouseLeave={(e) => { if (!aiOpen) e.currentTarget.style.backgroundColor = "transparent"; }}
-            >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1-1.3 1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3z" />
-              </svg>
-              Generate with AI
-            </button>
-            <button
-              onClick={onRun}
-              disabled={running}
-              className="mr-2 inline-flex items-center gap-1.5 px-3 py-1 rounded text-[12px] font-semibold transition-colors"
-              style={{
-                color: "var(--ctp-crust)",
-                backgroundColor: running ? "var(--ctp-overlay0)" : "var(--ctp-green)",
-                opacity: running ? 0.6 : 1,
-              }}
-              onMouseEnter={(e) => { if (!running) e.currentTarget.style.backgroundColor = "#94d68f"; }}
-              onMouseLeave={(e) => { if (!running) e.currentTarget.style.backgroundColor = "var(--ctp-green)"; }}
-            >
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
-                <polygon points="5 3 19 12 5 21 5 3" />
-              </svg>
-              {running ? "Running…" : "Run"}
-            </button>
-          </>
-        )}
       </div>
 
       {/* AI assist panel — Discord composer style */}
@@ -235,16 +201,65 @@ export function EditorTabs({
       {activeTabId === PSEUDO_TAB.chatbot && chatbotPanel}
       {activeTabId === PSEUDO_TAB.whiteboard && whiteboardPanel}
       {!isOnPseudo && activeFile && (
-        <div className="flex-1 min-h-0 overflow-auto">
-          <CodeMirror
-            value={value}
-            onChange={(v) => setCode(projectId, activeFile.id, v)}
-            extensions={langExt(activeFile.language)}
-            theme={oneDark}
-            basicSetup={{ lineNumbers: true, foldGutter: true, autocompletion: true }}
-            height="100%"
-            style={{ height: "100%", fontSize: 13 }}
-          />
+        <div className="flex-1 min-h-0 relative overflow-hidden">
+          <div className="absolute inset-0 overflow-auto thin-scroll">
+            <CodeMirror
+              value={value}
+              onChange={(v) => setCode(projectId, activeFile.id, v)}
+              extensions={langExt(activeFile.language)}
+              theme={oneDark}
+              basicSetup={{ lineNumbers: true, foldGutter: true, autocompletion: true }}
+              height="100%"
+              style={{ height: "100%", fontSize: 13 }}
+            />
+          </div>
+
+          {/* Floating action bar — Run + Generate-with-AI live inside the
+           *  code area (like a typical IDE), not jammed into the tab strip. */}
+          <div
+            className="absolute top-2 right-3 z-10 flex items-center gap-1.5"
+            style={{ pointerEvents: "none" }}
+          >
+            <button
+              onClick={() => setAiOpen((v) => !v)}
+              type="button"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-semibold transition-colors"
+              style={{
+                color: aiOpen ? "var(--ctp-crust)" : "var(--ctp-mauve)",
+                backgroundColor: aiOpen ? "var(--ctp-mauve)" : "var(--ctp-mantle)",
+                border: "1px solid var(--ctp-surface0)",
+                boxShadow: "0 4px 12px rgba(0,0,0,0.35)",
+                pointerEvents: "auto",
+              }}
+              onMouseEnter={(e) => { if (!aiOpen) e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; }}
+              onMouseLeave={(e) => { if (!aiOpen) e.currentTarget.style.backgroundColor = "var(--ctp-mantle)"; }}
+            >
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3z" />
+              </svg>
+              ✨ AI
+            </button>
+            <button
+              onClick={onRun}
+              disabled={running}
+              type="button"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded text-[11px] font-extrabold transition-colors"
+              style={{
+                color: "var(--ctp-crust)",
+                backgroundColor: running ? "var(--ctp-overlay0)" : "var(--ctp-green)",
+                opacity: running ? 0.6 : 1,
+                boxShadow: "0 4px 12px rgba(166,227,161,0.4)",
+                pointerEvents: "auto",
+              }}
+              onMouseEnter={(e) => { if (!running) e.currentTarget.style.backgroundColor = "#94d68f"; }}
+              onMouseLeave={(e) => { if (!running) e.currentTarget.style.backgroundColor = "var(--ctp-green)"; }}
+            >
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="5 3 19 12 5 21 5 3" />
+              </svg>
+              {running ? "Running…" : "Run"}
+            </button>
+          </div>
         </div>
       )}
     </div>

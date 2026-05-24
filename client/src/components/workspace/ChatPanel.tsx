@@ -94,7 +94,7 @@ export function ChatPanel({
           </span>
           <div className="min-w-0">
             <div className="text-[12px] font-extrabold leading-tight" style={{ color: "var(--ctp-text)" }}>
-              Concy <span style={{ color: "var(--snap-pink)" }}>· your coding buddy</span>
+              LabChat <span style={{ color: "var(--snap-pink)" }}>· Concy is here</span>
             </div>
             <div className="text-[10px] truncate" style={{ color: "var(--ctp-subtext0)" }}>
               {currentTaskTitle ? `On task: ${currentTaskTitle}` : "Ask me anything about your project"}

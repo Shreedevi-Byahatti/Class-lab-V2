@@ -68,7 +68,7 @@ export function TopNav() {
       {/* Right cluster */}
       <CreditCounter />
       <CostCounter />
-      <IconButton title="AI Chatbot" onClick={toggleChatbot}><IconChat /></IconButton>
+      <IconButton title="LabChat" onClick={toggleChatbot}><IconChat /></IconButton>
       <IconButton title="Settings" onClick={() => setOpen("settings")}><IconGear /></IconButton>
       <div className="h-6 w-px mx-1" style={{ backgroundColor: "var(--ctp-crust)" }} />
       <LevelPill />

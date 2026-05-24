@@ -50,13 +50,14 @@ export function NotesPanel({
 
   return (
     <div className="h-full flex flex-col" style={{ background: "var(--ctp-base)" }}>
-      {/* Header */}
+      {/* Header — task selector + view-mode toggle.
+       *  No "Notes" label here because the parent tab strip already says it. */}
       <div
         className="px-3 py-1.5 flex items-center gap-2 shrink-0"
         style={{ borderBottom: "1px solid var(--ctp-surface0)", backgroundColor: "var(--ctp-mantle)" }}
       >
-        <span className="text-[10px] uppercase tracking-wider font-extrabold" style={{ color: "var(--ctp-subtext0)" }}>
-          📝 Notes
+        <span className="text-[10px] uppercase tracking-wider font-bold" style={{ color: "var(--ctp-overlay1)" }}>
+          Step
         </span>
         <select
           value={selectedTaskId}

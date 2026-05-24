@@ -279,6 +279,41 @@ input[type="checkbox"], input[type="radio"] {
 @keyframes slide-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes slide-in-right { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
 
+/* Slim scrollbars that only appear on hover. Applied broadly to common
+ * Tailwind overflow utility classes so we don't need to sprinkle a class
+ * on every scroll container. (CodeMirror keeps its own styles — its
+ * internals use specific class names like .cm-scroller.) */
+.overflow-auto, .overflow-y-auto, .overflow-x-auto, .thin-scroll, body, html {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.overflow-auto:hover, .overflow-y-auto:hover, .overflow-x-auto:hover,
+.thin-scroll:hover, body:hover, html:hover {
+  scrollbar-color: var(--ctp-surface1) transparent;
+}
+.overflow-auto::-webkit-scrollbar, .overflow-y-auto::-webkit-scrollbar,
+.overflow-x-auto::-webkit-scrollbar, .thin-scroll::-webkit-scrollbar,
+body::-webkit-scrollbar, html::-webkit-scrollbar {
+  width: 8px; height: 8px;
+}
+.overflow-auto::-webkit-scrollbar-track, .overflow-y-auto::-webkit-scrollbar-track,
+.overflow-x-auto::-webkit-scrollbar-track, .thin-scroll::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track, html::-webkit-scrollbar-track {
+  background: transparent;
+}
+.overflow-auto::-webkit-scrollbar-thumb, .overflow-y-auto::-webkit-scrollbar-thumb,
+.overflow-x-auto::-webkit-scrollbar-thumb, .thin-scroll::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb, html::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 4px;
+  transition: background 120ms ease;
+}
+.overflow-auto:hover::-webkit-scrollbar-thumb, .overflow-y-auto:hover::-webkit-scrollbar-thumb,
+.overflow-x-auto:hover::-webkit-scrollbar-thumb, .thin-scroll:hover::-webkit-scrollbar-thumb,
+body:hover::-webkit-scrollbar-thumb, html:hover::-webkit-scrollbar-thumb {
+  background: var(--ctp-surface1);
+}
+
 .animate-scale-in { animation: scale-in 0.18s cubic-bezier(0.4, 0, 0.2, 1) both; }
 .animate-fade-in  { animation: fade-in 0.15s ease both; }
 .animate-slide-up { animation: slide-up 0.25s cubic-bezier(0.4, 0, 0.2, 1) both; }
