@@ -302,7 +302,7 @@ function TheoryBody({
             <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] font-extrabold mb-1" style={{ color: "var(--snap-pink)" }}>
               <span>📚</span><span>Quick theory</span>
             </div>
-            <h2 className="hero-text text-2xl sm:text-3xl leading-tight">{theory.title}</h2>
+            <h2 className="hero-text text-2xl leading-tight">{theory.title}</h2>
           </div>
           <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
         </div>
@@ -501,7 +501,7 @@ function QuizBody({
   return (
     <div className="flex-1 min-h-0 overflow-y-auto" style={{ background: "var(--ctp-base)" }}>
       <div className="h-1" style={{ background: "linear-gradient(90deg, var(--ctp-mauve), var(--snap-pink), var(--snap-yellow))" }} />
-      <div className="max-w-[680px] mx-auto px-6 py-6">
+      <div className="max-w-[760px] mx-auto px-6 py-6">
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] font-extrabold mb-1" style={{ color: "var(--snap-pink)" }}>
