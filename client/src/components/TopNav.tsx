@@ -5,13 +5,12 @@ import { PyodideBadge } from "./shared/PyodideBadge";
 import { GenerateImageModal } from "./tools/GenerateImageModal";
 import { GenerateVideoModal } from "./tools/GenerateVideoModal";
 import { NewCodeFileModal } from "./tools/NewCodeFileModal";
-import { UploadModal } from "./tools/UploadModal";
 import { SettingsModal } from "./settings/SettingsModal";
 import { ProfileWidget } from "./profile/ProfileWidget";
 import { LevelPill } from "./profile/LevelPill";
 import { useStore } from "@/store";
 
-type Tool = "image" | "video" | "design" | "code" | "upload" | "whiteboard" | "settings" | null;
+type Tool = "image" | "video" | "design" | "code" | "whiteboard" | "settings" | null;
 
 export function TopNav() {
   const [open, setOpen] = useState<Tool>(null);
@@ -57,7 +56,6 @@ export function TopNav() {
       <ToolButton icon={<IconVideo />} label="Video" onClick={() => setOpen("video")} disabled={!inWorkspace} />
       <ToolButton icon={<IconDesign />} label="Design" onClick={() => setOpen("design")} disabled={!inWorkspace} />
       <ToolButton icon={<IconCode />} label="Code" onClick={() => setOpen("code")} disabled={!inWorkspace} />
-      <ToolButton icon={<IconUpload />} label="Upload" onClick={() => setOpen("upload")} disabled={!inWorkspace} />
       <ToolButton icon={<IconBoard />} label="Board" onClick={() => setOpen("whiteboard")} disabled={!inWorkspace} />
 
       <div className="flex-1" />
@@ -79,9 +77,6 @@ export function TopNav() {
       )}
       {open === "code" && projectId && (
         <NewCodeFileModal projectId={projectId} onClose={() => setOpen(null)} />
-      )}
-      {open === "upload" && projectId && (
-        <UploadModal projectId={projectId} onClose={() => setOpen(null)} />
       )}
       {open === "design" && projectId && (
         <ComingSoonModal title="Design" onClose={() => setOpen(null)} />

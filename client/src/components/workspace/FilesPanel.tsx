@@ -1,44 +1,102 @@
 import { useState } from "react";
 import { useStore } from "@/store";
-import { LibraryAsset } from "@/lib/api";
+import { apiDeleteAsset, LibraryAsset } from "@/lib/api";
+import { Lightbox } from "@/components/shared/Lightbox";
+import { UploadModal } from "@/components/tools/UploadModal";
 
 export function FilesPanel({ projectId }: { projectId: string }) {
   const project = useStore((s) => s.projects[projectId]);
   const assets = useStore((s) => s.assets);
+  const pendingGenerations = useStore((s) => s.pendingGenerations);
+  const removeAsset = useStore((s) => s.removeAsset);
+
+  const [preview, setPreview] = useState<LibraryAsset | null>(null);
+  const [uploadOpen, setUploadOpen] = useState(false);
 
   const inputs = (project?.assetIds ?? []).map((id) => assets[id]).filter(Boolean) as LibraryAsset[];
   const outputs = (project?.outputIds ?? []).map((id) => assets[id]).filter(Boolean) as LibraryAsset[];
 
+  // Pending generations for THIS project, only ones still "in flight"
+  const pendingForProject = pendingGenerations.filter((g) => g.projectId === projectId);
+
+  async function handleDelete(asset: LibraryAsset) {
+    if (!confirm(`Delete ${asset.filename}? This can't be undone.`)) return;
+    try {
+      await apiDeleteAsset(asset.id);
+      removeAsset(asset.id);
+      setPreview(null);
+    } catch (e: any) {
+      alert(`Delete failed: ${e?.message ?? "unknown"}`);
+    }
+  }
+
   return (
-    <aside
-      className="w-60 shrink-0 flex flex-col"
-      style={{
-        backgroundColor: "var(--ctp-mantle)",
-        borderRight: "1px solid var(--ctp-crust)",
-      }}
-    >
-      {/* Header — like a Discord server banner */}
-      <div
-        className="h-12 px-4 flex items-center shadow-sm"
+    <>
+      <aside
+        className="w-60 shrink-0 flex flex-col"
         style={{
-          borderBottom: "1px solid var(--ctp-crust)",
-          boxShadow: "0 1px 0 rgba(0,0,0,0.2)",
+          backgroundColor: "var(--ctp-mantle)",
+          borderRight: "1px solid var(--ctp-crust)",
         }}
       >
-        <span className="text-sm font-bold truncate" style={{ color: "var(--ctp-text)" }}>
-          Files
-        </span>
-      </div>
+        <div
+          className="h-12 px-4 flex items-center shadow-sm"
+          style={{
+            borderBottom: "1px solid var(--ctp-crust)",
+            boxShadow: "0 1px 0 rgba(0,0,0,0.2)",
+          }}
+        >
+          <span className="text-sm font-bold truncate" style={{ color: "var(--ctp-text)" }}>
+            Files
+          </span>
+        </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto py-2">
-        <Section title="Assets" count={inputs.length} hint="Use ➕ Image or 📁 Upload">
-          {inputs.map((a) => <FileRow key={a.id} asset={a} />)}
-        </Section>
-        <Section title="Output" count={outputs.length} hint="Run code to create files">
-          {outputs.map((a) => <FileRow key={a.id} asset={a} />)}
-        </Section>
-      </div>
-    </aside>
+        <div className="flex-1 min-h-0 overflow-y-auto py-2">
+          <Section
+            title="Assets"
+            count={inputs.length + pendingForProject.length}
+            hint="Click + to upload, or use ➕ Image to generate"
+            headerExtra={
+              <button
+                onClick={(e) => { e.stopPropagation(); setUploadOpen(true); }}
+                className="w-5 h-5 rounded flex items-center justify-center transition-colors shrink-0"
+                style={{ color: "var(--ctp-subtext0)" }}
+                onMouseEnter={(e) => { e.currentTarget.style.background = "var(--ctp-surface0)"; e.currentTarget.style.color = "var(--ctp-text)"; }}
+                onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "var(--ctp-subtext0)"; }}
+                title="Upload a file"
+                aria-label="Upload a file to Assets"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+              </button>
+            }
+          >
+            {pendingForProject.map((g) => <PendingRow key={g.id} pending={g} />)}
+            {inputs.map((a) => (
+              <FileRow key={a.id} asset={a} onOpen={setPreview} onDelete={handleDelete} />
+            ))}
+          </Section>
+          <Section title="Output" count={outputs.length} hint="Run code to create files">
+            {outputs.map((a) => (
+              <FileRow key={a.id} asset={a} onOpen={setPreview} onDelete={handleDelete} />
+            ))}
+          </Section>
+        </div>
+      </aside>
+
+      {preview && (
+        <Lightbox
+          asset={preview}
+          onClose={() => setPreview(null)}
+          onDelete={() => handleDelete(preview)}
+        />
+      )}
+      {uploadOpen && (
+        <UploadModal projectId={projectId} onClose={() => setUploadOpen(false)} />
+      )}
+    </>
   );
 }
 
@@ -47,43 +105,52 @@ function Section({
   count,
   hint,
   children,
+  headerExtra,
 }: {
   title: string;
   count: number;
   hint: string;
   children: React.ReactNode;
+  headerExtra?: React.ReactNode;
 }) {
   const [collapsed, setCollapsed] = useState(false);
   return (
     <div className="mb-1">
-      <button
-        onClick={() => setCollapsed((v) => !v)}
-        className="w-full px-2 py-1 flex items-center gap-1 group transition-colors"
+      {/* Header row — disclosure (left) + count (auto-margin) + extras (right) */}
+      <div
+        className="w-full px-2 py-1 flex items-center gap-1 transition-colors"
         style={{ color: "var(--ctp-subtext0)" }}
       >
-        <svg
-          width="12"
-          height="12"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2.5}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          style={{
-            transform: collapsed ? "rotate(-90deg)" : "rotate(0deg)",
-            transition: "transform 0.15s ease",
-          }}
+        <button
+          onClick={() => setCollapsed((v) => !v)}
+          className="flex items-center gap-1 group min-w-0 flex-1"
+          style={{ color: "inherit" }}
         >
-          <polyline points="6 9 12 15 18 9" />
-        </svg>
-        <span className="text-[11px] uppercase tracking-wide font-bold group-hover:text-text" style={{ color: "inherit" }}>
-          {title}
-        </span>
-        <span className="ml-auto text-[10px] font-mono" style={{ color: "var(--ctp-overlay0)" }}>
-          {count}
-        </span>
-      </button>
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2.5}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            style={{
+              transform: collapsed ? "rotate(-90deg)" : "rotate(0deg)",
+              transition: "transform 0.15s ease",
+            }}
+          >
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+          <span className="text-[11px] uppercase tracking-wide font-bold group-hover:text-text" style={{ color: "inherit" }}>
+            {title}
+          </span>
+          <span className="ml-auto text-[10px] font-mono" style={{ color: "var(--ctp-overlay0)" }}>
+            {count}
+          </span>
+        </button>
+        {headerExtra}
+      </div>
 
       {!collapsed && (
         <div className="px-2 mt-0.5 space-y-px">
@@ -100,11 +167,61 @@ function Section({
   );
 }
 
-function FileRow({ asset }: { asset: LibraryAsset }) {
+/** A row for an in-flight generation — shimmer dot + filename + tiny label. */
+function PendingRow({ pending }: { pending: { filename: string; error?: string } }) {
+  const failed = !!pending.error;
   return (
-    <button
-      onClick={() => asset.public_url && window.open(asset.public_url, "_blank")}
-      className="w-full text-left px-2 py-1 rounded flex items-center gap-2 transition-colors group"
+    <div
+      className="w-full text-left px-2 py-1 rounded flex items-center gap-2"
+      style={{
+        color: failed ? "var(--ctp-red)" : "var(--ctp-subtext0)",
+        backgroundColor: "var(--ctp-surface0)",
+      }}
+      title={failed ? `Failed: ${pending.error}` : "Generating…"}
+    >
+      <span
+        className={`w-4 h-4 shrink-0 rounded-md flex items-center justify-center ${
+          failed ? "" : "animate-pulse"
+        }`}
+        style={{
+          backgroundColor: failed ? "rgba(243,139,168,0.18)" : "rgba(203,166,247,0.18)",
+          color: failed ? "var(--ctp-red)" : "var(--ctp-mauve)",
+        }}
+      >
+        {failed ? (
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3}>
+            <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        ) : (
+          <span className="block w-1.5 h-1.5 rounded-full" style={{ background: "var(--ctp-mauve)" }} />
+        )}
+      </span>
+      <span className="flex-1 min-w-0 truncate text-[13px] font-medium">{pending.filename}</span>
+      <span
+        className="text-[9px] uppercase font-bold tracking-wider px-1 py-0.5 rounded"
+        style={{
+          backgroundColor: failed ? "rgba(243,139,168,0.18)" : "rgba(203,166,247,0.18)",
+          color: failed ? "var(--ctp-red)" : "var(--ctp-mauve)",
+        }}
+      >
+        {failed ? "failed" : "gen…"}
+      </span>
+    </div>
+  );
+}
+
+function FileRow({
+  asset,
+  onOpen,
+  onDelete,
+}: {
+  asset: LibraryAsset;
+  onOpen: (a: LibraryAsset) => void;
+  onDelete: (a: LibraryAsset) => void;
+}) {
+  return (
+    <div
+      className="group relative w-full text-left px-2 py-1 rounded flex items-center gap-2 transition-colors"
       style={{ color: "var(--ctp-subtext0)" }}
       onMouseEnter={(e) => {
         e.currentTarget.style.backgroundColor = "var(--ctp-surface0)";
@@ -114,13 +231,33 @@ function FileRow({ asset }: { asset: LibraryAsset }) {
         e.currentTarget.style.backgroundColor = "transparent";
         e.currentTarget.style.color = "var(--ctp-subtext0)";
       }}
-      title={asset.filename}
     >
-      <span className="w-4 h-4 shrink-0 flex items-center justify-center" style={{ color: "var(--ctp-overlay1)" }}>
-        <IconFor kind={asset.kind} />
-      </span>
-      <span className="truncate text-[13px] font-medium">{asset.filename}</span>
-    </button>
+      <button
+        onClick={() => onOpen(asset)}
+        className="flex-1 flex items-center gap-2 min-w-0 text-left"
+        title={asset.filename}
+      >
+        <span className="w-4 h-4 shrink-0 flex items-center justify-center" style={{ color: "var(--ctp-overlay1)" }}>
+          <IconFor kind={asset.kind} />
+        </span>
+        <span className="truncate text-[13px] font-medium">{asset.filename}</span>
+      </button>
+      <button
+        onClick={(e) => { e.stopPropagation(); onDelete(asset); }}
+        className="opacity-0 group-hover:opacity-100 transition-opacity w-5 h-5 rounded flex items-center justify-center shrink-0"
+        style={{ color: "var(--ctp-red)" }}
+        title="Delete"
+        aria-label={`Delete ${asset.filename}`}
+        onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(243,139,168,0.15)"; }}
+        onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
+      >
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+          <polyline points="3 6 5 6 21 6" />
+          <path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6" />
+          <path d="M10 11v6M14 11v6" />
+        </svg>
+      </button>
+    </div>
   );
 }
 
