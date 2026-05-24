@@ -44,6 +44,11 @@ export type Profile = {
   credits: { balance: number; starter: number };
   /** Visual theme. Toggleable in Settings. */
   theme: "light" | "dark" | "vibe";
+  /** UI density — controls a root-level CSS zoom that scales every spatial
+   *  property uniformly (text, padding, borders, panels). Compact = 1.0
+   *  (default, matches existing kids' screens), Standard = 1.1, Comfortable
+   *  = 1.2. Toggleable in Settings. */
+  density?: "compact" | "standard" | "comfortable";
   /** When true, "Learn the concept" + quiz render as full-screen modals
    *  (legacy flow). When false (default), they render inside the LabConcepts
    *  tab so the student keeps editor context. Toggleable in Settings. */
@@ -152,6 +157,7 @@ export type StoreState = {
   unlockBadge(id: BadgeId): void;
   tickStreak(): void;
   setTheme(theme: Profile["theme"]): void;
+  setDensity(density: NonNullable<Profile["density"]>): void;
   setUseLegacyPopups(on: boolean): void;
   setUseLegacyGenerate(on: boolean): void;
 
@@ -319,6 +325,8 @@ export const useStore = create<StoreState>()(
         set((s) => ({ profile: { ...s.profile, onboarded: false } })),
       setTheme: (theme) =>
         set((s) => ({ profile: { ...s.profile, theme } })),
+      setDensity: (density) =>
+        set((s) => ({ profile: { ...s.profile, density } })),
       setUseLegacyPopups: (on) =>
         set((s) => ({ profile: { ...s.profile, useLegacyPopups: on } })),
 

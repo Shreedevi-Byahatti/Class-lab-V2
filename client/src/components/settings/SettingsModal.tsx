@@ -65,6 +65,9 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
         {/* Theme picker — always rendered (works without an API call). */}
         <ThemePicker />
 
+        {/* UI density — root-level zoom for "make everything bigger". */}
+        <DensityPicker />
+
         {/* Behavior toggles */}
         <BehaviorToggles />
 
@@ -343,6 +346,56 @@ function BehaviorToggle({
         </span>
       </span>
     </button>
+  );
+}
+
+function DensityPicker() {
+  const density = useStore((s) => s.profile.density) ?? "compact";
+  const setDensity = useStore((s) => s.setDensity);
+  const options: { id: "compact" | "standard" | "comfortable"; label: string; emoji: string; hint: string; scale: string }[] = [
+    { id: "compact",     label: "Compact",     emoji: "🔬", hint: "Fits the most on screen — best on small laptops & Chromebooks.", scale: "1.0×" },
+    { id: "standard",    label: "Standard",    emoji: "📏", hint: "A bit roomier — everything 10% bigger.",                          scale: "1.1×" },
+    { id: "comfortable", label: "Comfortable", emoji: "🛋️", hint: "Largest — text + spacing 20% bigger. Easy on the eyes.",         scale: "1.2×" },
+  ];
+  return (
+    <div>
+      <div className="text-[12px] font-bold uppercase tracking-wide mb-2" style={{ color: "var(--ctp-subtext0)" }}>
+        Density
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        {options.map((o) => {
+          const active = density === o.id;
+          return (
+            <button
+              key={o.id}
+              onClick={() => setDensity(o.id)}
+              className="rounded-lg p-3 text-left transition-all press-bounce"
+              style={{
+                backgroundColor: "var(--ctp-base)",
+                border: `2px solid ${active ? "var(--ctp-mauve)" : "var(--ctp-surface0)"}`,
+                boxShadow: active ? "0 0 0 3px rgba(203,166,247,0.15)" : "none",
+              }}
+            >
+              <div className="flex items-center gap-1.5 mb-2">
+                <span className="text-base">{o.emoji}</span>
+                <span className="text-[13px] font-bold" style={{ color: "var(--ctp-text)" }}>{o.label}</span>
+                {active && (
+                  <span className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded" style={{ background: "var(--ctp-mauve)", color: "var(--ctp-crust)" }}>
+                    ON
+                  </span>
+                )}
+              </div>
+              <div className="text-[10px] font-mono mb-1.5" style={{ color: "var(--ctp-mauve)" }}>
+                {o.scale}
+              </div>
+              <div className="text-[10px] leading-relaxed" style={{ color: "var(--ctp-subtext0)" }}>
+                {o.hint}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 

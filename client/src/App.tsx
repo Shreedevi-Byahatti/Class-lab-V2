@@ -17,11 +17,23 @@ export default function App() {
   const setPyodideReady = useStore((s) => s.setPyodideReady);
   const tickStreak = useStore((s) => s.tickStreak);
   const theme = useStore((s) => s.profile.theme);
+  const density = useStore((s) => s.profile.density);
 
   // Reflect the selected theme onto <html> so the CSS-variable scopes kick in.
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme ?? "dark");
   }, [theme]);
+
+  // Density → root-level zoom. CSS `zoom` is non-standard but supported in
+  // Chrome/Safari/Edge (which is what the kids are on). Scales text, padding,
+  // borders, icons, panels uniformly — same as the user pressing Cmd+ in
+  // their browser. Default "compact" keeps the existing 1:1 layout.
+  useEffect(() => {
+    const scale = density === "comfortable" ? "1.2"
+                : density === "standard"    ? "1.1"
+                : "1";
+    (document.documentElement.style as CSSStyleDeclaration & { zoom: string }).zoom = scale;
+  }, [density]);
 
   // Warm Pyodide
   useEffect(() => {
