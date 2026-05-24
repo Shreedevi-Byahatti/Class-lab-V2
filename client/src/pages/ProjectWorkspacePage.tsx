@@ -13,7 +13,7 @@ import { GenerateVideoModal } from "@/components/tools/GenerateVideoModal";
 import { NewCodeFileModal } from "@/components/tools/NewCodeFileModal";
 import { UploadModal } from "@/components/tools/UploadModal";
 import { runPython, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
-import { apiSaveOutput } from "@/lib/api";
+import { apiListLibrary, apiSaveOutput } from "@/lib/api";
 
 export function ProjectWorkspacePage() {
   const { projectId = "" } = useParams<{ projectId: string }>();
@@ -32,17 +32,25 @@ export function ProjectWorkspacePage() {
   const stopTimer = useStore((s) => s.stopTimer);
   const setCode = useStore((s) => s.setCode);
   const putAsset = useStore((s) => s.putAsset);
+  const putAssets = useStore((s) => s.putAssets);
   const addOutputToProject = useStore((s) => s.addOutputToProject);
 
   const [activeTabId, setActiveTabId] = useState<string>("");
   const [consoleEntries, setOutput] = useState<ConsoleEntry[]>([]);
   const [running, setRunning] = useState(false);
 
-  // Load lesson JSON + project state on mount
+  // Load lesson JSON + project state + library assets on mount
   useEffect(() => {
     if (!projectId) return;
     ensureProject(projectId);
     loadProject(projectId);
+
+    // Pull this user's library assets so the project's asset IDs resolve to
+    // real LibraryAsset rows (needed for FilesPanel + image-source picker).
+    apiListLibrary({ projectId })
+      .then((r) => putAssets(r.assets))
+      .catch((e) => console.warn("[workspace] loadLibrary failed:", e));
+
     (async () => {
       try {
         const mod = await import(`@/data/projects/${projectId}.json`);
@@ -57,7 +65,7 @@ export function ProjectWorkspacePage() {
         console.error("failed to load lesson:", e);
       }
     })();
-  }, [projectId, ensureProject, loadProject, setCurrentTask, startTimer]);
+  }, [projectId, ensureProject, loadProject, putAssets, setCurrentTask, startTimer]);
 
   // Build editor tabs from lesson tasks that have code + any "free" code files
   const tabs: EditorTab[] = useMemo(() => {

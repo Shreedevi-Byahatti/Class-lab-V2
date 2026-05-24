@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Modal } from "../shared/Modal";
 import { apiAiPrompt, apiGenerateImage, apiUploadAsset, LibraryAsset } from "@/lib/api";
 import { useStore } from "@/store";
@@ -346,7 +346,7 @@ function UploadPane({
 }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [drag, setDrag] = useState(false);
 
   async function handle(file: File) {
     if (!file.type.startsWith("image/")) {
@@ -372,14 +372,25 @@ function UploadPane({
     }
   }
 
+  // <label htmlFor="..."> + inner sr-only <input> handles click natively, AND
+  // we add drag-and-drop on the label. NEVER call inputRef.click() explicitly
+  // — that double-triggers and some browsers silently cancel the picker.
   return (
     <div className="space-y-2">
       <label
-        onClick={() => inputRef.current?.click()}
+        htmlFor="gen-image-upload-input"
+        onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
+        onDragLeave={() => setDrag(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDrag(false);
+          const f = e.dataTransfer.files?.[0];
+          if (f) handle(f);
+        }}
         className="block rounded border-2 border-dashed p-4 text-center cursor-pointer transition-colors"
         style={{
-          borderColor: "var(--ctp-surface0)",
-          background: "var(--ctp-crust)",
+          borderColor: drag ? "var(--ctp-mauve)" : "var(--ctp-surface0)",
+          background: drag ? "rgba(203,166,247,0.06)" : "var(--ctp-crust)",
           color: "var(--ctp-subtext0)",
         }}
       >
@@ -387,14 +398,17 @@ function UploadPane({
         <div className="text-[13px] font-semibold" style={{ color: "var(--ctp-text)" }}>
           {busy ? "Uploading…" : "Click or drop an image"}
         </div>
-        <input
-          ref={inputRef}
-          type="file"
-          accept="image/*"
-          className="sr-only"
-          onChange={(e) => { const f = e.target.files?.[0]; if (f) handle(f); }}
-        />
+        <div className="text-[11px] mt-0.5" style={{ color: "var(--ctp-overlay0)" }}>
+          PNG, JPG, WebP
+        </div>
       </label>
+      <input
+        id="gen-image-upload-input"
+        type="file"
+        accept="image/*"
+        className="sr-only"
+        onChange={(e) => { const f = e.target.files?.[0]; if (f) handle(f); }}
+      />
       {err && <div className="text-[12px]" style={{ color: "var(--ctp-red)" }}>{err}</div>}
     </div>
   );
@@ -412,10 +426,13 @@ function WebcamPane({
   const [streamReady, setStreamReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const [started, setStarted] = useState(false);
+  const [requesting, setRequesting] = useState(false);
 
+  // Always render the video element so videoRef is stable. The overlay shows
+  // until we successfully attach a stream.
   async function start() {
     setErr(null);
+    setRequesting(true);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
@@ -424,14 +441,27 @@ function WebcamPane({
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
-        await videoRef.current.play();
+        await videoRef.current.play().catch(() => {/* autoplay may need user gesture; muted should be fine */});
       }
       setStreamReady(true);
-      setStarted(true);
     } catch (e: any) {
-      setErr(e?.name === "NotAllowedError" ? "Camera permission denied." : (e?.message ?? "no camera"));
+      setErr(
+        e?.name === "NotAllowedError"
+          ? "Camera permission denied. Click the camera icon in your browser's address bar to allow."
+          : (e?.message ?? "Could not start the camera. Try uploading instead?"),
+      );
+    } finally {
+      setRequesting(false);
     }
   }
+
+  // Stop the stream on unmount
+  useEffect(() => {
+    return () => {
+      streamRef.current?.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    };
+  }, []);
 
   async function capture() {
     const v = videoRef.current;
@@ -450,7 +480,6 @@ function WebcamPane({
       const filename = `selfie-${Date.now()}.png`;
       const dataBase64 = await fileToBase64(blob);
       const r = await apiUploadAsset({ projectId, filename, mimeType: "image/png", dataBase64, kind: "image" });
-      // Stop the stream
       streamRef.current?.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
       onUploaded(r.asset);
@@ -471,32 +500,34 @@ function WebcamPane({
           border: "1px solid var(--ctp-surface0)",
         }}
       >
-        {started ? (
-          <video
-            ref={videoRef}
-            autoPlay
-            playsInline
-            muted
-            className="w-full h-full object-cover"
-            style={{ transform: "scaleX(-1)" }}
-          />
-        ) : (
+        {/* Always mounted so videoRef is stable */}
+        <video
+          ref={videoRef}
+          autoPlay
+          playsInline
+          muted
+          className="w-full h-full object-cover"
+          style={{ transform: "scaleX(-1)", display: streamReady ? "block" : "none" }}
+        />
+        {/* Overlay: prompt to enable, or "starting…" */}
+        {!streamReady && (
           <button
             onClick={start}
-            className="absolute inset-0 flex flex-col items-center justify-center text-[13px] font-semibold"
+            disabled={requesting}
+            className="absolute inset-0 flex flex-col items-center justify-center text-[13px] font-semibold transition-opacity disabled:opacity-60"
             style={{ color: "var(--ctp-mauve)" }}
           >
             <div className="text-3xl mb-1">📷</div>
-            Click to enable camera
+            {requesting ? "Waiting for camera permission…" : "Click to enable camera"}
           </button>
         )}
       </div>
       <div className="flex items-center justify-end gap-2">
         {err && <span className="text-[11px] mr-auto" style={{ color: "var(--ctp-red)" }}>{err}</span>}
-        {started && (
+        {streamReady && (
           <button
             onClick={capture}
-            disabled={!streamReady || busy}
+            disabled={busy}
             className="px-3 py-1 rounded text-[12px] font-semibold disabled:opacity-50"
             style={{ background: "var(--ctp-mauve)", color: "var(--ctp-crust)" }}
           >
