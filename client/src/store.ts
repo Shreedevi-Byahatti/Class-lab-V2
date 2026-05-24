@@ -193,6 +193,17 @@ export type StoreState = {
 
   ensureProject(projectId: string): void;
   setCurrentTask(projectId: string, taskId: string): void;
+  /** Wipe everything the student created in this project: assets, outputs,
+   *  code edits, chat, snapshots, notes, timings, completions, xp-awarded
+   *  flags, currentTaskId. Returns the project to a fresh-state.
+   *
+   *  Does NOT touch: profile XP/level/badges (you keep what you earned),
+   *  profile.concepts (you keep what you've learned), library_assets in
+   *  Storage (those stay browseable under /library), credits balance.
+   *
+   *  Triggers a server-side save of the empty state so reload doesn't
+   *  resurrect the old data. */
+  resetProject(projectId: string): void;
   markTaskComplete(projectId: string, taskId: string): void;
   /** Undo a task completion (removes from completedTaskIds). XP + concept
    *  unlocks already earned stay — you did it, you're just toggling the
@@ -570,6 +581,15 @@ export const useStore = create<StoreState>()(
       ensureProject: (projectId) => {
         if (get().projects[projectId]) return;
         set((s) => ({ projects: { ...s.projects, [projectId]: newProject(projectId) } }));
+      },
+
+      resetProject: (projectId) => {
+        // Replace project state with a fresh one. Server save fires via the
+        // debounced subscribe at the bottom of this file (the projects map
+        // mutation triggers a dirty flag → saveProject).
+        set((s) => ({
+          projects: { ...s.projects, [projectId]: newProject(projectId) },
+        }));
       },
 
       setCurrentTask: (projectId, taskId) =>

@@ -38,7 +38,7 @@
       "title": "Make your superhero picture 🦸",
       "whatYoullLearn": "How to talk to an AI so it draws what you want",
       "conceptIds": ["prompt-anatomy"],
-      "instructions": "Time to make YOU into a superhero! Click \"Generate hero portrait\". Type a short idea like \"superhero me with a blue cape\" — then hit the ✨ button to make the AI add fancy details. Save it as hero.png.",
+      "instructions": "Time to make YOU into a superhero! Click \"Make my hero picture\". Type a short idea like \"superhero me with a blue cape\" — then hit the ✨ button to make the AI add fancy details. Save it as hero.png.",
       "estimatedMinutes": 2,
       "cta": {
         "action": "image",

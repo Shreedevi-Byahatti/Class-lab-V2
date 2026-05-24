@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useMatch } from "react-router-dom";
 import { Modal } from "../shared/Modal";
 import {
   apiDeleteKey,
@@ -66,6 +67,10 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
 
         {/* Behavior toggles */}
         <BehaviorToggles />
+
+        {/* Danger zone — destructive actions. Only renders when there's a
+         *  current project to reset (i.e. inside the workspace). */}
+        <DangerZone onAfterReset={onClose} />
 
         {loading && (
           <div className="text-[13px]" style={{ color: "var(--ctp-subtext0)" }}>Loading account…</div>
@@ -390,6 +395,208 @@ function ThemePicker() {
         })}
       </div>
     </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * Danger zone — Reset project.
+ * Only renders when Settings is opened from inside a project workspace
+ * (route /projects/:projectId). Otherwise the reset has no project to act on.
+ * Two-step confirmation: button → modal with red destructive CTA.
+ * ─────────────────────────────────────────────────────────────────────────── */
+
+function DangerZone({ onAfterReset }: { onAfterReset: () => void }) {
+  const match = useMatch("/projects/:projectId");
+  const projectId = match?.params.projectId;
+  const project = useStore((s) => (projectId ? s.projects[projectId] : null));
+  const resetProject = useStore((s) => s.resetProject);
+  const [confirming, setConfirming] = useState(false);
+
+  if (!projectId) return null;
+
+  const completedCount = project?.completedTaskIds.length ?? 0;
+  const assetCount = (project?.assetIds.length ?? 0) + (project?.outputIds.length ?? 0);
+  const codeFileCount = Object.keys(project?.codeBuffers ?? {}).length;
+
+  return (
+    <div>
+      <div className="text-[12px] font-bold uppercase tracking-wide mb-2" style={{ color: "var(--ctp-red)" }}>
+        Danger zone
+      </div>
+      <div
+        className="rounded-lg p-3 flex items-start gap-3"
+        style={{
+          background: "var(--ctp-base)",
+          border: "1px solid rgba(243,139,168,0.35)",
+        }}
+      >
+        <div className="flex-1 min-w-0">
+          <div className="text-[13px] font-bold" style={{ color: "var(--ctp-text)" }}>
+            Reset this project
+          </div>
+          <div className="text-[11.5px] mt-0.5" style={{ color: "var(--ctp-subtext0)" }}>
+            Wipes everything you made here — assets, code, snapshots, notes, completed steps. Your XP and unlocked Concept cards stay.
+          </div>
+        </div>
+        <button
+          onClick={() => setConfirming(true)}
+          className="shrink-0 px-3 py-1.5 rounded-lg text-[12px] font-extrabold transition-colors"
+          style={{
+            background: "transparent",
+            border: "1.5px solid var(--ctp-red)",
+            color: "var(--ctp-red)",
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background = "var(--ctp-red)";
+            e.currentTarget.style.color = "var(--ctp-crust)";
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background = "transparent";
+            e.currentTarget.style.color = "var(--ctp-red)";
+          }}
+        >
+          Reset…
+        </button>
+      </div>
+
+      {confirming && (
+        <ResetConfirmModal
+          completedCount={completedCount}
+          assetCount={assetCount}
+          codeFileCount={codeFileCount}
+          onCancel={() => setConfirming(false)}
+          onConfirm={() => {
+            resetProject(projectId);
+            setConfirming(false);
+            onAfterReset();
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function ResetConfirmModal({
+  completedCount,
+  assetCount,
+  codeFileCount,
+  onCancel,
+  onConfirm,
+}: {
+  completedCount: number;
+  assetCount: number;
+  codeFileCount: number;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  // Require typing "RESET" to enable the confirm button. Friction = safety.
+  const [typed, setTyped] = useState("");
+  const ok = typed.trim().toUpperCase() === "RESET";
+
+  // Esc cancels.
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") onCancel();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onCancel]);
+
+  return (
+    <div
+      className="fixed inset-0 z-[200] flex items-center justify-center p-4 animate-fade-in"
+      style={{ background: "rgba(0,0,0,0.75)" }}
+      onClick={onCancel}
+      role="presentation"
+    >
+      <div
+        className="w-full max-w-md rounded-2xl overflow-hidden animate-scale-in"
+        style={{
+          background: "var(--ctp-mantle)",
+          border: "2px solid var(--ctp-red)",
+          boxShadow: "0 0 0 4px rgba(243,139,168,0.25), 0 12px 36px rgba(0,0,0,0.55)",
+        }}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+      >
+        {/* Red header bar */}
+        <div className="px-5 py-3 flex items-center gap-3 shrink-0" style={{ background: "rgba(243,139,168,0.12)", borderBottom: "1px solid rgba(243,139,168,0.35)" }}>
+          <span className="text-2xl" aria-hidden>⚠️</span>
+          <h2 className="text-[16px] font-extrabold" style={{ color: "var(--ctp-red)" }}>
+            Reset this project?
+          </h2>
+        </div>
+
+        <div className="px-5 py-4 space-y-3">
+          <p className="text-[13px] leading-relaxed" style={{ color: "var(--ctp-text)" }}>
+            This will <b>permanently delete</b> everything you've made in this project so far.
+            Once you click "RESET", it cannot be undone.
+          </p>
+          <ul className="text-[12.5px] space-y-1.5" style={{ color: "var(--ctp-subtext1)" }}>
+            <Bullet label="Completed steps" value={completedCount} />
+            <Bullet label="Assets + Output files" value={assetCount} />
+            <Bullet label="Code files you edited" value={codeFileCount} />
+            <Bullet label="Chat history with Concy" value="all" />
+            <Bullet label="LabBoard snapshots + notes" value="all" />
+          </ul>
+          <div
+            className="rounded-lg px-3 py-2 text-[11.5px]"
+            style={{ background: "var(--ctp-base)", borderLeft: "3px solid var(--snap-yellow)", color: "var(--ctp-subtext1)" }}
+          >
+            💎 Your <b>XP</b> and <b>Concept cards</b> stay — you keep what you've already learned. Generated images already in your <b>Library</b> stay too.
+          </div>
+          <div className="pt-1">
+            <label className="block text-[11px] uppercase tracking-wide font-bold mb-1.5" style={{ color: "var(--ctp-subtext0)" }}>
+              Type <span style={{ color: "var(--ctp-red)" }}>RESET</span> to confirm
+            </label>
+            <input
+              autoFocus
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter" && ok) onConfirm(); }}
+              placeholder="RESET"
+              className="w-full rounded-lg px-3 py-2 text-[14px] font-mono tracking-wider outline-none transition-colors"
+              style={{
+                background: "var(--ctp-base)",
+                color: "var(--ctp-text)",
+                border: `1.5px solid ${ok ? "var(--ctp-red)" : "var(--ctp-surface0)"}`,
+              }}
+            />
+          </div>
+        </div>
+
+        <div className="px-5 py-3 flex items-center justify-end gap-2 shrink-0" style={{ background: "var(--ctp-crust)", borderTop: "1px solid var(--ctp-surface0)" }}>
+          <button
+            onClick={onCancel}
+            className="px-4 py-2 rounded-lg text-[13px] font-semibold transition-colors"
+            style={{ color: "var(--ctp-text)", background: "var(--ctp-surface0)" }}
+          >
+            Cancel
+          </button>
+          <button
+            onClick={onConfirm}
+            disabled={!ok}
+            className="px-4 py-2 rounded-lg text-[13px] font-extrabold transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+            style={{ background: "var(--ctp-red)", color: "var(--ctp-crust)" }}
+          >
+            Yes, wipe everything
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Bullet({ label, value }: { label: string; value: number | string }) {
+  return (
+    <li className="flex items-center gap-2">
+      <span className="text-[11px]" style={{ color: "var(--ctp-red)" }}>✕</span>
+      <span>{label}</span>
+      <span className="ml-auto font-mono text-[11px] px-1.5 py-0.5 rounded" style={{ background: "var(--ctp-surface0)", color: "var(--ctp-text)" }}>
+        {value}
+      </span>
+    </li>
   );
 }
 
