@@ -228,16 +228,27 @@ function RelatedConcepts({ ids, onPick }: { ids: string[]; onPick: (id: string) 
   );
 }
 
-/* Tiny inline markdown: paragraphs (\n\n) + **bold** + `inline code` */
+/* Tiny inline markdown: paragraphs (\n\n) + **bold** + `inline code`,
+ *  plus standalone image paragraphs `![alt](url)`. */
 function Markdown({ body }: { body: string }) {
   const paragraphs = body.split(/\n\n+/).filter((p) => p.trim().length > 0);
   return (
     <>
-      {paragraphs.map((p, i) => (
-        <p key={i} className="text-[14px] leading-relaxed mb-3 last:mb-0">
-          {renderInline(p)}
-        </p>
-      ))}
+      {paragraphs.map((p, i) => {
+        const img = p.trim().match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+        if (img) {
+          return (
+            <figure key={i} className="my-4 flex justify-center">
+              <img src={img[2]} alt={img[1]} className="max-w-[260px] w-full h-auto" />
+            </figure>
+          );
+        }
+        return (
+          <p key={i} className="text-[14px] leading-relaxed mb-3 last:mb-0">
+            {renderInline(p)}
+          </p>
+        );
+      })}
     </>
   );
 }

@@ -188,7 +188,7 @@
       },
       "theory": {
         "title": "Why pictures count from the TOP-LEFT",
-        "body": "Quick brain-bender: on a graph in math class, the corner `(0, 0)` is at the BOTTOM-left. But on a computer screen, `(0, 0)` is at the **TOP-left**. Y goes DOWN, not up!\n\nMess this up and you'll be making upside-down comics. 🙃\n\nTo cut a piece out of a picture you tell Python 4 numbers: `crop(left, top, right, bottom)`. Like cutting a square out of paper with scissors.\n\nFor a 2×2 grid:\n```\n┌──────┬──────┐\n│ p1   │ p2   │\n├──────┼──────┤\n│ p3   │ p4   │\n└──────┴──────┘\n```\n\nFour cuts → four panels! Done. ✂️"
+        "body": "Quick brain-bender: on a graph in math class, the corner `(0, 0)` is at the BOTTOM-left. But on a computer screen, `(0, 0)` is at the **TOP-left**. Y goes DOWN, not up!\n\nMess this up and you'll be making upside-down comics. 🙃\n\nTo cut a piece out of a picture you tell Python 4 numbers: `crop(left, top, right, bottom)`. Like cutting a square out of paper with scissors.\n\nHere's the 2×2 grid you're cutting into:\n\n![A 2x2 grid of four comic panels](/icons/concepts/panel-grid-2x2.png)\n\nFour cuts → four panels! Done. ✂️"
       }
     },
     {

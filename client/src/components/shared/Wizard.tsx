@@ -232,6 +232,22 @@ function Breadcrumb({
         const isCurrent = i === currentIdx;
         const isDone = i < currentIdx;
         const isFuture = i > currentIdx;
+        // Color scheme — icon already conveys "what step", so we drop the
+        // numbered circle and let the pill background tell the story:
+        //   current  → mauve  (where you are)
+        //   done     → green  (you cleared this)
+        //   future   → transparent
+        const bg = isCurrent
+          ? "var(--ctp-mauve)"
+          : isDone
+          ? "rgba(166,227,161,0.20)"
+          : "transparent";
+        const fg = isCurrent
+          ? "var(--ctp-crust)"
+          : isDone
+          ? "var(--ctp-green)"
+          : "var(--ctp-overlay0)";
+        const border = isDone ? "1px solid rgba(166,227,161,0.45)" : "1px solid transparent";
         return (
           <div key={s.id} className="flex items-center gap-1 shrink-0">
             <button
@@ -239,38 +255,20 @@ function Breadcrumb({
               onClick={() => onJump(i)}
               disabled={isFuture}
               className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider transition-colors disabled:cursor-not-allowed"
-              style={{
-                background: isCurrent
-                  ? "var(--ctp-mauve)"
-                  : isDone
-                  ? "var(--ctp-surface0)"
-                  : "transparent",
-                color: isCurrent
-                  ? "var(--ctp-crust)"
-                  : isDone
-                  ? "var(--ctp-text)"
-                  : "var(--ctp-overlay0)",
-              }}
+              style={{ background: bg, color: fg, border }}
             >
-              <span
-                className="w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-extrabold"
-                style={{
-                  background: isCurrent
-                    ? "rgba(17,17,27,0.25)"
-                    : isDone
-                    ? "var(--ctp-green)"
-                    : "var(--ctp-surface1)",
-                  color: isCurrent ? "var(--ctp-crust)" : isDone ? "var(--ctp-crust)" : "var(--ctp-overlay0)",
-                }}
-              >
-                {isDone ? "✓" : i + 1}
-              </span>
               {s.iconUrl ? (
                 <img src={s.iconUrl} alt="" className="w-5 h-5 -my-0.5 shrink-0" aria-hidden />
               ) : s.emoji ? (
                 <span>{s.emoji}</span>
               ) : null}
               <span>{s.label}</span>
+              {isDone && (
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              )}
             </button>
             {i < steps.length - 1 && (
               <span className="text-[10px]" style={{ color: "var(--ctp-overlay0)" }}>›</span>
