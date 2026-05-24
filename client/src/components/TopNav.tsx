@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation, useMatch } from "react-router-dom";
 import { CostCounter } from "./shared/CostCounter";
+import { CreditCounter } from "./shared/CreditCounter";
 import { GenerateImageModal } from "./tools/GenerateImageModal";
 import { GenerateVideoModal } from "./tools/GenerateVideoModal";
 import { NewCodeFileModal } from "./tools/NewCodeFileModal";
@@ -65,6 +66,7 @@ export function TopNav() {
       <div className="flex-1" />
 
       {/* Right cluster */}
+      <CreditCounter />
       <CostCounter />
       <IconButton title="AI Chatbot" onClick={toggleChatbot}><IconChat /></IconButton>
       <IconButton title="Settings" onClick={() => setOpen("settings")}><IconGear /></IconButton>

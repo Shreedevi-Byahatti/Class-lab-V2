@@ -25,6 +25,16 @@ export type CategoryMeta = {
 };
 
 export type ConceptState = "locked" | "new" | "unlocked";
+/** Mastery progression, orthogonal to NEW/seen state. Drives the visual tier
+ *  (silver/gold star, mascot's celebrated variant). */
+export type MasteryTier = "locked" | "introduced" | "practiced" | "mastered";
+
+/** Number of distinct projects required to reach each mastery tier. */
+export const MASTERY_THRESHOLD = {
+  introduced: 1,
+  practiced:  2,
+  mastered:   3,
+} as const;
 
 // Order categories appear in tabs / grid groupings.
 export const CATEGORY_ORDER: ConceptCategory[] = ["python", "gen-ai", "design", "engineering"];
@@ -52,30 +62,57 @@ export function conceptState(profile: Profile, id: string): ConceptState {
   return c.seenAt === null ? "new" : "unlocked";
 }
 
+/** Mastery tier from the count of DISTINCT projects that touched this concept. */
+export function masteryTier(profile: Profile, id: string): MasteryTier {
+  const c = profile.concepts?.[id];
+  if (!c) return "locked";
+  const n = c.projectIds.length;
+  if (n >= MASTERY_THRESHOLD.mastered)   return "mastered";
+  if (n >= MASTERY_THRESHOLD.practiced)  return "practiced";
+  return "introduced";
+}
+
 export function unlockedConcept(profile: Profile, id: string): ConceptUnlock | undefined {
   return profile.concepts?.[id];
 }
 
-/** Counts {unlocked, total} per category, plus overall + new totals. */
+type CatSlot = {
+  total: number;
+  introduced: number;  // tier ≥ introduced (covers practiced + mastered)
+  practiced:  number;  // tier ≥ practiced  (covers mastered)
+  mastered:   number;
+  newCount:   number;
+};
+/** Per-category and overall mastery counters. introduced/practiced/mastered
+ *  are cumulative (mastered cards count toward practiced + introduced too) so
+ *  the UI can show "X mastered · Y total touched". */
 export function categoryProgress(profile: Profile) {
-  const byCat: Record<ConceptCategory, { unlocked: number; total: number; newCount: number }> = {
-    python:      { unlocked: 0, total: 0, newCount: 0 },
-    "gen-ai":    { unlocked: 0, total: 0, newCount: 0 },
-    design:      { unlocked: 0, total: 0, newCount: 0 },
-    engineering: { unlocked: 0, total: 0, newCount: 0 },
+  const empty = (): CatSlot => ({ total: 0, introduced: 0, practiced: 0, mastered: 0, newCount: 0 });
+  const byCat: Record<ConceptCategory, CatSlot> = {
+    python: empty(), "gen-ai": empty(), design: empty(), engineering: empty(),
   };
   for (const c of CONCEPTS) {
     const slot = byCat[c.category];
     slot.total += 1;
-    const state = conceptState(profile, c.id);
-    if (state !== "locked") slot.unlocked += 1;
-    if (state === "new") slot.newCount += 1;
+    const tier = masteryTier(profile, c.id);
+    if (tier !== "locked") slot.introduced += 1;
+    if (tier === "practiced" || tier === "mastered") slot.practiced += 1;
+    if (tier === "mastered") slot.mastered += 1;
+    if (conceptState(profile, c.id) === "new") slot.newCount += 1;
   }
-  const overall = {
-    unlocked: Object.values(byCat).reduce((n, s) => n + s.unlocked, 0),
-    total:    Object.values(byCat).reduce((n, s) => n + s.total, 0),
-    newCount: Object.values(byCat).reduce((n, s) => n + s.newCount, 0),
-  };
+  const overall = (Object.keys(byCat) as ConceptCategory[]).reduce<CatSlot>(
+    (acc, k) => {
+      const s = byCat[k];
+      return {
+        total:      acc.total + s.total,
+        introduced: acc.introduced + s.introduced,
+        practiced:  acc.practiced + s.practiced,
+        mastered:   acc.mastered + s.mastered,
+        newCount:   acc.newCount + s.newCount,
+      };
+    },
+    empty(),
+  );
   return { byCat, overall };
 }
 
@@ -87,14 +124,18 @@ export function newConceptCount(profile: Profile): number {
   return n;
 }
 
-/** Sort: locked-or-unlocked together, NEW first, then by level, then title. */
+/** Sort order: NEW → mastered → practiced → introduced → locked.
+ *  Within a band, basic-level first, then title. */
 export function sortForDisplay(profile: Profile, concepts: Concept[]): Concept[] {
+  const TIER_ORDER: Record<MasteryTier, number> = {
+    mastered: 1, practiced: 2, introduced: 3, locked: 4,
+  };
   return [...concepts].sort((a, b) => {
-    const sa = conceptState(profile, a.id);
-    const sb = conceptState(profile, b.id);
-    const newScore = (s: ConceptState) => (s === "new" ? 0 : s === "unlocked" ? 1 : 2);
-    const ns = newScore(sa) - newScore(sb);
-    if (ns !== 0) return ns;
+    const isNewA = conceptState(profile, a.id) === "new" ? 0 : 1;
+    const isNewB = conceptState(profile, b.id) === "new" ? 0 : 1;
+    if (isNewA !== isNewB) return isNewA - isNewB;
+    const tierDelta = TIER_ORDER[masteryTier(profile, a.id)] - TIER_ORDER[masteryTier(profile, b.id)];
+    if (tierDelta !== 0) return tierDelta;
     const lv = LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level];
     if (lv !== 0) return lv;
     return a.title.localeCompare(b.title);

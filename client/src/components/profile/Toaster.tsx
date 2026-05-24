@@ -105,7 +105,64 @@ function Toast({ toast }: { toast: ReturnType<typeof useStore.getState>["toasts"
     );
   }
 
-  // badge
+  if (toast.kind === "credits") {
+    const positive = toast.delta > 0;
+    return (
+      <div
+        className="pointer-events-auto flex items-center gap-3 px-4 py-2 rounded-lg animate-slide-up"
+        style={{
+          backgroundColor: "var(--ctp-mantle)",
+          border: "1px solid var(--ctp-surface0)",
+          boxShadow: "0 8px 24px rgba(0,0,0,0.4)",
+          minWidth: 220,
+        }}
+      >
+        <div
+          className="w-8 h-8 rounded-full flex items-center justify-center text-[12px] font-extrabold shrink-0"
+          style={{
+            background: positive ? "var(--ctp-green)" : "var(--ctp-surface0)",
+            color: positive ? "var(--ctp-crust)" : "var(--snap-pink)",
+          }}
+        >
+          {positive ? `+${toast.delta}` : toast.delta}
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="text-[12px] font-bold" style={{ color: "var(--ctp-text)" }}>
+            💎 {positive ? "+" : ""}{toast.delta} credits
+          </div>
+          <div className="text-[11px]" style={{ color: "var(--ctp-subtext0)" }}>
+            {toast.reason}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (toast.kind === "credits-empty") {
+    return (
+      <div
+        className="pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-lg animate-slide-up"
+        style={{
+          background: "linear-gradient(135deg, rgba(255,45,135,0.18), rgba(255,252,0,0.10))",
+          border: "1px solid var(--snap-pink)",
+          boxShadow: "0 8px 24px rgba(255,45,135,0.3)",
+          minWidth: 260,
+        }}
+      >
+        <div className="text-2xl">💎</div>
+        <div className="flex-1 min-w-0">
+          <div className="text-[12px] font-extrabold" style={{ color: "var(--snap-pink)" }}>
+            Out of credits
+          </div>
+          <div className="text-[11px]" style={{ color: "var(--ctp-subtext1)" }}>
+            Click the 💎 pill in the top nav → Refresh starter credits.
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // badge (default last)
   const b = BADGES[toast.badgeId];
   return (
     <div

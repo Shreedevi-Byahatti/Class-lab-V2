@@ -6,6 +6,7 @@ import { html } from "@codemirror/lang-html";
 import { oneDark } from "@codemirror/theme-one-dark";
 import { useStore } from "@/store";
 import { apiAiCode } from "@/lib/api";
+import { CREDIT_COST } from "@/lib/credits";
 
 export type EditorTab = {
   id: string;
@@ -37,6 +38,8 @@ export function EditorTabs({
 }) {
   const setCode = useStore((s) => s.setCode);
   const project = useStore((s) => s.projects[projectId]);
+  const spendCredits = useStore((s) => s.spendCredits);
+  const refundCredits = useStore((s) => s.refundCredits);
   const active = tabs.find((t) => t.id === activeTabId) ?? tabs[0];
   const value = project?.codeBuffers[active?.id ?? ""] ?? "";
 
@@ -48,6 +51,10 @@ export function EditorTabs({
 
   async function aiGenerate() {
     if (!aiPrompt.trim() || !active) return;
+    if (!spendCredits("ai-code")) {
+      setAiErr(`Not enough credits — AI code costs ${CREDIT_COST["ai-code"]}.`);
+      return;
+    }
     setAiBusy(true); setAiErr(null);
     try {
       const r = await apiAiCode({
@@ -59,6 +66,7 @@ export function EditorTabs({
       setAiOpen(false);
       setAiPrompt("");
     } catch (e: any) {
+      refundCredits("ai-code", "AI code failed");
       setAiErr(e?.message ?? "AI code assist failed");
     } finally {
       setAiBusy(false);

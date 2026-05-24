@@ -7,6 +7,7 @@ import {
   categoryProgress,
   ConceptCategory,
   conceptState,
+  masteryTier,
   sortForDisplay,
   unlockedConcept,
 } from "@/lib/concepts";
@@ -49,18 +50,25 @@ export function ConceptsPage() {
             Concepts
           </h1>
           <p className="text-[13px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>
-            Every idea you've touched across every project — locked stickers show
-            what's still ahead. {progress.overall.unlocked}/{progress.overall.total}{" "}
-            unlocked
+            Every idea you've touched across every project — locked stickers show what's still ahead.
+          </p>
+          <div className="text-[12px] mt-2 flex flex-wrap items-center gap-x-3 gap-y-1" style={{ color: "var(--ctp-subtext1)" }}>
+            <Stat label="mastered" value={progress.overall.mastered} tone="var(--snap-yellow)" hint="≥ 3 projects" />
+            <Sep />
+            <Stat label="practiced" value={progress.overall.practiced - progress.overall.mastered} tone="var(--ctp-overlay2, var(--ctp-subtext1))" hint="2 projects" />
+            <Sep />
+            <Stat label="introduced" value={progress.overall.introduced - progress.overall.practiced} tone="var(--ctp-green)" hint="1 project" />
+            <Sep />
+            <Stat label="still to unlock" value={progress.overall.total - progress.overall.introduced} tone="var(--ctp-overlay1)" />
             {progress.overall.newCount > 0 && (
               <>
-                {" "}·{" "}
+                <Sep />
                 <span style={{ color: "var(--snap-pink)", fontWeight: 700 }}>
                   {progress.overall.newCount} new
                 </span>
               </>
             )}
-          </p>
+          </div>
         </div>
 
         {/* Category tabs */}
@@ -71,7 +79,7 @@ export function ConceptsPage() {
           <Tab
             label="All"
             active={filter === "all"}
-            counts={`${progress.overall.unlocked}/${progress.overall.total}`}
+            counts={`${progress.overall.introduced}/${progress.overall.total}`}
             tint="var(--ctp-mauve)"
             onClick={() => setFilter("all")}
           />
@@ -83,7 +91,7 @@ export function ConceptsPage() {
                 key={cat}
                 label={`${m.icon} ${m.label}`}
                 active={filter === cat}
-                counts={`${p.unlocked}/${p.total}`}
+                counts={`${p.introduced}/${p.total}`}
                 tint={m.tint}
                 badge={p.newCount > 0 ? p.newCount : undefined}
                 onClick={() => setFilter(cat)}
@@ -94,22 +102,27 @@ export function ConceptsPage() {
 
         {/* Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-          {concepts.map((c) => (
-            <ConceptCard
-              key={c.id}
-              concept={c}
-              state={conceptState(profile, c.id)}
-              meta={categoryMeta(c.category)}
-              onOpen={() => setOpenId(c.id)}
-            />
-          ))}
+          {concepts.map((c) => {
+            const u = unlockedConcept(profile, c.id);
+            return (
+              <ConceptCard
+                key={c.id}
+                concept={c}
+                state={conceptState(profile, c.id)}
+                tier={masteryTier(profile, c.id)}
+                encounters={u?.projectIds.length ?? 0}
+                meta={categoryMeta(c.category)}
+                onOpen={() => setOpenId(c.id)}
+              />
+            );
+          })}
         </div>
       </div>
 
       {openConcept && (
         <ConceptDetail
           concept={openConcept}
-          state={conceptState(profile, openConcept.id)}
+          tier={masteryTier(profile, openConcept.id)}
           meta={categoryMeta(openConcept.category)}
           unlock={unlockedConcept(profile, openConcept.id)}
           onClose={() => setOpenId(null)}
@@ -117,6 +130,19 @@ export function ConceptsPage() {
       )}
     </div>
   );
+}
+
+function Stat({ label, value, tone, hint }: { label: string; value: number; tone: string; hint?: string }) {
+  return (
+    <span className="inline-flex items-center gap-1" title={hint}>
+      <span className="font-extrabold tabular-nums" style={{ color: tone }}>{value}</span>
+      <span style={{ color: "var(--ctp-subtext0)" }}>{label}</span>
+    </span>
+  );
+}
+
+function Sep() {
+  return <span style={{ color: "var(--ctp-overlay0)" }}>·</span>;
 }
 
 function Tab({

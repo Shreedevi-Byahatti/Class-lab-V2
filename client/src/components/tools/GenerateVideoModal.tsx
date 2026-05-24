@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Modal } from "../shared/Modal";
 import { apiSubmitVideo, apiPollVideo } from "@/lib/api";
+import { CREDIT_COST, videoOpFor } from "@/lib/credits";
 import { useStore } from "@/store";
 
 const MODELS = [
@@ -28,6 +29,12 @@ export function GenerateVideoModal({ projectId, onClose }: { projectId: string; 
   const putAsset = useStore((s) => s.putAsset);
   const addAssetToProject = useStore((s) => s.addAssetToProject);
   const bumpCost = useStore((s) => s.bumpCost);
+  const canAfford = useStore((s) => s.canAfford);
+  const spendCredits = useStore((s) => s.spendCredits);
+  const refundCredits = useStore((s) => s.refundCredits);
+
+  const op = videoOpFor(model, duration);
+  const opCost = CREDIT_COST[op];
 
   const projectImages = (project?.assetIds ?? [])
     .map((id) => assets[id])
@@ -36,6 +43,10 @@ export function GenerateVideoModal({ projectId, onClose }: { projectId: string; 
   async function generate() {
     if (!imageUrl) { setErr("Pick a source image (videos here are image→video)."); return; }
     if (!prompt.trim()) { setErr("Describe the motion you want."); return; }
+    if (!spendCredits(op)) {
+      setErr(`Not enough credits — this costs ${opCost}. Refresh from the 💎 pill in the top nav.`);
+      return;
+    }
     setBusy(true);
     setErr(null);
     setStatus("submitting…");
@@ -59,6 +70,7 @@ export function GenerateVideoModal({ projectId, onClose }: { projectId: string; 
       }
       throw new Error("polling timeout — video may still finish; check Library later");
     } catch (e: any) {
+      refundCredits(op, "Video gen failed");
       setErr(e?.message ?? "video failed");
     } finally {
       setBusy(false);
@@ -75,8 +87,18 @@ export function GenerateVideoModal({ projectId, onClose }: { projectId: string; 
         <>
           {status && <span className="text-[12px] mr-auto" style={{ color: "var(--ctp-subtext0)" }}>⏳ {status}</span>}
           {err && <span className="text-[12px] mr-auto" style={{ color: "var(--ctp-red)" }}>{err}</span>}
+          {!status && !err && (
+            <span className="text-[11px] mr-auto" style={{ color: canAfford(op) ? "var(--ctp-subtext0)" : "var(--snap-pink)" }}>
+              💎 Costs {opCost} credits
+            </span>
+          )}
           <button className="btn-ghost" onClick={onClose} disabled={busy}>Cancel</button>
-          <button className="btn-primary" onClick={generate} disabled={busy}>
+          <button
+            className="btn-primary"
+            onClick={generate}
+            disabled={busy || !canAfford(op)}
+            title={!canAfford(op) ? `Need ${opCost} credits` : undefined}
+          >
             {busy ? "Rendering…" : "Generate (1-3 min)"}
           </button>
         </>

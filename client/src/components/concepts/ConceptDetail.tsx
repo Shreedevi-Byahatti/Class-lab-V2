@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import type { Concept, ConceptState, CategoryMeta } from "@/lib/concepts";
+import type { Concept, CategoryMeta, MasteryTier } from "@/lib/concepts";
 import type { ConceptUnlock } from "@/store";
 
 /**
@@ -10,18 +10,21 @@ import type { ConceptUnlock } from "@/store";
  */
 export function ConceptDetail({
   concept,
-  state,
+  tier,
   meta,
   unlock,
   onClose,
 }: {
   concept: Concept;
-  state: ConceptState;
+  tier: MasteryTier;
   meta: CategoryMeta;
   unlock?: ConceptUnlock;
   onClose: () => void;
 }) {
-  const isLocked = state === "locked";
+  const isLocked = tier === "locked";
+  const isMastered  = tier === "mastered";
+  const isPracticed = tier === "practiced";
+  const encounters = unlock?.projectIds.length ?? 0;
 
   return (
     <div
@@ -99,19 +102,31 @@ export function ConceptDetail({
           ) : (
             <>
               <div
-                className="rounded-lg px-3 py-2 mb-4 inline-block text-[11px] font-semibold"
+                className="rounded-lg px-3 py-2 mb-4 inline-flex items-center gap-2 text-[11px] font-semibold"
                 style={{
-                  background: "rgba(166,227,161,0.12)",
-                  color: "var(--ctp-green)",
-                  border: "1px solid rgba(166,227,161,0.35)",
+                  background: isMastered
+                    ? "rgba(249,226,175,0.15)"
+                    : isPracticed
+                    ? "rgba(186,194,222,0.12)"
+                    : "rgba(166,227,161,0.12)",
+                  color: isMastered
+                    ? "var(--snap-yellow)"
+                    : isPracticed
+                    ? "var(--ctp-subtext1)"
+                    : "var(--ctp-green)",
+                  border: `1px solid ${
+                    isMastered
+                      ? "rgba(249,226,175,0.4)"
+                      : isPracticed
+                      ? "rgba(186,194,222,0.35)"
+                      : "rgba(166,227,161,0.35)"
+                  }`,
                 }}
               >
-                ✓ Unlocked
-                {unlock && unlock.projectIds.length > 1 && (
-                  <span style={{ color: "var(--ctp-subtext0)", marginLeft: 6 }}>
-                    · reinforced in {unlock.projectIds.length} projects
-                  </span>
-                )}
+                <span>{isMastered ? "★ Mastered" : isPracticed ? "✦ Practiced" : "✓ Introduced"}</span>
+                <span style={{ color: "var(--ctp-subtext0)", fontWeight: 500 }}>
+                  · {encounters} {encounters === 1 ? "project" : "projects"}
+                </span>
               </div>
 
               <p

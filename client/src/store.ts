@@ -11,6 +11,7 @@ import {
   levelOf,
   sanitizeHandle,
 } from "./lib/profile";
+import { CREDIT_COST, CREDIT_LABEL, CreditOp, STARTER_CREDITS } from "./lib/credits";
 
 export type ConceptUnlock = {
   firstUnlockedAt: number;
@@ -37,12 +38,18 @@ export type Profile = {
   /** Concept mastery map — keys are concept IDs from data/concepts/registry.json.
    *  Absence = LOCKED. Present + seenAt=null = NEW. Present + seenAt set = UNLOCKED. */
   concepts: Record<string, ConceptUnlock>;
+  /** Credit wallet. balance starts at `starter` and ticks down with each AI
+   *  call (cost table in lib/credits.ts). Used as both a soft budget for
+   *  students and a teaching surface — they SEE every call cost something. */
+  credits: { balance: number; starter: number };
 };
 
 export type ToastEntry =
-  | { id: number; kind: "xp";    amount: number; reason: string }
-  | { id: number; kind: "level"; level: number }
-  | { id: number; kind: "badge"; badgeId: BadgeId };
+  | { id: number; kind: "xp";      amount: number; reason: string }
+  | { id: number; kind: "level";   level: number }
+  | { id: number; kind: "badge";   badgeId: BadgeId }
+  | { id: number; kind: "credits"; delta: number; reason: string }
+  | { id: number; kind: "credits-empty" };
 
 /** Optimistic placeholder for an asset that's mid-generation. Renders in
  *  FilesPanel as a shimmer + filename so the student sees progress. */
@@ -117,6 +124,17 @@ export type StoreState = {
   /** Acknowledges every concept currently in the NEW state (clears the badge). */
   markConceptsSeen(): void;
 
+  // Credits
+  /** Returns true if the student has enough credits for this op. */
+  canAfford(op: CreditOp): boolean;
+  /** Deducts the op's credit cost (no-op if cost is 0). Returns true on success,
+   *  false if insufficient — callers MUST check first and offer a top-up flow. */
+  spendCredits(op: CreditOp, reasonOverride?: string): boolean;
+  /** Refund credits when an upstream generation fails. */
+  refundCredits(op: CreditOp, reasonOverride?: string): void;
+  /** Reset wallet to starter — for debug / teacher hand-out flow. */
+  resetCredits(starter?: number): void;
+
   // toasts
   pushToast(t: Omit<ToastEntry, "id">): void;
   dismissToast(id: number): void;
@@ -175,6 +193,7 @@ const newProfile = (): Profile => ({
   lastActiveDay: "",
   onboarded: false,
   concepts: {},
+  credits: { balance: STARTER_CREDITS, starter: STARTER_CREDITS },
 });
 
 const todayStr = () => new Date().toISOString().slice(0, 10);
@@ -304,6 +323,62 @@ export const useStore = create<StoreState>()(
           if (!changed) return s;
           return { profile: { ...s.profile, concepts } };
         }),
+
+      canAfford: (op) => {
+        const cost = CREDIT_COST[op] ?? 0;
+        return get().profile.credits.balance >= cost;
+      },
+
+      spendCredits: (op, reasonOverride) => {
+        const cost = CREDIT_COST[op] ?? 0;
+        if (cost === 0) return true; // free ops never block
+        const s = get();
+        if (s.profile.credits.balance < cost) {
+          // Surface an out-of-credits toast so callers don't need to.
+          set((cur) => ({
+            toasts: [...cur.toasts, { id: toastIdSeq++, kind: "credits-empty" }],
+          }));
+          return false;
+        }
+        set((cur) => ({
+          profile: {
+            ...cur.profile,
+            credits: { ...cur.profile.credits, balance: cur.profile.credits.balance - cost },
+          },
+          toasts: [
+            ...cur.toasts,
+            { id: toastIdSeq++, kind: "credits", delta: -cost, reason: reasonOverride ?? CREDIT_LABEL[op] },
+          ],
+        }));
+        return true;
+      },
+
+      refundCredits: (op, reasonOverride) => {
+        const cost = CREDIT_COST[op] ?? 0;
+        if (cost === 0) return;
+        set((cur) => ({
+          profile: {
+            ...cur.profile,
+            credits: {
+              ...cur.profile.credits,
+              balance: Math.min(cur.profile.credits.starter, cur.profile.credits.balance + cost),
+            },
+          },
+          toasts: [
+            ...cur.toasts,
+            { id: toastIdSeq++, kind: "credits", delta: cost, reason: reasonOverride ?? `${CREDIT_LABEL[op]} refunded` },
+          ],
+        }));
+      },
+
+      resetCredits: (starter = STARTER_CREDITS) =>
+        set((cur) => ({
+          profile: { ...cur.profile, credits: { balance: starter, starter } },
+          toasts: [
+            ...cur.toasts,
+            { id: toastIdSeq++, kind: "credits", delta: starter - cur.profile.credits.balance, reason: "Wallet refreshed" },
+          ],
+        })),
 
       tickStreak: () =>
         set((s) => {
@@ -605,8 +680,15 @@ export const useStore = create<StoreState>()(
       // some users already had a persisted profile).
       merge: (persisted, current) => {
         const merged = { ...current, ...(persisted as Partial<StoreState>) };
-        if (merged.profile && !merged.profile.concepts) {
-          merged.profile = { ...merged.profile, concepts: {} };
+        if (merged.profile) {
+          const patch: Partial<Profile> = {};
+          if (!merged.profile.concepts) patch.concepts = {};
+          if (!merged.profile.credits) {
+            patch.credits = { balance: STARTER_CREDITS, starter: STARTER_CREDITS };
+          }
+          if (Object.keys(patch).length > 0) {
+            merged.profile = { ...merged.profile, ...patch };
+          }
         }
         return merged;
       },

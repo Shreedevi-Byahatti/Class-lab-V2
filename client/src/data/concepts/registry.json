@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "categories": {
     "python":      { "label": "Python",         "icon": "🐍", "tint": "var(--ctp-green)"   },
     "gen-ai":      { "label": "Generative AI",  "icon": "✨", "tint": "var(--ctp-mauve)"   },
@@ -7,51 +7,21 @@
     "engineering": { "label": "Engineering",    "icon": "🔧", "tint": "var(--snap-yellow)" }
   },
   "concepts": [
-    {
-      "id": "variables",
-      "title": "Variables",
-      "category": "python",
-      "level": "basic",
-      "icon": "📦",
-      "summary": "A name that points at a value you can reuse later.",
-      "body": "A variable is a name your program remembers. `name = 'Ada'` ties the box labelled `name` to the string `'Ada'`. Later you can do `print(name)` and Python looks the value up. Variables are how programs hold on to things between lines of code."
-    },
-    {
-      "id": "types",
-      "title": "Types",
-      "category": "python",
-      "level": "basic",
-      "icon": "🏷️",
-      "summary": "Every value has a type (number, string, list, …) that determines what you can do with it.",
-      "body": "`5 + 5` is 10. `'5' + '5'` is `'55'`. Same operator, very different result — because the values have different *types*. Python decides what's legal based on type, so when something breaks, the first question is always: 'what type is this thing actually?'"
-    },
-    {
-      "id": "print",
-      "title": "print()",
-      "category": "python",
-      "level": "basic",
-      "icon": "🖨️",
-      "summary": "Show a value in the console — your simplest debugging tool.",
-      "body": "`print()` is how a program talks back to you. It's also a debugger: when you're not sure what value a variable has at some point, `print(x)` and the answer pops out. Real engineers `print` constantly while building — only later do they reach for fancier tools."
-    },
-    {
-      "id": "strings",
-      "title": "Strings",
-      "category": "python",
-      "level": "basic",
-      "icon": "🔤",
-      "summary": "Text values — single chars to whole essays — wrapped in quotes.",
-      "body": "A string is text: `'hello'` or `\"goodnight moon\"`. Strings are sequences — `'hello'[0]` is `'h'`. They have methods like `.upper()`, `.split()`, `.replace()` that return *new* strings (strings are immutable — you can't change them in place)."
-    },
-    {
-      "id": "lists",
-      "title": "Lists",
-      "category": "python",
-      "level": "basic",
-      "icon": "📋",
-      "summary": "Ordered, mutable collections — your go-to container in Python.",
-      "body": "A list is a row of values: `panels = ['p1.png', 'p2.png', 'p3.png']`. You can index (`panels[0]`), slice (`panels[1:3]`), and mutate (`panels.append('p4.png')`). 90% of Python data-wrangling code is moving values in and out of lists."
-    },
+
+    { "id": "variables",         "title": "Variables",          "category": "python", "level": "basic", "icon": "📦", "summary": "A name that points at a value you can reuse later." },
+    { "id": "data-types",        "title": "Data Types",         "category": "python", "level": "basic", "icon": "🏷️", "summary": "int, float, str, bool, list, dict, set — what kind of value a thing is." },
+    { "id": "print",             "title": "print()",            "category": "python", "level": "basic", "icon": "🖨️", "summary": "Show a value in the console — your simplest debugging tool." },
+    { "id": "comments",          "title": "Comments",           "category": "python", "level": "basic", "icon": "💬", "summary": "Notes for humans; ignored by the interpreter." },
+    { "id": "strings",           "title": "Strings",            "category": "python", "level": "basic", "icon": "🔤", "summary": "Text values — single chars to whole essays — wrapped in quotes." },
+    { "id": "lists",             "title": "Lists",              "category": "python", "level": "basic", "icon": "📋", "summary": "Ordered, mutable collections — your go-to container." },
+    { "id": "tuples",            "title": "Tuples",             "category": "python", "level": "basic", "icon": "📎", "summary": "Like lists but immutable. Use when the size + values won't change." },
+    { "id": "dictionaries",      "title": "Dictionaries",       "category": "python", "level": "basic", "icon": "🗂️", "summary": "Key → value lookups. The other 50% of all Python data." },
+    { "id": "sets",              "title": "Sets",               "category": "python", "level": "basic", "icon": "🧮", "summary": "Unordered, unique-only collections — great for de-duping." },
+    { "id": "booleans",          "title": "Booleans",           "category": "python", "level": "basic", "icon": "⚖️", "summary": "True or False. The atom of all decision-making." },
+    { "id": "arithmetic-ops",    "title": "Arithmetic",         "category": "python", "level": "basic", "icon": "➕", "summary": "+ - * / // % ** — the math operators." },
+    { "id": "comparison-ops",    "title": "Comparison",         "category": "python", "level": "basic", "icon": "🟰", "summary": "==, !=, <, >, <=, >= → return True/False." },
+    { "id": "logical-ops",       "title": "and / or / not",     "category": "python", "level": "basic", "icon": "🔗", "summary": "Combine multiple booleans into one decision." },
+    { "id": "if-else",           "title": "if / else",          "category": "python", "level": "basic", "icon": "🚦", "summary": "Branch on a condition — do one thing, or another." },
     {
       "id": "loops-for",
       "title": "For Loops",
@@ -61,24 +31,8 @@
       "summary": "Run the same code on every item in a collection — without retyping it.",
       "body": "Bad code: `panel1 = open('panel1.png'); panel2 = open('panel2.png'); panel3 = open('panel3.png'); panel4 = open('panel4.png')` — 4 nearly-identical lines.\n\nGreat code: `for i in range(1, 5): open(f'panel{i}.png')` — one line that does the same work, with zero chance of a typo on line 3.\n\nFor loops are how you process every email in an inbox, every row in a spreadsheet, every pixel in an image. Master this and a huge class of problems suddenly becomes 'just write the loop body'."
     },
-    {
-      "id": "loops-while",
-      "title": "While Loops",
-      "category": "python",
-      "level": "basic",
-      "icon": "🌀",
-      "summary": "Keep running until a condition becomes false.",
-      "body": "`while x < 100: x = x + 1` runs over and over until the condition fails. Used when you don't know in advance how many times you'll loop — e.g. 'keep polling the API until it returns a result' or 'read lines until end-of-file'. Watch out for infinite loops — the condition has to actually change inside the body."
-    },
-    {
-      "id": "if-else",
-      "title": "if / else",
-      "category": "python",
-      "level": "basic",
-      "icon": "🚦",
-      "summary": "Branch on a condition — do one thing, or another.",
-      "body": "`if score > 80: print('A') elif score > 60: print('B') else: print('try again')`. The entire art of decision-making in code boils down to chaining `if` checks. Indentation matters in Python — it's how the language knows what's inside the branch and what's after it."
-    },
+    { "id": "loops-while",       "title": "While Loops",        "category": "python", "level": "basic", "icon": "🌀", "summary": "Keep running until a condition becomes false." },
+    { "id": "range",             "title": "range()",            "category": "python", "level": "basic", "icon": "📏", "summary": "Lazy sequence of numbers — pairs with for-loops constantly." },
     {
       "id": "functions",
       "title": "Functions",
@@ -88,33 +42,21 @@
       "summary": "Define a verb once with `def`, then call it forever.",
       "body": "A function bundles up code under a name + inputs + an output:\n\n```\ndef build_page(inp, out):\n    Image.open(inp).convert('RGB').save(out)\n```\n\nNow `build_page('a.png', 'b.png')` is a one-liner. Want to add a watermark to every page? Change `build_page` in ONE place and every caller gets the new behavior.\n\nFunctions are the difference between *typing* code and *writing* code. Anything you might do more than once → wrap it in a function."
     },
-    {
-      "id": "dictionaries",
-      "title": "Dictionaries",
-      "category": "python",
-      "level": "basic",
-      "icon": "🗂️",
-      "summary": "Key → value lookups. The other 50% of all Python data.",
-      "body": "`scores = {'ada': 95, 'grace': 89}` — `scores['ada']` returns 95. Dicts are how you model 'one thing with many properties' (a user, a config, an API response). JSON is basically just nested dicts and lists."
-    },
-    {
-      "id": "list-comprehensions",
-      "title": "List Comprehensions",
-      "category": "python",
-      "level": "intermediate",
-      "icon": "🧬",
-      "summary": "Build a new list inline — `[x*2 for x in nums]`.",
-      "body": "`[x*2 for x in nums]` is the same as a 3-line for-loop, but reads top-to-bottom like one thought. Pythonic code uses these for any 'transform every item' operation. Add an `if` for filtering: `[x for x in nums if x > 0]`."
-    },
-    {
-      "id": "f-strings",
-      "title": "f-Strings",
-      "category": "python",
-      "level": "intermediate",
-      "icon": "💬",
-      "summary": "Interpolate variables straight into strings with `f'{x}'`.",
-      "body": "`f'panel{i}.png'` produces `'panel1.png'` when `i=1`. You can put any expression inside the braces — `f'{name.upper()}'`, `f'{x:.2f}'`. Cleaner and faster than the older `%` and `.format()` styles. Use these constantly."
-    },
+    { "id": "function-args",     "title": "Function Arguments", "category": "python", "level": "basic", "icon": "📨", "summary": "Inputs you pass to a function in parentheses." },
+    { "id": "return-values",     "title": "return",             "category": "python", "level": "basic", "icon": "📤", "summary": "Hand a value back out of a function to whoever called it." },
+    { "id": "variable-scope",    "title": "Variable Scope",     "category": "python", "level": "basic", "icon": "🔭", "summary": "Where in your code a variable name is visible (local vs global)." },
+    { "id": "user-input",        "title": "input()",            "category": "python", "level": "basic", "icon": "⌨️", "summary": "Read a line from the user at the terminal." },
+    { "id": "type-conversion",   "title": "int() / str() / float()", "category": "python", "level": "basic", "icon": "🔄", "summary": "Cast a value from one type to another." },
+    { "id": "negative-indexing", "title": "Negative Indexing",  "category": "python", "level": "basic", "icon": "↩️", "summary": "lst[-1] is the last item; lst[-2] is the second-to-last." },
+    { "id": "slicing",           "title": "Slicing",            "category": "python", "level": "basic", "icon": "🍕", "summary": "lst[1:5] = items 1 through 4. Strings, lists, tuples all support it." },
+    { "id": "assignment",        "title": "Assignment",         "category": "python", "level": "basic", "icon": "✍️", "summary": "x = 5 ties the name x to the value 5." },
+    { "id": "mutability",        "title": "Mutability",         "category": "python", "level": "basic", "icon": "🔓", "summary": "Lists/dicts can change in place; strings/tuples can't. Trips up beginners." },
+    { "id": "truthiness",        "title": "Truthiness",         "category": "python", "level": "basic", "icon": "✅", "summary": "Empty list = False, 0 = False, '' = False, None = False — everything else True." },
+
+    { "id": "list-comprehensions","title": "List Comprehensions","category": "python", "level": "intermediate", "icon": "🧬", "summary": "Build a new list inline: [x*2 for x in nums]." },
+    { "id": "dict-comprehensions","title": "Dict Comprehensions","category": "python", "level": "intermediate", "icon": "🧩", "summary": "Same as list comps but builds a dict: {k: v for k,v in pairs}." },
+    { "id": "f-strings",         "title": "f-Strings",          "category": "python", "level": "intermediate", "icon": "💬", "summary": "Interpolate variables straight into strings with f'{x}'." },
+    { "id": "string-methods",    "title": "String Methods",     "category": "python", "level": "intermediate", "icon": "🔡", "summary": ".upper(), .split(), .replace(), .strip() — the workhorses." },
     {
       "id": "file-io",
       "title": "File I/O",
@@ -124,24 +66,13 @@
       "summary": "Read from and write to files on disk.",
       "body": "Programs that only live in memory are toys. Real ones read inputs and write outputs. `Image.open('hero.png')` reads an image into memory; `img.save('output.png')` writes one back. Same idea for text (`open('notes.txt').read()`), JSON (`json.load(f)`), CSV — every file format has a read function and a write function.\n\nThe entire 'data pipeline' field is just files in → transform → files out, at scale."
     },
-    {
-      "id": "exceptions",
-      "title": "Exceptions",
-      "category": "python",
-      "level": "intermediate",
-      "icon": "⚠️",
-      "summary": "Wrap risky code in `try / except` so failures don't crash the whole program.",
-      "body": "When something goes wrong (a missing file, bad input, a network blip), Python raises an *exception*. Without `try/except` the program crashes. With it, you can handle the failure gracefully: log it, retry, or fall back to a default. Don't bare-`except` — always name the exception you're catching."
-    },
-    {
-      "id": "modules",
-      "title": "Modules & Imports",
-      "category": "python",
-      "level": "intermediate",
-      "icon": "📚",
-      "summary": "`import` other people's code so you don't have to reinvent it.",
-      "body": "`from PIL import Image` borrows the Image class from the Pillow library — thousands of lines of image-format knowledge for free. Modules are how Python's ecosystem composes: pip install, import, use. Most 'how do I…' problems already have a library; check before you build."
-    },
+    { "id": "context-managers",  "title": "with-statement",     "category": "python", "level": "intermediate", "icon": "🧷", "summary": "`with open(...) as f:` auto-closes the file even if your code crashes." },
+    { "id": "exceptions",        "title": "Exceptions",         "category": "python", "level": "intermediate", "icon": "⚠️", "summary": "Wrap risky code in `try / except` so failures don't crash the whole program." },
+    { "id": "exception-types",   "title": "Exception Types",    "category": "python", "level": "intermediate", "icon": "🚨", "summary": "ValueError, KeyError, TypeError, IOError — catch what you mean." },
+    { "id": "raising-exceptions","title": "raise",              "category": "python", "level": "intermediate", "icon": "📢", "summary": "Throw your own error when your function gets bad input." },
+    { "id": "modules-imports",   "title": "Modules & Imports",  "category": "python", "level": "intermediate", "icon": "📚", "summary": "import other people's code so you don't have to reinvent it." },
+    { "id": "pip-packages",      "title": "pip & PyPI",         "category": "python", "level": "intermediate", "icon": "📦", "summary": "Install third-party packages: `pip install requests`." },
+    { "id": "virtualenvs",       "title": "Virtual Envs",       "category": "python", "level": "intermediate", "icon": "🏝️", "summary": "Isolated Python environments — one per project, no version clashes." },
     {
       "id": "dry-principle",
       "title": "DRY (Don't Repeat Yourself)",
@@ -151,24 +82,46 @@
       "summary": "If you're copy-pasting code, lift the repeated part into a loop or function.",
       "body": "Three nearly-identical lines is a smell. Lift them into a `for` loop. Three nearly-identical functions is also a smell — lift them into one function with a parameter that varies.\n\nWhy: when the logic needs to change (and it always does), DRY code changes in ONE place. Repetitive code forces you to find every copy and update them in sync — guess what happens when you miss one.\n\nDRY is one of the most-quoted principles in software for a reason."
     },
-    {
-      "id": "classes",
-      "title": "Classes",
-      "category": "python",
-      "level": "advanced",
-      "icon": "🏛️",
-      "summary": "Bundle data and behaviour together into a new type you define.",
-      "body": "A class lets you make your own type: `class Comic: def __init__(self, pages): self.pages = pages`. Now `Comic(pages=4)` creates a comic, and `comic.pages` reads its data. Classes shine when an object has *state* + *methods that act on that state* — players in a game, rows in an ORM, components in a UI library."
-    },
-    {
-      "id": "generators",
-      "title": "Generators",
-      "category": "python",
-      "level": "advanced",
-      "icon": "🌊",
-      "summary": "Lazy sequences that produce values one at a time with `yield`.",
-      "body": "`def evens(): for n in range(1000000): yield n*2` returns a generator — it produces values on demand, not all at once. Memory stays flat even if the sequence is huge. Used in real backends for streaming responses, paginated APIs, processing files too large to fit in RAM."
-    },
+    { "id": "default-args",      "title": "Default Arguments",  "category": "python", "level": "intermediate", "icon": "🪟", "summary": "def greet(name='world'): — caller can omit args you've defaulted." },
+    { "id": "keyword-args",      "title": "Keyword Arguments",  "category": "python", "level": "intermediate", "icon": "🏷️", "summary": "Call funcs by name (greet(name='ada')) — self-documenting." },
+    { "id": "unpacking",         "title": "*args / **kwargs",   "category": "python", "level": "intermediate", "icon": "🎒", "summary": "Accept a flexible number of positional / keyword args." },
+    { "id": "lambda-functions",  "title": "lambda",             "category": "python", "level": "intermediate", "icon": "🐑", "summary": "Tiny anonymous functions: `square = lambda x: x*x`." },
+    { "id": "higher-order-functions","title": "Higher-Order Functions","category": "python", "level": "intermediate", "icon": "🪜", "summary": "Functions that take functions as arguments." },
+    { "id": "map-filter",        "title": "map / filter",       "category": "python", "level": "intermediate", "icon": "🗺️", "summary": "Apply a func to every item / keep items matching a predicate." },
+    { "id": "enumerate",         "title": "enumerate()",        "category": "python", "level": "intermediate", "icon": "🔢", "summary": "Get index + value while looping. Stop writing `i=0; i+=1`." },
+    { "id": "zip",               "title": "zip()",              "category": "python", "level": "intermediate", "icon": "🤝", "summary": "Pair up items from two lists element-by-element." },
+    { "id": "sorting",           "title": "Sorting",            "category": "python", "level": "intermediate", "icon": "📊", "summary": "sorted(lst, key=...) for any custom order." },
+    { "id": "recursion",         "title": "Recursion",          "category": "python", "level": "intermediate", "icon": "🔁", "summary": "A function that calls itself — natural for tree-like problems." },
+    { "id": "json-parsing",      "title": "JSON",               "category": "python", "level": "intermediate", "icon": "🧱", "summary": "json.loads / json.dumps — talk to APIs and config files." },
+    { "id": "csv-handling",      "title": "CSV",                "category": "python", "level": "intermediate", "icon": "📄", "summary": "The csv module handles quoting + escaping you'd otherwise mess up." },
+    { "id": "regex-basics",      "title": "Regex",              "category": "python", "level": "intermediate", "icon": "🧙", "summary": "Pattern-matching for text. Powerful, unreadable — use sparingly." },
+    { "id": "datetime",          "title": "datetime",           "category": "python", "level": "intermediate", "icon": "🕒", "summary": "Dates, times, and the eternal pain of timezones." },
+    { "id": "random-module",     "title": "random",             "category": "python", "level": "intermediate", "icon": "🎲", "summary": "Pick a random element, shuffle a list, roll a die." },
+    { "id": "math-module",       "title": "math",               "category": "python", "level": "intermediate", "icon": "📐", "summary": "sqrt, log, sin, pi — beyond what the basic operators give you." },
+    { "id": "defaultdict-counter","title": "Counter / defaultdict","category": "python", "level": "intermediate", "icon": "📈", "summary": "Tally things / dicts that auto-create missing keys. Hugely useful." },
+    { "id": "pathlib",           "title": "pathlib",            "category": "python", "level": "intermediate", "icon": "🛤️", "summary": "OO file paths — replaces os.path string juggling." },
+    { "id": "shutil-os",         "title": "os / shutil",        "category": "python", "level": "intermediate", "icon": "🗄️", "summary": "Copy, move, delete, list — the file-system stdlib." },
+
+    { "id": "classes",           "title": "Classes",            "category": "python", "level": "advanced", "icon": "🏛️", "summary": "Bundle data and behaviour together into a new type you define." },
+    { "id": "inheritance",       "title": "Inheritance",        "category": "python", "level": "advanced", "icon": "🌳", "summary": "Define a child class that gets the parent's methods for free." },
+    { "id": "polymorphism",      "title": "Polymorphism",       "category": "python", "level": "advanced", "icon": "🦎", "summary": "Same method name, different classes do different things." },
+    { "id": "dunder-methods",    "title": "Dunder Methods",     "category": "python", "level": "advanced", "icon": "🪄", "summary": "__init__, __repr__, __eq__ — hooks that make classes feel built-in." },
+    { "id": "property-decorator","title": "@property",          "category": "python", "level": "advanced", "icon": "🏷️", "summary": "Expose a method as if it were an attribute (no parens needed)." },
+    { "id": "dataclasses",       "title": "@dataclass",         "category": "python", "level": "advanced", "icon": "📦", "summary": "Auto-generate __init__/__repr__/__eq__ from class fields." },
+    { "id": "abstract-classes",  "title": "Abstract Classes",   "category": "python", "level": "advanced", "icon": "🧊", "summary": "Define an interface subclasses MUST implement." },
+    { "id": "generators",        "title": "Generators",         "category": "python", "level": "advanced", "icon": "🌊", "summary": "Lazy sequences that produce values one at a time with `yield`." },
+    { "id": "iterators",         "title": "Iterators",          "category": "python", "level": "advanced", "icon": "🔂", "summary": "The protocol behind for-loops: __iter__ + __next__." },
+    { "id": "decorators",        "title": "Decorators",         "category": "python", "level": "advanced", "icon": "🎀", "summary": "@my_decorator wraps a function to add behavior (logging, timing, auth)." },
+    { "id": "closures",          "title": "Closures",           "category": "python", "level": "advanced", "icon": "🔒", "summary": "A function that remembers variables from where it was defined." },
+    { "id": "type-hints",        "title": "Type Hints",         "category": "python", "level": "advanced", "icon": "🎯", "summary": "def add(a: int, b: int) -> int: — docs + IDE help + mypy." },
+    { "id": "async-await",       "title": "async / await",      "category": "python", "level": "advanced", "icon": "⚡", "summary": "Run many I/O-bound tasks concurrently without threads." },
+    { "id": "multithreading",    "title": "Threading",          "category": "python", "level": "advanced", "icon": "🧵", "summary": "Multiple flows of execution sharing memory. Beware the GIL." },
+    { "id": "multiprocessing",   "title": "Multiprocessing",    "category": "python", "level": "advanced", "icon": "🏗️", "summary": "True parallelism by spawning OS processes — skips the GIL." },
+    { "id": "pytest",            "title": "pytest",             "category": "python", "level": "advanced", "icon": "🧪", "summary": "Test framework: write `def test_x(): assert ...` and run pytest." },
+    { "id": "logging",           "title": "logging",            "category": "python", "level": "advanced", "icon": "📝", "summary": "print() with levels, timestamps, and config — for real systems." },
+    { "id": "packaging",         "title": "Packaging",          "category": "python", "level": "advanced", "icon": "📦", "summary": "pyproject.toml + setuptools — ship your code so others can `pip install`." },
+    { "id": "metaclasses",       "title": "Metaclasses",        "category": "python", "level": "advanced", "icon": "🪞", "summary": "Classes for classes. Rare; mostly for framework authors." },
+    { "id": "context-managers-advanced","title": "Custom Context Managers","category": "python", "level": "advanced", "icon": "🔐", "summary": "Write your own `with` blocks via __enter__/__exit__ or @contextmanager." },
 
     {
       "id": "prompt-anatomy",
@@ -179,24 +132,10 @@
       "summary": "A great prompt stacks subject + style + composition + lighting + vibe.",
       "body": "An AI image model is a wish-granting genie that takes you literally. Vague wish = vague image.\n\nA great prompt is a *sentence stack* of five layers:\n\n• **Subject** — who/what is in the picture\n• **Style** — comic book / anime / watercolour / photo\n• **Composition** — close-up / full-body / wide shot\n• **Lighting** — dramatic / soft / neon / golden hour\n• **Vibe** — heroic / dreamy / chaotic / cozy\n\nMissing any layer and the model fills it in randomly. Naming all five anchors the result."
     },
-    {
-      "id": "image-models",
-      "title": "Image Models",
-      "category": "gen-ai",
-      "level": "basic",
-      "icon": "🖼️",
-      "summary": "Models that turn text (or an image) into a new image.",
-      "body": "Image models like Nano Banana 2, gpt-image-1, Flux, and Stable Diffusion all take a prompt and produce a picture. They differ on style (some prefer photo-real, some painterly), cost ($0.01 to $0.15+ per gen), and edit-support (some let you pass a source image to modify). Picking the right model is the first AI-engineering decision."
-    },
-    {
-      "id": "video-models",
-      "title": "Video Models",
-      "category": "gen-ai",
-      "level": "basic",
-      "icon": "🎬",
-      "summary": "Models that turn text or an image into a short video clip.",
-      "body": "Veo 3, Kling, Minimax, Sora — they all generate 4-10 second clips from a prompt or a starting image. Video is 10-100× more expensive than image (~$0.50 per clip vs $0.04) and 10× slower. Use it sparingly — start with a still image, animate only the moments that need motion."
-    },
+    { "id": "image-models",      "title": "Image Models",       "category": "gen-ai", "level": "basic", "icon": "🖼️", "summary": "Models that turn text (or an image) into a new image." },
+    { "id": "video-models",      "title": "Video Models",       "category": "gen-ai", "level": "basic", "icon": "🎬", "summary": "Models that turn text or an image into a short video clip." },
+    { "id": "audio-models",      "title": "Audio Models",       "category": "gen-ai", "level": "basic", "icon": "🎵", "summary": "Text-to-speech, voice cloning, music generation." },
+    { "id": "text-models",       "title": "Text Models (LLMs)", "category": "gen-ai", "level": "basic", "icon": "💭", "summary": "GPT, Claude, Llama — generate text from a prompt." },
     {
       "id": "cost-per-call",
       "title": "Cost Per Call",
@@ -206,24 +145,17 @@
       "summary": "Every AI generation costs money. Real engineers count.",
       "body": "Nano Banana 2 costs ~$0.04 per image. Veo 3 video: ~$0.50. GPT-4o: a fraction of a cent per call. Looks tiny — until 100 students each run 4 generations in class and you're at $16/hour.\n\nThe habit: before you call a model, know what it costs and how often you'll call it. A good engineer can quote the cost of their feature to two decimal places."
     },
-    {
-      "id": "model-vs-prompt",
-      "title": "Model vs. Prompt",
-      "category": "gen-ai",
-      "level": "basic",
-      "icon": "⚖️",
-      "summary": "Two levers on AI output: which model you pick, and what you say to it.",
-      "body": "Same prompt → different model = wildly different image. Same model → different prompt = wildly different image. Most beginners only tune the prompt. Pros do both: try the cheap model first, only escalate to the expensive one when the cheap one can't do it."
-    },
-    {
-      "id": "image-to-image",
-      "title": "Image-to-Image",
-      "category": "gen-ai",
-      "level": "intermediate",
-      "icon": "🔄",
-      "summary": "Feed an image plus a prompt to get a controlled variation.",
-      "body": "Pure text-to-image is a roll of dice. Image-to-image (`nano-banana-2/edit`) gives the model a starting picture as 'this is the style + character I want, now do X'. Crucial for character consistency across multiple panels, edits like 'same scene but add a hat', or controlled variation runs."
-    },
+    { "id": "model-vs-prompt",   "title": "Model vs. Prompt",   "category": "gen-ai", "level": "basic", "icon": "⚖️", "summary": "Two levers on AI output: which model + what you say." },
+    { "id": "tokens-and-context","title": "Tokens & Context",   "category": "gen-ai", "level": "basic", "icon": "🪙", "summary": "Models think in tokens (chunks of text). The context window caps how many fit." },
+    { "id": "temperature",       "title": "Temperature",        "category": "gen-ai", "level": "basic", "icon": "🌡️", "summary": "0 = deterministic + boring; 1+ = creative + wild." },
+    { "id": "system-prompt",     "title": "System Prompt",      "category": "gen-ai", "level": "basic", "icon": "🧑‍💼", "summary": "Hidden setup message that shapes how the model behaves." },
+    { "id": "user-vs-assistant-message","title": "Conversation Roles","category": "gen-ai", "level": "basic", "icon": "🗣️", "summary": "user / assistant / system — the chat-history shape models expect." },
+    { "id": "multi-modal-input", "title": "Multi-Modal Input",  "category": "gen-ai", "level": "basic", "icon": "🧠", "summary": "Some models accept text + images + audio in the same prompt." },
+    { "id": "open-source-vs-hosted","title": "Open-Source vs. Hosted","category": "gen-ai", "level": "basic", "icon": "🏛️", "summary": "Run weights yourself (private, slow) vs. call an API (easy, per-call cost)." },
+    { "id": "inference-vs-training","title": "Inference vs. Training","category": "gen-ai", "level": "basic", "icon": "🏋️", "summary": "Training = teaching the model (months, $$$); inference = using it (ms, ¢)." },
+    { "id": "ai-vs-rule-based",  "title": "AI vs. Rule-Based",  "category": "gen-ai", "level": "basic", "icon": "🤖", "summary": "When to write `if/else` vs. when to call a model." },
+
+    { "id": "image-to-image",    "title": "Image-to-Image",     "category": "gen-ai", "level": "intermediate", "icon": "🔄", "summary": "Feed an image plus a prompt to get a controlled variation." },
     {
       "id": "prompt-engineering",
       "title": "Prompt Engineering",
@@ -251,42 +183,26 @@
       "summary": "One image of a 4-panel grid is 4× cheaper than 4 separate images — and more consistent.",
       "body": "Naive way: need a 4-panel comic → 4 separate AI calls → $0.16.\n\nClever way: ask for ONE image that contains a `2×2 grid of 4 panels` → 1 call → $0.04 → 75% cheaper. Bonus: all 4 panels share the same model 'thought', so style and character stay consistent. Crop the grid in Python after.\n\nThis is one of the highest-leverage moves in AI engineering. The same pattern works for batch translations, multi-question LLM prompts, sticker packs — whenever 'multiple outputs at once' makes structural sense."
     },
-    {
-      "id": "seed-and-consistency",
-      "title": "Seeds & Consistency",
-      "category": "gen-ai",
-      "level": "intermediate",
-      "icon": "🎲",
-      "summary": "A seed pins randomness so the same prompt gives the same image.",
-      "body": "Every AI image is partly random. Two identical prompts can produce two different pictures. A *seed* parameter pins the randomness — same prompt + same seed → same image. Useful for reproducible art, A/B testing prompts, or matching character looks across multiple gens."
-    },
-    {
-      "id": "model-selection",
-      "title": "Model Selection",
-      "category": "gen-ai",
-      "level": "advanced",
-      "icon": "🎚️",
-      "summary": "Picking the right model is half the engineering — cheaper, faster, better-at-X.",
-      "body": "There's no 'best' model — only 'best for this job, at this budget, in this style'. A real AI engineer keeps a mental table: which model is fast + cheap for first drafts, which is slow + premium for finals, which excels at faces, which at typography, which at video. The job is matchmaking, not blind allegiance."
-    },
-    {
-      "id": "fine-tuning-intuition",
-      "title": "Fine-Tuning Intuition",
-      "category": "gen-ai",
-      "level": "advanced",
-      "icon": "🧠",
-      "summary": "Train a base model on your specific style or task to get more controlled outputs.",
-      "body": "Off-the-shelf models know everything in general but nothing about *your* brand, *your* character, *your* domain. Fine-tuning shows them 50-500 examples of what good output looks like for your case, and they bend their generation to match. You don't fine-tune for one-off images — you fine-tune for a repeated pipeline that needs consistency."
-    },
-    {
-      "id": "multi-modal-composition",
-      "title": "Multi-Modal Composition",
-      "category": "gen-ai",
-      "level": "advanced",
-      "icon": "🧩",
-      "summary": "Chain image + text + audio models into one creative pipeline.",
-      "body": "Real AI products aren't 'one model' — they're a *pipeline*. Image → describe with vision model → translate description → re-generate in new style → voice the description. Each model does what it's best at; the orchestration is the IP. This is how every production AI app actually works."
-    },
+    { "id": "seed-and-consistency","title": "Seeds & Consistency","category": "gen-ai", "level": "intermediate", "icon": "🎲", "summary": "A seed pins randomness so the same prompt gives the same image." },
+    { "id": "style-transfer-intuition","title": "Style Transfer","category": "gen-ai", "level": "intermediate", "icon": "🖌️", "summary": "Apply one image's style to another image's content." },
+    { "id": "embeddings-basics", "title": "Embeddings",         "category": "gen-ai", "level": "intermediate", "icon": "🧬", "summary": "Turn text/images into number-vectors that capture meaning." },
+    { "id": "rag-intuition",     "title": "RAG (Retrieval-Augmented Gen)","category": "gen-ai", "level": "intermediate", "icon": "📚", "summary": "Fetch relevant docs + stuff them into the prompt → grounded answers." },
+    { "id": "tool-calling",      "title": "Tool Calling",       "category": "gen-ai", "level": "intermediate", "icon": "🔧", "summary": "Let the model invoke YOUR functions (look up weather, search DB, etc.)." },
+    { "id": "function-calling",  "title": "Function Calling",   "category": "gen-ai", "level": "intermediate", "icon": "📞", "summary": "Strict-shape variant of tool calling — the model emits JSON you parse." },
+    { "id": "structured-outputs","title": "Structured Outputs", "category": "gen-ai", "level": "intermediate", "icon": "🧱", "summary": "Force the model to return valid JSON matching your schema." },
+    { "id": "streaming-responses","title": "Streaming",         "category": "gen-ai", "level": "intermediate", "icon": "📡", "summary": "Get tokens as they're generated for that ChatGPT-typing feel." },
+    { "id": "chain-of-thought",  "title": "Chain of Thought",   "category": "gen-ai", "level": "intermediate", "icon": "🧩", "summary": "Ask the model to think step-by-step before answering — boosts accuracy." },
+    { "id": "few-shot-prompting","title": "Few-Shot Prompting", "category": "gen-ai", "level": "intermediate", "icon": "👯", "summary": "Show the model 2-3 example input/output pairs in the prompt." },
+    { "id": "zero-shot-prompting","title": "Zero-Shot Prompting","category": "gen-ai", "level": "intermediate", "icon": "🎯", "summary": "Just describe the task — no examples — and let the model figure it out." },
+    { "id": "negative-prompting","title": "Negative Prompts",   "category": "gen-ai", "level": "intermediate", "icon": "🚫", "summary": "Tell the model what to AVOID. Powerful for images." },
+    { "id": "controlnet-intuition","title": "ControlNet",       "category": "gen-ai", "level": "intermediate", "icon": "🎚️", "summary": "Steer image gen with pose/edge/depth hints — full creative control." },
+    { "id": "inpainting",        "title": "Inpainting",         "category": "gen-ai", "level": "intermediate", "icon": "🖍️", "summary": "Mask a region of an image and have the AI fill in only that part." },
+    { "id": "outpainting",       "title": "Outpainting",        "category": "gen-ai", "level": "intermediate", "icon": "🖼️", "summary": "Extend an image beyond its borders — the AI invents the rest." },
+    { "id": "lora-intuition",    "title": "LoRAs",              "category": "gen-ai", "level": "intermediate", "icon": "🧬", "summary": "Tiny model-tweaks (often 50MB) that add a style or character to a base model." },
+
+    { "id": "model-selection",   "title": "Model Selection",    "category": "gen-ai", "level": "advanced", "icon": "🎚️", "summary": "Picking the right model is half the engineering — cheaper, faster, better-at-X." },
+    { "id": "fine-tuning-intuition","title": "Fine-Tuning",     "category": "gen-ai", "level": "advanced", "icon": "🧠", "summary": "Train a base model on your specific style or task for controlled outputs." },
+    { "id": "multi-modal-composition","title": "Multi-Modal Pipelines","category": "gen-ai", "level": "advanced", "icon": "🧩", "summary": "Chain image + text + audio models into one creative pipeline." },
     {
       "id": "ai-engineering",
       "title": "AI Engineering",
@@ -296,6 +212,17 @@
       "summary": "The discipline of building reliable, cost-aware products on top of AI models.",
       "body": "AI engineering is the gap between 'cool demo' and 'shipping product'. It includes: choosing models, designing prompts as code, batching calls, caching outputs, monitoring quality, handling failures, watching costs, and updating prompts when models change. It's the most in-demand specialization in software right now.\n\nEvery time you choose to batch one prompt instead of four, you're doing AI engineering."
     },
+    { "id": "agentic-workflows", "title": "Agentic Workflows",  "category": "gen-ai", "level": "advanced", "icon": "🤖", "summary": "AI plans + executes multi-step tasks autonomously, often with tools." },
+    { "id": "multi-agent-systems","title": "Multi-Agent Systems","category": "gen-ai", "level": "advanced", "icon": "👥", "summary": "Multiple AI agents specializing + collaborating (planner, coder, reviewer)." },
+    { "id": "evaluation-metrics","title": "Eval Metrics",       "category": "gen-ai", "level": "advanced", "icon": "📊", "summary": "BLEU, ROUGE, win-rate, human eval — measuring 'did the model do well?'" },
+    { "id": "hallucination-mitigation","title": "Hallucinations","category": "gen-ai", "level": "advanced", "icon": "👻", "summary": "Models invent confident-sounding falsehoods. Detecting + reducing them." },
+    { "id": "safety-filters",    "title": "Safety Filters",     "category": "gen-ai", "level": "advanced", "icon": "🛡️", "summary": "Models refuse certain prompts. Designing around (or with) them." },
+    { "id": "rate-limiting",     "title": "Rate Limits",        "category": "gen-ai", "level": "advanced", "icon": "🚦", "summary": "APIs cap how many calls per minute. Design for it." },
+    { "id": "caching-strategies","title": "Caching",            "category": "gen-ai", "level": "advanced", "icon": "💾", "summary": "Don't re-call for the same input. Save the response, replay it." },
+    { "id": "cost-optimization", "title": "Cost Optimization",  "category": "gen-ai", "level": "advanced", "icon": "💸", "summary": "Smaller models for easy cases, premium models only when needed." },
+    { "id": "async-generation",  "title": "Async Generation",   "category": "gen-ai", "level": "advanced", "icon": "⏳", "summary": "Long-running calls — fire and poll, don't block." },
+    { "id": "webhooks-vs-polling","title": "Webhooks vs. Polling","category": "gen-ai", "level": "advanced", "icon": "🪝", "summary": "Push (server tells you when done) vs. pull (you ask every N seconds)." },
+    { "id": "fallback-models",   "title": "Fallback Models",    "category": "gen-ai", "level": "advanced", "icon": "🪂", "summary": "Primary model fails → automatically retry with a backup." },
 
     {
       "id": "pixel-coords",
@@ -315,15 +242,7 @@
       "summary": "Stacking visual elements so each can move, hide, or recolor independently.",
       "body": "Photoshop, Figma, Canva — every design tool works in *layers*. Background sits on bottom; title text sits on top; a sticker sits above that. Each layer can be moved, hidden, or styled without touching the others.\n\nPIL fakes the same idea: you `Draw` onto an image and each call paints directly onto the pixels — but mentally, you still think 'background image + title layer + caption layer + decorations'. Compose the layout in your head first, then render."
     },
-    {
-      "id": "alignment",
-      "title": "Alignment",
-      "category": "design",
-      "level": "basic",
-      "icon": "📐",
-      "summary": "Things that line up read as intentional. Things that don't read as messy.",
-      "body": "Pick an invisible grid (left edge, center, baseline) and snap every text block + shape to it. Misalignment by even 4px reads as 'amateur' to the eye, even if the viewer can't say why. The fastest single thing a beginner can do to make designs feel pro: enable a grid and align to it."
-    },
+    { "id": "alignment",         "title": "Alignment",          "category": "design", "level": "basic", "icon": "📐", "summary": "Things that line up read as intentional. Misaligned reads as messy." },
     {
       "id": "typography",
       "title": "Typography",
@@ -333,33 +252,17 @@
       "summary": "Type weight, size, and contrast control hierarchy and mood.",
       "body": "Two pieces of text on a page = two questions: which is more important (use larger / bolder), and what mood (serif = classic, sans-serif = modern, script = playful).\n\nIn code (PIL's `ImageDraw.text`), the default font is unreadable. Always supply a real font file — Inter, Roboto, anything well-designed — and the result instantly looks 10× better. Most beginner image-text mistakes are 'didn't pick a font'."
     },
-    {
-      "id": "color-basics",
-      "title": "Colour Basics",
-      "category": "design",
-      "level": "basic",
-      "icon": "🌈",
-      "summary": "Hue + saturation + value. Limit your palette to look intentional.",
-      "body": "Three colors usually read as 'designed'; ten colors read as 'help'. Pick a primary, an accent, and a neutral background — done. RGB and HSL are the two color systems you'll meet most; HSL (Hue/Saturation/Lightness) is friendlier to humans because each axis maps to something perceivable."
-    },
-    {
-      "id": "visual-hierarchy",
-      "title": "Visual Hierarchy",
-      "category": "design",
-      "level": "intermediate",
-      "icon": "🪜",
-      "summary": "Make the most important thing the biggest, brightest, or most isolated.",
-      "body": "The eye lands on the largest object first. Then the brightest. Then the one with the most empty space around it. Hierarchy is how you tell viewers 'look here first, then here, then here' without writing a single arrow on the page."
-    },
-    {
-      "id": "negative-space",
-      "title": "Negative Space",
-      "category": "design",
-      "level": "intermediate",
-      "icon": "⬜",
-      "summary": "Empty space isn't waste — it's a tool that lets the rest of the design breathe.",
-      "body": "Book covers, movie posters, album art — the great ones leave huge empty zones around the focal subject. Empty space is what makes the subject stand out. It's the design equivalent of a pause in music: meaningful silence makes the next note hit harder."
-    },
+    { "id": "color-basics",      "title": "Colour Basics",      "category": "design", "level": "basic", "icon": "🌈", "summary": "Hue + saturation + value. Limit your palette to look intentional." },
+    { "id": "contrast",          "title": "Contrast",           "category": "design", "level": "basic", "icon": "◐", "summary": "Light-on-dark or dark-on-light — never dark-on-dark. WCAG measures it." },
+    { "id": "spacing",           "title": "Spacing",            "category": "design", "level": "basic", "icon": "🧘", "summary": "Pad your elements. Cramped UIs feel cheap; airy ones feel pro." },
+    { "id": "grid-systems",      "title": "Grid Systems",       "category": "design", "level": "basic", "icon": "🔲", "summary": "Snap everything to a 4px/8px/12-col grid — instant order." },
+    { "id": "white-space",       "title": "White Space",        "category": "design", "level": "basic", "icon": "⬜", "summary": "Empty space isn't waste — it's a feature." },
+    { "id": "symmetry",          "title": "Symmetry & Balance", "category": "design", "level": "basic", "icon": "⚖️", "summary": "Mirrored = formal. Asymmetric = dynamic. Pick on purpose." },
+    { "id": "shapes-and-icons",  "title": "Shapes & Icons",     "category": "design", "level": "basic", "icon": "🔷", "summary": "Geometric primitives are the simplest design language." },
+    { "id": "gradients",         "title": "Gradients",          "category": "design", "level": "basic", "icon": "🌅", "summary": "Smooth color transitions — add depth, mood, dimension." },
+
+    { "id": "visual-hierarchy",  "title": "Visual Hierarchy",   "category": "design", "level": "intermediate", "icon": "🪜", "summary": "Make the most important thing the biggest, brightest, or most isolated." },
+    { "id": "negative-space",    "title": "Negative Space",     "category": "design", "level": "intermediate", "icon": "⬜", "summary": "Empty space lets the rest of the design breathe." },
     {
       "id": "composition",
       "title": "Composition",
@@ -378,25 +281,23 @@
       "summary": "PNG, JPG, PDF, SVG, MP4 — each has a job. Picking right matters.",
       "body": "PNG: transparent backgrounds, lossless — great for UI graphics. JPG: smaller file, lossy — great for photos. PDF: print-ready, multi-page, identical-everywhere — great for documents like a comic book. SVG: vector, infinitely scalable — great for icons & logos. MP4: video, compressed — for, well, video.\n\nShipping a comic as a JPG of one panel is amateur. Shipping it as a multi-page PDF is professional. The format IS part of the design."
     },
-    {
-      "id": "vector-vs-raster",
-      "title": "Vector vs. Raster",
-      "category": "design",
-      "level": "intermediate",
-      "icon": "🧭",
-      "summary": "Raster = pixels (zoom = blur). Vector = math (zoom = stays crisp forever).",
-      "body": "A PNG is *raster* — a grid of pixels. Zoom in 10× and you see jagged squares. A SVG is *vector* — math equations describing shapes. Zoom in 10× and it stays crisp. Icons, logos, and anything that needs to print large should be vector. Photos and AI-generated images are necessarily raster."
-    },
+    { "id": "vector-vs-raster",  "title": "Vector vs. Raster",  "category": "design", "level": "intermediate", "icon": "🧭", "summary": "Raster = pixels (zoom = blur). Vector = math (zoom = stays crisp)." },
+    { "id": "color-palettes",    "title": "Colour Palettes",    "category": "design", "level": "intermediate", "icon": "🎨", "summary": "Curated 3-5 color sets. Use coolors.co or pick from a brand." },
+    { "id": "font-pairing",      "title": "Font Pairing",       "category": "design", "level": "intermediate", "icon": "🤝", "summary": "One serif + one sans = safe. Same family in 2 weights = elegant." },
+    { "id": "golden-ratio",      "title": "Golden Ratio (1.618)","category": "design", "level": "intermediate", "icon": "🐚", "summary": "Math behind many naturally-pleasing proportions." },
+    { "id": "rule-of-thirds",    "title": "Rule of Thirds",     "category": "design", "level": "intermediate", "icon": "🔳", "summary": "Place key elements 1/3 from an edge — instantly more dynamic." },
+    { "id": "focal-point",       "title": "Focal Point",        "category": "design", "level": "intermediate", "icon": "🎯", "summary": "The ONE thing the viewer's eye should hit first." },
+    { "id": "consistency",       "title": "Consistency",        "category": "design", "level": "intermediate", "icon": "♾️", "summary": "Same buttons, spacing, colors throughout — UI feels solid." },
+    { "id": "brand-system",      "title": "Brand Systems",      "category": "design", "level": "intermediate", "icon": "🏷️", "summary": "Colors + fonts + tone codified so anyone can produce on-brand work." },
 
-    {
-      "id": "input-vs-output",
-      "title": "Input vs. Output",
-      "category": "engineering",
-      "level": "basic",
-      "icon": "🔀",
-      "summary": "Every program is a pipeline: inputs come in, outputs go out. Keep them separate.",
-      "body": "Real software has a clean shape: take data in, transform it, push results out. ClassLab models this with two folders — Assets (inputs you got) vs. Output (things you made). That mental separation matters more than you'd think: confusing inputs and outputs is how data pipelines silently corrupt themselves."
-    },
+    { "id": "accessibility",     "title": "Accessibility (a11y)","category": "design", "level": "advanced", "icon": "♿", "summary": "Color contrast, alt text, keyboard nav — design works for everyone." },
+    { "id": "responsive-design", "title": "Responsive Design",  "category": "design", "level": "advanced", "icon": "📱", "summary": "Same site, mobile + tablet + desktop. Designed once, scales." },
+    { "id": "motion-design",     "title": "Motion Design",      "category": "design", "level": "advanced", "icon": "🎞️", "summary": "Transitions + animations that guide attention, not just decorate." },
+    { "id": "iconography",       "title": "Iconography",        "category": "design", "level": "advanced", "icon": "🧿", "summary": "A coherent icon set is a tiny visual language for the product." },
+    { "id": "design-tokens",     "title": "Design Tokens",      "category": "design", "level": "advanced", "icon": "🪙", "summary": "Centralized variables (colors, spacing, radius) shared between design + code." },
+    { "id": "component-libraries","title": "Component Libraries","category": "design", "level": "advanced", "icon": "🧱", "summary": "Reusable building blocks: Button, Card, Modal. Build once, reuse forever." },
+
+    { "id": "input-vs-output",   "title": "Input vs. Output",   "category": "engineering", "level": "basic", "icon": "🔀", "summary": "Every program is a pipeline: inputs come in, outputs go out." },
     {
       "id": "refactoring",
       "title": "Refactoring",
@@ -406,51 +307,22 @@
       "summary": "Changing code's *shape* without changing its *behaviour* — to make it cleaner.",
       "body": "First you make it work. Then you make it right. Refactoring is step 2: same behaviour, better structure. Extract a function. Rename a confusing variable. Replace a copy-pasted block with a loop. The test that nothing broke: the output is identical to before.\n\nGood engineers refactor constantly — small cleanups every time they touch a file. Bad codebases happen when nobody ever refactors and every 'quick fix' just stacks on top of the last quick fix."
     },
-    {
-      "id": "debugging-tracebacks",
-      "title": "Reading Tracebacks",
-      "category": "engineering",
-      "level": "basic",
-      "icon": "🔍",
-      "summary": "A Python error is a roadmap to the bug, not a wall of red.",
-      "body": "When code crashes, Python prints a *traceback* — the trail of function calls that led to the failure. Read it bottom-up: the last line tells you *what* broke (`KeyError: 'x'`), the lines above tell you *where* (which file, which line, which function). Don't panic. Read the last line first."
-    },
-    {
-      "id": "version-control-intuition",
-      "title": "Version Control (intuition)",
-      "category": "engineering",
-      "level": "basic",
-      "icon": "🌳",
-      "summary": "Git keeps a tree of every change so you can always go back.",
-      "body": "Every save in real engineering tools (Git) is a *commit* — a labeled snapshot of the whole project. Make 100 commits and you can rewind to any of them. You can also branch off, try a wild idea, and merge it back if it works. This is why professionals never lose work — and why your portfolio of past projects compounds instead of evaporating."
-    },
-    {
-      "id": "file-naming",
-      "title": "Good File Names",
-      "category": "engineering",
-      "level": "basic",
-      "icon": "🏷️",
-      "summary": "Future-you reads filenames in lists. Name like future-you needs to find it.",
-      "body": "`Untitled-3.png` is a mystery. `hero-portrait-v2-flames.png` is searchable. Good filenames: lowercase, hyphens (no spaces), describe the content, include a version or date if it'll have variants. Trivial habit, massive payoff six months later when you're looking for that one file."
-    },
-    {
-      "id": "validators",
-      "title": "Validators & Assertions",
-      "category": "engineering",
-      "level": "intermediate",
-      "icon": "✅",
-      "summary": "Check that data is what you expect — fail loud if it isn't.",
-      "body": "`assert len(panels) == 4, 'Expected 4 panels, got something else'` — a one-line tripwire that loudly fails if a step upstream broke. Validators turn silent bugs into loud ones; loud bugs are 100× easier to find."
-    },
-    {
-      "id": "automation-loop",
-      "title": "The Automation Loop",
-      "category": "engineering",
-      "level": "intermediate",
-      "icon": "♾️",
-      "summary": "Anything you do manually twice → think about automating the third time.",
-      "body": "Manually renaming 4 files? Once is fine. Twice means a script is cheaper. Real engineers feel pain when they repeat. That pain triggers writing a tiny script that does the boring thing forever. Compounded over a career, this is what separates 10× engineers from average ones."
-    },
+    { "id": "debugging-tracebacks","title": "Reading Tracebacks","category": "engineering", "level": "basic", "icon": "🔍", "summary": "A Python error is a roadmap to the bug, not a wall of red." },
+    { "id": "version-control-intuition","title": "Version Control","category": "engineering", "level": "basic", "icon": "🌳", "summary": "Git keeps a tree of every change so you can always go back." },
+    { "id": "file-naming",       "title": "Good File Names",    "category": "engineering", "level": "basic", "icon": "🏷️", "summary": "lowercase-with-hyphens.png that describe content + version." },
+    { "id": "naming-things",     "title": "Naming Things",      "category": "engineering", "level": "basic", "icon": "🪪", "summary": "Famous as one of the two hardest CS problems. Worth real thought." },
+    { "id": "comments-when-to-use","title": "When to Comment",  "category": "engineering", "level": "basic", "icon": "💭", "summary": "Comment the WHY, not the WHAT. Good names cover the what." },
+    { "id": "functions-as-verbs","title": "Functions as Verbs", "category": "engineering", "level": "basic", "icon": "🏃", "summary": "Name functions for the action they do: load_user, send_email." },
+    { "id": "early-return",      "title": "Early Return",       "category": "engineering", "level": "basic", "icon": "🚪", "summary": "Check bad cases at the top + return. Avoids deep if-nesting." },
+    { "id": "magic-numbers",     "title": "Magic Numbers",      "category": "engineering", "level": "basic", "icon": "🔢", "summary": "Don't sprinkle 86400 — name it SECONDS_PER_DAY." },
+    { "id": "happy-path-vs-edge-case","title": "Happy Path vs. Edge Case","category": "engineering", "level": "basic", "icon": "🛤️", "summary": "The 'normal' flow + the weird inputs. Test both." },
+    { "id": "read-the-docs",     "title": "Read the Docs",      "category": "engineering", "level": "basic", "icon": "📖", "summary": "Most 'how do I…' questions are answered. Skim before you ask." },
+    { "id": "rubber-duck-debugging","title": "Rubber Duck Debugging","category": "engineering", "level": "basic", "icon": "🦆", "summary": "Explain your bug to an inanimate object. You'll often spot it mid-sentence." },
+    { "id": "linting",           "title": "Linting",            "category": "engineering", "level": "basic", "icon": "🧹", "summary": "Tools (ruff, eslint) catch style + simple-bug issues before you run." },
+    { "id": "formatting-tools",  "title": "Auto-Formatters",    "category": "engineering", "level": "basic", "icon": "🪥", "summary": "black/prettier — never argue about spaces again." },
+
+    { "id": "validators",        "title": "Validators & Assertions","category": "engineering", "level": "intermediate", "icon": "✅", "summary": "Check that data is what you expect — fail loud if not." },
+    { "id": "automation-loop",   "title": "The Automation Loop","category": "engineering", "level": "intermediate", "icon": "♾️", "summary": "Do something manually twice? Think about automating the third." },
     {
       "id": "shipping-mindset",
       "title": "Shipping Mindset",
@@ -469,14 +341,27 @@
       "summary": "Every finished project becomes a permanent piece of evidence you can ship something.",
       "body": "A 'I can code' claim is air. A working comic PDF you made is *receipt*. A portfolio of 5, 10, 50 shipped projects is the most powerful career artifact a young engineer can build — it speaks louder than any resume. Every project on your ClassLab Portfolio adds one more line of proof. They compound."
     },
-    {
-      "id": "api-thinking",
-      "title": "API Thinking",
-      "category": "engineering",
-      "level": "intermediate",
-      "icon": "🔌",
-      "summary": "Treat every service (or function) as a contract: inputs in, outputs out, hidden internals.",
-      "body": "An API is a doorway. You don't care what's behind it — you care what to send in and what comes out. fal.ai is an API: send a prompt, get an image. Your own functions become APIs: name + arguments + return value = the contract.\n\nGood APIs are stable, predictable, and self-documenting. Modern software is just APIs talking to APIs talking to APIs."
-    }
+    { "id": "api-thinking",      "title": "API Thinking",       "category": "engineering", "level": "intermediate", "icon": "🔌", "summary": "Treat services + functions as contracts: inputs in, outputs out." },
+    { "id": "http-basics",       "title": "HTTP Basics",        "category": "engineering", "level": "intermediate", "icon": "🌐", "summary": "GET, POST, PUT, DELETE — verbs that move data over the web." },
+    { "id": "rest-vs-graphql",   "title": "REST vs. GraphQL",   "category": "engineering", "level": "intermediate", "icon": "🛰️", "summary": "Two flavours of web APIs — REST is per-endpoint; GraphQL is per-query." },
+    { "id": "status-codes",      "title": "HTTP Status Codes",  "category": "engineering", "level": "intermediate", "icon": "🚥", "summary": "200 ok, 4xx 'you screwed up', 5xx 'we screwed up'." },
+    { "id": "environment-vars",  "title": "Environment Variables","category": "engineering", "level": "intermediate", "icon": "🌳", "summary": "Configure per-environment (dev/prod) without changing code." },
+    { "id": "secrets-management","title": "Secrets Management", "category": "engineering", "level": "intermediate", "icon": "🔑", "summary": "API keys NEVER in git. Use .env files + secret managers." },
+    { "id": "testing-basics",    "title": "Testing Basics",     "category": "engineering", "level": "intermediate", "icon": "🧪", "summary": "Code that tests your code. Future-you will thank present-you." },
+    { "id": "unit-vs-integration-test","title": "Unit vs. Integration","category": "engineering", "level": "intermediate", "icon": "🔬", "summary": "Test one function in isolation vs. test that pieces work together." },
+    { "id": "ci-cd-intuition",   "title": "CI / CD",            "category": "engineering", "level": "intermediate", "icon": "🚀", "summary": "Auto-test + auto-deploy on every commit. Removes the human-error layer." },
+    { "id": "monitoring",        "title": "Monitoring",         "category": "engineering", "level": "intermediate", "icon": "📈", "summary": "Watch your prod system: requests/sec, error rate, latency." },
+    { "id": "logging-vs-printing","title": "Logging vs. printing","category": "engineering", "level": "intermediate", "icon": "📋", "summary": "Use logging in real systems — has levels, timestamps, can be turned off." },
+
+    { "id": "system-design-101", "title": "System Design 101",  "category": "engineering", "level": "advanced", "icon": "🏗️", "summary": "How to think about big systems: clients, servers, DBs, queues, caches." },
+    { "id": "caching",           "title": "Caching",            "category": "engineering", "level": "advanced", "icon": "💾", "summary": "Save expensive answers; serve from memory next time." },
+    { "id": "database-vs-cache", "title": "Databases vs. Cache","category": "engineering", "level": "advanced", "icon": "🗄️", "summary": "DB = source of truth (durable). Cache = fast copy (volatile)." },
+    { "id": "queues-and-workers","title": "Queues & Workers",   "category": "engineering", "level": "advanced", "icon": "📬", "summary": "Producer → queue → worker. Decouple slow tasks from your web request." },
+    { "id": "idempotency",       "title": "Idempotency",        "category": "engineering", "level": "advanced", "icon": "🔁", "summary": "Same request twice = same result once. Crucial for retries." },
+    { "id": "backwards-compat",  "title": "Backwards Compatibility","category": "engineering", "level": "advanced", "icon": "↪️", "summary": "Old clients still work after you change the server. Versioning + deprecation." },
+    { "id": "observability",     "title": "Observability",      "category": "engineering", "level": "advanced", "icon": "🔭", "summary": "Logs + metrics + traces. Diagnose prod from outside." },
+    { "id": "profiling",         "title": "Profiling",          "category": "engineering", "level": "advanced", "icon": "⏱️", "summary": "Measure where your code spends time. Don't guess; profile." },
+    { "id": "security-mindset",  "title": "Security Mindset",   "category": "engineering", "level": "advanced", "icon": "🛡️", "summary": "Trust no input. Sanitize, escape, rate-limit, sign." },
+    { "id": "open-source-contribution","title": "Open Source","category": "engineering", "level": "advanced", "icon": "🐙", "summary": "Find a bug → fix it → open a PR. Your portfolio in public." }
   ]
 }

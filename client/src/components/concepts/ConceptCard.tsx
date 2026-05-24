@@ -1,26 +1,30 @@
-import type { Concept, ConceptState, CategoryMeta } from "@/lib/concepts";
+import type { Concept, ConceptState, MasteryTier, CategoryMeta } from "@/lib/concepts";
 
 /**
- * One concept card. Three visual states:
- *  - locked    → grayscale + lock icon + muted text
- *  - new       → full color + pink pulse ring + "NEW" chip
- *  - unlocked  → full color, normal styling
- *
- * Click to open the detail drawer.
+ * One concept card. Two orthogonal visual signals:
+ *  - state:  locked / new / unlocked  → drives the lock icon vs. NEW pulse
+ *  - tier:   locked / introduced / practiced / mastered  → drives the corner
+ *            star (silver for practiced, gold-glow for mastered)
  */
 export function ConceptCard({
   concept,
   state,
+  tier,
+  encounters,
   meta,
   onOpen,
 }: {
   concept: Concept;
   state: ConceptState;
+  tier: MasteryTier;
+  encounters: number;
   meta: CategoryMeta;
   onOpen: () => void;
 }) {
-  const isLocked = state === "locked";
+  const isLocked = tier === "locked";
   const isNew = state === "new";
+  const isMastered  = tier === "mastered";
+  const isPracticed = tier === "practiced";
 
   return (
     <button
@@ -28,27 +32,40 @@ export function ConceptCard({
       className="relative text-left rounded-xl p-4 transition-all press-bounce group h-full flex flex-col"
       style={{
         backgroundColor: "var(--ctp-mantle)",
-        border: `1px solid ${isNew ? "var(--snap-pink)" : "var(--ctp-surface0)"}`,
-        boxShadow: isNew ? "0 0 0 3px rgba(255,45,135,0.18)" : "none",
+        border: `1px solid ${
+          isNew ? "var(--snap-pink)"
+            : isMastered ? "var(--ctp-yellow, var(--snap-yellow))"
+            : "var(--ctp-surface0)"
+        }`,
+        boxShadow: isNew
+          ? "0 0 0 3px rgba(255,45,135,0.18)"
+          : isMastered
+          ? "0 0 0 2px rgba(249,226,175,0.25), 0 8px 24px rgba(249,226,175,0.10)"
+          : "none",
         cursor: "pointer",
         opacity: isLocked ? 0.55 : 1,
       }}
       onMouseEnter={(e) => {
-        if (!isNew) e.currentTarget.style.borderColor = meta.tint;
+        if (!isNew && !isMastered) e.currentTarget.style.borderColor = meta.tint;
       }}
       onMouseLeave={(e) => {
-        if (!isNew) e.currentTarget.style.borderColor = "var(--ctp-surface0)";
+        if (!isNew && !isMastered) e.currentTarget.style.borderColor = "var(--ctp-surface0)";
       }}
-      aria-label={`${concept.title} — ${state}`}
+      aria-label={`${concept.title} — ${tier}${isNew ? " (new)" : ""}`}
     >
-      {isNew && (
+      {/* Top-right badges: NEW pulse OR mastery star */}
+      {isNew ? (
         <span
           className="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[9px] uppercase tracking-wider font-extrabold snap-pulse"
           style={{ backgroundColor: "var(--snap-pink)", color: "#11111b" }}
         >
           New
         </span>
-      )}
+      ) : isMastered ? (
+        <MasteryStar tone="gold" title={`Mastered — ${encounters} projects`} />
+      ) : isPracticed ? (
+        <MasteryStar tone="silver" title={`Practiced — ${encounters} projects`} />
+      ) : null}
 
       {/* Hero icon */}
       <div
@@ -80,13 +97,40 @@ export function ConceptCard({
         {concept.title}
       </div>
 
-      {/* Summary */}
+      {/* Summary OR mastery line */}
       <div
         className="text-[11.5px] leading-relaxed mt-auto"
         style={{ color: isLocked ? "var(--ctp-overlay0)" : "var(--ctp-subtext1)" }}
       >
-        {isLocked ? "Locked — complete a task that teaches this." : concept.summary}
+        {isLocked
+          ? "Locked — complete a task that teaches this."
+          : concept.summary}
       </div>
+
+      {!isLocked && encounters > 1 && (
+        <div
+          className="text-[10px] font-semibold mt-1.5"
+          style={{ color: isMastered ? "var(--snap-yellow)" : "var(--ctp-overlay1)" }}
+        >
+          {isMastered ? "★ " : "✦ "}{encounters} projects
+        </div>
+      )}
     </button>
+  );
+}
+
+function MasteryStar({ tone, title }: { tone: "silver" | "gold"; title: string }) {
+  const colors = tone === "gold"
+    ? { bg: "var(--snap-yellow)", glow: "0 0 12px rgba(249,226,175,0.6)" }
+    : { bg: "var(--ctp-overlay2, var(--ctp-subtext0))", glow: "none" };
+  return (
+    <span
+      className="absolute top-2 right-2 w-6 h-6 rounded-full flex items-center justify-center text-[12px]"
+      style={{ background: colors.bg, color: "#11111b", boxShadow: colors.glow }}
+      title={title}
+      aria-label={title}
+    >
+      ★
+    </span>
   );
 }

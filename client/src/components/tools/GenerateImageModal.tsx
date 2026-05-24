@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Modal } from "../shared/Modal";
 import { apiAiPrompt, apiGenerateImage, apiUploadAsset, LibraryAsset } from "@/lib/api";
+import { CREDIT_COST, imageOpFor } from "@/lib/credits";
 import { useStore } from "@/store";
 
 const STYLES = ["comic-book", "anime", "pixar", "watercolour", "noir"] as const;
@@ -40,6 +41,12 @@ export function GenerateImageModal({
   const startGeneration = useStore((s) => s.startGeneration);
   const failGeneration = useStore((s) => s.failGeneration);
   const finishGeneration = useStore((s) => s.finishGeneration);
+  const canAfford = useStore((s) => s.canAfford);
+  const spendCredits = useStore((s) => s.spendCredits);
+  const refundCredits = useStore((s) => s.refundCredits);
+
+  const op = imageOpFor(model);
+  const opCost = CREDIT_COST[op];
 
   // Existing project images you can use as a source for image→image gen
   const projectImages = (project?.assetIds ?? [])
@@ -75,6 +82,10 @@ export function GenerateImageModal({
       setErr("Write a prompt first (or click ✨ to expand a short idea).");
       return;
     }
+    if (!spendCredits(op)) {
+      setErr(`Not enough credits — this costs ${opCost}. Refresh from the 💎 pill in the top nav.`);
+      return;
+    }
     setBusy(true);
     setErr(null);
     // Optimistic placeholder so the Assets folder shows a shimmer right away.
@@ -96,6 +107,7 @@ export function GenerateImageModal({
       bumpCost(projectId, r.costCents);
       finishGeneration(tempId);
     } catch (e: any) {
+      refundCredits(op, "Image gen failed");
       failGeneration(tempId, e?.message ?? "Generation failed");
       // After a few seconds, also remove the failed placeholder so it
       // doesn't sit forever — student can retry from the modal.
@@ -113,8 +125,18 @@ export function GenerateImageModal({
       footer={
         <>
           {err && <span className="text-[12px] mr-auto" style={{ color: "var(--ctp-red)" }}>{err}</span>}
+          {!err && (
+            <span className="text-[11px] mr-auto" style={{ color: canAfford(op) ? "var(--ctp-subtext0)" : "var(--snap-pink)" }}>
+              💎 Costs {opCost} {opCost === 1 ? "credit" : "credits"}
+            </span>
+          )}
           <button className="btn-ghost" onClick={onClose} disabled={busy}>Cancel</button>
-          <button className="btn-primary" onClick={generate} disabled={busy || !prompt.trim()}>
+          <button
+            className="btn-primary"
+            onClick={generate}
+            disabled={busy || !prompt.trim() || !canAfford(op)}
+            title={!canAfford(op) ? `Need ${opCost} credits` : undefined}
+          >
             {busy ? "Generating…" : sourceUrls.length > 0 ? "Remix" : "Generate"}
           </button>
         </>
