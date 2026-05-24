@@ -12,6 +12,17 @@ import {
   sanitizeHandle,
 } from "./lib/profile";
 
+export type ConceptUnlock = {
+  firstUnlockedAt: number;
+  /** null = the student hasn't visited /concepts since this was unlocked
+   *  (so it's still rendered with the NEW pulse). */
+  seenAt: number | null;
+  /** Every project + task that touched this concept (unique, in unlock order).
+   *  Powers "Reinforced in 3 projects" + the "Touched in" links on the detail drawer. */
+  projectIds: string[];
+  taskIds: string[];
+};
+
 export type Profile = {
   handle: string;       // student-chosen, sanitized — e.g. "paul"
   tag: string;          // 4-digit discriminator — e.g. "4711"
@@ -23,6 +34,9 @@ export type Profile = {
   streakDays: number;
   lastActiveDay: string;       // YYYY-MM-DD
   onboarded: boolean;          // true once they've picked an avatar
+  /** Concept mastery map — keys are concept IDs from data/concepts/registry.json.
+   *  Absence = LOCKED. Present + seenAt=null = NEW. Present + seenAt set = UNLOCKED. */
+  concepts: Record<string, ConceptUnlock>;
 };
 
 export type ToastEntry =
@@ -96,6 +110,13 @@ export type StoreState = {
   unlockBadge(id: BadgeId): void;
   tickStreak(): void;
 
+  // Concept mastery
+  /** Records that this task unlocked the given concepts. Concepts already
+   *  unlocked are just appended-to (no re-NEW). Safe to call with []. */
+  unlockConcepts(conceptIds: string[], projectId: string, taskId: string): void;
+  /** Acknowledges every concept currently in the NEW state (clears the badge). */
+  markConceptsSeen(): void;
+
   // toasts
   pushToast(t: Omit<ToastEntry, "id">): void;
   dismissToast(id: number): void;
@@ -153,6 +174,7 @@ const newProfile = (): Profile => ({
   streakDays: 0,
   lastActiveDay: "",
   onboarded: false,
+  concepts: {},
 });
 
 const todayStr = () => new Date().toISOString().slice(0, 10);
@@ -231,6 +253,56 @@ export const useStore = create<StoreState>()(
             profile: { ...s.profile, badges: [...s.profile.badges, badgeId] },
             toasts: [...s.toasts, { id: toastIdSeq++, kind: "badge", badgeId }],
           };
+        }),
+
+      unlockConcepts: (conceptIds, projectId, taskId) =>
+        set((s) => {
+          if (!conceptIds || conceptIds.length === 0) return s;
+          const concepts = { ...s.profile.concepts };
+          const now = Date.now();
+          let changed = false;
+          for (const id of conceptIds) {
+            const existing = concepts[id];
+            if (!existing) {
+              concepts[id] = {
+                firstUnlockedAt: now,
+                seenAt: null,
+                projectIds: [projectId],
+                taskIds: [taskId],
+              };
+              changed = true;
+            } else {
+              const projectIds = existing.projectIds.includes(projectId)
+                ? existing.projectIds
+                : [...existing.projectIds, projectId];
+              const taskIds = existing.taskIds.includes(taskId)
+                ? existing.taskIds
+                : [...existing.taskIds, taskId];
+              if (projectIds !== existing.projectIds || taskIds !== existing.taskIds) {
+                concepts[id] = { ...existing, projectIds, taskIds };
+                changed = true;
+              }
+            }
+          }
+          if (!changed) return s;
+          return { profile: { ...s.profile, concepts } };
+        }),
+
+      markConceptsSeen: () =>
+        set((s) => {
+          const now = Date.now();
+          let changed = false;
+          const concepts: Record<string, ConceptUnlock> = {};
+          for (const [id, c] of Object.entries(s.profile.concepts)) {
+            if (c.seenAt === null) {
+              concepts[id] = { ...c, seenAt: now };
+              changed = true;
+            } else {
+              concepts[id] = c;
+            }
+          }
+          if (!changed) return s;
+          return { profile: { ...s.profile, concepts } };
         }),
 
       tickStreak: () =>
@@ -528,6 +600,16 @@ export const useStore = create<StoreState>()(
         rightSidebarOpen: s.rightSidebarOpen,
         costCents: s.costCents,
       }),
+      // Shallow-merge persisted state with current state, then backfill
+      // forward-compatible profile fields (e.g. `concepts` was added after
+      // some users already had a persisted profile).
+      merge: (persisted, current) => {
+        const merged = { ...current, ...(persisted as Partial<StoreState>) };
+        if (merged.profile && !merged.profile.concepts) {
+          merged.profile = { ...merged.profile, concepts: {} };
+        }
+        return merged;
+      },
     },
   ),
 );

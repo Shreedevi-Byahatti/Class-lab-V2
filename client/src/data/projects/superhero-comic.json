@@ -15,6 +15,7 @@
       "id": "welcome",
       "title": "Welcome + tour",
       "whatYoullLearn": "How the workspace works",
+      "conceptIds": ["input-vs-output", "portfolio-as-receipt"],
       "instructions": "Top nav = tools (➕ Image / 🎬 Video / 💻 Code / 📁 Upload / 🎨 Design). Left panel = Assets + Output files. Right sidebar = your lesson journey. Click ▶ Run on any code cell to execute Python in your browser.",
       "estimatedMinutes": 3,
       "cta": {
@@ -34,6 +35,7 @@
       "id": "generate-hero",
       "title": "Generate your superhero portrait",
       "whatYoullLearn": "AI image generation + prompt engineering",
+      "conceptIds": ["prompt-anatomy", "prompt-engineering", "image-models"],
       "instructions": "Generate a comic-book superhero portrait. Use ✨ AI write to expand a short idea like \"superhero version of me, comic book style\" into a full prompt. Save as hero.png.",
       "estimatedMinutes": 2,
       "cta": {
@@ -53,6 +55,7 @@
       "id": "generate-strip",
       "title": "Generate a 4-panel comic strip",
       "whatYoullLearn": "Cost-conscious AI engineering — one multi-panel image is 75% cheaper than four single images",
+      "conceptIds": ["batch-vs-single-call", "cost-per-call", "ai-engineering"],
       "instructions": "Generate ONE image that's a 2x2 grid of 4 panels showing your hero's story. Save as strip.png. We'll crop it into 4 panels in code later — way cheaper than 4 separate generations.",
       "estimatedMinutes": 2,
       "cta": {
@@ -72,6 +75,7 @@
       "id": "quiz-cost",
       "title": "Quick check: AI cost intuition",
       "whatYoullLearn": "When to batch one big AI call vs. many small ones",
+      "conceptIds": ["cost-per-call", "batch-vs-single-call"],
       "instructions": "Two-question gut-check on what you just learned about cost-conscious AI engineering. Pick the answer that feels right — instant feedback either way.",
       "estimatedMinutes": 2,
       "cta": {
@@ -107,6 +111,7 @@
       "id": "generate-cover",
       "title": "Generate a cover base",
       "whatYoullLearn": "Compositional prompting — leaving empty space for text",
+      "conceptIds": ["negative-space-prompting", "composition", "negative-space"],
       "instructions": "Generate a cover image with the top third left empty so we can add a title via code later. Save as cover.png.",
       "estimatedMinutes": 2,
       "cta": {
@@ -126,6 +131,7 @@
       "id": "explore",
       "title": "Python: Explore your assets",
       "whatYoullLearn": "PIL.Image.open, .size, .mode",
+      "conceptIds": ["file-io", "modules", "types", "print"],
       "instructions": "Print the dimensions and color mode of each of your 3 generated images. Always know your inputs before you process them.",
       "starterCode": "from PIL import Image\n\nhero = Image.open('hero.png')\nprint('hero:', hero.size, hero.mode)\n# YOUR CODE: do the same for strip.png and cover.png\n",
       "language": "python",
@@ -153,6 +159,7 @@
       "id": "slice",
       "title": "Python: Slice the 4 panels",
       "whatYoullLearn": "PIL.Image.crop, coordinate geometry, indexing into a grid",
+      "conceptIds": ["pixel-coords", "lists", "file-io"],
       "instructions": "Your strip image is a 2x2 grid of 4 panels. Crop into 4 files: panel1.png (top-left) … panel4.png (bottom-right). Each panel is half the width and half the height.",
       "starterCode": "from PIL import Image\n\nstrip = Image.open('strip.png')\nw, h = strip.size\npw, ph = w // 2, h // 2\n\n# YOUR CODE: crop the 4 panels and save them\npanel1 = strip.crop((0, 0, pw, ph))\npanel1.save('panel1.png')\n# panel2 = ...\n# panel3 = ...\n# panel4 = ...\n",
       "language": "python",
@@ -180,6 +187,7 @@
       "id": "quiz-coords",
       "title": "Quick check: pixel coordinates",
       "whatYoullLearn": "How screen coordinates work + how crop math falls out",
+      "conceptIds": ["pixel-coords"],
       "instructions": "Two-question gut-check on the coordinate system you just used in slice.py. No tricks — just making sure the (left, top, right, bottom) intuition stuck.",
       "estimatedMinutes": 2,
       "cta": {
@@ -215,6 +223,7 @@
       "id": "border",
       "title": "Python: Add a coloured border to each panel",
       "whatYoullLearn": "PIL.ImageOps.expand, looping over files",
+      "conceptIds": ["loops-for", "dry-principle", "f-strings"],
       "instructions": "Loop over panel1.png … panel4.png and add a 20px black border to each. Save as panel1_b.png … panel4_b.png.",
       "starterCode": "from PIL import Image, ImageOps\n\n# YOUR CODE: loop over panel1.png through panel4.png\n# For each: open, add a border with ImageOps.expand, save as panelN_b.png\nfor i in range(1, 5):\n    pass  # replace pass with your code\n",
       "language": "python",
@@ -242,6 +251,7 @@
       "id": "cover-text",
       "title": "Python: Add headline + byline to the cover",
       "whatYoullLearn": "PIL.ImageDraw.text, fonts, layering text over images",
+      "conceptIds": ["typography", "layers", "visual-hierarchy"],
       "instructions": "Open cover.png and draw a big bold headline and a smaller byline near the top. Save as cover_titled.png.",
       "starterCode": "from PIL import Image, ImageDraw\n\ncover = Image.open('cover.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\n\nHEADLINE = 'THE RISE OF SHADOWFIRE'\nBYLINE = 'by you, age 14'\n\n# YOUR CODE: draw both strings near the top of the cover\n# Use draw.text((x, y), text, fill='white')\n\ncover.save('cover_titled.png')\nprint('saved cover_titled.png')\n",
       "language": "python",
@@ -269,6 +279,7 @@
       "id": "refactor",
       "title": "Python: Refactor into a build_page function",
       "whatYoullLearn": "Functions, DRY (Don't Repeat Yourself), reusable code",
+      "conceptIds": ["functions", "dry-principle", "refactoring"],
       "instructions": "Define build_page(input_path, output_path) that opens an image and saves it as RGB. Then call it for cover_titled.png + the 4 bordered panels — producing 5 ready_*.png files.",
       "starterCode": "from PIL import Image\n\ndef build_page(input_path, output_path):\n    # YOUR CODE: open the input, convert to RGB, save as the output\n    pass\n\n# Call it 5 times\nbuild_page('cover_titled.png', 'ready_0.png')\n# for the 4 panels...\n",
       "language": "python",
@@ -296,6 +307,7 @@
       "id": "pdf",
       "title": "Python: Build the final PDF",
       "whatYoullLearn": "Multi-page PDF export, Image.save with append_images",
+      "conceptIds": ["export-formats", "file-io", "list-comprehensions"],
       "instructions": "Combine ready_0.png (cover) + ready_1..4.png (panels) into a single PDF called comic.pdf. PIL's .save() supports multi-page PDFs out of the box.",
       "starterCode": "from PIL import Image\n\n# YOUR CODE: open ready_0..ready_4 as a list of PIL Images,\n# then save the first one as a PDF with append_images=[the others]\npages = []\nfor i in range(0, 5):\n    pages.append(Image.open(f'ready_{i}.png').convert('RGB'))\n\n# pages[0].save('comic.pdf', save_all=True, append_images=pages[1:])\nprint('about to assemble', len(pages), 'pages')\n",
       "language": "python",
@@ -322,6 +334,7 @@
       "id": "wrap",
       "title": "Open your PDF + see it in your portfolio",
       "whatYoullLearn": "Shipping — your project is now on your portfolio forever",
+      "conceptIds": ["shipping-mindset", "portfolio-as-receipt", "automation-loop"],
       "instructions": "Click comic.pdf in the Output folder to download. Then check Portfolio in the top nav — your project card is already there. 🎉",
       "estimatedMinutes": 5,
       "cta": {

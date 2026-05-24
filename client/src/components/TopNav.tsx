@@ -8,6 +8,7 @@ import { SettingsModal } from "./settings/SettingsModal";
 import { ProfileWidget } from "./profile/ProfileWidget";
 import { LevelPill } from "./profile/LevelPill";
 import { useStore } from "@/store";
+import { newConceptCount } from "@/lib/concepts";
 
 type Tool = "image" | "video" | "design" | "code" | "whiteboard" | "settings" | null;
 
@@ -17,6 +18,7 @@ export function TopNav() {
   const projectId = projectMatch?.params.projectId;
   const location = useLocation();
   const toggleChatbot = useStore((s) => s.toggleChatbot);
+  const newConcepts = useStore((s) => newConceptCount(s.profile));
   const inWorkspace = !!projectId;
 
   return (
@@ -46,6 +48,9 @@ export function TopNav() {
 
       <NavLink to="/" active={location.pathname === "/"}>Projects</NavLink>
       <NavLink to="/library" active={location.pathname === "/library"}>Library</NavLink>
+      <NavLink to="/concepts" active={location.pathname === "/concepts"} badge={newConcepts}>
+        Concepts
+      </NavLink>
       <NavLink to="/portfolio" active={location.pathname === "/portfolio"}>Portfolio</NavLink>
 
       <div className="h-6 w-px mx-2" style={{ backgroundColor: "var(--ctp-crust)" }} />
@@ -91,14 +96,24 @@ function NavLink({
   to,
   active,
   children,
+  badge,
 }: {
   to: string;
   active: boolean;
   children: React.ReactNode;
+  badge?: number;
 }) {
   return (
-    <Link to={to} className={`nav-link ${active ? "nav-link-active" : ""}`}>
+    <Link to={to} className={`relative nav-link ${active ? "nav-link-active" : ""}`}>
       {children}
+      {badge !== undefined && badge > 0 && (
+        <span
+          className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full text-[9px] font-extrabold flex items-center justify-center snap-pulse"
+          style={{ backgroundColor: "var(--snap-pink)", color: "#11111b" }}
+        >
+          {badge}
+        </span>
+      )}
     </Link>
   );
 }

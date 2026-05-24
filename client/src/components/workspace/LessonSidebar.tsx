@@ -66,6 +66,10 @@ export type LessonTask = {
   theory?: LessonTaskTheory;
   /** Optional MCQ quiz — paired with a CTA action: "quiz" to open it */
   quiz?: LessonTaskQuiz;
+  /** Concept IDs unlocked when this task is marked complete. Resolved against
+   *  client/src/data/concepts/registry.json. Order doesn't matter; duplicates
+   *  across tasks/projects are de-duped in the store. */
+  conceptIds?: string[];
 };
 
 export type LessonOutcomes = {

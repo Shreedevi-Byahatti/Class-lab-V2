@@ -1,0 +1,482 @@
+{
+  "version": 1,
+  "categories": {
+    "python":      { "label": "Python",         "icon": "🐍", "tint": "var(--ctp-green)"   },
+    "gen-ai":      { "label": "Generative AI",  "icon": "✨", "tint": "var(--ctp-mauve)"   },
+    "design":      { "label": "Design",         "icon": "🎨", "tint": "var(--snap-pink)"   },
+    "engineering": { "label": "Engineering",    "icon": "🔧", "tint": "var(--snap-yellow)" }
+  },
+  "concepts": [
+    {
+      "id": "variables",
+      "title": "Variables",
+      "category": "python",
+      "level": "basic",
+      "icon": "📦",
+      "summary": "A name that points at a value you can reuse later.",
+      "body": "A variable is a name your program remembers. `name = 'Ada'` ties the box labelled `name` to the string `'Ada'`. Later you can do `print(name)` and Python looks the value up. Variables are how programs hold on to things between lines of code."
+    },
+    {
+      "id": "types",
+      "title": "Types",
+      "category": "python",
+      "level": "basic",
+      "icon": "🏷️",
+      "summary": "Every value has a type (number, string, list, …) that determines what you can do with it.",
+      "body": "`5 + 5` is 10. `'5' + '5'` is `'55'`. Same operator, very different result — because the values have different *types*. Python decides what's legal based on type, so when something breaks, the first question is always: 'what type is this thing actually?'"
+    },
+    {
+      "id": "print",
+      "title": "print()",
+      "category": "python",
+      "level": "basic",
+      "icon": "🖨️",
+      "summary": "Show a value in the console — your simplest debugging tool.",
+      "body": "`print()` is how a program talks back to you. It's also a debugger: when you're not sure what value a variable has at some point, `print(x)` and the answer pops out. Real engineers `print` constantly while building — only later do they reach for fancier tools."
+    },
+    {
+      "id": "strings",
+      "title": "Strings",
+      "category": "python",
+      "level": "basic",
+      "icon": "🔤",
+      "summary": "Text values — single chars to whole essays — wrapped in quotes.",
+      "body": "A string is text: `'hello'` or `\"goodnight moon\"`. Strings are sequences — `'hello'[0]` is `'h'`. They have methods like `.upper()`, `.split()`, `.replace()` that return *new* strings (strings are immutable — you can't change them in place)."
+    },
+    {
+      "id": "lists",
+      "title": "Lists",
+      "category": "python",
+      "level": "basic",
+      "icon": "📋",
+      "summary": "Ordered, mutable collections — your go-to container in Python.",
+      "body": "A list is a row of values: `panels = ['p1.png', 'p2.png', 'p3.png']`. You can index (`panels[0]`), slice (`panels[1:3]`), and mutate (`panels.append('p4.png')`). 90% of Python data-wrangling code is moving values in and out of lists."
+    },
+    {
+      "id": "loops-for",
+      "title": "For Loops",
+      "category": "python",
+      "level": "basic",
+      "icon": "🔁",
+      "summary": "Run the same code on every item in a collection — without retyping it.",
+      "body": "Bad code: `panel1 = open('panel1.png'); panel2 = open('panel2.png'); panel3 = open('panel3.png'); panel4 = open('panel4.png')` — 4 nearly-identical lines.\n\nGreat code: `for i in range(1, 5): open(f'panel{i}.png')` — one line that does the same work, with zero chance of a typo on line 3.\n\nFor loops are how you process every email in an inbox, every row in a spreadsheet, every pixel in an image. Master this and a huge class of problems suddenly becomes 'just write the loop body'."
+    },
+    {
+      "id": "loops-while",
+      "title": "While Loops",
+      "category": "python",
+      "level": "basic",
+      "icon": "🌀",
+      "summary": "Keep running until a condition becomes false.",
+      "body": "`while x < 100: x = x + 1` runs over and over until the condition fails. Used when you don't know in advance how many times you'll loop — e.g. 'keep polling the API until it returns a result' or 'read lines until end-of-file'. Watch out for infinite loops — the condition has to actually change inside the body."
+    },
+    {
+      "id": "if-else",
+      "title": "if / else",
+      "category": "python",
+      "level": "basic",
+      "icon": "🚦",
+      "summary": "Branch on a condition — do one thing, or another.",
+      "body": "`if score > 80: print('A') elif score > 60: print('B') else: print('try again')`. The entire art of decision-making in code boils down to chaining `if` checks. Indentation matters in Python — it's how the language knows what's inside the branch and what's after it."
+    },
+    {
+      "id": "functions",
+      "title": "Functions",
+      "category": "python",
+      "level": "basic",
+      "icon": "🧱",
+      "summary": "Define a verb once with `def`, then call it forever.",
+      "body": "A function bundles up code under a name + inputs + an output:\n\n```\ndef build_page(inp, out):\n    Image.open(inp).convert('RGB').save(out)\n```\n\nNow `build_page('a.png', 'b.png')` is a one-liner. Want to add a watermark to every page? Change `build_page` in ONE place and every caller gets the new behavior.\n\nFunctions are the difference between *typing* code and *writing* code. Anything you might do more than once → wrap it in a function."
+    },
+    {
+      "id": "dictionaries",
+      "title": "Dictionaries",
+      "category": "python",
+      "level": "basic",
+      "icon": "🗂️",
+      "summary": "Key → value lookups. The other 50% of all Python data.",
+      "body": "`scores = {'ada': 95, 'grace': 89}` — `scores['ada']` returns 95. Dicts are how you model 'one thing with many properties' (a user, a config, an API response). JSON is basically just nested dicts and lists."
+    },
+    {
+      "id": "list-comprehensions",
+      "title": "List Comprehensions",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "🧬",
+      "summary": "Build a new list inline — `[x*2 for x in nums]`.",
+      "body": "`[x*2 for x in nums]` is the same as a 3-line for-loop, but reads top-to-bottom like one thought. Pythonic code uses these for any 'transform every item' operation. Add an `if` for filtering: `[x for x in nums if x > 0]`."
+    },
+    {
+      "id": "f-strings",
+      "title": "f-Strings",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "💬",
+      "summary": "Interpolate variables straight into strings with `f'{x}'`.",
+      "body": "`f'panel{i}.png'` produces `'panel1.png'` when `i=1`. You can put any expression inside the braces — `f'{name.upper()}'`, `f'{x:.2f}'`. Cleaner and faster than the older `%` and `.format()` styles. Use these constantly."
+    },
+    {
+      "id": "file-io",
+      "title": "File I/O",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "📁",
+      "summary": "Read from and write to files on disk.",
+      "body": "Programs that only live in memory are toys. Real ones read inputs and write outputs. `Image.open('hero.png')` reads an image into memory; `img.save('output.png')` writes one back. Same idea for text (`open('notes.txt').read()`), JSON (`json.load(f)`), CSV — every file format has a read function and a write function.\n\nThe entire 'data pipeline' field is just files in → transform → files out, at scale."
+    },
+    {
+      "id": "exceptions",
+      "title": "Exceptions",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "⚠️",
+      "summary": "Wrap risky code in `try / except` so failures don't crash the whole program.",
+      "body": "When something goes wrong (a missing file, bad input, a network blip), Python raises an *exception*. Without `try/except` the program crashes. With it, you can handle the failure gracefully: log it, retry, or fall back to a default. Don't bare-`except` — always name the exception you're catching."
+    },
+    {
+      "id": "modules",
+      "title": "Modules & Imports",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "📚",
+      "summary": "`import` other people's code so you don't have to reinvent it.",
+      "body": "`from PIL import Image` borrows the Image class from the Pillow library — thousands of lines of image-format knowledge for free. Modules are how Python's ecosystem composes: pip install, import, use. Most 'how do I…' problems already have a library; check before you build."
+    },
+    {
+      "id": "dry-principle",
+      "title": "DRY (Don't Repeat Yourself)",
+      "category": "python",
+      "level": "intermediate",
+      "icon": "🚿",
+      "summary": "If you're copy-pasting code, lift the repeated part into a loop or function.",
+      "body": "Three nearly-identical lines is a smell. Lift them into a `for` loop. Three nearly-identical functions is also a smell — lift them into one function with a parameter that varies.\n\nWhy: when the logic needs to change (and it always does), DRY code changes in ONE place. Repetitive code forces you to find every copy and update them in sync — guess what happens when you miss one.\n\nDRY is one of the most-quoted principles in software for a reason."
+    },
+    {
+      "id": "classes",
+      "title": "Classes",
+      "category": "python",
+      "level": "advanced",
+      "icon": "🏛️",
+      "summary": "Bundle data and behaviour together into a new type you define.",
+      "body": "A class lets you make your own type: `class Comic: def __init__(self, pages): self.pages = pages`. Now `Comic(pages=4)` creates a comic, and `comic.pages` reads its data. Classes shine when an object has *state* + *methods that act on that state* — players in a game, rows in an ORM, components in a UI library."
+    },
+    {
+      "id": "generators",
+      "title": "Generators",
+      "category": "python",
+      "level": "advanced",
+      "icon": "🌊",
+      "summary": "Lazy sequences that produce values one at a time with `yield`.",
+      "body": "`def evens(): for n in range(1000000): yield n*2` returns a generator — it produces values on demand, not all at once. Memory stays flat even if the sequence is huge. Used in real backends for streaming responses, paginated APIs, processing files too large to fit in RAM."
+    },
+
+    {
+      "id": "prompt-anatomy",
+      "title": "Anatomy of a Prompt",
+      "category": "gen-ai",
+      "level": "basic",
+      "icon": "📝",
+      "summary": "A great prompt stacks subject + style + composition + lighting + vibe.",
+      "body": "An AI image model is a wish-granting genie that takes you literally. Vague wish = vague image.\n\nA great prompt is a *sentence stack* of five layers:\n\n• **Subject** — who/what is in the picture\n• **Style** — comic book / anime / watercolour / photo\n• **Composition** — close-up / full-body / wide shot\n• **Lighting** — dramatic / soft / neon / golden hour\n• **Vibe** — heroic / dreamy / chaotic / cozy\n\nMissing any layer and the model fills it in randomly. Naming all five anchors the result."
+    },
+    {
+      "id": "image-models",
+      "title": "Image Models",
+      "category": "gen-ai",
+      "level": "basic",
+      "icon": "🖼️",
+      "summary": "Models that turn text (or an image) into a new image.",
+      "body": "Image models like Nano Banana 2, gpt-image-1, Flux, and Stable Diffusion all take a prompt and produce a picture. They differ on style (some prefer photo-real, some painterly), cost ($0.01 to $0.15+ per gen), and edit-support (some let you pass a source image to modify). Picking the right model is the first AI-engineering decision."
+    },
+    {
+      "id": "video-models",
+      "title": "Video Models",
+      "category": "gen-ai",
+      "level": "basic",
+      "icon": "🎬",
+      "summary": "Models that turn text or an image into a short video clip.",
+      "body": "Veo 3, Kling, Minimax, Sora — they all generate 4-10 second clips from a prompt or a starting image. Video is 10-100× more expensive than image (~$0.50 per clip vs $0.04) and 10× slower. Use it sparingly — start with a still image, animate only the moments that need motion."
+    },
+    {
+      "id": "cost-per-call",
+      "title": "Cost Per Call",
+      "category": "gen-ai",
+      "level": "basic",
+      "icon": "💰",
+      "summary": "Every AI generation costs money. Real engineers count.",
+      "body": "Nano Banana 2 costs ~$0.04 per image. Veo 3 video: ~$0.50. GPT-4o: a fraction of a cent per call. Looks tiny — until 100 students each run 4 generations in class and you're at $16/hour.\n\nThe habit: before you call a model, know what it costs and how often you'll call it. A good engineer can quote the cost of their feature to two decimal places."
+    },
+    {
+      "id": "model-vs-prompt",
+      "title": "Model vs. Prompt",
+      "category": "gen-ai",
+      "level": "basic",
+      "icon": "⚖️",
+      "summary": "Two levers on AI output: which model you pick, and what you say to it.",
+      "body": "Same prompt → different model = wildly different image. Same model → different prompt = wildly different image. Most beginners only tune the prompt. Pros do both: try the cheap model first, only escalate to the expensive one when the cheap one can't do it."
+    },
+    {
+      "id": "image-to-image",
+      "title": "Image-to-Image",
+      "category": "gen-ai",
+      "level": "intermediate",
+      "icon": "🔄",
+      "summary": "Feed an image plus a prompt to get a controlled variation.",
+      "body": "Pure text-to-image is a roll of dice. Image-to-image (`nano-banana-2/edit`) gives the model a starting picture as 'this is the style + character I want, now do X'. Crucial for character consistency across multiple panels, edits like 'same scene but add a hat', or controlled variation runs."
+    },
+    {
+      "id": "prompt-engineering",
+      "title": "Prompt Engineering",
+      "category": "gen-ai",
+      "level": "intermediate",
+      "icon": "🧪",
+      "summary": "The craft of writing prompts that reliably get what you want.",
+      "body": "Prompt engineering is the difference between 'an image of a dog' (random poodle) and 'a golden retriever in a red bandana, eye-level photograph, soft natural daylight, shallow depth of field' (the exact dog you pictured).\n\nKey moves: be specific about composition and lighting, name an art style, describe what to *exclude*, and iterate — small wording tweaks can produce big visual shifts."
+    },
+    {
+      "id": "negative-space-prompting",
+      "title": "Prompting for Negative Space",
+      "category": "gen-ai",
+      "level": "intermediate",
+      "icon": "🌬️",
+      "summary": "Ask the AI to leave empty zones so you can add text or other elements later.",
+      "body": "Trying to draw a comic-book title on top of a fully-detailed cover image looks bad — the text fights the art. Solution: tell the AI up front to *leave empty space* for the title. Phrases like 'leave the top third relatively empty for title text' or 'minimalist background with a clean upper area' work surprisingly well.\n\nCompose first, decorate later. Real designers do this constantly — they sketch the layout grid before any pixel-painting starts."
+    },
+    {
+      "id": "batch-vs-single-call",
+      "title": "Batch vs. Single Call",
+      "category": "gen-ai",
+      "level": "intermediate",
+      "icon": "📦",
+      "summary": "One image of a 4-panel grid is 4× cheaper than 4 separate images — and more consistent.",
+      "body": "Naive way: need a 4-panel comic → 4 separate AI calls → $0.16.\n\nClever way: ask for ONE image that contains a `2×2 grid of 4 panels` → 1 call → $0.04 → 75% cheaper. Bonus: all 4 panels share the same model 'thought', so style and character stay consistent. Crop the grid in Python after.\n\nThis is one of the highest-leverage moves in AI engineering. The same pattern works for batch translations, multi-question LLM prompts, sticker packs — whenever 'multiple outputs at once' makes structural sense."
+    },
+    {
+      "id": "seed-and-consistency",
+      "title": "Seeds & Consistency",
+      "category": "gen-ai",
+      "level": "intermediate",
+      "icon": "🎲",
+      "summary": "A seed pins randomness so the same prompt gives the same image.",
+      "body": "Every AI image is partly random. Two identical prompts can produce two different pictures. A *seed* parameter pins the randomness — same prompt + same seed → same image. Useful for reproducible art, A/B testing prompts, or matching character looks across multiple gens."
+    },
+    {
+      "id": "model-selection",
+      "title": "Model Selection",
+      "category": "gen-ai",
+      "level": "advanced",
+      "icon": "🎚️",
+      "summary": "Picking the right model is half the engineering — cheaper, faster, better-at-X.",
+      "body": "There's no 'best' model — only 'best for this job, at this budget, in this style'. A real AI engineer keeps a mental table: which model is fast + cheap for first drafts, which is slow + premium for finals, which excels at faces, which at typography, which at video. The job is matchmaking, not blind allegiance."
+    },
+    {
+      "id": "fine-tuning-intuition",
+      "title": "Fine-Tuning Intuition",
+      "category": "gen-ai",
+      "level": "advanced",
+      "icon": "🧠",
+      "summary": "Train a base model on your specific style or task to get more controlled outputs.",
+      "body": "Off-the-shelf models know everything in general but nothing about *your* brand, *your* character, *your* domain. Fine-tuning shows them 50-500 examples of what good output looks like for your case, and they bend their generation to match. You don't fine-tune for one-off images — you fine-tune for a repeated pipeline that needs consistency."
+    },
+    {
+      "id": "multi-modal-composition",
+      "title": "Multi-Modal Composition",
+      "category": "gen-ai",
+      "level": "advanced",
+      "icon": "🧩",
+      "summary": "Chain image + text + audio models into one creative pipeline.",
+      "body": "Real AI products aren't 'one model' — they're a *pipeline*. Image → describe with vision model → translate description → re-generate in new style → voice the description. Each model does what it's best at; the orchestration is the IP. This is how every production AI app actually works."
+    },
+    {
+      "id": "ai-engineering",
+      "title": "AI Engineering",
+      "category": "gen-ai",
+      "level": "advanced",
+      "icon": "🛠️",
+      "summary": "The discipline of building reliable, cost-aware products on top of AI models.",
+      "body": "AI engineering is the gap between 'cool demo' and 'shipping product'. It includes: choosing models, designing prompts as code, batching calls, caching outputs, monitoring quality, handling failures, watching costs, and updating prompts when models change. It's the most in-demand specialization in software right now.\n\nEvery time you choose to batch one prompt instead of four, you're doing AI engineering."
+    },
+
+    {
+      "id": "pixel-coords",
+      "title": "Pixel Coordinates",
+      "category": "design",
+      "level": "basic",
+      "icon": "🎯",
+      "summary": "Screens count (0,0) at the top-left, and y grows DOWN — backwards from math class.",
+      "body": "In math class, y goes UP. On a screen, y goes DOWN — `(0, 0)` is the top-left pixel. Get this backwards and you'll spend an afternoon hunting an upside-down image bug.\n\nA 2×2 panel grid on an `w × h` image has these four rectangles:\n\n```\n(0, 0)─────(w/2, 0)─────(w, 0)\n  │  panel1  │  panel2   │\n(0, h/2)─(w/2, h/2)─(w, h/2)\n  │  panel3  │  panel4   │\n(0, h)──(w/2, h)──(w, h)\n```\n\nEvery cropping, drawing, click-handling, collision-detection bug in graphics traces back to forgetting this."
+    },
+    {
+      "id": "layers",
+      "title": "Layers",
+      "category": "design",
+      "level": "basic",
+      "icon": "🥞",
+      "summary": "Stacking visual elements so each can move, hide, or recolor independently.",
+      "body": "Photoshop, Figma, Canva — every design tool works in *layers*. Background sits on bottom; title text sits on top; a sticker sits above that. Each layer can be moved, hidden, or styled without touching the others.\n\nPIL fakes the same idea: you `Draw` onto an image and each call paints directly onto the pixels — but mentally, you still think 'background image + title layer + caption layer + decorations'. Compose the layout in your head first, then render."
+    },
+    {
+      "id": "alignment",
+      "title": "Alignment",
+      "category": "design",
+      "level": "basic",
+      "icon": "📐",
+      "summary": "Things that line up read as intentional. Things that don't read as messy.",
+      "body": "Pick an invisible grid (left edge, center, baseline) and snap every text block + shape to it. Misalignment by even 4px reads as 'amateur' to the eye, even if the viewer can't say why. The fastest single thing a beginner can do to make designs feel pro: enable a grid and align to it."
+    },
+    {
+      "id": "typography",
+      "title": "Typography",
+      "category": "design",
+      "level": "basic",
+      "icon": "🔠",
+      "summary": "Type weight, size, and contrast control hierarchy and mood.",
+      "body": "Two pieces of text on a page = two questions: which is more important (use larger / bolder), and what mood (serif = classic, sans-serif = modern, script = playful).\n\nIn code (PIL's `ImageDraw.text`), the default font is unreadable. Always supply a real font file — Inter, Roboto, anything well-designed — and the result instantly looks 10× better. Most beginner image-text mistakes are 'didn't pick a font'."
+    },
+    {
+      "id": "color-basics",
+      "title": "Colour Basics",
+      "category": "design",
+      "level": "basic",
+      "icon": "🌈",
+      "summary": "Hue + saturation + value. Limit your palette to look intentional.",
+      "body": "Three colors usually read as 'designed'; ten colors read as 'help'. Pick a primary, an accent, and a neutral background — done. RGB and HSL are the two color systems you'll meet most; HSL (Hue/Saturation/Lightness) is friendlier to humans because each axis maps to something perceivable."
+    },
+    {
+      "id": "visual-hierarchy",
+      "title": "Visual Hierarchy",
+      "category": "design",
+      "level": "intermediate",
+      "icon": "🪜",
+      "summary": "Make the most important thing the biggest, brightest, or most isolated.",
+      "body": "The eye lands on the largest object first. Then the brightest. Then the one with the most empty space around it. Hierarchy is how you tell viewers 'look here first, then here, then here' without writing a single arrow on the page."
+    },
+    {
+      "id": "negative-space",
+      "title": "Negative Space",
+      "category": "design",
+      "level": "intermediate",
+      "icon": "⬜",
+      "summary": "Empty space isn't waste — it's a tool that lets the rest of the design breathe.",
+      "body": "Book covers, movie posters, album art — the great ones leave huge empty zones around the focal subject. Empty space is what makes the subject stand out. It's the design equivalent of a pause in music: meaningful silence makes the next note hit harder."
+    },
+    {
+      "id": "composition",
+      "title": "Composition",
+      "category": "design",
+      "level": "intermediate",
+      "icon": "🖼️",
+      "summary": "How elements are arranged within a frame — rule of thirds, focal point, balance.",
+      "body": "Composition is the art of arranging things on a canvas. The rule of thirds (place focal points on 1/3 lines), leading lines (paths that guide the eye), symmetry vs. asymmetry — these are 5000-year-old principles photographers and painters still use.\n\nIn an AI workflow you compose *before* generating: 'leave the top third empty for the title' is a composition decision baked into the prompt."
+    },
+    {
+      "id": "export-formats",
+      "title": "Export Formats",
+      "category": "design",
+      "level": "intermediate",
+      "icon": "📤",
+      "summary": "PNG, JPG, PDF, SVG, MP4 — each has a job. Picking right matters.",
+      "body": "PNG: transparent backgrounds, lossless — great for UI graphics. JPG: smaller file, lossy — great for photos. PDF: print-ready, multi-page, identical-everywhere — great for documents like a comic book. SVG: vector, infinitely scalable — great for icons & logos. MP4: video, compressed — for, well, video.\n\nShipping a comic as a JPG of one panel is amateur. Shipping it as a multi-page PDF is professional. The format IS part of the design."
+    },
+    {
+      "id": "vector-vs-raster",
+      "title": "Vector vs. Raster",
+      "category": "design",
+      "level": "intermediate",
+      "icon": "🧭",
+      "summary": "Raster = pixels (zoom = blur). Vector = math (zoom = stays crisp forever).",
+      "body": "A PNG is *raster* — a grid of pixels. Zoom in 10× and you see jagged squares. A SVG is *vector* — math equations describing shapes. Zoom in 10× and it stays crisp. Icons, logos, and anything that needs to print large should be vector. Photos and AI-generated images are necessarily raster."
+    },
+
+    {
+      "id": "input-vs-output",
+      "title": "Input vs. Output",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🔀",
+      "summary": "Every program is a pipeline: inputs come in, outputs go out. Keep them separate.",
+      "body": "Real software has a clean shape: take data in, transform it, push results out. ClassLab models this with two folders — Assets (inputs you got) vs. Output (things you made). That mental separation matters more than you'd think: confusing inputs and outputs is how data pipelines silently corrupt themselves."
+    },
+    {
+      "id": "refactoring",
+      "title": "Refactoring",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "♻️",
+      "summary": "Changing code's *shape* without changing its *behaviour* — to make it cleaner.",
+      "body": "First you make it work. Then you make it right. Refactoring is step 2: same behaviour, better structure. Extract a function. Rename a confusing variable. Replace a copy-pasted block with a loop. The test that nothing broke: the output is identical to before.\n\nGood engineers refactor constantly — small cleanups every time they touch a file. Bad codebases happen when nobody ever refactors and every 'quick fix' just stacks on top of the last quick fix."
+    },
+    {
+      "id": "debugging-tracebacks",
+      "title": "Reading Tracebacks",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🔍",
+      "summary": "A Python error is a roadmap to the bug, not a wall of red.",
+      "body": "When code crashes, Python prints a *traceback* — the trail of function calls that led to the failure. Read it bottom-up: the last line tells you *what* broke (`KeyError: 'x'`), the lines above tell you *where* (which file, which line, which function). Don't panic. Read the last line first."
+    },
+    {
+      "id": "version-control-intuition",
+      "title": "Version Control (intuition)",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🌳",
+      "summary": "Git keeps a tree of every change so you can always go back.",
+      "body": "Every save in real engineering tools (Git) is a *commit* — a labeled snapshot of the whole project. Make 100 commits and you can rewind to any of them. You can also branch off, try a wild idea, and merge it back if it works. This is why professionals never lose work — and why your portfolio of past projects compounds instead of evaporating."
+    },
+    {
+      "id": "file-naming",
+      "title": "Good File Names",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🏷️",
+      "summary": "Future-you reads filenames in lists. Name like future-you needs to find it.",
+      "body": "`Untitled-3.png` is a mystery. `hero-portrait-v2-flames.png` is searchable. Good filenames: lowercase, hyphens (no spaces), describe the content, include a version or date if it'll have variants. Trivial habit, massive payoff six months later when you're looking for that one file."
+    },
+    {
+      "id": "validators",
+      "title": "Validators & Assertions",
+      "category": "engineering",
+      "level": "intermediate",
+      "icon": "✅",
+      "summary": "Check that data is what you expect — fail loud if it isn't.",
+      "body": "`assert len(panels) == 4, 'Expected 4 panels, got something else'` — a one-line tripwire that loudly fails if a step upstream broke. Validators turn silent bugs into loud ones; loud bugs are 100× easier to find."
+    },
+    {
+      "id": "automation-loop",
+      "title": "The Automation Loop",
+      "category": "engineering",
+      "level": "intermediate",
+      "icon": "♾️",
+      "summary": "Anything you do manually twice → think about automating the third time.",
+      "body": "Manually renaming 4 files? Once is fine. Twice means a script is cheaper. Real engineers feel pain when they repeat. That pain triggers writing a tiny script that does the boring thing forever. Compounded over a career, this is what separates 10× engineers from average ones."
+    },
+    {
+      "id": "shipping-mindset",
+      "title": "Shipping Mindset",
+      "category": "engineering",
+      "level": "intermediate",
+      "icon": "🚢",
+      "summary": "The version you ship beats the perfect version you never finish.",
+      "body": "Every project is a loop: **Idea → Build → Ship → Iterate**. The temptation is to stay in 'Build' forever, polishing. Real shippers force themselves to push *something* — even messy — into the world, because (a) feedback only comes after shipping, and (b) v2 is 10× better when v1 already exists.\n\nThe Comic project you just finished IS a shipped product. The next one will be better *because* this one exists."
+    },
+    {
+      "id": "portfolio-as-receipt",
+      "title": "Portfolio as Receipt",
+      "category": "engineering",
+      "level": "intermediate",
+      "icon": "🧾",
+      "summary": "Every finished project becomes a permanent piece of evidence you can ship something.",
+      "body": "A 'I can code' claim is air. A working comic PDF you made is *receipt*. A portfolio of 5, 10, 50 shipped projects is the most powerful career artifact a young engineer can build — it speaks louder than any resume. Every project on your ClassLab Portfolio adds one more line of proof. They compound."
+    },
+    {
+      "id": "api-thinking",
+      "title": "API Thinking",
+      "category": "engineering",
+      "level": "intermediate",
+      "icon": "🔌",
+      "summary": "Treat every service (or function) as a contract: inputs in, outputs out, hidden internals.",
+      "body": "An API is a doorway. You don't care what's behind it — you care what to send in and what comes out. fal.ai is an API: send a prompt, get an image. Your own functions become APIs: name + arguments + return value = the contract.\n\nGood APIs are stable, predictable, and self-documenting. Modern software is just APIs talking to APIs talking to APIs."
+    }
+  ]
+}

@@ -35,6 +35,7 @@ export function ProjectWorkspacePage() {
   const putAsset = useStore((s) => s.putAsset);
   const putAssets = useStore((s) => s.putAssets);
   const addOutputToProject = useStore((s) => s.addOutputToProject);
+  const unlockConcepts = useStore((s) => s.unlockConcepts);
 
   const [activeTabId, setActiveTabId] = useState<string>("");
   const [consoleEntries, setOutput] = useState<ConsoleEntry[]>([]);
@@ -219,6 +220,7 @@ export function ProjectWorkspacePage() {
         if (validate(activeTaskDef.validator, result.stdout, result.newFiles.map((f) => f.name))) {
           stopTimer(projectId, activeTabId);
           markTaskComplete(projectId, activeTabId);
+          unlockConcepts(activeTaskDef.conceptIds ?? [], projectId, activeTabId);
           setOutput((c) => [
             ...c,
             { kind: "info", text: `✓ Task complete: ${activeTaskDef.title}`, ts: Date.now() },
@@ -228,6 +230,7 @@ export function ProjectWorkspacePage() {
         // No validator → run-success counts
         stopTimer(projectId, activeTabId);
         markTaskComplete(projectId, activeTabId);
+        unlockConcepts(activeTaskDef?.conceptIds ?? [], projectId, activeTabId);
       }
     } catch (e: any) {
       setOutput((c) => [...c, { kind: "stderr", text: e?.message ?? "run failed", ts: Date.now() }]);
@@ -349,6 +352,7 @@ export function ProjectWorkspacePage() {
           onCompleted={() => {
             stopTimer(projectId, quizTask.id);
             markTaskComplete(projectId, quizTask.id);
+            unlockConcepts(quizTask.conceptIds ?? [], projectId, quizTask.id);
           }}
         />
       )}

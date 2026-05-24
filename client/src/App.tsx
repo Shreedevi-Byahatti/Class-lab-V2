@@ -6,6 +6,7 @@ import { LandingPage } from "./pages/LandingPage";
 import { ProjectWorkspacePage } from "./pages/ProjectWorkspacePage";
 import { LibraryPage } from "./pages/LibraryPage";
 import { PortfolioPage } from "./pages/PortfolioPage";
+import { ConceptsPage } from "./pages/ConceptsPage";
 import { getPyodide } from "./lib/pyodide";
 import { useStore } from "./store";
 import { OnboardingModal } from "./components/profile/OnboardingModal";
@@ -35,6 +36,7 @@ export default function App() {
             <Route path="/" element={<LandingPage />} />
             <Route path="/projects/:projectId" element={<ProjectWorkspacePage />} />
             <Route path="/library" element={<LibraryPage />} />
+            <Route path="/concepts" element={<ConceptsPage />} />
             <Route path="/portfolio" element={<PortfolioPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
