@@ -30,6 +30,17 @@ export type ToastEntry =
   | { id: number; kind: "level"; level: number }
   | { id: number; kind: "badge"; badgeId: BadgeId };
 
+/** Optimistic placeholder for an asset that's mid-generation. Renders in
+ *  FilesPanel as a shimmer + filename so the student sees progress. */
+export type PendingGeneration = {
+  id: string;          // local temp id
+  projectId: string;
+  filename: string;
+  kind: "image" | "video" | "audio" | "other";
+  startedAt: number;
+  error?: string;      // non-null = failed; FilesPanel can offer a retry
+};
+
 export type ProjectStateLocal = {
   projectId: string;
   currentTaskId?: string;
@@ -80,6 +91,7 @@ export type StoreState = {
   setStatus(status: Status): void;
   setCustomStatus(text: string): void;
   finishOnboarding(): void;
+  restartOnboarding(): void;
   awardXp(amount: number, reason: string): void;
   unlockBadge(id: BadgeId): void;
   tickStreak(): void;
@@ -88,8 +100,15 @@ export type StoreState = {
   pushToast(t: Omit<ToastEntry, "id">): void;
   dismissToast(id: number): void;
 
+  // in-flight generation placeholders
+  pendingGenerations: PendingGeneration[];
+  startGeneration(p: Omit<PendingGeneration, "id" | "startedAt" | "error">): string;
+  failGeneration(id: string, error: string): void;
+  finishGeneration(id: string): void;
+
   putAsset(asset: LibraryAsset): void;
   putAssets(assets: LibraryAsset[]): void;
+  removeAsset(assetId: string): void;
 
   ensureProject(projectId: string): void;
   setCurrentTask(projectId: string, taskId: string): void;
@@ -147,6 +166,7 @@ export const useStore = create<StoreState>()(
       studentName: "",
       profile: newProfile(),
       toasts: [],
+      pendingGenerations: [],
       assets: {},
       projects: {},
       rightSidebarOpen: true,
@@ -176,6 +196,8 @@ export const useStore = create<StoreState>()(
         set((s) => ({ profile: { ...s.profile, customStatus } })),
       finishOnboarding: () =>
         set((s) => ({ profile: { ...s.profile, onboarded: true } })),
+      restartOnboarding: () =>
+        set((s) => ({ profile: { ...s.profile, onboarded: false } })),
 
       awardXp: (amount, reason) =>
         set((s) => {
@@ -239,6 +261,28 @@ export const useStore = create<StoreState>()(
         set((s) => ({ toasts: [...s.toasts, { ...t, id: toastIdSeq++ } as ToastEntry] })),
       dismissToast: (id) =>
         set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
+
+      // ── Pending generation placeholders ─────────────────────────
+      startGeneration: (p) => {
+        const id = `gen-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+        set((s) => ({
+          pendingGenerations: [
+            ...s.pendingGenerations,
+            { id, startedAt: Date.now(), ...p },
+          ],
+        }));
+        return id;
+      },
+      failGeneration: (id, error) =>
+        set((s) => ({
+          pendingGenerations: s.pendingGenerations.map((g) =>
+            g.id === id ? { ...g, error } : g,
+          ),
+        })),
+      finishGeneration: (id) =>
+        set((s) => ({
+          pendingGenerations: s.pendingGenerations.filter((g) => g.id !== id),
+        })),
       setPyodideReady: (ready) => set({ pyodideReady: ready }),
       toggleSidebar: () => set((s) => ({ rightSidebarOpen: !s.rightSidebarOpen })),
       toggleChatbot: () => set((s) => ({ chatbotOpen: !s.chatbotOpen })),
@@ -260,6 +304,24 @@ export const useStore = create<StoreState>()(
           const next = { ...s.assets };
           for (const a of assets) next[a.id] = a;
           return { assets: next };
+        }),
+
+      removeAsset: (assetId) =>
+        set((s) => {
+          // Drop from the assets cache
+          const nextAssets = { ...s.assets };
+          delete nextAssets[assetId];
+          // Strip from every project's assetIds/outputIds
+          const nextProjects: Record<string, ProjectStateLocal> = {};
+          for (const [pid, p] of Object.entries(s.projects)) {
+            const a = p.assetIds.filter((id) => id !== assetId);
+            const o = p.outputIds.filter((id) => id !== assetId);
+            nextProjects[pid] =
+              a.length !== p.assetIds.length || o.length !== p.outputIds.length
+                ? { ...p, assetIds: a, outputIds: o }
+                : p;
+          }
+          return { assets: nextAssets, projects: nextProjects };
         }),
 
       ensureProject: (projectId) => {
@@ -404,33 +466,37 @@ export const useStore = create<StoreState>()(
         try {
           const { projectState } = await apiGetState(projectId);
           if (!projectState?.state) return;
-          // Merge server state in — but local wins for anything that has
-          // already been edited (so we don't lose unsaved local progress).
+          // Merge server state in. Per-field rules:
+          //   assetIds + outputIds + completedTaskIds → UNION (preserve everything)
+          //   codeBuffers + taskTimings              → key-merge, local wins
+          //   currentTaskId                          → server (last-write)
+          //   totalElapsedMs / totalCostCents        → max
+          //   startedAt                              → earliest
+          //   completedAt                            → set if either is set
           set((s) => {
             const local = s.projects[projectId];
-            const serverState = projectState.state as Partial<ProjectStateLocal>;
-            // If local has more completed tasks OR a more recent timing
-            // entry, treat local as fresher and keep it.
-            const localTaskCount = local?.completedTaskIds.length ?? 0;
-            const serverTaskCount = serverState.completedTaskIds?.length ?? 0;
-            const localHasMoreWork = localTaskCount > serverTaskCount;
-            const merged: ProjectStateLocal = localHasMoreWork
-              ? { ...local }
-              : {
-                  ...newProject(projectId),
-                  ...serverState,
-                  // Merge codeBuffers: keep any local edit if present
-                  codeBuffers: {
-                    ...(serverState.codeBuffers ?? {}),
-                    ...(local?.codeBuffers ?? {}),
-                  },
-                  projectId,
-                  totalCostCents: projectState.total_cost_cents,
-                  startedAt: new Date(projectState.started_at).getTime(),
-                  completedAt: projectState.completed_at
-                    ? new Date(projectState.completed_at).getTime()
-                    : null,
-                };
+            const serverState = (projectState.state as Partial<ProjectStateLocal>) ?? {};
+            const union = <T,>(a: T[] = [], b: T[] = []): T[] =>
+              Array.from(new Set([...a, ...b]));
+            const localStartedAt = local?.startedAt ?? Date.now();
+            const serverStartedAt = new Date(projectState.started_at).getTime();
+            const serverCompletedAt = projectState.completed_at
+              ? new Date(projectState.completed_at).getTime()
+              : null;
+            const merged: ProjectStateLocal = {
+              projectId,
+              currentTaskId: serverState.currentTaskId ?? local?.currentTaskId,
+              completedTaskIds: union(local?.completedTaskIds, serverState.completedTaskIds),
+              assetIds:        union(local?.assetIds,        serverState.assetIds),
+              outputIds:       union(local?.outputIds,       serverState.outputIds),
+              codeBuffers: { ...(serverState.codeBuffers ?? {}), ...(local?.codeBuffers ?? {}) },
+              taskTimings: { ...(serverState.taskTimings ?? {}), ...(local?.taskTimings ?? {}) },
+              designCanvases: { ...(serverState.designCanvases ?? {}), ...(local?.designCanvases ?? {}) },
+              totalElapsedMs: Math.max(local?.totalElapsedMs ?? 0, serverState.totalElapsedMs ?? 0),
+              totalCostCents: Math.max(local?.totalCostCents ?? 0, projectState.total_cost_cents ?? 0),
+              startedAt: Math.min(localStartedAt, serverStartedAt),
+              completedAt: serverCompletedAt ?? local?.completedAt ?? null,
+            };
             return { projects: { ...s.projects, [projectId]: merged } };
           });
         } catch (e) {

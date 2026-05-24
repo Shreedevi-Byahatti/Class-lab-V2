@@ -69,6 +69,41 @@
       }
     },
     {
+      "id": "quiz-cost",
+      "title": "Quick check: AI cost intuition",
+      "whatYoullLearn": "When to batch one big AI call vs. many small ones",
+      "instructions": "Two-question gut-check on what you just learned about cost-conscious AI engineering. Pick the answer that feels right — instant feedback either way.",
+      "estimatedMinutes": 2,
+      "cta": {
+        "action": "quiz",
+        "label": "Start the quiz",
+        "hint": "2 quick MCQs — +20 XP if you finish"
+      },
+      "quiz": {
+        "title": "AI cost intuition",
+        "bonusXp": 20,
+        "questions": [
+          {
+            "q": "Nano Banana costs $0.04 per image. Naive 4-panel comic = 4 separate gens. Same comic as ONE 2x2 grid image you crop in code = how much cheaper?",
+            "options": ["No difference", "About 25% cheaper", "About 75% cheaper", "About 90% cheaper"],
+            "correctIndex": 2,
+            "explain": "4 × $0.04 = $0.16 the naive way. One image = $0.04. You save $0.12 — that's 75% off. Same idea every time you can batch work into one API call."
+          },
+          {
+            "q": "Why does the single-image-grid trick ALSO give more visually consistent panels (not just cheaper)?",
+            "options": [
+              "It doesn't — they look identical to 4 separate gens",
+              "All 4 panels share the same model 'thought' so style + character stay consistent",
+              "PIL automatically colour-matches the panels after cropping",
+              "fal.ai applies a consistency filter on grid prompts"
+            ],
+            "correctIndex": 1,
+            "explain": "Each generation is a fresh roll of the dice — different seed, different mood. One image = one roll → all 4 panels share the same art direction, lighting, and character look."
+          }
+        ]
+      }
+    },
+    {
       "id": "generate-cover",
       "title": "Generate a cover base",
       "whatYoullLearn": "Compositional prompting — leaving empty space for text",
@@ -138,6 +173,41 @@
         "body": "In math class, **y goes up**. On a screen, **y goes down** — `(0,0)` is the top-left pixel. Get this backwards and you'll spend an afternoon hunting an off-by-half-image bug.\n\n`img.crop((left, top, right, bottom))` returns a new image containing only the rectangle from `(left, top)` *inclusive* to `(right, bottom)` *exclusive*. So a 2x2 grid:\n\n```\n(0, 0)─────(w/2, 0)─────(w, 0)\n  │  panel1  │  panel2   │\n  │          │           │\n(0, h/2)─(w/2, h/2)─(w, h/2)\n  │  panel3  │  panel4   │\n  │          │           │\n(0, h)──(w/2, h)──────(w, h)\n```\n\nFour `crop((l,t,r,b))` calls give you the four panels. Bonus move: use a loop over a list of `(l,t,r,b)` tuples — that's the difference between **typing code** and **writing code**.",
         "references": [
           { "label": "Screen coordinate systems", "url": "https://en.wikipedia.org/wiki/Computer_graphics#Coordinate_systems" }
+        ]
+      }
+    },
+    {
+      "id": "quiz-coords",
+      "title": "Quick check: pixel coordinates",
+      "whatYoullLearn": "How screen coordinates work + how crop math falls out",
+      "instructions": "Two-question gut-check on the coordinate system you just used in slice.py. No tricks — just making sure the (left, top, right, bottom) intuition stuck.",
+      "estimatedMinutes": 2,
+      "cta": {
+        "action": "quiz",
+        "label": "Start the quiz",
+        "hint": "2 quick MCQs — +20 XP if you finish"
+      },
+      "quiz": {
+        "title": "Pixel coordinates",
+        "bonusXp": 20,
+        "questions": [
+          {
+            "q": "Where is pixel (0, 0) on a screen image?",
+            "options": ["Bottom-left", "Bottom-right", "Top-left", "Centre"],
+            "correctIndex": 2,
+            "explain": "Screen coords flip math-class convention: (0, 0) is the TOP-left, and y grows DOWN. Get this backwards and your crops end up upside-down or empty."
+          },
+          {
+            "q": "Your strip is 800×600. You want the BOTTOM-RIGHT panel of a 2x2 grid. What (left, top, right, bottom) goes into crop?",
+            "options": [
+              "(0, 0, 400, 300)",
+              "(400, 0, 800, 300)",
+              "(0, 300, 400, 600)",
+              "(400, 300, 800, 600)"
+            ],
+            "correctIndex": 3,
+            "explain": "Bottom-right starts at half-width + half-height and ends at the full width + height: (400, 300, 800, 600). Top-left is (0, 0, 400, 300); top-right (400, 0, 800, 300); bottom-left (0, 300, 400, 600)."
+          }
         ]
       }
     },

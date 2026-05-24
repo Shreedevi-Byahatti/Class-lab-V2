@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/store";
-import { apiDeleteAsset, LibraryAsset } from "@/lib/api";
+import { apiDeleteAsset, apiRenameAsset, LibraryAsset } from "@/lib/api";
 import { Lightbox } from "@/components/shared/Lightbox";
 import { UploadModal } from "@/components/tools/UploadModal";
 
@@ -9,6 +9,7 @@ export function FilesPanel({ projectId }: { projectId: string }) {
   const assets = useStore((s) => s.assets);
   const pendingGenerations = useStore((s) => s.pendingGenerations);
   const removeAsset = useStore((s) => s.removeAsset);
+  const putAsset = useStore((s) => s.putAsset);
 
   const [preview, setPreview] = useState<LibraryAsset | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
@@ -27,6 +28,17 @@ export function FilesPanel({ projectId }: { projectId: string }) {
       setPreview(null);
     } catch (e: any) {
       alert(`Delete failed: ${e?.message ?? "unknown"}`);
+    }
+  }
+
+  async function handleRename(asset: LibraryAsset, newName: string) {
+    const trimmed = newName.trim();
+    if (!trimmed || trimmed === asset.filename) return;
+    try {
+      const r = await apiRenameAsset(asset.id, trimmed);
+      putAsset(r.asset);
+    } catch (e: any) {
+      alert(`Rename failed: ${e?.message ?? "unknown"}`);
     }
   }
 
@@ -75,12 +87,12 @@ export function FilesPanel({ projectId }: { projectId: string }) {
           >
             {pendingForProject.map((g) => <PendingRow key={g.id} pending={g} />)}
             {inputs.map((a) => (
-              <FileRow key={a.id} asset={a} onOpen={setPreview} onDelete={handleDelete} />
+              <FileRow key={a.id} asset={a} onOpen={setPreview} onDelete={handleDelete} onRename={handleRename} />
             ))}
           </Section>
           <Section title="Output" count={outputs.length} hint="Run code to create files">
             {outputs.map((a) => (
-              <FileRow key={a.id} asset={a} onOpen={setPreview} onDelete={handleDelete} />
+              <FileRow key={a.id} asset={a} onOpen={setPreview} onDelete={handleDelete} onRename={handleRename} />
             ))}
           </Section>
         </div>
@@ -214,11 +226,61 @@ function FileRow({
   asset,
   onOpen,
   onDelete,
+  onRename,
 }: {
   asset: LibraryAsset;
   onOpen: (a: LibraryAsset) => void;
   onDelete: (a: LibraryAsset) => void;
+  onRename: (a: LibraryAsset, newName: string) => void;
 }) {
+  const [renaming, setRenaming] = useState(false);
+  const [draft, setDraft] = useState(asset.filename);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (renaming && inputRef.current) {
+      inputRef.current.focus();
+      // Select just the name (without extension) for fast retyping
+      const dot = asset.filename.lastIndexOf(".");
+      const end = dot > 0 ? dot : asset.filename.length;
+      inputRef.current.setSelectionRange(0, end);
+    }
+  }, [renaming, asset.filename]);
+
+  function commit() {
+    onRename(asset, draft);
+    setRenaming(false);
+  }
+  function cancel() {
+    setDraft(asset.filename);
+    setRenaming(false);
+  }
+
+  if (renaming) {
+    return (
+      <div
+        className="w-full px-2 py-1 rounded flex items-center gap-2"
+        style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-text)" }}
+      >
+        <span className="w-4 h-4 shrink-0 flex items-center justify-center" style={{ color: "var(--ctp-mauve)" }}>
+          <IconFor kind={asset.kind} />
+        </span>
+        <input
+          ref={inputRef}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") commit();
+            if (e.key === "Escape") cancel();
+          }}
+          onBlur={commit}
+          className="flex-1 min-w-0 bg-transparent outline-none text-[13px] font-medium border-b"
+          style={{ color: "var(--ctp-text)", borderColor: "var(--ctp-mauve)" }}
+        />
+      </div>
+    );
+  }
+
   return (
     <div
       className="group relative w-full text-left px-2 py-1 rounded flex items-center gap-2 transition-colors"
@@ -234,13 +296,28 @@ function FileRow({
     >
       <button
         onClick={() => onOpen(asset)}
+        onDoubleClick={(e) => { e.stopPropagation(); setRenaming(true); }}
         className="flex-1 flex items-center gap-2 min-w-0 text-left"
-        title={asset.filename}
+        title={`${asset.filename} (double-click to rename)`}
       >
         <span className="w-4 h-4 shrink-0 flex items-center justify-center" style={{ color: "var(--ctp-overlay1)" }}>
           <IconFor kind={asset.kind} />
         </span>
         <span className="truncate text-[13px] font-medium">{asset.filename}</span>
+      </button>
+      <button
+        onClick={(e) => { e.stopPropagation(); setRenaming(true); }}
+        className="opacity-0 group-hover:opacity-100 transition-opacity w-5 h-5 rounded flex items-center justify-center shrink-0"
+        style={{ color: "var(--ctp-subtext0)" }}
+        title="Rename"
+        aria-label={`Rename ${asset.filename}`}
+        onMouseEnter={(e) => { e.currentTarget.style.background = "var(--ctp-surface1)"; e.currentTarget.style.color = "var(--ctp-mauve)"; }}
+        onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "var(--ctp-subtext0)"; }}
+      >
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4z" />
+        </svg>
       </button>
       <button
         onClick={(e) => { e.stopPropagation(); onDelete(asset); }}

@@ -4,9 +4,10 @@ import { useStore } from "@/store";
 import { FilesPanel } from "@/components/workspace/FilesPanel";
 import { EditorTabs, EditorTab } from "@/components/workspace/EditorTabs";
 import { ConsolePanel, ConsoleEntry } from "@/components/workspace/ConsolePanel";
-import { LessonSidebar, LessonProject } from "@/components/workspace/LessonSidebar";
+import { LessonSidebar, LessonProject, LessonTask } from "@/components/workspace/LessonSidebar";
 import { FAB } from "@/components/workspace/FAB";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
+import { QuizModal } from "@/components/workspace/QuizModal";
 import { ResizeHandle } from "@/components/shared/ResizeHandle";
 import { GenerateImageModal } from "@/components/tools/GenerateImageModal";
 import { GenerateVideoModal } from "@/components/tools/GenerateVideoModal";
@@ -238,8 +239,9 @@ export function ProjectWorkspacePage() {
   // Quick-action modal state — shared between the FAB and the per-step CTA
   // buttons rendered by LessonSidebar.
   const [fabOpen, setFabOpen] = useState<"image" | "video" | "code" | "upload" | null>(null);
+  const [quizTask, setQuizTask] = useState<LessonTask | null>(null);
 
-  function handleTaskCta(action: string, task: { id: string }) {
+  function handleTaskCta(action: string, task: LessonTask) {
     switch (action) {
       case "image":  setFabOpen("image"); return;
       case "video":  setFabOpen("video"); return;
@@ -248,6 +250,9 @@ export function ProjectWorkspacePage() {
       case "design":
       case "whiteboard":
         // V2 — open coming-soon modal
+        return;
+      case "quiz":
+        if (task.quiz) setQuizTask(task);
         return;
       case "open-editor":
         // Focus the code tab whose id matches the task id (if any)
@@ -335,6 +340,17 @@ export function ProjectWorkspacePage() {
 
       {introOpen && (
         <ProjectIntroOverlay project={lesson} onClose={() => setIntroOpen(false)} />
+      )}
+
+      {quizTask?.quiz && (
+        <QuizModal
+          quiz={quizTask.quiz}
+          onClose={() => setQuizTask(null)}
+          onCompleted={() => {
+            stopTimer(projectId, quizTask.id);
+            markTaskComplete(projectId, quizTask.id);
+          }}
+        />
       )}
     </div>
   );

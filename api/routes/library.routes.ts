@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { z } from "zod";
 import { requireAuth } from "../utils/auth.js";
 import supabase from "../utils/supabase.js";
 
@@ -21,8 +22,48 @@ router.get("/", requireAuth, async (req, res) => {
   res.json({ assets: data });
 });
 
-// DELETE /api/library/:id — remove an asset (does NOT delete the storage object yet; v2)
+// PATCH /api/library/:id — rename an asset (metadata only; storage_path stays)
+const PatchBody = z.object({ filename: z.string().min(1).max(120) });
+router.patch("/:id", requireAuth, async (req, res) => {
+  try {
+    const body = PatchBody.parse(req.body);
+    const { data, error } = await supabase
+      .from("library_assets")
+      .update({ filename: body.filename.trim() })
+      .eq("user_id", req.userId!)
+      .eq("id", req.params.id)
+      .select()
+      .single();
+    if (error) return res.status(500).json({ error: error.message });
+    if (!data) return res.status(404).json({ error: "asset not found" });
+    res.json({ asset: data });
+  } catch (e: any) {
+    res.status(400).json({ error: e?.message ?? "failed" });
+  }
+});
+
+// DELETE /api/library/:id — remove an asset row AND its underlying storage object
 router.delete("/:id", requireAuth, async (req, res) => {
+  // Look up the row first so we know the storage path
+  const { data: row, error: getErr } = await supabase
+    .from("library_assets")
+    .select("storage_path")
+    .eq("user_id", req.userId!)
+    .eq("id", req.params.id)
+    .maybeSingle();
+  if (getErr) return res.status(500).json({ error: getErr.message });
+  if (!row) return res.status(404).json({ error: "asset not found" });
+
+  // Delete the storage object (best-effort — don't block on storage errors)
+  if (row.storage_path) {
+    try {
+      await supabase.storage.from("class-lab").remove([row.storage_path]);
+    } catch (e) {
+      // log but continue — orphan storage is recoverable, orphan row is not
+      console.warn("[library] storage delete failed:", e);
+    }
+  }
+
   const { error } = await supabase
     .from("library_assets")
     .delete()

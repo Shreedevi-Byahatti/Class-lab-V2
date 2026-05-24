@@ -207,3 +207,11 @@ export function apiListLibrary(filters: { kind?: string; source?: string; projec
   const qs = q.toString();
   return request<{ assets: LibraryAsset[] }>("GET", `/api/library${qs ? `?${qs}` : ""}`);
 }
+
+export function apiDeleteAsset(assetId: string) {
+  return request<{ ok: true }>("DELETE", `/api/library/${assetId}`);
+}
+
+export function apiRenameAsset(assetId: string, filename: string) {
+  return request<{ asset: LibraryAsset }>("PATCH", `/api/library/${assetId}`, { filename });
+}

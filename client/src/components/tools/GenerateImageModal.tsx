@@ -21,7 +21,11 @@ export function GenerateImageModal({
   const [prompt, setPrompt] = useState("");
   const [style, setStyle] = useState<typeof STYLES[number]>("comic-book");
   const [model, setModel] = useState(MODELS[0].id);
-  const [filename, setFilename] = useState("image.png");
+  // Dynamic filename — unique per modal open so generations don't overwrite
+  // each other. Auto-updates from shortDesc as the student types (until they
+  // edit the filename themselves).
+  const [filename, setFilename] = useState(() => `image-${shortStamp()}.png`);
+  const [filenameTouched, setFilenameTouched] = useState(false);
   const [aspect, setAspect] = useState("1:1");
   const [sourceUrls, setSourceUrls] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -33,6 +37,9 @@ export function GenerateImageModal({
   const putAsset = useStore((s) => s.putAsset);
   const addAssetToProject = useStore((s) => s.addAssetToProject);
   const bumpCost = useStore((s) => s.bumpCost);
+  const startGeneration = useStore((s) => s.startGeneration);
+  const failGeneration = useStore((s) => s.failGeneration);
+  const finishGeneration = useStore((s) => s.finishGeneration);
 
   // Existing project images you can use as a source for image→image gen
   const projectImages = (project?.assetIds ?? [])
@@ -70,6 +77,11 @@ export function GenerateImageModal({
     }
     setBusy(true);
     setErr(null);
+    // Optimistic placeholder so the Assets folder shows a shimmer right away.
+    const tempId = startGeneration({ projectId, filename, kind: "image" });
+    // Close the modal immediately — the placeholder + final asset both
+    // surface in the left Assets folder so the student watches it happen.
+    onClose();
     try {
       const r = await apiGenerateImage({
         prompt: prompt.trim(),
@@ -82,9 +94,12 @@ export function GenerateImageModal({
       putAsset(r.asset);
       addAssetToProject(projectId, r.asset.id);
       bumpCost(projectId, r.costCents);
-      onClose();
+      finishGeneration(tempId);
     } catch (e: any) {
-      setErr(e?.message ?? "Generation failed");
+      failGeneration(tempId, e?.message ?? "Generation failed");
+      // After a few seconds, also remove the failed placeholder so it
+      // doesn't sit forever — student can retry from the modal.
+      setTimeout(() => finishGeneration(tempId), 6000);
     } finally {
       setBusy(false);
     }
@@ -123,7 +138,14 @@ export function GenerateImageModal({
           <div className="flex items-center gap-2 px-3 py-2 rounded" style={{ backgroundColor: "var(--ctp-crust)" }}>
             <input
               value={shortDesc}
-              onChange={(e) => setShortDesc(e.target.value)}
+              onChange={(e) => {
+                const v = e.target.value;
+                setShortDesc(v);
+                if (!filenameTouched) {
+                  const slug = slugifyForFile(v);
+                  setFilename(slug ? `${slug}.png` : `image-${shortStamp()}.png`);
+                }
+              }}
               placeholder={sourceUrls.length > 0 ? "e.g. turn me into a superhero in space" : "e.g. a superhero version of me in space"}
               className="flex-1 bg-transparent outline-none text-[14px]"
               style={{ color: "var(--ctp-text)" }}
@@ -182,7 +204,11 @@ export function GenerateImageModal({
             </select>
           </Field>
           <Field label="Filename">
-            <input className="input" value={filename} onChange={(e) => setFilename(e.target.value)} />
+            <input
+              className="input"
+              value={filename}
+              onChange={(e) => { setFilename(e.target.value); setFilenameTouched(true); }}
+            />
           </Field>
           <Field label="Aspect">
             <select className="input" value={aspect} onChange={(e) => setAspect(e.target.value)}>
@@ -537,6 +563,24 @@ function WebcamPane({
       </div>
     </div>
   );
+}
+
+/** HHMMSS-style short timestamp so unique filenames don't bloat the URL. */
+function shortStamp(): string {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+}
+
+/** Lowercase, alphanum-or-dash, max ~32 chars — safe to use as a filename. */
+function slugifyForFile(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")    // strip accents
+    .replace(/[^a-z0-9]+/g, "-")        // anything else → dashes
+    .replace(/^-+|-+$/g, "")             // trim leading/trailing dashes
+    .slice(0, 32);
 }
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {

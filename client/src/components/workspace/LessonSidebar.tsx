@@ -15,6 +15,7 @@ export type LessonTaskCta = {
     | "whiteboard"
     | "open-editor"   // focus an existing code tab (id = the tab id)
     | "next"          // just advance to the next task
+    | "quiz"          // open the QuizModal with task.quiz
     | "external";     // open an external link
   /** Button label shown to the student */
   label: string;
@@ -22,6 +23,22 @@ export type LessonTaskCta = {
   hint?: string;
   /** For action="external" */
   url?: string;
+};
+
+export type LessonTaskQuiz = {
+  /** Headline shown in the quiz modal */
+  title?: string;
+  /** Ordered list of MCQs — student must answer them all to clear the quiz */
+  questions: {
+    q: string;
+    options: string[];
+    /** 0-based index into options */
+    correctIndex: number;
+    /** Shown after the student answers — works for both right and wrong */
+    explain: string;
+  }[];
+  /** XP bonus when completed; defaults to 15 */
+  bonusXp?: number;
 };
 
 export type LessonTaskTheory = {
@@ -47,6 +64,8 @@ export type LessonTask = {
   cta?: LessonTaskCta;
   /** Optional theory popover — "📚 Learn the concept" button */
   theory?: LessonTaskTheory;
+  /** Optional MCQ quiz — paired with a CTA action: "quiz" to open it */
+  quiz?: LessonTaskQuiz;
 };
 
 export type LessonOutcomes = {

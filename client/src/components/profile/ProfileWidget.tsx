@@ -184,11 +184,24 @@ export function ProfileWidget() {
             </div>
           </div>
 
-          {/* Sign out */}
+          {/* Account actions */}
           <div
-            className="px-2 py-2"
+            className="px-2 py-2 space-y-0.5"
             style={{ borderTop: "1px solid var(--ctp-surface0)", backgroundColor: "var(--ctp-mantle)" }}
           >
+            <button
+              onClick={() => {
+                useStore.getState().restartOnboarding();
+                setOpen(false);
+              }}
+              className="w-full text-left px-3 py-2 rounded text-[13px] font-medium transition-colors flex items-center gap-2"
+              style={{ color: "var(--ctp-subtext1)" }}
+              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; e.currentTarget.style.color = "var(--ctp-text)"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent"; e.currentTarget.style.color = "var(--ctp-subtext1)"; }}
+            >
+              <span className="text-base">🎬</span>
+              Start onboarding
+            </button>
             <button
               onClick={() => supabase.auth.signOut()}
               className="w-full text-left px-3 py-2 rounded text-[13px] font-medium transition-colors"
