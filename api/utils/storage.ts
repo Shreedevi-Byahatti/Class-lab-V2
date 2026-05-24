@@ -47,7 +47,7 @@ export async function downloadFromStorage(storagePath: string): Promise<Buffer> 
 export function buildStoragePath(args: {
   userId: string;
   projectId: string;
-  folder: "assets" | "output" | "design";
+  folder: "assets" | "output" | "design" | "snapshots";
   filename: string;
 }): string {
   const safeFilename = args.filename.replace(/[^a-zA-Z0-9._-]/g, "_");

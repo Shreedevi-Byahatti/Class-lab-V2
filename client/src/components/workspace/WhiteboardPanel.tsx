@@ -91,11 +91,16 @@ export function WhiteboardPanel({
     ctx.fillRect(0, 0, r.width, r.height);
   }
 
-  function snap() {
+  async function snap() {
     const c = canvasRef.current!;
     const dataUrl = c.toDataURL("image/png");
-    addSnapshot(projectId, dataUrl, currentTaskId);
-    setFlash(currentTaskId ? "📸 Saved to Notes" : "📸 Saved");
+    setFlash("📸 Saving…");
+    try {
+      await addSnapshot(projectId, dataUrl, currentTaskId);
+      setFlash(currentTaskId ? "📸 Saved to Notes" : "📸 Saved");
+    } catch {
+      setFlash("📸 Save failed");
+    }
     setTimeout(() => setFlash(null), 1800);
   }
 

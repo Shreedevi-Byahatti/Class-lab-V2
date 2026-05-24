@@ -1,7 +1,7 @@
 // Zustand store mirroring Supabase rows + in-memory dataUrls cache.
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { apiGetState, apiSaveState, LibraryAsset } from "./lib/api";
+import { apiGetState, apiSaveState, apiUploadSnapshot, LibraryAsset } from "./lib/api";
 import {
   AvatarId,
   BadgeId,
@@ -84,8 +84,11 @@ export type ProjectStateLocal = {
   notesPerTask: Record<string, string>;
   /** Persistent chat history with the project's AI buddy. */
   chatMessages: ChatMessage[];
-  /** Whiteboard snapshots (data URLs) collected via "Snap" in the Whiteboard tab. */
-  whiteboardSnapshots: { dataUrl: string; ts: number; taskId?: string }[];
+  /** Whiteboard snapshots collected via "Snap" in the LabBoard tab. Each
+   *  snapshot lives as a PNG in Supabase Storage under
+   *  `users/{userId}/projects/{projectId}/snapshots/`; only its public URL
+   *  rides in the project state so the JSON stays tiny. */
+  whiteboardSnapshots: { url: string; ts: number; taskId?: string }[];
   /** Tasks we've already credited XP for. Separate from completedTaskIds so
    *  toggling done → not-done → done doesn't double-award. Once granted,
    *  never revoked (the kid did the work; toggling the visual state is a
@@ -151,6 +154,10 @@ export type StoreState = {
   /** Records that this task unlocked the given concepts. Concepts already
    *  unlocked are just appended-to (no re-NEW). Safe to call with []. */
   unlockConcepts(conceptIds: string[], projectId: string, taskId: string): void;
+  /** Introduces a concept via free-form exploration in the Concepts tab. No
+   *  XP, no mastery bump — just flips the sticker from locked to introduced
+   *  and marks it seen. No-op if already known. */
+  introduceConceptByExploration(conceptId: string): void;
   /** Acknowledges every concept currently in the NEW state (clears the badge). */
   markConceptsSeen(): void;
 
@@ -196,9 +203,11 @@ export type StoreState = {
   appendChat(projectId: string, msg: ChatMessage): void;
   /** Clear the chat history for this project (e.g. "Start over" button). */
   clearChat(projectId: string): void;
-  /** Save a whiteboard snapshot, optionally attached to a task. Returns the
-   *  data URL so the caller can paste it into notes. */
-  addWhiteboardSnapshot(projectId: string, dataUrl: string, taskId?: string): void;
+  /** Upload a whiteboard snapshot PNG to Storage and attach its public URL
+   *  to the project state (optionally tied to a task). Async because the
+   *  Storage round-trip blocks the local state write — the snapshot only
+   *  appears in the UI once the URL is back. Errors push a toast and no-op. */
+  addWhiteboardSnapshot(projectId: string, dataUrl: string, taskId?: string): Promise<void>;
   addAssetToProject(projectId: string, assetId: string): void;
   addOutputToProject(projectId: string, assetId: string): void;
   bumpCost(projectId: string, cents: number): void;
@@ -362,6 +371,27 @@ export const useStore = create<StoreState>()(
           }
           if (!changed) return s;
           return { profile: { ...s.profile, concepts } };
+        }),
+
+      introduceConceptByExploration: (conceptId) =>
+        set((s) => {
+          if (s.profile.concepts?.[conceptId]) return s; // already known — no-op
+          const now = Date.now();
+          return {
+            profile: {
+              ...s.profile,
+              concepts: {
+                ...s.profile.concepts,
+                [conceptId]: {
+                  firstUnlockedAt: now,
+                  // Already viewed (they opened it) — skip the NEW pulse.
+                  seenAt: now,
+                  projectIds: [],
+                  taskIds: [],
+                },
+              },
+            },
+          };
         }),
 
       markConceptsSeen: () =>
@@ -648,10 +678,25 @@ export const useStore = create<StoreState>()(
 
       consumeChatPrefill: () => set({ chatPrefill: null }),
 
-      addWhiteboardSnapshot: (projectId, dataUrl, taskId) =>
+      addWhiteboardSnapshot: async (projectId, dataUrl, taskId) => {
+        const ts = Date.now();
+        const filename = `snap-${ts}.png`;
+        const dataBase64 = dataUrl.replace(/^data:image\/png;base64,/, "");
+        let url: string;
+        try {
+          const r = await apiUploadSnapshot({ projectId, filename, dataBase64 });
+          url = r.url;
+        } catch (e: any) {
+          // Caller surfaces the user-visible failure (e.g. WhiteboardPanel
+          // flips its "📸 Saving…" status to "📸 Save failed"). We just
+          // log + bail; the snapshot is dropped so localStorage doesn't
+          // hold orphaned dataUrls.
+          console.error("[store] addWhiteboardSnapshot failed:", e);
+          throw e;
+        }
         set((s) => {
           const p = s.projects[projectId] ?? newProject(projectId);
-          const snap = { dataUrl, ts: Date.now(), taskId };
+          const snap = { url, ts, taskId };
           return {
             projects: {
               ...s.projects,
@@ -665,13 +710,14 @@ export const useStore = create<StoreState>()(
                       ...(p.notesPerTask ?? {}),
                       [taskId]:
                         ((p.notesPerTask ?? {})[taskId] ?? "") +
-                        `\n\n![whiteboard ${new Date(snap.ts).toLocaleTimeString()}](${dataUrl})\n`,
+                        `\n\n![whiteboard ${new Date(snap.ts).toLocaleTimeString()}](${url})\n`,
                     }
                   : p.notesPerTask,
               },
             },
           };
-        }),
+        });
+      },
 
       addAssetToProject: (projectId, assetId) =>
         set((s) => {
@@ -819,9 +865,20 @@ export const useStore = create<StoreState>()(
       saveProject: async (projectId) => {
         const p = get().projects[projectId];
         if (!p) return;
+        // Keep the server payload small — caps + defensive strips to stay
+        // well under Vercel's ~4.5 MB function body limit even after 100s
+        // of projects accumulate. Snapshots are now URLs (tiny). Chat is
+        // capped at the last 30 turns (old turns stay in localStorage).
+        // designCanvases is reserved but unused; will be Storage-backed
+        // when the Design tool ships.
+        const serverSafe = {
+          ...p,
+          chatMessages: (p.chatMessages ?? []).slice(-30),
+          designCanvases: {},
+        };
         try {
           await apiSaveState(projectId, {
-            state: p as unknown as Record<string, unknown>,
+            state: serverSafe as unknown as Record<string, unknown>,
             totalCostCents: p.totalCostCents,
             completed: p.completedAt !== null,
           });
@@ -866,7 +923,14 @@ export const useStore = create<StoreState>()(
                 ...p,
                 notesPerTask: p?.notesPerTask ?? {},
                 chatMessages: p?.chatMessages ?? [],
-                whiteboardSnapshots: p?.whiteboardSnapshots ?? [],
+                // Snapshots migrated to URL-only refs (the dataUrl variant
+                // never synced to BE — 413 — so dropping legacy entries here
+                // costs nothing the server ever knew about). Keep entries
+                // that already have a `url`; drop the rest.
+                whiteboardSnapshots: (p?.whiteboardSnapshots ?? []).filter(
+                  (s: any): s is { url: string; ts: number; taskId?: string } =>
+                    typeof s?.url === "string" && s.url.length > 0,
+                ),
                 // Backfill: assume every already-completed task was paid out
                 // for. Otherwise toggling-off-then-on on an existing user's
                 // older project would award a fresh batch of XP unfairly.

@@ -254,4 +254,33 @@ router.post("/output", requireAuth, async (req, res) => {
   }
 });
 
+// ──────────────────────────────────────────────────────────────────────────────
+// POST /api/tools/snapshot — upload a whiteboard / LabBoard PNG snapshot.
+// Unlike /upload, snapshots are NOT registered in library_assets — they're
+// scratchpad artifacts that live alongside the project state and shouldn't
+// pollute the cross-project Library. We just store the file and return the
+// public URL so the client can persist it as a reference.
+// ──────────────────────────────────────────────────────────────────────────────
+const SnapshotBody = z.object({
+  projectId: z.string(),
+  filename: z.string(),
+  dataBase64: z.string(),
+});
+router.post("/snapshot", requireAuth, async (req, res) => {
+  try {
+    const body = SnapshotBody.parse(req.body);
+    const buffer = Buffer.from(body.dataBase64, "base64");
+    const storagePath = buildStoragePath({
+      userId: req.userId!,
+      projectId: body.projectId,
+      folder: "snapshots",
+      filename: body.filename,
+    });
+    const stored = await uploadToStorage(storagePath, buffer, "image/png");
+    res.json({ url: stored.publicUrl, storagePath: stored.storagePath });
+  } catch (e: any) {
+    res.status(400).json({ error: e?.message ?? "failed" });
+  }
+});
+
 export default router;

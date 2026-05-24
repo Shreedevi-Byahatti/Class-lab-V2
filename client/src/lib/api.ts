@@ -122,6 +122,18 @@ export function apiSaveOutput(args: {
   return request<{ asset: LibraryAsset }>("POST", "/api/tools/output", args);
 }
 
+/**
+ * Upload a whiteboard / LabBoard snapshot to Storage. Returns the public URL
+ * — the client persists only the URL in project state (not the base64 blob).
+ */
+export function apiUploadSnapshot(args: {
+  projectId: string;
+  filename: string;
+  dataBase64: string;
+}) {
+  return request<{ url: string; storagePath: string }>("POST", "/api/tools/snapshot", args);
+}
+
 // ── ai assists ──────────────────────────────────────────────────────────────
 export function apiAiPrompt(args: {
   shortDesc: string;

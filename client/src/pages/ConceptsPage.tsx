@@ -20,6 +20,7 @@ type Filter = "all" | ConceptCategory;
 export function ConceptsPage() {
   const profile = useStore((s) => s.profile);
   const markSeen = useStore((s) => s.markConceptsSeen);
+  const introduce = useStore((s) => s.introduceConceptByExploration);
 
   // Acknowledge NEW concepts a few seconds after landing — gives the student
   // a moment to see the pink pulses ("here's what you just unlocked!") before
@@ -32,16 +33,25 @@ export function ConceptsPage() {
   const [filter, setFilter] = useState<Filter>("all");
   const [openId, setOpenId] = useState<string | null>(null);
 
+  // Opening a card on the Concepts tab counts as exploration: introduces
+  // any still-locked concept (sticker flips from 🔒 → unlocked, no mastery
+  // bump). Already-known concepts no-op.
+  function openConceptDrawer(id: string) {
+    introduce(id);
+    setOpenId(id);
+  }
+
   // If we landed via ?focus=<conceptId>, auto-open its drawer and clear the param.
   const [searchParams, setSearchParams] = useSearchParams();
   useEffect(() => {
     const focus = searchParams.get("focus");
     if (focus) {
-      setOpenId(focus);
+      openConceptDrawer(focus);
       const next = new URLSearchParams(searchParams);
       next.delete("focus");
       setSearchParams(next, { replace: true });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, setSearchParams]);
 
   const progress = useMemo(() => categoryProgress(profile), [profile]);
@@ -125,7 +135,7 @@ export function ConceptsPage() {
                 tier={masteryTier(profile, c.id)}
                 encounters={u?.projectIds.length ?? 0}
                 meta={categoryMeta(c.category)}
-                onOpen={() => setOpenId(c.id)}
+                onOpen={() => openConceptDrawer(c.id)}
               />
             );
           })}
