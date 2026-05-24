@@ -104,6 +104,7 @@ export type StoreState = {
 
   // ui
   rightSidebarOpen: boolean;
+  leftSidebarOpen: boolean;
   chatbotOpen: boolean;
   costCents: number;
   pyodideReady: boolean;
@@ -112,6 +113,7 @@ export type StoreState = {
   setUser(userId: string | null, studentName?: string): void;
   setPyodideReady(ready: boolean): void;
   toggleSidebar(): void;
+  toggleLeftSidebar(): void;
   toggleChatbot(): void;
 
   // profile actions
@@ -231,6 +233,7 @@ export const useStore = create<StoreState>()(
       assets: {},
       projects: {},
       rightSidebarOpen: true,
+      leftSidebarOpen: true,
       chatbotOpen: false,
       costCents: 0,
       pyodideReady: false,
@@ -452,6 +455,7 @@ export const useStore = create<StoreState>()(
         })),
       setPyodideReady: (ready) => set({ pyodideReady: ready }),
       toggleSidebar: () => set((s) => ({ rightSidebarOpen: !s.rightSidebarOpen })),
+      toggleLeftSidebar: () => set((s) => ({ leftSidebarOpen: !s.leftSidebarOpen })),
       toggleChatbot: () => set((s) => ({ chatbotOpen: !s.chatbotOpen })),
 
       putAsset: (asset) => {
@@ -752,6 +756,7 @@ export const useStore = create<StoreState>()(
         profile: s.profile,
         projects: s.projects,
         rightSidebarOpen: s.rightSidebarOpen,
+        leftSidebarOpen: s.leftSidebarOpen,
         costCents: s.costCents,
       }),
       // Shallow-merge persisted state with current state, then backfill

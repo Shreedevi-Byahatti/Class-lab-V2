@@ -4,7 +4,15 @@ import { apiDeleteAsset, apiRenameAsset, LibraryAsset } from "@/lib/api";
 import { Lightbox } from "@/components/shared/Lightbox";
 import { UploadModal } from "@/components/tools/UploadModal";
 
-export function FilesPanel({ projectId }: { projectId: string }) {
+export function FilesPanel({
+  projectId,
+  open,
+  onToggle,
+}: {
+  projectId: string;
+  open: boolean;
+  onToggle: () => void;
+}) {
   const project = useStore((s) => s.projects[projectId]);
   const assets = useStore((s) => s.assets);
   const pendingGenerations = useStore((s) => s.pendingGenerations);
@@ -42,6 +50,25 @@ export function FilesPanel({ projectId }: { projectId: string }) {
     }
   }
 
+  if (!open) {
+    return (
+      <button
+        className="w-9 flex flex-col items-center justify-start pt-3 transition-colors shrink-0"
+        style={{
+          backgroundColor: "var(--ctp-mantle)",
+          color: "var(--ctp-subtext0)",
+          borderRight: "1px solid var(--ctp-crust)",
+        }}
+        onClick={onToggle}
+        title="Open files"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+          <polyline points="9 18 15 12 9 6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+    );
+  }
+
   return (
     <>
       <aside
@@ -52,7 +79,7 @@ export function FilesPanel({ projectId }: { projectId: string }) {
         }}
       >
         <div
-          className="h-12 px-4 flex items-center shadow-sm"
+          className="h-12 px-4 flex items-center justify-between gap-2 shadow-sm"
           style={{
             borderBottom: "1px solid var(--ctp-crust)",
             boxShadow: "0 1px 0 rgba(0,0,0,0.2)",
@@ -61,6 +88,18 @@ export function FilesPanel({ projectId }: { projectId: string }) {
           <span className="text-sm font-bold truncate" style={{ color: "var(--ctp-text)" }}>
             Files
           </span>
+          <button
+            onClick={onToggle}
+            className="w-6 h-6 rounded flex items-center justify-center transition-colors"
+            style={{ color: "var(--ctp-subtext0)" }}
+            onMouseEnter={(e) => { e.currentTarget.style.color = "var(--ctp-text)"; e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; }}
+            onMouseLeave={(e) => { e.currentTarget.style.color = "var(--ctp-subtext0)"; e.currentTarget.style.backgroundColor = "transparent"; }}
+            title="Collapse"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+              <polyline points="15 18 9 12 15 6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
         </div>
 
         <div className="flex-1 min-h-0 overflow-y-auto py-2">

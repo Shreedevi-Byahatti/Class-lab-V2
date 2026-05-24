@@ -128,16 +128,12 @@ export function ChatPanel({
         )}
       </div>
 
-      {/* Composer */}
-      <div
-        className="px-3 py-2 shrink-0"
-        style={{ borderTop: "1px solid var(--ctp-surface0)", backgroundColor: "var(--ctp-mantle)" }}
-      >
+      {/* Composer — no boxy wrapper; the textarea + send button sit side by
+       *  side, separated from messages only by a thin top border. On focus,
+       *  the textarea gets a subtle pink underline (no rectangle). */}
+      <div className="px-3 pt-2 pb-2 shrink-0" style={{ borderTop: "1px solid var(--ctp-surface0)" }}>
         {err && <div className="text-[11px] mb-1 px-1" style={{ color: "var(--ctp-red)" }}>{err}</div>}
-        <div
-          className="flex items-end gap-2 px-2 py-1.5 rounded-xl"
-          style={{ backgroundColor: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)" }}
-        >
+        <div className="flex items-end gap-2">
           <textarea
             ref={inputRef}
             value={input}
@@ -148,9 +144,9 @@ export function ChatPanel({
                 send();
               }
             }}
-            placeholder="Ask Concy anything — try 'why isn't my loop working?'"
+            placeholder="Ask Concy anything…"
             rows={1}
-            className="flex-1 bg-transparent outline-none resize-none text-[13px] py-1.5 px-1"
+            className="chat-input flex-1 bg-transparent outline-none resize-none text-[13px] py-1.5 px-1"
             style={{ color: "var(--ctp-text)", maxHeight: 140 }}
             disabled={busy}
           />
@@ -171,10 +167,6 @@ export function ChatPanel({
               <polygon points="22 2 15 22 11 13 2 9 22 2" />
             </svg>
           </button>
-        </div>
-        <div className="text-[10px] mt-1 px-1 flex items-center justify-between" style={{ color: "var(--ctp-overlay1)" }}>
-          <span>Enter to send · Shift+Enter for new line</span>
-          <span>💎 1 credit per reply</span>
         </div>
       </div>
     </div>

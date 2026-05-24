@@ -314,6 +314,17 @@ body:hover::-webkit-scrollbar-thumb, html:hover::-webkit-scrollbar-thumb {
   background: var(--ctp-surface1);
 }
 
+/* Subtle focus state for the LabChat composer — no boxy outline, just a
+ * thin pink underline that fades in when the textarea is active. */
+.chat-input {
+  border-bottom: 1px solid transparent;
+  transition: border-color 150ms ease;
+}
+.chat-input:focus,
+.chat-input:focus-visible {
+  border-bottom-color: var(--snap-pink);
+}
+
 .animate-scale-in { animation: scale-in 0.18s cubic-bezier(0.4, 0, 0.2, 1) both; }
 .animate-fade-in  { animation: fade-in 0.15s ease both; }
 .animate-slide-up { animation: slide-up 0.25s cubic-bezier(0.4, 0, 0.2, 1) both; }

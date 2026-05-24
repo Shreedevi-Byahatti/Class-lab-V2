@@ -27,7 +27,9 @@ export function ProjectWorkspacePage() {
   const project = useStore((s) => s.projects[projectId]);
   const assets = useStore((s) => s.assets);
   const rightOpen = useStore((s) => s.rightSidebarOpen);
+  const leftOpen = useStore((s) => s.leftSidebarOpen);
   const toggleSidebar = useStore((s) => s.toggleSidebar);
+  const toggleLeftSidebar = useStore((s) => s.toggleLeftSidebar);
   const loadProject = useStore((s) => s.loadProject);
   const ensureProject = useStore((s) => s.ensureProject);
   const setCurrentTask = useStore((s) => s.setCurrentTask);
@@ -295,7 +297,7 @@ export function ProjectWorkspacePage() {
 
   return (
     <div className="h-full flex">
-      <FilesPanel projectId={projectId} />
+      <FilesPanel projectId={projectId} open={leftOpen} onToggle={toggleLeftSidebar} />
       <div className="flex-1 min-w-0 flex flex-col">
         <div className="flex-1 min-h-0 flex flex-col">
           <EditorTabs

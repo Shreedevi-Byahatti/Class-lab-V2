@@ -21,42 +21,24 @@ const KIND_META: Record<ConsoleEntry["kind"], { color: string; label: string; ba
 export function ConsolePanel({ entries, onClear }: { entries: ConsoleEntry[]; onClear: () => void }) {
   return (
     <div
-      className="flex flex-col h-full"
+      className="relative h-full"
       style={{ backgroundColor: "var(--ctp-base)" }}
     >
-      {/* Header */}
-      <div
-        className="h-9 px-3 flex items-center justify-between shrink-0"
-        style={{
-          backgroundColor: "var(--ctp-mantle)",
-          borderBottom: "1px solid var(--ctp-crust)",
-        }}
-      >
-        <div className="flex items-center gap-2">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ctp-subtext0)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="4 17 10 11 4 5" />
-            <line x1="12" y1="19" x2="20" y2="19" />
-          </svg>
-          <span className="text-[12px] font-semibold" style={{ color: "var(--ctp-text)" }}>Console</span>
-          {entries.length > 0 && (
-            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded" style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-subtext0)" }}>
-              {entries.length}
-            </span>
-          )}
-        </div>
+      {/* Floating Clear, inside the scroll area top-right */}
+      {entries.length > 0 && (
         <button
           onClick={onClear}
-          className="text-[11px] font-medium px-2 py-1 rounded transition-colors"
-          style={{ color: "var(--ctp-subtext0)" }}
-          onMouseEnter={(e) => { e.currentTarget.style.color = "var(--ctp-text)"; e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; }}
-          onMouseLeave={(e) => { e.currentTarget.style.color = "var(--ctp-subtext0)"; e.currentTarget.style.backgroundColor = "transparent"; }}
+          className="absolute top-1.5 right-2 z-10 text-[11px] font-medium px-2 py-0.5 rounded transition-colors"
+          style={{ color: "var(--ctp-subtext0)", background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
+          onMouseEnter={(e) => { e.currentTarget.style.color = "var(--ctp-text)"; e.currentTarget.style.background = "var(--ctp-surface0)"; }}
+          onMouseLeave={(e) => { e.currentTarget.style.color = "var(--ctp-subtext0)"; e.currentTarget.style.background = "var(--ctp-mantle)"; }}
         >
-          Clear
+          Clear · {entries.length}
         </button>
-      </div>
+      )}
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto py-2 px-3 space-y-1">
+      <div className="h-full overflow-y-auto py-2 px-3 space-y-1">
         {entries.length === 0 ? (
           <div className="text-[12px] italic py-2" style={{ color: "var(--ctp-overlay0)" }}>
             No output yet — click ▶ Run on the editor to execute Python.
