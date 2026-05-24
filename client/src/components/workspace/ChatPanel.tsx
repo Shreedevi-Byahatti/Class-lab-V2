@@ -36,12 +36,18 @@ export function ChatPanel({
   const spendCredits = useStore((s) => s.spendCredits);
   const refundCredits = useStore((s) => s.refundCredits);
   const userAvatarId = useStore((s) => s.profile.avatarId);
+  // Right-click → "Help me understand" / "Debug this" hands off here.
+  const chatPrefill = useStore((s) => s.chatPrefill);
+  const consumeChatPrefill = useStore((s) => s.consumeChatPrefill);
 
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
+  // Hold the latest `send` so the prefill effect can fire it without
+  // re-running every time `input` / `busy` flips.
+  const sendRef = useRef<((t?: string) => Promise<void>) | null>(null);
 
   // Autoscroll only when the user is near the bottom (avoids ripping them
   // away from the middle of a long thread mid-reply).
@@ -58,8 +64,8 @@ export function ChatPanel({
     el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
   }
 
-  async function send() {
-    const trimmed = input.trim();
+  async function send(textOverride?: string) {
+    const trimmed = (textOverride ?? input).trim();
     if (!trimmed || busy) return;
     if (!spendCredits("ai-chat")) {
       setErr(`Not enough credits — chat costs ${CREDIT_COST["ai-chat"]}.`);
@@ -115,6 +121,32 @@ export function ChatPanel({
       }
     });
   }
+
+  // Keep a ref to the latest `send` so the prefill effect can call the
+  // current closure (with current `busy` / `messages`) without itself
+  // depending on them.
+  sendRef.current = send;
+
+  // Pick up right-click → "Help me understand" / "Debug this" hand-offs.
+  // The store carries the rendered prompt + autoSend flag; we consume once.
+  useEffect(() => {
+    if (!chatPrefill || chatPrefill.projectId !== projectId) return;
+    const { text, autoSend } = chatPrefill;
+    consumeChatPrefill();
+    if (autoSend) {
+      // Fire send directly — don't touch input state so the user sees the
+      // message land as a chat bubble rather than a long pre-fill.
+      void sendRef.current?.(text);
+    } else {
+      setInput(text);
+      requestAnimationFrame(() => {
+        if (inputRef.current) {
+          inputRef.current.focus();
+          autogrow(inputRef.current);
+        }
+      });
+    }
+  }, [chatPrefill, projectId, consumeChatPrefill]);
 
   return (
     <div className="flex-1 min-h-0 relative" style={{ background: "var(--ctp-base)" }}>
@@ -203,7 +235,7 @@ export function ChatPanel({
             disabled={busy}
           />
           <button
-            onClick={send}
+            onClick={() => send()}
             disabled={!input.trim() || busy}
             className="absolute bottom-2 right-2 rounded-full flex items-center justify-center transition-all disabled:opacity-30 disabled:cursor-not-allowed"
             style={{

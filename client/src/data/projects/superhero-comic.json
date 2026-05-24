@@ -13,21 +13,23 @@
   "tasks": [
     {
       "id": "welcome",
-      "title": "Welcome! Let's look around 👋",
-      "whatYoullLearn": "How your lab works",
+      "title": "Today you're making a comic 🦸",
+      "whatYoullLearn": "Why this project is going to be fun",
       "conceptIds": ["input-vs-output"],
-      "instructions": "Quick tour:\n• Top of screen = tools (Image, Video, Code).\n• Left side = your Files (pictures you make + code).\n• Right side = your steps. Look here to see what's next.\n• Bottom = your Notes and the Console (where your code talks back).",
+      "instructions": "In 40 minutes you'll ship a real PDF comic starring a superhero version of YOU. AI draws, you code, then it's yours forever. Hit ▶ to see it. 🚀",
       "estimatedMinutes": 3,
       "cta": {
-        "action": "next",
-        "label": "Got it, let's start! ✨",
-        "hint": "Jumps to step 1"
+        "action": "watch-video",
+        "label": "Watch the intro",
+        "videoUrl": "/project-videos/superhero-comic-intro.mp4"
       },
       "theory": {
-        "title": "What is this place?",
-        "body": "ClassLab is your own little workshop for building stuff with computers.\n\nIn every project you'll do three fun things:\n• **Ask the AI** to make pictures for you ✨\n• **Write a tiny bit of code** to change those pictures 💻\n• **Put it all together** and SHIP it 🚢\n\nEverything you make is saved forever in your **Library** and shown off in your **Portfolio**. That's your collection!\n\n**Cool fact:** the same hero picture you make today can pop up in next week's project too. Save once, reuse forever.",
+        "title": "About this comic project",
+        "videoUrl": "/project-videos/superhero-comic-intro.mp4",
+        "videoLabel": "Watch the 30-sec intro",
+        "body": "Here's what you'll build today: a **real PDF comic book** starring a superhero version of YOU. Cover, 4 action panels, big bold title — downloadable, shareable, yours.\n\nThe cool part is HOW you'll make it:\n• **AI draws** — describe your hero, the AI paints them ✨\n• **Code edits** — Python cuts the panels, adds a frame, drops the title 💻\n• **PDF wraps it up** — same format Marvel uses 📕\n\nNotice the pattern? Pictures come **in** → a tiny program transforms them → a PDF goes **out**. That's the *input → output* shape every real program has. Today you're building one for real.\n\nBy the end: a comic in your Portfolio you can show off forever.",
         "references": [
-          { "label": "Pyodide — Python in the browser", "url": "https://pyodide.org/" }
+          { "label": "A quick history of comic books", "url": "https://en.wikipedia.org/wiki/Comic_book" }
         ]
       }
     },
@@ -45,10 +47,7 @@
       },
       "theory": {
         "title": "How to talk to an AI",
-        "body": "AI is like a **genie that takes you super literally**. If you say \"a dog\" it might give you ANY dog. If you say \"a golden retriever puppy in a red bandana, sitting in a sunny park\" — wow, that's the one!\n\nA great picture-prompt usually has 5 parts:\n\n• **Who?** — a teen superhero / a sleepy cat / a robot\n• **Style?** — comic book / cartoon / photo / watercolor\n• **Shot?** — close-up / full-body / from far away\n• **Light?** — bright sun / glowing neon / spooky shadows\n• **Mood?** — brave / silly / dreamy\n\n**The shortcut:** click ✨ and the AI will fill in the missing parts for you. Easy!",
-        "references": [
-          { "label": "fal.ai — nano-banana-2 docs", "url": "https://fal.ai/models/fal-ai/nano-banana-2" }
-        ]
+        "body": "AI is like a **genie that takes you super literally**. If you say \"a dog\" it might give you ANY dog. If you say \"a golden retriever puppy in a red bandana, sitting in a sunny park\" — wow, that's the one!\n\nA great picture-prompt usually has 5 parts:\n\n• **Who?** — a teen superhero / a sleepy cat / a robot\n• **Style?** — comic book / cartoon / photo / watercolor\n• **Shot?** — close-up / full-body / from far away\n• **Light?** — bright sun / glowing neon / spooky shadows\n• **Mood?** — brave / silly / dreamy\n\n**The shortcut:** click ✨ and the AI will fill in the missing parts for you. Easy!"
       }
     },
     {
@@ -65,10 +64,7 @@
       },
       "theory": {
         "title": "1 picture = 4 panels = saving money 💰",
-        "body": "Every time the AI makes a picture, it costs a tiny bit of money. About **$0.04 per picture**.\n\nIf you asked it for 4 separate panels, that's **$0.16**. Yikes.\n\nBut if you ask for ONE picture with 4 mini-pictures inside, it's only **$0.04**. That's 4× cheaper! ✨\n\nAnd guess what — the panels also LOOK better together because they came from the same AI brain at the same moment.\n\nThis little trick has a fancy grown-up name: **batching**. Real engineers use it every day at big companies.",
-        "references": [
-          { "label": "How LLM pricing works", "url": "https://platform.openai.com/docs/pricing" }
-        ]
+        "body": "Every time the AI makes a picture, it costs a tiny bit of money. About **$0.04 per picture**.\n\nIf you asked it for 4 separate panels, that's **$0.16**. Yikes.\n\nBut if you ask for ONE picture with 4 mini-pictures inside, it's only **$0.04**. That's 4× cheaper! ✨\n\nAnd guess what — the panels also LOOK better together because they came from the same AI brain at the same moment.\n\nThis little trick has a fancy grown-up name: **batching**. Real engineers use it every day at big companies."
       }
     },
     {
@@ -151,7 +147,7 @@
         "title": "A picture is just a grid of dots",
         "body": "Zoom way in on any picture and you'll see it's made of tiny **dots called pixels**. They're arranged in a perfect grid — rows and columns.\n\nWhen you ask Python `Image.open('hero.png')`, it gives you back that grid. `img.size` tells you `(width, height)` — how many pixel-dots across and down.\n\n**Why does this matter?** Because next we're going to CHOP a picture into 4 pieces. We can't chop it cleanly unless we know how big it is!\n\n**Big habit for life:** before you change anything (a picture, a list, a recipe), LOOK at it first. Real coders do this all the time. 👀",
         "references": [
-          { "label": "PIL Image docs", "url": "https://pillow.readthedocs.io/en/stable/reference/Image.html" }
+          { "label": "What is a pixel?", "url": "https://en.wikipedia.org/wiki/Pixel" }
         ]
       }
     },
@@ -177,10 +173,7 @@
       },
       "theory": {
         "title": "Why pictures count from the TOP-LEFT",
-        "body": "Quick brain-bender: on a graph in math class, the corner `(0, 0)` is at the BOTTOM-left. But on a computer screen, `(0, 0)` is at the **TOP-left**. Y goes DOWN, not up!\n\nMess this up and you'll be making upside-down comics. 🙃\n\nTo cut a piece out of a picture you tell Python 4 numbers: `crop(left, top, right, bottom)`. Like cutting a square out of paper with scissors.\n\nFor a 2×2 grid:\n```\n┌──────┬──────┐\n│ p1   │ p2   │\n├──────┼──────┤\n│ p3   │ p4   │\n└──────┴──────┘\n```\n\nFour cuts → four panels! Done. ✂️",
-        "references": [
-          { "label": "Screen coordinate systems", "url": "https://en.wikipedia.org/wiki/Computer_graphics#Coordinate_systems" }
-        ]
+        "body": "Quick brain-bender: on a graph in math class, the corner `(0, 0)` is at the BOTTOM-left. But on a computer screen, `(0, 0)` is at the **TOP-left**. Y goes DOWN, not up!\n\nMess this up and you'll be making upside-down comics. 🙃\n\nTo cut a piece out of a picture you tell Python 4 numbers: `crop(left, top, right, bottom)`. Like cutting a square out of paper with scissors.\n\nFor a 2×2 grid:\n```\n┌──────┬──────┐\n│ p1   │ p2   │\n├──────┼──────┤\n│ p3   │ p4   │\n└──────┴──────┘\n```\n\nFour cuts → four panels! Done. ✂️"
       }
     },
     {
@@ -241,10 +234,7 @@
       },
       "theory": {
         "title": "The magic of loops 🔁",
-        "body": "Imagine you have to draw a frame around 4 photos. The slow way? Draw the frame 4 separate times.\n\nThe smart way? A **loop**. You write \"draw a frame\" ONCE, then tell the computer \"do this 4 times for each photo\".\n\nIn Python it looks like this:\n```\nfor i in range(1, 5):\n    # do something with panel i\n```\n\nThat tiny `for` line means: do everything indented below it, 4 times, with `i` being 1, 2, 3, 4.\n\n**Why it's awesome:** if you change your mind and want a RED frame instead of black, you only change it in ONE place. The loop does the rest. 🎉\n\nReal coders LIVE inside loops. You just unlocked a superpower!",
-        "references": [
-          { "label": "DRY principle", "url": "https://en.wikipedia.org/wiki/Don%27t_repeat_yourself" }
-        ]
+        "body": "Imagine you have to draw a frame around 4 photos. The slow way? Draw the frame 4 separate times.\n\nThe smart way? A **loop**. You write \"draw a frame\" ONCE, then tell the computer \"do this 4 times for each photo\".\n\nIn Python it looks like this:\n```\nfor i in range(1, 5):\n    # do something with panel i\n```\n\nThat tiny `for` line means: do everything indented below it, 4 times, with `i` being 1, 2, 3, 4.\n\n**Why it's awesome:** if you change your mind and want a RED frame instead of black, you only change it in ONE place. The loop does the rest. 🎉\n\nReal coders LIVE inside loops. You just unlocked a superpower!"
       }
     },
     {
@@ -269,10 +259,7 @@
       },
       "theory": {
         "title": "Drawing on top of a picture 🎨",
-        "body": "Think of your picture like a sticker book. You start with the background, then you stick stuff on top — text, shapes, more stickers.\n\nPython does this with `draw.text(...)`. You tell it WHERE to put the words (x, y) and WHAT to write. Boom — the words appear on the picture, like a sticker.\n\n**Catch:** once you paint, you can't unpaint! So you have to plan first. That's why we asked the AI to leave the top empty in the last step — so we'd have a clean spot for the title.\n\n**Tip:** big bold fonts on dark pictures look the coolest. White text + dark background = epic. ⚡",
-        "references": [
-          { "label": "ImageDraw — text + shapes", "url": "https://pillow.readthedocs.io/en/stable/reference/ImageDraw.html" }
-        ]
+        "body": "Think of your picture like a sticker book. You start with the background, then you stick stuff on top — text, shapes, more stickers.\n\nPython does this with `draw.text(...)`. You tell it WHERE to put the words (x, y) and WHAT to write. Boom — the words appear on the picture, like a sticker.\n\n**Catch:** once you paint, you can't unpaint! So you have to plan first. That's why we asked the AI to leave the top empty in the last step — so we'd have a clean spot for the title.\n\n**Tip:** big bold fonts on dark pictures look the coolest. White text + dark background = epic. ⚡"
       }
     },
     {
@@ -297,10 +284,7 @@
       },
       "theory": {
         "title": "Teach the computer a new word 🪄",
-        "body": "A **function** is YOU teaching the computer a new word.\n\nLike, normally Python knows `print` and `open`. But it doesn't know `build_page`. So we TEACH it:\n\n```\ndef build_page(inp, out):\n    # whatever build_page should do\n```\n\nThe `def` part means \"definition\" — you're DEFINING a new word. After that, calling `build_page(...)` works just like calling `print(...)`.\n\n**Why is this magic?** Because if you change your mind later, you only change it in ONE place. Want every page to glow pink? Change `build_page` and BOOM — all 5 pages glow pink. 🌸\n\nGrown-up coders write new words all day long. That's basically the whole job!",
-        "references": [
-          { "label": "Python functions tutorial", "url": "https://docs.python.org/3/tutorial/controlflow.html#defining-functions" }
-        ]
+        "body": "A **function** is YOU teaching the computer a new word.\n\nLike, normally Python knows `print` and `open`. But it doesn't know `build_page`. So we TEACH it:\n\n```\ndef build_page(inp, out):\n    # whatever build_page should do\n```\n\nThe `def` part means \"definition\" — you're DEFINING a new word. After that, calling `build_page(...)` works just like calling `print(...)`.\n\n**Why is this magic?** Because if you change your mind later, you only change it in ONE place. Want every page to glow pink? Change `build_page` and BOOM — all 5 pages glow pink. 🌸\n\nGrown-up coders write new words all day long. That's basically the whole job!"
       }
     },
     {
@@ -344,10 +328,7 @@
       },
       "theory": {
         "title": "Shipping > Perfect 🚀",
-        "body": "Look at what you just did:\n\n• Wrote your first Python code 💻\n• Made AI draw pictures for you ✨\n• Cut + edited + framed those pictures 🎨\n• Built a real PDF comic 📕\n\n**That is shipping.** That's the WHOLE secret of building stuff: actually finishing something is better than dreaming about something perfect.\n\nThe cycle every cool creator does:\n1. **Idea** — \"I want to make X\"\n2. **Build** — actually make it\n3. **Ship** — put it out into the world\n4. **Try again** — make a better one next time\n\nYour Portfolio is your **collection of proof**. Show it off. Share it with your friends, family, your future-self. Every project makes the next one easier.\n\nGo build another! 🌟",
-        "references": [
-          { "label": "Ship it (37signals)", "url": "https://signalvnoise.com/posts/3527-ship-it" }
-        ]
+        "body": "Look at what you just did:\n\n• Wrote your first Python code 💻\n• Made AI draw pictures for you ✨\n• Cut + edited + framed those pictures 🎨\n• Built a real PDF comic 📕\n\n**That is shipping.** That's the WHOLE secret of building stuff: actually finishing something is better than dreaming about something perfect.\n\nThe cycle every cool creator does:\n1. **Idea** — \"I want to make X\"\n2. **Build** — actually make it\n3. **Ship** — put it out into the world\n4. **Try again** — make a better one next time\n\nYour Portfolio is your **collection of proof**. Show it off. Share it with your friends, family, your future-self. Every project makes the next one easier.\n\nGo build another! 🌟"
       }
     }
   ],

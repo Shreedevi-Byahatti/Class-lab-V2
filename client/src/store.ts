@@ -86,6 +86,11 @@ export type ProjectStateLocal = {
   chatMessages: ChatMessage[];
   /** Whiteboard snapshots (data URLs) collected via "Snap" in the Whiteboard tab. */
   whiteboardSnapshots: { dataUrl: string; ts: number; taskId?: string }[];
+  /** Tasks we've already credited XP for. Separate from completedTaskIds so
+   *  toggling done → not-done → done doesn't double-award. Once granted,
+   *  never revoked (the kid did the work; toggling the visual state is a
+   *  free action). */
+  xpAwardedTaskIds: string[];
   startedAt: number;
   completedAt: number | null;
   totalCostCents: number;
@@ -114,6 +119,13 @@ export type StoreState = {
   chatbotOpen: boolean;
   costCents: number;
   pyodideReady: boolean;
+
+  /** Transient request from the editor's right-click menu to seed the LabChat
+   *  composer with a prompt + selected code. Consumed (cleared) by ChatPanel
+   *  on receipt. Not persisted. */
+  chatPrefill: { projectId: string; text: string; autoSend: boolean } | null;
+  requestChatPrefill(projectId: string, text: string, autoSend?: boolean): void;
+  consumeChatPrefill(): void;
 
   // ──── actions
   setUser(userId: string | null, studentName?: string): void;
@@ -170,6 +182,10 @@ export type StoreState = {
   ensureProject(projectId: string): void;
   setCurrentTask(projectId: string, taskId: string): void;
   markTaskComplete(projectId: string, taskId: string): void;
+  /** Undo a task completion (removes from completedTaskIds). XP + concept
+   *  unlocks already earned stay — you did it, you're just toggling the
+   *  visual state. */
+  unmarkTaskComplete(projectId: string, taskId: string): void;
   setCode(projectId: string, taskId: string, code: string): void;
   /** Delete a user-created code file (`code:` prefix). Lesson-default tasks
    *  cannot be deleted via this action — the lesson template owns those. */
@@ -209,6 +225,7 @@ const newProject = (projectId: string): ProjectStateLocal => ({
   notesPerTask: {},
   chatMessages: [],
   whiteboardSnapshots: [],
+  xpAwardedTaskIds: [],
   startedAt: Date.now(),
   completedAt: null,
   totalCostCents: 0,
@@ -249,6 +266,7 @@ export const useStore = create<StoreState>()(
       chatbotOpen: false,
       costCents: 0,
       pyodideReady: false,
+      chatPrefill: null,
 
       setUser: (userId, studentName) =>
         set((s) => {
@@ -524,23 +542,49 @@ export const useStore = create<StoreState>()(
 
       markTaskComplete: (projectId, taskId) => {
         let firstCode = false;
+        let awardXpThisCall = false;
         set((s) => {
           const p = s.projects[projectId] ?? newProject(projectId);
           if (p.completedTaskIds.includes(taskId)) return s;
           // First-ever completed task (across all projects) = first-code badge
           const anyCompleted = Object.values(s.projects).some((proj) => proj.completedTaskIds.length > 0);
           if (!anyCompleted) firstCode = true;
+          // Only credit XP if we haven't already paid out for this task in
+          // the project (idempotent across toggle-done / toggle-undone).
+          const alreadyPaid = (p.xpAwardedTaskIds ?? []).includes(taskId);
+          awardXpThisCall = !alreadyPaid;
           return {
             projects: {
               ...s.projects,
-              [projectId]: { ...p, completedTaskIds: [...p.completedTaskIds, taskId] },
+              [projectId]: {
+                ...p,
+                completedTaskIds: [...p.completedTaskIds, taskId],
+                xpAwardedTaskIds: alreadyPaid
+                  ? p.xpAwardedTaskIds
+                  : [...(p.xpAwardedTaskIds ?? []), taskId],
+              },
             },
           };
         });
-        get().awardXp(XP_AWARDS.taskComplete, "Task complete");
+        if (awardXpThisCall) get().awardXp(XP_AWARDS.taskComplete, "Task complete");
         if (firstCode) get().unlockBadge("first-code");
         get().tickStreak();
       },
+
+      unmarkTaskComplete: (projectId, taskId) =>
+        set((s) => {
+          const p = s.projects[projectId];
+          if (!p || !p.completedTaskIds.includes(taskId)) return s;
+          return {
+            projects: {
+              ...s.projects,
+              [projectId]: {
+                ...p,
+                completedTaskIds: p.completedTaskIds.filter((id) => id !== taskId),
+              },
+            },
+          };
+        }),
 
       setCode: (projectId, taskId, code) =>
         set((s) => {
@@ -598,6 +642,11 @@ export const useStore = create<StoreState>()(
             projects: { ...s.projects, [projectId]: { ...p, chatMessages: [] } },
           };
         }),
+
+      requestChatPrefill: (projectId, text, autoSend = true) =>
+        set({ chatPrefill: { projectId, text, autoSend } }),
+
+      consumeChatPrefill: () => set({ chatPrefill: null }),
 
       addWhiteboardSnapshot: (projectId, dataUrl, taskId) =>
         set((s) => {
@@ -757,6 +806,7 @@ export const useStore = create<StoreState>()(
               notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
               chatMessages: local?.chatMessages ?? serverState.chatMessages ?? [],
               whiteboardSnapshots: union(local?.whiteboardSnapshots, serverState.whiteboardSnapshots),
+              xpAwardedTaskIds: union(local?.xpAwardedTaskIds, serverState.xpAwardedTaskIds),
             };
             return { projects: { ...s.projects, [projectId]: merged } };
           });
@@ -817,6 +867,10 @@ export const useStore = create<StoreState>()(
                 notesPerTask: p?.notesPerTask ?? {},
                 chatMessages: p?.chatMessages ?? [],
                 whiteboardSnapshots: p?.whiteboardSnapshots ?? [],
+                // Backfill: assume every already-completed task was paid out
+                // for. Otherwise toggling-off-then-on on an existing user's
+                // older project would award a fresh batch of XP unfairly.
+                xpAwardedTaskIds: p?.xpAwardedTaskIds ?? (p?.completedTaskIds ?? []),
               } as ProjectStateLocal,
             ]),
           );

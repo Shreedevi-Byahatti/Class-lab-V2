@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import CodeMirror from "@uiw/react-codemirror";
 import { python } from "@codemirror/lang-python";
 import { javascript } from "@codemirror/lang-javascript";
@@ -7,6 +7,7 @@ import { oneDark } from "@codemirror/theme-one-dark";
 import { useStore } from "@/store";
 import { apiAiCode } from "@/lib/api";
 import { CREDIT_COST } from "@/lib/credits";
+import { EditorContextMenu, EditorMenuAction } from "./EditorContextMenu";
 
 export type EditorTab = {
   id: string;
@@ -81,6 +82,40 @@ export function EditorTabs({
   const [aiPrompt, setAiPrompt] = useState("");
   const [aiBusy, setAiBusy] = useState(false);
   const [aiErr, setAiErr] = useState<string | null>(null);
+
+  // Right-click context menu over the editor — appears when the student
+  // selects text and right-clicks. Powered by the global window selection so
+  // it works against CodeMirror's native rendered DOM without reaching into
+  // the EditorView API.
+  const editorWrapperRef = useRef<HTMLDivElement | null>(null);
+  const [ctxMenu, setCtxMenu] = useState<{ x: number; y: number; text: string } | null>(null);
+  const requestChatPrefill = useStore((s) => s.requestChatPrefill);
+
+  function handleEditorContextMenu(e: React.MouseEvent) {
+    const sel = window.getSelection()?.toString() ?? "";
+    if (!sel.trim()) return; // let the native menu show
+    e.preventDefault();
+    setCtxMenu({ x: e.clientX, y: e.clientY, text: sel });
+  }
+
+  function onPickContextAction(id: EditorMenuAction) {
+    const text = ctxMenu?.text ?? "";
+    if (!text) return;
+    if (id === "copy") {
+      void navigator.clipboard.writeText(text);
+      return;
+    }
+    const fileLabel = activeFile ? ` (from \`${activeFile.filename}\`)` : "";
+    const lang = activeFile?.language ?? "python";
+    const prompts: Record<Exclude<EditorMenuAction, "copy">, string> = {
+      explain:  `Help me understand this code${fileLabel}:\n\`\`\`${lang}\n${text}\n\`\`\``,
+      debug:    `Help me debug this code${fileLabel}. What might be wrong or could break?\n\`\`\`${lang}\n${text}\n\`\`\``,
+      simplify: `Show me a simpler version of this code${fileLabel} — same result, easier to read.\n\`\`\`${lang}\n${text}\n\`\`\``,
+      comment:  `Walk me through this code${fileLabel} line by line in plain English.\n\`\`\`${lang}\n${text}\n\`\`\``,
+    };
+    requestChatPrefill(projectId, prompts[id], true);
+    onActivate(PSEUDO_TAB.chatbot);
+  }
 
   async function aiGenerate() {
     if (!aiPrompt.trim() || !activeFile) return;
@@ -187,12 +222,12 @@ export function EditorTabs({
         <div className="flex-1 self-stretch" style={{ borderBottom: "1px solid var(--ctp-surface0)" }} />
       </div>
 
-      {/* AI assist panel — Discord composer style */}
+      {/* AI assist panel — matches LabChat pill pattern */}
       {!isOnPseudo && aiOpen && (
         <div
           className="px-3 py-3 space-y-2 shrink-0"
           style={{
-            backgroundColor: "var(--ctp-mantle)",
+            backgroundColor: "var(--ctp-base)",
             borderBottom: "1px solid var(--ctp-crust)",
           }}
         >
@@ -205,33 +240,45 @@ export function EditorTabs({
             </span>
           </div>
           <div
-            className="flex items-center gap-2 px-3 py-2 rounded"
-            style={{ backgroundColor: "var(--ctp-base)" }}
+            className="chat-pill relative"
+            style={{
+              background: "var(--ctp-mantle)",
+              border: "1px solid var(--ctp-surface0)",
+              borderRadius: 4,
+              boxShadow: "0 10px 30px rgba(0,0,0,0.5)",
+              transition: "border-color 150ms ease, box-shadow 150ms ease",
+            }}
           >
             <input
               autoFocus
               value={aiPrompt}
               onChange={(e) => setAiPrompt(e.target.value)}
-              placeholder="e.g. crop strip.png into 4 equal panels and save as panel1..panel4.png"
               onKeyDown={(e) => { if (e.key === "Enter") aiGenerate(); }}
-              className="flex-1 bg-transparent outline-none text-[13px]"
-              style={{ color: "var(--ctp-text)" }}
+              placeholder="e.g. crop strip.png into 4 equal panels and save as panel1..panel4.png"
+              className="chat-input block w-full text-[13px]"
+              style={{
+                color: "var(--ctp-text)",
+                padding: "10px 168px 10px 16px",
+                lineHeight: "20px",
+              }}
             />
-            <button
-              onClick={() => setAiOpen(false)}
-              className="px-2 py-1 rounded text-[11px] font-medium transition-colors"
-              style={{ color: "var(--ctp-subtext0)" }}
-            >
-              Cancel
-            </button>
-            <button
-              onClick={aiGenerate}
-              disabled={aiBusy || !aiPrompt.trim()}
-              className="px-3 py-1 rounded text-[12px] font-semibold transition-colors disabled:opacity-50"
-              style={{ backgroundColor: "var(--ctp-mauve)", color: "var(--ctp-crust)" }}
-            >
-              {aiBusy ? "…" : "Generate"}
-            </button>
+            <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+              <button
+                onClick={() => setAiOpen(false)}
+                className="px-2 py-1 rounded text-[11px] font-medium transition-colors"
+                style={{ color: "var(--ctp-subtext0)" }}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={aiGenerate}
+                disabled={aiBusy || !aiPrompt.trim()}
+                className="px-3 py-1 rounded text-[12px] font-semibold transition-colors disabled:opacity-50"
+                style={{ backgroundColor: "var(--ctp-mauve)", color: "var(--ctp-crust)" }}
+              >
+                {aiBusy ? "…" : "Generate"}
+              </button>
+            </div>
           </div>
           {aiErr && <div className="text-[11px]" style={{ color: "var(--ctp-red)" }}>{aiErr}</div>}
         </div>
@@ -243,7 +290,11 @@ export function EditorTabs({
       {activeTabId === PSEUDO_TAB.concepts && conceptsPanel}
       {!isOnPseudo && activeFile && (
         <div className="flex-1 min-h-0 relative overflow-hidden">
-          <div className="absolute inset-0 overflow-auto thin-scroll">
+          <div
+            ref={editorWrapperRef}
+            className="absolute inset-0 overflow-auto thin-scroll"
+            onContextMenu={handleEditorContextMenu}
+          >
             <CodeMirror
               value={value}
               onChange={(v) => setCode(projectId, activeFile.id, v)}
@@ -254,6 +305,14 @@ export function EditorTabs({
               style={{ height: "100%", fontSize: 13 }}
             />
           </div>
+          {ctxMenu && (
+            <EditorContextMenu
+              x={ctxMenu.x}
+              y={ctxMenu.y}
+              onPick={onPickContextAction}
+              onClose={() => setCtxMenu(null)}
+            />
+          )}
 
           {/* Floating action bar — Run + Generate-with-AI live inside the
            *  code area (like a typical IDE), not jammed into the tab strip. */}

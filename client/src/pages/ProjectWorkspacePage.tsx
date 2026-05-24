@@ -303,6 +303,18 @@ export function ProjectWorkspacePage() {
       case "whiteboard":
         // V2 — open coming-soon modal
         return;
+      case "watch-video":
+        if (!task.cta?.videoUrl) return;
+        setLabConcepts({
+          kind: "video",
+          title: task.title,
+          videoUrl: task.cta.videoUrl,
+          poster: task.cta.videoPoster,
+          projectId,
+          taskId: task.id,
+        });
+        setActiveTabId(PSEUDO_TAB.concepts);
+        return;
       case "quiz":
         if (!task.quiz) return;
         if (useLegacyPopups) {
@@ -419,12 +431,65 @@ export function ProjectWorkspacePage() {
                 currentTaskId={project?.currentTaskId}
               />
             }
-            conceptsPanel={
-              <LabConceptsPanel
-                content={labConcepts}
-                onClear={() => setLabConcepts(null)}
-              />
-            }
+            conceptsPanel={(() => {
+              // Build the list of navigable concept entries — every lesson task
+              // that has theory or a quiz. Prev/next jumps between them.
+              const navigable = lesson.tasks
+                .map((t) => {
+                  if (t.theory) return { task: t, kind: "theory" as const };
+                  if (t.quiz)   return { task: t, kind: "quiz"   as const };
+                  return null;
+                })
+                .filter((x): x is { task: LessonTask; kind: "theory" | "quiz" } => !!x);
+              const currentIdx = labConcepts
+                ? navigable.findIndex((n) => n.task.id === labConcepts.taskId)
+                : -1;
+              const loadAt = (idx: number) => {
+                const n = navigable[idx];
+                if (!n) return;
+                if (n.kind === "theory" && n.task.theory) {
+                  setLabConcepts({
+                    kind: "theory",
+                    theory: n.task.theory,
+                    conceptIds: n.task.conceptIds,
+                    projectId,
+                    taskId: n.task.id,
+                  });
+                } else if (n.kind === "quiz" && n.task.quiz) {
+                  setLabConcepts({
+                    kind: "quiz",
+                    quiz: n.task.quiz,
+                    conceptIds: n.task.conceptIds,
+                    projectId,
+                    taskId: n.task.id,
+                    onCompleted: () => {
+                      stopTimer(projectId, n.task.id);
+                      markTaskComplete(projectId, n.task.id);
+                      unlockConcepts(n.task.conceptIds ?? [], projectId, n.task.id);
+                    },
+                  });
+                }
+              };
+              return (
+                <LabConceptsPanel
+                  content={labConcepts}
+                  position={currentIdx >= 0 ? { index: currentIdx, total: navigable.length } : undefined}
+                  onPrev={currentIdx > 0 ? () => loadAt(currentIdx - 1) : undefined}
+                  onNext={currentIdx >= 0 && currentIdx < navigable.length - 1 ? () => loadAt(currentIdx + 1) : undefined}
+                  onPlayVideo={(url, title) => {
+                    if (!labConcepts) return;
+                    setLabConcepts({
+                      kind: "video",
+                      title,
+                      videoUrl: url,
+                      projectId,
+                      taskId: labConcepts.taskId,
+                    });
+                  }}
+                  onClose={() => setLabConcepts(null)}
+                />
+              );
+            })()}
           />
         </div>
         <ResizeHandle value={consoleHeight} onResize={setConsoleHeight} minPx={32} maxPx={600} />

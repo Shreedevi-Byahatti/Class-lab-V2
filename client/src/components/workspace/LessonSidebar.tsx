@@ -15,6 +15,7 @@ export type LessonTaskCta = {
     | "open-editor"   // focus an existing code tab (id = the tab id)
     | "next"          // just advance to the next task
     | "quiz"          // open the QuizModal with task.quiz
+    | "watch-video"   // open a project-level video in the LabConcepts tab
     | "external";     // open an external link
   /** Button label shown to the student */
   label: string;
@@ -22,6 +23,10 @@ export type LessonTaskCta = {
   hint?: string;
   /** For action="external" */
   url?: string;
+  /** For action="watch-video" — public URL of the MP4 (e.g. /project-videos/x.mp4) */
+  videoUrl?: string;
+  /** For action="watch-video" — optional poster image */
+  videoPoster?: string;
 };
 
 export type LessonTaskQuiz = {
@@ -47,6 +52,10 @@ export type LessonTaskTheory = {
   body: string;
   /** Optional resource links shown at the bottom */
   references?: { label: string; url: string }[];
+  /** Optional video that can be played from inside this theory view — when
+   *  present, a "▶ Watch …" button appears above the body. */
+  videoUrl?: string;
+  videoLabel?: string;
 };
 
 export type LessonTask = {
@@ -119,6 +128,10 @@ export function LessonSidebar({
   const ps = useStore((s) => s.projects[project.id]);
   const currentTaskId = ps?.currentTaskId;
   const completed = new Set(ps?.completedTaskIds ?? []);
+  const markTaskComplete = useStore((s) => s.markTaskComplete);
+  const unmarkTaskComplete = useStore((s) => s.unmarkTaskComplete);
+  const stopTimer = useStore((s) => s.stopTimer);
+  const unlockConcepts = useStore((s) => s.unlockConcepts);
 
   // Tick every second for live timers
   const [, force] = useState(0);
@@ -212,6 +225,12 @@ export function LessonSidebar({
                   isCurrent={isCurrent}
                   timing={timing}
                   onClick={() => onSelectTask(t.id)}
+                  onMarkDone={isDone ? undefined : () => {
+                    stopTimer(project.id, t.id);
+                    markTaskComplete(project.id, t.id);
+                    unlockConcepts(t.conceptIds ?? [], project.id, t.id);
+                  }}
+                  onUnmark={isDone ? () => unmarkTaskComplete(project.id, t.id) : undefined}
                 />
                 {/* Accordion: detail panel expands inline under the active task */}
                 {isCurrent && (
@@ -390,20 +409,34 @@ function TaskRow({
   isCurrent,
   timing,
   onClick,
+  onMarkDone,
+  onUnmark,
 }: {
   task: LessonTask;
   isDone: boolean;
   isCurrent: boolean;
   timing?: { startedAt: number; completedAt: number | null; elapsedMs: number };
   onClick: () => void;
+  /** Click handler on the status dot to manually mark complete. Only wired
+   *  when not already done. */
+  onMarkDone?: () => void;
+  /** Click handler on the green check to mark NOT done again. Only wired
+   *  when currently done. */
+  onUnmark?: () => void;
 }) {
   const category = categoryOf(task);
   const bg = isCurrent ? "var(--ctp-surface1)" : "transparent";
   const fg = isCurrent ? "var(--ctp-text)" : isDone ? "var(--ctp-subtext0)" : "var(--ctp-subtext0)";
   return (
-    <button
+    // Use a div (with role=button) instead of a real <button>: the dot inside
+    // is itself a button, and nesting buttons is invalid HTML — browsers
+    // dispatch hover events inconsistently which caused a zoom flicker loop.
+    <div
+      role="button"
+      tabIndex={0}
       onClick={onClick}
-      className="w-full text-left px-2 py-1.5 rounded flex items-center gap-2 transition-colors group"
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); } }}
+      className="w-full text-left px-2 py-1.5 rounded flex items-center gap-2 transition-colors group cursor-pointer"
       style={{ backgroundColor: bg, color: fg }}
       onMouseEnter={(e) => {
         if (!isCurrent) {
@@ -430,40 +463,104 @@ function TaskRow({
           <TaskTimer estimatedMin={task.estimatedMinutes} timing={timing} isCurrent={isCurrent} isDone={isDone} />
         </div>
       </div>
-      <StatusDot isDone={isDone} isCurrent={isCurrent} />
+      <StatusDot isDone={isDone} isCurrent={isCurrent} onMarkDone={onMarkDone} onUnmark={onUnmark} />
+    </div>
+  );
+}
+
+function StatusDot({ isDone, isCurrent, onMarkDone, onUnmark }: { isDone: boolean; isCurrent: boolean; onMarkDone?: () => void; onUnmark?: () => void }) {
+  if (isDone) return <DoneDot onUnmark={onUnmark} />;
+  // Pending or current → render an interactive dot that grows + reveals a
+  // tick on hover. Click marks the task complete (with a quick pulse).
+  return <MarkDoneDot isCurrent={isCurrent} onClick={onMarkDone} />;
+}
+
+function DoneDot({ onUnmark }: { onUnmark?: () => void }) {
+  const [hover, setHover] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={(e) => { e.stopPropagation(); onUnmark?.(); }}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      className="shrink-0 rounded-full flex items-center justify-center transition-transform"
+      title={onUnmark ? "Click to mark not done" : "Done"}
+      aria-label={onUnmark ? "Mark step not done" : "Done"}
+      style={{
+        // Fixed box size — only the VISUAL changes on hover (transform doesn't
+        // trigger layout, so the cursor never falls outside its own bounds).
+        width: 18,
+        height: 18,
+        background: hover ? "var(--ctp-red)" : "var(--ctp-green)",
+        transform: hover ? "scale(1.15)" : "scale(1)",
+        transition: "transform 120ms ease, background-color 120ms ease",
+      }}
+    >
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="var(--ctp-crust)" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+        {hover
+          ? <><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></>
+          : <polyline points="20 6 9 17 4 12" />}
+      </svg>
     </button>
   );
 }
 
-function StatusDot({ isDone, isCurrent }: { isDone: boolean; isCurrent: boolean }) {
-  if (isDone) {
-    return (
-      <span
-        className="w-4 h-4 rounded-full flex items-center justify-center shrink-0"
-        style={{ backgroundColor: "var(--ctp-green)" }}
-      >
-        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="var(--ctp-crust)" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
-          <polyline points="20 6 9 17 4 12" />
-        </svg>
-      </span>
-    );
-  }
-  if (isCurrent) {
-    return (
-      <span
-        className="w-3 h-3 rounded-full shrink-0 animate-pulse"
-        style={{
-          backgroundColor: "var(--ctp-mauve)",
-          boxShadow: "0 0 0 2px rgba(203,166,247,0.25)",
-        }}
-      />
-    );
-  }
+function MarkDoneDot({ isCurrent, onClick }: { isCurrent: boolean; onClick?: () => void }) {
+  const [hover, setHover] = useState(false);
+  const [animating, setAnimating] = useState(false);
+  // Fixed 18px hit-area; the inner disc is what changes size visually. Keeps
+  // the cursor inside the same bounding box no matter the hover state, so
+  // mouseenter/mouseleave doesn't loop. (Earlier impl resized the box itself
+  // which caused a flicker when the cursor sat near the edge.)
   return (
-    <span
-      className="w-3 h-3 rounded-full shrink-0"
-      style={{ border: "2px solid var(--ctp-surface2)" }}
-    />
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        if (!onClick) return;
+        setAnimating(true);
+        setTimeout(() => onClick(), 250);
+      }}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      className="shrink-0 rounded-full flex items-center justify-center"
+      title="Click to mark this step done"
+      aria-label="Mark step done"
+      style={{ width: 18, height: 18, background: "transparent", border: "none", padding: 0 }}
+    >
+      <span
+        className="rounded-full flex items-center justify-center"
+        style={{
+          width: 12,
+          height: 12,
+          background: animating
+            ? "var(--ctp-green)"
+            : hover
+            ? "rgba(166,227,161,0.18)"
+            : "transparent",
+          border: `2px solid ${
+            animating ? "var(--ctp-green)"
+            : hover ? "var(--ctp-green)"
+            : isCurrent ? "var(--ctp-mauve)" : "var(--ctp-surface2)"
+          }`,
+          boxShadow: isCurrent && !hover && !animating
+            ? "0 0 0 2px rgba(203,166,247,0.25)"
+            : "none",
+          transform: hover || animating ? "scale(1.5)" : "scale(1)",
+          transition: "transform 140ms ease, background-color 140ms ease, border-color 140ms ease",
+        }}
+      >
+        {(hover || animating) && (
+          <svg
+            width="9" height="9" viewBox="0 0 24 24" fill="none"
+            stroke={animating ? "var(--ctp-crust)" : "var(--ctp-green)"}
+            strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round"
+          >
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        )}
+      </span>
+    </button>
   );
 }
 

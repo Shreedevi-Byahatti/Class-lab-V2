@@ -13,25 +13,235 @@ import { ConceptDetail } from "@/components/concepts/ConceptDetail";
 export type LabConceptsContent =
   | { kind: "theory"; theory: LessonTaskTheory; conceptIds?: string[]; projectId: string; taskId: string }
   | { kind: "quiz";   quiz: LessonTaskQuiz; conceptIds?: string[]; projectId: string; taskId: string; onCompleted?: () => void }
+  | { kind: "video";  title: string; videoUrl: string; projectId: string; taskId: string; poster?: string }
   | null;
 
 export function LabConceptsPanel({
   content,
-  onClear,
+  onPrev,
+  onNext,
+  position,
+  onPlayVideo,
+  onClose,
 }: {
   content: LabConceptsContent;
-  onClear: () => void;
+  /** When provided, replaces the Close button with [<] / [>] arrows that
+   *  jump between consecutive theory/quiz tasks in the lesson. */
+  onPrev?: () => void;
+  onNext?: () => void;
+  /** "3 of 8" caption above the arrows. */
+  position?: { index: number; total: number };
+  /** When a theory has an attached videoUrl, the "▶ Watch …" button
+   *  inside calls this to swap the panel over to video playback. */
+  onPlayVideo?: (url: string, title: string) => void;
+  /** Clears the LabConcepts content back to the empty state. Currently
+   *  only wired into the video player's close button. */
+  onClose?: () => void;
 }) {
   if (!content) {
     return <EmptyState />;
   }
   if (content.kind === "theory") {
-    return <TheoryBody {...content} onClose={onClear} />;
+    return <TheoryBody {...content} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} />;
   }
   if (content.kind === "quiz") {
-    return <QuizBody {...content} onClose={onClear} />;
+    return <QuizBody {...content} onPrev={onPrev} onNext={onNext} position={position} />;
+  }
+  if (content.kind === "video") {
+    return <VideoBody {...content} onPrev={onPrev} onNext={onNext} position={position} onClose={onClose} />;
   }
   return null;
+}
+
+/**
+ * Video player that fills the LabConcepts tab area, with an expand button
+ * [⛶] that promotes to a 100% full-screen overlay. Uses the native
+ * <video> element so playback controls + scrubbing come free.
+ */
+function VideoBody({
+  title,
+  videoUrl,
+  poster,
+  onPrev,
+  onNext,
+  position,
+  onClose,
+}: {
+  title: string;
+  videoUrl: string;
+  projectId: string;
+  taskId: string;
+  poster?: string;
+  onPrev?: () => void;
+  onNext?: () => void;
+  position?: { index: number; total: number };
+  onClose?: () => void;
+}) {
+  const [overlay, setOverlay] = useState(false);
+
+  const player = (
+    <video
+      src={videoUrl}
+      poster={poster}
+      controls
+      playsInline
+      className="w-full h-full object-contain"
+      style={{ background: "var(--ctp-crust)" }}
+    />
+  );
+
+  return (
+    <div className="flex-1 min-h-0 flex flex-col" style={{ background: "var(--ctp-base)" }}>
+      <div className="h-1" style={{ background: "linear-gradient(90deg, var(--ctp-mauve), var(--snap-pink), var(--snap-yellow))" }} />
+      <div className="px-4 py-2.5 flex items-center justify-between gap-2 shrink-0" style={{ borderBottom: "1px solid var(--ctp-surface0)" }}>
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="text-[10px] uppercase tracking-[0.18em] font-extrabold" style={{ color: "var(--snap-pink)" }}>
+            🎬 Video
+          </span>
+          <span className="text-[12px] font-bold truncate" style={{ color: "var(--ctp-text)" }}>
+            {title}
+          </span>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={() => setOverlay(true)}
+            title="Expand to fullscreen"
+            aria-label="Expand to fullscreen"
+            className="w-7 h-7 rounded flex items-center justify-center transition-colors"
+            style={{ color: "var(--ctp-text)", background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
+            onMouseEnter={(e) => { e.currentTarget.style.background = "var(--ctp-surface0)"; e.currentTarget.style.borderColor = "var(--ctp-mauve)"; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = "var(--ctp-mantle)"; e.currentTarget.style.borderColor = "var(--ctp-surface0)"; }}
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="15 3 21 3 21 9" />
+              <polyline points="9 21 3 21 3 15" />
+              <line x1="21" y1="3" x2="14" y2="10" />
+              <line x1="3" y1="21" x2="10" y2="14" />
+            </svg>
+          </button>
+          <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
+          {onClose && (
+            <button
+              onClick={onClose}
+              title="Close video"
+              aria-label="Close video"
+              className="w-7 h-7 rounded flex items-center justify-center transition-colors"
+              style={{ color: "var(--ctp-text)", background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = "var(--ctp-surface0)"; e.currentTarget.style.borderColor = "var(--ctp-red)"; e.currentTarget.style.color = "var(--ctp-red)"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.background = "var(--ctp-mantle)"; e.currentTarget.style.borderColor = "var(--ctp-surface0)"; e.currentTarget.style.color = "var(--ctp-text)"; }}
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* In-tab player */}
+      <div className="flex-1 min-h-0 p-3">{player}</div>
+
+      {/* Full-screen overlay */}
+      {overlay && (
+        <div
+          className="fixed inset-0 z-[200] flex flex-col animate-fade-in"
+          style={{ background: "rgba(10,10,20,0.97)" }}
+        >
+          <div className="h-12 px-4 flex items-center justify-between shrink-0">
+            <span className="text-[13px] font-bold truncate" style={{ color: "var(--ctp-text)" }}>
+              🎬 {title}
+            </span>
+            <button
+              onClick={() => setOverlay(false)}
+              className="px-3 py-1.5 rounded text-[12px] font-semibold transition-colors flex items-center gap-1.5"
+              style={{ color: "var(--ctp-text)", background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = "var(--ctp-surface0)"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.background = "var(--ctp-mantle)"; }}
+              title="Exit fullscreen (Esc)"
+              autoFocus
+              onKeyDown={(e) => { if (e.key === "Escape") setOverlay(false); }}
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+              Close
+            </button>
+          </div>
+          <div className="flex-1 min-h-0 px-6 pb-6">
+            <video
+              src={videoUrl}
+              poster={poster}
+              controls
+              autoPlay
+              playsInline
+              className="w-full h-full object-contain"
+              style={{ background: "#000" }}
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function NavStrip({
+  position,
+  onPrev,
+  onNext,
+}: {
+  position?: { index: number; total: number };
+  onPrev?: () => void;
+  onNext?: () => void;
+}) {
+  if (!onPrev && !onNext) return null;
+  const canPrev = !!onPrev && (position ? position.index > 0 : true);
+  const canNext = !!onNext && (position ? position.index < position.total - 1 : true);
+  return (
+    <div className="flex items-center gap-2 shrink-0">
+      {position && (
+        <span className="text-[11px] tabular-nums" style={{ color: "var(--ctp-overlay1)" }}>
+          {position.index + 1} of {position.total}
+        </span>
+      )}
+      <NavArrow direction="prev" onClick={onPrev} disabled={!canPrev} />
+      <NavArrow direction="next" onClick={onNext} disabled={!canNext} />
+    </div>
+  );
+}
+
+function NavArrow({
+  direction,
+  onClick,
+  disabled,
+}: {
+  direction: "prev" | "next";
+  onClick?: () => void;
+  disabled: boolean;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className="w-7 h-7 rounded flex items-center justify-center transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+      style={{
+        color: "var(--ctp-text)",
+        background: "var(--ctp-mantle)",
+        border: "1px solid var(--ctp-surface0)",
+      }}
+      onMouseEnter={(e) => { if (!e.currentTarget.disabled) { e.currentTarget.style.background = "var(--ctp-surface0)"; e.currentTarget.style.borderColor = "var(--ctp-mauve)"; } }}
+      onMouseLeave={(e) => { e.currentTarget.style.background = "var(--ctp-mantle)"; e.currentTarget.style.borderColor = "var(--ctp-surface0)"; }}
+      title={direction === "prev" ? "Previous concept" : "Next concept"}
+      aria-label={direction === "prev" ? "Previous" : "Next"}
+    >
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+        {direction === "prev"
+          ? <polyline points="15 18 9 12 15 6" />
+          : <polyline points="9 18 15 12 9 6" />}
+      </svg>
+    </button>
+  );
 }
 
 function EmptyState() {
@@ -55,13 +265,21 @@ function TheoryBody({
   conceptIds,
   projectId,
   taskId,
-  onClose,
+  onPrev,
+  onNext,
+  position,
+  onPlayVideo,
 }: {
   theory: LessonTaskTheory;
   conceptIds?: string[];
   projectId: string;
   taskId: string;
-  onClose: () => void;
+  onPrev?: () => void;
+  onNext?: () => void;
+  position?: { index: number; total: number };
+  /** Lets the parent swap the LabConcepts content over to a video player
+   *  when the theory has an attached videoUrl. */
+  onPlayVideo?: (url: string, title: string) => void;
 }) {
   const unlockConcepts = useStore((s) => s.unlockConcepts);
   const profile = useStore((s) => s.profile);
@@ -86,16 +304,24 @@ function TheoryBody({
             </div>
             <h2 className="hero-text text-2xl sm:text-3xl leading-tight">{theory.title}</h2>
           </div>
-          <button
-            onClick={onClose}
-            className="text-[11px] font-semibold px-2.5 py-1 rounded transition-colors"
-            style={{ color: "var(--ctp-subtext0)", background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
-            onMouseEnter={(e) => { e.currentTarget.style.color = "var(--ctp-text)"; e.currentTarget.style.background = "var(--ctp-surface0)"; }}
-            onMouseLeave={(e) => { e.currentTarget.style.color = "var(--ctp-subtext0)"; e.currentTarget.style.background = "var(--ctp-mantle)"; }}
-          >
-            Close
-          </button>
+          <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
         </div>
+
+        {theory.videoUrl && onPlayVideo && (
+          <button
+            type="button"
+            onClick={() => onPlayVideo(theory.videoUrl!, theory.title)}
+            className="mb-4 inline-flex items-center gap-2 px-3 py-2 rounded-full text-[13px] font-extrabold press-bounce"
+            style={{
+              background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
+              color: "#11111b",
+              boxShadow: "0 6px 18px rgba(255,45,135,0.4)",
+            }}
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3" /></svg>
+            {theory.videoLabel ?? "Watch video"}
+          </button>
+        )}
 
         {conceptIds && conceptIds.length > 0 && (
           <RelatedConcepts ids={conceptIds} onPick={setOpenConceptId} />
@@ -231,14 +457,18 @@ function renderInline(text: string): React.ReactNode[] {
 function QuizBody({
   quiz,
   onCompleted,
-  onClose,
+  onPrev,
+  onNext,
+  position,
 }: {
   quiz: LessonTaskQuiz;
   conceptIds?: string[];
   projectId: string;
   taskId: string;
   onCompleted?: () => void;
-  onClose: () => void;
+  onPrev?: () => void;
+  onNext?: () => void;
+  position?: { index: number; total: number };
 }) {
   const awardXp = useStore((s) => s.awardXp);
   const [step, setStep] = useState(0);
@@ -279,13 +509,7 @@ function QuizBody({
             </div>
             <h2 className="hero-text text-2xl leading-tight">{quiz.title ?? "Quick check"}</h2>
           </div>
-          <button
-            onClick={onClose}
-            className="text-[11px] font-semibold px-2.5 py-1 rounded transition-colors"
-            style={{ color: "var(--ctp-subtext0)", background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
-          >
-            Close
-          </button>
+          <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
         </div>
 
         {!done && (
@@ -303,7 +527,7 @@ function QuizBody({
         )}
 
         {done ? (
-          <FinalScore correct={correctCount} total={total} bonus={bonus} onClose={onClose} />
+          <FinalScore correct={correctCount} total={total} bonus={bonus} onNext={onNext} />
         ) : (
           <>
             <p className="text-[15px] font-semibold mb-4 leading-relaxed" style={{ color: "var(--ctp-text)" }}>
@@ -400,7 +624,7 @@ function QuizBody({
   );
 }
 
-function FinalScore({ correct, total, bonus, onClose }: { correct: number; total: number; bonus: number; onClose: () => void }) {
+function FinalScore({ correct, total, bonus, onNext }: { correct: number; total: number; bonus: number; onNext?: () => void }) {
   const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
   const flavor =
     pct === 100 ? "Perfect run! 🔥" :
@@ -416,13 +640,15 @@ function FinalScore({ correct, total, bonus, onClose }: { correct: number; total
            style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b" }}>
         ✨ +{bonus} XP earned
       </div>
-      <div>
-        <button onClick={onClose}
-                className="px-6 py-2.5 rounded-full text-[13px] font-extrabold press-bounce"
-                style={{ background: "var(--ctp-surface0)", color: "var(--ctp-text)" }}>
-          Back to lesson
-        </button>
-      </div>
+      {onNext && (
+        <div>
+          <button onClick={onNext}
+                  className="px-6 py-2.5 rounded-full text-[13px] font-extrabold press-bounce"
+                  style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b" }}>
+            Next concept →
+          </button>
+        </div>
+      )}
     </div>
   );
 }
