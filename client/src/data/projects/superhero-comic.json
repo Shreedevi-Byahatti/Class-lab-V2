@@ -268,6 +268,30 @@
       }
     }
   ],
+  "outcomes": {
+    "skills": [
+      "Write effective AI image prompts (subject + style + composition + lighting + mood)",
+      "Crop, border, and stitch images programmatically in Python with Pillow",
+      "Loop over files and refactor repetitive code into reusable functions",
+      "Layer text over an image using ImageDraw",
+      "Assemble multiple images into a single multi-page PDF",
+      "Ship a finished, downloadable artifact end-to-end"
+    ],
+    "concepts": [
+      "Prompt engineering — how a model interprets your wishes",
+      "Cost-conscious AI engineering — one multi-panel image beats four single ones",
+      "Compositional design — leaving negative space for text",
+      "An image is a 2D grid of pixels; coordinates start at top-left",
+      "DRY (Don't Repeat Yourself) and the power of functions",
+      "Why PDFs are the gold standard for shareable, printable documents"
+    ],
+    "tools": [
+      "Python (Pyodide in-browser)",
+      "Pillow (PIL) — Image, ImageOps, ImageDraw",
+      "fal.ai Nano Banana 2 (text-to-image)",
+      "ClassLab workspace (editor, console, AI assists)"
+    ]
+  },
   "outputs": {
     "primary": "comic.pdf",
     "portfolioThumbnail": "cover_titled.png"

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { stickerStyle, StickerSlot } from "@/lib/profile";
-import type { LessonProject, LessonTask } from "./LessonSidebar";
+import type { LessonOutcomes, LessonProject, LessonTask } from "./LessonSidebar";
 
 /**
  * Big Gen-Z "what's this project about" splash. Shows the first time
@@ -71,30 +71,36 @@ export function ProjectIntroOverlay({
             {project.subtitle}
           </p>
 
-          {/* What you'll learn — sticker chip grid */}
-          <div className="mb-6">
-            <div className="text-[11px] uppercase tracking-wider font-extrabold mb-3" style={{ color: "var(--ctp-mauve)" }}>
-              What you'll learn
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {chips.map((chip, i) => (
-                <Chip key={i} sticker={chip.sticker} label={chip.label} />
-              ))}
-            </div>
-          </div>
+          {/* Learning outcomes — curated when project.outcomes exists, otherwise
+              inferred from per-task fields as a fallback. */}
+          {project.outcomes ? (
+            <CuratedOutcomes outcomes={project.outcomes} />
+          ) : (
+            <>
+              <div className="mb-6">
+                <div className="text-[11px] uppercase tracking-wider font-extrabold mb-3" style={{ color: "var(--ctp-mauve)" }}>
+                  What you'll learn
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {chips.map((chip, i) => (
+                    <Chip key={i} sticker={chip.sticker} label={chip.label} />
+                  ))}
+                </div>
+              </div>
 
-          {/* Quick rundown of tools used */}
-          <div className="mb-7">
-            <div className="text-[11px] uppercase tracking-wider font-extrabold mb-3" style={{ color: "var(--ctp-mauve)" }}>
-              You'll use
-            </div>
-            <div className="flex gap-2 flex-wrap">
-              <ToolBadge sticker="image" label="AI Image" />
-              <ToolBadge sticker="code"  label="Python"   />
-              <ToolBadge sticker="design" label="Design"  />
-              <ToolBadge sticker="ship"  label="PDF / Ship" />
-            </div>
-          </div>
+              <div className="mb-7">
+                <div className="text-[11px] uppercase tracking-wider font-extrabold mb-3" style={{ color: "var(--ctp-mauve)" }}>
+                  You'll use
+                </div>
+                <div className="flex gap-2 flex-wrap">
+                  <ToolBadge sticker="image" label="AI Image" />
+                  <ToolBadge sticker="code"  label="Python"   />
+                  <ToolBadge sticker="design" label="Design"  />
+                  <ToolBadge sticker="ship"  label="PDF / Ship" />
+                </div>
+              </div>
+            </>
+          )}
 
           {/* CTA */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4" style={{ borderTop: "1px solid var(--ctp-surface0)" }}>
@@ -115,6 +121,103 @@ export function ProjectIntroOverlay({
             </button>
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Curated learning outcomes — three clearly-labeled sections so a parent
+ * skimming the screen instantly sees what their kid will do, understand,
+ * and use. Authored in lesson JSON (project.outcomes), not inferred.
+ */
+function CuratedOutcomes({ outcomes }: { outcomes: LessonOutcomes }) {
+  return (
+    <div className="mb-7 space-y-4">
+      <OutcomeSection
+        label="Skills you'll build"
+        sublabel="What you'll be able to DO"
+        emoji="🎯"
+        color="var(--snap-pink)"
+        items={outcomes.skills}
+      />
+      <OutcomeSection
+        label="Concepts you'll understand"
+        sublabel="What you'll KNOW"
+        emoji="💡"
+        color="var(--ctp-mauve)"
+        items={outcomes.concepts}
+      />
+      <OutcomeToolsRow tools={outcomes.tools} />
+    </div>
+  );
+}
+
+function OutcomeSection({
+  label,
+  sublabel,
+  emoji,
+  color,
+  items,
+}: {
+  label: string;
+  sublabel: string;
+  emoji: string;
+  color: string;
+  items: string[];
+}) {
+  return (
+    <div>
+      <div className="flex items-baseline gap-2 mb-2">
+        <span className="text-base">{emoji}</span>
+        <span className="text-[12px] uppercase tracking-wider font-extrabold" style={{ color }}>
+          {label}
+        </span>
+        <span className="text-[10px] font-medium" style={{ color: "var(--ctp-overlay1)" }}>
+          {sublabel}
+        </span>
+      </div>
+      <ul className="space-y-1.5">
+        {items.map((item, i) => (
+          <li
+            key={i}
+            className="flex items-start gap-2 text-[13px] leading-relaxed"
+            style={{ color: "var(--ctp-subtext1)" }}
+          >
+            <span
+              className="mt-1 w-1.5 h-1.5 rounded-full shrink-0"
+              style={{ background: color }}
+            />
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function OutcomeToolsRow({ tools }: { tools: string[] }) {
+  return (
+    <div>
+      <div className="flex items-baseline gap-2 mb-2">
+        <span className="text-base">🧰</span>
+        <span className="text-[12px] uppercase tracking-wider font-extrabold" style={{ color: "var(--snap-yellow)" }}>
+          Tools you'll use
+        </span>
+        <span className="text-[10px] font-medium" style={{ color: "var(--ctp-overlay1)" }}>
+          Name-droppable
+        </span>
+      </div>
+      <div className="flex gap-1.5 flex-wrap">
+        {tools.map((t, i) => (
+          <span
+            key={i}
+            className="inline-flex items-center px-2.5 py-1 rounded-full text-[12px] font-bold"
+            style={{ background: "var(--ctp-surface0)", color: "var(--ctp-text)" }}
+          >
+            {t}
+          </span>
+        ))}
       </div>
     </div>
   );

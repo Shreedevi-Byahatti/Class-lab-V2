@@ -49,6 +49,18 @@ export type LessonTask = {
   theory?: LessonTaskTheory;
 };
 
+export type LessonOutcomes = {
+  /** What the student can DO after finishing — actionable verbs.
+   *  e.g. "Crop and stitch images with Python (PIL)" */
+  skills: string[];
+  /** What the student UNDERSTANDS — conceptual takeaways.
+   *  e.g. "Why one multi-panel image is cheaper than four single ones" */
+  concepts: string[];
+  /** Concrete tech / tools used — name-droppable on a college app.
+   *  e.g. "Python", "Pillow (PIL)", "fal.ai Nano Banana 2" */
+  tools: string[];
+};
+
 export type LessonProject = {
   id: string;
   title: string;
@@ -56,6 +68,9 @@ export type LessonProject = {
   estimatedMinutes: number;
   tasks: LessonTask[];
   suggestedTools?: { tool: string; label: string; promptTemplate?: string; saveAs?: string }[];
+  /** Curated learning outcomes — used by ProjectIntroOverlay and (later)
+   *  by parent-facing portfolio summaries. Authored, not inferred. */
+  outcomes?: LessonOutcomes;
 };
 
 export function LessonSidebar({
