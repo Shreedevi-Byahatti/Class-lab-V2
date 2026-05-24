@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useStore, ChatMessage } from "@/store";
 import { apiAiChat } from "@/lib/api";
 import { CREDIT_COST } from "@/lib/credits";
+import { avatarStyle } from "@/lib/profile";
 
 /**
  * Per-project AI buddy ("Concy") tab. Persistent message history lives on
@@ -14,17 +15,27 @@ export function ChatPanel({
   projectTitle,
   currentTaskTitle,
   currentTaskCode,
+  completedTaskTitles,
+  assetFilenames,
+  openFileNames,
 }: {
   projectId: string;
   projectTitle?: string;
   currentTaskTitle?: string;
   currentTaskCode?: string;
+  /** Titles of tasks the student has finished — so Concy knows what's done. */
+  completedTaskTitles?: string[];
+  /** Asset filenames in the project. */
+  assetFilenames?: string[];
+  /** Currently-open code file names. */
+  openFileNames?: string[];
 }) {
   const messages = useStore((s) => s.projects[projectId]?.chatMessages ?? []);
   const appendChat = useStore((s) => s.appendChat);
   const clearChat = useStore((s) => s.clearChat);
   const spendCredits = useStore((s) => s.spendCredits);
   const refundCredits = useStore((s) => s.refundCredits);
+  const userAvatarId = useStore((s) => s.profile.avatarId);
 
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -61,12 +72,28 @@ export function ChatPanel({
     if (inputRef.current) inputRef.current.style.height = "auto";
     setBusy(true);
     try {
+      // Stuff project context into the chat call so Concy knows what the
+      // student has touched (assets, completed steps, open files) — without
+      // this it'll happily explain step 5 to someone still on step 1.
+      const contextLines: string[] = [];
+      if (completedTaskTitles && completedTaskTitles.length > 0) {
+        contextLines.push(`Steps already completed: ${completedTaskTitles.join(", ")}`);
+      }
+      if (assetFilenames && assetFilenames.length > 0) {
+        contextLines.push(`Assets in project: ${assetFilenames.join(", ")}`);
+      }
+      if (openFileNames && openFileNames.length > 0) {
+        contextLines.push(`Open code files: ${openFileNames.join(", ")}`);
+      }
+      const extraContext = contextLines.length > 0 ? contextLines.join("\n") : undefined;
+
       const r = await apiAiChat({
         messages: [...messages, userMsg].slice(-12).map((m) => ({ role: m.role, content: m.content })),
         context: {
           projectTitle,
           currentTaskTitle,
           currentCode: currentTaskCode,
+          extra: extraContext,
         },
       });
       appendChat(projectId, { role: "assistant", content: r.reply, ts: Date.now() });
@@ -121,7 +148,7 @@ export function ChatPanel({
             />
           )}
           {messages.map((m, i) => (
-            <Bubble key={i} message={m} />
+            <Bubble key={i} message={m} userAvatarId={userAvatarId} />
           ))}
           {busy && (
             <div className="flex items-center gap-2 text-[12px]" style={{ color: "var(--ctp-subtext0)" }}>
@@ -131,15 +158,25 @@ export function ChatPanel({
         </div>
       </div>
 
-      {/* Floating composer — ChatGPT-style pill, centered, fixed near the bottom */}
+      {/* Soft fade above the floating composer so scrolling messages
+       *  disappear into the background instead of bleeding under the pill. */}
+      <div
+        className="absolute left-0 right-0 bottom-0 h-32 pointer-events-none"
+        style={{ background: "linear-gradient(to top, var(--ctp-base) 30%, transparent)" }}
+      />
+
+      {/* Floating composer — rounded rectangle (NOT pill) so multi-line text
+       *  doesn't break the shape. Send button anchored bottom-right of the
+       *  textarea so it stays put no matter how tall the input gets. */}
       <div className="absolute left-1/2 -translate-x-1/2 bottom-4 w-full max-w-[680px] px-4 pointer-events-none">
         {err && <div className="text-[11px] mb-1 px-3 pointer-events-auto" style={{ color: "var(--ctp-red)" }}>{err}</div>}
         <div
-          className="chat-pill flex items-end gap-2 pl-4 pr-1.5 py-1.5 rounded-full pointer-events-auto"
+          className="chat-pill relative pointer-events-auto"
           style={{
             background: "var(--ctp-mantle)",
             border: "1px solid var(--ctp-surface0)",
-            boxShadow: "0 10px 30px rgba(0,0,0,0.35), 0 0 0 1px rgba(0,0,0,0.2)",
+            borderRadius: 20,
+            boxShadow: "0 10px 30px rgba(0,0,0,0.5)",
             transition: "border-color 150ms ease, box-shadow 150ms ease",
           }}
         >
@@ -155,14 +192,20 @@ export function ChatPanel({
             }}
             placeholder="Ask Concy anything…"
             rows={1}
-            className="flex-1 bg-transparent outline-none resize-none text-[14px] py-2"
-            style={{ color: "var(--ctp-text)", maxHeight: 140 }}
+            className="block w-full bg-transparent outline-none border-0 resize-none text-[14px]"
+            style={{
+              color: "var(--ctp-text)",
+              maxHeight: 200,
+              // reserve space on the right for the send button
+              padding: "12px 56px 12px 18px",
+              lineHeight: "20px",
+            }}
             disabled={busy}
           />
           <button
             onClick={send}
             disabled={!input.trim() || busy}
-            className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+            className="absolute bottom-2 right-2 w-9 h-9 rounded-full flex items-center justify-center transition-all disabled:opacity-30 disabled:cursor-not-allowed"
             style={{
               background: input.trim() && !busy
                 ? "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))"
@@ -240,17 +283,17 @@ function EmptyState({
   );
 }
 
-function Bubble({ message }: { message: ChatMessage }) {
+function Bubble({ message, userAvatarId }: { message: ChatMessage; userAvatarId: number | null }) {
   const isUser = message.role === "user";
   return (
-    <div className={`flex ${isUser ? "justify-end" : "justify-start"} gap-2`}>
+    <div className={`flex ${isUser ? "justify-end" : "justify-start"} gap-2 items-start`}>
       {!isUser && (
-        <span
-          className="w-6 h-6 rounded-full flex items-center justify-center text-[11px] shrink-0 mt-1"
+        <img
+          src="/labchat-avatar.png"
+          alt="Concy"
+          className="w-7 h-7 rounded-full shrink-0 mt-0.5"
           style={{ background: "linear-gradient(135deg, var(--ctp-mauve), var(--snap-pink))" }}
-        >
-          🧠
-        </span>
+        />
       )}
       <div
         className="max-w-[78%] rounded-2xl px-3 py-2 text-[13px] leading-relaxed"
@@ -263,6 +306,13 @@ function Bubble({ message }: { message: ChatMessage }) {
       >
         <ChatMarkdown body={message.content} />
       </div>
+      {isUser && userAvatarId !== null && (
+        <div
+          className="w-7 h-7 rounded-full shrink-0 mt-0.5"
+          style={avatarStyle(userAvatarId as any)}
+          aria-hidden
+        />
+      )}
     </div>
   );
 }

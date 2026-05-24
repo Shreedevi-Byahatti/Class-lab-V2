@@ -268,7 +268,7 @@ export function LessonSidebar({
 
           {/* Primary CTA + Theory pair (Gen-Z action row) */}
           {(currentTask.cta || currentTask.theory) && (
-            <TaskActions task={currentTask} onCtaAction={onCtaAction} />
+            <TaskActions task={currentTask} onCtaAction={onCtaAction} projectId={project.id} />
           )}
 
           {currentTask.hints && currentTask.hints.length > 0 && (
@@ -288,9 +288,11 @@ export function LessonSidebar({
 function TaskActions({
   task,
   onCtaAction,
+  projectId,
 }: {
   task: LessonTask;
   onCtaAction?: (action: LessonTaskCta["action"], task: LessonTask) => void;
+  projectId: string;
 }) {
   const [theoryOpen, setTheoryOpen] = useState(false);
 
@@ -347,6 +349,8 @@ function TaskActions({
         <TheoryPopup
           theory={task.theory}
           conceptIds={task.conceptIds}
+          projectId={projectId}
+          taskId={task.id}
           onClose={() => setTheoryOpen(false)}
         />
       )}

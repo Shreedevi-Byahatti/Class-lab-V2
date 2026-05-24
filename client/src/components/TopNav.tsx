@@ -11,14 +11,13 @@ import { LevelPill } from "./profile/LevelPill";
 import { useStore } from "@/store";
 import { newConceptCount } from "@/lib/concepts";
 
-type Tool = "image" | "video" | "design" | "code" | "whiteboard" | "settings" | null;
+type Tool = "image" | "video" | "design" | "code" | "settings" | null;
 
 export function TopNav() {
   const [open, setOpen] = useState<Tool>(null);
   const projectMatch = useMatch("/projects/:projectId");
   const projectId = projectMatch?.params.projectId;
   const location = useLocation();
-  const toggleChatbot = useStore((s) => s.toggleChatbot);
   const newConcepts = useStore((s) => newConceptCount(s.profile));
   const inWorkspace = !!projectId;
 
@@ -61,18 +60,16 @@ export function TopNav() {
       <ToolButton icon={<IconVideo />} label="Video" onClick={() => setOpen("video")} disabled={!inWorkspace} />
       <ToolButton icon={<IconDesign />} label="Design" onClick={() => setOpen("design")} disabled={!inWorkspace} />
       <ToolButton icon={<IconCode />} label="Code" onClick={() => setOpen("code")} disabled={!inWorkspace} />
-      <ToolButton icon={<IconBoard />} label="Board" onClick={() => setOpen("whiteboard")} disabled={!inWorkspace} />
 
       <div className="flex-1" />
 
-      {/* Right cluster */}
+      {/* Right cluster — Settings + LabChat icons removed; LabChat lives in
+       *  the workspace as a tab, and Settings moved into ProfileWidget. */}
       <CreditCounter />
       <CostCounter />
-      <IconButton title="LabChat" onClick={toggleChatbot}><IconChat /></IconButton>
-      <IconButton title="Settings" onClick={() => setOpen("settings")}><IconGear /></IconButton>
       <div className="h-6 w-px mx-1" style={{ backgroundColor: "var(--ctp-crust)" }} />
       <LevelPill />
-      <ProfileWidget />
+      <ProfileWidget onOpenSettings={() => setOpen("settings")} />
 
       {open === "image" && projectId && (
         <GenerateImageModal projectId={projectId} onClose={() => setOpen(null)} />
@@ -85,9 +82,6 @@ export function TopNav() {
       )}
       {open === "design" && projectId && (
         <ComingSoonModal title="Design" onClose={() => setOpen(null)} />
-      )}
-      {open === "whiteboard" && projectId && (
-        <ComingSoonModal title="Whiteboard" onClose={() => setOpen(null)} />
       )}
       {open === "settings" && <SettingsModal onClose={() => setOpen(null)} />}
     </header>

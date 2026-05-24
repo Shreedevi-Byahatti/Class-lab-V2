@@ -29,6 +29,7 @@ export function FilesPanel({
   const pendingGenerations = useStore((s) => s.pendingGenerations);
   const removeAsset = useStore((s) => s.removeAsset);
   const putAsset = useStore((s) => s.putAsset);
+  const deleteCodeFile = useStore((s) => s.deleteCodeFile);
 
   const [preview, setPreview] = useState<LibraryAsset | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
@@ -145,24 +146,53 @@ export function FilesPanel({
               {codeFiles.map((f) => {
                 const isOpen = openTabIds.includes(f.id);
                 const isActive = activeTabId === f.id;
+                // Lesson-default files have plain task ids; user-created files
+                // have the "code:" prefix and are the only ones deletable.
+                const isUserCreated = f.id.startsWith("code:");
                 return (
-                  <button
+                  <div
                     key={f.id}
-                    onClick={() => onOpenFile?.(f.id)}
-                    className="w-full flex items-center gap-2 px-3 py-1.5 text-[12px] font-mono text-left transition-colors"
-                    style={{
-                      color: isActive ? "var(--ctp-text)" : isOpen ? "var(--ctp-subtext1)" : "var(--ctp-subtext0)",
-                      background: isActive ? "var(--ctp-surface0)" : "transparent",
-                    }}
+                    className="group flex items-center transition-colors"
+                    style={{ background: isActive ? "var(--ctp-surface0)" : "transparent" }}
                     onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.background = "var(--ctp-surface0)"; }}
                     onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.background = "transparent"; }}
-                    title={isOpen ? "Already open · click to focus" : "Open file"}
                   >
-                    <span className="text-[10px]" style={{ color: isOpen ? "var(--ctp-green)" : "var(--ctp-overlay0)" }}>
-                      {isOpen ? "●" : "○"}
-                    </span>
-                    <span className="truncate flex-1">{f.filename}</span>
-                  </button>
+                    <button
+                      onClick={() => onOpenFile?.(f.id)}
+                      className="flex-1 flex items-center gap-2 px-3 py-1.5 text-[12px] font-mono text-left"
+                      style={{
+                        color: isActive ? "var(--ctp-text)" : isOpen ? "var(--ctp-subtext1)" : "var(--ctp-subtext0)",
+                        background: "transparent",
+                      }}
+                      title={isOpen ? "Already open · click to focus" : "Open file"}
+                    >
+                      <span className="text-[10px]" style={{ color: isOpen ? "var(--ctp-green)" : "var(--ctp-overlay0)" }}>
+                        {isOpen ? "●" : "○"}
+                      </span>
+                      <span className="truncate">{f.filename}</span>
+                    </button>
+                    {isUserCreated && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (confirm(`Delete ${f.filename}? This can't be undone.`)) {
+                            deleteCodeFile(projectId, f.id);
+                          }
+                        }}
+                        className="w-6 h-6 mr-1 rounded flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                        style={{ color: "var(--ctp-subtext0)" }}
+                        onMouseEnter={(e) => { e.currentTarget.style.color = "var(--ctp-red)"; e.currentTarget.style.background = "var(--ctp-surface1)"; }}
+                        onMouseLeave={(e) => { e.currentTarget.style.color = "var(--ctp-subtext0)"; e.currentTarget.style.background = "transparent"; }}
+                        title="Delete file"
+                        aria-label="Delete file"
+                      >
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                          <polyline points="3 6 5 6 21 6" />
+                          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                        </svg>
+                      </button>
+                    )}
+                  </div>
                 );
               })}
             </Section>

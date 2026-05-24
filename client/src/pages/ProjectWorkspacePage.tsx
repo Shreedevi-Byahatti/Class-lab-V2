@@ -41,6 +41,8 @@ export function ProjectWorkspacePage() {
   const putAssets = useStore((s) => s.putAssets);
   const addOutputToProject = useStore((s) => s.addOutputToProject);
   const unlockConcepts = useStore((s) => s.unlockConcepts);
+  const spendCredits = useStore((s) => s.spendCredits);
+  const canAfford = useStore((s) => s.canAfford);
 
   // Default top-tab is the Chatbot — students land in conversation mode, not
   // staring at a CodeMirror buffer.
@@ -54,9 +56,22 @@ export function ProjectWorkspacePage() {
   // Bottom panel tab: Notes is default; auto-flips to Console when output arrives.
   const [bottomTab, setBottomTab] = useState<"notes" | "console">("notes");
 
-  // Load lesson JSON + project state + library assets on mount
+  // First-time unlock: deduct a few credits when the student opens a project
+  // they've never started. Returning to an existing project is free.
+  const [unlockBlocked, setUnlockBlocked] = useState(false);
   useEffect(() => {
     if (!projectId) return;
+    const exists = !!useStore.getState().projects[projectId];
+    if (!exists) {
+      if (!canAfford("project-unlock")) { setUnlockBlocked(true); return; }
+      spendCredits("project-unlock", `Unlocked ${projectId}`);
+    }
+    setUnlockBlocked(false);
+  }, [projectId, spendCredits, canAfford]);
+
+  // Load lesson JSON + project state + library assets on mount
+  useEffect(() => {
+    if (!projectId || unlockBlocked) return;
     ensureProject(projectId);
     loadProject(projectId);
 
@@ -323,6 +338,17 @@ export function ProjectWorkspacePage() {
   }, [project]);
 
   if (!userId) return null;
+  if (unlockBlocked) {
+    return (
+      <div className="p-8 text-center max-w-md mx-auto mt-16" style={{ color: "var(--ctp-text)" }}>
+        <div className="text-5xl mb-3">💎</div>
+        <div className="text-xl font-extrabold mb-2">Not enough credits to unlock this project</div>
+        <div className="text-[13px] mb-4" style={{ color: "var(--ctp-subtext0)" }}>
+          Each new project costs <strong>5 credits</strong> to unlock. Refresh your wallet from the 💎 pill in the top nav.
+        </div>
+      </div>
+    );
+  }
   if (!lesson) return <div className="p-8 text-muted">Loading project…</div>;
 
   return (
@@ -357,6 +383,13 @@ export function ProjectWorkspacePage() {
                 projectTitle={lesson.title}
                 currentTaskTitle={lesson.tasks.find((t) => t.id === project?.currentTaskId)?.title}
                 currentTaskCode={project?.currentTaskId ? project?.codeBuffers[project.currentTaskId] : undefined}
+                completedTaskTitles={(project?.completedTaskIds ?? [])
+                  .map((id) => lesson.tasks.find((t) => t.id === id)?.title)
+                  .filter((t): t is string => !!t)}
+                assetFilenames={(project?.assetIds ?? [])
+                  .map((id) => assets[id]?.filename)
+                  .filter((n): n is string => !!n)}
+                openFileNames={tabs.map((t) => t.filename)}
               />
             }
             whiteboardPanel={
@@ -367,21 +400,41 @@ export function ProjectWorkspacePage() {
             }
           />
         </div>
-        <ResizeHandle value={consoleHeight} onResize={setConsoleHeight} minPx={0} maxPx={600} />
+        <ResizeHandle value={consoleHeight} onResize={setConsoleHeight} minPx={32} maxPx={600} />
         <div style={{ height: consoleHeight, flexShrink: 0 }} className="flex flex-col">
-          {/* Bottom tab strip */}
+          {/* Bottom tab strip — always visible (lives inside the height-bound
+           *  container with shrink-0, so even when content collapses to 0 the
+           *  student still has the tabs to click). */}
           <div
             className="flex items-center shrink-0"
             style={{
               backgroundColor: "var(--ctp-mantle)",
               borderTop: "1px solid var(--ctp-surface0)",
               borderBottom: "1px solid var(--ctp-surface0)",
+              height: 28,
             }}
           >
-            <BottomTab label="📝 Notes" active={bottomTab === "notes"}   tint="var(--ctp-mauve)"  onClick={() => setBottomTab("notes")} />
-            <BottomTab label="💻 Console" active={bottomTab === "console"} tint="var(--ctp-green)" onClick={() => setBottomTab("console")} badge={consoleEntries.length > 0 ? consoleEntries.length : undefined} />
+            <BottomTab
+              label="📝 Notes"
+              active={bottomTab === "notes"}
+              tint="var(--ctp-mauve)"
+              onClick={() => {
+                setBottomTab("notes");
+                if (consoleHeight < 80) setConsoleHeight(192);
+              }}
+            />
+            <BottomTab
+              label="💻 Console"
+              active={bottomTab === "console"}
+              tint="var(--ctp-green)"
+              onClick={() => {
+                setBottomTab("console");
+                if (consoleHeight < 80) setConsoleHeight(192);
+              }}
+              badge={consoleEntries.length > 0 ? consoleEntries.length : undefined}
+            />
           </div>
-          <div className="flex-1 min-h-0">
+          <div className="flex-1 min-h-0 overflow-hidden">
             {bottomTab === "notes" ? (
               <NotesPanel
                 projectId={projectId}

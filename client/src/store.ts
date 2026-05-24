@@ -163,6 +163,9 @@ export type StoreState = {
   setCurrentTask(projectId: string, taskId: string): void;
   markTaskComplete(projectId: string, taskId: string): void;
   setCode(projectId: string, taskId: string, code: string): void;
+  /** Delete a user-created code file (`code:` prefix). Lesson-default tasks
+   *  cannot be deleted via this action — the lesson template owns those. */
+  deleteCodeFile(projectId: string, taskId: string): void;
   /** Per-task notes (debounce externally if needed). */
   setNotes(projectId: string, taskId: string, notes: string): void;
   /** Append a chat message to the persistent project history. */
@@ -534,6 +537,21 @@ export const useStore = create<StoreState>()(
               ...s.projects,
               [projectId]: { ...p, codeBuffers: { ...p.codeBuffers, [taskId]: code } },
             },
+          };
+        }),
+
+      deleteCodeFile: (projectId, taskId) =>
+        set((s) => {
+          // Only user-created files can be removed. Lesson-default tasks
+          // belong to the lesson JSON; the workspace already prevents the
+          // delete UI from showing on those.
+          if (!taskId.startsWith("code:")) return s;
+          const p = s.projects[projectId];
+          if (!p || !(taskId in (p.codeBuffers ?? {}))) return s;
+          const nextBuffers: Record<string, string> = { ...p.codeBuffers };
+          delete nextBuffers[taskId];
+          return {
+            projects: { ...s.projects, [projectId]: { ...p, codeBuffers: nextBuffers } },
           };
         }),
 

@@ -16,7 +16,7 @@ import {
  * card popover (avatar, username#tag, status, XP bar, badges, change
  * status, change avatar, sign out).
  */
-export function ProfileWidget() {
+export function ProfileWidget({ onOpenSettings }: { onOpenSettings?: () => void } = {}) {
   const profile = useStore((s) => s.profile);
   const [open, setOpen] = useState(false);
   const [pickingAvatar, setPickingAvatar] = useState(false);
@@ -202,6 +202,18 @@ export function ProfileWidget() {
               <span className="text-base">🎬</span>
               Start onboarding
             </button>
+            {onOpenSettings && (
+              <button
+                onClick={() => { onOpenSettings(); setOpen(false); }}
+                className="w-full text-left px-3 py-2 rounded text-[13px] font-medium transition-colors flex items-center gap-2"
+                style={{ color: "var(--ctp-subtext1)" }}
+                onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; e.currentTarget.style.color = "var(--ctp-text)"; }}
+                onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent"; e.currentTarget.style.color = "var(--ctp-subtext1)"; }}
+              >
+                <span className="text-base">⚙️</span>
+                Settings
+              </button>
+            )}
             <button
               onClick={() => supabase.auth.signOut()}
               className="w-full text-left px-3 py-2 rounded text-[13px] font-medium transition-colors"

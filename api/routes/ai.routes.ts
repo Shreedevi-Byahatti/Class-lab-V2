@@ -88,6 +88,9 @@ const ChatBody = z.object({
       currentTaskTitle: z.string().optional(),
       currentCode: z.string().optional(),
       recentError: z.string().optional(),
+      /** Free-form additional context lines (completed steps, asset list,
+       *  open files, etc.) appended to the system prompt. */
+      extra: z.string().optional(),
     })
     .optional(),
 });

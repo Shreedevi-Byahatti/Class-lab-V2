@@ -107,7 +107,7 @@ export function WhiteboardPanel({
         style={{ borderBottom: "1px solid var(--ctp-surface0)", backgroundColor: "var(--ctp-mantle)" }}
       >
         <span className="text-[10px] uppercase tracking-wider font-extrabold" style={{ color: "var(--ctp-subtext0)" }}>
-          📝 Whiteboard
+          🎨 LabBoard
         </span>
         <span className="w-px h-4" style={{ background: "var(--ctp-surface0)" }} />
 

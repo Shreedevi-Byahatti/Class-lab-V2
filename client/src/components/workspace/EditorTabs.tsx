@@ -67,7 +67,7 @@ export function EditorTabs({
   // Build the unified tab list — Chatbot + Whiteboard always present, then files.
   const allTabs: { id: string; label: string; kind: "pseudo" | "file" }[] = [
     ...(chatbotPanel    ? [{ id: PSEUDO_TAB.chatbot,    label: "💬 LabChat",    kind: "pseudo" as const }] : []),
-    ...(whiteboardPanel ? [{ id: PSEUDO_TAB.whiteboard, label: "🎨 Whiteboard", kind: "pseudo" as const }] : []),
+    ...(whiteboardPanel ? [{ id: PSEUDO_TAB.whiteboard, label: "🎨 LabBoard",   kind: "pseudo" as const }] : []),
     ...tabs.map((t) => ({ id: t.id, label: t.filename, kind: "file" as const })),
   ];
 

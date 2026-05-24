@@ -1,7 +1,8 @@
-import { useEffect } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
 import type { LessonTaskTheory } from "./LessonSidebar";
-import { categoryMeta, getConcept } from "@/lib/concepts";
+import { categoryMeta, getConcept, masteryTier, unlockedConcept } from "@/lib/concepts";
+import { ConceptDetail } from "@/components/concepts/ConceptDetail";
+import { useStore } from "@/store";
 
 /**
  * "📚 Learn the concept" popover. Big Gen-Z gradient header, prose body,
@@ -10,21 +11,42 @@ import { categoryMeta, getConcept } from "@/lib/concepts";
 export function TheoryPopup({
   theory,
   conceptIds,
+  projectId,
+  taskId,
   onClose,
 }: {
   theory: LessonTaskTheory;
-  /** Concept IDs the host task is mapped to — rendered as clickable cards
-   *  at the bottom so the student jumps straight into the matching Concept page entry. */
+  /** Concept IDs the host task is mapped to. Rendered at the TOP as clickable
+   *  cards; clicking one opens its detail drawer in place (no navigation). */
   conceptIds?: string[];
+  /** Project + task that own this theory popup. When provided, opening the
+   *  popup auto-unlocks the linked concepts at the "introduced" tier — so
+   *  the student gets mastery credit for reading. */
+  projectId?: string;
+  taskId?: string;
   onClose: () => void;
 }) {
+  const unlockConcepts = useStore((s) => s.unlockConcepts);
+  const profile = useStore((s) => s.profile);
+  // Auto-unlock on open. Safe to call with [] or duplicate IDs.
+  useEffect(() => {
+    if (projectId && taskId && conceptIds && conceptIds.length > 0) {
+      unlockConcepts(conceptIds, projectId, taskId);
+    }
+  }, [projectId, taskId, conceptIds, unlockConcepts]);
+
+  const [openConceptId, setOpenConceptId] = useState<string | null>(null);
+
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        if (openConceptId) setOpenConceptId(null);
+        else onClose();
+      }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [onClose, openConceptId]);
 
   return (
     <div
@@ -84,11 +106,11 @@ export function TheoryPopup({
 
         {/* Body */}
         <div className="px-6 pb-5 overflow-y-auto max-h-[60vh]" style={{ color: "var(--ctp-subtext1)" }}>
-          <Markdown body={theory.body} />
-
           {conceptIds && conceptIds.length > 0 && (
-            <RelatedConcepts ids={conceptIds} onNavigate={onClose} />
+            <RelatedConcepts ids={conceptIds} onPick={setOpenConceptId} />
           )}
+
+          <Markdown body={theory.body} />
 
           {theory.references && theory.references.length > 0 && (
             <div className="mt-6 pt-4 border-t" style={{ borderColor: "var(--ctp-surface0)" }}>
@@ -135,15 +157,31 @@ export function TheoryPopup({
           </button>
         </div>
       </div>
+
+      {/* Local concept detail overlay — opens on top of this theory popup
+       *  instead of navigating to /concepts. */}
+      {openConceptId && (() => {
+        const c = getConcept(openConceptId);
+        if (!c) return null;
+        return (
+          <ConceptDetail
+            concept={c}
+            tier={masteryTier(profile, c.id)}
+            meta={categoryMeta(c.category)}
+            unlock={unlockedConcept(profile, c.id)}
+            onClose={() => setOpenConceptId(null)}
+          />
+        );
+      })()}
     </div>
   );
 }
 
-function RelatedConcepts({ ids, onNavigate }: { ids: string[]; onNavigate: () => void }) {
+function RelatedConcepts({ ids, onPick }: { ids: string[]; onPick: (id: string) => void }) {
   const resolved = ids.map((id) => getConcept(id)).filter((c): c is NonNullable<ReturnType<typeof getConcept>> => !!c);
   if (resolved.length === 0) return null;
   return (
-    <div className="mt-6 pt-4 border-t" style={{ borderColor: "var(--ctp-surface0)" }}>
+    <div className="mb-5 pb-4 border-b" style={{ borderColor: "var(--ctp-surface0)" }}>
       <div className="text-[11px] uppercase tracking-wider font-extrabold mb-2" style={{ color: "var(--snap-pink)" }}>
         ✨ Concept cards you just unlocked
       </div>
@@ -151,11 +189,11 @@ function RelatedConcepts({ ids, onNavigate }: { ids: string[]; onNavigate: () =>
         {resolved.map((c) => {
           const meta = categoryMeta(c.category);
           return (
-            <Link
+            <button
               key={c.id}
-              to={`/concepts?focus=${encodeURIComponent(c.id)}`}
-              onClick={onNavigate}
-              className="flex items-center gap-3 rounded-lg px-3 py-2 transition-colors"
+              type="button"
+              onClick={() => onPick(c.id)}
+              className="w-full text-left flex items-center gap-3 rounded-lg px-3 py-2 transition-colors"
               style={{
                 background: "var(--ctp-mantle)",
                 border: "1px solid var(--ctp-surface0)",
@@ -182,7 +220,7 @@ function RelatedConcepts({ ids, onNavigate }: { ids: string[]; onNavigate: () =>
                 </span>
               </span>
               <span className="text-[14px] shrink-0" style={{ color: "var(--ctp-overlay1)" }}>→</span>
-            </Link>
+            </button>
           );
         })}
       </div>

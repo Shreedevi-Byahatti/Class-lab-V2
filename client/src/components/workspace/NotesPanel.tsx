@@ -57,7 +57,7 @@ export function NotesPanel({
       <textarea
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
-        placeholder={`Jot down what you tried, what worked, what didn't.\n\nUse the Whiteboard tab → 📸 Snap to drop sketches in here.`}
+        placeholder={`Jot down what you tried, what worked, what didn't.\n\nUse the LabBoard tab → 📸 Snap to drop sketches in here.`}
         className="w-full h-full resize-none outline-none bg-transparent text-[13px] leading-relaxed pl-3 pr-3 pt-9 pb-3 font-mono"
         style={{ color: "var(--ctp-text)" }}
       />
@@ -67,12 +67,16 @@ export function NotesPanel({
         <select
           value={selectedTaskId}
           onChange={(e) => setSelectedTaskId(e.target.value)}
-          className="text-[10px] font-semibold px-1.5 py-0.5 rounded outline-none pointer-events-auto"
+          className="font-semibold rounded outline-none pointer-events-auto"
           style={{
             background: "var(--ctp-mantle)",
             color: "var(--ctp-subtext1)",
             border: "1px solid var(--ctp-surface0)",
-            maxWidth: 140,
+            maxWidth: 120,
+            fontSize: 9,
+            padding: "1px 4px",
+            height: 18,
+            lineHeight: "16px",
           }}
           title="Notes for…"
         >
@@ -83,8 +87,14 @@ export function NotesPanel({
         <button
           onClick={clear}
           disabled={!draft}
-          className="text-[11px] font-medium px-2 py-0.5 rounded transition-colors pointer-events-auto disabled:opacity-30"
-          style={{ color: "var(--ctp-subtext0)" }}
+          className="font-medium rounded transition-colors pointer-events-auto disabled:opacity-30"
+          style={{
+            color: "var(--ctp-subtext0)",
+            fontSize: 9,
+            padding: "1px 6px",
+            height: 18,
+            lineHeight: "16px",
+          }}
           onMouseEnter={(e) => { if (!e.currentTarget.disabled) { e.currentTarget.style.color = "var(--ctp-text)"; e.currentTarget.style.background = "var(--ctp-surface0)"; } }}
           onMouseLeave={(e) => { e.currentTarget.style.color = "var(--ctp-subtext0)"; e.currentTarget.style.background = "transparent"; }}
         >

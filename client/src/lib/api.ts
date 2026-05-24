@@ -155,6 +155,7 @@ export function apiAiChat(args: {
     currentTaskTitle?: string;
     currentCode?: string;
     recentError?: string;
+    extra?: string;
   };
 }) {
   return request<{ reply: string; costCents: number }>("POST", "/api/ai/chat", args);

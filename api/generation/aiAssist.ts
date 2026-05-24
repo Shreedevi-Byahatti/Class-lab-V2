@@ -143,6 +143,7 @@ export async function chat(opts: {
     currentTaskTitle?: string;
     currentCode?: string;
     recentError?: string;
+    extra?: string;
   };
   openaiKey?: string;
 }): Promise<{ reply: string; costCents: number }> {
@@ -153,6 +154,7 @@ export async function chat(opts: {
   if (ctx.currentTaskTitle) ctxLines.push(`Current task: ${ctx.currentTaskTitle}`);
   if (ctx.currentCode) ctxLines.push(`Current code (truncated):\n${ctx.currentCode.slice(0, 1200)}`);
   if (ctx.recentError) ctxLines.push(`Recent error:\n${ctx.recentError.slice(0, 800)}`);
+  if (ctx.extra) ctxLines.push(ctx.extra.slice(0, 600));
 
   const system = `You are CONCY — a warm, geeky-encouraging coding buddy for students in grades 9-12 inside the ClassLab project workspace.
 

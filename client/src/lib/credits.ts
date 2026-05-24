@@ -20,7 +20,9 @@ export type CreditOp =
   | "ai-chat"         // chatbot reply
   | "ai-code"         // ✨ AI code-gen
   | "ai-prompt"       // ✨ AI prompt assist (FREE — encourages good prompts)
-  | "ai-explain";     // ✨ AI explain-error (FREE — encourages debugging)
+  | "ai-explain"      // ✨ AI explain-error (FREE — encourages debugging)
+  // Project-level
+  | "project-unlock"; // one-time when a student first opens a new project
 
 export const CREDIT_COST: Record<CreditOp, number> = {
   "image-basic":   1,
@@ -33,6 +35,7 @@ export const CREDIT_COST: Record<CreditOp, number> = {
   "ai-code":  1,
   "ai-prompt":  0,
   "ai-explain": 0,
+  "project-unlock": 5,
 };
 
 /** Friendly label for toasts + tooltips. */
@@ -47,6 +50,7 @@ export const CREDIT_LABEL: Record<CreditOp, string> = {
   "ai-code":    "AI code-gen",
   "ai-prompt":  "AI prompt assist",
   "ai-explain": "AI error explain",
+  "project-unlock": "Project unlocked",
 };
 
 /** Choose the right credit-op for an image generation, based on model id. */
