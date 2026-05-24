@@ -276,40 +276,68 @@ function KeyRow({
 function BehaviorToggles() {
   const useLegacy = useStore((s) => !!s.profile.useLegacyPopups);
   const setUseLegacy = useStore((s) => s.setUseLegacyPopups);
+  const useLegacyGen = useStore((s) => !!s.profile.useLegacyGenerate);
+  const setUseLegacyGen = useStore((s) => s.setUseLegacyGenerate);
   return (
     <div>
       <div className="text-[12px] font-bold uppercase tracking-wide mb-2" style={{ color: "var(--ctp-subtext0)" }}>
         Behavior
       </div>
-      <button
-        onClick={() => setUseLegacy(!useLegacy)}
-        className="w-full flex items-start gap-3 rounded-lg p-3 text-left transition-colors"
-        style={{ background: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)" }}
-        onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--ctp-mauve)"; }}
-        onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--ctp-surface0)"; }}
+      <div className="space-y-2">
+        <BehaviorToggle
+          on={useLegacy}
+          onToggle={() => setUseLegacy(!useLegacy)}
+          title="Use full-screen popups for theory + quizzes"
+          hint={<>Default off — theory + quizzes render inside the <b>LabConcepts</b> tab so you keep editor context. Turn on for the classic modal flow.</>}
+        />
+        <BehaviorToggle
+          on={useLegacyGen}
+          onToggle={() => setUseLegacyGen(!useLegacyGen)}
+          title="Use the raw single-page generation modals"
+          hint={<>Default off — Image / Video / Code / Upload open a guided step-by-step wizard. Turn on if you'd rather see every field on one screen.</>}
+        />
+      </div>
+    </div>
+  );
+}
+
+function BehaviorToggle({
+  on,
+  onToggle,
+  title,
+  hint,
+}: {
+  on: boolean;
+  onToggle: () => void;
+  title: string;
+  hint: React.ReactNode;
+}) {
+  return (
+    <button
+      onClick={onToggle}
+      className="w-full flex items-start gap-3 rounded-lg p-3 text-left transition-colors"
+      style={{ background: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)" }}
+      onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--ctp-mauve)"; }}
+      onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--ctp-surface0)"; }}
+    >
+      <span
+        className="w-9 h-5 rounded-full relative shrink-0 mt-0.5 transition-colors"
+        style={{ background: on ? "var(--ctp-mauve)" : "var(--ctp-surface1)" }}
       >
         <span
-          className="w-9 h-5 rounded-full relative shrink-0 mt-0.5 transition-colors"
-          style={{ background: useLegacy ? "var(--ctp-mauve)" : "var(--ctp-surface1)" }}
-        >
-          <span
-            className="absolute top-0.5 w-4 h-4 rounded-full transition-all"
-            style={{
-              background: "var(--ctp-text)",
-              left: useLegacy ? 18 : 2,
-            }}
-          />
+          className="absolute top-0.5 w-4 h-4 rounded-full transition-all"
+          style={{ background: "var(--ctp-text)", left: on ? 18 : 2 }}
+        />
+      </span>
+      <span className="flex-1 min-w-0">
+        <span className="block text-[13px] font-bold" style={{ color: "var(--ctp-text)" }}>
+          {title}
         </span>
-        <span className="flex-1 min-w-0">
-          <span className="block text-[13px] font-bold" style={{ color: "var(--ctp-text)" }}>
-            Use full-screen popups for theory + quizzes
-          </span>
-          <span className="block text-[11px] mt-0.5" style={{ color: "var(--ctp-subtext0)" }}>
-            Default off — theory + quizzes render inside the <b>LabConcepts</b> tab so you keep editor context. Turn on for the classic modal flow.
-          </span>
+        <span className="block text-[11px] mt-0.5" style={{ color: "var(--ctp-subtext0)" }}>
+          {hint}
         </span>
-      </button>
-    </div>
+      </span>
+    </button>
   );
 }
 

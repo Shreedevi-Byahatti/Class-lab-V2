@@ -505,7 +505,7 @@ function QuizBody({
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] font-extrabold mb-1" style={{ color: "var(--snap-pink)" }}>
-              <span>🧠</span><span>{done ? "Quiz complete" : `Quick check · ${step + 1}/${total}`}</span>
+              <span>🧠</span><span>{done ? "Quiz complete" : "Quick check"}</span>
             </div>
             <h2 className="hero-text text-2xl leading-tight">{quiz.title ?? "Quick check"}</h2>
           </div>

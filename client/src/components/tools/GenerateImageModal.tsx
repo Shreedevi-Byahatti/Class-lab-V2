@@ -1,8 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { Modal } from "../shared/Modal";
+import { Wizard, WizardStep } from "../shared/Wizard";
 import { apiAiPrompt, apiGenerateImage, apiUploadAsset, LibraryAsset } from "@/lib/api";
 import { CREDIT_COST, imageOpFor } from "@/lib/credits";
 import { useStore } from "@/store";
+
+/**
+ * Top-level entry: picks the guided wizard (default) or the raw legacy modal
+ * based on profile.useLegacyGenerate (toggleable in Settings).
+ */
+export function GenerateImageModal(props: { projectId: string; onClose: () => void }) {
+  const useLegacy = useStore((s) => !!s.profile.useLegacyGenerate);
+  return useLegacy ? <LegacyGenerateImageModal {...props} /> : <ImageWizard {...props} />;
+}
 
 const STYLES = ["comic-book", "anime", "pixar", "watercolour", "noir"] as const;
 const MODELS = [
@@ -11,7 +21,7 @@ const MODELS = [
   { id: "gpt-image-1",        label: "OpenAI · gpt-image-1 (text → image)" },
 ];
 
-export function GenerateImageModal({
+function LegacyGenerateImageModal({
   projectId,
   onClose,
 }: {
@@ -614,5 +624,327 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
       {children}
       {hint && <div className="text-[11px] mt-1" style={{ color: "var(--ctp-overlay0)" }}>{hint}</div>}
     </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * ImageWizard — guided step-by-step flow (default).
+ * Steps: Source → Idea → Style → Review + Generate.
+ * Reuses SourceImageSection / Field / slugifyForFile from the legacy modal.
+ * ─────────────────────────────────────────────────────────────────────────── */
+
+const ASPECTS: { id: string; label: string; emoji: string }[] = [
+  { id: "1:1",  label: "Square",    emoji: "⬜" },
+  { id: "16:9", label: "Wide",      emoji: "🖥️" },
+  { id: "9:16", label: "Tall",      emoji: "📱" },
+  { id: "4:3",  label: "Classic",   emoji: "📺" },
+  { id: "3:4",  label: "Portrait",  emoji: "🖼️" },
+];
+
+function ImageWizard({
+  projectId,
+  onClose,
+}: {
+  projectId: string;
+  onClose: () => void;
+}) {
+  const [shortDesc, setShortDesc] = useState("");
+  const [prompt, setPrompt] = useState("");
+  const [style, setStyle] = useState<typeof STYLES[number]>("comic-book");
+  const [aspect, setAspect] = useState("1:1");
+  const [sourceUrls, setSourceUrls] = useState<string[]>([]);
+  const [filename, setFilename] = useState(() => `image-${shortStamp()}.png`);
+  const [filenameTouched, setFilenameTouched] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  // Model auto-selects from source presence — kept simple for kids. Power
+  // users can toggle the legacy modal in Settings for full model control.
+  const model = sourceUrls.length > 0 ? "nano-banana-2-edit" : "nano-banana-2";
+
+  const assets = useStore((s) => s.assets);
+  const project = useStore((s) => s.projects[projectId]);
+  const putAsset = useStore((s) => s.putAsset);
+  const addAssetToProject = useStore((s) => s.addAssetToProject);
+  const bumpCost = useStore((s) => s.bumpCost);
+  const startGeneration = useStore((s) => s.startGeneration);
+  const failGeneration = useStore((s) => s.failGeneration);
+  const finishGeneration = useStore((s) => s.finishGeneration);
+  const spendCredits = useStore((s) => s.spendCredits);
+  const refundCredits = useStore((s) => s.refundCredits);
+
+  const op = imageOpFor(model);
+  const opCost = CREDIT_COST[op];
+
+  const projectImages = (project?.assetIds ?? [])
+    .map((id) => assets[id])
+    .filter((a): a is LibraryAsset => !!a && a.kind === "image");
+
+  function toggleSource(url: string) {
+    setSourceUrls((prev) => prev.includes(url) ? prev.filter((u) => u !== url) : [...prev, url]);
+  }
+
+  function setShortDescAndSync(v: string) {
+    setShortDesc(v);
+    if (!filenameTouched) {
+      const slug = slugifyForFile(v);
+      setFilename(slug ? `${slug}.png` : `image-${shortStamp()}.png`);
+    }
+  }
+
+  async function aiExpand() {
+    if (!shortDesc.trim()) return;
+    setAiBusy(true);
+    setErr(null);
+    try {
+      const r = await apiAiPrompt({ shortDesc: shortDesc.trim(), modality: "image", styleHint: style });
+      setPrompt(r.prompt);
+    } catch (e: any) {
+      setErr(e?.message ?? "AI prompt assist failed");
+    } finally {
+      setAiBusy(false);
+    }
+  }
+
+  async function generate() {
+    const finalPrompt = prompt.trim() || shortDesc.trim();
+    if (!finalPrompt) {
+      setErr("Tell us what to draw first.");
+      return;
+    }
+    if (!spendCredits(op)) {
+      setErr(`Not enough credits — this costs ${opCost}. Refresh from the 💎 pill in the top nav.`);
+      return;
+    }
+    setBusy(true);
+    setErr(null);
+    const tempId = startGeneration({ projectId, filename, kind: "image" });
+    onClose();
+    try {
+      const r = await apiGenerateImage({
+        prompt: finalPrompt,
+        model,
+        imageUrls: sourceUrls.length > 0 ? sourceUrls : undefined,
+        aspectRatio: aspect,
+        projectId,
+        filename,
+      });
+      putAsset(r.asset);
+      addAssetToProject(projectId, r.asset.id);
+      bumpCost(projectId, r.costCents);
+      finishGeneration(tempId);
+    } catch (e: any) {
+      refundCredits(op, "Image gen failed");
+      failGeneration(tempId, e?.message ?? "Generation failed");
+      setTimeout(() => finishGeneration(tempId), 6000);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const steps: WizardStep[] = [
+    {
+      id: "source",
+      label: "Source",
+      emoji: "🖼️",
+      subtitle: "Start blank, or remix an image you already have.",
+      isValid: () => true,
+      render: () => (
+        <div className="space-y-4">
+          <SourceImageSection
+            projectId={projectId}
+            projectImages={projectImages}
+            selected={sourceUrls}
+            onToggle={toggleSource}
+            onUploaded={(asset) => {
+              putAsset(asset);
+              addAssetToProject(projectId, asset.id);
+              toggleSource(asset.public_url);
+            }}
+          />
+          <div
+            className="rounded-lg px-3 py-2 text-[12px]"
+            style={{ background: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)", color: "var(--ctp-subtext1)" }}
+          >
+            {sourceUrls.length === 0
+              ? <>💡 No source image picked — AI will draw from your idea alone. That's totally fine!</>
+              : <>✨ {sourceUrls.length} source image{sourceUrls.length === 1 ? "" : "s"} picked — AI will <b>remix</b> instead of starting from scratch.</>
+            }
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "idea",
+      label: "Idea",
+      emoji: "💡",
+      subtitle: "Type a short idea — Concy will turn it into a full prompt.",
+      isValid: () => shortDesc.trim().length > 0 || prompt.trim().length > 0,
+      render: () => (
+        <div className="space-y-4">
+          <Field label="Your short idea" hint="Just the rough idea — a few words is enough.">
+            <textarea
+              value={shortDesc}
+              onChange={(e) => setShortDescAndSync(e.target.value)}
+              placeholder={sourceUrls.length > 0 ? "e.g. turn me into a superhero in space" : "e.g. a superhero version of me in space"}
+              className="w-full rounded-lg px-3 py-2.5 text-[14px] outline-none min-h-20"
+              style={{
+                backgroundColor: "var(--ctp-base)",
+                color: "var(--ctp-text)",
+                border: "1px solid var(--ctp-surface0)",
+              }}
+            />
+          </Field>
+          <button
+            onClick={aiExpand}
+            disabled={aiBusy || !shortDesc.trim()}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-[12px] font-extrabold transition-colors disabled:opacity-50"
+            style={{ backgroundColor: "var(--ctp-mauve)", color: "var(--ctp-crust)" }}
+          >
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3z" /></svg>
+            {aiBusy ? "Thinking…" : prompt ? "Re-expand with AI" : "✨ Have Concy expand it"}
+          </button>
+          {prompt && (
+            <Field label="Concy's expanded prompt" hint="You'll be able to edit this on the next step.">
+              <div
+                className="rounded-lg px-3 py-2.5 text-[13px] leading-relaxed"
+                style={{ background: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)", color: "var(--ctp-text)", maxHeight: 160, overflowY: "auto" }}
+              >
+                {prompt}
+              </div>
+            </Field>
+          )}
+        </div>
+      ),
+    },
+    {
+      id: "style",
+      label: "Style",
+      emoji: "🎨",
+      subtitle: "Pick the vibe and shape.",
+      isValid: () => true,
+      render: () => (
+        <div className="space-y-5">
+          <Field label="Art style">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              {STYLES.map((s) => {
+                const active = style === s;
+                return (
+                  <button
+                    key={s}
+                    onClick={() => setStyle(s)}
+                    className="px-3 py-2.5 rounded-lg text-[12px] font-extrabold capitalize transition-all press-bounce"
+                    style={{
+                      backgroundColor: active ? "var(--ctp-mauve)" : "var(--ctp-base)",
+                      color: active ? "var(--ctp-crust)" : "var(--ctp-text)",
+                      border: `1.5px solid ${active ? "var(--ctp-mauve)" : "var(--ctp-surface0)"}`,
+                    }}
+                  >
+                    {s.replace(/-/g, " ")}
+                  </button>
+                );
+              })}
+            </div>
+          </Field>
+          <Field label="Shape (aspect ratio)">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              {ASPECTS.map((a) => {
+                const active = aspect === a.id;
+                return (
+                  <button
+                    key={a.id}
+                    onClick={() => setAspect(a.id)}
+                    className="px-3 py-2.5 rounded-lg text-[12px] font-extrabold transition-all press-bounce flex flex-col items-center gap-0.5"
+                    style={{
+                      backgroundColor: active ? "var(--ctp-mauve)" : "var(--ctp-base)",
+                      color: active ? "var(--ctp-crust)" : "var(--ctp-text)",
+                      border: `1.5px solid ${active ? "var(--ctp-mauve)" : "var(--ctp-surface0)"}`,
+                    }}
+                  >
+                    <span className="text-base leading-none">{a.emoji}</span>
+                    <span>{a.label}</span>
+                    <span className="text-[9px] opacity-70 font-mono">{a.id}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </Field>
+        </div>
+      ),
+    },
+    {
+      id: "review",
+      label: "Review",
+      emoji: "✨",
+      subtitle: "Last look — tweak and ship.",
+      isValid: () => (prompt.trim().length > 0 || shortDesc.trim().length > 0),
+      render: () => {
+        const effectivePrompt = prompt || shortDesc;
+        return (
+          <div className="space-y-4">
+            <Field label="Prompt that will be sent" hint="Edit anything before you hit Generate.">
+              <textarea
+                value={effectivePrompt}
+                onChange={(e) => setPrompt(e.target.value)}
+                className="w-full rounded-lg px-3 py-2.5 text-[13px] font-mono leading-relaxed outline-none min-h-32"
+                style={{
+                  backgroundColor: "var(--ctp-base)",
+                  color: "var(--ctp-text)",
+                  border: "1px solid var(--ctp-surface0)",
+                }}
+              />
+            </Field>
+            <div className="grid grid-cols-3 gap-3">
+              <Field label="Style"><Pill>{style}</Pill></Field>
+              <Field label="Shape"><Pill>{aspect}</Pill></Field>
+              <Field label="Model">
+                <Pill subtle>{sourceUrls.length > 0 ? "remix" : "fresh"}</Pill>
+              </Field>
+            </div>
+            <Field label="Filename" hint="Name the file you'll see in your Assets folder.">
+              <input
+                value={filename}
+                onChange={(e) => { setFilename(e.target.value); setFilenameTouched(true); }}
+                className="w-full rounded-lg px-3 py-2 text-[13px] font-mono outline-none"
+                style={{
+                  backgroundColor: "var(--ctp-base)",
+                  color: "var(--ctp-text)",
+                  border: "1px solid var(--ctp-surface0)",
+                }}
+              />
+            </Field>
+          </div>
+        );
+      },
+    },
+  ];
+
+  return (
+    <Wizard
+      title={sourceUrls.length > 0 ? "Remix an image" : "Generate an image"}
+      steps={steps}
+      onSubmit={generate}
+      submitLabel={sourceUrls.length > 0 ? "Remix" : "Generate"}
+      submitCost={opCost}
+      busy={busy}
+      error={err}
+      onClose={onClose}
+      size="lg"
+    />
+  );
+}
+
+function Pill({ children, subtle }: { children: React.ReactNode; subtle?: boolean }) {
+  return (
+    <span
+      className="inline-flex items-center px-3 py-1.5 rounded-full text-[12px] font-extrabold capitalize"
+      style={{
+        background: subtle ? "var(--ctp-surface0)" : "var(--ctp-mauve)",
+        color: subtle ? "var(--ctp-text)" : "var(--ctp-crust)",
+      }}
+    >
+      {String(children).replace(/-/g, " ")}
+    </span>
   );
 }

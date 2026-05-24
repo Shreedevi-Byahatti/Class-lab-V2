@@ -1,7 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { Modal } from "../shared/Modal";
+import { Wizard, WizardStep } from "../shared/Wizard";
 import { apiUploadAsset, LibraryAsset } from "@/lib/api";
 import { useStore } from "@/store";
+
+/**
+ * Picks wizard (default) or the legacy compact modal based on
+ * profile.useLegacyGenerate (toggleable in Settings).
+ */
+export function UploadModal(props: { projectId: string; onClose: () => void }) {
+  const useLegacy = useStore((s) => !!s.profile.useLegacyGenerate);
+  return useLegacy ? <LegacyUploadModal {...props} /> : <UploadWizard {...props} />;
+}
 
 type Mode = "file" | "webcam";
 
@@ -29,7 +39,7 @@ async function fileToBase64(file: File | Blob): Promise<string> {
   return btoa(binary);
 }
 
-export function UploadModal({ projectId, onClose }: { projectId: string; onClose: () => void }) {
+function LegacyUploadModal({ projectId, onClose }: { projectId: string; onClose: () => void }) {
   const [mode, setMode] = useState<Mode>("file");
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
@@ -336,6 +346,276 @@ function WebcamPane({
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * UploadWizard — guided 2-step flow (default).
+ * Step 1: pick source (device or webcam) → produces a File
+ * Step 2: confirm + name → upload
+ * ─────────────────────────────────────────────────────────────────────────── */
+
+function UploadWizard({ projectId, onClose }: { projectId: string; onClose: () => void }) {
+  const [mode, setMode] = useState<Mode | null>(null);   // null until they pick
+  const [file, setFile] = useState<File | null>(null);
+  const [renamed, setRenamed] = useState<string>("");
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const putAsset = useStore((s) => s.putAsset);
+  const addAssetToProject = useStore((s) => s.addAssetToProject);
+
+  // Build a preview URL when a file appears; revoke on swap/unmount.
+  useEffect(() => {
+    if (!file) { setPreviewUrl(null); return; }
+    const url = URL.createObjectURL(file);
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+
+  function pickFile(f: File) {
+    setFile(f);
+    setRenamed(f.name);
+  }
+
+  async function upload() {
+    if (!file) return;
+    setBusy(true);
+    setErr(null);
+    try {
+      const dataBase64 = await fileToBase64(file);
+      const r = await apiUploadAsset({
+        projectId,
+        filename: renamed.trim() || file.name,
+        mimeType: file.type || "application/octet-stream",
+        dataBase64,
+        kind: kindOf(file.type),
+      });
+      putAsset(r.asset);
+      addAssetToProject(projectId, r.asset.id);
+      onClose();
+    } catch (e: any) {
+      setErr(e?.message ?? "upload failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const steps: WizardStep[] = [
+    {
+      id: "source",
+      label: "Source",
+      emoji: "📥",
+      subtitle: "Where's the file coming from?",
+      isValid: () => !!file,
+      render: () => (
+        <div className="space-y-4">
+          {/* Source picker — two big cards */}
+          <div className="grid grid-cols-2 gap-3">
+            <SourceCard
+              active={mode === "file"}
+              onClick={() => setMode("file")}
+              emoji="📂"
+              title="From your device"
+              hint="Pick a file (or drag one in)"
+            />
+            <SourceCard
+              active={mode === "webcam"}
+              onClick={() => setMode("webcam")}
+              emoji="📷"
+              title="From your webcam"
+              hint="Snap a photo right now"
+            />
+          </div>
+
+          {mode === "file" && (
+            <FilePickerPane
+              file={file}
+              onPick={pickFile}
+              onClear={() => { setFile(null); setRenamed(""); }}
+            />
+          )}
+          {mode === "webcam" && (
+            <WebcamPane
+              busy={false}
+              onCancel={() => setMode(null)}
+              onCapture={pickFile}
+              onError={setErr}
+            />
+          )}
+        </div>
+      ),
+    },
+    {
+      id: "confirm",
+      label: "Confirm",
+      emoji: "✅",
+      subtitle: "Name it and ship it to Assets.",
+      isValid: () => !!file && renamed.trim().length > 0,
+      render: () => {
+        if (!file || !previewUrl) {
+          return <p className="text-[13px]" style={{ color: "var(--ctp-red)" }}>Go back and pick a file first.</p>;
+        }
+        const k = kindOf(file.type);
+        return (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4 items-start">
+              <div
+                className="rounded-lg overflow-hidden flex items-center justify-center"
+                style={{ background: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)", aspectRatio: "1 / 1" }}
+              >
+                {k === "image" ? (
+                  <img src={previewUrl} alt="preview" className="w-full h-full object-cover" />
+                ) : k === "video" ? (
+                  <video src={previewUrl} className="w-full h-full object-cover" controls muted />
+                ) : (
+                  <div className="text-5xl">{kindEmoji(file.type)}</div>
+                )}
+              </div>
+              <div className="space-y-3">
+                <div>
+                  <div className="text-[12px] font-bold uppercase tracking-wide mb-1.5" style={{ color: "var(--ctp-subtext0)" }}>
+                    Filename
+                  </div>
+                  <input
+                    value={renamed}
+                    onChange={(e) => setRenamed(e.target.value)}
+                    className="w-full rounded-lg px-3 py-2 text-[13px] font-mono outline-none"
+                    style={{
+                      backgroundColor: "var(--ctp-base)",
+                      color: "var(--ctp-text)",
+                      border: "1px solid var(--ctp-surface0)",
+                    }}
+                  />
+                </div>
+                <div className="text-[11.5px] space-y-0.5" style={{ color: "var(--ctp-subtext0)" }}>
+                  <div><span style={{ color: "var(--ctp-overlay0)" }}>Kind:</span> <b style={{ color: "var(--ctp-text)" }}>{k}</b></div>
+                  <div><span style={{ color: "var(--ctp-overlay0)" }}>Size:</span> {Math.round(file.size / 1024)} KB</div>
+                  <div><span style={{ color: "var(--ctp-overlay0)" }}>Type:</span> {file.type || "unknown"}</div>
+                </div>
+              </div>
+            </div>
+            <p className="text-[12px]" style={{ color: "var(--ctp-overlay1)" }}>
+              Lands in your Assets folder and your Library — reusable in any future project.
+            </p>
+          </div>
+        );
+      },
+    },
+  ];
+
+  return (
+    <Wizard
+      title="Add a file"
+      steps={steps}
+      onSubmit={upload}
+      submitLabel="Upload"
+      busy={busy}
+      error={err}
+      onClose={onClose}
+      size="md"
+    />
+  );
+}
+
+function SourceCard({
+  active,
+  onClick,
+  emoji,
+  title,
+  hint,
+}: {
+  active: boolean;
+  onClick: () => void;
+  emoji: string;
+  title: string;
+  hint: string;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className="text-left rounded-xl p-4 press-bounce transition-all"
+      style={{
+        background: active ? "var(--ctp-mauve)" : "var(--ctp-base)",
+        border: `1.5px solid ${active ? "var(--ctp-mauve)" : "var(--ctp-surface0)"}`,
+        color: active ? "var(--ctp-crust)" : "var(--ctp-text)",
+        boxShadow: active ? "0 6px 18px rgba(203,166,247,0.30)" : "none",
+      }}
+    >
+      <div className="text-2xl mb-1.5">{emoji}</div>
+      <div className="text-[14px] font-extrabold mb-0.5">{title}</div>
+      <div className="text-[11.5px]" style={{ color: active ? "rgba(17,17,27,0.80)" : "var(--ctp-subtext0)" }}>
+        {hint}
+      </div>
+    </button>
+  );
+}
+
+function FilePickerPane({
+  file,
+  onPick,
+  onClear,
+}: {
+  file: File | null;
+  onPick: (f: File) => void;
+  onClear: () => void;
+}) {
+  const [drag, setDrag] = useState(false);
+  return (
+    <div className="space-y-2">
+      <label
+        htmlFor="upload-wizard-input"
+        onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
+        onDragLeave={() => setDrag(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDrag(false);
+          const dropped = e.dataTransfer.files?.[0];
+          if (dropped) onPick(dropped);
+        }}
+        className="block w-full rounded-xl border-2 border-dashed p-6 text-center cursor-pointer transition-colors"
+        style={{
+          borderColor: drag ? "var(--ctp-mauve)" : "var(--ctp-surface1)",
+          backgroundColor: drag ? "rgba(203,166,247,0.05)" : "var(--ctp-base)",
+          color: "var(--ctp-subtext0)",
+        }}
+      >
+        <div className="text-3xl mb-2">📂</div>
+        <div className="text-[13px] font-bold" style={{ color: "var(--ctp-text)" }}>
+          {file ? "Replace file" : "Click or drop a file here"}
+        </div>
+        <div className="text-[11px] mt-1">Images, videos, audio, PDFs — anything works.</div>
+        <input
+          id="upload-wizard-input"
+          type="file"
+          className="sr-only"
+          onChange={(e) => { const f = e.target.files?.[0]; if (f) onPick(f); }}
+        />
+      </label>
+      {file && (
+        <div
+          className="flex items-center gap-3 rounded-lg px-3 py-2"
+          style={{ backgroundColor: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)" }}
+        >
+          <div className="text-xl">{kindEmoji(file.type)}</div>
+          <div className="flex-1 min-w-0">
+            <div className="text-[13px] font-semibold truncate" style={{ color: "var(--ctp-text)" }}>
+              {file.name}
+            </div>
+            <div className="text-[11px]" style={{ color: "var(--ctp-subtext0)" }}>
+              {Math.round(file.size / 1024)} KB · {file.type || "unknown"}
+            </div>
+          </div>
+          <button
+            onClick={onClear}
+            className="text-[11px] font-semibold"
+            style={{ color: "var(--ctp-red)" }}
+          >
+            Remove
+          </button>
+        </div>
+      )}
     </div>
   );
 }

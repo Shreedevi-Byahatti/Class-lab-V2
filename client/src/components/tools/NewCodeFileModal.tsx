@@ -1,15 +1,32 @@
 import { useState } from "react";
 import { Modal } from "../shared/Modal";
+import { Wizard, WizardStep } from "../shared/Wizard";
 import { useStore } from "@/store";
 
-const LANGS: { id: "python" | "javascript" | "html" | "p5js"; label: string; emoji: string; ext: string }[] = [
-  { id: "python",     label: "Python",     emoji: "🐍", ext: "py" },
-  { id: "javascript", label: "JavaScript", emoji: "🟨", ext: "js" },
-  { id: "html",       label: "HTML / CSS", emoji: "🌐", ext: "html" },
-  { id: "p5js",       label: "p5.js",      emoji: "🎨", ext: "js" },
+const LANGS: { id: "python" | "javascript" | "html" | "p5js"; label: string; emoji: string; ext: string; tagline: string }[] = [
+  { id: "python",     label: "Python",     emoji: "🐍", ext: "py",   tagline: "Great for code that crunches data, images, files." },
+  { id: "javascript", label: "JavaScript", emoji: "🟨", ext: "js",   tagline: "The language of the web — quick scripts + logic." },
+  { id: "html",       label: "HTML / CSS", emoji: "🌐", ext: "html", tagline: "Build a webpage — text, images, layout." },
+  { id: "p5js",       label: "p5.js",      emoji: "🎨", ext: "js",   tagline: "Creative coding — drawings, animations, games." },
 ];
 
-export function NewCodeFileModal({
+const STARTERS: Record<string, (name: string) => string> = {
+  python:     (n) => `# ${n}.py\nprint("Hello from ClassLab Python!")\n`,
+  javascript: (n) => `// ${n}.js\nconsole.log("Hello from ClassLab JS!");\n`,
+  html:       ()  => `<!doctype html>\n<html>\n  <body>\n    <h1>Hello, ClassLab</h1>\n  </body>\n</html>\n`,
+  p5js:       ()  => `function setup() {\n  createCanvas(400, 400);\n}\nfunction draw() {\n  background(200);\n  ellipse(mouseX, mouseY, 50, 50);\n}\n`,
+};
+
+/**
+ * Picks wizard (default) or the legacy compact modal based on
+ * profile.useLegacyGenerate (toggleable in Settings).
+ */
+export function NewCodeFileModal(props: { projectId: string; onClose: () => void }) {
+  const useLegacy = useStore((s) => !!s.profile.useLegacyGenerate);
+  return useLegacy ? <LegacyNewCodeFileModal {...props} /> : <CodeFileWizard {...props} />;
+}
+
+function LegacyNewCodeFileModal({
   projectId,
   onClose,
 }: {
@@ -23,12 +40,7 @@ export function NewCodeFileModal({
   function create() {
     const ext = LANGS.find((l) => l.id === lang)?.ext ?? "txt";
     const taskId = `code:${name}.${ext}`;
-    const starter = {
-      python: `# ${name}.py\nprint("Hello from ClassLab Python!")\n`,
-      javascript: `// ${name}.js\nconsole.log("Hello from ClassLab JS!");\n`,
-      html: `<!doctype html>\n<html>\n  <body>\n    <h1>Hello, ClassLab</h1>\n  </body>\n</html>\n`,
-      p5js: `function setup() {\n  createCanvas(400, 400);\n}\nfunction draw() {\n  background(200);\n  ellipse(mouseX, mouseY, 50, 50);\n}\n`,
-    }[lang];
+    const starter = STARTERS[lang](name);
     setCode(projectId, taskId, starter);
     useStore.getState().setCurrentTask(projectId, taskId);
     onClose();
@@ -87,5 +99,146 @@ export function NewCodeFileModal({
         </div>
       </div>
     </Modal>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * CodeFileWizard — guided 2-step flow for kids (default).
+ * Steps: Language picker → Name + preview.
+ * ─────────────────────────────────────────────────────────────────────────── */
+
+function CodeFileWizard({ projectId, onClose }: { projectId: string; onClose: () => void }) {
+  const [lang, setLang] = useState<(typeof LANGS)[number]["id"] | null>(null);
+  const [name, setName] = useState("script");
+  const setCode = useStore((s) => s.setCode);
+  const setCurrentTask = useStore((s) => s.setCurrentTask);
+
+  function create() {
+    if (!lang) return;
+    const ext = LANGS.find((l) => l.id === lang)?.ext ?? "txt";
+    const taskId = `code:${name}.${ext}`;
+    setCode(projectId, taskId, STARTERS[lang](name));
+    setCurrentTask(projectId, taskId);
+    onClose();
+  }
+
+  const sel = lang ? LANGS.find((l) => l.id === lang)! : null;
+  const preview = lang ? STARTERS[lang](name || "script") : "";
+
+  const steps: WizardStep[] = [
+    {
+      id: "lang",
+      label: "Language",
+      emoji: "🧩",
+      subtitle: "Pick the language you want to code in.",
+      isValid: () => lang !== null,
+      render: () => (
+        <div className="grid grid-cols-2 gap-3">
+          {LANGS.map((l) => {
+            const active = lang === l.id;
+            return (
+              <button
+                key={l.id}
+                onClick={() => setLang(l.id)}
+                className="text-left rounded-xl p-4 press-bounce transition-all"
+                style={{
+                  background: active ? "var(--ctp-mauve)" : "var(--ctp-base)",
+                  border: `1.5px solid ${active ? "var(--ctp-mauve)" : "var(--ctp-surface0)"}`,
+                  color: active ? "var(--ctp-crust)" : "var(--ctp-text)",
+                  boxShadow: active ? "0 6px 18px rgba(203,166,247,0.30)" : "none",
+                }}
+              >
+                <div className="flex items-center gap-3 mb-1">
+                  <span className="text-2xl">{l.emoji}</span>
+                  <span className="text-[15px] font-extrabold">{l.label}</span>
+                  <span
+                    className="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded"
+                    style={{
+                      background: active ? "rgba(17,17,27,0.25)" : "var(--ctp-surface0)",
+                      color: active ? "var(--ctp-crust)" : "var(--ctp-overlay1)",
+                    }}
+                  >
+                    .{l.ext}
+                  </span>
+                </div>
+                <div className="text-[12px]" style={{ color: active ? "rgba(17,17,27,0.85)" : "var(--ctp-subtext0)" }}>
+                  {l.tagline}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      ),
+    },
+    {
+      id: "name",
+      label: "Name",
+      emoji: "🏷️",
+      subtitle: "Give your file a name — you'll see it in the editor tabs.",
+      isValid: () => name.trim().length > 0,
+      render: () => (
+        <div className="space-y-4">
+          <div>
+            <div className="text-[12px] font-bold uppercase tracking-wide mb-1.5" style={{ color: "var(--ctp-subtext0)" }}>
+              File name
+            </div>
+            <div className="flex items-stretch gap-2">
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value.replace(/[^a-zA-Z0-9_-]/g, ""))}
+                placeholder="script"
+                autoFocus
+                className="flex-1 rounded-lg px-3 py-2.5 text-[14px] font-mono outline-none"
+                style={{
+                  backgroundColor: "var(--ctp-base)",
+                  color: "var(--ctp-text)",
+                  border: "1px solid var(--ctp-surface0)",
+                }}
+              />
+              {sel && (
+                <span
+                  className="inline-flex items-center px-3 rounded-lg text-[13px] font-mono"
+                  style={{ background: "var(--ctp-surface0)", color: "var(--ctp-overlay1)" }}
+                >
+                  .{sel.ext}
+                </span>
+              )}
+            </div>
+            <div className="text-[11px] mt-1" style={{ color: "var(--ctp-overlay0)" }}>
+              Letters, numbers, dashes and underscores only.
+            </div>
+          </div>
+          {sel && (
+            <div>
+              <div className="text-[12px] font-bold uppercase tracking-wide mb-1.5" style={{ color: "var(--ctp-subtext0)" }}>
+                Starter code preview
+              </div>
+              <pre
+                className="rounded-lg px-3 py-2.5 text-[12px] font-mono leading-relaxed overflow-x-auto"
+                style={{
+                  backgroundColor: "var(--ctp-base)",
+                  color: "var(--ctp-text)",
+                  border: "1px solid var(--ctp-surface0)",
+                  maxHeight: 180,
+                }}
+              >
+                {preview}
+              </pre>
+            </div>
+          )}
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <Wizard
+      title="New code file"
+      steps={steps}
+      onSubmit={create}
+      submitLabel="Create file"
+      onClose={onClose}
+      size="md"
+    />
   );
 }

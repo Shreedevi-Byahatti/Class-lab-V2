@@ -48,6 +48,10 @@ export type Profile = {
    *  (legacy flow). When false (default), they render inside the LabConcepts
    *  tab so the student keeps editor context. Toggleable in Settings. */
   useLegacyPopups?: boolean;
+  /** When true, the ➕/🎬/📁 toolbar opens the raw single-page generation
+   *  modals (legacy). When false (default), they open a guided step-by-step
+   *  wizard tuned for kids. Toggleable in Settings. */
+  useLegacyGenerate?: boolean;
 };
 
 export type ToastEntry =
@@ -149,6 +153,7 @@ export type StoreState = {
   tickStreak(): void;
   setTheme(theme: Profile["theme"]): void;
   setUseLegacyPopups(on: boolean): void;
+  setUseLegacyGenerate(on: boolean): void;
 
   // Concept mastery
   /** Records that this task unlocked the given concepts. Concepts already
@@ -305,6 +310,9 @@ export const useStore = create<StoreState>()(
         set((s) => ({ profile: { ...s.profile, theme } })),
       setUseLegacyPopups: (on) =>
         set((s) => ({ profile: { ...s.profile, useLegacyPopups: on } })),
+
+      setUseLegacyGenerate: (on) =>
+        set((s) => ({ profile: { ...s.profile, useLegacyGenerate: on } })),
 
       awardXp: (amount, reason) =>
         set((s) => {
