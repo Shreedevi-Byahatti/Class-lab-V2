@@ -7,8 +7,12 @@ export type WizardStep = {
   label: string;
   /** Optional one-line subtitle under the title for this step. */
   subtitle?: string;
-  /** Optional emoji shown next to the breadcrumb label. */
+  /** Optional emoji shown next to the breadcrumb label. Used as fallback
+   *  when iconUrl isn't set. */
   emoji?: string;
+  /** Optional URL of a Discord-style icon PNG to render instead of emoji.
+   *  Lives in /public/icons/wizard/. Trumps `emoji` when present. */
+  iconUrl?: string;
   /** Returns true if the student can move past this step. Disables Next. */
   isValid: () => boolean;
   /** Step body. Owns its own input state via closures from the parent. */
@@ -261,7 +265,11 @@ function Breadcrumb({
               >
                 {isDone ? "✓" : i + 1}
               </span>
-              {s.emoji && <span>{s.emoji}</span>}
+              {s.iconUrl ? (
+                <img src={s.iconUrl} alt="" className="w-5 h-5 -my-0.5 shrink-0" aria-hidden />
+              ) : s.emoji ? (
+                <span>{s.emoji}</span>
+              ) : null}
               <span>{s.label}</span>
             </button>
             {i < steps.length - 1 && (

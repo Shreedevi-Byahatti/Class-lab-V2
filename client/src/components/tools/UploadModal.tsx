@@ -406,7 +406,7 @@ function UploadWizard({ projectId, onClose }: { projectId: string; onClose: () =
     {
       id: "source",
       label: "Source",
-      emoji: "📥",
+      iconUrl: "/icons/wizard/step-inbox.png",
       subtitle: "Where's the file coming from?",
       isValid: () => !!file,
       render: () => (
@@ -416,14 +416,14 @@ function UploadWizard({ projectId, onClose }: { projectId: string; onClose: () =
             <SourceCard
               active={mode === "file"}
               onClick={() => setMode("file")}
-              emoji="📂"
+              icon="/icons/wizard/source-device.png"
               title="From your device"
               hint="Pick a file (or drag one in)"
             />
             <SourceCard
               active={mode === "webcam"}
               onClick={() => setMode("webcam")}
-              emoji="📷"
+              icon="/icons/wizard/source-webcam.png"
               title="From your webcam"
               hint="Snap a photo right now"
             />
@@ -450,7 +450,7 @@ function UploadWizard({ projectId, onClose }: { projectId: string; onClose: () =
     {
       id: "confirm",
       label: "Confirm",
-      emoji: "✅",
+      iconUrl: "/icons/wizard/step-confirm.png",
       subtitle: "Name it and ship it to Assets.",
       isValid: () => !!file && renamed.trim().length > 0,
       render: () => {
@@ -522,13 +522,13 @@ function UploadWizard({ projectId, onClose }: { projectId: string; onClose: () =
 function SourceCard({
   active,
   onClick,
-  emoji,
+  icon,
   title,
   hint,
 }: {
   active: boolean;
   onClick: () => void;
-  emoji: string;
+  icon: string;
   title: string;
   hint: string;
 }) {
@@ -543,7 +543,7 @@ function SourceCard({
         boxShadow: active ? "0 6px 18px rgba(203,166,247,0.30)" : "none",
       }}
     >
-      <div className="text-2xl mb-1.5">{emoji}</div>
+      <img src={icon} alt="" className="w-12 h-12 mb-1.5" aria-hidden />
       <div className="text-[14px] font-extrabold mb-0.5">{title}</div>
       <div className="text-[11.5px]" style={{ color: active ? "rgba(17,17,27,0.80)" : "var(--ctp-subtext0)" }}>
         {hint}

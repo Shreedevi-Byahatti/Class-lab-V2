@@ -3,11 +3,11 @@ import { Modal } from "../shared/Modal";
 import { Wizard, WizardStep } from "../shared/Wizard";
 import { useStore } from "@/store";
 
-const LANGS: { id: "python" | "javascript" | "html" | "p5js"; label: string; emoji: string; ext: string; tagline: string }[] = [
-  { id: "python",     label: "Python",     emoji: "🐍", ext: "py",   tagline: "Great for code that crunches data, images, files." },
-  { id: "javascript", label: "JavaScript", emoji: "🟨", ext: "js",   tagline: "The language of the web — quick scripts + logic." },
-  { id: "html",       label: "HTML / CSS", emoji: "🌐", ext: "html", tagline: "Build a webpage — text, images, layout." },
-  { id: "p5js",       label: "p5.js",      emoji: "🎨", ext: "js",   tagline: "Creative coding — drawings, animations, games." },
+const LANGS: { id: "python" | "javascript" | "html" | "p5js"; label: string; emoji: string; icon: string; ext: string; tagline: string }[] = [
+  { id: "python",     label: "Python",     emoji: "🐍", icon: "/icons/wizard/code-python.png",     ext: "py",   tagline: "Great for code that crunches data, images, files." },
+  { id: "javascript", label: "JavaScript", emoji: "🟨", icon: "/icons/wizard/code-javascript.png", ext: "js",   tagline: "The language of the web — quick scripts + logic." },
+  { id: "html",       label: "HTML / CSS", emoji: "🌐", icon: "/icons/wizard/code-html.png",       ext: "html", tagline: "Build a webpage — text, images, layout." },
+  { id: "p5js",       label: "p5.js",      emoji: "🎨", icon: "/icons/wizard/code-p5.png",         ext: "js",   tagline: "Creative coding — drawings, animations, games." },
 ];
 
 const STARTERS: Record<string, (name: string) => string> = {
@@ -129,7 +129,7 @@ function CodeFileWizard({ projectId, onClose }: { projectId: string; onClose: ()
     {
       id: "lang",
       label: "Language",
-      emoji: "🧩",
+      iconUrl: "/icons/wizard/step-language.png",
       subtitle: "Pick the language you want to code in.",
       isValid: () => lang !== null,
       render: () => (
@@ -149,7 +149,7 @@ function CodeFileWizard({ projectId, onClose }: { projectId: string; onClose: ()
                 }}
               >
                 <div className="flex items-center gap-3 mb-1">
-                  <span className="text-2xl">{l.emoji}</span>
+                  <img src={l.icon} alt="" className="w-9 h-9 shrink-0" aria-hidden />
                   <span className="text-[15px] font-extrabold">{l.label}</span>
                   <span
                     className="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded"
@@ -173,7 +173,7 @@ function CodeFileWizard({ projectId, onClose }: { projectId: string; onClose: ()
     {
       id: "name",
       label: "Name",
-      emoji: "🏷️",
+      iconUrl: "/icons/wizard/step-name.png",
       subtitle: "Give your file a name — you'll see it in the editor tabs.",
       isValid: () => name.trim().length > 0,
       render: () => (

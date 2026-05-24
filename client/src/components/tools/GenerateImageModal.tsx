@@ -633,12 +633,12 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
  * Reuses SourceImageSection / Field / slugifyForFile from the legacy modal.
  * ─────────────────────────────────────────────────────────────────────────── */
 
-const ASPECTS: { id: string; label: string; emoji: string }[] = [
-  { id: "1:1",  label: "Square",    emoji: "⬜" },
-  { id: "16:9", label: "Wide",      emoji: "🖥️" },
-  { id: "9:16", label: "Tall",      emoji: "📱" },
-  { id: "4:3",  label: "Classic",   emoji: "📺" },
-  { id: "3:4",  label: "Portrait",  emoji: "🖼️" },
+const ASPECTS: { id: string; label: string; icon: string }[] = [
+  { id: "1:1",  label: "Square",   icon: "/icons/wizard/aspect-square.png" },
+  { id: "16:9", label: "Wide",     icon: "/icons/wizard/aspect-wide.png" },
+  { id: "9:16", label: "Tall",     icon: "/icons/wizard/aspect-tall.png" },
+  { id: "4:3",  label: "Classic",  icon: "/icons/wizard/aspect-classic.png" },
+  { id: "3:4",  label: "Portrait", icon: "/icons/wizard/aspect-portrait.png" },
 ];
 
 function ImageWizard({
@@ -747,7 +747,7 @@ function ImageWizard({
     {
       id: "source",
       label: "Source",
-      emoji: "🖼️",
+      iconUrl: "/icons/wizard/step-image.png",
       subtitle: "Start blank, or remix an image you already have.",
       isValid: () => true,
       render: () => (
@@ -778,7 +778,7 @@ function ImageWizard({
     {
       id: "idea",
       label: "Idea",
-      emoji: "💡",
+      iconUrl: "/icons/wizard/step-idea.png",
       subtitle: "Type a short idea — Concy will turn it into a full prompt.",
       isValid: () => shortDesc.trim().length > 0 || prompt.trim().length > 0,
       render: () => (
@@ -821,7 +821,7 @@ function ImageWizard({
     {
       id: "style",
       label: "Style",
-      emoji: "🎨",
+      iconUrl: "/icons/wizard/step-style.png",
       subtitle: "Pick the vibe and shape.",
       isValid: () => true,
       render: () => (
@@ -855,14 +855,14 @@ function ImageWizard({
                   <button
                     key={a.id}
                     onClick={() => setAspect(a.id)}
-                    className="px-3 py-2.5 rounded-lg text-[12px] font-extrabold transition-all press-bounce flex flex-col items-center gap-0.5"
+                    className="px-3 py-3 rounded-lg text-[12px] font-extrabold transition-all press-bounce flex flex-col items-center gap-1"
                     style={{
                       backgroundColor: active ? "var(--ctp-mauve)" : "var(--ctp-base)",
                       color: active ? "var(--ctp-crust)" : "var(--ctp-text)",
                       border: `1.5px solid ${active ? "var(--ctp-mauve)" : "var(--ctp-surface0)"}`,
                     }}
                   >
-                    <span className="text-base leading-none">{a.emoji}</span>
+                    <img src={a.icon} alt="" className="w-10 h-10" aria-hidden />
                     <span>{a.label}</span>
                     <span className="text-[9px] opacity-70 font-mono">{a.id}</span>
                   </button>
@@ -876,7 +876,7 @@ function ImageWizard({
     {
       id: "review",
       label: "Review",
-      emoji: "✨",
+      iconUrl: "/icons/wizard/step-review.png",
       subtitle: "Last look — tweak and ship.",
       isValid: () => (prompt.trim().length > 0 || shortDesc.trim().length > 0),
       render: () => {

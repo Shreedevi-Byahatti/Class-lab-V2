@@ -252,7 +252,7 @@ function VideoWizard({ projectId, onClose }: { projectId: string; onClose: () =>
     {
       id: "source",
       label: "Image",
-      emoji: "🖼️",
+      iconUrl: "/icons/wizard/step-image.png",
       subtitle: "Pick the first frame — videos start from a still image.",
       isValid: () => !!imageUrl,
       render: () => (
@@ -304,7 +304,7 @@ function VideoWizard({ projectId, onClose }: { projectId: string; onClose: () =>
     {
       id: "motion",
       label: "Action",
-      emoji: "🎬",
+      iconUrl: "/icons/wizard/step-action.png",
       subtitle: "Tell the AI what should happen on screen.",
       isValid: () => prompt.trim().length > 0,
       render: () => (
@@ -332,7 +332,7 @@ function VideoWizard({ projectId, onClose }: { projectId: string; onClose: () =>
     {
       id: "length",
       label: "Length",
-      emoji: "⏱️",
+      iconUrl: "/icons/wizard/step-length.png",
       subtitle: "How long should the clip be?",
       isValid: () => duration >= 2 && duration <= 10,
       render: () => (
@@ -341,18 +341,19 @@ function VideoWizard({ projectId, onClose }: { projectId: string; onClose: () =>
             {[3, 5, 8].map((sec) => {
               const active = duration === sec;
               const label = sec === 3 ? "Short" : sec === 5 ? "Standard" : "Long";
+              const icon = sec === 3 ? "length-short.png" : sec === 5 ? "length-standard.png" : "length-long.png";
               return (
                 <button
                   key={sec}
                   onClick={() => setDuration(sec)}
-                  className="px-3 py-4 rounded-xl text-[13px] font-extrabold press-bounce transition-all flex flex-col items-center gap-1"
+                  className="px-3 py-4 rounded-xl text-[13px] font-extrabold press-bounce transition-all flex flex-col items-center gap-1.5"
                   style={{
                     background: active ? "var(--ctp-mauve)" : "var(--ctp-base)",
                     color: active ? "var(--ctp-crust)" : "var(--ctp-text)",
                     border: `1.5px solid ${active ? "var(--ctp-mauve)" : "var(--ctp-surface0)"}`,
                   }}
                 >
-                  <span className="text-2xl">{sec === 3 ? "⚡" : sec === 5 ? "🎬" : "🎞️"}</span>
+                  <img src={`/icons/wizard/${icon}`} alt="" className="w-12 h-12" aria-hidden />
                   <span>{label}</span>
                   <span className="text-[10px] opacity-80">{sec}s</span>
                 </button>
@@ -368,7 +369,7 @@ function VideoWizard({ projectId, onClose }: { projectId: string; onClose: () =>
     {
       id: "review",
       label: "Review",
-      emoji: "✨",
+      iconUrl: "/icons/wizard/step-review.png",
       subtitle: status ? `⏳ ${status}` : "Last look before it heads off to render.",
       isValid: () => !!imageUrl && prompt.trim().length > 0,
       render: () => (
