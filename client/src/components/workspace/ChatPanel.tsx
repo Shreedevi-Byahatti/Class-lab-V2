@@ -184,7 +184,13 @@ export function ChatPanel({
           ))}
           {busy && (
             <div className="flex items-center gap-2 text-[12px]" style={{ color: "var(--ctp-subtext0)" }}>
-              <span className="snap-pulse">💭</span> thinking…
+              <img
+                src="/labchat-avatar.png"
+                alt="Concy"
+                className="w-7 h-7 rounded-full shrink-0 snap-pulse"
+                style={{ background: "linear-gradient(135deg, var(--ctp-mauve), var(--snap-pink))" }}
+              />
+              thinking…
             </div>
           )}
         </div>
