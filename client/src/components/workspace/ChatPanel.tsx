@@ -78,62 +78,71 @@ export function ChatPanel({
     }
   }
 
+  // Allow EmptyState's suggestion pills to pre-fill the input.
+  function applySuggestion(text: string) {
+    setInput(text);
+    requestAnimationFrame(() => {
+      if (inputRef.current) {
+        inputRef.current.focus();
+        autogrow(inputRef.current);
+      }
+    });
+  }
+
   return (
-    <div className="flex-1 min-h-0 flex flex-col" style={{ background: "var(--ctp-base)" }}>
-      {/* Header — mascot intro + clear button */}
-      <div
-        className="px-4 py-2.5 flex items-center justify-between gap-3 shrink-0"
-        style={{ borderBottom: "1px solid var(--ctp-surface0)", backgroundColor: "var(--ctp-mantle)" }}
-      >
-        <div className="flex items-center gap-2 min-w-0">
-          <span
-            className="w-7 h-7 rounded-full flex items-center justify-center text-base shrink-0"
-            style={{ background: "linear-gradient(135deg, var(--ctp-mauve), var(--snap-pink))" }}
-          >
-            🧠
-          </span>
-          <div className="min-w-0">
-            <div className="text-[12px] font-extrabold leading-tight" style={{ color: "var(--ctp-text)" }}>
-              LabChat <span style={{ color: "var(--snap-pink)" }}>· Concy is here</span>
-            </div>
-            <div className="text-[10px] truncate" style={{ color: "var(--ctp-subtext0)" }}>
-              {currentTaskTitle ? `On task: ${currentTaskTitle}` : "Ask me anything about your project"}
-            </div>
-          </div>
-        </div>
+    <div className="flex-1 min-h-0 relative" style={{ background: "var(--ctp-base)" }}>
+      {/* Centered chat column — like ChatGPT/Claude, messages don't span
+       *  edge-to-edge. Scroll area takes the full panel height; the floating
+       *  composer overlays the bottom so the column appears uninterrupted. */}
+      <div ref={scrollerRef} className="h-full overflow-y-auto thin-scroll">
+        {/* Top-right floating "Start over" — replaces the old header strip */}
         {messages.length > 0 && (
           <button
             onClick={() => clearChat(projectId)}
-            className="text-[11px] font-semibold px-2 py-1 rounded transition-colors"
-            style={{ color: "var(--ctp-subtext0)" }}
+            className="absolute top-2 right-3 z-10 text-[11px] font-semibold px-2 py-1 rounded transition-colors"
+            style={{
+              color: "var(--ctp-subtext0)",
+              background: "var(--ctp-mantle)",
+              border: "1px solid var(--ctp-surface0)",
+            }}
             onMouseEnter={(e) => { e.currentTarget.style.background = "var(--ctp-surface0)"; e.currentTarget.style.color = "var(--ctp-text)"; }}
-            onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "var(--ctp-subtext0)"; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = "var(--ctp-mantle)"; e.currentTarget.style.color = "var(--ctp-subtext0)"; }}
             title="Clear chat history"
           >
             ↺ Start over
           </button>
         )}
+
+        <div className="mx-auto w-full max-w-[680px] px-4 pt-6 pb-[120px] space-y-4">
+          {messages.length === 0 && (
+            <EmptyState
+              currentTaskTitle={currentTaskTitle}
+              onPick={applySuggestion}
+            />
+          )}
+          {messages.map((m, i) => (
+            <Bubble key={i} message={m} />
+          ))}
+          {busy && (
+            <div className="flex items-center gap-2 text-[12px]" style={{ color: "var(--ctp-subtext0)" }}>
+              <span className="snap-pulse">💭</span> thinking…
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Messages */}
-      <div ref={scrollerRef} className="flex-1 min-h-0 overflow-y-auto px-4 py-3 space-y-3">
-        {messages.length === 0 && <EmptyState />}
-        {messages.map((m, i) => (
-          <Bubble key={i} message={m} />
-        ))}
-        {busy && (
-          <div className="flex items-center gap-2 text-[12px]" style={{ color: "var(--ctp-subtext0)" }}>
-            <span className="snap-pulse">💭</span> thinking…
-          </div>
-        )}
-      </div>
-
-      {/* Composer — no boxy wrapper; the textarea + send button sit side by
-       *  side, separated from messages only by a thin top border. On focus,
-       *  the textarea gets a subtle pink underline (no rectangle). */}
-      <div className="px-3 pt-2 pb-2 shrink-0" style={{ borderTop: "1px solid var(--ctp-surface0)" }}>
-        {err && <div className="text-[11px] mb-1 px-1" style={{ color: "var(--ctp-red)" }}>{err}</div>}
-        <div className="flex items-end gap-2">
+      {/* Floating composer — ChatGPT-style pill, centered, fixed near the bottom */}
+      <div className="absolute left-1/2 -translate-x-1/2 bottom-4 w-full max-w-[680px] px-4 pointer-events-none">
+        {err && <div className="text-[11px] mb-1 px-3 pointer-events-auto" style={{ color: "var(--ctp-red)" }}>{err}</div>}
+        <div
+          className="chat-pill flex items-end gap-2 pl-4 pr-1.5 py-1.5 rounded-full pointer-events-auto"
+          style={{
+            background: "var(--ctp-mantle)",
+            border: "1px solid var(--ctp-surface0)",
+            boxShadow: "0 10px 30px rgba(0,0,0,0.35), 0 0 0 1px rgba(0,0,0,0.2)",
+            transition: "border-color 150ms ease, box-shadow 150ms ease",
+          }}
+        >
           <textarea
             ref={inputRef}
             value={input}
@@ -146,17 +155,19 @@ export function ChatPanel({
             }}
             placeholder="Ask Concy anything…"
             rows={1}
-            className="chat-input flex-1 bg-transparent outline-none resize-none text-[13px] py-1.5 px-1"
+            className="flex-1 bg-transparent outline-none resize-none text-[14px] py-2"
             style={{ color: "var(--ctp-text)", maxHeight: 140 }}
             disabled={busy}
           />
           <button
             onClick={send}
             disabled={!input.trim() || busy}
-            className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center transition-all disabled:opacity-30 disabled:cursor-not-allowed"
             style={{
-              background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
-              color: "#11111b",
+              background: input.trim() && !busy
+                ? "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))"
+                : "var(--ctp-surface0)",
+              color: input.trim() && !busy ? "#11111b" : "var(--ctp-subtext0)",
               boxShadow: input.trim() && !busy ? "0 4px 12px rgba(255,45,135,0.35)" : "none",
             }}
             title="Send (Enter)"
@@ -173,7 +184,13 @@ export function ChatPanel({
   );
 }
 
-function EmptyState() {
+function EmptyState({
+  currentTaskTitle,
+  onPick,
+}: {
+  currentTaskTitle?: string;
+  onPick: (text: string) => void;
+}) {
   const suggestions = [
     "What's the next step?",
     "Explain this error to me",
@@ -181,26 +198,42 @@ function EmptyState() {
     "Give me a simpler example",
   ];
   return (
-    <div className="py-6 text-center">
-      <div className="text-5xl mb-3">👋</div>
-      <div className="text-[14px] font-bold mb-1" style={{ color: "var(--ctp-text)" }}>
+    <div className="py-10 text-center">
+      <div
+        className="w-14 h-14 mx-auto mb-3 rounded-full flex items-center justify-center"
+        style={{
+          background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
+          boxShadow: "0 12px 28px rgba(255,45,135,0.35)",
+        }}
+      >
+        <img src="/labchat-avatar.png" alt="Concy" className="w-14 h-14 rounded-full"
+             onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }} />
+      </div>
+      <div className="text-[20px] font-extrabold mb-1 hero-text">
         Hey, I'm Concy.
       </div>
-      <div className="text-[12px] mb-4 max-w-sm mx-auto" style={{ color: "var(--ctp-subtext0)" }}>
-        I see what task you're on and what's in your editor. Ask me anything — I won't grade you.
+      <div className="text-[13px] mb-5 max-w-md mx-auto" style={{ color: "var(--ctp-subtext0)" }}>
+        {currentTaskTitle
+          ? <>You're on <span style={{ color: "var(--ctp-text)", fontWeight: 600 }}>{currentTaskTitle}</span> — ask me anything.</>
+          : "I see what task you're on and what's in your editor. Ask me anything — I won't grade you."}
       </div>
       <div className="flex flex-wrap gap-1.5 justify-center max-w-md mx-auto">
         {suggestions.map((s) => (
-          <span
+          <button
             key={s}
-            className="text-[11px] px-2.5 py-1 rounded-full"
+            type="button"
+            onClick={() => onPick(s)}
+            className="text-[12px] px-3 py-1.5 rounded-full transition-colors press-bounce"
             style={{
               background: "var(--ctp-surface0)",
               color: "var(--ctp-subtext1)",
+              border: "1px solid transparent",
             }}
+            onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--snap-pink)"; e.currentTarget.style.color = "var(--ctp-text)"; }}
+            onMouseLeave={(e) => { e.currentTarget.style.borderColor = "transparent"; e.currentTarget.style.color = "var(--ctp-subtext1)"; }}
           >
             "{s}"
-          </span>
+          </button>
         ))}
       </div>
     </div>

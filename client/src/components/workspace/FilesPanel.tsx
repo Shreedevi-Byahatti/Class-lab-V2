@@ -3,15 +3,26 @@ import { useStore } from "@/store";
 import { apiDeleteAsset, apiRenameAsset, LibraryAsset } from "@/lib/api";
 import { Lightbox } from "@/components/shared/Lightbox";
 import { UploadModal } from "@/components/tools/UploadModal";
+import type { EditorTab } from "./EditorTabs";
 
 export function FilesPanel({
   projectId,
   open,
   onToggle,
+  codeFiles = [],
+  openTabIds = [],
+  activeTabId,
+  onOpenFile,
 }: {
   projectId: string;
   open: boolean;
   onToggle: () => void;
+  /** All code files that exist in the project (open + closed). */
+  codeFiles?: EditorTab[];
+  /** IDs currently shown as tabs in the top strip. */
+  openTabIds?: string[];
+  activeTabId?: string;
+  onOpenFile?: (id: string) => void;
 }) {
   const project = useStore((s) => s.projects[projectId]);
   const assets = useStore((s) => s.assets);
@@ -129,6 +140,33 @@ export function FilesPanel({
               <FileRow key={a.id} asset={a} onOpen={setPreview} onDelete={handleDelete} onRename={handleRename} />
             ))}
           </Section>
+          {codeFiles.length > 0 && (
+            <Section title="Code" count={codeFiles.length} hint="Click a file to open it as a tab">
+              {codeFiles.map((f) => {
+                const isOpen = openTabIds.includes(f.id);
+                const isActive = activeTabId === f.id;
+                return (
+                  <button
+                    key={f.id}
+                    onClick={() => onOpenFile?.(f.id)}
+                    className="w-full flex items-center gap-2 px-3 py-1.5 text-[12px] font-mono text-left transition-colors"
+                    style={{
+                      color: isActive ? "var(--ctp-text)" : isOpen ? "var(--ctp-subtext1)" : "var(--ctp-subtext0)",
+                      background: isActive ? "var(--ctp-surface0)" : "transparent",
+                    }}
+                    onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.background = "var(--ctp-surface0)"; }}
+                    onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.background = "transparent"; }}
+                    title={isOpen ? "Already open · click to focus" : "Open file"}
+                  >
+                    <span className="text-[10px]" style={{ color: isOpen ? "var(--ctp-green)" : "var(--ctp-overlay0)" }}>
+                      {isOpen ? "●" : "○"}
+                    </span>
+                    <span className="truncate flex-1">{f.filename}</span>
+                  </button>
+                );
+              })}
+            </Section>
+          )}
           <Section title="Output" count={outputs.length} hint="Run code to create files">
             {outputs.map((a) => (
               <FileRow key={a.id} asset={a} onOpen={setPreview} onDelete={handleDelete} onRename={handleRename} />

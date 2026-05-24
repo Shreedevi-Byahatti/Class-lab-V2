@@ -38,6 +38,7 @@ export function EditorTabs({
   tabs,
   activeTabId,
   onActivate,
+  onCloseTab,
   onRun,
   running,
   chatbotPanel,
@@ -47,6 +48,8 @@ export function EditorTabs({
   tabs: EditorTab[];
   activeTabId: string;
   onActivate: (id: string) => void;
+  /** Called when the X on a file tab is clicked. Pseudo tabs are non-closable. */
+  onCloseTab?: (id: string) => void;
   onRun: () => void;
   running: boolean;
   /** Rendered when the chatbot pseudo-tab is active. */
@@ -110,41 +113,70 @@ export function EditorTabs({
 
   return (
     <div className="flex-1 min-h-0 flex flex-col">
-      {/* Unified tab strip — LabChat/Whiteboard pseudo-tabs + real files.
-       *  Note: Run + AI buttons live INSIDE the code-area now (see below) so
-       *  the tab strip never gets crowded when many files are open. */}
+      {/* Unified tab strip — LabChat/Whiteboard pseudo-tabs + open file tabs.
+       *  Chrome-browser-style: rounded top corners, the active tab pops up
+       *  to the surface color so it visually merges with the content below.
+       *  File tabs have a close X (pseudo tabs are non-closable). */}
       <div
-        className="flex items-center shrink-0"
-        style={{
-          backgroundColor: "var(--ctp-mantle)",
-          borderBottom: "1px solid var(--ctp-surface0)",
-        }}
+        className="flex items-end shrink-0 pt-1 px-1"
+        style={{ backgroundColor: "var(--ctp-mantle)" }}
       >
-        <div className="flex overflow-x-auto thin-scroll">
+        <div className="flex items-end gap-0.5 overflow-x-auto thin-scroll">
           {allTabs.map((t) => {
             const isActive = t.id === activeTabId;
+            const accent =
+              t.id === PSEUDO_TAB.chatbot   ? "var(--snap-pink)"
+            : t.id === PSEUDO_TAB.whiteboard ? "var(--snap-yellow)"
+            : "var(--ctp-mauve)";
             return (
-              <button
+              <div
                 key={t.id}
-                type="button"
-                onClick={() => onActivate(t.id)}
-                className={`px-3 py-2 text-xs whitespace-nowrap transition-colors -mb-px border-b-2 shrink-0 ${t.kind === "file" ? "font-mono" : "font-semibold"}`}
+                className="group relative flex items-center shrink-0"
                 style={{
-                  color: isActive ? "var(--ctp-text)" : "var(--ctp-subtext0)",
-                  backgroundColor: isActive ? "var(--ctp-base)" : "transparent",
-                  borderBottomColor: isActive
-                    ? (t.id === PSEUDO_TAB.chatbot ? "var(--snap-pink)"
-                       : t.id === PSEUDO_TAB.whiteboard ? "var(--snap-yellow)"
-                       : "var(--ctp-mauve)")
-                    : "transparent",
+                  borderTopLeftRadius:  10,
+                  borderTopRightRadius: 10,
+                  background: isActive ? "var(--ctp-base)" : "transparent",
+                  paddingLeft:  10,
+                  paddingRight: t.kind === "file" ? 4 : 12,
+                  paddingTop:   6,
+                  paddingBottom: 6,
+                  marginBottom: -1,
+                  borderTop:    `2px solid ${isActive ? accent : "transparent"}`,
+                  borderLeft:   isActive ? "1px solid var(--ctp-surface0)" : "1px solid transparent",
+                  borderRight:  isActive ? "1px solid var(--ctp-surface0)" : "1px solid transparent",
+                  borderBottom: isActive ? "1px solid var(--ctp-base)" : "1px solid transparent",
                   cursor: "pointer",
                 }}
+                onClick={() => onActivate(t.id)}
               >
-                {t.label}
-              </button>
+                <span
+                  className={`text-xs whitespace-nowrap ${t.kind === "file" ? "font-mono" : "font-semibold"}`}
+                  style={{ color: isActive ? "var(--ctp-text)" : "var(--ctp-subtext0)" }}
+                >
+                  {t.label}
+                </span>
+                {t.kind === "file" && onCloseTab && (
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); onCloseTab(t.id); }}
+                    className={`ml-1.5 w-4 h-4 rounded flex items-center justify-center transition-opacity ${isActive ? "opacity-70 hover:opacity-100" : "opacity-0 group-hover:opacity-100"}`}
+                    style={{ color: "var(--ctp-subtext0)" }}
+                    onMouseEnter={(e) => { e.currentTarget.style.background = "var(--ctp-surface1)"; e.currentTarget.style.color = "var(--ctp-text)"; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "var(--ctp-subtext0)"; }}
+                    title="Close"
+                    aria-label="Close tab"
+                  >
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round">
+                      <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                  </button>
+                )}
+              </div>
             );
           })}
         </div>
+        {/* Bottom rule that the active tab visually merges into */}
+        <div className="flex-1 self-stretch" style={{ borderBottom: "1px solid var(--ctp-surface0)" }} />
       </div>
 
       {/* AI assist panel — Discord composer style */}

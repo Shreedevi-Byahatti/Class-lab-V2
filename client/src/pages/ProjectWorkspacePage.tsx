@@ -45,6 +45,10 @@ export function ProjectWorkspacePage() {
   // Default top-tab is the Chatbot — students land in conversation mode, not
   // staring at a CodeMirror buffer.
   const [activeTabId, setActiveTabId] = useState<string>(PSEUDO_TAB.chatbot);
+  // Which code files are currently open as tabs. Closed by default — student
+  // opens a file by clicking it in the left Files panel (or via the lesson
+  // sidebar's "Open …" CTA).
+  const [openTabIds, setOpenTabIds] = useState<string[]>([]);
   const [consoleEntries, setOutput] = useState<ConsoleEntry[]>([]);
   const [running, setRunning] = useState(false);
   // Bottom panel tab: Notes is default; auto-flips to Console when output arrives.
@@ -78,8 +82,10 @@ export function ProjectWorkspacePage() {
     })();
   }, [projectId, ensureProject, loadProject, putAssets, setCurrentTask, startTimer]);
 
-  // Build editor tabs from lesson tasks that have code + any "free" code files
-  const tabs: EditorTab[] = useMemo(() => {
+  // All code files that EXIST in this project (used by FilesPanel for the
+  // explorer list). Includes lesson tasks with starterCode + any "free"
+  // files created via the 💻 Code modal.
+  const allFiles: EditorTab[] = useMemo(() => {
     if (!lesson) return [];
     const taskTabs: EditorTab[] = lesson.tasks
       .filter((t) => t.starterCode !== undefined || project?.codeBuffers[t.id] !== undefined)
@@ -88,7 +94,6 @@ export function ProjectWorkspacePage() {
         filename: `${t.id}.${(t.language ?? "python") === "python" ? "py" : "js"}`,
         language: t.language ?? "python",
       }));
-    // Free code files created via 💻 Code modal (id prefix "code:")
     const freeTabs: EditorTab[] = Object.keys(project?.codeBuffers ?? {})
       .filter((id) => id.startsWith("code:"))
       .map((id) => ({
@@ -98,6 +103,31 @@ export function ProjectWorkspacePage() {
       }));
     return [...taskTabs, ...freeTabs];
   }, [lesson, project?.codeBuffers]);
+
+  // Files that are CURRENTLY OPEN as tabs in the top strip — a subset of
+  // allFiles, ordered by user open-action.
+  const tabs: EditorTab[] = useMemo(
+    () => openTabIds.map((id) => allFiles.find((f) => f.id === id)).filter((t): t is EditorTab => !!t),
+    [openTabIds, allFiles],
+  );
+
+  function openTab(id: string) {
+    setOpenTabIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    setActiveTabId(id);
+  }
+  function closeTab(id: string) {
+    setOpenTabIds((prev) => {
+      const idx = prev.indexOf(id);
+      if (idx === -1) return prev;
+      const next = [...prev.slice(0, idx), ...prev.slice(idx + 1)];
+      if (activeTabId === id) {
+        // Fall back to the neighbor tab or LabChat.
+        const fallback = next[Math.max(0, idx - 1)] ?? PSEUDO_TAB.chatbot;
+        setActiveTabId(fallback);
+      }
+      return next;
+    });
+  }
 
   // NOTE: no implicit currentTaskId → activeTabId sync. Students explicitly
   // switch tabs (LabChat / Whiteboard / file) or the lesson sidebar's
@@ -258,8 +288,8 @@ export function ProjectWorkspacePage() {
         if (task.quiz) setQuizTask(task);
         return;
       case "open-editor":
-        // Focus the code tab whose id matches the task id (if any)
-        if (tabs.some((t) => t.id === task.id)) setActiveTabId(task.id);
+        // Open + focus the code tab whose id matches the task id (if any).
+        if (allFiles.some((t) => t.id === task.id)) openTab(task.id);
         return;
       case "next": {
         // Advance to the next task in the lesson
@@ -297,7 +327,15 @@ export function ProjectWorkspacePage() {
 
   return (
     <div className="h-full flex">
-      <FilesPanel projectId={projectId} open={leftOpen} onToggle={toggleLeftSidebar} />
+      <FilesPanel
+        projectId={projectId}
+        open={leftOpen}
+        onToggle={toggleLeftSidebar}
+        codeFiles={allFiles}
+        openTabIds={openTabIds}
+        activeTabId={activeTabId}
+        onOpenFile={openTab}
+      />
       <div className="flex-1 min-w-0 flex flex-col">
         <div className="flex-1 min-h-0 flex flex-col">
           <EditorTabs
@@ -310,6 +348,7 @@ export function ProjectWorkspacePage() {
                 selectTask(id);
               }
             }}
+            onCloseTab={closeTab}
             onRun={run}
             running={running}
             chatbotPanel={
@@ -328,7 +367,7 @@ export function ProjectWorkspacePage() {
             }
           />
         </div>
-        <ResizeHandle value={consoleHeight} onResize={setConsoleHeight} minPx={80} maxPx={600} />
+        <ResizeHandle value={consoleHeight} onResize={setConsoleHeight} minPx={0} maxPx={600} />
         <div style={{ height: consoleHeight, flexShrink: 0 }} className="flex flex-col">
           {/* Bottom tab strip */}
           <div

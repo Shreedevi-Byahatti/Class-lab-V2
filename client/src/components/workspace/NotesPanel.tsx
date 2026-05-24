@@ -67,13 +67,14 @@ export function NotesPanel({
         <select
           value={selectedTaskId}
           onChange={(e) => setSelectedTaskId(e.target.value)}
-          className="text-[11px] font-semibold px-2 py-0.5 rounded outline-none pointer-events-auto"
+          className="text-[10px] font-semibold px-1.5 py-0.5 rounded outline-none pointer-events-auto"
           style={{
             background: "var(--ctp-mantle)",
-            color: "var(--ctp-text)",
+            color: "var(--ctp-subtext1)",
             border: "1px solid var(--ctp-surface0)",
-            maxWidth: 220,
+            maxWidth: 140,
           }}
+          title="Notes for…"
         >
           {tasks.map((t) => (
             <option key={t.id} value={t.id}>{t.title}</option>
