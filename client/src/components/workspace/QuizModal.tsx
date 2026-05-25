@@ -7,14 +7,26 @@ import type { LessonTaskQuiz } from "./LessonSidebar";
  * options as press-bounce pills, instant feedback + explanation, final score
  * + XP bonus on completion.
  */
+function shuffle<T>(arr: T[]): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
 export function QuizModal({
   quiz,
   onClose,
   onCompleted,
+  practice = false,
 }: {
   quiz: LessonTaskQuiz;
   onClose: () => void;
   onCompleted?: () => void;
+  /** Re-taking an already-completed quiz: no bonus XP, just practice. */
+  practice?: boolean;
 }) {
   const awardXp = useStore((s) => s.awardXp);
 
@@ -23,8 +35,21 @@ export function QuizModal({
   const [correctCount, setCorrectCount] = useState(0);
   const [done, setDone] = useState(false);
 
-  const total = quiz.questions.length;
-  const q = quiz.questions[step];
+  // Shuffle question order AND each question's options (remapping the correct
+  // index) once per open — so a re-take feels like "a new set of questions".
+  const [questions] = useState(() =>
+    shuffle(quiz.questions).map((qq) => {
+      const order = shuffle(qq.options.map((_, i) => i));
+      return {
+        ...qq,
+        options: order.map((i) => qq.options[i]),
+        correctIndex: order.indexOf(qq.correctIndex),
+      };
+    }),
+  );
+
+  const total = questions.length;
+  const q = questions[step];
   const isCorrect = picked !== null && picked === q?.correctIndex;
   const bonus = quiz.bonusXp ?? 15;
 
@@ -39,8 +64,8 @@ export function QuizModal({
       setStep(step + 1);
       setPicked(null);
     } else {
-      // Quiz finished — award XP, flip to done state
-      awardXp(bonus, "Quiz cleared");
+      // Quiz finished — award XP only the first time (not on practice re-takes).
+      if (!practice) awardXp(bonus, "Quiz cleared");
       setDone(true);
       onCompleted?.();
     }

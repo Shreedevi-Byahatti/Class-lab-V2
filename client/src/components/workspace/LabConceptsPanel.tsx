@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/store";
 import type { LessonTaskTheory, LessonTaskQuiz } from "./LessonSidebar";
 import { categoryMeta, getConcept, masteryTier, unlockedConcept } from "@/lib/concepts";
@@ -291,12 +291,33 @@ function TheoryBody({
     return null;
   });
 
-  return (
-    <div className="flex-1 min-h-0 overflow-y-auto" style={{ background: "var(--ctp-base)" }}>
-      {/* Top stripe to keep the celebratory feel */}
-      <div className="h-1" style={{ background: "linear-gradient(90deg, var(--ctp-mauve), var(--snap-pink), var(--snap-yellow))" }} />
+  // Scroll-cue: theory content often runs below the fold (and under the
+  // Console/Notes panel). Show a gentle "more below" hint until the student
+  // has scrolled to the end, so hidden content (e.g. Dig Deeper links) is
+  // discoverable.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [moreBelow, setMoreBelow] = useState(false);
+  function recomputeCue() {
+    const el = scrollRef.current;
+    if (!el) return;
+    setMoreBelow(el.scrollHeight - el.scrollTop - el.clientHeight > 24);
+  }
+  useEffect(() => {
+    recomputeCue();
+    const el = scrollRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(recomputeCue);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [theory]);
 
-      <div className="max-w-[760px] mx-auto px-6 py-6">
+  return (
+    <div className="relative flex-1 min-h-0" style={{ background: "var(--ctp-base)" }}>
+      <div ref={scrollRef} onScroll={recomputeCue} className="absolute inset-0 overflow-y-auto">
+        {/* Top stripe to keep the celebratory feel */}
+        <div className="h-1" style={{ background: "linear-gradient(90deg, var(--ctp-mauve), var(--snap-pink), var(--snap-yellow))" }} />
+
+        <div className="max-w-[760px] mx-auto px-6 py-6">
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] font-extrabold mb-1" style={{ color: "var(--snap-pink)" }}>
@@ -347,7 +368,27 @@ function TheoryBody({
             </ul>
           </div>
         )}
+        </div>
       </div>
+
+      {/* "More below" scroll cue — shows until the student reaches the end, so
+          content hidden under the Console/Notes panel (e.g. Dig Deeper links)
+          is discoverable. */}
+      {moreBelow && (
+        <>
+          <div className="absolute bottom-0 inset-x-0 h-12 pointer-events-none" style={{ background: "linear-gradient(to bottom, transparent, var(--ctp-base))" }} />
+          <button
+            type="button"
+            onClick={() => scrollRef.current?.scrollBy({ top: scrollRef.current.clientHeight * 0.85, behavior: "smooth" })}
+            className="uxs-bob absolute bottom-2.5 left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold"
+            style={{ background: "var(--ctp-surface0)", color: "var(--ctp-subtext1)", boxShadow: "0 4px 14px rgba(0,0,0,0.35)" }}
+            title="More below — scroll to read"
+          >
+            More
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+          </button>
+        </>
+      )}
 
       {/* Concept detail drawer still floats — same as in the old popup */}
       {openConceptId && (() => {

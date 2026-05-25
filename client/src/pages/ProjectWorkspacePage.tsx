@@ -570,6 +570,7 @@ export function ProjectWorkspacePage() {
       {quizTask?.quiz && (
         <QuizModal
           quiz={quizTask.quiz}
+          practice={(project?.completedTaskIds ?? []).includes(quizTask.id)}
           onClose={() => setQuizTask(null)}
           onCompleted={() => {
             stopTimer(projectId, quizTask.id);

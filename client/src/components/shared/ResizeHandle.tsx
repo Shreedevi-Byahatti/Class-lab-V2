@@ -56,25 +56,30 @@ export function ResizeHandle({
   return (
     <div
       onPointerDown={onPointerDown}
+      onDoubleClick={() => onResize(192)}
       className="group relative shrink-0 select-none"
       style={{
-        height: 6,
+        height: 10,
         cursor: "row-resize",
-        backgroundColor: "var(--ctp-crust)",
+        backgroundColor: "var(--ctp-mantle)",
+        borderTop: "1px solid var(--ctp-surface0)",
       }}
       role="separator"
       aria-orientation="horizontal"
+      title="Drag to resize · double-click to reset"
     >
-      {/* Center grip dots, fade in on hover */}
-      <div
-        className="absolute inset-x-0 top-0 bottom-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
-      >
-        <div className="flex gap-1">
+      {/* Center grip pill — always visible (low-key), brightens on hover so
+          it's obvious the panel divider is draggable. */}
+      <div className="absolute inset-x-0 top-0 bottom-0 flex items-center justify-center pointer-events-none">
+        <div
+          className="flex gap-1 px-2 py-0.5 rounded-full transition-colors group-hover:brightness-125"
+          style={{ background: "var(--ctp-surface0)" }}
+        >
           {[0, 1, 2].map((i) => (
             <span
               key={i}
               className="w-1 h-1 rounded-full"
-              style={{ background: "var(--ctp-subtext0)" }}
+              style={{ background: "var(--ctp-overlay1)" }}
             />
           ))}
         </div>

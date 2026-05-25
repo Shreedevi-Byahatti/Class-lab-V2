@@ -280,6 +280,12 @@ const newProfile = (): Profile => ({
 
 const todayStr = () => new Date().toISOString().slice(0, 10);
 
+// Cap one uninterrupted timer segment so a tab left open (or a stale startedAt
+// after a reload) can't inflate the cumulative time to absurd values
+// (the old "321:19 / 3:00" bug). 60 min is far beyond any real single sitting
+// on a step, so legitimate time is never truncated.
+const MAX_TIMER_SEGMENT_MS = 60 * 60_000;
+
 let toastIdSeq = 1;
 
 export const useStore = create<StoreState>()(
@@ -641,12 +647,23 @@ export const useStore = create<StoreState>()(
         set((s) => {
           const p = s.projects[projectId];
           if (!p || !p.completedTaskIds.includes(taskId)) return s;
+          // Full revert to "not attempted": remove the step from completed,
+          // give back the XP it awarded, and clear its timer. (The confirm
+          // warning lives in the UI before this runs.)
+          const wasPaid = (p.xpAwardedTaskIds ?? []).includes(taskId);
+          const nextTimings = { ...p.taskTimings };
+          delete nextTimings[taskId];
           return {
+            profile: wasPaid
+              ? { ...s.profile, xp: Math.max(0, s.profile.xp - XP_AWARDS.taskComplete) }
+              : s.profile,
             projects: {
               ...s.projects,
               [projectId]: {
                 ...p,
                 completedTaskIds: p.completedTaskIds.filter((id) => id !== taskId),
+                xpAwardedTaskIds: (p.xpAwardedTaskIds ?? []).filter((id) => id !== taskId),
+                taskTimings: nextTimings,
               },
             },
           };
@@ -812,7 +829,15 @@ export const useStore = create<StoreState>()(
       startTimer: (projectId, taskId) =>
         set((s) => {
           const p = s.projects[projectId] ?? newProject(projectId);
-          if (p.taskTimings[taskId]?.startedAt) return s;
+          const ex = p.taskTimings[taskId];
+          // Cumulative + runaway-proof. Fold any in-progress (uncompleted)
+          // segment into elapsedMs — capped — then start a fresh live segment
+          // from now. elapsedMs persists, so per-task time ACCUMULATES across
+          // visits and reloads, while a stale startedAt can never run away.
+          let base = ex?.elapsedMs ?? 0;
+          if (ex && !ex.completedAt && ex.startedAt) {
+            base += Math.min(Date.now() - ex.startedAt, MAX_TIMER_SEGMENT_MS);
+          }
           return {
             projects: {
               ...s.projects,
@@ -820,7 +845,7 @@ export const useStore = create<StoreState>()(
                 ...p,
                 taskTimings: {
                   ...p.taskTimings,
-                  [taskId]: { startedAt: Date.now(), completedAt: null, elapsedMs: 0 },
+                  [taskId]: { startedAt: Date.now(), completedAt: null, elapsedMs: base },
                 },
               },
             },
@@ -831,18 +856,20 @@ export const useStore = create<StoreState>()(
         set((s) => {
           const p = s.projects[projectId] ?? newProject(projectId);
           const t = p.taskTimings[taskId];
-          if (!t || t.completedAt) return s;
-          const now = Date.now();
-          const elapsedMs = now - t.startedAt;
+          if (!t || t.completedAt || !t.startedAt) return s;
+          // Accumulate this segment into the per-task total (capped), so time
+          // adds up across visits rather than being overwritten.
+          const segment = Math.min(Date.now() - t.startedAt, MAX_TIMER_SEGMENT_MS);
+          const elapsedMs = (t.elapsedMs ?? 0) + segment;
           return {
             projects: {
               ...s.projects,
               [projectId]: {
                 ...p,
-                totalElapsedMs: p.totalElapsedMs + elapsedMs,
+                totalElapsedMs: p.totalElapsedMs + segment,
                 taskTimings: {
                   ...p.taskTimings,
-                  [taskId]: { ...t, completedAt: now, elapsedMs },
+                  [taskId]: { ...t, completedAt: Date.now(), elapsedMs },
                 },
               },
             },

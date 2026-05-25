@@ -398,6 +398,10 @@ body:hover::-webkit-scrollbar-thumb, html:hover::-webkit-scrollbar-thumb {
 .animate-slide-up { animation: slide-up 0.25s cubic-bezier(0.4, 0, 0.2, 1) both; }
 .animate-slide-in-right { animation: slide-in-right 0.22s cubic-bezier(0.4, 0, 0.2, 1) both; }
 
+/* Subtle "more below" bob for scroll cues. translateX keeps the -50% centering. */
+@keyframes uxs-bob { 0%,100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 3px); } }
+.uxs-bob { animation: uxs-bob 1.4s ease-in-out infinite; }
+
 a:not([class]) { color: var(--ctp-blue); }
 a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #74c7ec); }
 

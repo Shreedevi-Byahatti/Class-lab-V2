@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useStore } from "@/store";
 import { stickerStyle, StickerSlot } from "@/lib/profile";
 import { TheoryPopup } from "./TheoryPopup";
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 
 export type LessonTaskCta = {
   /** Which platform action this step wants the student to take next */
@@ -133,6 +134,11 @@ export function LessonSidebar({
   const stopTimer = useStore((s) => s.stopTimer);
   const unlockConcepts = useStore((s) => s.unlockConcepts);
 
+  // Task the student clicked the green "done" check on — drives the styled
+  // confirm dialog (reset-with-XP-loss). Quizzes can't be undone here; they
+  // offer a re-take instead.
+  const [confirmFor, setConfirmFor] = useState<LessonTask | null>(null);
+
   // Tick every second for live timers
   const [, force] = useState(0);
   useEffect(() => {
@@ -165,6 +171,7 @@ export function LessonSidebar({
   }
 
   return (
+    <>
     <aside
       className="w-72 shrink-0 flex flex-col"
       style={{
@@ -213,10 +220,14 @@ export function LessonSidebar({
           </span>
         </div>
         <div className="px-2 space-y-px">
-          {project.tasks.map((t) => {
+          {project.tasks.map((t, i) => {
             const isDone = completed.has(t.id);
             const isCurrent = t.id === currentTaskId;
             const timing = ps?.taskTimings[t.id];
+            // The earliest not-yet-done step before this one — drives a gentle
+            // "you skipped ahead" banner so students don't run code that needs
+            // assets they haven't made.
+            const priorIncomplete = project.tasks.slice(0, i).find((x) => !completed.has(x.id));
             return (
               <div key={t.id}>
                 <TaskRow
@@ -230,7 +241,7 @@ export function LessonSidebar({
                     markTaskComplete(project.id, t.id);
                     unlockConcepts(t.conceptIds ?? [], project.id, t.id);
                   }}
-                  onUnmark={isDone ? () => unmarkTaskComplete(project.id, t.id) : undefined}
+                  onUnmark={isDone && !t.quiz ? () => setConfirmFor(t) : undefined}
                 />
                 {/* Accordion: detail panel expands inline under the active task */}
                 {isCurrent && (
@@ -239,6 +250,8 @@ export function LessonSidebar({
                     projectId={project.id}
                     onCtaAction={onCtaAction}
                     onTheoryOpen={onTheoryOpen}
+                    prereqTask={priorIncomplete}
+                    onSelectPrereq={onSelectTask}
                   />
                 )}
               </div>
@@ -247,6 +260,20 @@ export function LessonSidebar({
         </div>
       </div>
     </aside>
+
+    {confirmFor && (
+      <ConfirmDialog
+        emoji="↩️"
+        title="Mark this step as not done?"
+        message="This removes the XP you earned for it and resets the step to not-started. You can do it again to re-earn the XP."
+        confirmLabel="Reset step"
+        cancelLabel="Keep it done"
+        tone="danger"
+        onConfirm={() => { unmarkTaskComplete(project.id, confirmFor.id); setConfirmFor(null); }}
+        onCancel={() => setConfirmFor(null)}
+      />
+    )}
+    </>
   );
 }
 
@@ -260,17 +287,40 @@ function TaskDetail({
   projectId,
   onCtaAction,
   onTheoryOpen,
+  prereqTask,
+  onSelectPrereq,
 }: {
   task: LessonTask;
   projectId: string;
   onCtaAction?: (action: LessonTaskCta["action"], task: LessonTask) => void;
   onTheoryOpen?: (task: LessonTask) => void;
+  /** Earliest unfinished step before this one — if set, the student skipped ahead. */
+  prereqTask?: LessonTask;
+  onSelectPrereq?: (taskId: string) => void;
 }) {
   return (
     <div
       className="px-3 py-3 mx-1 mt-2 mb-2 space-y-2 rounded-md animate-fade-in"
       style={{ backgroundColor: "var(--ctp-crust)" }}
     >
+      {prereqTask && (
+        <div
+          className="flex items-start gap-2 text-[11px] rounded-md px-2.5 py-2"
+          style={{ backgroundColor: "rgba(249,226,175,0.12)", border: "1px solid var(--ctp-yellow)", color: "var(--ctp-subtext1)" }}
+        >
+          <span className="shrink-0">⚠️</span>
+          <span>
+            You skipped ahead! This step may need things you make earlier.{" "}
+            <button
+              className="underline font-semibold"
+              style={{ color: "var(--ctp-yellow)" }}
+              onClick={() => onSelectPrereq?.(prereqTask.id)}
+            >
+              Go to "{prereqTask.title}"
+            </button>
+          </span>
+        </div>
+      )}
       {task.whatYoullLearn && (
         <div className="flex items-start gap-1.5 text-[11px]" style={{ color: "var(--ctp-overlay2)" }}>
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="shrink-0 mt-0.5">
@@ -312,6 +362,11 @@ function TaskActions({
   onTheoryOpen?: (task: LessonTask) => void;
 }) {
   const [theoryOpen, setTheoryOpen] = useState(false);
+  const isDone = useStore((s) => !!s.projects[projectId]?.completedTaskIds.includes(task.id));
+  // A completed quiz can be re-taken (fresh shuffled questions) — relabel the CTA.
+  const isQuizRetake = !!task.quiz && isDone;
+  const ctaLabel = isQuizRetake ? "Re-take quiz" : task.cta?.label;
+  const ctaEmoji = isQuizRetake ? "🔁" : "✨";
 
   function fireCta() {
     if (!task.cta) return;
@@ -354,8 +409,8 @@ function TaskActions({
             boxShadow: "0 6px 18px rgba(255,45,135,0.4)",
           }}
         >
-          <span>✨</span>
-          <span>{task.cta.label}</span>
+          <span>{ctaEmoji}</span>
+          <span>{ctaLabel}</span>
           <span>→</span>
         </button>
       )}
@@ -477,6 +532,10 @@ function StatusDot({ isDone, isCurrent, onMarkDone, onUnmark }: { isDone: boolea
 
 function DoneDot({ onUnmark }: { onUnmark?: () => void }) {
   const [hover, setHover] = useState(false);
+  const canUnmark = !!onUnmark;
+  // Only show the red "undo" affordance when unmarking is actually allowed
+  // (not on quizzes, which can't be undone — they offer a re-take instead).
+  const showUndo = canUnmark && hover;
   return (
     <button
       type="button"
@@ -484,20 +543,19 @@ function DoneDot({ onUnmark }: { onUnmark?: () => void }) {
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       className="shrink-0 rounded-full flex items-center justify-center transition-transform"
-      title={onUnmark ? "Click to mark not done" : "Done"}
-      aria-label={onUnmark ? "Mark step not done" : "Done"}
+      title={canUnmark ? "Click to mark not done" : "Done"}
+      aria-label={canUnmark ? "Mark step not done" : "Done"}
       style={{
-        // Fixed box size — only the VISUAL changes on hover (transform doesn't
-        // trigger layout, so the cursor never falls outside its own bounds).
         width: 18,
         height: 18,
-        background: hover ? "var(--ctp-red)" : "var(--ctp-green)",
-        transform: hover ? "scale(1.15)" : "scale(1)",
+        background: showUndo ? "var(--ctp-red)" : "var(--ctp-green)",
+        transform: showUndo ? "scale(1.15)" : "scale(1)",
+        cursor: canUnmark ? "pointer" : "default",
         transition: "transform 120ms ease, background-color 120ms ease",
       }}
     >
       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="var(--ctp-crust)" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
-        {hover
+        {showUndo
           ? <><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></>
           : <polyline points="20 6 9 17 4 12" />}
       </svg>
@@ -575,16 +633,33 @@ function TaskTimer({
   isCurrent: boolean;
   isDone: boolean;
 }) {
-  if (isDone && timing) {
-    return <span style={{ color: "var(--ctp-green)" }}>✓ {formatMs(timing.elapsedMs)}</span>;
+  const budgetMs = estimatedMin * 60_000;
+  // Cumulative time spent on this step = saved elapsedMs + the live segment
+  // while it's the running (current) task. Capped so it can never run away.
+  const live = isCurrent && timing?.startedAt && !timing.completedAt
+    ? Math.min(Date.now() - timing.startedAt, MAX_TIMER_SEGMENT_MS)
+    : 0;
+  const spent = (timing?.elapsedMs ?? 0) + live;
+
+  if (isDone) {
+    return <span style={{ color: "var(--ctp-green)" }}>✓ {formatMs(spent)}</span>;
   }
-  if (isCurrent && timing?.startedAt && !timing.completedAt) {
-    const elapsed = Date.now() - timing.startedAt;
-    const pct = elapsed / (estimatedMin * 60_000);
-    const color = pct >= 1 ? "var(--ctp-red)" : pct >= 0.5 ? "var(--ctp-yellow)" : "var(--ctp-text)";
-    return <span style={{ color }}>⏱ {formatMs(elapsed)} / {estimatedMin}:00</span>;
+  if (isCurrent) {
+    if (spent >= budgetMs) {
+      return (
+        <span style={{ color: "var(--ctp-yellow)" }} title="Past the suggested time — no rush, keep going!">
+          ⏱ {formatMs(spent)} · past est
+        </span>
+      );
+    }
+    const color = spent / budgetMs >= 0.5 ? "var(--ctp-yellow)" : "var(--ctp-subtext0)";
+    return <span style={{ color }} title={`Suggested time: about ${estimatedMin} min`}>⏱ {formatMs(spent)} / est {estimatedMin}:00</span>;
   }
-  return <span>{estimatedMin}:00</span>;
+  if (spent > 0) {
+    // Visited but not current → show accumulated time so it's clearly saved.
+    return <span style={{ color: "var(--ctp-overlay1)" }} title="Time spent on this step so far">{formatMs(spent)} spent</span>;
+  }
+  return <span title={`Suggested time: about ${estimatedMin} min`}>est {estimatedMin}:00</span>;
 }
 
 function Hints({ hints }: { hints: string[] }) {
@@ -644,12 +719,16 @@ function Hints({ hints }: { hints: string[] }) {
   );
 }
 
+const MAX_TIMER_SEGMENT_MS = 60 * 60_000; // matches store cap — guards runaway live time
+
 function computeTotalElapsed(timings: Record<string, { startedAt: number; completedAt: number | null; elapsedMs: number }>): number {
   let total = 0;
   const now = Date.now();
   for (const t of Object.values(timings)) {
-    if (t.completedAt) total += t.elapsedMs;
-    else if (t.startedAt) total += now - t.startedAt;
+    // elapsedMs is the accumulated, saved total; add the live segment only
+    // while a task is currently running (capped so it can't run away).
+    total += t.elapsedMs ?? 0;
+    if (!t.completedAt && t.startedAt) total += Math.min(now - t.startedAt, MAX_TIMER_SEGMENT_MS);
   }
   return total;
 }

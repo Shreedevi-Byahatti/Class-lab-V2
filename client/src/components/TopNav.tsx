@@ -81,20 +81,21 @@ export function TopNav() {
           {lessonMeta && (
             <>
               <NavSep />
-              <span
-                className="inline-flex items-center gap-1.5 text-[12px] font-bold px-2 py-0.5 rounded-full"
+              <Link
+                to="/concepts"
+                className="inline-flex items-center gap-1.5 text-[12px] font-bold px-2 py-0.5 rounded-full transition-colors hover:brightness-110"
                 style={{
                   background: "rgba(203,166,247,0.12)",
                   color: "var(--ctp-mauve)",
                   border: "1px solid rgba(203,166,247,0.3)",
                 }}
-                title={`${unlockedInLesson} of ${totalInLesson} lesson concepts unlocked`}
+                title={`See all your concepts — ${unlockedInLesson} of ${totalInLesson} unlocked in this project. Click to open the Concepts page.`}
               >
                 ✨ Concepts unlocked: <span className="tabular-nums">{unlockedInLesson}</span>
                 <span style={{ color: "var(--ctp-overlay1)", fontWeight: 600 }}>
                   /{totalInLesson}
                 </span>
-              </span>
+              </Link>
             </>
           )}
         </div>
