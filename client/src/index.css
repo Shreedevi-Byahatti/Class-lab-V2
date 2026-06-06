@@ -613,11 +613,10 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   color: #ffffff !important;
   text-shadow: 0 1px 2px rgba(0,0,0,0.5);
 }
-/* Flyout chrome: rounded outer corner, soft inset shadow so it floats
- * over the workspace like a tray pulled out. */
-.blocklyFlyout {
-  filter: drop-shadow(0 10px 22px rgba(0,0,0,0.45));
-}
+/* Flyout chrome: rendered as a PERMANENT palette panel beside the toolbox
+ * (Scratch-style), not a transient popup. So no drop shadow — kids should
+ * read the palette as "always there", carved out of the workspace, not
+ * as a floating menu that might disappear. */
 .blocklyFlyoutBackground {
   fill: var(--ctp-crust) !important;
 }

@@ -117,6 +117,34 @@ export function AppLabPanel({ projectId }: { projectId: string }) {
     });
     workspaceRef.current = ws;
 
+    // Scratch-style permanent block palette:
+    //  1. Auto-select the first toolbox category so the flyout is visible
+    //     immediately on mount — kids never see an empty palette.
+    //  2. flyout.autoClose = false keeps the palette open after a block
+    //     is dragged out; otherwise Blockly's default is to collapse the
+    //     flyout each drag, forcing kids to re-click the category.
+    // Together these make the palette behave like Scratch's permanent
+    // rail rather than a toggle-overlay.
+    try {
+      const toolbox = ws.getToolbox();
+      const flyout = ws.getFlyout();
+      if (flyout) (flyout as { autoClose?: boolean }).autoClose = false;
+      // Defer the auto-select by one frame so Blockly finishes its own
+      // initial layout pass before we ask it to open a category.
+      if (toolbox) {
+        requestAnimationFrame(() => {
+          try {
+            (toolbox as { selectItemByPosition?: (p: number) => void })
+              .selectItemByPosition?.(0);
+          } catch (e) {
+            console.warn("[AppLab] toolbox auto-select failed:", e);
+          }
+        });
+      }
+    } catch (e) {
+      console.warn("[AppLab] flyout autoClose setup failed:", e);
+    }
+
     // Load any saved blocks for this project. If nothing's saved, fall back
     // to the lesson's seed workspace (a pre-wired template the kid can run
     // right away — pedagogy: play first, modify second).
