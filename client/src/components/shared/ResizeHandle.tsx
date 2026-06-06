@@ -71,9 +71,14 @@ export function ResizeHandle({
     document.body.style.userSelect = "none";
   }
 
+  // Hit area is 10px wide — comfortable to grab with mouse OR finger.
+  // Background uses --ctp-surface0 (a mid-tone) instead of crust (near-
+  // black) so it reads as an intentional divider, not an ugly artifact.
+  // A persistent center grip-pill makes the affordance obvious even
+  // without hovering — pre-readers see "this is draggable" at a glance.
   const baseStyle: React.CSSProperties = isVertical
-    ? { width: 6, cursor: "col-resize", backgroundColor: "var(--ctp-crust)" }
-    : { height: 6, cursor: "row-resize", backgroundColor: "var(--ctp-crust)" };
+    ? { width: 10, cursor: "col-resize", backgroundColor: "var(--ctp-surface0)" }
+    : { height: 10, cursor: "row-resize", backgroundColor: "var(--ctp-surface0)" };
 
   return (
     <div
@@ -82,21 +87,24 @@ export function ResizeHandle({
       style={baseStyle}
       role="separator"
       aria-orientation={isVertical ? "vertical" : "horizontal"}
+      title={isVertical ? "Drag to resize columns" : "Drag to resize panel height"}
     >
-      <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-        <div className={isVertical ? "flex flex-col gap-1" : "flex gap-1"}>
-          {[0, 1, 2].map((i) => (
-            <span
-              key={i}
-              className="w-1 h-1 rounded-full"
-              style={{ background: "var(--ctp-subtext0)" }}
-            />
-          ))}
-        </div>
+      {/* Persistent grip pill — always visible, brightens on hover. */}
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <div
+          className="rounded-full transition-all group-hover:scale-110"
+          style={{
+            width: isVertical ? 3 : 40,
+            height: isVertical ? 40 : 3,
+            background: "var(--ctp-overlay1)",
+            opacity: 0.65,
+          }}
+        />
       </div>
+      {/* Mauve glow on hover, so the kid SEES the bar respond to their pointer. */}
       <div
         className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
-        style={{ background: "rgba(203,166,247,0.18)" }}
+        style={{ background: "rgba(203,166,247,0.25)" }}
       />
     </div>
   );
