@@ -55,7 +55,17 @@ const DEFAULT_PETS: { id: string; label: string; emoji: string; src: string }[] 
   { id: "unicorn", label: "Unicorn", emoji: "🦄", src: "/pets/unicorn.png" },
 ];
 
-export function AppLabPanel({ projectId }: { projectId: string }) {
+export function AppLabPanel({
+  projectId,
+  workspaceRefOut,
+}: {
+  projectId: string;
+  /** Optional out-ref so a parent (e.g. ProjectWorkspacePage) can read the
+   *  Blockly workspace and drive it from elsewhere — currently used by the
+   *  AppLabSidebarToolbox so toolbox-category clicks in the left sidebar
+   *  can call selectItemByPosition on this workspace. */
+  workspaceRefOut?: React.MutableRefObject<Blockly.WorkspaceSvg | null>;
+}) {
   const project = useStore((s) => s.projects[projectId]);
   const assets = useStore((s) => s.assets);
   const setAppLabBlocks = useStore((s) => s.setAppLabBlocks);
@@ -116,6 +126,9 @@ export function AppLabPanel({ projectId }: { projectId: string }) {
       sounds: false,
     });
     workspaceRef.current = ws;
+    // Expose the workspace to whatever parent passed an out-ref. Used by
+    // AppLabSidebarToolbox so its category clicks can drive THIS workspace.
+    if (workspaceRefOut) workspaceRefOut.current = ws;
 
     // Scratch-style permanent block palette:
     //  1. Auto-select the first toolbox category so the flyout is visible
@@ -180,6 +193,7 @@ export function AppLabPanel({ projectId }: { projectId: string }) {
       ws.removeChangeListener(handler);
       ws.dispose();
       workspaceRef.current = null;
+      if (workspaceRefOut) workspaceRefOut.current = null;
     };
     // Intentionally only run once per mount — we don't want to recreate the
     // workspace when assets change (that would dump the kid's blocks).
@@ -236,7 +250,12 @@ export function AppLabPanel({ projectId }: { projectId: string }) {
 
   return (
     <div
-      className="h-full w-full flex flex-col"
+      // applab-merged-toolbox: CSS hook in index.css hides Blockly's HTML
+      // toolbox column inside this scope, since the categories are rendered
+      // in the left sidebar (AppLabSidebarToolbox) instead. The flyout is
+      // unaffected — Blockly renders it as a child of the workspace SVG,
+      // not the toolbox HTML.
+      className="h-full w-full flex flex-col applab-merged-toolbox"
       style={{ background: "var(--ctp-base)" }}
     >
       {/* Top toolbar — Run / Stop + status. WOW polish: gradient backdrop

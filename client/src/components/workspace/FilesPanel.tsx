@@ -13,6 +13,7 @@ export function FilesPanel({
   openTabIds = [],
   activeTabId,
   onOpenFile,
+  topSection,
 }: {
   projectId: string;
   open: boolean;
@@ -23,6 +24,10 @@ export function FilesPanel({
   openTabIds?: string[];
   activeTabId?: string;
   onOpenFile?: (id: string) => void;
+  /** Optional React node rendered ABOVE the Assets section. Currently used
+   *  by AppLab to render its toolbox categories here (so the kid has
+   *  blocks-categories on top + project-assets below, in one column). */
+  topSection?: React.ReactNode;
 }) {
   const project = useStore((s) => s.projects[projectId]);
   const assets = useStore((s) => s.assets);
@@ -115,6 +120,11 @@ export function FilesPanel({
         </div>
 
         <div className="flex-1 min-h-0 overflow-y-auto py-2">
+          {topSection && (
+            <div style={{ borderBottom: "1px solid var(--ctp-surface0)", marginBottom: 8 }}>
+              {topSection}
+            </div>
+          )}
           <Section
             title="Assets"
             count={inputs.length + pendingForProject.length}

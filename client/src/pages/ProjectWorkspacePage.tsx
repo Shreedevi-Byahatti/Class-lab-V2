@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type * as Blockly from "blockly/core";
 import { useParams } from "react-router-dom";
 import { useStore } from "@/store";
 import { FilesPanel } from "@/components/workspace/FilesPanel";
@@ -9,6 +10,7 @@ import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay"
 import { QuizModal } from "@/components/workspace/QuizModal";
 import { ChatPanel } from "@/components/workspace/ChatPanel";
 import { AppLabPanel } from "@/components/workspace/AppLabPanel";
+import { AppLabSidebarToolbox } from "@/components/workspace/AppLabSidebarToolbox";
 import { NotesPanel } from "@/components/workspace/NotesPanel";
 import { WhiteboardPanel } from "@/components/workspace/WhiteboardPanel";
 import { LabConceptsPanel, LabConceptsContent } from "@/components/workspace/LabConceptsPanel";
@@ -48,6 +50,10 @@ export function ProjectWorkspacePage() {
   // Default top-tab is the Chatbot — students land in conversation mode, not
   // staring at a CodeMirror buffer.
   const [activeTabId, setActiveTabId] = useState<string>(PSEUDO_TAB.chatbot);
+  // Out-ref the AppLabPanel writes its Blockly workspace into when mounted.
+  // Lets the left sidebar's AppLabSidebarToolbox switch flyout categories
+  // by calling workspace.getToolbox().selectItemByPosition(idx).
+  const appLabWorkspaceRef = useRef<Blockly.WorkspaceSvg | null>(null);
   // Which code files are currently open as tabs. Closed by default — student
   // opens a file by clicking it in the left Files panel (or via the lesson
   // sidebar's "Open …" CTA).
@@ -400,6 +406,15 @@ export function ProjectWorkspacePage() {
         openTabIds={openTabIds}
         activeTabId={activeTabId}
         onOpenFile={openTab}
+        topSection={
+          // When AppLab is the active tab, surface its Blockly toolbox
+          // categories at the TOP of this sidebar. Kid then has, in one
+          // column: [block categories] + [project assets] — instead of
+          // having to bounce between two separate panels.
+          activeTabId === PSEUDO_TAB.applab ? (
+            <AppLabSidebarToolbox workspaceRef={appLabWorkspaceRef} />
+          ) : null
+        }
       />
       <div className="flex-1 min-w-0 flex flex-col">
         <div className="flex-1 min-h-0 flex flex-col">
@@ -502,7 +517,7 @@ export function ProjectWorkspacePage() {
               // with cta.action === "applab"). Saves Blockly's ~2MB load for
               // projects that don't need it.
               lesson.tasks.some((t) => t.cta?.action === "applab") ? (
-                <AppLabPanel projectId={projectId} />
+                <AppLabPanel projectId={projectId} workspaceRefOut={appLabWorkspaceRef} />
               ) : null
             }
           />
