@@ -570,13 +570,13 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   border-right: 1px solid var(--ctp-surface0) !important;
   box-shadow: 2px 0 14px rgba(0,0,0,0.18);
 }
-/* When AppLabPanel is rendered in merged-toolbox mode (categories live
- * in the left sidebar instead of inline), hide Blockly's built-in HTML
- * toolbox column. The Blockly flyout itself is rendered as an SVG
- * child of the workspace and is NOT inside .blocklyToolbox — so it
- * still appears in the AppLab area, anchored to the left edge of the
- * workspace, as expected. */
-.applab-merged-toolbox .blocklyToolbox {
+/* When AppLabPanel is rendered in merged-toolbox mode, the toolbox
+ * categories AND the flyout palette both live in the left sidebar
+ * (AppLabSidebarToolbox), so we hide both of Blockly's native versions.
+ * The central AppLab area ends up with just the workspace + the stage
+ * column, which is what the kid actually drags blocks into. */
+.applab-merged-toolbox .blocklyToolbox,
+.applab-merged-toolbox .blocklyFlyout {
   display: none !important;
 }
 /* Hover/selected backgrounds only — DO NOT add padding/margin/transform to
