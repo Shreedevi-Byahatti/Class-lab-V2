@@ -582,6 +582,8 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
 }
 .blocklyToolboxCategory.blocklyToolboxSelected {
   background: linear-gradient(135deg, rgba(203,166,247,0.32), rgba(245,194,231,0.22)) !important;
+  box-shadow: inset 0 0 0 1px rgba(245,194,231,0.35);
+  border-radius: 999px;
 }
 /* Force toolbox category labels to bright Mocha text — Blockly's theme
  * componentStyles.toolboxForegroundColour is ignored by the v12 toolbox
@@ -602,10 +604,14 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   opacity: 1 !important;
   text-shadow: 0 1px 0 rgba(0,0,0,0.35);
 }
+/* Selected pill keeps the SAME bright Mocha text — do NOT invert to dark.
+ * The selected background is a translucent mauve gradient (~32% opacity)
+ * over the dark mantle, which reads as a dark-mauve pill, so dark text
+ * on it disappears. Bright text + a softer shadow keeps it readable. */
 .blocklyToolboxCategory.blocklyToolboxSelected .blocklyTreeLabel,
 .blocklyToolboxCategory.blocklyToolboxSelected .blocklyToolboxCategoryLabel {
-  color: #1e1e2e !important;
-  text-shadow: none;
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
 }
 /* Flyout chrome: rounded outer corner, soft inset shadow so it floats
  * over the workspace like a tray pulled out. */
