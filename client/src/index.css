@@ -570,37 +570,65 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   border-right: 1px solid var(--ctp-surface0) !important;
   box-shadow: 2px 0 14px rgba(0,0,0,0.18);
 }
-/* v1.7: continuous-toolbox renders the category rail + permanent palette
- * as the LEFT EDGE of the BlockLab area. We DO NOT hide them — they ARE
- * the block library now, fully Blockly-rendered with proper text-input
- * fields, native drag-to-workspace, etc. We just style them to feel like
- * a continuation of the Files sidebar (same dark mantle, no border seam
- * between Files and the category rail). */
+/* v1.7+: continuous-toolbox layout — category rail + always-open palette
+ * as the leftmost edge of BlockLab, workspace + stage to the right. */
 .applab-merged-toolbox .blocklyToolbox {
   background-color: var(--ctp-mantle) !important;
   border-right: none !important;
   box-shadow: none !important;
+  /* Tighter rail: narrower column, less padding, smaller category circles
+   * so it reads as a clean icon-rail instead of a chunky category list. */
+  width: 72px !important;
+  padding: 8px 4px !important;
 }
+.applab-merged-toolbox .blocklyToolboxCategory {
+  margin: 4px 2px !important;
+  padding: 4px 2px !important;
+  border-radius: 8px !important;
+}
+.applab-merged-toolbox .categoryBubble {
+  width: 22px !important;
+  height: 22px !important;
+  margin: 0 auto 2px !important;
+}
+.applab-merged-toolbox .blocklyTreeLabel,
+.applab-merged-toolbox .blocklyToolboxCategoryLabel {
+  color: var(--ctp-text) !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  text-align: center;
+  letter-spacing: 0.2px;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.35);
+}
+/* Selected category — subtle pill, not a heavy gradient. */
+.applab-merged-toolbox .blocklyToolboxCategory.blocklyToolboxSelected {
+  background: rgba(203,166,247,0.18) !important;
+  box-shadow: none !important;
+}
+
 .applab-merged-toolbox .blocklyFlyout {
-  /* Same dark-but-slightly-deeper well used elsewhere for "secondary"
-   * panels. Distinguishes the palette from the workspace without
-   * breaking the continuous left-rail illusion. */
   background-color: var(--ctp-crust) !important;
-  /* Hard cap on flyout width — continuous-toolbox normally sizes the
-   * palette to the widest block in any category, which on small viewports
-   * (or with wide blocks like gameui_win_prize) leaves zero room for the
-   * workspace. Cap at 320px; if a single block is wider than that it just
-   * scrolls horizontally inside the flyout. */
-  max-width: 320px;
+  /* Hard cap on flyout width — continuous-toolbox sizes the palette to
+   * the widest block; cap at 300px and let wider blocks scroll
+   * horizontally inside instead of eating the workspace. */
+  max-width: 300px;
 }
 .applab-merged-toolbox .blocklyFlyoutBackground {
   fill: var(--ctp-crust) !important;
 }
-/* The category labels inside continuous-toolbox use a slightly different
- * class — make sure they're readable on the dark mantle backdrop. */
-.applab-merged-toolbox .blocklyTreeLabel,
-.applab-merged-toolbox .blocklyToolboxCategoryLabel {
-  color: var(--ctp-text) !important;
+/* Hide every visible scrollbar in the BlockLab area — keep scroll
+ * BEHAVIOR (needed by Blockly for pan + flyout scrolling) but suppress
+ * the visible bar. The bar would bleed across the seam from palette
+ * into workspace. */
+.applab-merged-toolbox .blocklyScrollbarVertical,
+.applab-merged-toolbox .blocklyScrollbarHorizontal,
+.applab-merged-toolbox .blocklyScrollbarHandle,
+.applab-merged-toolbox .blocklyScrollbarBackground,
+.applab-merged-toolbox .blocklyFlyoutScrollbar {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 /* Hover/selected backgrounds only — DO NOT add padding/margin/transform to
  * .blocklyToolboxCategory. Blockly's color indicator stripes are rendered

@@ -31,8 +31,8 @@ export const MAGIC_PET_SEED = {
       {
         type: "event_when_flag_clicked",
         id: "seed_hat",
-        x: 60,
-        y: 40,
+        x: 24,
+        y: 24,
         next: {
           block: {
             type: "variables_set",

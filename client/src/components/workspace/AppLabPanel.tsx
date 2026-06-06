@@ -131,10 +131,12 @@ export function AppLabPanel({
       // pinch, the block geometry is always what the kid sees in the
       // palette — no surprise resizing mid-drag.
       zoom: { controls: false, wheel: false, pinch: false, startScale: 1.0, minScale: 1.0, maxScale: 1.0 },
-      // Scroll-wheel PANS the workspace (drag: true also lets them
-      // grab-and-pan). Wheel zoom is off (above); wheel here is
-      // separate — it scrolls the canvas vertically.
-      move: { scrollbars: false, drag: true, wheel: true },
+      // scrollbars: true is REQUIRED for grab-and-pan to work — Blockly
+      // tracks pan position via the scrollbar machinery even when the
+      // scrollbar itself is hidden via CSS. With scrollbars: false the
+      // workspace becomes panless (drag becomes a no-op past viewport
+      // edges). We hide the visible bar via CSS instead — see index.css.
+      move: { scrollbars: true, drag: true, wheel: true },
       sounds: false,
       // Swap in the continuous-toolbox components by their REGISTERED
       // STRING NAMES (registerContinuousToolbox at module load registered
@@ -153,6 +155,19 @@ export function AppLabPanel({
 
     // continuous-toolbox is already always-open + auto-selects the first
     // category — no extra wiring needed here.
+
+    // Shrink the flyout's render scale so more blocks fit in view + the
+    // overall palette feels less massive next to the workspace. Workspace
+    // scale stays at 1.0 (locked above) — only the flyout scales down.
+    try {
+      const flyout = ws.getFlyout();
+      const flyoutWs = (flyout as { getWorkspace?: () => Blockly.WorkspaceSvg } | null)?.getWorkspace?.();
+      if (flyoutWs) {
+        flyoutWs.setScale(0.85);
+      }
+    } catch (e) {
+      console.warn("[AppLab] flyout scale failed:", e);
+    }
 
     // Load any saved blocks for this project. If nothing's saved, fall back
     // to the lesson's seed workspace (a pre-wired template the kid can run
