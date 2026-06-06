@@ -3,6 +3,16 @@ import * as Blockly from "blockly/core";
 import "blockly/blocks";
 import { javascriptGenerator } from "blockly/javascript";
 import * as En from "blockly/msg/en";
+// @blockly/continuous-toolbox renders the toolbox + flyout as Scratch's
+// always-open palette UX: narrow category rail on the left + permanent
+// vertically-scrollable palette beside it with every category stacked
+// (the rail just scrolls the palette to that section). Drag-to-workspace
+// works natively because the palette is adjacent to the workspace SVG.
+import {
+  ContinuousToolbox,
+  ContinuousFlyout,
+  ContinuousMetrics,
+} from "@blockly/continuous-toolbox";
 import { useStore } from "@/store";
 import "@/lib/blockly/blocks"; // registers custom blocks + JS generators
 import { TOOLBOX } from "@/lib/blockly/toolbox";
@@ -116,43 +126,24 @@ export function AppLabPanel({
       trashcan: true,
       grid: { spacing: 28, length: 2, colour: "rgba(203,166,247,0.18)", snap: true },
       zoom: { controls: true, wheel: true, startScale: 0.95, minScale: 0.5, maxScale: 1.5 },
-      // Scrollbars off: kids scroll the workspace with the mouse wheel or
-      // by grabbing+dragging the canvas, and the +/- zoom controls cover
-      // the "I lost my blocks" case. The default scrollbars persist as a
-      // grey vertical bar even after a category flyout closes, which kids
-      // read as a UI bug. Removing them is cleaner than trying to style
-      // them away.
       move: { scrollbars: false, drag: true, wheel: true },
       sounds: false,
+      // Swap in the continuous-toolbox classes so the flyout never closes:
+      // a single vertical scroll with every category stacked, exactly like
+      // Scratch. The category rail just scrolls to the right section.
+      plugins: {
+        toolbox: ContinuousToolbox,
+        flyoutsVerticalToolbox: ContinuousFlyout,
+        metricsManager: ContinuousMetrics,
+      },
     });
     workspaceRef.current = ws;
     // Expose the workspace to whatever parent passed an out-ref. Used by
     // AppLabSidebarToolbox so its category clicks can drive THIS workspace.
     if (workspaceRefOut) workspaceRefOut.current = ws;
 
-    // Auto-open the first toolbox category so Blockly's flyout is visible
-    // immediately. flyout.autoClose = false keeps it open as kids drag
-    // blocks out (otherwise Blockly's default collapses it each drag).
-    // Together these give the kid a permanent block palette in the
-    // AppLab area, while the sidebar accordion provides quick category
-    // switching + a click-to-add shortcut.
-    try {
-      const toolbox = ws.getToolbox();
-      const flyout = ws.getFlyout();
-      if (flyout) (flyout as { autoClose?: boolean }).autoClose = false;
-      if (toolbox) {
-        requestAnimationFrame(() => {
-          try {
-            (toolbox as { selectItemByPosition?: (p: number) => void })
-              .selectItemByPosition?.(0);
-          } catch (e) {
-            console.warn("[AppLab] toolbox auto-select failed:", e);
-          }
-        });
-      }
-    } catch (e) {
-      console.warn("[AppLab] flyout autoClose setup failed:", e);
-    }
+    // continuous-toolbox is already always-open + auto-selects the first
+    // category — no extra wiring needed here.
 
     // Load any saved blocks for this project. If nothing's saved, fall back
     // to the lesson's seed workspace (a pre-wired template the kid can run

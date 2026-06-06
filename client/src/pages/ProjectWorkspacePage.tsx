@@ -10,7 +10,8 @@ import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay"
 import { QuizModal } from "@/components/workspace/QuizModal";
 import { ChatPanel } from "@/components/workspace/ChatPanel";
 import { AppLabPanel } from "@/components/workspace/AppLabPanel";
-import { AppLabSidebarToolbox } from "@/components/workspace/AppLabSidebarToolbox";
+// (AppLabSidebarToolbox kept in repo for reference; not used now that
+// continuous-toolbox renders the category rail + palette natively.)
 import { NotesPanel } from "@/components/workspace/NotesPanel";
 import { WhiteboardPanel } from "@/components/workspace/WhiteboardPanel";
 import { LabConceptsPanel, LabConceptsContent } from "@/components/workspace/LabConceptsPanel";
@@ -406,15 +407,14 @@ export function ProjectWorkspacePage() {
         openTabIds={openTabIds}
         activeTabId={activeTabId}
         onOpenFile={openTab}
-        topSection={
-          // When AppLab is the active tab, surface its Blockly toolbox
-          // categories at the TOP of this sidebar. Kid then has, in one
-          // column: [block categories] + [project assets] — instead of
-          // having to bounce between two separate panels.
-          activeTabId === PSEUDO_TAB.applab ? (
-            <AppLabSidebarToolbox workspaceRef={appLabWorkspaceRef} />
-          ) : null
-        }
+        // v1.7: BlockLab no longer puts its toolbox in this sidebar's
+        // topSection. Instead, the @blockly/continuous-toolbox plugin
+        // renders the category rail + permanent palette as the LEFT
+        // EDGE of the BlockLab area itself (so drag-to-workspace works
+        // — Blockly requires the flyout to be adjacent to the workspace
+        // SVG). The Files sidebar and the continuous-toolbox are styled
+        // with no border between them, so visually they look like ONE
+        // continuous left rail.
       />
       <div className="flex-1 min-w-0 flex flex-col">
         <div className="flex-1 min-h-0 flex flex-col">

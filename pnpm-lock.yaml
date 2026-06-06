@@ -60,6 +60,9 @@ importers:
 
   client:
     dependencies:
+      '@blockly/continuous-toolbox':
+        specifier: ^7.0.9
+        version: 7.0.9(blockly@12.5.1)
       '@codemirror/lang-html':
         specifier: ^6.4.9
         version: 6.4.11
@@ -223,6 +226,12 @@ packages:
   '@babel/types@7.29.0':
     resolution: {integrity: sha512-LwdZHpScM4Qz8Xw2iKSzS+cfglZzJGvofQICy7W7v4caru4EaAmyUuO6BGrbyQ2mYV11W0U8j5mBhd14dd3B0A==}
     engines: {node: '>=6.9.0'}
+
+  '@blockly/continuous-toolbox@7.0.9':
+    resolution: {integrity: sha512-luFNC9GX4GAEqTrag07jV3DrY2WEeYfyBJnP932/xb27hs6oVaAw1bJPzI/NtyBxdU3LOkQZ826fEVbCVoXzAQ==}
+    engines: {node: '>=8.17.0'}
+    peerDependencies:
+      blockly: ^12.0.0
 
   '@codemirror/autocomplete@6.20.2':
     resolution: {integrity: sha512-G5FPkgIiLjOgZMjqVjvuKQ1rGPtHogLldJr33eFJdVLtmwY+giGrlv/ewljLz6b9BSQLkjxuwBc6g6omDM+YxQ==}
@@ -2131,6 +2140,10 @@ snapshots:
     dependencies:
       '@babel/helper-string-parser': 7.27.1
       '@babel/helper-validator-identifier': 7.28.5
+
+  '@blockly/continuous-toolbox@7.0.9(blockly@12.5.1)':
+    dependencies:
+      blockly: 12.5.1
 
   '@codemirror/autocomplete@6.20.2':
     dependencies:

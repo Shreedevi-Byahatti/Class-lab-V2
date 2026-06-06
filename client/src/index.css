@@ -570,14 +570,31 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   border-right: 1px solid var(--ctp-surface0) !important;
   box-shadow: 2px 0 14px rgba(0,0,0,0.18);
 }
-/* AppLab's category accordion in the left sidebar (AppLabSidebarToolbox)
- * now renders REAL Blockly-rendered block SVGs (captured via an offscreen
- * preview workspace), not text labels. So both Blockly's native toolbox
- * column AND the flyout are duplicates of what's in the sidebar — hide
- * them. The central AppLab area is now just workspace + stage. */
-.applab-merged-toolbox .blocklyToolbox,
+/* v1.7: continuous-toolbox renders the category rail + permanent palette
+ * as the LEFT EDGE of the BlockLab area. We DO NOT hide them — they ARE
+ * the block library now, fully Blockly-rendered with proper text-input
+ * fields, native drag-to-workspace, etc. We just style them to feel like
+ * a continuation of the Files sidebar (same dark mantle, no border seam
+ * between Files and the category rail). */
+.applab-merged-toolbox .blocklyToolbox {
+  background-color: var(--ctp-mantle) !important;
+  border-right: none !important;
+  box-shadow: none !important;
+}
 .applab-merged-toolbox .blocklyFlyout {
-  display: none !important;
+  /* Same dark-but-slightly-deeper well used elsewhere for "secondary"
+   * panels. Distinguishes the palette from the workspace without
+   * breaking the continuous left-rail illusion. */
+  background-color: var(--ctp-crust) !important;
+}
+.applab-merged-toolbox .blocklyFlyoutBackground {
+  fill: var(--ctp-crust) !important;
+}
+/* The category labels inside continuous-toolbox use a slightly different
+ * class — make sure they're readable on the dark mantle backdrop. */
+.applab-merged-toolbox .blocklyTreeLabel,
+.applab-merged-toolbox .blocklyToolboxCategoryLabel {
+  color: var(--ctp-text) !important;
 }
 /* Hover/selected backgrounds only — DO NOT add padding/margin/transform to
  * .blocklyToolboxCategory. Blockly's color indicator stripes are rendered
