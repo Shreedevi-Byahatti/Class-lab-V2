@@ -126,6 +126,19 @@ export class AppLabRun {
           }
           case "showAnswerButtons":
             try {
+              // Auto-speak the question before rendering the answer bubbles.
+              // Pedagogical default: Grade 1-3 pre-readers always hear the
+              // problem out loud — no extra `speak` block to wire. We don't
+              // await here in parallel because we WANT speech to start first
+              // (so they hear "What is two plus three?" before tapping).
+              const q = msg.problem?.question;
+              if (typeof q === "string" && q.length > 0) {
+                // Fire-and-forget the speak so the buttons appear immediately;
+                // the kid can read them while Concy speaks. Awaiting would
+                // block ~3s of silent UI.
+                voice.cancel();
+                voice.speak(q).catch(() => {});
+              }
               const correct = await stage.showAnswerButtons(msg.problem);
               return reply(correct);
             } catch (e) {

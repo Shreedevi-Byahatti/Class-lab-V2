@@ -9,6 +9,7 @@ import { TOOLBOX } from "@/lib/blockly/toolbox";
 import { refreshAssetPicker } from "@/lib/blockly/blocks";
 import { AppLabRun, type EcosystemHandlers } from "@/lib/blockly/worker";
 import { StagePreview, type StagePreviewRef } from "@/lib/blockly/StagePreview";
+import { SEED_BY_PROJECT } from "@/lib/blockly/seedProjects/magic-pet.seed";
 
 // Wire English translations into Blockly's message catalog.
 Blockly.setLocale(En as unknown as Record<string, string>);
@@ -31,6 +32,7 @@ export function AppLabPanel({ projectId }: { projectId: string }) {
   const setAppLabBlocks = useStore((s) => s.setAppLabBlocks);
   const setAppLabPet = useStore((s) => s.setAppLabPet);
   const markTaskComplete = useStore((s) => s.markTaskComplete);
+  const handle = useStore((s) => s.profile.handle);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const workspaceRef = useRef<Blockly.WorkspaceSvg | null>(null);
@@ -39,6 +41,7 @@ export function AppLabPanel({ projectId }: { projectId: string }) {
 
   const [status, setStatus] = useState<"idle" | "running" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [shareFlash, setShareFlash] = useState<string | null>(null);
 
   const appLabState = project?.appLabProjects?.[projectId];
   const petUrl = appLabState?.petSpriteUrl;
@@ -70,11 +73,14 @@ export function AppLabPanel({ projectId }: { projectId: string }) {
     });
     workspaceRef.current = ws;
 
-    // Load any saved blocks for this project.
+    // Load any saved blocks for this project. If nothing's saved, fall back
+    // to the lesson's seed workspace (a pre-wired template the kid can run
+    // right away — pedagogy: play first, modify second).
     const saved = appLabState?.blocks;
-    if (saved) {
+    const seed = saved ?? SEED_BY_PROJECT[projectId];
+    if (seed) {
       try {
-        Blockly.serialization.workspaces.load(saved as object, ws);
+        Blockly.serialization.workspaces.load(seed as object, ws);
       } catch (e) {
         console.warn("[AppLab] failed to restore blocks:", e);
       }
@@ -157,8 +163,8 @@ export function AppLabPanel({ projectId }: { projectId: string }) {
 
   return (
     <div
-      className="flex-1 min-h-0 flex flex-col"
-      style={{ background: "var(--ctp-base)", minHeight: 0 }}
+      className="h-full w-full flex flex-col"
+      style={{ background: "var(--ctp-base)" }}
     >
       {/* Top toolbar — Run / Stop + status */}
       <div
@@ -176,8 +182,36 @@ export function AppLabPanel({ projectId }: { projectId: string }) {
         >
           {status === "running" ? <>⏹ Stop</> : <>🟢 Run</>}
         </button>
-        <span className="text-[11px]" style={{ color: "var(--ctp-overlay1)" }}>
-          {showPetPicker
+        <button
+          onClick={() => {
+            if (!handle) {
+              setShareFlash("Set a handle in Settings to share");
+              setTimeout(() => setShareFlash(null), 2400);
+              return;
+            }
+            const url = `${window.location.origin}/u/${encodeURIComponent(handle)}/a/${encodeURIComponent(projectId)}`;
+            void navigator.clipboard.writeText(url).then(
+              () => {
+                setShareFlash(`🔗 Copied! ${url}`);
+                setTimeout(() => setShareFlash(null), 4000);
+              },
+              () => {
+                setShareFlash("Copy failed — long-press to copy manually");
+                setTimeout(() => setShareFlash(null), 2400);
+              },
+            );
+          }}
+          disabled={showPetPicker}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-extrabold transition-colors press-bounce disabled:opacity-40 disabled:cursor-not-allowed"
+          style={{ background: "var(--ctp-mauve)", color: "var(--ctp-crust)" }}
+          title="Copy a share link so friends can play your game"
+        >
+          🔗 Share
+        </button>
+        <span className="text-[11px] truncate" style={{ color: "var(--ctp-overlay1)" }}>
+          {shareFlash
+            ? shareFlash
+            : showPetPicker
             ? "Pick a pet on the right to get started →"
             : status === "running"
             ? "Game running…"

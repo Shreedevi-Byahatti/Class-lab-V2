@@ -422,6 +422,7 @@ export function ProjectWorkspacePage() {
                 projectTitle={lesson.title}
                 currentTaskTitle={lesson.tasks.find((t) => t.id === project?.currentTaskId)?.title}
                 currentTaskCode={project?.currentTaskId ? project?.codeBuffers[project.currentTaskId] : undefined}
+                currentBlocksJson={project?.appLabProjects?.[projectId]?.blocks}
                 completedTaskTitles={(project?.completedTaskIds ?? [])
                   .map((id) => lesson.tasks.find((t) => t.id === id)?.title)
                   .filter((t): t is string => !!t)}

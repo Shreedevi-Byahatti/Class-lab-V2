@@ -15,6 +15,7 @@ export function ChatPanel({
   projectTitle,
   currentTaskTitle,
   currentTaskCode,
+  currentBlocksJson,
   completedTaskTitles,
   assetFilenames,
   openFileNames,
@@ -23,6 +24,10 @@ export function ChatPanel({
   projectTitle?: string;
   currentTaskTitle?: string;
   currentTaskCode?: string;
+  /** For App Lab projects: the kid's Blockly workspace JSON. Passed to Concy
+   *  so it can answer questions like "what does my game do?" with awareness
+   *  of the actual blocks, not just the lesson task title. */
+  currentBlocksJson?: unknown;
   /** Titles of tasks the student has finished — so Concy knows what's done. */
   completedTaskTitles?: string[];
   /** Asset filenames in the project. */
@@ -90,6 +95,23 @@ export function ChatPanel({
       }
       if (openFileNames && openFileNames.length > 0) {
         contextLines.push(`Open code files: ${openFileNames.join(", ")}`);
+      }
+      if (currentBlocksJson) {
+        // App Lab project — pass the raw Blockly workspace JSON. Concy is
+        // smart enough to parse it; that's cheaper than us pre-summarizing
+        // and risks losing the structure the AI needs to answer "what does
+        // my code do?" precisely.
+        try {
+          const json = JSON.stringify(currentBlocksJson);
+          // Hard cap so an absurdly-large workspace doesn't bust context.
+          if (json.length < 12000) {
+            contextLines.push(`This is an App Lab (Blockly) project. The student's current workspace JSON: ${json}`);
+          } else {
+            contextLines.push(`This is an App Lab (Blockly) project. Workspace is ${json.length} chars (too large to include); answer at a high level.`);
+          }
+        } catch {
+          // ignore — workspace JSON malformed; just skip the context
+        }
       }
       const extraContext = contextLines.length > 0 ? contextLines.join("\n") : undefined;
 

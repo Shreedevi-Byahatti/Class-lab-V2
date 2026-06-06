@@ -7,6 +7,7 @@ import { ProjectWorkspacePage } from "./pages/ProjectWorkspacePage";
 import { LibraryPage } from "./pages/LibraryPage";
 import { PortfolioPage } from "./pages/PortfolioPage";
 import { ConceptsPage } from "./pages/ConceptsPage";
+import { AppPlayerPage } from "./pages/AppPlayerPage";
 import { getPyodide } from "./lib/pyodide";
 import { useStore } from "./store";
 import { OnboardingModal } from "./components/profile/OnboardingModal";
@@ -46,23 +47,34 @@ export default function App() {
   useEffect(() => { tickStreak(); }, [tickStreak]);
 
   return (
-    <AuthGate>
-      <div className="h-full flex flex-col">
-        <TopNav />
-        <main className="flex-1 min-h-0 overflow-hidden">
-          <Routes>
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/projects/:projectId" element={<ProjectWorkspacePage />} />
-            <Route path="/library" element={<LibraryPage />} />
-            <Route path="/concepts" element={<ConceptsPage />} />
-            <Route path="/portfolio" element={<PortfolioPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </main>
-      </div>
-      <OnboardingModal />
-      <Toaster />
-      <ProjectCompletionCelebration />
-    </AuthGate>
+    <Routes>
+      {/* Public read-only share player — no auth, no TopNav, no Onboarding.
+       *  Anyone with the URL can play the kid's app on any device. */}
+      <Route path="/u/:handle/a/:slug" element={<AppPlayerPage />} />
+      {/* Everything else lives inside the auth gate + main chrome. */}
+      <Route
+        path="*"
+        element={
+          <AuthGate>
+            <div className="h-full flex flex-col">
+              <TopNav />
+              <main className="flex-1 min-h-0 overflow-hidden">
+                <Routes>
+                  <Route path="/" element={<LandingPage />} />
+                  <Route path="/projects/:projectId" element={<ProjectWorkspacePage />} />
+                  <Route path="/library" element={<LibraryPage />} />
+                  <Route path="/concepts" element={<ConceptsPage />} />
+                  <Route path="/portfolio" element={<PortfolioPage />} />
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+              </main>
+            </div>
+            <OnboardingModal />
+            <Toaster />
+            <ProjectCompletionCelebration />
+          </AuthGate>
+        }
+      />
+    </Routes>
   );
 }
