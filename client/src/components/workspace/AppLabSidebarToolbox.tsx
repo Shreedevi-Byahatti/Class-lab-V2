@@ -79,6 +79,20 @@ export function AppLabSidebarToolbox({
   // wall of collapsed headers.
   const [expandedIdx, setExpandedIdx] = useState<number | null>(0);
 
+  /** Tell Blockly's flyout to show the given category's blocks too, so the
+   *  flyout in the AppLab area stays in sync with what the sidebar
+   *  accordion is showing. Two views of the same selection. */
+  function syncFlyoutToCategory(catIdx: number) {
+    const ws = workspaceRef.current;
+    const tb = ws?.getToolbox?.();
+    try {
+      (tb as { selectItemByPosition?: (p: number) => void } | null)
+        ?.selectItemByPosition?.(catIdx);
+    } catch {
+      /* ignore — flyout may not be initialized yet */
+    }
+  }
+
   /**
    * Add a block to the workspace at a sensible initial position.
    * Uses Blockly.serialization.blocks.append which preserves the
@@ -147,7 +161,13 @@ export function AppLabSidebarToolbox({
             <div key={`cat-${blocklyIdx}`}>
               {/* Accordion header */}
               <button
-                onClick={() => setExpandedIdx(isExpanded ? null : blocklyIdx)}
+                onClick={() => {
+                  const next = isExpanded ? null : blocklyIdx;
+                  setExpandedIdx(next);
+                  // Also sync Blockly's flyout to this category so its
+                  // visible block palette matches the sidebar selection.
+                  if (next !== null) syncFlyoutToCategory(next);
+                }}
                 className="w-full flex items-center justify-between gap-2 px-3 py-1.5 mx-1 rounded-lg text-left transition-all"
                 style={{
                   background: isExpanded

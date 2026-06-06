@@ -130,12 +130,29 @@ export function AppLabPanel({
     // AppLabSidebarToolbox so its category clicks can drive THIS workspace.
     if (workspaceRefOut) workspaceRefOut.current = ws;
 
-    // (Previously we auto-selected the first toolbox category here so
-    // Blockly's flyout would auto-open. In v1.4 the flyout is hidden via
-    // CSS — block selection happens in AppLabSidebarToolbox which writes
-    // blocks directly to the workspace, so there's nothing to open. The
-    // TOOLBOX config still needs to be passed to inject() because Blockly
-    // uses it to register custom block types + their generators.)
+    // Auto-open the first toolbox category so Blockly's flyout is visible
+    // immediately. flyout.autoClose = false keeps it open as kids drag
+    // blocks out (otherwise Blockly's default collapses it each drag).
+    // Together these give the kid a permanent block palette in the
+    // AppLab area, while the sidebar accordion provides quick category
+    // switching + a click-to-add shortcut.
+    try {
+      const toolbox = ws.getToolbox();
+      const flyout = ws.getFlyout();
+      if (flyout) (flyout as { autoClose?: boolean }).autoClose = false;
+      if (toolbox) {
+        requestAnimationFrame(() => {
+          try {
+            (toolbox as { selectItemByPosition?: (p: number) => void })
+              .selectItemByPosition?.(0);
+          } catch (e) {
+            console.warn("[AppLab] toolbox auto-select failed:", e);
+          }
+        });
+      }
+    } catch (e) {
+      console.warn("[AppLab] flyout autoClose setup failed:", e);
+    }
 
     // Load any saved blocks for this project. If nothing's saved, fall back
     // to the lesson's seed workspace (a pre-wired template the kid can run
