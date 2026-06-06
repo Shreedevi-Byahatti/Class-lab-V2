@@ -23,7 +23,7 @@
       "Shipping = finishing + sharing"
     ],
     "tools": [
-      "ClassLab App Lab (Blockly)",
+      "ClassLab BlockLab (Blockly)",
       "Concy AI (math problems, story bits, art)",
       "Browser speech synthesis (Concy talks!)"
     ]
@@ -53,11 +53,11 @@
       "title": "Pick your pet 🐱🐶🐲🦄",
       "whatYoullLearn": "Picking + naming your character",
       "conceptIds": ["events"],
-      "instructions": "Click \"Open my App Lab\" below. You'll see 4 pets — tap the one you want!",
+      "instructions": "Click \"Open my BlockLab\" below. You'll see 4 pets — tap the one you want!",
       "estimatedMinutes": 3,
       "cta": {
         "action": "applab",
-        "label": "Open my App Lab",
+        "label": "Open my BlockLab",
         "hint": "Tap any pet to make it yours"
       },
       "theory": {
@@ -70,11 +70,11 @@
       "title": "Play your math game! 🎮",
       "whatYoullLearn": "Events: when 🟢 clicked → game runs",
       "conceptIds": ["events", "ai-as-tool"],
-      "instructions": "Your game is already built! Click the green 🟢 button at the top of the App Lab. Then listen — your pet will ask you a math question!",
+      "instructions": "Your game is already built! Click the green 🟢 button at the top of the BlockLab. Then listen — your pet will ask you a math question!",
       "estimatedMinutes": 5,
       "cta": {
         "action": "applab",
-        "label": "Open my App Lab",
+        "label": "Open my BlockLab",
         "hint": "Look for the green flag button at the top"
       },
       "hints": [
@@ -96,7 +96,7 @@
       "estimatedMinutes": 4,
       "cta": {
         "action": "applab",
-        "label": "Open my App Lab"
+        "label": "Open my BlockLab"
       },
       "hints": [
         "The block lives inside the loop. Find the words \"easy\".",
@@ -117,7 +117,7 @@
       "estimatedMinutes": 6,
       "cta": {
         "action": "applab",
-        "label": "Open my App Lab"
+        "label": "Open my BlockLab"
       },
       "hints": [
         "Open the 🎮 Game category in the toolbox. The 🏆 block says \"if [ ] reaches 5 then WIN with prize\".",
@@ -137,11 +137,11 @@
       "title": "Show your friend! 🔗",
       "whatYoullLearn": "Shipping: a link anyone can play",
       "conceptIds": ["shipping-mindset"],
-      "instructions": "Click \"Save\" in the App Lab toolbar. You'll get a link! Copy it and send it to your mom, your dad, or your friend. They can play YOUR game on their phone!",
+      "instructions": "Click \"Save\" in the BlockLab toolbar. You'll get a link! Copy it and send it to your mom, your dad, or your friend. They can play YOUR game on their phone!",
       "estimatedMinutes": 4,
       "cta": {
         "action": "applab",
-        "label": "Open my App Lab"
+        "label": "Open my BlockLab"
       },
       "theory": {
         "title": "Shipping > Perfect",

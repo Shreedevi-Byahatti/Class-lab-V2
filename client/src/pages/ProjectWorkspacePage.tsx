@@ -522,8 +522,21 @@ export function ProjectWorkspacePage() {
             }
           />
         </div>
-        <ResizeHandle value={consoleHeight} onResize={setConsoleHeight} minPx={32} maxPx={600} />
-        <div style={{ height: consoleHeight, flexShrink: 0 }} className="flex flex-col">
+        {/* Hide Notes/Console rail entirely on BlockLab tab — kids dropping
+         *  blocks don't need a Python stdout log or a code-notes pad, and
+         *  reclaiming the vertical space gives the Blockly workspace + stage
+         *  room to breathe. The rail comes back on every other tab. */}
+        {activeTabId !== PSEUDO_TAB.applab && (
+          <ResizeHandle value={consoleHeight} onResize={setConsoleHeight} minPx={32} maxPx={600} />
+        )}
+        <div
+          style={{
+            height: activeTabId === PSEUDO_TAB.applab ? 0 : consoleHeight,
+            flexShrink: 0,
+            overflow: "hidden",
+          }}
+          className="flex flex-col"
+        >
           {/* Bottom tab strip — always visible (lives inside the height-bound
            *  container with shrink-0, so even when content collapses to 0 the
            *  student still has the tabs to click). */}

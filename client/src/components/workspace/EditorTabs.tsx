@@ -83,7 +83,7 @@ export function EditorTabs({
     ...(chatbotPanel    ? [{ id: PSEUDO_TAB.chatbot,    label: "💬 LabChat",     kind: "pseudo" as const }] : []),
     ...(whiteboardPanel ? [{ id: PSEUDO_TAB.whiteboard, label: "🎨 LabBoard",    kind: "pseudo" as const }] : []),
     ...(conceptsPanel   ? [{ id: PSEUDO_TAB.concepts,   label: "📚 LabConcepts", kind: "pseudo" as const }] : []),
-    ...(appLabPanel     ? [{ id: PSEUDO_TAB.applab,     label: "🧩 AppLab",      kind: "pseudo" as const }] : []),
+    ...(appLabPanel     ? [{ id: PSEUDO_TAB.applab,     label: "🧩 BlockLab",    kind: "pseudo" as const }] : []),
     ...tabs.map((t) => ({ id: t.id, label: t.filename, kind: "file" as const })),
   ];
 
