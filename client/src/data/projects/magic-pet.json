@@ -111,18 +111,18 @@
     {
       "id": "add-the-prize",
       "title": "Win a PRIZE for getting 5 right 🏆",
-      "whatYoullLearn": "Decisions: IF score = 5 THEN show prize",
+      "whatYoullLearn": "Decisions: IF score reaches 5 THEN win",
       "conceptIds": ["decisions", "ai-as-tool"],
-      "instructions": "Right now your game has no prize for winning. Let's add one! Drag these blocks: 1) the \"IF score = 5\" block 2) inside it, drag \"generate sticker from a golden trophy\" 3) then \"set background to that sticker\". Now play and get 5 right!",
-      "estimatedMinutes": 8,
+      "instructions": "Right now your game has no prize. Add ONE special block! In the 🎮 Game category, find the 🏆 block. Drag it to the very bottom of your loop. Then drag your `score` variable into the first slot. Play and get 5 right — AI draws you a trophy LIVE!",
+      "estimatedMinutes": 6,
       "cta": {
         "action": "applab",
         "label": "Open my App Lab"
       },
       "hints": [
-        "Look in the 🚦 Decisions category for the \"IF... THEN\" block. Drag it to the bottom of your loop.",
-        "Look in the 🤖 AI category for \"generate sticker from ___\". Drop it inside the IF block. Type \"a golden trophy\".",
-        "Then add \"set background to (that sticker)\" right after. Play the game — when you reach 5 correct, AI draws your prize live!"
+        "Open the 🎮 Game category in the toolbox. The 🏆 block says \"if [ ] reaches 5 then WIN with prize\".",
+        "Drag it under your repeat loop (at the very bottom of the green-flag stack).",
+        "Drag the `score` variable (purple block from 📦 Variables) into the empty slot before \"reaches\". Hit ▶ Play. Get 5 right. Watch the trophy appear!"
       ],
       "theory": {
         "title": "Programs make decisions",

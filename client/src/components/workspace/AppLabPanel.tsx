@@ -119,6 +119,7 @@ export function AppLabPanel({ projectId }: { projectId: string }) {
     if (!workspaceRef.current || !stageRef.current) return;
     runRef.current?.stop();
     stageRef.current.reset();
+    stageRef.current.handlers.resetScore();
     const code = javascriptGenerator.workspaceToCode(workspaceRef.current);
     setErrorMsg(null);
     const ecosystem: EcosystemHandlers = {
@@ -174,13 +175,21 @@ export function AppLabPanel({ projectId }: { projectId: string }) {
         <button
           onClick={status === "running" ? onStop : onRun}
           disabled={showPetPicker}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-extrabold transition-colors press-bounce disabled:opacity-40 disabled:cursor-not-allowed"
+          className="inline-flex items-center gap-2 px-5 py-2 rounded-full font-extrabold transition-all press-bounce disabled:opacity-40 disabled:cursor-not-allowed"
           style={{
-            background: status === "running" ? "var(--ctp-red)" : "var(--ctp-green)",
-            color: "var(--ctp-crust)",
+            fontSize: 16,
+            background: status === "running"
+              ? "linear-gradient(135deg, #FF3344, #E03060)"
+              : "linear-gradient(135deg, #00C853, #2EBC4F)",
+            color: "white",
+            border: "3px solid white",
+            boxShadow: status === "running"
+              ? "0 6px 18px rgba(255,51,68,0.5), inset 0 -3px 0 rgba(0,0,0,0.18)"
+              : "0 6px 18px rgba(0,200,83,0.5), inset 0 -3px 0 rgba(0,0,0,0.18)",
+            letterSpacing: 0.3,
           }}
         >
-          {status === "running" ? <>⏹ Stop</> : <>🟢 Run</>}
+          {status === "running" ? <>⏹ Stop</> : <>▶ Play</>}
         </button>
         <button
           onClick={() => {

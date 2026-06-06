@@ -258,6 +258,51 @@ javascriptGenerator.forBlock["gameui_show_answer_buttons"] = function (block) {
   ];
 };
 
+/**
+ * 🏆 Win-Prize macro — one block that bundles the entire victory sequence.
+ *
+ * Authored as a single block (not a 3-block compose) because Grade 1-3 kids
+ * struggle with nested drag-drop. They just drag this ONE block into the
+ * loop and the lesson works. When score hits the target:
+ *   1. AI generates a celebratory image (`generateSticker`)
+ *   2. Image becomes the stage background
+ *   3. Pet says "YOU WIN!"
+ *   4. Confetti + fanfare sound fires (handled in stage handler)
+ *   5. Program ends (the runtime sees the implicit stop via a marker error)
+ *
+ * Inputs:
+ *   - SCORE: the variable to watch (kid wires their `score` var in)
+ *   - TARGET: the threshold number (default 5)
+ *   - PROMPT: what AI should draw (default "a golden trophy")
+ */
+Blockly.Blocks["gameui_win_prize"] = {
+  init(this: Blockly.Block) {
+    this.appendValueInput("SCORE")
+      .setCheck("Number")
+      .appendField("🏆  if");
+    this.appendValueInput("TARGET")
+      .setCheck("Number")
+      .appendField("reaches");
+    this.appendValueInput("PROMPT")
+      .setCheck("String")
+      .appendField("then WIN with prize");
+    this.setInputsInline(true);
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour(COLOR.gameUI);
+    this.setTooltip(
+      "When the score reaches the target, AI draws a prize, " +
+      "sets it as the background, pet says YOU WIN, confetti fires, game ends.",
+    );
+  },
+};
+javascriptGenerator.forBlock["gameui_win_prize"] = function (block) {
+  const score = javascriptGenerator.valueToCode(block, "SCORE", Order.NONE) || "0";
+  const target = javascriptGenerator.valueToCode(block, "TARGET", Order.NONE) || "5";
+  const prompt = javascriptGenerator.valueToCode(block, "PROMPT", Order.NONE) || '"a golden trophy"';
+  return `await rt.winPrize(${score}, ${target}, ${prompt});\n`;
+};
+
 /* ─────────────────────────────────────────────────────────────────────────────
  * CLASSLAB ECOSYSTEM
  * ─────────────────────────────────────────────────────────────────────────── */

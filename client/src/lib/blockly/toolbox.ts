@@ -79,7 +79,17 @@ export const TOOLBOX = {
       kind: "category",
       name: "🎮 Game",
       colour: "#FF6680",
-      contents: [{ kind: "block", type: "gameui_show_answer_buttons" }],
+      contents: [
+        { kind: "block", type: "gameui_show_answer_buttons" },
+        {
+          kind: "block",
+          type: "gameui_win_prize",
+          inputs: {
+            TARGET: { shadow: { type: "math_number", fields: { NUM: 5 } } },
+            PROMPT: { shadow: { type: "text", fields: { TEXT: "a giant golden trophy with confetti" } } },
+          },
+        },
+      ],
     },
     {
       kind: "category",

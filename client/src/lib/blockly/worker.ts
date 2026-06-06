@@ -35,6 +35,12 @@ export type StageHandlers = {
   setBackground(value: string): Promise<void>;
   /** Render 3 answer buttons for the given math problem. Resolves true iff kid taps the correct one. */
   showAnswerButtons(problem: { question: string; options: string[]; correctIndex: number }): Promise<boolean>;
+  /** Increment the score badge (called by worker on each correct answer detected). */
+  bumpScore(): void;
+  /** Reset the score badge to zero at run start. */
+  resetScore(): void;
+  /** Fire the win celebration: confetti + fanfare + bg + speech. Resolves after the celebration plays. */
+  celebrate(bgUrl: string, message?: string): Promise<void>;
 };
 
 export type EcosystemHandlers = {
@@ -140,10 +146,36 @@ export class AppLabRun {
                 voice.speak(q).catch(() => {});
               }
               const correct = await stage.showAnswerButtons(msg.problem);
+              if (correct) stage.bumpScore();
               return reply(correct);
             } catch (e) {
               return fail((e as Error).message);
             }
+          case "winPrize": {
+            // Macro: if score >= target → generate AI prize → set bg →
+            // celebrate → halt. Halt is signalled with the magic 'STOP'
+            // sentinel the runtime already understands.
+            const score = Number(msg.score ?? 0);
+            const target = Number(msg.target ?? 5);
+            const prompt = String(msg.prompt ?? "a golden trophy");
+            if (score < target) {
+              return reply(); // condition not met, just continue
+            }
+            try {
+              const r = await apiGenerateImage({
+                prompt: `${prompt}. Bright, simple cartoon style, transparent background, kid-friendly, celebratory.`,
+                projectId: "applab-runtime",
+                filename: `prize-${Date.now()}.png`,
+                aspectRatio: "1:1",
+              });
+              await stage.celebrate(r.asset.public_url, "YOU WIN!");
+              // Tell the worker to halt cleanly — same path as user-pressed Stop.
+              worker.postMessage({ type: "stop" });
+              return; // do NOT reply — the worker will tear down
+            } catch (e) {
+              return fail((e as Error).message);
+            }
+          }
           case "useAsset": {
             const url = await ecosystem.useAsset(String(msg.filename ?? ""));
             return reply(url);

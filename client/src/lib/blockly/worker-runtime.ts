@@ -55,6 +55,9 @@ const rt = {
   // Game UI
   showAnswerButtons: (problem: { question: string; options: string[]; correctIndex: number }) =>
     rpc<boolean>("showAnswerButtons", { problem }),
+  /** Macro: if score >= target → AI prize + bg + speech + confetti + stop. */
+  winPrize: (score: number, target: number, prompt: string) =>
+    rpc("winPrize", { score, target, prompt }),
   // Ecosystem
   useAsset: (filename: string) => rpc<string>("useAsset", { filename }),
   markTaskDone: () => rpc("markTaskDone"),
