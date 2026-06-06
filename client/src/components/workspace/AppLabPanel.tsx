@@ -10,6 +10,35 @@ import { refreshAssetPicker } from "@/lib/blockly/blocks";
 import { AppLabRun, type EcosystemHandlers } from "@/lib/blockly/worker";
 import { StagePreview, type StagePreviewRef } from "@/lib/blockly/StagePreview";
 import { SEED_BY_PROJECT } from "@/lib/blockly/seedProjects/magic-pet.seed";
+import { ResizeHandle } from "@/components/shared/ResizeHandle";
+
+/**
+ * Custom Blockly theme that matches ClassLab's identity. Mocha dark base +
+ * the same vibrant block colors we already use in our toolbox config, so
+ * the editor doesn't feel like a foreign tab from a different product.
+ */
+const CLASSLAB_THEME = Blockly.Theme.defineTheme("classlab", {
+  name: "classlab",
+  base: Blockly.Themes.Classic,
+  componentStyles: {
+    workspaceBackgroundColour: "#1e1e2e",     // ctp-base
+    toolboxBackgroundColour:   "#181825",     // ctp-mantle
+    toolboxForegroundColour:   "#cdd6f4",     // ctp-text
+    flyoutBackgroundColour:    "#11111b",     // ctp-crust
+    flyoutForegroundColour:    "#cdd6f4",
+    flyoutOpacity:             1,
+    scrollbarColour:           "#45475a",
+    insertionMarkerColour:     "#cba6f7",     // ctp-mauve
+    insertionMarkerOpacity:    0.4,
+    scrollbarOpacity:          0.6,
+    cursorColour:              "#cba6f7",
+  },
+  fontStyle: {
+    family: "Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif",
+    weight: "700",
+    size: 13,
+  },
+});
 
 // Wire English translations into Blockly's message catalog.
 Blockly.setLocale(En as unknown as Record<string, string>);
@@ -42,6 +71,14 @@ export function AppLabPanel({ projectId }: { projectId: string }) {
   const [status, setStatus] = useState<"idle" | "running" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [shareFlash, setShareFlash] = useState<string | null>(null);
+  // Width of the stage column in pixels; the kid can drag the divider between
+  // the Blockly editor and the stage to grow either side. We default to the
+  // same "~46% of viewport, capped at 520px" rule the old layout used so the
+  // first paint matches what kids already saw before resize shipped.
+  const [stageWidth, setStageWidth] = useState<number>(() => {
+    if (typeof window === "undefined") return 480;
+    return Math.min(520, Math.max(280, Math.round(window.innerWidth * 0.42)));
+  });
 
   const appLabState = project?.appLabProjects?.[projectId];
   const petUrl = appLabState?.petSpriteUrl;
@@ -65,9 +102,9 @@ export function AppLabPanel({ projectId }: { projectId: string }) {
     const ws = Blockly.inject(containerRef.current, {
       toolbox: TOOLBOX as unknown as Blockly.utils.toolbox.ToolboxDefinition,
       renderer: "zelos",
-      theme: Blockly.Themes.Classic,
+      theme: CLASSLAB_THEME,
       trashcan: true,
-      grid: { spacing: 24, length: 2, colour: "#ddd", snap: true },
+      grid: { spacing: 28, length: 2, colour: "rgba(203,166,247,0.18)", snap: true },
       zoom: { controls: true, wheel: true, startScale: 0.95, minScale: 0.5, maxScale: 1.5 },
       sounds: false,
     });
@@ -167,10 +204,18 @@ export function AppLabPanel({ projectId }: { projectId: string }) {
       className="h-full w-full flex flex-col"
       style={{ background: "var(--ctp-base)" }}
     >
-      {/* Top toolbar — Run / Stop + status */}
+      {/* Top toolbar — Run / Stop + status. WOW polish: gradient backdrop
+       *  echoing ClassLab's mauve→pink→peach identity so AppLab feels like
+       *  it belongs to the same family as the rest of the platform, not a
+       *  bolt-on tool. */}
       <div
-        className="px-3 py-2 flex items-center gap-2 shrink-0"
-        style={{ borderBottom: "1px solid var(--ctp-surface0)", background: "var(--ctp-mantle)" }}
+        className="px-3 py-2 flex items-center gap-2 shrink-0 relative"
+        style={{
+          borderBottom: "1px solid var(--ctp-surface0)",
+          background:
+            "linear-gradient(135deg, rgba(203,166,247,0.10) 0%, rgba(245,194,231,0.08) 50%, rgba(250,179,135,0.06) 100%), var(--ctp-mantle)",
+          boxShadow: "inset 0 -1px 0 rgba(203,166,247,0.20)",
+        }}
       >
         <button
           onClick={status === "running" ? onStop : onRun}
@@ -211,8 +256,13 @@ export function AppLabPanel({ projectId }: { projectId: string }) {
             );
           }}
           disabled={showPetPicker}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-extrabold transition-colors press-bounce disabled:opacity-40 disabled:cursor-not-allowed"
-          style={{ background: "var(--ctp-mauve)", color: "var(--ctp-crust)" }}
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[12px] font-extrabold transition-all press-bounce disabled:opacity-40 disabled:cursor-not-allowed"
+          style={{
+            background: "linear-gradient(135deg, #cba6f7 0%, #f5c2e7 100%)",
+            color: "var(--ctp-crust)",
+            border: "2px solid white",
+            boxShadow: "0 3px 10px rgba(203,166,247,0.45), inset 0 -2px 0 rgba(0,0,0,0.12)",
+          }}
           title="Copy a share link so friends can play your game"
         >
           🔗 Share
@@ -230,35 +280,90 @@ export function AppLabPanel({ projectId }: { projectId: string }) {
         </span>
       </div>
 
-      {/* Body: Blockly editor (left) + Stage (right). Explicit `minHeight: 0`
-       *  + `flex: 1` defends against the common nested-flex collapse-to-zero. */}
+      {/* Body: Blockly editor (left) + draggable divider + Stage (right).
+       *  Explicit `minHeight: 0` + `flex: 1` defends against nested-flex
+       *  collapse-to-zero. The kid can drag the purple divider to resize the
+       *  ratio between editor and stage. */}
       <div className="flex min-h-0" style={{ flex: 1, minHeight: 0 }}>
         <div
           ref={containerRef}
           className="min-w-0"
           style={{ flex: 1, minHeight: 0, background: "var(--ctp-base)" }}
         />
+        <ResizeHandle
+          direction="vertical"
+          value={stageWidth}
+          onResize={setStageWidth}
+          minPx={260}
+          maxPx={820}
+        />
         <div
-          className="shrink-0 flex flex-col"
+          className="shrink-0 flex flex-col relative"
           style={{
-            width: "min(46%, 520px)",
+            width: stageWidth,
             minHeight: 0,
-            borderLeft: "1px solid var(--ctp-surface0)",
-            background: "var(--ctp-mantle)",
+            // Subtle inner gradient so the stage feels its own zone, not a
+            // grey flat slab. Mantle base + a hint of mauve up top to echo
+            // the platform's identity.
+            background:
+              "linear-gradient(180deg, rgba(203,166,247,0.06) 0%, var(--ctp-mantle) 26%, var(--ctp-mantle) 100%)",
           }}
         >
+          {/* Decorative left edge — a soft gradient bar instead of a plain
+           *  1px border. Reads as "the stage is a special zone." */}
           <div
-            className="px-3 py-1.5 text-[10px] uppercase tracking-wider font-extrabold shrink-0"
-            style={{ color: "var(--ctp-subtext0)", borderBottom: "1px solid var(--ctp-surface0)" }}
+            aria-hidden
+            className="absolute top-0 bottom-0"
+            style={{
+              left: 0,
+              width: 3,
+              background:
+                "linear-gradient(180deg, #cba6f7 0%, #f5c2e7 50%, #fab387 100%)",
+              opacity: 0.7,
+              pointerEvents: "none",
+            }}
+          />
+          {/* WOW header — gradient pill with arcade vibe, not a flat caption. */}
+          <div
+            className="shrink-0 px-3 py-2 flex items-center justify-between"
+            style={{ borderBottom: "1px solid var(--ctp-surface0)" }}
           >
-            🎮 Stage
+            <div
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider"
+              style={{
+                background:
+                  "linear-gradient(135deg, #cba6f7 0%, #f5c2e7 60%, #fab387 100%)",
+                color: "var(--ctp-crust)",
+                boxShadow: "0 2px 8px rgba(203,166,247,0.35), inset 0 -2px 0 rgba(0,0,0,0.12)",
+                letterSpacing: 1,
+              }}
+            >
+              🎮 Stage
+            </div>
+            <span
+              className="text-[10px] uppercase tracking-wider font-bold"
+              style={{ color: "var(--ctp-overlay0)" }}
+            >
+              {status === "running" ? "● LIVE" : "READY"}
+            </span>
           </div>
-          <div className="flex-1 min-h-0">
-            {showPetPicker ? (
-              <PetPicker onPick={pickPet} />
-            ) : (
-              <StagePreview ref={stageRef} petUrl={petUrl} onCharacterTap={onCharacterTap} />
-            )}
+          <div className="flex-1 min-h-0 px-2 pb-2">
+            {/* Inner stage frame — rounded chrome + soft gradient border so
+             *  the live area pops like a real arcade screen. */}
+            <div
+              className="h-full w-full rounded-2xl overflow-hidden relative"
+              style={{
+                background: "var(--ctp-base)",
+                boxShadow:
+                  "0 0 0 2px rgba(203,166,247,0.35), 0 12px 28px rgba(17,17,27,0.55), inset 0 0 0 1px rgba(245,194,231,0.18)",
+              }}
+            >
+              {showPetPicker ? (
+                <PetPicker onPick={pickPet} />
+              ) : (
+                <StagePreview ref={stageRef} petUrl={petUrl} onCharacterTap={onCharacterTap} />
+              )}
+            </div>
           </div>
         </div>
       </div>

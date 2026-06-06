@@ -1,15 +1,27 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Drag-to-resize horizontal handle. Place between two stacked panels.
- * Reports new height for the BOTTOM panel via onResize.
+ * Drag-to-resize handle. Two modes:
+ *
+ * - `direction="horizontal"` (default): a horizontal bar (cursor row-resize)
+ *   between two STACKED panels. `value` is the height of the BOTTOM panel.
+ *   Drag DOWN shrinks the bottom, drag UP grows it.
+ *
+ * - `direction="vertical"`: a vertical bar (cursor col-resize) between two
+ *   SIDE-BY-SIDE panels. `value` is the width of the RIGHT panel.
+ *   Drag RIGHT shrinks the right, drag LEFT grows it.
+ *
  * Constrained between minPx and maxPx.
  *
- * Usage:
+ * Usage (horizontal — bottom panel height):
  *   <TopPanel />
- *   <ResizeHandle direction="horizontal" onResize={...} value={bottomHeight}
- *                 minPx={120} maxPx={500} />
- *   <BottomPanel style={{ height: bottomHeight }} />
+ *   <ResizeHandle onResize={setH} value={h} minPx={120} maxPx={500} />
+ *   <BottomPanel style={{ height: h }} />
+ *
+ * Usage (vertical — right panel width):
+ *   <LeftPanel />
+ *   <ResizeHandle direction="vertical" onResize={setW} value={w} minPx={240} maxPx={800} />
+ *   <RightPanel style={{ width: w }} />
  */
 export function ResizeHandle({
   direction = "horizontal",
@@ -18,20 +30,23 @@ export function ResizeHandle({
   minPx = 80,
   maxPx = 600,
 }: {
-  direction?: "horizontal";  // dragging up/down (vertical line between two stacked panels)
+  direction?: "horizontal" | "vertical";
   value: number;
   onResize: (next: number) => void;
   minPx?: number;
   maxPx?: number;
 }) {
-  const dragRef = useRef<{ startY: number; startValue: number } | null>(null);
+  const dragRef = useRef<{ start: number; startValue: number } | null>(null);
+  const isVertical = direction === "vertical";
 
   useEffect(() => {
     function onMove(e: PointerEvent) {
       if (!dragRef.current) return;
-      const dy = e.clientY - dragRef.current.startY;
-      // Dragging DOWN shrinks the bottom panel (its top moves down).
-      const next = Math.min(maxPx, Math.max(minPx, dragRef.current.startValue - dy));
+      const delta = (isVertical ? e.clientX : e.clientY) - dragRef.current.start;
+      // For BOTH modes the convention is: the panel whose size we track sits
+      // on the FAR side (bottom for horizontal, right for vertical). Dragging
+      // TOWARD that panel shrinks it.
+      const next = Math.min(maxPx, Math.max(minPx, dragRef.current.startValue - delta));
       onResize(next);
     }
     function onUp() {
@@ -45,31 +60,31 @@ export function ResizeHandle({
       document.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerup", onUp);
     };
-  }, [maxPx, minPx, onResize]);
+  }, [maxPx, minPx, onResize, isVertical]);
 
   function onPointerDown(e: React.PointerEvent) {
-    dragRef.current = { startY: e.clientY, startValue: value };
-    document.body.style.cursor = "row-resize";
+    dragRef.current = {
+      start: isVertical ? e.clientX : e.clientY,
+      startValue: value,
+    };
+    document.body.style.cursor = isVertical ? "col-resize" : "row-resize";
     document.body.style.userSelect = "none";
   }
+
+  const baseStyle: React.CSSProperties = isVertical
+    ? { width: 6, cursor: "col-resize", backgroundColor: "var(--ctp-crust)" }
+    : { height: 6, cursor: "row-resize", backgroundColor: "var(--ctp-crust)" };
 
   return (
     <div
       onPointerDown={onPointerDown}
       className="group relative shrink-0 select-none"
-      style={{
-        height: 6,
-        cursor: "row-resize",
-        backgroundColor: "var(--ctp-crust)",
-      }}
+      style={baseStyle}
       role="separator"
-      aria-orientation="horizontal"
+      aria-orientation={isVertical ? "vertical" : "horizontal"}
     >
-      {/* Center grip dots, fade in on hover */}
-      <div
-        className="absolute inset-x-0 top-0 bottom-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
-      >
-        <div className="flex gap-1">
+      <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+        <div className={isVertical ? "flex flex-col gap-1" : "flex gap-1"}>
           {[0, 1, 2].map((i) => (
             <span
               key={i}
@@ -79,9 +94,8 @@ export function ResizeHandle({
           ))}
         </div>
       </div>
-      {/* Hover/active highlight */}
       <div
-        className="absolute inset-x-0 top-0 bottom-0 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
+        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
         style={{ background: "rgba(203,166,247,0.18)" }}
       />
     </div>

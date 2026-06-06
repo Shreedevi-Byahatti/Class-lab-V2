@@ -558,3 +558,57 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   to   { transform: rotate(360deg); }
 }
 .lab-orbit { animation: lab-orbit 14s linear infinite; }
+
+/* ── Blockly chrome overrides (AppLab) ───────────────────────────────
+   We define a Blockly theme in AppLabPanel.tsx, but Blockly's CSS-set
+   chrome (toolbox category buttons, tree row hover, trashcan glow,
+   flyout scrollbar) ignores theme.componentStyles. These overrides
+   make the toolbox feel ClassLab-native — gradient hover row, rounded
+   selected pill, mauve scroll thumb, soft drop shadow on the flyout.
+   ─────────────────────────────────────────────────────────────────── */
+.blocklyToolbox {
+  border-right: 1px solid var(--ctp-surface0) !important;
+  box-shadow: 2px 0 14px rgba(0,0,0,0.18);
+  padding: 6px 4px !important;
+}
+.blocklyToolboxCategory {
+  border-radius: 10px !important;
+  margin: 2px 4px !important;
+  padding: 6px 8px !important;
+  transition: background-color 0.16s ease, transform 0.12s ease !important;
+}
+.blocklyToolboxCategory:hover {
+  background: linear-gradient(135deg, rgba(203,166,247,0.20), rgba(245,194,231,0.14)) !important;
+  transform: translateX(2px);
+}
+.blocklyToolboxCategory.blocklyToolboxSelected {
+  background: linear-gradient(135deg, rgba(203,166,247,0.32), rgba(245,194,231,0.22)) !important;
+  box-shadow: inset 0 0 0 1px rgba(245,194,231,0.30);
+}
+.blocklyTreeLabel {
+  font-weight: 700 !important;
+  letter-spacing: 0.2px;
+}
+/* Flyout chrome: rounded outer corner, soft inset shadow so it floats
+ * over the workspace like a tray pulled out. */
+.blocklyFlyout {
+  filter: drop-shadow(0 10px 22px rgba(0,0,0,0.45));
+}
+.blocklyFlyoutBackground {
+  fill: var(--ctp-crust) !important;
+}
+/* Trashcan: tint the lid mauve when hovered so kids see it's interactive. */
+.blocklyTrash {
+  opacity: 0.72;
+}
+.blocklyTrash:hover {
+  opacity: 1;
+  filter: drop-shadow(0 0 6px rgba(203,166,247,0.6));
+}
+/* Zoom controls: round, mauve-tint on hover. */
+.blocklyZoom > image, .blocklyZoom > rect {
+  transition: opacity 0.18s ease, filter 0.18s ease;
+}
+.blocklyZoom:hover > image {
+  filter: drop-shadow(0 0 4px rgba(203,166,247,0.55));
+}
