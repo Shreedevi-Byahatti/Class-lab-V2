@@ -585,9 +585,29 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   background: linear-gradient(135deg, rgba(203,166,247,0.32), rgba(245,194,231,0.22)) !important;
   box-shadow: inset 0 0 0 1px rgba(245,194,231,0.30);
 }
-.blocklyTreeLabel {
+/* Force toolbox category labels to bright Mocha text — Blockly's theme
+ * componentStyles.toolboxForegroundColour is ignored by the v12 toolbox
+ * renderer (it only paints the SVG flyout text, not the HTML rows), so
+ * the rows fall back to a near-invisible dark grey on our dark mantle
+ * background. Pin the color + opacity explicitly. */
+.blocklyToolbox,
+.blocklyToolboxCategory,
+.blocklyToolboxCategory * {
+  color: #cdd6f4 !important;
+}
+.blocklyTreeLabel,
+.blocklyToolboxCategoryLabel {
+  color: #cdd6f4 !important;
   font-weight: 700 !important;
-  letter-spacing: 0.2px;
+  font-size: 14px !important;
+  letter-spacing: 0.2px !important;
+  opacity: 1 !important;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.35);
+}
+.blocklyToolboxCategory.blocklyToolboxSelected .blocklyTreeLabel,
+.blocklyToolboxCategory.blocklyToolboxSelected .blocklyToolboxCategoryLabel {
+  color: #1e1e2e !important;
+  text-shadow: none;
 }
 /* Flyout chrome: rounded outer corner, soft inset shadow so it floats
  * over the workspace like a tray pulled out. */
