@@ -286,7 +286,12 @@ Blockly.Blocks["gameui_win_prize"] = {
     this.appendValueInput("PROMPT")
       .setCheck("String")
       .appendField("then WIN with prize");
-    this.setInputsInline(true);
+    // Multi-line — was setInputsInline(true) but with 3 value inputs the
+    // single-row layout balloons to ~700px wide. With the new continuous-
+    // toolbox palette (always-open, sized to the widest block), one wide
+    // block was squeezing the whole workspace out of view. Stacking the
+    // inputs vertically keeps the block at a sane ~280px width.
+    this.setInputsInline(false);
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setColour(COLOR.gameUI);

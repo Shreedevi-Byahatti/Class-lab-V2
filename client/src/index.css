@@ -586,6 +586,12 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
    * panels. Distinguishes the palette from the workspace without
    * breaking the continuous left-rail illusion. */
   background-color: var(--ctp-crust) !important;
+  /* Hard cap on flyout width — continuous-toolbox normally sizes the
+   * palette to the widest block in any category, which on small viewports
+   * (or with wide blocks like gameui_win_prize) leaves zero room for the
+   * workspace. Cap at 320px; if a single block is wider than that it just
+   * scrolls horizontally inside the flyout. */
+  max-width: 320px;
 }
 .applab-merged-toolbox .blocklyFlyoutBackground {
   fill: var(--ctp-crust) !important;

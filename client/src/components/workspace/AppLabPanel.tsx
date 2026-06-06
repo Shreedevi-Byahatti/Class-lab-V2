@@ -92,8 +92,12 @@ export function AppLabPanel({
   // same "~46% of viewport, capped at 520px" rule the old layout used so the
   // first paint matches what kids already saw before resize shipped.
   const [stageWidth, setStageWidth] = useState<number>(() => {
-    if (typeof window === "undefined") return 480;
-    return Math.min(520, Math.max(280, Math.round(window.innerWidth * 0.42)));
+    if (typeof window === "undefined") return 360;
+    // Smaller default than v1.2 (was 42% of viewport). The continuous-
+    // toolbox palette eats ~280-360px from the left edge of the BlockLab
+    // area, so the workspace itself needs more room by default — give
+    // the stage 28% (clamped 260–440) instead of 42%.
+    return Math.min(440, Math.max(260, Math.round(window.innerWidth * 0.28)));
   });
 
   const appLabState = project?.appLabProjects?.[projectId];
