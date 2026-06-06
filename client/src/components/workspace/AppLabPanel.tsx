@@ -106,6 +106,13 @@ export function AppLabPanel({ projectId }: { projectId: string }) {
       trashcan: true,
       grid: { spacing: 28, length: 2, colour: "rgba(203,166,247,0.18)", snap: true },
       zoom: { controls: true, wheel: true, startScale: 0.95, minScale: 0.5, maxScale: 1.5 },
+      // Scrollbars off: kids scroll the workspace with the mouse wheel or
+      // by grabbing+dragging the canvas, and the +/- zoom controls cover
+      // the "I lost my blocks" case. The default scrollbars persist as a
+      // grey vertical bar even after a category flyout closes, which kids
+      // read as a UI bug. Removing them is cleaner than trying to style
+      // them away.
+      move: { scrollbars: false, drag: true, wheel: true },
       sounds: false,
     });
     workspaceRef.current = ws;
