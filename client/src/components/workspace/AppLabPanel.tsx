@@ -125,7 +125,15 @@ export function AppLabPanel({
       theme: CLASSLAB_THEME,
       trashcan: true,
       grid: { spacing: 28, length: 2, colour: "rgba(203,166,247,0.18)", snap: true },
-      zoom: { controls: true, wheel: true, startScale: 0.95, minScale: 0.5, maxScale: 1.5 },
+      // Zoom OFF. Kids accidentally pinch/ctrl+scroll and end up at 0.5×
+      // (blocks too small to drop) or 2× (blocks fall off-screen) and
+      // can't get back. By locking startScale=1 with no controls/wheel/
+      // pinch, the block geometry is always what the kid sees in the
+      // palette — no surprise resizing mid-drag.
+      zoom: { controls: false, wheel: false, pinch: false, startScale: 1.0, minScale: 1.0, maxScale: 1.0 },
+      // Scroll-wheel PANS the workspace (drag: true also lets them
+      // grab-and-pan). Wheel zoom is off (above); wheel here is
+      // separate — it scrolls the canvas vertically.
       move: { scrollbars: false, drag: true, wheel: true },
       sounds: false,
       // Swap in the continuous-toolbox components by their REGISTERED
