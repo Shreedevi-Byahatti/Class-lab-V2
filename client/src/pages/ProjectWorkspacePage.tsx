@@ -399,23 +399,23 @@ export function ProjectWorkspacePage() {
 
   return (
     <div className="h-full flex">
-      <FilesPanel
-        projectId={projectId}
-        open={leftOpen}
-        onToggle={toggleLeftSidebar}
-        codeFiles={allFiles}
-        openTabIds={openTabIds}
-        activeTabId={activeTabId}
-        onOpenFile={openTab}
-        // v1.7: BlockLab no longer puts its toolbox in this sidebar's
-        // topSection. Instead, the @blockly/continuous-toolbox plugin
-        // renders the category rail + permanent palette as the LEFT
-        // EDGE of the BlockLab area itself (so drag-to-workspace works
-        // — Blockly requires the flyout to be adjacent to the workspace
-        // SVG). The Files sidebar and the continuous-toolbox are styled
-        // with no border between them, so visually they look like ONE
-        // continuous left rail.
-      />
+      {/* Files sidebar hides ENTIRELY on the BlockLab tab — the kid said
+       *  they didn't want the Files+Assets column duplicating space next
+       *  to the continuous-toolbox category rail + palette. So BlockLab
+       *  becomes its OWN leftmost panel (categories + palette acts as
+       *  the visual replacement for Files). On every other tab Files
+       *  returns to its normal spot. */}
+      {activeTabId !== PSEUDO_TAB.applab && (
+        <FilesPanel
+          projectId={projectId}
+          open={leftOpen}
+          onToggle={toggleLeftSidebar}
+          codeFiles={allFiles}
+          openTabIds={openTabIds}
+          activeTabId={activeTabId}
+          onOpenFile={openTab}
+        />
+      )}
       <div className="flex-1 min-w-0 flex flex-col">
         <div className="flex-1 min-h-0 flex flex-col">
           <EditorTabs

@@ -4,15 +4,11 @@ import "blockly/blocks";
 import { javascriptGenerator } from "blockly/javascript";
 import * as En from "blockly/msg/en";
 // @blockly/continuous-toolbox renders the toolbox + flyout as Scratch's
-// always-open palette UX: narrow category rail on the left + permanent
-// vertically-scrollable palette beside it with every category stacked
-// (the rail just scrolls the palette to that section). Drag-to-workspace
-// works natively because the palette is adjacent to the workspace SVG.
-import {
-  ContinuousToolbox,
-  ContinuousFlyout,
-  ContinuousMetrics,
-} from "@blockly/continuous-toolbox";
+// always-open palette UX. The plugin REQUIRES registerContinuousToolbox()
+// to be called once at module load so Blockly knows the string component
+// names ("ContinuousToolbox" etc.) used in the inject `plugins` config.
+import { registerContinuousToolbox } from "@blockly/continuous-toolbox";
+registerContinuousToolbox();
 import { useStore } from "@/store";
 import "@/lib/blockly/blocks"; // registers custom blocks + JS generators
 import { TOOLBOX } from "@/lib/blockly/toolbox";
@@ -128,13 +124,14 @@ export function AppLabPanel({
       zoom: { controls: true, wheel: true, startScale: 0.95, minScale: 0.5, maxScale: 1.5 },
       move: { scrollbars: false, drag: true, wheel: true },
       sounds: false,
-      // Swap in the continuous-toolbox classes so the flyout never closes:
-      // a single vertical scroll with every category stacked, exactly like
-      // Scratch. The category rail just scrolls to the right section.
+      // Swap in the continuous-toolbox components by their REGISTERED
+      // STRING NAMES (registerContinuousToolbox at module load registered
+      // these for us). The flyout becomes always-open with every category
+      // stacked; the category rail just scrolls to the right section.
       plugins: {
-        toolbox: ContinuousToolbox,
-        flyoutsVerticalToolbox: ContinuousFlyout,
-        metricsManager: ContinuousMetrics,
+        toolbox: "ContinuousToolbox",
+        flyoutsVerticalToolbox: "ContinuousFlyout",
+        metricsManager: "ContinuousMetrics",
       },
     });
     workspaceRef.current = ws;
