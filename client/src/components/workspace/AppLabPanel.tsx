@@ -283,12 +283,19 @@ export function AppLabPanel({ projectId }: { projectId: string }) {
       {/* Body: Blockly editor (left) + draggable divider + Stage (right).
        *  Explicit `minHeight: 0` + `flex: 1` defends against nested-flex
        *  collapse-to-zero. The kid can drag the purple divider to resize the
-       *  ratio between editor and stage. */}
+       *  ratio between editor and stage.
+       *
+       *  CRITICAL: `overflow: hidden` on BOTH columns. Without it, the
+       *  Blockly SVG renders its vertical scrollbar at the *visible* right
+       *  edge of the SVG — which can sit a few px past the column boundary
+       *  if the SVG hasn't redrawn for the new width yet — visibly leaking
+       *  a thick grey vertical bar into the stage area. Clipping each
+       *  column to its own box hides any overflow before it ever paints. */}
       <div className="flex min-h-0" style={{ flex: 1, minHeight: 0 }}>
         <div
           ref={containerRef}
           className="min-w-0"
-          style={{ flex: 1, minHeight: 0, background: "var(--ctp-base)" }}
+          style={{ flex: 1, minHeight: 0, overflow: "hidden", background: "var(--ctp-base)" }}
         />
         <ResizeHandle
           direction="vertical"
@@ -302,6 +309,7 @@ export function AppLabPanel({ projectId }: { projectId: string }) {
           style={{
             width: stageWidth,
             minHeight: 0,
+            overflow: "hidden",
             // Subtle inner gradient so the stage feels its own zone, not a
             // grey flat slab. Mantle base + a hint of mauve up top to echo
             // the platform's identity.
