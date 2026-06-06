@@ -8,6 +8,7 @@ import { LessonSidebar, LessonProject, LessonTask } from "@/components/workspace
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
 import { QuizModal } from "@/components/workspace/QuizModal";
 import { ChatPanel } from "@/components/workspace/ChatPanel";
+import { AppLabPanel } from "@/components/workspace/AppLabPanel";
 import { NotesPanel } from "@/components/workspace/NotesPanel";
 import { WhiteboardPanel } from "@/components/workspace/WhiteboardPanel";
 import { LabConceptsPanel, LabConceptsContent } from "@/components/workspace/LabConceptsPanel";
@@ -299,6 +300,11 @@ export function ProjectWorkspacePage() {
       case "video":  setFabOpen("video"); return;
       case "upload": setFabOpen("upload"); return;
       case "code":   setFabOpen("code"); return;
+      case "applab":
+        // App Lab pseudo-tab — Blockly-based projects (Grade 1-3+).
+        // Routed to PSEUDO_TAB.applab once the engine ships in Phase 1.
+        setActiveTabId(PSEUDO_TAB.applab);
+        return;
       case "design":
       case "whiteboard":
         // V2 — open coming-soon modal
@@ -490,6 +496,14 @@ export function ProjectWorkspacePage() {
                 />
               );
             })()}
+            appLabPanel={
+              // Only mount when this lesson actually uses App Lab (has a task
+              // with cta.action === "applab"). Saves Blockly's ~2MB load for
+              // projects that don't need it.
+              lesson.tasks.some((t) => t.cta?.action === "applab") ? (
+                <AppLabPanel projectId={projectId} />
+              ) : null
+            }
           />
         </div>
         <ResizeHandle value={consoleHeight} onResize={setConsoleHeight} minPx={32} maxPx={600} />

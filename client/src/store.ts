@@ -103,6 +103,19 @@ export type ProjectStateLocal = {
    *  never revoked (the kid did the work; toggling the visual state is a
    *  free action). */
   xpAwardedTaskIds: string[];
+  /** Per-project App Lab state — the kid's Blockly workspace + their picked
+   *  pet sprite. Keyed by projectId. `blocks` is a small JSON tree (KB-scale)
+   *  produced by `Blockly.serialization.workspaces.save()` and rehydrated on
+   *  load. `petSpriteUrl` is the static `/pets/<id>.png` they picked (or a
+   *  custom AI-gen URL). */
+  appLabProjects: Record<
+    string,
+    {
+      blocks?: unknown;
+      petSpriteUrl?: string;
+      lastSaved: number;
+    }
+  >;
   startedAt: number;
   completedAt: number | null;
   totalCostCents: number;
@@ -221,6 +234,10 @@ export type StoreState = {
   deleteCodeFile(projectId: string, taskId: string): void;
   /** Per-task notes (debounce externally if needed). */
   setNotes(projectId: string, taskId: string, notes: string): void;
+  /** Replace the saved Blockly workspace JSON for this project's App Lab. */
+  setAppLabBlocks(projectId: string, blocks: unknown): void;
+  /** Record the kid's pet pick for this project's App Lab (URL to the sprite PNG). */
+  setAppLabPet(projectId: string, petSpriteUrl: string): void;
   /** Append a chat message to the persistent project history. */
   appendChat(projectId: string, msg: ChatMessage): void;
   /** Clear the chat history for this project (e.g. "Start over" button). */
@@ -257,6 +274,7 @@ const newProject = (projectId: string): ProjectStateLocal => ({
   chatMessages: [],
   whiteboardSnapshots: [],
   xpAwardedTaskIds: [],
+  appLabProjects: {},
   startedAt: Date.now(),
   completedAt: null,
   totalCostCents: 0,
@@ -689,6 +707,42 @@ export const useStore = create<StoreState>()(
           };
         }),
 
+      setAppLabBlocks: (projectId, blocks) =>
+        set((s) => {
+          const p = s.projects[projectId] ?? newProject(projectId);
+          const prev = p.appLabProjects?.[projectId] ?? { lastSaved: 0 };
+          return {
+            projects: {
+              ...s.projects,
+              [projectId]: {
+                ...p,
+                appLabProjects: {
+                  ...(p.appLabProjects ?? {}),
+                  [projectId]: { ...prev, blocks, lastSaved: Date.now() },
+                },
+              },
+            },
+          };
+        }),
+
+      setAppLabPet: (projectId, petSpriteUrl) =>
+        set((s) => {
+          const p = s.projects[projectId] ?? newProject(projectId);
+          const prev = p.appLabProjects?.[projectId] ?? { lastSaved: 0 };
+          return {
+            projects: {
+              ...s.projects,
+              [projectId]: {
+                ...p,
+                appLabProjects: {
+                  ...(p.appLabProjects ?? {}),
+                  [projectId]: { ...prev, petSpriteUrl, lastSaved: Date.now() },
+                },
+              },
+            },
+          };
+        }),
+
       appendChat: (projectId, msg) =>
         set((s) => {
           const p = s.projects[projectId] ?? newProject(projectId);
@@ -889,6 +943,10 @@ export const useStore = create<StoreState>()(
               chatMessages: local?.chatMessages ?? serverState.chatMessages ?? [],
               whiteboardSnapshots: union(local?.whiteboardSnapshots, serverState.whiteboardSnapshots),
               xpAwardedTaskIds: union(local?.xpAwardedTaskIds, serverState.xpAwardedTaskIds),
+              // App Lab state stays local-first — the server copy is also
+              // valid (it's URLs + small JSON, not heavy), but if both exist
+              // prefer the local copy to avoid clobbering an in-flight edit.
+              appLabProjects: local?.appLabProjects ?? serverState.appLabProjects ?? {},
             };
             return { projects: { ...s.projects, [projectId]: merged } };
           });
@@ -971,6 +1029,7 @@ export const useStore = create<StoreState>()(
                 // for. Otherwise toggling-off-then-on on an existing user's
                 // older project would award a fresh batch of XP unfairly.
                 xpAwardedTaskIds: p?.xpAwardedTaskIds ?? (p?.completedTaskIds ?? []),
+                appLabProjects: p?.appLabProjects ?? {},
               } as ProjectStateLocal,
             ]),
           );

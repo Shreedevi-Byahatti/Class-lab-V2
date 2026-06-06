@@ -16,6 +16,7 @@ export type LessonTaskCta = {
     | "next"          // just advance to the next task
     | "quiz"          // open the QuizModal with task.quiz
     | "watch-video"   // open a project-level video in the LabConcepts tab
+    | "applab"        // open the App Lab pseudo-tab (Blockly-based projects)
     | "external";     // open an external link
   /** Button label shown to the student */
   label: string;
@@ -102,6 +103,11 @@ export type LessonProject = {
   /** Curated learning outcomes — used by ProjectIntroOverlay and (later)
    *  by parent-facing portfolio summaries. Authored, not inferred. */
   outcomes?: LessonOutcomes;
+  /** Grade band string e.g. "9-12", "1-3". Drives age-appropriate UI
+   *  affordances: ageBand starting with "1" or "2" enables the 🔊 Read
+   *  aloud button next to every task's instructions (pre-/emerging readers
+   *  in K-2 can have Concy speak the text). */
+  ageBand?: string;
 };
 
 export function LessonSidebar({
@@ -237,6 +243,7 @@ export function LessonSidebar({
                   <TaskDetail
                     task={t}
                     projectId={project.id}
+                    ageBand={project.ageBand}
                     onCtaAction={onCtaAction}
                     onTheoryOpen={onTheoryOpen}
                   />
@@ -258,14 +265,21 @@ export function LessonSidebar({
 function TaskDetail({
   task,
   projectId,
+  ageBand,
   onCtaAction,
   onTheoryOpen,
 }: {
   task: LessonTask;
   projectId: string;
+  ageBand?: string;
   onCtaAction?: (action: LessonTaskCta["action"], task: LessonTask) => void;
   onTheoryOpen?: (task: LessonTask) => void;
 }) {
+  // 🔊 Read aloud — only surfaces in K-2 lessons (ageBand starts with "1"
+  // or "2"). Grade 1 kids can't reliably read; Concy speaking the
+  // instruction is the difference between an inaccessible and an
+  // independent experience. Higher-grade lessons don't need this clutter.
+  const showReadAloud = !!ageBand && /^[12](\D|$)/.test(ageBand) && !!task.instructions;
   return (
     <div
       className="px-3 py-3 mx-1 mt-2 mb-2 space-y-2 rounded-md animate-fade-in"
@@ -281,9 +295,14 @@ function TaskDetail({
         </div>
       )}
       {task.instructions && (
-        <p className="text-[12px] leading-relaxed" style={{ color: "var(--ctp-subtext1)" }}>
-          {task.instructions}
-        </p>
+        <div className="space-y-1.5">
+          <p className="text-[12px] leading-relaxed" style={{ color: "var(--ctp-subtext1)" }}>
+            {task.instructions}
+          </p>
+          {showReadAloud && (
+            <ReadAloudButton text={`${task.title}. ${task.instructions}`} />
+          )}
+        </div>
       )}
       {(task.cta || task.theory) && (
         <TaskActions task={task} onCtaAction={onCtaAction} projectId={projectId} onTheoryOpen={onTheoryOpen} />
@@ -292,6 +311,45 @@ function TaskDetail({
         <Hints hints={task.hints} />
       )}
     </div>
+  );
+}
+
+/**
+ * Small inline button that speaks the given text via browser SpeechSynthesis.
+ * Mounted only for K-2 lessons by TaskDetail. Stateful — turns into a "Stop"
+ * button while speech is in-flight so kids can cancel by tapping again.
+ */
+function ReadAloudButton({ text }: { text: string }) {
+  const [speaking, setSpeaking] = useState(false);
+  // Lazy import the voice helper so this still tree-shakes for non-K-2 lessons.
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        const { speak, cancel } = await import("@/lib/voice");
+        if (speaking) {
+          cancel();
+          setSpeaking(false);
+          return;
+        }
+        setSpeaking(true);
+        try {
+          await speak(text);
+        } finally {
+          setSpeaking(false);
+        }
+      }}
+      className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[11px] font-bold transition-colors press-bounce"
+      style={{
+        background: speaking ? "var(--ctp-red)" : "var(--ctp-mauve)",
+        color: "var(--ctp-crust)",
+      }}
+      title={speaking ? "Stop reading" : "Read aloud"}
+      aria-label={speaking ? "Stop reading" : "Read this aloud"}
+    >
+      <span aria-hidden>{speaking ? "⏹" : "🔊"}</span>
+      <span>{speaking ? "Stop" : "Read aloud"}</span>
+    </button>
   );
 }
 

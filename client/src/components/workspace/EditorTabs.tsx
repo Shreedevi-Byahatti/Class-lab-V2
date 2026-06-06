@@ -21,11 +21,15 @@ export const PSEUDO_TAB = {
   chatbot: "__chatbot__",
   whiteboard: "__whiteboard__",
   concepts: "__concepts__",
+  applab: "__applab__",
 } as const;
 export type PseudoTabId = typeof PSEUDO_TAB[keyof typeof PSEUDO_TAB];
 
 function isPseudo(id: string): id is PseudoTabId {
-  return id === PSEUDO_TAB.chatbot || id === PSEUDO_TAB.whiteboard || id === PSEUDO_TAB.concepts;
+  return id === PSEUDO_TAB.chatbot
+    || id === PSEUDO_TAB.whiteboard
+    || id === PSEUDO_TAB.concepts
+    || id === PSEUDO_TAB.applab;
 }
 
 function langExt(lang: EditorTab["language"]) {
@@ -46,6 +50,7 @@ export function EditorTabs({
   chatbotPanel,
   whiteboardPanel,
   conceptsPanel,
+  appLabPanel,
 }: {
   projectId: string;
   tabs: EditorTab[];
@@ -61,6 +66,10 @@ export function EditorTabs({
   whiteboardPanel?: React.ReactNode;
   /** Rendered when the LabConcepts pseudo-tab is active. */
   conceptsPanel?: React.ReactNode;
+  /** Rendered when the App Lab pseudo-tab is active. Blockly-based projects
+   *  (Grade 1-3+) opt in by passing this; non-applab projects leave it
+   *  undefined and the tab isn't shown. */
+  appLabPanel?: React.ReactNode;
 }) {
   const setCode = useStore((s) => s.setCode);
   const project = useStore((s) => s.projects[projectId]);
@@ -74,6 +83,7 @@ export function EditorTabs({
     ...(chatbotPanel    ? [{ id: PSEUDO_TAB.chatbot,    label: "💬 LabChat",     kind: "pseudo" as const }] : []),
     ...(whiteboardPanel ? [{ id: PSEUDO_TAB.whiteboard, label: "🎨 LabBoard",    kind: "pseudo" as const }] : []),
     ...(conceptsPanel   ? [{ id: PSEUDO_TAB.concepts,   label: "📚 LabConcepts", kind: "pseudo" as const }] : []),
+    ...(appLabPanel     ? [{ id: PSEUDO_TAB.applab,     label: "🧩 AppLab",      kind: "pseudo" as const }] : []),
     ...tabs.map((t) => ({ id: t.id, label: t.filename, kind: "file" as const })),
   ];
 
@@ -288,6 +298,7 @@ export function EditorTabs({
       {activeTabId === PSEUDO_TAB.chatbot && chatbotPanel}
       {activeTabId === PSEUDO_TAB.whiteboard && whiteboardPanel}
       {activeTabId === PSEUDO_TAB.concepts && conceptsPanel}
+      {activeTabId === PSEUDO_TAB.applab && appLabPanel}
       {!isOnPseudo && activeFile && (
         <div className="flex-1 min-h-0 relative overflow-hidden">
           <div

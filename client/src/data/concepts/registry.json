@@ -137,6 +137,15 @@
     { "id": "audio-models",      "title": "Audio Models",       "category": "gen-ai", "level": "basic", "icon": "🎵", "summary": "Text-to-speech, voice cloning, music generation." },
     { "id": "text-models",       "title": "Text Models (LLMs)", "category": "gen-ai", "level": "basic", "icon": "💭", "summary": "GPT, Claude, Llama — generate text from a prompt." },
     {
+      "id": "ai-as-tool",
+      "title": "AI is a Tool",
+      "category": "gen-ai",
+      "level": "basic",
+      "icon": "🛠️",
+      "summary": "AI helps you build. You ask, it makes — the same way you'd use scissors or glue.",
+      "body": "AI isn't a person inside the computer. It's a tool you use to make stuff faster. You give it instructions (a prompt), it makes a picture, a story, or an answer for you. **Your job is the IDEA. AI's job is the MAKING.**\n\nGood builders pick the right tool for the right job: scissors for cutting paper, AI for making a picture you describe. The best part: AI is happy to try again if you don't like the first version. Just ask different."
+    },
+    {
       "id": "cost-per-call",
       "title": "Cost Per Call",
       "category": "gen-ai",
@@ -298,6 +307,24 @@
     { "id": "component-libraries","title": "Component Libraries","category": "design", "level": "advanced", "icon": "🧱", "summary": "Reusable building blocks: Button, Card, Modal. Build once, reuse forever." },
 
     { "id": "input-vs-output",   "title": "Input vs. Output",   "category": "engineering", "level": "basic", "icon": "🔀", "summary": "Every program is a pipeline: inputs come in, outputs go out." },
+    {
+      "id": "events",
+      "title": "Events",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "⚡",
+      "summary": "Code that waits. When SOMETHING happens (a click, a key, a flag), THAT code runs.",
+      "body": "Most programs are made of blocks of code that wait. They don't run until something happens. We call the something an **event**.\n\nExamples:\n• When you click the green flag → the game starts\n• When you tap a character → it talks\n• When you press a key → it jumps\n\nEvent-driven thinking is everywhere. Every app on your phone is just a stack of 'when X happens, do Y' rules."
+    },
+    {
+      "id": "decisions",
+      "title": "Decisions (if / then)",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🚦",
+      "summary": "Programs make choices: IF this is true, THEN do that.",
+      "body": "A program doesn't always do the same thing. It can look at a value and decide.\n\n**If** your score is 5, **then** show the trophy. Otherwise, keep playing.\n\nThis is how a thermostat decides to turn on the heat. How a video game decides you won. How an autopilot decides to brake. Tiny decision blocks, stacked up, become smart-looking behavior."
+    },
     {
       "id": "refactoring",
       "title": "Refactoring",

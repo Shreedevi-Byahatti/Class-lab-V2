@@ -1,0 +1,152 @@
+/**
+ * Toolbox config (block palette) for the ClassLab App Lab.
+ *
+ * Two halves:
+ *   1. Custom ClassLab categories (the ones authored in `blocks.ts`)
+ *   2. Blockly's standard library (Logic, Loops, Math, Variables, Text,
+ *      Functions) — imported via opcode references; we don't redefine those.
+ *
+ * Why kid-friendly emoji + colors per category: K-2 kids can't read category
+ * names like "Operators." They CAN read 🎬 "Looks" + the color → they
+ * recognize "the pink one is for sounds."
+ */
+
+export const TOOLBOX = {
+  kind: "categoryToolbox",
+  contents: [
+    {
+      kind: "category",
+      name: "⚡ Events",
+      colour: "#FFAB19",
+      contents: [
+        { kind: "block", type: "event_when_flag_clicked" },
+        { kind: "block", type: "event_when_character_tapped" },
+      ],
+    },
+    {
+      kind: "category",
+      name: "🎬 Looks",
+      colour: "#9966FF",
+      contents: [
+        {
+          kind: "block",
+          type: "looks_say_for_seconds",
+          inputs: {
+            TEXT: { shadow: { type: "text", fields: { TEXT: "Hello!" } } },
+            DURATION: { shadow: { type: "math_number", fields: { NUM: 2 } } },
+          },
+        },
+        { kind: "block", type: "looks_show_character" },
+        { kind: "block", type: "looks_hide_character" },
+        {
+          kind: "block",
+          type: "looks_set_background",
+          inputs: {
+            URL: { shadow: { type: "text", fields: { TEXT: "lightblue" } } },
+          },
+        },
+      ],
+    },
+    {
+      kind: "category",
+      name: "🔊 Sound",
+      colour: "#CF63CF",
+      contents: [
+        {
+          kind: "block",
+          type: "sound_speak",
+          inputs: { TEXT: { shadow: { type: "text", fields: { TEXT: "Hi!" } } } },
+        },
+      ],
+    },
+    {
+      kind: "category",
+      name: "🤖 AI",
+      colour: "#0FBD8C",
+      contents: [
+        { kind: "block", type: "ai_ask_concy_text" },
+        { kind: "block", type: "ai_ask_math_problem" },
+        {
+          kind: "block",
+          type: "ai_generate_sticker",
+          inputs: {
+            PROMPT: { shadow: { type: "text", fields: { TEXT: "a golden trophy" } } },
+          },
+        },
+      ],
+    },
+    {
+      kind: "category",
+      name: "🎮 Game",
+      colour: "#FF6680",
+      contents: [{ kind: "block", type: "gameui_show_answer_buttons" }],
+    },
+    {
+      kind: "category",
+      name: "📁 ClassLab",
+      colour: "#5CB1D6",
+      contents: [
+        { kind: "block", type: "classlab_use_asset" },
+        { kind: "block", type: "classlab_mark_task_done" },
+      ],
+    },
+    { kind: "sep" },
+    // ── Blockly's standard library — comes free, kids get loops/math/etc. ──
+    {
+      kind: "category",
+      name: "🧮 Math",
+      colour: "230",
+      contents: [
+        { kind: "block", type: "math_number" },
+        { kind: "block", type: "math_arithmetic" },
+        { kind: "block", type: "math_round" },
+        { kind: "block", type: "math_random_int" },
+        { kind: "block", type: "math_modulo" },
+      ],
+    },
+    {
+      kind: "category",
+      name: "🚦 Decisions",
+      colour: "210",
+      contents: [
+        { kind: "block", type: "controls_if" },
+        { kind: "block", type: "logic_compare" },
+        { kind: "block", type: "logic_operation" },
+        { kind: "block", type: "logic_negate" },
+        { kind: "block", type: "logic_boolean" },
+      ],
+    },
+    {
+      kind: "category",
+      name: "🔁 Loops",
+      colour: "120",
+      contents: [
+        { kind: "block", type: "controls_repeat_ext" },
+        { kind: "block", type: "controls_whileUntil" },
+        { kind: "block", type: "controls_for" },
+      ],
+    },
+    {
+      kind: "category",
+      name: "📦 Variables",
+      colour: "330",
+      custom: "VARIABLE",
+    },
+    {
+      kind: "category",
+      name: "🔤 Text",
+      colour: "160",
+      contents: [
+        { kind: "block", type: "text" },
+        { kind: "block", type: "text_join" },
+        { kind: "block", type: "text_length" },
+      ],
+    },
+    {
+      kind: "category",
+      name: "🧱 My Blocks",
+      colour: "290",
+      custom: "PROCEDURE",
+    },
+  ],
+};

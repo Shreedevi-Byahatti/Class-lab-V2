@@ -1,0 +1,255 @@
+/**
+ * Main-thread wrapper around the App Lab Web Worker.
+ *
+ * Spawns the worker, routes RPC messages from kid code to the right
+ * runtime handlers (speak, askConcyText, generateSticker, …), and surfaces
+ * stage events (say, setBackground, showAnswerButtons-with-tap-result) up
+ * to whatever React component is hosting the stage.
+ *
+ * Why a Worker (not just `eval` on the main thread):
+ *   - Isolation: kid code can't accidentally touch ClassLab's DOM, store,
+ *     localStorage, fetch, or other tab state. Even if generated JS is buggy,
+ *     it can't bring the editor down.
+ *   - Cancellation: `worker.terminate()` cleanly kills a runaway program.
+ *   - Same engine Scratch / Khan Academy / Code.org use for sandboxed code.
+ *
+ * The `eval` happens inside the Worker (`new Function(code)`) over JS that
+ * Blockly itself generated from kid blocks. Kids cannot type raw JS — each
+ * block emits a known-shape snippet from our code generators in `blocks.ts`.
+ */
+
+import { apiAiChat, apiGenerateImage } from "@/lib/api";
+import * as voice from "@/lib/voice";
+// Vite resolves "?worker" to a Worker constructor wrapping the module.
+// eslint-disable-next-line import/no-unresolved
+import RuntimeWorker from "./worker-runtime?worker";
+
+export type StageHandlers = {
+  /** Show a speech bubble above the character with `text` for `duration` seconds. Resolves when bubble disappears. */
+  say(text: string, duration: number): Promise<void>;
+  /** Show the named character (e.g. "MY_PET") on stage. */
+  showCharacter(which: string): Promise<void>;
+  /** Hide the current character. */
+  hideCharacter(): Promise<void>;
+  /** Set the stage background — color name, hex, or image URL. */
+  setBackground(value: string): Promise<void>;
+  /** Render 3 answer buttons for the given math problem. Resolves true iff kid taps the correct one. */
+  showAnswerButtons(problem: { question: string; options: string[]; correctIndex: number }): Promise<boolean>;
+};
+
+export type EcosystemHandlers = {
+  /** Resolve an Asset folder filename to its public URL. Returns "" if not found. */
+  useAsset(filename: string): Promise<string>;
+  /** Fire the current task's mark-done flow. */
+  markTaskDone(): Promise<void>;
+};
+
+export type RunOpts = {
+  stage: StageHandlers;
+  ecosystem: EcosystemHandlers;
+  /** Called on every status change so the UI can flip Run ↔ Stop. */
+  onStatus?(s: "running" | "done" | "error", err?: string): void;
+};
+
+/** A single run session. Call `stop()` to abort + free the Worker. */
+export class AppLabRun {
+  private worker: Worker | null;
+  private onStatus?: RunOpts["onStatus"];
+
+  constructor(generatedCode: string, opts: RunOpts) {
+    this.worker = new RuntimeWorker();
+    this.onStatus = opts.onStatus;
+
+    const worker = this.worker;
+    const { stage, ecosystem } = opts;
+
+    worker.addEventListener("message", async (e: MessageEvent) => {
+      const msg = e.data;
+      if (!msg || typeof msg !== "object") return;
+      // Status / terminal events first
+      if (msg.type === "done") {
+        this.onStatus?.("done");
+        worker.terminate();
+        this.worker = null;
+        return;
+      }
+      if (msg.type === "error") {
+        this.onStatus?.("error", String(msg.message));
+        worker.terminate();
+        this.worker = null;
+        return;
+      }
+      // RPC dispatch — each branch handles ONE block type and replies with
+      // the request id so the Worker's awaiting promise resolves.
+      const id = msg.id as number;
+      const reply = (result?: unknown) => worker.postMessage({ type: "rpc-reply", id, result });
+      const fail = (error: string) => worker.postMessage({ type: "rpc-reply", id, error });
+      try {
+        switch (msg.type) {
+          case "say":
+            await stage.say(String(msg.text ?? ""), Number(msg.durationSec ?? 2));
+            return reply();
+          case "showCharacter":
+            await stage.showCharacter(String(msg.which ?? "MY_PET"));
+            return reply();
+          case "hideCharacter":
+            await stage.hideCharacter();
+            return reply();
+          case "setBackground":
+            await stage.setBackground(String(msg.url ?? "white"));
+            return reply();
+          case "speak":
+            await voice.speak(String(msg.text ?? ""));
+            return reply();
+          case "askConcyText": {
+            const prompt = String(msg.prompt ?? "say hi to the kid in one short sentence");
+            const r = await apiAiChat({
+              messages: [{ role: "user", content: prompt }],
+              context: { extra: "Reply in ONE short sentence suitable for a 7-year-old. No emoji, no markdown." },
+            });
+            return reply(r.reply.trim());
+          }
+          case "askMathProblem": {
+            const level = String(msg.level ?? "easy");
+            const result = await fetchMathProblem(level);
+            return reply(result);
+          }
+          case "generateSticker": {
+            const prompt = String(msg.prompt ?? "a friendly icon");
+            const r = await apiGenerateImage({
+              prompt: `${prompt}. Bright, simple cartoon style, transparent background, kid-friendly.`,
+              projectId: "applab-runtime",
+              filename: `sticker-${Date.now()}.png`,
+              aspectRatio: "1:1",
+            });
+            return reply(r.asset.public_url);
+          }
+          case "showAnswerButtons":
+            try {
+              const correct = await stage.showAnswerButtons(msg.problem);
+              return reply(correct);
+            } catch (e) {
+              return fail((e as Error).message);
+            }
+          case "useAsset": {
+            const url = await ecosystem.useAsset(String(msg.filename ?? ""));
+            return reply(url);
+          }
+          case "markTaskDone": {
+            await ecosystem.markTaskDone();
+            return reply();
+          }
+          default:
+            return fail(`unknown rpc type: ${msg.type}`);
+        }
+      } catch (e) {
+        fail((e as Error).message);
+      }
+    });
+
+    worker.postMessage({ type: "run", code: generatedCode });
+    this.onStatus?.("running");
+  }
+
+  /** Notify the Worker of a character-tap (Phase 2 wires this). */
+  tap(spriteId: string): void {
+    this.worker?.postMessage({ type: "tap", spriteId });
+  }
+
+  /** Abort + free the Worker. Safe to call multiple times. */
+  stop(): void {
+    if (!this.worker) return;
+    this.worker.postMessage({ type: "stop" });
+    // Give the worker a beat to clean up its pending promises, then terminate.
+    setTimeout(() => {
+      this.worker?.terminate();
+      this.worker = null;
+    }, 50);
+  }
+}
+
+/**
+ * Ask Concy for a math problem with 3 multiple-choice options.
+ *
+ * We use the existing AI chat endpoint with a strict-JSON system prompt +
+ * client-side validation + 1 retry. LLMs occasionally produce malformed JSON
+ * so we always wrap in a safe parser; if both attempts fail we synthesize a
+ * deterministic fallback so the game never stalls.
+ */
+async function fetchMathProblem(level: string): Promise<{
+  question: string;
+  options: string[];
+  correctIndex: number;
+}> {
+  const sysHint = mathLevelSysHint(level);
+  const prompt =
+    `Generate ONE math problem for a child. ${sysHint}\n` +
+    `Reply with ONLY this JSON shape (no prose, no markdown):\n` +
+    `{"question": "What is 2 + 3?", "options": ["4","5","6"], "correctIndex": 1}\n` +
+    `Pick three plausible answers; one must be correct; correctIndex is 0,1, or 2.`;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const r = await apiAiChat({ messages: [{ role: "user", content: prompt }] });
+      const parsed = safeParseProblem(r.reply);
+      if (parsed) return parsed;
+    } catch {
+      // network error — fall through to next attempt
+    }
+  }
+  return synthesizeFallbackProblem(level);
+}
+
+function mathLevelSysHint(level: string): string {
+  switch (level) {
+    case "medium": return "Use single-digit + double-digit addition, subtraction within 20, or even/odd questions.";
+    case "hard":   return "Use addition or subtraction within 100, comparisons, or multiplication tables up to 5.";
+    default:       return "Use single-digit addition or subtraction (numbers 1 to 10).";
+  }
+}
+
+function safeParseProblem(raw: string): { question: string; options: string[]; correctIndex: number } | null {
+  // LLMs sometimes wrap JSON in ```json fences. Strip them.
+  const cleaned = raw.replace(/```(?:json)?/g, "").replace(/```/g, "").trim();
+  try {
+    const obj = JSON.parse(cleaned);
+    if (
+      obj && typeof obj.question === "string" &&
+      Array.isArray(obj.options) && obj.options.length === 3 &&
+      obj.options.every((o: unknown) => typeof o === "string") &&
+      Number.isInteger(obj.correctIndex) &&
+      obj.correctIndex >= 0 && obj.correctIndex <= 2
+    ) {
+      return obj;
+    }
+  } catch {
+    // fall through
+  }
+  return null;
+}
+
+function synthesizeFallbackProblem(level: string): { question: string; options: string[]; correctIndex: number } {
+  // Always-available fallback — Math.random isn't available in some plan-mode
+  // contexts but is fine here in a Worker / browser.
+  const max = level === "hard" ? 50 : level === "medium" ? 20 : 9;
+  const a = 1 + Math.floor(Math.random() * max);
+  const b = 1 + Math.floor(Math.random() * max);
+  const op = level === "hard" && Math.random() < 0.3 ? "−" : "+";
+  const correct = op === "+" ? a + b : Math.abs(a - b);
+  const wrong1 = correct + 1;
+  const wrong2 = Math.max(0, correct - 1);
+  const opts = shuffle([String(correct), String(wrong1), String(wrong2)]);
+  return {
+    question: `What is ${a} ${op} ${b}?`,
+    options: opts,
+    correctIndex: opts.indexOf(String(correct)),
+  };
+}
+
+function shuffle<T>(arr: T[]): T[] {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
