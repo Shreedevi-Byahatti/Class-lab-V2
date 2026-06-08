@@ -78,10 +78,10 @@ javascriptGenerator.forBlock["event_when_flag_clicked"] = function () {
 
 Blockly.Blocks["event_when_character_tapped"] = {
   init(this: Blockly.Block) {
-    this.appendDummyInput().appendField("👆  when character tapped");
+    this.appendDummyInput().appendField("👆  when pet tapped");
     this.setNextStatement(true, null);
     this.setColour(COLOR.events);
-    this.setTooltip("Runs when you tap the character on the stage.");
+    this.setTooltip("Runs when you tap your pet on the stage.");
   },
 };
 javascriptGenerator.forBlock["event_when_character_tapped"] = function () {
@@ -95,14 +95,14 @@ javascriptGenerator.forBlock["event_when_character_tapped"] = function () {
 
 Blockly.Blocks["looks_say_for_seconds"] = {
   init(this: Blockly.Block) {
-    this.appendValueInput("TEXT").setCheck("String").appendField("character says");
+    this.appendValueInput("TEXT").setCheck("String").appendField("pet says");
     this.appendValueInput("DURATION").setCheck("Number").appendField("for");
     this.appendDummyInput().appendField("seconds");
     this.setInputsInline(true);
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setColour(COLOR.looks);
-    this.setTooltip("Show a speech bubble above the character.");
+    this.setTooltip("Show a speech bubble above your pet.");
   },
 };
 javascriptGenerator.forBlock["looks_say_for_seconds"] = function (block) {
@@ -119,7 +119,7 @@ Blockly.Blocks["looks_show_character"] = {
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setColour(COLOR.looks);
-    this.setTooltip("Show the character on the stage.");
+    this.setTooltip("Show your pet on the stage.");
   },
 };
 javascriptGenerator.forBlock["looks_show_character"] = function (block) {
@@ -129,7 +129,7 @@ javascriptGenerator.forBlock["looks_show_character"] = function (block) {
 
 Blockly.Blocks["looks_hide_character"] = {
   init(this: Blockly.Block) {
-    this.appendDummyInput().appendField("hide character");
+    this.appendDummyInput().appendField("hide pet");
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setColour(COLOR.looks);

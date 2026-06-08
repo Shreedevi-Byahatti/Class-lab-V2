@@ -415,6 +415,54 @@ export function ProjectWorkspacePage() {
     if (project && project.completedTaskIds.length > 0) setIntroOpen(false);
   }, [project]);
 
+  // K-2 auto-narration: when the current task changes (and the splash isn't
+  // mid-flight), have Concy speak the title + instructions. Non-readers can
+  // play independently without tapping 🔊 Read aloud on every step. Cancels
+  // in-flight speech on switch/unmount so we never queue stale utterances.
+  useEffect(() => {
+    if (!lesson || !project?.currentTaskId) return;
+    if (introOpen) return; // splash plays its own video; skip narration
+    if (!isK2AgeBand(lesson.ageBand)) return;
+    const t = lesson.tasks.find((x) => x.id === project.currentTaskId);
+    if (!t) return;
+    const text = t.instructions ? `${t.title}. ${t.instructions}` : t.title;
+    let cancelled = false;
+    void import("@/lib/voice").then(({ speak, cancel }) => {
+      if (cancelled) return;
+      cancel();
+      // Tiny delay so back-to-back task switches don't pile up.
+      setTimeout(() => { if (!cancelled) void speak(text).catch(() => {}); }, 80);
+    });
+    return () => {
+      cancelled = true;
+      void import("@/lib/voice").then(({ cancel }) => cancel());
+    };
+  }, [lesson, project?.currentTaskId, introOpen]);
+
+  // 2.5: When the kid picks a pet (setAppLabPet → petSpriteUrl is set),
+  // auto-complete the `pick-pet` task. They did the work — the lesson should
+  // reflect it without an extra "I did it" tap. If pick-pet is the active
+  // task, advance to the next task too.
+  const petSpriteUrl = project?.appLabProjects?.[projectId]?.petSpriteUrl;
+  useEffect(() => {
+    if (!lesson || !petSpriteUrl) return;
+    const pickTask = lesson.tasks.find((t) => t.id === "pick-pet");
+    if (!pickTask) return;
+    const ps = useStore.getState().projects[projectId];
+    if (ps?.completedTaskIds.includes(pickTask.id)) return;
+    stopTimer(projectId, pickTask.id);
+    markTaskComplete(projectId, pickTask.id);
+    unlockConcepts(pickTask.conceptIds ?? [], projectId, pickTask.id);
+    if (ps?.currentTaskId === pickTask.id) {
+      const idx = lesson.tasks.findIndex((t) => t.id === pickTask.id);
+      const next = lesson.tasks[idx + 1];
+      if (next) {
+        setCurrentTask(projectId, next.id);
+        startTimer(projectId, next.id);
+      }
+    }
+  }, [petSpriteUrl, lesson, projectId, markTaskComplete, unlockConcepts, stopTimer, setCurrentTask, startTimer]);
+
   if (!userId) return null;
   if (unlockBlocked) {
     return (
