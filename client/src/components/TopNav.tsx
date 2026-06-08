@@ -11,6 +11,7 @@ import { ProfileWidget } from "./profile/ProfileWidget";
 import { LevelPill } from "./profile/LevelPill";
 import { useStore } from "@/store";
 import { newConceptCount } from "@/lib/concepts";
+import { isK2AgeBand } from "@/lib/gradeMode";
 
 type Tool = "image" | "video" | "design" | "code" | "upload" | "settings" | null;
 
@@ -26,7 +27,7 @@ export function TopNav() {
   // Lazy-load the lesson JSON when we're in a workspace, so the workspace
   // nav can show the project title + live unlocked-concepts counter without
   // duplicating the load (Vite caches dynamic imports).
-  const [lessonMeta, setLessonMeta] = useState<{ title: string; conceptIds: string[] } | null>(null);
+  const [lessonMeta, setLessonMeta] = useState<{ title: string; conceptIds: string[]; ageBand?: string } | null>(null);
   useEffect(() => {
     if (!projectId) { setLessonMeta(null); return; }
     let cancelled = false;
@@ -36,7 +37,7 @@ export function TopNav() {
       const conceptIds = Array.from(new Set(
         (lesson.tasks ?? []).flatMap((t: { conceptIds?: string[] }) => t.conceptIds ?? []),
       )) as string[];
-      setLessonMeta({ title: lesson.title, conceptIds });
+      setLessonMeta({ title: lesson.title, conceptIds, ageBand: lesson.ageBand });
     }).catch(() => { if (!cancelled) setLessonMeta(null); });
     return () => { cancelled = true; };
   }, [projectId]);
@@ -45,6 +46,11 @@ export function TopNav() {
     ? lessonMeta.conceptIds.filter((id) => !!profileConcepts?.[id]).length
     : 0;
   const totalInLesson = lessonMeta?.conceptIds.length ?? 0;
+  // K-2 lessons strip the adult HUD: gem balance, $cost, XP/level pill, and
+  // the "Concepts unlocked: 1/4" breadcrumb pill. Grade-1 students don't
+  // parse numeric scoreboards as progress and the noise crowds out the
+  // project title. Same data still reachable from /portfolio.
+  const k2 = isK2AgeBand(lessonMeta?.ageBand);
 
   return (
     <header
@@ -78,7 +84,7 @@ export function TopNav() {
           <span className="text-[13px] font-bold truncate" style={{ color: "var(--ctp-text)" }}>
             {lessonMeta?.title ?? "Loading…"}
           </span>
-          {lessonMeta && (
+          {lessonMeta && !k2 && (
             <>
               <NavSep />
               <span
@@ -110,12 +116,19 @@ export function TopNav() {
         </div>
       )}
 
-      {/* Right cluster */}
+      {/* Right cluster — in K-2 lessons we drop the gem / cost / XP cluster
+       *  to keep the only first-grader-relevant chrome (project title + a way
+       *  back via the avatar) visible. Same wallet/XP keeps accumulating in
+       *  the store; just not surfaced here. */}
       <PlusMenu onPick={(t) => setOpen(t)} inWorkspace={inWorkspace} />
-      <CreditCounter />
-      <CostCounter />
-      <div className="h-6 w-px mx-1" style={{ backgroundColor: "var(--ctp-crust)" }} />
-      <LevelPill />
+      {!k2 && (
+        <>
+          <CreditCounter />
+          <CostCounter />
+          <div className="h-6 w-px mx-1" style={{ backgroundColor: "var(--ctp-crust)" }} />
+          <LevelPill />
+        </>
+      )}
       <ProfileWidget onOpenSettings={() => setOpen("settings")} />
 
       {open === "image" && projectId && (

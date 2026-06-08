@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { stickerStyle, StickerSlot } from "@/lib/profile";
+import { isK2AgeBand } from "@/lib/gradeMode";
 import type { LessonOutcomes, LessonProject, LessonTask } from "./LessonSidebar";
 
 /**
@@ -7,20 +8,107 @@ import type { LessonOutcomes, LessonProject, LessonTask } from "./LessonSidebar"
  * a student opens a project (when they haven't completed any tasks yet).
  * Click "Let's go" to dismiss; persisted in localStorage so it doesn't
  * re-appear on every page reload.
+ *
+ * K-2 variant: collapses outcomes/chips into ONE big video splash with a
+ * giant "▶ Let's start!" button. `onLetsStart` is fired in addition to
+ * onClose so the parent can mark the intro task done + advance to the
+ * first interactive task in the same gesture.
  */
 export function ProjectIntroOverlay({
   project,
   onClose,
+  onLetsStart,
 }: {
   project: LessonProject;
   onClose: () => void;
+  /** K-2 mode only: fired when the giant "Let's start" CTA is clicked. */
+  onLetsStart?: () => void;
 }) {
   const [closing, setClosing] = useState(false);
+  const k2 = isK2AgeBand(project.ageBand);
 
   function close() {
     setClosing(true);
     localStorage.setItem(`classlab-intro-seen:${project.id}`, "1");
     setTimeout(onClose, 200);
+  }
+
+  function letsStart() {
+    onLetsStart?.();
+    close();
+  }
+
+  // K-2 splash carries the project's first video task INLINE (no separate
+  // "watch the tour" step on the LabConcepts tab) — keeps the journey linear:
+  // splash → game.
+  if (k2) {
+    const firstVideoTask = project.tasks.find((t) => t.cta?.videoUrl) ?? null;
+    const videoUrl = firstVideoTask?.cta?.videoUrl;
+    return (
+      <div
+        className="fixed inset-0 z-[150] flex items-center justify-center p-4 animate-fade-in"
+        style={{
+          background:
+            "radial-gradient(ellipse at 30% 20%, rgba(203,166,247,0.45) 0%, transparent 55%), " +
+            "radial-gradient(ellipse at 70% 80%, rgba(255,45,135,0.30) 0%, transparent 55%), " +
+            "rgba(17,17,27,0.98)",
+          opacity: closing ? 0 : 1,
+          transition: "opacity 0.2s ease",
+        }}
+      >
+        <div
+          className="relative w-full max-w-[720px] rounded-3xl animate-fab-pop"
+          style={{
+            background:
+              "linear-gradient(135deg, rgba(203,166,247,0.18) 0%, rgba(255,45,135,0.14) 50%, rgba(255,252,0,0.10) 100%)",
+            border: "1px solid var(--ctp-surface0)",
+            padding: 2,
+            boxShadow: "0 32px 80px rgba(0,0,0,0.7), 0 0 80px rgba(203,166,247,0.30)",
+          }}
+        >
+          <div className="rounded-[1.4rem] p-6 sm:p-8 text-center" style={{ backgroundColor: "var(--ctp-base)" }}>
+            <h1 className="hero-text text-4xl sm:text-5xl leading-[1.05] mb-3">
+              {project.title}
+            </h1>
+            <p className="text-[16px] leading-relaxed mb-5" style={{ color: "var(--ctp-subtext1)" }}>
+              {project.subtitle}
+            </p>
+            {videoUrl && (
+              <div
+                className="mb-6 rounded-2xl overflow-hidden mx-auto"
+                style={{
+                  border: "1px solid var(--ctp-surface0)",
+                  boxShadow: "0 16px 40px rgba(0,0,0,0.55)",
+                  background: "var(--ctp-crust)",
+                }}
+              >
+                <video
+                  src={videoUrl}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="w-full h-auto block"
+                  style={{ maxHeight: "44vh" }}
+                />
+              </div>
+            )}
+            <button
+              onClick={letsStart}
+              className="inline-flex items-center justify-center gap-2 px-10 py-4 rounded-full font-extrabold text-[20px] press-bounce snap-pulse"
+              style={{
+                background: "linear-gradient(135deg, var(--ctp-green), var(--snap-yellow))",
+                color: "#11111b",
+                boxShadow: "0 16px 40px rgba(166,227,161,0.55), 0 0 0 2px rgba(0,0,0,0.4)",
+              }}
+              aria-label="Start the game"
+            >
+              <span aria-hidden>▶</span>
+              <span>Let's start!</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   // Derive 4-6 "what you'll learn" pill chips from the task list.

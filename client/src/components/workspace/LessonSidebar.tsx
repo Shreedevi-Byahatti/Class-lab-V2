@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useStore } from "@/store";
 import { stickerStyle, StickerSlot } from "@/lib/profile";
+import { isK2AgeBand } from "@/lib/gradeMode";
 import { TheoryPopup } from "./TheoryPopup";
 
 export type LessonTaskCta = {
@@ -138,6 +139,10 @@ export function LessonSidebar({
   const unmarkTaskComplete = useStore((s) => s.unmarkTaskComplete);
   const stopTimer = useStore((s) => s.stopTimer);
   const unlockConcepts = useStore((s) => s.unlockConcepts);
+  // K-2 mode strips time pressure, swaps the dense `0/7` counter for a star
+  // row, hides per-row timers, and surfaces a giant "I did it! 🎉" button in
+  // the active task's detail panel. Same data — friendlier surfacing.
+  const k2 = isK2AgeBand(project.ageBand);
 
   // Tick every second for live timers
   const [, force] = useState(0);
@@ -190,9 +195,11 @@ export function LessonSidebar({
           <div className="text-[13px] font-bold truncate" style={{ color: "var(--ctp-text)" }}>
             {project.title}
           </div>
-          <div className="text-[10px] font-mono" style={{ color: totalColor }}>
-            ⏱ {formatMs(totalElapsedMs)} / {totalBudgetMin}:00
-          </div>
+          {!k2 && (
+            <div className="text-[10px] font-mono" style={{ color: totalColor }}>
+              ⏱ {formatMs(totalElapsedMs)} / {totalBudgetMin}:00
+            </div>
+          )}
         </div>
         <button
           onClick={onToggle}
@@ -212,11 +219,15 @@ export function LessonSidebar({
       <div className="flex-1 min-h-0 overflow-y-auto py-2">
         <div className="px-2 pt-1 pb-2 flex items-center">
           <span className="text-[11px] uppercase tracking-wide font-bold" style={{ color: "var(--ctp-subtext0)" }}>
-            Tasks
+            {k2 ? "Steps" : "Tasks"}
           </span>
-          <span className="ml-auto text-[10px] font-mono" style={{ color: "var(--ctp-overlay0)" }}>
-            {completed.size}/{project.tasks.length}
-          </span>
+          {k2 ? (
+            <StarRow done={completed.size} total={project.tasks.length} className="ml-auto" />
+          ) : (
+            <span className="ml-auto text-[10px] font-mono" style={{ color: "var(--ctp-overlay0)" }}>
+              {completed.size}/{project.tasks.length}
+            </span>
+          )}
         </div>
         <div className="px-2 space-y-px">
           {project.tasks.map((t) => {
@@ -230,6 +241,7 @@ export function LessonSidebar({
                   isDone={isDone}
                   isCurrent={isCurrent}
                   timing={timing}
+                  k2={k2}
                   onClick={() => onSelectTask(t.id)}
                   onMarkDone={isDone ? undefined : () => {
                     stopTimer(project.id, t.id);
@@ -244,6 +256,13 @@ export function LessonSidebar({
                     task={t}
                     projectId={project.id}
                     ageBand={project.ageBand}
+                    k2={k2}
+                    isDone={isDone}
+                    onMarkDone={() => {
+                      stopTimer(project.id, t.id);
+                      markTaskComplete(project.id, t.id);
+                      unlockConcepts(t.conceptIds ?? [], project.id, t.id);
+                    }}
                     onCtaAction={onCtaAction}
                     onTheoryOpen={onTheoryOpen}
                   />
@@ -266,26 +285,35 @@ function TaskDetail({
   task,
   projectId,
   ageBand,
+  k2,
+  isDone,
+  onMarkDone,
   onCtaAction,
   onTheoryOpen,
 }: {
   task: LessonTask;
   projectId: string;
   ageBand?: string;
+  /** K-2 mode: hide the "what you'll learn" eyebrow, swap "Hints" labels,
+   *  add a giant "I did it!" button at the bottom. */
+  k2: boolean;
+  isDone: boolean;
+  onMarkDone: () => void;
   onCtaAction?: (action: LessonTaskCta["action"], task: LessonTask) => void;
   onTheoryOpen?: (task: LessonTask) => void;
 }) {
-  // 🔊 Read aloud — only surfaces in K-2 lessons (ageBand starts with "1"
-  // or "2"). Grade 1 kids can't reliably read; Concy speaking the
-  // instruction is the difference between an inaccessible and an
-  // independent experience. Higher-grade lessons don't need this clutter.
-  const showReadAloud = !!ageBand && /^[12](\D|$)/.test(ageBand) && !!task.instructions;
+  // 🔊 Read aloud — only surfaces in K-2 lessons. Grade 1 kids can't
+  // reliably read; Concy speaking the instruction is the difference between
+  // an inaccessible and an independent experience.
+  const showReadAloud = k2 && !!task.instructions;
   return (
     <div
       className="px-3 py-3 mx-1 mt-2 mb-2 space-y-2 rounded-md animate-fade-in"
       style={{ backgroundColor: "var(--ctp-crust)" }}
     >
-      {task.whatYoullLearn && (
+      {/* "What you'll learn" eyebrow is meta-info — useful for older students
+       *  and parents, noise for a 6-year-old. Hide in K-2. */}
+      {task.whatYoullLearn && !k2 && (
         <div className="flex items-start gap-1.5 text-[11px]" style={{ color: "var(--ctp-overlay2)" }}>
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="shrink-0 mt-0.5">
             <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
@@ -296,7 +324,10 @@ function TaskDetail({
       )}
       {task.instructions && (
         <div className="space-y-1.5">
-          <p className="text-[12px] leading-relaxed" style={{ color: "var(--ctp-subtext1)" }}>
+          <p
+            className={`leading-relaxed ${k2 ? "text-[14px]" : "text-[12px]"}`}
+            style={{ color: "var(--ctp-subtext1)" }}
+          >
             {task.instructions}
           </p>
           {showReadAloud && (
@@ -309,6 +340,22 @@ function TaskDetail({
       )}
       {task.hints && task.hints.length > 0 && (
         <Hints hints={task.hints} />
+      )}
+      {k2 && !isDone && (
+        <button
+          type="button"
+          onClick={onMarkDone}
+          className="w-full mt-1 inline-flex items-center justify-center gap-2 px-3 py-3 rounded-full text-[15px] font-extrabold press-bounce transition-transform"
+          style={{
+            background: "linear-gradient(135deg, var(--ctp-green), var(--snap-yellow))",
+            color: "#11111b",
+            boxShadow: "0 8px 22px rgba(166,227,161,0.45)",
+          }}
+          aria-label="I did it"
+        >
+          <span aria-hidden>✅</span>
+          <span>I did it! 🎉</span>
+        </button>
       )}
     </div>
   );
@@ -466,6 +513,7 @@ function TaskRow({
   isDone,
   isCurrent,
   timing,
+  k2,
   onClick,
   onMarkDone,
   onUnmark,
@@ -474,6 +522,8 @@ function TaskRow({
   isDone: boolean;
   isCurrent: boolean;
   timing?: { startedAt: number; completedAt: number | null; elapsedMs: number };
+  /** K-2 mode hides per-row time pressure. */
+  k2: boolean;
   onClick: () => void;
   /** Click handler on the status dot to manually mark complete. Only wired
    *  when not already done. */
@@ -517,9 +567,11 @@ function TaskRow({
         >
           {task.title}
         </div>
-        <div className="text-[10px] font-mono" style={{ color: "var(--ctp-overlay0)" }}>
-          <TaskTimer estimatedMin={task.estimatedMinutes} timing={timing} isCurrent={isCurrent} isDone={isDone} />
-        </div>
+        {!k2 && (
+          <div className="text-[10px] font-mono" style={{ color: "var(--ctp-overlay0)" }}>
+            <TaskTimer estimatedMin={task.estimatedMinutes} timing={timing} isCurrent={isCurrent} isDone={isDone} />
+          </div>
+        )}
       </div>
       <StatusDot isDone={isDone} isCurrent={isCurrent} onMarkDone={onMarkDone} onUnmark={onUnmark} />
     </div>
@@ -717,4 +769,28 @@ function formatMs(ms: number): string {
   const m = Math.floor(s / 60);
   const ss = String(s % 60).padStart(2, "0");
   return `${m}:${ss}`;
+}
+
+/**
+ * K-2 task counter — one star per task, filled when complete. Replaces the
+ * fraction `0/7` style, which six-year-olds don't parse as progress.
+ */
+function StarRow({ done, total, className = "" }: { done: number; total: number; className?: string }) {
+  return (
+    <div className={`flex items-center gap-0.5 ${className}`} aria-label={`${done} of ${total} steps done`}>
+      {Array.from({ length: total }).map((_, i) => (
+        <span
+          key={i}
+          className="text-[13px] leading-none"
+          style={{
+            color: i < done ? "var(--snap-yellow)" : "var(--ctp-overlay0)",
+            filter: i < done ? "drop-shadow(0 0 4px rgba(255,252,0,0.6))" : "none",
+          }}
+          aria-hidden
+        >
+          {i < done ? "★" : "☆"}
+        </span>
+      ))}
+    </div>
+  );
 }

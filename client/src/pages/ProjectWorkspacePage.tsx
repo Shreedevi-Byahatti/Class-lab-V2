@@ -22,6 +22,7 @@ import { NewCodeFileModal } from "@/components/tools/NewCodeFileModal";
 import { UploadModal } from "@/components/tools/UploadModal";
 import { runPython, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
 import { apiListLibrary, apiSaveOutput } from "@/lib/api";
+import { isK2AgeBand } from "@/lib/gradeMode";
 
 export function ProjectWorkspacePage() {
   const { projectId = "" } = useParams<{ projectId: string }>();
@@ -70,15 +71,35 @@ export function ProjectWorkspacePage() {
 
   // First-time unlock: deduct a few credits when the student opens a project
   // they've never started. Returning to an existing project is free.
+  // K-2 lessons (ageBand "1-*", "2-*", "K-2") skip the toll entirely — credits
+  // are an abstract concept first-graders can't recover from, and a wallet-
+  // empty wall of text is the lethal stretch we explicitly avoid.
   const [unlockBlocked, setUnlockBlocked] = useState(false);
   useEffect(() => {
     if (!projectId) return;
     const exists = !!useStore.getState().projects[projectId];
-    if (!exists) {
-      if (!canAfford("project-unlock")) { setUnlockBlocked(true); return; }
-      spendCredits("project-unlock", `Unlocked ${projectId}`);
-    }
-    setUnlockBlocked(false);
+    if (exists) { setUnlockBlocked(false); return; }
+    // Peek at the lesson JSON for ageBand without waiting on the full mount
+    // sequence — Vite caches the dynamic import so the lesson load below
+    // re-uses this fetch.
+    let cancelled = false;
+    void import(`@/data/projects/${projectId}.json`)
+      .then((m) => {
+        if (cancelled) return;
+        const ageBand = (m.default as { ageBand?: string }).ageBand;
+        if (isK2AgeBand(ageBand)) { setUnlockBlocked(false); return; } // free for K-2
+        if (!canAfford("project-unlock")) { setUnlockBlocked(true); return; }
+        spendCredits("project-unlock", `Unlocked ${projectId}`);
+        setUnlockBlocked(false);
+      })
+      .catch(() => {
+        // Fall back to old behaviour if the lesson JSON fails to load.
+        if (cancelled) return;
+        if (!canAfford("project-unlock")) { setUnlockBlocked(true); return; }
+        spendCredits("project-unlock", `Unlocked ${projectId}`);
+        setUnlockBlocked(false);
+      });
+    return () => { cancelled = true; };
   }, [projectId, spendCredits, canAfford]);
 
   // Load lesson JSON + project state + library assets on mount
@@ -102,6 +123,17 @@ export function ProjectWorkspacePage() {
         if (!useStore.getState().projects[projectId]?.currentTaskId && l.tasks[0]) {
           setCurrentTask(projectId, l.tasks[0].id);
           startTimer(projectId, l.tasks[0].id);
+        }
+        // K-2 routing: land the student directly in BlockLab when the lesson
+        // is block-based, so they don't have to discover the tab strip. We
+        // only do this on first arrival (no completed tasks) — returning
+        // students get whatever tab they had open last.
+        const k2 = isK2AgeBand(l.ageBand);
+        const usesApplab = l.tasks.some((t) => t.cta?.action === "applab");
+        const ps = useStore.getState().projects[projectId];
+        const fresh = !ps || ps.completedTaskIds.length === 0;
+        if (k2 && usesApplab && fresh) {
+          setActiveTabId(PSEUDO_TAB.applab);
         }
       } catch (e) {
         console.error("failed to load lesson:", e);
@@ -607,7 +639,30 @@ export function ProjectWorkspacePage() {
       {fabOpen === "upload" && <UploadModal        projectId={projectId} onClose={() => setFabOpen(null)} />}
 
       {introOpen && (
-        <ProjectIntroOverlay project={lesson} onClose={() => setIntroOpen(false)} />
+        <ProjectIntroOverlay
+          project={lesson}
+          onClose={() => setIntroOpen(false)}
+          onLetsStart={() => {
+            // K-2 path: the splash already carried task 1's video, so clicking
+            // "Let's start" credits task 1, advances to the next task and
+            // lands the student on BlockLab in one motion.
+            const firstVideoTask = lesson.tasks.find((t) => t.cta?.videoUrl);
+            if (firstVideoTask) {
+              stopTimer(projectId, firstVideoTask.id);
+              markTaskComplete(projectId, firstVideoTask.id);
+              unlockConcepts(firstVideoTask.conceptIds ?? [], projectId, firstVideoTask.id);
+              const idx = lesson.tasks.findIndex((t) => t.id === firstVideoTask.id);
+              const nextTask = lesson.tasks[idx + 1];
+              if (nextTask) {
+                setCurrentTask(projectId, nextTask.id);
+                startTimer(projectId, nextTask.id);
+              }
+            }
+            if (lesson.tasks.some((t) => t.cta?.action === "applab")) {
+              setActiveTabId(PSEUDO_TAB.applab);
+            }
+          }}
+        />
       )}
 
       {quizTask?.quiz && (
