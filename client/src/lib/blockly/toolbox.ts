@@ -237,6 +237,18 @@ export const TOOLBOX_ROBO_BIG_DAY_OUT = {
         },
       ],
     },
+    {
+      kind: "category",
+      name: "🚦 Decisions",
+      colour: "#FF6680",
+      contents: [
+        { kind: "block", type: "sensor_path_clear" },
+        {
+          kind: "block",
+          type: "controls_if",
+        },
+      ],
+    },
   ],
 };
 

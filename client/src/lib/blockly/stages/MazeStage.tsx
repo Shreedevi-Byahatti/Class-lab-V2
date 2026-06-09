@@ -89,6 +89,15 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
     }
 
     const handlers: StageHandlers = {
+      pathClear: async (direction: "up" | "down" | "left" | "right") => {
+        const cur = posRef.current;
+        let nx = cur.x, ny = cur.y;
+        if (direction === "up") ny -= 1;
+        else if (direction === "down") ny += 1;
+        else if (direction === "left") nx -= 1;
+        else if (direction === "right") nx += 1;
+        return isInBounds(nx, ny) && !isWall(nx, ny);
+      },
       move: async (direction: string) => {
         const cur = posRef.current;
         let nx = cur.x, ny = cur.y;
@@ -147,10 +156,17 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         className="h-full w-full flex items-center justify-center p-3 overflow-hidden"
         style={{ background: "linear-gradient(180deg, #87CEEB 0%, #B5E2F8 100%)" }}
       >
+        {/* The maze frame: aspect-ratio locks cells to squares, max-w/h-full
+         *  ensures it scales down to fit whatever container SproutSidebar
+         *  gives us. All rows always visible — no more clipped robots at
+         *  the bottom on tall grids. */}
         <div
-          className="relative rounded-3xl p-2 border-4 border-white shadow-2xl max-w-full max-h-full"
+          className="relative rounded-3xl p-2 border-4 border-white shadow-2xl"
           style={{
             background: "rgba(255,255,255,0.18)",
+            aspectRatio: `${gridSize.cols} / ${gridSize.rows}`,
+            maxWidth: "100%",
+            maxHeight: "100%",
             boxShadow: solved
               ? "0 0 0 4px rgba(46,196,182,0.6), 0 18px 36px rgba(0,0,0,0.32)"
               : "0 18px 36px rgba(0,0,0,0.32)",
@@ -173,15 +189,13 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
             </div>
           )}
           <div
-            className="grid gap-1.5"
+            className="grid gap-1 w-full h-full"
             style={{
-              // Both axes use minmax(0, 48px): cells aim for 48 px but
-              // shrink as small as 0 if the container's tight (e.g. when
-              // the Crew strip + step block squeeze the stage area in
-              // SproutSidebar). Prevents the grid from overflowing its
-              // frame on smaller layouts.
-              gridTemplateColumns: `repeat(${gridSize.cols}, minmax(0, 48px))`,
-              gridTemplateRows: `repeat(${gridSize.rows}, minmax(0, 48px))`,
+              // 1fr columns + rows, parent's aspect-ratio guarantees
+              // square cells. The grid fills the frame entirely — every
+              // cell renders, every row visible, robot always on-screen.
+              gridTemplateColumns: `repeat(${gridSize.cols}, 1fr)`,
+              gridTemplateRows: `repeat(${gridSize.rows}, 1fr)`,
             }}
           >
             {Array.from({ length: gridSize.cols * gridSize.rows }).map((_, i) => {
@@ -193,8 +207,12 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
               return (
                 <div
                   key={i}
-                  className="rounded-xl flex items-center justify-center relative text-3xl"
+                  // text-[min(60%,28px)] keeps emojis legible at any cell
+                  // size — they scale with the cell width but cap at 28 px
+                  // so they never overflow even on tiny grids.
+                  className="rounded-lg flex items-center justify-center relative"
                   style={{
+                    fontSize: "min(70%, 28px)",
                     background: wall
                       ? "rgba(30,30,46,0.78)"
                       : "rgba(255,255,255,0.55)",
@@ -206,8 +224,9 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                   {isTarget && !isRobot && <span aria-hidden>{targetEmoji}</span>}
                   {isRobot && (
                     <div
-                      className="absolute inset-1 rounded-xl bg-white flex items-center justify-center text-3xl"
+                      className="absolute inset-1 rounded-lg bg-white flex items-center justify-center"
                       style={{
+                        fontSize: "min(80%, 28px)",
                         boxShadow:
                           flash === "bonk"
                             ? "0 0 0 4px #FF6680, 0 6px 14px rgba(231,29,54,0.5)"

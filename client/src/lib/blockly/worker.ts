@@ -44,6 +44,9 @@ export type StageHandlers = {
   /** Grid-stage primitive (MazeStage). Move the robot one tile in the given
    *  cardinal direction. Stages that don't implement movement no-op safely. */
   move?(direction: "up" | "down" | "left" | "right"): Promise<void>;
+  /** Grid-stage sensor — true if the next tile in the direction is in-
+   *  bounds and not a wall. Used by Decisions blocks. */
+  pathClear?(direction: "up" | "down" | "left" | "right"): Promise<boolean>;
 };
 
 export type EcosystemHandlers = {
@@ -187,6 +190,17 @@ export class AppLabRun {
               await stage.move(String(msg.direction ?? "up") as "up" | "down" | "left" | "right");
             }
             return reply();
+          }
+          case "pathClear": {
+            // Maze sensor — replies with a boolean. Stages without the
+            // sensor return true so any stray `if path-clear` block in a
+            // non-maze project at least runs the THEN branch (better than
+            // throwing).
+            const dir = String(msg.direction ?? "up") as "up" | "down" | "left" | "right";
+            const clear = typeof stage.pathClear === "function"
+              ? await stage.pathClear(dir)
+              : true;
+            return reply(clear);
           }
           case "useAsset": {
             const url = await ecosystem.useAsset(String(msg.filename ?? ""));

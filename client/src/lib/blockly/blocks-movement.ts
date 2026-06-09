@@ -39,3 +39,36 @@ for (const { dir, opcode, label, emoji } of DIRS) {
     return `await rt.move(${JSON.stringify(dir)});\n`;
   };
 }
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * 🚦 DECISIONS — sensor block that asks the stage "is the path clear in
+ * direction X?" Returns true/false. Pairs with Blockly's stdlib
+ * controls_if for "if path clear then …" branches.
+ * ───────────────────────────────────────────────────────────────────── */
+
+const COLOR_DECISIONS = "#FF6680";
+
+const PATH_DIRS: [string, string][] = [
+  ["up",    "up"],
+  ["right", "right"],
+  ["down",  "down"],
+  ["left",  "left"],
+];
+
+Blockly.Blocks["sensor_path_clear"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput()
+      .appendField("🚦  path clear")
+      .appendField(new Blockly.FieldDropdown(PATH_DIRS), "DIR");
+    this.setOutput(true, "Boolean");
+    this.setColour(COLOR_DECISIONS);
+    this.setTooltip("True if the next tile in that direction is empty (no wall, no edge).");
+  },
+};
+javascriptGenerator.forBlock["sensor_path_clear"] = function (block) {
+  const dir = block.getFieldValue("DIR") || "up";
+  return [
+    `(await rt.pathClear(${JSON.stringify(dir)}))`,
+    1, // Order.ATOMIC — safe for use anywhere
+  ];
+};

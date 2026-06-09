@@ -4,6 +4,7 @@ import { MazeStage, type MazeConfig, type MazeStageRef } from "@/lib/blockly/sta
 import { getConcept } from "@/lib/concepts";
 import type { LessonProject } from "./LessonSidebar";
 import { CrewPanel } from "./CrewPanel";
+import { ConceptSlide } from "./ConceptSlide";
 
 /**
  * Sprout-tier sidebar: shows ONE step at a time + an embedded stage + prev/
@@ -49,6 +50,10 @@ export function SproutSidebar({
   // jump-to-step navigation. Collapsed by default so the active step gets
   // all the focus.
   const [timelineOpen, setTimelineOpen] = useState(false);
+  // Concept slide modal — opened from the 🆕 NEW pill or the 📖 Learn
+  // this idea button. Holds the concept id being shown (resolved to the
+  // registry entry at render time).
+  const [slideConceptId, setSlideConceptId] = useState<string | null>(null);
 
   const currentIdx = lesson.tasks.findIndex((t) => t.id === currentTaskId);
   const currentTask = currentIdx >= 0 ? lesson.tasks[currentIdx] : lesson.tasks[0];
@@ -227,20 +232,23 @@ export function SproutSidebar({
             {currentTask.title}
           </h3>
           {/* 🆕 NEW concept badge — fires when this step introduces a brand-
-           *  new CS idea (from the concept registry). Pulled inline so the
-           *  kid sees what's about to be learned before they start. */}
+           *  new CS idea (from the concept registry). Click opens the
+           *  concept slide (replaces Magic Pet's "📚 Learn the concept"
+           *  affordance which was hidden in Sprout mode). */}
           {currentTask.introducesConcept && (() => {
             const c = getConcept(currentTask.introducesConcept);
             if (!c) return null;
             return (
-              <div
-                className="mb-2 inline-flex items-center gap-2 rounded-full pl-1.5 pr-3 py-1"
+              <button
+                type="button"
+                onClick={() => setSlideConceptId(c.id)}
+                className="mb-2 inline-flex items-center gap-2 rounded-full pl-1.5 pr-3 py-1 press-bounce transition-shadow"
                 style={{
                   background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
                   color: "#11111b",
                   boxShadow: "0 4px 12px rgba(255,45,135,0.35)",
                 }}
-                title={c.summary}
+                title={`${c.summary} — tap for the full idea`}
               >
                 <span
                   className="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-extrabold"
@@ -252,7 +260,8 @@ export function SproutSidebar({
                 <span className="text-[11px] font-extrabold uppercase tracking-widest">
                   🆕 New: {c.title}
                 </span>
-              </div>
+                <span className="text-[11px] font-bold">📖</span>
+              </button>
             );
           })()}
           {currentTask.instructions && (
@@ -405,6 +414,13 @@ export function SproutSidebar({
           </button>
         </div>
       )}
+
+      {/* Concept slide modal — opened from the 🆕 NEW pill above. */}
+      {slideConceptId && (() => {
+        const c = getConcept(slideConceptId);
+        if (!c) return null;
+        return <ConceptSlide concept={c} onClose={() => setSlideConceptId(null)} />;
+      })()}
     </aside>
   );
 }

@@ -92,6 +92,35 @@ export function ProjectIntroOverlay({
                 />
               </div>
             )}
+            {/* "You'll learn:" concept chips — the missing class-intro
+             *  preview. Pulled from project.outcomes.concepts (first 4)
+             *  so parents + kids see what's actually going to be taught
+             *  before clicking in. */}
+            {project.outcomes?.concepts && project.outcomes.concepts.length > 0 && (
+              <div className="mb-6">
+                <div
+                  className="text-[11px] font-extrabold uppercase tracking-widest mb-2"
+                  style={{ color: "var(--ctp-mauve)" }}
+                >
+                  🎯 You'll learn today
+                </div>
+                <div className="flex flex-wrap justify-center gap-1.5">
+                  {project.outcomes.concepts.slice(0, 4).map((c, i) => (
+                    <span
+                      key={i}
+                      className="text-[12px] font-bold px-3 py-1.5 rounded-full"
+                      style={{
+                        background: "rgba(203,166,247,0.14)",
+                        color: "var(--ctp-text)",
+                        border: "1px solid rgba(203,166,247,0.30)",
+                      }}
+                    >
+                      {c.split(" — ")[0]}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
             <button
               onClick={letsStart}
               className="inline-flex items-center justify-center gap-2 px-10 py-4 rounded-full font-extrabold text-[20px] press-bounce snap-pulse"

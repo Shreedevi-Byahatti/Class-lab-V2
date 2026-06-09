@@ -60,6 +60,10 @@ const rt = {
     rpc("winPrize", { score, target, prompt }),
   // Maze / grid movement
   move: (direction: "up" | "down" | "left" | "right") => rpc("move", { direction }),
+  // Maze / grid sensor — returns true if the next tile in that direction
+  // is in-bounds + not a wall. Used by Decisions blocks (if path clear …).
+  pathClear: (direction: "up" | "down" | "left" | "right") =>
+    rpc<boolean>("pathClear", { direction }),
   // Ecosystem
   useAsset: (filename: string) => rpc<string>("useAsset", { filename }),
   markTaskDone: () => rpc("markTaskDone"),
