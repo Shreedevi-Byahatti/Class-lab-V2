@@ -11,7 +11,7 @@ import { registerContinuousToolbox } from "@blockly/continuous-toolbox";
 registerContinuousToolbox();
 import { useStore } from "@/store";
 import "@/lib/blockly/blocks"; // registers custom blocks + JS generators
-import { toolboxForProject } from "@/lib/blockly/toolbox";
+import { toolboxForProject, toolboxForRoboStep } from "@/lib/blockly/toolbox";
 import "@/lib/blockly/blocks-movement"; // registers movement_up/down/left/right + JS generators
 import "@/lib/blockly/blocks-workshop"; // registers workshop_paint_part + JS generator
 import { MazeStage, type MazeStageRef, type MazeConfig } from "@/lib/blockly/stages/MazeStage";
@@ -402,6 +402,25 @@ export function AppLabPanel({
   const onCharacterTap = useCallback((spriteId: string) => {
     runRef.current?.tap(spriteId);
   }, []);
+
+  /* ── Per-step toolbox gating (Robo only) ──────────────────────────────
+   *  Each Robo step uses a different subset of categories — palette
+   *  appears progressively as the kid unlocks new concepts. We swap the
+   *  Blockly toolbox via updateToolbox whenever the active task id
+   *  changes. Other projects ignore this effect. */
+  const currentTaskId = project?.currentTaskId;
+  useEffect(() => {
+    if (projectId !== "robo-big-day-out") return;
+    const ws = workspaceRef.current;
+    if (!ws) return;
+    try {
+      ws.updateToolbox(
+        toolboxForRoboStep(currentTaskId) as unknown as Blockly.utils.toolbox.ToolboxDefinition,
+      );
+    } catch (e) {
+      console.warn("[applab] updateToolbox failed:", e);
+    }
+  }, [projectId, currentTaskId]);
 
   /* ── Pet picker (first-open of magic-pet) ─────────────────────────────── */
   function pickPet(petSrc: string) {

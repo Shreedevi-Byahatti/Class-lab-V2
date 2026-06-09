@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
+import { playLaunchSfx, playAsteroidWhoosh } from "@/lib/sfx";
 
 /**
  * Cockpit-view stage — first-person from inside Robo's rocket. Starfield
@@ -27,6 +28,10 @@ export type CockpitConfig = {
   speed?: number;
   /** Hint text shown in the bottom-left of the cockpit. */
   goalHint?: string;
+  /** How many moves (lane shifts) the kid needs to "dodge" before the
+   *  rocket launches and the level counts as a win. Defaults to 4 —
+   *  enough to feel like a sequence, short enough not to bore. */
+  movesToWin?: number;
 };
 
 export const CockpitStage = forwardRef<
@@ -37,6 +42,7 @@ export const CockpitStage = forwardRef<
   const destinationLabel = config.destinationLabel ?? "HOME";
   const asteroidCount = config.asteroidCount ?? 4;
   const speed = config.speed ?? 1;
+  const movesToWin = config.movesToWin ?? 4;
 
   // Stable seed for asteroid starting positions/sizes so they don't
   // reshuffle every render and feel like a real environment.
@@ -58,24 +64,40 @@ export const CockpitStage = forwardRef<
   );
 
   const [rocketLane, setRocketLane] = useState<"high" | "mid" | "low">("mid");
-  const rocketLaneRef = useRef(rocketLane);
-  useEffect(() => {
-    rocketLaneRef.current = rocketLane;
-  }, [rocketLane]);
+  // "flying" = normal cruising; "launching" = blasting off toward the
+  // planet (final animation). Drives the rocket's right-edge translate.
+  const [phase, setPhase] = useState<"flying" | "launching">("flying");
+  const moveCountRef = useRef(0);
+  const launchedRef = useRef(false);
 
   const handlers: StageHandlers = {
     // Reuse the path-stage `move` primitive. "up" / "down" shifts the
-    // rocket between three lanes; left/right is a no-op (the rocket is
-    // committed to forward motion). Real dodge collision lands in Phase 3.
+    // rocket between three lanes; left/right is a cosmetic asteroid-pass
+    // whoosh. Each successful lane shift counts toward the launch
+    // threshold — once the kid has moved enough times, the rocket
+    // automatically launches toward the home planet and the level wins.
     move: async (direction: string) => {
       if (direction === "up") {
         setRocketLane((cur) =>
           cur === "low" ? "mid" : cur === "mid" ? "high" : "high",
         );
+        playAsteroidWhoosh();
       } else if (direction === "down") {
         setRocketLane((cur) =>
           cur === "high" ? "mid" : cur === "mid" ? "low" : "low",
         );
+        playAsteroidWhoosh();
+      }
+      moveCountRef.current += 1;
+      // After enough lane-shifts the rocket has "dodged its way home" —
+      // trigger the launch animation. Fires once per run.
+      if (
+        !launchedRef.current &&
+        moveCountRef.current >= movesToWin
+      ) {
+        launchedRef.current = true;
+        setPhase("launching");
+        playLaunchSfx();
       }
       await sleep(500);
     },
@@ -96,15 +118,18 @@ export const CockpitStage = forwardRef<
       handlers,
       reset() {
         setRocketLane("mid");
+        setPhase("flying");
+        moveCountRef.current = 0;
+        launchedRef.current = false;
       },
       getResult() {
-        // v1 — any successful run counts as a win. Real "reach the home
-        // planet without taking N hits" logic plugs in here in Phase 3.
-        return "win";
+        // Win only if the kid moved enough to trigger launch. Otherwise
+        // they need to stack more move blocks — reset asks for it.
+        return launchedRef.current ? "win" : "lose";
       },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
+    [movesToWin],
   );
 
   const laneTop = rocketLane === "high" ? "30%" : rocketLane === "low" ? "70%" : "50%";
@@ -195,28 +220,60 @@ export const CockpitStage = forwardRef<
           </span>
         ))}
 
-        {/* Rocket — bottom-left of cockpit window, lane-positioned. */}
+        {/* Rocket — bottom-left of cockpit window, lane-positioned. When
+         *  the launch phase fires, the rocket translates right toward the
+         *  planet on a long ease, exits the right edge, and the planet
+         *  flashes a "ARRIVED" indicator. */}
         <div
-          className="absolute left-[14%] -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+          className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none"
           style={{
-            top: laneTop,
-            transition: "top 400ms cubic-bezier(.34,1.36,.64,1)",
+            left: phase === "launching" ? "92%" : "14%",
+            top: phase === "launching" ? "50%" : laneTop,
+            transform:
+              phase === "launching"
+                ? "translate(-50%, -50%) scale(0.4) rotate(-12deg)"
+                : "translate(-50%, -50%)",
+            transition:
+              phase === "launching"
+                ? "left 1500ms cubic-bezier(.55,.05,.95,.45), top 1500ms ease, transform 1500ms ease"
+                : "top 400ms cubic-bezier(.34,1.36,.64,1)",
             zIndex: 10,
+            filter:
+              phase === "launching"
+                ? "drop-shadow(0 0 24px rgba(251,191,36,0.7))"
+                : "none",
           }}
         >
-          <div
-            className="flex items-center justify-center rounded-2xl bg-white"
-            style={{
-              width: "min(12vh, 72px)",
-              height: "min(12vh, 72px)",
-              fontSize: "min(8vh, 48px)",
-              lineHeight: 1,
-              boxShadow:
-                "0 0 0 3px rgba(124,58,237,0.55), 0 8px 18px rgba(0,0,0,0.45)",
-            }}
-            aria-label="Robo's rocket"
-          >
-            <span aria-hidden>🚀</span>
+          <div className="relative">
+            {phase === "launching" && (
+              <div
+                className="absolute right-full top-1/2 -translate-y-1/2 pointer-events-none"
+                style={{
+                  width: "min(18vh, 120px)",
+                  height: "min(6vh, 36px)",
+                  background:
+                    "linear-gradient(90deg, rgba(251,191,36,0) 0%, rgba(251,191,36,0.6) 40%, rgba(236,72,153,0.85) 75%, rgba(255,255,255,0.95) 100%)",
+                  borderRadius: "100%",
+                  filter: "blur(2px)",
+                  marginRight: "-8px",
+                }}
+                aria-hidden
+              />
+            )}
+            <div
+              className="flex items-center justify-center rounded-2xl bg-white relative"
+              style={{
+                width: "min(12vh, 72px)",
+                height: "min(12vh, 72px)",
+                fontSize: "min(8vh, 48px)",
+                lineHeight: 1,
+                boxShadow:
+                  "0 0 0 3px rgba(124,58,237,0.55), 0 8px 18px rgba(0,0,0,0.45)",
+              }}
+              aria-label="Robo's rocket"
+            >
+              <span aria-hidden>🚀</span>
+            </div>
           </div>
         </div>
 

@@ -278,3 +278,62 @@ export function toolboxForProject(projectId: string) {
   if (projectId === "robo-big-day-out") return TOOLBOX_ROBO_BIG_DAY_OUT;
   return TOOLBOX;
 }
+
+/**
+ * Robo toolbox PROGRESSION — returns a trimmed slice of the full Robo
+ * toolbox based on which step the kid is on. Categories only appear when
+ * the step actually uses them. Removes the "I see Workshop blocks on
+ * step 1 — am I supposed to use those?" decision paralysis.
+ *
+ * Step gating (matches the Robo curriculum):
+ *   1-3   → Start + Move
+ *   4-5   → Start + Move + Loops
+ *   6-8   → Start + Move + Loops + Decisions
+ *   9     → Start + Move + Loops + Decisions + Workshop  (AI paint step)
+ *   10    → Start + Move + Loops                          (cockpit — needs ⬆️/⬇️ + loop)
+ *   11-12 → Start + Move + Loops + Decisions             (big-party uses everything they've learned)
+ */
+export function toolboxForRoboStep(stepId: string | undefined) {
+  const full = TOOLBOX_ROBO_BIG_DAY_OUT.contents;
+  // Convenience lookup of categories by emoji prefix in the name. Avoids
+  // duplicating the category definitions here — they live above as the
+  // single source of truth.
+  const cat = (prefix: string) =>
+    full.find((c) => "name" in c && typeof c.name === "string" && c.name.startsWith(prefix));
+  const start = cat("⚡");
+  const move = cat("🏃");
+  const loops = cat("🔁");
+  const decisions = cat("🚦");
+  const workshop = cat("🎨");
+  const pick = (cs: (typeof full[number] | undefined)[]) =>
+    ({ kind: "categoryToolbox", contents: cs.filter(Boolean) as typeof full });
+
+  switch (stepId) {
+    case "wake-up":
+    case "front-door":
+    case "save-whiskers":
+    case "park-pain":
+      return pick([start, move]);
+    case "beeps-spring":
+      return pick([start, move, loops]);
+    case "sparkys-cave":
+      return pick([start, move, loops]);
+    case "sparkys-flashlight":
+    case "save-glimmer":
+      return pick([start, move, loops, decisions]);
+    case "paint-rocket":
+      // AI workshop step — kid only needs Start + Workshop. Hiding Move/
+      // Loops/Decisions keeps the focus on prompting.
+      return pick([start, workshop]);
+    case "launch":
+      // Cockpit step — kid needs ⬆️ / ⬇️ + a loop. Decisions would be
+      // out of place here.
+      return pick([start, move, loops]);
+    case "big-party":
+      return pick([start, move, loops, decisions]);
+    default:
+      // Wrap step + any unknown id → full toolbox so a kid revisiting
+      // gets the complete palette.
+      return TOOLBOX_ROBO_BIG_DAY_OUT;
+  }
+}

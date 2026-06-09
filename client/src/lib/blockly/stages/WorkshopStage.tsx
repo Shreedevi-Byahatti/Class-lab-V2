@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
+import { playPaintSfx } from "@/lib/sfx";
 
 /**
  * Rocket-building workshop scene. The kid is building Robo's spaceship piece
@@ -107,6 +108,7 @@ export const WorkshopStage = forwardRef<
           ? { imageUrl }
           : { emoji: SLOT_LAYOUT[slot].fallbackEmoji },
       }));
+      playPaintSfx();
       // Short beat so back-to-back paints don't visually overlap and the
       // kid sees each part land in sequence.
       await sleep(400);

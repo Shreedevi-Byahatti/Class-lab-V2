@@ -326,13 +326,14 @@
     {
       "id": "launch",
       "title": "🚀 Launch through space!",
-      "whatYoullLearn": "Decisions in the cockpit",
-      "conceptIds": ["decisions"],
-      "instructions": "You're in the cockpit! Use ⬆️ Move up and ⬇️ Move down to steer your rocket between asteroid lanes. Get past them all to reach the home planet 🪐.",
+      "whatYoullLearn": "Loops in the cockpit",
+      "conceptIds": ["loops"],
+      "instructions": "You're in the cockpit! Stack 4 or more ⬆️ Move up / ⬇️ Move down blocks to dodge asteroids. Once you've moved enough, Robo's rocket BLASTS OFF for the home planet 🪐.",
       "estimatedMinutes": 5,
       "hints": [
-        "⬆️ Move up shifts the rocket to a higher lane; ⬇️ Move down drops it lower.",
-        "Wrap your moves in a 🔁 loop so Robo keeps adjusting all the way to home."
+        "Use a 🔁 repeat block: `repeat 4 times` with ⬆️ Move up + ⬇️ Move down inside.",
+        "Each move = one asteroid dodged. After 4 dodges the rocket launches.",
+        "Listen for the WHOOSH — that means launch is firing!"
       ],
       "stageType": "cockpit",
       "stageConfig": {
@@ -340,11 +341,12 @@
         "destinationLabel": "HOME",
         "asteroidCount": 5,
         "speed": 1,
-        "goalHint": "Dodge the asteroids — reach the home planet"
+        "movesToWin": 4,
+        "goalHint": "Dodge 4 asteroids — the rocket auto-launches"
       },
       "theory": {
         "title": "Code in motion",
-        "body": "You just flew a rocket with code. Each ⬆️ / ⬇️ block changed the world in real time — the rocket reacted to YOUR program.\n\nThis is how every video game works: the player presses a button → code runs → the screen changes. You're doing the player's job AND the programmer's job in one go."
+        "body": "You just flew a rocket with code. Each ⬆️ / ⬇️ block changed the world in real time — the rocket reacted to YOUR program.\n\nThis is how every video game works: the player presses a button → code runs → the screen changes. You're doing the player's job AND the programmer's job in one go.\n\nA **loop** is the secret sauce here — instead of dragging 4 separate move blocks, `repeat 4 times` does the same thing with ONE wrapper. Watch what happens when you increase the repeat count to 10."
       }
     },
     {
