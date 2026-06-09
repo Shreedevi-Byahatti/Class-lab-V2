@@ -89,6 +89,12 @@ export type LessonTask = {
    *  appLabProjects[projectId].rescuedFriends and the level-complete
    *  splash shows their banner + speaks their voice line. */
   rescuesFriend?: string;
+  /** Concept id (from data/concepts/registry.json) that this task is
+   *  the FIRST to introduce. Tasks that reinforce a concept already
+   *  taught earlier in the project shouldn't set this — only the
+   *  introducing task. SproutSidebar renders a "🆕 NEW" badge inline
+   *  in the step block so the kid sees what they're about to learn. */
+  introducesConcept?: string;
 };
 
 /** A collectible friend on a rescue-arc project — declared at the lesson

@@ -194,12 +194,56 @@ export const TOOLBOX_ROBOT_HOME = {
   ],
 };
 
+/**
+ * Robo's Big Day Out toolbox — Robot Home's Start + Move primitives PLUS
+ * a 🔁 Loops category (Blockly's stdlib `controls_repeat_ext`). The loops
+ * category unlocks the canonical CS aha moment ("I typed 6 blocks; this
+ * one block does the same thing"). Same simple palette feel — just three
+ * categories total instead of two.
+ */
+export const TOOLBOX_ROBO_BIG_DAY_OUT = {
+  kind: "categoryToolbox",
+  contents: [
+    {
+      kind: "category",
+      name: "⚡ Start",
+      colour: "#FFAB19",
+      contents: [
+        { kind: "block", type: "event_when_flag_clicked" },
+      ],
+    },
+    {
+      kind: "category",
+      name: "🏃 Move",
+      colour: "#4EA1FF",
+      contents: [
+        { kind: "block", type: "movement_up" },
+        { kind: "block", type: "movement_right" },
+        { kind: "block", type: "movement_down" },
+        { kind: "block", type: "movement_left" },
+      ],
+    },
+    {
+      kind: "category",
+      name: "🔁 Loops",
+      colour: "#0FBD8C",
+      contents: [
+        {
+          kind: "block",
+          type: "controls_repeat_ext",
+          inputs: {
+            TIMES: { shadow: { type: "math_number", fields: { NUM: 5 } } },
+          },
+        },
+      ],
+    },
+  ],
+};
+
 /** Pick the toolbox for a given project. Defaults to the Magic-Pet toolbox
- *  for any project we haven't explicitly mapped. Robo's Big Day Out reuses
- *  Robot Home's tiny palette (Start + Move) — same primitives, different
- *  story. */
+ *  for any project we haven't explicitly mapped. */
 export function toolboxForProject(projectId: string) {
   if (projectId === "robot-home") return TOOLBOX_ROBOT_HOME;
-  if (projectId === "robo-big-day-out") return TOOLBOX_ROBOT_HOME;
+  if (projectId === "robo-big-day-out") return TOOLBOX_ROBO_BIG_DAY_OUT;
   return TOOLBOX;
 }

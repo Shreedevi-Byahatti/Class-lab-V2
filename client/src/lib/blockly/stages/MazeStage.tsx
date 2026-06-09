@@ -144,16 +144,16 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
 
     return (
       <div
-        className="h-full w-full flex items-center justify-center p-4"
+        className="h-full w-full flex items-center justify-center p-3 overflow-hidden"
         style={{ background: "linear-gradient(180deg, #87CEEB 0%, #B5E2F8 100%)" }}
       >
         <div
-          className="relative rounded-3xl p-3 border-8 border-white shadow-2xl"
+          className="relative rounded-3xl p-2 border-4 border-white shadow-2xl max-w-full max-h-full"
           style={{
             background: "rgba(255,255,255,0.18)",
             boxShadow: solved
-              ? "0 0 0 4px rgba(46,196,182,0.6), 0 24px 56px rgba(0,0,0,0.35)"
-              : "0 24px 56px rgba(0,0,0,0.35)",
+              ? "0 0 0 4px rgba(46,196,182,0.6), 0 18px 36px rgba(0,0,0,0.32)"
+              : "0 18px 36px rgba(0,0,0,0.32)",
           }}
         >
           {/* "You've already solved this one" badge — only when revisiting a
@@ -175,8 +175,13 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
           <div
             className="grid gap-1.5"
             style={{
-              gridTemplateColumns: `repeat(${gridSize.cols}, minmax(0, 56px))`,
-              gridTemplateRows: `repeat(${gridSize.rows}, 56px)`,
+              // Both axes use minmax(0, 48px): cells aim for 48 px but
+              // shrink as small as 0 if the container's tight (e.g. when
+              // the Crew strip + step block squeeze the stage area in
+              // SproutSidebar). Prevents the grid from overflowing its
+              // frame on smaller layouts.
+              gridTemplateColumns: `repeat(${gridSize.cols}, minmax(0, 48px))`,
+              gridTemplateRows: `repeat(${gridSize.rows}, minmax(0, 48px))`,
             }}
           >
             {Array.from({ length: gridSize.cols * gridSize.rows }).map((_, i) => {

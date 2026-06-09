@@ -326,6 +326,24 @@
       "body": "A program doesn't always do the same thing. It can look at a value and decide.\n\n**If** your score is 5, **then** show the trophy. Otherwise, keep playing.\n\nThis is how a thermostat decides to turn on the heat. How a video game decides you won. How an autopilot decides to brake. Tiny decision blocks, stacked up, become smart-looking behavior."
     },
     {
+      "id": "sequencing",
+      "title": "Sequencing",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🧱",
+      "summary": "Blocks run top-to-bottom in the order you stack them. Change the order, change the program.",
+      "body": "The simplest idea in coding: **the order matters.** Stack ⬆️ then ➡️ and your character goes up-then-right. Stack ➡️ then ⬆️ and they go right-then-up. Same blocks, totally different result.\n\nEvery program you've ever used — every app on your phone, every video game — is built on this idea. The computer reads your blocks one at a time, top to bottom, and does each one in turn.\n\nSequencing sounds simple but it's the foundation under EVERYTHING."
+    },
+    {
+      "id": "loops",
+      "title": "Loops",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🔁",
+      "summary": "Repeat a block again and again without typing it again and again.",
+      "body": "You type the same block five times. It works! But your fingers hurt. There has to be a better way.\n\nThere is. It's called a **loop**.\n\n`repeat 5 times → ⬆️ Move up` does the same thing as five UP blocks stacked — but it's ONE block. Change the 5 to 100 and your character moves 100 tiles. Try typing 100 blocks by hand!\n\nLoops are how coders write tiny programs that do enormous things. Every game with a thousand stars in the sky, every list with a million rows, every animation with a hundred frames — all loops underneath."
+    },
+    {
       "id": "refactoring",
       "title": "Refactoring",
       "category": "engineering",

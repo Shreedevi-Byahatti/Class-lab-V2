@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useStore } from "@/store";
 import { MazeStage, type MazeConfig, type MazeStageRef } from "@/lib/blockly/stages/MazeStage";
+import { getConcept } from "@/lib/concepts";
 import type { LessonProject } from "./LessonSidebar";
 import { CrewPanel } from "./CrewPanel";
 
@@ -225,6 +226,35 @@ export function SproutSidebar({
           >
             {currentTask.title}
           </h3>
+          {/* 🆕 NEW concept badge — fires when this step introduces a brand-
+           *  new CS idea (from the concept registry). Pulled inline so the
+           *  kid sees what's about to be learned before they start. */}
+          {currentTask.introducesConcept && (() => {
+            const c = getConcept(currentTask.introducesConcept);
+            if (!c) return null;
+            return (
+              <div
+                className="mb-2 inline-flex items-center gap-2 rounded-full pl-1.5 pr-3 py-1"
+                style={{
+                  background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
+                  color: "#11111b",
+                  boxShadow: "0 4px 12px rgba(255,45,135,0.35)",
+                }}
+                title={c.summary}
+              >
+                <span
+                  className="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-extrabold"
+                  style={{ background: "rgba(17,17,27,0.18)" }}
+                  aria-hidden
+                >
+                  {c.icon}
+                </span>
+                <span className="text-[11px] font-extrabold uppercase tracking-widest">
+                  🆕 New: {c.title}
+                </span>
+              </div>
+            );
+          })()}
           {currentTask.instructions && (
             <p
               className="text-[13px] leading-relaxed"
