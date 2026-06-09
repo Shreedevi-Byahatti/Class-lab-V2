@@ -64,6 +64,10 @@ const rt = {
   // is in-bounds + not a wall. Used by Decisions blocks (if path clear …).
   pathClear: (direction: "up" | "down" | "left" | "right") =>
     rpc<boolean>("pathClear", { direction }),
+  // WorkshopStage — attach an AI-generated sticker (from `prompt`) to a
+  // named slot on the rocket (nose / body / fins / window / decal).
+  paintPart: (slot: string, prompt: string) =>
+    rpc("paintPart", { slot, prompt }),
   // Ecosystem
   useAsset: (filename: string) => rpc<string>("useAsset", { filename }),
   markTaskDone: () => rpc("markTaskDone"),

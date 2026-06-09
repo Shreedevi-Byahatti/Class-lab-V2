@@ -249,6 +249,25 @@ export const TOOLBOX_ROBO_BIG_DAY_OUT = {
         },
       ],
     },
+    {
+      kind: "category",
+      name: "🎨 Workshop",
+      colour: "#22D3EE",
+      contents: [
+        {
+          kind: "block",
+          type: "workshop_paint_part",
+          inputs: {
+            PROMPT: {
+              shadow: {
+                type: "text",
+                fields: { TEXT: "a tiger with sunglasses" },
+              },
+            },
+          },
+        },
+      ],
+    },
   ],
 };
 

@@ -67,25 +67,91 @@ export function SproutSidebar({
 
   // Finale card — shown for the wrap task (no stageConfig) and as a
   // fallback when no known stage type matches. Reused below in the embedded
-  // stage switch.
+  // stage switch. Rendered as a "home planet" reveal — animated starfield,
+  // a glowing planet sticker, and the kid's count of rescued friends. This
+  // is the screenshot parents send to grandma.
   const renderFinaleCard = () => (
     <div
-      className="w-full max-w-[300px] text-center px-6 py-7 rounded-3xl relative animate-fab-pop"
+      className="w-full h-full max-w-[420px] mx-auto rounded-3xl overflow-hidden relative animate-fab-pop"
       style={{
         background:
-          "linear-gradient(160deg, rgba(166,227,161,0.18) 0%, rgba(255,252,0,0.10) 60%, rgba(255,45,135,0.10) 100%)",
-        border: "1px solid rgba(166,227,161,0.35)",
+          "radial-gradient(ellipse at 50% 30%, rgba(251,191,36,0.25) 0%, transparent 55%), " +
+          "linear-gradient(180deg, #020617 0%, #1e1b4b 45%, #4c1d95 100%)",
+        border: "1px solid rgba(251,191,36,0.35)",
         boxShadow:
-          "0 18px 40px rgba(0,0,0,0.45), 0 0 36px rgba(166,227,161,0.22)",
+          "0 18px 40px rgba(0,0,0,0.55), 0 0 60px rgba(251,191,36,0.22)",
       }}
     >
-      <div className="text-[64px] leading-none mb-3" aria-hidden>🏆</div>
-      <div className="text-[18px] font-extrabold leading-tight mb-1" style={{ color: "var(--ctp-text)" }}>
-        You finished the game!
+      {/* Tiny twinkling starfield */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          backgroundImage:
+            "radial-gradient(1px 1px at 12% 22%, white 99%, transparent), " +
+            "radial-gradient(1.5px 1.5px at 28% 65%, white 99%, transparent), " +
+            "radial-gradient(1px 1px at 62% 30%, white 99%, transparent), " +
+            "radial-gradient(2px 2px at 80% 60%, white 99%, transparent), " +
+            "radial-gradient(1px 1px at 92% 18%, white 99%, transparent), " +
+            "radial-gradient(1px 1px at 48% 88%, white 99%, transparent), " +
+            "radial-gradient(1.5px 1.5px at 18% 80%, white 99%, transparent), " +
+            "radial-gradient(1px 1px at 72% 75%, white 99%, transparent)",
+          opacity: 0.85,
+        }}
+      />
+
+      <div className="relative z-10 flex flex-col items-center justify-center h-full px-6 py-7 text-center">
+        <div
+          className="text-[10px] font-extrabold uppercase tracking-[0.2em] mb-1"
+          style={{ color: "#fbbf24" }}
+        >
+          🚀 Mission Complete
+        </div>
+        <div
+          className="text-[78px] leading-none mb-2 select-none"
+          aria-hidden
+          style={{
+            filter:
+              "drop-shadow(0 0 32px rgba(251,191,36,0.65)) drop-shadow(0 8px 14px rgba(0,0,0,0.55))",
+            animation: "finale-planet-pulse 2.6s ease-in-out infinite",
+          }}
+        >
+          🪐
+        </div>
+        <div
+          className="text-[20px] font-extrabold leading-tight mb-1"
+          style={{ color: "white" }}
+        >
+          Robo is HOME!
+        </div>
+        <div
+          className="text-[13px] mb-3 max-w-[280px]"
+          style={{ color: "rgba(255,255,255,0.75)" }}
+        >
+          You built the rocket, dodged the asteroids, and got Robo all the way back to the home planet.
+        </div>
+        {rescued.size > 0 && (
+          <div
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold"
+            style={{
+              background: "rgba(251,191,36,0.18)",
+              color: "#fbbf24",
+              border: "1px solid rgba(251,191,36,0.45)",
+            }}
+          >
+            <span aria-hidden>✨</span>
+            <span>
+              {rescued.size} friend{rescued.size === 1 ? "" : "s"} rescued
+            </span>
+          </div>
+        )}
       </div>
-      <div className="text-[13px]" style={{ color: "var(--ctp-subtext1)" }}>
-        Robo is safely home — thanks to you. 🤖
-      </div>
+
+      <style>{`
+        @keyframes finale-planet-pulse {
+          0%, 100% { transform: scale(1); }
+          50%      { transform: scale(1.08); }
+        }
+      `}</style>
     </div>
   );
 

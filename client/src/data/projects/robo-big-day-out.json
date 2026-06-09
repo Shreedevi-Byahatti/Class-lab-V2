@@ -302,29 +302,25 @@
     {
       "id": "paint-rocket",
       "title": "🎨 Paint Robo's Rocket!",
-      "whatYoullLearn": "Sequencing → AI prompts",
+      "whatYoullLearn": "AI prompting — type, watch AI draw",
       "conceptIds": ["sequencing", "ai-as-tool"],
-      "instructions": "Robo's spaceship needs decorating before launch! Each block you stack paints another part of the rocket. Press Play and watch your design come together.",
-      "estimatedMinutes": 5,
+      "introducesConcept": "ai-as-tool",
+      "instructions": "Robo's spaceship needs decorating before launch! Open the 🎨 Workshop palette, drag THREE 'paint the …' blocks, type whatever you want (a tiger! a rainbow! a giant pizza!), then press Play. AI draws each part live.",
+      "estimatedMinutes": 6,
       "hints": [
-        "Stack a few Move blocks to 'paint' parts — the rocket fills in as the program runs.",
-        "Coming soon: a 🎨 Paint-part block where you type your own prompt and AI draws it onto the rocket."
+        "Open 🎨 Workshop on the left. Drag the 'paint the nose like …' block under the green flag.",
+        "Click the text input and type anything: 'a tiger', 'a rainbow', 'a giant taco'.",
+        "Stack at least 3 paint blocks — one for the nose, one for the body, one for the fins. Press Play and watch the rocket come together."
       ],
       "stageType": "workshop",
       "stageConfig": {
         "scene": "workshop",
-        "goalHint": "Decorate the rocket — press Play",
-        "filledSlots": {
-          "nose":   { "emoji": "🔺" },
-          "body":   { "emoji": "🚀" },
-          "fins":   { "emoji": "🪽" },
-          "window": { "emoji": "👀" },
-          "decal":  { "emoji": "⭐" }
-        }
+        "goalHint": "Paint at least 3 parts — press Play",
+        "requiredSlots": ["nose", "body", "fins"]
       },
       "theory": {
-        "title": "Sequencing meets AI",
-        "body": "When you stack blocks in order, you're writing a **sequence**. Each block tells the computer what to do next.\n\nIn this step the rocket fills in as the program runs — and in the next levels you'll be able to TYPE a prompt (like 'a rocket with tiger stripes') and AI will draw the part for you. Your code + AI = anything you can imagine."
+        "title": "AI is a tool, you're the designer",
+        "body": "The 'paint the …' block calls **AI** to draw a sticker from YOUR prompt. You type, AI draws. Different prompt = different art.\n\nThis is **prompting** — the skill of asking AI for exactly what you want. The clearer + more specific your prompt, the better the result. 'A tiger' works. 'A tiger with sunglasses, flying through space, neon pink' works EVEN BETTER.\n\nRight now you're using AI like a brush. Real designers and engineers use it the same way every day."
       }
     },
     {

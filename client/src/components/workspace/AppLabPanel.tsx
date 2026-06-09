@@ -13,6 +13,7 @@ import { useStore } from "@/store";
 import "@/lib/blockly/blocks"; // registers custom blocks + JS generators
 import { toolboxForProject } from "@/lib/blockly/toolbox";
 import "@/lib/blockly/blocks-movement"; // registers movement_up/down/left/right + JS generators
+import "@/lib/blockly/blocks-workshop"; // registers workshop_paint_part + JS generator
 import { MazeStage, type MazeStageRef, type MazeConfig } from "@/lib/blockly/stages/MazeStage";
 import { ScavengeStage, type ScavengeConfig } from "@/lib/blockly/stages/ScavengeStage";
 import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";

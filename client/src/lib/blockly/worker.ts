@@ -47,6 +47,11 @@ export type StageHandlers = {
   /** Grid-stage sensor — true if the next tile in the direction is in-
    *  bounds and not a wall. Used by Decisions blocks. */
   pathClear?(direction: "up" | "down" | "left" | "right"): Promise<boolean>;
+  /** WorkshopStage primitive. Attach a part to a named rocket slot. The
+   *  worker has already attempted AI image gen; `imageUrl` is the result
+   *  (empty if AI failed or wasn't tried — the stage falls back to a
+   *  slot-default emoji so the kid always sees their part land). */
+  paintPart?(slot: string, imageUrl: string, prompt: string): Promise<void>;
 };
 
 export type EcosystemHandlers = {
@@ -201,6 +206,31 @@ export class AppLabRun {
               ? await stage.pathClear(dir)
               : true;
             return reply(clear);
+          }
+          case "paintPart": {
+            // Workshop primitive — generate an AI sticker for the kid's
+            // prompt, then attach it to the named rocket slot. We try AI
+            // first; if it fails (network, missing credits, etc.) we still
+            // call the stage with an empty URL so it can drop in the slot's
+            // default emoji. Kids never see a silent failure.
+            const slot = String(msg.slot ?? "decal");
+            const prompt = String(msg.prompt ?? "a colorful sticker");
+            let url = "";
+            try {
+              const r = await apiGenerateImage({
+                prompt: `${prompt}. Bright, simple cartoon style, transparent background, kid-friendly. Cute sticker for a rocket ship.`,
+                projectId: "applab-runtime",
+                filename: `rocket-${slot}-${Date.now()}.png`,
+                aspectRatio: "1:1",
+              });
+              url = r.asset.public_url;
+            } catch {
+              // Swallow — stage handler covers the fallback path.
+            }
+            if (typeof stage.paintPart === "function") {
+              await stage.paintPart(slot, url, prompt);
+            }
+            return reply();
           }
           case "useAsset": {
             const url = await ecosystem.useAsset(String(msg.filename ?? ""));

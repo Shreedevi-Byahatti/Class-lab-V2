@@ -57,14 +57,20 @@ const SCENES = {
 /** Layout each slot relative to the rocket silhouette (percent-of-stage). */
 const SLOT_LAYOUT: Record<
   WorkshopSlotId,
-  { left: string; top: string; size: string; label: string }
+  { left: string; top: string; size: string; label: string; fallbackEmoji: string }
 > = {
-  nose:   { left: "50%", top: "16%", size: "18%", label: "Nose cone" },
-  body:   { left: "50%", top: "42%", size: "26%", label: "Body" },
-  window: { left: "50%", top: "38%", size: "10%", label: "Window" },
-  fins:   { left: "50%", top: "66%", size: "40%", label: "Fins" },
-  decal:  { left: "50%", top: "52%", size: "14%", label: "Decal" },
+  nose:   { left: "50%", top: "16%", size: "18%", label: "Nose cone", fallbackEmoji: "🔺" },
+  body:   { left: "50%", top: "42%", size: "26%", label: "Body",      fallbackEmoji: "🚀" },
+  window: { left: "50%", top: "38%", size: "10%", label: "Window",    fallbackEmoji: "👀" },
+  fins:   { left: "50%", top: "66%", size: "40%", label: "Fins",      fallbackEmoji: "🪽" },
+  decal:  { left: "50%", top: "52%", size: "14%", label: "Decal",     fallbackEmoji: "⭐" },
 };
+
+const ALL_SLOTS = Object.keys(SLOT_LAYOUT) as WorkshopSlotId[];
+
+function isKnownSlot(s: string): s is WorkshopSlotId {
+  return (ALL_SLOTS as string[]).includes(s);
+}
 
 export const WorkshopStage = forwardRef<
   MazeStageRef,
@@ -89,6 +95,22 @@ export const WorkshopStage = forwardRef<
   }, [initialFills]);
 
   const handlers: StageHandlers = {
+    // Workshop primitive — the kid's `paint nose with "a tiger"` block
+    // routes through here. Worker has already tried AI; `imageUrl` may be
+    // empty if the call failed. Fall back to the slot's default emoji so
+    // the kid ALWAYS sees something land — silent failures are the worst.
+    paintPart: async (slot: string, imageUrl: string) => {
+      if (!isKnownSlot(slot)) return;
+      setFills((prev) => ({
+        ...prev,
+        [slot]: imageUrl
+          ? { imageUrl }
+          : { emoji: SLOT_LAYOUT[slot].fallbackEmoji },
+      }));
+      // Short beat so back-to-back paints don't visually overlap and the
+      // kid sees each part land in sequence.
+      await sleep(400);
+    },
     // Stub path-stage handlers so worker dispatch never throws if a stray
     // movement block sneaks in (kids on this step shouldn't use them, but
     // the toolbox might leak from earlier steps).
@@ -265,6 +287,10 @@ export const WorkshopStage = forwardRef<
     </div>
   );
 });
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((r) => setTimeout(r, ms));
+}
 
 /** Rocket silhouette — a stylized rocket shape drawn with SVG. Sits behind
  *  the slot overlays so empty slots feel like "places to put parts on the
