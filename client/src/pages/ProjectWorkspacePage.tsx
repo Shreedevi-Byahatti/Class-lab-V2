@@ -11,6 +11,7 @@ import { LessonSidebar, LessonProject, LessonTask } from "@/components/workspace
 import { SproutSidebar } from "@/components/workspace/SproutSidebar";
 import type { MazeStageRef } from "@/lib/blockly/stages/MazeStage";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
+import { RoboOnboardingOverlay } from "@/components/workspace/RoboOnboardingOverlay";
 import { QuizModal } from "@/components/workspace/QuizModal";
 import { ChatPanel } from "@/components/workspace/ChatPanel";
 import { AppLabPanel } from "@/components/workspace/AppLabPanel";
@@ -796,7 +797,20 @@ export function ProjectWorkspacePage() {
       {fabOpen === "code"   && <NewCodeFileModal   projectId={projectId} onClose={() => setFabOpen(null)} />}
       {fabOpen === "upload" && <UploadModal        projectId={projectId} onClose={() => setFabOpen(null)} />}
 
-      {introOpen && (
+      {introOpen && projectId === "robo-big-day-out" && (
+        // Robo-specific splash: storyboard slider + narration + concept chips.
+        // Replaces the generic ProjectIntroOverlay for this project only.
+        <RoboOnboardingOverlay
+          project={lesson}
+          onClose={() => setIntroOpen(false)}
+          onLetsStart={() => {
+            if (lesson.tasks.some((t) => t.cta?.action === "applab") || lesson.stage) {
+              setActiveTabId(PSEUDO_TAB.applab);
+            }
+          }}
+        />
+      )}
+      {introOpen && projectId !== "robo-big-day-out" && (
         <ProjectIntroOverlay
           project={lesson}
           onClose={() => setIntroOpen(false)}
