@@ -154,34 +154,37 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
     return (
       <div
         className="h-full w-full flex items-center justify-center p-3 overflow-hidden"
-        style={{ background: "linear-gradient(180deg, #87CEEB 0%, #B5E2F8 100%)" }}
+        style={{
+          background:
+            "radial-gradient(ellipse at 50% 0%, #DBEAFE 0%, #BFDBFE 60%, #93C5FD 100%)",
+        }}
       >
-        {/* The maze frame: aspect-ratio locks cells to squares, max-w/h-full
-         *  ensures it scales down to fit whatever container SproutSidebar
-         *  gives us. All rows always visible — no more clipped robots at
-         *  the bottom on tall grids. */}
+        {/* The maze frame — restyled to the kid-friendly reference look:
+         *  soft baby-blue background, chunky white border, rounded corners,
+         *  large internal padding so cells breathe. Square aspect locks
+         *  cells; max-w/h-full keeps it inside SproutSidebar regardless of
+         *  viewport. */}
         <div
-          className="relative rounded-3xl p-2 border-4 border-white shadow-2xl"
+          className="relative rounded-[28px] p-3 sm:p-4"
           style={{
-            background: "rgba(255,255,255,0.18)",
+            background: "#BFDBFE",
+            border: "6px solid white",
             aspectRatio: `${gridSize.cols} / ${gridSize.rows}`,
             maxWidth: "100%",
             maxHeight: "100%",
             boxShadow: solved
-              ? "0 0 0 4px rgba(46,196,182,0.6), 0 18px 36px rgba(0,0,0,0.32)"
-              : "0 18px 36px rgba(0,0,0,0.32)",
+              ? "0 0 0 4px rgba(34,197,94,0.55), 0 20px 40px rgba(30,58,138,0.25), 0 8px 16px rgba(30,58,138,0.18)"
+              : "0 20px 40px rgba(30,58,138,0.25), 0 8px 16px rgba(30,58,138,0.18)",
           }}
         >
-          {/* "You've already solved this one" badge — only when revisiting a
-           *  done level via prev/next. Floats above the grid corner so the
-           *  kid sees they're not starting over from scratch. */}
           {solved && (
             <div
               className="absolute -top-3 -right-3 z-30 px-2.5 py-1 rounded-full text-[11px] font-extrabold flex items-center gap-1 pointer-events-none"
               style={{
-                background: "linear-gradient(135deg, #2EC4B6, #0FABA0)",
+                background: "linear-gradient(135deg, #22C55E, #16A34A)",
                 color: "white",
-                boxShadow: "0 6px 14px rgba(15,171,160,0.55), 0 0 0 2px white",
+                boxShadow:
+                  "0 6px 14px rgba(34,197,94,0.55), 0 0 0 2px white",
               }}
             >
               <span aria-hidden>✓</span>
@@ -189,60 +192,90 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
             </div>
           )}
           <div
-            className="grid gap-1 w-full h-full"
+            className="grid gap-1.5 w-full h-full"
             style={{
-              // 1fr columns + rows, parent's aspect-ratio guarantees
-              // square cells. The grid fills the frame entirely — every
-              // cell renders, every row visible, robot always on-screen.
               gridTemplateColumns: `repeat(${gridSize.cols}, 1fr)`,
               gridTemplateRows: `repeat(${gridSize.rows}, 1fr)`,
             }}
           >
-            {Array.from({ length: gridSize.cols * gridSize.rows }).map((_, i) => {
-              const x = i % gridSize.cols;
-              const y = Math.floor(i / gridSize.cols);
-              const wall = isWall(x, y);
-              const isTarget = x === targetPos.x && y === targetPos.y;
-              const isRobot = pos.x === x && pos.y === y;
-              return (
-                <div
-                  key={i}
-                  // text-[min(60%,28px)] keeps emojis legible at any cell
-                  // size — they scale with the cell width but cap at 28 px
-                  // so they never overflow even on tiny grids.
-                  className="rounded-lg flex items-center justify-center relative"
-                  style={{
-                    fontSize: "min(70%, 28px)",
-                    background: wall
-                      ? "rgba(30,30,46,0.78)"
-                      : "rgba(255,255,255,0.55)",
-                    border: wall ? "2px solid rgba(0,0,0,0.25)" : "2px solid rgba(255,255,255,0.7)",
-                    boxShadow: "inset 0 -3px 0 rgba(0,0,0,0.08)",
-                  }}
-                >
-                  {wall && <span aria-hidden>{wallEmoji}</span>}
-                  {isTarget && !isRobot && <span aria-hidden>{targetEmoji}</span>}
-                  {isRobot && (
-                    <div
-                      className="absolute inset-1 rounded-lg bg-white flex items-center justify-center"
-                      style={{
-                        fontSize: "min(80%, 28px)",
-                        boxShadow:
-                          flash === "bonk"
-                            ? "0 0 0 4px #FF6680, 0 6px 14px rgba(231,29,54,0.5)"
-                            : flash === "win"
-                            ? "0 0 0 4px #2EC4B6, 0 0 24px rgba(46,196,182,0.7)"
-                            : "0 6px 12px rgba(0,0,0,0.25), inset 0 -3px 0 rgba(99,102,241,0.25)",
-                        transition: "box-shadow 200ms ease, transform 280ms cubic-bezier(.34,1.56,.64,1)",
-                        transform: flash === "bonk" ? "translateX(2px)" : "none",
-                      }}
-                    >
-                      <span aria-hidden>{robotEmoji}</span>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+            {Array.from({ length: gridSize.cols * gridSize.rows }).map(
+              (_, i) => {
+                const x = i % gridSize.cols;
+                const y = Math.floor(i / gridSize.cols);
+                const wall = isWall(x, y);
+                const isTarget =
+                  x === targetPos.x && y === targetPos.y;
+                const isRobot = pos.x === x && pos.y === y;
+                return (
+                  <div
+                    key={i}
+                    className="rounded-2xl flex items-center justify-center relative"
+                    style={{
+                      // Cell glyph size — sprites cap at 38px so they
+                      // never overflow even on a tight grid; scale down
+                      // gracefully when cells are smaller.
+                      fontSize: "min(80%, 36px)",
+                      background: wall
+                        ? "rgba(100,116,139,0.55)"
+                        : "rgba(255,255,255,0.78)",
+                      // Subtle dot pattern inside each empty cell so the
+                      // grid reads as a tactile board, not a flat wash.
+                      backgroundImage: wall
+                        ? "none"
+                        : "radial-gradient(rgba(147,197,253,0.35) 1px, transparent 1px)",
+                      backgroundSize: "8px 8px",
+                      boxShadow: wall
+                        ? "inset 0 -3px 0 rgba(0,0,0,0.18), inset 0 2px 0 rgba(255,255,255,0.25)"
+                        : "inset 0 -2px 0 rgba(59,130,246,0.08)",
+                    }}
+                  >
+                    {wall && (
+                      <span
+                        aria-hidden
+                        style={{
+                          filter:
+                            "drop-shadow(0 2px 3px rgba(0,0,0,0.25))",
+                        }}
+                      >
+                        {wallEmoji}
+                      </span>
+                    )}
+                    {isTarget && !isRobot && (
+                      <span
+                        aria-hidden
+                        style={{
+                          fontSize: "min(110%, 44px)",
+                          filter:
+                            "drop-shadow(0 4px 8px rgba(30,58,138,0.35))",
+                        }}
+                      >
+                        {targetEmoji}
+                      </span>
+                    )}
+                    {isRobot && (
+                      <div
+                        className="absolute inset-[10%] rounded-2xl bg-white flex items-center justify-center"
+                        style={{
+                          fontSize: "min(90%, 36px)",
+                          boxShadow:
+                            flash === "bonk"
+                              ? "0 0 0 4px #F87171, 0 6px 14px rgba(220,38,38,0.5)"
+                              : flash === "win"
+                                ? "0 0 0 4px #22C55E, 0 0 24px rgba(34,197,94,0.7)"
+                                : "0 8px 16px rgba(30,58,138,0.35), inset 0 -3px 0 rgba(59,130,246,0.25)",
+                          transition:
+                            "box-shadow 200ms ease, transform 280ms cubic-bezier(.34,1.56,.64,1)",
+                          transform:
+                            flash === "bonk" ? "translateX(3px)" : "none",
+                        }}
+                      >
+                        <span aria-hidden>{robotEmoji}</span>
+                      </div>
+                    )}
+                  </div>
+                );
+              },
+            )}
           </div>
         </div>
       </div>
