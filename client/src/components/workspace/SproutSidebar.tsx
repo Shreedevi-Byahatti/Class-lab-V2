@@ -2,9 +2,8 @@ import { useState } from "react";
 import { useStore } from "@/store";
 import { MazeStage, type MazeConfig, type MazeStageRef } from "@/lib/blockly/stages/MazeStage";
 import { getConcept } from "@/lib/concepts";
-import type { LessonProject } from "./LessonSidebar";
+import type { LessonProject, LessonTask } from "./LessonSidebar";
 import { CrewPanel } from "./CrewPanel";
-import { ConceptSlide } from "./ConceptSlide";
 
 /**
  * Sprout-tier sidebar: shows ONE step at a time + an embedded stage + prev/
@@ -30,12 +29,16 @@ export function SproutSidebar({
   onSelectTask,
   onMarkDone,
   onUnmark,
+  onOpenConcept,
 }: {
   lesson: LessonProject;
   mazeStageRef: React.MutableRefObject<MazeStageRef | null>;
   onSelectTask: (taskId: string) => void;
   onMarkDone: (taskId: string) => void;
   onUnmark: (taskId: string) => void;
+  /** Tap on the 🆕 NEW pill — opens the active step's theory inside the
+   *  LabConcepts tab (not as a modal). The parent owns tab state. */
+  onOpenConcept: (task: LessonTask) => void;
 }) {
   const ps = useStore((s) => s.projects[lesson.id]);
   const currentTaskId = ps?.currentTaskId;
@@ -50,10 +53,6 @@ export function SproutSidebar({
   // jump-to-step navigation. Collapsed by default so the active step gets
   // all the focus.
   const [timelineOpen, setTimelineOpen] = useState(false);
-  // Concept slide modal — opened from the 🆕 NEW pill or the 📖 Learn
-  // this idea button. Holds the concept id being shown (resolved to the
-  // registry entry at render time).
-  const [slideConceptId, setSlideConceptId] = useState<string | null>(null);
 
   const currentIdx = lesson.tasks.findIndex((t) => t.id === currentTaskId);
   const currentTask = currentIdx >= 0 ? lesson.tasks[currentIdx] : lesson.tasks[0];
@@ -232,23 +231,25 @@ export function SproutSidebar({
             {currentTask.title}
           </h3>
           {/* 🆕 NEW concept badge — fires when this step introduces a brand-
-           *  new CS idea (from the concept registry). Click opens the
-           *  concept slide (replaces Magic Pet's "📚 Learn the concept"
-           *  affordance which was hidden in Sprout mode). */}
-          {currentTask.introducesConcept && (() => {
+           *  new CS idea (from the concept registry). Click jumps to the
+           *  📚 LabConcepts tab and loads this step's theory there, so the
+           *  kid encounters the concept as a place (not a popup that
+           *  trains them to dismiss learning). Only shown when the task
+           *  actually has theory wired up. */}
+          {currentTask.introducesConcept && currentTask.theory && (() => {
             const c = getConcept(currentTask.introducesConcept);
             if (!c) return null;
             return (
               <button
                 type="button"
-                onClick={() => setSlideConceptId(c.id)}
+                onClick={() => onOpenConcept(currentTask)}
                 className="mb-2 inline-flex items-center gap-2 rounded-full pl-1.5 pr-3 py-1 press-bounce transition-shadow"
                 style={{
                   background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
                   color: "#11111b",
                   boxShadow: "0 4px 12px rgba(255,45,135,0.35)",
                 }}
-                title={`${c.summary} — tap for the full idea`}
+                title={`${c.summary} — tap to learn this in LabConcepts`}
               >
                 <span
                   className="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-extrabold"
@@ -415,12 +416,6 @@ export function SproutSidebar({
         </div>
       )}
 
-      {/* Concept slide modal — opened from the 🆕 NEW pill above. */}
-      {slideConceptId && (() => {
-        const c = getConcept(slideConceptId);
-        if (!c) return null;
-        return <ConceptSlide concept={c} onClose={() => setSlideConceptId(null)} />;
-      })()}
     </aside>
   );
 }

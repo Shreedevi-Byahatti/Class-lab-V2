@@ -755,6 +755,20 @@ export function ProjectWorkspacePage() {
             if (t?.conceptIds) unlockConcepts(t.conceptIds, projectId, taskId);
           }}
           onUnmark={(taskId) => unmarkTaskComplete(projectId, taskId)}
+          onOpenConcept={(task) => {
+            // 🆕 NEW pill → LabConcepts tab. Loads the task's theory inline
+            // so the kid reads it where concept content lives, not in a
+            // disposable modal. Auto-unlocks concept(s) too.
+            if (!task.theory) return;
+            setLabConcepts({
+              kind: "theory",
+              theory: task.theory,
+              conceptIds: task.conceptIds,
+              projectId,
+              taskId: task.id,
+            });
+            setActiveTabId(PSEUDO_TAB.concepts);
+          }}
         />
       ) : (
         <LessonSidebar
