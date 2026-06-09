@@ -37,6 +37,11 @@ export function SproutSidebar({
   const ps = useStore((s) => s.projects[lesson.id]);
   const currentTaskId = ps?.currentTaskId;
   const completed = new Set(ps?.completedTaskIds ?? []);
+  // Expandable timeline drawer — click the title row's chevron (or any of
+  // the progress dots) to reveal the full step list with status icons +
+  // jump-to-step navigation. Collapsed by default so the active step gets
+  // all the focus.
+  const [timelineOpen, setTimelineOpen] = useState(false);
 
   const currentIdx = lesson.tasks.findIndex((t) => t.id === currentTaskId);
   const currentTask = currentIdx >= 0 ? lesson.tasks[currentIdx] : lesson.tasks[0];
@@ -54,32 +59,124 @@ export function SproutSidebar({
         borderLeft: "1px solid var(--ctp-crust)",
       }}
     >
-      {/* ── Header: project + progress dots ─────────────────────────── */}
-      <div
-        className="px-5 py-3.5 flex items-center justify-between shrink-0"
-        style={{ borderBottom: "1px solid var(--ctp-crust)" }}
+      {/* ── Header: project title + progress dots + timeline toggle ─────
+       *  Height matches the workspace tab strip (h-11 = 44 px) so the
+       *  sidebar's top edge lines up with LabChat/LabBoard/LabConcepts/
+       *  BlockLab. The whole row is clickable to expand the full
+       *  step-timeline drawer below. */}
+      <button
+        type="button"
+        onClick={() => setTimelineOpen((v) => !v)}
+        aria-expanded={timelineOpen}
+        aria-label={timelineOpen ? "Hide all steps" : "Show all steps"}
+        className="h-11 shrink-0 px-5 flex items-center justify-between gap-3 w-full text-left transition-colors"
+        style={{
+          borderBottom: "1px solid var(--ctp-crust)",
+          background: timelineOpen ? "var(--ctp-surface0)" : "transparent",
+        }}
+        onMouseEnter={(e) => { if (!timelineOpen) e.currentTarget.style.background = "rgba(203,166,247,0.06)"; }}
+        onMouseLeave={(e) => { if (!timelineOpen) e.currentTarget.style.background = "transparent"; }}
       >
         <h2 className="text-[13px] font-bold truncate" style={{ color: "var(--ctp-text)" }}>
           {lesson.title}
         </h2>
-        <div className="flex gap-1.5 shrink-0">
-          {lesson.tasks.map((t, i) => (
-            <span
-              key={t.id}
-              aria-hidden
-              className="w-2 h-2 rounded-full transition-colors"
-              style={{
-                background: completed.has(t.id)
-                  ? "var(--ctp-green)"
-                  : i === currentIdx
-                  ? "var(--ctp-mauve)"
-                  : "var(--ctp-surface0)",
-              }}
-              title={t.title}
-            />
-          ))}
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="flex gap-1.5">
+            {lesson.tasks.map((t, i) => (
+              <span
+                key={t.id}
+                aria-hidden
+                className="w-2 h-2 rounded-full transition-colors"
+                style={{
+                  background: completed.has(t.id)
+                    ? "var(--ctp-green)"
+                    : i === currentIdx
+                    ? "var(--ctp-mauve)"
+                    : "var(--ctp-surface0)",
+                }}
+                title={t.title}
+              />
+            ))}
+          </div>
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2.5}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            style={{
+              color: "var(--ctp-subtext0)",
+              transform: timelineOpen ? "rotate(180deg)" : "rotate(0deg)",
+              transition: "transform 180ms ease",
+            }}
+          >
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
         </div>
-      </div>
+      </button>
+
+      {/* ── Timeline drawer (collapsed by default) ─────────────────────
+       *  When expanded: full list of steps with their state (✓ done /
+       *  → current / ○ upcoming) and click-to-jump. Auto-collapses on
+       *  any selection so the kid is back to focus mode. */}
+      {timelineOpen && (
+        <div
+          className="shrink-0 max-h-[40vh] overflow-y-auto py-1.5 animate-slide-up"
+          style={{ borderBottom: "1px solid var(--ctp-crust)", background: "var(--ctp-base)" }}
+        >
+          {lesson.tasks.map((t, i) => {
+            const done = completed.has(t.id);
+            const current = i === currentIdx;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => {
+                  if (!current) onSelectTask(t.id);
+                  setTimelineOpen(false);
+                }}
+                className="w-full text-left px-5 py-2 flex items-center gap-3 transition-colors"
+                style={{
+                  background: current ? "rgba(203,166,247,0.10)" : "transparent",
+                }}
+                onMouseEnter={(e) => { if (!current) e.currentTarget.style.background = "var(--ctp-surface0)"; }}
+                onMouseLeave={(e) => { if (!current) e.currentTarget.style.background = "transparent"; }}
+              >
+                <span
+                  aria-hidden
+                  className="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-extrabold shrink-0"
+                  style={{
+                    background: done
+                      ? "var(--ctp-green)"
+                      : current
+                      ? "var(--ctp-mauve)"
+                      : "var(--ctp-surface0)",
+                    color: done || current ? "var(--ctp-crust)" : "var(--ctp-overlay1)",
+                  }}
+                >
+                  {done ? "✓" : current ? "→" : i + 1}
+                </span>
+                <span
+                  className={`flex-1 min-w-0 text-[12px] truncate ${current ? "font-bold" : "font-medium"}`}
+                  style={{
+                    color: current
+                      ? "var(--ctp-text)"
+                      : done
+                      ? "var(--ctp-subtext0)"
+                      : "var(--ctp-overlay1)",
+                  }}
+                  title={t.title}
+                >
+                  {t.title}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* ── Current step: badge + title + description + tip ─────────── */}
       {currentTask && (
