@@ -108,6 +108,10 @@ export function AppLabPanel({
   const [status, setStatus] = useState<"idle" | "running" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [shareFlash, setShareFlash] = useState<string | null>(null);
+  // Bin / trashcan hover tooltip — position is captured from the trashcan
+  // SVG's bounding rect on mouseenter so the bubble follows wherever
+  // Blockly anchored it (bottom-right by default).
+  const [trashHover, setTrashHover] = useState<{ x: number; y: number } | null>(null);
   // Width of the stage column in pixels; the kid can drag the divider between
   // the Blockly editor and the stage to grow either side. We default to the
   // same "~46% of viewport, capped at 520px" rule the old layout used so the
@@ -222,9 +226,47 @@ export function AppLabPanel({
     // Fire once after first paint to catch the deferred-mount case.
     requestAnimationFrame(() => Blockly.svgResize(ws));
 
+    // Bin tooltip: after Blockly has rendered, find its trashcan SVG group
+    // and attach mouseenter/leave so we can pop a kid-friendly hint above
+    // it. A small delay gives Blockly time to inject the group into the DOM.
+    let trashEl: SVGGraphicsElement | null = null;
+    const onTrashEnter = () => {
+      if (!trashEl) return;
+      const rect = trashEl.getBoundingClientRect();
+      setTrashHover({ x: rect.left + rect.width / 2, y: rect.top });
+    };
+    const onTrashLeave = () => setTrashHover(null);
+    const trashTimer = window.setTimeout(() => {
+      const root = containerRef.current;
+      if (!root) return;
+      // Blockly v12 renders the trashcan as an SVG group with class
+      // `blocklyTrash`. The selector also catches older / future variants
+      // defensively.
+      const found = root.querySelector(
+        ".blocklyTrash, .blocklyTrashcan, [class*='Trash']",
+      ) as SVGGraphicsElement | null;
+      if (!found) return;
+      trashEl = found;
+      // Add a native SVG <title> as an accessibility fallback (slow tooltip
+      // on hover, but always there for screen-readers and as a backup if
+      // our React tooltip is hidden behind something).
+      if (!found.querySelector("title")) {
+        const t = document.createElementNS("http://www.w3.org/2000/svg", "title");
+        t.textContent = "Drag a block here to delete it";
+        found.insertBefore(t, found.firstChild);
+      }
+      found.addEventListener("mouseenter", onTrashEnter);
+      found.addEventListener("mouseleave", onTrashLeave);
+    }, 250);
+
     return () => {
       ro.disconnect();
       ws.removeChangeListener(handler);
+      window.clearTimeout(trashTimer);
+      if (trashEl) {
+        trashEl.removeEventListener("mouseenter", onTrashEnter);
+        trashEl.removeEventListener("mouseleave", onTrashLeave);
+      }
       ws.dispose();
       workspaceRef.current = null;
       if (workspaceRefOut) workspaceRefOut.current = null;
@@ -291,6 +333,30 @@ export function AppLabPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stageType]);
 
+  /* ── Reset: stop the program, reset the stage, and clear the kid's
+   *  blocks back to the project's seed. For Robot Home this wipes the
+   *  movement stack; for Magic Pet it restores the starter game. */
+  const onReset = useCallback(() => {
+    runRef.current?.stop();
+    runRef.current = null;
+    activeStageRef()?.reset();
+    setStatus("idle");
+    setErrorMsg(null);
+    const ws = workspaceRef.current;
+    if (ws) {
+      ws.clear();
+      const seed = SEED_BY_PROJECT[projectId];
+      if (seed) {
+        try {
+          Blockly.serialization.workspaces.load(seed as object, ws);
+        } catch (e) {
+          console.warn("[applab] reset: failed to reload seed", e);
+        }
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projectId, stageType]);
+
   /* ── Tap forward → Worker ─────────────────────────────────────────────── */
   const onCharacterTap = useCallback((spriteId: string) => {
     runRef.current?.tap(spriteId);
@@ -342,6 +408,25 @@ export function AppLabPanel({
           }}
         >
           {status === "running" ? <>⏹ Stop</> : <>▶ Play</>}
+        </button>
+        {/* Reset — clears the kid's blocks back to the seed + resets the
+         *  stage. Styled as a glass pill so it reads as "secondary" next to
+         *  the bright Play button. Disabled mid-run (Stop handles that). */}
+        <button
+          onClick={onReset}
+          disabled={showPetPicker || status === "running"}
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-bold text-[14px] press-bounce transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+          style={{
+            background: "rgba(255,255,255,0.08)",
+            color: "white",
+            border: "2px solid rgba(255,255,255,0.22)",
+            backdropFilter: "blur(4px)",
+            WebkitBackdropFilter: "blur(4px)",
+          }}
+          title="Clear your blocks and start over"
+        >
+          <span aria-hidden>↺</span>
+          <span>Reset</span>
         </button>
         <button
           onClick={() => {
@@ -492,6 +577,26 @@ export function AppLabPanel({
           </div>
         </div>
       </div>
+
+      {/* Hover hint over Blockly's bin. Position is captured from the
+       *  trashcan's bounding rect on mouseenter so the bubble follows
+       *  Blockly's anchor (bottom-right by default). Fixed-positioned so
+       *  flex layouts above don't clip it. */}
+      {trashHover && (
+        <div
+          className="fixed z-[100] px-3 py-1.5 rounded-full text-[12px] font-bold pointer-events-none animate-fade-in"
+          style={{
+            left: trashHover.x,
+            top: trashHover.y - 10,
+            transform: "translate(-50%, -100%)",
+            background: "linear-gradient(135deg, var(--ctp-mauve), var(--snap-pink))",
+            color: "var(--ctp-crust)",
+            boxShadow: "0 8px 18px rgba(0,0,0,0.45), 0 0 16px rgba(203,166,247,0.4)",
+          }}
+        >
+          🗑 Drag a block here to delete
+        </div>
+      )}
     </div>
   );
 }
