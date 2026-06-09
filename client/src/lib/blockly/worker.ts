@@ -41,6 +41,9 @@ export type StageHandlers = {
   resetScore(): void;
   /** Fire the win celebration: confetti + fanfare + bg + speech. Resolves after the celebration plays. */
   celebrate(bgUrl: string, message?: string): Promise<void>;
+  /** Grid-stage primitive (MazeStage). Move the robot one tile in the given
+   *  cardinal direction. Stages that don't implement movement no-op safely. */
+  move?(direction: "up" | "down" | "left" | "right"): Promise<void>;
 };
 
 export type EcosystemHandlers = {
@@ -175,6 +178,15 @@ export class AppLabRun {
             } catch (e) {
               return fail((e as Error).message);
             }
+          }
+          case "move": {
+            // Maze / grid stages — direction is "up" | "down" | "left" | "right".
+            // Stages that don't support movement silently no-op so a stray
+            // movement block in a sprite project doesn't crash.
+            if (typeof stage.move === "function") {
+              await stage.move(String(msg.direction ?? "up") as "up" | "down" | "left" | "right");
+            }
+            return reply();
           }
           case "useAsset": {
             const url = await ecosystem.useAsset(String(msg.filename ?? ""));

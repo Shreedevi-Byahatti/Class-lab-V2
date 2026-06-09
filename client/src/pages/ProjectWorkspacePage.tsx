@@ -129,10 +129,10 @@ export function ProjectWorkspacePage() {
         // only do this on first arrival (no completed tasks) — returning
         // students get whatever tab they had open last.
         const k2 = isK2AgeBand(l.ageBand);
-        const usesApplab = l.tasks.some((t) => t.cta?.action === "applab");
+        const usesBlockLab = !!l.stage || l.tasks.some((t) => t.cta?.action === "applab");
         const ps = useStore.getState().projects[projectId];
         const fresh = !ps || ps.completedTaskIds.length === 0;
-        if (k2 && usesApplab && fresh) {
+        if (k2 && usesBlockLab && fresh) {
           setActiveTabId(PSEUDO_TAB.applab);
         }
       } catch (e) {
@@ -593,11 +593,20 @@ export function ProjectWorkspacePage() {
               );
             })()}
             appLabPanel={
-              // Only mount when this lesson actually uses App Lab (has a task
-              // with cta.action === "applab"). Saves Blockly's ~2MB load for
-              // projects that don't need it.
-              lesson.tasks.some((t) => t.cta?.action === "applab") ? (
-                <AppLabPanel projectId={projectId} workspaceRefOut={appLabWorkspaceRef} />
+              // Only mount when this lesson actually uses App Lab — either a
+              // task explicitly opens it via cta.action === "applab", OR the
+              // lesson declares a Stage component (Sprout-tier projects like
+              // Robot Home that live entirely in BlockLab). Saves Blockly's
+              // ~2MB load for projects that don't need it.
+              (lesson.stage || lesson.tasks.some((t) => t.cta?.action === "applab")) ? (
+                <AppLabPanel
+                  projectId={projectId}
+                  workspaceRefOut={appLabWorkspaceRef}
+                  stageType={lesson.stage ?? "sprite"}
+                  stageConfig={
+                    lesson.tasks.find((t) => t.id === project?.currentTaskId)?.stageConfig
+                  }
+                />
               ) : null
             }
           />

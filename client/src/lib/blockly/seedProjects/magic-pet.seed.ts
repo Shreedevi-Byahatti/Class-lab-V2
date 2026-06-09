@@ -114,9 +114,31 @@ export const MAGIC_PET_SEED = {
 };
 
 /**
+ * Robot Home seed — just the green-flag hat block, sitting empty. The kid
+ * adds movement blocks under it. "Modify, don't build from scratch" doesn't
+ * apply here: this lesson IS the build-from-scratch one (5 blocks total),
+ * and giving them a pre-filled program would defeat the whole point of
+ * Level 1 ("drag UP twice").
+ */
+export const ROBOT_HOME_SEED = {
+  blocks: {
+    languageVersion: 0,
+    blocks: [
+      {
+        type: "event_when_flag_clicked",
+        id: "robot_seed_hat",
+        x: 24,
+        y: 24,
+      },
+    ],
+  },
+};
+
+/**
  * Map projectId → its seed workspace JSON. AppLabPanel loads this on
  * first-open when nothing is saved yet.
  */
 export const SEED_BY_PROJECT: Record<string, unknown> = {
   "magic-pet": MAGIC_PET_SEED,
+  "robot-home": ROBOT_HOME_SEED,
 };

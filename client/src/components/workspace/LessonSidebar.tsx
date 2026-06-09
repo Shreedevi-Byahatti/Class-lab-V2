@@ -80,6 +80,10 @@ export type LessonTask = {
    *  client/src/data/concepts/registry.json. Order doesn't matter; duplicates
    *  across tasks/projects are de-duped in the store. */
   conceptIds?: string[];
+  /** Stage configuration for the active stage type. Shape is opaque to the
+   *  platform — each stage component knows how to read it (MazeStage reads
+   *  gridSize/startPos/targetPos/obstacles; SpriteStage ignores this). */
+  stageConfig?: Record<string, unknown>;
 };
 
 export type LessonOutcomes = {
@@ -109,6 +113,10 @@ export type LessonProject = {
    *  aloud button next to every task's instructions (pre-/emerging readers
    *  in K-2 can have Concy speak the text). */
   ageBand?: string;
+  /** Which Stage component to mount inside BlockLab. "sprite" (default) =
+   *  pet + answer buttons (Magic Pet style). "maze" = grid + robot (Robot
+   *  Home style). New stages register in client/src/lib/blockly/stages. */
+  stage?: "sprite" | "maze";
 };
 
 export function LessonSidebar({

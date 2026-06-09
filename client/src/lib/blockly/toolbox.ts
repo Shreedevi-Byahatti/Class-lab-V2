@@ -160,3 +160,43 @@ export const TOOLBOX = {
     },
   ],
 };
+
+/**
+ * Robot Home toolbox — Sprout-tier (UKG / G1 / G2).
+ *
+ * Deliberately tiny. Just Events (the green-flag hat) + Move (4 cardinal-
+ * direction blocks). No loops, no AI, no math, no variables. Adding a
+ * single block category before a kid is ready to use it is decision
+ * paralysis — the palette gates the lesson, not the other way around.
+ */
+export const TOOLBOX_ROBOT_HOME = {
+  kind: "categoryToolbox",
+  contents: [
+    {
+      kind: "category",
+      name: "⚡ Start",
+      colour: "#FFAB19",
+      contents: [
+        { kind: "block", type: "event_when_flag_clicked" },
+      ],
+    },
+    {
+      kind: "category",
+      name: "🏃 Move",
+      colour: "#4EA1FF",
+      contents: [
+        { kind: "block", type: "movement_up" },
+        { kind: "block", type: "movement_right" },
+        { kind: "block", type: "movement_down" },
+        { kind: "block", type: "movement_left" },
+      ],
+    },
+  ],
+};
+
+/** Pick the toolbox for a given project. Defaults to the Magic-Pet toolbox
+ *  for any project we haven't explicitly mapped. */
+export function toolboxForProject(projectId: string) {
+  if (projectId === "robot-home") return TOOLBOX_ROBOT_HOME;
+  return TOOLBOX;
+}

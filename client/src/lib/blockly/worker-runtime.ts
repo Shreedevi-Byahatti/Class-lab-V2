@@ -58,6 +58,8 @@ const rt = {
   /** Macro: if score >= target → AI prize + bg + speech + confetti + stop. */
   winPrize: (score: number, target: number, prompt: string) =>
     rpc("winPrize", { score, target, prompt }),
+  // Maze / grid movement
+  move: (direction: "up" | "down" | "left" | "right") => rpc("move", { direction }),
   // Ecosystem
   useAsset: (filename: string) => rpc<string>("useAsset", { filename }),
   markTaskDone: () => rpc("markTaskDone"),

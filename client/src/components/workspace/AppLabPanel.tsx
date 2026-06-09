@@ -11,7 +11,10 @@ import { registerContinuousToolbox } from "@blockly/continuous-toolbox";
 registerContinuousToolbox();
 import { useStore } from "@/store";
 import "@/lib/blockly/blocks"; // registers custom blocks + JS generators
-import { TOOLBOX } from "@/lib/blockly/toolbox";
+import { toolboxForProject } from "@/lib/blockly/toolbox";
+import "@/lib/blockly/blocks-movement"; // registers movement_up/down/left/right + JS generators
+import { MazeStage, type MazeStageRef, type MazeConfig } from "@/lib/blockly/stages/MazeStage";
+import type { StageType } from "@/lib/blockly/stages/registry";
 import { refreshAssetPicker } from "@/lib/blockly/blocks";
 import { AppLabRun, type EcosystemHandlers } from "@/lib/blockly/worker";
 import { StagePreview, type StagePreviewRef } from "@/lib/blockly/StagePreview";
@@ -63,9 +66,17 @@ const DEFAULT_PETS: { id: string; label: string; emoji: string; src: string }[] 
 
 export function AppLabPanel({
   projectId,
+  stageType = "sprite",
+  stageConfig,
   workspaceRefOut,
 }: {
   projectId: string;
+  /** Which Stage component to mount. Defaults to "sprite" (the Magic Pet
+   *  flow) so existing projects work unchanged. "maze" mounts MazeStage. */
+  stageType?: StageType;
+  /** Stage-specific config (grid size, start/target, obstacles for maze).
+   *  Shape is opaque to AppLabPanel; the active Stage component reads it. */
+  stageConfig?: Record<string, unknown>;
   /** Optional out-ref so a parent (e.g. ProjectWorkspacePage) can read the
    *  Blockly workspace and drive it from elsewhere — currently used by the
    *  AppLabSidebarToolbox so toolbox-category clicks in the left sidebar
@@ -81,8 +92,14 @@ export function AppLabPanel({
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const workspaceRef = useRef<Blockly.WorkspaceSvg | null>(null);
-  const stageRef = useRef<StagePreviewRef | null>(null);
+  // We carry refs for BOTH stage shapes; only one is mounted at a time per
+  // stageType. The active ref is read via `activeStageRef()` below.
+  const spriteStageRef = useRef<StagePreviewRef | null>(null);
+  const mazeStageRef = useRef<MazeStageRef | null>(null);
   const runRef = useRef<AppLabRun | null>(null);
+  function activeStageRef(): StagePreviewRef | MazeStageRef | null {
+    return stageType === "maze" ? mazeStageRef.current : spriteStageRef.current;
+  }
 
   const [status, setStatus] = useState<"idle" | "running" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -102,7 +119,9 @@ export function AppLabPanel({
 
   const appLabState = project?.appLabProjects?.[projectId];
   const petUrl = appLabState?.petSpriteUrl;
-  const showPetPicker = !petUrl;
+  // Pet picker only matters for sprite-style stages (Magic Pet). Maze
+  // projects (Robot Home) have a fixed protagonist drawn by the stage.
+  const showPetPicker = stageType === "sprite" && !petUrl;
 
   // Resolve filenames in this project's Assets folder for the asset-picker block.
   const projectAssetFiles = useMemo(() => {
@@ -120,7 +139,7 @@ export function AppLabPanel({
   useEffect(() => {
     if (!containerRef.current) return;
     const ws = Blockly.inject(containerRef.current, {
-      toolbox: TOOLBOX as unknown as Blockly.utils.toolbox.ToolboxDefinition,
+      toolbox: toolboxForProject(projectId) as unknown as Blockly.utils.toolbox.ToolboxDefinition,
       renderer: "zelos",
       theme: CLASSLAB_THEME,
       trashcan: true,
@@ -213,10 +232,11 @@ export function AppLabPanel({
 
   /* ── Run / Stop ───────────────────────────────────────────────────────── */
   const onRun = useCallback(() => {
-    if (!workspaceRef.current || !stageRef.current) return;
+    const stage = activeStageRef();
+    if (!workspaceRef.current || !stage) return;
     runRef.current?.stop();
-    stageRef.current.reset();
-    stageRef.current.handlers.resetScore();
+    stage.reset();
+    stage.handlers.resetScore?.();
     const code = javascriptGenerator.workspaceToCode(workspaceRef.current);
     setErrorMsg(null);
     const ecosystem: EcosystemHandlers = {
@@ -232,22 +252,36 @@ export function AppLabPanel({
       },
     };
     runRef.current = new AppLabRun(code, {
-      stage: stageRef.current.handlers,
+      stage: stage.handlers,
       ecosystem,
       onStatus: (s, err) => {
         if (s === "running") setStatus("running");
-        else if (s === "done") setStatus("idle");
+        else if (s === "done") {
+          setStatus("idle");
+          // Maze stages: at program end, check whether the robot finished on
+          // the target tile. If yes, mark the active task complete + clear
+          // saved blocks so the next level starts fresh. If no, just stop.
+          if (stageType === "maze") {
+            const result = mazeStageRef.current?.getResult();
+            if (result === "win") {
+              const tid = project?.currentTaskId;
+              if (tid) markTaskComplete(projectId, tid);
+            }
+          }
+        }
         else { setStatus("error"); setErrorMsg(err ?? "Something went wrong."); }
       },
     });
-  }, [project, assets, projectId, markTaskComplete]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [project, assets, projectId, markTaskComplete, stageType]);
 
   const onStop = useCallback(() => {
     runRef.current?.stop();
     runRef.current = null;
-    stageRef.current?.reset();
+    activeStageRef()?.reset();
     setStatus("idle");
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stageType]);
 
   /* ── Tap forward → Worker ─────────────────────────────────────────────── */
   const onCharacterTap = useCallback((spriteId: string) => {
@@ -433,8 +467,18 @@ export function AppLabPanel({
             >
               {showPetPicker ? (
                 <PetPicker onPick={pickPet} />
+              ) : stageType === "maze" ? (
+                <MazeStage
+                  ref={mazeStageRef}
+                  config={(stageConfig ?? {
+                    gridSize: { cols: 4, rows: 4 },
+                    startPos: { x: 0, y: 3 },
+                    targetPos: { x: 0, y: 0 },
+                    obstacles: [],
+                  }) as MazeConfig}
+                />
               ) : (
-                <StagePreview ref={stageRef} petUrl={petUrl} onCharacterTap={onCharacterTap} />
+                <StagePreview ref={spriteStageRef} petUrl={petUrl} onCharacterTap={onCharacterTap} />
               )}
             </div>
           </div>
