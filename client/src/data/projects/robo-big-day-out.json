@@ -300,6 +300,58 @@
       }
     },
     {
+      "id": "paint-rocket",
+      "title": "🎨 Paint Robo's Rocket!",
+      "whatYoullLearn": "Sequencing → AI prompts",
+      "conceptIds": ["sequencing", "ai-as-tool"],
+      "instructions": "Robo's spaceship needs decorating before launch! Each block you stack paints another part of the rocket. Press Play and watch your design come together.",
+      "estimatedMinutes": 5,
+      "hints": [
+        "Stack a few Move blocks to 'paint' parts — the rocket fills in as the program runs.",
+        "Coming soon: a 🎨 Paint-part block where you type your own prompt and AI draws it onto the rocket."
+      ],
+      "stageType": "workshop",
+      "stageConfig": {
+        "scene": "workshop",
+        "goalHint": "Decorate the rocket — press Play",
+        "filledSlots": {
+          "nose":   { "emoji": "🔺" },
+          "body":   { "emoji": "🚀" },
+          "fins":   { "emoji": "🪽" },
+          "window": { "emoji": "👀" },
+          "decal":  { "emoji": "⭐" }
+        }
+      },
+      "theory": {
+        "title": "Sequencing meets AI",
+        "body": "When you stack blocks in order, you're writing a **sequence**. Each block tells the computer what to do next.\n\nIn this step the rocket fills in as the program runs — and in the next levels you'll be able to TYPE a prompt (like 'a rocket with tiger stripes') and AI will draw the part for you. Your code + AI = anything you can imagine."
+      }
+    },
+    {
+      "id": "launch",
+      "title": "🚀 Launch through space!",
+      "whatYoullLearn": "Decisions in the cockpit",
+      "conceptIds": ["decisions"],
+      "instructions": "You're in the cockpit! Use ⬆️ Move up and ⬇️ Move down to steer your rocket between asteroid lanes. Get past them all to reach the home planet 🪐.",
+      "estimatedMinutes": 5,
+      "hints": [
+        "⬆️ Move up shifts the rocket to a higher lane; ⬇️ Move down drops it lower.",
+        "Wrap your moves in a 🔁 loop so Robo keeps adjusting all the way to home."
+      ],
+      "stageType": "cockpit",
+      "stageConfig": {
+        "destinationEmoji": "🪐",
+        "destinationLabel": "HOME",
+        "asteroidCount": 5,
+        "speed": 1,
+        "goalHint": "Dodge the asteroids — reach the home planet"
+      },
+      "theory": {
+        "title": "Code in motion",
+        "body": "You just flew a rocket with code. Each ⬆️ / ⬇️ block changed the world in real time — the rocket reacted to YOUR program.\n\nThis is how every video game works: the player presses a button → code runs → the screen changes. You're doing the player's job AND the programmer's job in one go."
+      }
+    },
+    {
       "id": "big-party",
       "title": "🎉 The Big Party!",
       "whatYoullLearn": "Bring it all together",

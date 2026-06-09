@@ -1,0 +1,322 @@
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+import type { StageHandlers } from "../worker";
+import type { MazeStageRef } from "./MazeStage";
+
+/**
+ * Rocket-building workshop scene. The kid is building Robo's spaceship piece
+ * by piece — each block their program runs attaches a part to one of five
+ * named slots (nose / body / fins / window / decal). Slots start as ghosted
+ * outlines and fill in with either an emoji (cheap, instant) or an AI-
+ * generated sticker URL (when a paint-part block runs with an AI prompt).
+ *
+ * For v1 (this commit) the stage is mountable, takes a config + filledSlots
+ * map, and exposes a stub StageRef. Win condition is "all required slots
+ * filled" — kids can run a sequence of fill-slot blocks (added in a later
+ * phase) or the stage can be seeded with pre-filled slots for demo steps.
+ */
+
+export type WorkshopSlotId = "nose" | "body" | "fins" | "window" | "decal";
+
+export type WorkshopSlotFill = {
+  /** Emoji to render in the slot. Cheap path — no API call. */
+  emoji?: string;
+  /** Image URL (e.g. from AI sticker generation). Overrides emoji if set. */
+  imageUrl?: string;
+};
+
+export type WorkshopConfig = {
+  /** Which slots this step expects the kid to fill. Win-condition compares
+   *  against this list — others render as decoration. */
+  requiredSlots?: WorkshopSlotId[];
+  /** Pre-filled slots — useful for demo/wrap steps where the rocket should
+   *  appear partially assembled before the kid even runs anything. */
+  filledSlots?: Partial<Record<WorkshopSlotId, WorkshopSlotFill>>;
+  /** Hint text shown in the bottom-left of the workshop scene. */
+  goalHint?: string;
+  /** Background scene — defaults to a workshop interior gradient. */
+  scene?: "workshop" | "launchpad";
+};
+
+const SCENES = {
+  workshop: {
+    bg: "linear-gradient(180deg, #1e293b 0%, #334155 60%, #475569 100%)",
+    floor:
+      "linear-gradient(180deg, rgba(71,85,105,0.95) 0%, rgba(30,41,59,1) 100%)",
+    accent: "#22d3ee",
+    ambient: ["🔧", "⚙️", "🛠️", "💡"],
+  },
+  launchpad: {
+    bg: "linear-gradient(180deg, #0c4a6e 0%, #075985 50%, #fbbf24 100%)",
+    floor:
+      "linear-gradient(180deg, rgba(15,23,42,0.95) 0%, rgba(2,6,23,1) 100%)",
+    accent: "#fbbf24",
+    ambient: ["🔥", "💨", "✨"],
+  },
+};
+
+/** Layout each slot relative to the rocket silhouette (percent-of-stage). */
+const SLOT_LAYOUT: Record<
+  WorkshopSlotId,
+  { left: string; top: string; size: string; label: string }
+> = {
+  nose:   { left: "50%", top: "16%", size: "18%", label: "Nose cone" },
+  body:   { left: "50%", top: "42%", size: "26%", label: "Body" },
+  window: { left: "50%", top: "38%", size: "10%", label: "Window" },
+  fins:   { left: "50%", top: "66%", size: "40%", label: "Fins" },
+  decal:  { left: "50%", top: "52%", size: "14%", label: "Decal" },
+};
+
+export const WorkshopStage = forwardRef<
+  MazeStageRef,
+  { config: WorkshopConfig; solved?: boolean }
+>(function WorkshopStage({ config, solved = false }, ref) {
+  const required = useMemo(() => config.requiredSlots ?? [], [config.requiredSlots]);
+  const initialFills = useMemo(() => config.filledSlots ?? {}, [config.filledSlots]);
+  const scene = SCENES[config.scene ?? "workshop"];
+
+  // Local in-stage fills. Worker can extend via the `paintPart` handler
+  // (stubbed today — Phase 3 wires actual blocks). Seeded from config so
+  // pre-filled slots show up immediately.
+  const [fills, setFills] = useState<
+    Partial<Record<WorkshopSlotId, WorkshopSlotFill>>
+  >(initialFills);
+  const fillsRef = useRef(fills);
+  useEffect(() => {
+    fillsRef.current = fills;
+  }, [fills]);
+  useEffect(() => {
+    setFills(initialFills);
+  }, [initialFills]);
+
+  const handlers: StageHandlers = {
+    // Stub path-stage handlers so worker dispatch never throws if a stray
+    // movement block sneaks in (kids on this step shouldn't use them, but
+    // the toolbox might leak from earlier steps).
+    move: async () => {},
+    pathClear: async () => true,
+    // Sprite-stage no-ops — same defensive pattern as MazeStage.
+    say: async () => {},
+    showCharacter: async () => {},
+    hideCharacter: async () => {},
+    setBackground: async () => {},
+    showAnswerButtons: async () => false,
+    bumpScore: () => {},
+    resetScore: () => {},
+    celebrate: async () => {},
+  };
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      handlers,
+      reset() {
+        setFills(initialFills);
+      },
+      getResult() {
+        // Win when every required slot has a fill — emoji OR image URL.
+        if (required.length === 0) return "win"; // demo/wrap mode
+        const ok = required.every((s) => {
+          const f = fillsRef.current[s];
+          return !!(f?.emoji || f?.imageUrl);
+        });
+        return ok ? "win" : "lose";
+      },
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [initialFills, required],
+  );
+
+  return (
+    <div
+      className="h-full w-full flex items-center justify-center p-3 overflow-hidden"
+      style={{ background: "var(--ctp-crust)" }}
+    >
+      <div
+        className="relative rounded-3xl overflow-hidden border-4 border-white shadow-2xl"
+        style={{
+          aspectRatio: "4 / 5",
+          maxWidth: "100%",
+          maxHeight: "100%",
+          width: "100%",
+          background: scene.bg,
+          boxShadow: solved
+            ? `0 0 0 4px ${scene.accent}, 0 18px 36px rgba(0,0,0,0.45)`
+            : "0 18px 36px rgba(0,0,0,0.45)",
+        }}
+      >
+        {solved && (
+          <div
+            className="absolute -top-3 -right-3 z-30 px-2.5 py-1 rounded-full text-[11px] font-extrabold flex items-center gap-1 pointer-events-none"
+            style={{
+              background: `linear-gradient(135deg, ${scene.accent}, #0ea5e9)`,
+              color: "white",
+              boxShadow: "0 6px 14px rgba(34,211,238,0.55), 0 0 0 2px white",
+            }}
+          >
+            <span aria-hidden>✓</span>
+            <span>Built</span>
+          </div>
+        )}
+
+        {/* Floor / launchpad strip */}
+        <div
+          className="absolute left-0 right-0 bottom-0"
+          style={{
+            height: "18%",
+            background: scene.floor,
+            boxShadow: "inset 0 2px 0 rgba(0,0,0,0.4)",
+          }}
+        />
+
+        {/* Ambient floating tools */}
+        {scene.ambient.map((g, i) => {
+          const left = 10 + ((i * 23) % 80);
+          const top = 5 + ((i * 17) % 25);
+          return (
+            <span
+              key={i}
+              className="absolute select-none pointer-events-none opacity-60"
+              style={{
+                left: `${left}%`,
+                top: `${top}%`,
+                fontSize: "min(4vh, 22px)",
+                transform: "translate(-50%, -50%)",
+                filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.4))",
+              }}
+              aria-hidden
+            >
+              {g}
+            </span>
+          );
+        })}
+
+        {/* Rocket silhouette + slots */}
+        <RocketSilhouette accent={scene.accent} />
+        {(Object.keys(SLOT_LAYOUT) as WorkshopSlotId[]).map((slotId) => {
+          const slot = SLOT_LAYOUT[slotId];
+          const fill = fills[slotId];
+          const isFilled = !!(fill?.emoji || fill?.imageUrl);
+          return (
+            <div
+              key={slotId}
+              className="absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
+              style={{
+                left: slot.left,
+                top: slot.top,
+                width: slot.size,
+                aspectRatio: "1 / 1",
+              }}
+            >
+              {isFilled ? (
+                fill?.imageUrl ? (
+                  <img
+                    src={fill.imageUrl}
+                    alt={slot.label}
+                    className="w-full h-full object-contain animate-fab-pop"
+                    draggable={false}
+                    style={{
+                      filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.45))",
+                    }}
+                  />
+                ) : (
+                  <span
+                    className="w-full h-full flex items-center justify-center animate-fab-pop"
+                    style={{
+                      fontSize: "min(8vh, 60px)",
+                      lineHeight: 1,
+                      filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.45))",
+                    }}
+                    aria-hidden
+                  >
+                    {fill?.emoji}
+                  </span>
+                )
+              ) : (
+                <div
+                  className="w-full h-full rounded-2xl flex items-center justify-center text-[10px] font-bold uppercase tracking-widest"
+                  style={{
+                    border: `2px dashed ${scene.accent}`,
+                    background: "rgba(34,211,238,0.06)",
+                    color: scene.accent,
+                  }}
+                  aria-label={`Empty ${slot.label} slot`}
+                >
+                  {slot.label}
+                </div>
+              )}
+            </div>
+          );
+        })}
+
+        {/* Goal hint */}
+        {config.goalHint && (
+          <div
+            className="absolute left-3 bottom-3 px-3 py-1.5 rounded-full text-[11px] font-bold backdrop-blur-md"
+            style={{
+              background: "rgba(8,8,18,0.55)",
+              border: "1px solid rgba(255,255,255,0.18)",
+              color: "white",
+            }}
+          >
+            🔧 {config.goalHint}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+});
+
+/** Rocket silhouette — a stylized rocket shape drawn with SVG. Sits behind
+ *  the slot overlays so empty slots feel like "places to put parts on the
+ *  rocket" and filled slots feel like "the part attached to the rocket". */
+function RocketSilhouette({ accent }: { accent: string }) {
+  return (
+    <svg
+      className="absolute inset-0 w-full h-full pointer-events-none"
+      viewBox="0 0 200 250"
+      preserveAspectRatio="xMidYMid meet"
+      aria-hidden
+    >
+      <defs>
+        <linearGradient id="ws-body" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="rgba(255,255,255,0.15)" />
+          <stop offset="100%" stopColor="rgba(255,255,255,0.04)" />
+        </linearGradient>
+      </defs>
+      {/* Body */}
+      <path
+        d="M 100 25 Q 75 60 75 110 L 75 165 Q 75 185 100 185 Q 125 185 125 165 L 125 110 Q 125 60 100 25 Z"
+        fill="url(#ws-body)"
+        stroke={accent}
+        strokeWidth="1.5"
+        strokeDasharray="3 4"
+        opacity="0.7"
+      />
+      {/* Fins L+R */}
+      <path
+        d="M 75 150 L 45 200 L 75 180 Z"
+        fill="url(#ws-body)"
+        stroke={accent}
+        strokeWidth="1"
+        strokeDasharray="3 4"
+        opacity="0.5"
+      />
+      <path
+        d="M 125 150 L 155 200 L 125 180 Z"
+        fill="url(#ws-body)"
+        stroke={accent}
+        strokeWidth="1"
+        strokeDasharray="3 4"
+        opacity="0.5"
+      />
+      {/* Flame plume (tiny) */}
+      <path
+        d="M 92 188 Q 100 210 108 188"
+        fill="none"
+        stroke={accent}
+        strokeWidth="1"
+        opacity="0.4"
+      />
+    </svg>
+  );
+}

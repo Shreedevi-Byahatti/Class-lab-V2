@@ -15,7 +15,9 @@ import { toolboxForProject } from "@/lib/blockly/toolbox";
 import "@/lib/blockly/blocks-movement"; // registers movement_up/down/left/right + JS generators
 import { MazeStage, type MazeStageRef, type MazeConfig } from "@/lib/blockly/stages/MazeStage";
 import { ScavengeStage, type ScavengeConfig } from "@/lib/blockly/stages/ScavengeStage";
-import { type StageType, isPathStage } from "@/lib/blockly/stages/registry";
+import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";
+import { CockpitStage, type CockpitConfig } from "@/lib/blockly/stages/CockpitStage";
+import { type StageType, isPathStage, hasGetResult } from "@/lib/blockly/stages/registry";
 import { refreshAssetPicker } from "@/lib/blockly/blocks";
 import { AppLabRun, type EcosystemHandlers } from "@/lib/blockly/worker";
 import { StagePreview, type StagePreviewRef } from "@/lib/blockly/StagePreview";
@@ -116,7 +118,9 @@ export function AppLabPanel({
   const mazeStageRef = externalMazeStageRef ?? localMazeStageRef;
   const runRef = useRef<AppLabRun | null>(null);
   function activeStageRef(): StagePreviewRef | MazeStageRef | null {
-    return isPathStage(stageType) ? mazeStageRef.current : spriteStageRef.current;
+    // All non-sprite stages route their ref through mazeStageRef (the name
+    // is historical — it's really the path/build/cockpit stage slot).
+    return hasGetResult(stageType) ? mazeStageRef.current : spriteStageRef.current;
   }
 
   const [status, setStatus] = useState<"idle" | "running" | "error">("idle");
@@ -344,7 +348,7 @@ export function AppLabPanel({
           // the target tile. If yes, mark the active task complete + notify
           // the parent so it can show the celebration splash and advance
           // to the next level. If no, just stop.
-          if (isPathStage(stageType)) {
+          if (hasGetResult(stageType)) {
             const result = mazeStageRef.current?.getResult();
             if (result === "win") {
               const tid = project?.currentTaskId;
@@ -616,6 +620,16 @@ export function AppLabPanel({
                     targetPos: { x: 5, y: 1 },
                     obstacles: [],
                   }) as ScavengeConfig}
+                />
+              ) : stageType === "workshop" ? (
+                <WorkshopStage
+                  ref={mazeStageRef}
+                  config={(stageConfig ?? {}) as WorkshopConfig}
+                />
+              ) : stageType === "cockpit" ? (
+                <CockpitStage
+                  ref={mazeStageRef}
+                  config={(stageConfig ?? {}) as CockpitConfig}
                 />
               ) : stageType === "maze" ? (
                 <MazeStage

@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useStore } from "@/store";
 import { MazeStage, type MazeConfig, type MazeStageRef } from "@/lib/blockly/stages/MazeStage";
 import { ScavengeStage, type ScavengeConfig } from "@/lib/blockly/stages/ScavengeStage";
+import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";
+import { CockpitStage, type CockpitConfig } from "@/lib/blockly/stages/CockpitStage";
 import { getConcept } from "@/lib/concepts";
 import type { LessonProject, LessonTask } from "./LessonSidebar";
 import { CrewPanel } from "./CrewPanel";
@@ -347,6 +349,24 @@ export function SproutSidebar({
               <ScavengeStage
                 ref={mazeStageRef}
                 config={currentTask.stageConfig as unknown as ScavengeConfig}
+                solved={isDone}
+              />
+            );
+          }
+          if (activeStageType === "workshop") {
+            return (
+              <WorkshopStage
+                ref={mazeStageRef}
+                config={currentTask.stageConfig as unknown as WorkshopConfig}
+                solved={isDone}
+              />
+            );
+          }
+          if (activeStageType === "cockpit") {
+            return (
+              <CockpitStage
+                ref={mazeStageRef}
+                config={currentTask.stageConfig as unknown as CockpitConfig}
                 solved={isDone}
               />
             );

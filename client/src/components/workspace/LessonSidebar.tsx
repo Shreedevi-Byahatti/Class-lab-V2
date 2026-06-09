@@ -88,7 +88,7 @@ export type LessonTask = {
    *  unset, the lesson-level `stage` is used. Lets a single project mix
    *  stage flavors step-by-step (e.g. Robo uses "scavenge" for path-walking
    *  steps and "workshop"/"cockpit" for build/flight steps). */
-  stageType?: "sprite" | "maze" | "scavenge";
+  stageType?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit";
   /** Rescue-arc projects (Robo's Big Day Out): id of a Crew friend that
    *  this task rescues on completion. The friend gets added to
    *  appLabProjects[projectId].rescuedFriends and the level-complete
@@ -144,7 +144,7 @@ export type LessonProject = {
    *  Home style). "scavenge" = side-scrolling natural scene + robot (Robo's
    *  path-walking steps). New stages register in client/src/lib/blockly/
    *  stages. Tasks can override per-step via `task.stageType`. */
-  stage?: "sprite" | "maze" | "scavenge";
+  stage?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit";
   /** Right-rail layout for this project. "stepList" (default) shows the
    *  full task list with the active task expanded — good for older grades
    *  who can navigate a checklist. "stepFocus" shows ONE step at a time

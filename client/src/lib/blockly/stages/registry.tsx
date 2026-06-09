@@ -20,7 +20,7 @@
 
 import type { StageHandlers } from "../worker";
 
-export type StageType = "sprite" | "maze" | "scavenge";
+export type StageType = "sprite" | "maze" | "scavenge" | "workshop" | "cockpit";
 
 /** What every stage must expose imperatively. `getResult` is optional and
  *  only meaningful for stages with explicit win conditions (maze, scavenge,
@@ -32,7 +32,13 @@ export type StageRef = {
   getResult?(): "win" | "lose" | "running";
 };
 
-export const KNOWN_STAGES: StageType[] = ["sprite", "maze", "scavenge"];
+export const KNOWN_STAGES: StageType[] = [
+  "sprite",
+  "maze",
+  "scavenge",
+  "workshop",
+  "cockpit",
+];
 
 export function isStageType(s: unknown): s is StageType {
   return typeof s === "string" && (KNOWN_STAGES as string[]).includes(s);
@@ -43,4 +49,12 @@ export function isStageType(s: unknown): s is StageType {
  *  call sites that check "is the stage path-shaped?" use this helper. */
 export function isPathStage(s: StageType | undefined): boolean {
   return s === "maze" || s === "scavenge";
+}
+
+/** Stages that report a getResult() so the AppLabRun loop can mark the
+ *  task complete at program end. Includes path stages plus the build/flight
+ *  stages — anything but the legacy "sprite" stage which uses implicit
+ *  run-success completion. */
+export function hasGetResult(s: StageType | undefined): boolean {
+  return s === "maze" || s === "scavenge" || s === "workshop" || s === "cockpit";
 }
