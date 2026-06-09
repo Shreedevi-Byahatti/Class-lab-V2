@@ -61,6 +61,16 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
     const targetEmoji = config.targetEmoji ?? "🏠";
     const wallEmoji = config.wallEmoji ?? "🧱";
 
+    // Glyph sizing — scales with the CELL, not the inherited body font.
+    // The wrapper sets containerType:size, so cqw/cqh are the panel's
+    // measured pixels. A cell is ~1/cols of the frame width, so an emoji
+    // at ~52% of the cell is `min(52/cols cqw, 52/rows cqh)`. The old
+    // `min(80%, 36px)` resolved % against the ~16px body font (≈13px) and
+    // never reached the cap — that's why sprites were tiny.
+    const robotGlyph = `min(${(52 / gridSize.cols).toFixed(2)}cqw, ${(52 / gridSize.rows).toFixed(2)}cqh)`;
+    const targetGlyph = `min(${(60 / gridSize.cols).toFixed(2)}cqw, ${(60 / gridSize.rows).toFixed(2)}cqh)`;
+    const wallGlyph = `min(${(50 / gridSize.cols).toFixed(2)}cqw, ${(50 / gridSize.rows).toFixed(2)}cqh)`;
+
     const [pos, setPos] = useState(startPos);
     const [flash, setFlash] = useState<"none" | "bonk" | "win">("none");
     // Track latest position in a ref so the worker callback (which never
@@ -214,10 +224,6 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                     key={i}
                     className="rounded-2xl flex items-center justify-center relative"
                     style={{
-                      // Cell glyph size — sprites cap at 38px so they
-                      // never overflow even on a tight grid; scale down
-                      // gracefully when cells are smaller.
-                      fontSize: "min(80%, 36px)",
                       background: wall
                         ? "rgba(100,116,139,0.55)"
                         : "rgba(255,255,255,0.78)",
@@ -236,6 +242,8 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                       <span
                         aria-hidden
                         style={{
+                          fontSize: wallGlyph,
+                          lineHeight: 1,
                           filter:
                             "drop-shadow(0 2px 3px rgba(0,0,0,0.25))",
                         }}
@@ -247,7 +255,8 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                       <span
                         aria-hidden
                         style={{
-                          fontSize: "min(110%, 44px)",
+                          fontSize: targetGlyph,
+                          lineHeight: 1,
                           filter:
                             "drop-shadow(0 4px 8px rgba(30,58,138,0.35))",
                         }}
@@ -257,9 +266,10 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                     )}
                     {isRobot && (
                       <div
-                        className="absolute inset-[10%] rounded-2xl bg-white flex items-center justify-center"
+                        className="absolute inset-[8%] rounded-2xl bg-white flex items-center justify-center"
                         style={{
-                          fontSize: "min(90%, 36px)",
+                          fontSize: robotGlyph,
+                          lineHeight: 1,
                           boxShadow:
                             flash === "bonk"
                               ? "0 0 0 4px #F87171, 0 6px 14px rgba(220,38,38,0.5)"

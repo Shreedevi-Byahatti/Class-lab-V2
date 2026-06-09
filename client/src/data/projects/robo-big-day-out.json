@@ -149,26 +149,24 @@
       "title": "Park Patrol — find Beep 🐶",
       "whatYoullLearn": "Sometimes you type a LOT",
       "conceptIds": ["sequencing"],
-      "instructions": "Beep is FAR across the park. Stack a bunch of ➡️ Move right blocks to find him.",
+      "instructions": "Beep is at the top of the park! Count the squares up, then stack that many ⬆️ Move up blocks.",
       "estimatedMinutes": 5,
       "hints": [
-        "Count the squares between Robo and Beep first.",
-        "Yes — that's a lot of blocks. Stack them one at a time.",
-        "Feeling tired of typing? Beep has a present for you when you find him. 😉"
+        "Count the squares between Robo and Beep — there are FIVE.",
+        "Stack FIVE ⬆️ Move up blocks, one under the other.",
+        "Tired of stacking the same block? Beep has a present for you. 😉"
       ],
-      "stageType": "scavenge",
+      "stageType": "maze",
       "stageConfig": {
-        "scene": "meadow",
-        "gridSize": { "cols": 6, "rows": 3 },
-        "startPos": { "x": 0, "y": 1 },
-        "targetPos": { "x": 5, "y": 1 },
+        "gridSize": { "cols": 3, "rows": 6 },
+        "startPos": { "x": 1, "y": 5 },
+        "targetPos": { "x": 1, "y": 0 },
         "obstacles": [],
-        "targetEmoji": "🐶",
-        "goalHint": "Run across the park to Beep"
+        "targetEmoji": "🐶"
       },
       "theory": {
         "title": "When the same thing repeats…",
-        "body": "Five ➡️ Move right blocks in a row. Your fingers got tired, right?\n\nWhenever a coder sees the **same thing repeating**, they reach for a tool that does the repeating *for* them. It's coming next level — and you're going to love it."
+        "body": "Five ⬆️ Move up blocks in a row. Your fingers got tired, right?\n\nWhenever a coder sees the **same thing repeating**, they reach for a tool that does the repeating *for* them. It's coming next level — and you're going to love it."
       }
     },
     {
@@ -178,22 +176,20 @@
       "conceptIds": ["loops"],
       "introducesConcept": "loops",
       "rescuesFriend": "beep",
-      "instructions": "Beep gave you a 🔁 Loops tool! Drag `repeat 5 times` and drop ONE ➡️ Move right inside.",
+      "instructions": "Beep gave you a 🔁 Loops tool! Drag `repeat 5 times` and drop ONE ⬆️ Move up inside.",
       "estimatedMinutes": 6,
       "hints": [
         "Look at the left palette — a NEW 🔁 Loops category appeared!",
-        "The `repeat 5 times` block has a slot — drop ONE ➡️ Move right in there.",
+        "The `repeat 5 times` block has a slot — drop ONE ⬆️ Move up in there.",
         "ONE block inside the loop = the loop does it FIVE times. Magic."
       ],
-      "stageType": "scavenge",
+      "stageType": "maze",
       "stageConfig": {
-        "scene": "meadow",
-        "gridSize": { "cols": 6, "rows": 3 },
-        "startPos": { "x": 0, "y": 1 },
-        "targetPos": { "x": 5, "y": 1 },
+        "gridSize": { "cols": 3, "rows": 6 },
+        "startPos": { "x": 1, "y": 5 },
+        "targetPos": { "x": 1, "y": 0 },
         "obstacles": [],
-        "targetEmoji": "🎁",
-        "goalHint": "BOING to Beep with the spring"
+        "targetEmoji": "🎁"
       },
       "theory": {
         "title": "Loops — the magic time-saver",
