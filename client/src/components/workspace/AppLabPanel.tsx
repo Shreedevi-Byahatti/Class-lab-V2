@@ -377,105 +377,10 @@ export function AppLabPanel({
       className="h-full w-full flex flex-col applab-merged-toolbox"
       style={{ background: "var(--ctp-base)" }}
     >
-      {/* Top toolbar — Run / Stop + status. WOW polish: gradient backdrop
-       *  echoing ClassLab's mauve→pink→peach identity so AppLab feels like
-       *  it belongs to the same family as the rest of the platform, not a
-       *  bolt-on tool. */}
-      <div
-        className="px-3 py-2 flex items-center gap-2 shrink-0 relative"
-        style={{
-          borderBottom: "1px solid var(--ctp-surface0)",
-          background:
-            "linear-gradient(135deg, rgba(203,166,247,0.10) 0%, rgba(245,194,231,0.08) 50%, rgba(250,179,135,0.06) 100%), var(--ctp-mantle)",
-          boxShadow: "inset 0 -1px 0 rgba(203,166,247,0.20)",
-        }}
-      >
-        <button
-          onClick={status === "running" ? onStop : onRun}
-          disabled={showPetPicker}
-          className="inline-flex items-center gap-2 px-5 py-2 rounded-full font-extrabold transition-all press-bounce disabled:opacity-40 disabled:cursor-not-allowed"
-          style={{
-            fontSize: 16,
-            background: status === "running"
-              ? "linear-gradient(135deg, #FF3344, #E03060)"
-              : "linear-gradient(135deg, #00C853, #2EBC4F)",
-            color: "white",
-            border: "3px solid white",
-            boxShadow: status === "running"
-              ? "0 6px 18px rgba(255,51,68,0.5), inset 0 -3px 0 rgba(0,0,0,0.18)"
-              : "0 6px 18px rgba(0,200,83,0.5), inset 0 -3px 0 rgba(0,0,0,0.18)",
-            letterSpacing: 0.3,
-          }}
-        >
-          {status === "running" ? <>⏹ Stop</> : <>▶ Play</>}
-        </button>
-        {/* Reset — clears the kid's blocks back to the seed + resets the
-         *  stage. Styled as a glass pill so it reads as "secondary" next to
-         *  the bright Play button. Disabled mid-run (Stop handles that). */}
-        <button
-          onClick={onReset}
-          disabled={showPetPicker || status === "running"}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-bold text-[14px] press-bounce transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-          style={{
-            background: "rgba(255,255,255,0.08)",
-            color: "white",
-            border: "2px solid rgba(255,255,255,0.22)",
-            backdropFilter: "blur(4px)",
-            WebkitBackdropFilter: "blur(4px)",
-          }}
-          title="Clear your blocks and start over"
-        >
-          <span aria-hidden>↺</span>
-          <span>Reset</span>
-        </button>
-        <button
-          onClick={() => {
-            if (!handle) {
-              setShareFlash("Set a handle in Settings to share");
-              setTimeout(() => setShareFlash(null), 2400);
-              return;
-            }
-            const url = `${window.location.origin}/u/${encodeURIComponent(handle)}/a/${encodeURIComponent(projectId)}`;
-            void navigator.clipboard.writeText(url).then(
-              () => {
-                setShareFlash(`🔗 Copied! ${url}`);
-                setTimeout(() => setShareFlash(null), 4000);
-              },
-              () => {
-                setShareFlash("Copy failed — long-press to copy manually");
-                setTimeout(() => setShareFlash(null), 2400);
-              },
-            );
-          }}
-          disabled={showPetPicker}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[12px] font-extrabold transition-all press-bounce disabled:opacity-40 disabled:cursor-not-allowed"
-          style={{
-            background: "linear-gradient(135deg, #cba6f7 0%, #f5c2e7 100%)",
-            color: "var(--ctp-crust)",
-            border: "2px solid white",
-            boxShadow: "0 3px 10px rgba(203,166,247,0.45), inset 0 -2px 0 rgba(0,0,0,0.12)",
-          }}
-          title="Copy a share link so friends can play your game"
-        >
-          🔗 Share
-        </button>
-        <span className="text-[11px] truncate" style={{ color: "var(--ctp-overlay1)" }}>
-          {shareFlash
-            ? shareFlash
-            : showPetPicker
-            ? "Pick a pet on the right to get started →"
-            : status === "running"
-            ? "Game running…"
-            : status === "error"
-            ? errorMsg ?? "Error"
-            : "Drag blocks · click Run to play"}
-        </span>
-      </div>
-
       {/* Body: Blockly editor (left) + draggable divider + Stage (right).
-       *  Explicit `minHeight: 0` + `flex: 1` defends against nested-flex
-       *  collapse-to-zero. The kid can drag the purple divider to resize the
-       *  ratio between editor and stage.
+       *  The top toolbar strip is gone — Play / Reset / Share now float
+       *  inside the dark code canvas at top-left (mockup-style), so
+       *  vertical space goes to the actual workspace.
        *
        *  CRITICAL: `overflow: hidden` on BOTH columns. Without it, the
        *  Blockly SVG renders its vertical scrollbar at the *visible* right
@@ -484,11 +389,109 @@ export function AppLabPanel({
        *  a thick grey vertical bar into the stage area. Clipping each
        *  column to its own box hides any overflow before it ever paints. */}
       <div className="flex min-h-0" style={{ flex: 1, minHeight: 0 }}>
+        {/* The Blockly column. Buttons sit over it as absolutely-positioned
+         *  overlays; the canvas itself fills the entire box via `inset: 0`
+         *  on the inner container so Blockly measures the full available
+         *  area on mount. */}
         <div
-          ref={containerRef}
-          className="min-w-0"
+          className="relative min-w-0"
           style={{ flex: 1, minHeight: 0, overflow: "hidden", background: "var(--ctp-base)" }}
-        />
+        >
+          <div
+            ref={containerRef}
+            className="absolute inset-0"
+            style={{ background: "var(--ctp-base)" }}
+          />
+
+          {/* Floating action cluster — Play / Reset / Share. The wrapper is
+           *  pointer-events: none so the kid can still drag blocks anywhere
+           *  it overlaps; each button opts back in with pointer-events-auto. */}
+          <div className="absolute top-3 left-3 z-20 flex items-center gap-3 pointer-events-none">
+            <button
+              onClick={status === "running" ? onStop : onRun}
+              disabled={showPetPicker}
+              className="pointer-events-auto inline-flex items-center gap-2 px-5 py-2 rounded-full font-extrabold transition-all press-bounce disabled:opacity-40 disabled:cursor-not-allowed"
+              style={{
+                fontSize: 16,
+                background: status === "running"
+                  ? "linear-gradient(135deg, #FF3344, #E03060)"
+                  : "linear-gradient(135deg, #00C853, #2EBC4F)",
+                color: "white",
+                border: "3px solid white",
+                boxShadow: status === "running"
+                  ? "0 6px 18px rgba(255,51,68,0.5), inset 0 -3px 0 rgba(0,0,0,0.18)"
+                  : "0 6px 18px rgba(0,200,83,0.5), inset 0 -3px 0 rgba(0,0,0,0.18)",
+                letterSpacing: 0.3,
+              }}
+            >
+              {status === "running" ? <>⏹ Stop</> : <>▶ Play</>}
+            </button>
+            <button
+              onClick={onReset}
+              disabled={showPetPicker || status === "running"}
+              className="pointer-events-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-bold text-[14px] press-bounce transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+              style={{
+                background: "rgba(255,255,255,0.10)",
+                color: "white",
+                border: "2px solid rgba(255,255,255,0.22)",
+                backdropFilter: "blur(4px)",
+                WebkitBackdropFilter: "blur(4px)",
+              }}
+              title="Clear your blocks and start over"
+            >
+              <span aria-hidden>↺</span>
+              <span>Reset</span>
+            </button>
+            <button
+              onClick={() => {
+                if (!handle) {
+                  setShareFlash("Set a handle in Settings to share");
+                  setTimeout(() => setShareFlash(null), 2400);
+                  return;
+                }
+                const url = `${window.location.origin}/u/${encodeURIComponent(handle)}/a/${encodeURIComponent(projectId)}`;
+                void navigator.clipboard.writeText(url).then(
+                  () => {
+                    setShareFlash(`🔗 Copied! ${url}`);
+                    setTimeout(() => setShareFlash(null), 4000);
+                  },
+                  () => {
+                    setShareFlash("Copy failed — long-press to copy manually");
+                    setTimeout(() => setShareFlash(null), 2400);
+                  },
+                );
+              }}
+              disabled={showPetPicker}
+              className="pointer-events-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[12px] font-extrabold transition-all press-bounce disabled:opacity-40 disabled:cursor-not-allowed"
+              style={{
+                background: "linear-gradient(135deg, #cba6f7 0%, #f5c2e7 100%)",
+                color: "var(--ctp-crust)",
+                border: "2px solid white",
+                boxShadow: "0 3px 10px rgba(203,166,247,0.45), inset 0 -2px 0 rgba(0,0,0,0.12)",
+              }}
+              title="Copy a share link so friends can play your game"
+            >
+              🔗 Share
+            </button>
+          </div>
+
+          {/* Flash toast — share-link feedback OR error message. Top-right of
+           *  the canvas, slides in, auto-dismisses (state-driven elsewhere). */}
+          {(shareFlash || (status === "error" && errorMsg)) && (
+            <div
+              className="absolute top-3 right-3 z-20 px-3.5 py-1.5 rounded-full text-[12px] font-bold max-w-[60%] truncate pointer-events-none animate-fade-in"
+              style={{
+                background: status === "error"
+                  ? "linear-gradient(135deg, #E71D36, #FF6680)"
+                  : "linear-gradient(135deg, var(--ctp-mauve), var(--snap-pink))",
+                color: "white",
+                boxShadow: "0 8px 18px rgba(0,0,0,0.4)",
+              }}
+            >
+              {shareFlash ?? errorMsg}
+            </div>
+          )}
+        </div>
         <ResizeHandle
           direction="vertical"
           value={stageWidth}
