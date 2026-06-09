@@ -8,6 +8,8 @@ import { FilesPanel } from "@/components/workspace/FilesPanel";
 import { EditorTabs, EditorTab, PSEUDO_TAB } from "@/components/workspace/EditorTabs";
 import { ConsolePanel, ConsoleEntry } from "@/components/workspace/ConsolePanel";
 import { LessonSidebar, LessonProject, LessonTask } from "@/components/workspace/LessonSidebar";
+import { SproutSidebar } from "@/components/workspace/SproutSidebar";
+import type { MazeStageRef } from "@/lib/blockly/stages/MazeStage";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
 import { QuizModal } from "@/components/workspace/QuizModal";
 import { ChatPanel } from "@/components/workspace/ChatPanel";
@@ -41,6 +43,7 @@ export function ProjectWorkspacePage() {
   const ensureProject = useStore((s) => s.ensureProject);
   const setCurrentTask = useStore((s) => s.setCurrentTask);
   const markTaskComplete = useStore((s) => s.markTaskComplete);
+  const unmarkTaskComplete = useStore((s) => s.unmarkTaskComplete);
   const startTimer = useStore((s) => s.startTimer);
   const stopTimer = useStore((s) => s.stopTimer);
   const setCode = useStore((s) => s.setCode);
@@ -58,6 +61,10 @@ export function ProjectWorkspacePage() {
   // Lets the left sidebar's AppLabSidebarToolbox switch flyout categories
   // by calling workspace.getToolbox().selectItemByPosition(idx).
   const appLabWorkspaceRef = useRef<Blockly.WorkspaceSvg | null>(null);
+  // For Sprout-tier projects (sidebarMode "stepFocus") the MazeStage is
+  // mounted inside SproutSidebar — this ref is shared with AppLabPanel so
+  // AppLabRun can still read the stage's handlers at run time.
+  const mazeStageRef = useRef<MazeStageRef | null>(null);
   // Which code files are currently open as tabs. Closed by default — student
   // opens a file by clicking it in the left Files panel (or via the lesson
   // sidebar's "Open …" CTA).
@@ -654,6 +661,10 @@ export function ProjectWorkspacePage() {
                     lesson.tasks.find((t) => t.id === project?.currentTaskId)?.stageConfig
                   }
                   onWin={handleMazeWin}
+                  embeddedStage={lesson.sidebarMode === "stepFocus"}
+                  externalMazeStageRef={
+                    lesson.sidebarMode === "stepFocus" ? mazeStageRef : undefined
+                  }
                 />
               ) : null
             }
@@ -719,24 +730,41 @@ export function ProjectWorkspacePage() {
           </div>
         </div>
       </div>
-      <LessonSidebar
-        project={lesson}
-        open={rightOpen}
-        onToggle={toggleSidebar}
-        onSelectTask={selectTask}
-        onCtaAction={handleTaskCta}
-        onTheoryOpen={useLegacyPopups ? undefined : (task) => {
-          if (!task.theory) return;
-          setLabConcepts({
-            kind: "theory",
-            theory: task.theory,
-            conceptIds: task.conceptIds,
-            projectId,
-            taskId: task.id,
-          });
-          setActiveTabId(PSEUDO_TAB.concepts);
-        }}
-      />
+      {lesson.sidebarMode === "stepFocus" ? (
+        // Sprout-tier: one step at a time + embedded stage + prev/next arrows.
+        // Robot Home et al.
+        <SproutSidebar
+          lesson={lesson}
+          mazeStageRef={mazeStageRef}
+          onSelectTask={selectTask}
+          onMarkDone={(taskId) => {
+            const t = lesson.tasks.find((x) => x.id === taskId);
+            stopTimer(projectId, taskId);
+            markTaskComplete(projectId, taskId);
+            if (t?.conceptIds) unlockConcepts(t.conceptIds, projectId, taskId);
+          }}
+          onUnmark={(taskId) => unmarkTaskComplete(projectId, taskId)}
+        />
+      ) : (
+        <LessonSidebar
+          project={lesson}
+          open={rightOpen}
+          onToggle={toggleSidebar}
+          onSelectTask={selectTask}
+          onCtaAction={handleTaskCta}
+          onTheoryOpen={useLegacyPopups ? undefined : (task) => {
+            if (!task.theory) return;
+            setLabConcepts({
+              kind: "theory",
+              theory: task.theory,
+              conceptIds: task.conceptIds,
+              projectId,
+              taskId: task.id,
+            });
+            setActiveTabId(PSEUDO_TAB.concepts);
+          }}
+        />
+      )}
 
       {fabOpen === "image"  && <GenerateImageModal projectId={projectId} onClose={() => setFabOpen(null)} />}
       {fabOpen === "video"  && <GenerateVideoModal projectId={projectId} onClose={() => setFabOpen(null)} />}

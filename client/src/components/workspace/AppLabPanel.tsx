@@ -70,6 +70,8 @@ export function AppLabPanel({
   stageConfig,
   onWin,
   workspaceRefOut,
+  embeddedStage = false,
+  externalMazeStageRef,
 }: {
   projectId: string;
   /** Which Stage component to mount. Defaults to "sprite" (the Magic Pet
@@ -86,6 +88,15 @@ export function AppLabPanel({
    *  AppLabSidebarToolbox so toolbox-category clicks in the left sidebar
    *  can call selectItemByPosition on this workspace. */
   workspaceRefOut?: React.MutableRefObject<Blockly.WorkspaceSvg | null>;
+  /** Sprout-tier projects (sidebarMode "stepFocus") move the stage out of
+   *  this panel and into SproutSidebar. When `embeddedStage` is true, this
+   *  component skips rendering the stage column entirely — the Blockly
+   *  editor expands to fill the freed space. */
+  embeddedStage?: boolean;
+  /** When `embeddedStage` is true, MazeStage is mounted by the parent
+   *  (SproutSidebar). This ref is shared with the parent so AppLabRun can
+   *  still read the stage's handlers + getResult at run time. */
+  externalMazeStageRef?: React.MutableRefObject<MazeStageRef | null>;
 }) {
   const project = useStore((s) => s.projects[projectId]);
   const assets = useStore((s) => s.assets);
@@ -97,9 +108,11 @@ export function AppLabPanel({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const workspaceRef = useRef<Blockly.WorkspaceSvg | null>(null);
   // We carry refs for BOTH stage shapes; only one is mounted at a time per
-  // stageType. The active ref is read via `activeStageRef()` below.
+  // stageType. For maze stages, the parent may own the ref (when SproutSidebar
+  // mounts MazeStage out-of-tree) — fall back to a local ref otherwise.
   const spriteStageRef = useRef<StagePreviewRef | null>(null);
-  const mazeStageRef = useRef<MazeStageRef | null>(null);
+  const localMazeStageRef = useRef<MazeStageRef | null>(null);
+  const mazeStageRef = externalMazeStageRef ?? localMazeStageRef;
   const runRef = useRef<AppLabRun | null>(null);
   function activeStageRef(): StagePreviewRef | MazeStageRef | null {
     return stageType === "maze" ? mazeStageRef.current : spriteStageRef.current;
@@ -519,7 +532,10 @@ export function AppLabPanel({
             </div>
           )}
         </div>
-        <ResizeHandle
+        {/* When embedded mode is on, the stage lives in SproutSidebar — skip
+         *  the resize handle + stage column here entirely so the Blockly
+         *  editor stretches to fill the freed space. */}
+        {!embeddedStage && <><ResizeHandle
           direction="vertical"
           value={stageWidth}
           onResize={setStageWidth}
@@ -605,7 +621,7 @@ export function AppLabPanel({
               )}
             </div>
           </div>
-        </div>
+        </div></>}
       </div>
 
       {/* Hover hint over Blockly's bin. Position is captured from the

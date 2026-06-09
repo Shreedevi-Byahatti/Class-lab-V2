@@ -117,6 +117,13 @@ export type LessonProject = {
    *  pet + answer buttons (Magic Pet style). "maze" = grid + robot (Robot
    *  Home style). New stages register in client/src/lib/blockly/stages. */
   stage?: "sprite" | "maze";
+  /** Right-rail layout for this project. "stepList" (default) shows the
+   *  full task list with the active task expanded — good for older grades
+   *  who can navigate a checklist. "stepFocus" shows ONE step at a time
+   *  with prev/next arrows and the stage embedded in the same column —
+   *  good for K-2 projects (Robot Home). Drives whether
+   *  ProjectWorkspacePage mounts LessonSidebar or SproutSidebar. */
+  sidebarMode?: "stepList" | "stepFocus";
 };
 
 export function LessonSidebar({

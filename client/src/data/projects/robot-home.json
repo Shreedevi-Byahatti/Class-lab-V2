@@ -5,6 +5,7 @@
   "ageBand": "1-2",
   "estimatedMinutes": 25,
   "stage": "maze",
+  "sidebarMode": "stepFocus",
   "thumbnail": "/pets/dragon.png",
   "outputs": {
     "primary": "robot-home.app",
