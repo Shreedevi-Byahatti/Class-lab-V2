@@ -344,10 +344,10 @@ function TaskDetail({
         </div>
       )}
       {(task.cta || task.theory) && (
-        <TaskActions task={task} onCtaAction={onCtaAction} projectId={projectId} onTheoryOpen={onTheoryOpen} />
+        <TaskActions task={task} k2={k2} onCtaAction={onCtaAction} projectId={projectId} onTheoryOpen={onTheoryOpen} />
       )}
       {task.hints && task.hints.length > 0 && (
-        <Hints hints={task.hints} />
+        <Hints hints={task.hints} k2={k2} />
       )}
       {k2 && !isDone && (
         <button
@@ -415,11 +415,15 @@ function ReadAloudButton({ text }: { text: string }) {
  */
 function TaskActions({
   task,
+  k2,
   onCtaAction,
   projectId,
   onTheoryOpen,
 }: {
   task: LessonTask;
+  /** K-2 mode drops redundant chrome: "Learn the concept" (Concy narrates
+   *  the theory anyway) + the applab CTA (the kid is already in BlockLab). */
+  k2: boolean;
   onCtaAction?: (action: LessonTaskCta["action"], task: LessonTask) => void;
   projectId: string;
   onTheoryOpen?: (task: LessonTask) => void;
@@ -435,10 +439,15 @@ function TaskActions({
     onCtaAction?.(task.cta.action, task);
   }
 
+  // K-2 gates: skip the theory pill entirely (auto-narration covers it),
+  // and skip the primary CTA when its action is "applab" (Sprout-tier
+  // students land on BlockLab automatically — the button does nothing).
+  const showTheoryPill = !k2 && !!task.theory;
+  const showCta = !!task.cta && !(k2 && task.cta.action === "applab");
+
   return (
     <div className="mt-2 space-y-2">
-      {/* Theory first — students should read the idea before acting on it. */}
-      {task.theory && (
+      {showTheoryPill && (
         <button
           onClick={() => {
             if (onTheoryOpen) onTheoryOpen(task);
@@ -457,7 +466,7 @@ function TaskActions({
           <span>Learn the concept</span>
         </button>
       )}
-      {task.cta && (
+      {showCta && (
         <button
           onClick={fireCta}
           className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-full text-[13px] font-extrabold press-bounce transition-transform"
@@ -468,7 +477,7 @@ function TaskActions({
           }}
         >
           <span>✨</span>
-          <span>{task.cta.label}</span>
+          <span>{task.cta!.label}</span>
           <span>→</span>
         </button>
       )}
@@ -705,9 +714,33 @@ function TaskTimer({
   return <span>{estimatedMin}:00</span>;
 }
 
-function Hints({ hints }: { hints: string[] }) {
+function Hints({ hints, k2 }: { hints: string[]; k2: boolean }) {
   const [revealed, setRevealed] = useState(0);
   const [open, setOpen] = useState(false);
+
+  // K-2: always show the first hint as a soft inline tip. Older grades keep
+  // the gated "reveal one at a time" affordance so they have to think first.
+  if (k2) {
+    if (hints.length === 0) return null;
+    return (
+      <div
+        className="mt-2 rounded-xl px-3 py-2 flex items-start gap-2"
+        style={{
+          background: "rgba(137,180,250,0.10)",
+          border: "1px solid rgba(137,180,250,0.25)",
+        }}
+      >
+        <span aria-hidden className="text-base leading-none mt-0.5">💡</span>
+        <div className="flex-1 min-w-0">
+          <div className="text-[10px] uppercase tracking-wide font-extrabold mb-0.5" style={{ color: "var(--ctp-blue)" }}>
+            Tip
+          </div>
+          <p className="text-[12px] leading-snug" style={{ color: "var(--ctp-subtext1)" }}>{hints[0]}</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="text-[11px]">
       <button

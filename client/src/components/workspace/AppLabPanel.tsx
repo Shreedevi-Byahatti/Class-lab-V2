@@ -112,6 +112,10 @@ export function AppLabPanel({
   // SVG's bounding rect on mouseenter so the bubble follows wherever
   // Blockly anchored it (bottom-right by default).
   const [trashHover, setTrashHover] = useState<{ x: number; y: number } | null>(null);
+  // Pixel width of Blockly's toolbox category rail + always-open flyout.
+  // We measure this after Blockly mounts so the floating Play/Reset/Share
+  // cluster can be offset onto the dark workspace area, not over the palette.
+  const [workspaceLeftEdge, setWorkspaceLeftEdge] = useState<number>(340);
   // Width of the stage column in pixels; the kid can drag the divider between
   // the Blockly editor and the stage to grow either side. We default to the
   // same "~46% of viewport, capped at 520px" rule the old layout used so the
@@ -237,6 +241,24 @@ export function AppLabPanel({
     };
     const onTrashLeave = () => setTrashHover(null);
     const trashTimer = window.setTimeout(() => {
+      // Measure how wide the toolbox category rail + always-open flyout
+      // are — that's the offset the floating Play/Reset/Share cluster needs
+      // to clear so it sits on the dark workspace, not on the palette.
+      // Falls back to 340 (the default we initialized with) if either
+      // measurement isn't available yet.
+      try {
+        const tb = ws.getToolbox();
+        const fl = ws.getFlyout();
+        // Blockly's typings on getWidth vary across minor versions; cast to
+        // an indexable shape so we can probe without typescript whining.
+        const tbWidth = Number((tb as { getWidth?: () => number } | null)?.getWidth?.() ?? 0);
+        const flWidth = Number((fl as { getWidth?: () => number } | null)?.getWidth?.() ?? 0);
+        const total = tbWidth + flWidth;
+        if (total > 40) setWorkspaceLeftEdge(total);
+      } catch (e) {
+        console.warn("[applab] couldn't measure toolbox width:", e);
+      }
+
       const root = containerRef.current;
       if (!root) return;
       // Blockly v12 renders the trashcan as an SVG group with class
@@ -403,10 +425,15 @@ export function AppLabPanel({
             style={{ background: "var(--ctp-base)" }}
           />
 
-          {/* Floating action cluster — Play / Reset / Share. The wrapper is
+          {/* Floating action cluster — Play / Reset / Share. Offset to clear
+           *  Blockly's toolbox + flyout so the buttons land on the dark
+           *  workspace area, not over the palette. The wrapper is
            *  pointer-events: none so the kid can still drag blocks anywhere
            *  it overlaps; each button opts back in with pointer-events-auto. */}
-          <div className="absolute top-3 left-3 z-20 flex items-center gap-3 pointer-events-none">
+          <div
+            className="absolute top-3 z-20 flex items-center gap-3 pointer-events-none"
+            style={{ left: workspaceLeftEdge + 12 }}
+          >
             <button
               onClick={status === "running" ? onStop : onRun}
               disabled={showPetPicker}
