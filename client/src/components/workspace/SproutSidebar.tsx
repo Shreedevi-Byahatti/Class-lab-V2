@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useStore } from "@/store";
 import { MazeStage, type MazeConfig, type MazeStageRef } from "@/lib/blockly/stages/MazeStage";
 import { ScavengeStage, type ScavengeConfig } from "@/lib/blockly/stages/ScavengeStage";
@@ -56,9 +56,23 @@ export function SproutSidebar({
   // jump-to-step navigation. Collapsed by default so the active step gets
   // all the focus.
   const [timelineOpen, setTimelineOpen] = useState(false);
+  // Tip card — hidden by default. Kids skim the instruction and play; the
+  // tip is for when they get stuck. Toggle lives next to 🔊 Read Aloud
+  // as a matched-pair icon button so the layout never jumps.
+  const [tipOpen, setTipOpen] = useState(false);
+  // Crew strip — collapsed by default to give the stage more vertical
+  // room. Renders as a one-line pill ("🌟 0/4 friends ⌃"); tap expands
+  // the full silhouette grid inline.
+  const [crewOpen, setCrewOpen] = useState(false);
 
   const currentIdx = lesson.tasks.findIndex((t) => t.id === currentTaskId);
   const currentTask = currentIdx >= 0 ? lesson.tasks[currentIdx] : lesson.tasks[0];
+  // Auto-close the tip card whenever the kid switches steps. Each step's
+  // tip is a separate concept — leaving the previous one open would
+  // either show stale content or eat space the new step needs.
+  useEffect(() => {
+    setTipOpen(false);
+  }, [currentTask?.id]);
   const isDone = currentTask ? completed.has(currentTask.id) : false;
   const prevTask = currentIdx > 0 ? lesson.tasks[currentIdx - 1] : null;
   const nextTask = currentIdx >= 0 && currentIdx < lesson.tasks.length - 1
@@ -282,19 +296,22 @@ export function SproutSidebar({
         </div>
       )}
 
-      {/* ── Current step: badge + title + description + tip ─────────── */}
+      {/* ── Current step: badge + title + description + tip ──────────
+       *  Tightened from py-4 → py-3 and the title→pill margin from mb-1.5
+       *  → mb-1 to claw vertical space back for the stage below. Tip is
+       *  hidden by default behind a 💡 toggle paired with Read Aloud. */}
       {currentTask && (
         <div
-          className="px-5 py-4 shrink-0"
+          className="px-5 py-3 shrink-0"
           style={{
             background:
               "linear-gradient(180deg, rgba(203,166,247,0.10) 0%, rgba(203,166,247,0.04) 100%)",
             borderBottom: "1px solid var(--ctp-crust)",
           }}
         >
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center justify-between mb-2 gap-2">
             <span
-              className="text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-md transition-colors"
+              className="text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-md transition-colors shrink-0"
               style={
                 isDone
                   ? {
@@ -311,14 +328,38 @@ export function SproutSidebar({
             >
               {isDone ? `✓ Step ${currentIdx + 1} done` : `Step ${currentIdx + 1} of ${lesson.tasks.length}`}
             </span>
-            {currentTask.instructions && (
-              <ReadAloudButton
-                text={`${currentTask.title}. ${currentTask.instructions}`}
-              />
-            )}
+            <div className="flex items-center gap-1.5 shrink-0">
+              {/* Tip toggle — paired with Read Aloud as matching pills, so
+               *  the header row height is constant whether or not a tip
+               *  exists. Disabled-styled (but still rendered) when no
+               *  hint to keep the layout stable across steps. */}
+              {currentTask.hints && currentTask.hints[0] && (
+                <button
+                  type="button"
+                  onClick={() => setTipOpen((v) => !v)}
+                  aria-pressed={tipOpen}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold press-bounce transition-colors shrink-0"
+                  style={{
+                    background: tipOpen ? "var(--snap-yellow)" : "var(--ctp-surface0)",
+                    color: tipOpen ? "#11111b" : "var(--ctp-text)",
+                    border: `1px solid ${tipOpen ? "var(--snap-yellow)" : "var(--ctp-surface1)"}`,
+                  }}
+                  title={tipOpen ? "Hide tip" : "Show tip"}
+                  aria-label={tipOpen ? "Hide tip" : "Show tip"}
+                >
+                  <span aria-hidden>💡</span>
+                  <span>{tipOpen ? "Hide" : "Tip"}</span>
+                </button>
+              )}
+              {currentTask.instructions && (
+                <ReadAloudButton
+                  text={`${currentTask.title}. ${currentTask.instructions}`}
+                />
+              )}
+            </div>
           </div>
           <h3
-            className="text-[18px] font-extrabold leading-snug mb-1.5"
+            className="text-[18px] font-extrabold leading-snug mb-1"
             style={{ color: "var(--ctp-text)" }}
           >
             {currentTask.title}
@@ -360,15 +401,24 @@ export function SproutSidebar({
           })()}
           {currentTask.instructions && (
             <p
-              className="text-[13px] leading-relaxed"
-              style={{ color: "var(--ctp-subtext1)" }}
+              className="text-[13px] leading-snug overflow-hidden"
+              style={{
+                color: "var(--ctp-subtext1)",
+                display: "-webkit-box",
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: "vertical",
+              }}
+              title={currentTask.instructions}
             >
               {currentTask.instructions}
             </p>
           )}
-          {currentTask.hints && currentTask.hints[0] && (
+          {/* Tip card — hidden by default, revealed via the 💡 toggle in
+           *  the header. Animated in so the transition reads as a drawer,
+           *  not a layout pop. */}
+          {tipOpen && currentTask.hints && currentTask.hints[0] && (
             <div
-              className="mt-3 rounded-xl px-3 py-2 flex items-start gap-2"
+              className="mt-2 rounded-xl px-3 py-2 flex items-start gap-2 animate-slide-up"
               style={{
                 background: "rgba(137,180,250,0.10)",
                 border: "1px solid rgba(137,180,250,0.25)",
@@ -393,10 +443,65 @@ export function SproutSidebar({
 
       {/* ── Crew strip (rescue-arc projects only) ─────────────────────
        *  Persistent collectibles — silhouettes that fill in as the kid
-       *  rescues each friend. Shown only when the lesson declares a
-       *  `crew` (Robo's Big Day Out today; future rescue projects too). */}
+       *  rescues each friend. Collapsed by default behind a single-line
+       *  pill so the stage gets the vertical real estate. Tap the pill
+       *  to expand the full grid inline. */}
       {lesson.crew && lesson.crew.length > 0 && (
-        <CrewPanel crew={lesson.crew} rescued={rescued} />
+        <div
+          className="shrink-0"
+          style={{
+            background: "var(--ctp-mantle)",
+            borderBottom: "1px solid var(--ctp-crust)",
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setCrewOpen((v) => !v)}
+            aria-expanded={crewOpen}
+            className="w-full px-4 py-2 flex items-center justify-between gap-2 transition-colors"
+            style={{ borderTop: "1px solid var(--ctp-crust)" }}
+            onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(203,166,247,0.06)"; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
+            title={crewOpen ? "Hide Robo's Crew" : "Show Robo's Crew"}
+          >
+            <span className="flex items-center gap-2 min-w-0">
+              <span
+                className="text-[10px] font-extrabold uppercase tracking-widest"
+                style={{ color: "var(--ctp-subtext0)" }}
+              >
+                🌟 Robo's Crew
+              </span>
+              <span
+                className="text-[10px] font-bold tabular-nums"
+                style={{ color: rescued.size > 0 ? "var(--ctp-green)" : "var(--ctp-overlay1)" }}
+              >
+                {rescued.size}/{lesson.crew.length}
+              </span>
+            </span>
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              style={{
+                color: "var(--ctp-overlay1)",
+                transform: crewOpen ? "rotate(180deg)" : "rotate(0deg)",
+                transition: "transform 180ms ease",
+              }}
+            >
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          {crewOpen && (
+            <div className="animate-slide-up">
+              <CrewPanel crew={lesson.crew} rescued={rescued} />
+            </div>
+          )}
+        </div>
       )}
 
       {/* ── Embedded stage ──────────────────────────────────────────── */}

@@ -70,7 +70,7 @@
       "whatYoullLearn": "Drag your very first block",
       "conceptIds": ["events"],
       "introducesConcept": "events",
-      "instructions": "Robo just woke up! Drag ONE ⬆️ Move up block under the green flag, then tap Play.",
+      "instructions": "Drag ONE ⬆️ Move up block under the green flag. Tap Play.",
       "estimatedMinutes": 3,
       "hints": [
         "From the 🏃 Move category, drag the ⬆️ Move up block under the green flag.",
@@ -97,7 +97,7 @@
       "whatYoullLearn": "Two blocks, in order",
       "conceptIds": ["sequencing"],
       "introducesConcept": "sequencing",
-      "instructions": "Robo's leaving the house — but he needs to walk to the porch. Stack THREE ⬆️ Move up blocks under the green flag.",
+      "instructions": "Walk Robo to the door. Stack THREE ⬆️ Move up blocks under the green flag.",
       "estimatedMinutes": 3,
       "hints": [
         "Three moves up means three ⬆️ Move up blocks, stacked.",
@@ -125,7 +125,7 @@
       "whatYoullLearn": "Combining UP + RIGHT",
       "conceptIds": ["sequencing"],
       "rescuesFriend": "whiskers",
-      "instructions": "Whiskers is stuck up in the tree! Mix ⬆️ Move up AND ➡️ Move right to climb up to her branch.",
+      "instructions": "Whiskers is stuck in the tree! Mix ⬆️ Move up + ➡️ Move right to climb up to her.",
       "estimatedMinutes": 4,
       "hints": [
         "Trace the path with your finger first.",
@@ -154,7 +154,7 @@
       "title": "Park Patrol — find Beep 🐶",
       "whatYoullLearn": "Sometimes you type a LOT",
       "conceptIds": ["sequencing"],
-      "instructions": "Beep wandered FAR across the park. You'll need a bunch of ➡️ Move right blocks to find him. Count the squares and stack that many!",
+      "instructions": "Beep is FAR across the park. Stack a bunch of ➡️ Move right blocks to find him.",
       "estimatedMinutes": 5,
       "hints": [
         "Count the squares between Robo and Beep first.",
@@ -183,7 +183,7 @@
       "conceptIds": ["loops"],
       "introducesConcept": "loops",
       "rescuesFriend": "beep",
-      "instructions": "Beep gives you his BOUNCY SPRING — and a brand new 🔁 Loops tool! Open 🔁 Loops, drag the 'repeat 5 times' block, then drop ONE ➡️ Move right INSIDE it. Press Play. WHOA.",
+      "instructions": "Beep gave you a 🔁 Loops tool! Drag `repeat 5 times` and drop ONE ➡️ Move right inside.",
       "estimatedMinutes": 6,
       "hints": [
         "Look at the left palette — a NEW 🔁 Loops category appeared!",
@@ -210,7 +210,7 @@
       "title": "Sparky's Cave 🐉",
       "whatYoullLearn": "Loops + turns together",
       "conceptIds": ["loops"],
-      "instructions": "Sparky's cave has rocks in the way. Use your new 🔁 Loops for the straight parts, and stack UP / RIGHT blocks for the turns. Mix and match!",
+      "instructions": "Rocks in the way! Use 🔁 Loops for straight runs, stack ⬆️/➡️ for the turns.",
       "estimatedMinutes": 5,
       "hints": [
         "Plan the path with your finger first — straight bits, then turns, then straight bits.",
@@ -243,7 +243,7 @@
       "conceptIds": ["decisions"],
       "introducesConcept": "decisions",
       "rescuesFriend": "sparky",
-      "instructions": "Sparky gives you her FLASHLIGHT — and the 🚦 Decisions tool! Now Robo can SEE what's ahead and choose. Use `if path clear → move`. The new 🚦 category appeared in the palette!",
+      "instructions": "Sparky gave you 🚦 Decisions! Try `if path clear → move`. Robo can SEE the path now.",
       "estimatedMinutes": 7,
       "hints": [
         "Open the new 🚦 Decisions category on the left.",
@@ -275,7 +275,7 @@
       "whatYoullLearn": "Decisions in action",
       "conceptIds": ["decisions"],
       "rescuesFriend": "glimmer",
-      "instructions": "Glimmer is way out in the meadow. The path twists in different ways. Use your new 🚦 Decisions + 🔁 Loops together — Robo can FIND the path himself!",
+      "instructions": "Twisty path! Mix 🚦 Decisions + 🔁 Loops — let Robo find his own way to Glimmer.",
       "estimatedMinutes": 6,
       "hints": [
         "Try wrapping an IF inside a loop: `repeat 10 → if path clear right then move right`.",
@@ -308,7 +308,7 @@
       "whatYoullLearn": "AI prompting — type, watch AI draw",
       "conceptIds": ["sequencing", "ai-as-tool"],
       "introducesConcept": "ai-as-tool",
-      "instructions": "Robo's spaceship needs decorating before launch! Open the 🎨 Workshop palette, drag THREE 'paint the …' blocks, type whatever you want (a tiger! a rainbow! a giant pizza!), then press Play. AI draws each part live.",
+      "instructions": "Open 🎨 Workshop. Drag 3 paint blocks. Type anything (a tiger! a pizza!) — AI draws it.",
       "estimatedMinutes": 6,
       "hints": [
         "Open 🎨 Workshop on the left. Drag the 'paint the nose like …' block under the green flag.",
@@ -331,7 +331,7 @@
       "title": "🚀 Launch through space!",
       "whatYoullLearn": "Loops in the cockpit",
       "conceptIds": ["loops"],
-      "instructions": "You're in the cockpit! Stack 4 or more ⬆️ Move up / ⬇️ Move down blocks to dodge asteroids. Once you've moved enough, Robo's rocket BLASTS OFF for the home planet 🪐.",
+      "instructions": "Cockpit time! Stack 4+ ⬆️/⬇️ blocks to dodge asteroids. Then Robo BLASTS OFF for home 🪐.",
       "estimatedMinutes": 5,
       "hints": [
         "Use a 🔁 repeat block: `repeat 4 times` with ⬆️ Move up + ⬇️ Move down inside.",
@@ -357,7 +357,7 @@
       "title": "🎉 The Big Party!",
       "whatYoullLearn": "Bring it all together",
       "conceptIds": ["sequencing", "loops", "decisions"],
-      "instructions": "All friends rescued — now bring them home for the party! Biggest map yet. Use everything: sequencing, loops, decisions, planning.",
+      "instructions": "Final map! Use everything — sequencing, loops, decisions — to bring everyone home.",
       "estimatedMinutes": 7,
       "stageType": "scavenge",
       "stageConfig": {
@@ -385,7 +385,7 @@
       "title": "You did it! 🌟",
       "whatYoullLearn": "Your game is saved forever",
       "conceptIds": ["shipping-mindset"],
-      "instructions": "Robo is home, the party is on, and all 4 friends made it because of YOU. Tap 'Done' to add this game to your Portfolio.",
+      "instructions": "Robo is home, the party is on. Tap 'Done' to save this game to your Portfolio.",
       "estimatedMinutes": 2,
       "cta": {
         "action": "next",
