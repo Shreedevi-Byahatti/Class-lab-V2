@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useStore } from "@/store";
-import type { LessonProject, LessonTask, LessonTaskTheory, LessonTaskQuiz } from "./LessonSidebar";
-import { categoryMeta, getConcept } from "@/lib/concepts";
+import type { LessonTaskTheory, LessonTaskQuiz } from "./LessonSidebar";
+import { categoryMeta, getConcept, masteryTier, unlockedConcept } from "@/lib/concepts";
+import { ConceptDetail } from "@/components/concepts/ConceptDetail";
 
 /**
  * In-tab replacement for TheoryPopup / QuizModal. Renders inside the top
@@ -22,8 +23,6 @@ export function LabConceptsPanel({
   position,
   onPlayVideo,
   onClose,
-  lesson,
-  onJumpToTask,
 }: {
   content: LabConceptsContent;
   /** When provided, replaces the Close button with [<] / [>] arrows that
@@ -38,154 +37,20 @@ export function LabConceptsPanel({
   /** Clears the LabConcepts content back to the empty state. Currently
    *  only wired into the video player's close button. */
   onClose?: () => void;
-  /** Optional — when provided, renders a left rail listing every concept
-   *  in the lesson with jump-to backlinks. Bottom of the reading column
-   *  also shows "Used in steps X" chips that route through onJumpToTask. */
-  lesson?: LessonProject;
-  /** Called when a kid clicks a concept rail item or a "used in step" chip.
-   *  Parent switches the active task and loads that task's theory in here. */
-  onJumpToTask?: (taskId: string) => void;
 }) {
   if (!content) {
     return <EmptyState />;
   }
-  const body =
-    content.kind === "theory" ? (
-      <TheoryBody
-        {...content}
-        onPrev={onPrev}
-        onNext={onNext}
-        position={position}
-        onPlayVideo={onPlayVideo}
-        lesson={lesson}
-        onJumpToTask={onJumpToTask}
-      />
-    ) : content.kind === "quiz" ? (
-      <QuizBody {...content} onPrev={onPrev} onNext={onNext} position={position} />
-    ) : content.kind === "video" ? (
-      <VideoBody {...content} onPrev={onPrev} onNext={onNext} position={position} onClose={onClose} />
-    ) : null;
-  // Two-column layout: concept index rail (240px) on the left + reading
-  // column on the right. Rail only renders when the lesson is passed —
-  // older callers that don't pass it still get the original single-column
-  // layout, so Magic Pet etc are unaffected.
-  if (lesson && content.kind === "theory") {
-    return (
-      <div className="flex-1 min-h-0 flex" style={{ background: "var(--ctp-base)" }}>
-        <ConceptRail
-          lesson={lesson}
-          activeConceptId={(content.conceptIds ?? [])[0]}
-          onJumpToTask={onJumpToTask}
-        />
-        <div className="flex-1 min-h-0 overflow-y-auto">{body}</div>
-      </div>
-    );
+  if (content.kind === "theory") {
+    return <TheoryBody {...content} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} />;
   }
-  return body;
-}
-
-/* ─────────────────────────────────────────────────────────────────
- *  Concept rail — left index for all concepts in the lesson.
- *  Clicking a concept jumps to the FIRST task that introduces it.
- * ───────────────────────────────────────────────────────────────── */
-function ConceptRail({
-  lesson,
-  activeConceptId,
-  onJumpToTask,
-}: {
-  lesson: LessonProject;
-  activeConceptId?: string;
-  onJumpToTask?: (taskId: string) => void;
-}) {
-  // Unique concepts in lesson order, derived from introducesConcept on each
-  // task (the canonical "this is where the kid first meets this idea"
-  // field). Tasks that only REINFORCE a concept don't double-list it.
-  const conceptOrder: string[] = [];
-  const introducerByConcept = new Map<string, LessonTask>();
-  for (const t of lesson.tasks) {
-    const cid = t.introducesConcept;
-    if (cid && !introducerByConcept.has(cid)) {
-      conceptOrder.push(cid);
-      introducerByConcept.set(cid, t);
-    }
+  if (content.kind === "quiz") {
+    return <QuizBody {...content} onPrev={onPrev} onNext={onNext} position={position} />;
   }
-  if (conceptOrder.length === 0) return null;
-  return (
-    <aside
-      className="w-[240px] shrink-0 overflow-y-auto"
-      style={{
-        background: "var(--ctp-mantle)",
-        borderRight: "1px solid var(--ctp-crust)",
-      }}
-    >
-      <div className="px-4 pt-4 pb-2">
-        <div
-          className="text-[10px] font-extrabold uppercase tracking-widest"
-          style={{ color: "var(--ctp-subtext0)" }}
-        >
-          📚 Concepts in this project
-        </div>
-      </div>
-      <div className="px-2 pb-3">
-        {conceptOrder.map((cid) => {
-          const c = getConcept(cid);
-          if (!c) return null;
-          const meta = categoryMeta(c.category);
-          const isActive = activeConceptId === cid;
-          const introducer = introducerByConcept.get(cid)!;
-          // Steps that reference this concept (introducer + any reinforcers)
-          const usedIn = lesson.tasks
-            .map((t, i) => ({ t, i }))
-            .filter(({ t }) => t.introducesConcept === cid || (t.conceptIds ?? []).includes(cid))
-            .map(({ i }) => i + 1);
-          return (
-            <button
-              key={cid}
-              type="button"
-              onClick={() => onJumpToTask?.(introducer.id)}
-              className="w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-xl mb-1 transition-colors"
-              style={{
-                background: isActive ? "rgba(203,166,247,0.12)" : "transparent",
-                border: `1px solid ${isActive ? "rgba(203,166,247,0.45)" : "transparent"}`,
-              }}
-              onMouseEnter={(e) => {
-                if (!isActive) e.currentTarget.style.background = "var(--ctp-surface0)";
-              }}
-              onMouseLeave={(e) => {
-                if (!isActive) e.currentTarget.style.background = "transparent";
-              }}
-              title={`${c.summary} — opens Step ${lesson.tasks.indexOf(introducer) + 1}`}
-            >
-              <span
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-base shrink-0"
-                style={{ background: `linear-gradient(135deg, ${meta.tint}, var(--ctp-surface1))` }}
-                aria-hidden
-              >
-                {c.icon}
-              </span>
-              <span className="flex-1 min-w-0">
-                <span
-                  className="block text-[12.5px] font-bold leading-tight truncate"
-                  style={{ color: "var(--ctp-text)" }}
-                >
-                  {c.title.split(" — ")[0]}
-                </span>
-                <span
-                  className="block text-[10px] uppercase tracking-wider font-bold"
-                  style={{ color: "var(--ctp-overlay1)" }}
-                >
-                  {usedIn.length} step{usedIn.length === 1 ? "" : "s"}
-                </span>
-              </span>
-              {isActive && (
-                <span className="text-[12px]" style={{ color: "var(--ctp-mauve)" }}>●</span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-    </aside>
-  );
+  if (content.kind === "video") {
+    return <VideoBody {...content} onPrev={onPrev} onNext={onNext} position={position} onClose={onClose} />;
+  }
+  return null;
 }
 
 /**
@@ -404,8 +269,6 @@ function TheoryBody({
   onNext,
   position,
   onPlayVideo,
-  lesson,
-  onJumpToTask,
 }: {
   theory: LessonTaskTheory;
   conceptIds?: string[];
@@ -417,33 +280,19 @@ function TheoryBody({
   /** Lets the parent swap the LabConcepts content over to a video player
    *  when the theory has an attached videoUrl. */
   onPlayVideo?: (url: string, title: string) => void;
-  /** When provided, enables "Used in steps X" chip backlinks at the bottom
-   *  of the reading column. Each chip routes through onJumpToTask. */
-  lesson?: LessonProject;
-  onJumpToTask?: (taskId: string) => void;
 }) {
   const unlockConcepts = useStore((s) => s.unlockConcepts);
+  const profile = useStore((s) => s.profile);
+  const [openConceptId, setOpenConceptId] = useState<string | null>(null);
 
-  // Auto-unlock on open (same as the old popup). MUST be in useEffect —
-  // unlockConcepts triggers a store update (XP grant, profile mutation)
-  // that causes subscribers like ProfileWidget to re-render, and React
-  // throws a "setState during render" warning when that happens inside
-  // a render-phase initializer. useEffect runs after commit, which is
-  // the legal time to fire side-effects.
+  // Auto-unlock on open. MUST be in useEffect — unlockConcepts triggers a
+  // store update (XP grant, profile mutation) that causes subscribers like
+  // ProfileWidget to re-render; firing it inside a render-phase initializer
+  // throws React's "setState during render" warning. useEffect runs after
+  // commit, the legal time for side-effects.
   useEffect(() => {
     if (conceptIds?.length) unlockConcepts(conceptIds, projectId, taskId);
   }, [conceptIds, projectId, taskId, unlockConcepts]);
-
-  // Primary concept = the first id in conceptIds. Used to compute the
-  // "used in steps" backlinks below (which steps reference THIS theory's
-  // concept) — the small concept-card block above the body was redundant
-  // with the rail, so we dropped it. Backlinks live at the bottom instead.
-  const primaryConceptId = conceptIds?.[0];
-  const stepLinks = (lesson && primaryConceptId)
-    ? lesson.tasks
-        .map((t, i) => ({ t, i }))
-        .filter(({ t }) => t.introducesConcept === primaryConceptId || (t.conceptIds ?? []).includes(primaryConceptId))
-    : [];
 
   return (
     <div className="flex-1 min-h-0 overflow-y-auto" style={{ background: "var(--ctp-base)" }}>
@@ -451,57 +300,21 @@ function TheoryBody({
       <div className="h-1" style={{ background: "linear-gradient(90deg, var(--ctp-mauve), var(--snap-pink), var(--snap-yellow))" }} />
 
       <div className="max-w-[760px] mx-auto px-6 py-6">
-        <div className="flex items-start justify-between gap-3 mb-2">
+        <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] font-extrabold mb-1" style={{ color: "var(--snap-pink)" }}>
               <span>📚</span><span>Quick theory</span>
             </div>
-            <h2 className="hero-text text-[28px] leading-tight">{theory.title}</h2>
+            <h2 className="hero-text text-2xl leading-tight">{theory.title}</h2>
           </div>
           <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
         </div>
-
-        {/* "What is it?" callout — first paragraph of the body promoted into
-         *  a visually distinct box so the kid/parent skimming sees the
-         *  punchline. The rest of the body renders below in normal type. */}
-        {(() => {
-          const paras = theory.body.split(/\n\n+/).filter(Boolean);
-          const head = paras[0];
-          const rest = paras.slice(1);
-          return (
-            <>
-              {head && (
-                <div
-                  className="mt-4 mb-5 p-5 rounded-2xl"
-                  style={{
-                    background: "rgba(203,166,247,0.10)",
-                    borderLeft: "4px solid var(--ctp-mauve)",
-                  }}
-                >
-                  <div
-                    className="text-[10px] font-extrabold uppercase tracking-widest mb-1"
-                    style={{ color: "var(--ctp-mauve)" }}
-                  >
-                    💡 What is it?
-                  </div>
-                  <p
-                    className="text-[15px] leading-relaxed"
-                    style={{ color: "var(--ctp-text)" }}
-                  >
-                    {renderInline(head)}
-                  </p>
-                </div>
-              )}
-              {rest.length > 0 && <Markdown body={rest.join("\n\n")} />}
-            </>
-          );
-        })()}
 
         {theory.videoUrl && onPlayVideo && (
           <button
             type="button"
             onClick={() => onPlayVideo(theory.videoUrl!, theory.title)}
-            className="mt-4 inline-flex items-center gap-2 px-3 py-2 rounded-full text-[13px] font-extrabold press-bounce"
+            className="mb-4 inline-flex items-center gap-2 px-3 py-2 rounded-full text-[13px] font-extrabold press-bounce"
             style={{
               background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
               color: "#11111b",
@@ -513,54 +326,11 @@ function TheoryBody({
           </button>
         )}
 
-        {/* Step backlinks — only when the panel was mounted with a lesson.
-         *  Each chip jumps the active task back to one that uses this
-         *  concept, so the kid can pop between theory and practice in
-         *  one tap. */}
-        {stepLinks.length > 0 && onJumpToTask && (
-          <div className="mt-7 pt-5 border-t" style={{ borderColor: "var(--ctp-surface0)" }}>
-            <div className="text-[11px] uppercase tracking-wider font-extrabold mb-3" style={{ color: "var(--ctp-mauve)" }}>
-              🎯 Used in {stepLinks.length} step{stepLinks.length === 1 ? "" : "s"}
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {stepLinks.map(({ t, i }) => {
-                const isCurrent = t.id === taskId;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => onJumpToTask(t.id)}
-                    className="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-[12px] font-bold transition-colors"
-                    style={{
-                      background: isCurrent ? "rgba(203,166,247,0.16)" : "var(--ctp-mantle)",
-                      color: "var(--ctp-text)",
-                      border: `1px solid ${isCurrent ? "rgba(203,166,247,0.55)" : "var(--ctp-surface0)"}`,
-                    }}
-                    onMouseEnter={(e) => {
-                      if (!isCurrent) e.currentTarget.style.background = "var(--ctp-surface0)";
-                    }}
-                    onMouseLeave={(e) => {
-                      if (!isCurrent) e.currentTarget.style.background = "var(--ctp-mantle)";
-                    }}
-                    title={isCurrent ? "You're on this step now" : `Jump to Step ${i + 1}`}
-                  >
-                    <span
-                      className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-extrabold"
-                      style={{
-                        background: isCurrent ? "var(--ctp-mauve)" : "var(--ctp-surface1)",
-                        color: isCurrent ? "var(--ctp-crust)" : "var(--ctp-subtext0)",
-                      }}
-                    >
-                      {i + 1}
-                    </span>
-                    <span className="truncate max-w-[180px]">{t.title}</span>
-                    {!isCurrent && <span className="text-[11px] opacity-60">→</span>}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+        {conceptIds && conceptIds.length > 0 && (
+          <RelatedConcepts ids={conceptIds} onPick={setOpenConceptId} />
         )}
+
+        <Markdown body={theory.body} />
 
         {theory.references && theory.references.length > 0 && (
           <div className="mt-6 pt-4 border-t" style={{ borderColor: "var(--ctp-surface0)" }}>
@@ -580,6 +350,74 @@ function TheoryBody({
             </ul>
           </div>
         )}
+      </div>
+
+      {/* Concept detail drawer — floats over when a kid taps an unlocked
+       *  concept card above. Same component the Concepts page uses. */}
+      {openConceptId && (() => {
+        const c = getConcept(openConceptId);
+        if (!c) return null;
+        return (
+          <ConceptDetail
+            concept={c}
+            tier={masteryTier(profile, c.id)}
+            meta={categoryMeta(c.category)}
+            unlock={unlockedConcept(profile, c.id)}
+            onClose={() => setOpenConceptId(null)}
+          />
+        );
+      })()}
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────
+ *  "Concept cards you just unlocked" — the celebratory row of cards
+ *  shown above the theory body. Tapping one opens its full detail.
+ * ───────────────────────────────────────────────────────────────── */
+function RelatedConcepts({ ids, onPick }: { ids: string[]; onPick: (id: string) => void }) {
+  const resolved = ids
+    .map(getConcept)
+    .filter((c): c is NonNullable<ReturnType<typeof getConcept>> => !!c);
+  if (resolved.length === 0) return null;
+  return (
+    <div className="mb-5 pb-4 border-b" style={{ borderColor: "var(--ctp-surface0)" }}>
+      <div className="text-[11px] uppercase tracking-wider font-extrabold mb-2" style={{ color: "var(--snap-pink)" }}>
+        ✨ Concept cards you just unlocked
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        {resolved.map((c) => {
+          const meta = categoryMeta(c.category);
+          return (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => onPick(c.id)}
+              className="w-full text-left flex items-center gap-3 rounded-lg px-3 py-2 transition-colors"
+              style={{ background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
+              onMouseEnter={(e) => { e.currentTarget.style.borderColor = meta.tint; }}
+              onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--ctp-surface0)"; }}
+            >
+              <span className="w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0"
+                    style={{ background: `linear-gradient(135deg, ${meta.tint}, var(--ctp-surface1))` }}
+                    aria-hidden>
+                {c.icon}
+              </span>
+              <span className="flex-1 min-w-0">
+                <span className="block text-[9px] uppercase tracking-[0.18em] font-extrabold" style={{ color: meta.tint }}>
+                  {meta.label} · {c.level}
+                </span>
+                <span className="block text-[13px] font-bold leading-tight" style={{ color: "var(--ctp-text)" }}>
+                  {c.title}
+                </span>
+                <span className="block text-[11px] leading-snug truncate" style={{ color: "var(--ctp-subtext0)" }}>
+                  {c.summary}
+                </span>
+              </span>
+              <span className="text-[14px] shrink-0" style={{ color: "var(--ctp-overlay1)" }}>→</span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { StageHandlers } from "../worker";
+import { playPaintSfx } from "@/lib/sfx";
 
 /**
  * Grid-based maze stage. Renders an NxM tile board with a robot, optional
@@ -29,6 +30,12 @@ export type MazeConfig = {
   targetPos: { x: number; y: number };
   /** Wall tiles the robot cannot step on. */
   obstacles?: { x: number; y: number }[];
+  /** Collectible parts scattered on the grid. The robot must pass OVER
+   *  every one (and reach the target) to win. This is the spaceship-parts
+   *  mechanic: each level the kid plans a path that picks up the scattered
+   *  rocket pieces before reaching home/the launchpad. Empty/undefined =
+   *  no collectibles (early teaching levels). */
+  collectibles?: { x: number; y: number; emoji?: string }[];
   /** Robot sprite emoji or image URL. Defaults to 🤖. */
   robotEmoji?: string;
   /** Target sprite emoji. Defaults to 🏠. */
@@ -57,27 +64,35 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
   function MazeStage({ config, solved = false }, ref) {
     const { gridSize, startPos, targetPos } = config;
     const obstacles = useMemo(() => config.obstacles ?? [], [config.obstacles]);
+    const collectibles = useMemo(() => config.collectibles ?? [], [config.collectibles]);
     const robotEmoji = config.robotEmoji ?? "🤖";
     const targetEmoji = config.targetEmoji ?? "🏠";
     const wallEmoji = config.wallEmoji ?? "🧱";
 
-    // Glyph sizing — scales with the CELL, not the inherited body font.
-    // The wrapper sets containerType:size, so cqw/cqh are the panel's
-    // measured pixels. A cell is ~1/cols of the frame width, so an emoji
-    // at ~52% of the cell is `min(52/cols cqw, 52/rows cqh)`. The old
-    // `min(80%, 36px)` resolved % against the ~16px body font (≈13px) and
-    // never reached the cap — that's why sprites were tiny.
-    const robotGlyph = `min(${(52 / gridSize.cols).toFixed(2)}cqw, ${(52 / gridSize.rows).toFixed(2)}cqh)`;
-    const targetGlyph = `min(${(60 / gridSize.cols).toFixed(2)}cqw, ${(60 / gridSize.rows).toFixed(2)}cqh)`;
-    const wallGlyph = `min(${(50 / gridSize.cols).toFixed(2)}cqw, ${(50 / gridSize.rows).toFixed(2)}cqh)`;
+    // FIXED-SIZE STAGE: the white frame is always the same square box
+    // regardless of grid dimensions. Only the cell density inside changes
+    // — a 4x4 shows big cells, a 6x5 shows smaller cells, but the box (and
+    // therefore the whole sidebar's stage height) never moves. `--cell` is
+    // the square cell edge: the largest that fits BOTH the columns and rows
+    // inside the frame. 92 (not 100) leaves room for gaps + padding slack.
+    const cell = `min(${(92 / gridSize.cols).toFixed(2)}cqw, ${(92 / gridSize.rows).toFixed(2)}cqh)`;
+    // Glyphs are a fraction of the cell — clean and proportional at any
+    // density. Target/part slightly bigger than the robot so goals pop.
+    const robotGlyph = `calc(${cell} * 0.6)`;
+    const targetGlyph = `calc(${cell} * 0.68)`;
+    const wallGlyph = `calc(${cell} * 0.58)`;
 
     const [pos, setPos] = useState(startPos);
     const [flash, setFlash] = useState<"none" | "bonk" | "win">("none");
+    // Which collectible cells have been picked up this run, as "x,y" keys.
+    const [collected, setCollected] = useState<Set<string>>(new Set());
     // Track latest position in a ref so the worker callback (which never
     // re-binds after the first run) reads fresh state without re-renders.
     const posRef = useRef(startPos);
     const targetRef = useRef(targetPos);
     const obstaclesRef = useRef(obstacles);
+    const collectiblesRef = useRef(collectibles);
+    const collectedRef = useRef<Set<string>>(new Set());
     const gridRef = useRef(gridSize);
     const atTargetRef = useRef(false);
 
@@ -85,11 +100,14 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
       posRef.current = startPos;
       targetRef.current = targetPos;
       obstaclesRef.current = obstacles;
+      collectiblesRef.current = collectibles;
       gridRef.current = gridSize;
       atTargetRef.current = false;
+      collectedRef.current = new Set();
+      setCollected(new Set());
       setPos(startPos);
       setFlash("none");
-    }, [startPos, targetPos, obstacles, gridSize]);
+    }, [startPos, targetPos, obstacles, collectibles, gridSize]);
 
     function isInBounds(x: number, y: number): boolean {
       return x >= 0 && y >= 0 && x < gridRef.current.cols && y < gridRef.current.rows;
@@ -124,6 +142,16 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         }
         posRef.current = { x: nx, y: ny };
         setPos({ x: nx, y: ny });
+        // Collect a part if the robot stepped onto a collectible cell.
+        const key = `${nx},${ny}`;
+        const isPart = collectiblesRef.current.some((c) => c.x === nx && c.y === ny);
+        if (isPart && !collectedRef.current.has(key)) {
+          const next = new Set(collectedRef.current);
+          next.add(key);
+          collectedRef.current = next;
+          setCollected(next);
+          playPaintSfx();
+        }
         if (nx === targetRef.current.x && ny === targetRef.current.y) {
           atTargetRef.current = true;
         }
@@ -146,20 +174,30 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
       reset() {
         posRef.current = startPos;
         atTargetRef.current = false;
+        collectedRef.current = new Set();
+        setCollected(new Set());
         setPos(startPos);
         setFlash("none");
       },
       getResult() {
-        return atTargetRef.current ? "win" : "lose";
+        // Win requires reaching the target AND collecting every part on
+        // the grid. Levels with no collectibles only need the target.
+        const total = collectiblesRef.current.length;
+        const gotAll = collectedRef.current.size >= total;
+        return atTargetRef.current && gotAll ? "win" : "lose";
       },
     }), [startPos]); // handlers captures refs, safe to omit
 
-    // Trigger the win flash when atTarget flips true mid-run.
+    // Trigger the win flash only when the robot reaches the target AND all
+    // parts are collected — landing home with parts still on the grid is
+    // not a win (the kid needs to replan a path that grabs them).
     useEffect(() => {
-      if (pos.x === targetPos.x && pos.y === targetPos.y) {
+      const onTarget = pos.x === targetPos.x && pos.y === targetPos.y;
+      const gotAll = collected.size >= collectibles.length;
+      if (onTarget && gotAll) {
         setFlash("win");
       }
-    }, [pos, targetPos]);
+    }, [pos, targetPos, collected, collectibles.length]);
 
     return (
       <div
@@ -174,17 +212,19 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
           containerType: "size",
         }}
       >
-        {/* The maze frame — sized to the LARGEST rectangle of the requested
-         *  aspect ratio that fits in the parent. min(100cqw, ...cqh) is the
-         *  pure-CSS "object-fit: contain" for a div. */}
+        {/* The maze frame — ALWAYS a fixed square that fills the panel.
+         *  aspect-ratio is locked to 1/1 (not the grid's), so the white box
+         *  is identical on every step. containerType:size makes it the
+         *  reference for the cells' `--cell` sizing below. */}
         <div
-          className="relative rounded-[28px] p-3 sm:p-4"
+          className="relative rounded-[28px] p-3 sm:p-4 flex items-center justify-center"
           style={{
             background: "#BFDBFE",
             border: "6px solid white",
-            aspectRatio: `${gridSize.cols} / ${gridSize.rows}`,
-            width: `min(100cqw, calc(100cqh * ${gridSize.cols} / ${gridSize.rows}))`,
+            aspectRatio: "1 / 1",
+            width: "min(100cqw, 100cqh)",
             height: "auto",
+            containerType: "size",
             boxShadow: solved
               ? "0 0 0 4px rgba(34,197,94,0.55), 0 20px 40px rgba(30,58,138,0.25), 0 8px 16px rgba(30,58,138,0.18)"
               : "0 20px 40px rgba(30,58,138,0.25), 0 8px 16px rgba(30,58,138,0.18)",
@@ -204,11 +244,48 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
               <span>Solved</span>
             </div>
           )}
+          {/* Parts tracker — floats above the grid's top-left when the
+           *  level has collectibles. Shows each part as a chip that lights
+           *  up when picked up, so the kid sees "2 of 3 parts" at a glance
+           *  and knows they still have one to grab. */}
+          {collectibles.length > 0 && (
+            <div
+              className="absolute -top-3 left-3 z-30 flex items-center gap-1.5 px-2.5 py-1 rounded-full pointer-events-none"
+              style={{
+                background: "white",
+                boxShadow: "0 6px 14px rgba(30,58,138,0.25), 0 0 0 2px #BFDBFE",
+              }}
+            >
+              <span className="text-[10px] font-extrabold uppercase tracking-wide" style={{ color: "#1E3A8A" }}>
+                Parts
+              </span>
+              {collectibles.map((c, ci) => {
+                const got = collected.has(`${c.x},${c.y}`);
+                return (
+                  <span
+                    key={ci}
+                    className="text-[13px] leading-none transition-all"
+                    style={{
+                      filter: got ? "none" : "grayscale(1) opacity(0.4)",
+                      transform: got ? "scale(1.1)" : "scale(0.9)",
+                    }}
+                    aria-hidden
+                  >
+                    {c.emoji ?? "⭐"}
+                  </span>
+                );
+              })}
+            </div>
+          )}
           <div
-            className="grid gap-1.5 w-full h-full"
+            className="grid gap-1.5"
             style={{
-              gridTemplateColumns: `repeat(${gridSize.cols}, 1fr)`,
-              gridTemplateRows: `repeat(${gridSize.rows}, 1fr)`,
+              // Fixed square cells, centered in the fixed square frame. A
+              // sparse grid (4x4) → big cells; a dense one (6x5) → smaller
+              // cells; the frame itself never resizes.
+              gridTemplateColumns: `repeat(${gridSize.cols}, ${cell})`,
+              gridTemplateRows: `repeat(${gridSize.rows}, ${cell})`,
+              placeContent: "center",
             }}
           >
             {Array.from({ length: gridSize.cols * gridSize.rows }).map(
@@ -219,6 +296,8 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                 const isTarget =
                   x === targetPos.x && y === targetPos.y;
                 const isRobot = pos.x === x && pos.y === y;
+                const part = collectibles.find((c) => c.x === x && c.y === y);
+                const partGot = part ? collected.has(`${x},${y}`) : false;
                 return (
                   <div
                     key={i}
@@ -264,6 +343,25 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                         {targetEmoji}
                       </span>
                     )}
+                    {/* Collectible part — pulsing glow ring while on the
+                     *  grid; vanishes once the robot picks it up. */}
+                    {part && !partGot && !isRobot && (
+                      <span
+                        aria-hidden
+                        className="flex items-center justify-center rounded-full"
+                        style={{
+                          fontSize: targetGlyph,
+                          lineHeight: 1,
+                          background:
+                            "radial-gradient(circle, rgba(251,191,36,0.55) 0%, rgba(251,191,36,0) 68%)",
+                          filter:
+                            "drop-shadow(0 3px 6px rgba(180,83,9,0.4))",
+                          animation: "maze-part-pulse 1.6s ease-in-out infinite",
+                        }}
+                      >
+                        {part.emoji ?? "⭐"}
+                      </span>
+                    )}
                     {isRobot && (
                       <div
                         className="absolute inset-[8%] rounded-2xl bg-white flex items-center justify-center"
@@ -291,6 +389,14 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
             )}
           </div>
         </div>
+
+        {/* Part-pulse keyframes — co-located so the stage is self-contained. */}
+        <style>{`
+          @keyframes maze-part-pulse {
+            0%, 100% { transform: scale(0.96); }
+            50%      { transform: scale(1.12); }
+          }
+        `}</style>
       </div>
     );
   },

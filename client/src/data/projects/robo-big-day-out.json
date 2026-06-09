@@ -78,9 +78,9 @@
       ],
       "stageType": "maze",
       "stageConfig": {
-        "gridSize": { "cols": 2, "rows": 2 },
-        "startPos": { "x": 0, "y": 1 },
-        "targetPos": { "x": 0, "y": 0 },
+        "gridSize": { "cols": 5, "rows": 5 },
+        "startPos": { "x": 2, "y": 4 },
+        "targetPos": { "x": 2, "y": 3 },
         "obstacles": [],
         "targetEmoji": "☀️"
       },
@@ -104,11 +104,11 @@
       ],
       "stageType": "maze",
       "stageConfig": {
-        "gridSize": { "cols": 3, "rows": 4 },
-        "startPos": { "x": 1, "y": 3 },
-        "targetPos": { "x": 1, "y": 0 },
+        "gridSize": { "cols": 5, "rows": 5 },
+        "startPos": { "x": 2, "y": 3 },
+        "targetPos": { "x": 2, "y": 0 },
         "obstacles": [],
-        "targetEmoji": "🏠"
+        "targetEmoji": "🚪"
       },
       "theory": {
         "title": "Sequencing — order matters",
@@ -121,20 +121,24 @@
       "whatYoullLearn": "Combining UP + RIGHT",
       "conceptIds": ["sequencing"],
       "rescuesFriend": "whiskers",
-      "instructions": "Whiskers is stuck in the tree! Mix ⬆️ Move up + ➡️ Move right to climb up to her.",
+      "instructions": "Grab the 🔺 nose cone, THEN reach Whiskers 🐱. Mix ⬆️ up + ➡️ right — mind the tree!",
       "estimatedMinutes": 4,
       "hints": [
-        "Trace the path with your finger first.",
-        "Stack UP and RIGHT blocks in the right order.",
-        "If Robo goes the wrong way, hit Reset and try a different order."
+        "First go grab the 🔺 part, THEN head to Whiskers. You must touch both!",
+        "Trace the path with your finger. Stack UP and RIGHT blocks in order.",
+        "If Robo bonks the 🌳 tree, hit Reset and try a different path."
       ],
       "stageType": "maze",
       "stageConfig": {
-        "gridSize": { "cols": 4, "rows": 4 },
-        "startPos": { "x": 0, "y": 3 },
-        "targetPos": { "x": 2, "y": 1 },
+        "gridSize": { "cols": 5, "rows": 5 },
+        "startPos": { "x": 0, "y": 4 },
+        "targetPos": { "x": 4, "y": 0 },
         "obstacles": [
-          { "x": 1, "y": 0 }
+          { "x": 3, "y": 1 },
+          { "x": 1, "y": 2 }
+        ],
+        "collectibles": [
+          { "x": 2, "y": 2, "emoji": "🔺" }
         ],
         "targetEmoji": "🐱",
         "wallEmoji": "🌳"
@@ -149,19 +153,22 @@
       "title": "Park Patrol — find Beep 🐶",
       "whatYoullLearn": "Sometimes you type a LOT",
       "conceptIds": ["sequencing"],
-      "instructions": "Beep is at the top of the park! Count the squares up, then stack that many ⬆️ Move up blocks.",
+      "instructions": "Beep is at the top! Grab the 🔧 engine on the way up. Count the squares, stack that many ⬆️.",
       "estimatedMinutes": 5,
       "hints": [
-        "Count the squares between Robo and Beep — there are FIVE.",
-        "Stack FIVE ⬆️ Move up blocks, one under the other.",
-        "Tired of stacking the same block? Beep has a present for you. 😉"
+        "Count the squares from Robo up to Beep — there are FIVE.",
+        "Stack FIVE ⬆️ Move up blocks. You'll pass the 🔧 engine on the way.",
+        "Tired of stacking the same block five times? Beep has a present. 😉"
       ],
       "stageType": "maze",
       "stageConfig": {
-        "gridSize": { "cols": 3, "rows": 6 },
-        "startPos": { "x": 1, "y": 5 },
-        "targetPos": { "x": 1, "y": 0 },
+        "gridSize": { "cols": 5, "rows": 6 },
+        "startPos": { "x": 2, "y": 5 },
+        "targetPos": { "x": 2, "y": 0 },
         "obstacles": [],
+        "collectibles": [
+          { "x": 2, "y": 2, "emoji": "🔧" }
+        ],
         "targetEmoji": "🐶"
       },
       "theory": {
@@ -176,19 +183,23 @@
       "conceptIds": ["loops"],
       "introducesConcept": "loops",
       "rescuesFriend": "beep",
-      "instructions": "Beep gave you a 🔁 Loops tool! Drag `repeat 5 times` and drop ONE ⬆️ Move up inside.",
+      "instructions": "Grab BOTH 🪽 fins, then reach the 🎁 gift. Use 🔁 Loops for each straight run!",
       "estimatedMinutes": 6,
       "hints": [
-        "Look at the left palette — a NEW 🔁 Loops category appeared!",
-        "The `repeat 5 times` block has a slot — drop ONE ⬆️ Move up in there.",
-        "ONE block inside the loop = the loop does it FIVE times. Magic."
+        "A NEW 🔁 Loops category appeared! Path: up the left, across the top, down the right.",
+        "Use `repeat 4 → ⬆️`, then `repeat 4 → ➡️`, then `repeat 4 → ⬇️`.",
+        "Each loop does ONE block four times — you grab a 🪽 fin at each corner."
       ],
       "stageType": "maze",
       "stageConfig": {
-        "gridSize": { "cols": 3, "rows": 6 },
-        "startPos": { "x": 1, "y": 5 },
-        "targetPos": { "x": 1, "y": 0 },
+        "gridSize": { "cols": 5, "rows": 5 },
+        "startPos": { "x": 0, "y": 4 },
+        "targetPos": { "x": 4, "y": 4 },
         "obstacles": [],
+        "collectibles": [
+          { "x": 0, "y": 0, "emoji": "🪽" },
+          { "x": 4, "y": 0, "emoji": "🪽" }
+        ],
         "targetEmoji": "🎁"
       },
       "theory": {
@@ -201,22 +212,26 @@
       "title": "Sparky's Cave 🐉",
       "whatYoullLearn": "Loops + turns together",
       "conceptIds": ["loops"],
-      "instructions": "Rocks in the way! Use 🔁 Loops for straight runs, stack ⬆️/➡️ for the turns.",
+      "instructions": "Grab the 🪟 window, then reach Sparky 🐉. Rocks block the middle — go around!",
       "estimatedMinutes": 5,
       "hints": [
-        "Plan the path with your finger first — straight bits, then turns, then straight bits.",
-        "Use `repeat 3 times → ➡️` for a long horizontal run; one ⬆️ on its own for a single up.",
-        "If Robo bonks, change ONE block and try again — that's debugging."
+        "The 🪨 rocks wall off the middle. Go UP the left edge first, then across the top.",
+        "Use `repeat 4 → ⬆️` to climb, then `repeat 4 → ➡️` to cross.",
+        "Grab the 🪟 window at the top-left corner on your way."
       ],
       "stageType": "maze",
       "stageConfig": {
-        "gridSize": { "cols": 5, "rows": 4 },
-        "startPos": { "x": 0, "y": 3 },
+        "gridSize": { "cols": 5, "rows": 5 },
+        "startPos": { "x": 0, "y": 4 },
         "targetPos": { "x": 4, "y": 0 },
         "obstacles": [
-          { "x": 1, "y": 2 },
           { "x": 2, "y": 1 },
-          { "x": 3, "y": 2 }
+          { "x": 2, "y": 2 },
+          { "x": 2, "y": 3 },
+          { "x": 2, "y": 4 }
+        ],
+        "collectibles": [
+          { "x": 0, "y": 0, "emoji": "🪟" }
         ],
         "targetEmoji": "🐉",
         "wallEmoji": "🪨"
@@ -246,9 +261,17 @@
         "startPos": { "x": 0, "y": 4 },
         "targetPos": { "x": 4, "y": 0 },
         "obstacles": [
-          { "x": 2, "y": 3 },
-          { "x": 2, "y": 2 },
-          { "x": 1, "y": 1 }
+          { "x": 1, "y": 0 },
+          { "x": 1, "y": 1 },
+          { "x": 1, "y": 2 },
+          { "x": 1, "y": 3 },
+          { "x": 3, "y": 1 },
+          { "x": 3, "y": 2 },
+          { "x": 3, "y": 3 },
+          { "x": 3, "y": 4 }
+        ],
+        "collectibles": [
+          { "x": 2, "y": 2, "emoji": "🔥" }
         ],
         "targetEmoji": "💡",
         "wallEmoji": "🪨"
@@ -264,23 +287,29 @@
       "whatYoullLearn": "Decisions in action",
       "conceptIds": ["decisions"],
       "rescuesFriend": "glimmer",
-      "instructions": "Twisty path! Mix 🚦 Decisions + 🔁 Loops — let Robo find his own way to Glimmer.",
-      "estimatedMinutes": 6,
+      "instructions": "Three parts left! 📡🔋🛰️ Sweep around the edge to grab all three, then reach Glimmer 🦄.",
+      "estimatedMinutes": 7,
       "hints": [
-        "Try wrapping an IF inside a loop: `repeat 10 → if path clear right then move right`.",
-        "Robo will keep checking + moving until he can't go right anymore.",
-        "Mix in some manual UP / RIGHT blocks when the path needs a specific turn."
+        "The middle is blocked by trees — go around the EDGE: up the left, across the top, down the right.",
+        "Grab a part at each top corner and one in the middle of the top row.",
+        "Use `repeat 5 → ⬆️`, `repeat 4 → ➡️`, `repeat 5 → ⬇️`. Three loops, three parts!"
       ],
       "stageType": "maze",
       "stageConfig": {
-        "gridSize": { "cols": 5, "rows": 5 },
-        "startPos": { "x": 0, "y": 4 },
-        "targetPos": { "x": 4, "y": 0 },
+        "gridSize": { "cols": 5, "rows": 6 },
+        "startPos": { "x": 0, "y": 5 },
+        "targetPos": { "x": 4, "y": 5 },
         "obstacles": [
           { "x": 1, "y": 3 },
-          { "x": 2, "y": 2 },
+          { "x": 2, "y": 3 },
           { "x": 3, "y": 3 },
-          { "x": 3, "y": 0 }
+          { "x": 2, "y": 2 },
+          { "x": 2, "y": 4 }
+        ],
+        "collectibles": [
+          { "x": 0, "y": 0, "emoji": "📡" },
+          { "x": 2, "y": 0, "emoji": "🔋" },
+          { "x": 4, "y": 0, "emoji": "🛰️" }
         ],
         "targetEmoji": "🦄",
         "wallEmoji": "🌳"
@@ -296,12 +325,12 @@
       "whatYoullLearn": "AI prompting — type, watch AI draw",
       "conceptIds": ["sequencing", "ai-as-tool"],
       "introducesConcept": "ai-as-tool",
-      "instructions": "Open 🎨 Workshop. Drag 3 paint blocks. Type anything (a tiger! a pizza!) — AI draws it.",
+      "instructions": "You found ALL the parts! 🎉 Now make the rocket yours — paint 3 parts. Type anything, AI draws it!",
       "estimatedMinutes": 6,
       "hints": [
-        "Open 🎨 Workshop on the left. Drag the 'paint the nose like …' block under the green flag.",
-        "Click the text input and type anything: 'a tiger', 'a rainbow', 'a giant taco'.",
-        "Stack at least 3 paint blocks — one for the nose, one for the body, one for the fins. Press Play and watch the rocket come together."
+        "Open 🎨 Workshop on the left. Drag a 'paint the nose like …' block under the green flag.",
+        "Click the box and type ANY idea: 'a tiger', 'a rainbow', 'a giant taco'.",
+        "Paint at least 3 parts. Press Play and watch YOUR rocket come together."
       ],
       "stageType": "workshop",
       "stageConfig": {
@@ -345,19 +374,22 @@
       "title": "🎉 The Big Party!",
       "whatYoullLearn": "Bring it all together",
       "conceptIds": ["sequencing", "loops", "decisions"],
-      "instructions": "Final map! Use everything — sequencing, loops, decisions — to bring everyone home.",
+      "instructions": "Grab the 🎂 cake and 🎈 balloon, then bring everyone HOME 🏠 for the party!",
       "estimatedMinutes": 7,
       "stageType": "maze",
       "stageConfig": {
-        "gridSize": { "cols": 6, "rows": 5 },
-        "startPos": { "x": 0, "y": 4 },
-        "targetPos": { "x": 5, "y": 0 },
+        "gridSize": { "cols": 5, "rows": 6 },
+        "startPos": { "x": 0, "y": 5 },
+        "targetPos": { "x": 2, "y": 5 },
         "obstacles": [
-          { "x": 1, "y": 3 },
-          { "x": 3, "y": 4 },
           { "x": 2, "y": 1 },
-          { "x": 4, "y": 2 },
-          { "x": 5, "y": 3 }
+          { "x": 2, "y": 2 },
+          { "x": 2, "y": 3 },
+          { "x": 2, "y": 4 }
+        ],
+        "collectibles": [
+          { "x": 0, "y": 0, "emoji": "🎂" },
+          { "x": 4, "y": 0, "emoji": "🎈" }
         ],
         "targetEmoji": "🏠",
         "wallEmoji": "🪨"

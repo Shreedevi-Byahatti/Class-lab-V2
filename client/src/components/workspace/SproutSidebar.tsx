@@ -60,10 +60,11 @@ export function SproutSidebar({
   // tip is for when they get stuck. Toggle lives next to 🔊 Read Aloud
   // as a matched-pair icon button so the layout never jumps.
   const [tipOpen, setTipOpen] = useState(false);
-  // Crew strip — collapsed by default to give the stage more vertical
-  // room. Renders as a one-line pill ("🌟 0/4 friends ⌃"); tap expands
-  // the full silhouette grid inline.
-  const [crewOpen, setCrewOpen] = useState(false);
+  // Crew strip — open by default (kids like seeing their friends). The
+  // header pill stays a toggle for kids who want more stage room. Because
+  // the stage frame is now a fixed square, the stage height is constant
+  // whether crew is open or not — no layout jump between steps.
+  const [crewOpen, setCrewOpen] = useState(true);
 
   const currentIdx = lesson.tasks.findIndex((t) => t.id === currentTaskId);
   const currentTask = currentIdx >= 0 ? lesson.tasks[currentIdx] : lesson.tasks[0];
