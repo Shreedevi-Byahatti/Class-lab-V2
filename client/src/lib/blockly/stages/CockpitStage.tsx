@@ -137,15 +137,15 @@ export const CockpitStage = forwardRef<
   return (
     <div
       className="h-full w-full flex items-center justify-center p-3 overflow-hidden"
-      style={{ background: "var(--ctp-crust)" }}
+      style={{ background: "var(--ctp-crust)", containerType: "size" }}
     >
       <div
         className="relative rounded-3xl overflow-hidden border-4 border-white shadow-2xl"
         style={{
+          // Container-query sizing — same pattern as MazeStage / ScavengeStage.
           aspectRatio: "16 / 11",
-          maxWidth: "100%",
-          maxHeight: "100%",
-          width: "100%",
+          width: "min(100cqw, calc(100cqh * 16 / 11))",
+          height: "auto",
           background:
             "radial-gradient(ellipse at 70% 50%, rgba(124,58,237,0.35) 0%, transparent 60%), " +
             "linear-gradient(180deg, #020617 0%, #1e1b4b 50%, #312e81 100%)",

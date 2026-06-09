@@ -223,15 +223,16 @@ export const ScavengeStage = forwardRef<
   return (
     <div
       className="h-full w-full flex items-center justify-center p-3 overflow-hidden"
-      style={{ background: "var(--ctp-crust)" }}
+      style={{ background: "var(--ctp-crust)", containerType: "size" }}
     >
       <div
         className="relative rounded-3xl overflow-hidden border-4 border-white shadow-2xl"
         style={{
+          // Largest rectangle of (cols/rows) aspect that fits the parent —
+          // same container-query pattern as MazeStage.
           aspectRatio: `${Math.max(gridSize.cols, 3)} / ${Math.max(gridSize.rows, 2)}`,
-          maxWidth: "100%",
-          maxHeight: "100%",
-          width: "100%",
+          width: `min(100cqw, calc(100cqh * ${Math.max(gridSize.cols, 3)} / ${Math.max(gridSize.rows, 2)}))`,
+          height: "auto",
           background: scene.sky,
           boxShadow: solved
             ? "0 0 0 4px rgba(46,196,182,0.6), 0 18px 36px rgba(0,0,0,0.32)"

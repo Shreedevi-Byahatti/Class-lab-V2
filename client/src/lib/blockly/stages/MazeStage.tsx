@@ -157,21 +157,24 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         style={{
           background:
             "radial-gradient(ellipse at 50% 0%, #DBEAFE 0%, #BFDBFE 60%, #93C5FD 100%)",
+          // Container queries — lets the frame below compute its size
+          // against the actual available space (cqw / cqh), not its
+          // intrinsic content. Fixes the "tiny 150px maze in a huge
+          // sidebar" bug: aspect-ratio alone gives a div with no size.
+          containerType: "size",
         }}
       >
-        {/* The maze frame — restyled to the kid-friendly reference look:
-         *  soft baby-blue background, chunky white border, rounded corners,
-         *  large internal padding so cells breathe. Square aspect locks
-         *  cells; max-w/h-full keeps it inside SproutSidebar regardless of
-         *  viewport. */}
+        {/* The maze frame — sized to the LARGEST rectangle of the requested
+         *  aspect ratio that fits in the parent. min(100cqw, ...cqh) is the
+         *  pure-CSS "object-fit: contain" for a div. */}
         <div
           className="relative rounded-[28px] p-3 sm:p-4"
           style={{
             background: "#BFDBFE",
             border: "6px solid white",
             aspectRatio: `${gridSize.cols} / ${gridSize.rows}`,
-            maxWidth: "100%",
-            maxHeight: "100%",
+            width: `min(100cqw, calc(100cqh * ${gridSize.cols} / ${gridSize.rows}))`,
+            height: "auto",
             boxShadow: solved
               ? "0 0 0 4px rgba(34,197,94,0.55), 0 20px 40px rgba(30,58,138,0.25), 0 8px 16px rgba(30,58,138,0.18)"
               : "0 20px 40px rgba(30,58,138,0.25), 0 8px 16px rgba(30,58,138,0.18)",
