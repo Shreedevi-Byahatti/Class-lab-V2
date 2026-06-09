@@ -655,6 +655,26 @@ export function ProjectWorkspacePage() {
                     });
                   }}
                   onClose={() => setLabConcepts(null)}
+                  lesson={lesson}
+                  onJumpToTask={(taskId) => {
+                    // Switch to BlockLab + select the task; if that task has
+                    // theory, also swap LabConcepts content over so the rail
+                    // highlight + reading column stay in sync (when the kid
+                    // navigates back via the tab strip).
+                    const t = lesson.tasks.find((x) => x.id === taskId);
+                    if (!t) return;
+                    selectTask(taskId);
+                    if (t.theory) {
+                      setLabConcepts({
+                        kind: "theory",
+                        theory: t.theory,
+                        conceptIds: t.conceptIds,
+                        projectId,
+                        taskId: t.id,
+                      });
+                    }
+                    setActiveTabId(PSEUDO_TAB.applab);
+                  }}
                 />
               );
             })()}
