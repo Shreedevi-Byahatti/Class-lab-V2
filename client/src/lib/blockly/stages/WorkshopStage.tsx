@@ -60,11 +60,11 @@ const SLOT_LAYOUT: Record<
   WorkshopSlotId,
   { left: string; top: string; size: string; label: string; fallbackEmoji: string }
 > = {
-  nose:   { left: "50%", top: "16%", size: "18%", label: "Nose cone", fallbackEmoji: "🔺" },
-  body:   { left: "50%", top: "42%", size: "26%", label: "Body",      fallbackEmoji: "🚀" },
-  window: { left: "50%", top: "38%", size: "10%", label: "Window",    fallbackEmoji: "👀" },
-  fins:   { left: "50%", top: "66%", size: "40%", label: "Fins",      fallbackEmoji: "🪽" },
-  decal:  { left: "50%", top: "52%", size: "14%", label: "Decal",     fallbackEmoji: "⭐" },
+  nose:   { left: "50%", top: "15%", size: "20%", label: "Nose", fallbackEmoji: "🔺" },
+  body:   { left: "50%", top: "44%", size: "26%", label: "Body", fallbackEmoji: "🚀" },
+  fins:   { left: "50%", top: "74%", size: "38%", label: "Fins", fallbackEmoji: "🪽" },
+  window: { left: "26%", top: "44%", size: "12%", label: "Window", fallbackEmoji: "👀" },
+  decal:  { left: "74%", top: "44%", size: "12%", label: "Decal", fallbackEmoji: "⭐" },
 };
 
 const ALL_SLOTS = Object.keys(SLOT_LAYOUT) as WorkshopSlotId[];
@@ -214,9 +214,18 @@ export const WorkshopStage = forwardRef<
           );
         })}
 
-        {/* Rocket silhouette + slots */}
+        {/* Rocket silhouette + slots. Only render the slots THIS step needs
+         *  (required) plus any the kid has already filled — keeps the scene
+         *  tidy instead of cramming all 5 dashed outlines on top of each
+         *  other. */}
         <RocketSilhouette accent={scene.accent} />
-        {(Object.keys(SLOT_LAYOUT) as WorkshopSlotId[]).map((slotId) => {
+        {(Object.keys(SLOT_LAYOUT) as WorkshopSlotId[])
+          .filter((slotId) => {
+            if (required.length === 0) return true; // demo/wrap: show all
+            const fill = fills[slotId];
+            return required.includes(slotId) || !!(fill?.emoji || fill?.imageUrl);
+          })
+          .map((slotId) => {
           const slot = SLOT_LAYOUT[slotId];
           const fill = fills[slotId];
           const isFilled = !!(fill?.emoji || fill?.imageUrl);
