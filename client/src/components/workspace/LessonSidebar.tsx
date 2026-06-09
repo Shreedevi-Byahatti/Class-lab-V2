@@ -84,6 +84,21 @@ export type LessonTask = {
    *  platform — each stage component knows how to read it (MazeStage reads
    *  gridSize/startPos/targetPos/obstacles; SpriteStage ignores this). */
   stageConfig?: Record<string, unknown>;
+  /** Rescue-arc projects (Robo's Big Day Out): id of a Crew friend that
+   *  this task rescues on completion. The friend gets added to
+   *  appLabProjects[projectId].rescuedFriends and the level-complete
+   *  splash shows their banner + speaks their voice line. */
+  rescuesFriend?: string;
+};
+
+/** A collectible friend on a rescue-arc project — declared at the lesson
+ *  level (LessonProject.crew) and referenced by task.rescuesFriend. */
+export type LessonCrewMember = {
+  id: string;
+  name: string;
+  emoji: string;
+  tagline?: string;
+  voiceLine?: string;
 };
 
 export type LessonOutcomes = {
@@ -124,6 +139,11 @@ export type LessonProject = {
    *  good for K-2 projects (Robot Home). Drives whether
    *  ProjectWorkspacePage mounts LessonSidebar or SproutSidebar. */
   sidebarMode?: "stepList" | "stepFocus";
+  /** Collectible cast for rescue-arc projects. SproutSidebar renders a
+   *  Crew strip showing each slot (silhouette when not yet rescued, full
+   *  emoji + name when collected). Tasks reference these via
+   *  task.rescuesFriend. */
+  crew?: LessonCrewMember[];
 };
 
 export function LessonSidebar({

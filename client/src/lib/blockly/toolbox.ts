@@ -195,8 +195,11 @@ export const TOOLBOX_ROBOT_HOME = {
 };
 
 /** Pick the toolbox for a given project. Defaults to the Magic-Pet toolbox
- *  for any project we haven't explicitly mapped. */
+ *  for any project we haven't explicitly mapped. Robo's Big Day Out reuses
+ *  Robot Home's tiny palette (Start + Move) — same primitives, different
+ *  story. */
 export function toolboxForProject(projectId: string) {
   if (projectId === "robot-home") return TOOLBOX_ROBOT_HOME;
+  if (projectId === "robo-big-day-out") return TOOLBOX_ROBOT_HOME;
   return TOOLBOX;
 }

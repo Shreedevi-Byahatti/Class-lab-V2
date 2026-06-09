@@ -477,10 +477,21 @@ export function ProjectWorkspacePage() {
   // title stays correct even while currentTaskId is being advanced).
   const [mazeWinTaskId, setMazeWinTaskId] = useState<string | null>(null);
 
+  const addRescuedFriend = useStore((s) => s.addRescuedFriend);
+
   const handleMazeWin = useCallback(() => {
     const tid = useStore.getState().projects[projectId]?.currentTaskId;
-    if (tid) setMazeWinTaskId(tid);
-  }, [projectId]);
+    if (!tid) return;
+    // Rescue-arc bookkeeping: if this task rescues a friend AND the friend
+    // isn't already in the crew, add them. The CrewPanel will re-render
+    // immediately; the splash reads task.rescuesFriend below to play the
+    // friend's voice line + show a banner.
+    const winTask = lesson?.tasks.find((t) => t.id === tid);
+    if (winTask?.rescuesFriend) {
+      addRescuedFriend(projectId, winTask.rescuesFriend);
+    }
+    setMazeWinTaskId(tid);
+  }, [projectId, lesson, addRescuedFriend]);
 
   const handleMazeNext = useCallback(() => {
     if (!lesson || !mazeWinTaskId) { setMazeWinTaskId(null); return; }
@@ -810,13 +821,27 @@ export function ProjectWorkspacePage() {
         />
       )}
 
-      {winTask && (
-        <LevelCompleteSplash
-          taskTitle={winTask.title}
-          isLastLevel={isLastMazeLevel}
-          onNext={handleMazeNext}
-        />
-      )}
+      {winTask && (() => {
+        // If this winning task rescued a friend, hand the splash the
+        // friend's name/emoji/voiceLine so it can render the "You saved X!"
+        // banner + speak the line.
+        const rescuedId = winTask.rescuesFriend;
+        const friend = rescuedId
+          ? lesson?.crew?.find((m) => m.id === rescuedId)
+          : undefined;
+        return (
+          <LevelCompleteSplash
+            taskTitle={winTask.title}
+            isLastLevel={isLastMazeLevel}
+            onNext={handleMazeNext}
+            rescuedFriend={friend ? {
+              name: friend.name,
+              emoji: friend.emoji,
+              voiceLine: friend.voiceLine,
+            } : undefined}
+          />
+        );
+      })()}
     </div>
   );
 }

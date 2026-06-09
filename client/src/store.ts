@@ -113,6 +113,9 @@ export type ProjectStateLocal = {
     {
       blocks?: unknown;
       petSpriteUrl?: string;
+      /** Rescue-style projects (Robo's Big Day Out) accumulate friend ids
+       *  here. Persists across sessions so the kid's Crew never resets. */
+      rescuedFriends?: string[];
       lastSaved: number;
     }
   >;
@@ -238,6 +241,9 @@ export type StoreState = {
   setAppLabBlocks(projectId: string, blocks: unknown): void;
   /** Record the kid's pet pick for this project's App Lab (URL to the sprite PNG). */
   setAppLabPet(projectId: string, petSpriteUrl: string): void;
+  /** Add a friend id to the project's rescued list (de-duped). Used by
+   *  rescue-arc projects like Robo's Big Day Out. */
+  addRescuedFriend(projectId: string, friendId: string): void;
   /** Append a chat message to the persistent project history. */
   appendChat(projectId: string, msg: ChatMessage): void;
   /** Clear the chat history for this project (e.g. "Start over" button). */
@@ -737,6 +743,30 @@ export const useStore = create<StoreState>()(
                 appLabProjects: {
                   ...(p.appLabProjects ?? {}),
                   [projectId]: { ...prev, petSpriteUrl, lastSaved: Date.now() },
+                },
+              },
+            },
+          };
+        }),
+
+      addRescuedFriend: (projectId, friendId) =>
+        set((s) => {
+          const p = s.projects[projectId] ?? newProject(projectId);
+          const prev = p.appLabProjects?.[projectId] ?? { lastSaved: 0 };
+          const existing = prev.rescuedFriends ?? [];
+          if (existing.includes(friendId)) return s; // no-op, idempotent
+          return {
+            projects: {
+              ...s.projects,
+              [projectId]: {
+                ...p,
+                appLabProjects: {
+                  ...(p.appLabProjects ?? {}),
+                  [projectId]: {
+                    ...prev,
+                    rescuedFriends: [...existing, friendId],
+                    lastSaved: Date.now(),
+                  },
                 },
               },
             },

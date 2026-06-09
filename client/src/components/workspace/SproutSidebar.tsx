@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useStore } from "@/store";
 import { MazeStage, type MazeConfig, type MazeStageRef } from "@/lib/blockly/stages/MazeStage";
 import type { LessonProject } from "./LessonSidebar";
+import { CrewPanel } from "./CrewPanel";
 
 /**
  * Sprout-tier sidebar: shows ONE step at a time + an embedded stage + prev/
@@ -37,6 +38,11 @@ export function SproutSidebar({
   const ps = useStore((s) => s.projects[lesson.id]);
   const currentTaskId = ps?.currentTaskId;
   const completed = new Set(ps?.completedTaskIds ?? []);
+  // Rescue-arc state: which crew members has the kid collected so far.
+  // Persisted in appLabProjects[projectId].rescuedFriends, survives reloads.
+  const rescued = new Set(
+    ps?.appLabProjects?.[lesson.id]?.rescuedFriends ?? [],
+  );
   // Expandable timeline drawer — click the title row's chevron (or any of
   // the progress dots) to reveal the full step list with status icons +
   // jump-to-step navigation. Collapsed by default so the active step gets
@@ -250,6 +256,14 @@ export function SproutSidebar({
             </div>
           )}
         </div>
+      )}
+
+      {/* ── Crew strip (rescue-arc projects only) ─────────────────────
+       *  Persistent collectibles — silhouettes that fill in as the kid
+       *  rescues each friend. Shown only when the lesson declares a
+       *  `crew` (Robo's Big Day Out today; future rescue projects too). */}
+      {lesson.crew && lesson.crew.length > 0 && (
+        <CrewPanel crew={lesson.crew} rescued={rescued} />
       )}
 
       {/* ── Embedded stage ──────────────────────────────────────────── */}

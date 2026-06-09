@@ -1,0 +1,236 @@
+{
+  "id": "robo-big-day-out",
+  "title": "Robo's Big Day Out",
+  "subtitle": "Robo wants to throw a party — but all his friends are scattered around the neighborhood. Rescue them all and bring everyone home!",
+  "ageBand": "1-2",
+  "estimatedMinutes": 30,
+  "stage": "maze",
+  "sidebarMode": "stepFocus",
+  "thumbnail": "/pets/cat.png",
+  "outputs": {
+    "primary": "robo-big-day-out.app",
+    "portfolioThumbnail": "/pets/cat.png"
+  },
+  "outcomes": {
+    "skills": [
+      "Plan a path before pressing Play",
+      "Combine UP / DOWN / LEFT / RIGHT into journeys",
+      "Debug by changing one block when Robo bonks a wall",
+      "Rescue 4 friends with code"
+    ],
+    "concepts": [
+      "Sequencing — the order of blocks matters",
+      "Decomposition — splitting 'bring everyone home' into one move at a time",
+      "Persistence — when it fails, try one small tweak"
+    ],
+    "tools": [
+      "ClassLab BlockLab (Blockly)",
+      "MazeStage — grid-based runtime"
+    ]
+  },
+  "crew": [
+    {
+      "id": "whiskers",
+      "name": "Whiskers",
+      "emoji": "🐱",
+      "tagline": "sleepy cat",
+      "voiceLine": "Mrrow! Thanks Robo — I was stuck up in this tree forever!"
+    },
+    {
+      "id": "beep",
+      "name": "Beep",
+      "emoji": "🐶",
+      "tagline": "bouncy puppy",
+      "voiceLine": "Bark bark! You found me, Robo! Park is BIG."
+    },
+    {
+      "id": "sparky",
+      "name": "Sparky",
+      "emoji": "🐉",
+      "tagline": "tiny dragon",
+      "voiceLine": "Sniff sniff. Phew, you came! It's so dark in this cave."
+    },
+    {
+      "id": "glimmer",
+      "name": "Glimmer",
+      "emoji": "🦄",
+      "tagline": "rhyming unicorn",
+      "voiceLine": "Hooray! You made it! Now let's go home for cake!"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "wake-up",
+      "title": "Wake up, Robo!",
+      "whatYoullLearn": "Drag your very first block",
+      "conceptIds": ["events"],
+      "instructions": "Robo just woke up! Drag ONE ⬆️ Move up block under the green flag, then tap Play.",
+      "estimatedMinutes": 3,
+      "hints": [
+        "From the Move category, drag the ⬆️ Move up block under the green flag.",
+        "Press the big green Play button at the top to run your code."
+      ],
+      "stageConfig": {
+        "gridSize": { "cols": 2, "rows": 2 },
+        "startPos": { "x": 0, "y": 1 },
+        "targetPos": { "x": 0, "y": 0 },
+        "obstacles": [],
+        "targetEmoji": "✨"
+      },
+      "theory": {
+        "title": "First steps",
+        "body": "Programs run one block at a time, from top to bottom. You just made Robo move with ONE block. Real coders write programs that are sometimes thousands of blocks long — but they all start the same way: one block, one step."
+      }
+    },
+    {
+      "id": "save-whiskers",
+      "title": "Save Whiskers 🐱",
+      "whatYoullLearn": "Two-step sequencing",
+      "conceptIds": ["events"],
+      "instructions": "Oh no — Whiskers the cat is stuck up in the tree! Drag TWO ⬆️ Move up blocks under the green flag to climb up and rescue her.",
+      "estimatedMinutes": 5,
+      "rescuesFriend": "whiskers",
+      "hints": [
+        "Two moves up means two ⬆️ Move up blocks, stacked one on top of the other.",
+        "The order matters — both blocks need to be under the green flag.",
+        "Press Play and watch Robo climb!"
+      ],
+      "stageConfig": {
+        "gridSize": { "cols": 4, "rows": 4 },
+        "startPos": { "x": 1, "y": 3 },
+        "targetPos": { "x": 1, "y": 1 },
+        "obstacles": [],
+        "targetEmoji": "🐱"
+      },
+      "theory": {
+        "title": "Sequencing",
+        "body": "When you stacked two ⬆️ Move up blocks, Robo did the first one, THEN the second. That's called **sequencing** — the order of blocks matters.\n\nIf you stacked DOWN before UP, Robo would go the wrong way. Order is everything."
+      }
+    },
+    {
+      "id": "save-beep",
+      "title": "Park Patrol — find Beep 🐶",
+      "whatYoullLearn": "Long paths — patience pays off",
+      "conceptIds": ["events"],
+      "instructions": "Beep the puppy wandered ALL the way across the park. Use ➡️ Move right blocks to find him. You'll need quite a few — count carefully!",
+      "estimatedMinutes": 5,
+      "rescuesFriend": "beep",
+      "hints": [
+        "Count the squares between Robo and Beep — that's how many ➡️ Move right blocks you need.",
+        "It feels like a lot of typing — that's OK. Real coders sometimes write long programs!",
+        "If Robo stops short, add one more block. If he bonks, take one away."
+      ],
+      "stageConfig": {
+        "gridSize": { "cols": 6, "rows": 3 },
+        "startPos": { "x": 0, "y": 1 },
+        "targetPos": { "x": 5, "y": 1 },
+        "obstacles": [],
+        "targetEmoji": "🐶"
+      },
+      "theory": {
+        "title": "Long programs are normal",
+        "body": "That felt like a LOT of blocks, right? You typed the same block five times. Real coders feel this too — and that's exactly why they invented something called **loops**.\n\nWe'll meet loops in a future project. For now, you did the hard way — and that means you understand it deeply."
+      }
+    },
+    {
+      "id": "save-sparky",
+      "title": "Sparky's Cave 🐉",
+      "whatYoullLearn": "Turning around obstacles",
+      "conceptIds": ["events"],
+      "instructions": "Sparky the little dragon lives deep in a cave with rocks in the way. Use ⬆️ Move up AND ➡️ Move right to wind around them.",
+      "estimatedMinutes": 6,
+      "rescuesFriend": "sparky",
+      "hints": [
+        "Trace the path with your finger first — plan before you press Play!",
+        "You'll need a mix of UP and RIGHT — not just one direction.",
+        "If Robo bonks a rock, that's information. Try changing ONE block and run again."
+      ],
+      "stageConfig": {
+        "gridSize": { "cols": 5, "rows": 4 },
+        "startPos": { "x": 0, "y": 3 },
+        "targetPos": { "x": 4, "y": 0 },
+        "obstacles": [
+          { "x": 1, "y": 2 },
+          { "x": 2, "y": 1 },
+          { "x": 3, "y": 2 }
+        ],
+        "targetEmoji": "🐉"
+      },
+      "theory": {
+        "title": "Walls aren't enemies",
+        "body": "When Robo bonks a rock, that's not a mistake — it's **feedback**. The program told you 'this path doesn't work.' That's how coders learn: try → fail → tweak ONE thing → try again.\n\nThis is called **debugging**, and it's the most important skill a coder has."
+      }
+    },
+    {
+      "id": "save-glimmer",
+      "title": "Glimmer's Meadow 🦄",
+      "whatYoullLearn": "Combining all four directions",
+      "conceptIds": ["events"],
+      "instructions": "Glimmer the unicorn is across the meadow. The flowers and stones make it twisty — you might need UP, RIGHT, and DOWN to reach her!",
+      "estimatedMinutes": 6,
+      "rescuesFriend": "glimmer",
+      "hints": [
+        "Sometimes the shortest path goes UP and then DOWN — that's fine!",
+        "Take it slow. Plan two or three moves at a time, run, then add more.",
+        "Use Reset (top of canvas) to start over if your stack gets tangled."
+      ],
+      "stageConfig": {
+        "gridSize": { "cols": 5, "rows": 5 },
+        "startPos": { "x": 0, "y": 4 },
+        "targetPos": { "x": 4, "y": 0 },
+        "obstacles": [
+          { "x": 1, "y": 3 },
+          { "x": 2, "y": 2 },
+          { "x": 3, "y": 3 },
+          { "x": 3, "y": 0 }
+        ],
+        "targetEmoji": "🦄"
+      },
+      "theory": {
+        "title": "Planning saves time",
+        "body": "Did you notice you slowed down before pressing Play? That's **planning** — thinking about the whole journey before starting it. Pilots, surgeons, and coders all do this.\n\nThe more you plan, the less you'll bonk. The more you bonk, the better you'll plan. Both ways work."
+      }
+    },
+    {
+      "id": "big-party",
+      "title": "🎉 The Big Party!",
+      "whatYoullLearn": "Bring it all together",
+      "conceptIds": ["events", "shipping-mindset"],
+      "instructions": "All your friends are rescued — now bring them home for the party! This is the biggest map yet. You've got this.",
+      "estimatedMinutes": 6,
+      "stageConfig": {
+        "gridSize": { "cols": 6, "rows": 5 },
+        "startPos": { "x": 0, "y": 4 },
+        "targetPos": { "x": 5, "y": 0 },
+        "obstacles": [
+          { "x": 1, "y": 3 },
+          { "x": 3, "y": 4 },
+          { "x": 2, "y": 1 },
+          { "x": 4, "y": 2 },
+          { "x": 5, "y": 3 }
+        ],
+        "targetEmoji": "🏠"
+      },
+      "theory": {
+        "title": "The big idea",
+        "body": "Look at the program you just wrote. Every block is something YOU chose. The whole adventure — every rescue, every turn — came from your code.\n\nThat's coding: telling a computer EXACTLY what to do, step by step, and watching it happen. Even huge programs in real apps work the same way you just learned."
+      }
+    },
+    {
+      "id": "wrap",
+      "title": "You did it! 🌟",
+      "whatYoullLearn": "Your game is saved forever",
+      "conceptIds": ["shipping-mindset"],
+      "instructions": "Robo is home, the party is on, and all 4 friends are there because of YOU. Tap 'Done' to add this game to your Portfolio — your grown-up will want to see!",
+      "estimatedMinutes": 2,
+      "cta": {
+        "action": "next",
+        "label": "Visit my Portfolio"
+      },
+      "theory": {
+        "title": "What you just did",
+        "body": "You:\n\n• Walked Robo through 5 different mazes 🤖\n• Rescued 4 friends — Whiskers 🐱 Beep 🐶 Sparky 🐉 Glimmer 🦄\n• Planned paths, debugged bonks, and never gave up\n• Threw the best party in the neighborhood\n\nThat's coding. That's also being a good friend. You did both today."
+      }
+    }
+  ]
+}

@@ -13,19 +13,49 @@ import { useEffect, useRef } from "react";
 
 const CONFETTI_GLYPHS = ["🎉", "✨", "⭐", "🎊", "💫", "🌟", "💖", "🎈"];
 
+/** Optional rescue-arc payload: a friend that this level rescued. When
+ *  provided, the splash shows a big banner with their emoji + name + a
+ *  speech line + speaks the line via voice.ts. */
+export type RescuedFriendInfo = {
+  name: string;
+  emoji: string;
+  voiceLine?: string;
+};
+
 export function LevelCompleteSplash({
   taskTitle,
   isLastLevel,
   onNext,
+  rescuedFriend,
 }: {
   taskTitle: string;
   isLastLevel: boolean;
   onNext: () => void;
+  rescuedFriend?: RescuedFriendInfo;
 }) {
   const audioCtxRef = useRef<AudioContext | null>(null);
 
   useEffect(() => {
     playWinJingle(audioCtxRef);
+    // Friend voice line — fired ~700 ms after the jingle so the two
+    // don't fight for the kid's ear. Lazy-imported so the voice helper
+    // tree-shakes for non-rescue projects.
+    let cancelled = false;
+    if (rescuedFriend?.voiceLine) {
+      const t = setTimeout(() => {
+        if (cancelled) return;
+        void import("@/lib/voice").then(({ speak }) => {
+          if (!cancelled) void speak(rescuedFriend.voiceLine!).catch(() => {});
+        });
+      }, 700);
+      return () => {
+        cancelled = true;
+        clearTimeout(t);
+        audioCtxRef.current?.close().catch(() => {});
+        audioCtxRef.current = null;
+        void import("@/lib/voice").then(({ cancel }) => cancel());
+      };
+    }
     return () => {
       // Best-effort close so audio context doesn't linger between levels.
       audioCtxRef.current?.close().catch(() => {});
@@ -95,12 +125,29 @@ export function LevelCompleteSplash({
           style={{ background: "var(--ctp-base)" }}
         >
           <div className="text-7xl mb-3 inline-block" style={{ animation: "levelsplash-bounce 0.9s ease-out infinite" }}>
-            🤖
+            {rescuedFriend ? rescuedFriend.emoji : "🤖"}
           </div>
-          <h1 className="hero-text text-4xl mb-2 leading-tight">You did it!</h1>
-          <p className="text-[15px] mb-7" style={{ color: "var(--ctp-subtext1)" }}>
-            {taskTitle} — complete!
-          </p>
+          <h1 className="hero-text text-4xl mb-2 leading-tight">
+            {rescuedFriend ? `You saved ${rescuedFriend.name}!` : "You did it!"}
+          </h1>
+          {rescuedFriend?.voiceLine ? (
+            <div
+              className="mb-6 rounded-2xl px-4 py-3 inline-block max-w-full"
+              style={{
+                background: "rgba(203,166,247,0.10)",
+                border: "1px solid rgba(203,166,247,0.30)",
+                color: "var(--ctp-subtext1)",
+              }}
+            >
+              <span className="text-[14px] italic leading-snug">
+                "{rescuedFriend.voiceLine}"
+              </span>
+            </div>
+          ) : (
+            <p className="text-[15px] mb-7" style={{ color: "var(--ctp-subtext1)" }}>
+              {taskTitle} — complete!
+            </p>
+          )}
           <button
             type="button"
             onClick={onNext}

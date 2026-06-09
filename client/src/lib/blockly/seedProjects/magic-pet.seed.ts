@@ -141,4 +141,7 @@ export const ROBOT_HOME_SEED = {
 export const SEED_BY_PROJECT: Record<string, unknown> = {
   "magic-pet": MAGIC_PET_SEED,
   "robot-home": ROBOT_HOME_SEED,
+  // Robo's Big Day Out uses the same empty-canvas seed as Robot Home —
+  // a fresh green-flag hat per level so the kid builds from scratch.
+  "robo-big-day-out": ROBOT_HOME_SEED,
 };
