@@ -53,8 +53,8 @@ export type MazeStageRef = {
 
 const STEP_MS = 600;
 
-export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig }>(
-  function MazeStage({ config }, ref) {
+export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?: boolean }>(
+  function MazeStage({ config, solved = false }, ref) {
     const { gridSize, startPos, targetPos } = config;
     const obstacles = useMemo(() => config.obstacles ?? [], [config.obstacles]);
     const robotEmoji = config.robotEmoji ?? "🤖";
@@ -148,9 +148,30 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig }>(
         style={{ background: "linear-gradient(180deg, #87CEEB 0%, #B5E2F8 100%)" }}
       >
         <div
-          className="rounded-3xl p-3 border-8 border-white shadow-2xl"
-          style={{ background: "rgba(255,255,255,0.18)" }}
+          className="relative rounded-3xl p-3 border-8 border-white shadow-2xl"
+          style={{
+            background: "rgba(255,255,255,0.18)",
+            boxShadow: solved
+              ? "0 0 0 4px rgba(46,196,182,0.6), 0 24px 56px rgba(0,0,0,0.35)"
+              : "0 24px 56px rgba(0,0,0,0.35)",
+          }}
         >
+          {/* "You've already solved this one" badge — only when revisiting a
+           *  done level via prev/next. Floats above the grid corner so the
+           *  kid sees they're not starting over from scratch. */}
+          {solved && (
+            <div
+              className="absolute -top-3 -right-3 z-30 px-2.5 py-1 rounded-full text-[11px] font-extrabold flex items-center gap-1 pointer-events-none"
+              style={{
+                background: "linear-gradient(135deg, #2EC4B6, #0FABA0)",
+                color: "white",
+                boxShadow: "0 6px 14px rgba(15,171,160,0.55), 0 0 0 2px white",
+              }}
+            >
+              <span aria-hidden>✓</span>
+              <span>Solved</span>
+            </div>
+          )}
           <div
             className="grid gap-1.5"
             style={{

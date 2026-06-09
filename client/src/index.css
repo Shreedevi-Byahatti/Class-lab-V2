@@ -695,3 +695,26 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
 .blocklyZoom:hover > image {
   filter: drop-shadow(0 0 4px rgba(203,166,247,0.55));
 }
+
+/* ────────────────────────────────────────────────────────────────────
+   BlockLab — palette category labels
+   The continuous-toolbox renders category headings ("Start", "Move",
+   …) inside the always-open flyout as plain SVG <text> at a low-
+   contrast color that disappears against a light surface. Bump
+   weight + size so K-2 readers can actually see the labels.
+   ──────────────────────────────────────────────────────────────────── */
+.blocklyFlyoutLabelText,
+.blocklyFlyoutHeading,
+.blocklyTreeLabel {
+  fill: var(--ctp-text) !important;
+  color: var(--ctp-text) !important;
+  font-weight: 800 !important;
+  font-size: 14px !important;
+  letter-spacing: 0.02em !important;
+}
+/* The flyout's category-label background that the continuous-toolbox
+ * plugin uses — give it a small surface tint so the heading reads as
+ * a heading, not as floating text. */
+.blocklyFlyoutLabelBackground {
+  fill: rgba(203, 166, 247, 0.10) !important;
+}

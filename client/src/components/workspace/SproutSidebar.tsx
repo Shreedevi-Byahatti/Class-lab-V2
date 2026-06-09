@@ -190,14 +190,22 @@ export function SproutSidebar({
         >
           <div className="flex items-center justify-between mb-3">
             <span
-              className="text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-md"
-              style={{
-                background: "rgba(203,166,247,0.18)",
-                color: "var(--ctp-mauve)",
-                border: "1px solid rgba(203,166,247,0.3)",
-              }}
+              className="text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-md transition-colors"
+              style={
+                isDone
+                  ? {
+                      background: "rgba(166,227,161,0.20)",
+                      color: "var(--ctp-green)",
+                      border: "1px solid rgba(166,227,161,0.45)",
+                    }
+                  : {
+                      background: "rgba(203,166,247,0.18)",
+                      color: "var(--ctp-mauve)",
+                      border: "1px solid rgba(203,166,247,0.3)",
+                    }
+              }
             >
-              Step {currentIdx + 1} of {lesson.tasks.length}
+              {isDone ? `✓ Step ${currentIdx + 1} done` : `Step ${currentIdx + 1} of ${lesson.tasks.length}`}
             </span>
             {currentTask.instructions && (
               <ReadAloudButton
@@ -253,10 +261,27 @@ export function SproutSidebar({
           <MazeStage
             ref={mazeStageRef}
             config={currentTask.stageConfig as unknown as MazeConfig}
+            solved={isDone}
           />
         ) : (
-          <div className="text-[12px]" style={{ color: "var(--ctp-overlay1)" }}>
-            🎉 Great job!
+          // No stage for this step (e.g. the wrap "🎉 You Brought Robo Home!"
+          // task). Render a proper celebration card instead of leaving the
+          // 60% of the sidebar as dead dark space.
+          <div className="w-full max-w-[300px] text-center px-6 py-7 rounded-3xl relative animate-fab-pop"
+            style={{
+              background:
+                "linear-gradient(160deg, rgba(166,227,161,0.18) 0%, rgba(255,252,0,0.10) 60%, rgba(255,45,135,0.10) 100%)",
+              border: "1px solid rgba(166,227,161,0.35)",
+              boxShadow: "0 18px 40px rgba(0,0,0,0.45), 0 0 36px rgba(166,227,161,0.22)",
+            }}
+          >
+            <div className="text-[64px] leading-none mb-3" aria-hidden>🏆</div>
+            <div className="text-[18px] font-extrabold leading-tight mb-1" style={{ color: "var(--ctp-text)" }}>
+              You finished the game!
+            </div>
+            <div className="text-[13px]" style={{ color: "var(--ctp-subtext1)" }}>
+              Robo is safely home — thanks to you. 🤖
+            </div>
           </div>
         )}
       </div>
@@ -274,27 +299,35 @@ export function SproutSidebar({
             type="button"
             onClick={() => prevTask && onSelectTask(prevTask.id)}
             disabled={!prevTask}
-            className="w-10 h-10 rounded-full flex items-center justify-center font-extrabold text-[16px] press-bounce transition-opacity disabled:opacity-30 disabled:cursor-not-allowed"
-            style={{ background: "var(--ctp-surface0)", color: "var(--ctp-text)" }}
+            className="w-11 h-11 rounded-full flex items-center justify-center font-extrabold text-[18px] press-bounce transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+            style={{
+              background: "var(--ctp-surface0)",
+              color: "var(--ctp-text)",
+              border: "1px solid var(--ctp-surface1)",
+            }}
             aria-label="Previous step"
             title={prevTask ? `Previous: ${prevTask.title}` : "No previous step"}
           >
             ←
           </button>
           {isDone ? (
+            // Bold confident "Done" pill — solid green, dark text. Visually
+            // celebrates the accomplishment instead of looking like a
+            // disabled state. Click un-marks; hover hint says so.
             <button
               type="button"
               onClick={() => onUnmark(currentTask.id)}
-              className="flex-1 py-3 rounded-full font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-1.5"
+              className="group flex-1 py-3 rounded-full font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-1.5 transition-shadow"
               style={{
-                background: "rgba(166,227,161,0.18)",
-                color: "var(--ctp-green)",
-                border: "1px solid rgba(166,227,161,0.4)",
+                background: "linear-gradient(135deg, var(--ctp-green), #5dd47e)",
+                color: "#11111b",
+                boxShadow: "0 8px 18px rgba(166,227,161,0.45), inset 0 -3px 0 rgba(0,0,0,0.15)",
               }}
-              title="Click to un-mark this step"
+              title="Tap to un-mark and try this step again"
             >
               <span aria-hidden>✓</span>
-              <span>Done!</span>
+              <span className="group-hover:hidden">Done!</span>
+              <span className="hidden group-hover:inline">Tap to redo</span>
             </button>
           ) : (
             <button
@@ -315,8 +348,12 @@ export function SproutSidebar({
             type="button"
             onClick={() => nextTask && onSelectTask(nextTask.id)}
             disabled={!nextTask}
-            className="w-10 h-10 rounded-full flex items-center justify-center font-extrabold text-[16px] press-bounce transition-opacity disabled:opacity-30 disabled:cursor-not-allowed"
-            style={{ background: "var(--ctp-surface0)", color: "var(--ctp-text)" }}
+            className="w-11 h-11 rounded-full flex items-center justify-center font-extrabold text-[18px] press-bounce transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+            style={{
+              background: "var(--ctp-surface0)",
+              color: "var(--ctp-text)",
+              border: "1px solid var(--ctp-surface1)",
+            }}
             aria-label="Next step"
             title={nextTask ? `Next: ${nextTask.title}` : "No next step"}
           >
