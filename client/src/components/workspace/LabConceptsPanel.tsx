@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useStore } from "@/store";
 import type { LessonTaskTheory, LessonTaskQuiz } from "./LessonSidebar";
 import { categoryMeta, getConcept, masteryTier, unlockedConcept } from "@/lib/concepts";
@@ -285,11 +285,15 @@ function TheoryBody({
   const profile = useStore((s) => s.profile);
   const [openConceptId, setOpenConceptId] = useState<string | null>(null);
 
-  // Auto-unlock on open (same as the old popup).
-  useState(() => {
+  // Auto-unlock on open (same as the old popup). MUST be in useEffect —
+  // unlockConcepts triggers a store update (XP grant, profile mutation)
+  // that causes subscribers like ProfileWidget to re-render, and React
+  // throws a "setState during render" warning when that happens inside
+  // a render-phase initializer. useEffect runs after commit, which is
+  // the legal time to fire side-effects.
+  useEffect(() => {
     if (conceptIds?.length) unlockConcepts(conceptIds, projectId, taskId);
-    return null;
-  });
+  }, [conceptIds, projectId, taskId, unlockConcepts]);
 
   return (
     <div className="flex-1 min-h-0 overflow-y-auto" style={{ background: "var(--ctp-base)" }}>

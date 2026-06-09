@@ -38,7 +38,12 @@ export function Toaster() {
           role="status"
           aria-live="polite"
         >
-          {toasts.slice(-5).map((t) => (
+          {/* Cap to 3 visible toasts. K-2 projects (Robo, Robot Home) live
+           *  in a right-side SproutSidebar — a tall stack of "first task
+           *  done" celebration toasts (XP + Level + Badge) reaches up far
+           *  enough to cover the small "✓ Solved" badge at the stage's
+           *  top-right corner. 3 is enough to celebrate, 5 was too many. */}
+          {toasts.slice(-3).map((t) => (
             <Toast key={t.id} toast={t} />
           ))}
         </div>

@@ -370,19 +370,34 @@ export const ScavengeStage = forwardRef<
           );
         })()}
 
-        {/* Optional goal hint — bottom-left glass card. */}
-        {config.goalHint && (
-          <div
-            className="absolute left-3 bottom-3 px-3 py-1.5 rounded-full text-[11px] font-bold backdrop-blur-md"
-            style={{
-              background: "rgba(8,8,18,0.45)",
-              border: "1px solid rgba(255,255,255,0.18)",
-              color: "white",
-            }}
-          >
-            🎯 {config.goalHint}
-          </div>
-        )}
+        {/* Optional goal hint — glass card pinned in the corner OPPOSITE
+         *  the robot's starting tile, so it can never overlap the sprite
+         *  on small grids (the 2×2 step-1 case had robot-on-badge). For
+         *  robot starting in the bottom half we drop to top-left; in the
+         *  top half we anchor bottom-left. The badge is also pinned to
+         *  the opposite half horizontally when the robot is on the left
+         *  edge of a tall grid, so it never bumps the path either. */}
+        {config.goalHint && (() => {
+          const verticalTop = startPos.y >= gridSize.rows / 2; // robot lower half → badge top
+          const horizontalRight = startPos.x < gridSize.cols / 2; // robot left → badge right
+          const pos = {
+            ...(verticalTop ? { top: 12 } : { bottom: 12 }),
+            ...(horizontalRight ? { right: 12 } : { left: 12 }),
+          };
+          return (
+            <div
+              className="absolute px-3 py-1.5 rounded-full text-[11px] font-bold backdrop-blur-md pointer-events-none"
+              style={{
+                ...pos,
+                background: "rgba(8,8,18,0.45)",
+                border: "1px solid rgba(255,255,255,0.18)",
+                color: "white",
+              }}
+            >
+              🎯 {config.goalHint}
+            </div>
+          );
+        })()}
       </div>
 
       {/* Pulse keyframes — co-located here so the stage is self-contained

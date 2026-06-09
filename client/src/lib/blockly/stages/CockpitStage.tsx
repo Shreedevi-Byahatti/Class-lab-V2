@@ -201,16 +201,21 @@ export const CockpitStage = forwardRef<
           </div>
         </div>
 
-        {/* Asteroids drifting right→left */}
+        {/* Asteroids drifting right→left. The earlier version animated
+         *  `transform: translateX(-700%)` which is % of the asteroid's
+         *  OWN width (22-54px) — total travel was only ~150-380px and
+         *  asteroids barely crept onto the screen. Now we animate `left`
+         *  directly (% of the CONTAINER) from 110% → -15%. Each asteroid
+         *  has its own per-cycle CSS keyframe so randomized vertical
+         *  drift + rotation stay deterministic per id. */}
         {asteroids.map((a) => (
           <span
             key={a.id}
             className="absolute select-none pointer-events-none"
             style={{
-              left: `${a.startLeft}%`,
               top: `${a.top}%`,
+              left: "110%",
               fontSize: `${a.size}px`,
-              transform: "translate(-50%, -50%)",
               animation: `cockpit-asteroid ${a.duration / speed}s linear ${a.delay}s infinite`,
               filter: "drop-shadow(0 3px 6px rgba(0,0,0,0.5))",
             }}
@@ -323,8 +328,8 @@ export const CockpitStage = forwardRef<
       {/* Local keyframes — co-located so the stage is self-contained. */}
       <style>{`
         @keyframes cockpit-asteroid {
-          0%   { transform: translate(-50%, -50%) rotate(0deg); }
-          100% { transform: translate(-700%, -50%) rotate(360deg); }
+          0%   { left: 110%; transform: translate(-50%, -50%) rotate(0deg); }
+          100% { left: -15%; transform: translate(-50%, -50%) rotate(360deg); }
         }
         @keyframes cockpit-planet-pulse {
           0%, 100% { transform: translateY(-50%) scale(1); }
