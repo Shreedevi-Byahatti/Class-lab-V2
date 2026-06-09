@@ -68,6 +68,7 @@ export function AppLabPanel({
   projectId,
   stageType = "sprite",
   stageConfig,
+  onWin,
   workspaceRefOut,
 }: {
   projectId: string;
@@ -77,6 +78,9 @@ export function AppLabPanel({
   /** Stage-specific config (grid size, start/target, obstacles for maze).
    *  Shape is opaque to AppLabPanel; the active Stage component reads it. */
   stageConfig?: Record<string, unknown>;
+  /** Fired AFTER the active maze task is marked complete on a successful
+   *  run. The parent owns the celebration UI + auto-advance flow. */
+  onWin?: () => void;
   /** Optional out-ref so a parent (e.g. ProjectWorkspacePage) can read the
    *  Blockly workspace and drive it from elsewhere — currently used by the
    *  AppLabSidebarToolbox so toolbox-category clicks in the left sidebar
@@ -259,13 +263,17 @@ export function AppLabPanel({
         else if (s === "done") {
           setStatus("idle");
           // Maze stages: at program end, check whether the robot finished on
-          // the target tile. If yes, mark the active task complete + clear
-          // saved blocks so the next level starts fresh. If no, just stop.
+          // the target tile. If yes, mark the active task complete + notify
+          // the parent so it can show the celebration splash and advance
+          // to the next level. If no, just stop.
           if (stageType === "maze") {
             const result = mazeStageRef.current?.getResult();
             if (result === "win") {
               const tid = project?.currentTaskId;
               if (tid) markTaskComplete(projectId, tid);
+              // Small delay so the kid sees the win-glow on the stage before
+              // the splash takes over.
+              setTimeout(() => onWin?.(), 450);
             }
           }
         }
@@ -273,7 +281,7 @@ export function AppLabPanel({
       },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [project, assets, projectId, markTaskComplete, stageType]);
+  }, [project, assets, projectId, markTaskComplete, stageType, onWin]);
 
   const onStop = useCallback(() => {
     runRef.current?.stop();

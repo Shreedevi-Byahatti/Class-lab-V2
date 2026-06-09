@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import type * as Blockly from "blockly/core";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import * as Blockly from "blockly/core";
+import { SEED_BY_PROJECT } from "@/lib/blockly/seedProjects/magic-pet.seed";
+import { LevelCompleteSplash } from "@/components/workspace/LevelCompleteSplash";
 import { useParams } from "react-router-dom";
 import { useStore } from "@/store";
 import { FilesPanel } from "@/components/workspace/FilesPanel";
@@ -463,6 +465,51 @@ export function ProjectWorkspacePage() {
     }
   }, [petSpriteUrl, lesson, projectId, markTaskComplete, unlockConcepts, stopTimer, setCurrentTask, startTimer]);
 
+  // ── Maze "level complete" splash + auto-advance ──────────────────────
+  // Tracks the task the kid just won (snapshot at win time so the splash's
+  // title stays correct even while currentTaskId is being advanced).
+  const [mazeWinTaskId, setMazeWinTaskId] = useState<string | null>(null);
+
+  const handleMazeWin = useCallback(() => {
+    const tid = useStore.getState().projects[projectId]?.currentTaskId;
+    if (tid) setMazeWinTaskId(tid);
+  }, [projectId]);
+
+  const handleMazeNext = useCallback(() => {
+    if (!lesson || !mazeWinTaskId) { setMazeWinTaskId(null); return; }
+    const idx = lesson.tasks.findIndex((t) => t.id === mazeWinTaskId);
+    const nextTask = lesson.tasks[idx + 1];
+    if (nextTask) {
+      stopTimer(projectId, mazeWinTaskId);
+      setCurrentTask(projectId, nextTask.id);
+      startTimer(projectId, nextTask.id);
+      // Reset the Blockly workspace to the project's seed so the next level
+      // starts with a clean canvas. Only do this when advancing TO a maze
+      // task — if the next task is the wrap step (no stageConfig), let the
+      // kid keep their winning program on screen.
+      if (nextTask.stageConfig) {
+        const ws = appLabWorkspaceRef.current;
+        if (ws) {
+          ws.clear();
+          const seed = SEED_BY_PROJECT[projectId];
+          if (seed) {
+            try {
+              Blockly.serialization.workspaces.load(seed as object, ws);
+            } catch (e) {
+              console.warn("[workspace] failed to reload seed:", e);
+            }
+          }
+        }
+      }
+    }
+    setMazeWinTaskId(null);
+  }, [lesson, mazeWinTaskId, projectId, stopTimer, setCurrentTask, startTimer]);
+
+  const winTask = lesson?.tasks.find((t) => t.id === mazeWinTaskId);
+  const winTaskIdx = lesson && winTask ? lesson.tasks.findIndex((t) => t.id === winTask.id) : -1;
+  const nextAfterWin = lesson && winTaskIdx >= 0 ? lesson.tasks[winTaskIdx + 1] : undefined;
+  const isLastMazeLevel = !nextAfterWin || !nextAfterWin.stageConfig;
+
   if (!userId) return null;
   if (unlockBlocked) {
     return (
@@ -606,6 +653,7 @@ export function ProjectWorkspacePage() {
                   stageConfig={
                     lesson.tasks.find((t) => t.id === project?.currentTaskId)?.stageConfig
                   }
+                  onWin={handleMazeWin}
                 />
               ) : null
             }
@@ -731,6 +779,14 @@ export function ProjectWorkspacePage() {
             markTaskComplete(projectId, quizTask.id);
             unlockConcepts(quizTask.conceptIds ?? [], projectId, quizTask.id);
           }}
+        />
+      )}
+
+      {winTask && (
+        <LevelCompleteSplash
+          taskTitle={winTask.title}
+          isLastLevel={isLastMazeLevel}
+          onNext={handleMazeNext}
         />
       )}
     </div>
