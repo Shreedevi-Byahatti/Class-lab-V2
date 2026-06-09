@@ -250,8 +250,8 @@ function EmptyState() {
       <div className="text-5xl mb-3">📚</div>
       <div className="text-[18px] font-extrabold mb-1 hero-text">LabConcepts</div>
       <div className="text-[13px] max-w-md" style={{ color: "var(--ctp-subtext0)" }}>
-        Click <b>🎓 Learn the concept</b> on any step in the lesson sidebar — the theory + related concept cards open here.
-        Quizzes show up here too.
+        Tap the pink <b>🆕 NEW</b> pill next to any step (or the <b>🎓 Learn the concept</b>{" "}
+        button on older-grade projects) and the concept's theory + related cards open here.
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 {
   "id": "robo-big-day-out",
   "title": "Robo's Big Day Out",
-  "subtitle": "Robo wants to throw a party — but his friends are scattered across the neighborhood. Rescue them all, collect their special tools, and bring everyone home!",
+  "subtitle": "Robo crashed on Earth and needs to get back to the home planet. Help find the spaceship parts, paint the rocket with AI, dodge asteroids, and BLAST OFF to home!",
   "ageBand": "1-2",
   "estimatedMinutes": 45,
   "stage": "maze",
@@ -13,21 +13,24 @@
   },
   "outcomes": {
     "skills": [
-      "Plan a path before pressing Play",
-      "Stack blocks in the right order",
+      "Stack blocks in the right order to walk Robo across each scene",
       "Use a 🔁 loop instead of typing the same block over and over",
-      "Use a 🚦 decision to choose between two paths",
-      "Rescue 4 friends with code"
+      "Use a 🚦 decision (IF the path is clear THEN move) to choose a path",
+      "Type a prompt and watch AI paint a sticker onto Robo's rocket",
+      "Steer the rocket through asteroids and blast off to the home planet"
     ],
     "concepts": [
       "Events — when ▶ Play is clicked",
       "Sequencing — order matters",
       "Loops — repeat without typing",
-      "Decisions — IF this, THEN that"
+      "Decisions — IF this, THEN that",
+      "AI is a tool — clear prompts give clear results"
     ],
     "tools": [
       "ClassLab BlockLab (Blockly)",
-      "MazeStage — grid-based runtime"
+      "ScavengeStage — side-scrolling natural scenes",
+      "WorkshopStage — AI-painted rocket parts",
+      "CockpitStage — first-person rocket flight"
     ]
   },
   "crew": [
