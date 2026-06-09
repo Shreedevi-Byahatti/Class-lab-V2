@@ -14,7 +14,8 @@ import "@/lib/blockly/blocks"; // registers custom blocks + JS generators
 import { toolboxForProject } from "@/lib/blockly/toolbox";
 import "@/lib/blockly/blocks-movement"; // registers movement_up/down/left/right + JS generators
 import { MazeStage, type MazeStageRef, type MazeConfig } from "@/lib/blockly/stages/MazeStage";
-import type { StageType } from "@/lib/blockly/stages/registry";
+import { ScavengeStage, type ScavengeConfig } from "@/lib/blockly/stages/ScavengeStage";
+import { type StageType, isPathStage } from "@/lib/blockly/stages/registry";
 import { refreshAssetPicker } from "@/lib/blockly/blocks";
 import { AppLabRun, type EcosystemHandlers } from "@/lib/blockly/worker";
 import { StagePreview, type StagePreviewRef } from "@/lib/blockly/StagePreview";
@@ -115,7 +116,7 @@ export function AppLabPanel({
   const mazeStageRef = externalMazeStageRef ?? localMazeStageRef;
   const runRef = useRef<AppLabRun | null>(null);
   function activeStageRef(): StagePreviewRef | MazeStageRef | null {
-    return stageType === "maze" ? mazeStageRef.current : spriteStageRef.current;
+    return isPathStage(stageType) ? mazeStageRef.current : spriteStageRef.current;
   }
 
   const [status, setStatus] = useState<"idle" | "running" | "error">("idle");
@@ -343,7 +344,7 @@ export function AppLabPanel({
           // the target tile. If yes, mark the active task complete + notify
           // the parent so it can show the celebration splash and advance
           // to the next level. If no, just stop.
-          if (stageType === "maze") {
+          if (isPathStage(stageType)) {
             const result = mazeStageRef.current?.getResult();
             if (result === "win") {
               const tid = project?.currentTaskId;
@@ -606,6 +607,16 @@ export function AppLabPanel({
             >
               {showPetPicker ? (
                 <PetPicker onPick={pickPet} />
+              ) : stageType === "scavenge" ? (
+                <ScavengeStage
+                  ref={mazeStageRef}
+                  config={(stageConfig ?? {
+                    gridSize: { cols: 6, rows: 3 },
+                    startPos: { x: 0, y: 1 },
+                    targetPos: { x: 5, y: 1 },
+                    obstacles: [],
+                  }) as ScavengeConfig}
+                />
               ) : stageType === "maze" ? (
                 <MazeStage
                   ref={mazeStageRef}

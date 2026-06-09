@@ -73,12 +73,15 @@
         "From the 🏃 Move category, drag the ⬆️ Move up block under the green flag.",
         "Press the big green Play button at the top to run your code."
       ],
+      "stageType": "scavenge",
       "stageConfig": {
+        "scene": "meadow",
         "gridSize": { "cols": 2, "rows": 2 },
         "startPos": { "x": 0, "y": 1 },
         "targetPos": { "x": 0, "y": 0 },
         "obstacles": [],
-        "targetEmoji": "✨"
+        "targetEmoji": "☀️",
+        "goalHint": "Wake Robo up — walk into the sunshine"
       },
       "theory": {
         "title": "Events — code that waits",
@@ -98,12 +101,15 @@
         "All three need to snap under the green flag.",
         "Press Play and watch Robo walk out."
       ],
+      "stageType": "scavenge",
       "stageConfig": {
+        "scene": "meadow",
         "gridSize": { "cols": 3, "rows": 4 },
         "startPos": { "x": 1, "y": 3 },
         "targetPos": { "x": 1, "y": 0 },
         "obstacles": [],
-        "targetEmoji": "🚪"
+        "targetEmoji": "🚪",
+        "goalHint": "Walk out the front door"
       },
       "theory": {
         "title": "Sequencing — order matters",
@@ -123,14 +129,17 @@
         "Stack UP and RIGHT blocks in the right order.",
         "If Robo goes the wrong way, hit Reset and try a different order."
       ],
+      "stageType": "scavenge",
       "stageConfig": {
+        "scene": "forest",
         "gridSize": { "cols": 4, "rows": 4 },
         "startPos": { "x": 0, "y": 3 },
         "targetPos": { "x": 2, "y": 1 },
         "obstacles": [
-          { "x": 1, "y": 0 }
+          { "x": 1, "y": 0, "emoji": "🌳" }
         ],
-        "targetEmoji": "🐱"
+        "targetEmoji": "🐱",
+        "goalHint": "Climb up to Whiskers"
       },
       "theory": {
         "title": "Mixing directions",
@@ -149,12 +158,15 @@
         "Yes — that's a lot of blocks. Stack them one at a time.",
         "Feeling tired of typing? Beep has a present for you when you find him. 😉"
       ],
+      "stageType": "scavenge",
       "stageConfig": {
+        "scene": "meadow",
         "gridSize": { "cols": 6, "rows": 3 },
         "startPos": { "x": 0, "y": 1 },
         "targetPos": { "x": 5, "y": 1 },
         "obstacles": [],
-        "targetEmoji": "🐶"
+        "targetEmoji": "🐶",
+        "goalHint": "Run across the park to Beep"
       },
       "theory": {
         "title": "When the same thing repeats…",
@@ -175,12 +187,15 @@
         "The `repeat 5 times` block has a slot — drop ONE ➡️ Move right in there.",
         "ONE block inside the loop = the loop does it FIVE times. Magic."
       ],
+      "stageType": "scavenge",
       "stageConfig": {
+        "scene": "meadow",
         "gridSize": { "cols": 6, "rows": 3 },
         "startPos": { "x": 0, "y": 1 },
         "targetPos": { "x": 5, "y": 1 },
         "obstacles": [],
-        "targetEmoji": "🎁"
+        "targetEmoji": "🎁",
+        "goalHint": "BOING to Beep with the spring"
       },
       "theory": {
         "title": "Loops — the magic time-saver",
@@ -199,16 +214,19 @@
         "Use `repeat 3 times → ➡️` for a long horizontal run; one ⬆️ on its own for a single up.",
         "If Robo bonks, change ONE block and try again — that's debugging."
       ],
+      "stageType": "scavenge",
       "stageConfig": {
+        "scene": "cave",
         "gridSize": { "cols": 5, "rows": 4 },
         "startPos": { "x": 0, "y": 3 },
         "targetPos": { "x": 4, "y": 0 },
         "obstacles": [
-          { "x": 1, "y": 2 },
-          { "x": 2, "y": 1 },
-          { "x": 3, "y": 2 }
+          { "x": 1, "y": 2, "emoji": "🪨" },
+          { "x": 2, "y": 1, "emoji": "🪨" },
+          { "x": 3, "y": 2, "emoji": "🪨" }
         ],
-        "targetEmoji": "🐉"
+        "targetEmoji": "🐉",
+        "goalHint": "Wind through the cave to Sparky"
       },
       "theory": {
         "title": "Real programs mix tools",
@@ -229,16 +247,19 @@
         "Drag `if path clear up then…` under the green flag. Inside, drop a ⬆️ Move up.",
         "Wrap it in a 🔁 loop so Robo keeps checking + moving until he hits a wall!"
       ],
+      "stageType": "scavenge",
       "stageConfig": {
+        "scene": "cave",
         "gridSize": { "cols": 5, "rows": 5 },
         "startPos": { "x": 0, "y": 4 },
         "targetPos": { "x": 4, "y": 0 },
         "obstacles": [
-          { "x": 2, "y": 3 },
-          { "x": 2, "y": 2 },
-          { "x": 1, "y": 1 }
+          { "x": 2, "y": 3, "emoji": "🪨" },
+          { "x": 2, "y": 2, "emoji": "🪨" },
+          { "x": 1, "y": 1, "emoji": "🪨" }
         ],
-        "targetEmoji": "🚦"
+        "targetEmoji": "💡",
+        "goalHint": "Light the way — IF clear, THEN move"
       },
       "theory": {
         "title": "Decisions — IF / THEN",
@@ -258,17 +279,20 @@
         "Robo will keep checking + moving until he can't go right anymore.",
         "Mix in some manual UP / RIGHT blocks when the path needs a specific turn."
       ],
+      "stageType": "scavenge",
       "stageConfig": {
+        "scene": "forest",
         "gridSize": { "cols": 5, "rows": 5 },
         "startPos": { "x": 0, "y": 4 },
         "targetPos": { "x": 4, "y": 0 },
         "obstacles": [
-          { "x": 1, "y": 3 },
-          { "x": 2, "y": 2 },
-          { "x": 3, "y": 3 },
-          { "x": 3, "y": 0 }
+          { "x": 1, "y": 3, "emoji": "🌳" },
+          { "x": 2, "y": 2, "emoji": "🌲" },
+          { "x": 3, "y": 3, "emoji": "🌳" },
+          { "x": 3, "y": 0, "emoji": "🌲" }
         ],
-        "targetEmoji": "🦄"
+        "targetEmoji": "🦄",
+        "goalHint": "Find Glimmer with smart code"
       },
       "theory": {
         "title": "Smart code",
@@ -282,18 +306,21 @@
       "conceptIds": ["sequencing", "loops", "decisions"],
       "instructions": "All friends rescued — now bring them home for the party! Biggest map yet. Use everything: sequencing, loops, decisions, planning.",
       "estimatedMinutes": 7,
+      "stageType": "scavenge",
       "stageConfig": {
+        "scene": "night",
         "gridSize": { "cols": 6, "rows": 5 },
         "startPos": { "x": 0, "y": 4 },
         "targetPos": { "x": 5, "y": 0 },
         "obstacles": [
-          { "x": 1, "y": 3 },
-          { "x": 3, "y": 4 },
-          { "x": 2, "y": 1 },
-          { "x": 4, "y": 2 },
-          { "x": 5, "y": 3 }
+          { "x": 1, "y": 3, "emoji": "🌳" },
+          { "x": 3, "y": 4, "emoji": "🪨" },
+          { "x": 2, "y": 1, "emoji": "🌲" },
+          { "x": 4, "y": 2, "emoji": "🪨" },
+          { "x": 5, "y": 3, "emoji": "🌳" }
         ],
-        "targetEmoji": "🏠"
+        "targetEmoji": "🏠",
+        "goalHint": "Bring everyone home for the party!"
       },
       "theory": {
         "title": "You're a coder",

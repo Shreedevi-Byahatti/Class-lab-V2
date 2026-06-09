@@ -84,6 +84,11 @@ export type LessonTask = {
    *  platform — each stage component knows how to read it (MazeStage reads
    *  gridSize/startPos/targetPos/obstacles; SpriteStage ignores this). */
   stageConfig?: Record<string, unknown>;
+  /** Optional per-task override for which Stage component to mount. When
+   *  unset, the lesson-level `stage` is used. Lets a single project mix
+   *  stage flavors step-by-step (e.g. Robo uses "scavenge" for path-walking
+   *  steps and "workshop"/"cockpit" for build/flight steps). */
+  stageType?: "sprite" | "maze" | "scavenge";
   /** Rescue-arc projects (Robo's Big Day Out): id of a Crew friend that
    *  this task rescues on completion. The friend gets added to
    *  appLabProjects[projectId].rescuedFriends and the level-complete
@@ -136,8 +141,10 @@ export type LessonProject = {
   ageBand?: string;
   /** Which Stage component to mount inside BlockLab. "sprite" (default) =
    *  pet + answer buttons (Magic Pet style). "maze" = grid + robot (Robot
-   *  Home style). New stages register in client/src/lib/blockly/stages. */
-  stage?: "sprite" | "maze";
+   *  Home style). "scavenge" = side-scrolling natural scene + robot (Robo's
+   *  path-walking steps). New stages register in client/src/lib/blockly/
+   *  stages. Tasks can override per-step via `task.stageType`. */
+  stage?: "sprite" | "maze" | "scavenge";
   /** Right-rail layout for this project. "stepList" (default) shows the
    *  full task list with the active task expanded — good for older grades
    *  who can navigate a checklist. "stepFocus" shows ONE step at a time

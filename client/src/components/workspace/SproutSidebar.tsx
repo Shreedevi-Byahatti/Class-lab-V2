@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useStore } from "@/store";
 import { MazeStage, type MazeConfig, type MazeStageRef } from "@/lib/blockly/stages/MazeStage";
+import { ScavengeStage, type ScavengeConfig } from "@/lib/blockly/stages/ScavengeStage";
 import { getConcept } from "@/lib/concepts";
 import type { LessonProject, LessonTask } from "./LessonSidebar";
 import { CrewPanel } from "./CrewPanel";
@@ -61,6 +62,30 @@ export function SproutSidebar({
   const nextTask = currentIdx >= 0 && currentIdx < lesson.tasks.length - 1
     ? lesson.tasks[currentIdx + 1]
     : null;
+
+  // Finale card — shown for the wrap task (no stageConfig) and as a
+  // fallback when no known stage type matches. Reused below in the embedded
+  // stage switch.
+  const renderFinaleCard = () => (
+    <div
+      className="w-full max-w-[300px] text-center px-6 py-7 rounded-3xl relative animate-fab-pop"
+      style={{
+        background:
+          "linear-gradient(160deg, rgba(166,227,161,0.18) 0%, rgba(255,252,0,0.10) 60%, rgba(255,45,135,0.10) 100%)",
+        border: "1px solid rgba(166,227,161,0.35)",
+        boxShadow:
+          "0 18px 40px rgba(0,0,0,0.45), 0 0 36px rgba(166,227,161,0.22)",
+      }}
+    >
+      <div className="text-[64px] leading-none mb-3" aria-hidden>🏆</div>
+      <div className="text-[18px] font-extrabold leading-tight mb-1" style={{ color: "var(--ctp-text)" }}>
+        You finished the game!
+      </div>
+      <div className="text-[13px]" style={{ color: "var(--ctp-subtext1)" }}>
+        Robo is safely home — thanks to you. 🤖
+      </div>
+    </div>
+  );
 
   return (
     <aside
@@ -311,33 +336,32 @@ export function SproutSidebar({
         className="flex-1 min-h-0 flex items-center justify-center p-4"
         style={{ background: "var(--ctp-base)" }}
       >
-        {lesson.stage === "maze" && currentTask?.stageConfig ? (
-          <MazeStage
-            ref={mazeStageRef}
-            config={currentTask.stageConfig as unknown as MazeConfig}
-            solved={isDone}
-          />
-        ) : (
-          // No stage for this step (e.g. the wrap "🎉 You Brought Robo Home!"
-          // task). Render a proper celebration card instead of leaving the
-          // 60% of the sidebar as dead dark space.
-          <div className="w-full max-w-[300px] text-center px-6 py-7 rounded-3xl relative animate-fab-pop"
-            style={{
-              background:
-                "linear-gradient(160deg, rgba(166,227,161,0.18) 0%, rgba(255,252,0,0.10) 60%, rgba(255,45,135,0.10) 100%)",
-              border: "1px solid rgba(166,227,161,0.35)",
-              boxShadow: "0 18px 40px rgba(0,0,0,0.45), 0 0 36px rgba(166,227,161,0.22)",
-            }}
-          >
-            <div className="text-[64px] leading-none mb-3" aria-hidden>🏆</div>
-            <div className="text-[18px] font-extrabold leading-tight mb-1" style={{ color: "var(--ctp-text)" }}>
-              You finished the game!
-            </div>
-            <div className="text-[13px]" style={{ color: "var(--ctp-subtext1)" }}>
-              Robo is safely home — thanks to you. 🤖
-            </div>
-          </div>
-        )}
+        {(() => {
+          // Per-task stage override > lesson default. Scavenge and Maze
+          // share the same imperative ref shape (MazeStageRef), so the
+          // parent's mazeStageRef wires either one for AppLabRun handlers.
+          const activeStageType = currentTask?.stageType ?? lesson.stage;
+          if (!currentTask?.stageConfig) return renderFinaleCard();
+          if (activeStageType === "scavenge") {
+            return (
+              <ScavengeStage
+                ref={mazeStageRef}
+                config={currentTask.stageConfig as unknown as ScavengeConfig}
+                solved={isDone}
+              />
+            );
+          }
+          if (activeStageType === "maze") {
+            return (
+              <MazeStage
+                ref={mazeStageRef}
+                config={currentTask.stageConfig as unknown as MazeConfig}
+                solved={isDone}
+              />
+            );
+          }
+          return renderFinaleCard();
+        })()}
       </div>
 
       {/* ── Nav arrows + "I did it!" ────────────────────────────────── */}

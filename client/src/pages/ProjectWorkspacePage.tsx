@@ -668,7 +668,14 @@ export function ProjectWorkspacePage() {
                 <AppLabPanel
                   projectId={projectId}
                   workspaceRefOut={appLabWorkspaceRef}
-                  stageType={lesson.stage ?? "sprite"}
+                  stageType={
+                    // Per-task override > lesson default — lets a project
+                    // mix stage flavors step-by-step (Robo uses scavenge
+                    // for path-walking, future workshop/cockpit for builds).
+                    lesson.tasks.find((t) => t.id === project?.currentTaskId)?.stageType
+                      ?? lesson.stage
+                      ?? "sprite"
+                  }
                   stageConfig={
                     lesson.tasks.find((t) => t.id === project?.currentTaskId)?.stageConfig
                   }
