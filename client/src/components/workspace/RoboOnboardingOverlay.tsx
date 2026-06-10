@@ -1,11 +1,21 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ROBO_SLIDES,
   ROBO_CONCEPT_CHIPS,
-  SLIDE_INTERVAL_MS,
   type RoboSlide,
 } from "@/data/projects/robo-big-day-out-slides";
 import type { LessonProject } from "./LessonSidebar";
+
+/**
+ * Estimate how long a narration line takes to speak, so the progress bar
+ * can fill in rough sync with the voice. ~165 words/min at our 0.95 rate
+ * ≈ 2.6 words/sec; we pad a little and clamp to a sensible floor so very
+ * short lines still get a readable beat.
+ */
+function estimateNarrationMs(text: string): number {
+  const words = text.trim().split(/\s+/).length;
+  return Math.max(2600, Math.round((words / 2.4) * 1000) + 400);
+}
 
 /**
  * Robo-specific onboarding splash — two-phase flow inspired by Magic Pet's
@@ -53,64 +63,75 @@ export function RoboOnboardingOverlay({
   const [closing, setClosing] = useState(false);
   const [idx, setIdx] = useState(0);
   const [paused, setPaused] = useState(false);
-  // Smooth progress tracker for the per-slide bar — 0 → 100 over
-  // SLIDE_INTERVAL_MS. requestAnimationFrame so it looks continuous, not
-  // stepped. Resets whenever the slide changes.
+  // Smooth progress tracker for the per-slide bar — 0 → 100 over the
+  // narration's estimated duration. requestAnimationFrame so it looks
+  // continuous; resets whenever the slide changes.
   const [progress, setProgress] = useState(0);
   const total = ROBO_SLIDES.length;
 
-  // Auto-advance loop. Pauses on hover. Loops back to slide 0 at the end so
-  // a kid still mesmerized at slide 6 sees the whole story again instead of
-  // a frozen frame. Only runs during the story phase.
+  // ── One combined effect per slide: narrate + drive the progress bar +
+  //    advance ONLY when the narration actually finishes. ──────────────────
+  //
+  // The old version used a fixed 5.2s timer, so longer narrations got cut
+  // off mid-sentence when the next slide fired, and the bar never matched
+  // the speech. Now the slide advances on the speak() promise resolving
+  // (speech ended) + a short pause, and the progress bar fills over an
+  // estimate of the narration length so it visually tracks the voice. A
+  // fallback timer covers muted devices where speech never plays.
   useEffect(() => {
-    if (phase !== "story" || paused || closing) return;
-    const t = window.setTimeout(() => {
-      setIdx((i) => (i + 1) % total);
-    }, SLIDE_INTERVAL_MS);
-    return () => window.clearTimeout(t);
-  }, [idx, paused, closing, total, phase]);
-
-  // Per-slide progress bar — drives the visible countdown so kids SEE the
-  // slider advancing. Resets on slide change and on pause/resume.
-  useEffect(() => {
-    if (phase !== "story" || closing) {
+    if (phase !== "story" || closing || paused) {
       setProgress(0);
       return;
     }
+    let cancelled = false;
+    const narration = ROBO_SLIDES[idx].narration;
+    const estMs = estimateNarrationMs(narration);
+
+    // Progress bar — fill over the estimated speech duration.
     setProgress(0);
-    if (paused) return;
     const start = performance.now();
-    let raf = 0;
-    const tick = (now: number) => {
-      const pct = Math.min(100, ((now - start) / SLIDE_INTERVAL_MS) * 100);
+    let raf = window.requestAnimationFrame(function tick(now) {
+      if (cancelled) return;
+      const pct = Math.min(100, ((now - start) / estMs) * 100);
       setProgress(pct);
       if (pct < 100) raf = window.requestAnimationFrame(tick);
-    };
-    raf = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(raf);
-  }, [idx, paused, closing, phase]);
+    });
 
-  // Narrate the current slide via voice.ts (story phase only). Cancels any
-  // in-flight speech on slide change/unmount so we never queue stale
-  // utterances.
-  const lastSpokenIdxRef = useRef<number>(-1);
-  useEffect(() => {
-    if (phase !== "story" || closing) return;
-    if (lastSpokenIdxRef.current === idx) return;
-    lastSpokenIdxRef.current = idx;
-    let cancelled = false;
+    // Advance ~700ms after the narration ends (a beat of breathing room).
+    let advanceTimer = 0;
+    const scheduleAdvance = () => {
+      if (cancelled || advanceTimer) return;
+      advanceTimer = window.setTimeout(() => {
+        if (!cancelled) setIdx((i) => (i + 1) % total);
+      }, 700);
+    };
+    // Fallback: if speech never resolves (muted / TTS unavailable), advance
+    // after the estimate + a buffer so the slider doesn't freeze.
+    const fallback = window.setTimeout(scheduleAdvance, estMs + 1600);
+
     void import("@/lib/voice").then(({ speak, cancel }) => {
       if (cancelled) return;
       cancel();
       window.setTimeout(() => {
         if (cancelled) return;
-        void speak(ROBO_SLIDES[idx].narration, { rate: 0.95, pitch: 1.15 }).catch(
-          () => {},
-        );
+        speak(narration, { rate: 0.95, pitch: 1.15 })
+          .then(() => {
+            if (cancelled) return;
+            window.clearTimeout(fallback);
+            scheduleAdvance();
+          })
+          .catch(() => {});
       }, 120);
     });
-    return () => { cancelled = true; };
-  }, [idx, closing, phase]);
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(advanceTimer);
+      window.clearTimeout(fallback);
+      void import("@/lib/voice").then(({ cancel }) => cancel());
+    };
+  }, [idx, phase, closing, paused, total]);
 
   function close() {
     setClosing(true);
@@ -127,7 +148,6 @@ export function RoboOnboardingOverlay({
   function beginStory() {
     setPhase("story");
     setIdx(0);
-    lastSpokenIdxRef.current = -1; // re-trigger narration for slide 0
   }
 
   // Trimmed to 4 chips for the intro pane — the other ideas surface inline
@@ -347,13 +367,16 @@ function StoryCard({
         </button>
       </div>
 
-      {/* Slider frame — progress bar lives at the top edge of this frame */}
+      {/* Slider frame — centered. Keeps a 16/9 ratio, caps height at 50vh,
+       *  and `mx-auto` + width-from-height centers it horizontally when the
+       *  height cap kicks in (instead of hugging the left edge). */}
       <div
-        className="mb-4 rounded-2xl overflow-hidden relative"
+        className="mb-4 rounded-2xl overflow-hidden relative mx-auto"
         style={{
           border: "1px solid var(--ctp-surface0)",
           boxShadow: "0 16px 40px rgba(0,0,0,0.55)",
           aspectRatio: "16 / 9",
+          width: "min(100%, calc(50vh * 16 / 9))",
           maxHeight: "50vh",
         }}
         onMouseEnter={onPause}
@@ -361,9 +384,9 @@ function StoryCard({
         onFocus={onPause}
         onBlur={onResume}
       >
-        {/* Per-slide progress bar — drains 0→100 over SLIDE_INTERVAL_MS so
-         *  the kid can SEE the timer counting down. Fills with the same
-         *  gradient as the dots/CTA for visual cohesion. */}
+        {/* Per-slide progress bar — fills 0→100 over the narration's
+         *  estimated length so it tracks the voice. Same gradient as the
+         *  dots/CTA for visual cohesion. */}
         <div
           className="absolute top-0 left-0 right-0 h-1 z-30 pointer-events-none"
           style={{ background: "rgba(8,8,18,0.45)" }}
@@ -435,20 +458,22 @@ function StoryCard({
         ))}
       </div>
 
-      <button
-        onClick={onStart}
-        className="w-full inline-flex items-center justify-center gap-2 px-10 py-4 rounded-full font-extrabold text-[20px] press-bounce snap-pulse"
-        style={{
-          background: "linear-gradient(135deg, #7c3aed, #ec4899, #f59e0b)",
-          color: "white",
-          boxShadow:
-            "0 16px 40px rgba(124,58,237,0.55), 0 0 0 2px rgba(0,0,0,0.4)",
-        }}
-        aria-label="Start the game"
-      >
-        <span aria-hidden>🚀</span>
-        <span>Let's go save Robo!</span>
-      </button>
+      <div className="flex justify-center">
+        <button
+          onClick={onStart}
+          className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full font-extrabold text-[15px] press-bounce snap-pulse"
+          style={{
+            background: "linear-gradient(135deg, #7c3aed, #ec4899, #f59e0b)",
+            color: "white",
+            boxShadow:
+              "0 10px 26px rgba(124,58,237,0.5), 0 0 0 2px rgba(0,0,0,0.35)",
+          }}
+          aria-label="Start the game"
+        >
+          <span aria-hidden>🚀</span>
+          <span>Let's go save Robo!</span>
+        </button>
+      </div>
     </div>
   );
 }
