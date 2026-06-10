@@ -222,7 +222,68 @@ const ART: Record<string, Art> = {
       { icon: "⚡", label: "Signal" },
     ],
   },
+  "ai-as-tool": {
+    flowColor: "#22D3EE",
+    trigger: <PromptCard text="a tiger" />,
+    result: <ResultCard emoji="🐯" label="AI drew it!" ring="#22D3EE" />,
+    chips: [
+      { icon: "✏️", label: "Ask" },
+      { icon: "🤖", label: "AI draws" },
+      { icon: "✨", label: "Use it" },
+    ],
+  },
+  "shipping-mindset": {
+    flowColor: "#F59E0B",
+    trigger: <DoneCheck />,
+    result: <ResultCard emoji="🚀" label="Live for everyone!" ring="#F59E0B" />,
+    chips: [
+      { icon: "🛠", label: "Build" },
+      { icon: "📦", label: "Ship" },
+      { icon: "🔁", label: "Iterate" },
+    ],
+  },
 };
+
+/* Trigger variant — kid types a prompt into an input. */
+function PromptCard({ text }: { text: string }) {
+  return (
+    <div
+      className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white"
+      style={{
+        border: "2px solid #22D3EE",
+        boxShadow: "0 0 0 4px rgba(34,211,238,0.18), 0 6px 18px rgba(34,211,238,0.35)",
+        animation: "cg-pop 1.6s ease-in-out infinite",
+      }}
+      aria-hidden
+    >
+      <span className="text-[15px]">🎨</span>
+      <span className="text-[13px] font-bold" style={{ color: "#0E7490" }}>
+        “{text}”<span className="opacity-60 ml-0.5">|</span>
+      </span>
+    </div>
+  );
+}
+
+/* Trigger variant — a "Done" checkbox / completion. */
+function DoneCheck() {
+  return (
+    <div
+      className="relative flex items-center justify-center rounded-2xl"
+      style={{
+        width: 64,
+        height: 64,
+        background: "#F59E0B",
+        boxShadow: "0 0 0 6px rgba(245,158,11,0.18), 0 6px 18px rgba(245,158,11,0.45)",
+        animation: "cg-pop 1.6s ease-in-out infinite",
+      }}
+      aria-hidden
+    >
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round">
+        <polyline points="20 6 9 17 4 12" />
+      </svg>
+    </div>
+  );
+}
 
 /* ─────────────────────────────────────────────────────────────────────────
  *  SEQUENCING — a different layout from the trigger→result stage:
@@ -336,6 +397,311 @@ export function SequencingGraphic({ className = "" }: { className?: string }) {
           0%, 70%   { box-shadow: 0 4px 12px rgba(15,23,42,0.06); transform: scale(1);    background:#FFFFFF; }
           85%       { box-shadow: 0 6px 24px rgba(16,185,129,0.40); transform: scale(1.02); background:#ECFDF5; }
           100%      { box-shadow: 0 4px 12px rgba(15,23,42,0.06); transform: scale(1);    background:#FFFFFF; }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+ *  EXHAUSTING STACK — Park Patrol (step 4). Five Move-up blocks stacked
+ *  with a tired "😅" pip beside them, setting up the desire for Loops in
+ *  step 5. Same horizontal/below-the-text layout as Sequencing.
+ * ───────────────────────────────────────────────────────────────────────── */
+export function ExhaustingStackGraphic({ className = "" }: { className?: string }) {
+  const N = 5;
+  const STEP_MS = 320;
+  const CYCLE = (N + 1) * STEP_MS;
+  return (
+    <div
+      className={`relative rounded-2xl border overflow-hidden p-5 ${className}`}
+      style={{
+        background: "#F8FAFC",
+        borderColor: "#E2E8F0",
+        boxShadow:
+          "inset 0 2px 4px rgba(15,23,42,0.05), 0 4px 18px rgba(15,23,42,0.06)",
+      }}
+    >
+      <div
+        aria-hidden
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, rgba(100,116,139,0.08) 1px, transparent 1px)," +
+            "linear-gradient(to bottom, rgba(100,116,139,0.08) 1px, transparent 1px)",
+          backgroundSize: "24px 24px",
+        }}
+      />
+
+      <div className="relative z-10 flex items-start justify-center gap-6">
+        {/* Stack of 5 identical move-up blocks */}
+        <div className="flex flex-col gap-1.5">
+          {Array.from({ length: N }).map((_, i) => (
+            <div
+              key={i}
+              className="flex items-center gap-3 rounded-xl px-4 py-2 w-[200px]"
+              style={{
+                background: "#3B82F6",
+                borderBottom: "4px solid #1D4ED8",
+                color: "white",
+                animation: `seq-pulse ${CYCLE}ms linear infinite`,
+                animationDelay: `${i * STEP_MS}ms`,
+              }}
+            >
+              <span className="text-[14px]" aria-hidden>⬆️</span>
+              <span className="text-[13px] font-extrabold tracking-wide">Move up</span>
+            </div>
+          ))}
+        </div>
+
+        {/* Right-side "is there a better way?" callout */}
+        <div className="flex flex-col items-center gap-3 pt-1">
+          <div className="text-[44px] leading-none" aria-hidden style={{ animation: "cg-pop 1.6s ease-in-out infinite" }}>😅</div>
+          <div
+            className="text-center px-3 py-2 rounded-xl bg-white"
+            style={{ border: "1px solid #E2E8F0", maxWidth: 160 }}
+          >
+            <div className="text-[9px] font-extrabold uppercase tracking-widest" style={{ color: "#94A3B8" }}>
+              That's a lot
+            </div>
+            <div className="text-[12px] font-extrabold leading-tight mt-0.5" style={{ color: "#1E293B" }}>
+              Same block, 5 times. Tired fingers!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Chip row */}
+      <div className="relative z-10 mt-5 flex items-center justify-center gap-2 text-[10px] font-extrabold uppercase tracking-widest" style={{ color: "#94A3B8" }}>
+        <span>Same block</span>
+        <span aria-hidden style={{ color: "#CBD5E1" }}>·</span>
+        <span style={{ color: "#F59E0B" }}>5 times</span>
+        <span aria-hidden style={{ color: "#CBD5E1" }}>·</span>
+        <span>There must be a tool…</span>
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+ *  LOOPS — the "one block + repeat 5 = same as five stacked" reveal.
+ *  Side-by-side: wrapper on the left, "=" sign, five faded blocks on the
+ *  right. Horizontal/below-the-text. The wrapper pulses; the five expanded
+ *  blocks light up in cascade.
+ * ───────────────────────────────────────────────────────────────────────── */
+export function LoopsGraphic({ className = "" }: { className?: string }) {
+  const N = 5;
+  const STEP_MS = 280;
+  const CYCLE = (N + 2) * STEP_MS;
+  return (
+    <div
+      className={`relative rounded-2xl border overflow-hidden p-5 ${className}`}
+      style={{
+        background: "#F8FAFC",
+        borderColor: "#E2E8F0",
+        boxShadow:
+          "inset 0 2px 4px rgba(15,23,42,0.05), 0 4px 18px rgba(15,23,42,0.06)",
+      }}
+    >
+      <div
+        aria-hidden
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, rgba(100,116,139,0.08) 1px, transparent 1px)," +
+            "linear-gradient(to bottom, rgba(100,116,139,0.08) 1px, transparent 1px)",
+          backgroundSize: "24px 24px",
+        }}
+      />
+
+      <div className="relative z-10 flex items-center justify-center gap-5 flex-wrap">
+        {/* Wrapper: repeat 5 → ⬆️ Move up */}
+        <div
+          className="rounded-2xl"
+          style={{
+            background: "#10B981",
+            padding: "10px 12px 14px",
+            color: "white",
+            boxShadow: "0 4px 12px rgba(16,185,129,0.35)",
+            animation: "cg-pop 1.4s ease-in-out infinite",
+          }}
+        >
+          <div className="flex items-center gap-2 mb-2">
+            <span className="text-[14px]" aria-hidden>🔁</span>
+            <span className="text-[13px] font-extrabold tracking-wide">repeat</span>
+            <span
+              className="text-[12px] font-extrabold rounded-md px-2 py-0.5"
+              style={{ background: "rgba(255,255,255,0.28)" }}
+            >
+              5
+            </span>
+            <span className="text-[13px] font-extrabold tracking-wide">times</span>
+          </div>
+          <div
+            className="flex items-center gap-2 rounded-lg px-3 py-1.5 ml-3"
+            style={{ background: "#3B82F6", borderBottom: "3px solid #1D4ED8" }}
+          >
+            <span className="text-[13px]" aria-hidden>⬆️</span>
+            <span className="text-[12px] font-extrabold tracking-wide">Move up</span>
+          </div>
+        </div>
+
+        {/* equals sign */}
+        <div className="text-[40px] font-black leading-none" style={{ color: "#64748B" }} aria-hidden>=</div>
+
+        {/* Expanded five blocks, lighting up in cascade */}
+        <div className="flex flex-col gap-1">
+          {Array.from({ length: N }).map((_, i) => (
+            <div
+              key={i}
+              className="flex items-center gap-2 rounded-lg px-3 py-1.5 w-[150px]"
+              style={{
+                background: "#3B82F6",
+                borderBottom: "3px solid #1D4ED8",
+                color: "white",
+                animation: `seq-pulse ${CYCLE}ms linear infinite`,
+                animationDelay: `${(i + 1) * STEP_MS}ms`,
+              }}
+            >
+              <span className="text-[12px]" aria-hidden>⬆️</span>
+              <span className="text-[12px] font-extrabold tracking-wide">Move up</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="relative z-10 mt-5 flex items-center justify-center gap-2 text-[10px] font-extrabold uppercase tracking-widest" style={{ color: "#94A3B8" }}>
+        <span>One block</span>
+        <span aria-hidden style={{ color: "#CBD5E1" }}>→</span>
+        <span>Repeats</span>
+        <span aria-hidden style={{ color: "#CBD5E1" }}>→</span>
+        <span>Same result</span>
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+ *  DECISIONS — IF / THEN fork. A diamond branches into two outcome cards.
+ *  Horizontal/below-the-text. The diamond pulses; the two branches glow
+ *  alternately (TRUE first, then FALSE) so the kid sees both paths exist.
+ * ───────────────────────────────────────────────────────────────────────── */
+export function DecisionsGraphic({ className = "" }: { className?: string }) {
+  return (
+    <div
+      className={`relative rounded-2xl border overflow-hidden p-5 ${className}`}
+      style={{
+        background: "#F8FAFC",
+        borderColor: "#E2E8F0",
+        boxShadow:
+          "inset 0 2px 4px rgba(15,23,42,0.05), 0 4px 18px rgba(15,23,42,0.06)",
+      }}
+    >
+      <div
+        aria-hidden
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, rgba(100,116,139,0.08) 1px, transparent 1px)," +
+            "linear-gradient(to bottom, rgba(100,116,139,0.08) 1px, transparent 1px)",
+          backgroundSize: "24px 24px",
+        }}
+      />
+
+      <div className="relative z-10 flex flex-col items-center gap-3">
+        {/* Diamond condition block */}
+        <div
+          className="relative flex items-center justify-center"
+          style={{
+            width: 220, height: 64,
+            background: "#FB7185",
+            color: "white",
+            transform: "skewX(-18deg)",
+            borderRadius: 12,
+            boxShadow: "0 6px 16px rgba(244,63,94,0.35)",
+            animation: "cg-pop 1.6s ease-in-out infinite",
+          }}
+          aria-hidden
+        >
+          <div style={{ transform: "skewX(18deg)" }} className="flex items-center gap-2">
+            <span className="text-[14px]">🚦</span>
+            <span className="text-[13px] font-extrabold tracking-wide">path clear?</span>
+          </div>
+        </div>
+
+        {/* Branches */}
+        <svg width="260" height="36" viewBox="0 0 260 36" className="block" aria-hidden>
+          <path d="M 130 0 L 50 30" stroke="#10B981" strokeWidth="3" strokeLinecap="round" fill="none" />
+          <path d="M 130 0 L 210 30" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" fill="none" strokeDasharray="4 5" />
+        </svg>
+
+        {/* Two outcomes */}
+        <div className="flex items-center justify-center gap-4">
+          {/* TRUE branch — Move */}
+          <div
+            className="rounded-xl px-3 py-2 flex items-center gap-2"
+            style={{
+              background: "white",
+              border: "2px solid #10B981",
+              animation: "dec-true 2.4s ease-in-out infinite",
+              boxShadow: "0 4px 12px rgba(15,23,42,0.06)",
+            }}
+          >
+            <span
+              className="w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-extrabold text-white shrink-0"
+              style={{ background: "#10B981" }}
+              aria-hidden
+            >
+              ✓
+            </span>
+            <div>
+              <div className="text-[9px] font-extrabold uppercase tracking-widest" style={{ color: "#10B981" }}>If true</div>
+              <div className="text-[12px] font-extrabold" style={{ color: "#1E293B" }}>⬆️ Move up</div>
+            </div>
+          </div>
+
+          {/* FALSE branch — Turn */}
+          <div
+            className="rounded-xl px-3 py-2 flex items-center gap-2"
+            style={{
+              background: "white",
+              border: "2px solid #94A3B8",
+              animation: "dec-false 2.4s ease-in-out infinite",
+              boxShadow: "0 4px 12px rgba(15,23,42,0.06)",
+            }}
+          >
+            <span
+              className="w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-extrabold text-white shrink-0"
+              style={{ background: "#94A3B8" }}
+              aria-hidden
+            >
+              ✗
+            </span>
+            <div>
+              <div className="text-[9px] font-extrabold uppercase tracking-widest" style={{ color: "#64748B" }}>If not</div>
+              <div className="text-[12px] font-extrabold" style={{ color: "#1E293B" }}>➡️ Turn</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Chip row */}
+      <div className="relative z-10 mt-5 flex items-center justify-center gap-2 text-[10px] font-extrabold uppercase tracking-widest" style={{ color: "#94A3B8" }}>
+        <span>If</span>
+        <span aria-hidden style={{ color: "#CBD5E1" }}>→</span>
+        <span style={{ color: "#10B981" }}>Then</span>
+        <span aria-hidden style={{ color: "#CBD5E1" }}>·</span>
+        <span style={{ color: "#94A3B8" }}>Else</span>
+      </div>
+
+      <style>{`
+        @keyframes dec-true {
+          0%, 45%, 100% { transform: scale(1);    box-shadow: 0 4px 12px rgba(15,23,42,0.06); }
+          22%           { transform: scale(1.06); box-shadow: 0 6px 24px rgba(16,185,129,0.40); }
+        }
+        @keyframes dec-false {
+          0%, 45%, 100% { transform: scale(1);    box-shadow: 0 4px 12px rgba(15,23,42,0.06); }
+          72%           { transform: scale(1.06); box-shadow: 0 6px 24px rgba(148,163,184,0.40); }
         }
       `}</style>
     </div>

@@ -3,7 +3,17 @@ import { useStore } from "@/store";
 import type { LessonTaskTheory, LessonTaskQuiz } from "./LessonSidebar";
 import { categoryMeta, getConcept, masteryTier, unlockedConcept } from "@/lib/concepts";
 import { ConceptDetail } from "@/components/concepts/ConceptDetail";
-import { ConceptGraphic, SequencingGraphic } from "@/components/concepts/ConceptGraphic";
+import {
+  ConceptGraphic,
+  SequencingGraphic,
+  ExhaustingStackGraphic,
+  LoopsGraphic,
+  DecisionsGraphic,
+} from "@/components/concepts/ConceptGraphic";
+
+/** Graphic ids that use the wide/below-the-text layout (vs. the compact
+ *  right-floated one). Diagrams that need the full row to read. */
+const WIDE_GRAPHICS = ["sequencing", "exhausting-stack", "loops", "decisions"];
 
 /**
  * In-tab replacement for TheoryPopup / QuizModal. Renders inside the top
@@ -328,12 +338,14 @@ function TheoryBody({
           <RelatedConcepts ids={conceptIds} onPick={setOpenConceptId} />
         )}
 
-        {/* Concept Stage — the SEQUENCING graphic is a horizontal mini-
-         *  program rendered BELOW the text (full-width). All other concept
-         *  graphics use the compact vertical trigger→result stage, floated
-         *  RIGHT so the prose wraps around them (must render BEFORE the
-         *  body for the float to engage). */}
-        {theory.graphic && theory.graphic !== "sequencing" && (
+        {/* Concept Stage — two layout families:
+         *   • COMPACT, RIGHT-FLOATED (text wraps): events, ai-as-tool,
+         *     shipping-mindset — short trigger→result stages.
+         *   • WIDE, BELOW THE TEXT: sequencing, exhausting-stack, loops,
+         *     decisions — diagrams that need the full row.
+         *  Compact must render BEFORE the body so float-right pulls the
+         *  prose around it; wide renders AFTER. */}
+        {theory.graphic && WIDE_GRAPHICS.indexOf(theory.graphic) === -1 && (
           <ConceptGraphic
             id={theory.graphic}
             className="float-right ml-5 mb-3 w-[260px] max-w-[42%]"
@@ -344,9 +356,16 @@ function TheoryBody({
         <div className="clear-both" />
 
         {theory.graphic === "sequencing" && (
-          <div className="mt-6">
-            <SequencingGraphic className="w-full" />
-          </div>
+          <div className="mt-6"><SequencingGraphic className="w-full" /></div>
+        )}
+        {theory.graphic === "exhausting-stack" && (
+          <div className="mt-6"><ExhaustingStackGraphic className="w-full" /></div>
+        )}
+        {theory.graphic === "loops" && (
+          <div className="mt-6"><LoopsGraphic className="w-full" /></div>
+        )}
+        {theory.graphic === "decisions" && (
+          <div className="mt-6"><DecisionsGraphic className="w-full" /></div>
         )}
 
         {theory.references && theory.references.length > 0 && (

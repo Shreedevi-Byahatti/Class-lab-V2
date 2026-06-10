@@ -233,6 +233,7 @@
       },
       "theory": {
         "title": "When the same thing repeats…",
+        "graphic": "exhausting-stack",
         "body": "Five ⬆️ Move-up blocks in a row. Your fingers got tired, right?\n\nHere's a secret every coder learns fast: when you catch yourself doing the **same thing over and over**, there's almost always a better way.\n\nImagine moving 100 tiles. Would you really stack 100 blocks? No way. There's a tool that does the repeating *for* you — and Beep is about to hand it to you. You're going to love it."
       }
     },
@@ -283,6 +284,7 @@
       },
       "theory": {
         "title": "Loops — the magic time-saver",
+        "graphic": "loops",
         "body": "A **loop** repeats blocks for you. `repeat 5 times → ⬆️` does the exact same thing as five ⬆️ blocks stacked — but you only placed ONE.\n\nChange the 5 to 100 and Robo moves 100 tiles. Try typing 100 blocks by hand!\n\nLoops are everywhere in real code. A hundred stars twinkling in a game, a list with a million names, an app checking for new messages every second — all loops underneath. One small block, repeated. That's power."
       }
     },
@@ -423,6 +425,7 @@
       },
       "theory": {
         "title": "Decisions — IF this, THEN that",
+        "graphic": "decisions",
         "body": "Programs make **choices**. They look at the world and decide what to do next.\n\n**IF** the path ahead is clear, **THEN** move forward. Otherwise, turn. That's an *if-then* — and Sparky's flashlight lets Robo SEE the path to decide.\n\nThis tiny idea runs everything smart. A self-driving car: *if* something's in front, *then* brake. A game: *if* you reach the flag, *then* you win. Stack up enough IFs and your code starts to think."
       }
     },
@@ -529,6 +532,7 @@
       },
       "theory": {
         "title": "AI is a tool — you're the designer",
+        "graphic": "ai-as-tool",
         "body": "The 'paint the …' block doesn't draw the picture itself — it asks **AI** to draw whatever YOU type. You write 'a tiger'; AI makes a tiger. Type something wilder and you get something wilder.\n\nThis is **prompting** — asking AI for exactly what you want. The clearer your words, the better the result. 'A rocket' works. 'A rocket with tiger stripes and neon flames' works even better.\n\nYou're not just playing — you're directing. Real designers and engineers use AI exactly like this, every single day."
       }
     },
@@ -664,6 +668,7 @@
       },
       "theory": {
         "title": "You shipped it!",
+        "graphic": "shipping-mindset",
         "body": "You didn't just learn about coding today — you **finished a real thing**. That's called **shipping**: building something and letting it exist in the world.\n\nLook at everything you did:\n• Walked Robo with **events** + **sequencing** ⚡\n• Saved your fingers with **loops** 🔁\n• Made Robo think with **decisions** 🚦\n• Painted a rocket with **AI** 🎨\n• Flew all the way home 🚀\n\nReal coders, designers, and AI engineers do exactly this every day: build, ship, then make the next one even better. You just joined them."
       }
     }
