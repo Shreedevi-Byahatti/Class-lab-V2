@@ -152,7 +152,9 @@ export function RoboOnboardingOverlay({
 
   // Trimmed to 4 chips for the intro pane — the other ideas surface inline
   // as the kid plays the levels that introduce them.
-  const introChips = ROBO_CONCEPT_CHIPS.slice(0, 4);
+  // Show ALL the project's concepts so the "What you'll learn" chips match
+  // the "Concepts unlocked: n/6" count exactly.
+  const introChips = ROBO_CONCEPT_CHIPS;
 
   return (
     <div
@@ -262,7 +264,7 @@ function IntroCard({
         >
           🎯 What you'll learn today
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {chips.map((c, i) => (
             <div
               key={i}

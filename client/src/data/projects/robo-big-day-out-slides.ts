@@ -75,13 +75,17 @@ export const ROBO_SLIDES: RoboSlide[] = [
 /** Concept chips shown above the slider — the teacher/parent talking points
  *  for "what you'll learn today." Mirrors lesson.outcomes.concepts but kept
  *  here so we can tune wording independently for the splash. */
+// These MUST mirror the project's actual concepts (the 6 the LabConcepts
+// HUD counts): events, sequencing, loops, decisions, ai-as-tool,
+// shipping-mindset. Keep them in sync — a chip the project never teaches
+// (the old "Math") confuses kids + parents and breaks the count.
 export const ROBO_CONCEPT_CHIPS = [
   { icon: "⚡", label: "Events" },
   { icon: "📋", label: "Sequencing" },
   { icon: "🔁", label: "Loops" },
   { icon: "🚦", label: "Decisions" },
-  { icon: "🧮", label: "Math" },
-  { icon: "🤖", label: "AI Prompting" },
+  { icon: "🤖", label: "AI as a Tool" },
+  { icon: "🚀", label: "Shipping" },
 ];
 
 /** Per-slide auto-advance interval in ms. Slow enough for the narration to
