@@ -330,11 +330,11 @@ function TheoryBody({
 
         <Markdown body={theory.body} />
 
-        {/* Concept illustration — placed AFTER the text, centered, at a
-         *  modest size: the lively "here's the idea in a picture" payoff. */}
+        {/* Concept Stage — vertical trigger → flow → result diagram below
+         *  the body text, centered, with a slate background + grid. */}
         {theory.graphic && (
-          <div className="mt-6 flex justify-center">
-            <ConceptGraphic id={theory.graphic} className="w-full max-w-[440px]" />
+          <div className="mt-7 flex justify-center">
+            <ConceptGraphic id={theory.graphic} className="w-full max-w-[520px]" />
           </div>
         )}
 
