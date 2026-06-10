@@ -267,24 +267,16 @@ export function SequencingGraphic({ className = "" }: { className?: string }) {
         {blocks.map((b, i) => (
           <div
             key={i}
-            className="seq-block flex items-center gap-3 rounded-xl px-3 py-2 w-[260px]"
+            className="seq-block flex items-center gap-3 rounded-xl px-4 py-2.5 w-[260px]"
             style={{
               background: b.tone,
               borderBottom: `4px solid ${b.dark}`,
               color: "white",
-              ["--seq-delay" as string]: `${i * STEP_MS}ms`,
               animation: `seq-pulse ${CYCLE}ms linear infinite`,
               animationDelay: `${i * STEP_MS}ms`,
             }}
           >
-            <span
-              className="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-extrabold shrink-0"
-              style={{ background: "rgba(255,255,255,0.28)" }}
-              aria-hidden
-            >
-              {i + 1}
-            </span>
-            <span className="text-[14px]" aria-hidden>{b.glyph}</span>
+            <span className="text-[15px]" aria-hidden>{b.glyph}</span>
             <span className="text-[13px] font-extrabold tracking-wide truncate">
               {b.label}
             </span>
@@ -321,11 +313,13 @@ export function SequencingGraphic({ className = "" }: { className?: string }) {
         </div>
       </div>
 
-      {/* Chip row */}
-      <div className="relative z-10 mt-4 flex items-center justify-center gap-4 text-[10px] font-extrabold uppercase tracking-widest" style={{ color: "#94A3B8" }}>
-        <span className="inline-flex items-center gap-1"><span className="text-[12px]">1️⃣</span>First</span>
-        <span className="inline-flex items-center gap-1"><span className="text-[12px]">2️⃣</span>Then</span>
-        <span className="inline-flex items-center gap-1"><span className="text-[12px]">3️⃣</span>Last</span>
+      {/* Chip row — names the pattern the kid just watched. */}
+      <div className="relative z-10 mt-4 flex items-center justify-center gap-2 text-[10px] font-extrabold uppercase tracking-widest" style={{ color: "#94A3B8" }}>
+        <span>First</span>
+        <span aria-hidden style={{ color: "#CBD5E1" }}>→</span>
+        <span>Then</span>
+        <span aria-hidden style={{ color: "#CBD5E1" }}>→</span>
+        <span>Last</span>
       </div>
 
       <style>{`
