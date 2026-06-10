@@ -432,18 +432,19 @@ export function AppLabPanel({
    *  The program should always START in the same place — top-left — when a
    *  step opens, instead of wherever the previous step left the scroll
    *  (which is why the green-flag block kept appearing off on the right).
-   *  We tidy the top blocks into a column (cleanUp) then scroll so the
-   *  top-most block sits at a fixed top-left offset. */
+   *  VIEW-ONLY: we scroll so the top-most block sits at a fixed top-left
+   *  offset, WITHOUT rearranging the kid's blocks (no cleanUp). Their own
+   *  layout is preserved exactly. */
   useEffect(() => {
     const ws = workspaceRef.current;
     if (!ws) return;
     const reset = () => {
       try {
-        ws.cleanUp();
         const top = ws.getTopBlocks(true)[0];
         if (top) {
           const rel = top.getRelativeToSurfaceXY();
-          // Place the top block ~24px from the workspace's top-left.
+          // Place the top block ~24px from the workspace's top-left —
+          // scroll only, blocks stay exactly where the kid put them.
           ws.scroll(24 - rel.x * ws.scale, 24 - rel.y * ws.scale);
         } else {
           ws.scrollCenter();
