@@ -1,6 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import * as Blockly from "blockly/core";
-import { SEED_BY_PROJECT } from "@/lib/blockly/seedProjects/magic-pet.seed";
 import { LevelCompleteSplash } from "@/components/workspace/LevelCompleteSplash";
 import { useNavigate, useParams } from "react-router-dom";
 import { useStore } from "@/store";
@@ -61,10 +59,6 @@ export function ProjectWorkspacePage() {
   // Default top-tab is the Chatbot — students land in conversation mode, not
   // staring at a CodeMirror buffer.
   const [activeTabId, setActiveTabId] = useState<string>(PSEUDO_TAB.chatbot);
-  // Out-ref the AppLabPanel writes its Blockly workspace into when mounted.
-  // Lets the left sidebar's AppLabSidebarToolbox switch flyout categories
-  // by calling workspace.getToolbox().selectItemByPosition(idx).
-  const appLabWorkspaceRef = useRef<Blockly.WorkspaceSvg | null>(null);
   // For Sprout-tier projects (sidebarMode "stepFocus") the MazeStage is
   // mounted inside SproutSidebar — this ref is shared with AppLabPanel so
   // AppLabRun can still read the stage's handlers at run time.
@@ -548,24 +542,10 @@ export function ProjectWorkspacePage() {
       stopTimer(projectId, mazeWinTaskId);
       setCurrentTask(projectId, nextTask.id);
       startTimer(projectId, nextTask.id);
-      // Reset the Blockly workspace to the project's seed so the next level
-      // starts with a clean canvas. Only do this when advancing TO a maze
-      // task — if the next task is the wrap step (no stageConfig), let the
-      // kid keep their winning program on screen.
-      if (nextTask.stageConfig) {
-        const ws = appLabWorkspaceRef.current;
-        if (ws) {
-          ws.clear();
-          const seed = SEED_BY_PROJECT[projectId];
-          if (seed) {
-            try {
-              Blockly.serialization.workspaces.load(seed as object, ws);
-            } catch (e) {
-              console.warn("[workspace] failed to reload seed:", e);
-            }
-          }
-        }
-      }
+      // No board reset between levels: the kid keeps their winning program
+      // and edits it for the next maze. AppLabPanel's currentTaskId effect
+      // re-aligns the scroll to top-left so the green-flag stack is always
+      // in view at the start of each step.
     }
     setMazeWinTaskId(null);
   }, [lesson, mazeWinTaskId, projectId, stopTimer, setCurrentTask, startTimer]);
@@ -717,7 +697,6 @@ export function ProjectWorkspacePage() {
               (lesson.stage || lesson.tasks.some((t) => t.cta?.action === "applab")) ? (
                 <AppLabPanel
                   projectId={projectId}
-                  workspaceRefOut={appLabWorkspaceRef}
                   stageType={
                     // Per-task override > lesson default — lets a project
                     // mix stage flavors step-by-step (Robo uses scavenge
