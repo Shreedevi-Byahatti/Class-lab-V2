@@ -4,6 +4,7 @@ import { AuthGate } from "./components/auth/AuthGate";
 import { TopNav } from "./components/TopNav";
 import { LandingPage } from "./pages/LandingPage";
 import { ProjectWorkspacePage } from "./pages/ProjectWorkspacePage";
+import { ProjectBriefPage } from "./pages/ProjectBriefPage";
 import { LibraryPage } from "./pages/LibraryPage";
 import { PortfolioPage } from "./pages/PortfolioPage";
 import { ConceptsPage } from "./pages/ConceptsPage";
@@ -61,6 +62,7 @@ export default function App() {
               <main className="flex-1 min-h-0 overflow-hidden">
                 <Routes>
                   <Route path="/" element={<LandingPage />} />
+                  <Route path="/projects/:projectId/brief" element={<ProjectBriefPage />} />
                   <Route path="/projects/:projectId" element={<ProjectWorkspacePage />} />
                   <Route path="/library" element={<LibraryPage />} />
                   <Route path="/concepts" element={<ConceptsPage />} />

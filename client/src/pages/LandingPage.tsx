@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import projectIndex from "@/data/projects/index.json";
 import { useStore } from "@/store";
@@ -241,6 +241,7 @@ function Grid({ items, statusOf }: { items: ProjectListEntry[]; statusOf: (id: s
 }
 
 function ProjectCard({ project, status }: { project: ProjectListEntry; status: "new" | "in-progress" | "done" }) {
+  const navigate = useNavigate();
   const statusMeta = {
     new:           { label: "New",         color: "var(--ctp-blue)" },
     "in-progress": { label: "In Progress", color: "var(--ctp-yellow)" },
@@ -292,6 +293,15 @@ function ProjectCard({ project, status }: { project: ProjectListEntry; status: "
       <div className="flex items-center gap-2 text-[11px]" style={{ color: "var(--ctp-overlay1)" }}>
         <Tag>Grade {project.ageBand}</Tag>
         <Tag>⏱ {project.estimatedMinutes} min</Tag>
+        <button
+          onClick={(e) => { e.preventDefault(); e.stopPropagation(); navigate(`/projects/${project.id}/brief`); }}
+          className="ml-auto px-2 py-0.5 rounded font-medium transition-colors"
+          style={{ color: "var(--ctp-mauve)" }}
+          onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "rgba(203,166,247,0.12)"; }}
+          onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent"; }}
+        >
+          View brief →
+        </button>
       </div>
     </Link>
   );
