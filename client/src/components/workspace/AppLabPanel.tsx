@@ -11,7 +11,7 @@ import { registerContinuousToolbox } from "@blockly/continuous-toolbox";
 registerContinuousToolbox();
 import { useStore } from "@/store";
 import "@/lib/blockly/blocks"; // registers custom blocks + JS generators
-import { toolboxForProject, toolboxForRoboStep } from "@/lib/blockly/toolbox";
+import { toolboxForProject, roboLockedCategoryLabels } from "@/lib/blockly/toolbox";
 import "@/lib/blockly/blocks-movement"; // registers movement_up/down/left/right + JS generators
 import "@/lib/blockly/blocks-workshop"; // registers workshop_paint_part + JS generator
 import { MazeStage, type MazeStageRef, type MazeConfig } from "@/lib/blockly/stages/MazeStage";
@@ -381,24 +381,52 @@ export function AppLabPanel({
     runRef.current?.tap(spriteId);
   }, []);
 
-  /* ── Per-step toolbox gating (Robo only) ──────────────────────────────
-   *  Each Robo step uses a different subset of categories — palette
-   *  appears progressively as the kid unlocks new concepts. We swap the
-   *  Blockly toolbox via updateToolbox whenever the active task id
-   *  changes. Other projects ignore this effect. */
+  /* ── Per-step palette LOCKING (Robo only) ─────────────────────────────
+   *  All categories are always in the toolbox (the kid sees what's
+   *  coming). Categories LOCK until the step that introduces them, and
+   *  stay unlocked once reached. We gray + disable the locked category
+   *  rows in the DOM rather than removing them, so the rail never
+   *  reshuffles. Re-applied whenever the active task changes. */
   const currentTaskId = project?.currentTaskId;
+  const completedTaskIds = project?.completedTaskIds;
   useEffect(() => {
     if (projectId !== "robo-big-day-out") return;
-    const ws = workspaceRef.current;
-    if (!ws) return;
-    try {
-      ws.updateToolbox(
-        toolboxForRoboStep(currentTaskId) as unknown as Blockly.utils.toolbox.ToolboxDefinition,
+    const root = containerRef.current;
+    if (!root) return;
+    const locked = new Set(
+      roboLockedCategoryLabels(currentTaskId, completedTaskIds ?? []),
+    );
+    const apply = () => {
+      // The continuous-toolbox plugin renders each category as a labelled
+      // row. We match by the label text (which carries the emoji prefix).
+      const rows = root.querySelectorAll<HTMLElement>(
+        ".blocklyToolboxCategory, .blocklyTreeRow",
       );
-    } catch (e) {
-      console.warn("[applab] updateToolbox failed:", e);
-    }
-  }, [projectId, currentTaskId]);
+      rows.forEach((row) => {
+        const label = (row.textContent ?? "").trim();
+        // label may include extra whitespace; match by startsWith on the
+        // known category names.
+        const isLocked = [...locked].some((l) => label.startsWith(l));
+        if (isLocked) {
+          row.style.opacity = "0.32";
+          row.style.filter = "grayscale(1)";
+          row.style.pointerEvents = "none";
+          row.setAttribute("data-locked", "true");
+          row.setAttribute("title", "Unlock this by reaching a later step 🔒");
+        } else {
+          row.style.opacity = "";
+          row.style.filter = "";
+          row.style.pointerEvents = "";
+          row.removeAttribute("data-locked");
+          row.removeAttribute("title");
+        }
+      });
+    };
+    // Apply now + after a tick (Blockly may still be laying out the rail).
+    apply();
+    const t = window.setTimeout(apply, 120);
+    return () => window.clearTimeout(t);
+  }, [projectId, currentTaskId, completedTaskIds]);
 
   /* ── Pet picker (first-open of magic-pet) ─────────────────────────────── */
   function pickPet(petSrc: string) {

@@ -60,11 +60,11 @@ const SLOT_LAYOUT: Record<
   WorkshopSlotId,
   { left: string; top: string; size: string; label: string; fallbackEmoji: string }
 > = {
-  nose:   { left: "50%", top: "15%", size: "20%", label: "Nose", fallbackEmoji: "🔺" },
-  body:   { left: "50%", top: "44%", size: "26%", label: "Body", fallbackEmoji: "🚀" },
-  fins:   { left: "50%", top: "74%", size: "38%", label: "Fins", fallbackEmoji: "🪽" },
-  window: { left: "26%", top: "44%", size: "12%", label: "Window", fallbackEmoji: "👀" },
-  decal:  { left: "74%", top: "44%", size: "12%", label: "Decal", fallbackEmoji: "⭐" },
+  nose:   { left: "50%", top: "17%", size: "20%", label: "Nose", fallbackEmoji: "🔺" },
+  body:   { left: "50%", top: "50%", size: "26%", label: "Body", fallbackEmoji: "🚀" },
+  fins:   { left: "50%", top: "74%", size: "40%", label: "Fins", fallbackEmoji: "🪽" },
+  window: { left: "38%", top: "50%", size: "12%", label: "Window", fallbackEmoji: "👀" },
+  decal:  { left: "62%", top: "50%", size: "12%", label: "Decal", fallbackEmoji: "⭐" },
 };
 
 const ALL_SLOTS = Object.keys(SLOT_LAYOUT) as WorkshopSlotId[];
@@ -158,9 +158,10 @@ export const WorkshopStage = forwardRef<
       <div
         className="relative rounded-3xl overflow-hidden border-4 border-white shadow-2xl"
         style={{
-          // Container-query sizing — same pattern as MazeStage / ScavengeStage.
-          aspectRatio: "4 / 5",
-          width: "min(100cqw, calc(100cqh * 4 / 5))",
+          // Fill the box — square frame like the maze, so the rocket gets
+          // the whole viewport instead of a cramped portrait sliver.
+          aspectRatio: "1 / 1",
+          width: "min(100cqw, 100cqh)",
           height: "auto",
           background: scene.bg,
           boxShadow: solved
@@ -170,11 +171,11 @@ export const WorkshopStage = forwardRef<
       >
         {solved && (
           <div
-            className="absolute -top-3 -right-3 z-30 px-2.5 py-1 rounded-full text-[11px] font-extrabold flex items-center gap-1 pointer-events-none"
+            className="absolute top-3 right-3 z-30 px-2.5 py-1 rounded-full text-[11px] font-extrabold flex items-center gap-1 pointer-events-none"
             style={{
               background: `linear-gradient(135deg, ${scene.accent}, #0ea5e9)`,
               color: "white",
-              boxShadow: "0 6px 14px rgba(34,211,238,0.55), 0 0 0 2px white",
+              boxShadow: "0 6px 14px rgba(34,211,238,0.55)",
             }}
           >
             <span aria-hidden>✓</span>
@@ -186,100 +187,87 @@ export const WorkshopStage = forwardRef<
         <div
           className="absolute left-0 right-0 bottom-0"
           style={{
-            height: "18%",
+            height: "14%",
             background: scene.floor,
             boxShadow: "inset 0 2px 0 rgba(0,0,0,0.4)",
           }}
         />
 
-        {/* Ambient floating tools */}
-        {scene.ambient.map((g, i) => {
-          const left = 10 + ((i * 23) % 80);
-          const top = 5 + ((i * 17) % 25);
-          return (
-            <span
-              key={i}
-              className="absolute select-none pointer-events-none opacity-60"
-              style={{
-                left: `${left}%`,
-                top: `${top}%`,
-                fontSize: "min(4vh, 22px)",
-                transform: "translate(-50%, -50%)",
-                filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.4))",
-              }}
-              aria-hidden
-            >
-              {g}
-            </span>
-          );
-        })}
+        {/* A couple of ambient tools, kept subtle + out of the rocket's way. */}
+        <span
+          className="absolute select-none pointer-events-none opacity-40"
+          style={{ left: "12%", top: "10%", fontSize: "min(5vh, 26px)" }}
+          aria-hidden
+        >🔧</span>
+        <span
+          className="absolute select-none pointer-events-none opacity-40"
+          style={{ right: "12%", top: "12%", fontSize: "min(5vh, 26px)" }}
+          aria-hidden
+        >💡</span>
 
-        {/* Rocket silhouette + slots. Only render the slots THIS step needs
-         *  (required) plus any the kid has already filled — keeps the scene
-         *  tidy instead of cramming all 5 dashed outlines on top of each
-         *  other. */}
+        {/* Rocket silhouette — large + centered, fills most of the box. */}
         <RocketSilhouette accent={scene.accent} />
+
+        {/* Slots — only the ones THIS step needs (plus any already painted).
+         *  Empty = a clean dashed ring (NO text label). Filled = the
+         *  painted emoji or AI sticker. */}
         {(Object.keys(SLOT_LAYOUT) as WorkshopSlotId[])
           .filter((slotId) => {
-            if (required.length === 0) return true; // demo/wrap: show all
+            if (required.length === 0) return true;
             const fill = fills[slotId];
             return required.includes(slotId) || !!(fill?.emoji || fill?.imageUrl);
           })
           .map((slotId) => {
-          const slot = SLOT_LAYOUT[slotId];
-          const fill = fills[slotId];
-          const isFilled = !!(fill?.emoji || fill?.imageUrl);
-          return (
-            <div
-              key={slotId}
-              className="absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
-              style={{
-                left: slot.left,
-                top: slot.top,
-                width: slot.size,
-                aspectRatio: "1 / 1",
-              }}
-            >
-              {isFilled ? (
-                fill?.imageUrl ? (
-                  <img
-                    src={fill.imageUrl}
-                    alt={slot.label}
-                    className="w-full h-full object-contain animate-fab-pop"
-                    draggable={false}
-                    style={{
-                      filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.45))",
-                    }}
-                  />
+            const slot = SLOT_LAYOUT[slotId];
+            const fill = fills[slotId];
+            const isFilled = !!(fill?.emoji || fill?.imageUrl);
+            return (
+              <div
+                key={slotId}
+                className="absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
+                style={{
+                  left: slot.left,
+                  top: slot.top,
+                  width: slot.size,
+                  aspectRatio: "1 / 1",
+                }}
+              >
+                {isFilled ? (
+                  fill?.imageUrl ? (
+                    <img
+                      src={fill.imageUrl}
+                      alt=""
+                      className="w-full h-full object-contain animate-fab-pop"
+                      draggable={false}
+                      style={{ filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.45))" }}
+                    />
+                  ) : (
+                    <span
+                      className="w-full h-full flex items-center justify-center animate-fab-pop"
+                      style={{
+                        fontSize: "min(10vh, 72px)",
+                        lineHeight: 1,
+                        filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.45))",
+                      }}
+                      aria-hidden
+                    >
+                      {fill?.emoji}
+                    </span>
+                  )
                 ) : (
-                  <span
-                    className="w-full h-full flex items-center justify-center animate-fab-pop"
+                  <div
+                    className="w-full h-full rounded-full"
                     style={{
-                      fontSize: "min(8vh, 60px)",
-                      lineHeight: 1,
-                      filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.45))",
+                      border: `2.5px dashed ${scene.accent}`,
+                      background: "rgba(34,211,238,0.08)",
+                      animation: "ws-slot-pulse 1.8s ease-in-out infinite",
                     }}
-                    aria-hidden
-                  >
-                    {fill?.emoji}
-                  </span>
-                )
-              ) : (
-                <div
-                  className="w-full h-full rounded-2xl flex items-center justify-center text-[10px] font-bold uppercase tracking-widest"
-                  style={{
-                    border: `2px dashed ${scene.accent}`,
-                    background: "rgba(34,211,238,0.06)",
-                    color: scene.accent,
-                  }}
-                  aria-label={`Empty ${slot.label} slot`}
-                >
-                  {slot.label}
-                </div>
-              )}
-            </div>
-          );
-        })}
+                    aria-label={`Empty ${slot.label} slot`}
+                  />
+                )}
+              </div>
+            );
+          })}
 
         {/* Goal hint */}
         {config.goalHint && (
@@ -294,6 +282,13 @@ export const WorkshopStage = forwardRef<
             🔧 {config.goalHint}
           </div>
         )}
+
+        <style>{`
+          @keyframes ws-slot-pulse {
+            0%, 100% { opacity: 0.65; transform: scale(0.96); }
+            50%      { opacity: 1;    transform: scale(1.04); }
+          }
+        `}</style>
       </div>
     </div>
   );

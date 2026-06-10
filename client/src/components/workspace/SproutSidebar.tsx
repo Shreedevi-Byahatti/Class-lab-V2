@@ -163,63 +163,100 @@ export function SproutSidebar({
       }}
     >
       {/* ── Header: project title + progress dots + timeline toggle ─────
-       *  Height matches the workspace tab strip (h-11 = 44 px) so the
-       *  sidebar's top edge lines up with LabChat/LabBoard/LabConcepts/
-       *  BlockLab. The whole row is clickable to expand the full
-       *  step-timeline drawer below. */}
-      <button
-        type="button"
-        onClick={() => setTimelineOpen((v) => !v)}
-        aria-expanded={timelineOpen}
-        aria-label={timelineOpen ? "Hide all steps" : "Show all steps"}
-        className="h-11 shrink-0 px-5 flex items-center justify-between gap-3 w-full text-left transition-colors"
+       *  The title + chevron region toggles the full step drawer. Each
+       *  progress DOT is its own button: hovering shows a hover state +
+       *  the step title tooltip, clicking jumps straight to that step.
+       *  (Earlier the whole row was one button and the dots were inert
+       *  spans — clicking a dot just opened the drawer.) */}
+      <div
+        className="h-11 shrink-0 px-5 flex items-center justify-between gap-3 w-full"
         style={{
           borderBottom: "1px solid var(--ctp-crust)",
           background: timelineOpen ? "var(--ctp-surface0)" : "transparent",
         }}
-        onMouseEnter={(e) => { if (!timelineOpen) e.currentTarget.style.background = "rgba(203,166,247,0.06)"; }}
-        onMouseLeave={(e) => { if (!timelineOpen) e.currentTarget.style.background = "transparent"; }}
       >
-        <h2 className="text-[13px] font-bold truncate" style={{ color: "var(--ctp-text)" }}>
-          {lesson.title}
-        </h2>
+        <button
+          type="button"
+          onClick={() => setTimelineOpen((v) => !v)}
+          aria-expanded={timelineOpen}
+          aria-label={timelineOpen ? "Hide all steps" : "Show all steps"}
+          className="flex-1 min-w-0 text-left h-full flex items-center transition-colors"
+        >
+          <h2 className="text-[13px] font-bold truncate" style={{ color: "var(--ctp-text)" }}>
+            {lesson.title}
+          </h2>
+        </button>
         <div className="flex items-center gap-2 shrink-0">
           <div className="flex gap-1.5">
-            {lesson.tasks.map((t, i) => (
-              <span
-                key={t.id}
-                aria-hidden
-                className="w-2 h-2 rounded-full transition-colors"
-                style={{
-                  background: completed.has(t.id)
-                    ? "var(--ctp-green)"
-                    : i === currentIdx
-                    ? "var(--ctp-mauve)"
-                    : "var(--ctp-surface0)",
-                }}
-                title={t.title}
-              />
-            ))}
+            {lesson.tasks.map((t, i) => {
+              const done = completed.has(t.id);
+              const current = i === currentIdx;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => { if (!current) onSelectTask(t.id); }}
+                  className="rounded-full transition-all press-bounce"
+                  style={{
+                    width: current ? 9 : 8,
+                    height: current ? 9 : 8,
+                    background: done
+                      ? "var(--ctp-green)"
+                      : current
+                      ? "var(--ctp-mauve)"
+                      : "var(--ctp-surface1)",
+                    boxShadow: current ? "0 0 0 2px rgba(203,166,247,0.35)" : "none",
+                    cursor: current ? "default" : "pointer",
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!current) {
+                      e.currentTarget.style.transform = "scale(1.5)";
+                      e.currentTarget.style.background = done
+                        ? "var(--ctp-green)"
+                        : "var(--ctp-mauve)";
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = "scale(1)";
+                    e.currentTarget.style.background = done
+                      ? "var(--ctp-green)"
+                      : current
+                      ? "var(--ctp-mauve)"
+                      : "var(--ctp-surface1)";
+                  }}
+                  title={`Step ${i + 1}: ${t.title}${done ? " ✓" : ""}`}
+                  aria-label={`Go to step ${i + 1}: ${t.title}`}
+                />
+              );
+            })}
           </div>
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2.5}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            style={{
-              color: "var(--ctp-subtext0)",
-              transform: timelineOpen ? "rotate(180deg)" : "rotate(0deg)",
-              transition: "transform 180ms ease",
-            }}
+          <button
+            type="button"
+            onClick={() => setTimelineOpen((v) => !v)}
+            aria-label={timelineOpen ? "Hide all steps" : "Show all steps"}
+            className="flex items-center press-bounce"
+            title={timelineOpen ? "Hide all steps" : "Show all steps"}
           >
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              style={{
+                color: "var(--ctp-subtext0)",
+                transform: timelineOpen ? "rotate(180deg)" : "rotate(0deg)",
+                transition: "transform 180ms ease",
+              }}
+            >
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
         </div>
-      </button>
+      </div>
 
       {/* ── Timeline drawer (collapsed by default) ─────────────────────
        *  When expanded: full list of steps with their state (✓ done /
