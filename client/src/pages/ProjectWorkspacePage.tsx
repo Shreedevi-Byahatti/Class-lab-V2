@@ -404,14 +404,21 @@ export function ProjectWorkspacePage() {
     }
   }
 
-  // Console panel height — draggable via ResizeHandle
+  // Console / Notes panel height — draggable via ResizeHandle. COLLAPSED by
+  // default: only the bottom tab strip shows; the kid (or older student)
+  // expands it by clicking a tab or dragging the handle. Just 32px so the
+  // tab strip is visible but the content area is hidden until wanted.
+  // Storage key is -v2 so the old default (192, auto-saved before this
+  // change) doesn't override the new collapsed default.
+  const COLLAPSED_CONSOLE_H = 32;
   const [consoleHeight, setConsoleHeight] = useState<number>(() => {
-    if (typeof window === "undefined") return 192;
-    const saved = Number(localStorage.getItem("classlab-console-h"));
-    return saved && saved > 80 ? saved : 192;
+    if (typeof window === "undefined") return COLLAPSED_CONSOLE_H;
+    const saved = Number(localStorage.getItem("classlab-console-h-v2"));
+    // Only an explicit expand (> 80) is remembered; otherwise stay collapsed.
+    return saved && saved > 80 ? saved : COLLAPSED_CONSOLE_H;
   });
   useEffect(() => {
-    if (typeof window !== "undefined") localStorage.setItem("classlab-console-h", String(consoleHeight));
+    if (typeof window !== "undefined") localStorage.setItem("classlab-console-h-v2", String(consoleHeight));
   }, [consoleHeight]);
 
   // First-time intro overlay — shown only if the student hasn't dismissed it
