@@ -449,7 +449,30 @@ export function ProjectWorkspacePage() {
     };
   }, [lesson, project?.currentTaskId, introOpen]);
 
-  // 2.5: When the kid picks a pet (setAppLabPet → petSpriteUrl is set),
+  // Keep LabConcepts IN SYNC with the active step. When the kid moves to a
+  // step that has theory, the LabConcepts tab auto-loads that step's
+  // concept — so switching to the tab always shows the concept for the
+  // step you're on (no more stale empty state). Only swaps when the
+  // concept actually differs, so it doesn't fight the kid scrolling a
+  // video/quiz within the same task.
+  const currentTaskIdForSync = project?.currentTaskId;
+  useEffect(() => {
+    if (!lesson || !currentTaskIdForSync) return;
+    const t = lesson.tasks.find((x) => x.id === currentTaskIdForSync);
+    if (!t?.theory) return;
+    setLabConcepts((prev) => {
+      if (prev && prev.taskId === t.id) return prev; // already in sync
+      return {
+        kind: "theory",
+        theory: t.theory!,
+        conceptIds: t.conceptIds,
+        projectId,
+        taskId: t.id,
+      };
+    });
+  }, [lesson, currentTaskIdForSync, projectId]);
+
+
   // auto-complete the `pick-pet` task. They did the work — the lesson should
   // reflect it without an extra "I did it" tap. If pick-pet is the active
   // task, advance to the next task too.
@@ -615,6 +638,10 @@ export function ProjectWorkspacePage() {
               const loadAt = (idx: number) => {
                 const n = navigable[idx];
                 if (!n) return;
+                // Keep the right-side step IN SYNC: navigating concepts with
+                // the prev/next arrows also moves the active task, so the
+                // sidebar (and stage) follow along.
+                selectTask(n.task.id);
                 if (n.kind === "theory" && n.task.theory) {
                   setLabConcepts({
                     kind: "theory",

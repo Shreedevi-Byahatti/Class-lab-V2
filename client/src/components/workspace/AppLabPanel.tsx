@@ -428,6 +428,35 @@ export function AppLabPanel({
     return () => window.clearTimeout(t);
   }, [projectId, currentTaskId, completedTaskIds]);
 
+  /* ── Reset the canvas view on every task change ───────────────────────
+   *  The program should always START in the same place — top-left — when a
+   *  step opens, instead of wherever the previous step left the scroll
+   *  (which is why the green-flag block kept appearing off on the right).
+   *  We tidy the top blocks into a column (cleanUp) then scroll so the
+   *  top-most block sits at a fixed top-left offset. */
+  useEffect(() => {
+    const ws = workspaceRef.current;
+    if (!ws) return;
+    const reset = () => {
+      try {
+        ws.cleanUp();
+        const top = ws.getTopBlocks(true)[0];
+        if (top) {
+          const rel = top.getRelativeToSurfaceXY();
+          // Place the top block ~24px from the workspace's top-left.
+          ws.scroll(24 - rel.x * ws.scale, 24 - rel.y * ws.scale);
+        } else {
+          ws.scrollCenter();
+        }
+      } catch (e) {
+        console.warn("[applab] view reset failed:", e);
+      }
+    };
+    // Let Blockly finish loading/laying out the task's blocks first.
+    const t = window.setTimeout(reset, 60);
+    return () => window.clearTimeout(t);
+  }, [currentTaskId]);
+
   /* ── Pet picker (first-open of magic-pet) ─────────────────────────────── */
   function pickPet(petSrc: string) {
     setAppLabPet(projectId, petSrc);

@@ -494,11 +494,12 @@ export function SproutSidebar({
           {isDone ? (
             // Bold confident "Done" pill — solid green, dark text. Visually
             // celebrates the accomplishment instead of looking like a
-            // disabled state. Click un-marks; hover hint says so.
+            // disabled state. Click un-marks; hover hint says so. The check
+            // is a clean white-circle SVG, not the clashy ✅ box emoji.
             <button
               type="button"
               onClick={() => onUnmark(currentTask.id)}
-              className="group flex-1 py-3 rounded-full font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-1.5 transition-shadow"
+              className="group flex-1 py-3 rounded-full font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2 transition-shadow"
               style={{
                 background: "linear-gradient(135deg, var(--ctp-green), #5dd47e)",
                 color: "#11111b",
@@ -506,7 +507,7 @@ export function SproutSidebar({
               }}
               title="Tap to un-mark and try this step again"
             >
-              <span aria-hidden>✓</span>
+              <CheckCircle />
               <span className="group-hover:hidden">Done!</span>
               <span className="hidden group-hover:inline">Tap to redo</span>
             </button>
@@ -514,15 +515,15 @@ export function SproutSidebar({
             <button
               type="button"
               onClick={() => onMarkDone(currentTask.id)}
-              className="flex-1 py-3 rounded-full font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-1.5"
+              className="flex-1 py-3 rounded-full font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2"
               style={{
                 background: "linear-gradient(135deg, var(--ctp-green), var(--snap-yellow))",
                 color: "#11111b",
                 boxShadow: "0 8px 18px rgba(166,227,161,0.4)",
               }}
             >
-              <span aria-hidden>✅</span>
-              <span>I did it! 🎉</span>
+              <CheckCircle />
+              <span>I did it!</span>
             </button>
           )}
           <button
@@ -544,6 +545,25 @@ export function SproutSidebar({
       )}
 
     </aside>
+  );
+}
+
+/**
+ * Clean white-circle check mark for the "I did it! / Done!" CTA. The ✅
+ * box emoji clashed on the green button; this is a crisp dark check inside
+ * a white disc that reads well on the green gradient.
+ */
+function CheckCircle() {
+  return (
+    <span
+      className="inline-flex items-center justify-center rounded-full shrink-0"
+      style={{ width: 20, height: 20, background: "rgba(17,17,27,0.9)" }}
+      aria-hidden
+    >
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round">
+        <polyline points="20 6 9 17 4 12" />
+      </svg>
+    </span>
   );
 }
 
