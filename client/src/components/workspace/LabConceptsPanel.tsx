@@ -329,13 +329,16 @@ function TheoryBody({
         )}
 
         <Markdown body={theory.body} />
+        <div className="clear-both" />
 
-        {/* Concept Stage — vertical trigger → flow → result diagram below
-         *  the body text, centered, with a slate background + grid. */}
+        {/* Concept Stage — compact vertical diagram floated to the RIGHT so
+         *  the body text wraps around it on the left. Falls back to full-
+         *  width below the text on narrow screens. */}
         {theory.graphic && (
-          <div className="mt-7 flex justify-center">
-            <ConceptGraphic id={theory.graphic} className="w-full max-w-[520px]" />
-          </div>
+          <ConceptGraphic
+            id={theory.graphic}
+            className="sm:float-right sm:ml-5 mb-3 w-full sm:w-[44%] sm:max-w-[280px]"
+          />
         )}
 
         {theory.references && theory.references.length > 0 && (
