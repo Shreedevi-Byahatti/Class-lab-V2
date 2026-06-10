@@ -328,18 +328,20 @@ function TheoryBody({
           <RelatedConcepts ids={conceptIds} onPick={setOpenConceptId} />
         )}
 
-        <Markdown body={theory.body} />
-        <div className="clear-both" />
-
-        {/* Concept Stage — compact vertical diagram floated to the RIGHT so
-         *  the body text wraps around it on the left. Falls back to full-
-         *  width below the text on narrow screens. */}
+        {/* Concept Stage — compact vertical diagram floated RIGHT so the
+         *  prose wraps cleanly around it on the left. MUST be rendered
+         *  BEFORE the body for the float to engage (float-right only
+         *  pulls following inline/block content around it, not preceding).
+         *  Falls back to full-width above the text on narrow screens. */}
         {theory.graphic && (
           <ConceptGraphic
             id={theory.graphic}
-            className="sm:float-right sm:ml-5 mb-3 w-full sm:w-[44%] sm:max-w-[280px]"
+            className="float-right ml-5 mb-3 w-[260px] max-w-[42%]"
           />
         )}
+
+        <Markdown body={theory.body} />
+        <div className="clear-both" />
 
         {theory.references && theory.references.length > 0 && (
           <div className="mt-6 pt-4 border-t" style={{ borderColor: "var(--ctp-surface0)" }}>
