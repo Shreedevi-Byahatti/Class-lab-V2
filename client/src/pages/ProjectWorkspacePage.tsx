@@ -35,6 +35,7 @@ export function ProjectWorkspacePage() {
 
   const navigate = useNavigate();
   const markProjectComplete = useStore((s) => s.markProjectComplete);
+  const saveProject = useStore((s) => s.saveProject);
   const userId = useStore((s) => s.userId);
   const project = useStore((s) => s.projects[projectId]);
   const assets = useStore((s) => s.assets);
@@ -406,11 +407,14 @@ export function ProjectWorkspacePage() {
       case "visit-portfolio": {
         // Final-step CTA: mark the step done + the whole project as shipped
         // (so it appears in /portfolio with completedAt set), then route.
+        // CRITICAL: await saveProject before navigating — otherwise the
+        // PortfolioPage's apiListStates() fetch races the 500ms debounced
+        // save and the kid lands on an empty portfolio.
         stopTimer(projectId, task.id);
         markTaskComplete(projectId, task.id);
         unlockConcepts(task.conceptIds ?? [], projectId, task.id);
         markProjectComplete(projectId);
-        navigate("/portfolio");
+        void saveProject(projectId).finally(() => navigate("/portfolio"));
         return;
       }
     }
