@@ -150,7 +150,7 @@
       "instructions": "Grab the 🔺 nose cone, THEN reach Whiskers 🐱. Mix ⬆️ up + ➡️ right — mind the tree!",
       "estimatedMinutes": 4,
       "hints": [
-        "First go grab the 🔺 part, THEN head to Whiskers. You must touch both!",
+        "First go grab the 🔺 part, THEN head to Whiskers 🐱. You must touch both!",
         "Trace the path with your finger. Stack UP and RIGHT blocks in order.",
         "If Robo bonks the 🌳 tree, hit Reset and try a different path."
       ],
@@ -190,7 +190,7 @@
       },
       "theory": {
         "title": "Mixing directions",
-        "body": "Real paths aren't straight lines — they have **turns**. To reach Whiskers you mixed ⬆️ up with ➡️ right, in just the right order.\n\nThis is still **sequencing**, but now every single block matters even more. Swap two blocks and Robo ends up somewhere totally different.\n\nThe trick real coders use: **trace the path first** with your finger, THEN place the blocks. Plan, then build. It works for a tiny maze and for a million-line app."
+        "body": "Real paths aren't straight lines — they have **turns**. To reach Whiskers 🐱 you mixed ⬆️ up with ➡️ right, in just the right order.\n\nThis is still **sequencing**, but now every single block matters even more. Swap two blocks and Robo ends up somewhere totally different.\n\nThe trick real coders use: **trace the path first** with your finger, THEN place the blocks. Plan, then build. It works for a tiny maze and for a million-line app."
       }
     },
     {
@@ -200,12 +200,12 @@
       "conceptIds": [
         "sequencing"
       ],
-      "instructions": "Beep is at the top! Grab the 🔧 engine on the way up. Count the squares, stack that many ⬆️.",
+      "instructions": "Beep 🐶 is at the top! Grab the 🔧 engine on the way up. Count the squares, stack that many ⬆️.",
       "estimatedMinutes": 5,
       "hints": [
-        "Count the squares from Robo up to Beep — there are FIVE.",
+        "Count the squares from Robo up to Beep 🐶 — there are FIVE.",
         "Stack FIVE ⬆️ Move up blocks. You'll pass the 🔧 engine on the way.",
-        "Tired of stacking the same block five times? Beep has a present. 😉"
+        "Tired of stacking the same block five times? Beep 🐶 has a present. 😉"
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -234,12 +234,12 @@
       "theory": {
         "title": "When the same thing repeats…",
         "graphic": "exhausting-stack",
-        "body": "Five ⬆️ Move-up blocks in a row. Your fingers got tired, right?\n\nHere's a secret every coder learns fast: when you catch yourself doing the **same thing over and over**, there's almost always a better way.\n\nImagine moving 100 tiles. Would you really stack 100 blocks? No way. There's a tool that does the repeating *for* you — and Beep is about to hand it to you. You're going to love it."
+        "body": "Five ⬆️ Move-up blocks in a row. Your fingers got tired, right?\n\nHere's a secret every coder learns fast: when you catch yourself doing the **same thing over and over**, there's almost always a better way.\n\nImagine moving 100 tiles. Would you really stack 100 blocks? No way. There's a tool that does the repeating *for* you — and Beep 🐶 is about to hand it to you. You're going to love it."
       }
     },
     {
       "id": "beeps-spring",
-      "title": "🎁 Beep's Bouncy Spring!",
+      "title": "🎁 Beep 🐶's Bouncy Spring!",
       "whatYoullLearn": "Repeat without typing",
       "conceptIds": [
         "loops"
@@ -346,19 +346,19 @@
       },
       "theory": {
         "title": "Real programs mix tools",
-        "body": "Real programs aren't built from ONE kind of block — they **mix everything**. A loop for the straight runs, a single block for a turn, another loop, another turn.\n\nSparky's cave needed exactly that: `repeat` for the long stretches, plus ⬆️ and ➡️ for the corners.\n\nThe more tools you know, the more ways you can solve the same puzzle — and the shorter and smarter your code gets. Sparky's about to give you one more."
+        "body": "Real programs aren't built from ONE kind of block — they **mix everything**. A loop for the straight runs, a single block for a turn, another loop, another turn.\n\nSparky 🐉's cave needed exactly that: `repeat` for the long stretches, plus ⬆️ and ➡️ for the corners.\n\nThe more tools you know, the more ways you can solve the same puzzle — and the shorter and smarter your code gets. Sparky 🐉 is about to give you one more."
       }
     },
     {
       "id": "sparkys-flashlight",
-      "title": "💡 Sparky's Flashlight!",
+      "title": "💡 Sparky 🐉's Flashlight!",
       "whatYoullLearn": "Decisions — IF this, THEN that",
       "conceptIds": [
         "decisions"
       ],
       "introducesConcept": "decisions",
       "rescuesFriend": "sparky",
-      "instructions": "Sparky gave you 🚦 Decisions! Try `if path clear → move`. Robo can SEE the path now.",
+      "instructions": "Sparky 🐉 gave you 🚦 Decisions! Try `if path clear → move`. Robo can SEE the path now.",
       "estimatedMinutes": 7,
       "hints": [
         "Open the new 🚦 Decisions category on the left.",
@@ -426,7 +426,7 @@
       "theory": {
         "title": "Decisions — IF this, THEN that",
         "graphic": "decisions",
-        "body": "Programs make **choices**. They look at the world and decide what to do next.\n\n**IF** the path ahead is clear, **THEN** move forward. Otherwise, turn. That's an *if-then* — and Sparky's flashlight lets Robo SEE the path to decide.\n\nThis tiny idea runs everything smart. A self-driving car: *if* something's in front, *then* brake. A game: *if* you reach the flag, *then* you win. Stack up enough IFs and your code starts to think."
+        "body": "Programs make **choices**. They look at the world and decide what to do next.\n\n**IF** the path ahead is clear, **THEN** move forward. Otherwise, turn. That's an *if-then* — and Sparky 🐉's flashlight lets Robo SEE the path to decide.\n\nThis tiny idea runs everything smart. A self-driving car: *if* something's in front, *then* brake. A game: *if* you reach the flag, *then* you win. Stack up enough IFs and your code starts to think."
       }
     },
     {
