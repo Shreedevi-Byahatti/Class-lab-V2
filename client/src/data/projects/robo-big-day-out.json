@@ -660,10 +660,10 @@
       "conceptIds": [
         "shipping-mindset"
       ],
-      "instructions": "Robo is home, the party is on. Tap 'Done' to save this game to your Portfolio.",
+      "instructions": "Robo is home, the party is on. Tap to save this game to your Portfolio.",
       "estimatedMinutes": 2,
       "cta": {
-        "action": "next",
+        "action": "visit-portfolio",
         "label": "Visit my Portfolio"
       },
       "theory": {

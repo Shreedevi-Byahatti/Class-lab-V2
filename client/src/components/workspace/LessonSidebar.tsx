@@ -15,6 +15,7 @@ export type LessonTaskCta = {
     | "whiteboard"
     | "open-editor"   // focus an existing code tab (id = the tab id)
     | "next"          // just advance to the next task
+    | "visit-portfolio" // mark project complete + navigate to /portfolio
     | "quiz"          // open the QuizModal with task.quiz
     | "watch-video"   // open a project-level video in the LabConcepts tab
     | "applab"        // open the App Lab pseudo-tab (Blockly-based projects)

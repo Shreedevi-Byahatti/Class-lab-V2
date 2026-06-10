@@ -32,6 +32,7 @@ export function SproutSidebar({
   onMarkDone,
   onUnmark,
   onOpenConcept,
+  onCtaAction,
 }: {
   lesson: LessonProject;
   mazeStageRef: React.MutableRefObject<MazeStageRef | null>;
@@ -41,6 +42,10 @@ export function SproutSidebar({
   /** Tap on the 🆕 NEW pill — opens the active step's theory inside the
    *  LabConcepts tab (not as a modal). The parent owns tab state. */
   onOpenConcept: (task: LessonTask) => void;
+  /** Routed when the bottom CTA replaces "I did it!" (e.g. the final-step
+   *  "Visit my Portfolio"). Same shape as LessonSidebar's handler so the
+   *  parent can reuse handleTaskCta. */
+  onCtaAction?: (action: string, task: LessonTask) => void;
 }) {
   const ps = useStore((s) => s.projects[lesson.id]);
   const currentTaskId = ps?.currentTaskId;
@@ -491,7 +496,28 @@ export function SproutSidebar({
           >
             ←
           </button>
-          {isDone ? (
+          {currentTask.cta && onCtaAction ? (
+            // Final step (e.g. wrap → "Visit my Portfolio"). The task's CTA
+            // takes precedence over the generic "I did it!" mark-done flow
+            // so the kid lands on a real next action (Portfolio, etc.)
+            // instead of just toggling the done flag. Routed through the
+            // parent's onCtaAction handler.
+            <button
+              type="button"
+              onClick={() => onCtaAction(currentTask.cta!.action, currentTask)}
+              className="flex-1 py-3 rounded-full font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2"
+              style={{
+                background:
+                  "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
+                color: "#11111b",
+                boxShadow:
+                  "0 8px 22px rgba(255,45,135,0.45), inset 0 -3px 0 rgba(0,0,0,0.15)",
+              }}
+            >
+              <span aria-hidden>✨</span>
+              <span>{currentTask.cta.label} →</span>
+            </button>
+          ) : isDone ? (
             // Bold confident "Done" pill — solid green, dark text. Visually
             // celebrates the accomplishment instead of looking like a
             // disabled state. Click un-marks; hover hint says so. The check

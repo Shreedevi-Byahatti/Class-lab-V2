@@ -156,7 +156,7 @@
       "instructions": "Click \"Portfolio\" at the top. Your magic pet game is there now — yours, forever. Show your grown-up! 🌟",
       "estimatedMinutes": 3,
       "cta": {
-        "action": "next",
+        "action": "visit-portfolio",
         "label": "Visit my Portfolio"
       },
       "theory": {

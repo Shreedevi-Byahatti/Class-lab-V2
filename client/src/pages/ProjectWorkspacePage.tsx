@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as Blockly from "blockly/core";
 import { SEED_BY_PROJECT } from "@/lib/blockly/seedProjects/magic-pet.seed";
 import { LevelCompleteSplash } from "@/components/workspace/LevelCompleteSplash";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useStore } from "@/store";
 import { FilesPanel } from "@/components/workspace/FilesPanel";
 import { EditorTabs, EditorTab, PSEUDO_TAB } from "@/components/workspace/EditorTabs";
@@ -33,6 +33,8 @@ export function ProjectWorkspacePage() {
   const { projectId = "" } = useParams<{ projectId: string }>();
   const [lesson, setLesson] = useState<LessonProject | null>(null);
 
+  const navigate = useNavigate();
+  const markProjectComplete = useStore((s) => s.markProjectComplete);
   const userId = useStore((s) => s.userId);
   const project = useStore((s) => s.projects[projectId]);
   const assets = useStore((s) => s.assets);
@@ -399,6 +401,16 @@ export function ProjectWorkspacePage() {
         const idx = lesson?.tasks.findIndex((t) => t.id === task.id) ?? -1;
         const nextTask = lesson?.tasks[idx + 1];
         if (nextTask) selectTask(nextTask.id);
+        return;
+      }
+      case "visit-portfolio": {
+        // Final-step CTA: mark the step done + the whole project as shipped
+        // (so it appears in /portfolio with completedAt set), then route.
+        stopTimer(projectId, task.id);
+        markTaskComplete(projectId, task.id);
+        unlockConcepts(task.conceptIds ?? [], projectId, task.id);
+        markProjectComplete(projectId);
+        navigate("/portfolio");
         return;
       }
     }
@@ -813,6 +825,7 @@ export function ProjectWorkspacePage() {
             if (task.conceptIds?.length) unlockConcepts(task.conceptIds, projectId, task.id);
             setActiveTabId(PSEUDO_TAB.concepts);
           }}
+          onCtaAction={(action, task) => handleTaskCta(action, task)}
         />
       ) : (
         <LessonSidebar
