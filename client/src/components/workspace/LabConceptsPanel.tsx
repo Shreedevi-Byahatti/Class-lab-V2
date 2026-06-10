@@ -328,18 +328,15 @@ function TheoryBody({
           <RelatedConcepts ids={conceptIds} onPick={setOpenConceptId} />
         )}
 
-        {/* Concept illustration — small, floated to the RIGHT so the body
-         *  text wraps around it. Never a big banner on top. On narrow
-         *  screens the float drops and it sits full-width below the text. */}
-        {theory.graphic && (
-          <ConceptGraphic
-            id={theory.graphic}
-            className="sm:float-right sm:ml-5 mb-3 w-full sm:w-[46%] sm:max-w-[300px]"
-          />
-        )}
-
         <Markdown body={theory.body} />
-        <div className="clear-both" />
+
+        {/* Concept illustration — placed AFTER the text, centered, at a
+         *  modest size: the lively "here's the idea in a picture" payoff. */}
+        {theory.graphic && (
+          <div className="mt-6 flex justify-center">
+            <ConceptGraphic id={theory.graphic} className="w-full max-w-[440px]" />
+          </div>
+        )}
 
         {theory.references && theory.references.length > 0 && (
           <div className="mt-6 pt-4 border-t" style={{ borderColor: "var(--ctp-surface0)" }}>
