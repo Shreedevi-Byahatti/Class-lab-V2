@@ -58,6 +58,9 @@ export type LessonTaskTheory = {
    *  present, a "▶ Watch …" button appears above the body. */
   videoUrl?: string;
   videoLabel?: string;
+  /** Optional id of a colorful hero illustration (ConceptGraphic) shown at
+   *  the top of the LabConcepts reading column — e.g. "events", "loops". */
+  graphic?: string;
 };
 
 export type LessonTask = {

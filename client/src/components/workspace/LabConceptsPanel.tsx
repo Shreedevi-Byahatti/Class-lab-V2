@@ -3,6 +3,7 @@ import { useStore } from "@/store";
 import type { LessonTaskTheory, LessonTaskQuiz } from "./LessonSidebar";
 import { categoryMeta, getConcept, masteryTier, unlockedConcept } from "@/lib/concepts";
 import { ConceptDetail } from "@/components/concepts/ConceptDetail";
+import { ConceptGraphic } from "@/components/concepts/ConceptGraphic";
 
 /**
  * In-tab replacement for TheoryPopup / QuizModal. Renders inside the top
@@ -307,6 +308,9 @@ function TheoryBody({
           <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
         </div>
 
+        {/* Colorful hero illustration — every concept leads with a picture. */}
+        {theory.graphic && <ConceptGraphic id={theory.graphic} />}
+
         {theory.videoUrl && onPlayVideo && (
           <button
             type="button"
@@ -450,7 +454,10 @@ function Markdown({ body }: { body: string }) {
 
 function renderInline(text: string): React.ReactNode[] {
   const out: React.ReactNode[] = [];
-  const re = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+  // **bold** first (so it isn't caught by the single-* italic rule), then
+  // `code`, then *italic*. The old version only did bold + code, so the
+  // single-asterisk italics in the theory copy showed their literal *.
+  const re = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g;
   let last = 0;
   let m: RegExpExecArray | null;
   let key = 0;
@@ -459,13 +466,15 @@ function renderInline(text: string): React.ReactNode[] {
     const tok = m[0];
     if (tok.startsWith("**")) {
       out.push(<strong key={++key} style={{ color: "var(--ctp-text)" }}>{tok.slice(2, -2)}</strong>);
-    } else {
+    } else if (tok.startsWith("`")) {
       out.push(
         <code key={++key} className="font-mono text-[12px] px-1 py-0.5 rounded"
               style={{ background: "var(--ctp-surface0)", color: "var(--ctp-mauve)" }}>
           {tok.slice(1, -1)}
         </code>,
       );
+    } else {
+      out.push(<em key={++key} style={{ color: "var(--ctp-subtext0)" }}>{tok.slice(1, -1)}</em>);
     }
     last = m.index + tok.length;
   }
