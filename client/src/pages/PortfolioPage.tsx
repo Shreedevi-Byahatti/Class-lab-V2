@@ -2,18 +2,74 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiListStates, ProjectStateRow } from "@/lib/api";
 import { stickerStyle } from "@/lib/profile";
+import { useStore } from "@/store";
 
+/**
+ * Portfolio merges TWO sources of truth so the kid never sees an empty
+ * portfolio right after they finished a project:
+ *
+ *   - SERVER (apiListStates): the canonical record across devices.
+ *   - LOCAL store (Zustand → projects map): everything that's happened
+ *     in this browser, including a project the kid just shipped one
+ *     second ago that may not have made the server round-trip yet.
+ *
+ * We render the union, keyed by project_id, with local taking precedence
+ * when both exist (so the freshly-shipped completedAt isn't overwritten
+ * by a stale server row that hasn't caught up).
+ */
 export function PortfolioPage() {
-  const [rows, setRows] = useState<ProjectStateRow[]>([]);
+  const [serverRows, setServerRows] = useState<ProjectStateRow[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    apiListStates().then((r) => setRows(r.projectStates)).finally(() => setLoading(false));
+    apiListStates()
+      .then((r) => setServerRows(r.projectStates))
+      .catch((e) => console.warn("[portfolio] apiListStates failed:", e))
+      .finally(() => setLoading(false));
   }, []);
 
-  const done = rows.filter((r) => r.completed_at);
-  const wip  = rows.filter((r) => !r.completed_at);
-  const totalSpent = rows.reduce((s, r) => s + r.total_cost_cents, 0);
+  const localProjects = useStore((s) => s.projects);
+
+  // Merge: build a map keyed by project_id, local wins.
+  type Card = {
+    project_id: string;
+    completedAt: number | null;
+    startedAt: number | null;
+    costCents: number;
+    source: "local" | "server" | "both";
+  };
+  const byId = new Map<string, Card>();
+  for (const r of serverRows) {
+    byId.set(r.project_id, {
+      project_id: r.project_id,
+      completedAt: r.completed_at ? new Date(r.completed_at).getTime() : null,
+      startedAt: r.started_at ? new Date(r.started_at).getTime() : null,
+      costCents: r.total_cost_cents ?? 0,
+      source: "server",
+    });
+  }
+  for (const [pid, p] of Object.entries(localProjects)) {
+    const existing = byId.get(pid);
+    byId.set(pid, {
+      project_id: pid,
+      completedAt: p.completedAt ?? existing?.completedAt ?? null,
+      startedAt:
+        (p as { startedAt?: number }).startedAt ?? existing?.startedAt ?? null,
+      costCents: p.totalCostCents ?? existing?.costCents ?? 0,
+      source: existing ? "both" : "local",
+    });
+  }
+  const cards = Array.from(byId.values()).sort((a, b) => {
+    // Completed first (most recently completed at top), then in-progress.
+    if (a.completedAt && b.completedAt) return b.completedAt - a.completedAt;
+    if (a.completedAt) return -1;
+    if (b.completedAt) return 1;
+    return (b.startedAt ?? 0) - (a.startedAt ?? 0);
+  });
+
+  const done = cards.filter((c) => c.completedAt);
+  const wip  = cards.filter((c) => !c.completedAt);
+  const totalSpent = cards.reduce((s, c) => s + c.costCents, 0);
 
   return (
     <div className="h-full overflow-y-auto" style={{ backgroundColor: "var(--ctp-base)" }}>
@@ -25,7 +81,7 @@ export function PortfolioPage() {
           </p>
         </div>
 
-        {!loading && rows.length > 0 && (
+        {!loading && cards.length > 0 && (
           <div className="grid grid-cols-3 gap-3 mb-6">
             <Stat label="Completed"    value={done.length}                              color="var(--ctp-green)" />
             <Stat label="In progress"  value={wip.length}                               color="var(--ctp-yellow)" />
@@ -33,13 +89,13 @@ export function PortfolioPage() {
           </div>
         )}
 
-        {loading ? (
+        {loading && cards.length === 0 ? (
           <div className="text-[13px] py-8 text-center" style={{ color: "var(--ctp-overlay0)" }}>Loading…</div>
-        ) : rows.length === 0 ? (
+        ) : cards.length === 0 ? (
           <EmptyState />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {rows.map((r) => <Row key={r.id} row={r} />)}
+            {cards.map((c) => <Card key={c.project_id} card={c} />)}
           </div>
         )}
       </div>
@@ -64,14 +120,14 @@ function Stat({ label, value, color }: { label: string; value: React.ReactNode; 
   );
 }
 
-function Row({ row }: { row: ProjectStateRow }) {
-  const isDone = !!row.completed_at;
+function Card({ card }: { card: { project_id: string; completedAt: number | null; costCents: number } }) {
+  const isDone = !!card.completedAt;
   const statusMeta = isDone
     ? { label: "Completed", color: "var(--ctp-green)" }
     : { label: "In Progress", color: "var(--ctp-yellow)" };
   return (
     <Link
-      to={`/projects/${row.project_id}`}
+      to={`/projects/${card.project_id}`}
       className="block rounded-lg p-4 transition-all"
       style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
       onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; }}
@@ -93,14 +149,14 @@ function Row({ row }: { row: ProjectStateRow }) {
             </span>
           </div>
           <div className="text-[15px] font-semibold capitalize" style={{ color: "var(--ctp-text)" }}>
-            {row.project_id.replace(/-/g, " ")}
+            {card.project_id.replace(/-/g, " ")}
           </div>
           <div className="text-[11px] mt-1 flex items-center gap-2" style={{ color: "var(--ctp-overlay0)" }}>
             <span>
-              {isDone ? `Shipped ${new Date(row.completed_at!).toLocaleDateString()}` : "Started"}
+              {isDone ? `Shipped ${new Date(card.completedAt!).toLocaleDateString()}` : "Started"}
             </span>
             <span>·</span>
-            <span>Cost ${(row.total_cost_cents / 100).toFixed(2)}</span>
+            <span>Cost ${(card.costCents / 100).toFixed(2)}</span>
           </div>
         </div>
       </div>
