@@ -335,7 +335,6 @@
       "stageType": "workshop",
       "stageConfig": {
         "scene": "workshop",
-        "goalHint": "Paint at least 3 parts — press Play",
         "requiredSlots": ["nose", "body", "fins"]
       },
       "theory": {

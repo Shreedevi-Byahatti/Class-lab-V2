@@ -261,7 +261,7 @@ export const TOOLBOX_ROBO_BIG_DAY_OUT = {
             PROMPT: {
               shadow: {
                 type: "text",
-                fields: { TEXT: "a tiger with sunglasses" },
+                fields: { TEXT: "a tiger" },
               },
             },
           },

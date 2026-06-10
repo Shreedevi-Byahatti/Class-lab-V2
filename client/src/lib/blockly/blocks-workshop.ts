@@ -36,7 +36,12 @@ Blockly.Blocks["workshop_paint_part"] = {
     this.appendValueInput("PROMPT")
       .setCheck("String")
       .appendField("like");
-    this.setInputsInline(true);
+    // External (not-inline) inputs put the "like [____]" on its own row, so
+    // the block stays NARROW even when the kid types a long prompt. Inline
+    // made the block grow far off the right edge — opening its dropdown then
+    // scrolled the whole canvas to bring the block into view, which read as
+    // a jarring "shift right" every time you touched the dropdown.
+    this.setInputsInline(false);
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setColour(COLOR_WORKSHOP);

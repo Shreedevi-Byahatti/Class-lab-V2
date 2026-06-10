@@ -256,14 +256,17 @@ export const WorkshopStage = forwardRef<
                   )
                 ) : (
                   <div
-                    className="w-full h-full rounded-full"
+                    className="w-full h-full rounded-full flex items-center justify-center text-[10px] font-extrabold uppercase tracking-widest text-center px-1"
                     style={{
                       border: `2.5px dashed ${scene.accent}`,
                       background: "rgba(34,211,238,0.08)",
+                      color: scene.accent,
                       animation: "ws-slot-pulse 1.8s ease-in-out infinite",
                     }}
                     aria-label={`Empty ${slot.label} slot`}
-                  />
+                  >
+                    {slot.label}
+                  </div>
                 )}
               </div>
             );
