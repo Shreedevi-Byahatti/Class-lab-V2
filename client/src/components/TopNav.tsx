@@ -41,8 +41,15 @@ export function TopNav() {
     return () => { cancelled = true; };
   }, [projectId]);
 
+  // Count concepts the student has unlocked THROUGH THIS PROJECT — not
+  // globally. profile.concepts is a global mastery map, but a concept
+  // mastered in another project (e.g. "events" from Magic Pet) shouldn't
+  // show as already-earned progress in Robo. We check projectIds so the
+  // count reflects genuine progress in the lesson the student is on.
   const unlockedInLesson = lessonMeta
-    ? lessonMeta.conceptIds.filter((id) => !!profileConcepts?.[id]).length
+    ? lessonMeta.conceptIds.filter(
+        (id) => projectId && profileConcepts?.[id]?.projectIds?.includes(projectId),
+      ).length
     : 0;
   const totalInLesson = lessonMeta?.conceptIds.length ?? 0;
 

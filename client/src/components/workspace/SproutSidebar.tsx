@@ -639,7 +639,10 @@ function Hints({ hints }: { hints: string[] }) {
         Need help? ({revealed}/{hints.length})
       </button>
       {open && (
-        <div className="mt-2 space-y-2 animate-slide-up">
+        <div
+          className="mt-2 space-y-2 animate-slide-up overflow-y-auto pr-1"
+          style={{ maxHeight: "22vh" }}
+        >
           {hints.slice(0, revealed).map((h, i) => (
             <div
               key={i}
