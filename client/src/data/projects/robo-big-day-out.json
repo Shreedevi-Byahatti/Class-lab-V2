@@ -135,6 +135,7 @@
       },
       "theory": {
         "title": "Sequencing — order matters",
+        "graphic": "sequencing",
         "body": "Code runs from the **top down**, one block at a time. The first block runs first. The second runs second. Stack them in the wrong order and Robo walks the wrong way.\n\nThree ⬆️ Move-up blocks means three steps up — but only if they're stacked under the green flag, in order.\n\n**Sequencing** sounds simple, but it's the foundation under every program ever written. A recipe, a dance, a video game — all just steps, in the right order."
       }
     },

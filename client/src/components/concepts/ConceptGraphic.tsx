@@ -223,3 +223,127 @@ const ART: Record<string, Art> = {
     ],
   },
 };
+
+/* ─────────────────────────────────────────────────────────────────────────
+ *  SEQUENCING — a different layout from the trigger→result stage:
+ *  a numbered mini-program that lights up block-by-block, top to bottom,
+ *  then the result card glows. Renders full-width below the text.
+ * ───────────────────────────────────────────────────────────────────────── */
+
+export function SequencingGraphic({ className = "" }: { className?: string }) {
+  // Cycle length: 4 blocks × 600ms + 600ms result. The active block is
+  // computed from CSS keyframes (cascading delays) so React doesn't re-
+  // render on every tick — pure CSS animation.
+  const STEP_MS = 600;
+  const blocks = [
+    { tone: "#F59E0B", dark: "#B45309", glyph: "🟢", label: "when ▶ clicked" },
+    { tone: "#3B82F6", dark: "#1D4ED8", glyph: "⬆️", label: "Move up" },
+    { tone: "#3B82F6", dark: "#1D4ED8", glyph: "⬆️", label: "Move up" },
+    { tone: "#3B82F6", dark: "#1D4ED8", glyph: "⬆️", label: "Move up" },
+  ];
+  const CYCLE = (blocks.length + 1) * STEP_MS;
+  return (
+    <div
+      className={`relative rounded-2xl border overflow-hidden p-5 ${className}`}
+      style={{
+        background: "#F8FAFC",
+        borderColor: "#E2E8F0",
+        boxShadow:
+          "inset 0 2px 4px rgba(15,23,42,0.05), 0 4px 18px rgba(15,23,42,0.06)",
+      }}
+    >
+      <div
+        aria-hidden
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, rgba(100,116,139,0.08) 1px, transparent 1px)," +
+            "linear-gradient(to bottom, rgba(100,116,139,0.08) 1px, transparent 1px)",
+          backgroundSize: "24px 24px",
+        }}
+      />
+
+      <div className="relative z-10 flex flex-col items-center gap-1.5">
+        {blocks.map((b, i) => (
+          <div
+            key={i}
+            className="seq-block flex items-center gap-3 rounded-xl px-3 py-2 w-[260px]"
+            style={{
+              background: b.tone,
+              borderBottom: `4px solid ${b.dark}`,
+              color: "white",
+              ["--seq-delay" as string]: `${i * STEP_MS}ms`,
+              animation: `seq-pulse ${CYCLE}ms linear infinite`,
+              animationDelay: `${i * STEP_MS}ms`,
+            }}
+          >
+            <span
+              className="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-extrabold shrink-0"
+              style={{ background: "rgba(255,255,255,0.28)" }}
+              aria-hidden
+            >
+              {i + 1}
+            </span>
+            <span className="text-[14px]" aria-hidden>{b.glyph}</span>
+            <span className="text-[13px] font-extrabold tracking-wide truncate">
+              {b.label}
+            </span>
+          </div>
+        ))}
+
+        {/* Divider */}
+        <div className="w-[260px] h-px my-2" style={{ background: "#E2E8F0" }} />
+
+        {/* Result card — glows on the last beat of the cycle. */}
+        <div
+          className="flex items-center gap-3 px-3.5 py-2 rounded-xl bg-white w-[260px]"
+          style={{
+            border: "1px solid #E2E8F0",
+            animation: `seq-result ${CYCLE}ms linear infinite`,
+            animationDelay: `${blocks.length * STEP_MS}ms`,
+          }}
+        >
+          <div
+            className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-lg"
+            style={{ background: "#F1F5F9", boxShadow: "inset 0 0 0 2px #10B98133" }}
+            aria-hidden
+          >
+            🚪
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="text-[9px] font-extrabold uppercase tracking-widest" style={{ color: "#94A3B8" }}>
+              Result
+            </div>
+            <div className="text-[13px] font-extrabold leading-tight" style={{ color: "#1E293B" }}>
+              Robo at the door 🤖
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Chip row */}
+      <div className="relative z-10 mt-4 flex items-center justify-center gap-4 text-[10px] font-extrabold uppercase tracking-widest" style={{ color: "#94A3B8" }}>
+        <span className="inline-flex items-center gap-1"><span className="text-[12px]">1️⃣</span>First</span>
+        <span className="inline-flex items-center gap-1"><span className="text-[12px]">2️⃣</span>Then</span>
+        <span className="inline-flex items-center gap-1"><span className="text-[12px]">3️⃣</span>Last</span>
+      </div>
+
+      <style>{`
+        /* Each block "fires" for the first ~12% of its cycle (≈360ms of a
+           3000ms cycle) — a quick scale + bright white ring — then sits
+           dim for the rest while the cursor passes the next blocks. With
+           per-block animation-delay = i × STEP_MS, the firing cascades
+           top-to-bottom. */
+        @keyframes seq-pulse {
+          0%, 12%   { transform: scale(1.04); box-shadow: 0 0 0 3px rgba(255,255,255,0.95), 0 6px 16px rgba(0,0,0,0.18); filter: brightness(1.08); }
+          18%, 100% { transform: scale(1);    box-shadow: none;                                                          filter: brightness(0.85); }
+        }
+        @keyframes seq-result {
+          0%, 70%   { box-shadow: 0 4px 12px rgba(15,23,42,0.06); transform: scale(1);    background:#FFFFFF; }
+          85%       { box-shadow: 0 6px 24px rgba(16,185,129,0.40); transform: scale(1.02); background:#ECFDF5; }
+          100%      { box-shadow: 0 4px 12px rgba(15,23,42,0.06); transform: scale(1);    background:#FFFFFF; }
+        }
+      `}</style>
+    </div>
+  );
+}

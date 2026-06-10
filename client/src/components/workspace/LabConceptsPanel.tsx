@@ -3,7 +3,7 @@ import { useStore } from "@/store";
 import type { LessonTaskTheory, LessonTaskQuiz } from "./LessonSidebar";
 import { categoryMeta, getConcept, masteryTier, unlockedConcept } from "@/lib/concepts";
 import { ConceptDetail } from "@/components/concepts/ConceptDetail";
-import { ConceptGraphic } from "@/components/concepts/ConceptGraphic";
+import { ConceptGraphic, SequencingGraphic } from "@/components/concepts/ConceptGraphic";
 
 /**
  * In-tab replacement for TheoryPopup / QuizModal. Renders inside the top
@@ -328,12 +328,12 @@ function TheoryBody({
           <RelatedConcepts ids={conceptIds} onPick={setOpenConceptId} />
         )}
 
-        {/* Concept Stage — compact vertical diagram floated RIGHT so the
-         *  prose wraps cleanly around it on the left. MUST be rendered
-         *  BEFORE the body for the float to engage (float-right only
-         *  pulls following inline/block content around it, not preceding).
-         *  Falls back to full-width above the text on narrow screens. */}
-        {theory.graphic && (
+        {/* Concept Stage — the SEQUENCING graphic is a horizontal mini-
+         *  program rendered BELOW the text (full-width). All other concept
+         *  graphics use the compact vertical trigger→result stage, floated
+         *  RIGHT so the prose wraps around them (must render BEFORE the
+         *  body for the float to engage). */}
+        {theory.graphic && theory.graphic !== "sequencing" && (
           <ConceptGraphic
             id={theory.graphic}
             className="float-right ml-5 mb-3 w-[260px] max-w-[42%]"
@@ -342,6 +342,12 @@ function TheoryBody({
 
         <Markdown body={theory.body} />
         <div className="clear-both" />
+
+        {theory.graphic === "sequencing" && (
+          <div className="mt-6">
+            <SequencingGraphic className="w-full" />
+          </div>
+        )}
 
         {theory.references && theory.references.length > 0 && (
           <div className="mt-6 pt-4 border-t" style={{ borderColor: "var(--ctp-surface0)" }}>
