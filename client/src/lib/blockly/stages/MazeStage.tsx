@@ -42,6 +42,11 @@ export type MazeConfig = {
   targetEmoji?: string;
   /** Wall sprite emoji. Defaults to 🧱. */
   wallEmoji?: string;
+  /** Visual theme. "garden" (default) = the kid-friendly baby-blue board.
+   *  "space" = a deep-space starfield board for the launch/dodge level —
+   *  same grid mechanic, different skin, so the finale feels special while
+   *  staying just as clear and countable. */
+  theme?: "garden" | "space";
 };
 
 export type MazeResult = "win" | "lose" | "running";
@@ -68,6 +73,36 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
     const robotEmoji = config.robotEmoji ?? "🤖";
     const targetEmoji = config.targetEmoji ?? "🏠";
     const wallEmoji = config.wallEmoji ?? "🧱";
+    const space = config.theme === "space";
+
+    // Theme palette — drives the wrapper bg, frame fill, cell look. Garden
+    // is the kid-friendly baby-blue board; space is a deep starfield for
+    // the launch level. Same geometry, different skin.
+    const TH = space
+      ? {
+          wrapperBg:
+            "radial-gradient(ellipse at 70% 30%, #312e81 0%, #1e1b4b 55%, #020617 100%)",
+          frameBg: "#1e1b4b",
+          frameBorder: "6px solid rgba(165,180,252,0.85)",
+          cellBg: "rgba(99,102,241,0.14)",
+          cellDots: "radial-gradient(rgba(165,180,252,0.35) 1px, transparent 1px)",
+          cellShadow: "inset 0 -2px 0 rgba(99,102,241,0.18)",
+          wallBg: "rgba(2,6,23,0.72)",
+          robotShadowIdle:
+            "0 8px 16px rgba(2,6,23,0.6), inset 0 -3px 0 rgba(99,102,241,0.4)",
+        }
+      : {
+          wrapperBg:
+            "radial-gradient(ellipse at 50% 0%, #DBEAFE 0%, #BFDBFE 60%, #93C5FD 100%)",
+          frameBg: "#BFDBFE",
+          frameBorder: "6px solid white",
+          cellBg: "rgba(255,255,255,0.78)",
+          cellDots: "radial-gradient(rgba(147,197,253,0.35) 1px, transparent 1px)",
+          cellShadow: "inset 0 -2px 0 rgba(59,130,246,0.08)",
+          wallBg: "rgba(100,116,139,0.55)",
+          robotShadowIdle:
+            "0 8px 16px rgba(30,58,138,0.35), inset 0 -3px 0 rgba(59,130,246,0.25)",
+        };
 
     // FIXED-SIZE STAGE: the white frame is always the same square box
     // regardless of grid dimensions. Only the cell density inside changes
@@ -203,8 +238,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
       <div
         className="h-full w-full flex items-center justify-center p-3 overflow-hidden"
         style={{
-          background:
-            "radial-gradient(ellipse at 50% 0%, #DBEAFE 0%, #BFDBFE 60%, #93C5FD 100%)",
+          background: TH.wrapperBg,
           // Container queries — lets the frame below compute its size
           // against the actual available space (cqw / cqh), not its
           // intrinsic content. Fixes the "tiny 150px maze in a huge
@@ -217,10 +251,10 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
          *  is identical on every step. containerType:size makes it the
          *  reference for the cells' `--cell` sizing below. */}
         <div
-          className="relative rounded-[28px] p-3 sm:p-4 flex items-center justify-center"
+          className="relative rounded-[28px] p-3 sm:p-4 flex items-center justify-center overflow-hidden"
           style={{
-            background: "#BFDBFE",
-            border: "6px solid white",
+            background: TH.frameBg,
+            border: TH.frameBorder,
             aspectRatio: "1 / 1",
             width: "min(100cqw, 100cqh)",
             height: "auto",
@@ -230,6 +264,29 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
               : "0 20px 40px rgba(30,58,138,0.25), 0 8px 16px rgba(30,58,138,0.18)",
           }}
         >
+          {/* Space theme: a drifting starfield + a couple of background
+           *  asteroids streaking past behind the grid — pure visual flair
+           *  to make the launch level feel alive and exciting (the grid
+           *  itself stays a clear, plannable puzzle). */}
+          {space && (
+            <>
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  backgroundImage:
+                    "radial-gradient(1px 1px at 14% 20%, white 99%, transparent)," +
+                    "radial-gradient(1px 1px at 32% 68%, white 99%, transparent)," +
+                    "radial-gradient(1.5px 1.5px at 58% 28%, white 99%, transparent)," +
+                    "radial-gradient(1px 1px at 78% 56%, white 99%, transparent)," +
+                    "radial-gradient(1px 1px at 88% 16%, white 99%, transparent)," +
+                    "radial-gradient(1px 1px at 46% 86%, white 99%, transparent)",
+                  opacity: 0.7,
+                }}
+              />
+              <span className="absolute text-2xl pointer-events-none" style={{ top: "8%", left: "-10%", animation: "maze-streak 6s linear infinite" }} aria-hidden>☄️</span>
+              <span className="absolute text-xl pointer-events-none" style={{ top: "62%", left: "-10%", animation: "maze-streak 8.5s linear 2s infinite" }} aria-hidden>🌠</span>
+            </>
+          )}
           {solved && (
             <div
               className="absolute -top-3 -right-3 z-30 px-2.5 py-1 rounded-full text-[11px] font-extrabold flex items-center gap-1 pointer-events-none"
@@ -303,28 +360,29 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                     key={i}
                     className="rounded-2xl flex items-center justify-center relative"
                     style={{
-                      background: wall
-                        ? "rgba(100,116,139,0.55)"
-                        : "rgba(255,255,255,0.78)",
+                      background: wall ? TH.wallBg : TH.cellBg,
                       // Subtle dot pattern inside each empty cell so the
                       // grid reads as a tactile board, not a flat wash.
-                      backgroundImage: wall
-                        ? "none"
-                        : "radial-gradient(rgba(147,197,253,0.35) 1px, transparent 1px)",
+                      backgroundImage: wall ? "none" : TH.cellDots,
                       backgroundSize: "8px 8px",
                       boxShadow: wall
-                        ? "inset 0 -3px 0 rgba(0,0,0,0.18), inset 0 2px 0 rgba(255,255,255,0.25)"
-                        : "inset 0 -2px 0 rgba(59,130,246,0.08)",
+                        ? "inset 0 -3px 0 rgba(0,0,0,0.22), inset 0 2px 0 rgba(255,255,255,0.18)"
+                        : TH.cellShadow,
                     }}
                   >
                     {wall && (
                       <span
                         aria-hidden
+                        // In space, the asteroid obstacles SPIN + bob so the
+                        // grid feels alive and exciting — movement without
+                        // breaking the plannable puzzle.
+                        className={space ? "maze-asteroid" : ""}
                         style={{
                           fontSize: wallGlyph,
                           lineHeight: 1,
+                          display: "inline-block",
                           filter:
-                            "drop-shadow(0 2px 3px rgba(0,0,0,0.25))",
+                            "drop-shadow(0 2px 4px rgba(0,0,0,0.4))",
                         }}
                       >
                         {wallEmoji}
@@ -373,7 +431,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                               ? "0 0 0 4px #F87171, 0 6px 14px rgba(220,38,38,0.5)"
                               : flash === "win"
                                 ? "0 0 0 4px #22C55E, 0 0 24px rgba(34,197,94,0.7)"
-                                : "0 8px 16px rgba(30,58,138,0.35), inset 0 -3px 0 rgba(59,130,246,0.25)",
+                                : TH.robotShadowIdle,
                           transition:
                             "box-shadow 200ms ease, transform 280ms cubic-bezier(.34,1.56,.64,1)",
                           transform:
@@ -390,11 +448,26 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
           </div>
         </div>
 
-        {/* Part-pulse keyframes — co-located so the stage is self-contained. */}
+        {/* Keyframes — co-located so the stage is self-contained. */}
         <style>{`
           @keyframes maze-part-pulse {
             0%, 100% { transform: scale(0.96); }
             50%      { transform: scale(1.12); }
+          }
+          /* Spinning + bobbing asteroid obstacles (space theme). Each cell's
+             asteroid gets a slightly offset feel via the bob. */
+          @keyframes maze-asteroid {
+            0%   { transform: rotate(0deg) translateY(0); }
+            50%  { transform: rotate(180deg) translateY(-8%); }
+            100% { transform: rotate(360deg) translateY(0); }
+          }
+          .maze-asteroid { animation: maze-asteroid 6s linear infinite; }
+          /* Background asteroids streaking across behind the grid. */
+          @keyframes maze-streak {
+            0%   { transform: translateX(0) rotate(0deg); opacity: 0; }
+            10%  { opacity: 0.8; }
+            90%  { opacity: 0.8; }
+            100% { transform: translateX(130cqw) rotate(220deg); opacity: 0; }
           }
         `}</style>
       </div>
