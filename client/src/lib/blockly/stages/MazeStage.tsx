@@ -36,6 +36,13 @@ export type MazeConfig = {
    *  rocket pieces before reaching home/the launchpad. Empty/undefined =
    *  no collectibles (early teaching levels). */
   collectibles?: { x: number; y: number; emoji?: string }[];
+  /** MOVING obstacles — asteroids that travel along a path, one cell per
+   *  rocket move (lockstep, so it's deterministic + plannable). The asteroid
+   *  in column/row `path[tick % path.length]`. Landing on one CRASHES the
+   *  run (try again). This turns a level into a timing puzzle: you must
+   *  arrive at the crossing on a tick when the asteroid isn't there.
+   *  `path` is the list of {x,y} cells the asteroid cycles through. */
+  movingObstacles?: { path: { x: number; y: number }[]; emoji?: string }[];
   /** Robot sprite emoji or image URL. Defaults to 🤖. */
   robotEmoji?: string;
   /** Target sprite emoji. Defaults to 🏠. */
@@ -117,10 +124,17 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
     const targetGlyph = `calc(${cell} * 0.68)`;
     const wallGlyph = `calc(${cell} * 0.58)`;
 
+    const movingObstacles = useMemo(() => config.movingObstacles ?? [], [config.movingObstacles]);
+
     const [pos, setPos] = useState(startPos);
     const [flash, setFlash] = useState<"none" | "bonk" | "win">("none");
     // Which collectible cells have been picked up this run, as "x,y" keys.
     const [collected, setCollected] = useState<Set<string>>(new Set());
+    // Lockstep timer for moving asteroids — one step per rocket move.
+    const [tick, setTick] = useState(0);
+    // Set true when the rocket lands on a moving asteroid: the run failed,
+    // show the "try again" overlay and getResult() returns lose.
+    const [crashed, setCrashed] = useState(false);
     // Track latest position in a ref so the worker callback (which never
     // re-binds after the first run) reads fresh state without re-renders.
     const posRef = useRef(startPos);
@@ -128,21 +142,33 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
     const obstaclesRef = useRef(obstacles);
     const collectiblesRef = useRef(collectibles);
     const collectedRef = useRef<Set<string>>(new Set());
+    const movingRef = useRef(movingObstacles);
+    const tickRef = useRef(0);
+    const crashedRef = useRef(false);
     const gridRef = useRef(gridSize);
     const atTargetRef = useRef(false);
+
+    // Where each moving asteroid sits at a given tick.
+    const movingCellsAt = (t: number) =>
+      movingRef.current.map((m) => m.path[t % m.path.length]);
 
     useEffect(() => {
       posRef.current = startPos;
       targetRef.current = targetPos;
       obstaclesRef.current = obstacles;
       collectiblesRef.current = collectibles;
+      movingRef.current = movingObstacles;
       gridRef.current = gridSize;
       atTargetRef.current = false;
       collectedRef.current = new Set();
+      tickRef.current = 0;
+      crashedRef.current = false;
       setCollected(new Set());
+      setTick(0);
+      setCrashed(false);
       setPos(startPos);
       setFlash("none");
-    }, [startPos, targetPos, obstacles, collectibles, gridSize]);
+    }, [startPos, targetPos, obstacles, collectibles, movingObstacles, gridSize]);
 
     function isInBounds(x: number, y: number): boolean {
       return x >= 0 && y >= 0 && x < gridRef.current.cols && y < gridRef.current.rows;
@@ -162,6 +188,9 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         return isInBounds(nx, ny) && !isWall(nx, ny);
       },
       move: async (direction: string) => {
+        // Once crashed into a moving asteroid, the run is over — ignore the
+        // rest of the program so the kid clearly sees the crash + retries.
+        if (crashedRef.current) return;
         const cur = posRef.current;
         let nx = cur.x, ny = cur.y;
         if (direction === "up") ny -= 1;
@@ -177,6 +206,23 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         }
         posRef.current = { x: nx, y: ny };
         setPos({ x: nx, y: ny });
+
+        // Advance the lockstep timer — moving asteroids step one cell.
+        if (movingRef.current.length > 0) {
+          const t = tickRef.current + 1;
+          tickRef.current = t;
+          setTick(t);
+          // Crash if the rocket now shares a cell with any moving asteroid.
+          const hit = movingCellsAt(t).some((c) => c && c.x === nx && c.y === ny);
+          if (hit) {
+            crashedRef.current = true;
+            setCrashed(true);
+            setFlash("bonk");
+            await sleep(STEP_MS);
+            return;
+          }
+        }
+
         // Collect a part if the robot stepped onto a collectible cell.
         const key = `${nx},${ny}`;
         const isPart = collectiblesRef.current.some((c) => c.x === nx && c.y === ny);
@@ -210,13 +256,19 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         posRef.current = startPos;
         atTargetRef.current = false;
         collectedRef.current = new Set();
+        tickRef.current = 0;
+        crashedRef.current = false;
         setCollected(new Set());
+        setTick(0);
+        setCrashed(false);
         setPos(startPos);
         setFlash("none");
       },
       getResult() {
-        // Win requires reaching the target AND collecting every part on
-        // the grid. Levels with no collectibles only need the target.
+        // Crashing into a moving asteroid = lose (try again), even if the
+        // rocket technically reached home. Otherwise win requires the
+        // target AND every collectible part.
+        if (crashedRef.current) return "lose";
         const total = collectiblesRef.current.length;
         const gotAll = collectedRef.current.size >= total;
         return atTargetRef.current && gotAll ? "win" : "lose";
@@ -224,15 +276,19 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
     }), [startPos]); // handlers captures refs, safe to omit
 
     // Trigger the win flash only when the robot reaches the target AND all
-    // parts are collected — landing home with parts still on the grid is
-    // not a win (the kid needs to replan a path that grabs them).
+    // parts are collected (and didn't crash) — landing home with parts still
+    // on the grid, or after a crash, is not a win.
     useEffect(() => {
+      if (crashed) return;
       const onTarget = pos.x === targetPos.x && pos.y === targetPos.y;
       const gotAll = collected.size >= collectibles.length;
       if (onTarget && gotAll) {
         setFlash("win");
       }
-    }, [pos, targetPos, collected, collectibles.length]);
+    }, [pos, targetPos, collected, collectibles.length, crashed]);
+
+    // Current moving-asteroid cells for THIS render (drives the visual).
+    const movingCells = movingObstacles.map((m) => m.path[tick % m.path.length]);
 
     return (
       <div
@@ -251,7 +307,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
          *  is identical on every step. containerType:size makes it the
          *  reference for the cells' `--cell` sizing below. */}
         <div
-          className="relative rounded-[28px] p-3 sm:p-4 flex items-center justify-center overflow-hidden"
+          className="relative rounded-[28px] p-3 sm:p-4 flex items-center justify-center"
           style={{
             background: TH.frameBg,
             border: TH.frameBorder,
@@ -265,13 +321,17 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
           }}
         >
           {/* Space theme: a drifting starfield + a couple of background
-           *  asteroids streaking past behind the grid — pure visual flair
-           *  to make the launch level feel alive and exciting (the grid
-           *  itself stays a clear, plannable puzzle). */}
+           *  asteroids streaking past behind the grid. Lives in its OWN
+           *  clipped layer (rounded + overflow-hidden) so the frame itself
+           *  can stay un-clipped — otherwise the "Solved"/"Parts" badges,
+           *  which sit at negative offsets outside the box, get cut off. */}
           {space && (
-            <>
+            <div
+              className="absolute inset-0 overflow-hidden pointer-events-none"
+              style={{ borderRadius: 22 }}
+            >
               <div
-                className="absolute inset-0 pointer-events-none"
+                className="absolute inset-0"
                 style={{
                   backgroundImage:
                     "radial-gradient(1px 1px at 14% 20%, white 99%, transparent)," +
@@ -283,9 +343,9 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                   opacity: 0.7,
                 }}
               />
-              <span className="absolute text-2xl pointer-events-none" style={{ top: "8%", left: "-10%", animation: "maze-streak 6s linear infinite" }} aria-hidden>☄️</span>
-              <span className="absolute text-xl pointer-events-none" style={{ top: "62%", left: "-10%", animation: "maze-streak 8.5s linear 2s infinite" }} aria-hidden>🌠</span>
-            </>
+              <span className="absolute text-2xl" style={{ top: "8%", left: "-10%", animation: "maze-streak 6s linear infinite" }} aria-hidden>☄️</span>
+              <span className="absolute text-xl" style={{ top: "62%", left: "-10%", animation: "maze-streak 8.5s linear 2s infinite" }} aria-hidden>🌠</span>
+            </div>
           )}
           {solved && (
             <div
@@ -355,6 +415,11 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                 const isRobot = pos.x === x && pos.y === y;
                 const part = collectibles.find((c) => c.x === x && c.y === y);
                 const partGot = part ? collected.has(`${x},${y}`) : false;
+                // A moving asteroid currently parked on this cell.
+                const movingHere = movingCells.find((c) => c && c.x === x && c.y === y);
+                const movingEmoji = movingHere
+                  ? movingObstacles.find((m) => m.path.some((p) => p.x === movingHere.x && p.y === movingHere.y))?.emoji ?? "☄️"
+                  : null;
                 return (
                   <div
                     key={i}
@@ -386,6 +451,26 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                         }}
                       >
                         {wallEmoji}
+                      </span>
+                    )}
+                    {/* Moving asteroid currently on this cell — spins, and a
+                     *  glow ring telegraphs the danger. It hops one cell per
+                     *  rocket move (lockstep), so the kid can time around it. */}
+                    {movingEmoji && !isRobot && (
+                      <span
+                        aria-hidden
+                        className="maze-asteroid flex items-center justify-center rounded-full"
+                        style={{
+                          fontSize: wallGlyph,
+                          lineHeight: 1,
+                          width: "92%",
+                          height: "92%",
+                          background:
+                            "radial-gradient(circle, rgba(248,113,113,0.35) 0%, rgba(248,113,113,0) 68%)",
+                          filter: "drop-shadow(0 2px 5px rgba(0,0,0,0.5))",
+                        }}
+                      >
+                        {movingEmoji}
                       </span>
                     )}
                     {isTarget && !isRobot && (
@@ -446,6 +531,28 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
               },
             )}
           </div>
+
+          {/* "Crashed — try again" overlay. Shows when the rocket flew into a
+           *  moving asteroid: the run failed, retime your moves + re-run. */}
+          {crashed && (
+            <div
+              className="absolute inset-0 z-40 flex items-center justify-center rounded-[22px] animate-fade-in"
+              style={{ background: "rgba(2,6,23,0.55)", backdropFilter: "blur(2px)" }}
+            >
+              <div
+                className="px-5 py-3 rounded-2xl text-center animate-fab-pop"
+                style={{
+                  background: "linear-gradient(135deg, #ef4444, #f97316)",
+                  color: "white",
+                  boxShadow: "0 12px 28px rgba(239,68,68,0.55)",
+                }}
+              >
+                <div className="text-[28px] leading-none mb-1" aria-hidden>💥</div>
+                <div className="text-[15px] font-extrabold">Crashed!</div>
+                <div className="text-[12px] font-bold opacity-90">Tap Reset and time it again</div>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Keyframes — co-located so the stage is self-contained. */}

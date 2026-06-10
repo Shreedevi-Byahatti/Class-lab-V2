@@ -537,12 +537,12 @@
       "conceptIds": [
         "loops"
       ],
-      "instructions": "Fly through the asteroid belt to HOME 🪐! Weave up and across the gap — dodge the 4 ☄️ asteroids.",
+      "instructions": "Time it right! A ☄️ asteroid is flying up and down the middle. Cross when it's NOT in your way, and reach HOME 🪐.",
       "estimatedMinutes": 5,
       "hints": [
-        "The 4 ☄️ asteroids block the middle, but there's a GAP. Find it!",
-        "Go up to the gap, fly right through it, then up to HOME 🪐.",
-        "Use `repeat 2 → ⬆️`, then `repeat 4 → ➡️`, then `repeat 2 → ⬆️`."
+        "Watch the ☄️ asteroid — it moves ONE square every time Robo moves.",
+        "Go up the left side first, then dash across the top while the asteroid is low.",
+        "Try `repeat 4 → ⬆️`, then `repeat 4 → ➡️`. If you crash, Reset and shift your timing."
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -559,11 +559,21 @@
           "x": 4,
           "y": 0
         },
-        "obstacles": [
-          { "x": 2, "y": 0 },
-          { "x": 2, "y": 1 },
-          { "x": 2, "y": 3 },
-          { "x": 2, "y": 4 }
+        "obstacles": [],
+        "movingObstacles": [
+          {
+            "emoji": "☄️",
+            "path": [
+              { "x": 2, "y": 4 },
+              { "x": 2, "y": 3 },
+              { "x": 2, "y": 2 },
+              { "x": 2, "y": 1 },
+              { "x": 2, "y": 0 },
+              { "x": 2, "y": 1 },
+              { "x": 2, "y": 2 },
+              { "x": 2, "y": 3 }
+            ]
+          }
         ],
         "robotEmoji": "🚀",
         "targetEmoji": "🪐",
