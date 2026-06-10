@@ -8,13 +8,13 @@
  * and theme-matches. Add a new illustration by adding a case to the switch.
  */
 
-export function ConceptGraphic({ id }: { id?: string }) {
+export function ConceptGraphic({ id, className = "" }: { id?: string; className?: string }) {
   const art = ART[id ?? ""];
   if (!art) return null;
   return (
     <div
-      className="w-full rounded-2xl overflow-hidden mb-5"
-      style={{ boxShadow: "0 10px 26px rgba(0,0,0,0.12)" }}
+      className={`rounded-xl overflow-hidden ${className}`}
+      style={{ boxShadow: "0 4px 12px rgba(0,0,0,0.10)", border: "1px solid var(--ctp-surface0)" }}
     >
       <svg viewBox="0 0 600 220" className="w-full h-auto block" role="img" aria-label={art.label}>
         {art.svg}
