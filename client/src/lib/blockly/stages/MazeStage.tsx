@@ -207,13 +207,15 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         posRef.current = { x: nx, y: ny };
         setPos({ x: nx, y: ny });
 
-        // Advance the lockstep timer — moving asteroids step one cell.
+        // Crash if the rocket flew INTO an asteroid's current cell. The
+        // asteroid moves on its OWN clock (the interval below) — it is NOT
+        // advanced by the rocket's moves, so it never travels in lockstep
+        // alongside the rocket. This only catches the rocket-into-asteroid
+        // case; the interval catches asteroid-into-rocket.
         if (movingRef.current.length > 0) {
-          const t = tickRef.current + 1;
-          tickRef.current = t;
-          setTick(t);
-          // Crash if the rocket now shares a cell with any moving asteroid.
-          const hit = movingCellsAt(t).some((c) => c && c.x === nx && c.y === ny);
+          const hit = movingCellsAt(tickRef.current).some(
+            (c) => c && c.x === nx && c.y === ny,
+          );
           if (hit) {
             crashedRef.current = true;
             setCrashed(true);
@@ -286,6 +288,31 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         setFlash("win");
       }
     }, [pos, targetPos, collected, collectibles.length, crashed]);
+
+    // Moving asteroids pace on their OWN real-time clock — one cell every
+    // ASTEROID_MS, independent of the rocket's moves. This is what makes it
+    // a timing mission: the kid watches the asteroid travel and crosses
+    // when it's clear. If the asteroid paces INTO the rocket's cell, crash.
+    useEffect(() => {
+      if (movingObstacles.length === 0) return;
+      const ASTEROID_MS = 640;
+      const id = window.setInterval(() => {
+        if (crashedRef.current) return;
+        const next = tickRef.current + 1;
+        tickRef.current = next;
+        setTick(next);
+        const r = posRef.current;
+        const hit = movingCellsAt(next).some((c) => c && c.x === r.x && c.y === r.y);
+        if (hit) {
+          crashedRef.current = true;
+          setCrashed(true);
+          setFlash("bonk");
+        }
+      }, ASTEROID_MS);
+      return () => window.clearInterval(id);
+      // Restart the pacer whenever the level config changes.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [movingObstacles, gridSize, startPos]);
 
     // Current moving-asteroid cells for THIS render (drives the visual).
     const movingCells = movingObstacles.map((m) => m.path[tick % m.path.length]);
