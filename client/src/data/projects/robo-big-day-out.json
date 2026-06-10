@@ -68,7 +68,9 @@
       "id": "wake-up",
       "title": "Wake up, Robo!",
       "whatYoullLearn": "Drag your very first block",
-      "conceptIds": ["events"],
+      "conceptIds": [
+        "events"
+      ],
       "introducesConcept": "events",
       "instructions": "Drag ONE ⬆️ Move up block under the green flag. Tap Play.",
       "estimatedMinutes": 3,
@@ -78,22 +80,33 @@
       ],
       "stageType": "maze",
       "stageConfig": {
-        "gridSize": { "cols": 5, "rows": 5 },
-        "startPos": { "x": 2, "y": 4 },
-        "targetPos": { "x": 2, "y": 3 },
+        "gridSize": {
+          "cols": 5,
+          "rows": 5
+        },
+        "startPos": {
+          "x": 2,
+          "y": 4
+        },
+        "targetPos": {
+          "x": 2,
+          "y": 3
+        },
         "obstacles": [],
         "targetEmoji": "☀️"
       },
       "theory": {
-        "title": "Events — code that waits",
-        "body": "Programs don't just run on their own — they wait for something to happen. We call that something an **event**.\n\nThe green-flag block at the top of your code is the event: *when ▶ Play is clicked, run the blocks below me.* Every app on your phone works this way: when you tap → it does. When you scroll → it scrolls."
+        "title": "Events — when ▶ Play is clicked",
+        "body": "Programs don't run on their own — they wait for something to happen. We call that something an **event**.\n\nThe green-flag block at the top of your code is an event. It means: *when ▶ Play is clicked, run the blocks below me.*\n\nEvery app on your phone works this way. Tap an icon → it opens. Press a key → it types. **When X happens, do Y** — that's event-driven thinking, and it's everywhere."
       }
     },
     {
       "id": "front-door",
       "title": "Out the front door",
       "whatYoullLearn": "Two blocks, in order",
-      "conceptIds": ["sequencing"],
+      "conceptIds": [
+        "sequencing"
+      ],
       "introducesConcept": "sequencing",
       "instructions": "Walk Robo to the door. Stack THREE ⬆️ Move up blocks under the green flag.",
       "estimatedMinutes": 3,
@@ -104,22 +117,33 @@
       ],
       "stageType": "maze",
       "stageConfig": {
-        "gridSize": { "cols": 5, "rows": 5 },
-        "startPos": { "x": 2, "y": 3 },
-        "targetPos": { "x": 2, "y": 0 },
+        "gridSize": {
+          "cols": 5,
+          "rows": 5
+        },
+        "startPos": {
+          "x": 2,
+          "y": 3
+        },
+        "targetPos": {
+          "x": 2,
+          "y": 0
+        },
         "obstacles": [],
         "targetEmoji": "🚪"
       },
       "theory": {
         "title": "Sequencing — order matters",
-        "body": "Code runs from the **top down**. The first block runs first. The second one runs second. If you stack them in the wrong order, Robo goes the wrong way.\n\n**Sequencing** sounds boring but it's the foundation under every program ever written. Order. Matters."
+        "body": "Code runs from the **top down**, one block at a time. The first block runs first. The second runs second. Stack them in the wrong order and Robo walks the wrong way.\n\nThree ⬆️ Move-up blocks means three steps up — but only if they're stacked under the green flag, in order.\n\n**Sequencing** sounds simple, but it's the foundation under every program ever written. A recipe, a dance, a video game — all just steps, in the right order."
       }
     },
     {
       "id": "save-whiskers",
       "title": "Save Whiskers 🐱",
       "whatYoullLearn": "Combining UP + RIGHT",
-      "conceptIds": ["sequencing"],
+      "conceptIds": [
+        "sequencing"
+      ],
       "rescuesFriend": "whiskers",
       "instructions": "Grab the 🔺 nose cone, THEN reach Whiskers 🐱. Mix ⬆️ up + ➡️ right — mind the tree!",
       "estimatedMinutes": 4,
@@ -130,29 +154,50 @@
       ],
       "stageType": "maze",
       "stageConfig": {
-        "gridSize": { "cols": 5, "rows": 5 },
-        "startPos": { "x": 0, "y": 4 },
-        "targetPos": { "x": 4, "y": 0 },
+        "gridSize": {
+          "cols": 5,
+          "rows": 5
+        },
+        "startPos": {
+          "x": 0,
+          "y": 4
+        },
+        "targetPos": {
+          "x": 4,
+          "y": 0
+        },
         "obstacles": [
-          { "x": 3, "y": 1 },
-          { "x": 1, "y": 2 }
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 2
+          }
         ],
         "collectibles": [
-          { "x": 2, "y": 2, "emoji": "🔺" }
+          {
+            "x": 2,
+            "y": 2,
+            "emoji": "🔺"
+          }
         ],
         "targetEmoji": "🐱",
         "wallEmoji": "🌳"
       },
       "theory": {
         "title": "Mixing directions",
-        "body": "Sometimes the path isn't a straight line. Real adventures need TURNS. You just learned to mix UP with RIGHT to climb a tree — the same skill works for any maze."
+        "body": "Real paths aren't straight lines — they have **turns**. To reach Whiskers you mixed ⬆️ up with ➡️ right, in just the right order.\n\nThis is still **sequencing**, but now every single block matters even more. Swap two blocks and Robo ends up somewhere totally different.\n\nThe trick real coders use: **trace the path first** with your finger, THEN place the blocks. Plan, then build. It works for a tiny maze and for a million-line app."
       }
     },
     {
       "id": "park-pain",
       "title": "Park Patrol — find Beep 🐶",
       "whatYoullLearn": "Sometimes you type a LOT",
-      "conceptIds": ["sequencing"],
+      "conceptIds": [
+        "sequencing"
+      ],
       "instructions": "Beep is at the top! Grab the 🔧 engine on the way up. Count the squares, stack that many ⬆️.",
       "estimatedMinutes": 5,
       "hints": [
@@ -162,25 +207,40 @@
       ],
       "stageType": "maze",
       "stageConfig": {
-        "gridSize": { "cols": 5, "rows": 6 },
-        "startPos": { "x": 2, "y": 5 },
-        "targetPos": { "x": 2, "y": 0 },
+        "gridSize": {
+          "cols": 5,
+          "rows": 6
+        },
+        "startPos": {
+          "x": 2,
+          "y": 5
+        },
+        "targetPos": {
+          "x": 2,
+          "y": 0
+        },
         "obstacles": [],
         "collectibles": [
-          { "x": 2, "y": 2, "emoji": "🔧" }
+          {
+            "x": 2,
+            "y": 2,
+            "emoji": "🔧"
+          }
         ],
         "targetEmoji": "🐶"
       },
       "theory": {
         "title": "When the same thing repeats…",
-        "body": "Five ⬆️ Move up blocks in a row. Your fingers got tired, right?\n\nWhenever a coder sees the **same thing repeating**, they reach for a tool that does the repeating *for* them. It's coming next level — and you're going to love it."
+        "body": "Five ⬆️ Move-up blocks in a row. Your fingers got tired, right?\n\nHere's a secret every coder learns fast: when you catch yourself doing the **same thing over and over**, there's almost always a better way.\n\nImagine moving 100 tiles. Would you really stack 100 blocks? No way. There's a tool that does the repeating *for* you — and Beep is about to hand it to you. You're going to love it."
       }
     },
     {
       "id": "beeps-spring",
       "title": "🎁 Beep's Bouncy Spring!",
       "whatYoullLearn": "Repeat without typing",
-      "conceptIds": ["loops"],
+      "conceptIds": [
+        "loops"
+      ],
       "introducesConcept": "loops",
       "rescuesFriend": "beep",
       "instructions": "Grab BOTH 🪽 fins, then reach the 🎁 gift. Use 🔁 Loops for each straight run!",
@@ -192,26 +252,45 @@
       ],
       "stageType": "maze",
       "stageConfig": {
-        "gridSize": { "cols": 5, "rows": 5 },
-        "startPos": { "x": 0, "y": 4 },
-        "targetPos": { "x": 4, "y": 4 },
+        "gridSize": {
+          "cols": 5,
+          "rows": 5
+        },
+        "startPos": {
+          "x": 0,
+          "y": 4
+        },
+        "targetPos": {
+          "x": 4,
+          "y": 4
+        },
         "obstacles": [],
         "collectibles": [
-          { "x": 0, "y": 0, "emoji": "🪽" },
-          { "x": 4, "y": 0, "emoji": "🪽" }
+          {
+            "x": 0,
+            "y": 0,
+            "emoji": "🪽"
+          },
+          {
+            "x": 4,
+            "y": 0,
+            "emoji": "🪽"
+          }
         ],
         "targetEmoji": "🎁"
       },
       "theory": {
         "title": "Loops — the magic time-saver",
-        "body": "A **loop** repeats blocks. `repeat 5 times → ⬆️` is the same as five ⬆️s stacked — but you only typed ONE.\n\nChange the 5 to 100 and your character moves 100 tiles. Try typing 100 blocks by hand!\n\nEvery game with a hundred stars in the sky, every list with a million rows — all loops underneath."
+        "body": "A **loop** repeats blocks for you. `repeat 5 times → ⬆️` does the exact same thing as five ⬆️ blocks stacked — but you only placed ONE.\n\nChange the 5 to 100 and Robo moves 100 tiles. Try typing 100 blocks by hand!\n\nLoops are everywhere in real code. A hundred stars twinkling in a game, a list with a million names, an app checking for new messages every second — all loops underneath. One small block, repeated. That's power."
       }
     },
     {
       "id": "sparkys-cave",
       "title": "Sparky's Cave 🐉",
       "whatYoullLearn": "Loops + turns together",
-      "conceptIds": ["loops"],
+      "conceptIds": [
+        "loops"
+      ],
       "instructions": "Grab the 🪟 window, then reach Sparky 🐉. Rocks block the middle — go around!",
       "estimatedMinutes": 5,
       "hints": [
@@ -221,31 +300,58 @@
       ],
       "stageType": "maze",
       "stageConfig": {
-        "gridSize": { "cols": 5, "rows": 5 },
-        "startPos": { "x": 0, "y": 4 },
-        "targetPos": { "x": 4, "y": 0 },
+        "gridSize": {
+          "cols": 5,
+          "rows": 5
+        },
+        "startPos": {
+          "x": 0,
+          "y": 4
+        },
+        "targetPos": {
+          "x": 4,
+          "y": 0
+        },
         "obstacles": [
-          { "x": 2, "y": 1 },
-          { "x": 2, "y": 2 },
-          { "x": 2, "y": 3 },
-          { "x": 2, "y": 4 }
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 4
+          }
         ],
         "collectibles": [
-          { "x": 0, "y": 0, "emoji": "🪟" }
+          {
+            "x": 0,
+            "y": 0,
+            "emoji": "🪟"
+          }
         ],
         "targetEmoji": "🐉",
         "wallEmoji": "🪨"
       },
       "theory": {
         "title": "Real programs mix tools",
-        "body": "Real programs aren't ONE block type — they MIX everything. A loop here, a single block there, a turn, another loop. The more tools you have, the more ways you can solve the same puzzle.\n\nSparky's about to give you the next one."
+        "body": "Real programs aren't built from ONE kind of block — they **mix everything**. A loop for the straight runs, a single block for a turn, another loop, another turn.\n\nSparky's cave needed exactly that: `repeat` for the long stretches, plus ⬆️ and ➡️ for the corners.\n\nThe more tools you know, the more ways you can solve the same puzzle — and the shorter and smarter your code gets. Sparky's about to give you one more."
       }
     },
     {
       "id": "sparkys-flashlight",
       "title": "💡 Sparky's Flashlight!",
       "whatYoullLearn": "Decisions — IF this, THEN that",
-      "conceptIds": ["decisions"],
+      "conceptIds": [
+        "decisions"
+      ],
       "introducesConcept": "decisions",
       "rescuesFriend": "sparky",
       "instructions": "Sparky gave you 🚦 Decisions! Try `if path clear → move`. Robo can SEE the path now.",
@@ -257,35 +363,74 @@
       ],
       "stageType": "maze",
       "stageConfig": {
-        "gridSize": { "cols": 5, "rows": 5 },
-        "startPos": { "x": 0, "y": 4 },
-        "targetPos": { "x": 4, "y": 0 },
+        "gridSize": {
+          "cols": 5,
+          "rows": 5
+        },
+        "startPos": {
+          "x": 0,
+          "y": 4
+        },
+        "targetPos": {
+          "x": 4,
+          "y": 0
+        },
         "obstacles": [
-          { "x": 1, "y": 0 },
-          { "x": 1, "y": 1 },
-          { "x": 1, "y": 2 },
-          { "x": 1, "y": 3 },
-          { "x": 3, "y": 1 },
-          { "x": 3, "y": 2 },
-          { "x": 3, "y": 3 },
-          { "x": 3, "y": 4 }
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 4
+          }
         ],
         "collectibles": [
-          { "x": 2, "y": 2, "emoji": "🔥" }
+          {
+            "x": 2,
+            "y": 2,
+            "emoji": "🔥"
+          }
         ],
         "targetEmoji": "💡",
         "wallEmoji": "🪨"
       },
       "theory": {
-        "title": "Decisions — IF / THEN",
-        "body": "Programs make **choices**. They look at the world and decide what to do next.\n\n**IF** the path ahead is clear, **THEN** keep going. Otherwise, turn.\n\nThis is how a self-driving car decides to brake. How a video game decides you won. How a thermostat decides to turn on the heat. Tiny IF blocks, stacked up, become smart-looking behavior."
+        "title": "Decisions — IF this, THEN that",
+        "body": "Programs make **choices**. They look at the world and decide what to do next.\n\n**IF** the path ahead is clear, **THEN** move forward. Otherwise, turn. That's an *if-then* — and Sparky's flashlight lets Robo SEE the path to decide.\n\nThis tiny idea runs everything smart. A self-driving car: *if* something's in front, *then* brake. A game: *if* you reach the flag, *then* you win. Stack up enough IFs and your code starts to think."
       }
     },
     {
       "id": "save-glimmer",
       "title": "Glimmer's Meadow 🦄",
       "whatYoullLearn": "Decisions in action",
-      "conceptIds": ["decisions"],
+      "conceptIds": [
+        "decisions"
+      ],
       "rescuesFriend": "glimmer",
       "instructions": "Three parts left! 📡🔋🛰️ Sweep around the edge to grab all three, then reach Glimmer 🦄.",
       "estimatedMinutes": 7,
@@ -296,34 +441,73 @@
       ],
       "stageType": "maze",
       "stageConfig": {
-        "gridSize": { "cols": 5, "rows": 6 },
-        "startPos": { "x": 0, "y": 5 },
-        "targetPos": { "x": 4, "y": 5 },
+        "gridSize": {
+          "cols": 5,
+          "rows": 6
+        },
+        "startPos": {
+          "x": 0,
+          "y": 5
+        },
+        "targetPos": {
+          "x": 4,
+          "y": 5
+        },
         "obstacles": [
-          { "x": 1, "y": 3 },
-          { "x": 2, "y": 3 },
-          { "x": 3, "y": 3 },
-          { "x": 2, "y": 2 },
-          { "x": 2, "y": 4 }
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 4
+          }
         ],
         "collectibles": [
-          { "x": 0, "y": 0, "emoji": "📡" },
-          { "x": 2, "y": 0, "emoji": "🔋" },
-          { "x": 4, "y": 0, "emoji": "🛰️" }
+          {
+            "x": 0,
+            "y": 0,
+            "emoji": "📡"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🔋"
+          },
+          {
+            "x": 4,
+            "y": 0,
+            "emoji": "🛰️"
+          }
         ],
         "targetEmoji": "🦄",
         "wallEmoji": "🌳"
       },
       "theory": {
         "title": "Smart code",
-        "body": "When you combine loops + decisions, your program starts to feel **smart**. It checks. It chooses. It adapts.\n\nThat's the leap from 'a list of instructions' to 'a tiny brain.' You just made that leap."
+        "body": "Watch what happens when you combine **loops + decisions**: `repeat → if path clear, then move`. Now Robo checks the world, chooses, and keeps going — all on its own.\n\nThat's the leap from *a list of instructions* to *a tiny brain*. The program doesn't just follow steps — it **reacts**. It adapts to what it finds.\n\nEvery robot, every game character, every app that feels 'alive' is doing this: loop, look, decide, repeat. You just built one."
       }
     },
     {
       "id": "paint-rocket",
       "title": "🎨 Paint Robo's Rocket!",
       "whatYoullLearn": "AI prompting — type, watch AI draw",
-      "conceptIds": ["sequencing", "ai-as-tool"],
+      "conceptIds": [
+        "sequencing",
+        "ai-as-tool"
+      ],
       "introducesConcept": "ai-as-tool",
       "instructions": "You found ALL the parts! 🎉 Now make the rocket yours — paint 3 parts. Type anything, AI draws it!",
       "estimatedMinutes": 6,
@@ -335,18 +519,24 @@
       "stageType": "workshop",
       "stageConfig": {
         "scene": "workshop",
-        "requiredSlots": ["nose", "body", "fins"]
+        "requiredSlots": [
+          "nose",
+          "body",
+          "fins"
+        ]
       },
       "theory": {
-        "title": "AI is a tool, you're the designer",
-        "body": "The 'paint the …' block calls **AI** to draw a sticker from YOUR prompt. You type, AI draws. Different prompt = different art.\n\nThis is **prompting** — the skill of asking AI for exactly what you want. The clearer + more specific your prompt, the better the result. 'A tiger' works. 'A tiger with sunglasses, flying through space, neon pink' works EVEN BETTER.\n\nRight now you're using AI like a brush. Real designers and engineers use it the same way every day."
+        "title": "AI is a tool — you're the designer",
+        "body": "The 'paint the …' block doesn't draw the picture itself — it asks **AI** to draw whatever YOU type. You write 'a tiger'; AI makes a tiger. Type something wilder and you get something wilder.\n\nThis is **prompting** — asking AI for exactly what you want. The clearer your words, the better the result. 'A rocket' works. 'A rocket with tiger stripes and neon flames' works even better.\n\nYou're not just playing — you're directing. Real designers and engineers use AI exactly like this, every single day."
       }
     },
     {
       "id": "launch",
       "title": "🚀 Launch through space!",
       "whatYoullLearn": "Loops in the cockpit",
-      "conceptIds": ["loops"],
+      "conceptIds": [
+        "loops"
+      ],
       "instructions": "Cockpit time! Stack 4+ ⬆️/⬇️ blocks to dodge asteroids. Then Robo BLASTS OFF for home 🪐.",
       "estimatedMinutes": 5,
       "hints": [
@@ -365,44 +555,79 @@
       },
       "theory": {
         "title": "Code in motion",
-        "body": "You just flew a rocket with code. Each ⬆️ / ⬇️ block changed the world in real time — the rocket reacted to YOUR program.\n\nThis is how every video game works: the player presses a button → code runs → the screen changes. You're doing the player's job AND the programmer's job in one go.\n\nA **loop** is the secret sauce here — instead of dragging 4 separate move blocks, `repeat 4 times` does the same thing with ONE wrapper. Watch what happens when you increase the repeat count to 10."
+        "body": "In the cockpit, every block you ran changed the world *in real time*. ⬆️ and ⬇️ moved the rocket the instant your program reached them.\n\nThis is how every video game works: you press → code runs → the screen changes, over and over, many times a second.\n\nAnd the secret behind smooth motion? **Loops**. Instead of 4 separate move blocks, `repeat 4 times` does the job with one wrapper. Bump it to 10 and watch Robo dodge even longer."
       }
     },
     {
       "id": "big-party",
       "title": "🎉 The Big Party!",
       "whatYoullLearn": "Bring it all together",
-      "conceptIds": ["sequencing", "loops", "decisions"],
+      "conceptIds": [
+        "sequencing",
+        "loops",
+        "decisions"
+      ],
       "instructions": "Grab the 🎂 cake and 🎈 balloon, then bring everyone HOME 🏠 for the party!",
       "estimatedMinutes": 7,
       "stageType": "maze",
       "stageConfig": {
-        "gridSize": { "cols": 5, "rows": 6 },
-        "startPos": { "x": 0, "y": 5 },
-        "targetPos": { "x": 2, "y": 5 },
+        "gridSize": {
+          "cols": 5,
+          "rows": 6
+        },
+        "startPos": {
+          "x": 0,
+          "y": 5
+        },
+        "targetPos": {
+          "x": 2,
+          "y": 5
+        },
         "obstacles": [
-          { "x": 2, "y": 1 },
-          { "x": 2, "y": 2 },
-          { "x": 2, "y": 3 },
-          { "x": 2, "y": 4 }
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 4
+          }
         ],
         "collectibles": [
-          { "x": 0, "y": 0, "emoji": "🎂" },
-          { "x": 4, "y": 0, "emoji": "🎈" }
+          {
+            "x": 0,
+            "y": 0,
+            "emoji": "🎂"
+          },
+          {
+            "x": 4,
+            "y": 0,
+            "emoji": "🎈"
+          }
         ],
         "targetEmoji": "🏠",
         "wallEmoji": "🪨"
       },
       "theory": {
-        "title": "You're a coder",
-        "body": "Look at the program you just wrote. Every block was YOUR choice. The whole adventure — every rescue, every loop, every decision, every turn — came from your code.\n\nThat's coding: telling a computer EXACTLY what to do, step by step, and watching it happen. Real apps are built the same way you just learned."
+        "title": "You're a coder now",
+        "body": "Look at the program you just wrote. Every block was YOUR choice. The whole adventure — every rescue, every loop, every smart decision, every turn — came from code you put together.\n\nYou mixed **sequencing** (order), **loops** (repeat), and **decisions** (choose) into one plan that actually works. That's not a toy. That's the exact same thinking that builds real apps, games, and robots.\n\nThe blocks get bigger later. The idea never changes. You already know it."
       }
     },
     {
       "id": "wrap",
       "title": "You did it! 🌟",
       "whatYoullLearn": "Your game is saved forever",
-      "conceptIds": ["shipping-mindset"],
+      "conceptIds": [
+        "shipping-mindset"
+      ],
       "instructions": "Robo is home, the party is on. Tap 'Done' to save this game to your Portfolio.",
       "estimatedMinutes": 2,
       "cta": {
@@ -410,8 +635,8 @@
         "label": "Visit my Portfolio"
       },
       "theory": {
-        "title": "What you just learned",
-        "body": "You learned four real coding ideas:\n\n• **Events** — code that waits for something\n• **Sequencing** — order matters\n• **Loops** — repeat without typing\n• **Decisions** — IF this, THEN that\n\nAnd you rescued Whiskers 🐱, Beep 🐶, Sparky 🐉, and Glimmer 🦄. Best day Robo ever had."
+        "title": "You shipped it!",
+        "body": "You didn't just learn about coding today — you **finished a real thing**. That's called **shipping**: building something and letting it exist in the world.\n\nLook at everything you did:\n• Walked Robo with **events** + **sequencing** ⚡\n• Saved your fingers with **loops** 🔁\n• Made Robo think with **decisions** 🚦\n• Painted a rocket with **AI** 🎨\n• Flew all the way home 🚀\n\nReal coders, designers, and AI engineers do exactly this every day: build, ship, then make the next one even better. You just joined them."
       }
     }
   ]

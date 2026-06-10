@@ -798,9 +798,10 @@ export function ProjectWorkspacePage() {
           }}
           onUnmark={(taskId) => unmarkTaskComplete(projectId, taskId)}
           onOpenConcept={(task) => {
-            // 🆕 NEW pill → LabConcepts tab. Loads the task's theory inline
-            // so the kid reads it where concept content lives, not in a
-            // disposable modal. Auto-unlocks concept(s) too.
+            // 📚 Learn button → LabConcepts tab. Loads the task's theory
+            // inline. This is a DELIBERATE "I want to learn this" action,
+            // so it unlocks the concept (vs. the passive auto-sync below,
+            // which only shows it without unlocking).
             if (!task.theory) return;
             setLabConcepts({
               kind: "theory",
@@ -809,6 +810,7 @@ export function ProjectWorkspacePage() {
               projectId,
               taskId: task.id,
             });
+            if (task.conceptIds?.length) unlockConcepts(task.conceptIds, projectId, task.id);
             setActiveTabId(PSEUDO_TAB.concepts);
           }}
         />
@@ -828,6 +830,8 @@ export function ProjectWorkspacePage() {
               projectId,
               taskId: task.id,
             });
+            // Deliberate "Learn the concept" click → unlock it.
+            if (task.conceptIds?.length) unlockConcepts(task.conceptIds, projectId, task.id);
             setActiveTabId(PSEUDO_TAB.concepts);
           }}
         />

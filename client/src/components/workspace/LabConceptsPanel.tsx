@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useStore } from "@/store";
 import type { LessonTaskTheory, LessonTaskQuiz } from "./LessonSidebar";
 import { categoryMeta, getConcept, masteryTier, unlockedConcept } from "@/lib/concepts";
@@ -281,18 +281,15 @@ function TheoryBody({
    *  when the theory has an attached videoUrl. */
   onPlayVideo?: (url: string, title: string) => void;
 }) {
-  const unlockConcepts = useStore((s) => s.unlockConcepts);
   const profile = useStore((s) => s.profile);
   const [openConceptId, setOpenConceptId] = useState<string | null>(null);
 
-  // Auto-unlock on open. MUST be in useEffect — unlockConcepts triggers a
-  // store update (XP grant, profile mutation) that causes subscribers like
-  // ProfileWidget to re-render; firing it inside a render-phase initializer
-  // throws React's "setState during render" warning. useEffect runs after
-  // commit, the legal time for side-effects.
-  useEffect(() => {
-    if (conceptIds?.length) unlockConcepts(conceptIds, projectId, taskId);
-  }, [conceptIds, projectId, taskId, unlockConcepts]);
+  // NOTE: unlocking does NOT happen here anymore. Viewing theory can be
+  // passive (the panel auto-syncs to the current step), and unlocking on
+  // every passive view inflated the "concepts unlocked" count to full
+  // before the student had actually progressed. Unlocks now fire only on
+  // DELIBERATE actions — clicking "Learn the concept" / the 🆕 pill, or
+  // completing the step — wired in ProjectWorkspacePage + the sidebars.
 
   return (
     <div className="flex-1 min-h-0 overflow-y-auto" style={{ background: "var(--ctp-base)" }}>
