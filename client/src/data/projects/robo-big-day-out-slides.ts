@@ -29,7 +29,7 @@ export type RoboSlide = {
 
 export const ROBO_SLIDES: RoboSlide[] = [
   {
-    image: "/robo/slide-1.png",
+    image: "/robo/slide-1.webp",
     caption: "Robo crashed on Earth.",
     narration:
       "Meet Robo. A little robot from far across the stars. Today… Robo crashed. Right here, on planet Earth.",
@@ -37,7 +37,7 @@ export const ROBO_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #1a0f2e 0%, #5d2e8c 45%, #c47acc 80%, #ffb88a 100%)",
   },
   {
-    image: "/robo/slide-2.png",
+    image: "/robo/slide-2.webp",
     caption: "Home is far, far away.",
     narration:
       "Look up. See that twinkling planet? That's Robo's home. It's very, very far away.",
@@ -45,7 +45,7 @@ export const ROBO_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #0a0a2e 0%, #1e3a8a 40%, #6366f1 100%)",
   },
   {
-    image: "/robo/slide-3.png",
+    image: "/robo/slide-3.webp",
     caption: "The spaceship broke into pieces.",
     narration:
       "When Robo crashed, the spaceship broke. The pieces flew everywhere. Across meadows. Into caves. Past sleeping animals.",
@@ -53,7 +53,7 @@ export const ROBO_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #fbbf24 0%, #f59e0b 40%, #84cc16 100%)",
   },
   {
-    image: "/robo/slide-4.png",
+    image: "/robo/slide-4.webp",
     caption: "You'll help Robo BUILD it back!",
     narration:
       "You're going to help. You'll find the pieces. You'll build the rocket. You'll even paint it any color you want!",
@@ -61,7 +61,7 @@ export const ROBO_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #f472b6 0%, #ec4899 50%, #a855f7 100%)",
   },
   {
-    image: "/robo/slide-5.png",
+    image: "/robo/slide-5.webp",
     caption: "Then… BLAST OFF through space.",
     narration:
       "And then? Buckle up! You'll fly Robo's rocket through asteroids, past planets, all the way home.",
@@ -69,7 +69,7 @@ export const ROBO_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #020617 0%, #1e293b 30%, #7c3aed 70%, #ec4899 100%)",
   },
   {
-    image: "/robo/slide-6.png",
+    image: "/robo/slide-6.webp",
     caption: "Ready to get Robo home?",
     narration:
       "Robo's family is waiting. Are YOU ready to be the hero who gets Robo home? Let's go!",
