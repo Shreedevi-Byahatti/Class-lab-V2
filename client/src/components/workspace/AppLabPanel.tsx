@@ -11,7 +11,7 @@ import { registerContinuousToolbox } from "@blockly/continuous-toolbox";
 registerContinuousToolbox();
 import { useStore } from "@/store";
 import "@/lib/blockly/blocks"; // registers custom blocks + JS generators
-import { toolboxForProject, roboLockedCategoryLabels } from "@/lib/blockly/toolbox";
+import { toolboxForProject, roboLockedCategoryLabels, isRoboProject } from "@/lib/blockly/toolbox";
 import "@/lib/blockly/blocks-movement"; // registers movement_up/down/left/right + JS generators
 import "@/lib/blockly/blocks-workshop"; // registers workshop_paint_part + JS generator
 import { MazeStage, type MazeStageRef, type MazeConfig } from "@/lib/blockly/stages/MazeStage";
@@ -390,7 +390,7 @@ export function AppLabPanel({
   const currentTaskId = project?.currentTaskId;
   const completedTaskIds = project?.completedTaskIds;
   useEffect(() => {
-    if (projectId !== "robo-big-day-out") return;
+    if (!isRoboProject(projectId)) return;
     const root = containerRef.current;
     if (!root) return;
     const locked = new Set(

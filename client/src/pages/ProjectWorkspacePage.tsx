@@ -26,6 +26,7 @@ import { UploadModal } from "@/components/tools/UploadModal";
 import { runPython, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
 import { apiListLibrary, apiSaveOutput } from "@/lib/api";
 import { isK2AgeBand } from "@/lib/gradeMode";
+import { isRoboProject } from "@/lib/blockly/toolbox";
 
 export function ProjectWorkspacePage() {
   const { projectId = "" } = useParams<{ projectId: string }>();
@@ -838,7 +839,7 @@ export function ProjectWorkspacePage() {
       {fabOpen === "code"   && <NewCodeFileModal   projectId={projectId} onClose={() => setFabOpen(null)} />}
       {fabOpen === "upload" && <UploadModal        projectId={projectId} onClose={() => setFabOpen(null)} />}
 
-      {introOpen && projectId === "robo-big-day-out" && (
+      {introOpen && isRoboProject(projectId) && (
         // Robo-specific splash: storyboard slider + narration + concept chips.
         // Replaces the generic ProjectIntroOverlay for this project only.
         <RoboOnboardingOverlay
@@ -851,7 +852,7 @@ export function ProjectWorkspacePage() {
           }}
         />
       )}
-      {introOpen && projectId !== "robo-big-day-out" && (
+      {introOpen && !isRoboProject(projectId) && (
         <ProjectIntroOverlay
           project={lesson}
           onClose={() => setIntroOpen(false)}

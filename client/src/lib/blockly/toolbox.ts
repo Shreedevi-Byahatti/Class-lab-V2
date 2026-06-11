@@ -271,11 +271,19 @@ export const TOOLBOX_ROBO_BIG_DAY_OUT = {
   ],
 };
 
+/** True for any variant of the Robo's Big Day Out project (v1, v2, …).
+ *  All Robo-specific behavior — toolbox, seed, category locking, the
+ *  story onboarding overlay — keys off this so experiment clones behave
+ *  identically without sprinkling id lists across the codebase. */
+export function isRoboProject(projectId: string): boolean {
+  return projectId.startsWith("robo-big-day-out");
+}
+
 /** Pick the toolbox for a given project. Defaults to the Magic-Pet toolbox
  *  for any project we haven't explicitly mapped. */
 export function toolboxForProject(projectId: string) {
   if (projectId === "robot-home") return TOOLBOX_ROBOT_HOME;
-  if (projectId === "robo-big-day-out") return TOOLBOX_ROBO_BIG_DAY_OUT;
+  if (isRoboProject(projectId)) return TOOLBOX_ROBO_BIG_DAY_OUT;
   return TOOLBOX;
 }
 
