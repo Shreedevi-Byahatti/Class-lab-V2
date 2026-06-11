@@ -160,6 +160,9 @@ const SCENES: Record<string, React.ComponentType> = {
   "loops-stack": LoopsStackScene,
   "loops-squash": LoopsSquashScene,
   "loops-life": LoopsLifeScene,
+  "events-tap": EventsTapScene,
+  "events-wait": EventsWaitScene,
+  "events-life": EventsLifeScene,
 };
 
 /* Shared bits ─────────────────────────────────────────────────────────── */
@@ -517,6 +520,371 @@ function LoopsLifeScene() {
           14% { transform: rotate(8deg); }
           17% { transform: rotate(0deg); }
           100% { transform: rotate(0deg); }
+        }
+        @keyframes llf-badge {
+          0%, ${badgeAt}% { opacity: 0; transform: scale(0.3); }
+          ${badgeAt + 4}% { opacity: 1; transform: scale(1.12); }
+          ${badgeAt + 7}%, 100% { opacity: 1; transform: scale(1); }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+ *  EVENTS SCENES — slide 1 ("Wake up, Robo!")
+ * ═══════════════════════════════════════════════════════════════════════ */
+
+const EVENT_AMBER = "#F59E0B";
+const EVENT_AMBER_DARK = "#B45309";
+
+/* ─────────────────────────────────────────────────────────────────────────
+ *  BEAT 1 — CONCRETE: "You tapped Play — Robo woke up!" A finger taps the
+ *  green Play disc, a signal travels down, Robo springs awake under a sun.
+ * ───────────────────────────────────────────────────────────────────────── */
+function EventsTapScene() {
+  const CYCLE = 4200;
+  return (
+    <div className="h-full flex flex-col items-center justify-center gap-3 py-6" style={{ minHeight: 300 }}>
+      {/* Play disc + tapping finger */}
+      <div className="relative" aria-hidden>
+        <div
+          className="flex items-center justify-center rounded-full"
+          style={{
+            width: 72,
+            height: 72,
+            background: "#10B981",
+            boxShadow: "0 0 0 6px #10B98122, 0 6px 18px #10B98155",
+            animation: `evt-disc ${CYCLE}ms ease-in-out infinite`,
+          }}
+        >
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="white">
+            <path d="M 8 5 L 19 12 L 8 19 Z" />
+          </svg>
+        </div>
+        <span
+          className="absolute text-[30px]"
+          style={{
+            right: -22,
+            bottom: -16,
+            animation: `evt-finger ${CYCLE}ms ease-in-out infinite`,
+            display: "inline-block",
+            transformOrigin: "bottom right",
+          }}
+        >
+          👆
+        </span>
+        {/* Tap ring */}
+        <span
+          className="absolute inset-0 rounded-full pointer-events-none"
+          style={{
+            border: "3px solid #10B981",
+            animation: `evt-ring ${CYCLE}ms ease-out infinite`,
+            opacity: 0,
+          }}
+        />
+      </div>
+
+      {/* Signal traveling down */}
+      <div className="relative w-1 h-10 rounded-full overflow-hidden" style={{ background: "#E2E8F0" }} aria-hidden>
+        <span
+          className="absolute left-0 right-0 h-4 rounded-full"
+          style={{ background: "#10B981", animation: `evt-signal ${CYCLE}ms linear infinite` }}
+        />
+      </div>
+
+      {/* Robo wakes up */}
+      <div className="relative flex flex-col items-center" aria-hidden>
+        <span
+          className="absolute -top-5 -right-7 text-[22px]"
+          style={{ animation: `evt-sun ${CYCLE}ms ease-in-out infinite` }}
+        >
+          ☀️
+        </span>
+        <span
+          className="text-[44px]"
+          style={{ display: "inline-block", animation: `evt-robo ${CYCLE}ms ease-in-out infinite` }}
+        >
+          🤖
+        </span>
+        <span
+          className="mt-1 px-3 py-1 rounded-full text-[11px] font-extrabold"
+          style={{
+            background: "white",
+            border: "1px solid #E2E8F0",
+            color: "#1E293B",
+            animation: `evt-label ${CYCLE}ms ease-in-out infinite`,
+          }}
+        >
+          Robo wakes up!
+        </span>
+      </div>
+
+      <style>{`
+        @keyframes evt-finger {
+          0%, 14%  { transform: translate(6px, 6px) scale(1); }
+          20%, 26% { transform: translate(-4px, -8px) scale(0.92); }
+          34%, 100%{ transform: translate(6px, 6px) scale(1); }
+        }
+        @keyframes evt-disc {
+          0%, 19%  { transform: scale(1); }
+          24%      { transform: scale(0.9); }
+          30%, 100%{ transform: scale(1); }
+        }
+        @keyframes evt-ring {
+          0%, 24%  { opacity: 0; transform: scale(1); }
+          28%      { opacity: 0.9; transform: scale(1.05); }
+          48%, 100%{ opacity: 0; transform: scale(1.8); }
+        }
+        @keyframes evt-signal {
+          0%, 26%  { transform: translateY(-18px); opacity: 0; }
+          30%      { opacity: 1; }
+          44%      { transform: translateY(44px); opacity: 1; }
+          50%, 100%{ transform: translateY(44px); opacity: 0; }
+        }
+        @keyframes evt-robo {
+          0%, 44%  { transform: scale(0.92) rotate(0deg); filter: grayscale(0.9) brightness(0.85); }
+          50%      { transform: scale(1.18) rotate(-8deg); filter: none; }
+          56%      { transform: scale(1.05) rotate(6deg); }
+          62%, 88% { transform: scale(1.08) rotate(0deg); filter: none; }
+          100%     { transform: scale(0.92); filter: grayscale(0.9) brightness(0.85); }
+        }
+        @keyframes evt-sun {
+          0%, 46%  { opacity: 0; transform: scale(0.3) rotate(-30deg); }
+          54%, 88% { opacity: 1; transform: scale(1) rotate(0deg); }
+          100%     { opacity: 0; transform: scale(0.5); }
+        }
+        @keyframes evt-label {
+          0%, 48%  { opacity: 0; transform: translateY(6px); }
+          56%, 88% { opacity: 1; transform: translateY(0); }
+          100%     { opacity: 0; }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+ *  BEAT 2 — REPRESENTATIONAL: code WAITS. The green-flag block snoozes
+ *  (💤) until the tap lands — then it lights and the blocks below fire.
+ * ───────────────────────────────────────────────────────────────────────── */
+function EventsWaitScene() {
+  const CYCLE = 5600;
+  // Phases (% of cycle): 0-38 snooze · 38-46 tap · 46-78 blocks fire · hold
+  return (
+    <div className="h-full flex items-center justify-center py-6" style={{ minHeight: 300 }}>
+      <div className="relative flex flex-col items-center gap-1.5">
+        {/* Hat block with snooze */}
+        <div className="relative">
+          <div
+            className="flex items-center gap-2 rounded-xl px-4 py-2.5 w-[230px]"
+            style={{
+              background: EVENT_AMBER,
+              borderBottom: `4px solid ${EVENT_AMBER_DARK}`,
+              color: "white",
+              animation: `evw-hat ${CYCLE}ms linear infinite`,
+            }}
+          >
+            <span className="text-[14px]" aria-hidden>🟢</span>
+            <span className="text-[12px] font-extrabold tracking-wide">when ▶ Play is clicked</span>
+          </div>
+          <span
+            className="absolute -top-4 -right-4 text-[20px]"
+            style={{ animation: `evw-zzz ${CYCLE}ms linear infinite`, display: "inline-block" }}
+            aria-hidden
+          >
+            💤
+          </span>
+          <span
+            className="absolute text-[26px]"
+            style={{
+              right: -30,
+              bottom: -10,
+              animation: `evw-finger ${CYCLE}ms ease-in-out infinite`,
+              display: "inline-block",
+            }}
+            aria-hidden
+          >
+            👆
+          </span>
+        </div>
+
+        {/* Two action blocks below */}
+        {[0, 1].map((i) => (
+          <div
+            key={i}
+            className="flex items-center gap-2 rounded-lg px-3 py-1.5 w-[170px]"
+            style={{
+              background: BLOCK_BLUE,
+              borderBottom: `3px solid ${BLOCK_BLUE_DARK}`,
+              color: "white",
+              animation: `evw-block-${i} ${CYCLE}ms linear infinite`,
+            }}
+          >
+            <span className="text-[12px]" aria-hidden>⬆️</span>
+            <span className="text-[11px] font-extrabold tracking-wide">Move up</span>
+          </div>
+        ))}
+
+        {/* WAITING / GO! status pill */}
+        <div className="relative h-8 mt-2 w-[120px]" aria-hidden>
+          <span
+            className="absolute inset-0 flex items-center justify-center rounded-full text-[11px] font-extrabold uppercase tracking-wider"
+            style={{
+              background: "#F1F5F9",
+              color: "#94A3B8",
+              animation: `evw-wait-pill ${CYCLE}ms linear infinite`,
+            }}
+          >
+            waiting…
+          </span>
+          <span
+            className="absolute inset-0 flex items-center justify-center rounded-full text-[11px] font-extrabold uppercase tracking-wider"
+            style={{
+              background: "#10B981",
+              color: "white",
+              animation: `evw-go-pill ${CYCLE}ms linear infinite`,
+              opacity: 0,
+            }}
+          >
+            GO!
+          </span>
+        </div>
+      </div>
+
+      <style>{`
+        @keyframes evw-hat {
+          0%, 40%  { filter: brightness(0.8) saturate(0.6); transform: scale(1); box-shadow: none; }
+          44%, 50% { filter: brightness(1.12); transform: scale(1.06); box-shadow: 0 0 0 3px rgba(255,255,255,0.95), 0 6px 16px rgba(245,158,11,0.45); }
+          56%, 100%{ filter: brightness(1); transform: scale(1); box-shadow: none; }
+        }
+        @keyframes evw-zzz {
+          0%       { opacity: 0.9; transform: translateY(0) scale(1); }
+          12%      { opacity: 0.5; transform: translateY(-7px) scale(1.15); }
+          24%      { opacity: 0.9; transform: translateY(0) scale(1); }
+          36%      { opacity: 0.5; transform: translateY(-7px) scale(1.15); }
+          42%, 100%{ opacity: 0; transform: translateY(-12px) scale(0.6); }
+        }
+        @keyframes evw-finger {
+          0%, 30%  { opacity: 0; transform: translate(14px, 14px); }
+          36%      { opacity: 1; transform: translate(8px, 8px); }
+          42%, 46% { opacity: 1; transform: translate(-2px, -4px) scale(0.92); }
+          54%, 100%{ opacity: 0; transform: translate(10px, 10px); }
+        }
+        @keyframes evw-block-0 {
+          0%, 50%  { filter: brightness(0.7) saturate(0.5); transform: scale(1); box-shadow: none; }
+          54%, 60% { filter: brightness(1.1); transform: scale(1.06); box-shadow: 0 0 0 3px rgba(255,255,255,0.95), 0 6px 14px rgba(0,0,0,0.16); }
+          66%, 100%{ filter: brightness(0.95); transform: scale(1); box-shadow: none; }
+        }
+        @keyframes evw-block-1 {
+          0%, 62%  { filter: brightness(0.7) saturate(0.5); transform: scale(1); box-shadow: none; }
+          66%, 72% { filter: brightness(1.1); transform: scale(1.06); box-shadow: 0 0 0 3px rgba(255,255,255,0.95), 0 6px 14px rgba(0,0,0,0.16); }
+          78%, 100%{ filter: brightness(0.95); transform: scale(1); box-shadow: none; }
+        }
+        @keyframes evw-wait-pill {
+          0%, 42%  { opacity: 1; }
+          48%, 100%{ opacity: 0; }
+        }
+        @keyframes evw-go-pill {
+          0%, 46%  { opacity: 0; transform: scale(0.7); }
+          52%, 84% { opacity: 1; transform: scale(1); }
+          92%, 100%{ opacity: 0; }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+ *  BEAT 3 — ANCHOR + NAME: events in real life (doorbell → bark, tap →
+ *  app opens, alarm → wake up), then the badge: "It's called an EVENT!"
+ * ───────────────────────────────────────────────────────────────────────── */
+function EventsLifeScene() {
+  const CYCLE = 8000;
+  const cards = [
+    { trigger: "🔔", result: "🐶", label: "ring → bark" },
+    { trigger: "👆", result: "📱", label: "tap → open" },
+    { trigger: "⏰", result: "🙋", label: "rrring → wake" },
+  ];
+  const CARD_SPAN = 22;
+  const badgeAt = 3 * CARD_SPAN + 4;
+
+  return (
+    <div className="h-full flex flex-col items-center justify-center gap-6 py-6" style={{ minHeight: 300 }}>
+      <div className="flex items-center gap-4">
+        {cards.map((c, i) => (
+          <div
+            key={i}
+            className="flex flex-col items-center gap-1.5 rounded-2xl px-4 py-4 bg-white"
+            style={{
+              border: "1px solid #E2E8F0",
+              animation: `llf-card ${CYCLE}ms linear infinite`,
+              animationDelay: `${(i * CARD_SPAN * CYCLE) / 100}ms`,
+            }}
+          >
+            <span className="flex items-center gap-1.5" aria-hidden>
+              <span
+                className="text-[28px]"
+                style={{
+                  display: "inline-block",
+                  animation: `llf-wiggle ${CYCLE}ms ease-in-out infinite`,
+                  animationDelay: `${(i * CARD_SPAN * CYCLE) / 100}ms`,
+                }}
+              >
+                {c.trigger}
+              </span>
+              <span className="text-[15px] font-extrabold" style={{ color: "#94A3B8" }}>→</span>
+              <span
+                className="text-[28px]"
+                style={{
+                  display: "inline-block",
+                  animation: `evl-result ${CYCLE}ms ease-in-out infinite`,
+                  animationDelay: `${(i * CARD_SPAN * CYCLE) / 100}ms`,
+                }}
+              >
+                {c.result}
+              </span>
+            </span>
+            <span className="text-[10px] font-extrabold uppercase tracking-wider" style={{ color: "#64748B" }}>
+              {c.label}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      {/* The reveal badge — named LAST. */}
+      <div
+        className="flex items-center gap-3 rounded-full px-6 py-3"
+        style={{
+          background: EVENT_AMBER,
+          color: "white",
+          boxShadow: "0 10px 30px rgba(245,158,11,0.4)",
+          animation: `llf-badge ${CYCLE}ms linear infinite`,
+        }}
+      >
+        <span className="text-[24px]" aria-hidden>⚡</span>
+        <span className="text-[18px] font-extrabold tracking-wide">It's called an EVENT!</span>
+      </div>
+
+      <style>{`
+        @keyframes llf-card {
+          0%, 2% { box-shadow: 0 2px 8px rgba(15,23,42,0.06); transform: scale(1); }
+          4%, 18% { box-shadow: 0 8px 24px rgba(245,158,11,0.30); transform: scale(1.06); }
+          22%, 100% { box-shadow: 0 2px 8px rgba(15,23,42,0.06); transform: scale(1); }
+        }
+        @keyframes llf-wiggle {
+          0%, 3% { transform: rotate(0deg); }
+          5%  { transform: rotate(-14deg); }
+          8%  { transform: rotate(12deg); }
+          11% { transform: rotate(-10deg); }
+          14% { transform: rotate(8deg); }
+          17% { transform: rotate(0deg); }
+          100% { transform: rotate(0deg); }
+        }
+        @keyframes evl-result {
+          0%, 8%   { transform: scale(0.85); filter: grayscale(0.8) brightness(0.9); }
+          12%, 20% { transform: scale(1.15); filter: none; }
+          24%, 100%{ transform: scale(1); filter: none; }
         }
         @keyframes llf-badge {
           0%, ${badgeAt}% { opacity: 0; transform: scale(0.3); }

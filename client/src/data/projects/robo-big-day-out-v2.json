@@ -98,7 +98,24 @@
       "theory": {
         "title": "Events — when ▶ Play is clicked",
         "graphic": "events",
-        "body": "Programs don't run on their own — they wait for something to happen. We call that something an **event**.\n\nThe green-flag block at the top of your code is an event. It means: *when ▶ Play is clicked, run the blocks below me.*\n\nEvery app on your phone works this way. Tap an icon → it opens. Press a key → it types. **When X happens, do Y** — that's event-driven thinking, and it's everywhere."
+        "body": "Programs don't run on their own — they wait for something to happen. We call that something an **event**.\n\nThe green-flag block at the top of your code is an event. It means: *when ▶ Play is clicked, run the blocks below me.*\n\nEvery app on your phone works this way. Tap an icon → it opens. Press a key → it types. **When X happens, do Y** — that's event-driven thinking, and it's everywhere.",
+        "beats": [
+          {
+            "scene": "events-tap",
+            "caption": "You tapped **Play** — and Robo woke up!",
+            "say": "You tapped the Play button, and Robo woke up! Your tap made it happen!"
+          },
+          {
+            "scene": "events-wait",
+            "caption": "Code **waits** until something happens.",
+            "say": "See? Code does not run by itself. It waits and waits. When you click Play, then it goes!"
+          },
+          {
+            "scene": "events-life",
+            "caption": "When this happens, do that — an **event**!",
+            "say": "This happens everywhere! The doorbell rings, the dog barks. You tap an app, it opens. That is called an event!"
+          }
+        ]
       }
     },
     {
