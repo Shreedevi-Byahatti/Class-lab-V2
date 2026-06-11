@@ -193,14 +193,53 @@ function renderCaption(text: string): React.ReactNode[] {
  * ═══════════════════════════════════════════════════════════════════════ */
 
 const SCENES: Record<string, React.ComponentType> = {
+  // Events (slide 1)
+  "events-wait": EventsWaitScene,
+  "events-tap": EventsTapScene,
+  "events-life": EventsLifeScene,
+  "events-your-turn": EventsYourTurnScene,
+  // Sequencing (slide 2)
+  "seq-one": SeqOneScene,
+  "seq-three": SeqThreeScene,
+  "seq-life": SeqLifeScene,
+  "seq-your-turn": SeqYourTurnScene,
+  // Mixing directions (slide 3)
+  "mix-path": MixPathScene,
+  "mix-trace": MixTraceScene,
+  // Park pain (slide 4)
+  "count-five": CountFiveScene,
+  "stack-sweat": LoopsStackScene,
+  "gift-tease": GiftTeaseScene,
+  // Loops (slide 5)
   "loops-stack": LoopsStackScene,
   "loops-squash": LoopsSquashScene,
   "loops-life": LoopsLifeScene,
   "loops-your-turn": LoopsYourTurnScene,
-  "events-tap": EventsTapScene,
-  "events-wait": EventsWaitScene,
-  "events-life": EventsLifeScene,
-  "events-your-turn": EventsYourTurnScene,
+  // Sparky's cave (slide 6)
+  "mix-blocks": MixBlocksScene,
+  "code-diet": CodeDietScene,
+  // Decisions (slide 7)
+  "decide-problem": DecideProblemScene,
+  "decide-check": DecideCheckScene,
+  "decide-ifthen": DecideIfThenScene,
+  "decide-life": DecideLifeScene,
+  "decide-your-turn": DecideYourTurnScene,
+  // Smart code (slide 8)
+  "brain-loop": BrainLoopScene,
+  "auto-robo": AutoRoboScene,
+  // AI as tool (slide 9)
+  "ai-magic": AiMagicScene,
+  "ai-clear": AiClearScene,
+  "ai-life": AiLifeScene,
+  "ai-your-turn": AiYourTurnScene,
+  // Launch (slide 10)
+  "dodge-timing": DodgeTimingScene,
+  "loop-motion": LoopMotionScene,
+  // Party + wrap (slides 11-12)
+  "party-trio": PartyTrioScene,
+  "party-crew": PartyCrewScene,
+  "journey-map": JourneyMapScene,
+  "ship-life": ShipLifeScene,
 };
 
 /* Shared bits ─────────────────────────────────────────────────────────── */
@@ -1121,5 +1160,1090 @@ function LoopsYourTurnScene() {
       blockColor={LOOP_GREEN}
       blockDark={LOOP_GREEN_DARK}
     />
+  );
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+ *  GENERIC PRIMITIVES for the remaining slides
+ * ═══════════════════════════════════════════════════════════════════════ */
+
+const DECIDE_PINK = "#F43F5E";
+const DECIDE_DARK = "#BE123C";
+const AI_ORANGE = "#F97316";
+const AI_DARK = "#C2410C";
+
+/** N blocks fire top-to-bottom while the robot climbs an (n+1)-cell track. */
+function StackFireScene({ n, topEmoji, blockEmoji = "⬆️", blockLabel = "Move up" }: {
+  n: number; topEmoji: string; blockEmoji?: string; blockLabel?: string;
+}) {
+  const STEP = 800;
+  const HOLD = 1500;
+  const CYCLE = n * STEP + HOLD;
+  const CELL = 34;
+  const stops = Array.from({ length: n + 1 }, (_, k) => ({
+    pct: ((k * STEP) / CYCLE) * 100,
+    y: -(k * (CELL + 4)),
+  }));
+  const climbKf = stops
+    .map((s, k) => {
+      const end = stops[k + 1] ? stops[k + 1].pct : 100;
+      return `${s.pct.toFixed(2)}%, ${Math.max(end - 0.01, s.pct).toFixed(2)}% { transform: translateX(-50%) translateY(${s.y}px); }`;
+    })
+    .join("\n");
+  return (
+    <div className="h-full flex items-center justify-center gap-12 py-4" style={{ minHeight: 260 }}>
+      <div className="flex flex-col items-center gap-1.5">
+        {Array.from({ length: n }).map((_, i) => (
+          <div
+            key={i}
+            className="flex items-center gap-2 rounded-lg px-3 py-1.5 w-[150px]"
+            style={{
+              background: BLOCK_BLUE,
+              borderBottom: `3px solid ${BLOCK_BLUE_DARK}`,
+              color: "white",
+              animation: `sfs-fire ${CYCLE}ms linear infinite`,
+              animationDelay: `${i * STEP}ms`,
+            }}
+          >
+            <span className="text-[12px]" aria-hidden>{blockEmoji}</span>
+            <span className="text-[11px] font-extrabold tracking-wide">{blockLabel}</span>
+          </div>
+        ))}
+      </div>
+      <div className="relative flex flex-col gap-1" aria-hidden>
+        {Array.from({ length: n + 1 }).map((_, i) => (
+          <div
+            key={i}
+            className="rounded-lg flex items-center justify-center"
+            style={{
+              width: CELL, height: CELL,
+              background: "rgba(255,255,255,0.85)",
+              boxShadow: "inset 0 -2px 0 rgba(59,130,246,0.10), 0 1px 2px rgba(15,23,42,0.06)",
+            }}
+          >
+            {i === 0 && <span className="text-[17px]">{topEmoji}</span>}
+          </div>
+        ))}
+        <span
+          className="absolute text-[19px]"
+          style={{ left: "50%", bottom: 6, transform: "translateX(-50%)", animation: `sfs-climb ${CYCLE}ms linear infinite` }}
+        >
+          🤖
+        </span>
+      </div>
+      <style>{`
+        @keyframes sfs-fire {
+          0%, ${((STEP * 0.55) / CYCLE * 100).toFixed(2)}% {
+            transform: scale(1.06);
+            box-shadow: 0 0 0 3px rgba(255,255,255,0.95), 0 6px 14px rgba(0,0,0,0.16);
+            filter: brightness(1.1);
+          }
+          ${((STEP * 0.8) / CYCLE * 100).toFixed(2)}%, 100% {
+            transform: scale(1); box-shadow: none; filter: brightness(0.85);
+          }
+        }
+        @keyframes sfs-climb { ${climbKf} }
+      `}</style>
+    </div>
+  );
+}
+
+function SeqOneScene()   { return <StackFireScene n={1} topEmoji="☀️" />; }
+function SeqThreeScene() { return <StackFireScene n={3} topEmoji="🚪" />; }
+
+/** Real-life anchor cards + the name badge revealed last. Cards highlight
+ *  in turn; pair cards (emoji → emoji2) pop the result on highlight. */
+type AnchorCard = { emoji: string; emoji2?: string; label: string };
+function AnchorNameScene({ cards, badgeEmoji, badgeText, badgeColor }: {
+  cards: AnchorCard[]; badgeEmoji: string; badgeText: string; badgeColor: string;
+}) {
+  const CYCLE = 8000;
+  const SPAN = 22;
+  const badgeAt = cards.length * SPAN + 4;
+  return (
+    <div className="h-full flex flex-col items-center justify-center gap-6 py-4" style={{ minHeight: 260 }}>
+      <div className="flex items-center gap-4">
+        {cards.map((c, i) => (
+          <div
+            key={i}
+            className="flex flex-col items-center gap-1.5 rounded-2xl px-4 py-4 bg-white"
+            style={{
+              border: "1px solid #E2E8F0",
+              animation: `ans-card ${CYCLE}ms linear infinite`,
+              animationDelay: `${(i * SPAN * CYCLE) / 100}ms`,
+            }}
+          >
+            <span className="flex items-center gap-1.5" aria-hidden>
+              <span
+                className="text-[30px]"
+                style={{
+                  display: "inline-block",
+                  animation: `ans-wiggle ${CYCLE}ms ease-in-out infinite`,
+                  animationDelay: `${(i * SPAN * CYCLE) / 100}ms`,
+                }}
+              >
+                {c.emoji}
+              </span>
+              {c.emoji2 && (
+                <>
+                  <span className="text-[15px] font-extrabold" style={{ color: "#94A3B8" }}>→</span>
+                  <span
+                    className="text-[30px]"
+                    style={{
+                      display: "inline-block",
+                      animation: `ans-result ${CYCLE}ms ease-in-out infinite`,
+                      animationDelay: `${(i * SPAN * CYCLE) / 100}ms`,
+                    }}
+                  >
+                    {c.emoji2}
+                  </span>
+                </>
+              )}
+            </span>
+            <span className="text-[10px] font-extrabold uppercase tracking-wider text-center" style={{ color: "#64748B" }}>
+              {c.label}
+            </span>
+          </div>
+        ))}
+      </div>
+      <div
+        className="flex items-center gap-3 rounded-full px-6 py-3"
+        style={{
+          background: badgeColor,
+          color: "white",
+          boxShadow: `0 10px 30px ${badgeColor}66`,
+          animation: `ans-badge ${CYCLE}ms linear infinite`,
+        }}
+      >
+        <span className="text-[24px]" aria-hidden>{badgeEmoji}</span>
+        <span className="text-[18px] font-extrabold tracking-wide">{badgeText}</span>
+      </div>
+      <style>{`
+        @keyframes ans-card {
+          0%, 2% { box-shadow: 0 2px 8px rgba(15,23,42,0.06); transform: scale(1); }
+          4%, ${SPAN - 4}% { box-shadow: 0 8px 24px ${badgeColor}4D; transform: scale(1.06); }
+          ${SPAN}%, 100% { box-shadow: 0 2px 8px rgba(15,23,42,0.06); transform: scale(1); }
+        }
+        @keyframes ans-wiggle {
+          0%, 3% { transform: rotate(0deg); }
+          5%  { transform: rotate(-14deg); }
+          8%  { transform: rotate(12deg); }
+          11% { transform: rotate(-10deg); }
+          14% { transform: rotate(8deg); }
+          17%, 100% { transform: rotate(0deg); }
+        }
+        @keyframes ans-result {
+          0%, 8%   { transform: scale(0.85); filter: grayscale(0.8) brightness(0.9); }
+          12%, 20% { transform: scale(1.15); filter: none; }
+          24%, 100%{ transform: scale(1); filter: none; }
+        }
+        @keyframes ans-badge {
+          0%, ${badgeAt}% { opacity: 0; transform: scale(0.3); }
+          ${badgeAt + 4}% { opacity: 1; transform: scale(1.12); }
+          ${badgeAt + 7}%, 100% { opacity: 1; transform: scale(1); }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+function SeqLifeScene() {
+  return (
+    <AnchorNameScene
+      cards={[
+        { emoji: "🧦", emoji2: "👟", label: "socks → shoes" },
+        { emoji: "🥚", emoji2: "🍳", label: "crack → cook" },
+        { emoji: "🪥", emoji2: "✨", label: "brush → shine" },
+      ]}
+      badgeEmoji="📋" badgeText="It's called SEQUENCING!" badgeColor="#3B82F6"
+    />
+  );
+}
+function DecideLifeScene() {
+  return (
+    <AnchorNameScene
+      cards={[
+        { emoji: "🌧️", emoji2: "☂️", label: "rain → umbrella" },
+        { emoji: "🔴", emoji2: "✋", label: "red → stop" },
+        { emoji: "🥶", emoji2: "🧥", label: "cold → jacket" },
+      ]}
+      badgeEmoji="🚦" badgeText="It's called a DECISION!" badgeColor={DECIDE_PINK}
+    />
+  );
+}
+function AiLifeScene() {
+  return (
+    <AnchorNameScene
+      cards={[
+        { emoji: "💭", label: "you imagine" },
+        { emoji: "⌨️", label: "you type" },
+        { emoji: "🤖", label: "AI draws" },
+      ]}
+      badgeEmoji="🤖" badgeText="AI is your TOOL!" badgeColor={AI_ORANGE}
+    />
+  );
+}
+function PartyTrioScene() {
+  return (
+    <AnchorNameScene
+      cards={[
+        { emoji: "📋", label: "order" },
+        { emoji: "🔁", label: "repeat" },
+        { emoji: "🚦", label: "decide" },
+      ]}
+      badgeEmoji="🎉" badgeText="You used ALL three!" badgeColor="#8B5CF6"
+    />
+  );
+}
+function ShipLifeScene() {
+  return (
+    <AnchorNameScene
+      cards={[
+        { emoji: "🛠️", label: "you built it" },
+        { emoji: "🎨", label: "made it yours" },
+        { emoji: "🌍", label: "share it" },
+      ]}
+      badgeEmoji="🚀" badgeText="You SHIPPED it!" badgeColor="#EF4444"
+    />
+  );
+}
+
+function SeqYourTurnScene() {
+  return <DragSnapScene blockEmoji="⬆️" blockLabel="Move up" blockColor={BLOCK_BLUE} blockDark={BLOCK_BLUE_DARK} />;
+}
+function DecideYourTurnScene() {
+  return <DragSnapScene blockEmoji="🚦" blockLabel="if path clear → ⬆️" blockColor={DECIDE_PINK} blockDark={DECIDE_DARK} />;
+}
+function AiYourTurnScene() {
+  return <DragSnapScene blockEmoji="🎨" blockLabel="paint the nose like…" blockColor={AI_ORANGE} blockDark={AI_DARK} />;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+ *  SLIDE 3 — MIXING DIRECTIONS (recap)
+ * ═══════════════════════════════════════════════════════════════════════ */
+
+const GRID_CELL = 52;
+const GRID_GAP = 6;
+function MiniGrid({ children }: { children?: React.ReactNode }) {
+  return (
+    <div className="relative" style={{ width: GRID_CELL * 3 + GRID_GAP * 2, height: GRID_CELL * 3 + GRID_GAP * 2 }} aria-hidden>
+      {Array.from({ length: 9 }).map((_, i) => (
+        <div
+          key={i}
+          className="absolute rounded-lg"
+          style={{
+            width: GRID_CELL, height: GRID_CELL,
+            left: (i % 3) * (GRID_CELL + GRID_GAP),
+            top: Math.floor(i / 3) * (GRID_CELL + GRID_GAP),
+            background: "rgba(255,255,255,0.85)",
+            boxShadow: "inset 0 -2px 0 rgba(59,130,246,0.10), 0 1px 2px rgba(15,23,42,0.06)",
+          }}
+        />
+      ))}
+      {children}
+    </div>
+  );
+}
+
+function MixPathScene() {
+  const CYCLE = 6000;
+  const STEP = 1000;
+  const START = 600;
+  const blocks = [
+    { emoji: "⬆️", label: "Move up" },
+    { emoji: "⬆️", label: "Move up" },
+    { emoji: "➡️", label: "Move right" },
+    { emoji: "➡️", label: "Move right" },
+  ];
+  // Robot path on the 3x3 grid: (0,2)→(0,1)→(0,0)→(1,0)→(2,0)
+  const path = [ [0,2], [0,1], [0,0], [1,0], [2,0] ];
+  const pos = (c: number[]) =>
+    `translate(${c[0] * (GRID_CELL + GRID_GAP) + GRID_CELL / 2}px, ${c[1] * (GRID_CELL + GRID_GAP) + GRID_CELL / 2}px) translate(-50%, -50%)`;
+  const walkKf = path
+    .map((c, k) => {
+      const at = ((START + k * STEP) / CYCLE) * 100;
+      const end = k === path.length - 1 ? 100 : ((START + (k + 1) * STEP) / CYCLE) * 100;
+      return `${at.toFixed(2)}%, ${Math.max(end - 0.01, at).toFixed(2)}% { transform: ${pos(c)}; }`;
+    })
+    .join("\n");
+  return (
+    <div className="h-full flex items-center justify-center gap-12 py-4" style={{ minHeight: 260 }}>
+      <div className="flex flex-col items-center gap-1.5">
+        {blocks.map((b, i) => (
+          <div
+            key={i}
+            className="flex items-center gap-2 rounded-lg px-3 py-1.5 w-[150px]"
+            style={{
+              background: BLOCK_BLUE, borderBottom: `3px solid ${BLOCK_BLUE_DARK}`, color: "white",
+              animation: `mxp-fire ${CYCLE}ms linear infinite`,
+              animationDelay: `${START + i * STEP}ms`,
+            }}
+          >
+            <span className="text-[12px]" aria-hidden>{b.emoji}</span>
+            <span className="text-[11px] font-extrabold tracking-wide">{b.label}</span>
+          </div>
+        ))}
+      </div>
+      <MiniGrid>
+        <span className="absolute text-[20px]" style={{ right: 12, top: 10 }}>🐱</span>
+        <span className="absolute text-[20px]" style={{ left: 0, top: 0, animation: `mxp-walk ${CYCLE}ms linear infinite` }}>🤖</span>
+      </MiniGrid>
+      <style>{`
+        @keyframes mxp-fire {
+          0%, ${((STEP * 0.5) / CYCLE * 100).toFixed(2)}% {
+            transform: scale(1.06);
+            box-shadow: 0 0 0 3px rgba(255,255,255,0.95), 0 6px 14px rgba(0,0,0,0.16);
+            filter: brightness(1.1);
+          }
+          ${((STEP * 0.75) / CYCLE * 100).toFixed(2)}%, 100% {
+            transform: scale(1); box-shadow: none; filter: brightness(0.85);
+          }
+        }
+        @keyframes mxp-walk { ${walkKf} }
+      `}</style>
+    </div>
+  );
+}
+
+function MixTraceScene() {
+  const CYCLE = 5200;
+  // Finger traces the same L-path the robot will walk: up the left edge,
+  // across the top. Dashed line "draws" behind it, ✓ pops at the end.
+  const c0 = GRID_CELL / 2;
+  const c1 = GRID_CELL + GRID_GAP + GRID_CELL / 2;
+  const c2 = 2 * (GRID_CELL + GRID_GAP) + GRID_CELL / 2;
+  return (
+    <div className="h-full flex items-center justify-center py-4" style={{ minHeight: 260 }}>
+      <div className="relative">
+        <MiniGrid>
+          <span className="absolute text-[20px]" style={{ right: 12, top: 10 }}>🐱</span>
+          <span className="absolute text-[20px]" style={{ left: 14, bottom: 10 }}>🤖</span>
+          <svg className="absolute inset-0 pointer-events-none" width={GRID_CELL * 3 + GRID_GAP * 2} height={GRID_CELL * 3 + GRID_GAP * 2}>
+            <polyline
+              points={`${c0},${c2} ${c0},${c0} ${c2},${c0}`}
+              fill="none" stroke="#F59E0B" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"
+              strokeDasharray="8 8"
+              style={{ animation: `mxt-draw ${CYCLE}ms linear infinite` }}
+            />
+          </svg>
+          <span
+            className="absolute text-[26px]"
+            style={{ left: 0, top: 0, animation: `mxt-finger ${CYCLE}ms ease-in-out infinite`, display: "inline-block" }}
+          >
+            👆
+          </span>
+          <span
+            className="absolute text-[26px]"
+            style={{ right: -10, top: -12, animation: `mxt-check ${CYCLE}ms linear infinite`, opacity: 0 }}
+          >
+            ✅
+          </span>
+        </MiniGrid>
+      </div>
+      <style>{`
+        @keyframes mxt-draw {
+          0%, 8%   { stroke-dashoffset: 340; opacity: 0.4; }
+          12%      { opacity: 1; }
+          62%      { stroke-dashoffset: 0; opacity: 1; }
+          88%      { stroke-dashoffset: 0; opacity: 1; }
+          100%     { stroke-dashoffset: 0; opacity: 0.3; }
+        }
+        @keyframes mxt-finger {
+          0%, 8%   { transform: translate(${c0 - 8}px, ${c2 - 6}px); opacity: 1; }
+          36%      { transform: translate(${c0 - 8}px, ${c0 - 6}px); opacity: 1; }
+          62%      { transform: translate(${c2 - 8}px, ${c0 - 6}px); opacity: 1; }
+          72%, 100%{ transform: translate(${c2 - 8}px, ${c0 - 6}px); opacity: 0; }
+        }
+        @keyframes mxt-check {
+          0%, 64%  { opacity: 0; transform: scale(0.4); }
+          70%, 90% { opacity: 1; transform: scale(1.1); }
+          100%     { opacity: 0; }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+ *  SLIDE 4 — PARK PAIN (count, sweat, tease)
+ * ═══════════════════════════════════════════════════════════════════════ */
+
+function CountFiveScene() {
+  const CYCLE = 5600;
+  const CELL = 36;
+  return (
+    <div className="h-full flex items-center justify-center py-4" style={{ minHeight: 260 }}>
+      <div className="relative flex flex-col gap-1" aria-hidden>
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div key={i} className="relative rounded-lg flex items-center justify-center"
+            style={{
+              width: CELL, height: CELL,
+              background: "rgba(255,255,255,0.85)",
+              boxShadow: "inset 0 -2px 0 rgba(59,130,246,0.10), 0 1px 2px rgba(15,23,42,0.06)",
+            }}
+          >
+            {i === 0 && <span className="text-[18px]">🐶</span>}
+            {i === 5 && <span className="text-[18px]">🤖</span>}
+            {i >= 0 && i < 5 && (
+              <span
+                className="absolute text-[17px] font-extrabold"
+                style={{
+                  right: -34,
+                  color: "#1E3A8A",
+                  animation: `cf-num ${CYCLE}ms linear infinite`,
+                  animationDelay: `${(4 - i) * 700 + 600}ms`,
+                  opacity: 0,
+                }}
+              >
+                {5 - i}
+              </span>
+            )}
+          </div>
+        ))}
+      </div>
+      <style>{`
+        @keyframes cf-num {
+          0%   { opacity: 0; transform: scale(0.4); }
+          6%   { opacity: 1; transform: scale(1.25); }
+          10%, 78% { opacity: 1; transform: scale(1); }
+          88%, 100% { opacity: 0; }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+function GiftTeaseScene() {
+  return (
+    <div className="h-full flex flex-col items-center justify-center gap-3 py-4" style={{ minHeight: 260 }}>
+      <div className="relative" aria-hidden>
+        <span className="absolute inset-0 rounded-full" style={{
+          background: "radial-gradient(circle, rgba(16,185,129,0.30) 0%, rgba(16,185,129,0) 70%)",
+          transform: "scale(2.2)",
+          animation: "gt-glow 2.4s ease-in-out infinite",
+        }} />
+        <span className="relative inline-block text-[64px]" style={{ animation: "gt-bounce 1.6s ease-in-out infinite" }}>🎁</span>
+        <span className="absolute -top-5 -right-7 text-[26px] font-extrabold" style={{ color: "#10B981", animation: "gt-q 2.4s ease-in-out infinite" }}>?</span>
+        <span className="absolute -top-2 -left-8 text-[18px] font-extrabold" style={{ color: "#94A3B8", animation: "gt-q 2.4s ease-in-out 0.7s infinite" }}>?</span>
+      </div>
+      <span className="text-[12px] font-extrabold uppercase tracking-[0.14em]" style={{ color: "#94A3B8" }}>
+        Beep has a present for you…
+      </span>
+      <style>{`
+        @keyframes gt-bounce {
+          0%, 100% { transform: translateY(0) rotate(-3deg); }
+          50%      { transform: translateY(-12px) rotate(3deg); }
+        }
+        @keyframes gt-glow {
+          0%, 100% { opacity: 0.5; }
+          50%      { opacity: 1; }
+        }
+        @keyframes gt-q {
+          0%, 100% { opacity: 0.3; transform: translateY(0) scale(0.9); }
+          50%      { opacity: 1; transform: translateY(-6px) scale(1.15); }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+ *  SLIDE 6 — SPARKY'S CAVE (mix tools, code diet)
+ * ═══════════════════════════════════════════════════════════════════════ */
+
+function MixBlocksScene() {
+  const CYCLE = 5400;
+  const STEP = 1100;
+  const items = [
+    { green: true,  emoji: "🔁", label: "repeat 4 → ⬆️" },
+    { green: false, emoji: "➡️", label: "Move right" },
+    { green: true,  emoji: "🔁", label: "repeat 3 → ⬆️" },
+  ];
+  return (
+    <div className="h-full flex items-center justify-center py-4" style={{ minHeight: 260 }}>
+      <div className="flex flex-col items-center gap-1.5">
+        {items.map((b, i) => (
+          <div
+            key={i}
+            className="flex items-center gap-2 rounded-lg px-3.5 py-2 w-[190px]"
+            style={{
+              background: b.green ? LOOP_GREEN : BLOCK_BLUE,
+              borderBottom: `3px solid ${b.green ? LOOP_GREEN_DARK : BLOCK_BLUE_DARK}`,
+              color: "white",
+              animation: `mxb-fire ${CYCLE}ms linear infinite`,
+              animationDelay: `${500 + i * STEP}ms`,
+            }}
+          >
+            <span className="text-[13px]" aria-hidden>{b.emoji}</span>
+            <span className="text-[12px] font-extrabold tracking-wide">{b.label}</span>
+          </div>
+        ))}
+      </div>
+      <style>{`
+        @keyframes mxb-fire {
+          0%, ${((STEP * 0.5) / CYCLE * 100).toFixed(2)}% {
+            transform: scale(1.06);
+            box-shadow: 0 0 0 3px rgba(255,255,255,0.95), 0 6px 14px rgba(0,0,0,0.16);
+            filter: brightness(1.1);
+          }
+          ${((STEP * 0.8) / CYCLE * 100).toFixed(2)}%, 100% {
+            transform: scale(1); box-shadow: none; filter: brightness(0.85);
+          }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+function CodeDietScene() {
+  const CYCLE = 4800;
+  return (
+    <div className="h-full flex items-center justify-center gap-8 py-4" style={{ minHeight: 260 }}>
+      <div className="flex flex-col items-center gap-2">
+        <div className="flex flex-col gap-1" style={{ animation: `cdt-dim ${CYCLE}ms ease-in-out infinite` }} aria-hidden>
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="rounded" style={{ width: 92, height: 11, background: BLOCK_BLUE, opacity: 0.9 }} />
+          ))}
+        </div>
+        <span className="text-[20px]" aria-hidden>😅</span>
+        <span className="text-[10px] font-extrabold uppercase tracking-wider" style={{ color: "#94A3B8" }}>8 blocks</span>
+      </div>
+      <span className="text-[24px] font-extrabold" style={{ color: "#94A3B8" }} aria-hidden>=</span>
+      <div className="flex flex-col items-center gap-2" style={{ animation: `cdt-win ${CYCLE}ms ease-in-out infinite` }}>
+        <div className="flex flex-col gap-1" aria-hidden>
+          <div className="rounded flex items-center justify-center text-[9px] font-extrabold text-white" style={{ width: 110, height: 24, background: LOOP_GREEN }}>🔁 repeat 4 ⬆️</div>
+          <div className="rounded flex items-center justify-center text-[9px] font-extrabold text-white" style={{ width: 110, height: 24, background: BLOCK_BLUE }}>➡️ Move right</div>
+          <div className="rounded flex items-center justify-center text-[9px] font-extrabold text-white" style={{ width: 110, height: 24, background: LOOP_GREEN }}>🔁 repeat 3 ⬆️</div>
+        </div>
+        <span className="text-[20px]" aria-hidden>😎</span>
+        <span className="text-[10px] font-extrabold uppercase tracking-wider" style={{ color: LOOP_GREEN_DARK }}>3 blocks!</span>
+      </div>
+      <style>{`
+        @keyframes cdt-dim {
+          0%, 35%  { opacity: 1; filter: none; }
+          55%, 85% { opacity: 0.45; filter: grayscale(0.7); }
+          100%     { opacity: 1; }
+        }
+        @keyframes cdt-win {
+          0%, 35%  { transform: scale(1); }
+          55%, 85% { transform: scale(1.08); filter: drop-shadow(0 8px 20px rgba(16,185,129,0.35)); }
+          100%     { transform: scale(1); }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+ *  SLIDE 7 — DECISIONS (problem, check, if-then)
+ * ═══════════════════════════════════════════════════════════════════════ */
+
+function DecideProblemScene() {
+  return (
+    <div className="h-full flex items-center justify-center py-4" style={{ minHeight: 260 }}>
+      <div className="relative rounded-2xl px-10 py-8 flex items-end gap-8" style={{ background: "#1E293B" }}>
+        <div className="rounded-lg flex items-center justify-center" style={{ width: 52, height: 52, background: "rgba(255,255,255,0.08)" }} aria-hidden>
+          <span className="text-[22px]" style={{ opacity: 0.25 }}>🪨</span>
+        </div>
+        <div className="relative flex flex-col items-center" aria-hidden>
+          <span className="text-[26px] font-extrabold mb-1" style={{ color: "#F8FAFC", animation: "dp-q 1.6s ease-in-out infinite", display: "inline-block" }}>?</span>
+          <span className="text-[34px]">🤖</span>
+        </div>
+        <div className="rounded-lg" style={{ width: 52, height: 52, background: "rgba(255,255,255,0.08)" }} aria-hidden />
+        <span className="absolute left-6 bottom-3 text-[14px]" style={{ color: "#64748B" }} aria-hidden>⬅️</span>
+        <span className="absolute right-6 bottom-3 text-[14px]" style={{ color: "#64748B" }} aria-hidden>➡️</span>
+      </div>
+      <style>{`
+        @keyframes dp-q {
+          0%, 100% { transform: translateY(0) scale(1); opacity: 0.7; }
+          50%      { transform: translateY(-6px) scale(1.2); opacity: 1; }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+function DecideCheckScene() {
+  const CYCLE = 6000;
+  return (
+    <div className="h-full flex items-center justify-center py-4" style={{ minHeight: 260 }}>
+      <div className="relative rounded-2xl px-10 py-8 flex items-end gap-8" style={{ background: "#1E293B" }}>
+        {/* Left cell — beam reveals a rock, ✗ */}
+        <div className="relative rounded-lg flex items-center justify-center" style={{ width: 52, height: 52, background: "rgba(255,255,255,0.08)" }} aria-hidden>
+          <span className="text-[22px]" style={{ animation: `dc-rock ${CYCLE}ms linear infinite`, opacity: 0.2 }}>🪨</span>
+          <span className="absolute -top-3 -right-2 text-[18px]" style={{ animation: `dc-x ${CYCLE}ms linear infinite`, opacity: 0 }}>❌</span>
+          <span className="absolute inset-0 rounded-lg" style={{ background: "rgba(253,224,71,0.25)", animation: `dc-beam-l ${CYCLE}ms linear infinite`, opacity: 0 }} />
+        </div>
+        <div className="flex flex-col items-center" aria-hidden>
+          <span className="text-[20px] mb-1" style={{ animation: `dc-torch ${CYCLE}ms ease-in-out infinite`, display: "inline-block" }}>🔦</span>
+          <span className="text-[34px]">🤖</span>
+        </div>
+        {/* Right cell — beam reveals clear, ✓ */}
+        <div className="relative rounded-lg flex items-center justify-center" style={{ width: 52, height: 52, background: "rgba(255,255,255,0.08)" }} aria-hidden>
+          <span className="absolute -top-3 -right-2 text-[18px]" style={{ animation: `dc-check ${CYCLE}ms linear infinite`, opacity: 0 }}>✅</span>
+          <span className="absolute inset-0 rounded-lg" style={{ background: "rgba(253,224,71,0.25)", animation: `dc-beam-r ${CYCLE}ms linear infinite`, opacity: 0 }} />
+        </div>
+      </div>
+      <style>{`
+        @keyframes dc-torch {
+          0%, 38%  { transform: rotate(-30deg); }
+          50%, 88% { transform: rotate(30deg); }
+          100%     { transform: rotate(-30deg); }
+        }
+        @keyframes dc-beam-l {
+          5%, 35%  { opacity: 1; }
+          0%, 45%, 100% { opacity: 0; }
+        }
+        @keyframes dc-rock {
+          5%, 40%  { opacity: 1; transform: scale(1.05); }
+          0%, 50%, 100% { opacity: 0.2; transform: scale(1); }
+        }
+        @keyframes dc-x {
+          12%, 38% { opacity: 1; transform: scale(1.1); }
+          0%, 46%, 100% { opacity: 0; transform: scale(0.5); }
+        }
+        @keyframes dc-beam-r {
+          55%, 85% { opacity: 1; }
+          0%, 48%, 95%, 100% { opacity: 0; }
+        }
+        @keyframes dc-check {
+          62%, 90% { opacity: 1; transform: scale(1.1); }
+          0%, 54%, 97%, 100% { opacity: 0; transform: scale(0.5); }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+function DecideIfThenScene() {
+  const CYCLE = 6400;
+  // Phase A (8–44%): clear → block fires → robot hops up.
+  // Phase B (52–92%): blocked → block dims → robot turns right instead.
+  return (
+    <div className="h-full flex flex-col items-center justify-center gap-4 py-4" style={{ minHeight: 260 }}>
+      <div className="relative h-8" aria-hidden>
+        <span
+          className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider"
+          style={{ background: "#DCFCE7", color: "#15803D", animation: `dit-clear ${CYCLE}ms linear infinite`, opacity: 0 }}
+        >
+          ✓ path clear!
+        </span>
+        <span
+          className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider"
+          style={{ background: "#FEE2E2", color: "#B91C1C", animation: `dit-blocked ${CYCLE}ms linear infinite`, opacity: 0 }}
+        >
+          ✗ blocked!
+        </span>
+      </div>
+      <div
+        className="flex items-center gap-2 rounded-xl px-4 py-2.5"
+        style={{
+          background: DECIDE_PINK,
+          borderBottom: `4px solid ${DECIDE_DARK}`,
+          color: "white",
+          animation: `dit-block ${CYCLE}ms linear infinite`,
+        }}
+      >
+        <span className="text-[14px]" aria-hidden>🚦</span>
+        <span className="text-[12px] font-extrabold tracking-wide">if path clear → ⬆️ Move up</span>
+      </div>
+      <div className="relative h-12 w-24" aria-hidden>
+        <span className="absolute left-1/2 -translate-x-1/2 bottom-0 text-[30px]" style={{ animation: `dit-robot ${CYCLE}ms ease-in-out infinite`, display: "inline-block" }}>🤖</span>
+        <span className="absolute right-0 bottom-2 text-[16px]" style={{ animation: `dit-turn ${CYCLE}ms linear infinite`, opacity: 0 }}>➡️</span>
+      </div>
+      <style>{`
+        @keyframes dit-clear {
+          8%, 40%  { opacity: 1; transform: translateX(-50%) scale(1); }
+          0%, 46%, 100% { opacity: 0; transform: translateX(-50%) scale(0.8); }
+        }
+        @keyframes dit-blocked {
+          52%, 88% { opacity: 1; transform: translateX(-50%) scale(1); }
+          0%, 46%, 94%, 100% { opacity: 0; transform: translateX(-50%) scale(0.8); }
+        }
+        @keyframes dit-block {
+          10%, 16% { transform: scale(1.06); box-shadow: 0 0 0 3px rgba(255,255,255,0.95), 0 6px 16px rgba(244,63,94,0.4); filter: brightness(1.1); }
+          0%, 24%, 100% { transform: scale(1); box-shadow: none; filter: none; }
+          54%, 86% { filter: brightness(0.7) saturate(0.6); }
+        }
+        @keyframes dit-robot {
+          0%, 14%  { transform: translateX(-50%) translateY(0); }
+          22%, 44% { transform: translateX(-50%) translateY(-14px); }
+          50%      { transform: translateX(-50%) translateY(0); }
+          58%      { transform: translateX(-50%) rotate(-8deg); }
+          64%      { transform: translateX(-50%) rotate(8deg); }
+          70%      { transform: translateX(-50%) rotate(0deg); }
+          100%     { transform: translateX(-50%) translateY(0); }
+        }
+        @keyframes dit-turn {
+          66%, 88% { opacity: 1; transform: translateX(6px); }
+          0%, 60%, 94%, 100% { opacity: 0; transform: translateX(0); }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+ *  SLIDE 8 — SMART CODE (brain loop, auto robot)
+ * ═══════════════════════════════════════════════════════════════════════ */
+
+function BrainLoopScene() {
+  const CYCLE = 4200;
+  const nodes = [
+    { emoji: "🔁", label: "loop",   x: 90,  y: 0  },
+    { emoji: "👀", label: "look",   x: 0,   y: 92 },
+    { emoji: "🚦", label: "decide", x: 180, y: 92 },
+  ];
+  return (
+    <div className="h-full flex items-center justify-center py-4" style={{ minHeight: 260 }}>
+      <div className="relative" style={{ width: 260, height: 170 }}>
+        <span className="absolute text-[26px]" style={{ left: 117, top: 64, animation: "bl-brain 2.1s ease-in-out infinite" }} aria-hidden>🧠</span>
+        {nodes.map((n, i) => (
+          <div
+            key={i}
+            className="absolute flex flex-col items-center gap-0.5 rounded-2xl px-4 py-2.5 bg-white"
+            style={{
+              left: n.x, top: n.y,
+              border: "1px solid #E2E8F0",
+              animation: `bl-node ${CYCLE}ms linear infinite`,
+              animationDelay: `${(i * CYCLE) / 3}ms`,
+            }}
+          >
+            <span className="text-[22px]" aria-hidden>{n.emoji}</span>
+            <span className="text-[9px] font-extrabold uppercase tracking-wider" style={{ color: "#64748B" }}>{n.label}</span>
+          </div>
+        ))}
+      </div>
+      <style>{`
+        @keyframes bl-node {
+          0%, 4%   { transform: scale(1.1); box-shadow: 0 8px 24px rgba(139,92,246,0.35); border-color: #8B5CF6; }
+          28%, 100%{ transform: scale(1);   box-shadow: 0 2px 8px rgba(15,23,42,0.06); }
+        }
+        @keyframes bl-brain {
+          0%, 100% { transform: scale(1); }
+          50%      { transform: scale(1.15); }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+function AutoRoboScene() {
+  const CYCLE = 6000;
+  const C = 46, G = 5;
+  // Bottom row of 5 cells + a detour cell above slot 3. Robot walks 0→1→2,
+  // a rock pops into slot 3, robot hops UP, RIGHT, then DOWN into slot 4.
+  const x = (i: number) => i * (C + G);
+  return (
+    <div className="h-full flex items-center justify-center py-4" style={{ minHeight: 260 }}>
+      <div className="relative" style={{ width: 5 * C + 4 * G, height: 2 * C + G + 8 }}>
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div key={i} className="absolute rounded-lg" style={{
+            left: x(i), top: C + G + 8, width: C, height: C,
+            background: "rgba(255,255,255,0.85)",
+            boxShadow: "inset 0 -2px 0 rgba(59,130,246,0.10), 0 1px 2px rgba(15,23,42,0.06)",
+          }} aria-hidden />
+        ))}
+        <div className="absolute rounded-lg" style={{
+          left: x(3), top: 8, width: C, height: C,
+          background: "rgba(255,255,255,0.85)",
+          boxShadow: "inset 0 -2px 0 rgba(59,130,246,0.10), 0 1px 2px rgba(15,23,42,0.06)",
+        }} aria-hidden />
+        <span className="absolute text-[20px]" style={{ left: x(3) + 11, top: C + G + 17, animation: `ar-rock ${CYCLE}ms linear infinite`, opacity: 0 }} aria-hidden>🪨</span>
+        <span className="absolute text-[18px]" style={{ left: x(4) + 13, top: C + G + 18, opacity: 0.9 }} aria-hidden>🦄</span>
+        <span className="absolute text-[20px]" style={{ left: 0, top: 0, animation: `ar-walk ${CYCLE}ms linear infinite` }} aria-hidden>🤖</span>
+        <span className="absolute text-[18px]" style={{ left: x(4) + 8, top: 0, animation: `ar-spark ${CYCLE}ms linear infinite`, opacity: 0 }} aria-hidden>✨</span>
+      </div>
+      <style>{`
+        @keyframes ar-walk {
+          0%, 8%    { transform: translate(${x(0) + 12}px, ${C + G + 16}px); }
+          18%, 22%  { transform: translate(${x(1) + 12}px, ${C + G + 16}px); }
+          32%, 40%  { transform: translate(${x(2) + 12}px, ${C + G + 16}px); }
+          52%, 56%  { transform: translate(${x(2) + 12}px, ${16}px); }
+          66%, 70%  { transform: translate(${x(3) + 12}px, ${16}px); }
+          80%, 100% { transform: translate(${x(4) + 12}px, ${C + G + 16}px); }
+        }
+        @keyframes ar-rock {
+          0%, 34%   { opacity: 0; transform: scale(0.3); }
+          40%, 100% { opacity: 1; transform: scale(1); }
+        }
+        @keyframes ar-spark {
+          0%, 82%   { opacity: 0; transform: scale(0.4); }
+          88%, 96%  { opacity: 1; transform: scale(1.2); }
+          100%      { opacity: 0; }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+ *  SLIDE 9 — AI AS TOOL (magic prompt, clearer words)
+ * ═══════════════════════════════════════════════════════════════════════ */
+
+function AiMagicScene() {
+  const CYCLE = 5600;
+  return (
+    <div className="h-full flex items-center justify-center gap-8 py-4" style={{ minHeight: 260 }}>
+      <div className="rounded-xl bg-white px-4 py-3" style={{ border: "1px solid #E2E8F0", boxShadow: "0 4px 14px rgba(15,23,42,0.08)" }}>
+        <div className="text-[9px] font-extrabold uppercase tracking-wider mb-1" style={{ color: "#94A3B8" }}>
+          paint the nose like…
+        </div>
+        <div className="flex items-center font-mono text-[16px] font-bold" style={{ color: "#1E293B" }}>
+          <span className="overflow-hidden whitespace-nowrap" style={{ animation: `aim-type ${CYCLE}ms steps(7, end) infinite` }}>a tiger</span>
+          <span className="inline-block w-[2px] h-[18px] ml-0.5" style={{ background: "#1E293B", animation: "aim-caret 0.8s step-end infinite" }} />
+        </div>
+      </div>
+      <span className="text-[22px] font-extrabold" style={{ color: "#94A3B8" }} aria-hidden>→</span>
+      <div className="relative flex flex-col items-center" aria-hidden>
+        <span className="absolute -top-4 -left-5 text-[20px]" style={{ animation: `aim-spark ${CYCLE}ms linear infinite`, opacity: 0 }}>✨</span>
+        <span className="absolute -top-2 -right-6 text-[16px]" style={{ animation: `aim-spark ${CYCLE}ms linear 300ms infinite`, opacity: 0 }}>✨</span>
+        <div style={{
+          width: 0, height: 0,
+          borderLeft: "34px solid transparent", borderRight: "34px solid transparent",
+          borderBottom: "58px solid #E2E8F0",
+        }} />
+        <span className="absolute top-5 text-[30px]" style={{ animation: `aim-tiger ${CYCLE}ms linear infinite`, opacity: 0 }}>🐯</span>
+      </div>
+      <style>{`
+        @keyframes aim-type {
+          0%, 8%   { max-width: 0; }
+          40%, 100%{ max-width: 90px; }
+        }
+        @keyframes aim-caret { 50% { opacity: 0; } }
+        @keyframes aim-spark {
+          0%, 44%  { opacity: 0; transform: scale(0.3) rotate(0deg); }
+          52%, 64% { opacity: 1; transform: scale(1.2) rotate(20deg); }
+          74%, 100%{ opacity: 0; }
+        }
+        @keyframes aim-tiger {
+          0%, 50%  { opacity: 0; transform: scale(0.3); }
+          58%      { opacity: 1; transform: scale(1.25); }
+          64%, 92% { opacity: 1; transform: scale(1); }
+          100%     { opacity: 0; }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+function AiClearScene() {
+  const CYCLE = 6400;
+  return (
+    <div className="h-full flex flex-col items-center justify-center gap-4 py-4" style={{ minHeight: 260 }}>
+      <div className="flex items-center gap-4" style={{ animation: `aic-a ${CYCLE}ms linear infinite` }}>
+        <span className="rounded-full px-3.5 py-1.5 font-mono text-[12px] font-bold bg-white" style={{ border: "1px solid #E2E8F0", color: "#475569" }}>"cat"</span>
+        <span className="text-[15px] font-extrabold" style={{ color: "#94A3B8" }} aria-hidden>→</span>
+        <span className="text-[26px]" aria-hidden>🐱</span>
+        <span className="text-[10px] font-extrabold uppercase tracking-wider" style={{ color: "#94A3B8" }}>ok</span>
+      </div>
+      <div className="flex items-center gap-4 rounded-2xl px-4 py-2.5" style={{ animation: `aic-b ${CYCLE}ms linear infinite` }}>
+        <span className="rounded-full px-3.5 py-1.5 font-mono text-[12px] font-bold bg-white" style={{ border: "1px solid #E2E8F0", color: "#1E293B" }}>"a flying rainbow cat"</span>
+        <span className="text-[15px] font-extrabold" style={{ color: "#94A3B8" }} aria-hidden>→</span>
+        <span className="text-[28px] tracking-tight" aria-hidden>🐱🌈✨</span>
+        <span className="text-[10px] font-extrabold uppercase tracking-wider" style={{ color: AI_DARK }}>WOW!</span>
+      </div>
+      <style>{`
+        @keyframes aic-a {
+          0%, 8%   { opacity: 0.3; }
+          12%, 40% { opacity: 1; }
+          50%, 100%{ opacity: 0.45; }
+        }
+        @keyframes aic-b {
+          0%, 44%  { opacity: 0.35; transform: scale(1); box-shadow: none; }
+          54%, 90% { opacity: 1; transform: scale(1.06); box-shadow: 0 10px 28px rgba(249,115,22,0.25); }
+          100%     { opacity: 0.9; transform: scale(1); }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+ *  SLIDE 10 — LAUNCH (timing, loop motion)
+ * ═══════════════════════════════════════════════════════════════════════ */
+
+function DodgeTimingScene() {
+  const CYCLE = 6400;
+  return (
+    <div className="h-full flex items-center justify-center py-4" style={{ minHeight: 260 }}>
+      <div className="relative rounded-2xl" style={{ width: 320, height: 150, background: "#1E1B4B", overflow: "hidden" }}>
+        <span className="absolute text-[10px]" style={{ left: "18%", top: "22%", color: "white", opacity: 0.5 }} aria-hidden>✦</span>
+        <span className="absolute text-[8px]"  style={{ left: "64%", top: "12%", color: "white", opacity: 0.4 }} aria-hidden>✦</span>
+        <span className="absolute text-[9px]"  style={{ left: "82%", top: "58%", color: "white", opacity: 0.5 }} aria-hidden>✦</span>
+        <span className="absolute text-[22px]" style={{ left: 148, top: 0, animation: `dgt-ast ${CYCLE}ms ease-in-out infinite` }} aria-hidden>☄️</span>
+        <span className="absolute text-[22px]" style={{ left: 14, bottom: 14, animation: `dgt-rocket ${CYCLE}ms ease-in-out infinite`, display: "inline-block" }} aria-hidden>🚀</span>
+        <span className="absolute text-[22px]" style={{ right: 12, bottom: 12 }} aria-hidden>🪐</span>
+        <span className="absolute text-[16px]" style={{ right: 8, bottom: 36, animation: `dgt-spark ${CYCLE}ms linear infinite`, opacity: 0 }} aria-hidden>✨</span>
+      </div>
+      <style>{`
+        @keyframes dgt-ast {
+          0%       { transform: translateY(8px); }
+          25%      { transform: translateY(104px); }
+          50%      { transform: translateY(8px); }
+          75%      { transform: translateY(104px); }
+          100%     { transform: translateY(8px); }
+        }
+        @keyframes dgt-rocket {
+          0%, 42%  { transform: translateX(0) rotate(45deg); }
+          50%, 58% { transform: translateX(125px) rotate(45deg); }
+          66%, 90% { transform: translateX(252px) rotate(45deg); }
+          100%     { transform: translateX(252px) rotate(45deg); opacity: 0; }
+        }
+        @keyframes dgt-spark {
+          0%, 66%  { opacity: 0; transform: scale(0.3); }
+          72%, 88% { opacity: 1; transform: scale(1.2); }
+          100%     { opacity: 0; }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+function LoopMotionScene() {
+  const CYCLE = 6000;
+  const N = 4;
+  const pulseStart = 25, pulseEnd = 85;
+  const span = (pulseEnd - pulseStart) / N;
+  const pulses = Array.from({ length: N }, (_, k) => {
+    const at = pulseStart + k * span;
+    return `
+      ${at.toFixed(2)}% { transform: scale(1.08); box-shadow: 0 0 0 4px rgba(255,255,255,0.95), 0 8px 20px rgba(16,185,129,0.45); }
+      ${(at + span * 0.5).toFixed(2)}% { transform: scale(1); box-shadow: 0 4px 10px rgba(16,185,129,0.25); }
+    `;
+  }).join("\n");
+  const strideKf = Array.from({ length: N + 1 }, (_, k) => {
+    const pct = k === 0 ? 0 : pulseStart + (k - 1) * span + 2;
+    const next = k === N ? 100 : pulseStart + k * span + 2;
+    return `${pct.toFixed(2)}%, ${Math.max(next - 0.01, pct).toFixed(2)}% { transform: translateX(${k * 52}px); }`;
+  }).join("\n");
+  return (
+    <div className="h-full flex flex-col items-center justify-center gap-6 py-4" style={{ minHeight: 260 }}>
+      <div
+        className="flex items-center gap-2 rounded-xl px-4 py-2.5"
+        style={{
+          background: LOOP_GREEN, borderBottom: `4px solid ${LOOP_GREEN_DARK}`, color: "white",
+          animation: `lpm-pulse ${CYCLE}ms linear infinite`,
+        }}
+      >
+        <span className="text-[14px]" aria-hidden>🔁</span>
+        <span className="text-[12px] font-extrabold tracking-wide">repeat 4 times → ➡️</span>
+      </div>
+      <div className="relative" style={{ width: 5 * 52, height: 44 }} aria-hidden>
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div key={i} className="absolute rounded-lg" style={{
+            left: i * 52, top: 0, width: 44, height: 44,
+            background: "rgba(255,255,255,0.85)",
+            boxShadow: "inset 0 -2px 0 rgba(59,130,246,0.10), 0 1px 2px rgba(15,23,42,0.06)",
+          }} />
+        ))}
+        <span className="absolute text-[18px]" style={{ right: -30, top: 10 }}>🪐</span>
+        <span className="absolute text-[20px]" style={{ left: 10, top: 8, animation: `lpm-stride ${CYCLE}ms linear infinite`, display: "inline-block" }}>🚀</span>
+      </div>
+      <style>{`
+        @keyframes lpm-pulse { ${pulses} 0%, 100% { transform: scale(1); } }
+        @keyframes lpm-stride { ${strideKf} }
+      `}</style>
+    </div>
+  );
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+ *  SLIDES 11 & 12 — PARTY + WRAP
+ * ═══════════════════════════════════════════════════════════════════════ */
+
+function PartyCrewScene() {
+  const crew = ["🤖", "🐱", "🐶", "🐉", "🦄"];
+  return (
+    <div className="h-full flex flex-col items-center justify-center gap-6 py-4" style={{ minHeight: 260 }}>
+      <div className="flex items-end gap-3" aria-hidden>
+        {crew.map((c, i) => (
+          <span key={i} className="text-[36px]" style={{ display: "inline-block", animation: `pc-bounce 1.2s ease-in-out ${i * 0.12}s infinite` }}>
+            {c}
+          </span>
+        ))}
+      </div>
+      <div
+        className="flex items-center gap-3 rounded-full px-6 py-3"
+        style={{
+          background: "linear-gradient(135deg, #FF2D87, #FFC700)",
+          color: "#11111b",
+          boxShadow: "0 10px 30px rgba(255,45,135,0.4)",
+          animation: "pc-badge 4s linear infinite",
+        }}
+      >
+        <span className="text-[24px]" aria-hidden>🧑‍💻</span>
+        <span className="text-[18px] font-extrabold tracking-wide">You're a CODER!</span>
+      </div>
+      <span className="absolute text-[18px]" style={{ left: "22%", top: "18%", animation: "pc-confetti 2.6s ease-in infinite" }} aria-hidden>🎉</span>
+      <span className="absolute text-[15px]" style={{ left: "72%", top: "14%", animation: "pc-confetti 2.6s ease-in 0.9s infinite" }} aria-hidden>🎊</span>
+      <span className="absolute text-[14px]" style={{ left: "48%", top: "10%", animation: "pc-confetti 2.6s ease-in 1.7s infinite" }} aria-hidden>✨</span>
+      <style>{`
+        @keyframes pc-bounce {
+          0%, 100% { transform: translateY(0); }
+          45%      { transform: translateY(-14px); }
+        }
+        @keyframes pc-badge {
+          0%, 40%  { opacity: 0; transform: scale(0.4); }
+          48%      { opacity: 1; transform: scale(1.1); }
+          54%, 100%{ opacity: 1; transform: scale(1); }
+        }
+        @keyframes pc-confetti {
+          0%   { opacity: 0; transform: translateY(-10px) rotate(0deg); }
+          20%  { opacity: 1; }
+          100% { opacity: 0; transform: translateY(60px) rotate(160deg); }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+function JourneyMapScene() {
+  const CYCLE = 7000;
+  const stops = ["⚡", "📋", "🔁", "🚦", "🎨", "🚀"];
+  return (
+    <div className="h-full flex items-center justify-center py-4" style={{ minHeight: 260 }}>
+      <div className="relative flex items-center gap-0">
+        {stops.map((s, i) => (
+          <div key={i} className="flex items-center">
+            <div
+              className="w-12 h-12 rounded-full bg-white flex items-center justify-center text-[20px]"
+              style={{
+                border: "2px solid #E2E8F0",
+                animation: `jm-node ${CYCLE}ms linear infinite`,
+                animationDelay: `${i * (CYCLE * 0.12)}ms`,
+              }}
+              aria-hidden
+            >
+              {s}
+            </div>
+            {i < stops.length - 1 && (
+              <div className="h-[3px] w-7 rounded-full" style={{
+                background: "#E2E8F0",
+                animation: `jm-link ${CYCLE}ms linear infinite`,
+                animationDelay: `${i * (CYCLE * 0.12) + CYCLE * 0.06}ms`,
+              }} aria-hidden />
+            )}
+          </div>
+        ))}
+        <span className="ml-3 text-[28px]" style={{ animation: `jm-home ${CYCLE}ms linear infinite`, display: "inline-block" }} aria-hidden>🏠</span>
+      </div>
+      <style>{`
+        @keyframes jm-node {
+          0%   { transform: scale(1); border-color: #E2E8F0; box-shadow: none; }
+          4%   { transform: scale(1.18); border-color: #8B5CF6; box-shadow: 0 8px 22px rgba(139,92,246,0.35); }
+          10%, 100% { transform: scale(1); border-color: #C4B5FD; box-shadow: 0 2px 8px rgba(15,23,42,0.06); }
+        }
+        @keyframes jm-link {
+          0%   { background: #E2E8F0; }
+          4%, 100% { background: #C4B5FD; }
+        }
+        @keyframes jm-home {
+          0%, 76%  { transform: scale(1); filter: grayscale(0.6); }
+          82%, 94% { transform: scale(1.25); filter: none; }
+          100%     { transform: scale(1.1); filter: none; }
+        }
+      `}</style>
+    </div>
   );
 }

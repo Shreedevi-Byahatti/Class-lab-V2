@@ -158,7 +158,29 @@
       "theory": {
         "title": "Sequencing — order matters",
         "graphic": "sequencing",
-        "body": "Code runs from the **top down**, one block at a time. The first block runs first. The second runs second. Stack them in the wrong order and Robo walks the wrong way.\n\nThree ⬆️ Move-up blocks means three steps up — but only if they're stacked under the green flag, in order.\n\n**Sequencing** sounds simple, but it's the foundation under every program ever written. A recipe, a dance, a video game — all just steps, in the right order."
+        "body": "Code runs from the **top down**, one block at a time. The first block runs first. The second runs second. Stack them in the wrong order and Robo walks the wrong way.\n\nThree ⬆️ Move-up blocks means three steps up — but only if they're stacked under the green flag, in order.\n\n**Sequencing** sounds simple, but it's the foundation under every program ever written. A recipe, a dance, a video game — all just steps, in the right order.",
+        "beats": [
+          {
+            "scene": "seq-one",
+            "caption": "One block moves Robo **one** step.",
+            "say": "You already did this! One Move up block moves Robo one step. Just one."
+          },
+          {
+            "scene": "seq-three",
+            "caption": "Blocks run in **order** — top one first!",
+            "say": "Watch! Three blocks make three steps. The top block runs first. Then the next. Then the next!"
+          },
+          {
+            "scene": "seq-life",
+            "caption": "Socks **before** shoes — order matters!",
+            "say": "Order matters everywhere! Socks before shoes. Crack the egg before you cook it. That is called sequencing!"
+          },
+          {
+            "scene": "seq-your-turn",
+            "caption": "**Your turn!** Stack three ⬆️ blocks.",
+            "say": "Now your turn! Stack three Move up blocks under the green flag. Then tap Play!"
+          }
+        ]
       }
     },
     {
@@ -212,7 +234,19 @@
       },
       "theory": {
         "title": "Mixing directions",
-        "body": "Real paths aren't straight lines — they have **turns**. To reach Whiskers 🐱 you mixed ⬆️ up with ➡️ right, in just the right order.\n\nThis is still **sequencing**, but now every single block matters even more. Swap two blocks and Robo ends up somewhere totally different.\n\nThe trick real coders use: **trace the path first** with your finger, THEN place the blocks. Plan, then build. It works for a tiny maze and for a million-line app."
+        "body": "Real paths aren't straight lines — they have **turns**. To reach Whiskers 🐱 you mixed ⬆️ up with ➡️ right, in just the right order.\n\nThis is still **sequencing**, but now every single block matters even more. Swap two blocks and Robo ends up somewhere totally different.\n\nThe trick real coders use: **trace the path first** with your finger, THEN place the blocks. Plan, then build. It works for a tiny maze and for a million-line app.",
+        "beats": [
+          {
+            "scene": "mix-path",
+            "caption": "Mix ⬆️ and ➡️ to make **turns**!",
+            "say": "Real paths have turns! Mix Move up and Move right blocks to walk around things."
+          },
+          {
+            "scene": "mix-trace",
+            "caption": "**Trace** the path with your finger first!",
+            "say": "Here is a coder trick! Trace the path with your finger first. Plan it, then build it!"
+          }
+        ]
       }
     },
     {
@@ -256,7 +290,24 @@
       "theory": {
         "title": "When the same thing repeats…",
         "graphic": "exhausting-stack",
-        "body": "Five ⬆️ Move-up blocks in a row. Your fingers got tired, right?\n\nHere's a secret every coder learns fast: when you catch yourself doing the **same thing over and over**, there's almost always a better way.\n\nImagine moving 100 tiles. Would you really stack 100 blocks? No way. There's a tool that does the repeating *for* you — and Beep 🐶 is about to hand it to you. You're going to love it."
+        "body": "Five ⬆️ Move-up blocks in a row. Your fingers got tired, right?\n\nHere's a secret every coder learns fast: when you catch yourself doing the **same thing over and over**, there's almost always a better way.\n\nImagine moving 100 tiles. Would you really stack 100 blocks? No way. There's a tool that does the repeating *for* you — and Beep 🐶 is about to hand it to you. You're going to love it.",
+        "beats": [
+          {
+            "scene": "count-five",
+            "caption": "Beep 🐶 is **five** steps away — count!",
+            "say": "Look how far Beep is! Count the squares with me. One, two, three, four, five!"
+          },
+          {
+            "scene": "stack-sweat",
+            "caption": "Five of the **same** block. Phew!",
+            "say": "That means five Move up blocks. The same block, five whole times! Phew, that is a lot of dragging."
+          },
+          {
+            "scene": "gift-tease",
+            "caption": "There must be a **better** way…",
+            "say": "Hmm. There must be a better way! Beep has a present for you. Finish this level to open it!"
+          }
+        ]
       }
     },
     {
@@ -390,7 +441,19 @@
       },
       "theory": {
         "title": "Real programs mix tools",
-        "body": "Real programs aren't built from ONE kind of block — they **mix everything**. A loop for the straight runs, a single block for a turn, another loop, another turn.\n\nSparky 🐉's cave needed exactly that: `repeat` for the long stretches, plus ⬆️ and ➡️ for the corners.\n\nThe more tools you know, the more ways you can solve the same puzzle — and the shorter and smarter your code gets. Sparky 🐉 is about to give you one more."
+        "body": "Real programs aren't built from ONE kind of block — they **mix everything**. A loop for the straight runs, a single block for a turn, another loop, another turn.\n\nSparky 🐉's cave needed exactly that: `repeat` for the long stretches, plus ⬆️ and ➡️ for the corners.\n\nThe more tools you know, the more ways you can solve the same puzzle — and the shorter and smarter your code gets. Sparky 🐉 is about to give you one more.",
+        "beats": [
+          {
+            "scene": "mix-blocks",
+            "caption": "**Loops** for long runs, one block for turns!",
+            "say": "Real programs mix tools! Use a loop for the long straight runs, and single blocks for the turns."
+          },
+          {
+            "scene": "code-diet",
+            "caption": "Fewer blocks, same path — **smart**!",
+            "say": "Look! Same path, way fewer blocks. Shorter code is smarter code!"
+          }
+        ]
       }
     },
     {
@@ -470,7 +533,34 @@
       "theory": {
         "title": "Decisions — IF this, THEN that",
         "graphic": "decisions",
-        "body": "Programs make **choices**. They look at the world and decide what to do next.\n\n**IF** the path ahead is clear, **THEN** move forward. Otherwise, turn. That's an *if-then* — and Sparky 🐉's flashlight lets Robo SEE the path to decide.\n\nThis tiny idea runs everything smart. A self-driving car: *if* something's in front, *then* brake. A game: *if* you reach the flag, *then* you win. Stack up enough IFs and your code starts to think."
+        "body": "Programs make **choices**. They look at the world and decide what to do next.\n\n**IF** the path ahead is clear, **THEN** move forward. Otherwise, turn. That's an *if-then* — and Sparky 🐉's flashlight lets Robo SEE the path to decide.\n\nThis tiny idea runs everything smart. A self-driving car: *if* something's in front, *then* brake. A game: *if* you reach the flag, *then* you win. Stack up enough IFs and your code starts to think.",
+        "beats": [
+          {
+            "scene": "decide-problem",
+            "caption": "Which way is **safe**? Robo can't tell!",
+            "say": "Uh oh. Two paths! One is blocked by a rock. It is too dark — Robo cannot tell which way is safe!"
+          },
+          {
+            "scene": "decide-check",
+            "caption": "The flashlight **checks** the path!",
+            "say": "Sparky's flashlight checks the path! Rock ahead? No way. Clear path? Let's go!"
+          },
+          {
+            "scene": "decide-ifthen",
+            "caption": "**IF** it's clear, **THEN** move!",
+            "say": "That is the rule! If the path is clear, then move. If it is blocked, go another way!"
+          },
+          {
+            "scene": "decide-life",
+            "caption": "Rain → umbrella. That's a **decision**!",
+            "say": "You decide all day long! If it rains, take an umbrella. If the light is red, stop. That is called a decision!"
+          },
+          {
+            "scene": "decide-your-turn",
+            "caption": "**Your turn!** Try the new 🚦 block.",
+            "say": "Now your turn! Sparky gave you a new shelf. Drag the if path clear block and put a Move up inside!"
+          }
+        ]
       }
     },
     {
@@ -546,7 +636,19 @@
       },
       "theory": {
         "title": "Smart code",
-        "body": "Watch what happens when you combine **loops + decisions**: `repeat → if path clear, then move`. Now Robo checks the world, chooses, and keeps going — all on its own.\n\nThat's the leap from *a list of instructions* to *a tiny brain*. The program doesn't just follow steps — it **reacts**. It adapts to what it finds.\n\nEvery robot, every game character, every app that feels 'alive' is doing this: loop, look, decide, repeat. You just built one."
+        "body": "Watch what happens when you combine **loops + decisions**: `repeat → if path clear, then move`. Now Robo checks the world, chooses, and keeps going — all on its own.\n\nThat's the leap from *a list of instructions* to *a tiny brain*. The program doesn't just follow steps — it **reacts**. It adapts to what it finds.\n\nEvery robot, every game character, every app that feels 'alive' is doing this: loop, look, decide, repeat. You just built one.",
+        "beats": [
+          {
+            "scene": "brain-loop",
+            "caption": "Loop + look + decide = a tiny **brain**!",
+            "say": "Put your tools together! Loop, look, decide. Loop, look, decide. Your code becomes a tiny brain!"
+          },
+          {
+            "scene": "auto-robo",
+            "caption": "Smart code finds its **own** way!",
+            "say": "Watch! Robo checks, turns, and keeps going all by himself. Smart code reacts!"
+          }
+        ]
       }
     },
     {
@@ -577,7 +679,29 @@
       "theory": {
         "title": "AI is a tool — you're the designer",
         "graphic": "ai-as-tool",
-        "body": "The 'paint the …' block doesn't draw the picture itself — it asks **AI** to draw whatever YOU type. You write 'a tiger'; AI makes a tiger. Type something wilder and you get something wilder.\n\nThis is **prompting** — asking AI for exactly what you want. The clearer your words, the better the result. 'A rocket' works. 'A rocket with tiger stripes and neon flames' works even better.\n\nYou're not just playing — you're directing. Real designers and engineers use AI exactly like this, every single day."
+        "body": "The 'paint the …' block doesn't draw the picture itself — it asks **AI** to draw whatever YOU type. You write 'a tiger'; AI makes a tiger. Type something wilder and you get something wilder.\n\nThis is **prompting** — asking AI for exactly what you want. The clearer your words, the better the result. 'A rocket' works. 'A rocket with tiger stripes and neon flames' works even better.\n\nYou're not just playing — you're directing. Real designers and engineers use AI exactly like this, every single day.",
+        "beats": [
+          {
+            "scene": "ai-magic",
+            "caption": "Type words — AI **paints** them!",
+            "say": "Here is something amazing. Type any words, and AI paints them! Type a tiger, get a tiger!"
+          },
+          {
+            "scene": "ai-clear",
+            "caption": "**Clear** words make better pictures!",
+            "say": "The clearer your words, the better the picture! A cat is good. A flying rainbow cat is amazing!"
+          },
+          {
+            "scene": "ai-life",
+            "caption": "AI is a **tool** — you're the boss!",
+            "say": "You imagine it. You type it. AI draws it. AI is a tool, and you are the boss!"
+          },
+          {
+            "scene": "ai-your-turn",
+            "caption": "**Your turn!** Paint Robo's rocket.",
+            "say": "Now your turn! Drag a paint block, type your idea, and watch your rocket come to life!"
+          }
+        ]
       }
     },
     {
@@ -655,7 +779,19 @@
       },
       "theory": {
         "title": "Code in motion",
-        "body": "In the cockpit, every block you ran changed the world *in real time*. ⬆️ and ⬇️ moved the rocket the instant your program reached them.\n\nThis is how every video game works: you press → code runs → the screen changes, over and over, many times a second.\n\nAnd the secret behind smooth motion? **Loops**. Instead of 4 separate move blocks, `repeat 4 times` does the job with one wrapper. Bump it to 10 and watch Robo dodge even longer."
+        "body": "In the cockpit, every block you ran changed the world *in real time*. ⬆️ and ⬇️ moved the rocket the instant your program reached them.\n\nThis is how every video game works: you press → code runs → the screen changes, over and over, many times a second.\n\nAnd the secret behind smooth motion? **Loops**. Instead of 4 separate move blocks, `repeat 4 times` does the job with one wrapper. Bump it to 10 and watch Robo dodge even longer.",
+        "beats": [
+          {
+            "scene": "dodge-timing",
+            "caption": "Watch the ☄️ — **time** your dash!",
+            "say": "The asteroid moves up and down. Watch it. Wait for it. Then dash across when the path is clear!"
+          },
+          {
+            "scene": "loop-motion",
+            "caption": "Loops make the rocket **fly**!",
+            "say": "Repeat, repeat, repeat! Loops move your rocket square by square, super smooth."
+          }
+        ]
       }
     },
     {
@@ -718,7 +854,19 @@
       },
       "theory": {
         "title": "You're a coder now",
-        "body": "Look at the program you just wrote. Every block was YOUR choice. The whole adventure — every rescue, every loop, every smart decision, every turn — came from code you put together.\n\nYou mixed **sequencing** (order), **loops** (repeat), and **decisions** (choose) into one plan that actually works. That's not a toy. That's the exact same thinking that builds real apps, games, and robots.\n\nThe blocks get bigger later. The idea never changes. You already know it."
+        "body": "Look at the program you just wrote. Every block was YOUR choice. The whole adventure — every rescue, every loop, every smart decision, every turn — came from code you put together.\n\nYou mixed **sequencing** (order), **loops** (repeat), and **decisions** (choose) into one plan that actually works. That's not a toy. That's the exact same thinking that builds real apps, games, and robots.\n\nThe blocks get bigger later. The idea never changes. You already know it.",
+        "beats": [
+          {
+            "scene": "party-trio",
+            "caption": "You used **all three** tools!",
+            "say": "Sequencing puts blocks in order. Loops repeat them. Decisions choose the way. You used all three!"
+          },
+          {
+            "scene": "party-crew",
+            "caption": "That's what real **coders** do!",
+            "say": "Robo and all his friends are home because of YOUR code. That is what real coders do, every single day!"
+          }
+        ]
       }
     },
     {
@@ -737,7 +885,19 @@
       "theory": {
         "title": "You shipped it!",
         "graphic": "shipping-mindset",
-        "body": "You didn't just learn about coding today — you **finished a real thing**. That's called **shipping**: building something and letting it exist in the world.\n\nLook at everything you did:\n• Walked Robo with **events** + **sequencing** ⚡\n• Saved your fingers with **loops** 🔁\n• Made Robo think with **decisions** 🚦\n• Painted a rocket with **AI** 🎨\n• Flew all the way home 🚀\n\nReal coders, designers, and AI engineers do exactly this every day: build, ship, then make the next one even better. You just joined them."
+        "body": "You didn't just learn about coding today — you **finished a real thing**. That's called **shipping**: building something and letting it exist in the world.\n\nLook at everything you did:\n• Walked Robo with **events** + **sequencing** ⚡\n• Saved your fingers with **loops** 🔁\n• Made Robo think with **decisions** 🚦\n• Painted a rocket with **AI** 🎨\n• Flew all the way home 🚀\n\nReal coders, designers, and AI engineers do exactly this every day: build, ship, then make the next one even better. You just joined them.",
+        "beats": [
+          {
+            "scene": "journey-map",
+            "caption": "Look at your **journey** — every step yours!",
+            "say": "Look how far you came! Events, order, loops, decisions, painting, flying. Every step was yours!"
+          },
+          {
+            "scene": "ship-life",
+            "caption": "Finish + share = **shipping**!",
+            "say": "You built it. You made it yours. Now you can share it! Coders call that shipping. You shipped it!"
+          }
+        ]
       }
     }
   ]
