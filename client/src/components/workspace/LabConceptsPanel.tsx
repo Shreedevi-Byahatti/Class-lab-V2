@@ -337,16 +337,15 @@ function TheoryBody({
 
         {/* K-2 picture-story mode: when the theory carries `beats`, the
          *  tap-to-advance player IS the slide — no prose, no graphics
-         *  bolted on. The concept-cards row moves BELOW the player so the
-         *  concept's name isn't spoiled before the final-beat reveal. */}
+         *  bolted on. Unlocked-concept chips render as a slim row under
+         *  the title so they're visible without scrolling, and nothing
+         *  renders below the player (the Next button must stay in view). */}
         {theory.beats && theory.beats.length > 0 ? (
           <>
-            <ConceptBeatsPlayer beats={theory.beats} />
             {conceptIds && conceptIds.length > 0 && (
-              <div className="mt-8">
-                <RelatedConcepts ids={conceptIds} onPick={setOpenConceptId} />
-              </div>
+              <CompactConceptChips ids={conceptIds} onPick={setOpenConceptId} />
             )}
+            <ConceptBeatsPlayer beats={theory.beats} />
           </>
         ) : (
         <>
@@ -421,6 +420,54 @@ function TheoryBody({
           />
         );
       })()}
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────
+ *  Compact unlocked-concept chips — the beats-mode variant. One slim
+ *  row under the slide title: tiny icon pill + concept name. Tapping
+ *  opens the same ConceptDetail drawer as the full cards.
+ * ───────────────────────────────────────────────────────────────── */
+function CompactConceptChips({ ids, onPick }: { ids: string[]; onPick: (id: string) => void }) {
+  const resolved = ids
+    .map(getConcept)
+    .filter((c): c is NonNullable<ReturnType<typeof getConcept>> => !!c);
+  if (resolved.length === 0) return null;
+  return (
+    <div className="mb-3 flex items-center gap-2 flex-wrap">
+      <span
+        className="text-[10px] uppercase tracking-[0.14em] font-extrabold"
+        style={{ color: "var(--snap-pink)" }}
+      >
+        ✨ Unlocked
+      </span>
+      {resolved.map((c) => {
+        const meta = categoryMeta(c.category);
+        return (
+          <button
+            key={c.id}
+            type="button"
+            onClick={() => onPick(c.id)}
+            className="inline-flex items-center gap-1.5 rounded-full pl-1.5 pr-3 py-1 press-bounce transition-colors"
+            style={{ background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
+            onMouseEnter={(e) => { e.currentTarget.style.borderColor = meta.tint; }}
+            onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--ctp-surface0)"; }}
+          >
+            <span
+              className="w-6 h-6 rounded-full flex items-center justify-center text-[12px]"
+              style={{ background: `linear-gradient(135deg, ${meta.tint}, var(--ctp-surface1))` }}
+              aria-hidden
+            >
+              {c.icon}
+            </span>
+            <span className="text-[12px] font-extrabold" style={{ color: "var(--ctp-text)" }}>
+              {c.title}
+            </span>
+            <span className="text-[11px]" style={{ color: "var(--ctp-overlay1)" }} aria-hidden>→</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

@@ -51,7 +51,7 @@ export function ConceptBeatsPlayer({ beats }: { beats: LessonTheoryBeat[] }) {
           borderColor: "#E2E8F0",
           boxShadow:
             "inset 0 2px 4px rgba(15,23,42,0.05), 0 4px 18px rgba(15,23,42,0.06)",
-          minHeight: 300,
+          minHeight: 260,
         }}
       >
         <div
@@ -70,7 +70,7 @@ export function ConceptBeatsPlayer({ beats }: { beats: LessonTheoryBeat[] }) {
       </div>
 
       {/* Caption — one big line, one highlighted signal word. */}
-      <div className="mt-4 flex items-center justify-center gap-2.5 px-2">
+      <div className="mt-3 flex items-center justify-center gap-2.5 px-2">
         <p
           className="text-center font-extrabold leading-snug"
           style={{ color: "var(--ctp-text)", fontSize: 19 }}
@@ -97,7 +97,7 @@ export function ConceptBeatsPlayer({ beats }: { beats: LessonTheoryBeat[] }) {
       </div>
 
       {/* Dots + Next. Dots are tappable so the kid can re-watch any beat. */}
-      <div className="mt-4 flex items-center justify-center gap-4">
+      <div className="mt-3 flex items-center justify-center gap-4">
         <div className="flex items-center gap-2">
           {beats.map((_, i) => (
             <button
@@ -248,7 +248,7 @@ function LoopsStackScene() {
     .join("\n");
 
   return (
-    <div className="h-full flex items-center justify-center gap-10 py-6" style={{ minHeight: 300 }}>
+    <div className="h-full flex items-center justify-center gap-10 py-4" style={{ minHeight: 260 }}>
       {/* The exhausting stack */}
       <div className="flex flex-col items-center gap-1.5">
         {Array.from({ length: N }).map((_, i) => (
@@ -362,7 +362,7 @@ function LoopsSquashScene() {
   }).join("\n");
 
   return (
-    <div className="h-full flex items-center justify-center gap-10 py-6" style={{ minHeight: 300 }}>
+    <div className="h-full flex items-center justify-center gap-10 py-4" style={{ minHeight: 260 }}>
       <div className="relative flex flex-col items-center">
         {/* The five blocks that collapse */}
         <div className="flex flex-col gap-1.5">
@@ -462,7 +462,7 @@ function LoopsLifeScene() {
   const badgeAt = 3 * CARD_SPAN + 4; // 70%
 
   return (
-    <div className="h-full flex flex-col items-center justify-center gap-6 py-6" style={{ minHeight: 300 }}>
+    <div className="h-full flex flex-col items-center justify-center gap-6 py-4" style={{ minHeight: 260 }}>
       <div className="flex items-center gap-4">
         {cards.map((c, i) => (
           <div
@@ -545,7 +545,7 @@ const EVENT_AMBER_DARK = "#B45309";
 function EventsTapScene() {
   const CYCLE = 4200;
   return (
-    <div className="h-full flex flex-col items-center justify-center gap-3 py-6" style={{ minHeight: 300 }}>
+    <div className="h-full flex flex-col items-center justify-center gap-3 py-4" style={{ minHeight: 260 }}>
       {/* Play disc + tapping finger */}
       <div className="relative" aria-hidden>
         <div
@@ -672,7 +672,7 @@ function EventsWaitScene() {
   const CYCLE = 5600;
   // Phases (% of cycle): 0-38 snooze · 38-46 tap · 46-78 blocks fire · hold
   return (
-    <div className="h-full flex items-center justify-center py-6" style={{ minHeight: 300 }}>
+    <div className="h-full flex items-center justify-center py-4" style={{ minHeight: 260 }}>
       <div className="relative flex flex-col items-center gap-1.5">
         {/* Hat block with snooze */}
         <div className="relative">
@@ -810,7 +810,7 @@ function EventsLifeScene() {
   const badgeAt = 3 * CARD_SPAN + 4;
 
   return (
-    <div className="h-full flex flex-col items-center justify-center gap-6 py-6" style={{ minHeight: 300 }}>
+    <div className="h-full flex flex-col items-center justify-center gap-6 py-4" style={{ minHeight: 260 }}>
       <div className="flex items-center gap-4">
         {cards.map((c, i) => (
           <div
