@@ -484,6 +484,7 @@ export function ProjectWorkspacePage() {
         kind: "theory",
         theory: t.theory!,
         conceptIds: t.conceptIds,
+        introducesConcept: t.introducesConcept,
         projectId,
         taskId: t.id,
       };
@@ -651,6 +652,7 @@ export function ProjectWorkspacePage() {
                     kind: "theory",
                     theory: n.task.theory,
                     conceptIds: n.task.conceptIds,
+                    introducesConcept: n.task.introducesConcept,
                     projectId,
                     taskId: n.task.id,
                   });
@@ -803,6 +805,7 @@ export function ProjectWorkspacePage() {
               kind: "theory",
               theory: task.theory,
               conceptIds: task.conceptIds,
+              introducesConcept: task.introducesConcept,
               projectId,
               taskId: task.id,
             });
@@ -824,6 +827,7 @@ export function ProjectWorkspacePage() {
               kind: "theory",
               theory: task.theory,
               conceptIds: task.conceptIds,
+              introducesConcept: task.introducesConcept,
               projectId,
               taskId: task.id,
             });

@@ -23,7 +23,7 @@ const WIDE_GRAPHICS = ["sequencing", "exhausting-stack", "loops", "decisions"];
  * files visible underneath via the tab strip.
  */
 export type LabConceptsContent =
-  | { kind: "theory"; theory: LessonTaskTheory; conceptIds?: string[]; projectId: string; taskId: string }
+  | { kind: "theory"; theory: LessonTaskTheory; conceptIds?: string[]; introducesConcept?: string; projectId: string; taskId: string }
   | { kind: "quiz";   quiz: LessonTaskQuiz; conceptIds?: string[]; projectId: string; taskId: string; onCompleted?: () => void }
   | { kind: "video";  title: string; videoUrl: string; projectId: string; taskId: string; poster?: string }
   | null;
@@ -275,6 +275,7 @@ function EmptyState() {
 function TheoryBody({
   theory,
   conceptIds,
+  introducesConcept,
   projectId,
   taskId,
   onPrev,
@@ -284,6 +285,9 @@ function TheoryBody({
 }: {
   theory: LessonTaskTheory;
   conceptIds?: string[];
+  /** Concept id this slide INTRODUCES (vs. merely references). Drives the
+   *  NEW pip on the beats-mode medallion. */
+  introducesConcept?: string;
   projectId: string;
   taskId: string;
   onPrev?: () => void;
@@ -304,30 +308,39 @@ function TheoryBody({
   // completing the step — wired in ProjectWorkspacePage + the sidebars.
 
   // ── K-2 picture-story mode ───────────────────────────────────────────
-  // Full-height, NO-SCROLL layout: header + chips pinned at the top, the
-  // animated canvas flex-grows to swallow ALL remaining height (so its
-  // size is frozen by the panel, identical on every beat), and the
-  // caption + dots + Next live in a fixed bottom band, always visible.
+  // Full-height, NO-SCROLL layout with a SINGLE header band:
+  //
+  //   [medallion] Title                          1 of 12  ‹ ›
+  //
+  // The medallion is the slide's primary concept — tinted circle + icon,
+  // tappable to peek the ConceptDetail drawer. It wears a NEW pip only
+  // when this slide INTRODUCES the concept; on recap slides it renders
+  // plain, and on slides with no concepts it disappears entirely. This
+  // replaces the old eyebrow + "Unlocked" chip rows (3 rows → 1), giving
+  // the reclaimed height to the canvas, which flex-grows to a frozen,
+  // beat-independent size. Caption + dots + Next pin to the bottom band.
   if (theory.beats && theory.beats.length > 0) {
+    const primaryConceptId =
+      introducesConcept ?? (conceptIds && conceptIds.length > 0 ? conceptIds[0] : undefined);
+    const primaryConcept = primaryConceptId ? getConcept(primaryConceptId) : undefined;
     return (
       <div className="flex-1 min-h-0 flex flex-col" style={{ background: "var(--ctp-base)" }}>
         <div className="h-1 shrink-0" style={{ background: "linear-gradient(90deg, var(--ctp-mauve), var(--snap-pink), var(--snap-yellow))" }} />
         <div className="flex-1 min-h-0 w-full max-w-[900px] mx-auto px-6 py-4 flex flex-col">
-          <div className="shrink-0 flex items-start justify-between gap-3">
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] font-extrabold mb-1" style={{ color: "var(--snap-pink)" }}>
-                <span>📚</span><span>Quick theory</span>
-              </div>
-              <h2 className="hero-text text-2xl leading-tight">{theory.title}</h2>
+          <div className="shrink-0 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              {primaryConcept && (
+                <ConceptMedallion
+                  concept={primaryConcept}
+                  isNew={!!introducesConcept}
+                  onPick={() => setOpenConceptId(primaryConcept.id)}
+                />
+              )}
+              <h2 className="hero-text text-2xl leading-tight truncate">{theory.title}</h2>
             </div>
             <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
           </div>
-          {conceptIds && conceptIds.length > 0 && (
-            <div className="shrink-0 mt-2">
-              <CompactConceptChips ids={conceptIds} onPick={setOpenConceptId} />
-            </div>
-          )}
-          <ConceptBeatsPlayer beats={theory.beats} fill className="flex-1 min-h-0 mt-1" />
+          <ConceptBeatsPlayer beats={theory.beats} fill className="flex-1 min-h-0 mt-3" />
         </div>
         {openConceptId && (() => {
           const c = getConcept(openConceptId);
@@ -452,50 +465,55 @@ function TheoryBody({
 }
 
 /* ─────────────────────────────────────────────────────────────────
- *  Compact unlocked-concept chips — the beats-mode variant. One slim
- *  row under the slide title: tiny icon pill + concept name. Tapping
- *  opens the same ConceptDetail drawer as the full cards.
+ *  Concept medallion — the beats-mode header badge. A tinted circle
+ *  with the concept's icon, sitting left of the slide title. Tapping
+ *  peeks the ConceptDetail drawer. Wears a NEW pip only on the slide
+ *  that INTRODUCES the concept; recap slides get the plain medallion.
  * ───────────────────────────────────────────────────────────────── */
-function CompactConceptChips({ ids, onPick }: { ids: string[]; onPick: (id: string) => void }) {
-  const resolved = ids
-    .map(getConcept)
-    .filter((c): c is NonNullable<ReturnType<typeof getConcept>> => !!c);
-  if (resolved.length === 0) return null;
+function ConceptMedallion({
+  concept,
+  isNew,
+  onPick,
+}: {
+  concept: NonNullable<ReturnType<typeof getConcept>>;
+  isNew: boolean;
+  onPick: () => void;
+}) {
+  const meta = categoryMeta(concept.category);
   return (
-    <div className="mb-3 flex items-center gap-2 flex-wrap">
+    <button
+      type="button"
+      onClick={onPick}
+      title={`${concept.title} — tap to peek`}
+      aria-label={`${concept.title}${isNew ? " (new concept)" : ""} — open details`}
+      className="relative shrink-0 press-bounce"
+    >
       <span
-        className="text-[10px] uppercase tracking-[0.14em] font-extrabold"
-        style={{ color: "var(--snap-pink)" }}
+        className="w-11 h-11 rounded-full flex items-center justify-center text-[20px]"
+        style={{
+          background: `linear-gradient(135deg, ${meta.tint}, var(--ctp-surface1))`,
+          boxShadow: isNew
+            ? `0 0 0 2px var(--ctp-base), 0 0 0 4px ${meta.tint}, 0 6px 16px ${meta.tint}66`
+            : `0 0 0 1px var(--ctp-surface0)`,
+          display: "flex",
+        }}
+        aria-hidden
       >
-        ✨ Unlocked
+        {concept.icon}
       </span>
-      {resolved.map((c) => {
-        const meta = categoryMeta(c.category);
-        return (
-          <button
-            key={c.id}
-            type="button"
-            onClick={() => onPick(c.id)}
-            className="inline-flex items-center gap-1.5 rounded-full pl-1.5 pr-3 py-1 press-bounce transition-colors"
-            style={{ background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
-            onMouseEnter={(e) => { e.currentTarget.style.borderColor = meta.tint; }}
-            onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--ctp-surface0)"; }}
-          >
-            <span
-              className="w-6 h-6 rounded-full flex items-center justify-center text-[12px]"
-              style={{ background: `linear-gradient(135deg, ${meta.tint}, var(--ctp-surface1))` }}
-              aria-hidden
-            >
-              {c.icon}
-            </span>
-            <span className="text-[12px] font-extrabold" style={{ color: "var(--ctp-text)" }}>
-              {c.title}
-            </span>
-            <span className="text-[11px]" style={{ color: "var(--ctp-overlay1)" }} aria-hidden>→</span>
-          </button>
-        );
-      })}
-    </div>
+      {isNew && (
+        <span
+          className="absolute -top-1.5 -right-2 px-1.5 py-0.5 rounded-full text-[8px] font-extrabold uppercase tracking-wider"
+          style={{
+            background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
+            color: "#11111b",
+            boxShadow: "0 2px 8px rgba(255,45,135,0.5)",
+          }}
+        >
+          New
+        </span>
+      )}
+    </button>
   );
 }
 
