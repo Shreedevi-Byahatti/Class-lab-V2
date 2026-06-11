@@ -33,6 +33,7 @@ export function SproutSidebar({
   onUnmark,
   onOpenConcept,
   onCtaAction,
+  onReplayStory,
 }: {
   lesson: LessonProject;
   mazeStageRef: React.MutableRefObject<MazeStageRef | null>;
@@ -46,6 +47,10 @@ export function SproutSidebar({
    *  "Visit my Portfolio"). Same shape as LessonSidebar's handler so the
    *  parent can reuse handleTaskCta. */
   onCtaAction?: (action: string, task: LessonTask) => void;
+  /** Re-opens the story onboarding overlay (Robo projects). Renders a 📖
+   *  icon next to Learn/read-aloud so kids (and devs checking new art)
+   *  can re-watch the intro anytime — the auto-splash only plays once. */
+  onReplayStory?: () => void;
 }) {
   const ps = useStore((s) => s.projects[lesson.id]);
   const currentTaskId = ps?.currentTaskId;
@@ -379,6 +384,21 @@ export function SproutSidebar({
                 <ReadAloudButton
                   text={`${currentTask.title}. ${currentTask.instructions}`}
                 />
+              )}
+              {onReplayStory && (
+                <button
+                  type="button"
+                  onClick={onReplayStory}
+                  className="w-8 h-8 rounded-full flex items-center justify-center press-bounce shrink-0"
+                  style={{
+                    background: "rgba(249,226,175,0.16)",
+                    border: "1px solid rgba(249,226,175,0.35)",
+                  }}
+                  title="Watch the story again"
+                  aria-label="Watch the story again"
+                >
+                  <span className="text-[14px]" aria-hidden>📖</span>
+                </button>
               )}
             </div>
           </div>

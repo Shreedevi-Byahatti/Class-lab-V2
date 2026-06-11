@@ -442,6 +442,9 @@ export function ProjectWorkspacePage() {
   useEffect(() => {
     if (project && project.completedTaskIds.length > 0) setIntroOpen(false);
   }, [project]);
+  // Manual story replay (📖 in SproutSidebar) — bypasses the once-only
+  // gate above so the intro can be re-watched at any point of progress.
+  const [storyReplay, setStoryReplay] = useState(false);
 
   // K-2 auto-narration: when the current task changes (and the splash isn't
   // mid-flight), have Concy speak the title + instructions. Non-readers can
@@ -788,6 +791,7 @@ export function ProjectWorkspacePage() {
         <SproutSidebar
           lesson={lesson}
           mazeStageRef={mazeStageRef}
+          onReplayStory={isRoboProject(projectId) ? () => setStoryReplay(true) : undefined}
           onSelectTask={selectTask}
           onMarkDone={(taskId) => {
             const t = lesson.tasks.find((x) => x.id === taskId);
@@ -844,12 +848,13 @@ export function ProjectWorkspacePage() {
       {fabOpen === "code"   && <NewCodeFileModal   projectId={projectId} onClose={() => setFabOpen(null)} />}
       {fabOpen === "upload" && <UploadModal        projectId={projectId} onClose={() => setFabOpen(null)} />}
 
-      {introOpen && isRoboProject(projectId) && (
+      {(introOpen || storyReplay) && isRoboProject(projectId) && (
         // Robo-specific splash: storyboard slider + narration + concept chips.
         // Replaces the generic ProjectIntroOverlay for this project only.
+        // Also opened on demand via the 📖 replay button (storyReplay).
         <RoboOnboardingOverlay
           project={lesson}
-          onClose={() => setIntroOpen(false)}
+          onClose={() => { setIntroOpen(false); setStoryReplay(false); }}
           onLetsStart={() => {
             if (lesson.tasks.some((t) => t.cta?.action === "applab") || lesson.stage) {
               setActiveTabId(PSEUDO_TAB.applab);
