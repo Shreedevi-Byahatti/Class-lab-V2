@@ -483,10 +483,13 @@ function StoryCard({
 /**
  * Renders a single slide. If `slide.image` is set, it's drawn full-bleed
  * with a soft gradient glow behind it; otherwise a stylized gradient +
- * giant centered emoji acts as a placeholder until real art lands.
+ * giant centered emoji acts as a placeholder until real art lands. If the
+ * image path 404s (art not dropped into public/ yet), we fall back to the
+ * placeholder instead of a broken half-empty frame.
  */
 function SlideCanvas({ slide }: { slide: RoboSlide }) {
-  if (slide.image) {
+  const [broken, setBroken] = useState(false);
+  if (slide.image && !broken) {
     return (
       <div className="absolute inset-0">
         <div className="absolute inset-0" style={{ background: slide.bg }} />
@@ -495,6 +498,7 @@ function SlideCanvas({ slide }: { slide: RoboSlide }) {
           alt=""
           className="absolute inset-0 w-full h-full object-cover"
           draggable={false}
+          onError={() => setBroken(true)}
         />
       </div>
     );
