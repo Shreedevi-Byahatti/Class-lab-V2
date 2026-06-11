@@ -35,6 +35,7 @@ export function LabConceptsPanel({
   position,
   onPlayVideo,
   onClose,
+  onLetsTry,
 }: {
   content: LabConceptsContent;
   /** When provided, replaces the Close button with [<] / [>] arrows that
@@ -49,12 +50,14 @@ export function LabConceptsPanel({
   /** Clears the LabConcepts content back to the empty state. Currently
    *  only wired into the video player's close button. */
   onClose?: () => void;
+  /** Beats slides: "Let's try!" on the final beat → route to BlockLab. */
+  onLetsTry?: () => void;
 }) {
   if (!content) {
     return <EmptyState />;
   }
   if (content.kind === "theory") {
-    return <TheoryBody {...content} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} />;
+    return <TheoryBody {...content} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} />;
   }
   if (content.kind === "quiz") {
     return <QuizBody {...content} onPrev={onPrev} onNext={onNext} position={position} />;
@@ -282,6 +285,7 @@ function TheoryBody({
   onNext,
   position,
   onPlayVideo,
+  onLetsTry,
 }: {
   theory: LessonTaskTheory;
   conceptIds?: string[];
@@ -296,6 +300,8 @@ function TheoryBody({
   /** Lets the parent swap the LabConcepts content over to a video player
    *  when the theory has an attached videoUrl. */
   onPlayVideo?: (url: string, title: string) => void;
+  /** Beats mode: final-beat "Let's try!" → parent routes to BlockLab. */
+  onLetsTry?: () => void;
 }) {
   const profile = useStore((s) => s.profile);
   const [openConceptId, setOpenConceptId] = useState<string | null>(null);
@@ -340,7 +346,7 @@ function TheoryBody({
             </div>
             <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
           </div>
-          <ConceptBeatsPlayer beats={theory.beats} fill className="flex-1 min-h-0 mt-3" />
+          <ConceptBeatsPlayer beats={theory.beats} fill className="flex-1 min-h-0 mt-3" onFinish={onLetsTry} />
         </div>
         {openConceptId && (() => {
           const c = getConcept(openConceptId);

@@ -688,6 +688,7 @@ export function ProjectWorkspacePage() {
                     });
                   }}
                   onClose={() => setLabConcepts(null)}
+                  onLetsTry={() => setActiveTabId(PSEUDO_TAB.applab)}
                 />
               );
             })()}

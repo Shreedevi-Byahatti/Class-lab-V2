@@ -30,6 +30,7 @@ export function ConceptBeatsPlayer({
   beats,
   fill = false,
   className = "",
+  onFinish,
 }: {
   beats: LessonTheoryBeat[];
   /** Fill mode: the player stretches to its parent's height — the canvas
@@ -37,6 +38,9 @@ export function ConceptBeatsPlayer({
    *  and caption + dots + Next pin to the bottom band, no scrolling. */
   fill?: boolean;
   className?: string;
+  /** Called when the kid taps "Let's try!" on the LAST beat — the parent
+   *  routes them into BlockLab so Learn flows straight into Do. */
+  onFinish?: () => void;
 }) {
   const [idx, setIdx] = useState(0);
   const beat = beats[idx];
@@ -85,8 +89,9 @@ export function ConceptBeatsPlayer({
         </div>
       </div>
 
-      {/* Caption — one big line, one highlighted signal word. */}
-      <div className="mt-3 flex items-center justify-center gap-2.5 px-2">
+      {/* Caption — one big line, one highlighted signal word. FIXED height
+       *  so a wrapping caption can never resize the canvas above it. */}
+      <div className="mt-3 h-10 shrink-0 flex items-center justify-center gap-2.5 px-2">
         <p
           className="text-center font-extrabold leading-snug"
           style={{ color: "var(--ctp-text)", fontSize: 19 }}
@@ -112,8 +117,10 @@ export function ConceptBeatsPlayer({
         </button>
       </div>
 
-      {/* Dots + Next. Dots are tappable so the kid can re-watch any beat. */}
-      <div className="mt-3 flex items-center justify-center gap-4">
+      {/* Dots + Next / Let's try. Fixed-height band so the canvas never
+       *  resizes when the button swaps. On the last beat, Next becomes
+       *  "Let's try!" and hands the kid over to BlockLab via onFinish. */}
+      <div className="mt-2 h-14 shrink-0 flex items-center justify-center gap-4">
         <div className="flex items-center gap-2">
           {beats.map((_, i) => (
             <button
@@ -132,7 +139,7 @@ export function ConceptBeatsPlayer({
             />
           ))}
         </div>
-        {!isLast && (
+        {!isLast ? (
           <button
             type="button"
             onClick={() => setIdx((i) => Math.min(i + 1, beats.length - 1))}
@@ -145,7 +152,20 @@ export function ConceptBeatsPlayer({
           >
             Next →
           </button>
-        )}
+        ) : onFinish ? (
+          <button
+            type="button"
+            onClick={onFinish}
+            className="px-5 py-2.5 rounded-full font-extrabold text-[14px] press-bounce"
+            style={{
+              background: "linear-gradient(135deg, #22C55E, #A3E635)",
+              color: "#11111b",
+              boxShadow: "0 6px 18px rgba(34,197,94,0.45)",
+            }}
+          >
+            Let's try! →
+          </button>
+        ) : null}
       </div>
     </div>
   );
@@ -941,20 +961,6 @@ function DragSnapScene({
   //   72–95  GO! pulse + sparkle, hold
   return (
     <div className="h-full flex flex-col items-center justify-center py-4" style={{ minHeight: 260 }}>
-      {/* YOUR TURN ribbon */}
-      <div
-        className="mb-4 px-4 py-1.5 rounded-full text-[12px] font-extrabold uppercase tracking-[0.14em]"
-        style={{
-          background: "linear-gradient(135deg, #FF2D87, #FFC700)",
-          color: "#11111b",
-          boxShadow: "0 6px 18px rgba(255,45,135,0.4)",
-          animation: "dst-ribbon 1.4s ease-in-out infinite",
-        }}
-        aria-hidden
-      >
-        ✋ Your turn!
-      </div>
-
       <div className="flex items-center gap-12">
         {/* Hat + slot + the dragged block */}
         <div className="relative">
@@ -1054,10 +1060,6 @@ function DragSnapScene({
       </div>
 
       <style>{`
-        @keyframes dst-ribbon {
-          0%, 100% { transform: scale(1); }
-          50%      { transform: scale(1.06); }
-        }
         @keyframes dst-slot {
           0%, 41%  { border: 2px dashed #94A3B8; background: rgba(148,163,184,0.10); }
           20.5%    { border-color: #475569; }

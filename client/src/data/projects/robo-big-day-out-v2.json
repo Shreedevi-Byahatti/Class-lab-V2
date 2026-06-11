@@ -112,8 +112,8 @@
           },
           {
             "scene": "events-life",
-            "caption": "When this happens, do that — an **event**!",
-            "say": "This happens everywhere! The doorbell rings, the dog barks. You tap an app, it opens. That is called an event!"
+            "caption": "The ring, the tap, the alarm — all **events**!",
+            "say": "The doorbell ring. The finger tap. The alarm clock. Each one starts something. Each one is an event!"
           },
           {
             "scene": "events-your-turn",
