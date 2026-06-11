@@ -5,11 +5,16 @@ import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
 /**
  * ConceptBeats — the K-2 "picture story" player for LabConcepts slides.
  *
- * Research-backed format (CRA + Mayer's multimedia principles):
- *   - Beat 1 CONCRETE:        replay what the kid just DID on the stage
- *   - Beat 2 REPRESENTATIONAL: the trick, shown as a visual transform
- *   - Beat 3 ABSTRACT/ANCHOR:  a real-life pictogram + the concept name,
- *                              revealed LAST as the reward
+ * Beat grammar (2–5 beats per slide). Learn comes BEFORE doing, so beats
+ * are forward-framed — they demonstrate, they never claim "you did X"
+ * unless X happened in a PREVIOUS, completed step:
+ *
+ *   1. SET-UP  — the problem / state of the world ("code waits…"), or a
+ *                recap of the previous step when it motivates this one
+ *   2. WATCH   — demo of the concept happening (representational)
+ *   3. ANCHOR  — real-life pictograms + the NAME badge, revealed last
+ *   4. YOUR TURN — the bridge to the task: the exact first move the kid
+ *                is about to make (drag → snap → Play), then hand over
  *
  * Rules the player enforces by design:
  *   - one caption line per beat (≤ 12 words), with ONE **signal** word
@@ -171,9 +176,11 @@ const SCENES: Record<string, React.ComponentType> = {
   "loops-stack": LoopsStackScene,
   "loops-squash": LoopsSquashScene,
   "loops-life": LoopsLifeScene,
+  "loops-your-turn": LoopsYourTurnScene,
   "events-tap": EventsTapScene,
   "events-wait": EventsWaitScene,
   "events-life": EventsLifeScene,
+  "events-your-turn": EventsYourTurnScene,
 };
 
 /* Shared bits ─────────────────────────────────────────────────────────── */
@@ -904,5 +911,213 @@ function EventsLifeScene() {
         }
       `}</style>
     </div>
+  );
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+ *  "YOUR TURN" SCENES — the final beat of every concept slide. Bridges
+ *  Learn → Do: demonstrates the exact first move the kid is about to
+ *  make (drag the block into the slot under the green flag, tap Play),
+ *  then hands over. Forward-framed by design — the kid has NOT acted yet.
+ * ═══════════════════════════════════════════════════════════════════════ */
+
+function DragSnapScene({
+  blockEmoji,
+  blockLabel,
+  blockColor,
+  blockDark,
+}: {
+  blockEmoji: string;
+  blockLabel: string;
+  blockColor: string;
+  blockDark: string;
+}) {
+  const CYCLE = 6000;
+  // Timeline (% of cycle):
+  //   0–10   idle — dashed slot blinks under the hat
+  //   10–42  block + finger glide from bottom-right into the slot
+  //   42–50  SNAP — flash ring, slot turns solid
+  //   55–72  finger hops to the Play disc and taps it
+  //   72–95  GO! pulse + sparkle, hold
+  return (
+    <div className="h-full flex flex-col items-center justify-center py-4" style={{ minHeight: 260 }}>
+      {/* YOUR TURN ribbon */}
+      <div
+        className="mb-4 px-4 py-1.5 rounded-full text-[12px] font-extrabold uppercase tracking-[0.14em]"
+        style={{
+          background: "linear-gradient(135deg, #FF2D87, #FFC700)",
+          color: "#11111b",
+          boxShadow: "0 6px 18px rgba(255,45,135,0.4)",
+          animation: "dst-ribbon 1.4s ease-in-out infinite",
+        }}
+        aria-hidden
+      >
+        ✋ Your turn!
+      </div>
+
+      <div className="flex items-center gap-12">
+        {/* Hat + slot + the dragged block */}
+        <div className="relative">
+          <div
+            className="flex items-center gap-2 rounded-xl px-4 py-2.5 w-[220px]"
+            style={{
+              background: "#F59E0B",
+              borderBottom: "4px solid #B45309",
+              color: "white",
+            }}
+          >
+            <span className="text-[14px]" aria-hidden>🟢</span>
+            <span className="text-[12px] font-extrabold tracking-wide">when ▶ Play is clicked</span>
+          </div>
+
+          {/* Dashed target slot */}
+          <div
+            className="mt-1.5 rounded-lg w-[170px] h-[34px]"
+            style={{ animation: `dst-slot ${CYCLE}ms linear infinite` }}
+            aria-hidden
+          />
+
+          {/* The block being dragged in, finger attached */}
+          <div
+            className="absolute flex items-center gap-2 rounded-lg px-3 py-1.5 w-[170px]"
+            style={{
+              left: 0,
+              top: 54,
+              background: blockColor,
+              borderBottom: `3px solid ${blockDark}`,
+              color: "white",
+              animation: `dst-drag ${CYCLE}ms ease-in-out infinite`,
+            }}
+            aria-hidden
+          >
+            <span className="text-[12px]">{blockEmoji}</span>
+            <span className="text-[11px] font-extrabold tracking-wide">{blockLabel}</span>
+            <span
+              className="absolute text-[26px]"
+              style={{ right: -16, bottom: -18, animation: `dst-finger-fade ${CYCLE}ms linear infinite` }}
+            >
+              👆
+            </span>
+          </div>
+
+          {/* Snap flash */}
+          <span
+            className="absolute rounded-lg pointer-events-none"
+            style={{
+              left: -4,
+              top: 50,
+              width: 178,
+              height: 42,
+              border: "3px solid #10B981",
+              animation: `dst-snapflash ${CYCLE}ms linear infinite`,
+              opacity: 0,
+            }}
+            aria-hidden
+          />
+        </div>
+
+        {/* Play disc the finger taps after the snap */}
+        <div className="relative" aria-hidden>
+          <div
+            className="flex items-center justify-center rounded-full"
+            style={{
+              width: 64,
+              height: 64,
+              background: "#10B981",
+              boxShadow: "0 0 0 6px #10B98122, 0 6px 18px #10B98155",
+              animation: `dst-play ${CYCLE}ms linear infinite`,
+            }}
+          >
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="white">
+              <path d="M 8 5 L 19 12 L 8 19 Z" />
+            </svg>
+          </div>
+          <span
+            className="absolute text-[26px]"
+            style={{
+              right: -14,
+              bottom: -14,
+              animation: `dst-finger2 ${CYCLE}ms ease-in-out infinite`,
+              opacity: 0,
+              display: "inline-block",
+            }}
+          >
+            👆
+          </span>
+          <span
+            className="absolute -top-3 -right-4 text-[20px]"
+            style={{ animation: `dst-spark ${CYCLE}ms linear infinite`, opacity: 0 }}
+          >
+            ✨
+          </span>
+        </div>
+      </div>
+
+      <style>{`
+        @keyframes dst-ribbon {
+          0%, 100% { transform: scale(1); }
+          50%      { transform: scale(1.06); }
+        }
+        @keyframes dst-slot {
+          0%, 41%  { border: 2px dashed #94A3B8; background: rgba(148,163,184,0.10); }
+          20.5%    { border-color: #475569; }
+          42%, 100%{ border: 2px dashed transparent; background: transparent; }
+        }
+        @keyframes dst-drag {
+          0%, 10%  { transform: translate(150px, 130px) rotate(4deg); }
+          40%      { transform: translate(0px, 0px) rotate(0deg); }
+          43%      { transform: translate(0px, -3px); }
+          46%, 100%{ transform: translate(0px, 0px); }
+        }
+        @keyframes dst-finger-fade {
+          0%, 48%  { opacity: 1; }
+          54%, 100%{ opacity: 0; }
+        }
+        @keyframes dst-snapflash {
+          0%, 42%  { opacity: 0; transform: scale(1); }
+          46%      { opacity: 1; transform: scale(1.06); }
+          56%, 100%{ opacity: 0; transform: scale(1.15); }
+        }
+        @keyframes dst-play {
+          0%, 64%  { transform: scale(1); }
+          69%, 72% { transform: scale(0.88); }
+          78%      { transform: scale(1.1); }
+          84%, 100%{ transform: scale(1); }
+        }
+        @keyframes dst-finger2 {
+          0%, 56%  { opacity: 0; transform: translate(20px, 20px); }
+          64%      { opacity: 1; transform: translate(0, 0); }
+          69%, 72% { opacity: 1; transform: translate(-3px, -5px) scale(0.92); }
+          82%, 100%{ opacity: 0; }
+        }
+        @keyframes dst-spark {
+          0%, 74%  { opacity: 0; transform: scale(0.4); }
+          80%, 92% { opacity: 1; transform: scale(1.15) rotate(18deg); }
+          100%     { opacity: 0; }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+function EventsYourTurnScene() {
+  return (
+    <DragSnapScene
+      blockEmoji="⬆️"
+      blockLabel="Move up"
+      blockColor={BLOCK_BLUE}
+      blockDark={BLOCK_BLUE_DARK}
+    />
+  );
+}
+
+function LoopsYourTurnScene() {
+  return (
+    <DragSnapScene
+      blockEmoji="🔁"
+      blockLabel="repeat 4 times"
+      blockColor={LOOP_GREEN}
+      blockDark={LOOP_GREEN_DARK}
+    />
   );
 }

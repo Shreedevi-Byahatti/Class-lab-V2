@@ -101,19 +101,24 @@
         "body": "Programs don't run on their own — they wait for something to happen. We call that something an **event**.\n\nThe green-flag block at the top of your code is an event. It means: *when ▶ Play is clicked, run the blocks below me.*\n\nEvery app on your phone works this way. Tap an icon → it opens. Press a key → it types. **When X happens, do Y** — that's event-driven thinking, and it's everywhere.",
         "beats": [
           {
-            "scene": "events-tap",
-            "caption": "You tapped **Play** — and Robo woke up!",
-            "say": "You tapped the Play button, and Robo woke up! Your tap made it happen!"
-          },
-          {
             "scene": "events-wait",
             "caption": "Code **waits** until something happens.",
-            "say": "See? Code does not run by itself. It waits and waits. When you click Play, then it goes!"
+            "say": "See this block? It is asleep. Blocks do not run by themselves. They wait... and wait... for something to happen!"
+          },
+          {
+            "scene": "events-tap",
+            "caption": "Tap **Play** — and the code runs!",
+            "say": "Watch! Tap the Play button, and the code runs. Robo wakes up!"
           },
           {
             "scene": "events-life",
             "caption": "When this happens, do that — an **event**!",
             "say": "This happens everywhere! The doorbell rings, the dog barks. You tap an app, it opens. That is called an event!"
+          },
+          {
+            "scene": "events-your-turn",
+            "caption": "**Your turn!** Drag ⬆️ under the green flag.",
+            "say": "Now your turn! Drag the Move up block under the green flag. Then tap Play and watch Robo go!"
           }
         ]
       }
@@ -306,18 +311,23 @@
         "beats": [
           {
             "scene": "loops-stack",
-            "caption": "You stacked the **same** block five times. Phew!",
-            "say": "Look! You stacked the same block five times. Phew! That is a lot of work for your fingers!"
+            "caption": "Remember the park? The **same** block, five times!",
+            "say": "Remember the park? You stacked the same block five times to reach Beep. Phew! That was a lot of work!"
           },
           {
             "scene": "loops-squash",
-            "caption": "ONE **repeat** block does all five moves!",
+            "caption": "Watch: ONE **repeat** block does all five moves!",
             "say": "Watch the magic! All five blocks squish into one repeat block. One block, five moves!"
           },
           {
             "scene": "loops-life",
             "caption": "Repeating has a name — it's a **loop**!",
             "say": "You do this every day! Brush brush brush. Clap clap clap. Repeating has a name. It is called a loop!"
+          },
+          {
+            "scene": "loops-your-turn",
+            "caption": "**Your turn!** Grab the new 🔁 repeat block.",
+            "say": "Now your turn! Beep gave you a new shelf called Loops. Drag the repeat block, put a Move up inside, and tap Play!"
           }
         ]
       }
