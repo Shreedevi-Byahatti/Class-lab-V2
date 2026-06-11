@@ -62,6 +62,21 @@ export type LessonTaskTheory = {
   /** Optional id of a colorful hero illustration (ConceptGraphic) shown at
    *  the top of the LabConcepts reading column — e.g. "events", "loops". */
   graphic?: string;
+  /** K-2 "picture story" mode: when present, LabConcepts renders the
+   *  tap-to-advance beat player INSTEAD of the prose body. Each beat is an
+   *  animated scene + a one-line caption (≤ 12 words), narrated via TTS.
+   *  Beats follow Concrete → Representational → Abstract: replay what the
+   *  kid just did, show the trick, anchor it in real life + name it last. */
+  beats?: LessonTheoryBeat[];
+};
+
+export type LessonTheoryBeat = {
+  /** Scene id registered in ConceptBeats.tsx, e.g. "loops-stack". */
+  scene: string;
+  /** One short caption line. Supports **bold** for the single signal word. */
+  caption: string;
+  /** What the narrator says (defaults to the caption stripped of markup). */
+  say?: string;
 };
 
 export type LessonTask = {

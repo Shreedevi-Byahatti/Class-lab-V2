@@ -285,7 +285,24 @@
       "theory": {
         "title": "Loops — the magic time-saver",
         "graphic": "loops",
-        "body": "A **loop** repeats blocks for you. `repeat 5 times → ⬆️` does the exact same thing as five ⬆️ blocks stacked — but you only placed ONE.\n\nChange the 5 to 100 and Robo moves 100 tiles. Try typing 100 blocks by hand!\n\nLoops are everywhere in real code. A hundred stars twinkling in a game, a list with a million names, an app checking for new messages every second — all loops underneath. One small block, repeated. That's power."
+        "body": "A **loop** repeats blocks for you. `repeat 5 times → ⬆️` does the exact same thing as five ⬆️ blocks stacked — but you only placed ONE.\n\nChange the 5 to 100 and Robo moves 100 tiles. Try typing 100 blocks by hand!\n\nLoops are everywhere in real code. A hundred stars twinkling in a game, a list with a million names, an app checking for new messages every second — all loops underneath. One small block, repeated. That's power.",
+        "beats": [
+          {
+            "scene": "loops-stack",
+            "caption": "You stacked the **same** block five times. Phew!",
+            "say": "Look! You stacked the same block five times. Phew! That is a lot of work for your fingers!"
+          },
+          {
+            "scene": "loops-squash",
+            "caption": "ONE **repeat** block does all five moves!",
+            "say": "Watch the magic! All five blocks squish into one repeat block. One block, five moves!"
+          },
+          {
+            "scene": "loops-life",
+            "caption": "Repeating has a name — it's a **loop**!",
+            "say": "You do this every day! Brush brush brush. Clap clap clap. Repeating has a name. It is called a loop!"
+          }
+        ]
       }
     },
     {

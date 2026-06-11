@@ -10,6 +10,7 @@ import {
   LoopsGraphic,
   DecisionsGraphic,
 } from "@/components/concepts/ConceptGraphic";
+import { ConceptBeatsPlayer } from "@/components/concepts/ConceptBeats";
 
 /** Graphic ids that use the wide/below-the-text layout (vs. the compact
  *  right-floated one). Diagrams that need the full row to read. */
@@ -334,6 +335,21 @@ function TheoryBody({
           </button>
         )}
 
+        {/* K-2 picture-story mode: when the theory carries `beats`, the
+         *  tap-to-advance player IS the slide — no prose, no graphics
+         *  bolted on. The concept-cards row moves BELOW the player so the
+         *  concept's name isn't spoiled before the final-beat reveal. */}
+        {theory.beats && theory.beats.length > 0 ? (
+          <>
+            <ConceptBeatsPlayer beats={theory.beats} />
+            {conceptIds && conceptIds.length > 0 && (
+              <div className="mt-8">
+                <RelatedConcepts ids={conceptIds} onPick={setOpenConceptId} />
+              </div>
+            )}
+          </>
+        ) : (
+        <>
         {conceptIds && conceptIds.length > 0 && (
           <RelatedConcepts ids={conceptIds} onPick={setOpenConceptId} />
         )}
@@ -385,6 +401,8 @@ function TheoryBody({
               ))}
             </ul>
           </div>
+        )}
+        </>
         )}
       </div>
 
