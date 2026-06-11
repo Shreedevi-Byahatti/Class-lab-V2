@@ -21,7 +21,18 @@ import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
  * Register new scenes in SCENES below.
  */
 
-export function ConceptBeatsPlayer({ beats }: { beats: LessonTheoryBeat[] }) {
+export function ConceptBeatsPlayer({
+  beats,
+  fill = false,
+  className = "",
+}: {
+  beats: LessonTheoryBeat[];
+  /** Fill mode: the player stretches to its parent's height — the canvas
+   *  flex-grows (its size frozen by the panel, identical on every beat)
+   *  and caption + dots + Next pin to the bottom band, no scrolling. */
+  fill?: boolean;
+  className?: string;
+}) {
   const [idx, setIdx] = useState(0);
   const beat = beats[idx];
   const isLast = idx === beats.length - 1;
@@ -40,12 +51,12 @@ export function ConceptBeatsPlayer({ beats }: { beats: LessonTheoryBeat[] }) {
   const Scene = SCENES[beat.scene];
 
   return (
-    <div className="select-none">
+    <div className={`select-none ${fill ? "flex flex-col" : ""} ${className}`}>
       {/* Stage — key on idx so the scene unmounts/remounts and its CSS
        *  animations restart from zero every time the beat opens. */}
       <div
         key={idx}
-        className="relative rounded-2xl border overflow-hidden"
+        className={`relative rounded-2xl border overflow-hidden ${fill ? "flex-1 min-h-0" : ""}`}
         style={{
           background: "#F8FAFC",
           borderColor: "#E2E8F0",

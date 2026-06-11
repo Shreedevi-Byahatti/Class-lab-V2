@@ -303,6 +303,49 @@ function TheoryBody({
   // DELIBERATE actions — clicking "Learn the concept" / the 🆕 pill, or
   // completing the step — wired in ProjectWorkspacePage + the sidebars.
 
+  // ── K-2 picture-story mode ───────────────────────────────────────────
+  // Full-height, NO-SCROLL layout: header + chips pinned at the top, the
+  // animated canvas flex-grows to swallow ALL remaining height (so its
+  // size is frozen by the panel, identical on every beat), and the
+  // caption + dots + Next live in a fixed bottom band, always visible.
+  if (theory.beats && theory.beats.length > 0) {
+    return (
+      <div className="flex-1 min-h-0 flex flex-col" style={{ background: "var(--ctp-base)" }}>
+        <div className="h-1 shrink-0" style={{ background: "linear-gradient(90deg, var(--ctp-mauve), var(--snap-pink), var(--snap-yellow))" }} />
+        <div className="flex-1 min-h-0 w-full max-w-[900px] mx-auto px-6 py-4 flex flex-col">
+          <div className="shrink-0 flex items-start justify-between gap-3">
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] font-extrabold mb-1" style={{ color: "var(--snap-pink)" }}>
+                <span>📚</span><span>Quick theory</span>
+              </div>
+              <h2 className="hero-text text-2xl leading-tight">{theory.title}</h2>
+            </div>
+            <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
+          </div>
+          {conceptIds && conceptIds.length > 0 && (
+            <div className="shrink-0 mt-2">
+              <CompactConceptChips ids={conceptIds} onPick={setOpenConceptId} />
+            </div>
+          )}
+          <ConceptBeatsPlayer beats={theory.beats} fill className="flex-1 min-h-0 mt-1" />
+        </div>
+        {openConceptId && (() => {
+          const c = getConcept(openConceptId);
+          if (!c) return null;
+          return (
+            <ConceptDetail
+              concept={c}
+              tier={masteryTier(profile, c.id)}
+              meta={categoryMeta(c.category)}
+              unlock={unlockedConcept(profile, c.id)}
+              onClose={() => setOpenConceptId(null)}
+            />
+          );
+        })()}
+      </div>
+    );
+  }
+
   return (
     <div className="flex-1 min-h-0 overflow-y-auto" style={{ background: "var(--ctp-base)" }}>
       {/* Top stripe to keep the celebratory feel */}
@@ -335,20 +378,6 @@ function TheoryBody({
           </button>
         )}
 
-        {/* K-2 picture-story mode: when the theory carries `beats`, the
-         *  tap-to-advance player IS the slide — no prose, no graphics
-         *  bolted on. Unlocked-concept chips render as a slim row under
-         *  the title so they're visible without scrolling, and nothing
-         *  renders below the player (the Next button must stay in view). */}
-        {theory.beats && theory.beats.length > 0 ? (
-          <>
-            {conceptIds && conceptIds.length > 0 && (
-              <CompactConceptChips ids={conceptIds} onPick={setOpenConceptId} />
-            )}
-            <ConceptBeatsPlayer beats={theory.beats} />
-          </>
-        ) : (
-        <>
         {conceptIds && conceptIds.length > 0 && (
           <RelatedConcepts ids={conceptIds} onPick={setOpenConceptId} />
         )}
@@ -400,8 +429,6 @@ function TheoryBody({
               ))}
             </ul>
           </div>
-        )}
-        </>
         )}
       </div>
 
