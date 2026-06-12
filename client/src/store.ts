@@ -120,6 +120,12 @@ export type ProjectStateLocal = {
    *  until the task's id lands here (for tasks that have a stage at all;
    *  theory-only tasks have no win condition and stay clickable). */
   wonTaskIds: string[];
+  /** Has the kid (or teacher) seen the story onboarding overlay for this
+   *  project in THIS namespace? Per-namespace (sandbox vs each room vs
+   *  each student session) so a teacher who saw the intro in her sandbox
+   *  still gets the onboarding when she enters a new room. Reset by
+   *  resetProject() so the project's refresh CTA replays the story too. */
+  introSeen: boolean;
   /** Per-project App Lab state — the kid's Blockly workspace + their picked
    *  pet sprite. Keyed by projectId. `blocks` is a small JSON tree (KB-scale)
    *  produced by `Blockly.serialization.workspaces.save()` and rehydrated on
@@ -280,6 +286,9 @@ export type StoreState = {
    *  CTA can unlock for that task. Called from the workspace's
    *  handleMazeWin path. Idempotent (de-duped). */
   markTaskWon(projectId: string, taskId: string): void;
+  /** Stamp the story onboarding as seen for this project + namespace so
+   *  it doesn't auto-replay on every workspace mount. */
+  markIntroSeen(projectId: string): void;
   /** Append a chat message to the persistent project history. */
   appendChat(projectId: string, msg: ChatMessage): void;
   /** Clear the chat history for this project (e.g. "Start over" button). */
@@ -318,6 +327,7 @@ const newProject = (projectId: string): ProjectStateLocal => ({
   xpAwardedTaskIds: [],
   checkpointsSeen: [],
   wonTaskIds: [],
+  introSeen: false,
   appLabProjects: {},
   startedAt: Date.now(),
   completedAt: null,
@@ -892,6 +902,15 @@ export const useStore = create<StoreState>()(
           };
         }),
 
+      markIntroSeen: (projectId) =>
+        set((s) => {
+          const p = s.projects[projectId] ?? newProject(projectId);
+          if (p.introSeen) return s;
+          return {
+            projects: { ...s.projects, [projectId]: { ...p, introSeen: true } },
+          };
+        }),
+
       appendChat: (projectId, msg) =>
         set((s) => {
           const p = s.projects[projectId] ?? newProject(projectId);
@@ -1153,6 +1172,10 @@ export const useStore = create<StoreState>()(
               xpAwardedTaskIds: union(local?.xpAwardedTaskIds, serverState.xpAwardedTaskIds),
               checkpointsSeen: union(local?.checkpointsSeen, serverState.checkpointsSeen),
               wonTaskIds: union(local?.wonTaskIds, serverState.wonTaskIds),
+              // Once dismissed, the intro stays dismissed (the kid never wants
+              // to re-watch the splash on every reload). Refresh CTA bypasses
+              // this via resetProject() which reverts to a brand-new slice.
+              introSeen: !!(local?.introSeen || serverState.introSeen),
               // App Lab state stays local-first — the server copy is also
               // valid (it's URLs + small JSON, not heavy), but if both exist
               // prefer the local copy to avoid clobbering an in-flight edit.
@@ -1308,6 +1331,10 @@ export const useStore = create<StoreState>()(
                 // completed list so existing in-progress sessions don't
                 // suddenly find every previously-done step blocked.
                 wonTaskIds: p?.wonTaskIds ?? (p?.completedTaskIds ?? []),
+                // Existing in-progress projects should not pop the intro
+                // again — only fresh project state (after reset / first
+                // time entering a new namespace) plays it.
+                introSeen: p?.introSeen ?? (p?.completedTaskIds?.length ?? 0) > 0,
                 appLabProjects: p?.appLabProjects ?? {},
               } as ProjectStateLocal,
             ]),

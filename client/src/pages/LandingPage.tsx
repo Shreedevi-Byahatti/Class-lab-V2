@@ -193,16 +193,37 @@ function ContinueHero({
               {completed} task{completed === 1 ? "" : "s"} done · {totalElapsedMin} min spent
             </div>
           </div>
-          <button
-            className="px-5 py-2.5 rounded-full font-extrabold text-[13px] press-bounce shrink-0"
-            style={{
-              background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
-              color: "#11111b",
-              boxShadow: "0 8px 24px rgba(255,45,135,0.4)",
-            }}
-          >
-            Pick up →
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            {!isStudentSession() && (
+              <button
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  refreshProject(project.id, project.title);
+                }}
+                className="px-3 py-2.5 rounded-full font-bold text-[12px] transition-colors flex items-center gap-1"
+                style={{
+                  color: "white",
+                  background: "rgba(255,255,255,0.12)",
+                  border: "1px solid rgba(255,255,255,0.2)",
+                }}
+                title="Wipe progress on this project and replay from the story"
+              >
+                <span aria-hidden>↺</span>
+                <span>Refresh</span>
+              </button>
+            )}
+            <button
+              className="px-5 py-2.5 rounded-full font-extrabold text-[13px] press-bounce"
+              style={{
+                background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
+                color: "#11111b",
+                boxShadow: "0 8px 24px rgba(255,45,135,0.4)",
+              }}
+            >
+              Pick up →
+            </button>
+          </div>
         </div>
       </Link>
     </section>
@@ -300,6 +321,23 @@ function ProjectCard({ project, status }: { project: ProjectListEntry; status: "
       <div className="flex items-center gap-2 text-[11px]" style={{ color: "var(--ctp-overlay1)" }}>
         <Tag>Grade {project.ageBand}</Tag>
         <Tag>⏱ {project.estimatedMinutes} min</Tag>
+        {!isStudentSession() && (status === "in-progress" || status === "done") && (
+          <button
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              refreshProject(project.id, project.title);
+            }}
+            className="ml-auto px-2 py-0.5 rounded font-medium transition-colors flex items-center gap-1"
+            style={{ color: "var(--ctp-blue)" }}
+            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "rgba(137,180,250,0.12)"; }}
+            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent"; }}
+            title="Wipe progress on this project and replay from the story"
+          >
+            <span aria-hidden>↺</span>
+            <span>Refresh</span>
+          </button>
+        )}
         <button
           onClick={(e) => {
             e.preventDefault();
@@ -308,7 +346,7 @@ function ProjectCard({ project, status }: { project: ProjectListEntry; status: "
             if (getRoomContext()) leaveRoom(path);
             else navigate(path);
           }}
-          className="ml-auto px-2 py-0.5 rounded font-medium transition-colors"
+          className={`${isStudentSession() || (status !== "in-progress" && status !== "done") ? "ml-auto" : ""} px-2 py-0.5 rounded font-medium transition-colors`}
           style={{ color: "var(--ctp-mauve)" }}
           onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "rgba(203,166,247,0.12)"; }}
           onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent"; }}
@@ -346,6 +384,24 @@ import { getRoomContext, leaveRoom } from "@/lib/roomContext";
  *  (we never explicitly left), clear it and reload — the persist key
  *  flips back to the sandbox namespace so the workspace renders the
  *  teacher's own state, not the room's. */
+/** Refresh CTA on project cards — teacher-only escape hatch. Wipes the
+ *  per-project slice (completed / won / checkpoint / blocks / workshop
+ *  fills / rescued friends / intro-seen) then hard-reloads so the
+ *  workspace boots clean, story onboarding included. Honors the current
+ *  namespace (sandbox vs room) — wipes whatever context the teacher is
+ *  in, not someone else's. */
+function refreshProject(projectId: string, label: string) {
+  if (isStudentSession()) return; // never expose to a play-link student
+  const ok = window.confirm(
+    `Refresh "${label}"?\n\nThis wipes your progress on this project — completed steps, painted rocket, rescued friends, everything — and plays the story onboarding again from the start. Use this when you want a clean re-attempt.`,
+  );
+  if (!ok) return;
+  useStore.getState().resetProject(projectId);
+  // Reload so any in-memory stage caches and the workspace mount cycle
+  // come back fresh. Persist subscription has already flushed.
+  window.setTimeout(() => window.location.reload(), 80);
+}
+
 function projectClickClearsRoom(e: React.MouseEvent, path: string) {
   if (!getRoomContext()) return; // sandbox already — let Link handle it
   e.preventDefault();

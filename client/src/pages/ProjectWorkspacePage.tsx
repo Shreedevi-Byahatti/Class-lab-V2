@@ -441,16 +441,19 @@ export function ProjectWorkspacePage() {
     if (typeof window !== "undefined") localStorage.setItem("classlab-console-h-v2", String(consoleHeight));
   }, [consoleHeight]);
 
-  // First-time intro overlay — shown only if the student hasn't dismissed it
-  // before AND hasn't completed any tasks yet (so returning users skip it).
-  const [introOpen, setIntroOpen] = useState(() =>
-    typeof window !== "undefined" &&
-    !localStorage.getItem(`classlab-intro-seen:${projectId}`)
-  );
-  // If they've already done work, don't show intro
+  // First-time intro overlay — driven by project.introSeen, which is
+  // PER NAMESPACE (sandbox vs each room vs each student). A teacher who
+  // saw the story in sandbox still gets it when she enters a new room.
+  // Reset by resetProject() so the project's Refresh CTA replays it.
+  const markIntroSeen = useStore((s) => s.markIntroSeen);
+  const [introOpen, setIntroOpen] = useState(false);
   useEffect(() => {
-    if (project && project.completedTaskIds.length > 0) setIntroOpen(false);
-  }, [project]);
+    if (!project) return;
+    // Fresh project state with no completed tasks AND no intro-seen flag
+    // → first visit in this namespace → play the story.
+    const fresh = (project.completedTaskIds?.length ?? 0) === 0 && !project.introSeen;
+    setIntroOpen(fresh);
+  }, [project?.introSeen, project?.completedTaskIds?.length, project]);
   // Manual story replay (📖 in SproutSidebar) — bypasses the once-only
   // gate above so the intro can be re-watched at any point of progress.
   const [storyReplay, setStoryReplay] = useState(false);
@@ -879,7 +882,13 @@ export function ProjectWorkspacePage() {
         // Also opened on demand via the 📖 replay button (storyReplay).
         <RoboOnboardingOverlay
           project={lesson}
-          onClose={() => { setIntroOpen(false); setStoryReplay(false); }}
+          onClose={() => {
+            setIntroOpen(false);
+            setStoryReplay(false);
+            // Persist the dismiss to project state so we don't re-pop it
+            // on every workspace mount.
+            markIntroSeen(projectId);
+          }}
           onLetsStart={() => {
             if (lesson.tasks.some((t) => t.cta?.action === "applab") || lesson.stage) {
               setActiveTabId(PSEUDO_TAB.applab);
@@ -890,7 +899,7 @@ export function ProjectWorkspacePage() {
       {introOpen && !isRoboProject(projectId) && (
         <ProjectIntroOverlay
           project={lesson}
-          onClose={() => setIntroOpen(false)}
+          onClose={() => { setIntroOpen(false); markIntroSeen(projectId); }}
           onLetsStart={() => {
             // K-2 path: the splash already carried task 1's video, so clicking
             // "Let's start" credits task 1, advances to the next task and
