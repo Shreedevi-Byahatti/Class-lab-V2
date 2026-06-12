@@ -26,7 +26,7 @@ export default function App() {
 
   // Reflect the selected theme onto <html> so the CSS-variable scopes kick in.
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme ?? "dark");
+    document.documentElement.setAttribute("data-theme", theme ?? "light");
   }, [theme]);
 
   // Density → root-level zoom. CSS `zoom` is non-standard but supported in

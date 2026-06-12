@@ -306,7 +306,7 @@ const newProfile = (): Profile => ({
   onboarded: false,
   concepts: {},
   credits: { balance: STARTER_CREDITS, starter: STARTER_CREDITS },
-  theme: "dark",
+  theme: "light",
 });
 
 const todayStr = () => new Date().toISOString().slice(0, 10);
@@ -1125,7 +1125,7 @@ export const useStore = create<StoreState>()(
           if (!merged.profile.credits) {
             patch.credits = { balance: STARTER_CREDITS, starter: STARTER_CREDITS };
           }
-          if (!merged.profile.theme) patch.theme = "dark";
+          if (!merged.profile.theme) patch.theme = "light";
           if (Object.keys(patch).length > 0) {
             merged.profile = { ...merged.profile, ...patch };
           }
