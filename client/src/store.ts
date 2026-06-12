@@ -1164,8 +1164,10 @@ export const useStore = create<StoreState>()(
         studentName: s.studentName,
         profile: s.profile,
         projects: s.projects,
-        rightSidebarOpen: s.rightSidebarOpen,
-        leftSidebarOpen: s.leftSidebarOpen,
+        // Sidebar open/closed is intentionally NOT persisted: every fresh
+        // page load starts from the collapsed defaults so a kid (or
+        // teacher) always sees the lab clean. They can toggle within the
+        // session; reload returns to defaults.
         costCents: s.costCents,
       }),
       // Shallow-merge persisted state with current state, then backfill

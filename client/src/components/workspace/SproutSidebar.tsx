@@ -385,21 +385,6 @@ export function SproutSidebar({
                   text={`${currentTask.title}. ${currentTask.instructions}`}
                 />
               )}
-              {onReplayStory && (
-                <button
-                  type="button"
-                  onClick={onReplayStory}
-                  className="w-8 h-8 rounded-full flex items-center justify-center press-bounce shrink-0"
-                  style={{
-                    background: "rgba(249,226,175,0.16)",
-                    border: "1px solid rgba(249,226,175,0.35)",
-                  }}
-                  title="Watch the story again"
-                  aria-label="Watch the story again"
-                >
-                  <span className="text-[14px]" aria-hidden>📖</span>
-                </button>
-              )}
             </div>
           </div>
           <h3

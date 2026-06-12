@@ -43,8 +43,14 @@ export function ConceptBeatsPlayer({
   onFinish?: () => void;
 }) {
   const [idx, setIdx] = useState(0);
-  const beat = beats[idx];
-  const isLast = idx === beats.length - 1;
+  // Reset to the first beat when the source array changes — otherwise
+  // navigating from a step with N beats to a step with fewer beats can
+  // leave idx out of range and the player renders nothing.
+  useEffect(() => { setIdx(0); }, [beats]);
+
+  const safeIdx = Math.min(idx, beats.length - 1);
+  const beat = beats[safeIdx];
+  const isLast = safeIdx === beats.length - 1;
 
   // Narrate on every beat change. Cancel any prior speech first so a fast
   // tapper never hears two narrations stacked.
@@ -54,7 +60,7 @@ export function ConceptBeatsPlayer({
     voice.cancel();
     voice.speak(text).catch(() => {});
     return () => voice.cancel();
-  }, [idx, beat]);
+  }, [safeIdx, beat]);
 
   if (!beat) return null;
   const Scene = SCENES[beat.scene];
@@ -64,7 +70,7 @@ export function ConceptBeatsPlayer({
       {/* Stage — key on idx so the scene unmounts/remounts and its CSS
        *  animations restart from zero every time the beat opens. */}
       <div
-        key={idx}
+        key={safeIdx}
         className={`relative rounded-2xl border overflow-hidden ${fill ? "flex-1 min-h-0" : ""}`}
         style={{
           background: "#F8FAFC",
@@ -130,11 +136,11 @@ export function ConceptBeatsPlayer({
               onClick={() => setIdx(i)}
               className="rounded-full transition-all press-bounce"
               style={{
-                width: i === idx ? 22 : 9,
+                width: i === safeIdx ? 22 : 9,
                 height: 9,
-                background: i === idx
+                background: i === safeIdx
                   ? "linear-gradient(90deg, var(--snap-pink), var(--snap-yellow))"
-                  : i < idx ? "var(--ctp-overlay1)" : "var(--ctp-surface1)",
+                  : i < safeIdx ? "var(--ctp-overlay1)" : "var(--ctp-surface1)",
               }}
             />
           ))}
