@@ -277,7 +277,15 @@ router.post("/ai/image", requireStudent, async (req, res) => {
       costCents: result.costCents,
     });
   } catch (e: any) {
-    res.status(400).json({ error: e?.message ?? "failed" });
+    const raw = String(e?.message ?? "failed");
+    let msg = raw;
+    if (/^(Forbidden|forbidden)$/i.test(raw)) {
+      msg = "FAL rejected the API key. Ask your teacher to check FAL_KEY in the server config.";
+    } else if (/^(Unauthorized|unauthorized)$/i.test(raw)) {
+      msg = "FAL says the key is invalid. Ask your teacher.";
+    }
+    console.error("[/api/play/ai/image] error:", raw);
+    res.status(400).json({ error: msg });
   }
 });
 

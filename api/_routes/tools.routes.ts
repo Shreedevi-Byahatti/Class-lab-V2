@@ -73,7 +73,19 @@ router.post("/image", requireAuth, async (req, res) => {
 
     res.json({ asset: row, costCents: result.costCents });
   } catch (e: any) {
-    res.status(400).json({ error: e?.message ?? "failed" });
+    // Bare 'Forbidden' / 'Unauthorized' from FAL is opaque to a kid +
+    // parent — annotate so the diagnostic banner is self-explanatory.
+    const raw = String(e?.message ?? "failed");
+    let msg = raw;
+    if (/^(Forbidden|forbidden)$/i.test(raw)) {
+      msg = "FAL rejected the API key (Forbidden). Check the FAL_KEY env var in Vercel matches your fal.ai dashboard key, and that your FAL account isn't out of credits.";
+    } else if (/^(Unauthorized|unauthorized)$/i.test(raw)) {
+      msg = "FAL says the API key is invalid (Unauthorized). Rotate FAL_KEY in Vercel.";
+    } else if (/no.*api.*key.*for.*fal/i.test(raw)) {
+      msg = "FAL_KEY is not set in the Vercel environment for Production. Add it under Settings → Environment Variables and redeploy.";
+    }
+    console.error("[/api/tools/image] error:", raw);
+    res.status(400).json({ error: msg });
   }
 });
 
