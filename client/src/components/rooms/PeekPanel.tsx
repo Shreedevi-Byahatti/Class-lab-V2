@@ -2,6 +2,11 @@
 // side of the workspace; closing it returns the teacher to her own work.
 // Loads initial state via REST, then live-mirrors every change via the
 // Realtime subscription on student_progress.
+//
+// Every step is a clickable row: the active step shows the LIVE mirror
+// (updates as the kid drags blocks); completed steps show the frozen
+// snapshot from when the student was on them (blocks_by_task), so the
+// teacher can review how any step was solved — or where it went wrong.
 import { useEffect, useState } from "react";
 import { apiGetRoomStudent } from "@/lib/api";
 import { subscribeStudentProgress } from "@/lib/realtime/roomPresence";
@@ -15,6 +20,7 @@ type PeekData = {
     completed_task_ids: string[];
     total_elapsed_ms: number;
     blocks_json: unknown | null;
+    blocks_by_task?: Record<string, unknown> | null;
     updated_at: string;
   } | null;
 };
@@ -32,6 +38,8 @@ export function PeekPanel({
   const [error, setError] = useState<string | null>(null);
   const [taskTitles, setTaskTitles] = useState<Record<string, string>>({});
   const [taskOrder, setTaskOrder] = useState<string[]>([]);
+  // null = follow the student's live step; a taskId = teacher pinned a step.
+  const [pinnedTaskId, setPinnedTaskId] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -63,6 +71,18 @@ export function PeekPanel({
     }).catch(() => {});
   }, [data?.progress?.project_id]);
 
+  const progress = data?.progress ?? null;
+  const liveTaskId = progress?.current_task_id ?? null;
+  const selectedTaskId = pinnedTaskId ?? liveTaskId;
+  const isLiveView = selectedTaskId === liveTaskId;
+  const done = new Set(progress?.completed_task_ids ?? []);
+
+  // Live view mirrors blocks_json (always freshest); pinned steps read
+  // the per-step snapshot map.
+  const mirrorBlocks = isLiveView
+    ? progress?.blocks_json ?? null
+    : (progress?.blocks_by_task as Record<string, unknown> | null)?.[selectedTaskId ?? ""] ?? null;
+
   return (
     <div
       className="fixed inset-y-0 right-0 z-40 flex flex-col"
@@ -78,6 +98,10 @@ export function PeekPanel({
         @keyframes peek-slide-in {
           from { transform: translateX(100%); opacity: 0.4; }
           to   { transform: translateX(0);    opacity: 1; }
+        }
+        @keyframes peek-live-pulse {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.45; }
         }
       `}</style>
       <div className="flex items-center justify-between p-4"
@@ -98,9 +122,9 @@ export function PeekPanel({
                 )}
               </div>
               <div className="text-[11px] mt-0.5" style={{ color: "var(--ctp-subtext0)" }}>
-                {labelForTask(taskTitles, taskOrder, data.progress?.current_task_id ?? null)}
-                {data.progress && (
-                  <> · {data.progress.completed_task_ids.length}/{taskOrder.length || 12} done</>
+                {labelForTask(taskTitles, taskOrder, liveTaskId)}
+                {progress && (
+                  <> · {progress.completed_task_ids.length}/{taskOrder.length || 12} done</>
                 )}
               </div>
             </>
@@ -118,87 +142,109 @@ export function PeekPanel({
         </button>
       </div>
 
-      <div className="flex-1 min-h-0 p-4 overflow-y-auto">
-        {error ? (
-          <div className="text-[13px]" style={{ color: "var(--ctp-red)" }}>{error}</div>
-        ) : (
-          <>
-            {taskOrder.length > 0 && (
-              <StepChecklist
-                order={taskOrder}
-                titles={taskTitles}
-                completed={data?.progress?.completed_task_ids ?? []}
-                currentId={data?.progress?.current_task_id ?? null}
-              />
-            )}
-            <ReadOnlyBlocklyMirror
-              blocksJson={data?.progress?.blocks_json ?? null}
-              height={520}
-            />
-          </>
-        )}
-      </div>
-    </div>
-  );
-}
+      {error ? (
+        <div className="p-4 text-[13px]" style={{ color: "var(--ctp-red)" }}>{error}</div>
+      ) : (
+        <div className="flex-1 min-h-0 flex">
+          {/* Step rail — every step, vertical, clickable. */}
+          <div
+            className="w-[190px] shrink-0 overflow-y-auto py-2"
+            style={{ borderRight: "1px solid var(--ctp-surface0)", background: "var(--ctp-mantle)" }}
+          >
+            {taskOrder.map((id, i) => {
+              const isDone = done.has(id);
+              const isLive = id === liveTaskId;
+              const isSelected = id === selectedTaskId;
+              const hasSnapshot = isLive
+                ? progress?.blocks_json != null
+                : (progress?.blocks_by_task as Record<string, unknown> | null)?.[id] != null;
+              return (
+                <button
+                  key={id}
+                  onClick={() => setPinnedTaskId(isLive ? null : id)}
+                  className="w-full flex items-center gap-2 px-3 py-[7px] text-left transition-colors"
+                  style={{
+                    background: isSelected ? "rgba(203,166,247,0.12)" : "transparent",
+                    borderLeft: isSelected ? "3px solid var(--ctp-mauve)" : "3px solid transparent",
+                    opacity: isDone || isLive ? 1 : 0.5,
+                    cursor: hasSnapshot || isLive ? "pointer" : "default",
+                  }}
+                  title={taskTitles[id] ?? id}
+                >
+                  <span
+                    className="w-[18px] h-[18px] rounded-full flex items-center justify-center shrink-0 text-[10px] font-bold"
+                    style={
+                      isDone
+                        ? { background: "rgba(166,227,161,0.18)", color: "var(--ctp-green)" }
+                        : isLive
+                          ? { background: "rgba(203,166,247,0.2)", color: "var(--ctp-mauve)" }
+                          : { background: "var(--ctp-surface0)", color: "var(--ctp-overlay0)" }
+                    }
+                  >
+                    {isDone ? "✓" : i + 1}
+                  </span>
+                  <span
+                    className="text-[11px] truncate flex-1"
+                    style={{
+                      color: isLive ? "var(--ctp-mauve)" : isDone ? "var(--ctp-text)" : "var(--ctp-subtext0)",
+                      fontWeight: isLive || isSelected ? 700 : isDone ? 600 : 400,
+                    }}
+                  >
+                    {taskTitles[id] ?? id}
+                  </span>
+                  {isLive && (
+                    <span
+                      className="w-2 h-2 rounded-full shrink-0"
+                      style={{
+                        background: "var(--ctp-green)",
+                        animation: "peek-live-pulse 1.6s ease-in-out infinite",
+                      }}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
 
-/** Per-step status list. Completion is per-task, not sequential — a kid
- *  can have 1, 2 and 7 done — so the count alone ("3/12") is ambiguous.
- *  This shows exactly which steps are done (✓), where the student is
- *  right now (→), and what's untouched. */
-function StepChecklist({
-  order,
-  titles,
-  completed,
-  currentId,
-}: {
-  order: string[];
-  titles: Record<string, string>;
-  completed: string[];
-  currentId: string | null;
-}) {
-  const done = new Set(completed);
-  return (
-    <div
-      className="mb-3 rounded-lg px-3 py-2"
-      style={{ background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
-    >
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
-        {order.map((id, i) => {
-          const isDone = done.has(id);
-          const isCurrent = id === currentId;
-          return (
-            <div
-              key={id}
-              className="flex items-center gap-2 py-[3px] min-w-0"
-              style={{ opacity: isDone || isCurrent ? 1 : 0.55 }}
-            >
+          {/* Mirror — live for the active step, frozen snapshot otherwise. */}
+          <div className="flex-1 min-w-0 flex flex-col p-3 overflow-y-auto">
+            <div className="flex items-center gap-2 mb-2 shrink-0">
               <span
-                className="w-[18px] h-[18px] rounded-full flex items-center justify-center shrink-0 text-[10px] font-bold"
+                className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"
                 style={
-                  isDone
-                    ? { background: "rgba(166,227,161,0.18)", color: "var(--ctp-green)" }
-                    : isCurrent
-                      ? { background: "rgba(203,166,247,0.2)", color: "var(--ctp-mauve)" }
-                      : { background: "var(--ctp-surface0)", color: "var(--ctp-overlay0)" }
+                  isLiveView
+                    ? { background: "rgba(166,227,161,0.15)", color: "var(--ctp-green)" }
+                    : { background: "var(--ctp-surface0)", color: "var(--ctp-subtext0)" }
                 }
               >
-                {isDone ? "✓" : isCurrent ? "→" : i + 1}
+                {isLiveView ? "● Live" : "Snapshot"}
               </span>
-              <span
-                className="text-[11px] truncate"
-                style={{
-                  color: isCurrent ? "var(--ctp-mauve)" : isDone ? "var(--ctp-text)" : "var(--ctp-subtext0)",
-                  fontWeight: isCurrent ? 700 : isDone ? 600 : 400,
-                }}
-                title={titles[id] ?? id}
-              >
-                {titles[id] ?? id}
+              <span className="text-[12px] font-bold truncate" style={{ color: "var(--ctp-text)" }}>
+                {selectedTaskId ? taskTitles[selectedTaskId] ?? selectedTaskId : "—"}
               </span>
+              {!isLiveView && (
+                <button
+                  className="ml-auto text-[11px] font-bold shrink-0"
+                  style={{ color: "var(--ctp-mauve)" }}
+                  onClick={() => setPinnedTaskId(null)}
+                >
+                  Back to live →
+                </button>
+              )}
             </div>
-          );
-        })}
-      </div>
+            <ReadOnlyBlocklyMirror
+              blocksJson={mirrorBlocks}
+              height={520}
+            />
+            {!isLiveView && mirrorBlocks == null && (
+              <div className="text-[11px] mt-2" style={{ color: "var(--ctp-overlay0)" }}>
+                No snapshot for this step — the student hasn't worked on it yet
+                (snapshots are kept from this point forward).
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

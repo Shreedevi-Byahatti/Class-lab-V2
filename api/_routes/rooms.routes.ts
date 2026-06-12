@@ -232,7 +232,7 @@ router.get("/:id/students/:studentId", async (req, res) => {
 
   const { data: progress } = await supabaseAdmin
     .from("student_progress")
-    .select("project_id, current_task_id, completed_task_ids, total_elapsed_ms, blocks_json, updated_at")
+    .select("project_id, current_task_id, completed_task_ids, total_elapsed_ms, blocks_json, blocks_by_task, updated_at")
     .eq("student_id", student.id)
     .maybeSingle();
   res.json({ student, progress: progress ?? null });

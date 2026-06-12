@@ -111,15 +111,43 @@ router.put("/progress", requireStudent, async (req, res) => {
     totalElapsedMs?: number;
     rescuedFriends?: string[];
     appLab?: { blocks?: unknown };
+    appLabProjects?: Record<string, { blocks?: unknown; rescuedFriends?: string[] }>;
   };
+  // The real client keeps App Lab state per-project at
+  // state.appLabProjects[projectId]; the flat state.appLab shape is kept
+  // as a fallback for the stress harness.
+  const appLab = s.appLabProjects?.[projectId] ?? s.appLab ?? {};
+  const blocks = (appLab as { blocks?: unknown }).blocks ?? null;
+  const rescued = (appLab as { rescuedFriends?: string[] }).rescuedFriends
+    ?? s.rescuedFriends ?? [];
+  const currentTaskId = s.currentTaskId ?? null;
+
+  // Per-step snapshots: remember the latest blocks seen while each task
+  // was current, so the teacher can review any completed step later.
+  // Only written when there's something to stamp — omitting the column
+  // on upsert leaves the existing map untouched.
+  let blocksByTask: Record<string, unknown> | undefined;
+  if (currentTaskId && blocks != null) {
+    const { data: existing } = await supabaseAdmin
+      .from("student_progress")
+      .select("blocks_by_task")
+      .eq("student_id", req.student!.id)
+      .maybeSingle();
+    blocksByTask = {
+      ...((existing?.blocks_by_task as Record<string, unknown>) ?? {}),
+      [currentTaskId]: blocks,
+    };
+  }
+
   const { error } = await supabaseAdmin.from("student_progress").upsert({
     student_id: req.student!.id,
     project_id: projectId,
-    current_task_id: s.currentTaskId ?? null,
+    current_task_id: currentTaskId,
     completed_task_ids: Array.isArray(s.completedTaskIds) ? s.completedTaskIds : [],
     total_elapsed_ms: typeof s.totalElapsedMs === "number" ? Math.round(s.totalElapsedMs) : 0,
-    blocks_json: s.appLab?.blocks ?? null,
-    rescued_friends: Array.isArray(s.rescuedFriends) ? s.rescuedFriends : [],
+    blocks_json: blocks,
+    ...(blocksByTask !== undefined ? { blocks_by_task: blocksByTask } : {}),
+    rescued_friends: Array.isArray(rescued) ? rescued : [],
     extra: state,
   });
   if (error) {

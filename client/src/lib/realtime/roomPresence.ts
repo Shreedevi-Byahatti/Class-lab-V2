@@ -103,6 +103,7 @@ export function subscribeStudentProgress(
     completed_task_ids: string[];
     total_elapsed_ms: number;
     blocks_json: unknown | null;
+    blocks_by_task?: Record<string, unknown> | null;
     updated_at: string;
   }) => void,
 ): () => void {
