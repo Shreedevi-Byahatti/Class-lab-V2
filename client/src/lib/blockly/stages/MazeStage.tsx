@@ -135,6 +135,15 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
     // Set true when the rocket lands on a moving asteroid: the run failed,
     // show the "try again" overlay and getResult() returns lose.
     const [crashed, setCrashed] = useState(false);
+    // Auto-dismiss the Crashed! overlay after 2s. On a timing-only step
+    // (launch dodge) the blocks themselves are usually correct — the kid
+    // just needs to re-hit Play with the same code. Holding the modal
+    // until they manually tap Reset slows the loop unnecessarily.
+    useEffect(() => {
+      if (!crashed) return;
+      const t = setTimeout(() => setCrashed(false), 2000);
+      return () => clearTimeout(t);
+    }, [crashed]);
     // Track latest position in a ref so the worker callback (which never
     // re-binds after the first run) reads fresh state without re-renders.
     const posRef = useRef(startPos);
@@ -576,7 +585,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
               >
                 <div className="text-[28px] leading-none mb-1" aria-hidden>💥</div>
                 <div className="text-[15px] font-extrabold">Crashed!</div>
-                <div className="text-[12px] font-bold opacity-90">Tap Reset and time it again</div>
+                <div className="text-[12px] font-bold opacity-90">Try again</div>
               </div>
             </div>
           )}

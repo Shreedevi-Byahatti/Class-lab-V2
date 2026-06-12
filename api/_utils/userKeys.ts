@@ -40,18 +40,27 @@ export async function removeUserKey(userId: string, column: KeyColumn): Promise<
   if (error) throw new Error(`removeUserKey(${column}): ${error.message}`);
 }
 
-/** Return the user's key for the given service, or the server-level env-var fallback. */
+/** Return the server-level env-var for the given service.
+ *
+ *  History: this used to ALSO try a per-user override from a user_profiles
+ *  table (BrightChamps' BYO-API-keys feature). The standalone product
+ *  removed that table + the Settings UI for it, but the lookup itself
+ *  stayed and was throwing "Could not find table public.user_profiles"
+ *  on every teacher AI call — caught silently downstream, surfacing as
+ *  "AI failed → fallback emoji" with no visible error.
+ *
+ *  Now: env var only. userId is kept in the signature so call sites
+ *  don't need to change; it's just unused. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export async function getEffectiveKey(
-  userId: string,
+  _userId: string,
   column: KeyColumn,
   envName: string,
 ): Promise<string> {
-  const userKey = await getUserKey(userId, column);
-  if (userKey) return userKey;
   const envKey = process.env[envName];
   if (envKey) return envKey;
   throw new Error(
-    `No API key available for ${column}. Add your key in Settings (top-nav ⚙) or set ${envName} in the server env.`,
+    `No API key available for ${column}. Set ${envName} in the server env.`,
   );
 }
 

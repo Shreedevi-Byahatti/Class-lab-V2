@@ -98,6 +98,9 @@ export const WorkshopStage = forwardRef<
   >({});
   // Brief celebratory state — fires when the last required slot fills.
   const [revealing, setRevealing] = useState(false);
+  // Visible error toast — surfaces AI failures so a fallback emoji
+  // doesn't get mistaken for the kid's actual AI output.
+  const [errorToast, setErrorToast] = useState<string | null>(null);
   const fillsRef = useRef(fills);
   useEffect(() => {
     fillsRef.current = fills;
@@ -135,7 +138,7 @@ export const WorkshopStage = forwardRef<
     // routes through here. Worker has already tried AI; `imageUrl` may be
     // empty if the call failed. Fall back to the slot's default emoji so
     // the kid ALWAYS sees something land — silent failures are the worst.
-    paintPart: async (slot: string, imageUrl: string, prompt: string) => {
+    paintPart: async (slot: string, imageUrl: string, prompt: string, error?: string) => {
       if (!isKnownSlot(slot)) return;
       setFills((prev) => ({
         ...prev,
@@ -148,6 +151,10 @@ export const WorkshopStage = forwardRef<
         delete next[slot];
         return next;
       });
+      if (error) {
+        setErrorToast(error);
+        setTimeout(() => setErrorToast(null), 4500);
+      }
       playPaintSfx();
       // Short beat so back-to-back paints don't visually overlap and the
       // kid sees each part land in sequence.
@@ -386,6 +393,23 @@ export const WorkshopStage = forwardRef<
           </>
         )}
 
+        {/* AI failure toast — visible so a fallback emoji doesn't get
+            mistaken for the kid's real AI output. Auto-dismisses. */}
+        {errorToast && (
+          <div
+            className="absolute z-40 left-1/2 -translate-x-1/2 bottom-3 px-3.5 py-2 rounded-full text-[12px] font-bold flex items-center gap-2 max-w-[90%]"
+            style={{
+              background: "rgba(243,139,168,0.95)",
+              color: "#11111b",
+              boxShadow: "0 10px 24px rgba(243,139,168,0.55)",
+              animation: "ws-toast-pop 320ms cubic-bezier(0.22,1,0.36,1)",
+            }}
+          >
+            <span aria-hidden>⚠️</span>
+            <span className="truncate">{errorToast}</span>
+          </div>
+        )}
+
         {/* Goal hint */}
         {config.goalHint && (
           <div
@@ -428,6 +452,10 @@ export const WorkshopStage = forwardRef<
             32%  { opacity: 1; transform: translate(-50%, 0) scale(1); }
             80%  { opacity: 1; transform: translate(-50%, 0) scale(1); }
             100% { opacity: 0; transform: translate(-50%, -10px) scale(0.95); }
+          }
+          @keyframes ws-toast-pop {
+            0%   { opacity: 0; transform: translate(-50%, 18px) scale(0.85); }
+            100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
           }
         `}</style>
       </div>

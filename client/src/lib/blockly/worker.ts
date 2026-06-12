@@ -51,8 +51,10 @@ export type StageHandlers = {
   /** WorkshopStage primitive. Attach a part to a named rocket slot. The
    *  worker has already attempted AI image gen; `imageUrl` is the result
    *  (empty if AI failed or wasn't tried — the stage falls back to a
-   *  slot-default emoji so the kid always sees their part land). */
-  paintPart?(slot: string, imageUrl: string, prompt: string): Promise<void>;
+   *  slot-default emoji so the kid always sees their part land).
+   *  `error` is set when AI failed so the stage can show a notice
+   *  instead of pretending the emoji is the kid's AI output. */
+  paintPart?(slot: string, imageUrl: string, prompt: string, error?: string): Promise<void>;
   /** Optional sibling of paintPart. Worker calls this BEFORE the AI request
    *  fires so the stage can show a "Painting…" spinner in that slot. The
    *  worker then calls paintPart() once the URL is ready (or after the
@@ -237,22 +239,43 @@ export class AppLabRun {
             const hasCredit = spendCredits("image-basic", `🎨 paint ${slot}`);
 
             let url = "";
+            let errorMsg = "";
             if (hasCredit) {
               try {
+                // Template that wraps the kid's prompt: gives AI strong
+                // guidance on style + composition (centered, transparent,
+                // sticker shape) so the result reliably lands on the
+                // rocket. The kid's words drop into the {{prompt}} slot.
+                const SYSTEM = (slotKind: string, kidPrompt: string) =>
+                  `A cute cartoon sticker of: ${kidPrompt}. Shape the sticker like a rocket ${slotKind}. ` +
+                  `Centered subject, transparent background, kid-friendly, bright saturated colors, ` +
+                  `thick playful outline, no text, no watermark.`;
                 const r = await apiGenerateImage({
-                  prompt: `${prompt}. Bright, simple cartoon style, transparent background, kid-friendly. Cute sticker for a rocket ship.`,
+                  prompt: SYSTEM(slot, prompt),
                   projectId: "applab-runtime",
                   filename: `rocket-${slot}-${Date.now()}.png`,
                   aspectRatio: "1:1",
                 });
                 url = r.asset.public_url;
-              } catch (e) {
+              } catch (e: any) {
                 console.warn(`[worker] paint ${slot} failed:`, e);
+                errorMsg = String(e?.message ?? "AI couldn't paint that — try again");
                 refundCredits("image-basic", `🎨 paint ${slot} (failed)`);
               }
+            } else {
+              errorMsg = "Out of credits — refresh in the 💎 menu";
             }
             if (typeof stage.paintPart === "function") {
-              await stage.paintPart(slot, url, prompt);
+              // Pass error to the stage so it can surface a small notice
+              // instead of pretending the emoji fallback was the AI's
+              // output. Cast through unknown — the older 2-arg signature
+              // still satisfies stages that haven't updated yet.
+              await (stage.paintPart as unknown as (
+                slot: string,
+                imageUrl: string,
+                prompt: string,
+                error?: string,
+              ) => Promise<void>)(slot, url, prompt, errorMsg || undefined);
             }
             return reply();
           }
