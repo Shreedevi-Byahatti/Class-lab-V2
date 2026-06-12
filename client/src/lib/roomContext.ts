@@ -28,7 +28,36 @@ export function isInRoom(): boolean {
   return !!getRoomContext();
 }
 
-// Dev escape hatch — paste `classlabExitRoom()` in the console to leave.
+// Dev escape hatches — paste these in the console:
+//   classlabExitRoom()              leave the current room → home
+//   classlabResetProject("id")      wipe progress for one project (current
+//                                   namespace = whichever the teacher is in:
+//                                   sandbox / room / student session)
+//   classlabResetProject()          same, but prompts for the projectId
 if (typeof window !== "undefined") {
-  (window as unknown as { classlabExitRoom?: () => void }).classlabExitRoom = () => leaveRoom("/");
+  type Win = Window & {
+    classlabExitRoom?: () => void;
+    classlabResetProject?: (projectId?: string) => string;
+  };
+  const w = window as Win;
+
+  w.classlabExitRoom = () => leaveRoom("/");
+
+  // Reset the per-project slice in zustand. Clears completedTaskIds,
+  // wonTaskIds, checkpointsSeen, currentTaskId, the App Lab blocks/pet,
+  // workshop fills, rescued friends — everything keyed under that
+  // projectId. Whatever namespace the teacher is in (sandbox vs a room
+  // vs a student session) is the one that gets wiped, because the
+  // store persist key is computed at module load from the current
+  // context. Reloads after so the workspace shows a clean slate.
+  w.classlabResetProject = (projectId) => {
+    const id = projectId ?? window.prompt("Project id to reset?", "robo-big-day-out-v2");
+    if (!id) return "cancelled";
+    // Dynamic import so this doesn't pull store into every bundle.
+    void import("@/store").then(({ useStore }) => {
+      useStore.getState().resetProject(id);
+      window.setTimeout(() => window.location.reload(), 100);
+    });
+    return `resetting "${id}" in this namespace…`;
+  };
 }
