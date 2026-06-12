@@ -23,7 +23,13 @@ export type WorkshopSlotFill = {
   emoji?: string;
   /** Image URL (e.g. from AI sticker generation). Overrides emoji if set. */
   imageUrl?: string;
+  /** The kid-typed prompt for this slot, used to caption the reveal. */
+  prompt?: string;
 };
+
+/** Per-slot "AI is painting…" state. When set, the slot renders a spinner
+ *  + the prompt the kid typed so they see the AI 'working on it'. */
+export type WorkshopSlotLoading = { prompt: string };
 
 export type WorkshopConfig = {
   /** Which slots this step expects the kid to fill. Win-condition compares
@@ -87,27 +93,61 @@ export const WorkshopStage = forwardRef<
   const [fills, setFills] = useState<
     Partial<Record<WorkshopSlotId, WorkshopSlotFill>>
   >(initialFills);
+  const [loading, setLoading] = useState<
+    Partial<Record<WorkshopSlotId, WorkshopSlotLoading>>
+  >({});
+  // Brief celebratory state — fires when the last required slot fills.
+  const [revealing, setRevealing] = useState(false);
   const fillsRef = useRef(fills);
   useEffect(() => {
     fillsRef.current = fills;
   }, [fills]);
   useEffect(() => {
     setFills(initialFills);
+    setLoading({});
+    setRevealing(false);
   }, [initialFills]);
 
+  // Detect the moment all required slots get filled in this run — that's
+  // the kid's rocket coming together. Trigger a short reveal animation so
+  // step 9 (Paint Robo's Rocket) lands with a "this is YOUR rocket" beat.
+  useEffect(() => {
+    if (required.length === 0) return;
+    const allDone = required.every((s) => {
+      const f = fills[s];
+      return !!(f?.emoji || f?.imageUrl);
+    });
+    if (!allDone) return;
+    setRevealing(true);
+    const t = setTimeout(() => setRevealing(false), 2400);
+    return () => clearTimeout(t);
+  }, [fills, required]);
+
   const handlers: StageHandlers = {
+    // Worker tells us a paint is starting BEFORE the AI request fires, so
+    // the kid sees "Painting <prompt>…" in the slot instead of a blank
+    // canvas while FAL takes 5-10 seconds.
+    paintPartStart: async (slot: string, prompt: string) => {
+      if (!isKnownSlot(slot)) return;
+      setLoading((prev) => ({ ...prev, [slot]: { prompt } }));
+    },
     // Workshop primitive — the kid's `paint nose with "a tiger"` block
     // routes through here. Worker has already tried AI; `imageUrl` may be
     // empty if the call failed. Fall back to the slot's default emoji so
     // the kid ALWAYS sees something land — silent failures are the worst.
-    paintPart: async (slot: string, imageUrl: string) => {
+    paintPart: async (slot: string, imageUrl: string, prompt: string) => {
       if (!isKnownSlot(slot)) return;
       setFills((prev) => ({
         ...prev,
         [slot]: imageUrl
-          ? { imageUrl }
-          : { emoji: SLOT_LAYOUT[slot].fallbackEmoji },
+          ? { imageUrl, prompt }
+          : { emoji: SLOT_LAYOUT[slot].fallbackEmoji, prompt },
       }));
+      setLoading((prev) => {
+        const next = { ...prev };
+        delete next[slot];
+        return next;
+      });
       playPaintSfx();
       // Short beat so back-to-back paints don't visually overlap and the
       // kid sees each part land in sequence.
@@ -135,6 +175,8 @@ export const WorkshopStage = forwardRef<
       handlers,
       reset() {
         setFills(initialFills);
+        setLoading({});
+        setRevealing(false);
       },
       getResult() {
         // Win when every required slot has a fill — emoji OR image URL.
@@ -221,6 +263,7 @@ export const WorkshopStage = forwardRef<
             const slot = SLOT_LAYOUT[slotId];
             const fill = fills[slotId];
             const isFilled = !!(fill?.emoji || fill?.imageUrl);
+            const isLoading = !!loading[slotId];
             return (
               <div
                 key={slotId}
@@ -254,6 +297,22 @@ export const WorkshopStage = forwardRef<
                       {fill?.emoji}
                     </span>
                   )
+                ) : isLoading ? (
+                  <div
+                    className="w-full h-full rounded-full flex flex-col items-center justify-center text-center px-1 gap-1"
+                    style={{
+                      border: `2.5px solid ${scene.accent}`,
+                      background: "rgba(34,211,238,0.15)",
+                      color: "white",
+                      animation: "ws-paint-spin 1.6s linear infinite",
+                    }}
+                    aria-label={`Painting ${slot.label}`}
+                  >
+                    <span className="text-[18px]" aria-hidden>🎨</span>
+                    <span className="text-[8px] font-extrabold uppercase tracking-wider opacity-90">
+                      Painting…
+                    </span>
+                  </div>
                 ) : (
                   <div
                     className="w-full h-full rounded-full flex items-center justify-center text-[10px] font-extrabold uppercase tracking-widest text-center px-1"
@@ -271,6 +330,61 @@ export const WorkshopStage = forwardRef<
               </div>
             );
           })}
+
+        {/* Reveal overlay — fires once when the last required slot fills.
+            Dim the surrounding workshop chrome, sparkle the rocket, and
+            flash a 'YOUR ROCKET!' banner so the moment LANDS. The wins
+            for the kid are: I typed words → AI drew them → here's MY
+            rocket. */}
+        {revealing && (
+          <>
+            <div
+              className="absolute inset-0 pointer-events-none z-20"
+              style={{
+                background:
+                  "radial-gradient(circle at 50% 55%, rgba(255,252,0,0.0) 0%, rgba(255,252,0,0.0) 22%, rgba(0,0,0,0.55) 60%)",
+                animation: "ws-reveal-dim 2.4s ease-out forwards",
+              }}
+              aria-hidden
+            />
+            {Array.from({ length: 14 }).map((_, i) => {
+              const angle = (i / 14) * Math.PI * 2;
+              const r = 38 + (i % 3) * 6;
+              const x = 50 + Math.cos(angle) * r;
+              const y = 55 + Math.sin(angle) * r;
+              const glyph = ["✨", "⭐", "💫", "🌟"][i % 4];
+              return (
+                <span
+                  key={i}
+                  className="absolute z-20 pointer-events-none"
+                  style={{
+                    left: `${x}%`,
+                    top: `${y}%`,
+                    fontSize: "min(4vh, 22px)",
+                    animation: `ws-reveal-spark 1.8s ease-out ${(i % 5) * 0.08}s forwards`,
+                    opacity: 0,
+                  }}
+                  aria-hidden
+                >
+                  {glyph}
+                </span>
+              );
+            })}
+            <div
+              className="absolute z-30 left-1/2 -translate-x-1/2 px-5 py-2 rounded-full text-[15px] font-extrabold uppercase tracking-wider whitespace-nowrap pointer-events-none"
+              style={{
+                top: "8%",
+                background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
+                color: "#11111b",
+                boxShadow: "0 12px 32px rgba(255,45,135,0.55)",
+                animation: "ws-reveal-banner 2.4s cubic-bezier(0.22,1,0.36,1) forwards",
+                opacity: 0,
+              }}
+            >
+              🎉 Your rocket!
+            </div>
+          </>
+        )}
 
         {/* Goal hint */}
         {config.goalHint && (
@@ -290,6 +404,30 @@ export const WorkshopStage = forwardRef<
           @keyframes ws-slot-pulse {
             0%, 100% { opacity: 0.65; transform: scale(0.96); }
             50%      { opacity: 1;    transform: scale(1.04); }
+          }
+          @keyframes ws-paint-spin {
+            0%   { transform: rotate(0deg);   box-shadow: 0 0 0 0 rgba(34,211,238,0.6); }
+            50%  {                            box-shadow: 0 0 0 8px rgba(34,211,238,0); }
+            100% { transform: rotate(360deg); box-shadow: 0 0 0 0 rgba(34,211,238,0); }
+          }
+          @keyframes ws-reveal-dim {
+            0%   { opacity: 0; }
+            18%  { opacity: 1; }
+            72%  { opacity: 1; }
+            100% { opacity: 0; }
+          }
+          @keyframes ws-reveal-spark {
+            0%   { opacity: 0; transform: scale(0.4) rotate(0deg); }
+            25%  { opacity: 1; transform: scale(1.2) rotate(90deg); }
+            85%  { opacity: 1; transform: scale(1) rotate(220deg); }
+            100% { opacity: 0; transform: scale(0.6) rotate(320deg); }
+          }
+          @keyframes ws-reveal-banner {
+            0%   { opacity: 0; transform: translate(-50%, -30px) scale(0.6); }
+            18%  { opacity: 1; transform: translate(-50%, 0) scale(1.08); }
+            32%  { opacity: 1; transform: translate(-50%, 0) scale(1); }
+            80%  { opacity: 1; transform: translate(-50%, 0) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -10px) scale(0.95); }
           }
         `}</style>
       </div>

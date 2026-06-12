@@ -20,6 +20,7 @@
 
 import { apiAiChat, apiGenerateImage } from "@/lib/api";
 import * as voice from "@/lib/voice";
+import { useStore } from "@/store";
 // Vite resolves "?worker" to a Worker constructor wrapping the module.
 // eslint-disable-next-line import/no-unresolved
 import RuntimeWorker from "./worker-runtime?worker";
@@ -52,6 +53,11 @@ export type StageHandlers = {
    *  (empty if AI failed or wasn't tried — the stage falls back to a
    *  slot-default emoji so the kid always sees their part land). */
   paintPart?(slot: string, imageUrl: string, prompt: string): Promise<void>;
+  /** Optional sibling of paintPart. Worker calls this BEFORE the AI request
+   *  fires so the stage can show a "Painting…" spinner in that slot. The
+   *  worker then calls paintPart() once the URL is ready (or after the
+   *  fallback path picks an emoji). */
+  paintPartStart?(slot: string, prompt: string): Promise<void>;
 };
 
 export type EcosystemHandlers = {
@@ -209,23 +215,41 @@ export class AppLabRun {
           }
           case "paintPart": {
             // Workshop primitive — generate an AI sticker for the kid's
-            // prompt, then attach it to the named rocket slot. We try AI
-            // first; if it fails (network, missing credits, etc.) we still
-            // call the stage with an empty URL so it can drop in the slot's
-            // default emoji. Kids never see a silent failure.
+            // prompt, then attach it to the named rocket slot.
+            //
+            // Flow:
+            //   1. Tell the stage which slot is about to fill so it can
+            //      show a "Painting…" spinner — without this, the kid
+            //      sees nothing for 5-10 seconds while FAL runs.
+            //   2. Check + deduct a credit (1 ≈ $0.04). If the kid is
+            //      out, fall back to the emoji without burning an API call.
+            //   3. Call the AI. On failure, refund the credit AND let the
+            //      stage drop in the slot's default emoji so the kid
+            //      always sees their part land.
             const slot = String(msg.slot ?? "decal");
             const prompt = String(msg.prompt ?? "a colorful sticker");
+
+            if (typeof stage.paintPartStart === "function") {
+              await stage.paintPartStart(slot, prompt);
+            }
+
+            const { spendCredits, refundCredits } = useStore.getState();
+            const hasCredit = spendCredits("image-basic", `🎨 paint ${slot}`);
+
             let url = "";
-            try {
-              const r = await apiGenerateImage({
-                prompt: `${prompt}. Bright, simple cartoon style, transparent background, kid-friendly. Cute sticker for a rocket ship.`,
-                projectId: "applab-runtime",
-                filename: `rocket-${slot}-${Date.now()}.png`,
-                aspectRatio: "1:1",
-              });
-              url = r.asset.public_url;
-            } catch {
-              // Swallow — stage handler covers the fallback path.
+            if (hasCredit) {
+              try {
+                const r = await apiGenerateImage({
+                  prompt: `${prompt}. Bright, simple cartoon style, transparent background, kid-friendly. Cute sticker for a rocket ship.`,
+                  projectId: "applab-runtime",
+                  filename: `rocket-${slot}-${Date.now()}.png`,
+                  aspectRatio: "1:1",
+                });
+                url = r.asset.public_url;
+              } catch (e) {
+                console.warn(`[worker] paint ${slot} failed:`, e);
+                refundCredits("image-basic", `🎨 paint ${slot} (failed)`);
+              }
             }
             if (typeof stage.paintPart === "function") {
               await stage.paintPart(slot, url, prompt);
