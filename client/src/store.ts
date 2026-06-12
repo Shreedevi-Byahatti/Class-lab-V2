@@ -307,6 +307,7 @@ const newProfile = (): Profile => ({
   concepts: {},
   credits: { balance: STARTER_CREDITS, starter: STARTER_CREDITS },
   theme: "light",
+  density: "compact",
 });
 
 const todayStr = () => new Date().toISOString().slice(0, 10);
@@ -323,8 +324,8 @@ export const useStore = create<StoreState>()(
       pendingGenerations: [],
       assets: {},
       projects: {},
-      rightSidebarOpen: true,
-      leftSidebarOpen: true,
+      rightSidebarOpen: false,
+      leftSidebarOpen: false,
       chatbotOpen: false,
       costCents: 0,
       pyodideReady: false,
@@ -1126,6 +1127,7 @@ export const useStore = create<StoreState>()(
             patch.credits = { balance: STARTER_CREDITS, starter: STARTER_CREDITS };
           }
           if (!merged.profile.theme) patch.theme = "light";
+          if (!merged.profile.density) patch.density = "compact";
           if (Object.keys(patch).length > 0) {
             merged.profile = { ...merged.profile, ...patch };
           }

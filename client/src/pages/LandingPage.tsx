@@ -136,6 +136,10 @@ export function LandingPage() {
          *  session has no JWT, so apiListRooms 401s and the section
          *  hides itself). */}
         <MyRoomsSection />
+
+        {/* Admin-only — invite new teachers. Self-hides when whoami
+         *  reports isAdmin=false (regular teachers + students). */}
+        <InviteTeacherCard />
       </div>
     </div>
   );
@@ -328,7 +332,7 @@ function Tag({ children }: { children: React.ReactNode }) {
  * holds a roster, and tracks per-student progress. Students never see
  * this section — they're not authenticated and the API call 401s. */
 
-import { apiListRooms, type RoomRow } from "@/lib/api";
+import { apiInviteTeacher, apiListRooms, apiWhoami, type RoomRow } from "@/lib/api";
 import { NewRoomDialog } from "@/components/rooms/NewRoomDialog";
 import { isStudentSession } from "@/lib/studentSession";
 
@@ -462,5 +466,100 @@ function RoomCard({ room }: { room: RoomRow }) {
         </div>
       )}
     </Link>
+  );
+}
+
+/** Admin-only invite card. Self-gates on whoami (isAdmin). Hidden for
+ *  non-admin teachers and student sessions. */
+function InviteTeacherCard() {
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<
+    { kind: "idle" }
+    | { kind: "sending" }
+    | { kind: "sent"; email: string; emailSent: boolean }
+    | { kind: "error"; msg: string }
+  >({ kind: "idle" });
+
+  useEffect(() => {
+    if (isStudentSession()) return;
+    apiWhoami().then((w) => { if (w.allowed && w.me.isAdmin) setIsAdmin(true); });
+  }, []);
+
+  if (!isAdmin) return null;
+
+  async function invite(e: React.FormEvent) {
+    e.preventDefault();
+    const value = email.trim().toLowerCase();
+    if (!value) return;
+    setStatus({ kind: "sending" });
+    try {
+      const r = await apiInviteTeacher(value);
+      setStatus({ kind: "sent", email: r.email, emailSent: r.emailSent });
+      setEmail("");
+    } catch (err: any) {
+      setStatus({ kind: "error", msg: err?.message ?? "Failed to invite" });
+    }
+  }
+
+  return (
+    <section className="mt-10">
+      <div className="text-[10px] font-bold uppercase tracking-wider mb-2"
+           style={{ color: "var(--ctp-subtext0)" }}>
+        Admin
+      </div>
+      <div
+        className="rounded-2xl p-5"
+        style={{ background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
+      >
+        <div className="flex items-baseline justify-between gap-3 mb-3">
+          <div>
+            <div className="text-[15px] font-extrabold" style={{ color: "var(--ctp-text)" }}>
+              Invite a teacher
+            </div>
+            <div className="text-[12px]" style={{ color: "var(--ctp-subtext0)" }}>
+              They'll get an email with a link to set their password and sign in.
+            </div>
+          </div>
+        </div>
+        <form onSubmit={invite} className="flex gap-2">
+          <input
+            type="email"
+            required
+            placeholder="teacher@school.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="input flex-1"
+            disabled={status.kind === "sending"}
+          />
+          <button
+            type="submit"
+            className="btn-primary shrink-0"
+            disabled={status.kind === "sending" || !email.trim()}
+          >
+            {status.kind === "sending" ? "Sending…" : "Send invite"}
+          </button>
+        </form>
+        {status.kind === "sent" && (
+          <div
+            className="mt-3 text-[12px] rounded-lg px-3 py-2"
+            style={{
+              background: status.emailSent ? "rgba(166,227,161,0.12)" : "rgba(249,226,175,0.12)",
+              color: status.emailSent ? "var(--ctp-green)" : "var(--ctp-yellow)",
+              border: `1px solid ${status.emailSent ? "rgba(166,227,161,0.3)" : "rgba(249,226,175,0.3)"}`,
+            }}
+          >
+            {status.emailSent
+              ? `✓ Invite emailed to ${status.email}. They'll see it shortly.`
+              : `Recorded ${status.email}, but the email didn't go out. Check Supabase → Authentication → Email Templates / SMTP.`}
+          </div>
+        )}
+        {status.kind === "error" && (
+          <div className="mt-3 text-[12px]" style={{ color: "var(--ctp-red)" }}>
+            {status.msg}
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
