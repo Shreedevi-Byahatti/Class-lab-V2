@@ -58,14 +58,20 @@ export function categoryMeta(cat: ConceptCategory): CategoryMeta {
 
 export function conceptState(profile: Profile, id: string): ConceptState {
   const c = profile.concepts?.[id];
-  if (!c) return "locked";
+  // We never hide a concept behind a lock — kids should be able to read
+  // any concept any time. Untouched concepts read as "new" so the UI can
+  // still highlight what hasn't been visited.
+  if (!c) return "new";
   return c.seenAt === null ? "new" : "unlocked";
 }
 
 /** Mastery tier from the count of DISTINCT projects that touched this concept. */
 export function masteryTier(profile: Profile, id: string): MasteryTier {
   const c = profile.concepts?.[id];
-  if (!c) return "locked";
+  // Same: never report a concept as locked. An untouched concept is
+  // simply "introduced" (the lowest non-locked tier) so the detail view
+  // shows the full body instead of the lock screen.
+  if (!c) return "introduced";
   const n = c.projectIds.length;
   if (n >= MASTERY_THRESHOLD.mastered)   return "mastered";
   if (n >= MASTERY_THRESHOLD.practiced)  return "practiced";

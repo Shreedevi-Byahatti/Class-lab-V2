@@ -21,7 +21,9 @@ export function ConceptDetail({
   unlock?: ConceptUnlock;
   onClose: () => void;
 }) {
-  const isLocked = tier === "locked";
+  // Concepts are never locked in this product — even untouched ones show
+  // their full content so kids can read ahead at any time.
+  const isLocked = false;
   const isMastered  = tier === "mastered";
   const isPracticed = tier === "practiced";
   const encounters = unlock?.projectIds.length ?? 0;

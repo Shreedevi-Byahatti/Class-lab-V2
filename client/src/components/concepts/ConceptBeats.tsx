@@ -66,18 +66,23 @@ export function ConceptBeatsPlayer({
   const Scene = SCENES[beat.scene];
 
   return (
-    <div className={`select-none ${fill ? "flex flex-col" : ""} ${className}`}>
+    <div className={`select-none ${fill ? "flex flex-col items-center" : ""} ${className}`}>
       {/* Stage — key on idx so the scene unmounts/remounts and its CSS
-       *  animations restart from zero every time the beat opens. */}
+       *  animations restart from zero every time the beat opens.
+       *  Capped to a sensible card-like footprint so scenes don't end up
+       *  as tiny compositions floating in a huge whitespace canvas on
+       *  tall panels (scenes were designed at ~260-380px tall). */}
       <div
         key={safeIdx}
-        className={`relative rounded-2xl border overflow-hidden ${fill ? "flex-1 min-h-0" : ""}`}
+        className={`relative rounded-2xl border overflow-hidden w-full ${fill ? "flex-1 min-h-0" : ""}`}
         style={{
           background: "#F8FAFC",
           borderColor: "#E2E8F0",
           boxShadow:
             "inset 0 2px 4px rgba(15,23,42,0.05), 0 4px 18px rgba(15,23,42,0.06)",
           minHeight: 260,
+          maxHeight: 420,
+          maxWidth: 760,
         }}
       >
         <div
@@ -1264,8 +1269,12 @@ function AnchorNameScene({ cards, badgeEmoji, badgeText, badgeColor }: {
   cards: AnchorCard[]; badgeEmoji: string; badgeText: string; badgeColor: string;
 }) {
   const CYCLE = 8000;
-  const SPAN = 22;
-  const badgeAt = cards.length * SPAN + 4;
+  const SPAN = 14;
+  // Badge appears just after the cards finish their wiggle (~45% in) and
+  // stays for the rest of the cycle — previously it waited until 70%,
+  // leaving the bottom half empty for 5+ seconds and reading as "off
+  // centre / nothing there".
+  const badgeAt = Math.min(cards.length * SPAN + 4, 48);
   return (
     <div className="h-full flex flex-col items-center justify-center gap-6 py-4" style={{ minHeight: 260 }}>
       <div className="flex items-center gap-4">
