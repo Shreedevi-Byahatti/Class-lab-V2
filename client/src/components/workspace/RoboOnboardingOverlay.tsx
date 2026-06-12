@@ -69,15 +69,18 @@ export function RoboOnboardingOverlay({
   const [progress, setProgress] = useState(0);
   const total = ROBO_SLIDES.length;
 
-  // ── One combined effect per slide: narrate + drive the progress bar +
-  //    advance ONLY when the narration actually finishes. ──────────────────
+  // ── One combined effect per slide: drive the progress bar + advance
+  //    after a fixed dwell. ────────────────────────────────────────────────
   //
-  // The old version used a fixed 5.2s timer, so longer narrations got cut
-  // off mid-sentence when the next slide fired, and the bar never matched
-  // the speech. Now the slide advances on the speak() promise resolving
-  // (speech ended) + a short pause, and the progress bar fills over an
-  // estimate of the narration length so it visually tracks the voice. A
-  // fallback timer covers muted devices where speech never plays.
+  // History: the old version timed the auto-advance off the voice.speak()
+  // promise resolving (speech ended → advance). When voice was globally
+  // stubbed for the no-narration teacher demo, every speak() resolved
+  // instantly, so slides flashed by in ~820ms. Now the slider is purely
+  // visual: each slide holds for SLIDE_MS, the progress bar fills over
+  // SLIDE_MS, then we step. Voice is still imported below so when it's
+  // restored (sub in real speak() in voice.ts) the narration plays
+  // alongside — but does NOT control timing.
+  const SLIDE_MS = 4000;
   useEffect(() => {
     if (phase !== "story" || closing || paused) {
       setProgress(0);
@@ -85,57 +88,45 @@ export function RoboOnboardingOverlay({
     }
     let cancelled = false;
     const narration = ROBO_SLIDES[idx].narration;
-    const estMs = estimateNarrationMs(narration);
 
-    // Progress bar — fill over the estimated speech duration.
+    // Progress bar — fill over the slide's dwell time.
     setProgress(0);
     const start = performance.now();
     let raf = window.requestAnimationFrame(function tick(now) {
       if (cancelled) return;
-      const pct = Math.min(100, ((now - start) / estMs) * 100);
+      const pct = Math.min(100, ((now - start) / SLIDE_MS) * 100);
       setProgress(pct);
       if (pct < 100) raf = window.requestAnimationFrame(tick);
     });
 
-    // Advance ~700ms after the narration ends (a beat of breathing room).
-    let advanceTimer = 0;
-    const scheduleAdvance = () => {
-      if (cancelled || advanceTimer) return;
-      advanceTimer = window.setTimeout(() => {
-        if (!cancelled) setIdx((i) => (i + 1) % total);
-      }, 700);
-    };
-    // Fallback: if speech never resolves (muted / TTS unavailable), advance
-    // after the estimate + a buffer so the slider doesn't freeze.
-    const fallback = window.setTimeout(scheduleAdvance, estMs + 1600);
+    // Advance after SLIDE_MS.
+    const advance = window.setTimeout(() => {
+      if (!cancelled) setIdx((i) => (i + 1) % total);
+    }, SLIDE_MS);
 
+    // Voice (silent today since voice.ts is stubbed) — fire-and-forget.
     void import("@/lib/voice").then(({ speak, cancel }) => {
       if (cancelled) return;
       cancel();
       window.setTimeout(() => {
         if (cancelled) return;
-        speak(narration, { rate: 0.95, pitch: 1.15 })
-          .then(() => {
-            if (cancelled) return;
-            window.clearTimeout(fallback);
-            scheduleAdvance();
-          })
-          .catch(() => {});
+        speak(narration, { rate: 0.95, pitch: 1.15 }).catch(() => {});
       }, 120);
     });
 
     return () => {
       cancelled = true;
+      window.clearTimeout(advance);
       window.cancelAnimationFrame(raf);
-      window.clearTimeout(advanceTimer);
-      window.clearTimeout(fallback);
       void import("@/lib/voice").then(({ cancel }) => cancel());
     };
   }, [idx, phase, closing, paused, total]);
 
   function close() {
     setClosing(true);
-    localStorage.setItem(`classlab-intro-seen:${project.id}`, "1");
+    // Intro-seen tracking moved to the per-namespace project store
+    // (ProjectStateLocal.introSeen). ProjectWorkspacePage stamps it
+    // via markIntroSeen() when this onClose fires.
     void import("@/lib/voice").then(({ cancel }) => cancel());
     window.setTimeout(onClose, 220);
   }
