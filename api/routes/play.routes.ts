@@ -7,6 +7,17 @@ import { supabaseAdmin } from "../utils/supabase.js";
 import { requireStudent, resolveStudentToken, touchLastSeen } from "../utils/playAuth.js";
 import { generateImage, downloadAndStoreImage } from "../generation/imageGenerator.js";
 import { chat } from "../generation/aiAssist.js";
+import {
+  LIMITS,
+  rateLimit,
+  getStudentSpendCents,
+  getTeacherDailySpendCents,
+  noteSpend,
+} from "../utils/limits.js";
+
+const HOUR = 60 * 60 * 1000;
+// Kid-friendly cap message — the worker surfaces `error` to the stage.
+const CAP_MESSAGE = "Robo's paint is drying! Ask your teacher for more art time.";
 
 const router = Router();
 
@@ -16,6 +27,12 @@ const router = Router();
 const HelloBody = z.object({ token: z.string().min(16).max(128) });
 
 router.post("/hello", async (req, res) => {
+  const ip = String(req.headers["x-forwarded-for"] ?? req.socket.remoteAddress ?? "?").split(",")[0];
+  const rl = rateLimit(`hello:${ip}`, LIMITS.helloPerIpPerHour(), HOUR);
+  if (!rl.ok) {
+    res.setHeader("Retry-After", String(rl.retryAfterSec));
+    return res.status(429).json({ error: "too_many_attempts" });
+  }
   const { token } = HelloBody.parse(req.body);
   const student = await resolveStudentToken(token);
   if (!student) {
@@ -153,6 +170,25 @@ const PlayImageBody = z.object({
 router.post("/ai/image", requireStudent, async (req, res) => {
   try {
     const body = PlayImageBody.parse(req.body);
+
+    // ── Caps: per-student call rate, per-student lifetime spend, and
+    // per-teacher daily spend — all enforced BEFORE the paid call. ──
+    const rl = rateLimit(`ai:${req.student!.id}`, LIMITS.studentAiCallsPerHour(), HOUR);
+    if (!rl.ok) {
+      res.setHeader("Retry-After", String(rl.retryAfterSec));
+      return res.status(429).json({ error: CAP_MESSAGE, reason: "rate_capped" });
+    }
+    const [studentSpend, teacherSpend] = await Promise.all([
+      getStudentSpendCents(req.student!.id),
+      getTeacherDailySpendCents(req.student!.teacherId),
+    ]);
+    if (studentSpend >= LIMITS.studentSpendCapCents()) {
+      return res.status(429).json({ error: CAP_MESSAGE, reason: "student_spend_capped" });
+    }
+    if (teacherSpend >= LIMITS.teacherDailySpendCapCents()) {
+      return res.status(429).json({ error: CAP_MESSAGE, reason: "teacher_spend_capped" });
+    }
+
     const falKey = process.env.FAL_KEY ?? "";
     if (!falKey) throw new Error("image generation not configured (FAL_KEY missing)");
     const result = await generateImage({
@@ -165,6 +201,7 @@ router.post("/ai/image", requireStudent, async (req, res) => {
       result.url,
       `students/${req.student!.id}/${req.student!.projectId}/${Date.now()}-${body.filename}`,
     );
+    noteSpend(req.student!.id, req.student!.teacherId, result.costCents);
     void supabaseAdmin.from("student_events").insert({
       student_id: req.student!.id,
       type: "ai_call",
@@ -201,6 +238,11 @@ const PlayChatBody = z.object({
 router.post("/ai/chat", requireStudent, async (req, res) => {
   try {
     const body = PlayChatBody.parse(req.body);
+    const rl = rateLimit(`ai:${req.student!.id}`, LIMITS.studentAiCallsPerHour(), HOUR);
+    if (!rl.ok) {
+      res.setHeader("Retry-After", String(rl.retryAfterSec));
+      return res.status(429).json({ error: "Concy needs a little nap! Try again soon.", reason: "rate_capped" });
+    }
     const openaiKey = process.env.OPENAI_API_KEY ?? "";
     if (!openaiKey) throw new Error("chat not configured (OPENAI_API_KEY missing)");
     const r = await chat({ ...body, openaiKey });
