@@ -12,6 +12,8 @@ import { LevelPill } from "./profile/LevelPill";
 import { useStore } from "@/store";
 import { RoomAvatarStrip } from "@/components/rooms/RoomAvatarStrip";
 import { newConceptCount } from "@/lib/concepts";
+import { clearStudentSession, isStudentSession } from "@/lib/studentSession";
+import { supabase } from "@/lib/supabase";
 
 type Tool = "image" | "video" | "design" | "code" | "upload" | "settings" | null;
 
@@ -129,6 +131,7 @@ export function TopNav() {
        *  workspace AND that workspace is room-scoped. Self-hides for the
        *  sandbox. Teacher can click a student avatar to live-peek. */}
       {inWorkspace && <RoomAvatarStrip />}
+      <ExitStudentButton />
       <LevelPill />
       <ProfileWidget onOpenSettings={() => setOpen("settings")} />
 
@@ -154,6 +157,39 @@ export function TopNav() {
 
 function NavSep() {
   return <span className="h-5 w-px shrink-0" style={{ background: "var(--ctp-surface0)" }} />;
+}
+
+/** Escape hatch for a teacher who opened a student play link in her own
+ *  browser profile: the link hijacks the tab into student mode, hiding her
+ *  account. If a Supabase login exists underneath the student session, show
+ *  a one-click way back. Real students never have a login, so they never
+ *  see this. */
+function ExitStudentButton() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    if (!isStudentSession()) return;
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) setShow(true);
+    });
+  }, []);
+  if (!show) return null;
+  return (
+    <button
+      onClick={() => {
+        clearStudentSession();
+        window.location.replace("/");
+      }}
+      className="text-[12px] font-bold px-2.5 py-1 rounded-lg shrink-0 transition-colors"
+      style={{
+        color: "var(--ctp-peach)",
+        border: "1px solid rgba(250,179,135,0.4)",
+        background: "rgba(250,179,135,0.1)",
+      }}
+      title="You're viewing as a student. Click to return to your teacher account."
+    >
+      Exit student view
+    </button>
+  );
 }
 
 function NavLink({

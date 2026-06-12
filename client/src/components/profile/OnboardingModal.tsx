@@ -1,10 +1,15 @@
 import { useState } from "react";
 import { useStore } from "@/store";
 import { AVATARS, AvatarId, avatarStyle, sanitizeHandle } from "@/lib/profile";
+import { getStudentInfo, isStudentSession } from "@/lib/studentSession";
 
 /**
  * Shown on first sign-in (when profile.onboarded === false). Student picks
  * an avatar and confirms / customizes their gamertag.
+ *
+ * Play-link students skip the name step entirely: their name was set by
+ * the teacher when the room was created, and letting the kid retype it
+ * would desync them from the teacher's roster. They only pick an avatar.
  *
  * Layout: header (sticky) + scrollable body + sticky footer with primary CTA,
  * capped to 92vh so it never escapes the viewport on small screens.
@@ -17,6 +22,8 @@ export function OnboardingModal() {
   const setAvatar = useStore((s) => s.setAvatar);
   const finishOnboarding = useStore((s) => s.finishOnboarding);
 
+  const studentName = isStudentSession() ? getStudentInfo()?.name ?? null : null;
+
   const [selected, setSelected] = useState<AvatarId | null>(null);
   const [name, setName] = useState(handle || "coder");
   const [step, setStep] = useState<"avatar" | "name">("avatar");
@@ -26,6 +33,12 @@ export function OnboardingModal() {
   function next() {
     if (selected === null) return;
     setAvatar(selected);
+    if (studentName) {
+      // Roster kid: name comes from the teacher, no name step.
+      setHandle(studentName);
+      finishOnboarding();
+      return;
+    }
     setStep("name");
   }
 
@@ -60,7 +73,9 @@ export function OnboardingModal() {
             Welcome to ClassLab
           </div>
           <h1 className="text-xl font-bold" style={{ color: "var(--ctp-text)" }}>
-            {step === "avatar" ? "Pick your avatar" : "Pick your name"}
+            {step === "avatar"
+              ? studentName ? `Hi ${studentName}! Pick your avatar` : "Pick your avatar"
+              : "Pick your name"}
           </h1>
           <p className="text-[12px] mt-0.5" style={{ color: "var(--ctp-subtext0)" }}>
             {step === "avatar" ? "Made by AI just for ClassLab." : "How your class will see you."}
@@ -162,7 +177,7 @@ export function OnboardingModal() {
           )}
           {step === "avatar" ? (
             <button className="btn-primary" onClick={next} disabled={selected === null}>
-              Next →
+              {studentName ? "Let's go!" : "Next →"}
             </button>
           ) : (
             <button className="btn-primary" onClick={done} disabled={!sanitizeHandle(name)}>
