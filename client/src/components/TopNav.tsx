@@ -13,6 +13,7 @@ import { useStore } from "@/store";
 import { RoomAvatarStrip } from "@/components/rooms/RoomAvatarStrip";
 import { newConceptCount } from "@/lib/concepts";
 import { clearStudentSession, isStudentSession } from "@/lib/studentSession";
+import { getRoomContext, leaveRoom } from "@/lib/roomContext";
 import { supabase } from "@/lib/supabase";
 
 type Tool = "image" | "video" | "design" | "code" | "upload" | "settings" | null;
@@ -131,6 +132,7 @@ export function TopNav() {
        *  workspace AND that workspace is room-scoped. Self-hides for the
        *  sandbox. Teacher can click a student avatar to live-peek. */}
       {inWorkspace && <RoomAvatarStrip />}
+      {inWorkspace && <LeaveRoomPill />}
       <ExitStudentButton />
       <LevelPill />
       <ProfileWidget onOpenSettings={() => setOpen("settings")} />
@@ -164,6 +166,32 @@ function NavSep() {
  *  account. If a Supabase login exists underneath the student session, show
  *  a one-click way back. Real students never have a login, so they never
  *  see this. */
+/** Visible-while-in-a-room pill. Teachers only — students don't have a
+ *  room context flag (their identity comes from the play-link token). One
+ *  click clears the room flag and returns to home / sandbox. */
+function LeaveRoomPill() {
+  const [roomId, setRoomId] = useState<string | null>(null);
+  useEffect(() => {
+    if (isStudentSession()) return;
+    setRoomId(getRoomContext());
+  }, []);
+  if (!roomId) return null;
+  return (
+    <button
+      onClick={() => leaveRoom("/")}
+      title="You're working inside a room. Click to return to your sandbox."
+      className="text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 transition-colors"
+      style={{
+        color: "var(--ctp-mauve)",
+        border: "1px solid rgba(203,166,247,0.4)",
+        background: "rgba(203,166,247,0.08)",
+      }}
+    >
+      🚪 Leave room
+    </button>
+  );
+}
+
 function ExitStudentButton() {
   const [show, setShow] = useState(false);
   useEffect(() => {

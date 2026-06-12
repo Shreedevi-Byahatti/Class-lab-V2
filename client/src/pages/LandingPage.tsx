@@ -157,6 +157,7 @@ function ContinueHero({
       </h2>
       <Link
         to={`/projects/${project.id}`}
+        onClick={(e) => projectClickClearsRoom(e, `/projects/${project.id}`)}
         className="block rounded-2xl overflow-hidden press-bounce transition-all"
         style={{
           // Solid dark base FIRST so text is readable over the video, then the
@@ -256,6 +257,7 @@ function ProjectCard({ project, status }: { project: ProjectListEntry; status: "
   return (
     <Link
       to={`/projects/${project.id}`}
+      onClick={(e) => projectClickClearsRoom(e, `/projects/${project.id}`)}
       className="group block rounded-lg p-4 transition-all"
       style={{
         backgroundColor: "var(--ctp-mantle)",
@@ -299,7 +301,13 @@ function ProjectCard({ project, status }: { project: ProjectListEntry; status: "
         <Tag>Grade {project.ageBand}</Tag>
         <Tag>⏱ {project.estimatedMinutes} min</Tag>
         <button
-          onClick={(e) => { e.preventDefault(); e.stopPropagation(); navigate(`/projects/${project.id}/brief`); }}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const path = `/projects/${project.id}/brief`;
+            if (getRoomContext()) leaveRoom(path);
+            else navigate(path);
+          }}
           className="ml-auto px-2 py-0.5 rounded font-medium transition-colors"
           style={{ color: "var(--ctp-mauve)" }}
           onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "rgba(203,166,247,0.12)"; }}
@@ -331,6 +339,18 @@ function Tag({ children }: { children: React.ReactNode }) {
 import { apiListRooms, type RoomRow } from "@/lib/api";
 import { NewRoomDialog } from "@/components/rooms/NewRoomDialog";
 import { isStudentSession } from "@/lib/studentSession";
+import { getRoomContext, leaveRoom } from "@/lib/roomContext";
+
+/** Clicking a project from the home page means "open my sandbox version"
+ *  even if I was previously inside a room. If room context is still set
+ *  (we never explicitly left), clear it and reload — the persist key
+ *  flips back to the sandbox namespace so the workspace renders the
+ *  teacher's own state, not the room's. */
+function projectClickClearsRoom(e: React.MouseEvent, path: string) {
+  if (!getRoomContext()) return; // sandbox already — let Link handle it
+  e.preventDefault();
+  leaveRoom(path);
+}
 
 function MyRoomsSection() {
   const [rooms, setRooms] = useState<RoomRow[] | null>(null);
