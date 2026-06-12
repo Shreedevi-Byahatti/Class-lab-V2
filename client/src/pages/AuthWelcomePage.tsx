@@ -6,6 +6,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
+import { clearStudentSession } from "@/lib/studentSession";
+import { leaveRoom, getRoomContext } from "@/lib/roomContext";
 
 type Phase = "resolving" | "form" | "saving" | "done" | "invalid";
 
@@ -16,6 +18,20 @@ export function AuthWelcomePage() {
   const [error, setError] = useState<string | null>(null);
   const [email, setEmail] = useState<string>("");
   const navigate = useNavigate();
+
+  // Anyone landing on /auth/welcome is by definition a teacher claiming
+  // an invite — never a student. Wipe any leftover play-link state from
+  // earlier testing in the same browser so AuthGate doesn't short-circuit
+  // them into student mode and hide the teacher UI (My Rooms, Create
+  // room, Settings/Admin). Same for any stale room-context flag.
+  useEffect(() => {
+    clearStudentSession();
+    if (getRoomContext()) {
+      // leaveRoom() also reloads — but we're about to redirect anyway,
+      // so just remove the localStorage flag without the assign.
+      window.localStorage.removeItem("classlab_room_id");
+    }
+  }, []);
 
   // The hash tokens can take a moment to be exchanged for a session —
   // poll briefly before declaring the link dead.

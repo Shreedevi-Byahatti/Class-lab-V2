@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { apiWhoami } from "@/lib/api";
 import { useStore } from "@/store";
-import { getStudentInfo } from "@/lib/studentSession";
+import { getStudentInfo, clearStudentSession } from "@/lib/studentSession";
 
 // Auth bypass — three triggers, in this order of precedence:
 //   1. URL ?bypass=on  → set localStorage flag, persist, reload clean
@@ -49,7 +49,29 @@ const DEV_BYPASS = computeBypass();
 
 // Student sessions (set by /play/<token>) take precedence over teacher
 // auth: the play link IS the kid's credential, so no login screen ever.
-const STUDENT = getStudentInfo();
+//
+// Caveat: when a teacher just activated her account in a browser that
+// previously held a play-link student token, the student token would
+// otherwise hijack the gate and hide all teacher UI (My Rooms, Create
+// room, Admin). The hardening on /auth/welcome clears the student
+// session before redirecting, so this case is already handled — but
+// we ALSO check for a live Supabase session below and force-clear if
+// both exist, as a belt-and-suspenders against any other leak path.
+const STUDENT_RAW = getStudentInfo();
+if (STUDENT_RAW && typeof window !== "undefined") {
+  // Fire-and-forget: if there's also a Supabase session, the teacher
+  // just signed in — wipe the stale student token. This is async but
+  // doesn't need to await — the next AuthGate render after a navigation
+  // will pick up the cleared state.
+  void supabase.auth.getSession().then(({ data }) => {
+    if (data.session?.user) {
+      clearStudentSession();
+      // Force a reload so the module-level STUDENT capture is fresh.
+      window.location.reload();
+    }
+  });
+}
+const STUDENT = STUDENT_RAW;
 
 type GateState = "loading" | "login" | "checking" | "denied" | "ok";
 
