@@ -318,6 +318,33 @@ const newProfile = (): Profile => ({
   density: "compact",
 });
 
+// ── Global appearance preferences ───────────────────────────────────
+// Theme + density are conceptually GLOBAL (one preference per browser),
+// but the rest of the profile is per-namespace (sandbox vs each room vs
+// each student session). Without a separate key, picking 'Light' inside
+// a room only saves to the room namespace; leaving the room reverts to
+// whatever the sandbox namespace had. This helper keeps them in their
+// own localStorage key so the choice sticks across all namespaces.
+const APPEARANCE_KEY = "classlab_appearance";
+type GlobalAppearance = { theme?: Profile["theme"]; density?: Profile["density"] };
+
+function readGlobalAppearance(): GlobalAppearance {
+  if (typeof window === "undefined") return {};
+  try {
+    return JSON.parse(window.localStorage.getItem(APPEARANCE_KEY) ?? "{}") as GlobalAppearance;
+  } catch {
+    return {};
+  }
+}
+
+function writeGlobalAppearance(patch: GlobalAppearance): void {
+  if (typeof window === "undefined") return;
+  try {
+    const cur = readGlobalAppearance();
+    window.localStorage.setItem(APPEARANCE_KEY, JSON.stringify({ ...cur, ...patch }));
+  } catch { /* localStorage unavailable — preference is in-memory only */ }
+}
+
 const todayStr = () => new Date().toISOString().slice(0, 10);
 
 let toastIdSeq = 1;
@@ -363,10 +390,14 @@ export const useStore = create<StoreState>()(
         set((s) => ({ profile: { ...s.profile, onboarded: true } })),
       restartOnboarding: () =>
         set((s) => ({ profile: { ...s.profile, onboarded: false } })),
-      setTheme: (theme) =>
-        set((s) => ({ profile: { ...s.profile, theme } })),
-      setDensity: (density) =>
-        set((s) => ({ profile: { ...s.profile, density } })),
+      setTheme: (theme) => {
+        writeGlobalAppearance({ theme });
+        set((s) => ({ profile: { ...s.profile, theme } }));
+      },
+      setDensity: (density) => {
+        writeGlobalAppearance({ density });
+        set((s) => ({ profile: { ...s.profile, density } }));
+      },
       setUseLegacyPopups: (on) =>
         set((s) => ({ profile: { ...s.profile, useLegacyPopups: on } })),
 
@@ -1176,6 +1207,16 @@ export const useStore = create<StoreState>()(
           if (!merged.profile.density) patch.density = "compact";
           if (Object.keys(patch).length > 0) {
             merged.profile = { ...merged.profile, ...patch };
+          }
+          // Global appearance overrides the namespace-saved value, so a
+          // theme/density choice sticks across sandbox ↔ rooms ↔ sessions.
+          const global = readGlobalAppearance();
+          if (global.theme || global.density) {
+            merged.profile = {
+              ...merged.profile,
+              ...(global.theme ? { theme: global.theme } : {}),
+              ...(global.density ? { density: global.density } : {}),
+            };
           }
         }
         // Backfill project-state fields for projects persisted before
