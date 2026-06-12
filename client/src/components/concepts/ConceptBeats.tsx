@@ -109,6 +109,10 @@ export function ConceptBeatsPlayer({
         >
           {renderCaption(beat.caption)}
         </p>
+        {/* [voice-ui] "Hear it again" speaker — hidden while voice is
+            globally disabled. To restore: un-comment this block + restore
+            the real voice.ts implementation. */}
+        {/*
         <button
           type="button"
           aria-label="Hear it again"
@@ -126,6 +130,7 @@ export function ConceptBeatsPlayer({
             <path d="M18.5 5.5a9 9 0 0 1 0 13" />
           </svg>
         </button>
+        */}
       </div>
 
       {/* Dots + Next / Let's try. Fixed-height band so the canvas never
@@ -217,9 +222,11 @@ const SCENES: Record<string, React.ComponentType> = {
   // Mixing directions (slide 3)
   "mix-path": MixPathScene,
   "mix-trace": MixTraceScene,
-  // Park pain (slide 4)
+  // Park pain (slide 4) — reuses LoopsStackScene but with the engine
+  // emoji at the top of the climb track to match step 4's '🔧 on the
+  // tall shelf' refactor (NOT the dog from step 5's Beep rescue).
   "count-five": CountFiveScene,
-  "stack-sweat": LoopsStackScene,
+  "stack-sweat": () => <LoopsStackScene topEmoji="🔧" />,
   "gift-tease": GiftTeaseScene,
   // Loops (slide 5)
   "loops-stack": LoopsStackScene,
@@ -317,7 +324,7 @@ function ClimbTrack({ cycle, climbAnim, topEmoji = "🐶" }: { cycle: number; cl
  *  Five Move-up blocks fire one by one; Robo climbs a tile per block; a
  *  sweat-drop pops at the end. Loops forever so the kid can just watch.
  * ───────────────────────────────────────────────────────────────────────── */
-function LoopsStackScene() {
+function LoopsStackScene({ topEmoji = "🐶" }: { topEmoji?: string } = {}) {
   const N = 5;
   const STEP = 700;
   const HOLD = 1400;
@@ -357,7 +364,7 @@ function LoopsStackScene() {
         </div>
       </div>
 
-      <ClimbTrack cycle={CYCLE} climbAnim="lbs-climb" />
+      <ClimbTrack cycle={CYCLE} climbAnim="lbs-climb" topEmoji={topEmoji} />
 
       <style>{`
         @keyframes lbs-fire {
@@ -1597,7 +1604,10 @@ function CountFiveScene() {
               boxShadow: "inset 0 -2px 0 rgba(59,130,246,0.10), 0 1px 2px rgba(15,23,42,0.06)",
             }}
           >
-            {i === 0 && <span className="text-[18px]">🐶</span>}
+            {/* Step 4 was reframed from 'find Beep' to '🔧 engine on the
+                tall shelf' — top emoji follows the refactor so the
+                animation matches the lesson title + caption. */}
+            {i === 0 && <span className="text-[18px]">🔧</span>}
             {i === 5 && <span className="text-[18px]">🤖</span>}
             {i >= 0 && i < 5 && (
               <span
@@ -1642,7 +1652,7 @@ function GiftTeaseScene() {
         <span className="absolute -top-2 -left-8 text-[18px] font-extrabold" style={{ color: "#94A3B8", animation: "gt-q 2.4s ease-in-out 0.7s infinite" }}>?</span>
       </div>
       <span className="text-[12px] font-extrabold uppercase tracking-[0.14em]" style={{ color: "#94A3B8" }}>
-        Beep has a present for you…
+        A better way is coming…
       </span>
       <style>{`
         @keyframes gt-bounce {
@@ -2088,7 +2098,7 @@ function DodgeTimingScene() {
         <span className="absolute text-[9px]"  style={{ left: "82%", top: "58%", color: "white", opacity: 0.5 }} aria-hidden>✦</span>
         <span className="absolute text-[22px]" style={{ left: 148, top: 0, animation: `dgt-ast ${CYCLE}ms ease-in-out infinite` }} aria-hidden>☄️</span>
         <span className="absolute text-[22px]" style={{ left: 14, bottom: 14, animation: `dgt-rocket ${CYCLE}ms ease-in-out infinite`, display: "inline-block" }} aria-hidden>🚀</span>
-        <span className="absolute text-[22px]" style={{ right: 12, bottom: 12 }} aria-hidden>🪐</span>
+        <span className="absolute text-[22px]" style={{ right: 12, bottom: 12 }} aria-hidden>🏠</span>
         <span className="absolute text-[16px]" style={{ right: 8, bottom: 36, animation: `dgt-spark ${CYCLE}ms linear infinite`, opacity: 0 }} aria-hidden>✨</span>
       </div>
       <style>{`

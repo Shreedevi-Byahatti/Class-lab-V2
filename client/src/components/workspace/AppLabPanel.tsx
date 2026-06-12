@@ -546,6 +546,11 @@ export function AppLabPanel({
               <span aria-hidden>↺</span>
               <span>Reset</span>
             </button>
+            {/* [share-ui] Share button hidden — the /u/<handle>/a/<projectId>
+                share flow isn't built yet. To restore: un-comment this
+                block. The supporting state (shareFlash, handle lookup) and
+                the AppPlayerPage route are left intact. */}
+            {/*
             <button
               onClick={() => {
                 if (!handle) {
@@ -577,6 +582,7 @@ export function AppLabPanel({
             >
               🔗 Share
             </button>
+            */}
           </div>
 
           {/* Flash toast — share-link feedback OR error message. Bottom-

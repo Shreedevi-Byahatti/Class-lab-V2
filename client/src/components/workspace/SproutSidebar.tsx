@@ -380,11 +380,15 @@ export function SproutSidebar({
                   <span>Learn</span>
                 </button>
               )}
+              {/* [voice-ui] 🔊 Read aloud — hidden while voice is globally
+                  disabled. To restore: un-comment + restore voice.ts. */}
+              {/*
               {currentTask.instructions && (
                 <ReadAloudButton
                   text={`${currentTask.title}. ${currentTask.instructions}`}
                 />
               )}
+              */}
             </div>
           </div>
           <h3

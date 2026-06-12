@@ -397,9 +397,13 @@ function TaskDetail({
           >
             {task.instructions}
           </p>
+          {/* [voice-ui] 🔊 Read aloud — hidden while voice is globally
+              disabled. To restore: un-comment + restore voice.ts. */}
+          {/*
           {showReadAloud && (
             <ReadAloudButton text={`${task.title}. ${task.instructions}`} />
           )}
+          */}
         </div>
       )}
       {(task.cta || task.theory) && (
