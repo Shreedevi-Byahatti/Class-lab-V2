@@ -21,9 +21,12 @@ const PORT = Number(process.env.SERVER_PORT ?? 3001);
 app.set("trust proxy", 1);
 
 app.use(cors());
-// Default body limit is small; the progress endpoint legitimately needs
-// more for the blocks_json blob and overrides locally.
-app.use(express.json({ limit: "256kb" }));
+// 1MB body limit — comfortably above typical blocks_json (~50KB) and
+// every payload this API legitimately handles, well below the 20MB
+// default that lets a single request hog server memory. Per-route
+// overrides don't work for express.json() because the global parser
+// runs first, so the limit is enforced uniformly here.
+app.use(express.json({ limit: "1mb" }));
 
 app.get("/api/health", (_req: express.Request, res: express.Response) => {
   res.json({
@@ -49,6 +52,12 @@ app.use("/api/settings", settingsRoutes);
 app.use("/api/applab", applabRoutes);
 
 app.use((err: any, _req: any, res: any, _next: any) => {
+  // Body-parser throws PayloadTooLargeError (type: entity.too.large) when
+  // the request body exceeds express.json's limit. Surface that as 413
+  // so clients can react cleanly instead of treating it as a 500.
+  if (err?.type === "entity.too.large" || err?.statusCode === 413) {
+    return res.status(413).json({ error: "request body too large" });
+  }
   console.error("[server] error:", err);
   res.status(500).json({ error: err?.message ?? "internal error" });
 });

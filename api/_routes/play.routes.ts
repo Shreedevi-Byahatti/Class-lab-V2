@@ -1,7 +1,7 @@
 // Student-facing API — authenticated by the play-link token, not a JWT.
 // Everything here writes through the service-role client; teacher-vs-
 // teacher isolation is enforced by RLS on the dashboard read side.
-import { Router, json } from "express";
+import { Router } from "express";
 import { z } from "zod";
 import { supabaseAdmin } from "../_utils/supabase.js";
 import { requireStudent, resolveStudentToken, touchLastSeen } from "../_utils/playAuth.js";
@@ -113,9 +113,7 @@ const ProgressBody = z.object({
   state: z.record(z.unknown()),
 });
 
-// Progress carries the full Blockly serialization blob (can be 100s of
-// KB on big projects) — override the global 256KB body limit just here.
-router.put("/progress", json({ limit: "4mb" }), requireStudent, async (req, res) => {
+router.put("/progress", requireStudent, async (req, res) => {
   const { projectId, state } = ProgressBody.parse(req.body);
   const s = state as {
     currentTaskId?: string;
