@@ -170,6 +170,8 @@ export function TheoryPopup({
             meta={categoryMeta(c.category)}
             unlock={unlockedConcept(profile, c.id)}
             onClose={() => setOpenConceptId(null)}
+            // In-workspace theory popup — read-ahead allowed; suppress lock.
+            alwaysOpen
           />
         );
       })()}

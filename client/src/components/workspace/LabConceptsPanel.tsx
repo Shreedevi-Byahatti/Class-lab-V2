@@ -358,6 +358,9 @@ function TheoryBody({
               meta={categoryMeta(c.category)}
               unlock={unlockedConcept(profile, c.id)}
               onClose={() => setOpenConceptId(null)}
+              // Inside the active project workspace — read-ahead is fine,
+              // suppress the global Concepts page's lock screen.
+              alwaysOpen
             />
           );
         })()}

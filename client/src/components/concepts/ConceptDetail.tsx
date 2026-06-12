@@ -14,16 +14,20 @@ export function ConceptDetail({
   meta,
   unlock,
   onClose,
+  alwaysOpen = false,
 }: {
   concept: Concept;
   tier: MasteryTier;
   meta: CategoryMeta;
   unlock?: ConceptUnlock;
   onClose: () => void;
+  /** When true (in-workspace medallions / LabConcepts panel), the lock
+   *  screen is suppressed so the kid can read ahead within the project
+   *  they're actively working on. Default false (global Concepts page +
+   *  Portfolio show real lock state). */
+  alwaysOpen?: boolean;
 }) {
-  // Concepts are never locked in this product — even untouched ones show
-  // their full content so kids can read ahead at any time.
-  const isLocked = false;
+  const isLocked = !alwaysOpen && tier === "locked";
   const isMastered  = tier === "mastered";
   const isPracticed = tier === "practiced";
   const encounters = unlock?.projectIds.length ?? 0;
