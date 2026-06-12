@@ -331,57 +331,102 @@ export function apiPlayEvent(type: string, payload?: Record<string, unknown>) {
   return playRequest<{ ok: boolean }>("POST", "/api/play/event", { type, payload });
 }
 
-// ── Teacher class management ─────────────────────────────────────────
+// ── Rooms (the teacher's classroom container) ────────────────────────
 
-export type ClassRow = {
+export type RoomStudentSummary = {
   id: string;
   name: string;
-  kind: "group" | "one_on_one";
-  projectId: string;
-  createdAt: string;
-  studentCount: number;
+  grade: number | null;
+  currentTaskId: string | null;
+  completedCount: number;
+  lastActive: string | null;
 };
 
-export type StudentRow = {
+export type RoomRow = {
   id: string;
   name: string;
+  projectId: string;
+  createdAt: string;
+  students: RoomStudentSummary[];
+};
+
+export type RoomDetailStudent = {
+  id: string;
+  name: string;
+  grade: number | null;
   token: string;
   created_at: string;
   last_seen_at: string | null;
 };
 
-export type StudentProgressRow = {
+export type RoomDetailProgress = {
   student_id: string;
   project_id: string;
   current_task_id: string | null;
   completed_task_ids: string[];
   total_elapsed_ms: number;
+  blocks_json: unknown | null;
   updated_at: string;
 };
 
-export function apiListClasses() {
-  return request<{ classes: ClassRow[] }>("GET", "/api/classes");
+export type RoomDetail = {
+  room: { id: string; name: string; projectId: string; createdAt: string };
+  students: RoomDetailStudent[];
+  progress: RoomDetailProgress[];
+};
+
+export type NewRoomStudent = { name: string; grade: number | null };
+
+export function apiListRooms() {
+  return request<{ rooms: RoomRow[] }>("GET", "/api/rooms");
 }
 
-export function apiCreateClass(name: string, kind: "group" | "one_on_one") {
-  return request<{ class: { id: string } }>("POST", "/api/classes", { name, kind });
-}
-
-export function apiGetClass(classId: string) {
+export function apiCreateRoom(args: {
+  name: string;
+  projectId: string;
+  students: NewRoomStudent[];
+}) {
   return request<{
-    class: { id: string; name: string; kind: string; project_id: string };
-    students: StudentRow[];
-    progress: StudentProgressRow[];
-  }>("GET", `/api/classes/${classId}`);
+    room: { id: string; name: string; projectId: string; createdAt: string };
+    students: RoomDetailStudent[];
+  }>("POST", "/api/rooms", args);
 }
 
-export function apiAddStudents(classId: string, names: string[]) {
-  return request<{ students: StudentRow[] }>("POST", `/api/classes/${classId}/students`, { names });
+export function apiGetRoom(roomId: string) {
+  return request<RoomDetail>("GET", `/api/rooms/${roomId}`);
 }
 
-export function apiRegenerateToken(classId: string, studentId: string) {
+export function apiAddRoomStudents(roomId: string, students: NewRoomStudent[]) {
+  return request<{ students: RoomDetailStudent[] }>(
+    "POST",
+    `/api/rooms/${roomId}/students`,
+    { students },
+  );
+}
+
+export function apiRegenerateRoomToken(roomId: string, studentId: string) {
   return request<{ student: { id: string; name: string; token: string } }>(
     "POST",
-    `/api/classes/${classId}/students/${studentId}/regenerate`,
+    `/api/rooms/${roomId}/students/${studentId}/regenerate`,
+  );
+}
+
+export function apiArchiveRoom(roomId: string) {
+  return request<{ ok: boolean }>("POST", `/api/rooms/${roomId}/archive`);
+}
+
+export function apiGetRoomTeacherProgress(roomId: string) {
+  return request<{ progress: PlayProgress }>("GET", `/api/rooms/${roomId}/me/progress`);
+}
+
+export function apiSaveRoomTeacherProgress(
+  roomId: string,
+  projectId: string,
+  state: Record<string, unknown>,
+) {
+  return request<{ ok: boolean }>(
+    "PUT",
+    `/api/rooms/${roomId}/me/progress`,
+    { projectId, state },
   );
 }

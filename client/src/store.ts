@@ -6,8 +6,9 @@
 // a full page reload after setting the session for exactly this reason.
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { apiGetState, apiSaveState, apiUploadSnapshot, apiPlayProgressGet, apiPlayProgressPut, LibraryAsset } from "./lib/api";
+import { apiGetState, apiSaveState, apiUploadSnapshot, apiPlayProgressGet, apiPlayProgressPut, apiGetRoomTeacherProgress, apiSaveRoomTeacherProgress, LibraryAsset } from "./lib/api";
 import { getStudentToken, isStudentSession } from "./lib/studentSession";
+import { getRoomContext } from "./lib/roomContext";
 import {
   AvatarId,
   BadgeId,
@@ -944,6 +945,35 @@ export const useStore = create<StoreState>()(
         get().ensureProject(projectId);
         // ── Student session: progress lives in student_progress.extra
         // (full state blob), keyed by the play token — not /api/state.
+        const roomCtx = getRoomContext();
+        if (roomCtx && !isStudentSession()) {
+          try {
+            const { progress } = await apiGetRoomTeacherProgress(roomCtx);
+            const serverState = (progress?.extra ?? null) as Partial<ProjectStateLocal> | null;
+            if (serverState && progress?.project_id === projectId) {
+              set((s) => {
+                const local = s.projects[projectId];
+                const union = <T,>(a: T[] = [], b: T[] = []): T[] =>
+                  Array.from(new Set([...a, ...b]));
+                const merged: ProjectStateLocal = {
+                  ...(local ?? newProject(projectId)),
+                  ...serverState,
+                  projectId,
+                  completedTaskIds: union(local?.completedTaskIds, serverState.completedTaskIds),
+                  codeBuffers: { ...(serverState.codeBuffers ?? {}), ...(local?.codeBuffers ?? {}) },
+                  taskTimings: { ...(serverState.taskTimings ?? {}), ...(local?.taskTimings ?? {}) },
+                  notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
+                  totalElapsedMs: Math.max(local?.totalElapsedMs ?? 0, serverState.totalElapsedMs ?? 0),
+                  appLabProjects: local?.appLabProjects ?? serverState.appLabProjects ?? {},
+                };
+                return { projects: { ...s.projects, [projectId]: merged } };
+              });
+            }
+          } catch (e) {
+            console.warn("[store] teacher room loadProject failed, using local:", e);
+          }
+          return;
+        }
         if (isStudentSession()) {
           try {
             const { progress } = await apiPlayProgressGet();
@@ -1036,6 +1066,17 @@ export const useStore = create<StoreState>()(
           chatMessages: (p.chatMessages ?? []).slice(-30),
           designCanvases: {},
         };
+        // ── Teacher in a room: write to room_teacher_progress so her
+        // sandbox state in /api/state stays untouched.
+        const roomCtx2 = getRoomContext();
+        if (roomCtx2 && !isStudentSession()) {
+          try {
+            await apiSaveRoomTeacherProgress(roomCtx2, projectId, serverSafe as unknown as Record<string, unknown>);
+          } catch (e) {
+            console.error("[store] teacher room saveProject failed:", e);
+          }
+          return;
+        }
         // ── Student session: write to the play API (student_progress row,
         // which also feeds the teacher dashboard + live Blockly mirror).
         if (isStudentSession()) {
@@ -1059,8 +1100,11 @@ export const useStore = create<StoreState>()(
     }),
     {
       name: (() => {
-        const t = getStudentToken();
-        return t ? `class-lab-v1:stu-${t.slice(0, 8)}` : "class-lab-v1";
+        const stu = getStudentToken();
+        if (stu) return `class-lab-v1:stu-${stu.slice(0, 8)}`;
+        const room = getRoomContext();
+        if (room) return `class-lab-v1:room-${room}`;
+        return "class-lab-v1";
       })(),
       partialize: (s) => ({
         studentName: s.studentName,

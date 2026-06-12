@@ -11,6 +11,7 @@ import { ConceptsPage } from "./pages/ConceptsPage";
 import { AppPlayerPage } from "./pages/AppPlayerPage";
 import { AuthWelcomePage } from "./pages/AuthWelcomePage";
 import { PlayPage } from "./pages/PlayPage";
+import { RoomDetailPage } from "./pages/RoomDetailPage";
 import { getPyodide } from "./lib/pyodide";
 import { useStore } from "./store";
 import { OnboardingModal } from "./components/profile/OnboardingModal";
@@ -76,6 +77,7 @@ export default function App() {
                   <Route path="/library" element={<LibraryPage />} />
                   <Route path="/concepts" element={<ConceptsPage />} />
                   <Route path="/portfolio" element={<PortfolioPage />} />
+                  <Route path="/rooms/:roomId" element={<RoomDetailPage />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </main>

@@ -9,7 +9,7 @@ import settingsRoutes from "./routes/settings.routes.js";
 import applabRoutes from "./routes/applab.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import playRoutes from "./routes/play.routes.js";
-import classesRoutes from "./routes/classes.routes.js";
+import roomsRoutes from "./routes/rooms.routes.js";
 
 const app = express();
 const PORT = Number(process.env.SERVER_PORT ?? 3001);
@@ -32,7 +32,7 @@ app.get("/api/health", (_req: express.Request, res: express.Response) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/play", playRoutes);
-app.use("/api/classes", classesRoutes);
+app.use("/api/rooms", roomsRoutes);
 app.use("/api/tools", toolsRoutes);
 app.use("/api/ai", aiRoutes);
 app.use("/api/state", stateRoutes);

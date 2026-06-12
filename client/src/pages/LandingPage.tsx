@@ -131,6 +131,11 @@ export function LandingPage() {
             Loading projects…
           </div>
         )}
+
+        {/* Teacher-only "My rooms" — students never see this (their
+         *  session has no JWT, so apiListRooms 401s and the section
+         *  hides itself). */}
+        <MyRoomsSection />
       </div>
     </div>
   );
@@ -315,5 +320,147 @@ function Tag({ children }: { children: React.ReactNode }) {
     >
       {children}
     </span>
+  );
+}
+
+/* ── My Rooms ─────────────────────────────────────────────────────────
+ * Teacher's classroom container. Each room has a name, picks a project,
+ * holds a roster, and tracks per-student progress. Students never see
+ * this section — they're not authenticated and the API call 401s. */
+
+import { apiListRooms, type RoomRow } from "@/lib/api";
+import { NewRoomDialog } from "@/components/rooms/NewRoomDialog";
+import { isStudentSession } from "@/lib/studentSession";
+
+function MyRoomsSection() {
+  const [rooms, setRooms] = useState<RoomRow[] | null>(null);
+  const [creating, setCreating] = useState(false);
+
+  // Don't even bother calling /api/rooms in student sessions.
+  const isStudent = isStudentSession();
+
+  async function refresh() {
+    try {
+      const r = await apiListRooms();
+      setRooms(r.rooms);
+    } catch {
+      setRooms([]); // 401 / network → hide the section
+    }
+  }
+
+  useEffect(() => {
+    if (isStudent) { setRooms([]); return; }
+    void refresh();
+  }, [isStudent]);
+
+  if (isStudent || rooms === null) return null;
+  // Empty + nothing-to-create state still shows the CTA so first-time
+  // teachers can find "Create room" easily.
+
+  return (
+    <section className="mt-10 relative z-10">
+      <div className="flex items-center justify-between mb-3">
+        <div>
+          <h2 className="text-[12px] font-bold uppercase tracking-wider" style={{ color: "var(--ctp-subtext0)" }}>
+            🏫 My Rooms
+          </h2>
+          <p className="text-[12px] mt-0.5" style={{ color: "var(--ctp-overlay0)" }}>
+            Rooms run the live class. Each one mints play links your students sign in with.
+          </p>
+        </div>
+        <button
+          onClick={() => setCreating(true)}
+          className="px-4 py-2 rounded-full font-extrabold text-[13px] press-bounce"
+          style={{
+            background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
+            color: "#11111b",
+            boxShadow: "0 6px 18px rgba(255,45,135,0.4)",
+          }}
+        >
+          + Create room
+        </button>
+      </div>
+
+      {rooms.length === 0 ? (
+        <div
+          className="rounded-xl p-8 text-center"
+          style={{
+            background: "rgba(17,17,27,0.65)",
+            border: "1px dashed var(--ctp-surface0)",
+            backdropFilter: "blur(8px)",
+          }}
+        >
+          <div className="text-3xl mb-2">🪐</div>
+          <div className="text-[14px] font-bold mb-1" style={{ color: "var(--ctp-text)" }}>
+            No rooms yet
+          </div>
+          <div className="text-[12px]" style={{ color: "var(--ctp-subtext0)" }}>
+            Create your first room and share play links with your students.
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {rooms.map((r) => <RoomCard key={r.id} room={r} />)}
+        </div>
+      )}
+
+      {creating && (
+        <NewRoomDialog
+          onClose={() => setCreating(false)}
+          onCreated={() => { setCreating(false); void refresh(); }}
+        />
+      )}
+    </section>
+  );
+}
+
+function RoomCard({ room }: { room: RoomRow }) {
+  return (
+    <Link
+      to={`/rooms/${room.id}`}
+      className="block rounded-xl p-4 transition-colors"
+      style={{
+        background: "rgba(17,17,27,0.65)",
+        border: "1px solid var(--ctp-surface0)",
+        backdropFilter: "blur(8px)",
+      }}
+      onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--ctp-mauve)"; }}
+      onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--ctp-surface0)"; }}
+    >
+      <div className="flex items-start justify-between gap-3 mb-1.5">
+        <div className="text-[15px] font-extrabold leading-snug truncate" style={{ color: "var(--ctp-text)" }}>
+          {room.name}
+        </div>
+        <span
+          className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded shrink-0"
+          style={{ background: "rgba(203,166,247,0.18)", color: "var(--ctp-mauve)" }}
+        >
+          {room.students.length} {room.students.length === 1 ? "kid" : "kids"}
+        </span>
+      </div>
+      <div className="text-[11px] mb-3" style={{ color: "var(--ctp-overlay1)" }}>
+        🚀 {room.projectId.replace(/-/g, " ")}
+      </div>
+      {room.students.length > 0 && (
+        <div className="flex items-center gap-1.5 flex-wrap">
+          {room.students.slice(0, 4).map((s) => (
+            <span
+              key={s.id}
+              className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded"
+              style={{ background: "var(--ctp-base)", color: "var(--ctp-subtext1)" }}
+              title={`${s.name} — ${s.completedCount} steps done`}
+            >
+              {s.name} <span style={{ color: "var(--ctp-overlay0)" }}>·</span>{" "}
+              <span style={{ color: "var(--ctp-mauve)" }}>{s.completedCount}/12</span>
+            </span>
+          ))}
+          {room.students.length > 4 && (
+            <span className="text-[11px]" style={{ color: "var(--ctp-overlay0)" }}>
+              +{room.students.length - 4} more
+            </span>
+          )}
+        </div>
+      )}
+    </Link>
   );
 }
