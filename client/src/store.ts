@@ -696,12 +696,41 @@ export const useStore = create<StoreState>()(
       },
 
       resetProject: (projectId) => {
-        // Replace project state with a fresh one. Server save fires via the
-        // debounced subscribe at the bottom of this file (the projects map
-        // mutation triggers a dirty flag → saveProject).
-        set((s) => ({
-          projects: { ...s.projects, [projectId]: newProject(projectId) },
-        }));
+        // Replace project state with a fresh one. Also scrub every
+        // profile.concepts entry that this project introduced — without
+        // this, the global Concepts page kept claiming the kid had
+        // 'introduced' events / sequencing / loops / etc. through Robo
+        // even after she Refreshed her sandbox Robo to a clean slate,
+        // misrepresenting actual progress. A concept earned in OTHER
+        // projects is preserved (we just remove projectId from its
+        // projectIds list); a concept only this project introduced gets
+        // deleted entirely. Server save fires via the debounced
+        // subscribe at the bottom of this file.
+        set((s) => {
+          const concepts = { ...s.profile.concepts };
+          for (const id of Object.keys(concepts)) {
+            const c = concepts[id];
+            if (!c) continue;
+            const projectIds = c.projectIds.filter((p) => p !== projectId);
+            const taskIds = c.taskIds.filter((t) => {
+              // Drop task ids only if they came from this project. We don't
+              // track per-task projectId so we conservatively keep all
+              // taskIds when other projects still reference the concept;
+              // if no other project remains, the concept gets deleted
+              // entirely below anyway.
+              return projectIds.length > 0;
+            });
+            if (projectIds.length === 0) {
+              delete concepts[id];
+            } else if (projectIds.length !== c.projectIds.length) {
+              concepts[id] = { ...c, projectIds, taskIds };
+            }
+          }
+          return {
+            projects: { ...s.projects, [projectId]: newProject(projectId) },
+            profile: { ...s.profile, concepts },
+          };
+        });
       },
 
       setCurrentTask: (projectId, taskId) =>

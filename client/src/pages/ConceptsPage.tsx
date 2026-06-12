@@ -20,7 +20,6 @@ type Filter = "all" | ConceptCategory;
 export function ConceptsPage() {
   const profile = useStore((s) => s.profile);
   const markSeen = useStore((s) => s.markConceptsSeen);
-  const introduce = useStore((s) => s.introduceConceptByExploration);
 
   // Acknowledge NEW concepts a few seconds after landing — gives the student
   // a moment to see the pink pulses ("here's what you just unlocked!") before
@@ -33,11 +32,14 @@ export function ConceptsPage() {
   const [filter, setFilter] = useState<Filter>("all");
   const [openId, setOpenId] = useState<string | null>(null);
 
-  // Opening a card on the Concepts tab counts as exploration: introduces
-  // any still-locked concept (sticker flips from 🔒 → unlocked, no mastery
-  // bump). Already-known concepts no-op.
+  // Opening a card on the Concepts tab just opens the drawer — locked
+  // concepts STAY locked (the drawer renders 'complete a task to unlock'
+  // and the kid can read the category/icon, nothing more). Previously
+  // we called introduce(id) here to flip the lock open on click, which
+  // let any kid (or adult clicking around) fake-unlock the entire
+  // catalog by tapping every tile. Earning concepts now only happens
+  // through actually completing project tasks that teach them.
   function openConceptDrawer(id: string) {
-    introduce(id);
     setOpenId(id);
   }
 
