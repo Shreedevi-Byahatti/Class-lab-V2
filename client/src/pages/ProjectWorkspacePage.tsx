@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LevelCompleteSplash } from "@/components/workspace/LevelCompleteSplash";
+import { ChapterCompleteSplash } from "@/components/workspace/ChapterCompleteSplash";
 import { useNavigate, useParams } from "react-router-dom";
 import { useStore } from "@/store";
 import { FilesPanel } from "@/components/workspace/FilesPanel";
@@ -54,6 +55,7 @@ export function ProjectWorkspacePage() {
   const setCurrentTask = useStore((s) => s.setCurrentTask);
   const markTaskComplete = useStore((s) => s.markTaskComplete);
   const unmarkTaskComplete = useStore((s) => s.unmarkTaskComplete);
+  const markCheckpointSeen = useStore((s) => s.markCheckpointSeen);
   const startTimer = useStore((s) => s.startTimer);
   const stopTimer = useStore((s) => s.stopTimer);
   const setCode = useStore((s) => s.setCode);
@@ -918,6 +920,33 @@ export function ProjectWorkspacePage() {
           }}
         />
       )}
+
+      {(() => {
+        // Chapter checkpoint — renders AFTER the per-step splash dismisses
+        // (winTask null), once the trigger task is in completedTaskIds and
+        // the kid hasn't seen this checkpoint yet. Currently hard-coded to
+        // the "Into Sparky's cave" beat; promote to lesson.checkpoints[] if
+        // a second project ever needs one.
+        if (winTask) return null;
+        if (!lesson || !project) return null;
+        const CHECKPOINT_TASK = "sparkys-cave";
+        if (!project.completedTaskIds.includes(CHECKPOINT_TASK)) return null;
+        if ((project.checkpointsSeen ?? []).includes(CHECKPOINT_TASK)) return null;
+        const rescuedIds =
+          project.appLabProjects?.[projectId]?.rescuedFriends ?? [];
+        return (
+          <ChapterCompleteSplash
+            partLabel="Part 1 complete"
+            title="Whiskers, Beep & Sparky are safe."
+            story="At the back of the cave, Sparky pressed a gift into your hand — a tiny flashlight. Glimmer's meadow is dark and tangled. We'll need light to find her."
+            crew={lesson.crew ?? []}
+            rescuedIds={rescuedIds}
+            reward={{ emoji: "🔦", label: "Flashlight — look before you leap" }}
+            onKeepGoing={() => markCheckpointSeen(projectId, CHECKPOINT_TASK)}
+            onTakeBreak={() => markCheckpointSeen(projectId, CHECKPOINT_TASK)}
+          />
+        );
+      })()}
 
       {winTask && (() => {
         // If this winning task rescued a friend, hand the splash the

@@ -110,6 +110,10 @@ export type ProjectStateLocal = {
    *  never revoked (the kid did the work; toggling the visual state is a
    *  free action). */
   xpAwardedTaskIds: string[];
+  /** Chapter / milestone splashes the student has already dismissed in this
+   *  project, keyed by the trigger task id (e.g. ["sparkys-cave"]). Lets us
+   *  show a celebration overlay once and never again on reload. */
+  checkpointsSeen: string[];
   /** Per-project App Lab state — the kid's Blockly workspace + their picked
    *  pet sprite. Keyed by projectId. `blocks` is a small JSON tree (KB-scale)
    *  produced by `Blockly.serialization.workspaces.save()` and rehydrated on
@@ -251,6 +255,9 @@ export type StoreState = {
   /** Add a friend id to the project's rescued list (de-duped). Used by
    *  rescue-arc projects like Robo's Big Day Out. */
   addRescuedFriend(projectId: string, friendId: string): void;
+  /** Mark a chapter / milestone splash as dismissed for this project so we
+   *  never re-show it. Keyed by the trigger task id. */
+  markCheckpointSeen(projectId: string, checkpointId: string): void;
   /** Append a chat message to the persistent project history. */
   appendChat(projectId: string, msg: ChatMessage): void;
   /** Clear the chat history for this project (e.g. "Start over" button). */
@@ -287,6 +294,7 @@ const newProject = (projectId: string): ProjectStateLocal => ({
   chatMessages: [],
   whiteboardSnapshots: [],
   xpAwardedTaskIds: [],
+  checkpointsSeen: [],
   appLabProjects: {},
   startedAt: Date.now(),
   completedAt: null,
@@ -781,6 +789,19 @@ export const useStore = create<StoreState>()(
           };
         }),
 
+      markCheckpointSeen: (projectId, checkpointId) =>
+        set((s) => {
+          const p = s.projects[projectId] ?? newProject(projectId);
+          const seen = p.checkpointsSeen ?? [];
+          if (seen.includes(checkpointId)) return s;
+          return {
+            projects: {
+              ...s.projects,
+              [projectId]: { ...p, checkpointsSeen: [...seen, checkpointId] },
+            },
+          };
+        }),
+
       appendChat: (projectId, msg) =>
         set((s) => {
           const p = s.projects[projectId] ?? newProject(projectId);
@@ -1040,6 +1061,7 @@ export const useStore = create<StoreState>()(
               chatMessages: local?.chatMessages ?? serverState.chatMessages ?? [],
               whiteboardSnapshots: union(local?.whiteboardSnapshots, serverState.whiteboardSnapshots),
               xpAwardedTaskIds: union(local?.xpAwardedTaskIds, serverState.xpAwardedTaskIds),
+              checkpointsSeen: union(local?.checkpointsSeen, serverState.checkpointsSeen),
               // App Lab state stays local-first — the server copy is also
               // valid (it's URLs + small JSON, not heavy), but if both exist
               // prefer the local copy to avoid clobbering an in-flight edit.
@@ -1178,6 +1200,7 @@ export const useStore = create<StoreState>()(
                 // for. Otherwise toggling-off-then-on on an existing user's
                 // older project would award a fresh batch of XP unfairly.
                 xpAwardedTaskIds: p?.xpAwardedTaskIds ?? (p?.completedTaskIds ?? []),
+                checkpointsSeen: p?.checkpointsSeen ?? [],
                 appLabProjects: p?.appLabProjects ?? {},
               } as ProjectStateLocal,
             ]),

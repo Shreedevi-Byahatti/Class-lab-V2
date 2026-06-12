@@ -312,14 +312,14 @@
     },
     {
       "id": "beeps-spring",
-      "title": "🎁 Beep 🐶's Bouncy Spring!",
+      "title": "Spring Beep 🐶 free!",
       "whatYoullLearn": "Repeat without typing",
       "conceptIds": [
         "loops"
       ],
       "introducesConcept": "loops",
       "rescuesFriend": "beep",
-      "instructions": "Grab BOTH 🪽 fins, then reach the 🎁 gift. Use 🔁 Loops for each straight run!",
+      "instructions": "Grab BOTH 🪽 fins, then reach Beep 🐶. Use 🔁 Loops for each straight run!",
       "estimatedMinutes": 6,
       "hints": [
         "A NEW 🔁 Loops category appeared! Path: up the left, across the top, down the right.",
@@ -353,7 +353,7 @@
             "emoji": "🪽"
           }
         ],
-        "targetEmoji": "🎁"
+        "targetEmoji": "🐶"
       },
       "theory": {
         "title": "Loops — the magic time-saver",
@@ -385,17 +385,18 @@
     },
     {
       "id": "sparkys-cave",
-      "title": "Sparky's Cave 🐉",
+      "title": "Into Sparky 🐉's cave",
       "whatYoullLearn": "Loops + turns together",
       "conceptIds": [
         "loops"
       ],
-      "instructions": "Grab the 🪟 window, then reach Sparky 🐉. Rocks block the middle — go around!",
+      "rescuesFriend": "sparky",
+      "instructions": "Reach Sparky 🐉 at the top-left, then grab the 🎁 gift at the top-right — there's something inside we'll need later!",
       "estimatedMinutes": 5,
       "hints": [
-        "The 🪨 rocks wall off the middle. Go UP the left edge first, then across the top.",
-        "Use `repeat 4 → ⬆️` to climb, then `repeat 4 → ➡️` to cross.",
-        "Grab the 🪟 window at the top-left corner on your way."
+        "Two stops: first Sparky 🐉 (top-left), then the 🎁 gift (top-right).",
+        "The 🪨 rocks wall off the middle column — go UP the left edge to Sparky, then ACROSS the top to the gift.",
+        "Use `repeat 4 → ⬆️` to climb, then `repeat 4 → ➡️` to cross. One block, four moves!"
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -433,10 +434,10 @@
           {
             "x": 0,
             "y": 0,
-            "emoji": "🪟"
+            "emoji": "🐉"
           }
         ],
-        "targetEmoji": "🐉",
+        "targetEmoji": "🎁",
         "wallEmoji": "🪨"
       },
       "theory": {
@@ -458,14 +459,13 @@
     },
     {
       "id": "sparkys-flashlight",
-      "title": "💡 Sparky 🐉's Flashlight!",
+      "title": "💡 Look before you leap",
       "whatYoullLearn": "Decisions — IF this, THEN that",
       "conceptIds": [
         "decisions"
       ],
       "introducesConcept": "decisions",
-      "rescuesFriend": "sparky",
-      "instructions": "Sparky 🐉 gave you 🚦 Decisions! Try `if path clear → move`. Robo can SEE the path now.",
+      "instructions": "Flashlight ON! Robo can see one square ahead. Use `if path clear → move` to feel your way through.",
       "estimatedMinutes": 7,
       "hints": [
         "Open the new 🚦 Decisions category on the left.",
@@ -533,7 +533,7 @@
       "theory": {
         "title": "Decisions — IF this, THEN that",
         "graphic": "decisions",
-        "body": "Programs make **choices**. They look at the world and decide what to do next.\n\n**IF** the path ahead is clear, **THEN** move forward. Otherwise, turn. That's an *if-then* — and Sparky 🐉's flashlight lets Robo SEE the path to decide.\n\nThis tiny idea runs everything smart. A self-driving car: *if* something's in front, *then* brake. A game: *if* you reach the flag, *then* you win. Stack up enough IFs and your code starts to think.",
+        "body": "Programs make **choices**. They look at the world and decide what to do next.\n\n**IF** the path ahead is clear, **THEN** move forward. Otherwise, turn. That's an *if-then* — and the flashlight you earned in Sparky's cave lets Robo SEE the path to decide.\n\nThis tiny idea runs everything smart. A self-driving car: *if* something's in front, *then* brake. A game: *if* you reach the flag, *then* you win. Stack up enough IFs and your code starts to think.",
         "beats": [
           {
             "scene": "decide-problem",
@@ -558,7 +558,7 @@
           {
             "scene": "decide-your-turn",
             "caption": "**Your turn!** Try the new 🚦 block.",
-            "say": "Now your turn! Sparky gave you a new shelf. Drag the if path clear block and put a Move up inside!"
+            "say": "Now your turn! Your flashlight is on. Drag the if path clear block and put a Move up inside!"
           }
         ]
       }
