@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
-import { requireAuth } from "../utils/auth.js";
-import { getProfile, setUserKey, removeUserKey } from "../utils/userKeys.js";
+import { requireAuth } from "../_utils/auth.js";
+import { getProfile, setUserKey, removeUserKey } from "../_utils/userKeys.js";
 
 const router = Router();
 

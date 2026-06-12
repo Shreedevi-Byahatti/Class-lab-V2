@@ -2,8 +2,8 @@
 // All 7 image-to-video models exposed via a single model picker in the client.
 import { fal } from "@fal-ai/client";
 import axios from "axios";
-import { logFalRequest } from "../utils/falLog.js";
-import { uploadToStorage } from "../utils/storage.js";
+import { logFalRequest } from "../_utils/falLog.js";
+import { uploadToStorage } from "../_utils/storage.js";
 
 export type VideoModel =
   | "kling-3.0"

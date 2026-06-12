@@ -1,19 +1,19 @@
 import { Router } from "express";
 import { z } from "zod";
-import { requireAuth } from "../utils/auth.js";
+import { requireAuth } from "../_utils/auth.js";
 import {
   generateImage,
   downloadAndStoreImage,
-} from "../generation/imageGenerator.js";
+} from "../_generation/imageGenerator.js";
 import {
   submitVideo,
   pollVideo,
   downloadAndStoreVideo,
   VIDEO_MODEL_COST_CENTS,
-} from "../generation/videoGenerator.js";
-import { buildStoragePath, uploadToStorage } from "../utils/storage.js";
-import { getEffectiveKey } from "../utils/userKeys.js";
-import supabase from "../utils/supabase.js";
+} from "../_generation/videoGenerator.js";
+import { buildStoragePath, uploadToStorage } from "../_utils/storage.js";
+import { getEffectiveKey } from "../_utils/userKeys.js";
+import supabase from "../_utils/supabase.js";
 
 const router = Router();
 

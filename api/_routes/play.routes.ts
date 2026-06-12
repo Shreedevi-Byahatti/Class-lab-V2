@@ -3,17 +3,17 @@
 // teacher isolation is enforced by RLS on the dashboard read side.
 import { Router } from "express";
 import { z } from "zod";
-import { supabaseAdmin } from "../utils/supabase.js";
-import { requireStudent, resolveStudentToken, touchLastSeen } from "../utils/playAuth.js";
-import { generateImage, downloadAndStoreImage } from "../generation/imageGenerator.js";
-import { chat } from "../generation/aiAssist.js";
+import { supabaseAdmin } from "../_utils/supabase.js";
+import { requireStudent, resolveStudentToken, touchLastSeen } from "../_utils/playAuth.js";
+import { generateImage, downloadAndStoreImage } from "../_generation/imageGenerator.js";
+import { chat } from "../_generation/aiAssist.js";
 import {
   LIMITS,
   rateLimit,
   getStudentSpendCents,
   getTeacherDailySpendCents,
   noteSpend,
-} from "../utils/limits.js";
+} from "../_utils/limits.js";
 
 const HOUR = 60 * 60 * 1000;
 // Kid-friendly cap message — the worker surfaces `error` to the stage.

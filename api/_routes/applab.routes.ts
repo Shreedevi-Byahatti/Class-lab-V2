@@ -17,7 +17,7 @@
  */
 
 import { Router } from "express";
-import supabase from "../utils/supabase.js";
+import supabase from "../_utils/supabase.js";
 
 const router = Router();
 

@@ -3,8 +3,8 @@
 // (or env-var fallback). fal.config() is set per-call to honor per-user keys.
 import { fal } from "@fal-ai/client";
 import axios from "axios";
-import { logFalRequest } from "../utils/falLog.js";
-import { uploadToStorage } from "../utils/storage.js";
+import { logFalRequest } from "../_utils/falLog.js";
+import { uploadToStorage } from "../_utils/storage.js";
 
 export type ImageModel = "nano-banana-2" | "nano-banana-2-edit" | "gpt-image-1";
 

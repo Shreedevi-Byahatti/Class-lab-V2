@@ -7,8 +7,8 @@
 import { Router } from "express";
 import { z } from "zod";
 import { randomBytes } from "node:crypto";
-import { requireAuth } from "../utils/auth.js";
-import { supabaseAdmin } from "../utils/supabase.js";
+import { requireAuth } from "../_utils/auth.js";
+import { supabaseAdmin } from "../_utils/supabase.js";
 
 const router = Router();
 router.use(requireAuth);

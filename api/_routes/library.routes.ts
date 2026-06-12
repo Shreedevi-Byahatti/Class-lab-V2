@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
-import { requireAuth } from "../utils/auth.js";
-import supabase from "../utils/supabase.js";
+import { requireAuth } from "../_utils/auth.js";
+import supabase from "../_utils/supabase.js";
 
 const router = Router();
 

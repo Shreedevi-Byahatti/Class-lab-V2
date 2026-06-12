@@ -1,15 +1,15 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
-import toolsRoutes from "./routes/tools.routes.js";
-import aiRoutes from "./routes/ai.routes.js";
-import stateRoutes from "./routes/state.routes.js";
-import libraryRoutes from "./routes/library.routes.js";
-import settingsRoutes from "./routes/settings.routes.js";
-import applabRoutes from "./routes/applab.routes.js";
-import authRoutes from "./routes/auth.routes.js";
-import playRoutes from "./routes/play.routes.js";
-import roomsRoutes from "./routes/rooms.routes.js";
+import toolsRoutes from "./_routes/tools.routes.js";
+import aiRoutes from "./_routes/ai.routes.js";
+import stateRoutes from "./_routes/state.routes.js";
+import libraryRoutes from "./_routes/library.routes.js";
+import settingsRoutes from "./_routes/settings.routes.js";
+import applabRoutes from "./_routes/applab.routes.js";
+import authRoutes from "./_routes/auth.routes.js";
+import playRoutes from "./_routes/play.routes.js";
+import roomsRoutes from "./_routes/rooms.routes.js";
 
 const app = express();
 const PORT = Number(process.env.SERVER_PORT ?? 3001);

@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { z } from "zod";
-import { requireAuth } from "../utils/auth.js";
-import { expandImagePrompt, generateCode, explainError, chat } from "../generation/aiAssist.js";
-import { getEffectiveKey } from "../utils/userKeys.js";
+import { requireAuth } from "../_utils/auth.js";
+import { expandImagePrompt, generateCode, explainError, chat } from "../_generation/aiAssist.js";
+import { getEffectiveKey } from "../_utils/userKeys.js";
 
 const router = Router();
 

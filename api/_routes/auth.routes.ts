@@ -2,8 +2,8 @@
 // after login) and teacher invites (admin-only).
 import { Router } from "express";
 import { z } from "zod";
-import { requireAuth, isAdminEmail } from "../utils/auth.js";
-import { supabaseAdmin } from "../utils/supabase.js";
+import { requireAuth, isAdminEmail } from "../_utils/auth.js";
+import { supabaseAdmin } from "../_utils/supabase.js";
 
 const router = Router();
 
