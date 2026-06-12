@@ -114,6 +114,12 @@ export type ProjectStateLocal = {
    *  project, keyed by the trigger task id (e.g. ["sparkys-cave"]). Lets us
    *  show a celebration overlay once and never again on reload. */
   checkpointsSeen: string[];
+  /** Tasks whose stage has actually emitted a 'win' at least once in this
+   *  project session — i.e. the kid actually solved it, vs. just clicked
+   *  'I did it!' to fake the toggle. The 'I did it!' CTA is disabled
+   *  until the task's id lands here (for tasks that have a stage at all;
+   *  theory-only tasks have no win condition and stay clickable). */
+  wonTaskIds: string[];
   /** Per-project App Lab state — the kid's Blockly workspace + their picked
    *  pet sprite. Keyed by projectId. `blocks` is a small JSON tree (KB-scale)
    *  produced by `Blockly.serialization.workspaces.save()` and rehydrated on
@@ -270,6 +276,10 @@ export type StoreState = {
   /** Mark a chapter / milestone splash as dismissed for this project so we
    *  never re-show it. Keyed by the trigger task id. */
   markCheckpointSeen(projectId: string, checkpointId: string): void;
+  /** Record that a task's stage just emitted a 'win' so the 'I did it!'
+   *  CTA can unlock for that task. Called from the workspace's
+   *  handleMazeWin path. Idempotent (de-duped). */
+  markTaskWon(projectId: string, taskId: string): void;
   /** Append a chat message to the persistent project history. */
   appendChat(projectId: string, msg: ChatMessage): void;
   /** Clear the chat history for this project (e.g. "Start over" button). */
@@ -307,6 +317,7 @@ const newProject = (projectId: string): ProjectStateLocal => ({
   whiteboardSnapshots: [],
   xpAwardedTaskIds: [],
   checkpointsSeen: [],
+  wonTaskIds: [],
   appLabProjects: {},
   startedAt: Date.now(),
   completedAt: null,
@@ -868,6 +879,19 @@ export const useStore = create<StoreState>()(
           };
         }),
 
+      markTaskWon: (projectId, taskId) =>
+        set((s) => {
+          const p = s.projects[projectId] ?? newProject(projectId);
+          const won = p.wonTaskIds ?? [];
+          if (won.includes(taskId)) return s;
+          return {
+            projects: {
+              ...s.projects,
+              [projectId]: { ...p, wonTaskIds: [...won, taskId] },
+            },
+          };
+        }),
+
       appendChat: (projectId, msg) =>
         set((s) => {
           const p = s.projects[projectId] ?? newProject(projectId);
@@ -1128,6 +1152,7 @@ export const useStore = create<StoreState>()(
               whiteboardSnapshots: union(local?.whiteboardSnapshots, serverState.whiteboardSnapshots),
               xpAwardedTaskIds: union(local?.xpAwardedTaskIds, serverState.xpAwardedTaskIds),
               checkpointsSeen: union(local?.checkpointsSeen, serverState.checkpointsSeen),
+              wonTaskIds: union(local?.wonTaskIds, serverState.wonTaskIds),
               // App Lab state stays local-first — the server copy is also
               // valid (it's URLs + small JSON, not heavy), but if both exist
               // prefer the local copy to avoid clobbering an in-flight edit.
@@ -1279,6 +1304,10 @@ export const useStore = create<StoreState>()(
                 // older project would award a fresh batch of XP unfairly.
                 xpAwardedTaskIds: p?.xpAwardedTaskIds ?? (p?.completedTaskIds ?? []),
                 checkpointsSeen: p?.checkpointsSeen ?? [],
+                // Older saves had no wonTaskIds. Pre-fill with the kid's
+                // completed list so existing in-progress sessions don't
+                // suddenly find every previously-done step blocked.
+                wonTaskIds: p?.wonTaskIds ?? (p?.completedTaskIds ?? []),
                 appLabProjects: p?.appLabProjects ?? {},
               } as ProjectStateLocal,
             ]),

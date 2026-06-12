@@ -412,22 +412,42 @@ function TaskDetail({
       {task.hints && task.hints.length > 0 && (
         <Hints hints={task.hints} k2={k2} />
       )}
-      {k2 && !isDone && (
-        <button
-          type="button"
-          onClick={onMarkDone}
-          className="w-full mt-1 inline-flex items-center justify-center gap-2 px-3 py-3 rounded-full text-[15px] font-extrabold press-bounce transition-transform"
-          style={{
-            background: "linear-gradient(135deg, var(--ctp-green), var(--snap-yellow))",
-            color: "#11111b",
-            boxShadow: "0 8px 22px rgba(166,227,161,0.45)",
-          }}
-          aria-label="I did it"
-        >
-          <span aria-hidden>✅</span>
-          <span>I did it! 🎉</span>
-        </button>
-      )}
+      {k2 && !isDone && (() => {
+        // Same gate as SproutSidebar: theory-only tasks (no stageType) stay
+        // freely clickable; tasks that have a stage must actually emit a
+        // 'win' before the kid can mark themselves done.
+        const requiresWin = !!task.stageType;
+        const winReached = (useStore.getState().projects[projectId]?.wonTaskIds ?? []).includes(task.id);
+        const enabled = !requiresWin || winReached;
+        return (
+          <button
+            type="button"
+            onClick={() => enabled && onMarkDone()}
+            disabled={!enabled}
+            title={enabled
+              ? undefined
+              : "Run your program and reach the goal first."}
+            aria-disabled={!enabled}
+            className="w-full mt-1 inline-flex items-center justify-center gap-2 px-3 py-3 rounded-full text-[15px] font-extrabold press-bounce transition-transform"
+            style={enabled
+              ? {
+                  background: "linear-gradient(135deg, var(--ctp-green), var(--snap-yellow))",
+                  color: "#11111b",
+                  boxShadow: "0 8px 22px rgba(166,227,161,0.45)",
+                }
+              : {
+                  background: "var(--ctp-surface0)",
+                  color: "var(--ctp-subtext0)",
+                  boxShadow: "none",
+                  cursor: "not-allowed",
+                }}
+            aria-label={enabled ? "I did it" : "Run your program first"}
+          >
+            <span aria-hidden>{enabled ? "✅" : "🔒"}</span>
+            <span>{enabled ? "I did it! 🎉" : "Run your program first"}</span>
+          </button>
+        );
+      })()}
     </div>
   );
 }

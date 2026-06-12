@@ -55,6 +55,10 @@ export function SproutSidebar({
   const ps = useStore((s) => s.projects[lesson.id]);
   const currentTaskId = ps?.currentTaskId;
   const completed = new Set(ps?.completedTaskIds ?? []);
+  // Tasks the stage has actually emitted a 'win' for. The 'I did it!'
+  // button is gated on this so kids can't fake completion by spamming
+  // the CTA without running their program.
+  const won = new Set(ps?.wonTaskIds ?? []);
   // Rescue-arc state: which crew members has the kid collected so far.
   // Persisted in appLabProjects[projectId].rescuedFriends, survives reloads.
   const rescued = new Set(
@@ -547,21 +551,42 @@ export function SproutSidebar({
               <span className="group-hover:hidden">Done!</span>
               <span className="hidden group-hover:inline">Tap to redo</span>
             </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => onMarkDone(currentTask.id)}
-              className="flex-1 py-3 rounded-full font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2"
-              style={{
-                background: "linear-gradient(135deg, var(--ctp-green), var(--snap-yellow))",
-                color: "#11111b",
-                boxShadow: "0 8px 18px rgba(166,227,161,0.4)",
-              }}
-            >
-              <CheckCircle />
-              <span>I did it!</span>
-            </button>
-          )}
+          ) : (() => {
+            // 'I did it!' gating — only enabled when the task has actually
+            // been won (stage emitted 'win') or has no stage to win (theory
+            // / wrap / pick-pet style tasks). Stops kids + adults from
+            // toggling completion + collecting XP without doing the work.
+            const requiresWin = !!currentTask.stageType;
+            const winReached = won.has(currentTask.id);
+            const enabled = !requiresWin || winReached;
+            return (
+              <button
+                type="button"
+                onClick={() => enabled && onMarkDone(currentTask.id)}
+                disabled={!enabled}
+                title={enabled
+                  ? undefined
+                  : "Run your program and reach the goal first."}
+                aria-disabled={!enabled}
+                className="flex-1 py-3 rounded-full font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2 transition-all"
+                style={enabled
+                  ? {
+                      background: "linear-gradient(135deg, var(--ctp-green), var(--snap-yellow))",
+                      color: "#11111b",
+                      boxShadow: "0 8px 18px rgba(166,227,161,0.4)",
+                    }
+                  : {
+                      background: "var(--ctp-surface0)",
+                      color: "var(--ctp-subtext0)",
+                      boxShadow: "none",
+                      cursor: "not-allowed",
+                    }}
+              >
+                {enabled ? <CheckCircle /> : <span aria-hidden>🔒</span>}
+                <span>{enabled ? "I did it!" : "Run your program first"}</span>
+              </button>
+            );
+          })()}
           <button
             type="button"
             onClick={() => nextTask && onSelectTask(nextTask.id)}
