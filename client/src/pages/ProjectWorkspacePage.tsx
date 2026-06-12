@@ -922,22 +922,32 @@ export function ProjectWorkspacePage() {
       )}
 
       {(() => {
-        // Chapter checkpoint — renders AFTER the per-step splash dismisses
-        // (winTask null), once the trigger task is in completedTaskIds and
-        // the kid hasn't seen this checkpoint yet. Currently hard-coded to
-        // the "Into Sparky's cave" beat; promote to lesson.checkpoints[] if
-        // a second project ever needs one.
+        // Chapter checkpoint — fires AFTER the per-step LevelCompleteSplash
+        // has been dismissed AND the kid has advanced from sparkys-cave to
+        // the next step. Gating on currentTaskId (rather than just winTask
+        // being null) avoids a race where this splash flashes for one frame
+        // right after 'I did it!' before winTask gets set.
         if (winTask) return null;
         if (!lesson || !project) return null;
         const CHECKPOINT_TASK = "sparkys-cave";
+        const NEXT_TASK = "sparkys-flashlight";
+        if (project.currentTaskId !== NEXT_TASK) return null;
         if (!project.completedTaskIds.includes(CHECKPOINT_TASK)) return null;
         if ((project.checkpointsSeen ?? []).includes(CHECKPOINT_TASK)) return null;
         const rescuedIds =
           project.appLabProjects?.[projectId]?.rescuedFriends ?? [];
+        const rescuedNames = (lesson.crew ?? [])
+          .filter((c) => rescuedIds.includes(c.id))
+          .map((c) => c.name);
+        const safeLine = rescuedNames.length === 0
+          ? "You earned a flashlight!"
+          : rescuedNames.length === 1
+            ? `${rescuedNames[0]} is safe.`
+            : `${rescuedNames.slice(0, -1).join(", ")} & ${rescuedNames[rescuedNames.length - 1]} are safe.`;
         return (
           <ChapterCompleteSplash
             partLabel="Part 1 complete"
-            title="Whiskers, Beep & Sparky are safe."
+            title={safeLine}
             story="At the back of the cave, Sparky pressed a gift into your hand — a tiny flashlight. Glimmer's meadow is dark and tangled. We'll need light to find her."
             crew={lesson.crew ?? []}
             rescuedIds={rescuedIds}

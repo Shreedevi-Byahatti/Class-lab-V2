@@ -60,7 +60,7 @@
       "name": "Glimmer",
       "emoji": "🦄",
       "tagline": "rhyming unicorn",
-      "voiceLine": "Hooray! You made it! Take my speed map — now let's all go home for cake!"
+      "voiceLine": "Hooray! You found me! Take my magic paintbrush — let's give Robo's rocket some colors before we launch!"
     }
   ],
   "tasks": [
@@ -185,7 +185,7 @@
     },
     {
       "id": "save-whiskers",
-      "title": "Save Whiskers 🐱",
+      "title": "Whiskers 🐱 up the tree!",
       "whatYoullLearn": "Combining UP + RIGHT",
       "conceptIds": [
         "sequencing"
@@ -385,11 +385,11 @@
         "loops"
       ],
       "rescuesFriend": "sparky",
-      "instructions": "Reach Sparky 🐉 at the top-left, then grab the 🎁 gift at the top-right — there's something inside we'll need later!",
+      "instructions": "Grab the 🪟 window and the 🎁 gift on the way, then reach Sparky 🐉 at the back of the cave!",
       "estimatedMinutes": 5,
       "hints": [
-        "Two stops: first Sparky 🐉 (top-left), then the 🎁 gift (top-right).",
-        "The 🪨 rocks wall off the middle column — go UP the left edge to Sparky, then ACROSS the top to the gift.",
+        "Three stops on the path: 🪟 window, 🎁 gift, then Sparky 🐉.",
+        "The 🪨 rocks wall off the middle column — go UP the left edge, then ACROSS the top.",
         "Use `repeat 4 → ⬆️` to climb, then `repeat 4 → ➡️` to cross. One block, four moves!"
       ],
       "stageType": "maze",
@@ -428,10 +428,15 @@
           {
             "x": 0,
             "y": 0,
-            "emoji": "🐉"
+            "emoji": "🪟"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🎁"
           }
         ],
-        "targetEmoji": "🎁",
+        "targetEmoji": "🐉",
         "wallEmoji": "🪨"
       },
       "theory": {
@@ -514,14 +519,8 @@
             "y": 4
           }
         ],
-        "collectibles": [
-          {
-            "x": 2,
-            "y": 2,
-            "emoji": "🔥"
-          }
-        ],
-        "targetEmoji": "💡",
+        "collectibles": [],
+        "targetEmoji": "🏕️",
         "wallEmoji": "🪨"
       },
       "theory": {
@@ -559,7 +558,7 @@
     },
     {
       "id": "save-glimmer",
-      "title": "Glimmer's Meadow 🦄",
+      "title": "Sweep through Glimmer 🦄's meadow",
       "whatYoullLearn": "Decisions in action",
       "conceptIds": [
         "decisions"
@@ -705,7 +704,7 @@
       "conceptIds": [
         "loops"
       ],
-      "instructions": "Time it right! A ☄️ asteroid is flying up and down the middle. Cross when it's NOT in your way, and reach HOME 🪐.",
+      "instructions": "Time it right! A ☄️ asteroid is flying up and down the middle. Cross when it's NOT in your way, and reach HOME 🏠.",
       "estimatedMinutes": 5,
       "hints": [
         "Watch the ☄️ asteroid — it moves ONE square every time Robo moves.",
@@ -768,7 +767,7 @@
           }
         ],
         "robotEmoji": "🚀",
-        "targetEmoji": "🪐",
+        "targetEmoji": "🏠",
         "wallEmoji": "☄️"
       },
       "theory": {
