@@ -216,6 +216,28 @@ router.post("/:id/archive", async (req, res) => {
   res.json({ ok: true });
 });
 
+// ── GET /api/rooms/:id/students/:studentId — focused progress for the
+// teacher peek panel; same shape used by the room detail page. ───────
+router.get("/:id/students/:studentId", async (req, res) => {
+  const room = await ownedRoom(req.params.id, req.userId!);
+  if (!room) return res.status(404).json({ error: "room not found" });
+
+  const { data: student } = await supabaseAdmin
+    .from("students")
+    .select("id, name, grade")
+    .eq("id", req.params.studentId)
+    .eq("class_id", room.id)
+    .maybeSingle();
+  if (!student) return res.status(404).json({ error: "student not in this room" });
+
+  const { data: progress } = await supabaseAdmin
+    .from("student_progress")
+    .select("project_id, current_task_id, completed_task_ids, total_elapsed_ms, blocks_json, updated_at")
+    .eq("student_id", student.id)
+    .maybeSingle();
+  res.json({ student, progress: progress ?? null });
+});
+
 // ── Teacher-in-room progress (separate from sandbox /api/state) ──────
 router.get("/:id/me/progress", async (req, res) => {
   const room = await ownedRoom(req.params.id, req.userId!);

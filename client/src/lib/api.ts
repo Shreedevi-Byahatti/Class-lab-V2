@@ -314,6 +314,9 @@ export function apiPlayHello(token: string) {
   return playRequest<{
     student: { id: string; name: string };
     classId: string;
+    roomName: string;
+    teacher: { id: string; name: string } | null;
+    members: { id: string; name: string; grade: number | null }[];
     projectId: string;
     progress: PlayProgress;
   }>("POST", "/api/play/hello", { token });
@@ -390,6 +393,20 @@ export function apiCreateRoom(args: {
     room: { id: string; name: string; projectId: string; createdAt: string };
     students: RoomDetailStudent[];
   }>("POST", "/api/rooms", args);
+}
+
+export function apiGetRoomStudent(roomId: string, studentId: string) {
+  return request<{
+    student: { id: string; name: string; grade: number | null };
+    progress: {
+      project_id: string;
+      current_task_id: string | null;
+      completed_task_ids: string[];
+      total_elapsed_ms: number;
+      blocks_json: unknown | null;
+      updated_at: string;
+    } | null;
+  }>("GET", `/api/rooms/${roomId}/students/${studentId}`);
 }
 
 export function apiGetRoom(roomId: string) {

@@ -23,6 +23,9 @@ export function PlayPage() {
           name: r.student.name,
           classId: r.classId,
           projectId: r.projectId,
+          roomName: r.roomName,
+          teacher: r.teacher,
+          members: r.members,
         });
         // Full reload (not SPA navigate): the zustand persist key is
         // computed at module load, so the store must boot fresh under

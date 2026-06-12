@@ -29,6 +29,24 @@ router.post("/hello", async (req, res) => {
     .eq("student_id", student.id)
     .maybeSingle();
 
+  // Roster for the in-workspace avatar strip — names only (NEVER tokens)
+  // so the kid sees who else is in the room. Includes the teacher.
+  const [{ data: roomRoster }, { data: roomTeacher }] = await Promise.all([
+    supabaseAdmin
+      .from("students")
+      .select("id, name, grade")
+      .eq("class_id", student.classId)
+      .order("created_at", { ascending: true }),
+    supabaseAdmin
+      .from("classes")
+      .select("name, teachers ( id, display_name )")
+      .eq("id", student.classId)
+      .maybeSingle(),
+  ]);
+  const teacherJoined = (
+    Array.isArray(roomTeacher?.teachers) ? roomTeacher?.teachers[0] : roomTeacher?.teachers
+  ) as { id: string; display_name: string } | null;
+
   void supabaseAdmin.from("student_events").insert({
     student_id: student.id,
     type: "session_open",
@@ -38,6 +56,11 @@ router.post("/hello", async (req, res) => {
   res.json({
     student: { id: student.id, name: student.name },
     classId: student.classId,
+    roomName: roomTeacher?.name ?? "",
+    teacher: teacherJoined
+      ? { id: teacherJoined.id, name: teacherJoined.display_name || "Teacher" }
+      : null,
+    members: (roomRoster ?? []).map((s) => ({ id: s.id, name: s.name, grade: s.grade ?? null })),
     projectId: student.projectId,
     progress: progress ?? null,
   });

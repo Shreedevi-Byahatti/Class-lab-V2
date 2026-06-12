@@ -10,6 +10,7 @@ import { SettingsModal } from "./settings/SettingsModal";
 import { ProfileWidget } from "./profile/ProfileWidget";
 import { LevelPill } from "./profile/LevelPill";
 import { useStore } from "@/store";
+import { RoomAvatarStrip } from "@/components/rooms/RoomAvatarStrip";
 import { newConceptCount } from "@/lib/concepts";
 
 type Tool = "image" | "video" | "design" | "code" | "upload" | "settings" | null;
@@ -124,6 +125,10 @@ export function TopNav() {
       <CreditCounter />
       <CostCounter />
       <div className="h-6 w-px mx-1" style={{ backgroundColor: "var(--ctp-crust)" }} />
+      {/* In-room presence avatars — only renders when the user is in a
+       *  workspace AND that workspace is room-scoped. Self-hides for the
+       *  sandbox. Teacher can click a student avatar to live-peek. */}
+      {inWorkspace && <RoomAvatarStrip />}
       <LevelPill />
       <ProfileWidget onOpenSettings={() => setOpen("settings")} />
 

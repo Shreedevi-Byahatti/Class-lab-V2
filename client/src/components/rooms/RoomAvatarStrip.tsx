@@ -1,0 +1,187 @@
+// In-workspace presence strip. Renders avatars for everyone in the
+// current room (teacher + all students), with a green pulsing dot for
+// peers currently in the room channel. Teacher click → PeekPanel; kids
+// just get a tooltip with the name.
+import { useEffect, useMemo, useState } from "react";
+import { useStore } from "@/store";
+import { getRoomContext } from "@/lib/roomContext";
+import { getStudentInfo, isStudentSession } from "@/lib/studentSession";
+import { apiGetRoom } from "@/lib/api";
+import { useRoomPresence } from "@/lib/realtime/roomPresence";
+import { PeekPanel } from "./PeekPanel";
+
+type Member = {
+  kind: "teacher" | "student";
+  id: string;
+  name: string;
+  /** From the roster — null until presence updates. */
+  currentTaskId?: string | null;
+  completedCount?: number;
+};
+
+export function RoomAvatarStrip() {
+  const studentInfo = useMemo(() => getStudentInfo(), []);
+  const isStudent = isStudentSession();
+  const teacherUserId = useStore((s) => s.userId);
+  const teacherName = useStore((s) => s.studentName);
+
+  // Determine current room id from whichever side we're on.
+  const roomId = isStudent ? studentInfo?.classId ?? null : getRoomContext();
+
+  // ── Roster (the "all members always shown" baseline) ──
+  const [roster, setRoster] = useState<Member[] | null>(null);
+  useEffect(() => {
+    if (!roomId) { setRoster(null); return; }
+    if (isStudent) {
+      const teacher = studentInfo?.teacher;
+      const members = studentInfo?.members ?? [];
+      setRoster([
+        ...(teacher ? [{ kind: "teacher" as const, id: teacher.id, name: teacher.name }] : []),
+        ...members.map((m) => ({ kind: "student" as const, id: m.id, name: m.name })),
+      ]);
+    } else {
+      void apiGetRoom(roomId)
+        .then((r) => {
+          setRoster([
+            ...(teacherUserId
+              ? [{ kind: "teacher" as const, id: teacherUserId, name: teacherName || "Teacher" }]
+              : []),
+            ...r.students.map((s) => ({ kind: "student" as const, id: s.id, name: s.name })),
+          ]);
+        })
+        .catch(() => setRoster([]));
+    }
+  }, [roomId, isStudent, teacherUserId, teacherName, studentInfo]);
+
+  // ── Local store reads → what to broadcast for self ──
+  const me = useMemo<{ kind: "teacher" | "student"; id: string; name: string } | null>(() => {
+    if (isStudent) return studentInfo
+      ? { kind: "student", id: studentInfo.id, name: studentInfo.name }
+      : null;
+    if (teacherUserId) return { kind: "teacher", id: teacherUserId, name: teacherName || "Teacher" };
+    return null;
+  }, [isStudent, studentInfo, teacherUserId, teacherName]);
+
+  const projects = useStore((s) => s.projects);
+  const myProject = isStudent ? studentInfo?.projectId : "robo-big-day-out-v2";
+  const myProgress = myProject ? projects[myProject] : undefined;
+  const currentTaskId = myProgress?.currentTaskId ?? null;
+  const completedCount = myProgress?.completedTaskIds.length ?? 0;
+
+  // ── Realtime presence (peers + their broadcast state) ──
+  const peers = useRoomPresence({ roomId, me, currentTaskId, completedCount });
+
+  // ── Peek panel (teacher only) ──
+  const [peekStudentId, setPeekStudentId] = useState<string | null>(null);
+
+  if (!roomId || !me || !roster || roster.length === 0) return null;
+
+  // Merge roster + presence into one display list.
+  const merged: (Member & { online: boolean })[] = roster.map((m) => {
+    const key = `${m.kind}:${m.id}`;
+    const p = peers[key];
+    return {
+      ...m,
+      currentTaskId: p?.currentTaskId ?? m.currentTaskId ?? null,
+      completedCount: p?.completedCount ?? m.completedCount ?? 0,
+      online: !!p,
+    };
+  });
+
+  // Drop the avatar for *me* — TopNav already shows the user's profile.
+  const peerList = merged.filter((m) => !(m.kind === me.kind && m.id === me.id));
+  if (peerList.length === 0) return null;
+
+  const canPeek = !isStudent;
+
+  return (
+    <>
+      <div className="flex items-center gap-1 mr-1">
+        {peerList.map((m) => (
+          <AvatarPip
+            key={`${m.kind}:${m.id}`}
+            member={m}
+            onClick={() => {
+              if (canPeek && m.kind === "student") setPeekStudentId(m.id);
+            }}
+            canPeek={canPeek && m.kind === "student"}
+          />
+        ))}
+      </div>
+      {peekStudentId && roomId && (
+        <PeekPanel
+          roomId={roomId}
+          studentId={peekStudentId}
+          onClose={() => setPeekStudentId(null)}
+        />
+      )}
+    </>
+  );
+}
+
+function AvatarPip({
+  member,
+  onClick,
+  canPeek,
+}: {
+  member: Member & { online: boolean };
+  onClick: () => void;
+  canPeek: boolean;
+}) {
+  const initials = (member.name || "?").trim().slice(0, 1).toUpperCase();
+  const bg = member.kind === "teacher"
+    ? "linear-gradient(135deg, var(--snap-yellow), var(--snap-pink))"
+    : "linear-gradient(135deg, var(--ctp-mauve), var(--ctp-blue))";
+  const tooltip = `${member.name}${member.kind === "teacher" ? " (teacher)" : ""}` +
+    (member.currentTaskId ? ` — currently on a step` : "");
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={tooltip}
+      aria-label={tooltip}
+      className="relative shrink-0 press-bounce"
+      style={{
+        width: 30,
+        height: 30,
+        borderRadius: "50%",
+        background: bg,
+        color: "#11111b",
+        fontSize: 12,
+        fontWeight: 800,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        opacity: member.online ? 1 : 0.45,
+        filter: member.online ? "none" : "grayscale(0.4)",
+        cursor: canPeek ? "pointer" : "default",
+        border: "2px solid var(--ctp-base)",
+      }}
+    >
+      {initials}
+      <span
+        aria-hidden
+        style={{
+          position: "absolute",
+          right: -1,
+          bottom: -1,
+          width: 8,
+          height: 8,
+          borderRadius: "50%",
+          background: member.online ? "#22C55E" : "var(--ctp-overlay0)",
+          boxShadow: member.online
+            ? "0 0 0 2px var(--ctp-base), 0 0 0 3px rgba(34,197,94,0.45)"
+            : "0 0 0 2px var(--ctp-base)",
+          animation: member.online ? "pip-pulse 1.6s ease-in-out infinite" : undefined,
+        }}
+      />
+      <style>{`
+        @keyframes pip-pulse {
+          0%, 100% { transform: scale(1); opacity: 1; }
+          50% { transform: scale(1.18); opacity: 0.75; }
+        }
+      `}</style>
+    </button>
+  );
+}

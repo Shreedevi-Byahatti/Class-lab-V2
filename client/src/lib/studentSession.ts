@@ -7,6 +7,10 @@ export type StudentInfo = {
   name: string;
   classId: string;
   projectId: string;
+  /** Room name + roster for the in-workspace avatar strip. */
+  roomName?: string;
+  teacher?: { id: string; name: string } | null;
+  members?: { id: string; name: string; grade: number | null }[];
 };
 
 const TOKEN_KEY = "classlab_student_token";
