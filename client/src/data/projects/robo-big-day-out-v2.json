@@ -251,17 +251,17 @@
     },
     {
       "id": "park-pain",
-      "title": "Park Patrol — find Beep 🐶",
+      "title": "Park Patrol — 🔧 on the tall shelf",
       "whatYoullLearn": "Sometimes you type a LOT",
       "conceptIds": [
         "sequencing"
       ],
-      "instructions": "Beep 🐶 is at the top! Grab the 🔧 engine on the way up. Count the squares, stack that many ⬆️.",
+      "instructions": "The 🔧 engine is way up on the top shelf. Count the squares — stack that many ⬆️ blocks. (Yes, it'll be a lot!)",
       "estimatedMinutes": 5,
       "hints": [
-        "Count the squares from Robo up to Beep 🐶 — there are FIVE.",
-        "Stack FIVE ⬆️ Move up blocks. You'll pass the 🔧 engine on the way.",
-        "Tired of stacking the same block five times? Beep 🐶 has a present. 😉"
+        "Count the squares from Robo up to the 🔧 engine — there are FIVE.",
+        "Stack FIVE ⬆️ Move up blocks. One block per square.",
+        "Tired of stacking the same block five times? There's a smarter way coming next. 😉"
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -278,24 +278,18 @@
           "y": 0
         },
         "obstacles": [],
-        "collectibles": [
-          {
-            "x": 2,
-            "y": 2,
-            "emoji": "🔧"
-          }
-        ],
-        "targetEmoji": "🐶"
+        "collectibles": [],
+        "targetEmoji": "🔧"
       },
       "theory": {
         "title": "When the same thing repeats…",
         "graphic": "exhausting-stack",
-        "body": "Five ⬆️ Move-up blocks in a row. Your fingers got tired, right?\n\nHere's a secret every coder learns fast: when you catch yourself doing the **same thing over and over**, there's almost always a better way.\n\nImagine moving 100 tiles. Would you really stack 100 blocks? No way. There's a tool that does the repeating *for* you — and Beep 🐶 is about to hand it to you. You're going to love it.",
+        "body": "Five ⬆️ Move-up blocks in a row. Your fingers got tired, right?\n\nHere's a secret every coder learns fast: when you catch yourself doing the **same thing over and over**, there's almost always a better way.\n\nImagine moving 100 tiles. Would you really stack 100 blocks? No way. There's a tool that does the repeating *for* you — and you're about to meet it in the next puzzle.",
         "beats": [
           {
             "scene": "count-five",
-            "caption": "Beep 🐶 is **five** steps away — count!",
-            "say": "Look how far Beep is! Count the squares with me. One, two, three, four, five!"
+            "caption": "The 🔧 engine is **five** steps up — count!",
+            "say": "Look how high the engine is! Count the squares with me. One, two, three, four, five!"
           },
           {
             "scene": "stack-sweat",
@@ -305,7 +299,7 @@
           {
             "scene": "gift-tease",
             "caption": "There must be a **better** way…",
-            "say": "Hmm. There must be a better way! Beep has a present for you. Finish this level to open it!"
+            "say": "Hmm. There must be a better way! A new shelf of blocks is coming up — finish this level to unlock it!"
           }
         ]
       }
