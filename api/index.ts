@@ -7,6 +7,7 @@ import stateRoutes from "./routes/state.routes.js";
 import libraryRoutes from "./routes/library.routes.js";
 import settingsRoutes from "./routes/settings.routes.js";
 import applabRoutes from "./routes/applab.routes.js";
+import authRoutes from "./routes/auth.routes.js";
 
 const app = express();
 const PORT = Number(process.env.SERVER_PORT ?? 3001);
@@ -27,6 +28,7 @@ app.get("/api/health", (_req: express.Request, res: express.Response) => {
   });
 });
 
+app.use("/api/auth", authRoutes);
 app.use("/api/tools", toolsRoutes);
 app.use("/api/ai", aiRoutes);
 app.use("/api/state", stateRoutes);

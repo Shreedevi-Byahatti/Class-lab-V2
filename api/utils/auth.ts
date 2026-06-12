@@ -1,9 +1,9 @@
-// Middleware that resolves req.userId from a Supabase JWT in the Authorization header.
-// Restricts auth to @brightchamps.com — defense in depth alongside the frontend check.
+// Middleware that resolves req.userId from a Supabase JWT in the
+// Authorization header. Access is INVITE-ONLY: the account's email must
+// have a row in teacher_invites (claimed on first request) or appear in
+// the ADMIN_EMAILS env (bootstrap for the owner — no invite row needed).
 import type { Request, Response, NextFunction } from "express";
-import { supabaseAuth } from "./supabase.js";
-
-const ALLOWED_EMAIL_DOMAIN = "@brightchamps.com";
+import { supabaseAuth, supabaseAdmin } from "./supabase.js";
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
@@ -16,17 +16,82 @@ declare global {
   }
 }
 
+const ADMIN_EMAILS = new Set(
+  (process.env.ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean),
+);
+
+export function isAdminEmail(email: string | undefined): boolean {
+  return !!email && ADMIN_EMAILS.has(email.toLowerCase());
+}
+
+// Teacher lookups hit the DB; cache positives briefly so every API call
+// doesn't pay a roundtrip. Negative results are NOT cached (an invite can
+// be created at any moment and should take effect immediately).
+const teacherCache = new Map<string, number>(); // userId → cachedAt ms
+const TEACHER_CACHE_MS = 5 * 60 * 1000;
+
+/**
+ * Returns true if this auth user is a recognised teacher, claiming a
+ * pending invite (and creating the teachers row) on first contact.
+ */
+async function resolveTeacher(userId: string, email: string): Promise<boolean> {
+  const cached = teacherCache.get(userId);
+  if (cached && Date.now() - cached < TEACHER_CACHE_MS) return true;
+
+  const { data: existing } = await supabaseAdmin
+    .from("teachers")
+    .select("id")
+    .eq("id", userId)
+    .maybeSingle();
+  if (existing) {
+    teacherCache.set(userId, Date.now());
+    return true;
+  }
+
+  const lower = email.toLowerCase();
+  let invited = isAdminEmail(lower);
+  if (!invited) {
+    const { data: invite } = await supabaseAdmin
+      .from("teacher_invites")
+      .select("email")
+      .eq("email", lower)
+      .maybeSingle();
+    invited = !!invite;
+  }
+  if (!invited) return false;
+
+  // Claim: create the teachers row + mark the invite (if one exists).
+  const displayName = lower.split("@")[0].replace(/[._]/g, " ");
+  const { error } = await supabaseAdmin
+    .from("teachers")
+    .upsert({ id: userId, email: lower, display_name: displayName });
+  if (error) {
+    console.error("[auth] failed to create teacher row:", error.message);
+    return false;
+  }
+  await supabaseAdmin
+    .from("teacher_invites")
+    .update({ claimed_by: userId })
+    .eq("email", lower);
+  teacherCache.set(userId, Date.now());
+  return true;
+}
+
 export async function requireAuth(req: Request, res: Response, next: NextFunction) {
-  // ── Temporary bypass mode (only active when CLASSLAB_BYPASS_USER_ID is set
-  // in the server env). Lets the owner skip magic-link auth while Supabase is
-  // rate-limiting. Remove the env var to immediately turn this off. ──
-  const bypassHeader = req.headers["x-classlab-bypass"];
-  const bypassUserId = process.env.CLASSLAB_BYPASS_USER_ID;
-  if (bypassHeader === "1" && bypassUserId) {
-    req.userId = bypassUserId;
-    req.userEmail = "bypass@brightchamps.com";
-    req.userJwt = "";
-    return next();
+  // Dev-only bypass — refuses to engage in production builds regardless
+  // of env vars, so a leaked CLASSLAB_BYPASS_USER_ID can't open prod.
+  if (process.env.NODE_ENV !== "production") {
+    const bypassHeader = req.headers["x-classlab-bypass"];
+    const bypassUserId = process.env.CLASSLAB_BYPASS_USER_ID;
+    if (bypassHeader === "1" && bypassUserId) {
+      req.userId = bypassUserId;
+      req.userEmail = "bypass@local.dev";
+      req.userJwt = "";
+      return next();
+    }
   }
 
   const authHeader = req.headers.authorization || "";
@@ -45,8 +110,9 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
       return res.status(401).json({ error: "invalid token" });
     }
     const email = data.user.email ?? "";
-    if (!email.endsWith(ALLOWED_EMAIL_DOMAIN)) {
-      return res.status(403).json({ error: `only ${ALLOWED_EMAIL_DOMAIN} accounts allowed` });
+    const ok = await resolveTeacher(data.user.id, email);
+    if (!ok) {
+      return res.status(403).json({ error: "not_invited" });
     }
     req.userId = data.user.id;
     req.userEmail = email;
@@ -57,17 +123,17 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
   }
 }
 
-// For routes that work for anonymous AND authenticated; doesn't 401 on missing token.
+// For routes that work for anonymous AND authenticated; doesn't 401 on
+// missing token, and doesn't require teacher status.
 export async function optionalAuth(req: Request, _res: Response, next: NextFunction) {
   const authHeader = req.headers.authorization || "";
   const jwt = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
   if (!jwt || !supabaseAuth) return next();
   try {
     const { data } = await supabaseAuth.auth.getUser(jwt);
-    const email = data?.user?.email ?? "";
-    if (data?.user && email.endsWith(ALLOWED_EMAIL_DOMAIN)) {
+    if (data?.user) {
       req.userId = data.user.id;
-      req.userEmail = email;
+      req.userEmail = data.user.email ?? "";
       req.userJwt = jwt;
     }
   } catch {

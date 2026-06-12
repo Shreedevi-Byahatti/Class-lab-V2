@@ -1,9 +1,12 @@
-// Magic-link auth restricted to @brightchamps.com — mirrors the BAD project pattern.
+// Invite-only auth. Teachers sign in with email + password (accounts are
+// created via admin invite → /auth/welcome sets the password). After a
+// session exists, /api/auth/whoami is the real gate: it only answers for
+// accounts with a teacher invite, so a random signup can hold a Supabase
+// session yet never get past the "invite only" screen.
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { apiWhoami } from "@/lib/api";
 import { useStore } from "@/store";
-
-const ALLOWED_DOMAIN = "@brightchamps.com";
 
 // Auth bypass — three triggers, in this order of precedence:
 //   1. URL ?bypass=on  → set localStorage flag, persist, reload clean
@@ -12,14 +15,14 @@ const ALLOWED_DOMAIN = "@brightchamps.com";
 //   4. Dev mode (import.meta.env.DEV) → bypass unless explicitly opted out
 //
 // Bypass is per-device (localStorage), so toggling it in your browser doesn't
-// open the app for everyone — only for you.
+// open the app for everyone — only for you. Production builds only honor it
+// if the server also has CLASSLAB_BYPASS_USER_ID set (it must not).
 function computeBypass(): boolean {
   if (typeof window === "undefined") return false;
   const params = new URLSearchParams(window.location.search);
   const flag = params.get("bypass");
   if (flag === "on") {
     window.localStorage.setItem("classlab_bypass", "1");
-    // Strip the param + reload so we don't keep re-running this branch
     const url = new URL(window.location.href);
     url.searchParams.delete("bypass");
     window.location.replace(url.toString());
@@ -38,9 +41,11 @@ function computeBypass(): boolean {
 }
 const DEV_BYPASS = computeBypass();
 
+type GateState = "loading" | "login" | "checking" | "denied" | "ok";
+
 export function AuthGate({ children }: { children: React.ReactNode }) {
-  const [ready, setReady] = useState(DEV_BYPASS);
-  const [authed, setAuthed] = useState(DEV_BYPASS);
+  const [gate, setGate] = useState<GateState>(DEV_BYPASS ? "ok" : "loading");
+  const [deniedEmail, setDeniedEmail] = useState<string>("");
   const setUser = useStore((s) => s.setUser);
 
   useEffect(() => {
@@ -51,77 +56,55 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
     (async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (session?.user) {
-        applySession(session.user.id, session.user.email);
+        await applySession(session.user.id, session.user.email);
+      } else {
+        setGate("login");
       }
-      setReady(true);
     })();
     const { data: sub } = supabase.auth.onAuthStateChange((_evt, session) => {
       if (session?.user) {
-        applySession(session.user.id, session.user.email);
+        void applySession(session.user.id, session.user.email);
       } else {
         setUser(null);
-        setAuthed(false);
+        setGate("login");
       }
     });
     return () => sub.subscription.unsubscribe();
-    function applySession(userId: string, email: string | undefined) {
-      // Defense-in-depth — if a non-allowed email somehow got a session, sign them out.
-      if (!email?.endsWith(ALLOWED_DOMAIN)) {
-        supabase.auth.signOut();
+
+    async function applySession(userId: string, email: string | undefined) {
+      setGate("checking");
+      const who = await apiWhoami();
+      if (!who.allowed) {
+        setDeniedEmail(email ?? "");
+        setGate("denied");
         return;
       }
-      const name = email.split("@")[0].replace(/[._]/g, " ");
+      const name =
+        who.me.displayName ||
+        (email ? email.split("@")[0].replace(/[._]/g, " ") : "Teacher");
       setUser(userId, name);
-      setAuthed(true);
+      setGate("ok");
     }
   }, [setUser]);
 
-  if (!ready) {
+  if (gate === "loading" || gate === "checking") {
     return (
       <div className="h-full grid place-items-center" style={{ backgroundColor: "var(--ctp-base)" }}>
         <div className="text-sm animate-pulse" style={{ color: "var(--ctp-subtext0)" }}>Loading ClassLab…</div>
       </div>
     );
   }
-
-  if (!authed) return <LoginScreen />;
+  if (gate === "denied") return <NotInvitedScreen email={deniedEmail} />;
+  if (gate === "login") return <LoginScreen />;
   return <>{children}</>;
 }
 
-function LoginScreen() {
-  const [email, setEmail] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [sent, setSent] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
-    if (!email.endsWith(ALLOWED_DOMAIN)) {
-      setError(`Only ${ALLOWED_DOMAIN} email addresses can sign in.`);
-      return;
-    }
-    setLoading(true);
-    try {
-      const { error } = await supabase.auth.signInWithOtp({
-        email,
-        options: { emailRedirectTo: window.location.origin },
-      });
-      if (error) throw error;
-      setSent(true);
-    } catch (e: any) {
-      setError(e?.message ?? "Failed to send magic link");
-    } finally {
-      setLoading(false);
-    }
-  }
-
+function AuthShell({ children }: { children: React.ReactNode }) {
   return (
     <div
       className="h-full flex items-center justify-center px-4 relative overflow-hidden"
       style={{ backgroundColor: "var(--ctp-base)" }}
     >
-      {/* AI-generated backdrop (fal.ai nano-banana-pro, Catppuccin palette) */}
       <div
         aria-hidden
         className="absolute inset-0 pointer-events-none"
@@ -132,7 +115,6 @@ function LoginScreen() {
           opacity: 0.85,
         }}
       />
-      {/* Vignette to ground the centered card */}
       <div
         aria-hidden
         className="absolute inset-0 pointer-events-none"
@@ -141,7 +123,6 @@ function LoginScreen() {
             "radial-gradient(ellipse at center, transparent 0%, rgba(17,17,27,0.55) 55%, rgba(17,17,27,0.85) 100%)",
         }}
       />
-
       <div
         className="relative w-full max-w-[480px] rounded-md p-8 animate-slide-up"
         style={{
@@ -152,75 +133,173 @@ function LoginScreen() {
           boxShadow: "0 16px 48px rgba(17,17,27,0.6)",
         }}
       >
-        <div className="text-center mb-6">
-          <div
-            className="mx-auto w-12 h-12 rounded-full flex items-center justify-center mb-4"
-            style={{ backgroundColor: "var(--ctp-mauve)" }}
-          >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
-              <path d="M9 2h6v6l4 4v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8l4-4V2z" />
-              <path d="M10 6h4" />
-            </svg>
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight" style={{ color: "var(--ctp-text)" }}>
-            {sent ? "Check your email" : "Welcome back!"}
-          </h1>
-          <p className="text-sm mt-1" style={{ color: "var(--ctp-subtext0)" }}>
-            {sent ? "We sent you a magic link." : "We're so excited to see you again!"}
-          </p>
-        </div>
-
-        {sent ? (
-          <div className="text-center space-y-4">
-            <p className="text-sm" style={{ color: "var(--ctp-subtext0)" }}>
-              We sent a magic link to{" "}
-              <strong style={{ color: "var(--ctp-text)" }}>{email}</strong>. Click the link to sign in.
-            </p>
-            <button
-              onClick={() => { setSent(false); setEmail(""); }}
-              className="text-sm font-medium hover:underline"
-              style={{ color: "var(--ctp-blue)" }}
-            >
-              Use a different email
-            </button>
-          </div>
-        ) : (
-          <form onSubmit={submit} className="space-y-5">
-            <div>
-              <label
-                htmlFor="auth-email"
-                className="block text-[12px] font-bold uppercase tracking-wider mb-2"
-                style={{ color: "var(--ctp-subtext0)" }}
-              >
-                Email <span style={{ color: "var(--ctp-red)" }}>*</span>
-              </label>
-              <input
-                id="auth-email"
-                type="email"
-                autoFocus
-                required
-                className="input"
-                placeholder={`you${ALLOWED_DOMAIN}`}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </div>
-            {error && (
-              <div className="text-sm" style={{ color: "var(--ctp-red)" }}>{error}</div>
-            )}
-            <button
-              type="submit"
-              className="btn-primary w-full"
-              disabled={loading || !email}
-            >
-              {loading ? "Sending…" : "Log In"}
-            </button>
-            <p className="text-xs" style={{ color: "var(--ctp-overlay0)" }}>
-              Only <span className="font-mono" style={{ color: "var(--ctp-subtext0)" }}>{ALLOWED_DOMAIN}</span> accounts can sign in.
-            </p>
-          </form>
-        )}
+        {children}
       </div>
     </div>
+  );
+}
+
+function NotInvitedScreen({ email }: { email: string }) {
+  return (
+    <AuthShell>
+      <div className="text-center space-y-4">
+        <div className="text-4xl">🔒</div>
+        <h1 className="text-2xl font-bold tracking-tight" style={{ color: "var(--ctp-text)" }}>
+          ClassLab is invite-only
+        </h1>
+        <p className="text-sm" style={{ color: "var(--ctp-subtext0)" }}>
+          <strong style={{ color: "var(--ctp-text)" }}>{email}</strong> doesn't have
+          teacher access yet. Ask your ClassLab admin for an invite, then sign in again.
+        </p>
+        <button
+          onClick={() => supabase.auth.signOut()}
+          className="btn-primary w-full"
+        >
+          Use a different account
+        </button>
+      </div>
+    </AuthShell>
+  );
+}
+
+function LoginScreen() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [resetSent, setResetSent] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      // onAuthStateChange in AuthGate takes it from here (whoami check).
+    } catch (e: any) {
+      setError(e?.message ?? "Sign-in failed");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function forgotPassword() {
+    setError(null);
+    if (!email) {
+      setError("Enter your email first, then tap “Forgot password”.");
+      return;
+    }
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/auth/welcome`,
+      });
+      if (error) throw error;
+      setResetSent(true);
+    } catch (e: any) {
+      setError(e?.message ?? "Could not send reset email");
+    }
+  }
+
+  return (
+    <AuthShell>
+      <div className="text-center mb-6">
+        <div
+          className="mx-auto w-12 h-12 rounded-full flex items-center justify-center mb-4"
+          style={{ backgroundColor: "var(--ctp-mauve)" }}
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M9 2h6v6l4 4v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8l4-4V2z" />
+            <path d="M10 6h4" />
+          </svg>
+        </div>
+        <h1 className="text-2xl font-bold tracking-tight" style={{ color: "var(--ctp-text)" }}>
+          Welcome back!
+        </h1>
+        <p className="text-sm mt-1" style={{ color: "var(--ctp-subtext0)" }}>
+          Sign in with your teacher account.
+        </p>
+      </div>
+
+      {resetSent ? (
+        <div className="text-center space-y-4">
+          <p className="text-sm" style={{ color: "var(--ctp-subtext0)" }}>
+            Password reset link sent to{" "}
+            <strong style={{ color: "var(--ctp-text)" }}>{email}</strong>.
+            Check your inbox, then come back and sign in.
+          </p>
+          <button
+            onClick={() => setResetSent(false)}
+            className="text-sm font-medium hover:underline"
+            style={{ color: "var(--ctp-blue)" }}
+          >
+            Back to sign in
+          </button>
+        </div>
+      ) : (
+        <form onSubmit={submit} className="space-y-5">
+          <div>
+            <label
+              htmlFor="auth-email"
+              className="block text-[12px] font-bold uppercase tracking-wider mb-2"
+              style={{ color: "var(--ctp-subtext0)" }}
+            >
+              Email <span style={{ color: "var(--ctp-red)" }}>*</span>
+            </label>
+            <input
+              id="auth-email"
+              type="email"
+              autoFocus
+              required
+              className="input"
+              placeholder="you@school.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="auth-password"
+              className="block text-[12px] font-bold uppercase tracking-wider mb-2"
+              style={{ color: "var(--ctp-subtext0)" }}
+            >
+              Password <span style={{ color: "var(--ctp-red)" }}>*</span>
+            </label>
+            <input
+              id="auth-password"
+              type="password"
+              required
+              className="input"
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </div>
+          {error && (
+            <div className="text-sm" style={{ color: "var(--ctp-red)" }}>{error}</div>
+          )}
+          <button
+            type="submit"
+            className="btn-primary w-full"
+            disabled={loading || !email || !password}
+          >
+            {loading ? "Signing in…" : "Log In"}
+          </button>
+          <div className="flex items-center justify-between text-xs">
+            <button
+              type="button"
+              onClick={forgotPassword}
+              className="font-medium hover:underline"
+              style={{ color: "var(--ctp-blue)" }}
+            >
+              Forgot password?
+            </button>
+            <span style={{ color: "var(--ctp-overlay0)" }}>
+              Access is invite-only.
+            </span>
+          </div>
+        </form>
+      )}
+    </AuthShell>
   );
 }

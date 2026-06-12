@@ -9,6 +9,7 @@ import { LibraryPage } from "./pages/LibraryPage";
 import { PortfolioPage } from "./pages/PortfolioPage";
 import { ConceptsPage } from "./pages/ConceptsPage";
 import { AppPlayerPage } from "./pages/AppPlayerPage";
+import { AuthWelcomePage } from "./pages/AuthWelcomePage";
 import { getPyodide } from "./lib/pyodide";
 import { useStore } from "./store";
 import { OnboardingModal } from "./components/profile/OnboardingModal";
@@ -52,6 +53,10 @@ export default function App() {
       {/* Public read-only share player — no auth, no TopNav, no Onboarding.
        *  Anyone with the URL can play the kid's app on any device. */}
       <Route path="/u/:handle/a/:slug" element={<AppPlayerPage />} />
+      {/* Auth-action landing (teacher invites + password resets) — must be
+       *  OUTSIDE AuthGate: the visitor has no usable session until the
+       *  link's hash tokens are exchanged on this page. */}
+      <Route path="/auth/welcome" element={<AuthWelcomePage />} />
       {/* Everything else lives inside the auth gate + main chrome. */}
       <Route
         path="*"

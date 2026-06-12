@@ -228,3 +228,43 @@ export function apiDeleteAsset(assetId: string) {
 export function apiRenameAsset(assetId: string, filename: string) {
   return request<{ asset: LibraryAsset }>("PATCH", `/api/library/${assetId}`, { filename });
 }
+
+// ── Auth / access gate ───────────────────────────────────────────────
+
+export type Whoami = {
+  userId: string;
+  email: string;
+  role: "teacher";
+  displayName: string;
+  isAdmin: boolean;
+};
+
+/** Post-login gate check. Returns the teacher identity, or
+ *  { allowed: false } when the account exists but isn't invited. */
+export async function apiWhoami(): Promise<
+  { allowed: true; me: Whoami } | { allowed: false; reason: string }
+> {
+  const headers = await (async () => ({
+    "Content-Type": "application/json",
+    ...(await authHeader()),
+  }))();
+  const r = await fetch("/api/auth/whoami", { headers });
+  if (r.ok) {
+    return { allowed: true, me: (await r.json()) as Whoami };
+  }
+  let reason = `whoami failed (${r.status})`;
+  try {
+    const j = await r.json();
+    if (j?.error) reason = j.error;
+  } catch { /* ignore */ }
+  return { allowed: false, reason };
+}
+
+/** Admin-only: invite a teacher by email (sends Supabase invite email). */
+export function apiInviteTeacher(email: string) {
+  return request<{ ok: boolean; email: string; emailSent: boolean }>(
+    "POST",
+    "/api/auth/invite",
+    { email },
+  );
+}
