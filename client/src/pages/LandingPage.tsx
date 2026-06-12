@@ -332,7 +332,7 @@ function Tag({ children }: { children: React.ReactNode }) {
  * holds a roster, and tracks per-student progress. Students never see
  * this section — they're not authenticated and the API call 401s. */
 
-import { apiInviteTeacher, apiListRooms, apiWhoami, type RoomRow } from "@/lib/api";
+import { apiInviteTeacher, apiListInvites, apiListRooms, apiWhoami, type InviteRow, type RoomRow } from "@/lib/api";
 import { NewRoomDialog } from "@/components/rooms/NewRoomDialog";
 import { isStudentSession } from "@/lib/studentSession";
 
@@ -470,36 +470,64 @@ function RoomCard({ room }: { room: RoomRow }) {
 }
 
 /** Admin-only invite card. Self-gates on whoami (isAdmin). Hidden for
- *  non-admin teachers and student sessions. */
+ *  non-admin teachers and student sessions.
+ *
+ *  No emails are sent: minting an invite returns the activation link,
+ *  which the admin copies into a sheet/chat. The roster below shows
+ *  who has activated (teacher_invites.claimed_by is stamped on their
+ *  first sign-in). "New link" re-mints for un-activated teachers whose
+ *  link expired. */
 function InviteTeacherCard() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<
-    { kind: "idle" }
-    | { kind: "sending" }
-    | { kind: "sent"; email: string; emailSent: boolean }
-    | { kind: "error"; msg: string }
-  >({ kind: "idle" });
+  const [invites, setInvites] = useState<InviteRow[]>([]);
+  const [busyEmail, setBusyEmail] = useState<string | null>(null);
+  const [lastLink, setLastLink] = useState<{ email: string; link: string } | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function refreshInvites() {
+    try {
+      const r = await apiListInvites();
+      setInvites(r.invites);
+    } catch { /* non-fatal */ }
+  }
 
   useEffect(() => {
     if (isStudentSession()) return;
-    apiWhoami().then((w) => { if (w.allowed && w.me.isAdmin) setIsAdmin(true); });
+    apiWhoami().then((w) => {
+      if (w.allowed && w.me.isAdmin) {
+        setIsAdmin(true);
+        void refreshInvites();
+      }
+    });
   }, []);
 
   if (!isAdmin) return null;
 
-  async function invite(e: React.FormEvent) {
-    e.preventDefault();
-    const value = email.trim().toLowerCase();
-    if (!value) return;
-    setStatus({ kind: "sending" });
+  async function mintLink(target: string) {
+    setBusyEmail(target);
+    setError(null);
+    setCopied(false);
     try {
-      const r = await apiInviteTeacher(value);
-      setStatus({ kind: "sent", email: r.email, emailSent: r.emailSent });
+      const r = await apiInviteTeacher(target);
+      setLastLink({ email: r.email, link: r.inviteLink });
       setEmail("");
+      void refreshInvites();
     } catch (err: any) {
-      setStatus({ kind: "error", msg: err?.message ?? "Failed to invite" });
+      setError(err?.message ?? "Failed to create invite link");
+    } finally {
+      setBusyEmail(null);
     }
+  }
+
+  async function copyLink() {
+    if (!lastLink) return;
+    try {
+      await navigator.clipboard.writeText(lastLink.link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch { /* clipboard blocked — the input below is selectable */ }
   }
 
   return (
@@ -512,17 +540,19 @@ function InviteTeacherCard() {
         className="rounded-2xl p-5"
         style={{ background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
       >
-        <div className="flex items-baseline justify-between gap-3 mb-3">
-          <div>
-            <div className="text-[15px] font-extrabold" style={{ color: "var(--ctp-text)" }}>
-              Invite a teacher
-            </div>
-            <div className="text-[12px]" style={{ color: "var(--ctp-subtext0)" }}>
-              They'll get an email with a link to set their password and sign in.
-            </div>
+        <div className="mb-3">
+          <div className="text-[15px] font-extrabold" style={{ color: "var(--ctp-text)" }}>
+            Invite a teacher
+          </div>
+          <div className="text-[12px]" style={{ color: "var(--ctp-subtext0)" }}>
+            Creates an activation link — copy it and share it with the teacher
+            yourself (no email is sent). They open it, set a password, and they're in.
           </div>
         </div>
-        <form onSubmit={invite} className="flex gap-2">
+        <form
+          onSubmit={(e) => { e.preventDefault(); if (email.trim()) void mintLink(email.trim().toLowerCase()); }}
+          className="flex gap-2"
+        >
           <input
             type="email"
             required
@@ -530,33 +560,87 @@ function InviteTeacherCard() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="input flex-1"
-            disabled={status.kind === "sending"}
+            disabled={busyEmail !== null}
           />
           <button
             type="submit"
             className="btn-primary shrink-0"
-            disabled={status.kind === "sending" || !email.trim()}
+            disabled={busyEmail !== null || !email.trim()}
           >
-            {status.kind === "sending" ? "Sending…" : "Send invite"}
+            {busyEmail !== null ? "Creating…" : "Create link"}
           </button>
         </form>
-        {status.kind === "sent" && (
+
+        {lastLink && (
           <div
-            className="mt-3 text-[12px] rounded-lg px-3 py-2"
+            className="mt-3 rounded-lg px-3 py-2.5"
             style={{
-              background: status.emailSent ? "rgba(166,227,161,0.12)" : "rgba(249,226,175,0.12)",
-              color: status.emailSent ? "var(--ctp-green)" : "var(--ctp-yellow)",
-              border: `1px solid ${status.emailSent ? "rgba(166,227,161,0.3)" : "rgba(249,226,175,0.3)"}`,
+              background: "rgba(166,227,161,0.10)",
+              border: "1px solid rgba(166,227,161,0.3)",
             }}
           >
-            {status.emailSent
-              ? `✓ Invite emailed to ${status.email}. They'll see it shortly.`
-              : `Recorded ${status.email}, but the email didn't go out. Check Supabase → Authentication → Email Templates / SMTP.`}
+            <div className="text-[11px] font-bold mb-1.5" style={{ color: "var(--ctp-green)" }}>
+              ✓ Activation link for {lastLink.email} — copy it now (a fresh one can
+              always be minted later):
+            </div>
+            <div className="flex gap-2">
+              <input
+                readOnly
+                value={lastLink.link}
+                onFocus={(e) => e.currentTarget.select()}
+                className="input flex-1 text-[11px] font-mono"
+              />
+              <button type="button" className="btn-primary shrink-0" onClick={copyLink}>
+                {copied ? "Copied ✓" : "Copy"}
+              </button>
+            </div>
           </div>
         )}
-        {status.kind === "error" && (
-          <div className="mt-3 text-[12px]" style={{ color: "var(--ctp-red)" }}>
-            {status.msg}
+        {error && (
+          <div className="mt-3 text-[12px]" style={{ color: "var(--ctp-red)" }}>{error}</div>
+        )}
+
+        {invites.length > 0 && (
+          <div className="mt-5">
+            <div className="text-[10px] font-bold uppercase tracking-wider mb-2"
+                 style={{ color: "var(--ctp-subtext0)" }}>
+              Invited teachers
+            </div>
+            <div className="space-y-1.5">
+              {invites.map((inv) => (
+                <div
+                  key={inv.email}
+                  className="flex items-center gap-3 rounded-lg px-3 py-2"
+                  style={{ background: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)" }}
+                >
+                  <span className="text-[12px] font-semibold flex-1 min-w-0 truncate"
+                        style={{ color: "var(--ctp-text)" }}>
+                    {inv.email}
+                  </span>
+                  <span
+                    className="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0"
+                    style={
+                      inv.activated
+                        ? { background: "rgba(166,227,161,0.15)", color: "var(--ctp-green)" }
+                        : { background: "rgba(249,226,175,0.15)", color: "var(--ctp-yellow)" }
+                    }
+                  >
+                    {inv.activated ? "✓ Activated" : "Waiting"}
+                  </span>
+                  {!inv.activated && (
+                    <button
+                      type="button"
+                      className="text-[11px] font-bold shrink-0"
+                      style={{ color: "var(--ctp-mauve)" }}
+                      disabled={busyEmail !== null}
+                      onClick={() => void mintLink(inv.email)}
+                    >
+                      {busyEmail === inv.email ? "…" : "New link"}
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </div>

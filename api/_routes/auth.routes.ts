@@ -26,9 +26,12 @@ router.get("/whoami", requireAuth, async (req, res) => {
 });
 
 // ── POST /api/auth/invite { email } ──────────────────────────────────
-// Admin-only (ADMIN_EMAILS env). Records the invite and sends Supabase's
-// built-in invite email; the link lands on /auth/welcome where the new
-// teacher sets a password.
+// Admin-only (ADMIN_EMAILS env). Records the invite and GENERATES the
+// activation link without sending any email — the admin copies it into
+// a sheet/chat themselves. New auth users get an invite-type link; if
+// the auth user already exists (re-invite / expired link), we mint a
+// recovery-type link instead — both land on /auth/welcome to set a
+// password.
 const InviteBody = z.object({ email: z.string().email() });
 
 router.post("/invite", requireAuth, async (req, res) => {
@@ -46,16 +49,48 @@ router.post("/invite", requireAuth, async (req, res) => {
   }
 
   const appOrigin = process.env.APP_ORIGIN ?? "http://localhost:5173";
-  const { error: inviteErr } = await supabaseAdmin.auth.admin.inviteUserByEmail(lower, {
-    redirectTo: `${appOrigin}/auth/welcome`,
+  const redirectTo = `${appOrigin}/auth/welcome`;
+
+  let { data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
+    type: "invite",
+    email: lower,
+    options: { redirectTo },
   });
-  // "already registered" isn't fatal — the invite row above is what gates
-  // access; an existing auth user just logs in (or uses forgot-password).
-  if (inviteErr && !/already.*(registered|exists)/i.test(inviteErr.message)) {
-    return res.status(500).json({ error: `invite email failed: ${inviteErr.message}` });
+  if (linkErr && /already.*(registered|exists)/i.test(linkErr.message)) {
+    ({ data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
+      type: "recovery",
+      email: lower,
+      options: { redirectTo },
+    }));
+  }
+  if (linkErr || !linkData?.properties?.action_link) {
+    return res.status(500).json({
+      error: `link generation failed: ${linkErr?.message ?? "no link returned"}`,
+    });
   }
 
-  res.json({ ok: true, email: lower, emailSent: !inviteErr });
+  res.json({ ok: true, email: lower, inviteLink: linkData.properties.action_link });
+});
+
+// ── GET /api/auth/invites — admin-only invite roster with activation
+// status. claimed_by is stamped on the teacher's first authenticated
+// request after sign-in, so "claimed" === the account is live. ───────
+router.get("/invites", requireAuth, async (req, res) => {
+  if (!isAdminEmail(req.userEmail)) {
+    return res.status(403).json({ error: "admin only" });
+  }
+  const { data, error } = await supabaseAdmin
+    .from("teacher_invites")
+    .select("email, invited_at, claimed_by")
+    .order("invited_at", { ascending: false });
+  if (error) return res.status(500).json({ error: error.message });
+  res.json({
+    invites: (data ?? []).map((r) => ({
+      email: r.email,
+      invitedAt: r.invited_at,
+      activated: r.claimed_by != null,
+    })),
+  });
 });
 
 export default router;

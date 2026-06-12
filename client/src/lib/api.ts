@@ -273,13 +273,21 @@ export async function apiWhoami(): Promise<
   return { allowed: false, reason };
 }
 
-/** Admin-only: invite a teacher by email (sends Supabase invite email). */
+/** Admin-only: record a teacher invite and mint their activation link.
+ *  No email is sent — the admin shares the link manually. */
 export function apiInviteTeacher(email: string) {
-  return request<{ ok: boolean; email: string; emailSent: boolean }>(
+  return request<{ ok: boolean; email: string; inviteLink: string }>(
     "POST",
     "/api/auth/invite",
     { email },
   );
+}
+
+export type InviteRow = { email: string; invitedAt: string; activated: boolean };
+
+/** Admin-only: invite roster with activation status. */
+export function apiListInvites() {
+  return request<{ invites: InviteRow[] }>("GET", "/api/auth/invites");
 }
 
 // ── Student play API (token-authenticated, no JWT) ───────────────────
