@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { apiWhoami } from "@/lib/api";
 import { useStore } from "@/store";
+import { getStudentInfo } from "@/lib/studentSession";
 
 // Auth bypass — three triggers, in this order of precedence:
 //   1. URL ?bypass=on  → set localStorage flag, persist, reload clean
@@ -46,14 +47,22 @@ function computeBypass(): boolean {
 }
 const DEV_BYPASS = computeBypass();
 
+// Student sessions (set by /play/<token>) take precedence over teacher
+// auth: the play link IS the kid's credential, so no login screen ever.
+const STUDENT = getStudentInfo();
+
 type GateState = "loading" | "login" | "checking" | "denied" | "ok";
 
 export function AuthGate({ children }: { children: React.ReactNode }) {
-  const [gate, setGate] = useState<GateState>(DEV_BYPASS ? "ok" : "loading");
+  const [gate, setGate] = useState<GateState>(STUDENT || DEV_BYPASS ? "ok" : "loading");
   const [deniedEmail, setDeniedEmail] = useState<string>("");
   const setUser = useStore((s) => s.setUser);
 
   useEffect(() => {
+    if (STUDENT) {
+      setUser(`student:${STUDENT.id}`, STUDENT.name);
+      return;
+    }
     if (DEV_BYPASS) {
       setUser("dev-bypass-user", "Dev Bypass");
       return;

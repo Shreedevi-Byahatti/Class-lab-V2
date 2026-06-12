@@ -1,7 +1,13 @@
 // Zustand store mirroring Supabase rows + in-memory dataUrls cache.
+//
+// PERSISTENCE KEY: student sessions (play links) get their own localStorage
+// namespace per token, so a teacher's dev state and two siblings sharing
+// one iPad never collide. Computed once at module load — /play/:token does
+// a full page reload after setting the session for exactly this reason.
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { apiGetState, apiSaveState, apiUploadSnapshot, LibraryAsset } from "./lib/api";
+import { apiGetState, apiSaveState, apiUploadSnapshot, apiPlayProgressGet, apiPlayProgressPut, LibraryAsset } from "./lib/api";
+import { getStudentToken, isStudentSession } from "./lib/studentSession";
 import {
   AvatarId,
   BadgeId,
@@ -936,6 +942,36 @@ export const useStore = create<StoreState>()(
       loadProject: async (projectId) => {
         // Always ensure local row exists first so persisted state survives.
         get().ensureProject(projectId);
+        // ── Student session: progress lives in student_progress.extra
+        // (full state blob), keyed by the play token — not /api/state.
+        if (isStudentSession()) {
+          try {
+            const { progress } = await apiPlayProgressGet();
+            const serverState = (progress?.extra ?? null) as Partial<ProjectStateLocal> | null;
+            if (serverState && progress?.project_id === projectId) {
+              set((s) => {
+                const local = s.projects[projectId];
+                const union = <T,>(a: T[] = [], b: T[] = []): T[] =>
+                  Array.from(new Set([...a, ...b]));
+                const merged: ProjectStateLocal = {
+                  ...(local ?? newProject(projectId)),
+                  ...serverState,
+                  projectId,
+                  completedTaskIds: union(local?.completedTaskIds, serverState.completedTaskIds),
+                  codeBuffers: { ...(serverState.codeBuffers ?? {}), ...(local?.codeBuffers ?? {}) },
+                  taskTimings: { ...(serverState.taskTimings ?? {}), ...(local?.taskTimings ?? {}) },
+                  notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
+                  totalElapsedMs: Math.max(local?.totalElapsedMs ?? 0, serverState.totalElapsedMs ?? 0),
+                  appLabProjects: local?.appLabProjects ?? serverState.appLabProjects ?? {},
+                };
+                return { projects: { ...s.projects, [projectId]: merged } };
+              });
+            }
+          } catch (e) {
+            console.warn("[store] student loadProject failed, using local:", e);
+          }
+          return;
+        }
         try {
           const { projectState } = await apiGetState(projectId);
           if (!projectState?.state) return;
@@ -1000,6 +1036,16 @@ export const useStore = create<StoreState>()(
           chatMessages: (p.chatMessages ?? []).slice(-30),
           designCanvases: {},
         };
+        // ── Student session: write to the play API (student_progress row,
+        // which also feeds the teacher dashboard + live Blockly mirror).
+        if (isStudentSession()) {
+          try {
+            await apiPlayProgressPut(projectId, serverSafe as unknown as Record<string, unknown>);
+          } catch (e) {
+            console.error("[store] student saveProject failed:", e);
+          }
+          return;
+        }
         try {
           await apiSaveState(projectId, {
             state: serverSafe as unknown as Record<string, unknown>,
@@ -1012,7 +1058,10 @@ export const useStore = create<StoreState>()(
       },
     }),
     {
-      name: "class-lab-v1",
+      name: (() => {
+        const t = getStudentToken();
+        return t ? `class-lab-v1:stu-${t.slice(0, 8)}` : "class-lab-v1";
+      })(),
       partialize: (s) => ({
         studentName: s.studentName,
         profile: s.profile,

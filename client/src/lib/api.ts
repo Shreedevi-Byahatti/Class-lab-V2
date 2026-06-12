@@ -72,6 +72,16 @@ export function apiGenerateImage(args: {
   projectId: string;
   filename: string;
 }) {
+  // Student sessions route through the play API (token auth, server keys,
+  // per-student event logging). Same response shape.
+  if (isStudentSession()) {
+    return playRequest<{ asset: LibraryAsset; costCents: number }>("POST", "/api/play/ai/image", {
+      prompt: args.prompt,
+      filename: args.filename,
+      aspectRatio: args.aspectRatio,
+      imageUrls: args.imageUrls,
+    });
+  }
   return request<{ asset: LibraryAsset; costCents: number }>("POST", "/api/tools/image", args);
 }
 
@@ -170,6 +180,9 @@ export function apiAiChat(args: {
     extra?: string;
   };
 }) {
+  if (isStudentSession()) {
+    return playRequest<{ reply: string; costCents: number }>("POST", "/api/play/ai/chat", args);
+  }
   return request<{ reply: string; costCents: number }>("POST", "/api/ai/chat", args);
 }
 
@@ -266,5 +279,109 @@ export function apiInviteTeacher(email: string) {
     "POST",
     "/api/auth/invite",
     { email },
+  );
+}
+
+// ── Student play API (token-authenticated, no JWT) ───────────────────
+import { getStudentToken, isStudentSession } from "./studentSession";
+
+export type PlayProgress = {
+  project_id: string;
+  current_task_id: string | null;
+  completed_task_ids: string[];
+  total_elapsed_ms: number;
+  extra: Record<string, unknown>;
+  updated_at: string;
+} | null;
+
+async function playRequest<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const token = getStudentToken();
+  const r = await fetch(path, {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { "X-Student-Token": token } : {}),
+    },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  const text = await r.text();
+  const json = text ? JSON.parse(text) : null;
+  if (!r.ok) throw new Error(json?.error ?? `play api ${r.status}`);
+  return json as T;
+}
+
+export function apiPlayHello(token: string) {
+  return playRequest<{
+    student: { id: string; name: string };
+    classId: string;
+    projectId: string;
+    progress: PlayProgress;
+  }>("POST", "/api/play/hello", { token });
+}
+
+export function apiPlayProgressGet() {
+  return playRequest<{ progress: PlayProgress }>("GET", "/api/play/progress");
+}
+
+export function apiPlayProgressPut(projectId: string, state: Record<string, unknown>) {
+  return playRequest<{ ok: boolean }>("PUT", "/api/play/progress", { projectId, state });
+}
+
+export function apiPlayEvent(type: string, payload?: Record<string, unknown>) {
+  return playRequest<{ ok: boolean }>("POST", "/api/play/event", { type, payload });
+}
+
+// ── Teacher class management ─────────────────────────────────────────
+
+export type ClassRow = {
+  id: string;
+  name: string;
+  kind: "group" | "one_on_one";
+  projectId: string;
+  createdAt: string;
+  studentCount: number;
+};
+
+export type StudentRow = {
+  id: string;
+  name: string;
+  token: string;
+  created_at: string;
+  last_seen_at: string | null;
+};
+
+export type StudentProgressRow = {
+  student_id: string;
+  project_id: string;
+  current_task_id: string | null;
+  completed_task_ids: string[];
+  total_elapsed_ms: number;
+  updated_at: string;
+};
+
+export function apiListClasses() {
+  return request<{ classes: ClassRow[] }>("GET", "/api/classes");
+}
+
+export function apiCreateClass(name: string, kind: "group" | "one_on_one") {
+  return request<{ class: { id: string } }>("POST", "/api/classes", { name, kind });
+}
+
+export function apiGetClass(classId: string) {
+  return request<{
+    class: { id: string; name: string; kind: string; project_id: string };
+    students: StudentRow[];
+    progress: StudentProgressRow[];
+  }>("GET", `/api/classes/${classId}`);
+}
+
+export function apiAddStudents(classId: string, names: string[]) {
+  return request<{ students: StudentRow[] }>("POST", `/api/classes/${classId}/students`, { names });
+}
+
+export function apiRegenerateToken(classId: string, studentId: string) {
+  return request<{ student: { id: string; name: string; token: string } }>(
+    "POST",
+    `/api/classes/${classId}/students/${studentId}/regenerate`,
   );
 }

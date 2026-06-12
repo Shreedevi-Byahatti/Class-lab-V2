@@ -10,6 +10,7 @@ import { PortfolioPage } from "./pages/PortfolioPage";
 import { ConceptsPage } from "./pages/ConceptsPage";
 import { AppPlayerPage } from "./pages/AppPlayerPage";
 import { AuthWelcomePage } from "./pages/AuthWelcomePage";
+import { PlayPage } from "./pages/PlayPage";
 import { getPyodide } from "./lib/pyodide";
 import { useStore } from "./store";
 import { OnboardingModal } from "./components/profile/OnboardingModal";
@@ -57,6 +58,9 @@ export default function App() {
        *  OUTSIDE AuthGate: the visitor has no usable session until the
        *  link's hash tokens are exchanged on this page. */}
       <Route path="/auth/welcome" element={<AuthWelcomePage />} />
+      {/* Student play link — validates the token, stores the student
+       *  session, reloads into the full app. No auth, no chrome. */}
+      <Route path="/play/:token" element={<PlayPage />} />
       {/* Everything else lives inside the auth gate + main chrome. */}
       <Route
         path="*"

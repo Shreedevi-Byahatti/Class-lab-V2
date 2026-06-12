@@ -1,0 +1,195 @@
+// Student-facing API — authenticated by the play-link token, not a JWT.
+// Everything here writes through the service-role client; teacher-vs-
+// teacher isolation is enforced by RLS on the dashboard read side.
+import { Router } from "express";
+import { z } from "zod";
+import { supabaseAdmin } from "../utils/supabase.js";
+import { requireStudent, resolveStudentToken, touchLastSeen } from "../utils/playAuth.js";
+import { generateImage, downloadAndStoreImage } from "../generation/imageGenerator.js";
+import { chat } from "../generation/aiAssist.js";
+
+const router = Router();
+
+// ── POST /api/play/hello { token } ────────────────────────────────────
+// Link-open handshake: validates the token and returns who the student
+// is + their saved progress, so the client can hydrate before rendering.
+const HelloBody = z.object({ token: z.string().min(16).max(128) });
+
+router.post("/hello", async (req, res) => {
+  const { token } = HelloBody.parse(req.body);
+  const student = await resolveStudentToken(token);
+  if (!student) {
+    return res.status(404).json({ error: "invalid_or_revoked_link" });
+  }
+  touchLastSeen(student.id);
+
+  const { data: progress } = await supabaseAdmin
+    .from("student_progress")
+    .select("project_id, current_task_id, completed_task_ids, total_elapsed_ms, extra, updated_at")
+    .eq("student_id", student.id)
+    .maybeSingle();
+
+  void supabaseAdmin.from("student_events").insert({
+    student_id: student.id,
+    type: "session_open",
+    payload: {},
+  }).then(({ error }) => { if (error) console.warn("[play] event insert failed:", error.message); });
+
+  res.json({
+    student: { id: student.id, name: student.name },
+    classId: student.classId,
+    projectId: student.projectId,
+    progress: progress ?? null,
+  });
+});
+
+// ── GET /api/play/progress ────────────────────────────────────────────
+router.get("/progress", requireStudent, async (req, res) => {
+  const { data } = await supabaseAdmin
+    .from("student_progress")
+    .select("project_id, current_task_id, completed_task_ids, total_elapsed_ms, extra, updated_at")
+    .eq("student_id", req.student!.id)
+    .maybeSingle();
+  res.json({ progress: data ?? null });
+});
+
+// ── PUT /api/play/progress ────────────────────────────────────────────
+// The client sends its full project-state blob (same shape the teacher
+// flow saves to /api/state). We persist the blob in `extra` for lossless
+// rehydration AND extract the dashboard-facing columns so the teacher
+// grid + live mirror can read them without parsing the blob.
+const ProgressBody = z.object({
+  projectId: z.string().min(1),
+  state: z.record(z.unknown()),
+});
+
+router.put("/progress", requireStudent, async (req, res) => {
+  const { projectId, state } = ProgressBody.parse(req.body);
+  const s = state as {
+    currentTaskId?: string;
+    completedTaskIds?: string[];
+    totalElapsedMs?: number;
+    rescuedFriends?: string[];
+    appLab?: { blocks?: unknown };
+  };
+  const { error } = await supabaseAdmin.from("student_progress").upsert({
+    student_id: req.student!.id,
+    project_id: projectId,
+    current_task_id: s.currentTaskId ?? null,
+    completed_task_ids: Array.isArray(s.completedTaskIds) ? s.completedTaskIds : [],
+    total_elapsed_ms: typeof s.totalElapsedMs === "number" ? Math.round(s.totalElapsedMs) : 0,
+    blocks_json: s.appLab?.blocks ?? null,
+    rescued_friends: Array.isArray(s.rescuedFriends) ? s.rescuedFriends : [],
+    extra: state,
+  });
+  if (error) {
+    return res.status(500).json({ error: `progress save failed: ${error.message}` });
+  }
+  res.json({ ok: true });
+});
+
+// ── POST /api/play/event { type, payload } ────────────────────────────
+const EventBody = z.object({
+  type: z.enum([
+    "session_open",
+    "task_start",
+    "task_complete",
+    "run",
+    "win",
+    "crash",
+    "ai_call",
+    "story_replay",
+    "project_complete",
+  ]),
+  payload: z.record(z.unknown()).optional(),
+});
+
+router.post("/event", requireStudent, async (req, res) => {
+  const { type, payload } = EventBody.parse(req.body);
+  const { error } = await supabaseAdmin.from("student_events").insert({
+    student_id: req.student!.id,
+    type,
+    payload: payload ?? {},
+  });
+  if (error) {
+    return res.status(500).json({ error: `event insert failed: ${error.message}` });
+  }
+  res.json({ ok: true });
+});
+
+// ── POST /api/play/ai/image — the kid-facing paint/sticker blocks ────
+// Uses the SERVER's provider keys (students have no settings). Cost is
+// recorded as an ai_call event; per-student caps land in the next chunk.
+const PlayImageBody = z.object({
+  prompt: z.string().min(1).max(1000),
+  filename: z.string().min(1).max(200),
+  aspectRatio: z.string().optional(),
+  imageUrls: z.array(z.string().url()).max(4).optional(),
+});
+
+router.post("/ai/image", requireStudent, async (req, res) => {
+  try {
+    const body = PlayImageBody.parse(req.body);
+    const falKey = process.env.FAL_KEY ?? "";
+    if (!falKey) throw new Error("image generation not configured (FAL_KEY missing)");
+    const result = await generateImage({
+      prompt: body.prompt,
+      imageUrls: body.imageUrls,
+      aspectRatio: body.aspectRatio,
+      falKey,
+    });
+    const stored = await downloadAndStoreImage(
+      result.url,
+      `students/${req.student!.id}/${req.student!.projectId}/${Date.now()}-${body.filename}`,
+    );
+    void supabaseAdmin.from("student_events").insert({
+      student_id: req.student!.id,
+      type: "ai_call",
+      payload: { kind: "image", costCents: result.costCents, prompt: body.prompt.slice(0, 200) },
+    }).then(({ error }) => { if (error) console.warn("[play] ai event failed:", error.message); });
+    // Shape-compatible with the teacher /api/tools/image response — the
+    // worker runtime only reads asset.public_url.
+    res.json({
+      asset: { public_url: stored.publicUrl, filename: body.filename },
+      costCents: result.costCents,
+    });
+  } catch (e: any) {
+    res.status(400).json({ error: e?.message ?? "failed" });
+  }
+});
+
+// ── POST /api/play/ai/chat — Concy chat for students ─────────────────
+const PlayChatBody = z.object({
+  messages: z
+    .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string() }))
+    .min(1)
+    .max(20),
+  context: z
+    .object({
+      projectTitle: z.string().optional(),
+      currentTaskTitle: z.string().optional(),
+      currentCode: z.string().optional(),
+      recentError: z.string().optional(),
+      extra: z.string().optional(),
+    })
+    .optional(),
+});
+
+router.post("/ai/chat", requireStudent, async (req, res) => {
+  try {
+    const body = PlayChatBody.parse(req.body);
+    const openaiKey = process.env.OPENAI_API_KEY ?? "";
+    if (!openaiKey) throw new Error("chat not configured (OPENAI_API_KEY missing)");
+    const r = await chat({ ...body, openaiKey });
+    void supabaseAdmin.from("student_events").insert({
+      student_id: req.student!.id,
+      type: "ai_call",
+      payload: { kind: "chat" },
+    }).then(({ error }) => { if (error) console.warn("[play] ai event failed:", error.message); });
+    res.json(r);
+  } catch (e: any) {
+    res.status(400).json({ error: e?.message ?? "failed" });
+  }
+});
+
+export default router;
