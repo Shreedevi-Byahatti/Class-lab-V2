@@ -23,6 +23,7 @@ export function RoomDetailPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [taskTitles, setTaskTitles] = useState<Record<string, string>>({});
   const [taskOrder, setTaskOrder] = useState<string[]>([]);
+  const [projectTitle, setProjectTitle] = useState<string | null>(null);
 
   async function refresh() {
     try {
@@ -39,9 +40,11 @@ export function RoomDetailPage() {
   useEffect(() => {
     if (!data?.room.projectId) return;
     void import(`@/data/projects/${data.room.projectId}.json`).then((m) => {
-      const tasks = (m.default as { tasks: { id: string; title: string }[] }).tasks ?? [];
+      const lesson = m.default as { title?: string; tasks: { id: string; title: string }[] };
+      const tasks = lesson.tasks ?? [];
       setTaskOrder(tasks.map((t) => t.id));
       setTaskTitles(Object.fromEntries(tasks.map((t) => [t.id, t.title])));
+      setProjectTitle(lesson.title ?? null);
     }).catch(() => {});
   }, [data?.room.projectId]);
 
@@ -86,7 +89,7 @@ export function RoomDetailPage() {
             </button>
             <h1 className="text-3xl font-extrabold hero-text mb-1">{data.room.name}</h1>
             <div className="text-[13px]" style={{ color: "var(--ctp-subtext0)" }}>
-              🚀 {data.room.projectId.replace(/-/g, " ")} · {data.students.length} students
+              🚀 {projectTitle ?? "Loading…"} · {data.students.length} students
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">

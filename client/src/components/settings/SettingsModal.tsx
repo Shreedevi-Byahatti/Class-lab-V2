@@ -4,9 +4,13 @@ import { Modal } from "../shared/Modal";
 import {
   apiDeleteKey,
   apiGetMe,
+  apiInviteTeacher,
+  apiListInvites,
   apiSaveKey,
+  apiWhoami,
   KeyProvider,
   SettingsMe,
+  type InviteRow,
 } from "@/lib/api";
 import { useStore } from "@/store";
 
@@ -70,6 +74,10 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
 
         {/* Behavior toggles */}
         <BehaviorToggles />
+
+        {/* Admin-only — invite / track teachers. Self-hides when whoami
+         *  reports isAdmin=false. */}
+        <ManageTeachersSection />
 
         {/* Danger zone — destructive actions. Only renders when there's a
          *  current project to reset (i.e. inside the workspace). */}
@@ -668,5 +676,194 @@ function StatusBadge({ present }: { present: boolean }) {
       />
       {present ? "Active" : "Using server default"}
     </span>
+  );
+}
+
+/* ────────────────────────────────────────────────────────────────────
+ * Manage teachers — admin-only invite + roster, in a popup. No email
+ * is sent: minting an invite returns an activation link the admin
+ * copies and shares manually. The roster shows live activation status.
+ * Self-hides for non-admins. */
+function ManageTeachersSection() {
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    apiWhoami().then((w) => { if (w.allowed && w.me.isAdmin) setIsAdmin(true); });
+  }, []);
+
+  if (!isAdmin) return null;
+
+  return (
+    <>
+      <div>
+        <div className="text-[12px] font-bold uppercase tracking-wide mb-1"
+             style={{ color: "var(--ctp-subtext0)" }}>
+          Admin
+        </div>
+        <div
+          className="rounded-lg p-4 flex items-center justify-between gap-3"
+          style={{ background: "var(--ctp-base)" }}
+        >
+          <div className="min-w-0">
+            <div className="text-[14px] font-semibold" style={{ color: "var(--ctp-text)" }}>
+              Manage teacher invites
+            </div>
+            <div className="text-[12px]" style={{ color: "var(--ctp-subtext0)" }}>
+              Create activation links to share manually, and see who's joined.
+            </div>
+          </div>
+          <button className="btn-primary shrink-0" onClick={() => setOpen(true)}>
+            Create invite
+          </button>
+        </div>
+      </div>
+
+      {open && <ManageTeachersDialog onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+function ManageTeachersDialog({ onClose }: { onClose: () => void }) {
+  const [email, setEmail] = useState("");
+  const [invites, setInvites] = useState<InviteRow[]>([]);
+  const [busyEmail, setBusyEmail] = useState<string | null>(null);
+  const [lastLink, setLastLink] = useState<{ email: string; link: string } | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function refresh() {
+    try { setInvites((await apiListInvites()).invites); } catch { /* non-fatal */ }
+  }
+  useEffect(() => { void refresh(); }, []);
+
+  async function mintLink(target: string) {
+    setBusyEmail(target);
+    setError(null);
+    setCopied(false);
+    try {
+      const r = await apiInviteTeacher(target);
+      setLastLink({ email: r.email, link: r.inviteLink });
+      setEmail("");
+      void refresh();
+    } catch (err: any) {
+      setError(err?.message ?? "Failed to create invite link");
+    } finally {
+      setBusyEmail(null);
+    }
+  }
+
+  async function copyLink() {
+    if (!lastLink) return;
+    try {
+      await navigator.clipboard.writeText(lastLink.link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch { /* clipboard blocked; the input is selectable */ }
+  }
+
+  return (
+    <Modal title="Manage teacher invites" onClose={onClose} size="lg">
+      <div className="space-y-4">
+        <div className="text-[12px]" style={{ color: "var(--ctp-subtext0)" }}>
+          Creates an activation link — copy it and share it with the teacher
+          yourself (no email is sent). They open it, set a password, and they're in.
+        </div>
+
+        <form
+          onSubmit={(e) => { e.preventDefault(); if (email.trim()) void mintLink(email.trim().toLowerCase()); }}
+          className="flex gap-2"
+        >
+          <input
+            type="email"
+            required
+            placeholder="teacher@school.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="input flex-1"
+            disabled={busyEmail !== null}
+          />
+          <button
+            type="submit"
+            className="btn-primary shrink-0"
+            disabled={busyEmail !== null || !email.trim()}
+          >
+            {busyEmail !== null ? "Creating…" : "Generate invite"}
+          </button>
+        </form>
+
+        {lastLink && (
+          <div
+            className="rounded-lg px-3 py-2.5"
+            style={{
+              background: "rgba(166,227,161,0.10)",
+              border: "1px solid rgba(166,227,161,0.3)",
+            }}
+          >
+            <div className="text-[11px] font-bold mb-1.5" style={{ color: "var(--ctp-green)" }}>
+              ✓ Activation link for {lastLink.email} — copy it now:
+            </div>
+            <div className="flex gap-2">
+              <input
+                readOnly
+                value={lastLink.link}
+                onFocus={(e) => e.currentTarget.select()}
+                className="input flex-1 text-[11px] font-mono"
+              />
+              <button type="button" className="btn-primary shrink-0" onClick={copyLink}>
+                {copied ? "Copied ✓" : "Copy"}
+              </button>
+            </div>
+          </div>
+        )}
+        {error && (
+          <div className="text-[12px]" style={{ color: "var(--ctp-red)" }}>{error}</div>
+        )}
+
+        {invites.length > 0 && (
+          <div>
+            <div className="text-[10px] font-bold uppercase tracking-wider mb-2"
+                 style={{ color: "var(--ctp-subtext0)" }}>
+              Invited teachers
+            </div>
+            <div className="space-y-1.5 max-h-[320px] overflow-y-auto">
+              {invites.map((inv) => (
+                <div
+                  key={inv.email}
+                  className="flex items-center gap-3 rounded-lg px-3 py-2"
+                  style={{ background: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)" }}
+                >
+                  <span className="text-[12px] font-semibold flex-1 min-w-0 truncate"
+                        style={{ color: "var(--ctp-text)" }}>
+                    {inv.email}
+                  </span>
+                  <span
+                    className="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0"
+                    style={
+                      inv.activated
+                        ? { background: "rgba(166,227,161,0.15)", color: "var(--ctp-green)" }
+                        : { background: "rgba(249,226,175,0.15)", color: "var(--ctp-yellow)" }
+                    }
+                  >
+                    {inv.activated ? "✓ Activated" : "Waiting"}
+                  </span>
+                  {!inv.activated && (
+                    <button
+                      type="button"
+                      className="text-[11px] font-bold shrink-0"
+                      style={{ color: "var(--ctp-mauve)" }}
+                      disabled={busyEmail !== null}
+                      onClick={() => void mintLink(inv.email)}
+                    >
+                      {busyEmail === inv.email ? "…" : "New link"}
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </Modal>
   );
 }

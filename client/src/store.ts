@@ -1118,8 +1118,32 @@ export const useStore = create<StoreState>()(
       // Shallow-merge persisted state with current state, then backfill
       // forward-compatible profile fields (e.g. `concepts` was added after
       // some users already had a persisted profile).
+      //
+      // Room-scoped teacher: when a teacher enters a room for the first
+      // time, the persist key changes to class-lab-v1:room-<id>, so the
+      // profile is empty in that namespace and the onboarding modal pops
+      // up again. Copy the profile from the sandbox key (class-lab-v1)
+      // so her avatar + handle + onboarded flag carry across rooms.
       merge: (persisted, current) => {
-        const merged = { ...current, ...(persisted as Partial<StoreState>) };
+        let effective = persisted as Partial<StoreState> | null;
+        if ((!effective || !effective.profile?.onboarded)
+            && typeof window !== "undefined"
+            && !getStudentToken()
+            && getRoomContext()) {
+          try {
+            const raw = window.localStorage.getItem("class-lab-v1");
+            if (raw) {
+              const sandbox = JSON.parse(raw) as { state?: Partial<StoreState> };
+              if (sandbox.state?.profile?.onboarded) {
+                effective = {
+                  ...(effective ?? {}),
+                  profile: sandbox.state.profile,
+                };
+              }
+            }
+          } catch { /* sandbox key absent or unparseable — fall through */ }
+        }
+        const merged = { ...current, ...(effective as Partial<StoreState>) };
         if (merged.profile) {
           const patch: Partial<Profile> = {};
           if (!merged.profile.concepts) patch.concepts = {};
