@@ -23,13 +23,18 @@ function computeBypass(): boolean {
   const flag = params.get("bypass");
   if (flag === "on") {
     window.localStorage.setItem("classlab_bypass", "1");
+    window.localStorage.removeItem("classlab_dev_bypass_off");
     const url = new URL(window.location.href);
     url.searchParams.delete("bypass");
     window.location.replace(url.toString());
     return true;
   }
   if (flag === "off") {
+    // Clear BOTH triggers: the explicit flag AND dev-mode auto-bypass —
+    // otherwise the reload below re-engages rule 4 and ?bypass=off is a
+    // no-op in dev, making the real login screen unreachable.
     window.localStorage.removeItem("classlab_bypass");
+    window.localStorage.setItem("classlab_dev_bypass_off", "1");
     const url = new URL(window.location.href);
     url.searchParams.delete("bypass");
     window.location.replace(url.toString());
