@@ -122,11 +122,82 @@ export function PeekPanel({
         {error ? (
           <div className="text-[13px]" style={{ color: "var(--ctp-red)" }}>{error}</div>
         ) : (
-          <ReadOnlyBlocklyMirror
-            blocksJson={data?.progress?.blocks_json ?? null}
-            height={520}
-          />
+          <>
+            {taskOrder.length > 0 && (
+              <StepChecklist
+                order={taskOrder}
+                titles={taskTitles}
+                completed={data?.progress?.completed_task_ids ?? []}
+                currentId={data?.progress?.current_task_id ?? null}
+              />
+            )}
+            <ReadOnlyBlocklyMirror
+              blocksJson={data?.progress?.blocks_json ?? null}
+              height={520}
+            />
+          </>
         )}
+      </div>
+    </div>
+  );
+}
+
+/** Per-step status list. Completion is per-task, not sequential — a kid
+ *  can have 1, 2 and 7 done — so the count alone ("3/12") is ambiguous.
+ *  This shows exactly which steps are done (✓), where the student is
+ *  right now (→), and what's untouched. */
+function StepChecklist({
+  order,
+  titles,
+  completed,
+  currentId,
+}: {
+  order: string[];
+  titles: Record<string, string>;
+  completed: string[];
+  currentId: string | null;
+}) {
+  const done = new Set(completed);
+  return (
+    <div
+      className="mb-3 rounded-lg px-3 py-2"
+      style={{ background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
+    >
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
+        {order.map((id, i) => {
+          const isDone = done.has(id);
+          const isCurrent = id === currentId;
+          return (
+            <div
+              key={id}
+              className="flex items-center gap-2 py-[3px] min-w-0"
+              style={{ opacity: isDone || isCurrent ? 1 : 0.55 }}
+            >
+              <span
+                className="w-[18px] h-[18px] rounded-full flex items-center justify-center shrink-0 text-[10px] font-bold"
+                style={
+                  isDone
+                    ? { background: "rgba(166,227,161,0.18)", color: "var(--ctp-green)" }
+                    : isCurrent
+                      ? { background: "rgba(203,166,247,0.2)", color: "var(--ctp-mauve)" }
+                      : { background: "var(--ctp-surface0)", color: "var(--ctp-overlay0)" }
+                }
+              >
+                {isDone ? "✓" : isCurrent ? "→" : i + 1}
+              </span>
+              <span
+                className="text-[11px] truncate"
+                style={{
+                  color: isCurrent ? "var(--ctp-mauve)" : isDone ? "var(--ctp-text)" : "var(--ctp-subtext0)",
+                  fontWeight: isCurrent ? 700 : isDone ? 600 : 400,
+                }}
+                title={titles[id] ?? id}
+              >
+                {titles[id] ?? id}
+              </span>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
