@@ -3,7 +3,7 @@
 // session exists, /api/auth/whoami is the real gate: it only answers for
 // accounts with a teacher invite, so a random signup can hold a Supabase
 // session yet never get past the "invite only" screen.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { apiWhoami } from "@/lib/api";
 import { useStore } from "@/store";
@@ -57,6 +57,10 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   const [gate, setGate] = useState<GateState>(STUDENT || DEV_BYPASS ? "ok" : "loading");
   const [deniedEmail, setDeniedEmail] = useState<string>("");
   const setUser = useStore((s) => s.setUser);
+  // Once a user passes the whoami gate, remember who: Supabase re-emits
+  // auth events on every tab refocus (token refresh), and re-running the
+  // gate would unmount the whole app — losing in-flight workspace state.
+  const verifiedUserId = useRef<string | null>(null);
 
   useEffect(() => {
     if (STUDENT) {
@@ -79,6 +83,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
       if (session?.user) {
         void applySession(session.user.id, session.user.email);
       } else {
+        verifiedUserId.current = null;
         setUser(null);
         setGate("login");
       }
@@ -86,6 +91,8 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
     return () => sub.subscription.unsubscribe();
 
     async function applySession(userId: string, email: string | undefined) {
+      // Token refresh / tab refocus for an already-verified user: no-op.
+      if (verifiedUserId.current === userId) return;
       setGate("checking");
       const who = await apiWhoami();
       if (!who.allowed) {
@@ -96,6 +103,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
       const name =
         who.me.displayName ||
         (email ? email.split("@")[0].replace(/[._]/g, " ") : "Teacher");
+      verifiedUserId.current = userId;
       setUser(userId, name);
       setGate("ok");
     }

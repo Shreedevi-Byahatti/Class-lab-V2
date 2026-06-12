@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
+  apiArchiveRoom,
   apiGetRoom,
   type RoomDetail,
   type RoomDetailProgress,
@@ -88,17 +89,20 @@ export function RoomDetailPage() {
               🚀 {data.room.projectId.replace(/-/g, " ")} · {data.students.length} students
             </div>
           </div>
-          <button
-            onClick={() => enterRoom(data.room.id, `/projects/${data.room.projectId}`)}
-            className="px-5 py-2.5 rounded-full font-extrabold text-[14px] press-bounce"
-            style={{
-              background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
-              color: "#11111b",
-              boxShadow: "0 6px 18px rgba(255,45,135,0.4)",
-            }}
-          >
-            Enter room →
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <DeleteRoomButton roomId={data.room.id} onDeleted={() => navigate("/")} />
+            <button
+              onClick={() => enterRoom(data.room.id, `/projects/${data.room.projectId}`)}
+              className="px-5 py-2.5 rounded-full font-extrabold text-[14px] press-bounce"
+              style={{
+                background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
+                color: "#11111b",
+                boxShadow: "0 6px 18px rgba(255,45,135,0.4)",
+              }}
+            >
+              Enter room →
+            </button>
+          </div>
         </div>
 
         {data.students.length === 0 ? (
@@ -264,4 +268,52 @@ function humanAge(d: Date): string {
   if (hr < 24) return `${hr}h ago`;
   const day = Math.floor(hr / 24);
   return `${day}d ago`;
+}
+
+/** Two-click delete: first click arms it, second click archives the room.
+ *  Archiving kills every play link instantly — the token resolver rejects
+ *  students whose room has archived_at set — and hides the room from the
+ *  teacher's list. Data (progress, events) is retained server-side. */
+function DeleteRoomButton({ roomId, onDeleted }: { roomId: string; onDeleted: () => void }) {
+  const [armed, setArmed] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!armed) return;
+    const t = setTimeout(() => setArmed(false), 4000);
+    return () => clearTimeout(t);
+  }, [armed]);
+
+  async function onClick() {
+    if (!armed) { setArmed(true); return; }
+    setBusy(true);
+    try {
+      await apiArchiveRoom(roomId);
+      onDeleted();
+    } catch (e: any) {
+      console.error("[room] delete failed:", e);
+      setBusy(false);
+      setArmed(false);
+    }
+  }
+
+  return (
+    <button
+      onClick={onClick}
+      disabled={busy}
+      className="px-4 py-2.5 rounded-full font-bold text-[13px] transition-colors"
+      style={
+        armed
+          ? { background: "var(--ctp-red)", color: "#11111b" }
+          : {
+              background: "transparent",
+              color: "var(--ctp-red)",
+              border: "1px solid rgba(243,139,168,0.4)",
+            }
+      }
+      title="Deleting a room deactivates every student play link immediately."
+    >
+      {busy ? "Deleting…" : armed ? "Click again to delete" : "Delete room"}
+    </button>
+  );
 }
