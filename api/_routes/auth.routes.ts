@@ -32,14 +32,38 @@ router.get("/whoami", requireAuth, async (req, res) => {
 // the auth user already exists (re-invite / expired link), we mint a
 // recovery-type link instead — both land on /auth/welcome to set a
 // password.
-const InviteBody = z.object({ email: z.string().email() });
+const InviteBody = z.object({
+  email: z.string().email(),
+  /** Required when re-minting a link for a teacher whose account is
+   *  already activated — server forces this confirmation so an admin
+   *  can't silently mint a password-reset link for an existing teacher
+   *  (account-takeover vector). The client UI shows a confirm dialog
+   *  and sets confirmReissue=true on the second click. */
+  confirmReissue: z.boolean().optional(),
+});
 
 router.post("/invite", requireAuth, async (req, res) => {
   if (!isAdminEmail(req.userEmail)) {
     return res.status(403).json({ error: "admin only" });
   }
-  const { email } = InviteBody.parse(req.body);
+  const { email, confirmReissue } = InviteBody.parse(req.body);
   const lower = email.trim().toLowerCase();
+
+  // Look up activation status first so we can gate re-mints for already-
+  // activated teachers behind an explicit confirm.
+  const { data: existingInvite } = await supabaseAdmin
+    .from("teacher_invites")
+    .select("email, claimed_by")
+    .eq("email", lower)
+    .maybeSingle();
+  const alreadyActivated = !!existingInvite?.claimed_by;
+  if (alreadyActivated && !confirmReissue) {
+    return res.status(409).json({
+      error: "already_activated",
+      message: "This teacher is already signed up. Re-minting a link sends them through the set-password flow again, which lets anyone with the link take over the account. Confirm if you really mean to re-issue.",
+      needsConfirm: true,
+    });
+  }
 
   const { error: upsertErr } = await supabaseAdmin
     .from("teacher_invites")

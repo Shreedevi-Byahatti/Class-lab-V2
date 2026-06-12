@@ -14,8 +14,16 @@ import roomsRoutes from "./_routes/rooms.routes.js";
 const app = express();
 const PORT = Number(process.env.SERVER_PORT ?? 3001);
 
+// Trust the immediate proxy (Vercel) so req.ip and req.ips reflect the
+// real client X-Forwarded-For chain set by Vercel, NOT whatever the
+// caller spoofs. Required for the PLAY_HELLO_PER_IP_PER_HOUR brake to
+// actually pin to client IPs.
+app.set("trust proxy", 1);
+
 app.use(cors());
-app.use(express.json({ limit: "20mb" }));
+// Default body limit is small; the progress endpoint legitimately needs
+// more for the blocks_json blob and overrides locally.
+app.use(express.json({ limit: "256kb" }));
 
 app.get("/api/health", (_req: express.Request, res: express.Response) => {
   res.json({

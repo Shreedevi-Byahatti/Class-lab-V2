@@ -505,17 +505,32 @@ function ManageTeachersDialog({ onClose }: { onClose: () => void }) {
   }
   useEffect(() => { void refresh(); }, []);
 
-  async function mintLink(target: string) {
+  async function mintLink(target: string, opts: { confirmReissue?: boolean } = {}) {
     setBusyEmail(target);
     setError(null);
     setCopied(false);
     try {
-      const r = await apiInviteTeacher(target);
+      const r = await apiInviteTeacher(target, opts.confirmReissue);
       setLastLink({ email: r.email, link: r.inviteLink });
       setEmail("");
       void refresh();
     } catch (err: any) {
-      setError(err?.message ?? "Failed to create invite link");
+      // Server gates re-mints for already-activated teachers behind an
+      // explicit confirm — surface that as a native confirm prompt
+      // rather than a silent error.
+      const msg = String(err?.message ?? "");
+      if (msg.includes("already_activated") || msg.toLowerCase().includes("already sign")) {
+        const ok = window.confirm(
+          `${target} is already signed up. Re-issuing this link sends them through set-password again — anyone with the link could take over the account.\n\nAre you sure you want to mint a new link?`,
+        );
+        if (ok) {
+          setBusyEmail(null);
+          return mintLink(target, { confirmReissue: true });
+        }
+        setError("Cancelled — no new link minted.");
+      } else {
+        setError(err?.message ?? "Failed to create invite link");
+      }
     } finally {
       setBusyEmail(null);
     }

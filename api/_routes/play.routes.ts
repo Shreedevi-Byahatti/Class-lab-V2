@@ -1,7 +1,7 @@
 // Student-facing API — authenticated by the play-link token, not a JWT.
 // Everything here writes through the service-role client; teacher-vs-
 // teacher isolation is enforced by RLS on the dashboard read side.
-import { Router } from "express";
+import { Router, json } from "express";
 import { z } from "zod";
 import { supabaseAdmin } from "../_utils/supabase.js";
 import { requireStudent, resolveStudentToken, touchLastSeen } from "../_utils/playAuth.js";
@@ -13,6 +13,7 @@ import {
   getStudentSpendCents,
   getTeacherDailySpendCents,
   noteSpend,
+  reserveSpend,
 } from "../_utils/limits.js";
 
 const HOUR = 60 * 60 * 1000;
@@ -27,7 +28,16 @@ const router = Router();
 const HelloBody = z.object({ token: z.string().min(16).max(128) });
 
 router.post("/hello", async (req, res) => {
-  const ip = String(req.headers["x-forwarded-for"] ?? req.socket.remoteAddress ?? "?").split(",")[0];
+  // Per-IP brake against token-guessing. Express must have `trust proxy`
+  // set in index.ts for req.ip to reflect the real client (not a spoofed
+  // X-Forwarded-For header). Plus a global secondary bucket so even an
+  // attacker rotating IPs can't unboundedly hammer the endpoint.
+  const ip = req.ip ?? req.socket.remoteAddress ?? "?";
+  const rlGlobal = rateLimit(`hello:global`, LIMITS.helloPerIpPerHour() * 10, HOUR);
+  if (!rlGlobal.ok) {
+    res.setHeader("Retry-After", String(rlGlobal.retryAfterSec));
+    return res.status(429).json({ error: "too_many_attempts" });
+  }
   const rl = rateLimit(`hello:${ip}`, LIMITS.helloPerIpPerHour(), HOUR);
   if (!rl.ok) {
     res.setHeader("Retry-After", String(rl.retryAfterSec));
@@ -103,7 +113,9 @@ const ProgressBody = z.object({
   state: z.record(z.unknown()),
 });
 
-router.put("/progress", requireStudent, async (req, res) => {
+// Progress carries the full Blockly serialization blob (can be 100s of
+// KB on big projects) — override the global 256KB body limit just here.
+router.put("/progress", json({ limit: "4mb" }), requireStudent, async (req, res) => {
   const { projectId, state } = ProgressBody.parse(req.body);
   const s = state as {
     currentTaskId?: string;
@@ -128,15 +140,23 @@ router.put("/progress", requireStudent, async (req, res) => {
   // on upsert leaves the existing map untouched.
   let blocksByTask: Record<string, unknown> | undefined;
   if (currentTaskId && blocks != null) {
-    const { data: existing } = await supabaseAdmin
+    const { data: existing, error: selErr } = await supabaseAdmin
       .from("student_progress")
       .select("blocks_by_task")
       .eq("student_id", req.student!.id)
       .maybeSingle();
-    blocksByTask = {
-      ...((existing?.blocks_by_task as Record<string, unknown>) ?? {}),
-      [currentTaskId]: blocks,
-    };
+    // If the SELECT failed (transient DB blip), DO NOT write blocks_by_task —
+    // otherwise we'd overwrite every prior task's snapshot with just the
+    // current one. blocks_json still saves below; only the snapshot map
+    // skips this round and catches up on the next successful save.
+    if (selErr) {
+      console.warn("[play] blocks_by_task read failed, skipping snapshot:", selErr.message);
+    } else {
+      blocksByTask = {
+        ...((existing?.blocks_by_task as Record<string, unknown>) ?? {}),
+        [currentTaskId]: blocks,
+      };
+    }
   }
 
   const { error } = await supabaseAdmin.from("student_progress").upsert({
@@ -219,16 +239,33 @@ router.post("/ai/image", requireStudent, async (req, res) => {
 
     const falKey = process.env.FAL_KEY ?? "";
     if (!falKey) throw new Error("image generation not configured (FAL_KEY missing)");
-    const result = await generateImage({
-      prompt: body.prompt,
-      imageUrls: body.imageUrls,
-      aspectRatio: body.aspectRatio,
-      falKey,
-    });
+
+    // Pre-reserve max image cost so concurrent requests for the same
+    // student see the inflated counter and the cap actually caps.
+    // Without this, N parallel /ai/image calls all pass the read above
+    // before any one updates noteSpend — kid burns N× the cap.
+    const IMAGE_RESERVATION_CENTS = 4;
+    const refund = reserveSpend(req.student!.id, req.student!.teacherId, IMAGE_RESERVATION_CENTS);
+
+    let result;
+    try {
+      result = await generateImage({
+        prompt: body.prompt,
+        imageUrls: body.imageUrls,
+        aspectRatio: body.aspectRatio,
+        falKey,
+      });
+    } catch (genErr) {
+      refund();
+      throw genErr;
+    }
     const stored = await downloadAndStoreImage(
       result.url,
       `students/${req.student!.id}/${req.student!.projectId}/${Date.now()}-${body.filename}`,
-    );
+    ).catch((storeErr) => { refund(); throw storeErr; });
+    // Refund the reservation and book the actual cost — keeps the counter
+    // accurate when actual diverges from the estimate.
+    refund();
     noteSpend(req.student!.id, req.student!.teacherId, result.costCents);
     void supabaseAdmin.from("student_events").insert({
       student_id: req.student!.id,
@@ -271,13 +308,36 @@ router.post("/ai/chat", requireStudent, async (req, res) => {
       res.setHeader("Retry-After", String(rl.retryAfterSec));
       return res.status(429).json({ error: "Concy needs a little nap! Try again soon.", reason: "rate_capped" });
     }
+    // Spend caps apply to chat too — previously chat was rate-limited but
+    // uncapped on cost, so a class chatting all day had no budget brake.
+    const [studentSpend, teacherSpend] = await Promise.all([
+      getStudentSpendCents(req.student!.id),
+      getTeacherDailySpendCents(req.student!.teacherId),
+    ]);
+    if (studentSpend >= LIMITS.studentSpendCapCents()) {
+      return res.status(429).json({ error: "Concy is taking a long nap! Ask your teacher.", reason: "student_spend_capped" });
+    }
+    if (teacherSpend >= LIMITS.teacherDailySpendCapCents()) {
+      return res.status(429).json({ error: "Concy is taking a long nap! Ask your teacher.", reason: "teacher_spend_capped" });
+    }
     const openaiKey = process.env.OPENAI_API_KEY ?? "";
     if (!openaiKey) throw new Error("chat not configured (OPENAI_API_KEY missing)");
-    const r = await chat({ ...body, openaiKey });
+
+    const CHAT_RESERVATION_CENTS = 1;
+    const refund = reserveSpend(req.student!.id, req.student!.teacherId, CHAT_RESERVATION_CENTS);
+    let r;
+    try {
+      r = await chat({ ...body, openaiKey });
+    } catch (chatErr) {
+      refund();
+      throw chatErr;
+    }
+    refund();
+    noteSpend(req.student!.id, req.student!.teacherId, r.costCents);
     void supabaseAdmin.from("student_events").insert({
       student_id: req.student!.id,
       type: "ai_call",
-      payload: { kind: "chat" },
+      payload: { kind: "chat", costCents: r.costCents },
     }).then(({ error }) => { if (error) console.warn("[play] ai event failed:", error.message); });
     res.json(r);
   } catch (e: any) {

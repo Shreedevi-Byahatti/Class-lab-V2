@@ -72,10 +72,18 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
       return;
     }
     (async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session?.user) {
-        await applySession(session.user.id, session.user.email);
-      } else {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.user) {
+          await applySession(session.user.id, session.user.email);
+        } else {
+          setGate("login");
+        }
+      } catch (err) {
+        // Network down at boot, Supabase unreachable — don't hang on
+        // 'Loading…' forever. Drop the user at the login screen so they
+        // can retry instead of being stuck behind a non-interactive spinner.
+        console.error("[auth] initial session fetch failed:", err);
         setGate("login");
       }
     })();
@@ -94,18 +102,27 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
       // Token refresh / tab refocus for an already-verified user: no-op.
       if (verifiedUserId.current === userId) return;
       setGate("checking");
-      const who = await apiWhoami();
-      if (!who.allowed) {
-        setDeniedEmail(email ?? "");
-        setGate("denied");
-        return;
+      try {
+        const who = await apiWhoami();
+        if (!who.allowed) {
+          setDeniedEmail(email ?? "");
+          setGate("denied");
+          return;
+        }
+        const name =
+          who.me.displayName ||
+          (email ? email.split("@")[0].replace(/[._]/g, " ") : "Teacher");
+        verifiedUserId.current = userId;
+        setUser(userId, name);
+        setGate("ok");
+      } catch (err) {
+        // whoami threw (network error, not a clean 401/403). Same logic:
+        // don't get stuck on 'Checking…'. Fall back to login so the user
+        // can retry; their Supabase session is still valid so the next
+        // attempt will pick up cleanly.
+        console.error("[auth] whoami failed:", err);
+        setGate("login");
       }
-      const name =
-        who.me.displayName ||
-        (email ? email.split("@")[0].replace(/[._]/g, " ") : "Teacher");
-      verifiedUserId.current = userId;
-      setUser(userId, name);
-      setGate("ok");
     }
   }, [setUser]);
 

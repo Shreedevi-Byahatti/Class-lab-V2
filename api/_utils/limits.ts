@@ -120,11 +120,34 @@ export async function getTeacherDailySpendCents(teacherId: string): Promise<numb
   return cents;
 }
 
-/** Call after a successful paid AI call so the cache reflects it without
- *  waiting out the 60s TTL (prevents burst overshoot). */
+/** Bump cached spend (positive = charge, negative = refund). Creates the
+ *  cache entry if missing so a *reservation* before a paid call is visible
+ *  to parallel requests immediately — closes the read-then-act race where
+ *  N parallel requests all pass the cap check before any one updates. */
 export function noteSpend(studentId: string, teacherId: string, costCents: number): void {
+  const now = Date.now();
   const s = studentSpendCache.get(studentId);
-  if (s) s.cents += costCents;
+  if (s) s.cents = Math.max(0, s.cents + costCents);
+  else studentSpendCache.set(studentId, { cents: Math.max(0, costCents), at: now });
   const t = teacherSpendCache.get(teacherId);
-  if (t) t.cents += costCents;
+  if (t) t.cents = Math.max(0, t.cents + costCents);
+  else teacherSpendCache.set(teacherId, { cents: Math.max(0, costCents), at: now });
+}
+
+/** Reserve an estimated cost up-front so concurrent requests see the
+ *  inflated counter. Returns a refund function for the caller to call
+ *  on failure (so cancelled/failed calls don't burn quota). On success
+ *  the caller should refund the estimate and noteSpend the actual. */
+export function reserveSpend(
+  studentId: string,
+  teacherId: string,
+  estCents: number,
+): () => void {
+  noteSpend(studentId, teacherId, estCents);
+  let refunded = false;
+  return () => {
+    if (refunded) return;
+    refunded = true;
+    noteSpend(studentId, teacherId, -estCents);
+  };
 }
