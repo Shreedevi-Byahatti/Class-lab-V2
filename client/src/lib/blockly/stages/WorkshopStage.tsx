@@ -2,6 +2,7 @@ import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState }
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 import { playPaintSfx } from "@/lib/sfx";
+import { useStore } from "@/store";
 
 /**
  * Rocket-building workshop scene. The kid is building Robo's spaceship piece
@@ -25,6 +26,10 @@ export type WorkshopSlotFill = {
   imageUrl?: string;
   /** The kid-typed prompt for this slot, used to caption the reveal. */
   prompt?: string;
+  /** Server error from AI gen — when set, the slot renders an explicit
+   *  ⚠️ + "AI couldn't paint that" instead of a fallback emoji, so the
+   *  kid doesn't mistake the fallback for the AI's actual output. */
+  error?: string;
 };
 
 /** Per-slot "AI is painting…" state. When set, the slot renders a spinner
@@ -81,11 +86,27 @@ function isKnownSlot(s: string): s is WorkshopSlotId {
 
 export const WorkshopStage = forwardRef<
   MazeStageRef,
-  { config: WorkshopConfig; solved?: boolean }
->(function WorkshopStage({ config, solved = false }, ref) {
+  { config: WorkshopConfig; solved?: boolean; projectId?: string }
+>(function WorkshopStage({ config, solved = false, projectId }, ref) {
   const required = useMemo(() => config.requiredSlots ?? [], [config.requiredSlots]);
-  const initialFills = useMemo(() => config.filledSlots ?? {}, [config.filledSlots]);
   const scene = SCENES[config.scene ?? "workshop"];
+
+  // Workshop fills survive navigation. The kid can complete the task,
+  // close the level-complete splash, navigate to a different step, and
+  // come back to see their rocket exactly as the AI painted it. Seeded
+  // from the per-project workshop state, overlaid with any pre-filled
+  // slots from config.
+  const persistedFills = useStore((s) =>
+    projectId
+      ? s.projects[projectId]?.appLabProjects?.[projectId]?.workshopFills
+      : undefined,
+  );
+  const setWorkshopSlotFill = useStore((s) => s.setWorkshopSlotFill);
+  const initialFills = useMemo(
+    () => ({ ...(config.filledSlots ?? {}), ...(persistedFills as Partial<Record<WorkshopSlotId, WorkshopSlotFill>> ?? {}) }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [config.filledSlots, projectId],
+  );
 
   // Local in-stage fills. Worker can extend via the `paintPart` handler
   // (stubbed today — Phase 3 wires actual blocks). Seeded from config so
@@ -98,9 +119,11 @@ export const WorkshopStage = forwardRef<
   >({});
   // Brief celebratory state — fires when the last required slot fills.
   const [revealing, setRevealing] = useState(false);
-  // Visible error toast — surfaces AI failures so a fallback emoji
-  // doesn't get mistaken for the kid's actual AI output.
-  const [errorToast, setErrorToast] = useState<string | null>(null);
+  // Visible error banner — surfaces AI failures so a fallback emoji
+  // doesn't get mistaken for the kid's actual AI output. Persistent
+  // (only dismissed by the kid) so a parent/teacher can read the actual
+  // server error if there's a config issue.
+  const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const fillsRef = useRef(fills);
   useEffect(() => {
     fillsRef.current = fills;
@@ -140,20 +163,31 @@ export const WorkshopStage = forwardRef<
     // the kid ALWAYS sees something land — silent failures are the worst.
     paintPart: async (slot: string, imageUrl: string, prompt: string, error?: string) => {
       if (!isKnownSlot(slot)) return;
-      setFills((prev) => ({
-        ...prev,
-        [slot]: imageUrl
-          ? { imageUrl, prompt }
-          : { emoji: SLOT_LAYOUT[slot].fallbackEmoji, prompt },
-      }));
+      // The fill carries everything the kid (and parent) should know
+      // about this slot: their prompt, the AI URL if it worked, or an
+      // explicit error string so the slot shows ⚠️ instead of a
+      // misleading fallback emoji.
+      const fill: WorkshopSlotFill = imageUrl
+        ? { imageUrl, prompt }
+        : error
+          ? { error, prompt }
+          : { emoji: SLOT_LAYOUT[slot].fallbackEmoji, prompt };
+      setFills((prev) => ({ ...prev, [slot]: fill }));
       setLoading((prev) => {
         const next = { ...prev };
         delete next[slot];
         return next;
       });
+      // Persist so the kid can navigate away and come back. Across the
+      // session and across reloads (the appLabProjects slice is
+      // partialized in the persist config).
+      if (projectId) {
+        setWorkshopSlotFill(projectId, slot, fill);
+      }
       if (error) {
-        setErrorToast(error);
-        setTimeout(() => setErrorToast(null), 4500);
+        setErrorBanner(error);
+        // Persistent banner — only dismissed by the kid (or by a
+        // subsequent successful paint, see further down).
       }
       playPaintSfx();
       // Short beat so back-to-back paints don't visually overlap and the
@@ -186,11 +220,15 @@ export const WorkshopStage = forwardRef<
         setRevealing(false);
       },
       getResult() {
-        // Win when every required slot has a fill — emoji OR image URL.
+        // Win when every required slot has a real fill (image OR fallback
+        // emoji from a successful no-AI path). A slot that errored counts
+        // as 'lose' — otherwise the kid gets "Built ✓" on a rocket made
+        // of warning triangles. They must rerun (now that the error
+        // banner has surfaced what to fix).
         if (required.length === 0) return "win"; // demo/wrap mode
         const ok = required.every((s) => {
           const f = fillsRef.current[s];
-          return !!(f?.emoji || f?.imageUrl);
+          return !!(f?.emoji || f?.imageUrl) && !f.error;
         });
         return ok ? "win" : "lose";
       },
@@ -264,12 +302,13 @@ export const WorkshopStage = forwardRef<
           .filter((slotId) => {
             if (required.length === 0) return true;
             const fill = fills[slotId];
-            return required.includes(slotId) || !!(fill?.emoji || fill?.imageUrl);
+            return required.includes(slotId) || !!(fill?.emoji || fill?.imageUrl || fill?.error);
           })
           .map((slotId) => {
             const slot = SLOT_LAYOUT[slotId];
             const fill = fills[slotId];
             const isFilled = !!(fill?.emoji || fill?.imageUrl);
+            const isFailed = !!fill?.error;
             const isLoading = !!loading[slotId];
             return (
               <div
@@ -304,6 +343,21 @@ export const WorkshopStage = forwardRef<
                       {fill?.emoji}
                     </span>
                   )
+                ) : isFailed ? (
+                  <div
+                    className="w-full h-full rounded-full flex flex-col items-center justify-center text-center gap-0.5 animate-fab-pop"
+                    style={{
+                      border: "2.5px solid #f87171",
+                      background: "rgba(239,68,68,0.20)",
+                      color: "#fecaca",
+                    }}
+                    title={`AI couldn't paint "${fill?.prompt ?? slot.label}"`}
+                  >
+                    <span className="text-[22px]" aria-hidden>⚠️</span>
+                    <span className="text-[8px] font-extrabold uppercase tracking-wider">
+                      AI failed
+                    </span>
+                  </div>
                 ) : isLoading ? (
                   <div
                     className="w-full h-full rounded-full flex flex-col items-center justify-center text-center px-1 gap-1"
@@ -393,20 +447,33 @@ export const WorkshopStage = forwardRef<
           </>
         )}
 
-        {/* AI failure toast — visible so a fallback emoji doesn't get
-            mistaken for the kid's real AI output. Auto-dismisses. */}
-        {errorToast && (
+        {/* AI failure banner — persistent so a parent/teacher can read the
+            actual server error (the kid sees the per-slot ⚠️). Dismiss via
+            the × on the right. Anchored to the top so it doesn't fight the
+            goal hint at the bottom. */}
+        {errorBanner && (
           <div
-            className="absolute z-40 left-1/2 -translate-x-1/2 bottom-3 px-3.5 py-2 rounded-full text-[12px] font-bold flex items-center gap-2 max-w-[90%]"
+            className="absolute z-40 left-3 right-3 top-3 px-3 py-2 rounded-2xl text-[11px] font-bold flex items-start gap-2"
             style={{
-              background: "rgba(243,139,168,0.95)",
-              color: "#11111b",
-              boxShadow: "0 10px 24px rgba(243,139,168,0.55)",
+              background: "rgba(239,68,68,0.96)",
+              color: "white",
+              boxShadow: "0 10px 24px rgba(239,68,68,0.55)",
               animation: "ws-toast-pop 320ms cubic-bezier(0.22,1,0.36,1)",
             }}
           >
-            <span aria-hidden>⚠️</span>
-            <span className="truncate">{errorToast}</span>
+            <span aria-hidden className="text-[14px] leading-none mt-[1px]">⚠️</span>
+            <span className="flex-1 break-words leading-snug">
+              AI couldn't paint that — {errorBanner}
+            </span>
+            <button
+              type="button"
+              onClick={() => setErrorBanner(null)}
+              aria-label="Dismiss"
+              className="shrink-0 -mr-1 -mt-0.5 w-5 h-5 rounded-full flex items-center justify-center font-extrabold"
+              style={{ background: "rgba(255,255,255,0.25)", color: "white" }}
+            >
+              ×
+            </button>
           </div>
         )}
 

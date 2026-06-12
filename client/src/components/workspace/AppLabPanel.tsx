@@ -691,6 +691,7 @@ export function AppLabPanel({
                 <WorkshopStage
                   ref={mazeStageRef}
                   config={(stageConfig ?? {}) as WorkshopConfig}
+                  projectId={projectId}
                 />
               ) : stageType === "cockpit" ? (
                 <CockpitStage

@@ -455,6 +455,7 @@ export function SproutSidebar({
               <WorkshopStage
                 ref={mazeStageRef}
                 config={currentTask.stageConfig as unknown as WorkshopConfig}
+                projectId={lesson.id}
                 solved={isDone}
               />
             );

@@ -258,7 +258,11 @@ export class AppLabRun {
                 });
                 url = r.asset.public_url;
               } catch (e: any) {
-                console.warn(`[worker] paint ${slot} failed:`, e);
+                // Surface this loudly in the console for diagnosing prod
+                // config issues (FAL_KEY missing, table not found, FAL
+                // rejection). The visible banner inside the stage shows
+                // the same message to the user.
+                console.error(`[paint-rocket] AI gen failed for slot=${slot}:`, e);
                 errorMsg = String(e?.message ?? "AI couldn't paint that — try again");
                 refundCredits("image-basic", `🎨 paint ${slot} (failed)`);
               }

@@ -127,6 +127,10 @@ export type ProjectStateLocal = {
       /** Rescue-style projects (Robo's Big Day Out) accumulate friend ids
        *  here. Persists across sessions so the kid's Crew never resets. */
       rescuedFriends?: string[];
+      /** Workshop stage state — per-slot fills (AI URL or fallback emoji).
+       *  Persists so the kid can navigate away from a paint task and come
+       *  back to see their rocket instead of an empty silhouette. */
+      workshopFills?: Record<string, { imageUrl?: string; emoji?: string; prompt?: string; error?: string }>;
       lastSaved: number;
     }
   >;
@@ -252,6 +256,14 @@ export type StoreState = {
   setAppLabBlocks(projectId: string, blocks: unknown): void;
   /** Record the kid's pet pick for this project's App Lab (URL to the sprite PNG). */
   setAppLabPet(projectId: string, petSpriteUrl: string): void;
+  /** Persist a workshop slot fill (AI image URL or fallback) so the
+   *  WorkshopStage can re-render the kid's rocket after they navigate
+   *  away and come back. */
+  setWorkshopSlotFill(
+    projectId: string,
+    slot: string,
+    fill: { imageUrl?: string; emoji?: string; prompt?: string; error?: string },
+  ): void;
   /** Add a friend id to the project's rescued list (de-duped). Used by
    *  rescue-arc projects like Robo's Big Day Out. */
   addRescuedFriend(projectId: string, friendId: string): void;
@@ -790,6 +802,29 @@ export const useStore = create<StoreState>()(
                 appLabProjects: {
                   ...(p.appLabProjects ?? {}),
                   [projectId]: { ...prev, petSpriteUrl, lastSaved: Date.now() },
+                },
+              },
+            },
+          };
+        }),
+
+      setWorkshopSlotFill: (projectId, slot, fill) =>
+        set((s) => {
+          const p = s.projects[projectId] ?? newProject(projectId);
+          const prev = p.appLabProjects?.[projectId] ?? { lastSaved: 0 };
+          const existing = prev.workshopFills ?? {};
+          return {
+            projects: {
+              ...s.projects,
+              [projectId]: {
+                ...p,
+                appLabProjects: {
+                  ...(p.appLabProjects ?? {}),
+                  [projectId]: {
+                    ...prev,
+                    workshopFills: { ...existing, [slot]: fill },
+                    lastSaved: Date.now(),
+                  },
                 },
               },
             },
