@@ -1,57 +1,44 @@
+// Teacher-sandbox state endpoints.
+//
+// History: the BrightChamps platform stored each teacher's per-project
+// sandbox state in a `public.project_states` table. The standalone
+// product doesn't ship that table — sandbox state lives in
+// localStorage (the store's persist slice) and never needs to round-trip
+// to the server, because:
+//   • Room teacher progress has its own table (room_teacher_progress).
+//   • Student progress has its own table (student_progress).
+//   • The teacher sandbox is by definition local rehearsal that doesn't
+//     need cross-device sync or analytics.
+//
+// So these endpoints now no-op safely instead of throwing 'table not
+// found' on every save tick. If we ever add cross-device sync for the
+// sandbox, add migration 004 with a project_states schema and put the
+// real reads/writes back.
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth } from "../_utils/auth.js";
-import supabase from "../_utils/supabase.js";
 
 const router = Router();
 
-// GET /api/state — list this user's project states (one row per project)
-router.get("/", requireAuth, async (req, res) => {
-  const { data, error } = await supabase
-    .from("project_states")
-    .select("*")
-    .eq("user_id", req.userId!)
-    .order("started_at", { ascending: false });
-  if (error) return res.status(500).json({ error: error.message });
-  res.json({ projectStates: data });
+router.get("/", requireAuth, (_req, res) => {
+  res.json({ projectStates: [] });
 });
 
-// GET /api/state/:projectId — single project state
-router.get("/:projectId", requireAuth, async (req, res) => {
-  const { data, error } = await supabase
-    .from("project_states")
-    .select("*")
-    .eq("user_id", req.userId!)
-    .eq("project_id", req.params.projectId)
-    .maybeSingle();
-  if (error) return res.status(500).json({ error: error.message });
-  res.json({ projectState: data });
+router.get("/:projectId", requireAuth, (_req, res) => {
+  res.json({ projectState: null });
 });
 
-// PUT /api/state/:projectId — upsert the state blob for this project
 const UpsertBody = z.object({
   state: z.record(z.string(), z.any()),
   totalCostCents: z.number().int().min(0).optional(),
   completed: z.boolean().optional(),
 });
-router.put("/:projectId", requireAuth, async (req, res) => {
+router.put("/:projectId", requireAuth, (req, res) => {
   try {
-    const body = UpsertBody.parse(req.body);
-    const upsert: Record<string, unknown> = {
-      user_id: req.userId,
-      project_id: req.params.projectId,
-      state: body.state,
-    };
-    if (typeof body.totalCostCents === "number") upsert.total_cost_cents = body.totalCostCents;
-    if (body.completed === true) upsert.completed_at = new Date().toISOString();
-
-    const { data, error } = await supabase
-      .from("project_states")
-      .upsert(upsert, { onConflict: "user_id,project_id" })
-      .select()
-      .single();
-    if (error) throw new Error(error.message);
-    res.json({ projectState: data });
+    // Validate so the client gets a sensible 400 on a malformed body,
+    // even though we don't persist anything.
+    UpsertBody.parse(req.body);
+    res.json({ projectState: null });
   } catch (e: any) {
     res.status(400).json({ error: e?.message ?? "failed" });
   }
