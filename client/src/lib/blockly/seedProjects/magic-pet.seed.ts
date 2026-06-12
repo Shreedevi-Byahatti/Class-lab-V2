@@ -139,10 +139,16 @@ export const ROBOT_HOME_SEED = {
  * first-open when nothing is saved yet.
  */
 export const SEED_BY_PROJECT: Record<string, unknown> = {
-  "magic-pet": MAGIC_PET_SEED,
+  // PARKED: magic-pet — project hidden from the catalog (see
+  // data/projects/PARKED.md). Restore this entry to re-enable its seed.
+  // "magic-pet": MAGIC_PET_SEED,
   "robot-home": ROBOT_HOME_SEED,
   // Robo's Big Day Out uses the same empty-canvas seed as Robot Home —
   // a fresh green-flag hat per level so the kid builds from scratch.
   "robo-big-day-out": ROBOT_HOME_SEED,
   "robo-big-day-out-v2": ROBOT_HOME_SEED,
 };
+
+// Keep TS happy while the entry above is parked — MAGIC_PET_SEED stays
+// exported for the day magic-pet returns to the catalog.
+void MAGIC_PET_SEED;

@@ -148,6 +148,8 @@ export function AppLabPanel({
   const petUrl = appLabState?.petSpriteUrl;
   // Pet picker only matters for sprite-style stages (Magic Pet). Maze
   // projects (Robot Home) have a fixed protagonist drawn by the stage.
+  // PARKED: pet picker belongs to magic-pet (sprite stage). No catalog
+  // project uses the sprite stage today, so this is always false.
   const showPetPicker = stageType === "sprite" && !petUrl;
 
   // Resolve filenames in this project's Assets folder for the asset-picker block.

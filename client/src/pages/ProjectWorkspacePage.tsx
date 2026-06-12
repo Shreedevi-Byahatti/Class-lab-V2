@@ -27,9 +27,16 @@ import { runPython, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
 import { apiListLibrary, apiSaveOutput } from "@/lib/api";
 import { isK2AgeBand } from "@/lib/gradeMode";
 import { isRoboProject } from "@/lib/blockly/toolbox";
+import projectIndex from "@/data/projects/index.json";
+
+/** Only catalog-listed projects are loadable — parked projects keep their
+ *  code + JSON in the repo (see data/projects/PARKED.md) but can't be
+ *  reached by direct URL. */
+const VISIBLE_PROJECT_IDS = new Set(projectIndex as string[]);
 
 export function ProjectWorkspacePage() {
   const { projectId = "" } = useParams<{ projectId: string }>();
+  const projectVisible = VISIBLE_PROJECT_IDS.has(projectId);
   const [lesson, setLesson] = useState<LessonProject | null>(null);
 
   const navigate = useNavigate();
@@ -84,7 +91,7 @@ export function ProjectWorkspacePage() {
   // empty wall of text is the lethal stretch we explicitly avoid.
   const [unlockBlocked, setUnlockBlocked] = useState(false);
   useEffect(() => {
-    if (!projectId) return;
+    if (!projectId || !projectVisible) return;
     const exists = !!useStore.getState().projects[projectId];
     if (exists) { setUnlockBlocked(false); return; }
     // Peek at the lesson JSON for ageBand without waiting on the full mount
@@ -112,7 +119,7 @@ export function ProjectWorkspacePage() {
 
   // Load lesson JSON + project state + library assets on mount
   useEffect(() => {
-    if (!projectId || unlockBlocked) return;
+    if (!projectId || !projectVisible || unlockBlocked) return;
     ensureProject(projectId);
     loadProject(projectId);
 
@@ -561,6 +568,17 @@ export function ProjectWorkspacePage() {
   const isLastMazeLevel = !nextAfterWin || !nextAfterWin.stageConfig;
 
   if (!userId) return null;
+  if (!projectVisible) {
+    return (
+      <div className="p-8 text-center max-w-md mx-auto mt-16" style={{ color: "var(--ctp-text)" }}>
+        <div className="text-5xl mb-3">🔭</div>
+        <div className="text-xl font-extrabold mb-2">This project isn't available</div>
+        <div className="text-[13px]" style={{ color: "var(--ctp-subtext0)" }}>
+          Head back to the home page to see what's open right now.
+        </div>
+      </div>
+    );
+  }
   if (unlockBlocked) {
     return (
       <div className="p-8 text-center max-w-md mx-auto mt-16" style={{ color: "var(--ctp-text)" }}>

@@ -11,6 +11,10 @@
  * recognize "the pink one is for sounds."
  */
 
+// PARKED: this is the magic-pet-era generic toolbox. It remains the
+// fallback for unlisted projects (toolboxForProject), but no catalog
+// project uses it today — Robo uses TOOLBOX_ROBO_BIG_DAY_OUT below.
+// See data/projects/PARKED.md before deleting anything here.
 export const TOOLBOX = {
   kind: "categoryToolbox",
   contents: [
