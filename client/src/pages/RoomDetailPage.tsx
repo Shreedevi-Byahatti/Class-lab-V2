@@ -340,23 +340,27 @@ function StudentRow({
 }
 
 /** Add a student to an existing room — for the common case where a kid
- *  joins late. Collapsed to a dashed "+ Add student" button; expands to a
- *  name (+ optional grade) form. On success the parent refetches so the new
- *  student appears in the roster with their own Copy-link button. */
+ *  joins late. Collapsed to a dashed "+ Add student" button; expands to the
+ *  same name + grade pair used in the create-room dialog, so the experience
+ *  matches. On success the parent refetches so the new student appears in
+ *  the roster with their own Copy-link button. */
+const ADD_GRADES = [1, 2, 3, 4, 5] as const;
+
 function AddStudentForm({ roomId, onAdded }: { roomId: string; onAdded: () => void }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
-  const [grade, setGrade] = useState("");
+  const [grade, setGrade] = useState<string>("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
+  const canSubmit = name.trim().length > 0 && grade !== "" && !busy;
+
   async function submit() {
-    const n = name.trim();
-    if (!n || busy) return;
+    if (!canSubmit) return;
     setBusy(true);
     setErr(null);
     try {
-      await apiAddRoomStudents(roomId, [{ name: n, grade: grade.trim() ? Number(grade) : null }]);
+      await apiAddRoomStudents(roomId, [{ name: name.trim(), grade: Number(grade) }]);
       setName("");
       setGrade("");
       setOpen(false);
@@ -388,32 +392,33 @@ function AddStudentForm({ roomId, onAdded }: { roomId: string; onAdded: () => vo
     );
   }
 
-  const inputStyle = {
-    backgroundColor: "var(--ctp-base)",
-    border: "1px solid var(--ctp-surface0)",
-    color: "var(--ctp-text)",
-  } as const;
   return (
     <div className="rounded-lg p-3 space-y-2 mt-1"
          style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}>
-      <input
-        autoFocus
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        onKeyDown={(e) => { if (e.key === "Enter") void submit(); }}
-        placeholder="Student name"
-        className="w-full px-2 py-1.5 rounded text-[13px] outline-none"
-        style={inputStyle}
-      />
-      <input
-        value={grade}
-        onChange={(e) => setGrade(e.target.value.replace(/[^0-9]/g, ""))}
-        onKeyDown={(e) => { if (e.key === "Enter") void submit(); }}
-        placeholder="Grade (optional)"
-        inputMode="numeric"
-        className="w-full px-2 py-1.5 rounded text-[13px] outline-none"
-        style={inputStyle}
-      />
+      {/* Same grid layout as the create-room dialog's StudentRow: name on
+          the left, grade dropdown on the right. Both required so every
+          student in the room has the same shape regardless of where they
+          were added. */}
+      <div className="grid gap-2" style={{ gridTemplateColumns: "1fr 120px" }}>
+        <input
+          autoFocus
+          className="input"
+          placeholder="Student name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter") void submit(); }}
+        />
+        <select
+          className="input"
+          value={grade}
+          onChange={(e) => setGrade(e.target.value)}
+        >
+          <option value="">Grade…</option>
+          {ADD_GRADES.map((g) => (
+            <option key={g} value={g}>Grade {g}</option>
+          ))}
+        </select>
+      </div>
       {err && <div className="text-[11px]" style={{ color: "var(--ctp-red)" }}>{err}</div>}
       <div className="flex items-center gap-2 justify-end">
         <button
@@ -425,9 +430,9 @@ function AddStudentForm({ roomId, onAdded }: { roomId: string; onAdded: () => vo
         </button>
         <button
           onClick={() => void submit()}
-          disabled={busy || !name.trim()}
+          disabled={!canSubmit}
           className="px-3 py-1.5 rounded-full text-[12px] font-bold"
-          style={{ backgroundColor: "var(--ctp-mauve)", color: "var(--ctp-crust)", opacity: busy || !name.trim() ? 0.5 : 1 }}
+          style={{ backgroundColor: "var(--ctp-mauve)", color: "var(--ctp-crust)", opacity: canSubmit ? 1 : 0.5 }}
         >
           {busy ? "Adding…" : "Add"}
         </button>
