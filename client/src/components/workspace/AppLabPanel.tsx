@@ -235,6 +235,26 @@ export function AppLabPanel({
       }
     }
 
+    // Migration: the rocket-paint step used to use one `workshop_paint_part`
+    // block per part. It's now a single `workshop_paint_rocket` block. A kid
+    // who already dragged the old block has it persisted in their saved
+    // workspace — and since the toolbox no longer offers it, that orphan can
+    // only ever fail validation ("Rocket needs a prompt") forever. Strip any
+    // leftover paint_part blocks on load so the kid starts the step clean and
+    // drags the new single block. (No live project uses paint_part anymore.)
+    try {
+      const orphans = ws
+        .getAllBlocks(false)
+        .filter((b) => b.type === "workshop_paint_part");
+      if (orphans.length > 0) {
+        for (const b of orphans) b.dispose(false);
+        // Re-persist so the cleanup sticks even if the kid never edits again.
+        setAppLabBlocks(projectId, Blockly.serialization.workspaces.save(ws));
+      }
+    } catch (e) {
+      console.warn("[AppLab] paint_part migration failed:", e);
+    }
+
     // Persist on every change (debounced via the existing project-state save).
     const handler = () => {
       const json = Blockly.serialization.workspaces.save(ws);
