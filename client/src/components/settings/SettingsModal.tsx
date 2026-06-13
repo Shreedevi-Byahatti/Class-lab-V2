@@ -516,10 +516,16 @@ function ManageTeachersDialog({ onClose }: { onClose: () => void }) {
       void refresh();
     } catch (err: any) {
       // Server gates re-mints for already-activated teachers behind an
-      // explicit confirm — surface that as a native confirm prompt
-      // rather than a silent error.
+      // explicit confirm (HTTP 409 + needsConfirm) — surface that as a native
+      // confirm prompt rather than a silent error. Branch on status/flag,
+      // falling back to message text for safety.
       const msg = String(err?.message ?? "");
-      if (msg.includes("already_activated") || msg.toLowerCase().includes("already sign")) {
+      const needsConfirm =
+        err?.status === 409 ||
+        (err?.body && typeof err.body === "object" && (err.body as { needsConfirm?: boolean }).needsConfirm) ||
+        msg.includes("already_activated") ||
+        msg.toLowerCase().includes("already sign");
+      if (needsConfirm) {
         const ok = window.confirm(
           `${target} is already signed up. Re-issuing this link sends them through set-password again — anyone with the link could take over the account.\n\nAre you sure you want to mint a new link?`,
         );

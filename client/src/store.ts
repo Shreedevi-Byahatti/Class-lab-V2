@@ -1267,7 +1267,11 @@ export const useStore = create<StoreState>()(
     {
       name: (() => {
         const stu = getStudentToken();
-        if (stu) return `class-lab-v1:stu-${stu.slice(0, 8)}`;
+        // Use the FULL token — never a prefix. Truncating risks two students
+        // sharing a localStorage bucket (cross-student data leak on a shared
+        // classroom device). The token is already the localStorage value, so
+        // there's no length concern.
+        if (stu) return `class-lab-v1:stu-${stu}`;
         const room = getRoomContext();
         if (room) return `class-lab-v1:room-${room}`;
         return "class-lab-v1";

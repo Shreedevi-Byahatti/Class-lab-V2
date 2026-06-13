@@ -49,22 +49,18 @@ router.post("/invite", requireAuth, async (req, res) => {
   const { email, confirmReissue } = InviteBody.parse(req.body);
   const lower = email.trim().toLowerCase();
 
-  // Look up activation status first so we can gate re-mints for already-
-  // activated teachers behind an explicit confirm.
-  const { data: existingInvite } = await supabaseAdmin
-    .from("teacher_invites")
-    .select("email, claimed_by")
-    .eq("email", lower)
-    .maybeSingle();
-  const alreadyActivated = !!existingInvite?.claimed_by;
-  if (alreadyActivated && !confirmReissue) {
-    return res.status(409).json({
-      error: "already_activated",
-      message: "This teacher is already signed up. Re-minting a link sends them through the set-password flow again, which lets anyone with the link take over the account. Confirm if you really mean to re-issue.",
-      needsConfirm: true,
+  // The activation link's redirect MUST point at the deployed site. Falling
+  // back to localhost in production silently breaks every invite (teachers
+  // click the link and land nowhere), so refuse to mint a broken one.
+  const appOrigin = process.env.APP_ORIGIN ?? "http://localhost:5173";
+  if (process.env.NODE_ENV === "production" && (!process.env.APP_ORIGIN || appOrigin.includes("localhost"))) {
+    return res.status(500).json({
+      error: "Server misconfigured: APP_ORIGIN must be set to the deployed site URL (not localhost) before invites can be minted.",
     });
   }
+  const redirectTo = `${appOrigin}/auth/welcome`;
 
+  // Record the invite (idempotent) so it shows up in the admin roster.
   const { error: upsertErr } = await supabaseAdmin
     .from("teacher_invites")
     .upsert({ email: lower }, { onConflict: "email" });
@@ -72,15 +68,29 @@ router.post("/invite", requireAuth, async (req, res) => {
     return res.status(500).json({ error: `invite record failed: ${upsertErr.message}` });
   }
 
-  const appOrigin = process.env.APP_ORIGIN ?? "http://localhost:5173";
-  const redirectTo = `${appOrigin}/auth/welcome`;
-
+  // Try to mint a fresh INVITE link. For a brand-new email this creates the
+  // auth user and returns the link. If the auth user ALREADY EXISTS, this
+  // fails with "already registered" — and re-issuing a link for an existing
+  // account is an account-takeover vector (the recovery link lets whoever
+  // holds it set a new password). Gate that behind an explicit confirm
+  // BEFORE minting the recovery link. We key the gate on real auth-user
+  // existence, NOT the lazily-stamped teacher_invites.claimed_by (which
+  // stays null until the teacher's first authenticated request — leaving a
+  // window where an activated teacher could be re-issued with no confirm).
   let { data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
     type: "invite",
     email: lower,
     options: { redirectTo },
   });
-  if (linkErr && /already.*(registered|exists)/i.test(linkErr.message)) {
+  const userExists = !!linkErr && /already.*(registered|exists)/i.test(linkErr.message);
+  if (userExists && !confirmReissue) {
+    return res.status(409).json({
+      error: "already_activated",
+      message: "This teacher already has an account. Re-issuing a link sends them through the set-password flow again, which lets anyone with the link take over the account. Confirm if you really mean to re-issue.",
+      needsConfirm: true,
+    });
+  }
+  if (userExists) {
     ({ data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
       type: "recovery",
       email: lower,
