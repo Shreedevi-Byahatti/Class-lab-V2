@@ -317,13 +317,22 @@ export class AppLabRun {
               if (hasCredit) {
                 try {
                   // Template wrapper: gives the AI strong guidance on style
-                  // + composition (centered, transparent, sticker shape) so
-                  // the result reliably lands on the rocket. Kid's words go
-                  // into {{prompt}}.
+                  // + composition so the kid's short words reliably become a
+                  // clean sticker. The kid's text drops into {{prompt}}; the
+                  // slot drives WHAT shape to draw.
+                  //   • "rocket"  → the WHOLE rocket (nose + body + fins as
+                  //     one upright ship), themed around the kid's words.
+                  //   • part slots → a single part shaped accordingly
+                  //     (kept for future multi-part projects).
+                  const STYLE =
+                    `Centered subject, transparent background, kid-friendly, ` +
+                    `bright saturated colors, thick playful outline, no text, no watermark.`;
                   const SYSTEM = (slotKind: string, kidPrompt: string) =>
-                    `A cute cartoon sticker of: ${kidPrompt}. Shape the sticker like a rocket ${slotKind}. ` +
-                    `Centered subject, transparent background, kid-friendly, bright saturated colors, ` +
-                    `thick playful outline, no text, no watermark.`;
+                    slotKind === "rocket"
+                      ? `A cute cartoon sticker of one whole rocket ship, themed around: ${kidPrompt}. ` +
+                        `Draw the ENTIRE rocket standing upright — pointed nose cone on top, ` +
+                        `a rounded body in the middle, and fins at the bottom — all as a single rocket. ${STYLE}`
+                      : `A cute cartoon sticker of: ${kidPrompt}. Shape the sticker like a rocket ${slotKind}. ${STYLE}`;
                   const r = await apiGenerateImage({
                     prompt: SYSTEM(slot, prompt),
                     projectId: "applab-runtime",
