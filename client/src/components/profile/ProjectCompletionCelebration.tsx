@@ -4,32 +4,47 @@ import { avatarStyle } from "@/lib/profile";
 import { Confetti } from "./Confetti";
 
 /**
- * Full-screen Snap-story-style celebration that fires whenever any
- * project's completedAt flips from null → set. Big, bold, shareable feel.
+ * Full-screen Snap-story-style celebration that fires exactly ONCE per genuine
+ * project completion. Big, bold, shareable feel. Auto-dismisses after ~6.5s
+ * unless the user closes sooner.
  *
- * The component watches the projects map and fires `lastCelebratedId`
- * once per completion. Auto-dismisses after 6s unless the user closes
- * sooner.
+ * "Once per completion" is tracked by a PERSISTED, per-namespace flag
+ * (`celebratedCompletionAt` on the project state) rather than in-memory state —
+ * so it never re-fires on reload, navigating back, or re-entering the SAME
+ * room. Because localStorage is namespaced per context (sandbox / each room /
+ * each student token), every distinct context still celebrates its own
+ * completion once; and a Refresh→redo mints a fresh `completedAt`, so a
+ * deliberate re-completion fires again.
  */
 export function ProjectCompletionCelebration() {
   const projects = useStore((s) => s.projects);
   const profile = useStore((s) => s.profile);
   const assets = useStore((s) => s.assets);
+  const markCompletionCelebrated = useStore((s) => s.markCompletionCelebrated);
 
-  // Track which project just completed (transition detection).
+  // Which project just completed (and hasn't had its finale shown yet).
   const [celebrating, setCelebrating] = useState<string | null>(null);
-  const [lastSeen, setLastSeen] = useState<Record<string, number>>({});
 
+  // Detect a not-yet-celebrated completion and persist that we've shown it
+  // immediately, so a reload mid-celebration won't replay it. Marking mutates
+  // `projects`, re-running this effect — which then finds no match and stops.
   useEffect(() => {
     for (const [id, p] of Object.entries(projects)) {
-      if (p.completedAt && lastSeen[id] !== p.completedAt) {
+      if (p.completedAt && p.completedAt !== p.celebratedCompletionAt) {
         setCelebrating(id);
-        setLastSeen((s) => ({ ...s, [id]: p.completedAt! }));
-        const t = setTimeout(() => setCelebrating(null), 6500);
-        return () => clearTimeout(t);
+        markCompletionCelebrated(id);
+        return;
       }
     }
-  }, [projects, lastSeen]);
+  }, [projects, markCompletionCelebrated]);
+
+  // Auto-dismiss timer, kept SEPARATE from detection so persisting the
+  // "celebrated" flag (which mutates projects) doesn't cancel the timer.
+  useEffect(() => {
+    if (!celebrating) return;
+    const t = setTimeout(() => setCelebrating(null), 6500);
+    return () => clearTimeout(t);
+  }, [celebrating]);
 
   if (!celebrating) return null;
   const project = projects[celebrating];

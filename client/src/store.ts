@@ -148,6 +148,14 @@ export type ProjectStateLocal = {
   >;
   startedAt: number;
   completedAt: number | null;
+  /** The `completedAt` value we've already shown the full-screen project
+   *  finale for, in THIS namespace. Lets us fire the "You did it!" splash
+   *  exactly once per genuine completion and never again on reload / revisit /
+   *  re-entering the same room. Compared against `completedAt`: equal → already
+   *  celebrated; different (incl. after a Refresh→redo, which mints a new
+   *  completedAt) → fire once more. Per-namespace + reset by resetProject(),
+   *  same as introSeen — so each room (cohort) celebrates its own completion. */
+  celebratedCompletionAt: number | null;
   totalCostCents: number;
 };
 
@@ -302,6 +310,9 @@ export type StoreState = {
   addOutputToProject(projectId: string, assetId: string): void;
   bumpCost(projectId: string, cents: number): void;
   markProjectComplete(projectId: string): void;
+  /** Record that the full-screen completion finale has been shown for this
+   *  project's CURRENT completedAt, so it never re-fires on reload/revisit. */
+  markCompletionCelebrated(projectId: string): void;
 
   startTimer(projectId: string, taskId: string): void;
   stopTimer(projectId: string, taskId: string): void;
@@ -331,6 +342,7 @@ const newProject = (projectId: string): ProjectStateLocal => ({
   appLabProjects: {},
   startedAt: Date.now(),
   completedAt: null,
+  celebratedCompletionAt: null,
   totalCostCents: 0,
 });
 
@@ -1060,6 +1072,18 @@ export const useStore = create<StoreState>()(
         if (firstProject) get().unlockBadge("first-project");
       },
 
+      markCompletionCelebrated: (projectId) =>
+        set((s) => {
+          const p = s.projects[projectId];
+          if (!p || p.celebratedCompletionAt === p.completedAt) return s;
+          return {
+            projects: {
+              ...s.projects,
+              [projectId]: { ...p, celebratedCompletionAt: p.completedAt },
+            },
+          };
+        }),
+
       startTimer: (projectId, taskId) =>
         set((s) => {
           const p = s.projects[projectId] ?? newProject(projectId);
@@ -1195,6 +1219,12 @@ export const useStore = create<StoreState>()(
               totalCostCents: Math.max(local?.totalCostCents ?? 0, projectState.total_cost_cents ?? 0),
               startedAt: Math.min(localStartedAt, serverStartedAt),
               completedAt: serverCompletedAt ?? local?.completedAt ?? null,
+              // Client-only UX flag (server doesn't track it). Keep whatever
+              // this device already celebrated; if the merge brings in a
+              // completion this device never saw the finale for, it stays
+              // unequal to completedAt and fires once here. Reset by
+              // resetProject() like introSeen.
+              celebratedCompletionAt: local?.celebratedCompletionAt ?? null,
               notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
               chatMessages: local?.chatMessages ?? serverState.chatMessages ?? [],
               whiteboardSnapshots: union(local?.whiteboardSnapshots, serverState.whiteboardSnapshots),
