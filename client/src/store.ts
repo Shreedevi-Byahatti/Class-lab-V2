@@ -1332,6 +1332,25 @@ export const useStore = create<StoreState>()(
               ...(global.density ? { density: global.density } : {}),
             };
           }
+          // One-time cleanup: drop concept entries that were unlocked via
+          // the old 'click-to-introduce' path on the Concepts page (those
+          // have projectIds: []). That path is now removed — concepts only
+          // unlock by completing project tasks — so any leftover
+          // exploration-introduced entries are misleading carryover state.
+          if (merged.profile.concepts) {
+            const cleaned: typeof merged.profile.concepts = {};
+            let dropped = 0;
+            for (const [id, c] of Object.entries(merged.profile.concepts)) {
+              if (c && Array.isArray(c.projectIds) && c.projectIds.length === 0) {
+                dropped += 1;
+                continue;
+              }
+              cleaned[id] = c;
+            }
+            if (dropped > 0) {
+              merged.profile = { ...merged.profile, concepts: cleaned };
+            }
+          }
         }
         // Backfill project-state fields for projects persisted before
         // notesPerTask / chatMessages / whiteboardSnapshots existed.
