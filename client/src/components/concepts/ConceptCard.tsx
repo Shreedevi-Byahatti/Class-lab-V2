@@ -1,4 +1,5 @@
 import type { Concept, ConceptProgress, CategoryMeta } from "@/lib/concepts";
+import { renderInline } from "@/lib/markdown";
 
 /**
  * One concept card. Four states (derived in concepts.ts):
@@ -115,7 +116,7 @@ export function ConceptCard({
       >
         {isLocked
           ? "Coming soon — a future project will teach this."
-          : concept.summary}
+          : renderInline(concept.summary)}
       </div>
     </button>
   );

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { LessonTaskTheory } from "./LessonSidebar";
 import { categoryMeta, completedTaskIdSet, conceptProgress, getConcept } from "@/lib/concepts";
 import { ConceptDetail } from "@/components/concepts/ConceptDetail";
+import { Markdown } from "@/lib/markdown";
 import { useStore } from "@/store";
 
 /**
@@ -229,58 +230,3 @@ function RelatedConcepts({ ids, onPick }: { ids: string[]; onPick: (id: string) 
   );
 }
 
-/* Tiny inline markdown: paragraphs (\n\n) + **bold** + `inline code`,
- *  plus standalone image paragraphs `![alt](url)`. */
-function Markdown({ body }: { body: string }) {
-  const paragraphs = body.split(/\n\n+/).filter((p) => p.trim().length > 0);
-  return (
-    <>
-      {paragraphs.map((p, i) => {
-        const img = p.trim().match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
-        if (img) {
-          return (
-            <figure key={i} className="my-4 flex justify-center">
-              <img src={img[2]} alt={img[1]} className="max-w-[260px] w-full h-auto" />
-            </figure>
-          );
-        }
-        return (
-          <p key={i} className="text-[14px] leading-relaxed mb-3 last:mb-0">
-            {renderInline(p)}
-          </p>
-        );
-      })}
-    </>
-  );
-}
-
-function renderInline(text: string): React.ReactNode[] {
-  // Tokenize **bold** and `code`. Everything else is plain text.
-  const out: React.ReactNode[] = [];
-  const re = /(\*\*[^*]+\*\*|`[^`]+`)/g;
-  let last = 0;
-  let m: RegExpExecArray | null;
-  let key = 0;
-  while ((m = re.exec(text)) !== null) {
-    if (m.index > last) out.push(text.slice(last, m.index));
-    const tok = m[0];
-    if (tok.startsWith("**")) {
-      out.push(
-        <strong key={++key} style={{ color: "var(--ctp-text)" }}>{tok.slice(2, -2)}</strong>
-      );
-    } else if (tok.startsWith("`")) {
-      out.push(
-        <code
-          key={++key}
-          className="font-mono text-[12px] px-1 py-0.5 rounded"
-          style={{ background: "var(--ctp-surface0)", color: "var(--ctp-mauve)" }}
-        >
-          {tok.slice(1, -1)}
-        </code>
-      );
-    }
-    last = m.index + tok.length;
-  }
-  if (last < text.length) out.push(text.slice(last));
-  return out;
-}

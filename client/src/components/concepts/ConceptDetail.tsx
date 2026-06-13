@@ -1,4 +1,5 @@
 import type { Concept, CategoryMeta, ConceptProgress } from "@/lib/concepts";
+import { Markdown, renderInline } from "@/lib/markdown";
 
 /**
  * Side drawer with the full body of a concept. Shows a quiet mastery
@@ -101,12 +102,9 @@ export function ConceptDetail({
           ) : (
             <>
               <ProgressBanner status={status} completed={completed} total={total} />
-              <p
-                className="text-[14px] leading-relaxed whitespace-pre-line mb-6"
-                style={{ color: "var(--ctp-text)" }}
-              >
-                {concept.body}
-              </p>
+              <div className="mb-6" style={{ color: "var(--ctp-text)" }}>
+                <Markdown body={concept.body} />
+              </div>
             </>
           )}
         </div>
@@ -168,7 +166,7 @@ function LockedBody({ concept, meta }: { concept: Concept; meta: CategoryMeta })
         className="text-[14px] leading-relaxed mb-4 max-w-md mx-auto"
         style={{ color: "var(--ctp-subtext1)" }}
       >
-        {concept.summary}
+        {renderInline(concept.summary)}
       </p>
       <p className="text-[12px]" style={{ color: "var(--ctp-overlay1)" }}>
         A future project will teach{" "}
