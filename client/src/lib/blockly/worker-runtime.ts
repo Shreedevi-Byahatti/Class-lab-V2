@@ -68,6 +68,10 @@ const rt = {
   // named slot on the rocket (nose / body / fins / window / decal).
   paintPart: (slot: string, prompt: string) =>
     rpc("paintPart", { slot, prompt }),
+  // WorkshopStage — the rocket-paint step. Three part descriptions stitch
+  // into ONE prompt → ONE AI image → ONE credit → fills the whole rocket.
+  paintRocket: (nose: string, body: string, fins: string) =>
+    rpc("paintRocket", { nose, body, fins }),
   // Ecosystem
   useAsset: (filename: string) => rpc<string>("useAsset", { filename }),
   markTaskDone: () => rpc("markTaskDone"),

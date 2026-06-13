@@ -367,6 +367,74 @@ export class AppLabRun {
             // resolves in the background and is awaited by `done`.
             return reply();
           }
+          case "paintRocket": {
+            // The rocket-paint step's ONE block. Three kid-typed phrases
+            // (nose / body / fins) stitch into ONE prompt sentence → ONE AI
+            // image request → ONE credit → fills the single "rocket" slot.
+            //
+            // Crucially: ONE spendCredits + ONE apiGenerateImage. The earlier
+            // design used three separate paint blocks and so charged three
+            // credits and drew three loose stickers — this collapses all of
+            // it into a single rocket image and a single charge.
+            const nose = String(msg.nose ?? "").trim();
+            const body = String(msg.body ?? "").trim();
+            const fins = String(msg.fins ?? "").trim();
+
+            // Loading state fires synchronously so the "rocket" slot shows the
+            // painting shimmer the instant Play is hit.
+            if (typeof stage.paintPartStart === "function") {
+              await stage.paintPartStart("rocket", `${nose}, ${body}, ${fins}`);
+            }
+
+            const { spendCredits, refundCredits } = useStore.getState();
+            const hasCredit = spendCredits("image-basic", "🚀 paint rocket");
+
+            const paintWork: Promise<void> = (async () => {
+              let url = "";
+              let errorMsg = "";
+              if (hasCredit) {
+                try {
+                  // ONE combined prompt. The three phrases drop into a single
+                  // sentence describing one upright rocket, so the AI returns
+                  // a single coherent ship with all three features — not three
+                  // disconnected stickers.
+                  const STYLE =
+                    `Centered, standing upright, transparent background, ` +
+                    `kid-friendly, bright saturated colors, thick playful ` +
+                    `outline, no text, no watermark.`;
+                  const ROCKET_PROMPT =
+                    `A cute cartoon sticker of ONE whole rocket ship, drawn as a ` +
+                    `single rocket. The pointed nose cone on top looks like ${nose}. ` +
+                    `The rounded body in the middle looks like ${body}. ` +
+                    `The fins at the bottom look like ${fins}. ${STYLE}`;
+                  const r = await apiGenerateImage({
+                    prompt: ROCKET_PROMPT,
+                    projectId: "applab-runtime",
+                    filename: `rocket-${Date.now()}.png`,
+                    aspectRatio: "1:1",
+                  });
+                  url = r.asset.public_url;
+                } catch (e: any) {
+                  console.error("[paint-rocket] AI gen failed:", e);
+                  errorMsg = String(e?.message ?? "AI couldn't paint that — try again");
+                  refundCredits("image-basic", "🚀 paint rocket (failed)");
+                }
+              } else {
+                errorMsg = "Out of credits — refresh in the 💎 menu";
+              }
+              if (typeof stage.paintPart === "function") {
+                await (stage.paintPart as unknown as (
+                  slot: string,
+                  imageUrl: string,
+                  prompt: string,
+                  error?: string,
+                ) => Promise<void>)("rocket", url, `${nose} / ${body} / ${fins}`, errorMsg || undefined);
+              }
+            })();
+
+            this.pendingPaints.push(paintWork);
+            return reply();
+          }
           case "useAsset": {
             const url = await ecosystem.useAsset(String(msg.filename ?? ""));
             return reply(url);
