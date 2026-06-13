@@ -6,6 +6,27 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiListRooms, type RoomRow } from "@/lib/api";
 import { NewRoomDialog } from "@/components/rooms/NewRoomDialog";
+import { enterRoom } from "@/lib/roomContext";
+
+/** Resolve a project's human title from its id (the card otherwise shows the
+ *  raw slug, leaking internal version suffixes like "-v2"). */
+function useProjectTitle(projectId: string): string | null {
+  const [title, setTitle] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    import(`@/data/projects/${projectId}.json`)
+      .then((m) => { if (alive) setTitle(((m.default as { title?: string }).title) ?? null); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [projectId]);
+  return title;
+}
+
+/** Fallback label while the title loads — drops the -v2 version suffix so the
+ *  internal versioning never shows to a teacher. */
+function prettyProject(projectId: string): string {
+  return projectId.replace(/-v\d+$/, "").replace(/-/g, " ");
+}
 
 export function RoomsListPage() {
   const [rooms, setRooms] = useState<RoomRow[] | null>(null);
@@ -29,7 +50,7 @@ export function RoomsListPage() {
           <div>
             <h1 className="text-3xl font-extrabold hero-text mb-1">🏫 My Rooms</h1>
             <p className="text-[13px]" style={{ color: "var(--ctp-subtext0)" }}>
-              Rooms run your live classes. Each one mints play links your students sign in with.
+              Each room is a live class. Share the play links with your students, then hop in and teach together.
             </p>
           </div>
           <button
@@ -91,16 +112,22 @@ function fmtRoomCreated(iso: string): string {
 
 function RoomCard({ room }: { room: RoomRow }) {
   const [hover, setHover] = useState(false);
+  const title = useProjectTitle(room.projectId);
+  const enter = () => enterRoom(room.id, `/projects/${room.projectId}`);
   return (
-    <Link
-      to={`/rooms/${room.id}`}
-      className="block rounded-xl p-4 pb-9 transition-colors relative"
-      style={{
-        background: "var(--ctp-mantle)",
-        border: `1px solid ${hover ? "var(--ctp-mauve)" : "var(--ctp-surface0)"}`,
-      }}
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={enter}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") enter(); }}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
+      title="Enter this room"
+      className="rounded-xl p-4 transition-colors cursor-pointer"
+      style={{
+        background: "var(--ctp-mantle)",
+        border: `1px solid ${hover ? "var(--snap-yellow)" : "var(--ctp-surface0)"}`,
+      }}
     >
       <div className="flex items-start justify-between gap-3 mb-1.5">
         <div className="text-[15px] font-extrabold leading-snug truncate" style={{ color: "var(--ctp-text)" }}>
@@ -114,13 +141,13 @@ function RoomCard({ room }: { room: RoomRow }) {
         </span>
       </div>
       <div className="text-[11px]" style={{ color: "var(--ctp-overlay1)" }}>
-        🚀 {room.projectId.replace(/-/g, " ")}
+        🚀 {title ?? prettyProject(room.projectId)}
       </div>
-      <div className="text-[10px] mt-0.5 mb-3" style={{ color: "var(--ctp-overlay0)" }}>
+      <div className="text-[10px] mt-0.5 mb-2.5" style={{ color: "var(--ctp-overlay0)" }}>
         🕐 Created {fmtRoomCreated(room.createdAt)}
       </div>
       {room.students.length > 0 && (
-        <div className="flex items-center gap-1.5 flex-wrap pr-7">
+        <div className="flex items-center gap-1.5 flex-wrap">
           {room.students.slice(0, 4).map((s) => (
             <span
               key={s.id}
@@ -139,18 +166,32 @@ function RoomCard({ room }: { room: RoomRow }) {
           )}
         </div>
       )}
-      {/* Enter-room affordance: a single arrow that wakes up (orange + slides)
-          on card hover — no repeated "Enter room" text. */}
-      <span
-        className="absolute right-4 bottom-3 text-[18px] font-extrabold transition-all duration-150"
-        style={{
-          color: hover ? "var(--snap-yellow)" : "var(--ctp-overlay0)",
-          transform: hover ? "translateX(3px)" : "none",
-        }}
-        aria-hidden
+      {/* Bottom bar: secondary "Roster" link for monitoring/managing (copy
+          links, add students) vs the primary "Enter room" action (the whole
+          card) that drops the teacher straight into teaching. */}
+      <div
+        className="flex items-center justify-between gap-2 mt-3 pt-2.5"
+        style={{ borderTop: "1px solid var(--ctp-surface0)" }}
       >
-        →
-      </span>
-    </Link>
+        <Link
+          to={`/rooms/${room.id}`}
+          onClick={(e) => e.stopPropagation()}
+          className="text-[11px] font-bold transition-colors"
+          style={{ color: "var(--ctp-subtext0)" }}
+        >
+          👥 Roster &amp; links
+        </Link>
+        <span
+          className="text-[12px] font-extrabold flex items-center gap-1 transition-all duration-150"
+          style={{
+            color: hover ? "var(--snap-yellow)" : "var(--ctp-overlay0)",
+            transform: hover ? "translateX(2px)" : "none",
+          }}
+          aria-hidden
+        >
+          Enter room →
+        </span>
+      </div>
+    </div>
   );
 }
