@@ -329,6 +329,23 @@ export const WorkshopStage = forwardRef<
                       className="w-full h-full object-contain animate-fab-pop"
                       draggable={false}
                       style={{ filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.45))" }}
+                      onError={() => {
+                        // The sticker URL is unreachable (e.g. the 'class-lab'
+                        // storage bucket is missing or not public). Convert
+                        // this slot to a visible error so the kid never sees a
+                        // blank slot AND the rocket can't be marked "Built"
+                        // with an invisible part. We only flip the LOCAL fill
+                        // (persistence keeps the URL, so it's retried on return
+                        // once the bucket is fixed).
+                        setFills((prev) => {
+                          const cur = prev[slotId];
+                          if (!cur?.imageUrl) return prev;
+                          return { ...prev, [slotId]: { error: "couldn't load the painted sticker", prompt: cur.prompt } };
+                        });
+                        setErrorBanner(
+                          "A painted sticker couldn't load — make sure the 'class-lab' storage bucket exists and is set to Public.",
+                        );
+                      }}
                     />
                   ) : (
                     <span
