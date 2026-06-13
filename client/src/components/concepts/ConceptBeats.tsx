@@ -1428,7 +1428,7 @@ function ShipLifeScene() {
       cards={[
         { emoji: "🛠️", label: "you built it" },
         { emoji: "🎨", label: "made it yours" },
-        { emoji: "🌍", label: "share it" },
+        { emoji: "🏁", label: "finished it" },
       ]}
       badgeEmoji="🚀" badgeText="You SHIPPED it!" badgeColor="#EF4444"
     />

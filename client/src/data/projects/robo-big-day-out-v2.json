@@ -911,7 +911,7 @@
       "theory": {
         "title": "You shipped it!",
         "graphic": "shipping-mindset",
-        "body": "You didn't just learn about coding today — you **finished a real thing**. That's called **shipping**: building something and letting it exist in the world.\n\nLook at everything you did:\n• Walked Robo with **events** + **sequencing** ⚡\n• Saved your fingers with **loops** 🔁\n• Made Robo think with **decisions** 🚦\n• Painted a rocket with **AI** 🎨\n• Flew all the way home 🚀\n\nReal coders, designers, and AI engineers do exactly this every day: build, ship, then make the next one even better. You just joined them.",
+        "body": "You didn't just learn about coding today — you **finished a real thing**. That's called **shipping**: building something all the way from an empty screen to DONE.\n\nLook at everything you did:\n• Walked Robo with **events** + **sequencing** ⚡\n• Saved your fingers with **loops** 🔁\n• Made Robo think with **decisions** 🚦\n• Painted a rocket with **AI** 🎨\n• Flew all the way home 🚀\n\nReal coders, designers, and AI engineers do exactly this every day: build, ship, then make the next one even better. You just joined them.",
         "beats": [
           {
             "scene": "journey-map",
@@ -920,8 +920,8 @@
           },
           {
             "scene": "ship-life",
-            "caption": "Finish + share = **shipping**!",
-            "say": "You built it. You made it yours. Now you can share it! Coders call that shipping. You shipped it!"
+            "caption": "You **finished** it — that's shipping!",
+            "say": "You built it. You made it yours. And you finished the whole thing! Coders call that shipping. You shipped it!"
           }
         ]
       }
