@@ -130,6 +130,13 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
     const [flash, setFlash] = useState<"none" | "bonk" | "win">("none");
     // Which collectible cells have been picked up this run, as "x,y" keys.
     const [collected, setCollected] = useState<Set<string>>(new Set());
+
+    // ── Robo micro-animations state ───────────────────────────────────
+    // Wired further down (after collectiblesRef is declared) — we just
+    // declare the state hooks here in their natural place.
+    const [moveDir, setMoveDir] = useState<"up" | "down" | "left" | "right" | null>(null);
+    const [stepping, setStepping] = useState(false);
+    const [picking, setPicking] = useState(false);
     // Lockstep timer for moving asteroids — one step per rocket move.
     const [tick, setTick] = useState(0);
     // Set true when the rocket lands on a moving asteroid: the run failed,
@@ -152,6 +159,45 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
     const collectiblesRef = useRef(collectibles);
     const collectedRef = useRef<Set<string>>(new Set());
     const movingRef = useRef(movingObstacles);
+
+    // ── Robo micro-animations driver ──────────────────────────────────
+    // Tracks the previous cell so we can tell which way Robo just stepped
+    // and lean the sprite that direction. Triggers a brief 'stepping'
+    // pulse on every position change so Robo bounces between cells
+    // instead of teleporting, and a 'picking' sparkle when he lands on a
+    // collectible the same tick it gets grabbed.
+    const prevPosRef = useRef(pos);
+    useEffect(() => {
+      const prev = prevPosRef.current;
+      if (prev.x === pos.x && prev.y === pos.y) return;
+      const dir: "up" | "down" | "left" | "right" =
+        pos.y < prev.y ? "up"
+        : pos.y > prev.y ? "down"
+        : pos.x < prev.x ? "left"
+        : "right";
+      setMoveDir(dir);
+      setStepping(true);
+      const key = `${pos.x},${pos.y}`;
+      if (
+        collected.has(key) &&
+        collectiblesRef.current.some((c) => c.x === pos.x && c.y === pos.y)
+      ) {
+        setPicking(true);
+        window.setTimeout(() => setPicking(false), 520);
+      }
+      prevPosRef.current = pos;
+      const t = window.setTimeout(() => setStepping(false), 260);
+      return () => window.clearTimeout(t);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [pos.x, pos.y]);
+    // Reset on stage re-init (new project / new task).
+    useEffect(() => {
+      prevPosRef.current = startPos;
+      setMoveDir(null);
+      setStepping(false);
+      setPicking(false);
+    }, [startPos.x, startPos.y]);
+
     const tickRef = useRef(0);
     const crashedRef = useRef(false);
     const gridRef = useRef(gridSize);
@@ -553,13 +599,53 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                               : flash === "win"
                                 ? "0 0 0 4px #22C55E, 0 0 24px rgba(34,197,94,0.7)"
                                 : TH.robotShadowIdle,
-                          transition:
-                            "box-shadow 200ms ease, transform 280ms cubic-bezier(.34,1.56,.64,1)",
-                          transform:
-                            flash === "bonk" ? "translateX(3px)" : "none",
+                          transition: "box-shadow 200ms ease",
+                          // Micro-animation classes:
+                          //   robo-breathe — always-on gentle idle pulse so
+                          //     Robo doesn't feel dead between moves.
+                          //   robo-step-* — direction-aware step bounce
+                          //     (different keyframe per direction so Robo
+                          //     leans the way he's going).
+                          //   robo-win — celebratory hop on solve.
+                          //   robo-bonk — shake on wall hit.
+                          animation: flash === "win"
+                            ? "robo-win 700ms cubic-bezier(.34,1.56,.64,1)"
+                            : flash === "bonk"
+                              ? "robo-bonk 280ms ease-in-out"
+                              : stepping && moveDir
+                                ? `robo-step-${moveDir} 260ms cubic-bezier(.34,1.56,.64,1)`
+                                : "robo-breathe 2.4s ease-in-out infinite",
                         }}
                       >
                         <span aria-hidden>{robotEmoji}</span>
+                        {picking && (
+                          <span
+                            aria-hidden
+                            className="absolute pointer-events-none"
+                            style={{
+                              fontSize: `calc(${robotGlyph} * 0.7)`,
+                              animation: "robo-sparkle 520ms ease-out forwards",
+                            }}
+                          >
+                            ✨
+                          </span>
+                        )}
+                        {stepping && moveDir && (
+                          <span
+                            aria-hidden
+                            className="absolute pointer-events-none"
+                            style={{
+                              left: "50%",
+                              bottom: "-12%",
+                              transform: "translateX(-50%)",
+                              fontSize: `calc(${robotGlyph} * 0.45)`,
+                              opacity: 0,
+                              animation: "robo-dust 260ms ease-out forwards",
+                            }}
+                          >
+                            💨
+                          </span>
+                        )}
                       </div>
                     )}
                   </div>
@@ -611,6 +697,64 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
             10%  { opacity: 0.8; }
             90%  { opacity: 0.8; }
             100% { transform: translateX(130cqw) rotate(220deg); opacity: 0; }
+          }
+          /* Robo micro-animations — give the character a heartbeat.
+             - breathe: always-on idle pulse, so he feels alive between
+               moves instead of frozen.
+             - step-<dir>: cell-to-cell bounce. Each direction leans the
+               sprite that way mid-flight so movement reads as intent
+               instead of teleport.
+             - dust: a tiny puff that fades upward from Robo's heel on
+               each step. Sells the 'stepping' feel.
+             - win: solve-state hop with a slight rotate for joy.
+             - bonk: collision shake — kids feel the impact.
+             - sparkle: pickup glow when Robo lands on a part. */
+          @keyframes robo-breathe {
+            0%, 100% { transform: scale(1); }
+            50%      { transform: scale(1.04); }
+          }
+          @keyframes robo-step-up {
+            0%   { transform: translateY(0) rotate(0deg) scale(1); }
+            40%  { transform: translateY(-8%) rotate(-3deg) scale(1.05); }
+            100% { transform: translateY(0) rotate(0deg) scale(1); }
+          }
+          @keyframes robo-step-down {
+            0%   { transform: translateY(0) rotate(0deg) scale(1); }
+            40%  { transform: translateY(4%) rotate(3deg) scale(0.98); }
+            100% { transform: translateY(0) rotate(0deg) scale(1); }
+          }
+          @keyframes robo-step-left {
+            0%   { transform: translateX(0) rotate(0deg) scale(1); }
+            40%  { transform: translateX(-6%) rotate(-6deg) scale(1.03); }
+            100% { transform: translateX(0) rotate(0deg) scale(1); }
+          }
+          @keyframes robo-step-right {
+            0%   { transform: translateX(0) rotate(0deg) scale(1); }
+            40%  { transform: translateX(6%) rotate(6deg) scale(1.03); }
+            100% { transform: translateX(0) rotate(0deg) scale(1); }
+          }
+          @keyframes robo-dust {
+            0%   { opacity: 0; transform: translate(-50%, 0) scale(0.4); }
+            30%  { opacity: 0.7; }
+            100% { opacity: 0; transform: translate(-50%, 120%) scale(1.2); }
+          }
+          @keyframes robo-win {
+            0%   { transform: translateY(0) rotate(0deg) scale(1); }
+            30%  { transform: translateY(-22%) rotate(-12deg) scale(1.1); }
+            60%  { transform: translateY(-12%) rotate(10deg) scale(1.08); }
+            100% { transform: translateY(0) rotate(0deg) scale(1); }
+          }
+          @keyframes robo-bonk {
+            0%, 100% { transform: translateX(0); }
+            20%      { transform: translateX(-5%) rotate(-2deg); }
+            40%      { transform: translateX(5%) rotate(2deg); }
+            60%      { transform: translateX(-4%) rotate(-2deg); }
+            80%      { transform: translateX(3%) rotate(1deg); }
+          }
+          @keyframes robo-sparkle {
+            0%   { opacity: 0; transform: scale(0.5) rotate(0deg); }
+            30%  { opacity: 1; transform: scale(1.4) rotate(45deg); }
+            100% { opacity: 0; transform: scale(0.8) rotate(180deg); }
           }
         `}</style>
       </div>
