@@ -11,7 +11,7 @@ import { ProfileWidget } from "./profile/ProfileWidget";
 import { LevelPill } from "./profile/LevelPill";
 import { useStore } from "@/store";
 import { RoomAvatarStrip } from "@/components/rooms/RoomAvatarStrip";
-import { newConceptCount } from "@/lib/concepts";
+import { completedTaskIdSet, newConceptCount } from "@/lib/concepts";
 import { clearStudentSession, isStudentSession } from "@/lib/studentSession";
 import { getRoomContext, leaveRoom } from "@/lib/roomContext";
 import { supabase } from "@/lib/supabase";
@@ -23,7 +23,7 @@ export function TopNav() {
   const projectMatch = useMatch("/projects/:projectId");
   const projectId = projectMatch?.params.projectId;
   const location = useLocation();
-  const newConcepts = useStore((s) => newConceptCount(s.profile));
+  const newConcepts = useStore((s) => newConceptCount(completedTaskIdSet(s.projects)));
   const profileConcepts = useStore((s) => s.profile.concepts);
   const inWorkspace = !!projectId;
 

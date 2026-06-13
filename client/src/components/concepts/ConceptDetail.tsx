@@ -1,36 +1,30 @@
-import { Link } from "react-router-dom";
-import type { Concept, CategoryMeta, MasteryTier } from "@/lib/concepts";
-import type { ConceptUnlock } from "@/store";
+import type { Concept, CategoryMeta, ConceptState } from "@/lib/concepts";
 
 /**
- * Side drawer showing the full body of a concept + where the student learned
- * it. For locked concepts, the body is hidden behind a "Complete a task to
- * unlock" message — the title + category are still visible so the student
- * knows what's still ahead.
+ * Side drawer with the full body of a concept. With the simpler model
+ * (locked / new / unlocked, no mastery tiers), the body is shown for
+ * every state except "locked" (a future-project preview) — so the kid can
+ * read ahead of any task that teaches the concept.
+ *
+ * `alwaysOpen` lets the in-workspace medallions / theory popup suppress the
+ * "Coming soon" lock screen even for concepts technically still NEW, so the
+ * student can read within the active lesson without friction.
  */
 export function ConceptDetail({
   concept,
-  tier,
+  state,
   meta,
-  unlock,
   onClose,
   alwaysOpen = false,
 }: {
   concept: Concept;
-  tier: MasteryTier;
+  state: ConceptState;
   meta: CategoryMeta;
-  unlock?: ConceptUnlock;
   onClose: () => void;
-  /** When true (in-workspace medallions / LabConcepts panel), the lock
-   *  screen is suppressed so the kid can read ahead within the project
-   *  they're actively working on. Default false (global Concepts page +
-   *  Portfolio show real lock state). */
   alwaysOpen?: boolean;
 }) {
-  const isLocked = !alwaysOpen && tier === "locked";
-  const isMastered  = tier === "mastered";
-  const isPracticed = tier === "practiced";
-  const encounters = unlock?.projectIds.length ?? 0;
+  const isLocked = !alwaysOpen && state === "locked";
+  const isNew = state === "new";
 
   return (
     <div
@@ -107,74 +101,27 @@ export function ConceptDetail({
             <LockedBody concept={concept} meta={meta} />
           ) : (
             <>
-              <div
-                className="rounded-lg px-3 py-2 mb-4 inline-flex items-center gap-2 text-[11px] font-semibold"
-                style={{
-                  background: isMastered
-                    ? "rgba(249,226,175,0.15)"
-                    : isPracticed
-                    ? "rgba(186,194,222,0.12)"
-                    : "rgba(166,227,161,0.12)",
-                  color: isMastered
-                    ? "var(--snap-yellow)"
-                    : isPracticed
-                    ? "var(--ctp-subtext1)"
-                    : "var(--ctp-green)",
-                  border: `1px solid ${
-                    isMastered
-                      ? "rgba(249,226,175,0.4)"
-                      : isPracticed
-                      ? "rgba(186,194,222,0.35)"
-                      : "rgba(166,227,161,0.35)"
-                  }`,
-                }}
-              >
-                <span>{isMastered ? "★ Mastered" : isPracticed ? "✦ Practiced" : "✓ Introduced"}</span>
-                <span style={{ color: "var(--ctp-subtext0)", fontWeight: 500 }}>
-                  · {encounters} {encounters === 1 ? "project" : "projects"}
-                </span>
-              </div>
-
+              {isNew && (
+                <div
+                  className="rounded-lg px-3 py-2 mb-4 inline-flex items-center gap-2 text-[11px] font-semibold"
+                  style={{
+                    background: "rgba(255,45,135,0.12)",
+                    color: "var(--snap-pink)",
+                    border: "1px solid rgba(255,45,135,0.35)",
+                  }}
+                >
+                  <span>✨ New</span>
+                  <span style={{ color: "var(--ctp-subtext0)", fontWeight: 500 }}>
+                    · finish a task that teaches this to dim the badge
+                  </span>
+                </div>
+              )}
               <p
                 className="text-[14px] leading-relaxed whitespace-pre-line mb-6"
                 style={{ color: "var(--ctp-text)" }}
               >
                 {concept.body}
               </p>
-
-              {unlock && unlock.projectIds.length > 0 && (
-                <div className="mt-6">
-                  <div
-                    className="text-[10px] uppercase tracking-[0.18em] font-extrabold mb-2"
-                    style={{ color: "var(--ctp-overlay1)" }}
-                  >
-                    Where you learned it
-                  </div>
-                  <div className="space-y-1.5">
-                    {unlock.projectIds.map((pid, i) => (
-                      <Link
-                        key={pid + i}
-                        to={`/projects/${pid}`}
-                        onClick={onClose}
-                        className="block rounded-lg px-3 py-2 transition-colors text-[13px]"
-                        style={{
-                          backgroundColor: "var(--ctp-mantle)",
-                          color: "var(--ctp-text)",
-                          border: "1px solid var(--ctp-surface0)",
-                        }}
-                        onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; }}
-                        onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "var(--ctp-mantle)"; }}
-                      >
-                        <span style={{ color: meta.tint }}>📂</span>{" "}
-                        <span className="font-semibold">{prettyProjectId(pid)}</span>
-                        <span style={{ color: "var(--ctp-subtext0)" }}>
-                          {" "}— {unlock.taskIds[i] ?? "task"}
-                        </span>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
             </>
           )}
         </div>
@@ -193,7 +140,7 @@ function LockedBody({ concept, meta }: { concept: Concept; meta: CategoryMeta })
           color: "var(--ctp-subtext0)",
         }}
       >
-        🔒 Locked
+        🔒 Coming soon
       </div>
       <p
         className="text-[14px] leading-relaxed mb-4 max-w-md mx-auto"
@@ -202,16 +149,9 @@ function LockedBody({ concept, meta }: { concept: Concept; meta: CategoryMeta })
         {concept.summary}
       </p>
       <p className="text-[12px]" style={{ color: "var(--ctp-overlay1)" }}>
-        You'll unlock this by completing a project task that teaches{" "}
+        A future project will teach{" "}
         <span style={{ color: meta.tint, fontWeight: 700 }}>{concept.title}</span>.
       </p>
     </div>
   );
-}
-
-function prettyProjectId(id: string): string {
-  return id
-    .split("-")
-    .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
-    .join(" ");
 }

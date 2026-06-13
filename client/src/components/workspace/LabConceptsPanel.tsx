@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useStore } from "@/store";
 import type { LessonTaskTheory, LessonTaskQuiz } from "./LessonSidebar";
-import { categoryMeta, getConcept, masteryTier, unlockedConcept } from "@/lib/concepts";
+import { categoryMeta, completedTaskIdSet, conceptState, getConcept } from "@/lib/concepts";
 import { ConceptDetail } from "@/components/concepts/ConceptDetail";
 import {
   ConceptGraphic,
@@ -303,7 +303,8 @@ function TheoryBody({
   /** Beats mode: final-beat "Let's try!" → parent routes to BlockLab. */
   onLetsTry?: () => void;
 }) {
-  const profile = useStore((s) => s.profile);
+  const projects = useStore((s) => s.projects);
+  const completedTaskIds = completedTaskIdSet(projects);
   const [openConceptId, setOpenConceptId] = useState<string | null>(null);
 
   // NOTE: unlocking does NOT happen here anymore. Viewing theory can be
@@ -354,9 +355,8 @@ function TheoryBody({
           return (
             <ConceptDetail
               concept={c}
-              tier={masteryTier(profile, c.id)}
+              state={conceptState(completedTaskIds, c.id)}
               meta={categoryMeta(c.category)}
-              unlock={unlockedConcept(profile, c.id)}
               onClose={() => setOpenConceptId(null)}
               // Inside the active project workspace — read-ahead is fine,
               // suppress the global Concepts page's lock screen.
@@ -462,9 +462,8 @@ function TheoryBody({
         return (
           <ConceptDetail
             concept={c}
-            tier={masteryTier(profile, c.id)}
+            state={conceptState(completedTaskIds, c.id)}
             meta={categoryMeta(c.category)}
-            unlock={unlockedConcept(profile, c.id)}
             onClose={() => setOpenConceptId(null)}
           />
         );

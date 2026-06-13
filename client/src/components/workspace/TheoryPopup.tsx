@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { LessonTaskTheory } from "./LessonSidebar";
-import { categoryMeta, getConcept, masteryTier, unlockedConcept } from "@/lib/concepts";
+import { categoryMeta, completedTaskIdSet, conceptState, getConcept } from "@/lib/concepts";
 import { ConceptDetail } from "@/components/concepts/ConceptDetail";
 import { useStore } from "@/store";
 
@@ -26,14 +26,14 @@ export function TheoryPopup({
   taskId?: string;
   onClose: () => void;
 }) {
-  const unlockConcepts = useStore((s) => s.unlockConcepts);
-  const profile = useStore((s) => s.profile);
-  // Auto-unlock on open. Safe to call with [] or duplicate IDs.
-  useEffect(() => {
-    if (projectId && taskId && conceptIds && conceptIds.length > 0) {
-      unlockConcepts(conceptIds, projectId, taskId);
-    }
-  }, [projectId, taskId, conceptIds, unlockConcepts]);
+  // With the simpler concept model (project-level, no per-step gating),
+  // opening the theory popup no longer needs to mutate any store — every
+  // concept this project teaches is already readable, and the NEW badge
+  // falls off naturally when the kid completes a teaching task. The
+  // projectId / taskId props stay in the signature for compatibility but
+  // are now used only to derive the read-state from completed tasks.
+  const projects = useStore((s) => s.projects);
+  const completedTaskIds = completedTaskIdSet(projects);
 
   const [openConceptId, setOpenConceptId] = useState<string | null>(null);
 
@@ -166,9 +166,8 @@ export function TheoryPopup({
         return (
           <ConceptDetail
             concept={c}
-            tier={masteryTier(profile, c.id)}
+            state={conceptState(completedTaskIds, c.id)}
             meta={categoryMeta(c.category)}
-            unlock={unlockedConcept(profile, c.id)}
             onClose={() => setOpenConceptId(null)}
             // In-workspace theory popup — read-ahead allowed; suppress lock.
             alwaysOpen

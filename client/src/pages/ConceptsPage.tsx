@@ -6,11 +6,10 @@ import {
   CATEGORY_ORDER,
   categoryMeta,
   categoryProgress,
+  completedTaskIdSet,
   ConceptCategory,
   conceptState,
-  masteryTier,
   sortForDisplay,
-  unlockedConcept,
 } from "@/lib/concepts";
 import { ConceptCard } from "@/components/concepts/ConceptCard";
 import { ConceptDetail } from "@/components/concepts/ConceptDetail";
@@ -18,27 +17,12 @@ import { ConceptDetail } from "@/components/concepts/ConceptDetail";
 type Filter = "all" | ConceptCategory;
 
 export function ConceptsPage() {
-  const profile = useStore((s) => s.profile);
-  const markSeen = useStore((s) => s.markConceptsSeen);
-
-  // Acknowledge NEW concepts a few seconds after landing — gives the student
-  // a moment to see the pink pulses ("here's what you just unlocked!") before
-  // they fade to plain unlocked.
-  useEffect(() => {
-    const t = setTimeout(() => markSeen(), 3500);
-    return () => clearTimeout(t);
-  }, [markSeen]);
+  const projects = useStore((s) => s.projects);
+  const completedTaskIds = useMemo(() => completedTaskIdSet(projects), [projects]);
 
   const [filter, setFilter] = useState<Filter>("all");
   const [openId, setOpenId] = useState<string | null>(null);
 
-  // Opening a card on the Concepts tab just opens the drawer — locked
-  // concepts STAY locked (the drawer renders 'complete a task to unlock'
-  // and the kid can read the category/icon, nothing more). Previously
-  // we called introduce(id) here to flip the lock open on click, which
-  // let any kid (or adult clicking around) fake-unlock the entire
-  // catalog by tapping every tile. Earning concepts now only happens
-  // through actually completing project tasks that teach them.
   function openConceptDrawer(id: string) {
     setOpenId(id);
   }
@@ -56,13 +40,13 @@ export function ConceptsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, setSearchParams]);
 
-  const progress = useMemo(() => categoryProgress(profile), [profile]);
+  const progress = useMemo(() => categoryProgress(completedTaskIds), [completedTaskIds]);
 
   const concepts = useMemo(() => {
     const all = allConcepts();
     const filtered = filter === "all" ? all : all.filter((c) => c.category === filter);
-    return sortForDisplay(profile, filtered);
-  }, [profile, filter]);
+    return sortForDisplay(completedTaskIds, filtered);
+  }, [completedTaskIds, filter]);
 
   const openConcept = openId ? concepts.find((c) => c.id === openId) ?? null : null;
 
@@ -75,16 +59,16 @@ export function ConceptsPage() {
             Concepts
           </h1>
           <p className="text-[13px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>
-            Every idea you've touched across every project — locked stickers show what's still ahead.
+            Every idea your projects teach — readable any time. Locked tiles are coming soon in future projects.
           </p>
+          {/* Simple two-stat header: how many available in the system, and
+              how many still carry the NEW badge (i.e. the kid hasn't yet
+              completed a teaching task). Mastery tiers are gone — concepts
+              are reference material, not a grading ladder. */}
           <div className="text-[12px] mt-2 flex flex-wrap items-center gap-x-3 gap-y-1" style={{ color: "var(--ctp-subtext1)" }}>
-            <Stat label="mastered" value={progress.overall.mastered} tone="var(--snap-yellow)" hint="≥ 3 projects" />
+            <Stat label="available" value={progress.overall.unlocked} tone="var(--ctp-mauve)" hint="taught by a project you can open" />
             <Sep />
-            <Stat label="practiced" value={progress.overall.practiced - progress.overall.mastered} tone="var(--ctp-overlay2, var(--ctp-subtext1))" hint="2 projects" />
-            <Sep />
-            <Stat label="introduced" value={progress.overall.introduced - progress.overall.practiced} tone="var(--ctp-green)" hint="1 project" />
-            <Sep />
-            <Stat label="still to unlock" value={progress.overall.total - progress.overall.introduced} tone="var(--ctp-overlay1)" />
+            <Stat label="coming soon" value={progress.overall.total - progress.overall.unlocked} tone="var(--ctp-overlay1)" hint="in the catalog; will arrive with future projects" />
             {progress.overall.newCount > 0 && (
               <>
                 <Sep />
@@ -104,7 +88,7 @@ export function ConceptsPage() {
           <Tab
             label="All"
             active={filter === "all"}
-            counts={`${progress.overall.introduced}/${progress.overall.total}`}
+            counts={`${progress.overall.unlocked}/${progress.overall.total}`}
             tint="var(--ctp-mauve)"
             onClick={() => setFilter("all")}
           />
@@ -116,7 +100,7 @@ export function ConceptsPage() {
                 key={cat}
                 label={`${m.icon} ${m.label}`}
                 active={filter === cat}
-                counts={`${p.introduced}/${p.total}`}
+                counts={`${p.unlocked}/${p.total}`}
                 tint={m.tint}
                 badge={p.newCount > 0 ? p.newCount : undefined}
                 onClick={() => setFilter(cat)}
@@ -127,29 +111,23 @@ export function ConceptsPage() {
 
         {/* Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-          {concepts.map((c) => {
-            const u = unlockedConcept(profile, c.id);
-            return (
-              <ConceptCard
-                key={c.id}
-                concept={c}
-                state={conceptState(profile, c.id)}
-                tier={masteryTier(profile, c.id)}
-                encounters={u?.projectIds.length ?? 0}
-                meta={categoryMeta(c.category)}
-                onOpen={() => openConceptDrawer(c.id)}
-              />
-            );
-          })}
+          {concepts.map((c) => (
+            <ConceptCard
+              key={c.id}
+              concept={c}
+              state={conceptState(completedTaskIds, c.id)}
+              meta={categoryMeta(c.category)}
+              onOpen={() => openConceptDrawer(c.id)}
+            />
+          ))}
         </div>
       </div>
 
       {openConcept && (
         <ConceptDetail
           concept={openConcept}
-          tier={masteryTier(profile, openConcept.id)}
+          state={conceptState(completedTaskIds, openConcept.id)}
           meta={categoryMeta(openConcept.category)}
-          unlock={unlockedConcept(profile, openConcept.id)}
           onClose={() => setOpenId(null)}
         />
       )}
