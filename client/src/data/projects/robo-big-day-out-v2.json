@@ -229,6 +229,7 @@
             "emoji": "🔺"
           }
         ],
+        "theme": "forest",
         "targetEmoji": "🐱",
         "wallEmoji": "🌳"
       },
@@ -279,6 +280,7 @@
         },
         "obstacles": [],
         "collectibles": [],
+        "theme": "meadow",
         "targetEmoji": "🔧"
       },
       "theory": {
@@ -347,6 +349,7 @@
             "emoji": "🪽"
           }
         ],
+        "theme": "forest",
         "targetEmoji": "🐶"
       },
       "theory": {
@@ -436,6 +439,7 @@
             "emoji": "🎁"
           }
         ],
+        "theme": "cave",
         "targetEmoji": "🐉",
         "wallEmoji": "🪨"
       },
@@ -520,6 +524,7 @@
           }
         ],
         "collectibles": [],
+        "theme": "night",
         "targetEmoji": "🏕️",
         "wallEmoji": "🪨"
       },
@@ -624,6 +629,7 @@
             "emoji": "🛰️"
           }
         ],
+        "theme": "meadow",
         "targetEmoji": "🦄",
         "wallEmoji": "🌳"
       },
@@ -842,6 +848,7 @@
             "emoji": "🎈"
           }
         ],
+        "theme": "party",
         "targetEmoji": "🏠",
         "wallEmoji": "🪨"
       },

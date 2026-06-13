@@ -49,11 +49,192 @@ export type MazeConfig = {
   targetEmoji?: string;
   /** Wall sprite emoji. Defaults to 🧱. */
   wallEmoji?: string;
-  /** Visual theme. "garden" (default) = the kid-friendly baby-blue board.
-   *  "space" = a deep-space starfield board for the launch/dodge level —
-   *  same grid mechanic, different skin, so the finale feels special while
-   *  staying just as clear and countable. */
-  theme?: "garden" | "space";
+  /** Visual setting for the board. Each value re-skins the frame, wrapper,
+   *  cells and ambient decorations to match a story beat — same grid
+   *  mechanic, different place, so a level reads as "Sparky's cave" or
+   *  "Glimmer's meadow" while staying just as clear and countable.
+   *  "garden" is the default kid-friendly baby-blue board. */
+  theme?: ThemeName;
+};
+
+export type ThemeName =
+  | "garden"
+  | "forest"
+  | "meadow"
+  | "cave"
+  | "night"
+  | "space"
+  | "party";
+
+type ThemeStyle = {
+  wrapperBg: string;
+  frameBg: string;
+  frameBorder: string;
+  cellBg: string;
+  cellDots: string;
+  cellShadow: string;
+  wallBg: string;
+  robotShadowIdle: string;
+  /** Ambient background dressing rendered in a clipped layer behind the
+   *  grid. `starfield` paints the dotted star wash (dark themes); `floaters`
+   *  are gently-drifting emoji set near the edges so they frame the board
+   *  without sitting under the play area. */
+  decor?: {
+    starfield?: boolean;
+    floaters?: { emoji: string; style: React.CSSProperties }[];
+  };
+};
+
+// Dotted starfield wash, shared by the dark themes (space + night).
+const STARFIELD =
+  "radial-gradient(1px 1px at 14% 20%, white 99%, transparent)," +
+  "radial-gradient(1px 1px at 32% 68%, white 99%, transparent)," +
+  "radial-gradient(1.5px 1.5px at 58% 28%, white 99%, transparent)," +
+  "radial-gradient(1px 1px at 78% 56%, white 99%, transparent)," +
+  "radial-gradient(1px 1px at 88% 16%, white 99%, transparent)," +
+  "radial-gradient(1px 1px at 46% 86%, white 99%, transparent)";
+
+// A gentle ambient bob most floaters share. `dur`/`delay` vary per emoji so
+// they don't pulse in unison. Corners only — never over the central grid.
+function bob(dur: number, delay = 0): React.CSSProperties {
+  return { animation: `maze-bob ${dur}s ease-in-out ${delay}s infinite` };
+}
+
+const THEMES: Record<ThemeName, ThemeStyle> = {
+  garden: {
+    wrapperBg:
+      "radial-gradient(ellipse at 50% 0%, #DBEAFE 0%, #BFDBFE 60%, #93C5FD 100%)",
+    frameBg: "linear-gradient(180deg, #DBEAFE 0%, #BFDBFE 100%)",
+    frameBorder: "6px solid white",
+    cellBg: "rgba(255,255,255,0.74)",
+    cellDots: "radial-gradient(rgba(147,197,253,0.35) 1px, transparent 1px)",
+    cellShadow: "inset 0 -2px 0 rgba(59,130,246,0.08)",
+    wallBg: "rgba(100,116,139,0.55)",
+    robotShadowIdle:
+      "0 8px 16px rgba(30,58,138,0.35), inset 0 -3px 0 rgba(59,130,246,0.25)",
+    decor: {
+      floaters: [
+        { emoji: "☁️", style: { top: "3%", left: "6%", fontSize: "1.6rem", opacity: 0.85, ...bob(7) } },
+        { emoji: "☁️", style: { top: "8%", right: "8%", fontSize: "1.25rem", opacity: 0.8, ...bob(8, 1.2) } },
+      ],
+    },
+  },
+  forest: {
+    wrapperBg:
+      "radial-gradient(ellipse at 50% 0%, #DCFCE7 0%, #BBF7D0 60%, #86EFAC 100%)",
+    frameBg: "linear-gradient(180deg, #BBF7D0 0%, #86EFAC 100%)",
+    frameBorder: "6px solid white",
+    cellBg: "rgba(255,255,255,0.74)",
+    cellDots: "radial-gradient(rgba(34,197,94,0.30) 1px, transparent 1px)",
+    cellShadow: "inset 0 -2px 0 rgba(22,163,74,0.10)",
+    wallBg: "rgba(21,128,61,0.45)",
+    robotShadowIdle:
+      "0 8px 16px rgba(20,83,45,0.30), inset 0 -3px 0 rgba(34,197,94,0.25)",
+    decor: {
+      floaters: [
+        { emoji: "🌳", style: { top: "1%", left: "2%", fontSize: "2rem", opacity: 0.9, ...bob(6) } },
+        { emoji: "🍃", style: { top: "10%", right: "6%", fontSize: "1.3rem", opacity: 0.85, ...bob(5.5, 0.8) } },
+        { emoji: "🐦", style: { top: "4%", right: "22%", fontSize: "1.1rem", opacity: 0.8, ...bob(7, 1.6) } },
+      ],
+    },
+  },
+  meadow: {
+    wrapperBg:
+      "radial-gradient(ellipse at 50% 0%, #FEF9C3 0%, #FEF08A 40%, #BBF7D0 100%)",
+    frameBg: "linear-gradient(180deg, #FEF9C3 0%, #BBF7D0 100%)",
+    frameBorder: "6px solid white",
+    cellBg: "rgba(255,255,255,0.76)",
+    cellDots: "radial-gradient(rgba(234,179,8,0.28) 1px, transparent 1px)",
+    cellShadow: "inset 0 -2px 0 rgba(202,138,4,0.10)",
+    wallBg: "rgba(132,204,22,0.50)",
+    robotShadowIdle:
+      "0 8px 16px rgba(113,63,18,0.25), inset 0 -3px 0 rgba(234,179,8,0.25)",
+    decor: {
+      floaters: [
+        { emoji: "🌸", style: { top: "2%", left: "4%", fontSize: "1.5rem", opacity: 0.9, ...bob(6.5) } },
+        { emoji: "🦋", style: { top: "9%", right: "7%", fontSize: "1.4rem", opacity: 0.9, ...bob(5, 0.6) } },
+        { emoji: "🌼", style: { top: "5%", left: "26%", fontSize: "1.1rem", opacity: 0.8, ...bob(7.5, 1.4) } },
+      ],
+    },
+  },
+  cave: {
+    wrapperBg:
+      "radial-gradient(ellipse at 60% 25%, #57534e 0%, #292524 55%, #1c1917 100%)",
+    frameBg: "linear-gradient(180deg, #44403c 0%, #1c1917 100%)",
+    frameBorder: "6px solid rgba(251,191,36,0.65)",
+    cellBg: "rgba(214,211,209,0.16)",
+    cellDots: "radial-gradient(rgba(251,191,36,0.30) 1px, transparent 1px)",
+    cellShadow: "inset 0 -2px 0 rgba(0,0,0,0.30)",
+    wallBg: "rgba(12,10,9,0.72)",
+    robotShadowIdle:
+      "0 8px 16px rgba(0,0,0,0.55), inset 0 -3px 0 rgba(251,191,36,0.35)",
+    decor: {
+      floaters: [
+        { emoji: "💎", style: { top: "3%", left: "4%", fontSize: "1.4rem", opacity: 0.9, ...bob(6) } },
+        { emoji: "🔥", style: { top: "8%", right: "6%", fontSize: "1.3rem", opacity: 0.95, ...bob(4.5, 0.5) } },
+        { emoji: "✨", style: { top: "5%", left: "28%", fontSize: "1rem", opacity: 0.85, ...bob(5.5, 1.2) } },
+      ],
+    },
+  },
+  night: {
+    wrapperBg:
+      "radial-gradient(ellipse at 70% 12%, #3730a3 0%, #1e293b 55%, #0f172a 100%)",
+    frameBg: "linear-gradient(180deg, #1e293b 0%, #0f172a 100%)",
+    frameBorder: "6px solid rgba(148,163,184,0.6)",
+    cellBg: "rgba(226,232,240,0.14)",
+    cellDots: "radial-gradient(rgba(148,163,184,0.30) 1px, transparent 1px)",
+    cellShadow: "inset 0 -2px 0 rgba(0,0,0,0.30)",
+    wallBg: "rgba(15,23,42,0.72)",
+    robotShadowIdle:
+      "0 8px 16px rgba(0,0,0,0.5), inset 0 -3px 0 rgba(148,163,184,0.30)",
+    decor: {
+      starfield: true,
+      floaters: [
+        { emoji: "🌙", style: { top: "4%", right: "6%", fontSize: "1.7rem", opacity: 0.95, ...bob(8) } },
+        { emoji: "🌲", style: { top: "2%", left: "3%", fontSize: "1.8rem", opacity: 0.85, ...bob(7, 1) } },
+        { emoji: "🦉", style: { top: "9%", left: "24%", fontSize: "1.1rem", opacity: 0.8, ...bob(6, 1.8) } },
+      ],
+    },
+  },
+  space: {
+    wrapperBg:
+      "radial-gradient(ellipse at 70% 30%, #312e81 0%, #1e1b4b 55%, #020617 100%)",
+    frameBg: "#1e1b4b",
+    frameBorder: "6px solid rgba(165,180,252,0.85)",
+    cellBg: "rgba(99,102,241,0.14)",
+    cellDots: "radial-gradient(rgba(165,180,252,0.35) 1px, transparent 1px)",
+    cellShadow: "inset 0 -2px 0 rgba(99,102,241,0.18)",
+    wallBg: "rgba(2,6,23,0.72)",
+    robotShadowIdle:
+      "0 8px 16px rgba(2,6,23,0.6), inset 0 -3px 0 rgba(99,102,241,0.4)",
+    decor: {
+      starfield: true,
+      floaters: [
+        { emoji: "☄️", style: { top: "8%", left: "-10%", fontSize: "1.5rem", animation: "maze-streak 6s linear infinite" } },
+        { emoji: "🌠", style: { top: "62%", left: "-10%", fontSize: "1.25rem", animation: "maze-streak 8.5s linear 2s infinite" } },
+      ],
+    },
+  },
+  party: {
+    wrapperBg:
+      "radial-gradient(ellipse at 50% 0%, #FCE7F3 0%, #FBCFE8 50%, #DDD6FE 100%)",
+    frameBg: "linear-gradient(180deg, #FCE7F3 0%, #DDD6FE 100%)",
+    frameBorder: "6px solid white",
+    cellBg: "rgba(255,255,255,0.78)",
+    cellDots: "radial-gradient(rgba(236,72,153,0.25) 1px, transparent 1px)",
+    cellShadow: "inset 0 -2px 0 rgba(219,39,119,0.10)",
+    wallBg: "rgba(168,85,247,0.45)",
+    robotShadowIdle:
+      "0 8px 16px rgba(112,26,117,0.25), inset 0 -3px 0 rgba(236,72,153,0.25)",
+    decor: {
+      floaters: [
+        { emoji: "🎈", style: { top: "2%", left: "5%", fontSize: "1.7rem", opacity: 0.95, ...bob(6) } },
+        { emoji: "🎉", style: { top: "7%", right: "6%", fontSize: "1.5rem", opacity: 0.95, ...bob(5, 0.7) } },
+        { emoji: "🎊", style: { top: "3%", right: "24%", fontSize: "1.2rem", opacity: 0.9, ...bob(6.5, 1.3) } },
+        { emoji: "✨", style: { top: "11%", left: "22%", fontSize: "1rem", opacity: 0.85, ...bob(4.5, 1.8) } },
+      ],
+    },
+  },
 };
 
 export type MazeResult = "win" | "lose" | "running";
@@ -80,36 +261,14 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
     const robotEmoji = config.robotEmoji ?? "🤖";
     const targetEmoji = config.targetEmoji ?? "🏠";
     const wallEmoji = config.wallEmoji ?? "🧱";
-    const space = config.theme === "space";
-
-    // Theme palette — drives the wrapper bg, frame fill, cell look. Garden
-    // is the kid-friendly baby-blue board; space is a deep starfield for
-    // the launch level. Same geometry, different skin.
-    const TH = space
-      ? {
-          wrapperBg:
-            "radial-gradient(ellipse at 70% 30%, #312e81 0%, #1e1b4b 55%, #020617 100%)",
-          frameBg: "#1e1b4b",
-          frameBorder: "6px solid rgba(165,180,252,0.85)",
-          cellBg: "rgba(99,102,241,0.14)",
-          cellDots: "radial-gradient(rgba(165,180,252,0.35) 1px, transparent 1px)",
-          cellShadow: "inset 0 -2px 0 rgba(99,102,241,0.18)",
-          wallBg: "rgba(2,6,23,0.72)",
-          robotShadowIdle:
-            "0 8px 16px rgba(2,6,23,0.6), inset 0 -3px 0 rgba(99,102,241,0.4)",
-        }
-      : {
-          wrapperBg:
-            "radial-gradient(ellipse at 50% 0%, #DBEAFE 0%, #BFDBFE 60%, #93C5FD 100%)",
-          frameBg: "#BFDBFE",
-          frameBorder: "6px solid white",
-          cellBg: "rgba(255,255,255,0.78)",
-          cellDots: "radial-gradient(rgba(147,197,253,0.35) 1px, transparent 1px)",
-          cellShadow: "inset 0 -2px 0 rgba(59,130,246,0.08)",
-          wallBg: "rgba(100,116,139,0.55)",
-          robotShadowIdle:
-            "0 8px 16px rgba(30,58,138,0.35), inset 0 -3px 0 rgba(59,130,246,0.25)",
-        };
+    // Theme palette — drives the wrapper bg, frame fill, cell look and
+    // ambient decorations. Looked up by name from the THEMES map; unknown
+    // names fall back to the default garden board. `space` stays a derived
+    // boolean because the launch level's asteroid SPIN is a mechanic, not
+    // just a skin.
+    const themeName: ThemeName = (config.theme as ThemeName) ?? "garden";
+    const TH = THEMES[themeName] ?? THEMES.garden;
+    const space = themeName === "space";
 
     // FIXED-SIZE STAGE: the white frame is always the same square box
     // regardless of grid dimensions. Only the cell density inside changes
@@ -402,31 +561,33 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
               : "0 20px 40px rgba(30,58,138,0.25), 0 8px 16px rgba(30,58,138,0.18)",
           }}
         >
-          {/* Space theme: a drifting starfield + a couple of background
-           *  asteroids streaking past behind the grid. Lives in its OWN
-           *  clipped layer (rounded + overflow-hidden) so the frame itself
-           *  can stay un-clipped — otherwise the "Solved"/"Parts" badges,
-           *  which sit at negative offsets outside the box, get cut off. */}
-          {space && (
+          {/* Themed ambient decoration: an optional starfield wash plus a
+           *  few drifting emoji that frame the board (cave crystals, meadow
+           *  butterflies, space asteroids…). Lives in its OWN clipped layer
+           *  (rounded + overflow-hidden) so the frame itself can stay
+           *  un-clipped — otherwise the "Solved"/"Parts" badges, which sit
+           *  at negative offsets outside the box, get cut off. */}
+          {TH.decor && (
             <div
               className="absolute inset-0 overflow-hidden pointer-events-none"
               style={{ borderRadius: 22 }}
             >
-              <div
-                className="absolute inset-0"
-                style={{
-                  backgroundImage:
-                    "radial-gradient(1px 1px at 14% 20%, white 99%, transparent)," +
-                    "radial-gradient(1px 1px at 32% 68%, white 99%, transparent)," +
-                    "radial-gradient(1.5px 1.5px at 58% 28%, white 99%, transparent)," +
-                    "radial-gradient(1px 1px at 78% 56%, white 99%, transparent)," +
-                    "radial-gradient(1px 1px at 88% 16%, white 99%, transparent)," +
-                    "radial-gradient(1px 1px at 46% 86%, white 99%, transparent)",
-                  opacity: 0.7,
-                }}
-              />
-              <span className="absolute text-2xl" style={{ top: "8%", left: "-10%", animation: "maze-streak 6s linear infinite" }} aria-hidden>☄️</span>
-              <span className="absolute text-xl" style={{ top: "62%", left: "-10%", animation: "maze-streak 8.5s linear 2s infinite" }} aria-hidden>🌠</span>
+              {TH.decor.starfield && (
+                <div
+                  className="absolute inset-0"
+                  style={{ backgroundImage: STARFIELD, opacity: 0.7 }}
+                />
+              )}
+              {TH.decor.floaters?.map((f, i) => (
+                <span
+                  key={i}
+                  className="absolute"
+                  style={{ lineHeight: 1, ...f.style }}
+                  aria-hidden
+                >
+                  {f.emoji}
+                </span>
+              ))}
             </div>
           )}
           {solved && (
@@ -691,6 +852,13 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
             100% { transform: rotate(360deg) translateY(0); }
           }
           .maze-asteroid { animation: maze-asteroid 6s linear infinite; }
+          /* Ambient themed floaters — a gentle bob so cave crystals, meadow
+             butterflies, party balloons etc. feel alive without distracting
+             from the grid. */
+          @keyframes maze-bob {
+            0%, 100% { transform: translateY(0); }
+            50%      { transform: translateY(-14%); }
+          }
           /* Background asteroids streaking across behind the grid. */
           @keyframes maze-streak {
             0%   { transform: translateX(0) rotate(0deg); opacity: 0; }
