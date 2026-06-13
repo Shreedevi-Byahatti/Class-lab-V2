@@ -376,19 +376,34 @@ export const WorkshopStage = forwardRef<
                     </span>
                   </div>
                 ) : isLoading ? (
+                  // Shimmering skeleton — no rotating emoji. A soft moving
+                  // light sweep across the slot reads as "AI is working".
+                  // Clean and calm, scales nicely to multiple slots
+                  // loading at once.
                   <div
-                    className="w-full h-full rounded-full flex flex-col items-center justify-center text-center px-1 gap-1"
+                    className="w-full h-full rounded-full overflow-hidden relative"
                     style={{
                       border: `2.5px solid ${scene.accent}`,
-                      background: "rgba(34,211,238,0.15)",
-                      color: "white",
-                      animation: "ws-paint-spin 1.6s linear infinite",
+                      background: "rgba(34,211,238,0.10)",
                     }}
                     aria-label={`Painting ${slot.label}`}
                   >
-                    <span className="text-[18px]" aria-hidden>🎨</span>
-                    <span className="text-[8px] font-extrabold uppercase tracking-wider opacity-90">
-                      Painting…
+                    <div
+                      className="absolute inset-0"
+                      style={{
+                        background:
+                          "linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.35) 50%, transparent 70%)",
+                        backgroundSize: "200% 100%",
+                        animation: "ws-shimmer 1.4s linear infinite",
+                      }}
+                      aria-hidden
+                    />
+                    <span
+                      className="absolute inset-0 flex items-center justify-center text-[9px] font-extrabold uppercase tracking-wider"
+                      style={{ color: scene.accent, textShadow: "0 1px 2px rgba(0,0,0,0.5)" }}
+                      aria-hidden
+                    >
+                      {slot.label}
                     </span>
                   </div>
                 ) : (
@@ -468,6 +483,54 @@ export const WorkshopStage = forwardRef<
             actual server error (the kid sees the per-slot ⚠️). Dismiss via
             the × on the right. Anchored to the top so it doesn't fight the
             goal hint at the bottom. */}
+        {/* Central "Painting your rocket! X of N done" banner — appears
+         *  whenever ANY slot is loading. Counts only the required slots so
+         *  "2 of 3 done" matches what the kid is actually waiting for. */}
+        {(() => {
+          const loadingCount = Object.keys(loading).length;
+          if (loadingCount === 0) return null;
+          const totalRequired = required.length || (loadingCount + Object.keys(fills).filter((s) => fills[s as WorkshopSlotId]?.imageUrl || fills[s as WorkshopSlotId]?.emoji).length);
+          const doneCount = required.length
+            ? required.filter((s) => {
+                const f = fills[s];
+                return !!(f?.imageUrl || f?.emoji);
+              }).length
+            : Object.keys(fills).length;
+          const pct = totalRequired > 0 ? Math.round((doneCount / totalRequired) * 100) : 0;
+          return (
+            <div
+              className="absolute z-40 left-1/2 -translate-x-1/2 top-3 px-4 py-2 rounded-full flex items-center gap-2.5"
+              style={{
+                background: "rgba(8,8,18,0.78)",
+                border: `1px solid ${scene.accent}`,
+                backdropFilter: "blur(8px)",
+                boxShadow: `0 10px 26px ${scene.accent}55`,
+                color: "white",
+                animation: "ws-toast-pop 320ms cubic-bezier(0.22,1,0.36,1)",
+              }}
+              aria-live="polite"
+            >
+              <span className="text-[16px]" aria-hidden style={{ animation: "ws-brush 1.6s ease-in-out infinite" }}>🎨</span>
+              <div className="flex flex-col">
+                <span className="text-[12px] font-extrabold leading-tight">Painting your rocket…</span>
+                <span className="text-[10px] font-bold tabular-nums" style={{ color: "rgba(255,255,255,0.75)" }}>
+                  {doneCount} of {totalRequired} {totalRequired === 1 ? "part" : "parts"} done
+                </span>
+              </div>
+              {/* Mini progress track */}
+              <div
+                className="w-16 h-1.5 rounded-full overflow-hidden ml-1"
+                style={{ background: "rgba(255,255,255,0.18)" }}
+                aria-hidden
+              >
+                <div
+                  className="h-full rounded-full transition-all duration-300"
+                  style={{ width: `${pct}%`, background: scene.accent }}
+                />
+              </div>
+            </div>
+          );
+        })()}
         {errorBanner && (
           <div
             className="absolute z-40 left-3 right-3 top-3 px-3 py-2 rounded-2xl text-[11px] font-bold flex items-start gap-2"
@@ -517,6 +580,14 @@ export const WorkshopStage = forwardRef<
             0%   { transform: rotate(0deg);   box-shadow: 0 0 0 0 rgba(34,211,238,0.6); }
             50%  {                            box-shadow: 0 0 0 8px rgba(34,211,238,0); }
             100% { transform: rotate(360deg); box-shadow: 0 0 0 0 rgba(34,211,238,0); }
+          }
+          @keyframes ws-shimmer {
+            0%   { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+          }
+          @keyframes ws-brush {
+            0%, 100% { transform: rotate(-8deg); }
+            50%      { transform: rotate(10deg); }
           }
           @keyframes ws-reveal-dim {
             0%   { opacity: 0; }

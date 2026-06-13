@@ -127,6 +127,11 @@ export function AppLabPanel({
   const [status, setStatus] = useState<"idle" | "running" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [shareFlash, setShareFlash] = useState<string | null>(null);
+  // Workshop-stage pre-Play validation. When the active task lists
+  // requiredSlots (e.g. ["nose","body","fins"]), we scan the workspace for
+  // workshop_paint_part blocks and block Play until each required slot has
+  // a non-empty prompt. The set of missing slots drives a friendly modal.
+  const [missingPaintSlots, setMissingPaintSlots] = useState<string[] | null>(null);
   // Bin / trashcan hover tooltip — position is captured from the trashcan
   // SVG's bounding rect on mouseenter so the bubble follows wherever
   // Blockly anchored it (bottom-right by default).
@@ -301,6 +306,19 @@ export function AppLabPanel({
   const onRun = useCallback(() => {
     const stage = activeStageRef();
     if (!workspaceRef.current || !stage) return;
+    // Workshop pre-Play validation: every requiredSlot must have a paint
+    // block with a non-empty prompt. Otherwise we'd kick off the AI for
+    // some slots and silently leave the rest blank — the kid would not
+    // understand why the rocket didn't fully paint. Block Play and show
+    // a friendly modal listing what's missing.
+    const required = ((stageConfig?.requiredSlots as string[] | undefined) ?? []);
+    if (stageType === "workshop" && required.length > 0) {
+      const missing = findMissingPaintSlots(workspaceRef.current, required);
+      if (missing.length > 0) {
+        setMissingPaintSlots(missing);
+        return;
+      }
+    }
     runRef.current?.stop();
     stage.reset();
     stage.handlers.resetScore?.();
@@ -344,7 +362,7 @@ export function AppLabPanel({
       },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [project, assets, projectId, markTaskComplete, stageType, onWin]);
+  }, [project, assets, projectId, markTaskComplete, stageType, stageConfig, onWin]);
 
   const onStop = useCallback(() => {
     runRef.current?.stop();
@@ -602,6 +620,15 @@ export function AppLabPanel({
               {shareFlash ?? errorMsg}
             </div>
           )}
+          {/* Workshop pre-Play modal — "you need a prompt for these parts
+           *  before Play". Centered over the canvas, kid-friendly tone,
+           *  one-click dismiss. */}
+          {missingPaintSlots && (
+            <MissingPromptsModal
+              missing={missingPaintSlots}
+              onClose={() => setMissingPaintSlots(null)}
+            />
+          )}
         </div>
         {/* When embedded mode is on, the stage lives in SproutSidebar — skip
          *  the resize handle + stage column here entirely so the Blockly
@@ -787,4 +814,113 @@ function PetPicker({ onPick }: { onPick: (src: string) => void }) {
       </div>
     </div>
   );
+}
+
+/** Friendly pre-Play modal for the rocket-paint step. Lists the slots that
+ *  still need a prompt. Single CTA closes; the kid then fills the empty
+ *  blocks and taps Play again. */
+function MissingPromptsModal({
+  missing,
+  onClose,
+}: {
+  missing: string[];
+  onClose: () => void;
+}) {
+  const labels: Record<string, { icon: string; name: string }> = {
+    nose:   { icon: "🔺", name: "Nose" },
+    body:   { icon: "🚀", name: "Body" },
+    fins:   { icon: "🪽", name: "Fins" },
+    window: { icon: "👀", name: "Window" },
+    decal:  { icon: "⭐", name: "Decal" },
+  };
+  return (
+    <div
+      className="absolute inset-0 z-30 flex items-center justify-center p-4 animate-fade-in"
+      style={{ background: "rgba(17,17,27,0.55)", backdropFilter: "blur(2px)" }}
+      onClick={onClose}
+      role="presentation"
+    >
+      <div
+        className="rounded-2xl p-6 max-w-[420px] w-full animate-fab-pop"
+        style={{
+          background: "var(--ctp-base)",
+          border: "1px solid var(--ctp-surface0)",
+          boxShadow: "0 24px 60px rgba(0,0,0,0.45)",
+        }}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+      >
+        <div
+          className="text-[10px] font-extrabold uppercase tracking-[0.18em] mb-2"
+          style={{ color: "var(--snap-pink)" }}
+        >
+          Almost!
+        </div>
+        <h2 className="text-[18px] font-extrabold mb-2" style={{ color: "var(--ctp-text)" }}>
+          Tell AI what to paint
+        </h2>
+        <p className="text-[13px] mb-4" style={{ color: "var(--ctp-subtext0)" }}>
+          Type a prompt for {missing.length === 1 ? "this part" : "each part"} before you tap Play:
+        </p>
+        <div className="space-y-1.5 mb-5">
+          {missing.map((slot) => {
+            const m = labels[slot] ?? { icon: "✨", name: slot };
+            return (
+              <div
+                key={slot}
+                className="flex items-center gap-2 px-3 py-2 rounded-lg"
+                style={{ background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
+              >
+                <span className="text-[18px]" aria-hidden>{m.icon}</span>
+                <span className="text-[14px] font-bold" style={{ color: "var(--ctp-text)" }}>
+                  {m.name}
+                </span>
+                <span className="ml-auto text-[11px]" style={{ color: "var(--ctp-overlay1)" }}>
+                  needs a prompt
+                </span>
+              </div>
+            );
+          })}
+        </div>
+        <button
+          onClick={onClose}
+          className="w-full px-4 py-2.5 rounded-full font-extrabold text-[14px] press-bounce"
+          style={{
+            background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
+            color: "#11111b",
+            boxShadow: "0 6px 18px rgba(255,45,135,0.4)",
+          }}
+        >
+          Got it ✨
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Walk every workshop_paint_part block in the workspace and check which
+ *  required slots are either (a) missing a block or (b) have a block with
+ *  an empty PROMPT input. Used pre-Play to block the run with a clear
+ *  message about which parts still need a prompt. */
+function findMissingPaintSlots(
+  ws: Blockly.WorkspaceSvg,
+  requiredSlots: string[],
+): string[] {
+  const have = new Set<string>();
+  for (const blk of ws.getAllBlocks(false)) {
+    if (blk.type !== "workshop_paint_part" || blk.isInsertionMarker()) continue;
+    const slot = String(blk.getFieldValue("SLOT") ?? "");
+    if (!slot) continue;
+    // PROMPT is a value input — read the connected text block, OR a shadow
+    // text block (the default seed) — and trim. Empty / whitespace-only
+    // counts as missing.
+    const target = blk.getInput("PROMPT")?.connection?.targetBlock();
+    const rawText =
+      target?.getFieldValue?.("TEXT") ??
+      target?.getFieldValue?.("VALUE") ??
+      "";
+    if (String(rawText).trim().length > 0) have.add(slot);
+  }
+  return requiredSlots.filter((s) => !have.has(s));
 }

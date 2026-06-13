@@ -88,6 +88,15 @@ export class AppLabRun {
   private onStatus?: RunOpts["onStatus"];
   // Fires if the worker never sends a single message back — see below.
   private watchdog: ReturnType<typeof setTimeout> | null = null;
+  // In-flight paint generations. The kid's program emits one sequential
+  // `await rt.paintPart(...)` per paint block — naively this means 3 paints
+  // run one after another (~15-30s total). To parallelize, the paintPart
+  // RPC kicks off the AI gen and pushes a tracking promise here, then
+  // replies to the runtime IMMEDIATELY — so the kid's program proceeds to
+  // the next paint block in microseconds and all 3 generations are
+  // in-flight at once. The `done` handler awaits them all before signalling
+  // task completion so getResult() doesn't see a half-painted rocket.
+  private pendingPaints: Promise<void>[] = [];
 
   constructor(generatedCode: string, opts: RunOpts) {
     this.worker = new RuntimeWorker();
@@ -139,6 +148,14 @@ export class AppLabRun {
       if (!msg || typeof msg !== "object") return;
       // Status / terminal events first
       if (msg.type === "done") {
+        // Wait for any in-flight paint generations BEFORE telling the panel
+        // the run is done — otherwise getResult() grades a rocket that's
+        // still painting and reports "lose". Settled (not all) so a single
+        // failed paint doesn't block the others.
+        if (this.pendingPaints.length > 0) {
+          await Promise.allSettled(this.pendingPaints);
+          this.pendingPaints = [];
+        }
         this.onStatus?.("done");
         worker.terminate();
         this.worker = null;
@@ -272,18 +289,21 @@ export class AppLabRun {
             // Workshop primitive — generate an AI sticker for the kid's
             // prompt, then attach it to the named rocket slot.
             //
-            // Flow:
-            //   1. Tell the stage which slot is about to fill so it can
-            //      show a "Painting…" spinner — without this, the kid
-            //      sees nothing for 5-10 seconds while FAL runs.
-            //   2. Check + deduct a credit (1 ≈ $0.04). If the kid is
-            //      out, fall back to the emoji without burning an API call.
-            //   3. Call the AI. On failure, refund the credit AND let the
-            //      stage drop in the slot's default emoji so the kid
-            //      always sees their part land.
+            // Parallel dispatch: we kick off the AI gen but DON'T await it
+            // here. The promise is tracked in this.pendingPaints; the
+            // runtime's `await rt.paintPart(...)` resolves immediately so
+            // the kid's program proceeds to the next paint block. By the
+            // time the program finishes, all 3 generations are racing in
+            // parallel — total wall time ≈ slowest single paint, not the
+            // sum. The `done` handler at the top awaits the tracker before
+            // signalling the task is graded.
             const slot = String(msg.slot ?? "decal");
             const prompt = String(msg.prompt ?? "a colorful sticker");
 
+            // Loading state fires synchronously (before AI) so the kid
+            // sees three "Painting…" slots light up at once, not one at a
+            // time. paintPartStart returns a quick local-state set, no
+            // network — safe to await before the dispatch.
             if (typeof stage.paintPartStart === "function") {
               await stage.paintPartStart(slot, prompt);
             }
@@ -291,49 +311,51 @@ export class AppLabRun {
             const { spendCredits, refundCredits } = useStore.getState();
             const hasCredit = spendCredits("image-basic", `🎨 paint ${slot}`);
 
-            let url = "";
-            let errorMsg = "";
-            if (hasCredit) {
-              try {
-                // Template that wraps the kid's prompt: gives AI strong
-                // guidance on style + composition (centered, transparent,
-                // sticker shape) so the result reliably lands on the
-                // rocket. The kid's words drop into the {{prompt}} slot.
-                const SYSTEM = (slotKind: string, kidPrompt: string) =>
-                  `A cute cartoon sticker of: ${kidPrompt}. Shape the sticker like a rocket ${slotKind}. ` +
-                  `Centered subject, transparent background, kid-friendly, bright saturated colors, ` +
-                  `thick playful outline, no text, no watermark.`;
-                const r = await apiGenerateImage({
-                  prompt: SYSTEM(slot, prompt),
-                  projectId: "applab-runtime",
-                  filename: `rocket-${slot}-${Date.now()}.png`,
-                  aspectRatio: "1:1",
-                });
-                url = r.asset.public_url;
-              } catch (e: any) {
-                // Surface this loudly in the console for diagnosing prod
-                // config issues (FAL_KEY missing, table not found, FAL
-                // rejection). The visible banner inside the stage shows
-                // the same message to the user.
-                console.error(`[paint-rocket] AI gen failed for slot=${slot}:`, e);
-                errorMsg = String(e?.message ?? "AI couldn't paint that — try again");
-                refundCredits("image-basic", `🎨 paint ${slot} (failed)`);
+            const paintWork: Promise<void> = (async () => {
+              let url = "";
+              let errorMsg = "";
+              if (hasCredit) {
+                try {
+                  // Template wrapper: gives the AI strong guidance on style
+                  // + composition (centered, transparent, sticker shape) so
+                  // the result reliably lands on the rocket. Kid's words go
+                  // into {{prompt}}.
+                  const SYSTEM = (slotKind: string, kidPrompt: string) =>
+                    `A cute cartoon sticker of: ${kidPrompt}. Shape the sticker like a rocket ${slotKind}. ` +
+                    `Centered subject, transparent background, kid-friendly, bright saturated colors, ` +
+                    `thick playful outline, no text, no watermark.`;
+                  const r = await apiGenerateImage({
+                    prompt: SYSTEM(slot, prompt),
+                    projectId: "applab-runtime",
+                    filename: `rocket-${slot}-${Date.now()}.png`,
+                    aspectRatio: "1:1",
+                  });
+                  url = r.asset.public_url;
+                } catch (e: any) {
+                  // Surface loudly in console for diagnosing prod config
+                  // issues (FAL_KEY missing, table not found, FAL reject).
+                  // The visible banner inside the stage shows the same to
+                  // the user.
+                  console.error(`[paint-rocket] AI gen failed for slot=${slot}:`, e);
+                  errorMsg = String(e?.message ?? "AI couldn't paint that — try again");
+                  refundCredits("image-basic", `🎨 paint ${slot} (failed)`);
+                }
+              } else {
+                errorMsg = "Out of credits — refresh in the 💎 menu";
               }
-            } else {
-              errorMsg = "Out of credits — refresh in the 💎 menu";
-            }
-            if (typeof stage.paintPart === "function") {
-              // Pass error to the stage so it can surface a small notice
-              // instead of pretending the emoji fallback was the AI's
-              // output. Cast through unknown — the older 2-arg signature
-              // still satisfies stages that haven't updated yet.
-              await (stage.paintPart as unknown as (
-                slot: string,
-                imageUrl: string,
-                prompt: string,
-                error?: string,
-              ) => Promise<void>)(slot, url, prompt, errorMsg || undefined);
-            }
+              if (typeof stage.paintPart === "function") {
+                await (stage.paintPart as unknown as (
+                  slot: string,
+                  imageUrl: string,
+                  prompt: string,
+                  error?: string,
+                ) => Promise<void>)(slot, url, prompt, errorMsg || undefined);
+              }
+            })();
+
+            this.pendingPaints.push(paintWork);
+            // Reply IMMEDIATELY so the kid's program continues — paintWork
+            // resolves in the background and is awaited by `done`.
             return reply();
           }
           case "useAsset": {
