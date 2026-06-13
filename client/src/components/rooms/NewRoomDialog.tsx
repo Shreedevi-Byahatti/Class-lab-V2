@@ -272,14 +272,6 @@ function CreatedView({
       setCopiedId(id);
     } catch {/* ignore */}
   }
-  async function copyAll() {
-    const lines = students.map((s) => `${s.name}: ${origin}/play/${s.token}`).join("\n");
-    try {
-      await navigator.clipboard.writeText(lines);
-      setCopiedId("__all__");
-    } catch {/* ignore */}
-  }
-
   return (
     <div className="space-y-4">
       <div className="space-y-2">
@@ -313,14 +305,7 @@ function CreatedView({
           );
         })}
       </div>
-      <div className="flex items-center justify-between pt-1">
-        <button
-          onClick={copyAll}
-          className="text-[13px] font-bold"
-          style={{ color: "var(--ctp-mauve)" }}
-        >
-          {copiedId === "__all__" ? "✓ All copied" : "Copy all links"}
-        </button>
+      <div className="flex items-center justify-end pt-1">
         <button onClick={onDone} className="btn-primary">
           Done
         </button>

@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
+  apiAddRoomStudents,
   apiArchiveRoom,
   apiGetRoom,
   type RoomDetail,
@@ -115,6 +116,9 @@ export function RoomDetailPage() {
             <div className="text-[14px] font-bold" style={{ color: "var(--ctp-text)" }}>
               No students added
             </div>
+            <div className="max-w-xs mx-auto mt-4 text-left">
+              <AddStudentForm roomId={data.room.id} onAdded={refresh} />
+            </div>
           </div>
         ) : (
           <div className="grid gap-6" style={{ gridTemplateColumns: "minmax(260px, 320px) 1fr" }}>
@@ -137,6 +141,7 @@ export function RoomDetailPage() {
                   />
                 );
               })}
+              <AddStudentForm roomId={data.room.id} onAdded={refresh} />
             </div>
 
             <div className="space-y-3">
@@ -216,11 +221,24 @@ function StudentRow({
   const total = taskOrder.length || 12;
   const minutes = progress ? Math.round(progress.total_elapsed_ms / 60000) : 0;
   const lastSeen = student.last_seen_at ? humanAge(new Date(student.last_seen_at)) : null;
+  const [copied, setCopied] = useState(false);
+  const playUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/play/${student.token}`;
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(playUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {/* ignore */}
+  }
 
   return (
-    <button
+    <div
+      role="button"
+      tabIndex={0}
       onClick={onSelect}
-      className="w-full text-left rounded-lg p-3 transition-colors"
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") onSelect(); }}
+      className="w-full text-left rounded-lg p-3 transition-colors cursor-pointer"
       style={{
         background: selected ? "rgba(203,166,247,0.12)" : "var(--ctp-mantle)",
         border: `1px solid ${selected ? "var(--ctp-mauve)" : "var(--ctp-surface0)"}`,
@@ -230,11 +248,24 @@ function StudentRow({
         <div className="text-[14px] font-extrabold truncate" style={{ color: "var(--ctp-text)" }}>
           {student.name}
         </div>
-        {lastSeen && (
-          <span className="text-[10px]" style={{ color: "var(--ctp-overlay1)" }}>
-            {lastSeen}
-          </span>
-        )}
+        <div className="flex items-center gap-2 shrink-0">
+          {lastSeen && (
+            <span className="text-[10px]" style={{ color: "var(--ctp-overlay1)" }}>
+              {lastSeen}
+            </span>
+          )}
+          <button
+            onClick={(e) => { e.stopPropagation(); void copyLink(); }}
+            title="Copy this student's play link"
+            className="px-2 py-0.5 rounded-full text-[10px] font-bold transition-colors"
+            style={{
+              background: copied ? "var(--ctp-green)" : "var(--ctp-surface0)",
+              color: copied ? "#11111b" : "var(--ctp-mauve)",
+            }}
+          >
+            {copied ? "✓ Copied" : "🔗 Copy link"}
+          </button>
+        </div>
       </div>
       <div className="text-[11px] mb-1.5 truncate" style={{ color: "var(--ctp-subtext0)" }}>
         {labelForTask(taskTitles, taskOrder, progress?.current_task_id ?? null)}
@@ -258,7 +289,97 @@ function StudentRow({
           </span>
         )}
       </div>
-    </button>
+    </div>
+  );
+}
+
+/** Add a student to an existing room — for the common case where a kid
+ *  joins late. Collapsed to a dashed "+ Add student" button; expands to a
+ *  name (+ optional grade) form. On success the parent refetches so the new
+ *  student appears in the roster with their own Copy-link button. */
+function AddStudentForm({ roomId, onAdded }: { roomId: string; onAdded: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [grade, setGrade] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  async function submit() {
+    const n = name.trim();
+    if (!n || busy) return;
+    setBusy(true);
+    setErr(null);
+    try {
+      await apiAddRoomStudents(roomId, [{ name: n, grade: grade.trim() ? Number(grade) : null }]);
+      setName("");
+      setGrade("");
+      setOpen(false);
+      onAdded();
+    } catch (e: any) {
+      setErr(e?.message ?? "Couldn't add student");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!open) {
+    return (
+      <button
+        onClick={() => setOpen(true)}
+        className="w-full mt-1 rounded-lg p-2.5 text-[13px] font-bold transition-colors"
+        style={{ border: "1px dashed var(--ctp-surface1)", color: "var(--ctp-mauve)" }}
+        onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(203,166,247,0.08)"; }}
+        onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
+      >
+        + Add student
+      </button>
+    );
+  }
+
+  const inputStyle = {
+    background: "var(--ctp-base)",
+    border: "1px solid var(--ctp-surface0)",
+    color: "var(--ctp-text)",
+  } as const;
+  return (
+    <div className="rounded-lg p-3 space-y-2 mt-1" style={{ background: "var(--ctp-mantle)", border: "1px solid var(--ctp-mauve)" }}>
+      <input
+        autoFocus
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        onKeyDown={(e) => { if (e.key === "Enter") void submit(); }}
+        placeholder="Student name"
+        className="w-full px-2 py-1.5 rounded text-[13px] outline-none"
+        style={inputStyle}
+      />
+      <input
+        value={grade}
+        onChange={(e) => setGrade(e.target.value.replace(/[^0-9]/g, ""))}
+        onKeyDown={(e) => { if (e.key === "Enter") void submit(); }}
+        placeholder="Grade (optional)"
+        inputMode="numeric"
+        className="w-full px-2 py-1.5 rounded text-[13px] outline-none"
+        style={inputStyle}
+      />
+      {err && <div className="text-[11px]" style={{ color: "var(--ctp-red)" }}>{err}</div>}
+      <div className="flex items-center gap-2 justify-end">
+        <button
+          onClick={() => { setOpen(false); setName(""); setGrade(""); setErr(null); }}
+          className="px-3 py-1.5 text-[12px] font-bold"
+          style={{ color: "var(--ctp-subtext0)" }}
+        >
+          Cancel
+        </button>
+        <button
+          onClick={() => void submit()}
+          disabled={busy || !name.trim()}
+          className="px-3 py-1.5 rounded-full text-[12px] font-bold"
+          style={{ background: "var(--ctp-mauve)", color: "#11111b", opacity: busy || !name.trim() ? 0.5 : 1 }}
+        >
+          {busy ? "Adding…" : "Add"}
+        </button>
+      </div>
+    </div>
   );
 }
 
