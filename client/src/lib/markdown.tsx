@@ -34,6 +34,21 @@ export function Markdown({
             </figure>
           );
         }
+        // Section heading: a single line starting with "## ". Rendered as a
+        // styled <h3> with the snap-pink uppercase chip look used elsewhere
+        // for "Where you'll see it" / "Try this in your head" labels.
+        const headingMatch = p.trim().match(/^##\s+(.+)$/);
+        if (headingMatch) {
+          return (
+            <h3
+              key={i}
+              className="text-[11px] uppercase tracking-[0.18em] font-extrabold mt-5 mb-2 first:mt-0"
+              style={{ color: "var(--snap-pink)" }}
+            >
+              {renderInline(headingMatch[1])}
+            </h3>
+          );
+        }
         // Bulleted block — every line starts with •, *, or - (with optional
         // whitespace). Render as a <ul> so spacing + indent are consistent
         // regardless of where the bullet character was in the source.
