@@ -79,8 +79,11 @@ export function RoomDetailPage() {
   const selected = data.students.find((s) => s.id === selectedId) ?? null;
   const selectedProgress = selected ? progressByStudent.get(selected.id) ?? null : null;
 
+  const studentCountLabel =
+    data.students.length === 1 ? "1 student" : `${data.students.length} students`;
+
   return (
-    <div className="h-full overflow-y-auto" style={{ background: "var(--ctp-base)" }}>
+    <div className="h-full overflow-y-auto" style={{ backgroundColor: "var(--ctp-base)" }}>
       <div className="max-w-6xl mx-auto px-10 py-8">
         <div className="flex items-start justify-between gap-4 mb-6">
           <div>
@@ -88,9 +91,13 @@ export function RoomDetailPage() {
                     style={{ color: "var(--ctp-blue)" }}>
               ← All rooms
             </button>
-            <h1 className="text-3xl font-extrabold hero-text mb-1">{data.room.name}</h1>
-            <div className="text-[13px]" style={{ color: "var(--ctp-subtext0)" }}>
-              🚀 {projectTitle ?? "Loading…"} · {data.students.length} students
+            {/* Plain h1 — matches Portfolio / Library / Concepts. No more
+                hero-text gradient title. */}
+            <h1 className="text-2xl font-bold" style={{ color: "var(--ctp-text)" }}>
+              {data.room.name}
+            </h1>
+            <div className="text-[13px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>
+              {projectTitle ?? "Loading…"} · {studentCountLabel}
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -110,13 +117,16 @@ export function RoomDetailPage() {
         </div>
 
         {data.students.length === 0 ? (
-          <div className="rounded-xl p-8 text-center"
-               style={{ background: "var(--ctp-mantle)", border: "1px dashed var(--ctp-surface0)" }}>
-            <div className="text-3xl mb-2">👋</div>
-            <div className="text-[14px] font-bold" style={{ color: "var(--ctp-text)" }}>
-              No students added
+          <div className="rounded-lg p-10 text-center"
+               style={{ backgroundColor: "var(--ctp-mantle)", border: "1px dashed var(--ctp-surface0)" }}>
+            <div className="text-5xl mb-3">👋</div>
+            <div className="text-[15px] font-semibold mb-1" style={{ color: "var(--ctp-text)" }}>
+              No students yet
             </div>
-            <div className="max-w-xs mx-auto mt-4 text-left">
+            <div className="text-[13px] mb-4" style={{ color: "var(--ctp-subtext0)" }}>
+              Add your first student to mint a play link.
+            </div>
+            <div className="max-w-xs mx-auto text-left">
               <AddStudentForm roomId={data.room.id} onAdded={refresh} />
             </div>
           </div>
@@ -125,7 +135,7 @@ export function RoomDetailPage() {
             <div className="space-y-2">
               <div className="text-[10px] font-bold uppercase tracking-wider"
                    style={{ color: "var(--ctp-subtext0)" }}>
-                Roster
+                Students
               </div>
               {data.students.map((s) => {
                 const p = progressByStudent.get(s.id);
@@ -151,9 +161,14 @@ export function RoomDetailPage() {
                   Live workspace
                 </div>
                 {selected && (
-                  <div className="text-[12px]" style={{ color: "var(--ctp-overlay1)" }}>
-                    Auto-refreshing… <button onClick={refresh}
-                      className="underline" style={{ color: "var(--ctp-mauve)" }}>refresh now</button>
+                  <div className="text-[11px]" style={{ color: "var(--ctp-overlay0)" }}>
+                    Auto-refreshing · <button onClick={refresh}
+                      className="font-semibold transition-colors"
+                      style={{ color: "var(--ctp-mauve)" }}
+                      onMouseEnter={(e) => { e.currentTarget.style.textDecoration = "underline"; }}
+                      onMouseLeave={(e) => { e.currentTarget.style.textDecoration = "none"; }}>
+                      refresh now
+                    </button>
                   </div>
                 )}
               </div>
@@ -161,8 +176,8 @@ export function RoomDetailPage() {
               {selected ? (
                 <>
                   <div className="rounded-lg p-3 mb-2"
-                       style={{ background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}>
-                    <div className="text-[14px] font-extrabold" style={{ color: "var(--ctp-text)" }}>
+                       style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}>
+                    <div className="text-[15px] font-semibold" style={{ color: "var(--ctp-text)" }}>
                       {selected.name}
                       {selected.grade && (
                         <span className="ml-2 text-[11px] font-normal" style={{ color: "var(--ctp-subtext0)" }}>
@@ -171,7 +186,7 @@ export function RoomDetailPage() {
                       )}
                     </div>
                     {selectedProgress && (
-                      <div className="text-[12px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>
+                      <div className="text-[11px] mt-1" style={{ color: "var(--ctp-overlay0)" }}>
                         {labelForTask(taskTitles, taskOrder, selectedProgress.current_task_id)}
                         {" · "}
                         {selectedProgress.completed_task_ids.length}/{taskOrder.length || 12} done
@@ -232,6 +247,17 @@ function StudentRow({
     } catch {/* ignore */}
   }
 
+  // Status: matches the rooms-list pattern — tiny colored dot + 10px
+  // uppercase label. Three meaningful states for a student row:
+  //   green  → in progress (≥ 1 step done)
+  //   yellow → opened the link but hasn't completed a step
+  //   muted  → never seen yet
+  const status = completed > 0
+    ? { color: "var(--ctp-green)",   label: "In progress" }
+    : lastSeen
+      ? { color: "var(--ctp-yellow)", label: "Opened" }
+      : { color: "var(--ctp-overlay0)", label: "Not started" };
+
   return (
     <div
       role="button"
@@ -240,44 +266,59 @@ function StudentRow({
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") onSelect(); }}
       className="w-full text-left rounded-lg p-3 transition-colors cursor-pointer"
       style={{
-        background: selected ? "rgba(203,166,247,0.12)" : "var(--ctp-mantle)",
-        border: `1px solid ${selected ? "var(--ctp-mauve)" : "var(--ctp-surface0)"}`,
+        // Selected uses a slightly lighter surface (same as hover), not a
+        // colored border — same calm pattern as Portfolio's row hover.
+        backgroundColor: selected ? "var(--ctp-surface0)" : "var(--ctp-mantle)",
+        border: "1px solid var(--ctp-surface0)",
       }}
+      onMouseEnter={(e) => { if (!selected) e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; }}
+      onMouseLeave={(e) => { if (!selected) e.currentTarget.style.backgroundColor = "var(--ctp-mantle)"; }}
     >
+      {/* Status pill (dot + 10px uppercase label) — Portfolio pattern. */}
+      <div className="flex items-center gap-1.5 mb-0.5">
+        <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: status.color }} />
+        <span
+          className="text-[10px] uppercase tracking-wider font-bold"
+          style={{ color: status.color }}
+        >
+          {status.label}
+        </span>
+        {lastSeen && (
+          <span className="text-[10px] ml-auto" style={{ color: "var(--ctp-overlay1)" }}>
+            {lastSeen}
+          </span>
+        )}
+      </div>
+
+      {/* Name + quiet copy-link */}
       <div className="flex items-center justify-between gap-2 mb-1">
-        <div className="text-[14px] font-extrabold truncate" style={{ color: "var(--ctp-text)" }}>
+        <div className="text-[15px] font-semibold truncate" style={{ color: "var(--ctp-text)" }}>
           {student.name}
         </div>
-        <div className="flex items-center gap-2 shrink-0">
-          {lastSeen && (
-            <span className="text-[10px]" style={{ color: "var(--ctp-overlay1)" }}>
-              {lastSeen}
-            </span>
-          )}
-          <button
-            onClick={(e) => { e.stopPropagation(); void copyLink(); }}
-            title="Copy this student's play link"
-            className="px-2 py-0.5 rounded-full text-[10px] font-bold transition-colors"
-            style={{
-              background: copied ? "var(--ctp-green)" : "var(--ctp-surface0)",
-              color: copied ? "#11111b" : "var(--ctp-mauve)",
-            }}
-          >
-            {copied ? "✓ Copied" : "🔗 Copy link"}
-          </button>
-        </div>
+        <button
+          onClick={(e) => { e.stopPropagation(); void copyLink(); }}
+          title="Copy this student's play link"
+          className="text-[11px] font-semibold transition-colors shrink-0"
+          style={{ color: copied ? "var(--ctp-green)" : "var(--ctp-mauve)" }}
+          onMouseEnter={(e) => { if (!copied) e.currentTarget.style.textDecoration = "underline"; }}
+          onMouseLeave={(e) => { e.currentTarget.style.textDecoration = "none"; }}
+        >
+          {copied ? "✓ Copied" : "Copy link"}
+        </button>
       </div>
-      <div className="text-[11px] mb-1.5 truncate" style={{ color: "var(--ctp-subtext0)" }}>
+
+      {/* Step label */}
+      <div className="text-[11px] mb-1.5 truncate" style={{ color: "var(--ctp-overlay0)" }}>
         {labelForTask(taskTitles, taskOrder, progress?.current_task_id ?? null)}
       </div>
+
+      {/* Progress bar — calm mauve fill instead of the loud pink/yellow
+          gradient. Same height + structure as before. */}
       <div className="flex items-center gap-2">
-        <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: "var(--ctp-surface0)" }}>
+        <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: "var(--ctp-surface1)" }}>
           <div
             className="h-full rounded-full"
-            style={{
-              width: `${(completed / total) * 100}%`,
-              background: "linear-gradient(90deg, var(--snap-pink), var(--snap-yellow))",
-            }}
+            style={{ width: `${(completed / total) * 100}%`, backgroundColor: "var(--ctp-mauve)" }}
           />
         </div>
         <span className="text-[10px] font-bold tabular-nums" style={{ color: "var(--ctp-subtext1)" }}>
@@ -326,10 +367,16 @@ function AddStudentForm({ roomId, onAdded }: { roomId: string; onAdded: () => vo
     return (
       <button
         onClick={() => setOpen(true)}
-        className="w-full mt-1 rounded-lg p-2.5 text-[13px] font-bold transition-colors"
-        style={{ border: "1px dashed var(--ctp-surface1)", color: "var(--ctp-mauve)" }}
-        onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(203,166,247,0.08)"; }}
-        onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
+        className="w-full mt-1 rounded-lg p-2.5 text-[13px] font-semibold transition-colors"
+        style={{ border: "1px dashed var(--ctp-surface0)", color: "var(--ctp-subtext0)" }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.backgroundColor = "var(--ctp-mantle)";
+          e.currentTarget.style.color = "var(--ctp-text)";
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.backgroundColor = "transparent";
+          e.currentTarget.style.color = "var(--ctp-subtext0)";
+        }}
       >
         + Add student
       </button>
@@ -337,12 +384,13 @@ function AddStudentForm({ roomId, onAdded }: { roomId: string; onAdded: () => vo
   }
 
   const inputStyle = {
-    background: "var(--ctp-base)",
+    backgroundColor: "var(--ctp-base)",
     border: "1px solid var(--ctp-surface0)",
     color: "var(--ctp-text)",
   } as const;
   return (
-    <div className="rounded-lg p-3 space-y-2 mt-1" style={{ background: "var(--ctp-mantle)", border: "1px solid var(--ctp-mauve)" }}>
+    <div className="rounded-lg p-3 space-y-2 mt-1"
+         style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}>
       <input
         autoFocus
         value={name}
@@ -365,7 +413,7 @@ function AddStudentForm({ roomId, onAdded }: { roomId: string; onAdded: () => vo
       <div className="flex items-center gap-2 justify-end">
         <button
           onClick={() => { setOpen(false); setName(""); setGrade(""); setErr(null); }}
-          className="px-3 py-1.5 text-[12px] font-bold"
+          className="px-3 py-1.5 text-[12px] font-semibold"
           style={{ color: "var(--ctp-subtext0)" }}
         >
           Cancel
@@ -374,7 +422,7 @@ function AddStudentForm({ roomId, onAdded }: { roomId: string; onAdded: () => vo
           onClick={() => void submit()}
           disabled={busy || !name.trim()}
           className="px-3 py-1.5 rounded-full text-[12px] font-bold"
-          style={{ background: "var(--ctp-mauve)", color: "#11111b", opacity: busy || !name.trim() ? 0.5 : 1 }}
+          style={{ backgroundColor: "var(--ctp-mauve)", color: "var(--ctp-crust)", opacity: busy || !name.trim() ? 0.5 : 1 }}
         >
           {busy ? "Adding…" : "Add"}
         </button>
