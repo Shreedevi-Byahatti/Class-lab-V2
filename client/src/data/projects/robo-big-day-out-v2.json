@@ -524,6 +524,7 @@
           }
         ],
         "collectibles": [],
+        "crashOnWall": true,
         "theme": "night",
         "targetEmoji": "🏕️",
         "wallEmoji": "🪨"

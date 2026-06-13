@@ -49,6 +49,14 @@ export type MazeConfig = {
   targetEmoji?: string;
   /** Wall sprite emoji. Defaults to 🧱. */
   wallEmoji?: string;
+  /** When true, running INTO a wall (or off the grid) crashes the run —
+   *  Robo flashes red, the program halts, and getResult() returns "lose"
+   *  ("try again"). Default (false) is the gentle behaviour: a bonk just
+   *  skips that one move and the program keeps going. Turn this on for
+   *  levels where avoiding the wall IS the puzzle — e.g. the "look before
+   *  you leap" / if-path-clear level, where a free crash defeats the
+   *  lesson. */
+  crashOnWall?: boolean;
   /** Visual setting for the board. Each value re-skins the frame, wrapper,
    *  cells and ambient decorations to match a story beat — same grid
    *  mechanic, different place, so a level reads as "Sparky's cave" or
@@ -359,6 +367,15 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
 
         if (!isInBounds(nx, ny) || isWall(nx, ny)) {
           setFlash("bonk");
+          // On crashOnWall levels, a wall hit ends the run: mark crashed so
+          // the rest of the program is ignored (no bonk-then-finish) and
+          // getResult() returns "lose" → the kid is asked to try again.
+          if (config.crashOnWall) {
+            crashedRef.current = true;
+            setCrashed(true);
+            await sleep(STEP_MS);
+            return;
+          }
           await sleep(STEP_MS);
           setFlash("none");
           return;
