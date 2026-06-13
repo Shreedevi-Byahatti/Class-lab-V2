@@ -8,7 +8,7 @@ import {
   categoryProgress,
   completedTaskIdSet,
   ConceptCategory,
-  conceptState,
+  conceptProgress,
   sortForDisplay,
 } from "@/lib/concepts";
 import { ConceptCard } from "@/components/concepts/ConceptCard";
@@ -61,22 +61,19 @@ export function ConceptsPage() {
           <p className="text-[13px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>
             Every idea your projects teach — readable any time. Locked tiles are coming soon in future projects.
           </p>
-          {/* Simple two-stat header: how many available in the system, and
-              how many still carry the NEW badge (i.e. the kid hasn't yet
-              completed a teaching task). Mastery tiers are gone — concepts
-              are reference material, not a grading ladder. */}
+          {/* Mastery dashboard: a kid's at-a-glance scorecard across the
+              whole concept catalog. NEW (pink) = haven't started yet,
+              In progress (yellow) = working on, Mastered (gold) = ≥ 80%
+              of teaching tasks done, Coming soon (muted) = no project
+              teaches it yet. */}
           <div className="text-[12px] mt-2 flex flex-wrap items-center gap-x-3 gap-y-1" style={{ color: "var(--ctp-subtext1)" }}>
-            <Stat label="available" value={progress.overall.unlocked} tone="var(--ctp-mauve)" hint="taught by a project you can open" />
+            <Stat label="mastered"    value={progress.overall.mastered}   tone="var(--snap-yellow)" hint="≥ 80% of teaching tasks done" />
             <Sep />
-            <Stat label="coming soon" value={progress.overall.total - progress.overall.unlocked} tone="var(--ctp-overlay1)" hint="in the catalog; will arrive with future projects" />
-            {progress.overall.newCount > 0 && (
-              <>
-                <Sep />
-                <span style={{ color: "var(--snap-pink)", fontWeight: 700 }}>
-                  {progress.overall.newCount} new
-                </span>
-              </>
-            )}
+            <Stat label="in progress" value={progress.overall.inProgress} tone="var(--ctp-yellow)"  hint="started but under 80%" />
+            <Sep />
+            <Stat label="new"         value={progress.overall.newCount}   tone="var(--snap-pink)"   hint="taught by a project but not yet started" />
+            <Sep />
+            <Stat label="coming soon" value={progress.overall.locked}     tone="var(--ctp-overlay1)" hint="no project yet teaches this" />
           </div>
         </div>
 
@@ -88,19 +85,20 @@ export function ConceptsPage() {
           <Tab
             label="All"
             active={filter === "all"}
-            counts={`${progress.overall.unlocked}/${progress.overall.total}`}
+            counts={`${progress.overall.mastered}/${progress.overall.total - progress.overall.locked}`}
             tint="var(--ctp-mauve)"
             onClick={() => setFilter("all")}
           />
           {CATEGORY_ORDER.map((cat) => {
             const m = categoryMeta(cat);
             const p = progress.byCat[cat];
+            const available = p.total - p.locked;
             return (
               <Tab
                 key={cat}
                 label={`${m.icon} ${m.label}`}
                 active={filter === cat}
-                counts={`${p.unlocked}/${p.total}`}
+                counts={`${p.mastered}/${available}`}
                 tint={m.tint}
                 badge={p.newCount > 0 ? p.newCount : undefined}
                 onClick={() => setFilter(cat)}
@@ -115,7 +113,7 @@ export function ConceptsPage() {
             <ConceptCard
               key={c.id}
               concept={c}
-              state={conceptState(completedTaskIds, c.id)}
+              progress={conceptProgress(completedTaskIds, c.id)}
               meta={categoryMeta(c.category)}
               onOpen={() => openConceptDrawer(c.id)}
             />
@@ -126,7 +124,7 @@ export function ConceptsPage() {
       {openConcept && (
         <ConceptDetail
           concept={openConcept}
-          state={conceptState(completedTaskIds, openConcept.id)}
+          progress={conceptProgress(completedTaskIds, openConcept.id)}
           meta={categoryMeta(openConcept.category)}
           onClose={() => setOpenId(null)}
         />

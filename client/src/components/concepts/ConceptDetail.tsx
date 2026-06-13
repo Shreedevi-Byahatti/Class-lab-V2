@@ -1,30 +1,30 @@
-import type { Concept, CategoryMeta, ConceptState } from "@/lib/concepts";
+import type { Concept, CategoryMeta, ConceptProgress } from "@/lib/concepts";
 
 /**
- * Side drawer with the full body of a concept. With the simpler model
- * (locked / new / unlocked, no mastery tiers), the body is shown for
- * every state except "locked" (a future-project preview) — so the kid can
- * read ahead of any task that teaches the concept.
+ * Side drawer with the full body of a concept. Shows a quiet mastery
+ * banner at the top reflecting where the kid stands across all projects
+ * that teach this concept.
  *
  * `alwaysOpen` lets the in-workspace medallions / theory popup suppress the
- * "Coming soon" lock screen even for concepts technically still NEW, so the
- * student can read within the active lesson without friction.
+ * "Coming soon" lock screen even for concepts that aren't taught by any
+ * shipped project yet — so the student can read freely within an active
+ * lesson without bumping into a global lock.
  */
 export function ConceptDetail({
   concept,
-  state,
+  progress,
   meta,
   onClose,
   alwaysOpen = false,
 }: {
   concept: Concept;
-  state: ConceptState;
+  progress: ConceptProgress;
   meta: CategoryMeta;
   onClose: () => void;
   alwaysOpen?: boolean;
 }) {
-  const isLocked = !alwaysOpen && state === "locked";
-  const isNew = state === "new";
+  const { status, completed, total } = progress;
+  const isLocked = !alwaysOpen && status === "locked";
 
   return (
     <div
@@ -43,7 +43,6 @@ export function ConceptDetail({
         role="dialog"
         aria-modal="true"
       >
-        {/* Gradient stripe */}
         <div className="h-1.5" style={{ background: `linear-gradient(90deg, ${meta.tint}, var(--snap-pink))` }} />
 
         {/* Header */}
@@ -101,21 +100,7 @@ export function ConceptDetail({
             <LockedBody concept={concept} meta={meta} />
           ) : (
             <>
-              {isNew && (
-                <div
-                  className="rounded-lg px-3 py-2 mb-4 inline-flex items-center gap-2 text-[11px] font-semibold"
-                  style={{
-                    background: "rgba(255,45,135,0.12)",
-                    color: "var(--snap-pink)",
-                    border: "1px solid rgba(255,45,135,0.35)",
-                  }}
-                >
-                  <span>✨ New</span>
-                  <span style={{ color: "var(--ctp-subtext0)", fontWeight: 500 }}>
-                    · finish a task that teaches this to dim the badge
-                  </span>
-                </div>
-              )}
+              <ProgressBanner status={status} completed={completed} total={total} />
               <p
                 className="text-[14px] leading-relaxed whitespace-pre-line mb-6"
                 style={{ color: "var(--ctp-text)" }}
@@ -126,6 +111,43 @@ export function ConceptDetail({
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+function ProgressBanner({
+  status,
+  completed,
+  total,
+}: {
+  status: "new" | "in-progress" | "mastered" | "locked";
+  completed: number;
+  total: number;
+}) {
+  if (status === "locked") return null;
+  const meta =
+    status === "mastered"
+      ? { label: "Mastered", icon: "★", bg: "rgba(249,226,175,0.15)", color: "var(--snap-yellow)", border: "rgba(249,226,175,0.4)" }
+      : status === "in-progress"
+        ? { label: "In progress", icon: "●", bg: "rgba(249,226,175,0.10)", color: "var(--ctp-yellow)", border: "rgba(249,226,175,0.3)" }
+        : { label: "New", icon: "✨", bg: "rgba(255,45,135,0.12)", color: "var(--snap-pink)", border: "rgba(255,45,135,0.35)" };
+  const showCount = status !== "new" && total > 0;
+  return (
+    <div
+      className="rounded-lg px-3 py-2 mb-4 inline-flex items-center gap-2 text-[11px] font-semibold"
+      style={{ background: meta.bg, color: meta.color, border: `1px solid ${meta.border}` }}
+    >
+      <span>{meta.icon} {meta.label}</span>
+      {showCount && (
+        <span style={{ color: "var(--ctp-subtext0)", fontWeight: 500 }}>
+          · {completed} of {total} {total === 1 ? "task" : "tasks"} done
+        </span>
+      )}
+      {status === "new" && total > 0 && (
+        <span style={{ color: "var(--ctp-subtext0)", fontWeight: 500 }}>
+          · {total} {total === 1 ? "task" : "tasks"} teach this
+        </span>
+      )}
     </div>
   );
 }

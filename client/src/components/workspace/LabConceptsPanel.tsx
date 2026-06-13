@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useStore } from "@/store";
 import type { LessonTaskTheory, LessonTaskQuiz } from "./LessonSidebar";
-import { categoryMeta, completedTaskIdSet, conceptState, getConcept } from "@/lib/concepts";
+import { categoryMeta, completedTaskIdSet, conceptProgress, getConcept } from "@/lib/concepts";
 import { ConceptDetail } from "@/components/concepts/ConceptDetail";
 import {
   ConceptGraphic,
@@ -355,7 +355,7 @@ function TheoryBody({
           return (
             <ConceptDetail
               concept={c}
-              state={conceptState(completedTaskIds, c.id)}
+              progress={conceptProgress(completedTaskIds, c.id)}
               meta={categoryMeta(c.category)}
               onClose={() => setOpenConceptId(null)}
               // Inside the active project workspace — read-ahead is fine,
@@ -462,7 +462,7 @@ function TheoryBody({
         return (
           <ConceptDetail
             concept={c}
-            state={conceptState(completedTaskIds, c.id)}
+            progress={conceptProgress(completedTaskIds, c.id)}
             meta={categoryMeta(c.category)}
             onClose={() => setOpenConceptId(null)}
           />
