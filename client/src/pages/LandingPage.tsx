@@ -338,21 +338,6 @@ function ProjectCard({ project, status }: { project: ProjectListEntry; status: "
             <span>Refresh</span>
           </button>
         )}
-        <button
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            const path = `/projects/${project.id}/brief`;
-            if (getRoomContext()) leaveRoom(path);
-            else navigate(path);
-          }}
-          className={`${isStudentSession() || (status !== "in-progress" && status !== "done") ? "ml-auto" : ""} px-2 py-0.5 rounded font-medium transition-colors`}
-          style={{ color: "var(--ctp-mauve)" }}
-          onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "rgba(203,166,247,0.12)"; }}
-          onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent"; }}
-        >
-          View brief →
-        </button>
       </div>
     </Link>
   );
