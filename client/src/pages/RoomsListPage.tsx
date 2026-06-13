@@ -114,6 +114,9 @@ function RoomCard({ room }: { room: RoomRow }) {
   const [hover, setHover] = useState(false);
   const title = useProjectTitle(room.projectId);
   const enter = () => enterRoom(room.id, `/projects/${room.projectId}`);
+  // Brighten on hover so the card feels alive (and the surrounding page
+  // doesn't read as a flat dark wash) — the chosen accent is the same
+  // pink/yellow gradient that drives the Enter-room arrow.
   return (
     <div
       role="button"
@@ -123,29 +126,59 @@ function RoomCard({ room }: { room: RoomRow }) {
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       title="Enter this room"
-      className="rounded-xl p-4 transition-colors cursor-pointer"
+      className="rounded-2xl p-4 transition-all cursor-pointer"
       style={{
-        background: "var(--ctp-mantle)",
-        border: `1px solid ${hover ? "var(--snap-yellow)" : "var(--ctp-surface0)"}`,
+        background: hover ? "var(--ctp-surface0)" : "var(--ctp-mantle)",
+        border: `1px solid ${hover ? "var(--snap-pink)" : "var(--ctp-surface1)"}`,
+        boxShadow: hover
+          ? "0 12px 28px rgba(255,45,135,0.18), 0 4px 12px rgba(0,0,0,0.18)"
+          : "0 4px 12px rgba(0,0,0,0.10)",
+        transform: hover ? "translateY(-1px)" : "none",
       }}
     >
-      <div className="flex items-start justify-between gap-3 mb-1.5">
-        <div className="text-[15px] font-extrabold leading-snug truncate" style={{ color: "var(--ctp-text)" }}>
+      {/* Header: room name + "View progress" pill (was a "1 KID" tag) — the
+          pill is the secondary entry point to the management view (copy
+          links, add students, watch live workspaces). Stopping propagation
+          so clicking the pill doesn't ALSO enter the room. */}
+      <div className="flex items-start justify-between gap-3 mb-2.5">
+        <div className="text-[16px] font-extrabold leading-snug truncate" style={{ color: "var(--ctp-text)" }}>
           {room.name}
         </div>
+        <Link
+          to={`/rooms/${room.id}`}
+          onClick={(e) => e.stopPropagation()}
+          className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shrink-0 inline-flex items-center gap-1 transition-colors"
+          style={{ background: "rgba(255,45,135,0.16)", color: "var(--snap-pink)" }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(255,45,135,0.28)"; }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(255,45,135,0.16)"; }}
+          title="See live progress, copy play links, add students"
+        >
+          👥 View progress
+        </Link>
+      </div>
+
+      {/* Project + created chips (was two dim text rows). */}
+      <div className="flex items-center gap-1.5 flex-wrap mb-2.5">
         <span
-          className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded shrink-0"
-          style={{ background: "rgba(203,166,247,0.18)", color: "var(--ctp-mauve)" }}
+          className="text-[11px] font-semibold px-2 py-0.5 rounded-full inline-flex items-center gap-1"
+          style={{ background: "rgba(137,180,250,0.16)", color: "var(--ctp-blue)" }}
+        >
+          🚀 {title ?? prettyProject(room.projectId)}
+        </span>
+        <span
+          className="text-[11px] font-semibold px-2 py-0.5 rounded-full inline-flex items-center gap-1"
+          style={{ background: "rgba(249,226,175,0.16)", color: "var(--ctp-yellow)" }}
+        >
+          🕐 {fmtRoomCreated(room.createdAt)}
+        </span>
+        <span
+          className="text-[11px] font-semibold px-2 py-0.5 rounded-full"
+          style={{ background: "rgba(203,166,247,0.16)", color: "var(--ctp-mauve)" }}
         >
           {room.students.length} {room.students.length === 1 ? "kid" : "kids"}
         </span>
       </div>
-      <div className="text-[11px]" style={{ color: "var(--ctp-overlay1)" }}>
-        🚀 {title ?? prettyProject(room.projectId)}
-      </div>
-      <div className="text-[10px] mt-0.5 mb-2.5" style={{ color: "var(--ctp-overlay0)" }}>
-        🕐 Created {fmtRoomCreated(room.createdAt)}
-      </div>
+
       {room.students.length > 0 && (
         <div className="flex items-center gap-1.5 flex-wrap">
           {room.students.slice(0, 4).map((s) => (
@@ -166,26 +199,18 @@ function RoomCard({ room }: { room: RoomRow }) {
           )}
         </div>
       )}
-      {/* Bottom bar: secondary "Roster" link for monitoring/managing (copy
-          links, add students) vs the primary "Enter room" action (the whole
-          card) that drops the teacher straight into teaching. */}
+
+      {/* Footer: just Enter room → on the right. The whole card is the
+          click target; this is the visual cue for it. */}
       <div
-        className="flex items-center justify-between gap-2 mt-3 pt-2.5"
+        className="flex items-center justify-end mt-3 pt-2.5"
         style={{ borderTop: "1px solid var(--ctp-surface0)" }}
       >
-        <Link
-          to={`/rooms/${room.id}`}
-          onClick={(e) => e.stopPropagation()}
-          className="text-[11px] font-bold transition-colors"
-          style={{ color: "var(--ctp-subtext0)" }}
-        >
-          👥 Roster &amp; links
-        </Link>
         <span
-          className="text-[12px] font-extrabold flex items-center gap-1 transition-all duration-150"
+          className="text-[13px] font-extrabold flex items-center gap-1 transition-all duration-150"
           style={{
-            color: hover ? "var(--snap-yellow)" : "var(--ctp-overlay0)",
-            transform: hover ? "translateX(2px)" : "none",
+            color: hover ? "var(--snap-yellow)" : "var(--ctp-subtext0)",
+            transform: hover ? "translateX(3px)" : "none",
           }}
           aria-hidden
         >
