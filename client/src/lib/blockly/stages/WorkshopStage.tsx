@@ -332,17 +332,15 @@ export const WorkshopStage = forwardRef<
          *  silhouette is hidden so the painted rocket has the spotlight. */}
         {!fills.rocket && <RocketSilhouette accent={scene.accent} />}
 
-        {/* Slots. While painting, the kid sees the nose / body / fins guide
-         *  rings (required). Once the ONE combined rocket image lands in the
-         *  "rocket" composite slot, it takes over the whole viewport and the
-         *  per-part rings are hidden so they don't peek out behind it. */}
+        {/* Per-part guide rings (nose / body / fins). They show while the kid
+         *  is describing parts + while the one combined image generates. Once
+         *  the composite rocket lands it renders separately (full-box white
+         *  card, below), so we hide the rings then. The "rocket" slot itself
+         *  never renders in this loop. */}
         {(Object.keys(SLOT_LAYOUT) as WorkshopSlotId[])
           .filter((slotId) => {
-            // Composite present → render ONLY the big rocket image.
-            if (fills.rocket) return slotId === "rocket";
-            // No composite yet → the "rocket" slot stays hidden; show the
-            // per-part guide rings instead.
-            if (slotId === "rocket") return false;
+            if (slotId === "rocket") return false; // composite renders separately
+            if (fills.rocket) return false;        // composite present → hide rings
             if (required.length === 0) return true;
             const fill = fills[slotId];
             return required.includes(slotId) || !!(fill?.emoji || fill?.imageUrl || fill?.error);
@@ -469,6 +467,50 @@ export const WorkshopStage = forwardRef<
             );
           })}
 
+        {/* Combined rocket — the kid's three part descriptions stitched into
+         *  ONE AI image. The PNG is transparent, so we mount it on a white
+         *  card that fills the box (an art-print on an easel), instead of a
+         *  small cut-off sticker floating over the dark workshop. */}
+        {fills.rocket && (
+          <div className="absolute inset-0 z-10 flex items-center justify-center p-[5%] animate-fab-pop">
+            {fills.rocket.imageUrl ? (
+              <div
+                className="w-full h-full rounded-2xl overflow-hidden flex items-center justify-center"
+                style={{
+                  background: "#ffffff",
+                  boxShadow: "0 14px 32px rgba(0,0,0,0.45), inset 0 0 0 3px rgba(255,255,255,0.9)",
+                }}
+              >
+                <img
+                  src={fills.rocket.imageUrl}
+                  alt="Your painted rocket"
+                  className="w-full h-full object-contain"
+                  draggable={false}
+                  onError={() => {
+                    setFills((prev) => {
+                      const cur = prev.rocket;
+                      if (!cur?.imageUrl) return prev;
+                      return { ...prev, rocket: { error: "couldn't load the painted rocket", prompt: cur.prompt } };
+                    });
+                    setErrorBanner(
+                      "The painted rocket couldn't load — make sure the 'class-lab' storage bucket exists and is set to Public.",
+                    );
+                  }}
+                />
+              </div>
+            ) : fills.rocket.error ? (
+              <div
+                className="w-full h-full rounded-2xl flex flex-col items-center justify-center gap-2 text-center px-6"
+                style={{ border: "3px solid #f87171", background: "rgba(239,68,68,0.18)", color: "#fecaca" }}
+                title={`AI couldn't paint "${fills.rocket.prompt ?? "your rocket"}"`}
+              >
+                <span className="text-[40px]" aria-hidden>⚠️</span>
+                <span className="text-[13px] font-extrabold">AI couldn't paint that — press Play to try again</span>
+              </div>
+            ) : null}
+          </div>
+        )}
+
         {/* Reveal overlay — fires once when the last required slot fills.
             Dim the surrounding workshop chrome, sparkle the rocket, and
             flash a 'YOUR ROCKET!' banner so the moment LANDS. The wins
@@ -528,15 +570,14 @@ export const WorkshopStage = forwardRef<
             actual server error (the kid sees the per-slot ⚠️). Dismiss via
             the × on the right. Anchored to the top so it doesn't fight the
             goal hint at the bottom. */}
-        {/* Central "Painting your rocket…" banner — appears while the single
-         *  combined AI image generates. It's ONE image (the kid's three part
-         *  descriptions stitched together), so the progress is indeterminate:
-         *  a sweeping bar rather than an "X of N" count. */}
+        {/* "Painting your rocket…" — shows while the single combined AI image
+         *  generates. Kept deliberately simple: one line, a gently waving
+         *  brush, and three bouncing dots. (It's ONE image, so no count.) */}
         {Object.keys(loading).length > 0 && !fills.rocket && (
           <div
-            className="absolute z-40 left-1/2 -translate-x-1/2 top-3 px-4 py-2 rounded-full flex items-center gap-2.5"
+            className="absolute z-40 left-1/2 -translate-x-1/2 top-3 px-4 py-2 rounded-full flex items-center gap-2 whitespace-nowrap"
             style={{
-              background: "rgba(8,8,18,0.78)",
+              background: "rgba(8,8,18,0.82)",
               border: `1px solid ${scene.accent}`,
               backdropFilter: "blur(8px)",
               boxShadow: `0 10px 26px ${scene.accent}55`,
@@ -545,24 +586,22 @@ export const WorkshopStage = forwardRef<
             }}
             aria-live="polite"
           >
-            <span className="text-[16px]" aria-hidden style={{ animation: "ws-brush 1.6s ease-in-out infinite" }}>🎨</span>
-            <div className="flex flex-col">
-              <span className="text-[12px] font-extrabold leading-tight">Painting your rocket…</span>
-              <span className="text-[10px] font-bold" style={{ color: "rgba(255,255,255,0.75)" }}>
-                nose, body &amp; fins into one rocket
-              </span>
-            </div>
-            {/* Indeterminate sweeping track */}
-            <div
-              className="w-16 h-1.5 rounded-full overflow-hidden ml-1 relative"
-              style={{ background: "rgba(255,255,255,0.18)" }}
-              aria-hidden
-            >
-              <div
-                className="absolute top-0 bottom-0 w-1/2 rounded-full"
-                style={{ background: scene.accent, animation: "ws-indeterminate 1.2s ease-in-out infinite" }}
-              />
-            </div>
+            <span className="text-[15px]" aria-hidden style={{ animation: "ws-brush 1.6s ease-in-out infinite" }}>🎨</span>
+            <span className="text-[12px] font-extrabold">Painting your rocket</span>
+            <span className="flex items-center gap-[3px] ml-0.5" aria-hidden>
+              {[0, 1, 2].map((i) => (
+                <span
+                  key={i}
+                  className="rounded-full"
+                  style={{
+                    width: 4,
+                    height: 4,
+                    background: scene.accent,
+                    animation: `ws-dot 1s ease-in-out ${i * 0.15}s infinite`,
+                  }}
+                />
+              ))}
+            </span>
           </div>
         )}
         {errorBanner && (
@@ -646,9 +685,9 @@ export const WorkshopStage = forwardRef<
             0%   { opacity: 0; transform: translate(-50%, 18px) scale(0.85); }
             100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
           }
-          @keyframes ws-indeterminate {
-            0%   { left: -50%; }
-            100% { left: 100%; }
+          @keyframes ws-dot {
+            0%, 100% { opacity: 0.3; transform: translateY(0); }
+            50%      { opacity: 1;   transform: translateY(-3px); }
           }
         `}</style>
       </div>
