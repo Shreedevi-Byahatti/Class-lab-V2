@@ -307,7 +307,7 @@ function CreatedView({
       </div>
       <div className="flex items-center justify-end pt-1">
         <button onClick={onDone} className="btn-primary">
-          Done
+          Enter room →
         </button>
       </div>
     </div>

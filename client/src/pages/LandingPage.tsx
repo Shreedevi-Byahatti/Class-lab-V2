@@ -396,6 +396,7 @@ function projectClickClearsRoom(e: React.MouseEvent, path: string) {
 function MyRoomsSection() {
   const [rooms, setRooms] = useState<RoomRow[] | null>(null);
   const [creating, setCreating] = useState(false);
+  const navigate = useNavigate();
 
   // Don't even bother calling /api/rooms in student sessions.
   const isStudent = isStudentSession();
@@ -468,25 +469,36 @@ function MyRoomsSection() {
       {creating && (
         <NewRoomDialog
           onClose={() => setCreating(false)}
-          onCreated={() => { setCreating(false); void refresh(); }}
+          onCreated={(roomId) => { setCreating(false); navigate(`/rooms/${roomId}`); }}
         />
       )}
     </section>
   );
 }
 
+function fmtRoomCreated(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return (
+    d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) +
+    " · " +
+    d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })
+  );
+}
+
 function RoomCard({ room }: { room: RoomRow }) {
+  const [hover, setHover] = useState(false);
   return (
     <Link
       to={`/rooms/${room.id}`}
-      className="block rounded-xl p-4 transition-colors"
+      className="block rounded-xl p-4 pb-9 transition-colors relative"
       style={{
         background: "rgba(17,17,27,0.65)",
-        border: "1px solid var(--ctp-surface0)",
+        border: `1px solid ${hover ? "var(--ctp-mauve)" : "var(--ctp-surface0)"}`,
         backdropFilter: "blur(8px)",
       }}
-      onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--ctp-mauve)"; }}
-      onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--ctp-surface0)"; }}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
     >
       <div className="flex items-start justify-between gap-3 mb-1.5">
         <div className="text-[15px] font-extrabold leading-snug truncate" style={{ color: "var(--ctp-text)" }}>
@@ -499,11 +511,14 @@ function RoomCard({ room }: { room: RoomRow }) {
           {room.students.length} {room.students.length === 1 ? "kid" : "kids"}
         </span>
       </div>
-      <div className="text-[11px] mb-3" style={{ color: "var(--ctp-overlay1)" }}>
+      <div className="text-[11px]" style={{ color: "var(--ctp-overlay1)" }}>
         🚀 {room.projectId.replace(/-/g, " ")}
       </div>
+      <div className="text-[10px] mt-0.5 mb-3" style={{ color: "var(--ctp-overlay0)" }}>
+        🕐 Created {fmtRoomCreated(room.createdAt)}
+      </div>
       {room.students.length > 0 && (
-        <div className="flex items-center gap-1.5 flex-wrap">
+        <div className="flex items-center gap-1.5 flex-wrap pr-7">
           {room.students.slice(0, 4).map((s) => (
             <span
               key={s.id}
@@ -522,6 +537,18 @@ function RoomCard({ room }: { room: RoomRow }) {
           )}
         </div>
       )}
+      {/* Enter-room affordance: a single arrow that wakes up (orange + slides)
+          when the card is hovered — no repeated "Enter room" text. */}
+      <span
+        className="absolute right-4 bottom-3 text-[18px] font-extrabold transition-all duration-150"
+        style={{
+          color: hover ? "var(--snap-yellow)" : "var(--ctp-overlay0)",
+          transform: hover ? "translateX(3px)" : "none",
+        }}
+        aria-hidden
+      >
+        →
+      </span>
     </Link>
   );
 }
