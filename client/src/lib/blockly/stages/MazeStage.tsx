@@ -76,12 +76,11 @@ type ThemeStyle = {
   wallBg: string;
   robotShadowIdle: string;
   /** Ambient background dressing rendered in a clipped layer behind the
-   *  grid. `starfield` paints the dotted star wash (dark themes); `floaters`
-   *  are gently-drifting emoji set near the edges so they frame the board
-   *  without sitting under the play area. */
+   *  grid. `starfield` paints the dotted star wash (dark themes). Emoji
+   *  floaters were trialled here but removed — they cluttered the board;
+   *  the setting now reads purely from the wrapper/frame gradients. */
   decor?: {
     starfield?: boolean;
-    floaters?: { emoji: string; style: React.CSSProperties }[];
   };
 };
 
@@ -93,12 +92,6 @@ const STARFIELD =
   "radial-gradient(1px 1px at 78% 56%, white 99%, transparent)," +
   "radial-gradient(1px 1px at 88% 16%, white 99%, transparent)," +
   "radial-gradient(1px 1px at 46% 86%, white 99%, transparent)";
-
-// A gentle ambient bob most floaters share. `dur`/`delay` vary per emoji so
-// they don't pulse in unison. Corners only — never over the central grid.
-function bob(dur: number, delay = 0): React.CSSProperties {
-  return { animation: `maze-bob ${dur}s ease-in-out ${delay}s infinite` };
-}
 
 const THEMES: Record<ThemeName, ThemeStyle> = {
   garden: {
@@ -112,12 +105,6 @@ const THEMES: Record<ThemeName, ThemeStyle> = {
     wallBg: "rgba(100,116,139,0.55)",
     robotShadowIdle:
       "0 8px 16px rgba(30,58,138,0.35), inset 0 -3px 0 rgba(59,130,246,0.25)",
-    decor: {
-      floaters: [
-        { emoji: "☁️", style: { top: "3%", left: "6%", fontSize: "1.6rem", opacity: 0.85, ...bob(7) } },
-        { emoji: "☁️", style: { top: "8%", right: "8%", fontSize: "1.25rem", opacity: 0.8, ...bob(8, 1.2) } },
-      ],
-    },
   },
   forest: {
     wrapperBg:
@@ -130,13 +117,6 @@ const THEMES: Record<ThemeName, ThemeStyle> = {
     wallBg: "rgba(21,128,61,0.45)",
     robotShadowIdle:
       "0 8px 16px rgba(20,83,45,0.30), inset 0 -3px 0 rgba(34,197,94,0.25)",
-    decor: {
-      floaters: [
-        { emoji: "🌳", style: { top: "1%", left: "2%", fontSize: "2rem", opacity: 0.9, ...bob(6) } },
-        { emoji: "🍃", style: { top: "10%", right: "6%", fontSize: "1.3rem", opacity: 0.85, ...bob(5.5, 0.8) } },
-        { emoji: "🐦", style: { top: "4%", right: "22%", fontSize: "1.1rem", opacity: 0.8, ...bob(7, 1.6) } },
-      ],
-    },
   },
   meadow: {
     wrapperBg:
@@ -149,13 +129,6 @@ const THEMES: Record<ThemeName, ThemeStyle> = {
     wallBg: "rgba(132,204,22,0.50)",
     robotShadowIdle:
       "0 8px 16px rgba(113,63,18,0.25), inset 0 -3px 0 rgba(234,179,8,0.25)",
-    decor: {
-      floaters: [
-        { emoji: "🌸", style: { top: "2%", left: "4%", fontSize: "1.5rem", opacity: 0.9, ...bob(6.5) } },
-        { emoji: "🦋", style: { top: "9%", right: "7%", fontSize: "1.4rem", opacity: 0.9, ...bob(5, 0.6) } },
-        { emoji: "🌼", style: { top: "5%", left: "26%", fontSize: "1.1rem", opacity: 0.8, ...bob(7.5, 1.4) } },
-      ],
-    },
   },
   cave: {
     wrapperBg:
@@ -168,13 +141,6 @@ const THEMES: Record<ThemeName, ThemeStyle> = {
     wallBg: "rgba(12,10,9,0.72)",
     robotShadowIdle:
       "0 8px 16px rgba(0,0,0,0.55), inset 0 -3px 0 rgba(251,191,36,0.35)",
-    decor: {
-      floaters: [
-        { emoji: "💎", style: { top: "3%", left: "4%", fontSize: "1.4rem", opacity: 0.9, ...bob(6) } },
-        { emoji: "🔥", style: { top: "8%", right: "6%", fontSize: "1.3rem", opacity: 0.95, ...bob(4.5, 0.5) } },
-        { emoji: "✨", style: { top: "5%", left: "28%", fontSize: "1rem", opacity: 0.85, ...bob(5.5, 1.2) } },
-      ],
-    },
   },
   night: {
     wrapperBg:
@@ -187,14 +153,7 @@ const THEMES: Record<ThemeName, ThemeStyle> = {
     wallBg: "rgba(15,23,42,0.72)",
     robotShadowIdle:
       "0 8px 16px rgba(0,0,0,0.5), inset 0 -3px 0 rgba(148,163,184,0.30)",
-    decor: {
-      starfield: true,
-      floaters: [
-        { emoji: "🌙", style: { top: "4%", right: "6%", fontSize: "1.7rem", opacity: 0.95, ...bob(8) } },
-        { emoji: "🌲", style: { top: "2%", left: "3%", fontSize: "1.8rem", opacity: 0.85, ...bob(7, 1) } },
-        { emoji: "🦉", style: { top: "9%", left: "24%", fontSize: "1.1rem", opacity: 0.8, ...bob(6, 1.8) } },
-      ],
-    },
+    decor: { starfield: true },
   },
   space: {
     wrapperBg:
@@ -207,13 +166,7 @@ const THEMES: Record<ThemeName, ThemeStyle> = {
     wallBg: "rgba(2,6,23,0.72)",
     robotShadowIdle:
       "0 8px 16px rgba(2,6,23,0.6), inset 0 -3px 0 rgba(99,102,241,0.4)",
-    decor: {
-      starfield: true,
-      floaters: [
-        { emoji: "☄️", style: { top: "8%", left: "-10%", fontSize: "1.5rem", animation: "maze-streak 6s linear infinite" } },
-        { emoji: "🌠", style: { top: "62%", left: "-10%", fontSize: "1.25rem", animation: "maze-streak 8.5s linear 2s infinite" } },
-      ],
-    },
+    decor: { starfield: true },
   },
   party: {
     wrapperBg:
@@ -226,14 +179,6 @@ const THEMES: Record<ThemeName, ThemeStyle> = {
     wallBg: "rgba(168,85,247,0.45)",
     robotShadowIdle:
       "0 8px 16px rgba(112,26,117,0.25), inset 0 -3px 0 rgba(236,72,153,0.25)",
-    decor: {
-      floaters: [
-        { emoji: "🎈", style: { top: "2%", left: "5%", fontSize: "1.7rem", opacity: 0.95, ...bob(6) } },
-        { emoji: "🎉", style: { top: "7%", right: "6%", fontSize: "1.5rem", opacity: 0.95, ...bob(5, 0.7) } },
-        { emoji: "🎊", style: { top: "3%", right: "24%", fontSize: "1.2rem", opacity: 0.9, ...bob(6.5, 1.3) } },
-        { emoji: "✨", style: { top: "11%", left: "22%", fontSize: "1rem", opacity: 0.85, ...bob(4.5, 1.8) } },
-      ],
-    },
   },
 };
 
@@ -561,33 +506,20 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
               : "0 20px 40px rgba(30,58,138,0.25), 0 8px 16px rgba(30,58,138,0.18)",
           }}
         >
-          {/* Themed ambient decoration: an optional starfield wash plus a
-           *  few drifting emoji that frame the board (cave crystals, meadow
-           *  butterflies, space asteroids…). Lives in its OWN clipped layer
-           *  (rounded + overflow-hidden) so the frame itself can stay
-           *  un-clipped — otherwise the "Solved"/"Parts" badges, which sit
-           *  at negative offsets outside the box, get cut off. */}
-          {TH.decor && (
+          {/* Themed ambient decoration: a dotted starfield wash on the dark
+           *  themes (space, night). Lives in its OWN clipped layer (rounded
+           *  + overflow-hidden) so the frame itself can stay un-clipped —
+           *  otherwise the "Solved"/"Parts" badges, which sit at negative
+           *  offsets outside the box, get cut off. */}
+          {TH.decor?.starfield && (
             <div
               className="absolute inset-0 overflow-hidden pointer-events-none"
               style={{ borderRadius: 22 }}
             >
-              {TH.decor.starfield && (
-                <div
-                  className="absolute inset-0"
-                  style={{ backgroundImage: STARFIELD, opacity: 0.7 }}
-                />
-              )}
-              {TH.decor.floaters?.map((f, i) => (
-                <span
-                  key={i}
-                  className="absolute"
-                  style={{ lineHeight: 1, ...f.style }}
-                  aria-hidden
-                >
-                  {f.emoji}
-                </span>
-              ))}
+              <div
+                className="absolute inset-0"
+                style={{ backgroundImage: STARFIELD, opacity: 0.7 }}
+              />
             </div>
           )}
           {solved && (
@@ -852,20 +784,6 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
             100% { transform: rotate(360deg) translateY(0); }
           }
           .maze-asteroid { animation: maze-asteroid 6s linear infinite; }
-          /* Ambient themed floaters — a gentle bob so cave crystals, meadow
-             butterflies, party balloons etc. feel alive without distracting
-             from the grid. */
-          @keyframes maze-bob {
-            0%, 100% { transform: translateY(0); }
-            50%      { transform: translateY(-14%); }
-          }
-          /* Background asteroids streaking across behind the grid. */
-          @keyframes maze-streak {
-            0%   { transform: translateX(0) rotate(0deg); opacity: 0; }
-            10%  { opacity: 0.8; }
-            90%  { opacity: 0.8; }
-            100% { transform: translateX(130cqw) rotate(220deg); opacity: 0; }
-          }
           /* Robo micro-animations — give the character a heartbeat.
              - breathe: always-on idle pulse, so he feels alive between
                moves instead of frozen.
