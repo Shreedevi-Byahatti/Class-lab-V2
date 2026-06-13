@@ -2,6 +2,16 @@
 
 Deferred work — things intentionally postponed, with enough context to pick up later.
 
+## Clickable project chips in concept bodies
+
+The Markdown renderer (`client/src/lib/markdown.tsx`) recognizes `## In <Project>`
+headings (currently just "## In Robo") and renders them as a presentational chip
+(icon + "In" + project title). The data already includes the project id —
+`PROJECT_CHIPS[key].id` — so wrapping the chip in a `<Link to={"/projects/" + id}>`
+makes it deep-link to the project workspace. Two-line change; left as a follow-up
+because today concept bodies are read in a side drawer that would need to know
+to close on navigate.
+
 ## Project sharing
 
 Project sharing is not built yet. The Share flow and its API route were

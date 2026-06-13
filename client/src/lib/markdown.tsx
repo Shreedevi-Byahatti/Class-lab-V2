@@ -1,19 +1,107 @@
 // Tiny, dependency-free inline markdown renderer for concept bodies and
-// theory popups. Intentionally minimal — we only need the patterns that
-// appear in our content (registry concepts, theory beats):
+// theory popups. Intentionally minimal — only the patterns that appear
+// in our content:
 //
-//   • paragraph breaks   — split on blank lines (\n\n+)
+//   • paragraph breaks   — blank lines (\n\n+) OR a new block-type line
+//   • ## heading         — section heading on its own line
+//   • ## In <Project>    — RECOGNIZED as a project chip (icon + title)
+//                          instead of a plain heading. Forward-compatible:
+//                          new projects just need an entry in PROJECT_CHIPS.
 //   • **bold**           — strong emphasis inline
 //   • `code`             — monospace inline
 //   • bullet lines       — lines starting with •, *, or - become a <ul>
-//   • image paragraph    — a lone ![alt](url) paragraph renders a <figure>
+//   • image paragraph    — a lone ![alt](url) renders a <figure>
 //
-// Anything else (em-dash —, arrow →, ellipsis …) is unicode and renders as
-// itself. No HTML escaping needed: React handles it.
+// Renderer is line-oriented (not paragraph-oriented) so a heading followed
+// directly by body text (single \n between) still emits a real heading +
+// a separate body paragraph. Previously this rendered as the literal text
+// "## In Robo In Step 9…" because the whole thing was one paragraph.
+//
+// Project chips: today they're presentational (small pill with the icon +
+// title). Future scope: make them clickable to deep-link straight to the
+// project. The data shape (icon + title + id) is already in place.
 import type { ReactNode } from "react";
 
-/** Render the full body. Paragraphs are wrapped in <p>; consecutive
- *  bullet-line paragraphs collapse to a single <ul>. */
+type ProjectChip = { id: string; icon: string; title: string };
+
+// Known project chips, keyed by the trailing word of a "## In <X>" heading.
+// "## In Robo" → matches "robo" → renders the Robo chip. Add an entry per
+// new project; the heading-detection is case-insensitive.
+const PROJECT_CHIPS: Record<string, ProjectChip> = {
+  robo: { id: "robo-big-day-out", icon: "🚀", title: "Robo's Big Day Out" },
+};
+
+/** Block types we recognize while walking lines. */
+type Block =
+  | { kind: "heading"; text: string }
+  | { kind: "project-chip"; project: ProjectChip }
+  | { kind: "bullets"; items: string[] }
+  | { kind: "image"; alt: string; url: string }
+  | { kind: "para"; lines: string[] };
+
+function tokenize(body: string): Block[] {
+  const blocks: Block[] = [];
+  const lines = body.split("\n");
+  let buf: string[] = []; // current paragraph buffer
+  let bullets: string[] | null = null;
+
+  const flushPara = () => {
+    if (buf.length > 0) {
+      blocks.push({ kind: "para", lines: buf });
+      buf = [];
+    }
+  };
+  const flushBullets = () => {
+    if (bullets) {
+      blocks.push({ kind: "bullets", items: bullets });
+      bullets = null;
+    }
+  };
+  const flushAll = () => { flushBullets(); flushPara(); };
+
+  for (const raw of lines) {
+    const line = raw.trim();
+    // Blank line → close any open block.
+    if (line === "") { flushAll(); continue; }
+
+    // Standalone image: ![alt](url) on its own line.
+    const img = line.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+    if (img) {
+      flushAll();
+      blocks.push({ kind: "image", alt: img[1], url: img[2] });
+      continue;
+    }
+
+    // Heading line.
+    const h = line.match(/^##\s+(.+)$/);
+    if (h) {
+      flushAll();
+      const headingText = h[1].trim();
+      // "## In <Project>" → recognized project chip.
+      const inProj = headingText.match(/^In\s+(.+)$/i);
+      const projKey = inProj?.[1].trim().toLowerCase();
+      const proj = projKey ? PROJECT_CHIPS[projKey] : undefined;
+      if (proj) blocks.push({ kind: "project-chip", project: proj });
+      else      blocks.push({ kind: "heading", text: headingText });
+      continue;
+    }
+
+    // Bullet line.
+    const b = line.match(/^[•*\-]\s+(.+)$/);
+    if (b) {
+      flushPara();
+      (bullets ??= []).push(b[1]);
+      continue;
+    }
+
+    // Plain line → append to current paragraph; close an open bullet list.
+    flushBullets();
+    buf.push(line);
+  }
+  flushAll();
+  return blocks;
+}
+
 export function Markdown({
   body,
   className = "text-[14px] leading-relaxed mb-3 last:mb-0",
@@ -21,67 +109,81 @@ export function Markdown({
   body: string;
   className?: string;
 }) {
-  const paragraphs = body.split(/\n\n+/).filter((p) => p.trim().length > 0);
+  const blocks = tokenize(body);
   return (
     <>
-      {paragraphs.map((p, i) => {
-        // Standalone image: ![alt](url) on its own line.
-        const img = p.trim().match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
-        if (img) {
-          return (
-            <figure key={i} className="my-4 flex justify-center">
-              <img src={img[2]} alt={img[1]} className="max-w-[260px] w-full h-auto" />
-            </figure>
-          );
+      {blocks.map((blk, i) => {
+        switch (blk.kind) {
+          case "image":
+            return (
+              <figure key={i} className="my-4 flex justify-center">
+                <img src={blk.url} alt={blk.alt} className="max-w-[260px] w-full h-auto" />
+              </figure>
+            );
+          case "heading":
+            return (
+              <h3
+                key={i}
+                className="text-[11px] uppercase tracking-[0.18em] font-extrabold mt-5 mb-2 first:mt-0"
+                style={{ color: "var(--snap-pink)" }}
+              >
+                {renderInline(blk.text)}
+              </h3>
+            );
+          case "project-chip":
+            // Presentational only today. Backlog item: make this clickable
+            // to deep-link to the project page (the chip already carries
+            // the project id, so it's a one-line change later).
+            return (
+              <div
+                key={i}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full mt-5 mb-2 first:mt-0"
+                style={{
+                  background: "var(--ctp-surface0)",
+                  border: "1px solid var(--ctp-surface1)",
+                }}
+              >
+                <span className="text-[13px]" aria-hidden>{blk.project.icon}</span>
+                <span
+                  className="text-[10px] uppercase tracking-[0.18em] font-extrabold"
+                  style={{ color: "var(--ctp-subtext0)" }}
+                >
+                  In
+                </span>
+                <span
+                  className="text-[12px] font-bold"
+                  style={{ color: "var(--ctp-text)" }}
+                >
+                  {blk.project.title}
+                </span>
+              </div>
+            );
+          case "bullets":
+            return (
+              <ul key={i} className={`${className} list-none pl-1 space-y-1`}>
+                {blk.items.map((l, j) => (
+                  <li key={j} className="flex gap-2">
+                    <span className="shrink-0">•</span>
+                    <span>{renderInline(l)}</span>
+                  </li>
+                ))}
+              </ul>
+            );
+          case "para":
+            return (
+              <p key={i} className={className}>
+                {renderInline(blk.lines.join(" "))}
+              </p>
+            );
         }
-        // Section heading: a single line starting with "## ". Rendered as a
-        // styled <h3> with the snap-pink uppercase chip look used elsewhere
-        // for "Where you'll see it" / "Try this in your head" labels.
-        const headingMatch = p.trim().match(/^##\s+(.+)$/);
-        if (headingMatch) {
-          return (
-            <h3
-              key={i}
-              className="text-[11px] uppercase tracking-[0.18em] font-extrabold mt-5 mb-2 first:mt-0"
-              style={{ color: "var(--snap-pink)" }}
-            >
-              {renderInline(headingMatch[1])}
-            </h3>
-          );
-        }
-        // Bulleted block — every line starts with •, *, or - (with optional
-        // whitespace). Render as a <ul> so spacing + indent are consistent
-        // regardless of where the bullet character was in the source.
-        const lines = p.split("\n").map((l) => l.trim()).filter(Boolean);
-        const allBullets = lines.length > 0 && lines.every((l) => /^[•*\-]\s+/.test(l));
-        if (allBullets) {
-          return (
-            <ul key={i} className={`${className} list-none pl-1 space-y-1`}>
-              {lines.map((l, j) => (
-                <li key={j} className="flex gap-2">
-                  <span className="shrink-0">•</span>
-                  <span>{renderInline(l.replace(/^[•*\-]\s+/, ""))}</span>
-                </li>
-              ))}
-            </ul>
-          );
-        }
-        return (
-          <p key={i} className={className}>
-            {renderInline(p)}
-          </p>
-        );
       })}
     </>
   );
 }
 
-/** Inline pass: **bold** and `code`. Plain text otherwise. Newlines inside
- *  a paragraph are preserved with whitespace-pre-line on the parent (if the
- *  caller wants it). */
+/** Inline pass: **bold** and `code`. Plain text otherwise. */
 export function renderInline(text: string): ReactNode[] {
   const out: ReactNode[] = [];
-  // Match **bold** OR `code`. Order: longest-match first.
   const re = /(\*\*[^*]+\*\*|`[^`]+`)/g;
   let last = 0;
   let m: RegExpExecArray | null;
