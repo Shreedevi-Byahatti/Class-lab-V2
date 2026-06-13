@@ -553,6 +553,11 @@ export function ProjectWorkspacePage() {
     if (winTask?.rescuesFriend) {
       addRescuedFriend(projectId, winTask.rescuesFriend);
     }
+    // Workshop / AI tasks: SUPPRESS the auto-splash so the kid gets a
+    // moment with their painted rocket. The sidebar's "I did it!" CTA
+    // (now enabled because we marked won) will trigger the splash via
+    // handleSidebarMarkDone below.
+    if (winTask?.stageType === "workshop") return;
     setMazeWinTaskId(tid);
   }, [projectId, lesson, addRescuedFriend, markTaskWon]);
 
@@ -826,6 +831,12 @@ export function ProjectWorkspacePage() {
             stopTimer(projectId, taskId);
             markTaskComplete(projectId, taskId);
             if (t?.conceptIds) unlockConcepts(t.conceptIds, projectId, taskId);
+            // Workshop / AI tasks: the auto-splash was suppressed in
+            // handleMazeWin so the kid could admire their painted rocket.
+            // The "Done!" tap is the kid's deliberate move to advance —
+            // pop the celebration splash NOW so they get a proper "next
+            // step" handoff.
+            if (t?.stageType === "workshop") setMazeWinTaskId(taskId);
           }}
           onUnmark={(taskId) => unmarkTaskComplete(projectId, taskId)}
           onOpenConcept={(task) => {

@@ -17,7 +17,12 @@ import { useStore } from "@/store";
  * phase) or the stage can be seeded with pre-filled slots for demo steps.
  */
 
-export type WorkshopSlotId = "nose" | "body" | "fins" | "window" | "decal";
+/** "rocket" is a virtual slot: the kid types ONE prompt and AI returns ONE
+ *  image that fills the whole rocket area (no per-part composition). This
+ *  is the simpler, cheaper default for the paint-rocket task — one credit,
+ *  one image. The named per-part slots stay around for future projects that
+ *  want a multi-part composition. */
+export type WorkshopSlotId = "rocket" | "nose" | "body" | "fins" | "window" | "decal";
 
 export type WorkshopSlotFill = {
   /** Emoji to render in the slot. Cheap path — no API call. */
@@ -66,11 +71,15 @@ const SCENES = {
   },
 };
 
-/** Layout each slot relative to the rocket silhouette (percent-of-stage). */
+/** Layout each slot relative to the rocket silhouette (percent-of-stage).
+ *  The "rocket" virtual slot takes the whole stage — when it is filled,
+ *  the rocket silhouette + per-part slot rings are hidden and just the
+ *  one big AI image renders centered. */
 const SLOT_LAYOUT: Record<
   WorkshopSlotId,
   { left: string; top: string; size: string; label: string; fallbackEmoji: string }
 > = {
+  rocket: { left: "50%", top: "50%", size: "80%", label: "Rocket", fallbackEmoji: "🚀" },
   nose:   { left: "50%", top: "17%", size: "20%", label: "Nose", fallbackEmoji: "🔺" },
   body:   { left: "50%", top: "50%", size: "26%", label: "Body", fallbackEmoji: "🚀" },
   fins:   { left: "50%", top: "74%", size: "40%", label: "Fins", fallbackEmoji: "🪽" },
@@ -292,8 +301,12 @@ export const WorkshopStage = forwardRef<
           aria-hidden
         >💡</span>
 
-        {/* Rocket silhouette — large + centered, fills most of the box. */}
-        <RocketSilhouette accent={scene.accent} />
+        {/* Rocket silhouette — large + centered, fills most of the box.
+         *  Hidden when the task uses the single-image "rocket" virtual slot
+         *  (one prompt → one AI image filling the whole stage), so the kid's
+         *  generated rocket has the spotlight instead of fighting the
+         *  dashed silhouette underneath. */}
+        {!required.includes("rocket") && <RocketSilhouette accent={scene.accent} />}
 
         {/* Slots — only the ones THIS step needs (plus any already painted).
          *  Empty = a clean dashed ring (NO text label). Filled = the
@@ -362,7 +375,7 @@ export const WorkshopStage = forwardRef<
                   )
                 ) : isFailed ? (
                   <div
-                    className="w-full h-full rounded-full flex flex-col items-center justify-center text-center gap-0.5 animate-fab-pop"
+                    className={`w-full h-full flex flex-col items-center justify-center text-center gap-0.5 animate-fab-pop ${slotId === "rocket" ? "rounded-3xl" : "rounded-full"}`}
                     style={{
                       border: "2.5px solid #f87171",
                       background: "rgba(239,68,68,0.20)",
@@ -379,9 +392,11 @@ export const WorkshopStage = forwardRef<
                   // Shimmering skeleton — no rotating emoji. A soft moving
                   // light sweep across the slot reads as "AI is working".
                   // Clean and calm, scales nicely to multiple slots
-                  // loading at once.
+                  // loading at once. The big "rocket" slot uses a softer
+                  // rounded-rect because a circle at 80% of the stage
+                  // would crop into the corners.
                   <div
-                    className="w-full h-full rounded-full overflow-hidden relative"
+                    className={`w-full h-full overflow-hidden relative ${slotId === "rocket" ? "rounded-3xl" : "rounded-full"}`}
                     style={{
                       border: `2.5px solid ${scene.accent}`,
                       background: "rgba(34,211,238,0.10)",
@@ -408,7 +423,7 @@ export const WorkshopStage = forwardRef<
                   </div>
                 ) : (
                   <div
-                    className="w-full h-full rounded-full flex items-center justify-center text-[10px] font-extrabold uppercase tracking-widest text-center px-1"
+                    className={`w-full h-full flex items-center justify-center text-[10px] font-extrabold uppercase tracking-widest text-center px-1 ${slotId === "rocket" ? "rounded-3xl" : "rounded-full"}`}
                     style={{
                       border: `2.5px dashed ${scene.accent}`,
                       background: "rgba(34,211,238,0.08)",

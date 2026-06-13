@@ -352,9 +352,19 @@ export function AppLabPanel({
             if (result === "win") {
               const tid = project?.currentTaskId;
               if (tid) markTaskComplete(projectId, tid);
-              // Small delay so the kid sees the win-glow on the stage before
-              // the splash takes over.
-              setTimeout(() => onWin?.(), 450);
+              if (stageType === "workshop") {
+                // Workshop / AI flow: don't auto-pop the celebration splash.
+                // The kid should get a moment with their painted rocket
+                // before the splash takes over. We DO call onWin here so the
+                // parent can mark the task "won" (CTA enables) + record the
+                // rescued friend, but the parent suppresses the actual splash
+                // and waits for the kid to tap the bottom CTA themselves.
+                onWin?.();
+              } else {
+                // Maze / movement: small delay so the kid sees the win-glow
+                // on the stage before the splash takes over.
+                setTimeout(() => onWin?.(), 450);
+              }
             }
           }
         }
@@ -827,6 +837,7 @@ function MissingPromptsModal({
   onClose: () => void;
 }) {
   const labels: Record<string, { icon: string; name: string }> = {
+    rocket: { icon: "🚀", name: "Rocket" },
     nose:   { icon: "🔺", name: "Nose" },
     body:   { icon: "🚀", name: "Body" },
     fins:   { icon: "🪽", name: "Fins" },

@@ -21,6 +21,7 @@ import { Order } from "blockly/javascript";
 const COLOR_WORKSHOP = "#22D3EE"; // cyan — matches WorkshopStage accent
 
 const SLOT_DROPDOWN: [string, string][] = [
+  ["🚀 rocket", "rocket"],
   ["🔺 nose",   "nose"],
   ["🚀 body",   "body"],
   ["🪽 fins",   "fins"],

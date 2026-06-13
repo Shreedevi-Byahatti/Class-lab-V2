@@ -421,22 +421,70 @@
           "y": 0
         },
         "obstacles": [
-          { "x": 0, "y": 0 },
-          { "x": 1, "y": 0 },
-          { "x": 0, "y": 1 },
-          { "x": 1, "y": 1 },
-          { "x": 3, "y": 1 },
-          { "x": 4, "y": 1 },
-          { "x": 3, "y": 2 },
-          { "x": 4, "y": 2 },
-          { "x": 1, "y": 3 },
-          { "x": 2, "y": 3 },
-          { "x": 3, "y": 3 },
-          { "x": 4, "y": 3 },
-          { "x": 1, "y": 4 },
-          { "x": 2, "y": 4 },
-          { "x": 3, "y": 4 },
-          { "x": 4, "y": 4 }
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 4,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 3,
+            "y": 4
+          },
+          {
+            "x": 4,
+            "y": 4
+          }
         ],
         "collectibles": [
           {
@@ -614,22 +662,70 @@
           "y": 0
         },
         "obstacles": [
-          { "x": 0, "y": 0 },
-          { "x": 1, "y": 0 },
-          { "x": 2, "y": 0 },
-          { "x": 3, "y": 0 },
-          { "x": 0, "y": 1 },
-          { "x": 1, "y": 1 },
-          { "x": 2, "y": 1 },
-          { "x": 3, "y": 1 },
-          { "x": 0, "y": 2 },
-          { "x": 1, "y": 2 },
-          { "x": 2, "y": 2 },
-          { "x": 0, "y": 3 },
-          { "x": 1, "y": 3 },
-          { "x": 2, "y": 3 },
-          { "x": 4, "y": 3 },
-          { "x": 4, "y": 4 }
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 3,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 4,
+            "y": 3
+          },
+          {
+            "x": 4,
+            "y": 4
+          }
         ],
         "collectibles": [
           {
@@ -684,7 +780,7 @@
         "ai-as-tool"
       ],
       "introducesConcept": "ai-as-tool",
-      "instructions": "You found ALL the parts! 🎉 Now make the rocket yours — paint 3 parts. Type anything, AI draws it!",
+      "instructions": "You found ALL the parts! 🎉 Now make the rocket YOURS. Type ONE prompt and AI paints your whole rocket. (Try: a tiger rocket, or a rainbow space rocket)",
       "estimatedMinutes": 6,
       "hints": [
         "Open 🎨 Workshop on the left. Drag a 'paint the nose like …' block under the green flag.",
@@ -695,9 +791,7 @@
       "stageConfig": {
         "scene": "workshop",
         "requiredSlots": [
-          "nose",
-          "body",
-          "fins"
+          "rocket"
         ]
       },
       "theory": {
