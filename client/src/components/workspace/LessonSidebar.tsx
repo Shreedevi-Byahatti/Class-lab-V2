@@ -211,12 +211,16 @@ export function LessonSidebar({
   // the active task's detail panel. Same data — friendlier surfacing.
   const k2 = isK2AgeBand(project.ageBand);
 
-  // Tick every second for live timers
+  // Tick every second for live timers. K-2 mode HIDES per-row timers, so the
+  // tick is pure waste there — and because the maze stage renders inside this
+  // sidebar, a 1s re-render mid-run interrupts Robo's step/breathe animations
+  // and reads as lag. Only run the timer where a timer is actually shown.
   const [, force] = useState(0);
   useEffect(() => {
+    if (k2) return;
     const id = setInterval(() => force((n) => n + 1), 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [k2]);
 
   const totalElapsedMs = computeTotalElapsed(ps?.taskTimings ?? {});
   const totalBudgetMin = project.estimatedMinutes;

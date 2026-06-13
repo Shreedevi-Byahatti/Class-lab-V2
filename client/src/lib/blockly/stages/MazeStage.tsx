@@ -420,6 +420,13 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         }
         await sleep(STEP_MS);
       },
+      // True the moment the robot stands on the target with every part
+      // collected (and hasn't crashed). The worker checks this after each
+      // move and halts the program, so a loop never grinds on past the win.
+      isSolved: () =>
+        atTargetRef.current &&
+        collectedRef.current.size >= collectiblesRef.current.length &&
+        !crashedRef.current,
       // No-op handlers for any sprite-stage primitives that might leak into
       // a maze project's program. Keeps the worker dispatch from throwing.
       say: async () => {},

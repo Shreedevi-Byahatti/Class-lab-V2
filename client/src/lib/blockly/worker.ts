@@ -48,6 +48,12 @@ export type StageHandlers = {
   /** Grid-stage sensor — true if the next tile in the direction is in-
    *  bounds and not a wall. Used by Decisions blocks. */
   pathClear?(direction: "up" | "down" | "left" | "right"): Promise<boolean>;
+  /** Grid-stage query — true once the win condition is met (robot on the
+   *  target with every collectible grabbed, and not crashed). When a move
+   *  lands in a solved state the worker HALTS the program immediately, so a
+   *  loop that keeps iterating after the goal is reached (e.g. a guarded
+   *  `repeat 20 → if path clear …`) doesn't grind on past the win. */
+  isSolved?(): boolean;
   /** WorkshopStage primitive. Attach a part to a named rocket slot. The
    *  worker has already attempted AI image gen; `imageUrl` is the result
    *  (empty if AI failed or wasn't tried — the stage falls back to a
@@ -241,6 +247,13 @@ export class AppLabRun {
             // movement block in a sprite project doesn't crash.
             if (typeof stage.move === "function") {
               await stage.move(String(msg.direction ?? "up") as "up" | "down" | "left" | "right");
+            }
+            // Halt the instant the maze is solved so a loop that over-iterates
+            // (a guarded `repeat 20 → if path clear …`, or just too high a
+            // count) doesn't keep stepping after the robot already won.
+            if (stage.isSolved?.()) {
+              worker.postMessage({ type: "stop" });
+              return; // don't reply — the worker tears down on STOP
             }
             return reply();
           }
