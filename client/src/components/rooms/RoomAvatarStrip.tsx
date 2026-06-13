@@ -63,7 +63,7 @@ export function RoomAvatarStrip() {
   }, [isStudent, studentInfo, teacherUserId, teacherName]);
 
   const projects = useStore((s) => s.projects);
-  const myProject = isStudent ? studentInfo?.projectId : "robo-big-day-out-v2";
+  const myProject = isStudent ? studentInfo?.projectId : "robo-big-day-out";
   const myProgress = myProject ? projects[myProject] : undefined;
   const currentTaskId = myProgress?.currentTaskId ?? null;
   const completedCount = myProgress?.completedTaskIds.length ?? 0;

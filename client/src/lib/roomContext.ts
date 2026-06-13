@@ -51,7 +51,7 @@ if (typeof window !== "undefined") {
   // store persist key is computed at module load from the current
   // context. Reloads after so the workspace shows a clean slate.
   w.classlabResetProject = (projectId) => {
-    const id = projectId ?? window.prompt("Project id to reset?", "robo-big-day-out-v2");
+    const id = projectId ?? window.prompt("Project id to reset?", "robo-big-day-out");
     if (!id) return "cancelled";
     // Dynamic import so this doesn't pull store into every bundle.
     void import("@/store").then(({ useStore }) => {

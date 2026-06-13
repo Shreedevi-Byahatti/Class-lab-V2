@@ -66,7 +66,7 @@ function fakeBlocks(nBlocks) {
 
 function fakeState(step, taskIds) {
   return {
-    projectId: "robo-big-day-out-v2",
+    projectId: "robo-big-day-out",
     currentTaskId: taskIds[Math.min(step, taskIds.length - 1)],
     completedTaskIds: taskIds.slice(0, step),
     totalElapsedMs: step * 90_000,
@@ -100,7 +100,7 @@ async function main() {
   }));
   const created = await call("createRoom", "POST", "/api/rooms", {
     jwt: JWT, expect: 200,
-    body: { name: "Stress Test Room", projectId: "robo-big-day-out-v2", students },
+    body: { name: "Stress Test Room", projectId: "robo-big-day-out", students },
   });
   const roster = created.json?.students ?? [];
   if (roster.length === N_STUDENTS) ok(`room created, ${roster.length} tokens minted`);
@@ -139,7 +139,7 @@ async function main() {
       const writeStep = Math.min(step, TASK_IDS.length);
       await call("putProgress", "PUT", "/api/play/progress", {
         token: s.token, expect: 200,
-        body: { projectId: "robo-big-day-out-v2", state: fakeState(writeStep, TASK_IDS) },
+        body: { projectId: "robo-big-day-out", state: fakeState(writeStep, TASK_IDS) },
       });
       await call("postEvent", "POST", "/api/play/event", {
         token: s.token, expect: 200,

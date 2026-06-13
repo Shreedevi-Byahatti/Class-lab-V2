@@ -29,7 +29,7 @@ create table if not exists public.classes (
   teacher_id  uuid not null references public.teachers (id) on delete cascade,
   name        text not null,
   kind        text not null default 'group' check (kind in ('group', 'one_on_one')),
-  project_id  text not null default 'robo-big-day-out-v2',
+  project_id  text not null default 'robo-big-day-out',
   created_at  timestamptz not null default now(),
   archived_at timestamptz null
 );
@@ -50,7 +50,7 @@ create index if not exists students_class_idx on public.students (class_id);
 -- ── Progress (current state, one row per student) ─────────────────────
 create table if not exists public.student_progress (
   student_id         uuid primary key references public.students (id) on delete cascade,
-  project_id         text not null default 'robo-big-day-out-v2',
+  project_id         text not null default 'robo-big-day-out',
   current_task_id    text null,
   completed_task_ids text[] not null default '{}',
   total_elapsed_ms   bigint not null default 0,

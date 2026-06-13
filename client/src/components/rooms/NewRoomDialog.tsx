@@ -10,7 +10,7 @@ const GRADES = [1, 2, 3, 4, 5] as const;
 // Project picker — only Robo today, but the field exists in the schema
 // so future projects (different grade bands) drop in without migrations.
 const PROJECTS = [
-  { id: "robo-big-day-out-v2", label: "🚀 Robo's Big Day Out", grades: "Grades 1–2" },
+  { id: "robo-big-day-out", label: "🚀 Robo's Big Day Out", grades: "Grades 1–2" },
 ] as const;
 
 type Draft = { id: number; name: string; grade: number | null };

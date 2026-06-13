@@ -8,6 +8,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { randomBytes } from "node:crypto";
 import { requireAuth } from "../_utils/auth.js";
+import { canonicalProjectId } from "../_utils/projectAlias.js";
 import { supabaseAdmin } from "../_utils/supabase.js";
 
 const router = Router();
@@ -58,7 +59,7 @@ router.get("/", async (req, res) => {
     rooms: (rooms ?? []).map((r) => ({
       id: r.id,
       name: r.name,
-      projectId: r.project_id,
+      projectId: canonicalProjectId(r.project_id),
       createdAt: r.created_at,
       students: (Array.isArray(r.students) ? r.students : []).map((s) => {
         const p = byStudent.get(s.id);
@@ -149,7 +150,7 @@ router.get("/:id", async (req, res) => {
     room: {
       id: room.id,
       name: room.name,
-      projectId: room.project_id,
+      projectId: canonicalProjectId(room.project_id),
       createdAt: room.created_at,
     },
     students: students ?? [],

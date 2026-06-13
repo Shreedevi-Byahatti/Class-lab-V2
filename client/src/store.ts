@@ -1356,6 +1356,25 @@ export const useStore = create<StoreState>()(
             }
           }
         }
+        // One-time slug migration: 'robo-big-day-out-v2' → 'robo-big-day-out'.
+        // The "-v2" was internal versioning during the redesign that has
+        // since become the canonical Robo project. Any state persisted
+        // under the old slug (a kid's in-progress run on production)
+        // moves to the new key so progress survives the rename.
+        if (merged.projects && merged.projects["robo-big-day-out-v2"]) {
+          const fromOld = merged.projects["robo-big-day-out-v2"];
+          const existingNew = merged.projects["robo-big-day-out"];
+          // Prefer whichever has more completed tasks if both exist — be
+          // safe against a partial migration (highly unlikely but cheap).
+          const winner =
+            (existingNew?.completedTaskIds?.length ?? 0) >
+            (fromOld?.completedTaskIds?.length ?? 0)
+              ? existingNew!
+              : fromOld;
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+          const { ["robo-big-day-out-v2"]: _drop, ...rest } = merged.projects;
+          merged.projects = { ...rest, "robo-big-day-out": winner };
+        }
         // Backfill project-state fields for projects persisted before
         // notesPerTask / chatMessages / whiteboardSnapshots existed.
         if (merged.projects) {
