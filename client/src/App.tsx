@@ -11,6 +11,8 @@ import { AppPlayerPage } from "./pages/AppPlayerPage";
 import { AuthWelcomePage } from "./pages/AuthWelcomePage";
 import { PlayPage } from "./pages/PlayPage";
 import { RoomDetailPage } from "./pages/RoomDetailPage";
+import { RoomsListPage } from "./pages/RoomsListPage";
+import { isStudentSession } from "./lib/studentSession";
 import { getPyodide } from "./lib/pyodide";
 import { useStore } from "./store";
 import { OnboardingModal } from "./components/profile/OnboardingModal";
@@ -70,7 +72,15 @@ export default function App() {
               <TopNav />
               <main className="flex-1 min-h-0 overflow-hidden">
                 <Routes>
-                  <Route path="/" element={<LandingPage />} />
+                  {/* Default landing: teachers go to Rooms (their main job),
+                   *  students fall to Projects. Keeps "Projects" reachable as
+                   *  its own route so the redirect never fights the nav. */}
+                  <Route
+                    path="/"
+                    element={<Navigate to={isStudentSession() ? "/projects" : "/rooms"} replace />}
+                  />
+                  <Route path="/projects" element={<LandingPage />} />
+                  <Route path="/rooms" element={<RoomsListPage />} />
                   <Route path="/projects/:projectId" element={<ProjectWorkspacePage />} />
                   <Route path="/library" element={<LibraryPage />} />
                   <Route path="/concepts" element={<ConceptsPage />} />

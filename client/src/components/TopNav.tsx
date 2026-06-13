@@ -112,7 +112,12 @@ export function TopNav() {
       ) : (
         /* Centred global nav links — only on non-workspace pages */
         <div className="flex-1 flex items-center justify-center gap-1">
-          <NavLink to="/" active={location.pathname === "/"}>Projects</NavLink>
+          {/* Teacher-only: Rooms is the live-class cockpit + their default
+           *  landing, so it sits first. Students never see it. */}
+          {!isStudentSession() && (
+            <NavLink to="/rooms" active={location.pathname === "/rooms"}>Rooms</NavLink>
+          )}
+          <NavLink to="/projects" active={location.pathname === "/projects"}>Projects</NavLink>
           <NavLink to="/library" active={location.pathname === "/library"}>Library</NavLink>
           <NavLink to="/concepts" active={location.pathname === "/concepts"} badge={newConcepts}>
             Concepts

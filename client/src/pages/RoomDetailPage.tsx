@@ -61,8 +61,8 @@ export function RoomDetailPage() {
         <div className="text-center">
           <div className="text-4xl mb-3">🪐</div>
           <div className="text-[15px] font-bold" style={{ color: "var(--ctp-text)" }}>{error}</div>
-          <Link to="/" className="text-[13px] mt-2 inline-block" style={{ color: "var(--ctp-blue)" }}>
-            Back to home
+          <Link to="/rooms" className="text-[13px] mt-2 inline-block" style={{ color: "var(--ctp-blue)" }}>
+            All rooms
           </Link>
         </div>
       </div>
@@ -84,7 +84,7 @@ export function RoomDetailPage() {
       <div className="max-w-6xl mx-auto px-10 py-8">
         <div className="flex items-start justify-between gap-4 mb-6">
           <div>
-            <button onClick={() => navigate("/")} className="text-[12px] mb-2"
+            <button onClick={() => navigate("/rooms")} className="text-[12px] mb-2"
                     style={{ color: "var(--ctp-blue)" }}>
               ← All rooms
             </button>
@@ -94,7 +94,7 @@ export function RoomDetailPage() {
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <DeleteRoomButton roomId={data.room.id} onDeleted={() => navigate("/")} />
+            <DeleteRoomButton roomId={data.room.id} onDeleted={() => navigate("/rooms")} />
             <button
               onClick={() => enterRoom(data.room.id, `/projects/${data.room.projectId}`)}
               className="px-5 py-2.5 rounded-full font-extrabold text-[14px] press-bounce"
