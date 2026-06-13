@@ -247,16 +247,16 @@ function StudentRow({
     } catch {/* ignore */}
   }
 
-  // Status: matches the rooms-list pattern — tiny colored dot + 10px
-  // uppercase label. Three meaningful states for a student row:
-  //   green  → in progress (≥ 1 step done)
-  //   yellow → opened the link but hasn't completed a step
-  //   muted  → never seen yet
-  const status = completed > 0
-    ? { color: "var(--ctp-green)",   label: "In progress" }
-    : lastSeen
-      ? { color: "var(--ctp-yellow)", label: "Opened" }
-      : { color: "var(--ctp-overlay0)", label: "Not started" };
+  // Status palette mirrors Portfolio's exact convention:
+  //   green  = Completed (everything done)
+  //   yellow = In progress (the vibrant orange-yellow you see on Portfolio's
+  //            "IN PROGRESS" pill)
+  //   muted  = Not started (overlay1 — visible enough to read, not loud)
+  const status = completed >= total && total > 0
+    ? { color: "var(--ctp-green)",    label: "Completed" }
+    : completed > 0
+      ? { color: "var(--ctp-yellow)", label: "In progress" }
+      : { color: "var(--ctp-overlay1)", label: "Not started" };
 
   return (
     <div
@@ -266,16 +266,21 @@ function StudentRow({
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") onSelect(); }}
       className="w-full text-left rounded-lg p-3 transition-colors cursor-pointer"
       style={{
-        // Selected uses a slightly lighter surface (same as hover), not a
-        // colored border — same calm pattern as Portfolio's row hover.
-        backgroundColor: selected ? "var(--ctp-surface0)" : "var(--ctp-mantle)",
+        // Selected stays on mantle (same surface as unselected) so the
+        // overlay0 meta text keeps its crispness; selection is signalled by
+        // a mauve LEFT-border accent + slight border-color shift instead of
+        // a darker bg wash. Keeps the title/meta contrast Portfolio relies on.
+        backgroundColor: "var(--ctp-mantle)",
         border: "1px solid var(--ctp-surface0)",
+        borderLeft: `3px solid ${selected ? "var(--ctp-mauve)" : "transparent"}`,
+        paddingLeft: selected ? "9px" : "12px", // compensate so content doesn't shift
       }}
-      onMouseEnter={(e) => { if (!selected) e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; }}
-      onMouseLeave={(e) => { if (!selected) e.currentTarget.style.backgroundColor = "var(--ctp-mantle)"; }}
+      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; }}
+      onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "var(--ctp-mantle)"; }}
     >
-      {/* Status pill (dot + 10px uppercase label) — Portfolio pattern. */}
-      <div className="flex items-center gap-1.5 mb-0.5">
+      {/* Status pill (dot + 10px uppercase label) — Portfolio pattern. The
+          label takes the status color so the status reads visually FIRST. */}
+      <div className="flex items-center gap-1.5 mb-1">
         <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: status.color }} />
         <span
           className="text-[10px] uppercase tracking-wider font-bold"
@@ -284,13 +289,13 @@ function StudentRow({
           {status.label}
         </span>
         {lastSeen && (
-          <span className="text-[10px] ml-auto" style={{ color: "var(--ctp-overlay1)" }}>
+          <span className="text-[10px] ml-auto" style={{ color: "var(--ctp-overlay0)" }}>
             {lastSeen}
           </span>
         )}
       </div>
 
-      {/* Name + quiet copy-link */}
+      {/* Name (dominant) + quiet copy-link */}
       <div className="flex items-center justify-between gap-2 mb-1">
         <div className="text-[15px] font-semibold truncate" style={{ color: "var(--ctp-text)" }}>
           {student.name}
@@ -307,25 +312,25 @@ function StudentRow({
         </button>
       </div>
 
-      {/* Step label */}
+      {/* Step label — muted (overlay0) so the name dominates, exact same
+          token Portfolio uses for "Shipped … · Cost $X.XX". */}
       <div className="text-[11px] mb-1.5 truncate" style={{ color: "var(--ctp-overlay0)" }}>
         {labelForTask(taskTitles, taskOrder, progress?.current_task_id ?? null)}
       </div>
 
-      {/* Progress bar — calm mauve fill instead of the loud pink/yellow
-          gradient. Same height + structure as before. */}
+      {/* Progress bar — calm mauve fill, surface0 track, muted counters. */}
       <div className="flex items-center gap-2">
-        <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: "var(--ctp-surface1)" }}>
+        <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: "var(--ctp-surface0)" }}>
           <div
             className="h-full rounded-full"
             style={{ width: `${(completed / total) * 100}%`, backgroundColor: "var(--ctp-mauve)" }}
           />
         </div>
-        <span className="text-[10px] font-bold tabular-nums" style={{ color: "var(--ctp-subtext1)" }}>
+        <span className="text-[10px] font-bold tabular-nums" style={{ color: "var(--ctp-overlay0)" }}>
           {completed}/{total}
         </span>
         {minutes > 0 && (
-          <span className="text-[10px] tabular-nums" style={{ color: "var(--ctp-overlay1)" }}>
+          <span className="text-[10px] tabular-nums" style={{ color: "var(--ctp-overlay0)" }}>
             {minutes}m
           </span>
         )}
