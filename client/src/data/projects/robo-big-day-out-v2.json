@@ -567,75 +567,71 @@
     {
       "id": "save-glimmer",
       "title": "Sweep through Glimmer 🦄's meadow",
-      "whatYoullLearn": "Decisions in action",
+      "whatYoullLearn": "Loop + look + decide",
       "conceptIds": [
         "decisions"
       ],
       "rescuesFriend": "glimmer",
-      "instructions": "Three parts left! 📡🔋🛰️ Sweep around the edge to grab all three, then reach Glimmer 🦄.",
+      "instructions": "A winding path twists between the boulders. Don't guess the turns — write SMART code that LOOKS before every step, so Robo finds its own way to Glimmer 🦄 and grabs the 📡 🔋 🛰️ parts along the way.",
       "estimatedMinutes": 7,
       "hints": [
-        "The middle is blocked by trees — go around the EDGE: up the left, across the top, down the right.",
-        "Grab a part at each top corner and one in the middle of the top row.",
-        "Use `repeat 5 → ⬆️`, `repeat 4 → ➡️`, `repeat 5 → ⬇️`. Three loops, three parts!"
+        "Don't hardcode the turns — let Robo DECIDE. Inside a loop: `if path clear (right) → move right`, then `if path clear (up) → move up`.",
+        "Every move is guarded by an `if path clear`, so Robo never crashes into a boulder — which means you can `repeat` lots of times and it still works out.",
+        "Try `repeat 8 →` with `if path clear right: move right` and `if path clear up: move up` inside. Smart code finds its own way!"
       ],
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
           "cols": 5,
-          "rows": 6
+          "rows": 5
         },
         "startPos": {
           "x": 0,
-          "y": 5
+          "y": 4
         },
         "targetPos": {
           "x": 4,
-          "y": 5
+          "y": 0
         },
         "obstacles": [
-          {
-            "x": 1,
-            "y": 3
-          },
-          {
-            "x": 2,
-            "y": 3
-          },
-          {
-            "x": 3,
-            "y": 3
-          },
-          {
-            "x": 2,
-            "y": 2
-          },
-          {
-            "x": 2,
-            "y": 4
-          }
+          { "x": 0, "y": 0 },
+          { "x": 1, "y": 0 },
+          { "x": 2, "y": 0 },
+          { "x": 3, "y": 0 },
+          { "x": 0, "y": 1 },
+          { "x": 1, "y": 1 },
+          { "x": 2, "y": 1 },
+          { "x": 3, "y": 1 },
+          { "x": 0, "y": 2 },
+          { "x": 1, "y": 2 },
+          { "x": 2, "y": 2 },
+          { "x": 0, "y": 3 },
+          { "x": 1, "y": 3 },
+          { "x": 2, "y": 3 },
+          { "x": 4, "y": 3 },
+          { "x": 4, "y": 4 }
         ],
         "collectibles": [
           {
-            "x": 0,
-            "y": 0,
+            "x": 2,
+            "y": 4,
             "emoji": "📡"
           },
           {
-            "x": 2,
-            "y": 0,
+            "x": 3,
+            "y": 3,
             "emoji": "🔋"
           },
           {
             "x": 4,
-            "y": 0,
+            "y": 2,
             "emoji": "🛰️"
           }
         ],
         "crashOnWall": true,
         "theme": "meadow",
         "targetEmoji": "🦄",
-        "wallEmoji": "🌳"
+        "wallEmoji": "🪨"
       },
       "theory": {
         "title": "Smart code",

@@ -127,16 +127,20 @@ const THEMES: Record<ThemeName, ThemeStyle> = {
       "0 8px 16px rgba(20,83,45,0.30), inset 0 -3px 0 rgba(34,197,94,0.25)",
   },
   meadow: {
+    // Softened off the blinding pure-yellow (#FEF08A) to a gentle lime→green
+    // so white path cells and the pale part emoji actually read against it.
     wrapperBg:
-      "radial-gradient(ellipse at 50% 0%, #FEF9C3 0%, #FEF08A 40%, #BBF7D0 100%)",
-    frameBg: "linear-gradient(180deg, #FEF9C3 0%, #BBF7D0 100%)",
+      "radial-gradient(ellipse at 50% 0%, #ECFCCB 0%, #BBF7D0 55%, #86EFAC 100%)",
+    frameBg: "linear-gradient(180deg, #D9F99D 0%, #86EFAC 100%)",
     frameBorder: "6px solid white",
-    cellBg: "rgba(255,255,255,0.76)",
-    cellDots: "radial-gradient(rgba(234,179,8,0.28) 1px, transparent 1px)",
-    cellShadow: "inset 0 -2px 0 rgba(202,138,4,0.10)",
-    wallBg: "rgba(132,204,22,0.50)",
+    cellBg: "rgba(255,255,255,0.85)",
+    cellDots: "radial-gradient(rgba(101,163,13,0.28) 1px, transparent 1px)",
+    cellShadow: "inset 0 -2px 0 rgba(22,101,52,0.12)",
+    // Earthy stone tile under the 🪨 boulders so they're clearly distinct
+    // from the bright path cells.
+    wallBg: "rgba(120,113,108,0.55)",
     robotShadowIdle:
-      "0 8px 16px rgba(113,63,18,0.25), inset 0 -3px 0 rgba(234,179,8,0.25)",
+      "0 8px 16px rgba(20,83,45,0.28), inset 0 -3px 0 rgba(101,163,13,0.28)",
   },
   cave: {
     wrapperBg:
