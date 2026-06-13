@@ -645,7 +645,7 @@
           {
             "scene": "auto-robo",
             "caption": "Smart code finds its **own** way!",
-            "say": "Watch! Robo checks, turns, and keeps going all by himself. Smart code reacts!"
+            "say": "Watch! Robo checks the path. Clear? Move! Blocked by a rock? Go the other way. Smart code finds its own path — all by itself!"
           }
         ]
       }

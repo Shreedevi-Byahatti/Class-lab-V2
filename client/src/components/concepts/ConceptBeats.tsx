@@ -1680,9 +1680,9 @@ function MixBlocksScene() {
   const CYCLE = 5400;
   const STEP = 1100;
   const items = [
-    { green: true,  emoji: "🔁", label: "repeat 4 → ⬆️" },
+    { green: true,  emoji: "🔁", label: "repeat 2 → ⬆️" },
     { green: false, emoji: "➡️", label: "Move right" },
-    { green: true,  emoji: "🔁", label: "repeat 3 → ⬆️" },
+    { green: true,  emoji: "🔁", label: "repeat 2 → ⬆️" },
   ];
   return (
     <div className="h-full flex items-center justify-center py-4" style={{ minHeight: 260 }}>
@@ -1736,9 +1736,9 @@ function CodeDietScene() {
       <span className="text-[24px] font-extrabold" style={{ color: "#94A3B8" }} aria-hidden>=</span>
       <div className="flex flex-col items-center gap-2" style={{ animation: `cdt-win ${CYCLE}ms ease-in-out infinite` }}>
         <div className="flex flex-col gap-1" aria-hidden>
-          <div className="rounded flex items-center justify-center text-[9px] font-extrabold text-white" style={{ width: 110, height: 24, background: LOOP_GREEN }}>🔁 repeat 4 ⬆️</div>
+          <div className="rounded flex items-center justify-center text-[9px] font-extrabold text-white" style={{ width: 110, height: 24, background: LOOP_GREEN }}>🔁 repeat 2 ⬆️</div>
           <div className="rounded flex items-center justify-center text-[9px] font-extrabold text-white" style={{ width: 110, height: 24, background: BLOCK_BLUE }}>➡️ Move right</div>
-          <div className="rounded flex items-center justify-center text-[9px] font-extrabold text-white" style={{ width: 110, height: 24, background: LOOP_GREEN }}>🔁 repeat 3 ⬆️</div>
+          <div className="rounded flex items-center justify-center text-[9px] font-extrabold text-white" style={{ width: 110, height: 24, background: LOOP_GREEN }}>🔁 repeat 2 ⬆️</div>
         </div>
         <span className="text-[20px]" aria-hidden>😎</span>
         <span className="text-[10px] font-extrabold uppercase tracking-wider" style={{ color: LOOP_GREEN_DARK }}>3 blocks!</span>
@@ -1954,47 +1954,86 @@ function BrainLoopScene() {
 }
 
 function AutoRoboScene() {
-  const CYCLE = 6000;
-  const C = 46, G = 5;
-  // Bottom row of 5 cells + a detour cell above slot 3. Robot walks 0→1→2,
-  // a rock pops into slot 3, robot hops UP, RIGHT, then DOWN into slot 4.
-  const x = (i: number) => i * (C + G);
+  // The REAL smart-code program (the same blocks the kid builds on this level)
+  // next to a robot taking DISCRETE cardinal steps — right when the path is
+  // clear, UP when right is blocked by a boulder. Every walk keyframe shares
+  // one axis with its neighbour, so a move is never diagonal: it's always a
+  // single clean hop, with a hold between, then the next decision.
+  const CYCLE = 7200;
+  const C = 40, G = 6;
+  const x = (i: number) => i * (C + G);     // column 0,1,2
+  const yr = (r: number) => r * (C + G);    // row 0 = top, row 1 = bottom
+  const cells: [number, number][] = [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]];
   return (
-    <div className="h-full flex items-center justify-center py-4" style={{ minHeight: 260 }}>
-      <div className="relative" style={{ width: 5 * C + 4 * G, height: 2 * C + G + 8 }}>
-        {Array.from({ length: 5 }).map((_, i) => (
+    <div className="h-full flex items-center justify-center gap-6 py-4" style={{ minHeight: 260 }}>
+      {/* Left: the actual smart-code blocks (loop with two guarded checks) */}
+      <div className="flex flex-col items-start gap-1.5">
+        <div
+          className="flex items-center gap-1.5 rounded-lg px-3 py-1.5"
+          style={{ background: LOOP_GREEN, borderBottom: `3px solid ${LOOP_GREEN_DARK}`, color: "white" }}
+        >
+          <span className="text-[13px]" aria-hidden>🔁</span>
+          <span className="text-[11px] font-extrabold tracking-wide">repeat</span>
+        </div>
+        <div className="flex flex-col gap-1.5 pl-4">
+          <div
+            className="flex items-center gap-1.5 rounded-lg px-3 py-1.5"
+            style={{ background: DECIDE_PINK, borderBottom: `3px solid ${DECIDE_DARK}`, color: "white", animation: `arn-right ${CYCLE}ms linear infinite` }}
+          >
+            <span className="text-[12px]" aria-hidden>🚦</span>
+            <span className="text-[10px] font-extrabold tracking-wide">if clear ➡️ → ➡️</span>
+          </div>
+          <div
+            className="flex items-center gap-1.5 rounded-lg px-3 py-1.5"
+            style={{ background: DECIDE_PINK, borderBottom: `3px solid ${DECIDE_DARK}`, color: "white", animation: `arn-up ${CYCLE}ms linear infinite` }}
+          >
+            <span className="text-[12px]" aria-hidden>🚦</span>
+            <span className="text-[10px] font-extrabold tracking-wide">if clear ⬆️ → ⬆️</span>
+          </div>
+        </div>
+      </div>
+      {/* Right: a tiny grid Robo walks one cardinal hop at a time */}
+      <div className="relative" style={{ width: 3 * C + 2 * G, height: 2 * C + G }}>
+        {cells.map(([cx, cy], i) => (
           <div key={i} className="absolute rounded-lg" style={{
-            left: x(i), top: C + G + 8, width: C, height: C,
+            left: x(cx), top: yr(cy), width: C, height: C,
             background: "rgba(255,255,255,0.85)",
-            boxShadow: "inset 0 -2px 0 rgba(59,130,246,0.10), 0 1px 2px rgba(15,23,42,0.06)",
+            boxShadow: "inset 0 -2px 0 rgba(101,163,13,0.12), 0 1px 2px rgba(15,23,42,0.06)",
           }} aria-hidden />
         ))}
-        <div className="absolute rounded-lg" style={{
-          left: x(3), top: 8, width: C, height: C,
-          background: "rgba(255,255,255,0.85)",
-          boxShadow: "inset 0 -2px 0 rgba(59,130,246,0.10), 0 1px 2px rgba(15,23,42,0.06)",
-        }} aria-hidden />
-        <span className="absolute text-[20px]" style={{ left: x(3) + 11, top: C + G + 17, animation: `ar-rock ${CYCLE}ms linear infinite`, opacity: 0 }} aria-hidden>🪨</span>
-        <span className="absolute text-[18px]" style={{ left: x(4) + 13, top: C + G + 18, opacity: 0.9 }} aria-hidden>🦄</span>
-        <span className="absolute text-[20px]" style={{ left: 0, top: 0, animation: `ar-walk ${CYCLE}ms linear infinite` }} aria-hidden>🤖</span>
-        <span className="absolute text-[18px]" style={{ left: x(4) + 8, top: 0, animation: `ar-spark ${CYCLE}ms linear infinite`, opacity: 0 }} aria-hidden>✨</span>
+        <span className="absolute text-[18px]" style={{ left: x(2) + 10, top: yr(1) + 9 }} aria-hidden>🪨</span>
+        <span className="absolute text-[17px]" style={{ left: x(2) + 11, top: yr(0) + 10 }} aria-hidden>🦄</span>
+        <span className="absolute text-[13px] font-extrabold" style={{ left: x(2) + 4, top: yr(1) - 12, color: "#B91C1C", animation: `arn-blocked ${CYCLE}ms linear infinite`, opacity: 0 }} aria-hidden>✗</span>
+        <span className="absolute text-[19px]" style={{ left: 0, top: 0, animation: `arn-walk ${CYCLE}ms linear infinite` }} aria-hidden>🤖</span>
+        <span className="absolute text-[15px]" style={{ left: x(2) + 2, top: yr(0) - 4, animation: `arn-spark ${CYCLE}ms linear infinite`, opacity: 0 }} aria-hidden>✨</span>
       </div>
       <style>{`
-        @keyframes ar-walk {
-          0%, 8%    { transform: translate(${x(0) + 12}px, ${C + G + 16}px); }
-          18%, 22%  { transform: translate(${x(1) + 12}px, ${C + G + 16}px); }
-          32%, 40%  { transform: translate(${x(2) + 12}px, ${C + G + 16}px); }
-          52%, 56%  { transform: translate(${x(2) + 12}px, ${16}px); }
-          66%, 70%  { transform: translate(${x(3) + 12}px, ${16}px); }
-          80%, 100% { transform: translate(${x(4) + 12}px, ${C + G + 16}px); }
+        @keyframes arn-walk {
+          0%, 14%   { transform: translate(${x(0) + 10}px, ${yr(1) + 10}px); }
+          22%, 32%  { transform: translate(${x(1) + 10}px, ${yr(1) + 10}px); }
+          40%, 50%  { transform: translate(${x(1) + 10}px, ${yr(0) + 10}px); }
+          58%, 100% { transform: translate(${x(2) + 10}px, ${yr(0) + 10}px); }
         }
-        @keyframes ar-rock {
-          0%, 34%   { opacity: 0; transform: scale(0.3); }
-          40%, 100% { opacity: 1; transform: scale(1); }
+        @keyframes arn-right {
+          0%, 12%   { transform: scale(1); box-shadow: none; filter: brightness(0.88); }
+          15%, 21%  { transform: scale(1.06); box-shadow: 0 0 0 3px rgba(255,255,255,0.95), 0 6px 14px rgba(244,63,94,0.4); filter: brightness(1.12); }
+          26%, 49%  { transform: scale(1); box-shadow: none; filter: brightness(0.88); }
+          52%, 58%  { transform: scale(1.06); box-shadow: 0 0 0 3px rgba(255,255,255,0.95), 0 6px 14px rgba(244,63,94,0.4); filter: brightness(1.12); }
+          63%, 100% { transform: scale(1); box-shadow: none; filter: brightness(0.88); }
         }
-        @keyframes ar-spark {
-          0%, 82%   { opacity: 0; transform: scale(0.4); }
-          88%, 96%  { opacity: 1; transform: scale(1.2); }
+        @keyframes arn-up {
+          0%, 30%   { transform: scale(1); box-shadow: none; filter: brightness(0.88); }
+          33%, 39%  { transform: scale(1.06); box-shadow: 0 0 0 3px rgba(255,255,255,0.95), 0 6px 14px rgba(244,63,94,0.4); filter: brightness(1.12); }
+          43%, 100% { transform: scale(1); box-shadow: none; filter: brightness(0.88); }
+        }
+        @keyframes arn-blocked {
+          0%, 23%   { opacity: 0; transform: scale(0.6); }
+          26%, 31%  { opacity: 1; transform: scale(1); }
+          34%, 100% { opacity: 0; transform: scale(0.6); }
+        }
+        @keyframes arn-spark {
+          0%, 60%   { opacity: 0; transform: scale(0.4); }
+          66%, 82%  { opacity: 1; transform: scale(1.2); }
           100%      { opacity: 0; }
         }
       `}</style>
