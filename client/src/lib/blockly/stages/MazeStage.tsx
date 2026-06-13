@@ -710,8 +710,8 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
              - bonk: collision shake — kids feel the impact.
              - sparkle: pickup glow when Robo lands on a part. */
           @keyframes robo-breathe {
-            0%, 100% { transform: scale(1); }
-            50%      { transform: scale(1.04); }
+            0%, 100% { transform: scale(1) translateY(0); }
+            50%      { transform: scale(1.10) translateY(-4%); }
           }
           @keyframes robo-step-up {
             0%   { transform: translateY(0) rotate(0deg) scale(1); }
