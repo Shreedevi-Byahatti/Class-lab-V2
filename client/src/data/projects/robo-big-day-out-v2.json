@@ -126,7 +126,7 @@
     {
       "id": "front-door",
       "title": "Out the front door",
-      "whatYoullLearn": "Two blocks, in order",
+      "whatYoullLearn": "Blocks run in order",
       "conceptIds": [
         "sequencing"
       ],
@@ -244,9 +244,19 @@
             "say": "Real paths have turns! Mix Move up and Move right blocks to walk around things."
           },
           {
+            "scene": "dodge-tree",
+            "caption": "A tree in the way? Go **around** it!",
+            "say": "A tree is blocking the path! No problem. Go up and around it, then back down to Whiskers. Up, over, and down!"
+          },
+          {
             "scene": "mix-trace",
             "caption": "**Trace** the path with your finger first!",
             "say": "Here is a coder trick! Trace the path with your finger first. Plan it, then build it!"
+          },
+          {
+            "scene": "mix-your-turn",
+            "caption": "**Your turn!** Grab ➡️ Move right to turn.",
+            "say": "Now your turn! You know Move up. Grab a Move right block too, and mix them to reach Whiskers!"
           }
         ]
       }
@@ -455,9 +465,19 @@
             "say": "Real programs mix tools! Use a loop for the long straight runs, and single blocks for the turns."
           },
           {
+            "scene": "loop-climb",
+            "caption": "Loop **up**, then loop **across**!",
+            "say": "Watch Robo climb! One loop carries him up the wall. Another loop carries him across the top. Loops do the long runs!"
+          },
+          {
             "scene": "code-diet",
             "caption": "Fewer blocks, same path — **smart**!",
             "say": "Look! Same path, way fewer blocks. Shorter code is smarter code!"
+          },
+          {
+            "scene": "loops-your-turn",
+            "caption": "**Your turn!** Loop up to climb the cave.",
+            "say": "Now your turn! Drop a repeat block, put a Move up inside, and let the loop do the climbing for you!"
           }
         ]
       }
@@ -470,7 +490,7 @@
         "decisions"
       ],
       "introducesConcept": "decisions",
-      "instructions": "Flashlight ON! Robo can see one square ahead. Use `if path clear → move` to feel your way through.",
+      "instructions": "Flashlight ON! 🔦 Robo can see one square ahead. Use the 🚦 if path clear block so Robo only steps when the way is safe — feel your way through!",
       "estimatedMinutes": 7,
       "hints": [
         "Open the new 🚦 Decisions category on the left.",
@@ -646,6 +666,11 @@
             "scene": "auto-robo",
             "caption": "Smart code finds its **own** way!",
             "say": "Watch! Robo checks the path. Clear? Move! Blocked by a rock? Go the other way. Smart code finds its own path — all by itself!"
+          },
+          {
+            "scene": "decide-your-turn",
+            "caption": "**Your turn!** Put 'if path clear' in a loop.",
+            "say": "Now your turn! Drop an if path clear block inside a repeat. Then Robo checks and chooses, over and over, all on his own!"
           }
         ]
       }

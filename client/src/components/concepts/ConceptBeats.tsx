@@ -221,7 +221,9 @@ const SCENES: Record<string, React.ComponentType> = {
   "seq-your-turn": SeqYourTurnScene,
   // Mixing directions (slide 3)
   "mix-path": MixPathScene,
+  "dodge-tree": DodgeTreeScene,
   "mix-trace": MixTraceScene,
+  "mix-your-turn": MixYourTurnScene,
   // Park pain (slide 4) — reuses LoopsStackScene but with the engine
   // emoji at the top of the climb track to match step 4's '🔧 on the
   // tall shelf' refactor (NOT the dog from step 5's Beep rescue).
@@ -235,6 +237,7 @@ const SCENES: Record<string, React.ComponentType> = {
   "loops-your-turn": LoopsYourTurnScene,
   // Sparky's cave (slide 6)
   "mix-blocks": MixBlocksScene,
+  "loop-climb": LoopClimbScene,
   "code-diet": CodeDietScene,
   // Decisions (slide 7)
   "decide-problem": DecideProblemScene,
@@ -2039,6 +2042,92 @@ function AutoRoboScene() {
       `}</style>
     </div>
   );
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+ *  EXTRA SCAFFOLDING for the harder steps (3 & 6) — concrete grid walks that
+ *  show the ACTUAL level move (go around the tree; loop up then across),
+ *  plus a "your turn" bridge, so these steps match the 4-beat rhythm of the
+ *  steps that already land well. All hops are discrete + cardinal.
+ * ═══════════════════════════════════════════════════════════════════════ */
+
+// Shared: turn a path of [col,row] cells into a discrete cardinal walk
+// keyframe string on the 3×3 MiniGrid (one clean hop per step, hold between).
+function gridWalkKf(path: number[][], cycle: number, step: number, start: number): string {
+  const pos = (c: number[]) =>
+    `translate(${c[0] * (GRID_CELL + GRID_GAP) + GRID_CELL / 2}px, ${c[1] * (GRID_CELL + GRID_GAP) + GRID_CELL / 2}px) translate(-50%, -50%)`;
+  return path
+    .map((c, k) => {
+      const at = ((start + k * step) / cycle) * 100;
+      const end = k === path.length - 1 ? 100 : ((start + (k + 1) * step) / cycle) * 100;
+      return `${at.toFixed(2)}%, ${Math.max(end - 0.01, at).toFixed(2)}% { transform: ${pos(c)}; }`;
+    })
+    .join("\n");
+}
+const cellMid = (i: number) => i * (GRID_CELL + GRID_GAP) + GRID_CELL / 2;
+
+function DodgeTreeScene() {
+  // Step 3: a 🌳 blocks the way — Robo hops UP, RIGHT, RIGHT, DOWN around it
+  // to Whiskers. Never diagonal; the detour is the whole point.
+  const CYCLE = 6400, STEP = 950, START = 700;
+  const walk = gridWalkKf([[0, 2], [0, 1], [1, 1], [2, 1], [2, 2]], CYCLE, STEP, START);
+  return (
+    <div className="h-full flex items-center justify-center py-4" style={{ minHeight: 260 }}>
+      <MiniGrid>
+        <span className="absolute text-[28px]" style={{ left: cellMid(1), top: cellMid(2), transform: "translate(-50%,-50%)" }} aria-hidden>🌳</span>
+        <span className="absolute text-[22px]" style={{ left: cellMid(2), top: cellMid(2), transform: "translate(-50%,-50%)" }} aria-hidden>🐱</span>
+        <span className="absolute text-[22px]" style={{ left: 0, top: 0, animation: `dtr-walk ${CYCLE}ms linear infinite` }} aria-hidden>🤖</span>
+      </MiniGrid>
+      <style>{`@keyframes dtr-walk { ${walk} }`}</style>
+    </div>
+  );
+}
+
+function LoopClimbScene() {
+  // Step 6: one loop carries Robo UP the wall (repeat ⬆️), a second loop
+  // carries him ACROSS (repeat ➡️) to Sparky — the cave's loop+turn idea,
+  // with each loop block lighting up as its run runs.
+  const CYCLE = 6800, STEP = 900, START = 800;
+  const walk = gridWalkKf([[0, 2], [0, 1], [0, 0], [1, 0], [2, 0]], CYCLE, STEP, START);
+  const pct = (m: number) => ((START + m * STEP) / CYCLE) * 100;
+  const a0 = pct(0), b0 = pct(2), a1 = pct(2), b1 = pct(4);
+  const fire = "scale(1.06); box-shadow: 0 0 0 3px rgba(255,255,255,0.95), 0 6px 14px rgba(16,185,129,0.4); filter: brightness(1.12)";
+  const rest = "scale(1); box-shadow: none; filter: brightness(0.9)";
+  const loopBlock = (anim: string, label: string) => (
+    <div className="flex items-center gap-2 rounded-lg px-3 py-1.5" style={{ background: LOOP_GREEN, borderBottom: `3px solid ${LOOP_GREEN_DARK}`, color: "white", animation: `${anim} ${CYCLE}ms linear infinite` }}>
+      <span className="text-[12px]" aria-hidden>🔁</span>
+      <span className="text-[11px] font-extrabold tracking-wide">{label}</span>
+    </div>
+  );
+  return (
+    <div className="h-full flex items-center justify-center gap-8 py-4" style={{ minHeight: 260 }}>
+      <div className="flex flex-col items-center gap-2">
+        {loopBlock("lpc-b0", "repeat 2 ⬆️")}
+        {loopBlock("lpc-b1", "repeat 2 ➡️")}
+      </div>
+      <MiniGrid>
+        <span className="absolute text-[22px]" style={{ left: cellMid(2), top: cellMid(0), transform: "translate(-50%,-50%)" }} aria-hidden>🐉</span>
+        <span className="absolute text-[22px]" style={{ left: 0, top: 0, animation: `lpc-walk ${CYCLE}ms linear infinite` }} aria-hidden>🤖</span>
+      </MiniGrid>
+      <style>{`
+        @keyframes lpc-walk { ${walk} }
+        @keyframes lpc-b0 {
+          0%, ${(a0 - 2).toFixed(1)}% { transform: ${rest}; }
+          ${a0.toFixed(1)}%, ${(b0 - 2).toFixed(1)}% { transform: ${fire}; }
+          ${b0.toFixed(1)}%, 100% { transform: ${rest}; }
+        }
+        @keyframes lpc-b1 {
+          0%, ${(a1 - 2).toFixed(1)}% { transform: ${rest}; }
+          ${a1.toFixed(1)}%, ${(b1 - 2).toFixed(1)}% { transform: ${fire}; }
+          ${b1.toFixed(1)}%, 100% { transform: ${rest}; }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+function MixYourTurnScene() {
+  return <DragSnapScene blockEmoji="➡️" blockLabel="Move right" blockColor={BLOCK_BLUE} blockDark={BLOCK_BLUE_DARK} />;
 }
 
 /* ═════════════════════════════════════════════════════════════════════════
