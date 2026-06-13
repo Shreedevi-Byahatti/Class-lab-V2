@@ -80,6 +80,8 @@ export type RunOpts = {
 export class AppLabRun {
   private worker: Worker | null;
   private onStatus?: RunOpts["onStatus"];
+  // Fires if the worker never sends a single message back — see below.
+  private watchdog: ReturnType<typeof setTimeout> | null = null;
 
   constructor(generatedCode: string, opts: RunOpts) {
     this.worker = new RuntimeWorker();
@@ -88,7 +90,45 @@ export class AppLabRun {
     const worker = this.worker;
     const { stage, ecosystem } = opts;
 
+    // A Worker that fails to LOAD (bad bundle, transform error, stale dev
+    // cache, unsupported in the browser) fires an `error` event — NOT a
+    // `message`. Without this listener that failure was completely silent:
+    // the UI flipped to "running" (below) and hung there forever because no
+    // `done` ever arrived. Surface it as a real error instead.
+    worker.addEventListener("error", (ev: ErrorEvent) => {
+      if (this.watchdog) { clearTimeout(this.watchdog); this.watchdog = null; }
+      this.onStatus?.(
+        "error",
+        `Program runtime failed to load${ev.message ? `: ${ev.message}` : ""}. ` +
+          `Restart the dev server and hard-refresh (Cmd+Shift+R).`,
+      );
+      try { worker.terminate(); } catch { /* already gone */ }
+      this.worker = null;
+    });
+    worker.addEventListener("messageerror", () => {
+      this.onStatus?.("error", "Program runtime sent an unreadable message.");
+    });
+
+    // Watchdog: even if the worker LOADS but never executes the program
+    // (e.g. it never reaches the kid's first `rt.move`), no message ever
+    // comes back and we'd hang on "running". If we haven't heard a single
+    // peep from the worker within 8s, treat it as a dead runtime and say so.
+    // Any inbound message (the first RPC fires almost immediately on a
+    // healthy run) clears this, so long AI calls never trip it.
+    this.watchdog = setTimeout(() => {
+      if (!this.worker) return;
+      this.onStatus?.(
+        "error",
+        "The program didn't start running. This is usually a stale dev build — " +
+          "stop the dev server, clear node_modules/.vite, restart, and hard-refresh. " +
+          "(Check the browser console for a worker error.)",
+      );
+      try { worker.terminate(); } catch { /* already gone */ }
+      this.worker = null;
+    }, 8000);
+
     worker.addEventListener("message", async (e: MessageEvent) => {
+      if (this.watchdog) { clearTimeout(this.watchdog); this.watchdog = null; }
       const msg = e.data;
       if (!msg || typeof msg !== "object") return;
       // Status / terminal events first
@@ -310,6 +350,7 @@ export class AppLabRun {
 
   /** Abort + free the Worker. Safe to call multiple times. */
   stop(): void {
+    if (this.watchdog) { clearTimeout(this.watchdog); this.watchdog = null; }
     if (!this.worker) return;
     this.worker.postMessage({ type: "stop" });
     // Give the worker a beat to clean up its pending promises, then terminate.
