@@ -242,7 +242,16 @@ function NavLink({
       {badge !== undefined && badge > 0 && (
         <span
           className="min-w-[16px] h-[16px] px-1 rounded-full text-[9px] font-extrabold flex items-center justify-center snap-pulse"
-          style={{ backgroundColor: "var(--snap-pink)", color: "#11111b" }}
+          style={
+            // When the nav item is active (purple→pink gradient pill), a
+            // pink badge dissolves into the surrounding pink glow and the
+            // digit reads as blurred/invisible. Flip to a high-contrast
+            // white pill with dark text in that case. Inactive nav items
+            // are dark, so pink-on-dark stays the right call.
+            active
+              ? { backgroundColor: "#ffffff", color: "#11111b" }
+              : { backgroundColor: "var(--snap-pink)", color: "#11111b" }
+          }
         >
           {badge}
         </span>
