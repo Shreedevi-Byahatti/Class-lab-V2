@@ -371,7 +371,7 @@
           {
             "scene": "loops-stack",
             "caption": "Remember the park? The **same** block, five times!",
-            "say": "Remember the park? You stacked the same block five times to reach Beep. Phew! That was a lot of work!"
+            "say": "Remember the park? You stacked the same block five times to reach the engine. Phew! That was a lot of work!"
           },
           {
             "scene": "loops-squash",
@@ -475,7 +475,7 @@
             "say": "Look! Same path, way fewer blocks. Shorter code is smarter code!"
           },
           {
-            "scene": "loops-your-turn",
+            "scene": "cave-your-turn",
             "caption": "**Your turn!** Loop up to climb the cave.",
             "say": "Now your turn! Drop a repeat block, put a Move up inside, and let the loop do the climbing for you!"
           }

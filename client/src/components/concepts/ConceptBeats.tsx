@@ -230,8 +230,9 @@ const SCENES: Record<string, React.ComponentType> = {
   "count-five": CountFiveScene,
   "stack-sweat": () => <LoopsStackScene topEmoji="🔧" />,
   "gift-tease": GiftTeaseScene,
-  // Loops (slide 5)
-  "loops-stack": LoopsStackScene,
+  // Loops (slide 5) — the recap beats look BACK at the park (step 4), whose
+  // target was the 🔧 engine, so they show 🔧 (not step 5's own Beep 🐶).
+  "loops-stack": () => <LoopsStackScene topEmoji="🔧" />,
   "loops-squash": LoopsSquashScene,
   "loops-life": LoopsLifeScene,
   "loops-your-turn": LoopsYourTurnScene,
@@ -239,6 +240,7 @@ const SCENES: Record<string, React.ComponentType> = {
   "mix-blocks": MixBlocksScene,
   "loop-climb": LoopClimbScene,
   "code-diet": CodeDietScene,
+  "cave-your-turn": CaveYourTurnScene,
   // Decisions (slide 7)
   "decide-problem": DecideProblemScene,
   "decide-check": DecideCheckScene,
@@ -519,7 +521,7 @@ function LoopsSquashScene() {
         </div>
       </div>
 
-      <ClimbTrack cycle={CYCLE} climbAnim="lsq-climb" />
+      <ClimbTrack cycle={CYCLE} climbAnim="lsq-climb" topEmoji="🔧" />
 
       <style>{`
         ${Array.from({ length: N }, (_, i) => collapseKf(i)).join("\n")}
@@ -2128,6 +2130,12 @@ function LoopClimbScene() {
 
 function MixYourTurnScene() {
   return <DragSnapScene blockEmoji="➡️" blockLabel="Move right" blockColor={BLOCK_BLUE} blockDark={BLOCK_BLUE_DARK} />;
+}
+
+// Step 6's cave is solved with repeat 2 (not step 5's repeat 4), so its
+// "your turn" block shows the right count.
+function CaveYourTurnScene() {
+  return <DragSnapScene blockEmoji="🔁" blockLabel="repeat 2 times" blockColor={LOOP_GREEN} blockDark={LOOP_GREEN_DARK} />;
 }
 
 /* ═════════════════════════════════════════════════════════════════════════
