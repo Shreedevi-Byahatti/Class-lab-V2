@@ -17,11 +17,11 @@ import { useStore } from "@/store";
  * phase) or the stage can be seeded with pre-filled slots for demo steps.
  */
 
-/** "rocket" is a virtual slot: the kid types ONE prompt and AI returns ONE
- *  image that fills the whole rocket area (no per-part composition). This
- *  is the simpler, cheaper default for the paint-rocket task — one credit,
- *  one image. The named per-part slots stay around for future projects that
- *  want a multi-part composition. */
+/** Slot ids. The kid describes three parts via three paint blocks — nose,
+ *  body, fins — which show as guide rings in the viewport. Those three
+ *  descriptions are stitched into ONE prompt and the single AI image lands
+ *  in the "rocket" COMPOSITE slot, which fills the whole viewport (one image,
+ *  one credit). window / decal are kept for possible future steps. */
 export type WorkshopSlotId = "rocket" | "nose" | "body" | "fins" | "window" | "decal";
 
 export type WorkshopSlotFill = {
@@ -143,15 +143,20 @@ export const WorkshopStage = forwardRef<
     setRevealing(false);
   }, [initialFills]);
 
-  // Detect the moment all required slots get filled in this run — that's
-  // the kid's rocket coming together. Trigger a short reveal animation so
-  // step 9 (Paint Robo's Rocket) lands with a "this is YOUR rocket" beat.
+  // Detect the moment the rocket comes together — that's the kid's payoff.
+  // For the paint step this is the single combined "rocket" composite image
+  // landing; for any future multi-slot step it's all required slots filled.
+  // Trigger a short reveal animation so the moment lands with a "this is
+  // YOUR rocket" beat.
   useEffect(() => {
-    if (required.length === 0) return;
-    const allDone = required.every((s) => {
-      const f = fills[s];
-      return !!(f?.emoji || f?.imageUrl);
-    });
+    const composite = fills.rocket;
+    const allDone = composite
+      ? !!(composite.imageUrl || composite.emoji) && !composite.error
+      : required.length > 0 &&
+        required.every((s) => {
+          const f = fills[s];
+          return !!(f?.emoji || f?.imageUrl);
+        });
     if (!allDone) return;
     setRevealing(true);
     const t = setTimeout(() => setRevealing(false), 2400);
@@ -183,6 +188,11 @@ export const WorkshopStage = forwardRef<
           : { emoji: SLOT_LAYOUT[slot].fallbackEmoji, prompt };
       setFills((prev) => ({ ...prev, [slot]: fill }));
       setLoading((prev) => {
+        // The "rocket" composite is the single combined image — it replaces
+        // ALL the per-part shimmer at once, so clear every loading slot, not
+        // just one. (The nose/body/fins rings were each shimmering while the
+        // one image generated.)
+        if (slot === "rocket") return {};
         const next = { ...prev };
         delete next[slot];
         return next;
@@ -224,16 +234,30 @@ export const WorkshopStage = forwardRef<
     () => ({
       handlers,
       reset() {
-        setFills(initialFills);
+        // Called on every Play. Drop the previous combined rocket so the
+        // guide rings + "painting…" loading show again for the fresh run
+        // (the persisted rocket is still restored on a fresh mount, so
+        // navigating away and back keeps the kid's last rocket — only a
+        // deliberate rerun clears it).
+        const { rocket: _drop, ...rest } = initialFills;
+        void _drop;
+        setFills(rest);
         setLoading({});
         setRevealing(false);
       },
       getResult() {
-        // Win when every required slot has a real fill (image OR fallback
-        // emoji from a successful no-AI path). A slot that errored counts
-        // as 'lose' — otherwise the kid gets "Built ✓" on a rocket made
-        // of warning triangles. They must rerun (now that the error
-        // banner has surfaced what to fix).
+        // Win when the single combined rocket image has landed (and didn't
+        // error). The three nose/body/fins blocks are just INPUT — they all
+        // collapse into the one "rocket" composite, so that's what we grade.
+        // An errored composite counts as 'lose' so the kid reruns (the error
+        // banner has surfaced what to fix) instead of getting "Built ✓" on a
+        // warning triangle.
+        const composite = fillsRef.current.rocket;
+        if (composite) {
+          return (composite.imageUrl || composite.emoji) && !composite.error
+            ? "win"
+            : "lose";
+        }
         if (required.length === 0) return "win"; // demo/wrap mode
         const ok = required.every((s) => {
           const f = fillsRef.current[s];
@@ -301,18 +325,24 @@ export const WorkshopStage = forwardRef<
           aria-hidden
         >💡</span>
 
-        {/* Rocket silhouette — large + centered, fills most of the box.
-         *  Hidden when the task uses the single-image "rocket" virtual slot
-         *  (one prompt → one AI image filling the whole stage), so the kid's
-         *  generated rocket has the spotlight instead of fighting the
-         *  dashed silhouette underneath. */}
-        {!required.includes("rocket") && <RocketSilhouette accent={scene.accent} />}
+        {/* Rocket silhouette — large + centered, fills most of the box. The
+         *  kid's nose / body / fins guide rings sit on top of it so empty
+         *  slots read as "places to describe parts of THIS rocket". Once the
+         *  single combined AI image lands (the "rocket" composite), the
+         *  silhouette is hidden so the painted rocket has the spotlight. */}
+        {!fills.rocket && <RocketSilhouette accent={scene.accent} />}
 
-        {/* Slots — only the ones THIS step needs (plus any already painted).
-         *  Empty = a clean dashed ring (NO text label). Filled = the
-         *  painted emoji or AI sticker. */}
+        {/* Slots. While painting, the kid sees the nose / body / fins guide
+         *  rings (required). Once the ONE combined rocket image lands in the
+         *  "rocket" composite slot, it takes over the whole viewport and the
+         *  per-part rings are hidden so they don't peek out behind it. */}
         {(Object.keys(SLOT_LAYOUT) as WorkshopSlotId[])
           .filter((slotId) => {
+            // Composite present → render ONLY the big rocket image.
+            if (fills.rocket) return slotId === "rocket";
+            // No composite yet → the "rocket" slot stays hidden; show the
+            // per-part guide rings instead.
+            if (slotId === "rocket") return false;
             if (required.length === 0) return true;
             const fill = fills[slotId];
             return required.includes(slotId) || !!(fill?.emoji || fill?.imageUrl || fill?.error);
@@ -498,54 +528,43 @@ export const WorkshopStage = forwardRef<
             actual server error (the kid sees the per-slot ⚠️). Dismiss via
             the × on the right. Anchored to the top so it doesn't fight the
             goal hint at the bottom. */}
-        {/* Central "Painting your rocket! X of N done" banner — appears
-         *  whenever ANY slot is loading. Counts only the required slots so
-         *  "2 of 3 done" matches what the kid is actually waiting for. */}
-        {(() => {
-          const loadingCount = Object.keys(loading).length;
-          if (loadingCount === 0) return null;
-          const totalRequired = required.length || (loadingCount + Object.keys(fills).filter((s) => fills[s as WorkshopSlotId]?.imageUrl || fills[s as WorkshopSlotId]?.emoji).length);
-          const doneCount = required.length
-            ? required.filter((s) => {
-                const f = fills[s];
-                return !!(f?.imageUrl || f?.emoji);
-              }).length
-            : Object.keys(fills).length;
-          const pct = totalRequired > 0 ? Math.round((doneCount / totalRequired) * 100) : 0;
-          return (
-            <div
-              className="absolute z-40 left-1/2 -translate-x-1/2 top-3 px-4 py-2 rounded-full flex items-center gap-2.5"
-              style={{
-                background: "rgba(8,8,18,0.78)",
-                border: `1px solid ${scene.accent}`,
-                backdropFilter: "blur(8px)",
-                boxShadow: `0 10px 26px ${scene.accent}55`,
-                color: "white",
-                animation: "ws-toast-pop 320ms cubic-bezier(0.22,1,0.36,1)",
-              }}
-              aria-live="polite"
-            >
-              <span className="text-[16px]" aria-hidden style={{ animation: "ws-brush 1.6s ease-in-out infinite" }}>🎨</span>
-              <div className="flex flex-col">
-                <span className="text-[12px] font-extrabold leading-tight">Painting your rocket…</span>
-                <span className="text-[10px] font-bold tabular-nums" style={{ color: "rgba(255,255,255,0.75)" }}>
-                  {doneCount} of {totalRequired} {totalRequired === 1 ? "part" : "parts"} done
-                </span>
-              </div>
-              {/* Mini progress track */}
-              <div
-                className="w-16 h-1.5 rounded-full overflow-hidden ml-1"
-                style={{ background: "rgba(255,255,255,0.18)" }}
-                aria-hidden
-              >
-                <div
-                  className="h-full rounded-full transition-all duration-300"
-                  style={{ width: `${pct}%`, background: scene.accent }}
-                />
-              </div>
+        {/* Central "Painting your rocket…" banner — appears while the single
+         *  combined AI image generates. It's ONE image (the kid's three part
+         *  descriptions stitched together), so the progress is indeterminate:
+         *  a sweeping bar rather than an "X of N" count. */}
+        {Object.keys(loading).length > 0 && !fills.rocket && (
+          <div
+            className="absolute z-40 left-1/2 -translate-x-1/2 top-3 px-4 py-2 rounded-full flex items-center gap-2.5"
+            style={{
+              background: "rgba(8,8,18,0.78)",
+              border: `1px solid ${scene.accent}`,
+              backdropFilter: "blur(8px)",
+              boxShadow: `0 10px 26px ${scene.accent}55`,
+              color: "white",
+              animation: "ws-toast-pop 320ms cubic-bezier(0.22,1,0.36,1)",
+            }}
+            aria-live="polite"
+          >
+            <span className="text-[16px]" aria-hidden style={{ animation: "ws-brush 1.6s ease-in-out infinite" }}>🎨</span>
+            <div className="flex flex-col">
+              <span className="text-[12px] font-extrabold leading-tight">Painting your rocket…</span>
+              <span className="text-[10px] font-bold" style={{ color: "rgba(255,255,255,0.75)" }}>
+                nose, body &amp; fins into one rocket
+              </span>
             </div>
-          );
-        })()}
+            {/* Indeterminate sweeping track */}
+            <div
+              className="w-16 h-1.5 rounded-full overflow-hidden ml-1 relative"
+              style={{ background: "rgba(255,255,255,0.18)" }}
+              aria-hidden
+            >
+              <div
+                className="absolute top-0 bottom-0 w-1/2 rounded-full"
+                style={{ background: scene.accent, animation: "ws-indeterminate 1.2s ease-in-out infinite" }}
+              />
+            </div>
+          </div>
+        )}
         {errorBanner && (
           <div
             className="absolute z-40 left-3 right-3 top-3 px-3 py-2 rounded-2xl text-[11px] font-bold flex items-start gap-2"
@@ -626,6 +645,10 @@ export const WorkshopStage = forwardRef<
           @keyframes ws-toast-pop {
             0%   { opacity: 0; transform: translate(-50%, 18px) scale(0.85); }
             100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+          }
+          @keyframes ws-indeterminate {
+            0%   { left: -50%; }
+            100% { left: 100%; }
           }
         `}</style>
       </div>

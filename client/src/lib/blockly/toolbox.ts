@@ -260,7 +260,15 @@ export const TOOLBOX_ROBO_BIG_DAY_OUT = {
       contents: [
         {
           kind: "block",
-          type: "workshop_paint_rocket",
+          type: "workshop_paint_part",
+          inputs: {
+            PROMPT: {
+              shadow: {
+                type: "text",
+                fields: { TEXT: "a tiger" },
+              },
+            },
+          },
         },
       ],
     },

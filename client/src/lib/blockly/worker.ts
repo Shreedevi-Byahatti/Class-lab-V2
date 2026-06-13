@@ -88,15 +88,13 @@ export class AppLabRun {
   private onStatus?: RunOpts["onStatus"];
   // Fires if the worker never sends a single message back — see below.
   private watchdog: ReturnType<typeof setTimeout> | null = null;
-  // In-flight paint generations. The kid's program emits one sequential
-  // `await rt.paintPart(...)` per paint block — naively this means 3 paints
-  // run one after another (~15-30s total). To parallelize, the paintPart
-  // RPC kicks off the AI gen and pushes a tracking promise here, then
-  // replies to the runtime IMMEDIATELY — so the kid's program proceeds to
-  // the next paint block in microseconds and all 3 generations are
-  // in-flight at once. The `done` handler awaits them all before signalling
-  // task completion so getResult() doesn't see a half-painted rocket.
-  private pendingPaints: Promise<void>[] = [];
+  // Buffered rocket-part descriptions. The kid drags THREE paint blocks
+  // (nose / body / fins); each `await rt.paintPart(slot, prompt)` lands here
+  // instead of firing its own AI request. When the program finishes, the
+  // `done` handler stitches all three into ONE prompt → ONE AI image → ONE
+  // credit (flushRocketPaint). Three blocks of input, one rocket out, one
+  // charge — instead of three separate images and three charges.
+  private paintBuffer: { slot: string; prompt: string }[] = [];
 
   constructor(generatedCode: string, opts: RunOpts) {
     this.worker = new RuntimeWorker();
@@ -148,13 +146,12 @@ export class AppLabRun {
       if (!msg || typeof msg !== "object") return;
       // Status / terminal events first
       if (msg.type === "done") {
-        // Wait for any in-flight paint generations BEFORE telling the panel
-        // the run is done — otherwise getResult() grades a rocket that's
-        // still painting and reports "lose". Settled (not all) so a single
-        // failed paint doesn't block the others.
-        if (this.pendingPaints.length > 0) {
-          await Promise.allSettled(this.pendingPaints);
-          this.pendingPaints = [];
+        // Program finished. If the kid painted rocket parts, flush the buffer
+        // NOW: stitch the three descriptions into one prompt, make one AI
+        // image, spend one credit. We do this BEFORE signalling "done" so
+        // getResult() sees the finished rocket, not a half-painted one.
+        if (this.paintBuffer.length > 0) {
+          await this.flushRocketPaint(stage);
         }
         this.onStatus?.("done");
         worker.terminate();
@@ -286,153 +283,18 @@ export class AppLabRun {
             return reply(clear);
           }
           case "paintPart": {
-            // Workshop primitive — generate an AI sticker for the kid's
-            // prompt, then attach it to the named rocket slot.
-            //
-            // Parallel dispatch: we kick off the AI gen but DON'T await it
-            // here. The promise is tracked in this.pendingPaints; the
-            // runtime's `await rt.paintPart(...)` resolves immediately so
-            // the kid's program proceeds to the next paint block. By the
-            // time the program finishes, all 3 generations are racing in
-            // parallel — total wall time ≈ slowest single paint, not the
-            // sum. The `done` handler at the top awaits the tracker before
-            // signalling the task is graded.
-            const slot = String(msg.slot ?? "decal");
+            // Workshop primitive — the kid's `paint the nose like "a tiger"`
+            // block. We DON'T generate here: we record the part description
+            // and light up that part's slot with the "painting…" shimmer.
+            // All three parts are stitched into ONE image when the program
+            // finishes (flushRocketPaint, from the `done` handler) so the kid
+            // gets one rocket and one credit charge, not three.
+            const slot = String(msg.slot ?? "nose");
             const prompt = String(msg.prompt ?? "a colorful sticker");
-
-            // Loading state fires synchronously (before AI) so the kid
-            // sees three "Painting…" slots light up at once, not one at a
-            // time. paintPartStart returns a quick local-state set, no
-            // network — safe to await before the dispatch.
+            this.paintBuffer.push({ slot, prompt });
             if (typeof stage.paintPartStart === "function") {
               await stage.paintPartStart(slot, prompt);
             }
-
-            const { spendCredits, refundCredits } = useStore.getState();
-            const hasCredit = spendCredits("image-basic", `🎨 paint ${slot}`);
-
-            const paintWork: Promise<void> = (async () => {
-              let url = "";
-              let errorMsg = "";
-              if (hasCredit) {
-                try {
-                  // Template wrapper: gives the AI strong guidance on style
-                  // + composition so the kid's short words reliably become a
-                  // clean sticker. The kid's text drops into {{prompt}}; the
-                  // slot drives WHAT shape to draw.
-                  //   • "rocket"  → the WHOLE rocket (nose + body + fins as
-                  //     one upright ship), themed around the kid's words.
-                  //   • part slots → a single part shaped accordingly
-                  //     (kept for future multi-part projects).
-                  const STYLE =
-                    `Centered subject, transparent background, kid-friendly, ` +
-                    `bright saturated colors, thick playful outline, no text, no watermark.`;
-                  const SYSTEM = (slotKind: string, kidPrompt: string) =>
-                    slotKind === "rocket"
-                      ? `A cute cartoon sticker of one whole rocket ship, themed around: ${kidPrompt}. ` +
-                        `Draw the ENTIRE rocket standing upright — pointed nose cone on top, ` +
-                        `a rounded body in the middle, and fins at the bottom — all as a single rocket. ${STYLE}`
-                      : `A cute cartoon sticker of: ${kidPrompt}. Shape the sticker like a rocket ${slotKind}. ${STYLE}`;
-                  const r = await apiGenerateImage({
-                    prompt: SYSTEM(slot, prompt),
-                    projectId: "applab-runtime",
-                    filename: `rocket-${slot}-${Date.now()}.png`,
-                    aspectRatio: "1:1",
-                  });
-                  url = r.asset.public_url;
-                } catch (e: any) {
-                  // Surface loudly in console for diagnosing prod config
-                  // issues (FAL_KEY missing, table not found, FAL reject).
-                  // The visible banner inside the stage shows the same to
-                  // the user.
-                  console.error(`[paint-rocket] AI gen failed for slot=${slot}:`, e);
-                  errorMsg = String(e?.message ?? "AI couldn't paint that — try again");
-                  refundCredits("image-basic", `🎨 paint ${slot} (failed)`);
-                }
-              } else {
-                errorMsg = "Out of credits — refresh in the 💎 menu";
-              }
-              if (typeof stage.paintPart === "function") {
-                await (stage.paintPart as unknown as (
-                  slot: string,
-                  imageUrl: string,
-                  prompt: string,
-                  error?: string,
-                ) => Promise<void>)(slot, url, prompt, errorMsg || undefined);
-              }
-            })();
-
-            this.pendingPaints.push(paintWork);
-            // Reply IMMEDIATELY so the kid's program continues — paintWork
-            // resolves in the background and is awaited by `done`.
-            return reply();
-          }
-          case "paintRocket": {
-            // The rocket-paint step's ONE block. Three kid-typed phrases
-            // (nose / body / fins) stitch into ONE prompt sentence → ONE AI
-            // image request → ONE credit → fills the single "rocket" slot.
-            //
-            // Crucially: ONE spendCredits + ONE apiGenerateImage. The earlier
-            // design used three separate paint blocks and so charged three
-            // credits and drew three loose stickers — this collapses all of
-            // it into a single rocket image and a single charge.
-            const nose = String(msg.nose ?? "").trim();
-            const body = String(msg.body ?? "").trim();
-            const fins = String(msg.fins ?? "").trim();
-
-            // Loading state fires synchronously so the "rocket" slot shows the
-            // painting shimmer the instant Play is hit.
-            if (typeof stage.paintPartStart === "function") {
-              await stage.paintPartStart("rocket", `${nose}, ${body}, ${fins}`);
-            }
-
-            const { spendCredits, refundCredits } = useStore.getState();
-            const hasCredit = spendCredits("image-basic", "🚀 paint rocket");
-
-            const paintWork: Promise<void> = (async () => {
-              let url = "";
-              let errorMsg = "";
-              if (hasCredit) {
-                try {
-                  // ONE combined prompt. The three phrases drop into a single
-                  // sentence describing one upright rocket, so the AI returns
-                  // a single coherent ship with all three features — not three
-                  // disconnected stickers.
-                  const STYLE =
-                    `Centered, standing upright, transparent background, ` +
-                    `kid-friendly, bright saturated colors, thick playful ` +
-                    `outline, no text, no watermark.`;
-                  const ROCKET_PROMPT =
-                    `A cute cartoon sticker of ONE whole rocket ship, drawn as a ` +
-                    `single rocket. The pointed nose cone on top looks like ${nose}. ` +
-                    `The rounded body in the middle looks like ${body}. ` +
-                    `The fins at the bottom look like ${fins}. ${STYLE}`;
-                  const r = await apiGenerateImage({
-                    prompt: ROCKET_PROMPT,
-                    projectId: "applab-runtime",
-                    filename: `rocket-${Date.now()}.png`,
-                    aspectRatio: "1:1",
-                  });
-                  url = r.asset.public_url;
-                } catch (e: any) {
-                  console.error("[paint-rocket] AI gen failed:", e);
-                  errorMsg = String(e?.message ?? "AI couldn't paint that — try again");
-                  refundCredits("image-basic", "🚀 paint rocket (failed)");
-                }
-              } else {
-                errorMsg = "Out of credits — refresh in the 💎 menu";
-              }
-              if (typeof stage.paintPart === "function") {
-                await (stage.paintPart as unknown as (
-                  slot: string,
-                  imageUrl: string,
-                  prompt: string,
-                  error?: string,
-                ) => Promise<void>)("rocket", url, `${nose} / ${body} / ${fins}`, errorMsg || undefined);
-              }
-            })();
-
-            this.pendingPaints.push(paintWork);
             return reply();
           }
           case "useAsset": {
@@ -458,6 +320,64 @@ export class AppLabRun {
   /** Notify the Worker of a character-tap (Phase 2 wires this). */
   tap(spriteId: string): void {
     this.worker?.postMessage({ type: "tap", spriteId });
+  }
+
+  /**
+   * Stitch the buffered rocket-part descriptions (nose / body / fins) into
+   * ONE prompt, generate ONE AI image, spend ONE credit, and hand the result
+   * to the stage's "rocket" composite slot (the single big image filling the
+   * viewport). Called once from the `done` handler after the kid's program
+   * finishes — so three paint blocks of input become one rocket, one charge.
+   */
+  private async flushRocketPaint(stage: StageHandlers): Promise<void> {
+    const buffered = this.paintBuffer;
+    this.paintBuffer = [];
+    const promptFor = (s: string) =>
+      (buffered.find((b) => b.slot === s)?.prompt ?? "").trim();
+    const nose = promptFor("nose");
+    const body = promptFor("body");
+    const fins = promptFor("fins");
+
+    const { spendCredits, refundCredits } = useStore.getState();
+    const hasCredit = spendCredits("image-basic", "🚀 paint rocket");
+
+    let url = "";
+    let errorMsg = "";
+    if (hasCredit) {
+      try {
+        // ONE combined prompt. Each described part drops into a single
+        // sentence about one upright rocket, so the AI returns a single
+        // coherent ship showing all three features — not three loose stickers.
+        const STYLE =
+          `Centered, standing upright, transparent background, kid-friendly, ` +
+          `bright saturated colors, thick playful outline, no text, no watermark.`;
+        const parts: string[] = [];
+        if (nose) parts.push(`The pointed nose cone on top looks like ${nose}.`);
+        if (body) parts.push(`The rounded body in the middle looks like ${body}.`);
+        if (fins) parts.push(`The fins at the bottom look like ${fins}.`);
+        const ROCKET_PROMPT =
+          `A cute cartoon sticker of ONE whole rocket ship, drawn as a single ` +
+          `rocket. ${parts.join(" ")} ${STYLE}`;
+        const r = await apiGenerateImage({
+          prompt: ROCKET_PROMPT,
+          projectId: "applab-runtime",
+          filename: `rocket-${Date.now()}.png`,
+          aspectRatio: "1:1",
+        });
+        url = r.asset.public_url;
+      } catch (e: any) {
+        console.error("[paint-rocket] AI gen failed:", e);
+        errorMsg = String(e?.message ?? "AI couldn't paint that — try again");
+        refundCredits("image-basic", "🚀 paint rocket (failed)");
+      }
+    } else {
+      errorMsg = "Out of credits — refresh in the 💎 menu";
+    }
+
+    if (typeof stage.paintPart === "function") {
+      const caption = [nose, body, fins].filter(Boolean).join(" / ");
+      await stage.paintPart("rocket", url, caption, errorMsg || undefined);
+    }
   }
 
   /** Abort + free the Worker. Safe to call multiple times. */

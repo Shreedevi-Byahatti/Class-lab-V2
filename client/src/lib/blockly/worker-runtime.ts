@@ -64,14 +64,11 @@ const rt = {
   // is in-bounds + not a wall. Used by Decisions blocks (if path clear …).
   pathClear: (direction: "up" | "down" | "left" | "right") =>
     rpc<boolean>("pathClear", { direction }),
-  // WorkshopStage — attach an AI-generated sticker (from `prompt`) to a
-  // named slot on the rocket (nose / body / fins / window / decal).
+  // WorkshopStage — record the kid's description for one rocket part
+  // (nose / body / fins). The worker BUFFERS these and, when the program
+  // finishes, stitches all three into ONE prompt → ONE AI image → ONE credit.
   paintPart: (slot: string, prompt: string) =>
     rpc("paintPart", { slot, prompt }),
-  // WorkshopStage — the rocket-paint step. Three part descriptions stitch
-  // into ONE prompt → ONE AI image → ONE credit → fills the whole rocket.
-  paintRocket: (nose: string, body: string, fins: string) =>
-    rpc("paintRocket", { nose, body, fins }),
   // Ecosystem
   useAsset: (filename: string) => rpc<string>("useAsset", { filename }),
   markTaskDone: () => rpc("markTaskDone"),

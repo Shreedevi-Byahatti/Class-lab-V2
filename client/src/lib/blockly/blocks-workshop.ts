@@ -1,12 +1,18 @@
 /**
  * Workshop blocks — used by WorkshopStage steps (Robo's rocket-building).
  *
- * One block today: `workshop_paint_part`. Single-block macro that:
+ * One block: `workshop_paint_part`.
  *   1. Takes a kid-typed PROMPT string ("a tiger with sunglasses")
- *   2. Takes a SLOT dropdown (nose / body / fins / window / decal)
+ *   2. Takes a SLOT dropdown (nose / body / fins)
  *   3. Emits `await rt.paintPart("<slot>", <prompt>);`
- *   4. The worker generates an AI sticker for the prompt and the
- *      WorkshopStage attaches it to the named rocket slot.
+ *
+ * The kid drags THREE of these — one for the nose, one for the body, one for
+ * the fins — and types a short description into each. That keeps the
+ * composing-a-program feel (three parts → three blocks). The three prompts
+ * are NOT generated separately, though: the worker BUFFERS all three
+ * paintPart calls and, when the program finishes, stitches them into ONE
+ * combined prompt → ONE AI image → ONE credit (see worker.ts done handler).
+ * So three blocks of input, one rocket out, one charge.
  *
  * Why single-block macro vs Lego-style compose: K-2 kids struggle with
  * nesting two value blocks (generateSticker → setSlot). One block, one
@@ -21,12 +27,9 @@ import { Order } from "blockly/javascript";
 const COLOR_WORKSHOP = "#22D3EE"; // cyan — matches WorkshopStage accent
 
 const SLOT_DROPDOWN: [string, string][] = [
-  ["🚀 rocket", "rocket"],
-  ["🔺 nose",   "nose"],
-  ["🚀 body",   "body"],
-  ["🪽 fins",   "fins"],
-  ["👀 window", "window"],
-  ["⭐ decal",  "decal"],
+  ["🔺 nose", "nose"],
+  ["🚀 body", "body"],
+  ["🪽 fins", "fins"],
 ];
 
 Blockly.Blocks["workshop_paint_part"] = {
@@ -52,50 +55,7 @@ Blockly.Blocks["workshop_paint_part"] = {
   },
 };
 javascriptGenerator.forBlock["workshop_paint_part"] = function (block) {
-  const slot = block.getFieldValue("SLOT") || "decal";
+  const slot = block.getFieldValue("SLOT") || "nose";
   const prompt = javascriptGenerator.valueToCode(block, "PROMPT", Order.NONE) || '"a colorful sticker"';
   return `await rt.paintPart(${JSON.stringify(slot)}, ${prompt});\n`;
-};
-
-/**
- * `workshop_paint_rocket` — the ONE block the rocket-paint step uses.
- *
- * Three typed-in fields (NOSE / BODY / FINS) describe the three parts of a
- * single rocket. The kid fills all three, then the three little phrases are
- * stitched into ONE prompt sentence and sent as ONE AI image request →
- * ONE rocket sticker showing all three features → ONE credit.
- *
- * Why fields-on-the-block (not value inputs): the three parts of a rocket are
- * a fixed, known set. Three FieldTextInputs read like a fill-in-the-blanks
- * worksheet ("nose: ___, body: ___, fins: ___"), which is exactly the mental
- * model we want — one rocket, three describable parts — with zero block
- * nesting. The AppLabPanel reads these fields directly to validate "all 3
- * filled" before Play.
- */
-Blockly.Blocks["workshop_paint_rocket"] = {
-  init(this: Blockly.Block) {
-    this.appendDummyInput().appendField("🚀  paint my rocket");
-    this.appendDummyInput()
-      .appendField("nose like")
-      .appendField(new Blockly.FieldTextInput(""), "NOSE");
-    this.appendDummyInput()
-      .appendField("body like")
-      .appendField(new Blockly.FieldTextInput(""), "BODY");
-    this.appendDummyInput()
-      .appendField("fins like")
-      .appendField(new Blockly.FieldTextInput(""), "FINS");
-    this.setInputsInline(false);
-    this.setPreviousStatement(true, null);
-    this.setNextStatement(true, null);
-    this.setColour(COLOR_WORKSHOP);
-    this.setTooltip(
-      "Type what the nose, body, and fins look like. AI paints them all as ONE rocket.",
-    );
-  },
-};
-javascriptGenerator.forBlock["workshop_paint_rocket"] = function (block) {
-  const nose = block.getFieldValue("NOSE") || "";
-  const body = block.getFieldValue("BODY") || "";
-  const fins = block.getFieldValue("FINS") || "";
-  return `await rt.paintRocket(${JSON.stringify(nose)}, ${JSON.stringify(body)}, ${JSON.stringify(fins)});\n`;
 };

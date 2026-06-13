@@ -780,18 +780,20 @@
         "ai-as-tool"
       ],
       "introducesConcept": "ai-as-tool",
-      "instructions": "You found ALL the parts! 🎉 Now make the rocket YOURS. Drag the 🚀 'paint my rocket' block, then type what the nose, body, and fins look like. AI paints them ALL as ONE rocket!",
+      "instructions": "You found ALL the parts! 🎉 Now make the rocket YOURS. Paint the NOSE, the BODY, and the FINS — drag three 'paint the …' blocks and type what each part looks like. AI puts them all together into ONE rocket!",
       "estimatedMinutes": 6,
       "hints": [
-        "Open 🎨 Workshop on the left. Drag the '🚀 paint my rocket' block under the green flag.",
-        "Fill in all three boxes: nose, body, and fins. Try 'a tiger', 'rainbow stripes', 'fire'.",
-        "All three boxes must have words. Then press Play and watch YOUR rocket appear!"
+        "Open 🎨 Workshop on the left. Drag THREE 'paint the …' blocks under the green flag.",
+        "Set one to nose, one to body, one to fins — then type an idea in each: 'a tiger', 'rainbow stripes', 'fire'.",
+        "All three parts need words. Press Play and watch your three ideas become ONE rocket!"
       ],
       "stageType": "workshop",
       "stageConfig": {
         "scene": "workshop",
         "requiredSlots": [
-          "rocket"
+          "nose",
+          "body",
+          "fins"
         ]
       },
       "theory": {

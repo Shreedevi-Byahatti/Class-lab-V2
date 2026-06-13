@@ -13,7 +13,7 @@ import { useStore } from "@/store";
 import "@/lib/blockly/blocks"; // registers custom blocks + JS generators
 import { toolboxForProject, roboLockedCategoryLabels, isRoboProject } from "@/lib/blockly/toolbox";
 import "@/lib/blockly/blocks-movement"; // registers movement_up/down/left/right + JS generators
-import "@/lib/blockly/blocks-workshop"; // registers workshop_paint_part + workshop_paint_rocket + JS generators
+import "@/lib/blockly/blocks-workshop"; // registers workshop_paint_part + JS generator
 import { MazeStage, type MazeStageRef, type MazeConfig } from "@/lib/blockly/stages/MazeStage";
 import { ScavengeStage, type ScavengeConfig } from "@/lib/blockly/stages/ScavengeStage";
 import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";
@@ -235,24 +235,21 @@ export function AppLabPanel({
       }
     }
 
-    // Migration: the rocket-paint step used to use one `workshop_paint_part`
-    // block per part. It's now a single `workshop_paint_rocket` block. A kid
-    // who already dragged the old block has it persisted in their saved
-    // workspace — and since the toolbox no longer offers it, that orphan can
-    // only ever fail validation ("Rocket needs a prompt") forever. Strip any
-    // leftover paint_part blocks on load so the kid starts the step clean and
-    // drags the new single block. (No live project uses paint_part anymore.)
+    // Migration: an earlier build briefly shipped a single `workshop_paint_rocket`
+    // block (three fields). We reverted to three `workshop_paint_part` blocks.
+    // Strip any leftover paint_rocket block from a saved workspace so it
+    // doesn't sit there as an unrunnable orphan (its generator/runtime RPC no
+    // longer exist).
     try {
       const orphans = ws
         .getAllBlocks(false)
-        .filter((b) => b.type === "workshop_paint_part");
+        .filter((b) => b.type === "workshop_paint_rocket");
       if (orphans.length > 0) {
         for (const b of orphans) b.dispose(false);
-        // Re-persist so the cleanup sticks even if the kid never edits again.
         setAppLabBlocks(projectId, Blockly.serialization.workspaces.save(ws));
       }
     } catch (e) {
-      console.warn("[AppLab] paint_part migration failed:", e);
+      console.warn("[AppLab] paint_rocket cleanup failed:", e);
     }
 
     // Persist on every change (debounced via the existing project-state save).
@@ -331,23 +328,12 @@ export function AppLabPanel({
     // some slots and silently leave the rest blank — the kid would not
     // understand why the rocket didn't fully paint. Block Play and show
     // a friendly modal listing what's missing.
-    if (stageType === "workshop") {
-      // The rocket-paint step uses ONE `workshop_paint_rocket` block with
-      // three fields (nose / body / fins) — validate those directly. Other
-      // workshop steps fall back to the stage's requiredSlots (one paint
-      // block per slot). Either way, block Play until every part is filled.
-      const hasRocketBlock = workspaceRef.current
-        .getAllBlocks(false)
-        .some((b) => b.type === "workshop_paint_rocket" && !b.isInsertionMarker());
-      const required = hasRocketBlock
-        ? ["nose", "body", "fins"]
-        : ((stageConfig?.requiredSlots as string[] | undefined) ?? []);
-      if (required.length > 0) {
-        const missing = findMissingPaintSlots(workspaceRef.current, required);
-        if (missing.length > 0) {
-          setMissingPaintSlots(missing);
-          return;
-        }
+    const required = ((stageConfig?.requiredSlots as string[] | undefined) ?? []);
+    if (stageType === "workshop" && required.length > 0) {
+      const missing = findMissingPaintSlots(workspaceRef.current, required);
+      if (missing.length > 0) {
+        setMissingPaintSlots(missing);
+        return;
       }
     }
     runRef.current?.stop();
@@ -941,45 +927,28 @@ function MissingPromptsModal({
   );
 }
 
-/** Check which required paint slots still need a prompt before Play.
- *
- *  Two block shapes are supported:
- *   • `workshop_paint_rocket` (the rocket-paint step) — ONE block with three
- *     fields NOSE / BODY / FINS. Each non-empty field satisfies the matching
- *     slot. This is the single-prompt → single-image design.
- *   • `workshop_paint_part` (legacy / multi-part projects) — one block per
- *     slot with a PROMPT value input.
- *
- *  Returns the subset of requiredSlots that are still blank, so the modal can
- *  name exactly which parts the kid still has to describe. */
+/** Walk every workshop_paint_part block in the workspace and check which
+ *  required slots are either (a) missing a block or (b) have a block with
+ *  an empty PROMPT input. Used pre-Play to block the run with a clear
+ *  message about which parts still need a prompt. */
 function findMissingPaintSlots(
   ws: Blockly.WorkspaceSvg,
   requiredSlots: string[],
 ): string[] {
   const have = new Set<string>();
   for (const blk of ws.getAllBlocks(false)) {
-    if (blk.isInsertionMarker()) continue;
-    if (blk.type === "workshop_paint_rocket") {
-      // Each field maps directly to a slot name (nose / body / fins).
-      for (const slot of ["nose", "body", "fins"] as const) {
-        const v = String(blk.getFieldValue(slot.toUpperCase()) ?? "").trim();
-        if (v.length > 0) have.add(slot);
-      }
-      continue;
-    }
-    if (blk.type === "workshop_paint_part") {
-      const slot = String(blk.getFieldValue("SLOT") ?? "");
-      if (!slot) continue;
-      // PROMPT is a value input — read the connected text block, OR a shadow
-      // text block (the default seed) — and trim. Empty / whitespace-only
-      // counts as missing.
-      const target = blk.getInput("PROMPT")?.connection?.targetBlock();
-      const rawText =
-        target?.getFieldValue?.("TEXT") ??
-        target?.getFieldValue?.("VALUE") ??
-        "";
-      if (String(rawText).trim().length > 0) have.add(slot);
-    }
+    if (blk.type !== "workshop_paint_part" || blk.isInsertionMarker()) continue;
+    const slot = String(blk.getFieldValue("SLOT") ?? "");
+    if (!slot) continue;
+    // PROMPT is a value input — read the connected text block, OR a shadow
+    // text block (the default seed) — and trim. Empty / whitespace-only
+    // counts as missing.
+    const target = blk.getInput("PROMPT")?.connection?.targetBlock();
+    const rawText =
+      target?.getFieldValue?.("TEXT") ??
+      target?.getFieldValue?.("VALUE") ??
+      "";
+    if (String(rawText).trim().length > 0) have.add(slot);
   }
   return requiredSlots.filter((s) => !have.has(s));
 }
