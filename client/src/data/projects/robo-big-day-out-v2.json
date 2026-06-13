@@ -388,12 +388,12 @@
         "loops"
       ],
       "rescuesFriend": "sparky",
-      "instructions": "Grab the 🪟 window and the 🎁 gift on the way, then reach Sparky 🐉 at the back of the cave!",
+      "instructions": "Zig-zag up through the cave tunnel — grab the 🪟 window and 🎁 gift on the ledges — and reach Sparky 🐉 at the top!",
       "estimatedMinutes": 5,
       "hints": [
-        "Three stops on the path: 🪟 window, 🎁 gift, then Sparky 🐉.",
-        "The 🪨 rocks wall off the middle column — go UP the left edge, then ACROSS the top.",
-        "Use `repeat 4 → ⬆️` to climb, then `repeat 4 → ➡️` to cross. One block, four moves!"
+        "The tunnel climbs like a staircase: up a little, across a little, up again, across again.",
+        "The 🪟 window sits on the first ledge, the 🎁 gift near the top — both are right on the path.",
+        "Mix your tools: `repeat 2 → ⬆️` then `repeat 2 → ➡️`, and do that twice to reach Sparky 🐉."
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -410,31 +410,31 @@
           "y": 0
         },
         "obstacles": [
-          {
-            "x": 2,
-            "y": 1
-          },
-          {
-            "x": 2,
-            "y": 2
-          },
-          {
-            "x": 2,
-            "y": 3
-          },
-          {
-            "x": 2,
-            "y": 4
-          }
+          { "x": 0, "y": 0 },
+          { "x": 1, "y": 0 },
+          { "x": 0, "y": 1 },
+          { "x": 1, "y": 1 },
+          { "x": 3, "y": 1 },
+          { "x": 4, "y": 1 },
+          { "x": 3, "y": 2 },
+          { "x": 4, "y": 2 },
+          { "x": 1, "y": 3 },
+          { "x": 2, "y": 3 },
+          { "x": 3, "y": 3 },
+          { "x": 4, "y": 3 },
+          { "x": 1, "y": 4 },
+          { "x": 2, "y": 4 },
+          { "x": 3, "y": 4 },
+          { "x": 4, "y": 4 }
         ],
         "collectibles": [
           {
-            "x": 0,
-            "y": 0,
+            "x": 2,
+            "y": 2,
             "emoji": "🪟"
           },
           {
-            "x": 2,
+            "x": 3,
             "y": 0,
             "emoji": "🎁"
           }
