@@ -14,6 +14,7 @@ import {
 import { buildStoragePath, uploadToStorage } from "../_utils/storage.js";
 import { getEffectiveKey } from "../_utils/userKeys.js";
 import supabase from "../_utils/supabase.js";
+import { reserveTeacherAi } from "../_utils/limits.js";
 
 const router = Router();
 
@@ -29,6 +30,14 @@ const ImageBody = z.object({
   filename: z.string(),
 });
 router.post("/image", requireAuth, async (req, res) => {
+  // Server-side budget + rate gate (combined teacher daily $ cap). Reserve the
+  // basic image cost up front; settle the actual after the call. This is what
+  // makes the refillable client wallet harmless.
+  const guard = await reserveTeacherAi(req.userId!, 4);
+  if (!guard.ok) {
+    if (guard.retryAfterSec) res.setHeader("Retry-After", String(guard.retryAfterSec));
+    return res.status(guard.status).json({ error: guard.error, reason: guard.reason });
+  }
   try {
     const body = ImageBody.parse(req.body);
     const useOpenAI = body.model === "gpt-image-1";
@@ -71,8 +80,10 @@ router.post("/image", requireAuth, async (req, res) => {
       .single();
     if (error) throw new Error(error.message);
 
+    guard.settle(result.costCents);
     res.json({ asset: row, costCents: result.costCents });
   } catch (e: any) {
+    guard.settle(0); // refund the reservation — no actual spend on failure
     // Bare 'Forbidden' / 'Unauthorized' from FAL is opaque to a kid +
     // parent — annotate so the diagnostic banner is self-explanatory.
     const raw = String(e?.message ?? "failed");
@@ -109,6 +120,16 @@ const VideoSubmitBody = z.object({
     .optional(),
 });
 router.post("/video/submit", requireAuth, async (req, res) => {
+  // Video is the most expensive path (25–50¢). Reserve a conservative 50¢ up
+  // front against the combined daily cap; this is a two-step async flow, so on
+  // success we LEAVE the reservation standing (the real cost is booked via the
+  // library_assets row written at /video/poll, and the 60s cache reconciles).
+  // On submit failure we refund.
+  const guard = await reserveTeacherAi(req.userId!, 50);
+  if (!guard.ok) {
+    if (guard.retryAfterSec) res.setHeader("Retry-After", String(guard.retryAfterSec));
+    return res.status(guard.status).json({ error: guard.error, reason: guard.reason });
+  }
   try {
     const body = VideoSubmitBody.parse(req.body);
     const falKey = await getEffectiveKey(req.userId!, "fal_key", "FAL_KEY");
@@ -121,6 +142,7 @@ router.post("/video/submit", requireAuth, async (req, res) => {
     });
     res.json({ ...r, costCents: VIDEO_MODEL_COST_CENTS[r.model] });
   } catch (e: any) {
+    guard.settle(0); // submit failed — refund the reservation
     res.status(400).json({ error: e?.message ?? "failed" });
   }
 });

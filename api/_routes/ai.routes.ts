@@ -3,8 +3,24 @@ import { z } from "zod";
 import { requireAuth } from "../_utils/auth.js";
 import { expandImagePrompt, generateCode, explainError, chat } from "../_generation/aiAssist.js";
 import { getEffectiveKey } from "../_utils/userKeys.js";
+import { reserveTeacherAi } from "../_utils/limits.js";
 
 const router = Router();
+
+/** Per-hour rate limit + daily-budget block for a teacher AI text call. These
+ *  are cheap (sub-cent to 2¢) so we don't $-account them precisely — est 0 just
+ *  applies the 60/hr loop-brake and refuses if the account is already over its
+ *  daily $ cap. Returns true if the request may proceed (else it has already
+ *  sent the 429 response). */
+async function teacherAiGate(req: any, res: any): Promise<boolean> {
+  const guard = await reserveTeacherAi(req.userId!, 0);
+  if (!guard.ok) {
+    if (guard.retryAfterSec) res.setHeader("Retry-After", String(guard.retryAfterSec));
+    res.status(guard.status).json({ error: guard.error, reason: guard.reason });
+    return false;
+  }
+  return true;
+}
 
 async function openaiKeyFor(userId: string): Promise<string> {
   return getEffectiveKey(userId, "openai_key", "OPENAI_API_KEY");
@@ -17,6 +33,7 @@ const PromptBody = z.object({
   styleHint: z.string().optional(),
 });
 router.post("/prompt", requireAuth, async (req, res) => {
+  if (!(await teacherAiGate(req, res))) return;
   try {
     const body = PromptBody.parse(req.body);
     const openaiKey = await openaiKeyFor(req.userId!);
@@ -44,6 +61,7 @@ const CodeBody = z.object({
     .optional(),
 });
 router.post("/code", requireAuth, async (req, res) => {
+  if (!(await teacherAiGate(req, res))) return;
   try {
     const body = CodeBody.parse(req.body);
     const openaiKey = await openaiKeyFor(req.userId!);
@@ -61,6 +79,7 @@ const ExplainBody = z.object({
   traceback: z.string(),
 });
 router.post("/explain", requireAuth, async (req, res) => {
+  if (!(await teacherAiGate(req, res))) return;
   try {
     const body = ExplainBody.parse(req.body);
     const openaiKey = await openaiKeyFor(req.userId!);
@@ -95,6 +114,7 @@ const ChatBody = z.object({
     .optional(),
 });
 router.post("/chat", requireAuth, async (req, res) => {
+  if (!(await teacherAiGate(req, res))) return;
   try {
     const body = ChatBody.parse(req.body);
     const openaiKey = await openaiKeyFor(req.userId!);

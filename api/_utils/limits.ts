@@ -3,7 +3,15 @@
 //
 //   STUDENT_AI_CALLS_PER_HOUR     default 30   per student token
 //   STUDENT_SPEND_CAP_CENTS       default 50   lifetime per student row
-//   TEACHER_DAILY_SPEND_CAP_CENTS default 1000 across all a teacher's students
+//   TEACHER_DAILY_SPEND_CAP_CENTS default 600  ONE combined daily bucket:
+//                                              the teacher's OWN generations
+//                                              (tools/*) + ALL their students'
+//                                              (play/*). $6/day. This is the
+//                                              real money control — the client
+//                                              credit wallet is refillable and
+//                                              only a UX budget, so the server
+//                                              cap is what actually stops abuse.
+//   TEACHER_AI_CALLS_PER_HOUR     default 60   per teacher account (loop brake)
 //   PLAY_HELLO_PER_IP_PER_HOUR    default 120  token guessing brake
 //
 // Rate windows are in-memory (resets on server restart — acceptable: the
@@ -19,7 +27,8 @@ function envInt(name: string, fallback: number): number {
 export const LIMITS = {
   studentAiCallsPerHour: () => envInt("STUDENT_AI_CALLS_PER_HOUR", 30),
   studentSpendCapCents: () => envInt("STUDENT_SPEND_CAP_CENTS", 50),
-  teacherDailySpendCapCents: () => envInt("TEACHER_DAILY_SPEND_CAP_CENTS", 1000),
+  teacherDailySpendCapCents: () => envInt("TEACHER_DAILY_SPEND_CAP_CENTS", 600),
+  teacherAiCallsPerHour: () => envInt("TEACHER_AI_CALLS_PER_HOUR", 60),
   helloPerIpPerHour: () => envInt("PLAY_HELLO_PER_IP_PER_HOUR", 120),
 };
 
@@ -86,36 +95,56 @@ export async function getStudentSpendCents(studentId: string): Promise<number> {
   return cents;
 }
 
+/** ONE combined 24h bucket per teacher account: their students' spend
+ *  (student_events from the play path) PLUS the teacher's OWN generations
+ *  (library_assets.cost_cents — written only by the tools/* teacher paths;
+ *  the play path never writes library_assets, so the two sources are disjoint
+ *  and never double-count). A teacher with zero classes still has their own
+ *  spend counted, which is the whole point — it's what stops a classless
+ *  teacher from refilling the client wallet and burning FAL money. */
 export async function getTeacherDailySpendCents(teacherId: string): Promise<number> {
   const cached = teacherSpendCache.get(teacherId);
   if (cached && Date.now() - cached.at < SPEND_CACHE_MS) return cached.cents;
 
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+
+  // (1) Students' spend — only if this teacher has classes + students.
+  let studentCents = 0;
   const { data: classes } = await supabaseAdmin
     .from("classes")
     .select("id")
     .eq("teacher_id", teacherId);
   const classIds = (classes ?? []).map((c) => c.id);
-  if (classIds.length === 0) {
-    teacherSpendCache.set(teacherId, { cents: 0, at: Date.now() });
-    return 0;
+  if (classIds.length > 0) {
+    const { data: students } = await supabaseAdmin
+      .from("students")
+      .select("id")
+      .in("class_id", classIds);
+    const studentIds = (students ?? []).map((s) => s.id);
+    if (studentIds.length > 0) {
+      const { data: events } = await supabaseAdmin
+        .from("student_events")
+        .select("payload")
+        .in("student_id", studentIds)
+        .eq("type", "ai_call")
+        .gte("created_at", since);
+      studentCents = sumCostCents(events);
+    }
   }
-  const { data: students } = await supabaseAdmin
-    .from("students")
-    .select("id")
-    .in("class_id", classIds);
-  const studentIds = (students ?? []).map((s) => s.id);
-  if (studentIds.length === 0) {
-    teacherSpendCache.set(teacherId, { cents: 0, at: Date.now() });
-    return 0;
-  }
-  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-  const { data: events } = await supabaseAdmin
-    .from("student_events")
-    .select("payload")
-    .in("student_id", studentIds)
-    .eq("type", "ai_call")
+
+  // (2) Teacher's OWN generations in the last 24h.
+  const { data: own } = await supabaseAdmin
+    .from("library_assets")
+    .select("cost_cents")
+    .eq("user_id", teacherId)
     .gte("created_at", since);
-  const cents = sumCostCents(events);
+  let ownCents = 0;
+  for (const r of own ?? []) {
+    const c = Number((r as { cost_cents?: unknown }).cost_cents);
+    if (Number.isFinite(c) && c > 0) ownCents += c;
+  }
+
+  const cents = studentCents + ownCents;
   teacherSpendCache.set(teacherId, { cents, at: Date.now() });
   return cents;
 }
@@ -149,5 +178,59 @@ export function reserveSpend(
     if (refunded) return;
     refunded = true;
     noteSpend(studentId, teacherId, -estCents);
+  };
+}
+
+// ── Teacher-own spend (no studentId; bumps only the teacher bucket) ───
+export function noteTeacherSpend(teacherId: string, costCents: number): void {
+  const t = teacherSpendCache.get(teacherId);
+  const now = Date.now();
+  if (t) t.cents = Math.max(0, t.cents + costCents);
+  else teacherSpendCache.set(teacherId, { cents: Math.max(0, costCents), at: now });
+}
+
+/**
+ * Gate a teacher AI call: per-hour rate limit + the combined daily $ cap.
+ * Reserves `estCents` so concurrent calls see the inflated counter. Returns a
+ * `settle(actualCents)` the caller MUST invoke (refunds the estimate, books the
+ * actual) on both success and failure (pass 0 on failure / for free calls).
+ * This is the server-side money control that makes the refillable client
+ * wallet harmless.
+ */
+export async function reserveTeacherAi(
+  teacherId: string,
+  estCents: number,
+): Promise<
+  | { ok: true; settle: (actualCents: number) => void }
+  | { ok: false; status: number; error: string; reason: string; retryAfterSec?: number }
+> {
+  const rl = rateLimit(`teacher-ai:${teacherId}`, LIMITS.teacherAiCallsPerHour(), 60 * 60 * 1000);
+  if (!rl.ok) {
+    return {
+      ok: false,
+      status: 429,
+      error: "Too many AI requests this hour — please slow down and try again soon.",
+      reason: "teacher_rate_capped",
+      retryAfterSec: rl.retryAfterSec,
+    };
+  }
+  const spent = await getTeacherDailySpendCents(teacherId);
+  if (spent + estCents > LIMITS.teacherDailySpendCapCents()) {
+    return {
+      ok: false,
+      status: 429,
+      error: "This account has reached its daily AI budget. It resets tomorrow.",
+      reason: "teacher_spend_capped",
+    };
+  }
+  noteTeacherSpend(teacherId, estCents);
+  let settled = false;
+  return {
+    ok: true,
+    settle: (actualCents: number) => {
+      if (settled) return;
+      settled = true;
+      noteTeacherSpend(teacherId, -estCents + Math.max(0, actualCents));
+    },
   };
 }
