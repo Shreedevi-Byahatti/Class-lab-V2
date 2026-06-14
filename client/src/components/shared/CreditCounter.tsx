@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useStore } from "@/store";
+import { isStudentSession } from "@/lib/studentSession";
 
 /**
  * Live wallet pill in the TopNav: 💎 27/50.
@@ -67,18 +68,23 @@ export function CreditCounter() {
               </tbody>
             </table>
 
-            <button
-              onClick={() => { resetCredits(); setOpen(false); }}
-              className="mt-3 w-full text-[11px] font-semibold rounded-lg py-1.5 transition-colors"
-              style={{
-                background: "var(--ctp-surface0)",
-                color: "var(--ctp-text)",
-              }}
-              onMouseEnter={(e) => { e.currentTarget.style.background = "var(--ctp-surface1)"; }}
-              onMouseLeave={(e) => { e.currentTarget.style.background = "var(--ctp-surface0)"; }}
-            >
-              ↺ Refresh starter credits
-            </button>
+            {/* Refilling the wallet is teacher/admin-only — a student refilling
+             *  would bypass every usage cap. Students earn a fresh budget only
+             *  when a teacher resets the project. */}
+            {!isStudentSession() && (
+              <button
+                onClick={() => { resetCredits(); setOpen(false); }}
+                className="mt-3 w-full text-[11px] font-semibold rounded-lg py-1.5 transition-colors"
+                style={{
+                  background: "var(--ctp-surface0)",
+                  color: "var(--ctp-text)",
+                }}
+                onMouseEnter={(e) => { e.currentTarget.style.background = "var(--ctp-surface1)"; }}
+                onMouseLeave={(e) => { e.currentTarget.style.background = "var(--ctp-surface0)"; }}
+              >
+                ↺ Refresh starter credits
+              </button>
+            )}
           </div>
         </>
       )}

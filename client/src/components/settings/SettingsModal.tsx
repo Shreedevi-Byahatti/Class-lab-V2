@@ -10,6 +10,7 @@ import {
   type InviteRow,
 } from "@/lib/api";
 import { useStore } from "@/store";
+import { isStudentSession } from "@/lib/studentSession";
 
 export function SettingsModal({ onClose }: { onClose: () => void }) {
   const [me, setMe] = useState<SettingsMe | null>(null);
@@ -259,6 +260,10 @@ function DangerZone({ onAfterReset }: { onAfterReset: () => void }) {
   const [confirming, setConfirming] = useState(false);
 
   if (!projectId) return null;
+  // Project reset is teacher/admin-only. A student resetting a project would
+  // wipe their progress AND re-grant the per-project credit/attempt budget,
+  // letting them bypass every usage cap. Students reattempt at the step level.
+  if (isStudentSession()) return null;
 
   const completedCount = project?.completedTaskIds.length ?? 0;
   const assetCount = (project?.assetIds.length ?? 0) + (project?.outputIds.length ?? 0);
