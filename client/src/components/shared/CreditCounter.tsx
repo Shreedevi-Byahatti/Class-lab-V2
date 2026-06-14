@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useStore } from "@/store";
-import { isStudentSession } from "@/lib/studentSession";
 
 /**
  * Live wallet pill in the TopNav: 💎 27/50.
@@ -8,7 +7,6 @@ import { isStudentSession } from "@/lib/studentSession";
  */
 export function CreditCounter() {
   const credits = useStore((s) => s.profile.credits);
-  const resetCredits = useStore((s) => s.resetCredits);
   const [open, setOpen] = useState(false);
 
   if (!credits) return null;
@@ -64,23 +62,13 @@ export function CreditCounter() {
               </tbody>
             </table>
 
-            {/* Refilling the wallet is teacher/admin-only — a student refilling
-             *  would bypass every usage cap. Students earn a fresh budget only
-             *  when a teacher resets the project. */}
-            {!isStudentSession() && (
-              <button
-                onClick={() => { resetCredits(); setOpen(false); }}
-                className="mt-3 w-full text-[11px] font-semibold rounded-lg py-1.5 transition-colors"
-                style={{
-                  background: "var(--ctp-surface0)",
-                  color: "var(--ctp-text)",
-                }}
-                onMouseEnter={(e) => { e.currentTarget.style.background = "var(--ctp-surface1)"; }}
-                onMouseLeave={(e) => { e.currentTarget.style.background = "var(--ctp-surface0)"; }}
-              >
-                ↺ Refresh starter credits
-              </button>
-            )}
+            {/* No manual refill — spent is spent. Teacher wallets refresh
+             *  automatically each day; student-demo wallets are one-time. */}
+            <div className="mt-3 text-[10.5px] font-semibold" style={{ color: "var(--ctp-subtext0)" }}>
+              {credits.mode === "daily"
+                ? "↻ Resets every day"
+                : "One-time credits for this demo"}
+            </div>
           </div>
         </>
       )}

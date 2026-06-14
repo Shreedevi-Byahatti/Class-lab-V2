@@ -18,7 +18,7 @@ import {
   levelOf,
   sanitizeHandle,
 } from "./lib/profile";
-import { CREDIT_COST, CREDIT_LABEL, CreditOp, STARTER_CREDITS } from "./lib/credits";
+import { CREDIT_COST, CREDIT_LABEL, CreditOp, STARTER_CREDITS, STUDENT_LIFETIME_CREDITS, TEACHER_DAILY_CREDITS } from "./lib/credits";
 
 export type ConceptUnlock = {
   firstUnlockedAt: number;
@@ -48,7 +48,10 @@ export type Profile = {
   /** Credit wallet. balance starts at `starter` and ticks down with each AI
    *  call (cost table in lib/credits.ts). Used as both a soft budget for
    *  students and a teaching surface — they SEE every call cost something. */
-  credits: { balance: number; starter: number };
+  /** mode: "lifetime" (student-demo — granted once, never refills) or "daily"
+   *  (teacher/admin — resets each calendar day). cycleDate is the YYYY-MM-DD the
+   *  daily wallet was last reset on. Set by syncRoleCredits() on app load. */
+  credits: { balance: number; starter: number; mode?: "lifetime" | "daily"; cycleDate?: string };
   /** Visual theme. Toggleable in Settings. */
   theme: "light" | "dark" | "vibe";
   /** UI density — controls a root-level CSS zoom that scales every spatial
@@ -238,6 +241,11 @@ export type StoreState = {
   refundCredits(op: CreditOp, reasonOverride?: string): void;
   /** Reset wallet to starter — for debug / teacher hand-out flow. */
   resetCredits(starter?: number): void;
+  /** Reconcile the wallet to the current role: student-demo → 25 once
+   *  (lifetime, never refilled); teacher/admin → 600/day (auto-resets on a new
+   *  calendar day). Call on app load. Never restores spent credits within a
+   *  lifetime/day — "what's deducted is deducted". */
+  syncRoleCredits(): void;
 
   // toasts
   pushToast(t: Omit<ToastEntry, "id">): void;
@@ -614,12 +622,45 @@ export const useStore = create<StoreState>()(
 
       resetCredits: (starter = STARTER_CREDITS) =>
         set((cur) => ({
-          profile: { ...cur.profile, credits: { balance: starter, starter } },
+          profile: { ...cur.profile, credits: { ...cur.profile.credits, balance: starter, starter } },
           toasts: [
             ...cur.toasts,
             { id: toastIdSeq++, kind: "credits", delta: starter - cur.profile.credits.balance, reason: "Wallet refreshed" },
           ],
         })),
+
+      syncRoleCredits: () =>
+        set((cur) => {
+          const c = cur.profile.credits;
+          if (isStudentSession()) {
+            // student-demo: 25, lifetime. Granted once — never refilled. Migrate
+            // an older/larger wallet down to 25 but keep any lower balance
+            // (spent stays spent); after that this is a no-op.
+            const starter = STUDENT_LIFETIME_CREDITS;
+            if (c.mode === "lifetime" && c.starter === starter) return cur;
+            return {
+              profile: {
+                ...cur.profile,
+                credits: { balance: Math.min(c.balance, starter), starter, mode: "lifetime" },
+              },
+            };
+          }
+          // teacher / admin: 600/day, auto-resets on a new calendar day.
+          const starter = TEACHER_DAILY_CREDITS;
+          const today = todayStr();
+          if (c.mode === "daily" && c.cycleDate === today) {
+            // Same day — preserve balance (spent stays spent), just ensure starter.
+            if (c.starter === starter) return cur;
+            return { profile: { ...cur.profile, credits: { ...c, starter } } };
+          }
+          // New day (or first run as teacher) — grant the full daily budget.
+          return {
+            profile: {
+              ...cur.profile,
+              credits: { balance: starter, starter, mode: "daily", cycleDate: today },
+            },
+          };
+        }),
 
       tickStreak: () =>
         set((s) => {

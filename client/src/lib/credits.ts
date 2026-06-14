@@ -7,7 +7,17 @@
 // NOTE: the per-step try caps (AI tasks: 3, non-AI: 5) are the PRIMARY usage
 // limit; this wallet is the secondary budget.
 
-export const STARTER_CREDITS = 25;
+// Wallets are role-specific:
+//   • student-demo → STUDENT_LIFETIME_CREDITS, granted ONCE (no refill, no
+//     daily reset). Spent is spent. (student-paid will be defined later.)
+//   • teacher / admin → TEACHER_DAILY_CREDITS, resets each calendar day. This
+//     mirrors the server's $6/day combined cap (1 credit ≈ 1¢ → 600 = $6).
+// The wallet is a UX budget; the real money control is the SERVER daily cap.
+export const STUDENT_LIFETIME_CREDITS = 25;
+export const TEACHER_DAILY_CREDITS = 600;
+
+/** Default for a brand-new profile before role-sync runs (student baseline). */
+export const STARTER_CREDITS = STUDENT_LIFETIME_CREDITS;
 
 /** Stable keys for everything credit-spending. */
 export type CreditOp =

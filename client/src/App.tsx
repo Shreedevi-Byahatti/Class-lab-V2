@@ -22,6 +22,7 @@ import { ProjectCompletionCelebration } from "./components/profile/ProjectComple
 export default function App() {
   const setPyodideReady = useStore((s) => s.setPyodideReady);
   const tickStreak = useStore((s) => s.tickStreak);
+  const syncRoleCredits = useStore((s) => s.syncRoleCredits);
   const theme = useStore((s) => s.profile.theme);
   const density = useStore((s) => s.profile.density);
 
@@ -50,6 +51,11 @@ export default function App() {
 
   // Streak: count today as an active day
   useEffect(() => { tickStreak(); }, [tickStreak]);
+
+  // Reconcile the credit wallet to the current role: student-demo gets 25 once
+  // (lifetime), teacher/admin gets 600/day (auto-resets daily). Runs on mount;
+  // session changes (play-link login / exit) reload the app, re-running this.
+  useEffect(() => { syncRoleCredits(); }, [syncRoleCredits]);
 
   return (
     <Routes>
