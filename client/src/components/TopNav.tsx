@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useMatch } from "react-router-dom";
-import { CostCounter } from "./shared/CostCounter";
 import { CreditCounter } from "./shared/CreditCounter";
 import { GenerateImageModal } from "./tools/GenerateImageModal";
 import { GenerateVideoModal } from "./tools/GenerateVideoModal";
@@ -126,12 +125,12 @@ export function TopNav() {
         </div>
       )}
 
-      {/* Right cluster — gem balance, $cost, XP/level. Shown for every
-       *  lesson (matching the original app) so kids + parents see the
-       *  "Concepts unlocked" + XP progress that motivates the lesson. */}
-      <PlusMenu onPick={(t) => setOpen(t)} inWorkspace={inWorkspace} />
+      {/* Right cluster — credits wallet + XP/level. The credit wallet is the
+       *  single resource the student sees; we deliberately do NOT show a dollar
+       *  figure (cost is internal-only) and the "+" generate menu is hidden from
+       *  students (they create only inside lessons, not free-form). */}
+      {!isStudentSession() && <PlusMenu onPick={(t) => setOpen(t)} inWorkspace={inWorkspace} />}
       <CreditCounter />
-      <CostCounter />
       <div className="h-6 w-px mx-1" style={{ backgroundColor: "var(--ctp-crust)" }} />
       {/* In-room presence avatars — only renders when the user is in a
        *  workspace AND that workspace is room-scoped. Self-hides for the
