@@ -83,6 +83,30 @@ export type RunOpts = {
 };
 
 /** A single run session. Call `stop()` to abort + free the Worker. */
+/**
+ * Warm the Web Worker chunk so the FIRST real Play doesn't pay cold-start
+ * latency. The worker-runtime bundle is a separate chunk fetched only when
+ * `new RuntimeWorker()` first runs; on a fresh page load that cold fetch +
+ * compile could exceed the run watchdog, producing a false "didn't start"
+ * error on an otherwise-healthy first run. Calling this on workspace mount
+ * pays that cost up front. Idempotent + best-effort.
+ */
+let workerWarmed = false;
+export function warmRuntimeWorker(): void {
+  if (workerWarmed || typeof Worker === "undefined") return;
+  workerWarmed = true;
+  try {
+    const w = new RuntimeWorker();
+    // Hold briefly so the browser fetches + compiles the chunk, then release.
+    setTimeout(() => {
+      try { w.terminate(); } catch { /* already gone */ }
+    }, 3000);
+  } catch {
+    // Worker unsupported here; the real run will surface a proper error.
+    workerWarmed = false;
+  }
+}
+
 export class AppLabRun {
   private worker: Worker | null;
   private onStatus?: RunOpts["onStatus"];
@@ -110,11 +134,9 @@ export class AppLabRun {
     // `done` ever arrived. Surface it as a real error instead.
     worker.addEventListener("error", (ev: ErrorEvent) => {
       if (this.watchdog) { clearTimeout(this.watchdog); this.watchdog = null; }
-      this.onStatus?.(
-        "error",
-        `Program runtime failed to load${ev.message ? `: ${ev.message}` : ""}. ` +
-          `Restart the dev server and hard-refresh (Cmd+Shift+R).`,
-      );
+      // Technical detail to the console for debugging; kid-friendly text on screen.
+      console.error("[AppLab] worker failed to load:", ev.message || ev);
+      this.onStatus?.("error", "Oops — that didn't load. Tap Play to try again! 🐢");
       try { worker.terminate(); } catch { /* already gone */ }
       this.worker = null;
     });
@@ -130,15 +152,17 @@ export class AppLabRun {
     // healthy run) clears this, so long AI calls never trip it.
     this.watchdog = setTimeout(() => {
       if (!this.worker) return;
-      this.onStatus?.(
-        "error",
-        "The program didn't start running. This is usually a stale dev build — " +
-          "stop the dev server, clear node_modules/.vite, restart, and hard-refresh. " +
-          "(Check the browser console for a worker error.)",
+      // Technical hint to the console (stale dev build / worker chunk failed to
+      // load); kid-friendly text on screen. Timeout is generous (15s) so a cold
+      // worker cold-start on prod doesn't false-trip this on the first Play.
+      console.warn(
+        "[AppLab] worker sent no message within 15s — likely a worker chunk " +
+          "load failure or (in dev) a stale build. Hard-refresh; clear node_modules/.vite if local.",
       );
+      this.onStatus?.("error", "That took too long to start. Tap Play to try again! 🐢");
       try { worker.terminate(); } catch { /* already gone */ }
       this.worker = null;
-    }, 8000);
+    }, 15000);
 
     worker.addEventListener("message", async (e: MessageEvent) => {
       if (this.watchdog) { clearTimeout(this.watchdog); this.watchdog = null; }

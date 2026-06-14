@@ -20,7 +20,7 @@ import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/Worksho
 import { CockpitStage, type CockpitConfig } from "@/lib/blockly/stages/CockpitStage";
 import { type StageType, isPathStage, hasGetResult } from "@/lib/blockly/stages/registry";
 import { refreshAssetPicker } from "@/lib/blockly/blocks";
-import { AppLabRun, type EcosystemHandlers } from "@/lib/blockly/worker";
+import { AppLabRun, warmRuntimeWorker, type EcosystemHandlers } from "@/lib/blockly/worker";
 import { StagePreview, type StagePreviewRef } from "@/lib/blockly/StagePreview";
 import { SEED_BY_PROJECT } from "@/lib/blockly/seedProjects/magic-pet.seed";
 import { ResizeHandle } from "@/components/shared/ResizeHandle";
@@ -269,6 +269,11 @@ export function AppLabPanel({
     // Fire once after first paint to catch the deferred-mount case.
     requestAnimationFrame(() => Blockly.svgResize(ws));
 
+    // Warm the Web Worker chunk now (on workspace mount) so the kid's first
+    // Play doesn't pay cold-start latency — that cold fetch used to false-trip
+    // the run watchdog with a scary "didn't start" error on a healthy first run.
+    warmRuntimeWorker();
+
     // Bin tooltip: after Blockly has rendered, find its trashcan SVG group
     // and attach mouseenter/leave so we can pop a kid-friendly hint above
     // it. A small delay gives Blockly time to inject the group into the DOM.
@@ -323,6 +328,14 @@ export function AppLabPanel({
   const onRun = useCallback(() => {
     const stage = activeStageRef();
     if (!workspaceRef.current || !stage) return;
+    // Dismiss any open Blockly field editor BEFORE running or showing a splash.
+    // Blockly renders the text-field editor as an HTML <input> in a WidgetDiv
+    // appended to <body> at a very high z-index; if a kid taps Play while still
+    // editing a field (e.g. "fire"), that input survives and floats on top of
+    // the celebration splash. hideChaff() also commits the in-progress value so
+    // validation below reads the latest text, not the pre-edit value.
+    try { (document.activeElement as HTMLElement | null)?.blur?.(); } catch { /* ignore */ }
+    Blockly.hideChaff();
     // Workshop pre-Play validation: every requiredSlot must have a paint
     // block with a non-empty prompt. Otherwise we'd kick off the AI for
     // some slots and silently leave the rest blank — the kid would not
