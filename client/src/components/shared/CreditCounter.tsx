@@ -53,18 +53,14 @@ export function CreditCounter() {
               💎 Credits
             </div>
             <div className="text-[11px] leading-relaxed mb-3" style={{ color: "var(--ctp-subtext1)" }}>
-              1 credit ≈ $0.04 of real model spend. Pedagogy helpers (prompt assist, error explain) are <span style={{ color: "var(--ctp-green)" }}>free</span>.
+              Spend credits to make things with AI. Helpers like prompt tips are <span style={{ color: "var(--ctp-green)" }}>free</span>.
             </div>
 
             <table className="w-full text-[11px]" style={{ color: "var(--ctp-subtext1)" }}>
               <tbody>
-                <Row label="Image (basic)" cost="1" />
-                <Row label="Image (premium)" cost="3" />
-                <Row label="Video — fast 5s" cost="6" />
-                <Row label="Video — pro 5s" cost="12" />
-                <Row label="Video — 10s" cost="2× the 5s rate" small />
-                <Row label="AI chat / code-gen" cost="1" />
-                <Row label="AI prompt / explain" cost="free" tone="var(--ctp-green)" />
+                <Row label="🎨 Make an image" cost="4" />
+                <Row label="💬 AI chat message" cost="1" />
+                <Row label="✨ Prompt &amp; hints" cost="free" tone="var(--ctp-green)" />
               </tbody>
             </table>
 

@@ -120,6 +120,11 @@ export type ProjectStateLocal = {
    *  until the task's id lands here (for tasks that have a stage at all;
    *  theory-only tasks have no win condition and stay clickable). */
   wonTaskIds: string[];
+  /** Per-task attempt counter (keyed by task id). Each real run/generate of a
+   *  task increments it. Enforces the per-step try cap (AI tasks: 3, non-AI: 5)
+   *  so a student can't endlessly regenerate AI images or brute-force a level.
+   *  Reset by resetProject() (teacher-only), which is the demo's "unlock more". */
+  taskAttempts: Record<string, number>;
   /** Has the kid (or teacher) seen the story onboarding overlay for this
    *  project in THIS namespace? Per-namespace (sandbox vs each room vs
    *  each student session) so a teacher who saw the intro in her sandbox
@@ -313,6 +318,11 @@ export type StoreState = {
   /** Record that the full-screen completion finale has been shown for this
    *  project's CURRENT completedAt, so it never re-fires on reload/revisit. */
   markCompletionCelebrated(projectId: string): void;
+  /** Increment the attempt counter for a task and return the NEW count.
+   *  Callers compare against the per-step cap before allowing a run. */
+  bumpTaskAttempt(projectId: string, taskId: string): number;
+  /** Read the current attempt count for a task (0 if none). */
+  taskAttemptCount(projectId: string, taskId: string): number;
 
   startTimer(projectId: string, taskId: string): void;
   stopTimer(projectId: string, taskId: string): void;
@@ -338,6 +348,7 @@ const newProject = (projectId: string): ProjectStateLocal => ({
   xpAwardedTaskIds: [],
   checkpointsSeen: [],
   wonTaskIds: [],
+  taskAttempts: {},
   introSeen: false,
   appLabProjects: {},
   startedAt: Date.now(),
@@ -1084,6 +1095,27 @@ export const useStore = create<StoreState>()(
           };
         }),
 
+      taskAttemptCount: (projectId, taskId) =>
+        get().projects[projectId]?.taskAttempts?.[taskId] ?? 0,
+
+      bumpTaskAttempt: (projectId, taskId) => {
+        const p = get().projects[projectId];
+        const next = (p?.taskAttempts?.[taskId] ?? 0) + 1;
+        set((s) => {
+          const proj = s.projects[projectId] ?? newProject(projectId);
+          return {
+            projects: {
+              ...s.projects,
+              [projectId]: {
+                ...proj,
+                taskAttempts: { ...proj.taskAttempts, [taskId]: next },
+              },
+            },
+          };
+        });
+        return next;
+      },
+
       startTimer: (projectId, taskId) =>
         set((s) => {
           const p = s.projects[projectId] ?? newProject(projectId);
@@ -1225,6 +1257,8 @@ export const useStore = create<StoreState>()(
               // unequal to completedAt and fires once here. Reset by
               // resetProject() like introSeen.
               celebratedCompletionAt: local?.celebratedCompletionAt ?? null,
+              // Client-only UX counter (server doesn't track it); keep local.
+              taskAttempts: local?.taskAttempts ?? {},
               notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
               chatMessages: local?.chatMessages ?? serverState.chatMessages ?? [],
               whiteboardSnapshots: union(local?.whiteboardSnapshots, serverState.whiteboardSnapshots),

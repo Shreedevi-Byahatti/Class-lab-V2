@@ -1,10 +1,13 @@
-// Credits cost table — 1 credit ≈ $0.04 of real upstream spend, rounded to
-// pedagogy-friendly whole numbers. The starter wallet (50) lets a student do
-// ~3 image-heavy projects or ~2 with a video, before they need a refresh.
-// Pedagogy-supporting AI helpers (prompt assist, explain-error) are FREE so
-// students aren't disincentivized from learning.
+// Credits cost table — 1 credit ≈ $0.01 of real upstream spend (internal
+// figure only; never shown to students). Image gen costs ~4¢ so it's 4 credits;
+// an AI chat message is ~1¢ so it's 1 credit — the proportion reflects real
+// cost. The starter wallet (25) covers a project's worth of AI use (≈3 paint
+// generations = 12 credits, plus chat). Pedagogy helpers (prompt assist,
+// explain-error) stay FREE so students aren't disincentivized from learning.
+// NOTE: the per-step try caps (AI tasks: 3, non-AI: 5) are the PRIMARY usage
+// limit; this wallet is the secondary budget.
 
-export const STARTER_CREDITS = 50;
+export const STARTER_CREDITS = 25;
 
 /** Stable keys for everything credit-spending. */
 export type CreditOp =
@@ -25,8 +28,8 @@ export type CreditOp =
   | "project-unlock"; // one-time when a student first opens a new project
 
 export const CREDIT_COST: Record<CreditOp, number> = {
-  "image-basic":   1,
-  "image-premium": 3,
+  "image-basic":   4,
+  "image-premium": 8,
   "video-fast-5s":  6,
   "video-pro-5s":  12,
   "video-fast-10s": 12,

@@ -107,6 +107,8 @@ export function AppLabPanel({
   const setAppLabBlocks = useStore((s) => s.setAppLabBlocks);
   const setAppLabPet = useStore((s) => s.setAppLabPet);
   const markTaskComplete = useStore((s) => s.markTaskComplete);
+  const taskAttemptCount = useStore((s) => s.taskAttemptCount);
+  const bumpTaskAttempt = useStore((s) => s.bumpTaskAttempt);
   const handle = useStore((s) => s.profile.handle);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -132,6 +134,9 @@ export function AppLabPanel({
   // workshop_paint_part blocks and block Play until each required slot has
   // a non-empty prompt. The set of missing slots drives a friendly modal.
   const [missingPaintSlots, setMissingPaintSlots] = useState<string[] | null>(null);
+  // Set when the kid hits the per-step try cap. { cap, isAi } drives the
+  // friendly "out of tries — ask your teacher" modal.
+  const [outOfTries, setOutOfTries] = useState<{ cap: number; isAi: boolean } | null>(null);
   // Bin / trashcan hover tooltip — position is captured from the trashcan
   // SVG's bounding rect on mouseenter so the bubble follows wherever
   // Blockly anchored it (bottom-right by default).
@@ -352,6 +357,23 @@ export function AppLabPanel({
         return;
       }
     }
+    // Per-step try cap. AI tasks (the paint/AI-image step) get 3 tries; all
+    // other (non-AI) tasks get 5. Each real run — i.e. one that passes the
+    // validation above — counts. At the cap, block and show the friendly
+    // "ask your teacher" modal. The unlock is a teacher project-reset, which
+    // clears taskAttempts. (Real per-student remote unlock comes with the
+    // enrolled/paid flow; for now the message is a friendly dead-end.)
+    const capTaskId = project?.currentTaskId;
+    if (capTaskId) {
+      const isAi = stageType === "workshop";
+      const cap = isAi ? 3 : 5;
+      if (taskAttemptCount(projectId, capTaskId) >= cap) {
+        setOutOfTries({ cap, isAi });
+        return;
+      }
+      bumpTaskAttempt(projectId, capTaskId);
+    }
+
     runRef.current?.stop();
     stage.reset();
     stage.handlers.resetScore?.();
@@ -405,7 +427,7 @@ export function AppLabPanel({
       },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [project, assets, projectId, markTaskComplete, stageType, stageConfig, onWin]);
+  }, [project, assets, projectId, markTaskComplete, stageType, stageConfig, onWin, taskAttemptCount, bumpTaskAttempt]);
 
   const onStop = useCallback(() => {
     runRef.current?.stop();
@@ -672,6 +694,13 @@ export function AppLabPanel({
               onClose={() => setMissingPaintSlots(null)}
             />
           )}
+          {outOfTries && (
+            <OutOfTriesModal
+              cap={outOfTries.cap}
+              isAi={outOfTries.isAi}
+              onClose={() => setOutOfTries(null)}
+            />
+          )}
         </div>
         {/* When embedded mode is on, the stage lives in SproutSidebar — skip
          *  the resize handle + stage column here entirely so the Blockly
@@ -862,6 +891,61 @@ function PetPicker({ onPick }: { onPick: (src: string) => void }) {
 /** Friendly pre-Play modal for the rocket-paint step. Lists the slots that
  *  still need a prompt. Single CTA closes; the kid then fills the empty
  *  blocks and taps Play again. */
+/** Shown when a kid hits the per-step try cap (AI: 3, non-AI: 5). Friendly,
+ *  kid-readable, points them to their teacher. For the demo this is a soft
+ *  dead-end — the unlock is a teacher project-reset. */
+function OutOfTriesModal({
+  cap,
+  isAi,
+  onClose,
+}: {
+  cap: number;
+  isAi: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <div
+      className="absolute inset-0 z-30 flex items-center justify-center p-4 animate-fade-in"
+      style={{ background: "rgba(17,17,27,0.55)", backdropFilter: "blur(2px)" }}
+      onClick={onClose}
+      role="presentation"
+    >
+      <div
+        className="rounded-2xl p-6 max-w-[420px] w-full text-center animate-fab-pop"
+        style={{
+          background: "var(--ctp-base)",
+          border: "1px solid var(--ctp-surface0)",
+          boxShadow: "0 24px 60px rgba(0,0,0,0.45)",
+        }}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+      >
+        <div className="text-[40px] mb-2" aria-hidden>{isAi ? "🎨" : "🚀"}</div>
+        <h2 className="text-[18px] font-extrabold mb-2" style={{ color: "var(--ctp-text)" }}>
+          That's all your tries for now!
+        </h2>
+        <p className="text-[13px] mb-5 leading-snug" style={{ color: "var(--ctp-subtext0)" }}>
+          {isAi
+            ? `You've used all ${cap} of your paint tries for this step. Keep your favorite rocket — or ask your teacher to unlock more! 💛`
+            : `You've used all ${cap} of your tries for this level. Ask your teacher to help you out! 💛`}
+        </p>
+        <button
+          onClick={onClose}
+          className="w-full px-4 py-2.5 rounded-full font-extrabold text-[14px] press-bounce"
+          style={{
+            background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
+            color: "#11111b",
+            boxShadow: "0 6px 18px rgba(255,45,135,0.4)",
+          }}
+        >
+          Okay!
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function MissingPromptsModal({
   missing,
   onClose,
