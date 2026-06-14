@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import * as Blockly from "blockly/core";
 
 /**
  * Fullscreen "level complete" celebration that pops over the workspace
@@ -36,6 +37,16 @@ export function LevelCompleteSplash({
   const audioCtxRef = useRef<AudioContext | null>(null);
 
   useEffect(() => {
+    // Belt-and-suspenders: force-close any open Blockly field editor the moment
+    // this splash mounts. The editor's <input> lives in a body-appended
+    // WidgetDiv at z-index 99999 — above this splash — so if one is open (e.g.
+    // a kid clicked a field while the rocket was generating) its text floats on
+    // top of the celebration. WidgetDiv.hide() is the unconditional force-close
+    // (hideChaff()'s owner-scoped hide does NOT work in our setup).
+    try {
+      Blockly.WidgetDiv.hide();
+      Blockly.DropDownDiv.hideWithoutAnimation();
+    } catch { /* Blockly not mounted; nothing to hide */ }
     playWinJingle(audioCtxRef);
     // Friend voice line — fired ~700 ms after the jingle so the two
     // don't fight for the kid's ear. Lazy-imported so the voice helper

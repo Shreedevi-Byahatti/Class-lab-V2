@@ -330,12 +330,15 @@ export function AppLabPanel({
     if (!workspaceRef.current || !stage) return;
     // Dismiss any open Blockly field editor BEFORE running or showing a splash.
     // Blockly renders the text-field editor as an HTML <input> in a WidgetDiv
-    // appended to <body> at a very high z-index; if a kid taps Play while still
-    // editing a field (e.g. "fire"), that input survives and floats on top of
-    // the celebration splash. hideChaff() also commits the in-progress value so
-    // validation below reads the latest text, not the pre-edit value.
+    // appended to <body> at z-index 99999; if a kid taps Play while a field is
+    // still open, that input survives and floats on top of the celebration
+    // splash. NOTE: Blockly.hideChaff() does NOT work here — in v12 it only
+    // hides the widget "if owner is in workspace", and that check fails in our
+    // setup, so the widget stays open. WidgetDiv.hide() is the unconditional
+    // force-close (display:none + dispose + clear). blur() commits the value.
     try { (document.activeElement as HTMLElement | null)?.blur?.(); } catch { /* ignore */ }
-    Blockly.hideChaff();
+    Blockly.WidgetDiv.hide();
+    Blockly.DropDownDiv.hideWithoutAnimation();
     // Workshop pre-Play validation: every requiredSlot must have a paint
     // block with a non-empty prompt. Otherwise we'd kick off the AI for
     // some slots and silently leave the rest blank — the kid would not
