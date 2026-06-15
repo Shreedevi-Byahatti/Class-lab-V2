@@ -595,6 +595,7 @@
         ],
         "collectibles": [],
         "crashOnWall": true,
+        "fogOfWar": true,
         "theme": "night",
         "targetEmoji": "🏕️",
         "wallEmoji": "🪨"
@@ -745,6 +746,7 @@
           }
         ],
         "crashOnWall": true,
+        "fogOfWar": true,
         "theme": "meadow",
         "targetEmoji": "🦄",
         "wallEmoji": "🪨"
