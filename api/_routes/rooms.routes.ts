@@ -6,17 +6,33 @@
 // class and vice versa.
 import { Router } from "express";
 import { z } from "zod";
-import { randomBytes } from "node:crypto";
 import { requireAuth } from "../_utils/auth.js";
 import { canonicalProjectId } from "../_utils/projectAlias.js";
 import { supabaseAdmin } from "../_utils/supabase.js";
+import { mintTokenFields } from "../_utils/tokens.js";
+import { audit } from "../_utils/audit.js";
+import { idempotency } from "../_utils/idempotency.js";
 
 const router = Router();
 router.use(requireAuth);
 
-/** 128-bit URL-safe token — the student's permanent credential. */
-function mintToken(): string {
-  return randomBytes(16).toString("base64url");
+/**
+ * Mint a fresh student token + the row fields we persist for it.
+ * During the 006a→006c transition we write BOTH `token` (plaintext) and
+ * `token_hash` so playAuth's dual-read keeps working until 006c drops
+ * the plaintext column; once 006c lands, drop the `token: plaintext`
+ * spread below and let the unique constraint on token_hash enforce.
+ */
+function mintStudentTokenRow(): { plaintext: string; row: Record<string, unknown> } {
+  const fields = mintTokenFields();
+  return {
+    plaintext: fields.plaintext,
+    row: {
+      token: fields.plaintext,           // legacy column — dropped by 006c
+      token_hash: fields.token_hash,
+      token_prefix: fields.token_prefix,
+    },
+  };
 }
 
 async function ownedRoom(roomId: string, teacherId: string) {
@@ -108,21 +124,39 @@ router.post("/", async (req, res) => {
     .single();
   if (rErr || !room) return res.status(500).json({ error: rErr?.message ?? "create failed" });
 
-  const rows = body.students.map((s) => ({
+  // Mint plaintext + hash up-front so the response can echo the plaintext
+  // back (it's what we put in the share URL) while the DB only stores hash.
+  const minted = body.students.map(() => mintStudentTokenRow());
+  const rows = body.students.map((s, i) => ({
     class_id: room.id,
     name: s.name.trim(),
     grade: s.grade ?? null,
-    token: mintToken(),
+    ...minted[i].row,
   }));
   const { data: students, error: sErr } = await supabaseAdmin
     .from("students")
     .insert(rows)
-    .select("id, name, grade, token, created_at");
+    .select("id, name, grade, token_prefix, created_at");
   if (sErr) return res.status(500).json({ error: sErr.message });
+
+  // Echo back the plaintext alongside the inserted row so the dialog can
+  // build shareable play links (we never select `token` from the DB).
+  const studentsWithToken = (students ?? []).map((s, i) => ({
+    ...s,
+    token: minted[i].plaintext,
+  }));
+
+  audit({
+    actorUserId: req.userId!,
+    action: "rooms.create",
+    resourceType: "classes",
+    resourceId: room.id,
+    after: { name: room.name, projectId: room.project_id, studentCount: rows.length },
+  });
 
   res.json({
     room: { id: room.id, name: room.name, projectId: room.project_id, createdAt: room.created_at },
-    students: students ?? [],
+    students: studentsWithToken,
   });
 });
 
@@ -131,10 +165,16 @@ router.get("/:id", async (req, res) => {
   const room = await ownedRoom(req.params.id, req.userId!);
   if (!room) return res.status(404).json({ error: "room not found" });
 
+  // We DO return the plaintext token here because the play URL IS the
+  // credential and RoomDetailPage's copy-link UX needs to re-display it.
+  // The hashed column (token_hash) is the fast-path lookup for
+  // /api/play/*; plaintext is retained for redisplay until KMS-encrypted
+  // storage lands. See 006c_tighten.sql DESIGN NOTE for the tradeoff.
   const { data: students, error } = await supabaseAdmin
     .from("students")
-    .select("id, name, grade, token, created_at, last_seen_at")
+    .select("id, name, grade, token, token_prefix, created_at, last_seen_at")
     .eq("class_id", room.id)
+    .is("deleted_at", null)
     .order("created_at", { ascending: true });
   if (error) return res.status(500).json({ error: error.message });
 
@@ -176,17 +216,27 @@ router.post("/:id/students", async (req, res) => {
   if (!room) return res.status(404).json({ error: "room not found" });
 
   const { students } = AddStudentsBody.parse(req.body);
-  const rows = students.map((s) => ({
+  const minted = students.map(() => mintStudentTokenRow());
+  const rows = students.map((s, i) => ({
     class_id: room.id,
     name: s.name.trim(),
     grade: s.grade ?? null,
-    token: mintToken(),
+    ...minted[i].row,
   }));
   const { data, error } = await supabaseAdmin
     .from("students")
     .insert(rows)
-    .select("id, name, grade, token, created_at");
+    .select("id, name, grade, token, token_prefix, created_at");
   if (error) return res.status(500).json({ error: error.message });
+
+  audit({
+    actorUserId: req.userId!,
+    action: "rooms.students.add",
+    resourceType: "classes",
+    resourceId: room.id,
+    after: { addedCount: rows.length },
+  });
+
   res.json({ students: data ?? [] });
 });
 
@@ -195,14 +245,23 @@ router.post("/:id/students/:studentId/regenerate", async (req, res) => {
   const room = await ownedRoom(req.params.id, req.userId!);
   if (!room) return res.status(404).json({ error: "room not found" });
 
+  const fresh = mintStudentTokenRow();
   const { data, error } = await supabaseAdmin
     .from("students")
-    .update({ token: mintToken() })
+    .update(fresh.row)
     .eq("id", req.params.studentId)
     .eq("class_id", room.id)
-    .select("id, name, token")
+    .select("id, name, token, token_prefix")
     .single();
   if (error) return res.status(500).json({ error: error.message });
+
+  audit({
+    actorUserId: req.userId!,
+    action: "rooms.students.regenerate_token",
+    resourceType: "students",
+    resourceId: req.params.studentId,
+  });
+
   res.json({ student: data });
 });
 
@@ -214,6 +273,12 @@ router.post("/:id/archive", async (req, res) => {
     .eq("id", req.params.id)
     .eq("teacher_id", req.userId!);
   if (error) return res.status(500).json({ error: error.message });
+  audit({
+    actorUserId: req.userId!,
+    action: "rooms.archive",
+    resourceType: "classes",
+    resourceId: req.params.id,
+  });
   res.json({ ok: true });
 });
 
@@ -258,7 +323,7 @@ const TeacherProgressBody = z.object({
   state: z.record(z.unknown()),
 });
 
-router.put("/:id/me/progress", async (req, res) => {
+router.put("/:id/me/progress", idempotency(), async (req, res) => {
   const room = await ownedRoom(req.params.id, req.userId!);
   if (!room) return res.status(404).json({ error: "room not found" });
 
@@ -303,6 +368,17 @@ router.put("/:id/me/progress", async (req, res) => {
     ...(stampCompletedAt ? { completed_at: stampCompletedAt } : {}),
   });
   if (error) return res.status(500).json({ error: `save failed: ${error.message}` });
+  audit({
+    actorUserId: req.userId!,
+    action: "rooms.teacher_progress.upsert",
+    resourceType: "room_teacher_progress",
+    resourceId: `${room.id}:${req.userId!}:${projectId}`,
+    after: {
+      currentTaskId: s.currentTaskId ?? null,
+      completedCount: Array.isArray(s.completedTaskIds) ? s.completedTaskIds.length : 0,
+      completed: !!stampCompletedAt,
+    },
+  });
   res.json({ ok: true });
 });
 

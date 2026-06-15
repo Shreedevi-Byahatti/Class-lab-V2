@@ -24,6 +24,8 @@ import { Router } from "express";
 import { z } from "zod";
 import { requireAuth } from "../_utils/auth.js";
 import supabase from "../_utils/supabase.js";
+import { audit } from "../_utils/audit.js";
+import { idempotency } from "../_utils/idempotency.js";
 
 const router = Router();
 
@@ -104,7 +106,7 @@ const UpsertBody = z.object({
   completed: z.boolean().optional(),
 });
 
-router.put("/:projectId", requireAuth, async (req, res) => {
+router.put("/:projectId", requireAuth, idempotency(), async (req, res) => {
   try {
     const projectId = ProjectIdParam.parse(req.params.projectId);
     const body = UpsertBody.parse(req.body);
@@ -140,6 +142,17 @@ router.put("/:projectId", requireAuth, async (req, res) => {
       .select("id, user_id, project_id, state, started_at, completed_at, total_cost_cents")
       .single();
     if (error) throw new Error(error.message);
+
+    audit({
+      actorUserId: req.userId!,
+      action: "state.upsert",
+      resourceType: "project_states",
+      resourceId: `${req.userId!}:${projectId}`,
+      after: {
+        completed: !!stampCompletedAt,
+        totalCostCents: body.totalCostCents,
+      },
+    });
 
     res.json({ projectState: data as ProjectStateRow });
   } catch (e: any) {

@@ -15,6 +15,7 @@ import {
   noteSpend,
   reserveSpend,
 } from "../_utils/limits.js";
+import { audit } from "../_utils/audit.js";
 
 const HOUR = 60 * 60 * 1000;
 // Kid-friendly cap message — the worker surfaces `error` to the stage.
@@ -190,6 +191,18 @@ router.put("/progress", requireStudent, async (req, res) => {
   if (error) {
     return res.status(500).json({ error: `progress save failed: ${error.message}` });
   }
+  audit({
+    actorUserId: null,
+    action: "play.progress.upsert",
+    resourceType: "student_progress",
+    resourceId: `${req.student!.id}:${projectId}`,
+    after: {
+      currentTaskId,
+      completedCount: Array.isArray(s.completedTaskIds) ? s.completedTaskIds.length : 0,
+      completed: !!stampCompletedAt,
+      teacherId: req.student!.teacherId,
+    },
+  });
   res.json({ ok: true });
 });
 

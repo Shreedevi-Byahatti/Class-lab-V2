@@ -1,8 +1,15 @@
 // Student authentication for /api/play/* — NO Supabase account involved.
 // The student's permanent play-link token (X-Student-Token header) is the
 // credential; we resolve it to a students row via the service-role client.
+//
+// Lookup path (dual-read for the 006a→006c transition):
+//   1. Hash the incoming plaintext token (sha256 hex).
+//   2. SELECT from students WHERE token_hash = $hash.
+//   3. Fallback: SELECT WHERE token = $plaintext (rows the 006b backfill
+//      missed, or pre-006a deploys). Removed once 006c lands.
 import type { Request, Response, NextFunction } from "express";
 import { supabaseAdmin } from "./supabase.js";
+import { hashToken } from "./tokens.js";
 
 export type StudentCtx = {
   id: string;
@@ -24,12 +31,34 @@ declare global {
 /** Resolve a play token to its student (+ class) or null. */
 export async function resolveStudentToken(token: string): Promise<StudentCtx | null> {
   if (!token || token.length < 16) return null;
-  const { data, error } = await supabaseAdmin
+  const select = "id, name, class_id, deleted_at, token_expires_at, classes ( teacher_id, project_id, archived_at )";
+
+  // (1) Preferred path: lookup by sha256(token).
+  const tokenHash = hashToken(token);
+  let { data } = await supabaseAdmin
     .from("students")
-    .select("id, name, class_id, classes ( teacher_id, project_id, archived_at )")
-    .eq("token", token)
+    .select(select)
+    .eq("token_hash", tokenHash)
     .maybeSingle();
-  if (error || !data) return null;
+
+  // (2) Fallback for any row 006b didn't reach yet — removed when 006c lands.
+  if (!data) {
+    const fb = await supabaseAdmin
+      .from("students")
+      .select(select)
+      .eq("token", token)
+      .maybeSingle();
+    data = fb.data;
+  }
+
+  if (!data) return null;
+
+  // Soft-delete + expiry checks: a revoked or expired token must NOT log in.
+  const deletedAt = (data as { deleted_at?: string | null }).deleted_at;
+  if (deletedAt) return null;
+  const expiresAt = (data as { token_expires_at?: string | null }).token_expires_at;
+  if (expiresAt && new Date(expiresAt).getTime() < Date.now()) return null;
+
   const cls = (Array.isArray(data.classes) ? data.classes[0] : data.classes) as
     | { teacher_id: string; project_id: string; archived_at: string | null }
     | null;
