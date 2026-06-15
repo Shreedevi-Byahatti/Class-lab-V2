@@ -131,12 +131,12 @@
         "sequencing"
       ],
       "introducesConcept": "sequencing",
-      "instructions": "Out the front door! Walk Robo ⬆️ up, ⬆️ up, then ➡️ right — in that order!",
+      "instructions": "Walk Robo to the door. Stack THREE ⬆️ Move up blocks under the green flag.",
       "estimatedMinutes": 3,
       "hints": [
-        "Two ups, then a right — three blocks, in that order.",
-        "All three snap under the green flag, top to bottom: ⬆️ ⬆️ ➡️.",
-        "Press Play and watch Robo climb, then turn right to the door."
+        "Three moves up means three ⬆️ Move up blocks, stacked.",
+        "All three need to snap under the green flag.",
+        "Press Play and watch Robo walk out."
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -145,12 +145,12 @@
           "rows": 5
         },
         "startPos": {
-          "x": 1,
-          "y": 4
+          "x": 2,
+          "y": 3
         },
         "targetPos": {
           "x": 2,
-          "y": 2
+          "y": 0
         },
         "obstacles": [],
         "targetEmoji": "🚪"
@@ -158,7 +158,7 @@
       "theory": {
         "title": "Sequencing — order matters",
         "graphic": "sequencing",
-        "body": "Code runs from the **top down**, one block at a time. The first block runs first. The second runs second. Stack them in the wrong order and Robo walks the wrong way.\n\nStack ⬆️ up, ⬆️ up, ➡️ right and Robo walks up the hall then out the door — but swap the order and he won't reach it.\n\n**Sequencing** sounds simple, but it's the foundation under every program ever written. A recipe, a dance, a video game — all just steps, in the right order.",
+        "body": "Code runs from the **top down**, one block at a time. The first block runs first. The second runs second. Stack them in the wrong order and Robo walks the wrong way.\n\nThree ⬆️ Move-up blocks means three steps up — but only if they're stacked under the green flag, in order.\n\n**Sequencing** sounds simple, but it's the foundation under every program ever written. A recipe, a dance, a video game — all just steps, in the right order.",
         "beats": [
           {
             "scene": "seq-one",
@@ -168,7 +168,7 @@
           {
             "scene": "seq-three",
             "caption": "Blocks run in **order** — top one first!",
-            "say": "Watch! Up the hall, then right — out the door! The top block runs first, then the next, then the next."
+            "say": "Watch! Three blocks make three steps. The top block runs first. Then the next. Then the next!"
           },
           {
             "scene": "seq-life",
@@ -177,8 +177,8 @@
           },
           {
             "scene": "seq-your-turn",
-            "caption": "**Your turn!** Stack ⬆️ ⬆️ ➡️ in order.",
-            "say": "Now your turn! Stack up, up, then right under the green flag — and out the door Robo goes!"
+            "caption": "**Your turn!** Stack three ⬆️ blocks.",
+            "say": "Now your turn! Stack three Move up blocks under the green flag. Then tap Play!"
           }
         ]
       }
