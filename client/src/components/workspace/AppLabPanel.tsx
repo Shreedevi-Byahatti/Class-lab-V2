@@ -357,18 +357,19 @@ export function AppLabPanel({
         return;
       }
     }
-    // Per-step try cap. AI tasks (the paint/AI-image step) get 3 tries; all
-    // other (non-AI) tasks get 5. Each real run — i.e. one that passes the
-    // validation above — counts. At the cap, block and show the friendly
-    // "ask your teacher" modal. The unlock is a teacher project-reset, which
-    // clears taskAttempts. (Real per-student remote unlock comes with the
-    // enrolled/paid flow; for now the message is a friendly dead-end.)
+    // Per-step try cap. ONLY the AI step (paint/AI-image) is hard-capped —
+    // it costs real money per run, so 3 tries then "ask your teacher."
+    // Free maze runs are NEVER blocked: a maze run costs nothing, and a
+    // lockout punishes the most normal part of coding (run → see → fix →
+    // run again). Locking a solo learner out with "ask your teacher" is a
+    // dead end. Support for repeated misses comes from the hint ladder, not
+    // a closed door. We still COUNT every attempt (a struggle signal for
+    // hints + the teacher view); we just don't gate non-AI steps on it.
     const capTaskId = project?.currentTaskId;
     if (capTaskId) {
       const isAi = stageType === "workshop";
-      const cap = isAi ? 3 : 5;
-      if (taskAttemptCount(projectId, capTaskId) >= cap) {
-        setOutOfTries({ cap, isAi });
+      if (isAi && taskAttemptCount(projectId, capTaskId) >= 3) {
+        setOutOfTries({ cap: 3, isAi });
         return;
       }
       bumpTaskAttempt(projectId, capTaskId);
