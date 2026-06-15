@@ -1,0 +1,898 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ClassLab — The Platform Brief</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --base: #1e1e2e;
+    --mantle: #181825;
+    --crust: #11111b;
+    --surface0: #313244;
+    --surface1: #45475a;
+    --overlay0: #6c7086;
+    --overlay1: #7f849c;
+    --subtext0: #a6adc8;
+    --subtext1: #bac2de;
+    --text: #cdd6f4;
+    --mauve: #cba6f7;
+    --blue: #89b4fa;
+    --lavender: #b4befe;
+    --green: #a6e3a1;
+    --yellow: #f9e2af;
+    --red: #f38ba8;
+    --peach: #fab387;
+    --teal: #94e2d5;
+    --pink: #f5c2e7;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--base); color: var(--text); font-family: 'Inter', system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  .container { max-width: 1040px; margin: 0 auto; padding: 0 40px; }
+
+  /* HERO */
+  .hero {
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(circle at 15% 30%, rgba(203,166,247,0.22), transparent 38%),
+      radial-gradient(circle at 85% 10%, rgba(137,180,250,0.18), transparent 42%),
+      radial-gradient(circle at 75% 80%, rgba(250,179,135,0.12), transparent 42%),
+      linear-gradient(135deg, var(--mantle) 0%, var(--base) 60%);
+    border-bottom: 1px solid var(--surface0);
+    padding: 72px 0 64px;
+  }
+  .eyebrow-row { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+  .eyebrow-pill {
+    font-size: 10px; letter-spacing: 0.18em; font-weight: 800; text-transform: uppercase;
+    padding: 5px 11px; border-radius: 999px;
+    background: rgba(203,166,247,0.12); color: var(--mauve);
+    border: 1px solid rgba(203,166,247,0.25);
+  }
+  .eyebrow-meta { font-size: 11px; color: var(--subtext0); }
+  .eyebrow-dot { color: var(--overlay1); font-size: 11px; }
+  .hero h1 {
+    font-size: clamp(2.4rem, 5.4vw, 4rem);
+    font-weight: 800; letter-spacing: -0.02em; line-height: 1.04;
+    margin: 0 0 16px;
+  }
+  .hero .lede {
+    max-width: 760px; color: var(--subtext1);
+    font-size: clamp(1rem, 1.4vw, 1.18rem); line-height: 1.6;
+    margin: 0 0 28px;
+  }
+  .hero-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 500;
+    background: rgba(30,30,46,0.6);
+    border: 1px solid var(--surface0);
+    color: var(--subtext1);
+    padding: 6px 12px; border-radius: 999px;
+    backdrop-filter: blur(8px);
+  }
+
+  /* STAT STRIP */
+  .stat-strip {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+    margin: -32px 0 56px; position: relative; z-index: 5;
+  }
+  @media (max-width: 720px) { .stat-strip { grid-template-columns: repeat(2, 1fr); } }
+  .stat {
+    background: var(--mantle); border: 1px solid var(--surface0);
+    border-radius: 14px; padding: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  }
+  .stat-label {
+    font-size: 10px; letter-spacing: 0.14em; font-weight: 800;
+    text-transform: uppercase; color: var(--subtext0);
+    display: flex; align-items: center; gap: 8px; margin-bottom: 6px;
+  }
+  .stat-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+  .stat-value { font-size: 28px; font-weight: 800; line-height: 1; color: var(--text); }
+  .stat-sub { font-size: 11px; color: var(--overlay1); margin-top: 6px; }
+
+  /* SECTION */
+  section { margin-bottom: 56px; scroll-margin-top: 24px; }
+  .sec-eyebrow {
+    font-size: 10px; letter-spacing: 0.18em; font-weight: 800;
+    text-transform: uppercase; color: var(--mauve); margin-bottom: 6px;
+  }
+  .sec-title { font-size: 28px; font-weight: 800; letter-spacing: -0.015em; margin: 0 0 12px; }
+  .sec-lede { font-size: 15px; color: var(--subtext1); line-height: 1.6; max-width: 780px; margin: 0 0 24px; }
+  .sec-body { color: var(--subtext1); font-size: 15px; line-height: 1.65; max-width: 780px; }
+  .sec-body p { margin: 0 0 14px; }
+  .sec-body p:last-child { margin-bottom: 0; }
+  .sec-body strong { color: var(--text); font-weight: 600; }
+
+  /* PRIMITIVES GRID (the platform layer) */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 900px) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 540px) { .grid-3 { grid-template-columns: 1fr; } }
+  .prim {
+    background: var(--mantle); border: 1px solid var(--surface0);
+    border-radius: 14px; padding: 18px;
+  }
+  .prim-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .prim-icon { font-size: 22px; }
+  .prim-name { font-size: 14px; font-weight: 700; color: var(--text); }
+  .prim-desc { font-size: 12.5px; color: var(--subtext0); line-height: 1.55; }
+
+  /* FEATURE CARDS — role-grouped */
+  .role-block { margin-bottom: 36px; }
+  .role-head {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 800;
+    padding: 5px 12px; border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  .role-head.teacher { background: rgba(137,180,250,0.12); color: var(--blue); border: 1px solid rgba(137,180,250,0.3); }
+  .role-head.learner { background: rgba(166,227,161,0.12); color: var(--green); border: 1px solid rgba(166,227,161,0.3); }
+  .role-head.platform { background: rgba(203,166,247,0.12); color: var(--mauve); border: 1px solid rgba(203,166,247,0.3); }
+  .role-head.economics { background: rgba(249,226,175,0.12); color: var(--yellow); border: 1px solid rgba(249,226,175,0.3); }
+  .role-head.safety { background: rgba(243,139,168,0.12); color: var(--red); border: 1px solid rgba(243,139,168,0.3); }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+  .feat {
+    background: var(--mantle); border: 1px solid var(--surface0);
+    border-radius: 14px; padding: 16px;
+  }
+  .feat-name { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .feat-name .feat-tag {
+    font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 800;
+    padding: 2px 7px; border-radius: 999px;
+    background: var(--base); color: var(--overlay1); border: 1px solid var(--surface0);
+  }
+  .feat-name .feat-tag.live { color: var(--green); border-color: rgba(166,227,161,0.3); background: rgba(166,227,161,0.08); }
+  .feat-desc { font-size: 12.5px; color: var(--subtext0); line-height: 1.55; }
+  .feat-desc strong { color: var(--subtext1); font-weight: 600; }
+
+  /* CONCEPTS */
+  .concept {
+    background: var(--mantle); border: 1px solid var(--surface0);
+    border-radius: 14px; padding: 16px;
+  }
+  .concept-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .concept-icon { font-size: 22px; }
+  .concept-label { font-size: 14px; font-weight: 700; color: var(--text); }
+  .concept-tag { font-size: 12px; color: var(--subtext0); line-height: 1.45; margin: 0 0 10px; }
+  .concept-align {
+    font-size: 10px; letter-spacing: 0.1em; color: var(--overlay1);
+    text-transform: uppercase; font-weight: 700;
+    padding-top: 8px; border-top: 1px dashed var(--surface0);
+  }
+
+  /* TIMELINE */
+  .timeline { list-style: none; padding: 0; margin: 0; position: relative; }
+  .t-item { position: relative; padding-left: 44px; padding-bottom: 18px; }
+  .t-item:last-child { padding-bottom: 0; }
+  .t-rail {
+    position: absolute; left: 13px; top: 30px; bottom: 0; width: 1px;
+    background: var(--surface0);
+  }
+  .t-dot {
+    position: absolute; left: 0; top: 4px;
+    width: 28px; height: 28px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 11px; font-weight: 800;
+    background: var(--mantle); color: var(--subtext1);
+    border: 1px solid var(--surface1);
+  }
+  .t-dot.featured { background: var(--mauve); color: var(--base); border-color: var(--mauve); }
+  .t-card {
+    background: var(--mantle); border: 1px solid var(--surface0);
+    border-radius: 14px; padding: 14px 16px;
+  }
+  .t-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 4px; }
+  .t-title { font-size: 14.5px; font-weight: 700; color: var(--text); line-height: 1.3; }
+  .t-min {
+    flex-shrink: 0; font-size: 10px; padding: 3px 8px; border-radius: 999px;
+    background: var(--base); border: 1px solid var(--surface0); color: var(--overlay1);
+  }
+  .t-learn { font-size: 12px; color: var(--subtext0); margin-bottom: 8px; }
+  .t-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+  .t-badge {
+    font-size: 10px; padding: 3px 8px; border-radius: 999px;
+    background: var(--base); display: inline-flex; align-items: center; gap: 5px;
+  }
+  .t-badge.intro {
+    font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;
+    background: rgba(203,166,247,0.10);
+  }
+  .t-badge.rescue { background: rgba(249,226,175,0.10); color: var(--yellow); border: 1px solid rgba(249,226,175,0.3); }
+
+  /* DEMO STEPS */
+  .demo-step {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 14px 0; border-top: 1px solid var(--surface0);
+  }
+  .demo-step:first-child { border-top: none; padding-top: 0; }
+  .demo-step:last-child { padding-bottom: 0; }
+  .demo-num {
+    flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%;
+    background: rgba(137,180,250,0.12); color: var(--blue);
+    border: 1px solid rgba(137,180,250,0.3);
+    display: grid; place-items: center;
+    font-size: 12px; font-weight: 800;
+  }
+  .demo-action { font-size: 14px; font-weight: 600; color: var(--text); margin: 0 0 4px; }
+  .demo-shows { font-size: 12.5px; color: var(--subtext0); line-height: 1.55; }
+  .demo-shows .demo-feature { color: var(--mauve); font-weight: 600; }
+
+  /* FAQ */
+  .faq-item {
+    background: var(--mantle); border: 1px solid var(--surface0);
+    border-radius: 12px; padding: 14px 16px; margin-bottom: 10px;
+  }
+  .faq-q { font-size: 14px; font-weight: 700; color: var(--text); margin: 0 0 6px; }
+  .faq-a { font-size: 13px; color: var(--subtext1); line-height: 1.55; margin: 0; }
+
+  /* CALLOUT BOX */
+  .callout {
+    background: linear-gradient(135deg, rgba(203,166,247,0.10), rgba(137,180,250,0.06));
+    border: 1px solid rgba(203,166,247,0.25);
+    border-radius: 14px; padding: 18px 20px;
+    margin: 20px 0;
+  }
+  .callout-eyebrow {
+    font-size: 10px; letter-spacing: 0.16em; font-weight: 800;
+    text-transform: uppercase; color: var(--mauve); margin-bottom: 6px;
+  }
+  .callout p { font-size: 13.5px; line-height: 1.6; color: var(--subtext1); margin: 0; }
+
+  /* NAV BAR (right side) */
+  .toc {
+    position: fixed; right: 24px; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 10px 12px; border-radius: 12px;
+    background: rgba(24,24,37,0.85);
+    border: 1px solid var(--surface0);
+    backdrop-filter: blur(10px);
+    z-index: 100;
+  }
+  @media (max-width: 1200px) { .toc { display: none; } }
+  .toc a {
+    font-size: 10px; color: var(--overlay1); letter-spacing: 0.08em;
+    text-transform: uppercase; font-weight: 700;
+    padding: 4px 8px; border-radius: 6px;
+    transition: all 0.15s;
+  }
+  .toc a:hover { color: var(--text); background: var(--surface0); }
+
+  /* FOOTER */
+  footer {
+    text-align: center; padding: 32px 0 40px;
+    color: var(--overlay0); font-size: 11px;
+    border-top: 1px solid var(--surface0); margin-top: 40px;
+  }
+
+  /* PROOF (Robo summary card) */
+  .proof {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+    background: var(--mantle); border: 1px solid var(--surface0);
+    border-radius: 16px; padding: 24px;
+  }
+  @media (max-width: 720px) { .proof { grid-template-columns: 1fr; } }
+  .proof-key { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 800; color: var(--subtext0); margin-bottom: 4px; }
+  .proof-val { font-size: 13px; color: var(--subtext1); line-height: 1.55; }
+</style>
+</head>
+<body>
+
+<nav class="toc">
+  <a href="#what">What</a>
+  <a href="#primitives">Platform</a>
+  <a href="#robo">Demo</a>
+  <a href="#features">Features</a>
+  <a href="#safety">Safety</a>
+  <a href="#roadmap">Next</a>
+  <a href="#demo-flow">Demo&nbsp;script</a>
+  <a href="#faq">FAQ</a>
+</nav>
+
+<!-- ─── HERO ──────────────────────────────────────────────────────── -->
+<div class="hero">
+  <div class="container">
+    <div class="eyebrow-row">
+      <span class="eyebrow-pill">Platform Brief · Internal</span>
+      <span class="eyebrow-dot">·</span>
+      <span class="eyebrow-meta">For teachers, sales, academy, and content</span>
+    </div>
+    <h1>ClassLab</h1>
+    <p class="lede">
+      ClassLab is a <strong style="color:var(--text)">platform for building interactive coding experiences for kids</strong> — think Blockly, AI tools, cohorts, projects-as-data, and learner progress, all in one engine. <strong style="color:var(--text)">Robo's Big Day Out</strong> is the first reference project built on it: a Grade K–2 adventure that shows what a polished ClassLab experience feels like end-to-end.
+    </p>
+    <div class="hero-chips">
+      <span class="hero-chip"><span>🧩</span> SaaS / PaaS</span>
+      <span class="hero-chip"><span>🎯</span> Grades K–6 (1–2 today)</span>
+      <span class="hero-chip"><span>🤖</span> AI integrated</span>
+      <span class="hero-chip"><span>👥</span> Multi-cohort (teachers + learners)</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <!-- ─── STATS ──────────────────────────────────────────────────────── -->
+  <div class="stat-strip">
+    <div class="stat">
+      <div class="stat-label"><span class="stat-dot" style="background:var(--mauve)"></span>Reference Project</div>
+      <div class="stat-value">Robo</div>
+      <div class="stat-sub">Grades K–2 · 12 steps · ~65 min</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label"><span class="stat-dot" style="background:var(--blue)"></span>Stage types</div>
+      <div class="stat-value">4</div>
+      <div class="stat-sub">Maze · Workshop · Scavenge · Cockpit</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label"><span class="stat-dot" style="background:var(--green)"></span>Concept registry</div>
+      <div class="stat-value">205</div>
+      <div class="stat-sub">Tracked across projects, mastery rings</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label"><span class="stat-dot" style="background:var(--yellow)"></span>AI integrated</div>
+      <div class="stat-value">$6/day</div>
+      <div class="stat-sub">Per-account server-side cost ceiling</div>
+    </div>
+  </div>
+
+  <!-- ─── 1. WHAT CLASSLAB IS ───────────────────────────────────────── -->
+  <section id="what">
+    <div class="sec-eyebrow">The product</div>
+    <h2 class="sec-title">What ClassLab is</h2>
+    <div class="sec-body">
+      <p>
+        ClassLab is a <strong>platform layer for kids' coding education</strong>. The platform provides the engine: a sandboxed Blockly runtime, AI image and chat tools with built-in cost controls, a content model where projects are data, room/learner identity, persistence with per-cohort isolation, and a shared concept registry that tracks skill mastery across whatever you build on top.
+      </p>
+      <p>
+        On top of the platform, <strong>any number of named projects can ship</strong>. Robo's Big Day Out is the first — a Grade K–2 adventure that exercises three of the four stage types, integrates AI as a creative tool, and demonstrates the full cohort flow (teacher creates a room, learners join via play-links, progress and concept mastery tracked end-to-end).
+      </p>
+      <p>
+        The teaching format that wraps the platform is a <strong>small live group plus self-directed practice</strong>: 3 learners + 1 teacher per cohort, weekly project sessions, free play between classes. The platform is built for that shape — multi-namespace persistence keeps each cohort isolated, teachers can peek into any learner's workspace live, and the credit + try-cap system prevents abuse without getting in the way of learning.
+      </p>
+    </div>
+
+    <div class="callout">
+      <div class="callout-eyebrow">One line for the team</div>
+      <p>
+        <strong style="color:var(--text)">"We don't sell coding classes. We build the engine those classes run on, and we ship reference projects (Robo first) that show what's possible. The platform is the product."</strong>
+      </p>
+    </div>
+  </section>
+
+  <!-- ─── 2. PLATFORM PRIMITIVES ───────────────────────────────────── -->
+  <section id="primitives">
+    <div class="sec-eyebrow">The platform layer</div>
+    <h2 class="sec-title">Primitives ClassLab gives you</h2>
+    <p class="sec-lede">
+      Seven things future projects don't have to re-build. Each is the answer to a hard problem in kids' edtech, solved once.
+    </p>
+
+    <div class="grid-3">
+      <div class="prim">
+        <div class="prim-head"><span class="prim-icon">📦</span><span class="prim-name">Projects as data</span></div>
+        <div class="prim-desc">Curriculum lives in a JSON manifest — tasks, theory beats, hints, concept tags, stage configs. Content team can author new projects without touching engineering code.</div>
+      </div>
+      <div class="prim">
+        <div class="prim-head"><span class="prim-icon">🧩</span><span class="prim-name">Blockly BlockLab</span></div>
+        <div class="prim-desc">Drag-drop coding runs in a sandboxed Web Worker. Four stage types — Maze, Workshop, Cockpit, Scavenge — composable into any project shape.</div>
+      </div>
+      <div class="prim">
+        <div class="prim-head"><span class="prim-icon">🤖</span><span class="prim-name">AI tools, batteries included</span></div>
+        <div class="prim-desc">Image generation (FAL nano-banana) and chat (gpt-4o-mini) wired into the runtime, with server-side credit accounting, rate limits, and a daily $ ceiling. Drop into any project block.</div>
+      </div>
+      <div class="prim">
+        <div class="prim-head"><span class="prim-icon">👥</span><span class="prim-name">Rooms &amp; learner identity</span></div>
+        <div class="prim-desc">Teachers create rooms, add learners, generate play-link tokens. Learners join by URL — no passwords for kids. Multi-cohort by design.</div>
+      </div>
+      <div class="prim">
+        <div class="prim-head"><span class="prim-icon">🗂</span><span class="prim-name">Namespaced persistence</span></div>
+        <div class="prim-desc">Sandbox, each room, and each learner are isolated storage namespaces. A teacher's preview doesn't leak into a room; a room's progress doesn't bleed across cohorts.</div>
+      </div>
+      <div class="prim">
+        <div class="prim-head"><span class="prim-icon">🎯</span><span class="prim-name">Concept registry</span></div>
+        <div class="prim-desc">205 concepts catalogued. Every task tags the concepts it teaches; learners see <strong>mastery rings</strong> that aggregate across all projects. Real skill tracking, not just "lessons done."</div>
+      </div>
+      <div class="prim">
+        <div class="prim-head"><span class="prim-icon">💎</span><span class="prim-name">Credits &amp; cost control</span></div>
+        <div class="prim-desc">Role-aware wallets (learner lifetime / teacher daily), per-step try caps, server-side combined daily $ ceiling. Designed to make abuse structurally impossible, not policy-dependent.</div>
+      </div>
+      <div class="prim">
+        <div class="prim-head"><span class="prim-icon">🛡</span><span class="prim-name">Compliance primitives</span></div>
+        <div class="prim-desc">No passwords for kids, no PII beyond what's required for play, AI keys server-only, Supabase RLS on storage and library. COPPA-aligned defaults out of the box.</div>
+      </div>
+      <div class="prim">
+        <div class="prim-head"><span class="prim-icon">📊</span><span class="prim-name">Live teacher peek</span></div>
+        <div class="prim-desc">Teacher clicks any learner avatar mid-class → sees a read-only mirror of that learner's Blockly workspace. Built-in classroom awareness; no extra tooling.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── 3. THE DEMO PROJECT: ROBO ─────────────────────────────────── -->
+  <section id="robo">
+    <div class="sec-eyebrow">The reference project</div>
+    <h2 class="sec-title">Robo's Big Day Out — what we ship today</h2>
+    <p class="sec-lede">
+      The first project built on ClassLab. Grades K–2, ~65 minutes end-to-end, exercises three of the four stage types and the AI integration. This is how the platform looks in production.
+    </p>
+
+    <div class="proof">
+      <div>
+        <div class="proof-key">The story</div>
+        <p class="proof-val">Robo crashed on Earth and needs to get home. The kid walks Robo through a forest, a park, a cave, and a meadow — rescuing four animal friends along the way (each one unlocks a new coding concept), painting the rocket with AI, then dodging asteroids to blast off.</p>
+      </div>
+      <div>
+        <div class="proof-key">By the numbers</div>
+        <p class="proof-val">
+          <strong style="color:var(--text)">12 steps</strong> · <strong style="color:var(--text)">~65 min</strong> · <strong style="color:var(--text)">6 concepts introduced</strong> · <strong style="color:var(--text)">4 friend rescues</strong> · <strong style="color:var(--text)">1 AI-painted rocket</strong> · saves automatically, resumable.
+        </p>
+      </div>
+    </div>
+
+    <h3 style="font-size:16px;font-weight:700;color:var(--text);margin:32px 0 16px;">The 12 steps</h3>
+    <ol class="timeline">
+      <li class="t-item"><span class="t-rail"></span><span class="t-dot featured">1</span>
+        <div class="t-card">
+          <div class="t-head"><div class="t-title">Wake up, Robo!</div><span class="t-min">3 min</span></div>
+          <div class="t-learn">Drag your very first block</div>
+          <div class="t-badges"><span class="t-badge intro" style="color:var(--blue);border:1px solid #89b4fa40">✨ introduces Events</span></div>
+        </div>
+      </li>
+      <li class="t-item"><span class="t-rail"></span><span class="t-dot">2</span>
+        <div class="t-card">
+          <div class="t-head"><div class="t-title">Out the front door</div><span class="t-min">3 min</span></div>
+          <div class="t-learn">Two blocks, in order</div>
+          <div class="t-badges"><span class="t-badge intro" style="color:var(--green);border:1px solid #a6e3a140">✨ introduces Sequencing</span></div>
+        </div>
+      </li>
+      <li class="t-item"><span class="t-rail"></span><span class="t-dot">3</span>
+        <div class="t-card">
+          <div class="t-head"><div class="t-title">Save Whiskers 🐱</div><span class="t-min">4 min</span></div>
+          <div class="t-learn">Combining UP + RIGHT</div>
+          <div class="t-badges"><span class="t-badge" style="color:var(--green);border:1px solid #a6e3a140">📋 Sequencing</span><span class="t-badge rescue">🤝 rescues Whiskers</span></div>
+        </div>
+      </li>
+      <li class="t-item"><span class="t-rail"></span><span class="t-dot">4</span>
+        <div class="t-card">
+          <div class="t-head"><div class="t-title">Park Patrol — find Beep 🐶</div><span class="t-min">5 min</span></div>
+          <div class="t-learn">Sometimes you type a LOT (setup for loops)</div>
+          <div class="t-badges"><span class="t-badge" style="color:var(--green);border:1px solid #a6e3a140">📋 Sequencing</span></div>
+        </div>
+      </li>
+      <li class="t-item"><span class="t-rail"></span><span class="t-dot">5</span>
+        <div class="t-card">
+          <div class="t-head"><div class="t-title">🎁 Beep's Bouncy Spring!</div><span class="t-min">6 min</span></div>
+          <div class="t-learn">Repeat without typing</div>
+          <div class="t-badges"><span class="t-badge intro" style="color:var(--mauve);border:1px solid #cba6f740">✨ introduces Loops</span><span class="t-badge rescue">🤝 rescues Beep</span></div>
+        </div>
+      </li>
+      <li class="t-item"><span class="t-rail"></span><span class="t-dot">6</span>
+        <div class="t-card">
+          <div class="t-head"><div class="t-title">Sparky's Cave 🐉</div><span class="t-min">5 min</span></div>
+          <div class="t-learn">Loops + turns together</div>
+          <div class="t-badges"><span class="t-badge" style="color:var(--mauve);border:1px solid #cba6f740">🔁 Loops</span></div>
+        </div>
+      </li>
+      <li class="t-item"><span class="t-rail"></span><span class="t-dot">7</span>
+        <div class="t-card">
+          <div class="t-head"><div class="t-title">💡 Sparky's Flashlight!</div><span class="t-min">7 min</span></div>
+          <div class="t-learn">Decisions — IF this, THEN that</div>
+          <div class="t-badges"><span class="t-badge intro" style="color:var(--yellow);border:1px solid #f9e2af40">✨ introduces Decisions</span><span class="t-badge rescue">🤝 rescues Sparky</span></div>
+        </div>
+      </li>
+      <li class="t-item"><span class="t-rail"></span><span class="t-dot">8</span>
+        <div class="t-card">
+          <div class="t-head"><div class="t-title">Glimmer's Meadow 🦄</div><span class="t-min">7 min</span></div>
+          <div class="t-learn">Decisions in action</div>
+          <div class="t-badges"><span class="t-badge" style="color:var(--yellow);border:1px solid #f9e2af40">🚦 Decisions</span><span class="t-badge rescue">🤝 rescues Glimmer</span></div>
+        </div>
+      </li>
+      <li class="t-item"><span class="t-rail"></span><span class="t-dot">9</span>
+        <div class="t-card">
+          <div class="t-head"><div class="t-title">🎨 Paint Robo's Rocket!</div><span class="t-min">6 min</span></div>
+          <div class="t-learn">AI prompting — type, watch AI draw</div>
+          <div class="t-badges"><span class="t-badge intro" style="color:var(--peach);border:1px solid #fab38740">✨ introduces AI as a tool</span></div>
+        </div>
+      </li>
+      <li class="t-item"><span class="t-rail"></span><span class="t-dot">10</span>
+        <div class="t-card">
+          <div class="t-head"><div class="t-title">🚀 Launch through space!</div><span class="t-min">5 min</span></div>
+          <div class="t-learn">Loops in motion — timing dodges</div>
+          <div class="t-badges"><span class="t-badge" style="color:var(--mauve);border:1px solid #cba6f740">🔁 Loops</span></div>
+        </div>
+      </li>
+      <li class="t-item"><span class="t-rail"></span><span class="t-dot">11</span>
+        <div class="t-card">
+          <div class="t-head"><div class="t-title">🎉 The Big Party!</div><span class="t-min">7 min</span></div>
+          <div class="t-learn">Bring it all together</div>
+          <div class="t-badges"><span class="t-badge" style="color:var(--green);border:1px solid #a6e3a140">📋 Sequencing</span><span class="t-badge" style="color:var(--mauve);border:1px solid #cba6f740">🔁 Loops</span><span class="t-badge" style="color:var(--yellow);border:1px solid #f9e2af40">🚦 Decisions</span></div>
+        </div>
+      </li>
+      <li class="t-item"><span class="t-dot featured">12</span>
+        <div class="t-card">
+          <div class="t-head"><div class="t-title">You did it! 🌟</div><span class="t-min">2 min</span></div>
+          <div class="t-learn">Your game is saved forever</div>
+          <div class="t-badges"><span class="t-badge intro" style="color:var(--red);border:1px solid #f38ba840">✨ introduces Shipping mindset</span></div>
+        </div>
+      </li>
+    </ol>
+
+    <h3 style="font-size:16px;font-weight:700;color:var(--text);margin:32px 0 16px;">The 6 concepts Robo teaches</h3>
+    <p class="sec-lede" style="margin-bottom:16px;">Each concept is tracked in the platform's registry with a CS-standards alignment, so the team can credibly answer <em>"is this aligned to anything real?"</em></p>
+    <div class="grid-3">
+      <div class="concept" style="border-left:3px solid var(--blue)">
+        <div class="concept-head"><span class="concept-icon">⚡</span><span class="concept-label">Events</span></div>
+        <p class="concept-tag">When X happens, do Y.</p>
+        <div class="concept-align">CSTA 1A-AP-12 · Code.org CSF A</div>
+      </div>
+      <div class="concept" style="border-left:3px solid var(--green)">
+        <div class="concept-head"><span class="concept-icon">📋</span><span class="concept-label">Sequencing</span></div>
+        <p class="concept-tag">Order matters.</p>
+        <div class="concept-align">CSTA 1A-AP-10 · UK NC KS1</div>
+      </div>
+      <div class="concept" style="border-left:3px solid var(--mauve)">
+        <div class="concept-head"><span class="concept-icon">🔁</span><span class="concept-label">Loops</span></div>
+        <p class="concept-tag">Repeat without typing.</p>
+        <div class="concept-align">CSTA 1A-AP-10 · Code.org CSF B</div>
+      </div>
+      <div class="concept" style="border-left:3px solid var(--yellow)">
+        <div class="concept-head"><span class="concept-icon">🚦</span><span class="concept-label">Decisions</span></div>
+        <p class="concept-tag">IF this, THEN that.</p>
+        <div class="concept-align">CSTA 1A-AP-11 · Code.org CSF C</div>
+      </div>
+      <div class="concept" style="border-left:3px solid var(--peach)">
+        <div class="concept-head"><span class="concept-icon">🤖</span><span class="concept-label">AI as a tool</span></div>
+        <p class="concept-tag">Type a prompt, get a result.</p>
+        <div class="concept-align">ISTE 1.5 · Computational Thinker</div>
+      </div>
+      <div class="concept" style="border-left:3px solid var(--red)">
+        <div class="concept-head"><span class="concept-icon">🚀</span><span class="concept-label">Shipping mindset</span></div>
+        <p class="concept-tag">Build it, share it, ship it.</p>
+        <div class="concept-align">ISTE 1.4 · Innovative Designer</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <div class="callout-eyebrow">For content team</div>
+      <p>
+        A new project = a new JSON manifest + a few theory beats + a stage choice. The platform handles the rest: persistence, concept tracking, room flow, AI cost control. The next project to ship can take a different shape entirely (math adventure, story-coding, science lab, AI-art class) and inherit every primitive above for free.
+      </p>
+    </div>
+  </section>
+
+  <!-- ─── 4. FEATURES IN DETAIL ────────────────────────────────────── -->
+  <section id="features">
+    <div class="sec-eyebrow">Features in detail</div>
+    <h2 class="sec-title">Everything the platform does today</h2>
+    <p class="sec-lede">
+      Organized by role so the team can find anything fast. Everything below is shipped and live in production.
+    </p>
+
+    <!-- TEACHER -->
+    <div class="role-block">
+      <div class="role-head teacher">👩‍🏫 For Teachers</div>
+      <div class="grid-2">
+        <div class="feat">
+          <div class="feat-name">Create a room <span class="feat-tag live">live</span></div>
+          <div class="feat-desc">Pick a project + a grade band, name the cohort, the room is created in one click. Each room is its own isolated namespace — progress, assets, library are all scoped to that cohort.</div>
+        </div>
+        <div class="feat">
+          <div class="feat-name">Add learners <span class="feat-tag live">live</span></div>
+          <div class="feat-desc">Name + grade per learner. Each one gets a unique <strong>play-link token</strong> — no passwords. Copy the link, send it to the learner (or have your sales rep send to the parent), they're in.</div>
+        </div>
+        <div class="feat">
+          <div class="feat-name">Per-learner progress view <span class="feat-tag live">live</span></div>
+          <div class="feat-desc">Room dashboard shows each learner's status — not started, in progress, completed — with completion percentage and timing. Refresh on demand.</div>
+        </div>
+        <div class="feat">
+          <div class="feat-name">Live peek into a workspace <span class="feat-tag live">live</span></div>
+          <div class="feat-desc">Click any learner's avatar mid-class → a <strong>read-only mirror</strong> of their Blockly workspace opens. See what they're building right now, without interrupting. Built-in classroom awareness.</div>
+        </div>
+        <div class="feat">
+          <div class="feat-name">Project reset (the "unlock more" lever) <span class="feat-tag live">live</span></div>
+          <div class="feat-desc">When a learner exhausts their per-step tries, the teacher can reset the project from Settings — clears attempt counters, restores momentum. Reset is teacher-only by design.</div>
+        </div>
+        <div class="feat">
+          <div class="feat-name">Generate menu (the <span style="font-family:monospace">+</span> button) <span class="feat-tag live">live</span></div>
+          <div class="feat-desc">Teachers can open Image, Video, Code, Upload, Design dialogs from the top nav — for class prep or live demos. Hidden from learners by design.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEARNER -->
+    <div class="role-block">
+      <div class="role-head learner">🎓 For Learners</div>
+      <div class="grid-2">
+        <div class="feat">
+          <div class="feat-name">Play-link login <span class="feat-tag live">live</span></div>
+          <div class="feat-desc">No password, no email, no account creation. The play-link <em>is</em> the identity. Open it, you're in. Safe by default for kids.</div>
+        </div>
+        <div class="feat">
+          <div class="feat-name">The 4-tab workspace <span class="feat-tag live">live</span></div>
+          <div class="feat-desc"><strong>LabChat</strong> (talk to Concy) · <strong>LabBoard</strong> (the stage) · <strong>LabConcepts</strong> (theory beats for this step) · <strong>BlockLab</strong> (Blockly). One screen, four modes, switchable any time.</div>
+        </div>
+        <div class="feat">
+          <div class="feat-name">Per-step theory + interactive demo <span class="feat-tag live">live</span></div>
+          <div class="feat-desc">Each step opens with a short story slide explaining the concept (e.g. "loops repeat without typing"), with a Concy voice line and an animated demo. Then the learner builds.</div>
+        </div>
+        <div class="feat">
+          <div class="feat-name">"I did it!" CTA + level finale <span class="feat-tag live">live</span></div>
+          <div class="feat-desc">Step complete → Done! button → next-level splash with confetti + jingle. Fast, kid-readable feedback. Project completion fires a once-only celebration finale.</div>
+        </div>
+        <div class="feat">
+          <div class="feat-name">Concept mastery rings <span class="feat-tag live">live</span></div>
+          <div class="feat-desc">The Concepts page shows every concept the learner is working toward, with a <strong>progress ring</strong> (% of tasks teaching that concept they've completed across all projects). 80% = mastered, ★ badge.</div>
+        </div>
+        <div class="feat">
+          <div class="feat-name">Portfolio &amp; Library <span class="feat-tag live">live</span></div>
+          <div class="feat-desc">Portfolio shows shipped projects + key artifacts (e.g. their painted rocket). Library is every asset the learner has ever made, browsable across projects.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ECONOMICS -->
+    <div class="role-block">
+      <div class="role-head economics">💎 Engagement &amp; Guardrails</div>
+      <div class="grid-2">
+        <div class="feat">
+          <div class="feat-name">Role-aware credit wallet <span class="feat-tag live">live</span></div>
+          <div class="feat-desc"><strong>Learner (demo): 25 credits, lifetime</strong> — granted once, never refilled. Spent is spent. <strong>Teacher: 600 credits/day</strong>, auto-resets daily. No manual refresh — designed to prevent gaming the system.</div>
+        </div>
+        <div class="feat">
+          <div class="feat-name">Per-step try caps <span class="feat-tag live">live</span></div>
+          <div class="feat-desc"><strong>AI tasks: 3 tries</strong> (e.g. paint the rocket). <strong>Non-AI tasks: 5 tries</strong> (e.g. a maze level). At the cap, a friendly kid-readable modal: <em>"That's all your tries for now — ask your teacher!"</em></div>
+        </div>
+        <div class="feat">
+          <div class="feat-name">Server-side daily $ ceiling <span class="feat-tag live">live</span></div>
+          <div class="feat-desc">Even if a teacher account is compromised, one combined <strong>$6/day per account</strong> hard cap covers every AI path (image, video, chat). Plus a 60-calls/hour rate limit. This is the real money control — the client wallet is just the friendly UI.</div>
+        </div>
+        <div class="feat">
+          <div class="feat-name">Project completion finale, once <span class="feat-tag live">live</span></div>
+          <div class="feat-desc">When a learner ships their first project, a confetti splash fires — but only <strong>once per genuine completion</strong>. Re-opening the project doesn't re-fire it. A Refresh→redo (teacher-only) lets it fire again.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLATFORM -->
+    <div class="role-block">
+      <div class="role-head platform">⚙️ Platform &amp; Infrastructure</div>
+      <div class="grid-2">
+        <div class="feat">
+          <div class="feat-name">Sandboxed Web Worker runtime <span class="feat-tag live">live</span></div>
+          <div class="feat-desc">Learner's Blockly code compiles to JS and runs in a Web Worker — no DOM access, no network access except through the RPC bridge. Safe by construction.</div>
+        </div>
+        <div class="feat">
+          <div class="feat-name">Four composable stage types <span class="feat-tag live">live</span></div>
+          <div class="feat-desc"><strong>Maze</strong> (grid + robot, like Code.org), <strong>Workshop</strong> (visual scene with AI-painted parts), <strong>Cockpit</strong> (first-person action), <strong>Scavenge</strong> (side-scrolling exploration). Projects mix &amp; match.</div>
+        </div>
+        <div class="feat">
+          <div class="feat-name">Project JSON manifest <span class="feat-tag live">live</span></div>
+          <div class="feat-desc">A project is a JSON file: tasks, theory beats, hints, stage configs, concept tags, asset list. Content team can author end-to-end without touching engineering. (Real example: <code>robo-big-day-out.json</code>.)</div>
+        </div>
+        <div class="feat">
+          <div class="feat-name">Multi-namespace persistence <span class="feat-tag live">live</span></div>
+          <div class="feat-desc">Three storage namespaces, fully isolated: <strong>sandbox</strong> (teacher's own preview), <strong>:room-&lt;id&gt;</strong> (per cohort), <strong>:stu-&lt;token&gt;</strong> (per learner). Switching contexts swaps the active namespace; nothing leaks.</div>
+        </div>
+        <div class="feat">
+          <div class="feat-name">Concept registry &amp; mastery <span class="feat-tag live">live</span></div>
+          <div class="feat-desc">A platform-wide catalogue of 205 concepts. Each task tags what it teaches. Mastery is computed: % of tasks teaching a concept that the learner has completed, across <em>all</em> projects. Skill tracking that survives the project boundary.</div>
+        </div>
+        <div class="feat">
+          <div class="feat-name">AI integration with cost accounting <span class="feat-tag live">live</span></div>
+          <div class="feat-desc">FAL nano-banana for image generation, gpt-4o-mini for chat, both wired into the runtime via RPC. Server tracks <code>cost_cents</code> per call into <code>library_assets</code> + <code>student_events</code>; daily caps are enforced from this real-money truth.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── 5. SAFETY & TRUST ─────────────────────────────────────────── -->
+  <section id="safety">
+    <div class="sec-eyebrow">Safety &amp; trust</div>
+    <h2 class="sec-title">Built right by default</h2>
+    <p class="sec-lede">
+      Kids' edtech lives or dies on parent trust. ClassLab's defaults are aligned to what regulators (COPPA, UK ICO Children's Code, California AADC) and parents actually expect.
+    </p>
+    <div class="grid-2">
+      <div class="feat">
+        <div class="feat-name">🔐 No passwords for kids</div>
+        <div class="feat-desc">Learners join via play-link tokens. No email collection, no password creation, no account-creation friction. Tokens are revocable per-learner.</div>
+      </div>
+      <div class="feat">
+        <div class="feat-name">🪪 Minimal PII</div>
+        <div class="feat-desc">We collect what's needed to run a class: name (display only), grade band, completed-step state. No DOBs, no addresses, no parent emails passed through the learner surface.</div>
+      </div>
+      <div class="feat">
+        <div class="feat-name">🔒 Modern auth on the teacher side</div>
+        <div class="feat-desc">Supabase auth (no plaintext passwords). Invite-only — teacher accounts only activate when their email is on the invite list. Compromised accounts bounded by the $6/day server cap.</div>
+      </div>
+      <div class="feat">
+        <div class="feat-name">🛡 AI keys server-only</div>
+        <div class="feat-desc">FAL and OpenAI keys never reach the browser. All AI calls proxy through the API with their own cost accounting + rate limits. A leaked client can't burn upstream money.</div>
+      </div>
+      <div class="feat">
+        <div class="feat-name">🪣 Storage isolation (RLS)</div>
+        <div class="feat-desc">Supabase Row-Level Security on <code>library_assets</code> and <code>project_states</code>: every user can only read/write their own rows. A bug in one path can't expose another learner's data.</div>
+      </div>
+      <div class="feat">
+        <div class="feat-name">🎯 No dark patterns</div>
+        <div class="feat-desc">No loot boxes. No pay-to-progress. No visible-to-peers paywalls. No "members ride on clouds, non-members walk in dirt" pattern. By design, not by policy.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── 6. ROADMAP ────────────────────────────────────────────────── -->
+  <section id="roadmap">
+    <div class="sec-eyebrow">What's next</div>
+    <h2 class="sec-title">Platform roadmap</h2>
+    <p class="sec-lede">
+      The platform is built for breadth — more projects, more stage types, more roles. Direction below; the curriculum doc has the deep version.
+    </p>
+
+    <div class="grid-3">
+      <div class="prim">
+        <div class="prim-head"><span class="prim-icon">📚</span><span class="prim-name">More projects</span></div>
+        <div class="prim-desc">A second K–2 project, then 3–4 (conditionals, while loops, functions), then 5–6 (variables, for loops, functions w/ parameters, text-coding bridge). Each new project takes weeks, not months — that's the whole point of the platform.</div>
+      </div>
+      <div class="prim">
+        <div class="prim-head"><span class="prim-icon">🎨</span><span class="prim-name">More stage types</span></div>
+        <div class="prim-desc">New stage primitives unlock new project shapes — story-coding, science labs, music-coding, AI-art collaboration. The runtime is built to take new stages without rewiring projects.</div>
+      </div>
+      <div class="prim">
+        <div class="prim-head"><span class="prim-icon">📊</span><span class="prim-name">Teacher dashboard</span></div>
+        <div class="prim-desc">A purpose-built teacher home — every room at a glance, weekly progress digest, parent-shareable recap auto-generated after each class. The peek + per-learner view are the building blocks.</div>
+      </div>
+      <div class="prim">
+        <div class="prim-head"><span class="prim-icon">💳</span><span class="prim-name">Learner-paid role</span></div>
+        <div class="prim-desc">Today's learner role is <code>student-demo</code> (25 credits lifetime). The paid role (<code>student-paid</code>) will unlock the per-class credit budget + portfolio sharing. Server-side billing seam ready.</div>
+      </div>
+      <div class="prim">
+        <div class="prim-head"><span class="prim-icon">🌐</span><span class="prim-name">Curriculum sharing</span></div>
+        <div class="prim-desc">Make → share → remix: learners share their projects, classmates remix. Concept-aligned discovery. The Scratch loop, with safety guardrails ClassLab already has.</div>
+      </div>
+      <div class="prim">
+        <div class="prim-head"><span class="prim-icon">📈</span><span class="prim-name">Analytics for academy</span></div>
+        <div class="prim-desc">Per-cohort engagement, time-on-task, drop-off points, concept mastery distribution — surfaced to the academy team so curriculum decisions are data-backed.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── 7. DEMO SCRIPT ────────────────────────────────────────────── -->
+  <section id="demo-flow">
+    <div class="sec-eyebrow">For sales &amp; demo days</div>
+    <h2 class="sec-title">The 10-minute demo script</h2>
+    <p class="sec-lede">
+      A walkthrough that hits every platform highlight without rushing. Practice once, run it cold the next time.
+    </p>
+
+    <div style="background:var(--mantle);border:1px solid var(--surface0);border-radius:14px;padding:24px;">
+      <div class="demo-step">
+        <div class="demo-num">1</div>
+        <div>
+          <p class="demo-action">Open the teacher view. Click "Create room."</p>
+          <p class="demo-shows">Shows <span class="demo-feature">multi-cohort architecture</span>. Pick "Robo's Big Day Out" + grade 1. Name the room (e.g. "Demo Class A"). One click, done.</p>
+        </div>
+      </div>
+      <div class="demo-step">
+        <div class="demo-num">2</div>
+        <div>
+          <p class="demo-action">Add two learners with name + grade.</p>
+          <p class="demo-shows">Shows <span class="demo-feature">learner identity primitive</span>. Click "Copy link" on the first one — that play-link is the kid's whole credential. No passwords.</p>
+        </div>
+      </div>
+      <div class="demo-step">
+        <div class="demo-num">3</div>
+        <div>
+          <p class="demo-action">Open the copied link in an incognito window.</p>
+          <p class="demo-shows">Shows <span class="demo-feature">namespace isolation</span>. Same browser, different namespace — the learner sees their workspace, not the teacher's. Top nav: <strong>no Rooms tab, no + button, no Refresh</strong>.</p>
+        </div>
+      </div>
+      <div class="demo-step">
+        <div class="demo-num">4</div>
+        <div>
+          <p class="demo-action">In the learner window, click Step 1 → drag the green flag block → press Play.</p>
+          <p class="demo-shows">Shows <span class="demo-feature">BlockLab runtime + the 4-tab workspace</span>. Robo wakes up. "I did it!" splash fires. Next level CTA.</p>
+        </div>
+      </div>
+      <div class="demo-step">
+        <div class="demo-num">5</div>
+        <div>
+          <p class="demo-action">Switch back to the teacher window. Click the learner's avatar in the room view.</p>
+          <p class="demo-shows">Shows <span class="demo-feature">live peek</span>. Read-only mirror of the learner's workspace, exactly what they see. This is the classroom-awareness wow moment — most platforms don't have this.</p>
+        </div>
+      </div>
+      <div class="demo-step">
+        <div class="demo-num">6</div>
+        <div>
+          <p class="demo-action">Skip ahead to Step 9 (the paint rocket). Drag 3 blocks: nose=tiger, body=rainbow, fins=fire. Press Play.</p>
+          <p class="demo-shows">Shows <span class="demo-feature">AI integration + credit accounting</span>. Loading state with brush + dots. One rocket appears on a white card. Credit count drops by 4 (not 3, not 12). One image, one credit.</p>
+        </div>
+      </div>
+      <div class="demo-step">
+        <div class="demo-num">7</div>
+        <div>
+          <p class="demo-action">Press Play two more times → 4th attempt blocked.</p>
+          <p class="demo-shows">Shows <span class="demo-feature">try caps</span>. Kid-readable modal: "That's all your tries for now! Ask your teacher to unlock more." Friendly, not punitive.</p>
+        </div>
+      </div>
+      <div class="demo-step">
+        <div class="demo-num">8</div>
+        <div>
+          <p class="demo-action">Back in the teacher window: open Settings → Reset this project.</p>
+          <p class="demo-shows">Shows <span class="demo-feature">teacher-only unlock control</span>. Confirm, learner's window auto-updates, tries reset. The kid is unblocked.</p>
+        </div>
+      </div>
+      <div class="demo-step">
+        <div class="demo-num">9</div>
+        <div>
+          <p class="demo-action">Click Concepts in the teacher's top nav.</p>
+          <p class="demo-shows">Shows <span class="demo-feature">concept registry &amp; mastery rings</span>. Six concepts in Robo's catalog, each with a partial ring showing what the learner has practiced. Survives across projects.</p>
+        </div>
+      </div>
+      <div class="demo-step">
+        <div class="demo-num">10</div>
+        <div>
+          <p class="demo-action">Close it out. "That's the platform — every primitive you just saw is reusable. Robo is the first project. The next one will take weeks to build, not quarters."</p>
+          <p class="demo-shows">The takeaway. <span class="demo-feature">Platform &gt; project</span>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── 8. FAQ ────────────────────────────────────────────────────── -->
+  <section id="faq">
+    <div class="sec-eyebrow">FAQ</div>
+    <h2 class="sec-title">Questions the team will get</h2>
+
+    <div class="faq-item">
+      <p class="faq-q">Is this a coding class or a software platform?</p>
+      <p class="faq-a">It's a platform. We build the engine; live classes are one shape that runs on it. The teaching format we're focused on right now is the live small-group cohort, but the platform isn't limited to that.</p>
+    </div>
+    <div class="faq-item">
+      <p class="faq-q">What if a learner runs out of tries?</p>
+      <p class="faq-a">They see a friendly modal telling them to ask their teacher. The teacher can reset the project from Settings — clears the try counters. AI tasks cap at 3, non-AI at 5 — generous enough that this is rare in practice.</p>
+    </div>
+    <div class="faq-item">
+      <p class="faq-q">Does the teacher actually see what the learner is doing live?</p>
+      <p class="faq-a">Yes. Click any learner's avatar in the room → read-only mirror of their Blockly workspace opens. The room dashboard shows per-learner progress + completion state on demand.</p>
+    </div>
+    <div class="faq-item">
+      <p class="faq-q">What if a learner loses their play link?</p>
+      <p class="faq-a">Teacher re-copies it from the room dashboard — every learner card has a Copy link button. Tokens are stable per learner; same link always opens the same workspace.</p>
+    </div>
+    <div class="faq-item">
+      <p class="faq-q">Can a learner share their finished project with their parent?</p>
+      <p class="faq-a">The Portfolio page on the learner's account shows shipped projects + key artifacts (e.g. the painted rocket). Parent-shareable links are on the roadmap.</p>
+    </div>
+    <div class="faq-item">
+      <p class="faq-q">How much does the AI cost us?</p>
+      <p class="faq-a">An image is ~4¢, a chat message is ~1¢. A full Robo run uses about 12–25¢ of real upstream spend per learner. Per-account daily ceiling is $6 — a hard server-side limit, not a policy.</p>
+    </div>
+    <div class="faq-item">
+      <p class="faq-q">What stops a teacher account from being abused?</p>
+      <p class="faq-a">The server-side combined daily $ ceiling ($6/day) + a 60-calls/hour rate limit on every teacher AI path. The client credit wallet is a friendly UI; the real money control is in the API and can't be bypassed from the browser.</p>
+    </div>
+    <div class="faq-item">
+      <p class="faq-q">Is the data safe? What about COPPA?</p>
+      <p class="faq-a">Learners have no password, no email, minimal PII. Storage is Row-Level-Security isolated per user. AI keys are server-only. Defaults align with COPPA, UK ICO Children's Code, and California AADC.</p>
+    </div>
+    <div class="faq-item">
+      <p class="faq-q">When can we ship the next project?</p>
+      <p class="faq-a">The platform is built for it. New project = new JSON manifest + new theory content + a stage choice (or a new stage if the project shape needs it). Weeks, not quarters.</p>
+    </div>
+    <div class="faq-item">
+      <p class="faq-q">Can this be white-labeled or sold B2B?</p>
+      <p class="faq-a">Architecturally yes — multi-tenant by design, namespaces isolate cleanly, projects are data. The commercial flow (billing, white-label theming, contract terms) hasn't been built yet but the platform doesn't fight it.</p>
+    </div>
+  </section>
+
+  <footer>
+    ClassLab · Platform Brief · For teacher, sales, academy, and content teams · Internal
+  </footer>
+</div>
+
+</body>
+</html>
