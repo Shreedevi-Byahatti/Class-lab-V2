@@ -1794,11 +1794,12 @@ function CodeDietScene() {
       <div className="flex flex-col items-center gap-2" style={{ animation: `cdt-win ${CYCLE}ms ease-in-out infinite` }}>
         <div className="flex flex-col gap-1" aria-hidden>
           <div className="rounded flex items-center justify-center text-[9px] font-extrabold text-white" style={{ width: 110, height: 24, background: LOOP_GREEN }}>🔁 repeat 2 ⬆️</div>
-          <div className="rounded flex items-center justify-center text-[9px] font-extrabold text-white" style={{ width: 110, height: 24, background: BLOCK_BLUE }}>➡️ Move right</div>
+          <div className="rounded flex items-center justify-center text-[9px] font-extrabold text-white" style={{ width: 110, height: 24, background: LOOP_GREEN }}>🔁 repeat 2 ➡️</div>
           <div className="rounded flex items-center justify-center text-[9px] font-extrabold text-white" style={{ width: 110, height: 24, background: LOOP_GREEN }}>🔁 repeat 2 ⬆️</div>
+          <div className="rounded flex items-center justify-center text-[9px] font-extrabold text-white" style={{ width: 110, height: 24, background: LOOP_GREEN }}>🔁 repeat 2 ➡️</div>
         </div>
         <span className="text-[20px]" aria-hidden>😎</span>
-        <span className="text-[10px] font-extrabold uppercase tracking-wider" style={{ color: LOOP_GREEN_DARK }}>3 blocks!</span>
+        <span className="text-[10px] font-extrabold uppercase tracking-wider" style={{ color: LOOP_GREEN_DARK }}>4 blocks!</span>
       </div>
       <style>{`
         @keyframes cdt-dim {
@@ -1979,7 +1980,7 @@ function BrainLoopScene() {
   return (
     <div className="h-full flex items-center justify-center py-4" style={{ minHeight: 260 }}>
       <div className="relative" style={{ width: 260, height: 170 }}>
-        <span className="absolute text-[26px]" style={{ left: 117, top: 64, animation: "bl-brain 2.1s ease-in-out infinite" }} aria-hidden>🧠</span>
+        <span className="absolute text-[34px]" style={{ left: "50%", top: "50%", transform: "translate(-50%, -50%)", animation: "bl-brain 2.1s ease-in-out infinite", transformOrigin: "center" }} aria-hidden>🧠</span>
         {nodes.map((n, i) => (
           <div
             key={i}
@@ -2002,8 +2003,8 @@ function BrainLoopScene() {
           28%, 100%{ transform: scale(1);   box-shadow: 0 2px 8px rgba(15,23,42,0.06); }
         }
         @keyframes bl-brain {
-          0%, 100% { transform: scale(1); }
-          50%      { transform: scale(1.15); }
+          0%, 100% { transform: translate(-50%, -50%) scale(1); }
+          50%      { transform: translate(-50%, -50%) scale(1.15); }
         }
       `}</style>
     </div>
