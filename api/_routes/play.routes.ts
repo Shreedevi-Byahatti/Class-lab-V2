@@ -157,6 +157,24 @@ router.put("/progress", requireStudent, async (req, res) => {
     }
   }
 
+  // Stamp completed_at the FIRST time the client says the project is done.
+  // Client signals completion via state.completedAt (set by markProjectComplete).
+  // Read existing first so we never overwrite a prior "shipped on X" timestamp.
+  let stampCompletedAt: string | undefined;
+  const clientCompletedAt = (state as { completedAt?: number | null }).completedAt;
+  if (clientCompletedAt) {
+    const { data: existing, error: cErr } = await supabaseAdmin
+      .from("student_progress")
+      .select("completed_at")
+      .eq("student_id", req.student!.id)
+      .maybeSingle();
+    if (cErr) {
+      console.warn("[play] completed_at read failed, skipping stamp:", cErr.message);
+    } else if (!existing?.completed_at) {
+      stampCompletedAt = new Date().toISOString();
+    }
+  }
+
   const { error } = await supabaseAdmin.from("student_progress").upsert({
     student_id: req.student!.id,
     project_id: projectId,
@@ -167,6 +185,7 @@ router.put("/progress", requireStudent, async (req, res) => {
     ...(blocksByTask !== undefined ? { blocks_by_task: blocksByTask } : {}),
     rescued_friends: Array.isArray(rescued) ? rescued : [],
     extra: state,
+    ...(stampCompletedAt ? { completed_at: stampCompletedAt } : {}),
   });
   if (error) {
     return res.status(500).json({ error: `progress save failed: ${error.message}` });

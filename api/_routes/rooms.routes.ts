@@ -269,7 +269,27 @@ router.put("/:id/me/progress", async (req, res) => {
     totalElapsedMs?: number;
     rescuedFriends?: string[];
     appLab?: { blocks?: unknown };
+    completedAt?: number | null;
   };
+
+  // Stamp completed_at the FIRST time the client says it's done. Same
+  // semantics as student_progress + project_states — read first so we
+  // never overwrite a prior "shipped on X" timestamp on later saves.
+  let stampCompletedAt: string | undefined;
+  if (s.completedAt) {
+    const { data: existing, error: cErr } = await supabaseAdmin
+      .from("room_teacher_progress")
+      .select("completed_at")
+      .eq("room_id", room.id)
+      .eq("teacher_id", req.userId!)
+      .maybeSingle();
+    if (cErr) {
+      console.warn("[rooms] completed_at read failed, skipping stamp:", cErr.message);
+    } else if (!existing?.completed_at) {
+      stampCompletedAt = new Date().toISOString();
+    }
+  }
+
   const { error } = await supabaseAdmin.from("room_teacher_progress").upsert({
     room_id: room.id,
     teacher_id: req.userId!,
@@ -280,6 +300,7 @@ router.put("/:id/me/progress", async (req, res) => {
     blocks_json: s.appLab?.blocks ?? null,
     rescued_friends: Array.isArray(s.rescuedFriends) ? s.rescuedFriends : [],
     extra: state,
+    ...(stampCompletedAt ? { completed_at: stampCompletedAt } : {}),
   });
   if (error) return res.status(500).json({ error: `save failed: ${error.message}` });
   res.json({ ok: true });
