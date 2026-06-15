@@ -131,7 +131,10 @@ html[data-theme="light"] {
   body {
     background-color: var(--ctp-base);
     color: var(--ctp-text);
-    font-family: "gg sans", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    /* "Noto Color Emoji" LAST: text chars use gg sans / Noto Sans; emoji
+     * chars (absent from those) fall through to our bundled emoji font, so
+     * every device renders identical emoji artwork instead of OS emoji. */
+    font-family: "gg sans", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif, "Noto Color Emoji";
     margin: 0;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

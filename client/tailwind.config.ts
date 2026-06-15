@@ -62,6 +62,9 @@ const config: Config = {
         muted:   "#a6adc8",  // = ctp.subtext0
       },
       fontFamily: {
+        // "Noto Color Emoji" appended LAST so font-sans / font-display
+        // utilities also fall through to the bundled emoji font for emoji
+        // glyphs (consistent artwork across Mac / Chromebook / Windows).
         sans: [
           '"gg sans"',
           '"Noto Sans"',
@@ -69,6 +72,7 @@ const config: Config = {
           "Helvetica",
           "Arial",
           "sans-serif",
+          '"Noto Color Emoji"',
         ],
         display: [
           '"gg sans"',
@@ -77,8 +81,9 @@ const config: Config = {
           "Helvetica",
           "Arial",
           "sans-serif",
+          '"Noto Color Emoji"',
         ],
-        mono: ['"JetBrains Mono"', "Menlo", "Consolas", "ui-monospace", "monospace"],
+        mono: ['"JetBrains Mono"', "Menlo", "Consolas", "ui-monospace", "monospace", '"Noto Color Emoji"'],
       },
       borderRadius: {
         DEFAULT: "0.375rem",
