@@ -557,6 +557,8 @@
         ],
         "collectibles": [],
         "crashOnWall": true,
+        "fogOfWar": true,
+        "visionRadius": 1,
         "theme": "night",
         "solvedTheme": "flashlight",
         "targetEmoji": "🏕️",

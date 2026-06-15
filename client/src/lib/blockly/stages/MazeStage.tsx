@@ -57,6 +57,19 @@ export type MazeConfig = {
    *  you leap" / if-path-clear level, where a free crash defeats the
    *  lesson. */
   crashOnWall?: boolean;
+  /** FOG OF WAR — the "flashlight in the dark" mechanic. When true, the kid
+   *  can only SEE tiles within `visionRadius` of Robo (plus a faint beacon on
+   *  the goal). Walls ahead are hidden, so the maze can't be pre-read and
+   *  hardcoded — the ONLY program that can win is the general
+   *  `if path clear → move`. This is what makes the Decisions concept
+   *  actually necessary. Tiles Robo has already lit stay revealed (a trail),
+   *  so it never feels disorienting. Default (false/undefined) = the whole
+   *  board is visible, exactly as before. */
+  fogOfWar?: boolean;
+  /** How many tiles around Robo are lit when `fogOfWar` is on. Default 1 —
+   *  Robo sees exactly the cells `if path clear` can sense ("you see as far
+   *  as you can check"). Manhattan distance. */
+  visionRadius?: number;
   /** Visual setting for the board. Each value re-skins the frame, wrapper,
    *  cells and ambient decorations to match a story beat — same grid
    *  mechanic, different place, so a level reads as "Sparky's cave" or
@@ -267,14 +280,25 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
     // Which collectible cells have been picked up this run, as "x,y" keys.
     const [collected, setCollected] = useState<Set<string>>(new Set());
 
+    // ── Fog of war ────────────────────────────────────────────────────
+    const fogOfWar = config.fogOfWar ?? false;
+    const visionRadius = config.visionRadius ?? 1;
+    // Cells Robo has lit at some point this run — they stay revealed (a
+    // trail behind him) so the dark maze never feels disorienting. Reset
+    // with the rest of the run state below.
+    const [litCells, setLitCells] = useState<Set<string>>(new Set());
+
+    // The level is "finished" when it's been marked solved (persists across
+    // visits) OR the program reached the goal this run (flash === "win").
+    // Drives BOTH the theme reveal and the full fog lift for the finale.
+    const finished = solved || flash === "win";
+
     // Resolve the theme. An optional `solvedTheme` takes over once the level
-    // is cleared — either persistently (`solved`, after the kid marks it done)
-    // OR live the moment the program reaches the goal this run (`flash` ===
-    // "win"). So a dark "flashlight off" board lights up the instant the path
-    // is cleared, and stays lit on later visits. Undefined → never changes.
-    const revealed = solved || flash === "win";
+    // is finished — so a dark "flashlight off" board lights up the instant
+    // the path is cleared, and stays lit on later visits. Undefined → never
+    // changes.
     const themeName: ThemeName =
-      revealed && config.solvedTheme ? config.solvedTheme : baseTheme;
+      finished && config.solvedTheme ? config.solvedTheme : baseTheme;
     const TH = THEMES[themeName] ?? THEMES.garden;
     const space = themeName === "space";
 
@@ -370,7 +394,24 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
       setCrashed(false);
       setPos(startPos);
       setFlash("none");
+      setLitCells(new Set());
     }, [startPos, targetPos, obstacles, collectibles, movingObstacles, gridSize]);
+
+    // As Robo moves, light (and permanently reveal) every cell within
+    // visionRadius of his current position. Only runs when fog is on.
+    useEffect(() => {
+      if (!fogOfWar) return;
+      setLitCells((prev) => {
+        const next = new Set(prev);
+        for (let dy = -visionRadius; dy <= visionRadius; dy++) {
+          for (let dx = -visionRadius; dx <= visionRadius; dx++) {
+            if (Math.abs(dx) + Math.abs(dy) > visionRadius) continue;
+            next.add(`${pos.x + dx},${pos.y + dy}`);
+          }
+        }
+        return next;
+      });
+    }, [pos, fogOfWar, visionRadius]);
 
     function isInBounds(x: number, y: number): boolean {
       return x >= 0 && y >= 0 && x < gridRef.current.cols && y < gridRef.current.rows;
@@ -654,22 +695,51 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                 const movingEmoji = movingHere
                   ? movingObstacles.find((m) => m.path.some((p) => p.x === movingHere.x && p.y === movingHere.y))?.emoji ?? "☄️"
                   : null;
+                // Fog: a cell is LIT if fog is off, the level is finished
+                // (the whole board lights up for the finale), it's within
+                // Robo's flashlight radius, or Robo already revealed it this
+                // run. Un-lit cells render dark and hide whatever's on them.
+                // The target still shows a faint BEACON when far, so the kid
+                // always knows which way home is.
+                const litNow =
+                  !fogOfWar ||
+                  finished ||
+                  Math.abs(x - pos.x) + Math.abs(y - pos.y) <= visionRadius ||
+                  litCells.has(`${x},${y}`);
+                const dark = fogOfWar && !litNow;
+                const beacon = dark && isTarget;
                 return (
                   <div
                     key={i}
                     className="rounded-2xl flex items-center justify-center relative"
                     style={{
-                      background: wall ? TH.wallBg : TH.cellBg,
+                      background: dark ? "rgba(8,11,24,0.92)" : wall ? TH.wallBg : TH.cellBg,
                       // Subtle dot pattern inside each empty cell so the
                       // grid reads as a tactile board, not a flat wash.
-                      backgroundImage: wall ? "none" : TH.cellDots,
+                      backgroundImage: dark || wall ? "none" : TH.cellDots,
                       backgroundSize: "8px 8px",
-                      boxShadow: wall
+                      boxShadow: dark
+                        ? "inset 0 0 14px rgba(0,0,0,0.7)"
+                        : wall
                         ? "inset 0 -3px 0 rgba(0,0,0,0.22), inset 0 2px 0 rgba(255,255,255,0.18)"
                         : TH.cellShadow,
+                      transition: "background 260ms ease",
                     }}
                   >
-                    {wall && (
+                    {beacon && (
+                      <span
+                        aria-hidden
+                        style={{
+                          width: "44%",
+                          height: "44%",
+                          borderRadius: "50%",
+                          background:
+                            "radial-gradient(circle, rgba(251,191,36,0.85) 0%, rgba(251,191,36,0) 70%)",
+                          animation: "maze-part-pulse 1.8s ease-in-out infinite",
+                        }}
+                      />
+                    )}
+                    {wall && !dark && (
                       <span
                         aria-hidden
                         // In space, the asteroid obstacles SPIN + bob so the
@@ -690,7 +760,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                     {/* Moving asteroid currently on this cell — spins, and a
                      *  glow ring telegraphs the danger. It hops one cell per
                      *  rocket move (lockstep), so the kid can time around it. */}
-                    {movingEmoji && !isRobot && (
+                    {movingEmoji && !isRobot && !dark && (
                       <span
                         aria-hidden
                         className="maze-asteroid flex items-center justify-center rounded-full"
@@ -707,7 +777,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                         {movingEmoji}
                       </span>
                     )}
-                    {isTarget && !isRobot && (
+                    {isTarget && !isRobot && !dark && (
                       <span
                         aria-hidden
                         style={{
@@ -722,7 +792,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                     )}
                     {/* Collectible part — pulsing glow ring while on the
                      *  grid; vanishes once the robot picks it up. */}
-                    {part && !partGot && !isRobot && (
+                    {part && !partGot && !isRobot && !dark && (
                       <span
                         aria-hidden
                         className="flex items-center justify-center rounded-full"
