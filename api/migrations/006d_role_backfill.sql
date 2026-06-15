@@ -149,5 +149,16 @@ create or replace view public.people as
   join   public.classes  c on c.id = s.class_id
   where  s.deleted_at is null;
 
+-- ── (8.1) Lock the view to server-side reads only. ──────────────────
+-- The view has no RLS (Postgres views inherit from underlying tables
+-- only with security_invoker=on, which we are NOT using). Without this
+-- revoke, the auto-generated Supabase REST endpoint (GET /rest/v1/people)
+-- would serve every teacher email + every student name to any anon or
+-- authenticated JWT. The Express API uses the service-role key, so it
+-- keeps working; only PostgREST-anon callers lose access — which is
+-- exactly what we want.
+revoke all on public.people from anon, authenticated;
+grant  select on public.people to service_role;
+
 -- ── (9) Schema reload nudge for PostgREST. ──────────────────────────
 notify pgrst, 'reload schema';
