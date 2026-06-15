@@ -243,14 +243,9 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
     // ambient decorations. Looked up by name from the THEMES map; unknown
     // names fall back to the default garden board. `space` stays a derived
     // boolean because the launch level's asteroid SPIN is a mechanic, not
-    // just a skin.
-    // Once the level is solved, an optional `solvedTheme` takes over so a
-    // dark "flashlight off" board can brighten to its lit counterpart.
+    // just a skin. (Theme is resolved below, after the run-`flash` state, so
+    // the optional `solvedTheme` reveal can react to an in-run win.)
     const baseTheme: ThemeName = (config.theme as ThemeName) ?? "garden";
-    const themeName: ThemeName =
-      solved && config.solvedTheme ? config.solvedTheme : baseTheme;
-    const TH = THEMES[themeName] ?? THEMES.garden;
-    const space = themeName === "space";
 
     // FIXED-SIZE STAGE: the white frame is always the same square box
     // regardless of grid dimensions. Only the cell density inside changes
@@ -271,6 +266,17 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
     const [flash, setFlash] = useState<"none" | "bonk" | "win">("none");
     // Which collectible cells have been picked up this run, as "x,y" keys.
     const [collected, setCollected] = useState<Set<string>>(new Set());
+
+    // Resolve the theme. An optional `solvedTheme` takes over once the level
+    // is cleared — either persistently (`solved`, after the kid marks it done)
+    // OR live the moment the program reaches the goal this run (`flash` ===
+    // "win"). So a dark "flashlight off" board lights up the instant the path
+    // is cleared, and stays lit on later visits. Undefined → never changes.
+    const revealed = solved || flash === "win";
+    const themeName: ThemeName =
+      revealed && config.solvedTheme ? config.solvedTheme : baseTheme;
+    const TH = THEMES[themeName] ?? THEMES.garden;
+    const space = themeName === "space";
 
     // ── Robo micro-animations state ───────────────────────────────────
     // Wired further down (after collectiblesRef is declared) — we just
