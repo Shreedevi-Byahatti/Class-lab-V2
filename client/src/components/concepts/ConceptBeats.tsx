@@ -250,6 +250,7 @@ const SCENES: Record<string, React.ComponentType> = {
   // Smart code (slide 8)
   "brain-loop": BrainLoopScene,
   "auto-robo": AutoRoboScene,
+  "smart-your-turn": SmartYourTurnScene,
   // AI as tool (slide 9)
   "ai-magic": AiMagicScene,
   "ai-clear": AiClearScene,
@@ -1443,6 +1444,57 @@ function DecideYourTurnScene() {
 }
 function AiYourTurnScene() {
   return <DragSnapScene blockEmoji="🎨" blockLabel="paint the nose like…" blockColor={AI_ORANGE} blockDark={AI_DARK} />;
+}
+// Step 8's "your turn" — unlike step 7 (drag ONE if-block), here the kid
+// assembles a 🔁 repeat with TWO checks inside. Showing a single dragged
+// block (the shared DecideYourTurnScene) contradicted the "two checks inside
+// a repeat" caption, so this scene draws the actual target structure.
+function SmartYourTurnScene() {
+  return (
+    <div className="h-full flex items-center justify-center py-4" style={{ minHeight: 260 }}>
+      <div className="flex flex-col items-start gap-1.5" style={{ animation: "syt-pulse 2.4s ease-in-out infinite" }}>
+        {/* green-flag hat */}
+        <div
+          className="flex items-center gap-2 rounded-xl px-4 py-2.5 w-[210px]"
+          style={{ background: EVENT_AMBER, borderBottom: `4px solid ${EVENT_AMBER_DARK}`, color: "white" }}
+        >
+          <span className="text-[13px]" aria-hidden>🟢</span>
+          <span className="text-[12px] font-extrabold tracking-wide">when ▶ Play is clicked</span>
+        </div>
+        {/* repeat */}
+        <div
+          className="flex items-center gap-2 rounded-lg px-3 py-1.5 ml-1"
+          style={{ background: LOOP_GREEN, borderBottom: `3px solid ${LOOP_GREEN_DARK}`, color: "white" }}
+        >
+          <span className="text-[13px]" aria-hidden>🔁</span>
+          <span className="text-[11px] font-extrabold tracking-wide">repeat</span>
+        </div>
+        {/* two guarded checks, nested under the repeat */}
+        <div className="flex flex-col gap-1.5 pl-6">
+          <div
+            className="flex items-center gap-2 rounded-lg px-3 py-1.5"
+            style={{ background: DECIDE_PINK, borderBottom: `3px solid ${DECIDE_DARK}`, color: "white" }}
+          >
+            <span className="text-[12px]" aria-hidden>🚦</span>
+            <span className="text-[10px] font-extrabold tracking-wide">if clear ➡️ → ➡️</span>
+          </div>
+          <div
+            className="flex items-center gap-2 rounded-lg px-3 py-1.5"
+            style={{ background: DECIDE_PINK, borderBottom: `3px solid ${DECIDE_DARK}`, color: "white" }}
+          >
+            <span className="text-[12px]" aria-hidden>🚦</span>
+            <span className="text-[10px] font-extrabold tracking-wide">if clear ⬆️ → ⬆️</span>
+          </div>
+        </div>
+      </div>
+      <style>{`
+        @keyframes syt-pulse {
+          0%, 100% { transform: scale(1); }
+          50%      { transform: scale(1.04); }
+        }
+      `}</style>
+    </div>
+  );
 }
 
 /* ═════════════════════════════════════════════════════════════════════════

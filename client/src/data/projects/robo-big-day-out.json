@@ -737,7 +737,7 @@
             "say": "Watch the blocks! Robo checks right — clear? Scoot right! Then checks up — clear? Hop up! Two little checks, over and over, till he reaches Glimmer!"
           },
           {
-            "scene": "decide-your-turn",
+            "scene": "smart-your-turn",
             "caption": "**Your turn!** Two checks inside a 🔁 repeat.",
             "say": "Now your turn! Inside a repeat, drop two if path clear blocks — one for right, one for up. Robo checks both, again and again, all on his own!"
           }
