@@ -1972,21 +1972,29 @@ function DecideIfThenScene() {
 
 function BrainLoopScene() {
   const CYCLE = 4200;
+  // Fixed card + container geometry so the brain can sit at the exact
+  // centroid of the three node centers (no reliance on container %, which
+  // mis-centers because the bottom cards extend past the midpoint).
+  const W = 84, H = 70;          // card size
+  const CW = 280, CH = 200;      // container size (fits all cards + brain)
   const nodes = [
-    { emoji: "🔁", label: "loop",   x: 90,  y: 0  },
-    { emoji: "👀", label: "look",   x: 0,   y: 92 },
-    { emoji: "🚦", label: "decide", x: 180, y: 92 },
+    { emoji: "🔁", label: "loop",   left: (CW - W) / 2, top: 8   },
+    { emoji: "👀", label: "look",   left: 14,           top: 112 },
+    { emoji: "🚦", label: "decide", left: CW - W - 14,  top: 112 },
   ];
+  // centroid of the three card centers
+  const cx = nodes.reduce((s, n) => s + n.left + W / 2, 0) / nodes.length;
+  const cy = nodes.reduce((s, n) => s + n.top + H / 2, 0) / nodes.length;
   return (
     <div className="h-full flex items-center justify-center py-4" style={{ minHeight: 260 }}>
-      <div className="relative" style={{ width: 260, height: 170 }}>
-        <span className="absolute text-[34px]" style={{ left: "50%", top: "50%", transform: "translate(-50%, -50%)", animation: "bl-brain 2.1s ease-in-out infinite", transformOrigin: "center" }} aria-hidden>🧠</span>
+      <div className="relative" style={{ width: CW, height: CH }}>
+        <span className="absolute text-[34px]" style={{ left: cx, top: cy, transform: "translate(-50%, -50%)", animation: "bl-brain 2.1s ease-in-out infinite" }} aria-hidden>🧠</span>
         {nodes.map((n, i) => (
           <div
             key={i}
-            className="absolute flex flex-col items-center gap-0.5 rounded-2xl px-4 py-2.5 bg-white"
+            className="absolute flex flex-col items-center justify-center gap-0.5 rounded-2xl bg-white"
             style={{
-              left: n.x, top: n.y,
+              left: n.left, top: n.top, width: W, height: H,
               border: "1px solid #E2E8F0",
               animation: `bl-node ${CYCLE}ms linear infinite`,
               animationDelay: `${(i * CYCLE) / 3}ms`,
