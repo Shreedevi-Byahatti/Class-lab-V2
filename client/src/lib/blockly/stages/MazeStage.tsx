@@ -726,18 +726,25 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                       transition: "background 260ms ease",
                     }}
                   >
+                    {/* In the dark, a warm halo behind the goal so the hut
+                     *  reads as a lit beacon you're heading toward. */}
                     {beacon && (
                       <span
                         aria-hidden
-                        style={{
-                          width: "44%",
-                          height: "44%",
-                          borderRadius: "50%",
-                          background:
-                            "radial-gradient(circle, rgba(251,191,36,0.85) 0%, rgba(251,191,36,0) 70%)",
-                          animation: "maze-part-pulse 1.8s ease-in-out infinite",
-                        }}
-                      />
+                        className="absolute inset-0 flex items-center justify-center"
+                        style={{ pointerEvents: "none" }}
+                      >
+                        <span
+                          style={{
+                            width: "78%",
+                            height: "78%",
+                            borderRadius: "50%",
+                            background:
+                              "radial-gradient(circle, rgba(251,191,36,0.55) 0%, rgba(251,191,36,0) 70%)",
+                            animation: "maze-part-pulse 1.8s ease-in-out infinite",
+                          }}
+                        />
+                      </span>
                     )}
                     {wall && !dark && (
                       <span
@@ -777,14 +784,19 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                         {movingEmoji}
                       </span>
                     )}
-                    {isTarget && !isRobot && !dark && (
+                    {/* The goal is ALWAYS visible — even in the dark — so the
+                     *  kid always knows where home is. Only the WALLS are
+                     *  hidden by fog. In the dark it gets a warm glow to pop. */}
+                    {isTarget && !isRobot && (
                       <span
                         aria-hidden
+                        className="relative"
                         style={{
                           fontSize: targetGlyph,
                           lineHeight: 1,
-                          filter:
-                            "drop-shadow(0 4px 8px rgba(30,58,138,0.35))",
+                          filter: dark
+                            ? "drop-shadow(0 0 8px rgba(251,191,36,0.7))"
+                            : "drop-shadow(0 4px 8px rgba(30,58,138,0.35))",
                         }}
                       >
                         {targetEmoji}
