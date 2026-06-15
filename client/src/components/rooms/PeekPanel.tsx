@@ -10,6 +10,7 @@
 import { useEffect, useState } from "react";
 import { apiGetRoomStudent } from "@/lib/api";
 import { subscribeStudentProgress } from "@/lib/realtime/roomPresence";
+import { extractAiImages } from "@/lib/studentArtifacts";
 import { ReadOnlyBlocklyMirror } from "./ReadOnlyBlocklyMirror";
 
 type PeekData = {
@@ -21,6 +22,9 @@ type PeekData = {
     total_elapsed_ms: number;
     blocks_json: unknown | null;
     blocks_by_task?: Record<string, unknown> | null;
+    /** Full state blob — holds the student's AI-generated images. Loaded
+     *  by apiGetRoomStudent and kept fresh by the realtime row updates. */
+    extra?: Record<string, unknown> | null;
     updated_at: string;
   } | null;
 };
@@ -82,6 +86,11 @@ export function PeekPanel({
   const mirrorBlocks = isLiveView
     ? progress?.blocks_json ?? null
     : (progress?.blocks_by_task as Record<string, unknown> | null)?.[selectedTaskId ?? ""] ?? null;
+
+  // AI images the student has made so far — so the teacher can see the
+  // output live during class without leaving to the room-detail page.
+  // Updates live: the realtime row update carries `extra` too.
+  const aiImages = extractAiImages(progress?.extra, progress?.project_id ?? "");
 
   return (
     <div
@@ -240,6 +249,37 @@ export function PeekPanel({
               <div className="text-[11px] mt-2" style={{ color: "var(--ctp-overlay0)" }}>
                 No snapshot for this step — the student hasn't worked on it yet
                 (snapshots are kept from this point forward).
+              </div>
+            )}
+            {aiImages.length > 0 && (
+              <div
+                className="mt-3 rounded-lg p-3 shrink-0"
+                style={{ background: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
+              >
+                <div className="text-[10px] font-bold uppercase tracking-wider mb-2"
+                     style={{ color: "var(--ctp-subtext0)" }}>
+                  🎨 AI creations
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {aiImages.map((img) => (
+                    <a
+                      key={img.url}
+                      href={img.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      title={img.prompt ? `"${img.prompt}"` : img.slot}
+                      className="block rounded-lg overflow-hidden shrink-0"
+                      style={{ border: "1px solid var(--ctp-surface0)", width: 88, height: 88 }}
+                    >
+                      <img
+                        src={img.url}
+                        alt={img.prompt ?? img.slot}
+                        loading="lazy"
+                        className="w-full h-full object-cover"
+                      />
+                    </a>
+                  ))}
+                </div>
               </div>
             )}
           </div>

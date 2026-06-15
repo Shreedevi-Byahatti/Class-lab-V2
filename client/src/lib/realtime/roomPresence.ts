@@ -104,6 +104,9 @@ export function subscribeStudentProgress(
     total_elapsed_ms: number;
     blocks_json: unknown | null;
     blocks_by_task?: Record<string, unknown> | null;
+    // Full state blob (incl. AI images) — postgres_changes sends the whole
+    // row, so this rides along and the peek panel updates creations live.
+    extra?: Record<string, unknown> | null;
     updated_at: string;
   }) => void,
 ): () => void {
