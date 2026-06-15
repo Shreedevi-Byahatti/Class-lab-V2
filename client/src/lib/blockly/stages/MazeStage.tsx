@@ -63,6 +63,11 @@ export type MazeConfig = {
    *  "Glimmer's meadow" while staying just as clear and countable.
    *  "garden" is the default kid-friendly baby-blue board. */
   theme?: ThemeName;
+  /** Optional theme to switch to once the level is SOLVED (completed). Lets a
+   *  level start dark (e.g. "night", flashlight off) and brighten to a lit
+   *  theme once the kid's decision code clears the path — the visuals follow
+   *  the story. Backward compatible: undefined → theme never changes. */
+  solvedTheme?: ThemeName;
 };
 
 export type ThemeName =
@@ -72,6 +77,7 @@ export type ThemeName =
   | "cave"
   | "night"
   | "space"
+  | "flashlight"
   | "party";
 
 type ThemeStyle = {
@@ -180,6 +186,21 @@ const THEMES: Record<ThemeName, ThemeStyle> = {
       "0 8px 16px rgba(2,6,23,0.6), inset 0 -3px 0 rgba(99,102,241,0.4)",
     decor: { starfield: true },
   },
+  // Warm, torch-lit board — the "flashlight ON" reveal that a dark level
+  // (e.g. "night") brightens into once the kid's decision code clears the
+  // path, so the visuals follow the story.
+  flashlight: {
+    wrapperBg:
+      "radial-gradient(ellipse at 50% 12%, #FEF9C3 0%, #FDE68A 50%, #FBBF24 100%)",
+    frameBg: "linear-gradient(180deg, #FEF3C7 0%, #FBBF24 100%)",
+    frameBorder: "6px solid white",
+    cellBg: "rgba(255,255,255,0.85)",
+    cellDots: "radial-gradient(rgba(180,83,9,0.26) 1px, transparent 1px)",
+    cellShadow: "inset 0 -2px 0 rgba(180,83,9,0.12)",
+    wallBg: "rgba(120,113,108,0.55)",
+    robotShadowIdle:
+      "0 8px 16px rgba(120,53,15,0.30), inset 0 -3px 0 rgba(245,158,11,0.32)",
+  },
   party: {
     wrapperBg:
       "radial-gradient(ellipse at 50% 0%, #FCE7F3 0%, #FBCFE8 50%, #DDD6FE 100%)",
@@ -223,7 +244,11 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
     // names fall back to the default garden board. `space` stays a derived
     // boolean because the launch level's asteroid SPIN is a mechanic, not
     // just a skin.
-    const themeName: ThemeName = (config.theme as ThemeName) ?? "garden";
+    // Once the level is solved, an optional `solvedTheme` takes over so a
+    // dark "flashlight off" board can brighten to its lit counterpart.
+    const baseTheme: ThemeName = (config.theme as ThemeName) ?? "garden";
+    const themeName: ThemeName =
+      solved && config.solvedTheme ? config.solvedTheme : baseTheme;
     const TH = THEMES[themeName] ?? THEMES.garden;
     const space = themeName === "space";
 

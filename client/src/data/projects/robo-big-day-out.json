@@ -558,6 +558,7 @@
         "collectibles": [],
         "crashOnWall": true,
         "theme": "night",
+        "solvedTheme": "flashlight",
         "targetEmoji": "🏕️",
         "wallEmoji": "🪨"
       },
