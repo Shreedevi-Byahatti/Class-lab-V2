@@ -131,12 +131,12 @@
         "sequencing"
       ],
       "introducesConcept": "sequencing",
-      "instructions": "Walk Robo to the door. Stack THREE ⬆️ Move up blocks under the green flag.",
+      "instructions": "Out the front door! Walk Robo ⬆️ up, ⬆️ up, then ➡️ right — in that order!",
       "estimatedMinutes": 3,
       "hints": [
-        "Three moves up means three ⬆️ Move up blocks, stacked.",
-        "All three need to snap under the green flag.",
-        "Press Play and watch Robo walk out."
+        "Two ups, then a right — three blocks, in that order.",
+        "All three snap under the green flag, top to bottom: ⬆️ ⬆️ ➡️.",
+        "Press Play and watch Robo climb, then turn right to the door."
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -145,12 +145,12 @@
           "rows": 5
         },
         "startPos": {
-          "x": 2,
-          "y": 3
+          "x": 1,
+          "y": 4
         },
         "targetPos": {
           "x": 2,
-          "y": 0
+          "y": 2
         },
         "obstacles": [],
         "targetEmoji": "🚪"
@@ -158,7 +158,7 @@
       "theory": {
         "title": "Sequencing — order matters",
         "graphic": "sequencing",
-        "body": "Code runs from the **top down**, one block at a time. The first block runs first. The second runs second. Stack them in the wrong order and Robo walks the wrong way.\n\nThree ⬆️ Move-up blocks means three steps up — but only if they're stacked under the green flag, in order.\n\n**Sequencing** sounds simple, but it's the foundation under every program ever written. A recipe, a dance, a video game — all just steps, in the right order.",
+        "body": "Code runs from the **top down**, one block at a time. The first block runs first. The second runs second. Stack them in the wrong order and Robo walks the wrong way.\n\nStack ⬆️ up, ⬆️ up, ➡️ right and Robo walks up the hall then out the door — but swap the order and he won't reach it.\n\n**Sequencing** sounds simple, but it's the foundation under every program ever written. A recipe, a dance, a video game — all just steps, in the right order.",
         "beats": [
           {
             "scene": "seq-one",
@@ -168,7 +168,7 @@
           {
             "scene": "seq-three",
             "caption": "Blocks run in **order** — top one first!",
-            "say": "Watch! Three blocks make three steps. The top block runs first. Then the next. Then the next!"
+            "say": "Watch! Up the hall, then right — out the door! The top block runs first, then the next, then the next."
           },
           {
             "scene": "seq-life",
@@ -177,8 +177,8 @@
           },
           {
             "scene": "seq-your-turn",
-            "caption": "**Your turn!** Stack three ⬆️ blocks.",
-            "say": "Now your turn! Stack three Move up blocks under the green flag. Then tap Play!"
+            "caption": "**Your turn!** Stack ⬆️ ⬆️ ➡️ in order.",
+            "say": "Now your turn! Stack up, up, then right under the green flag — and out the door Robo goes!"
           }
         ]
       }
@@ -538,12 +538,12 @@
         "decisions"
       ],
       "introducesConcept": "decisions",
-      "instructions": "Flashlight ON! 🔦 Use the 🚦 if path clear block so Robo looks before he moves — no crashing!",
+      "instructions": "Flashlight ON! 🔦 Put an 🚦 if path clear check before each move, so Robo looks before he leaps — no crashing!",
       "estimatedMinutes": 7,
       "hints": [
         "Open the new 🚦 Decisions category on the left.",
-        "Drag `if path clear up then…` under the green flag. Inside, drop a ⬆️ Move up.",
-        "Wrap it in a 🔁 loop so Robo keeps checking + moving until he hits a wall!"
+        "Drag `if path clear up` under the green flag, and drop a ⬆️ Move up inside it.",
+        "Check before EACH move: up, up, then left. One look, one step. (Next level, Robo will do this all by himself!)"
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -552,46 +552,19 @@
           "rows": 5
         },
         "startPos": {
-          "x": 0,
+          "x": 3,
           "y": 4
         },
         "targetPos": {
-          "x": 4,
-          "y": 0
+          "x": 1,
+          "y": 2
         },
         "obstacles": [
-          {
-            "x": 1,
-            "y": 0
-          },
-          {
-            "x": 1,
-            "y": 1
-          },
-          {
-            "x": 1,
-            "y": 2
-          },
-          {
-            "x": 1,
-            "y": 3
-          },
-          {
-            "x": 3,
-            "y": 1
-          },
-          {
-            "x": 3,
-            "y": 2
-          },
-          {
-            "x": 3,
-            "y": 3
-          },
-          {
-            "x": 3,
-            "y": 4
-          }
+          { "x": 0, "y": 0 }, { "x": 1, "y": 0 }, { "x": 2, "y": 0 }, { "x": 3, "y": 0 }, { "x": 4, "y": 0 },
+          { "x": 0, "y": 1 }, { "x": 1, "y": 1 }, { "x": 2, "y": 1 }, { "x": 3, "y": 1 }, { "x": 4, "y": 1 },
+          { "x": 0, "y": 2 }, { "x": 4, "y": 2 },
+          { "x": 0, "y": 3 }, { "x": 1, "y": 3 }, { "x": 2, "y": 3 }, { "x": 4, "y": 3 },
+          { "x": 0, "y": 4 }, { "x": 1, "y": 4 }, { "x": 2, "y": 4 }, { "x": 4, "y": 4 }
         ],
         "collectibles": [],
         "crashOnWall": true,
@@ -627,7 +600,7 @@
           {
             "scene": "decide-your-turn",
             "caption": "**Your turn!** Try the new 🚦 block.",
-            "say": "Now your turn! Your flashlight is on. Drag the if path clear block and put a Move up inside!"
+            "say": "Now your turn! Flashlight on. Drag an if path clear block and drop a Move inside — check, then step. Do that before each move!"
           }
         ]
       }
@@ -751,22 +724,22 @@
       },
       "theory": {
         "title": "Smart code",
-        "body": "Watch what happens when you combine **loops + decisions**: `repeat → if path clear, then move`. Now Robo checks the world, chooses, and keeps going — all on its own.\n\nThat's the leap from *a list of instructions* to *a tiny brain*. The program doesn't just follow steps — it **reacts**. It adapts to what it finds.\n\nEvery robot, every game character, every app that feels 'alive' is doing this: loop, look, decide, repeat. You just built one.",
+        "body": "Last level, you checked by hand before each move. Now put that check inside a **loop**: `repeat → if path clear, then move`. Robo checks the world, chooses, and keeps going — every step, on its own.\n\nThat's the leap from *a list of instructions* to *a tiny brain*. The program doesn't just follow steps — it **reacts**. It adapts to what it finds.\n\nEvery robot, every game character, every app that feels 'alive' is doing this: loop, look, decide, repeat. You just built one.",
         "beats": [
           {
             "scene": "brain-loop",
             "caption": "Loop + look + decide = a tiny **brain**!",
-            "say": "Put your tools together! Loop, look, decide. Loop, look, decide. Your code becomes a tiny brain!"
+            "say": "Last time, you checked by hand. Now loop it! Look and decide on every step. Loop, look, decide — a tiny brain!"
           },
           {
             "scene": "auto-robo",
             "caption": "Smart code finds its **own** way!",
-            "say": "Watch! Robo checks the path. Clear? Move! Blocked by a rock? Go the other way. Smart code finds its own path — all by itself!"
+            "say": "Watch the blocks! Robo checks right — clear? Scoot right! Then checks up — clear? Hop up! Two little checks, over and over, till he reaches Glimmer!"
           },
           {
             "scene": "decide-your-turn",
-            "caption": "**Your turn!** Put 'if path clear' in a loop.",
-            "say": "Now your turn! Drop an if path clear block inside a repeat. Then Robo checks and chooses, over and over, all on his own!"
+            "caption": "**Your turn!** Two checks inside a 🔁 repeat.",
+            "say": "Now your turn! Inside a repeat, drop two if path clear blocks — one for right, one for up. Robo checks both, again and again, all on his own!"
           }
         ]
       }
