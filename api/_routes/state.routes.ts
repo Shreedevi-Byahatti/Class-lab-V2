@@ -111,10 +111,15 @@ router.put("/:projectId", requireAuth, idempotency(), async (req, res) => {
     const projectId = ProjectIdParam.parse(req.params.projectId);
     const body = UpsertBody.parse(req.body);
 
-    // Decide whether to stamp completed_at — only on first transition to
-    // completed. Read existing first so we don't clobber a prior timestamp.
+    // Decide completed_at:
+    //   • body.completed === true  → stamp ONCE (preserve a prior ship date)
+    //   • body.completed === false → CLEAR (a reset/refresh genuinely
+    //     un-completes the project; without this the stale timestamp floods
+    //     back on the next load → finale re-fires + portfolio stuck "Completed")
+    //   • body.completed undefined → leave the column untouched (partial save)
     let stampCompletedAt: string | undefined;
-    if (body.completed) {
+    let clearCompletedAt = false;
+    if (body.completed === true) {
       const { data: existing, error: readErr } = await supabase
         .from("project_states")
         .select("completed_at")
@@ -123,6 +128,8 @@ router.put("/:projectId", requireAuth, idempotency(), async (req, res) => {
         .maybeSingle();
       if (readErr) throw new Error(readErr.message);
       if (!existing?.completed_at) stampCompletedAt = new Date().toISOString();
+    } else if (body.completed === false) {
+      clearCompletedAt = true;
     }
 
     const upsertRow: Record<string, unknown> = {
@@ -135,6 +142,7 @@ router.put("/:projectId", requireAuth, idempotency(), async (req, res) => {
     // malformed save (or a typo by a future caller) omitted the field.
     if (body.totalCostCents !== undefined) upsertRow.total_cost_cents = body.totalCostCents;
     if (stampCompletedAt) upsertRow.completed_at = stampCompletedAt;
+    else if (clearCompletedAt) upsertRow.completed_at = null;
 
     const { data, error } = await supabase
       .from("project_states")

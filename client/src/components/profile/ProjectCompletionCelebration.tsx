@@ -30,7 +30,14 @@ export function ProjectCompletionCelebration() {
   // `projects`, re-running this effect — which then finds no match and stops.
   useEffect(() => {
     for (const [id, p] of Object.entries(projects)) {
-      if (p.completedAt && p.completedAt !== p.celebratedCompletionAt) {
+      // Guard: a genuine completion always has completed steps. Requiring
+      // completedTaskIds.length > 0 means a stale completedAt that survives on
+      // a reset project (0 steps) can never re-fire the finale.
+      if (
+        p.completedAt &&
+        p.completedAt !== p.celebratedCompletionAt &&
+        p.completedTaskIds.length > 0
+      ) {
         setCelebrating(id);
         markCompletionCelebrated(id);
         return;

@@ -342,11 +342,14 @@ router.put("/:id/me/progress", idempotency(), async (req, res) => {
     completedAt?: number | null;
   };
 
-  // Stamp completed_at the FIRST time the client says it's done. Same
-  // semantics as student_progress + project_states — read first so we
-  // never overwrite a prior "shipped on X" timestamp on later saves.
+  // completed_at lifecycle (same as student_progress + project_states):
+  //   • number → stamp ONCE (preserve a prior ship date)
+  //   • null   → CLEAR (reset genuinely un-completes; stops the stale value
+  //              flooding back → finale re-fire + portfolio stuck done)
+  //   • absent → leave untouched
   let stampCompletedAt: string | undefined;
-  if (s.completedAt) {
+  let clearCompletedAt = false;
+  if (typeof s.completedAt === "number") {
     const { data: existing, error: cErr } = await supabaseAdmin
       .from("room_teacher_progress")
       .select("completed_at")
@@ -358,6 +361,8 @@ router.put("/:id/me/progress", idempotency(), async (req, res) => {
     } else if (!existing?.completed_at) {
       stampCompletedAt = new Date().toISOString();
     }
+  } else if (s.completedAt === null) {
+    clearCompletedAt = true;
   }
 
   const { error } = await supabaseAdmin.from("room_teacher_progress").upsert({
@@ -371,6 +376,7 @@ router.put("/:id/me/progress", idempotency(), async (req, res) => {
     rescued_friends: Array.isArray(s.rescuedFriends) ? s.rescuedFriends : [],
     extra: state,
     ...(stampCompletedAt ? { completed_at: stampCompletedAt } : {}),
+    ...(clearCompletedAt ? { completed_at: null } : {}),
   });
   if (error) return res.status(500).json({ error: `save failed: ${error.message}` });
   audit({

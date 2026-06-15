@@ -158,12 +158,16 @@ router.put("/progress", requireStudent, async (req, res) => {
     }
   }
 
-  // Stamp completed_at the FIRST time the client says the project is done.
-  // Client signals completion via state.completedAt (set by markProjectComplete).
-  // Read existing first so we never overwrite a prior "shipped on X" timestamp.
+  // completed_at lifecycle. Client signals via state.completedAt (a number when
+  // shipped, null after a reset — markProjectComplete / resetProject):
+  //   • number → stamp ONCE (preserve a prior "shipped on X" timestamp)
+  //   • null   → CLEAR (a reset genuinely un-completes; without this the stale
+  //              timestamp floods back → finale re-fires + portfolio stuck done)
+  //   • absent → leave untouched (defensive; the real client always sends it)
   let stampCompletedAt: string | undefined;
+  let clearCompletedAt = false;
   const clientCompletedAt = (state as { completedAt?: number | null }).completedAt;
-  if (clientCompletedAt) {
+  if (typeof clientCompletedAt === "number") {
     const { data: existing, error: cErr } = await supabaseAdmin
       .from("student_progress")
       .select("completed_at")
@@ -174,6 +178,8 @@ router.put("/progress", requireStudent, async (req, res) => {
     } else if (!existing?.completed_at) {
       stampCompletedAt = new Date().toISOString();
     }
+  } else if (clientCompletedAt === null) {
+    clearCompletedAt = true;
   }
 
   const { error } = await supabaseAdmin.from("student_progress").upsert({
@@ -187,6 +193,7 @@ router.put("/progress", requireStudent, async (req, res) => {
     rescued_friends: Array.isArray(rescued) ? rescued : [],
     extra: state,
     ...(stampCompletedAt ? { completed_at: stampCompletedAt } : {}),
+    ...(clearCompletedAt ? { completed_at: null } : {}),
   });
   if (error) {
     return res.status(500).json({ error: `progress save failed: ${error.message}` });

@@ -803,6 +803,11 @@ export const useStore = create<StoreState>()(
             profile: { ...s.profile, concepts },
           };
         });
+        // Flush immediately (not just via the debounced subscribe) so the
+        // server CLEARS completed_at right away. Otherwise a load fired before
+        // the debounce lands re-hydrates the stale timestamp and the project
+        // snaps back from "in progress" to "completed".
+        void get().saveProject(projectId);
       },
 
       setCurrentTask: (projectId, taskId) =>
