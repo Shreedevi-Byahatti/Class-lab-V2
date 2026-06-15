@@ -264,11 +264,11 @@
     {
       "id": "park-pain",
       "title": "Park Patrol — 🔧 on the tall shelf",
-      "whatYoullLearn": "Sometimes you type a LOT",
+      "whatYoullLearn": "The same block, over and over →",
       "conceptIds": [
         "sequencing"
       ],
-      "instructions": "The 🔧 engine is way up on the top shelf. Count the squares — stack that many ⬆️ blocks. (Yes, it'll be a lot!)",
+      "instructions": "Same ⬆️ block, again and again — FIVE times to reach the 🔧 engine. Phew!",
       "estimatedMinutes": 5,
       "hints": [
         "Count the squares from Robo up to the 🔧 engine — there are FIVE.",
@@ -320,46 +320,35 @@
     {
       "id": "beeps-spring",
       "title": "Spring Beep 🐶 free!",
-      "whatYoullLearn": "Repeat without typing",
+      "whatYoullLearn": "ONE repeat = many moves",
       "conceptIds": [
         "loops"
       ],
       "introducesConcept": "loops",
       "rescuesFriend": "beep",
-      "instructions": "Grab BOTH 🪽 fins, then reach Beep 🐶. Use 🔁 Loops for each straight run!",
+      "instructions": "Beep 🐶 is five squares straight up! One 🔁 `repeat 5 → ⬆️` does it all — no more stacking!",
       "estimatedMinutes": 6,
       "hints": [
-        "A NEW 🔁 Loops category appeared! Path: up the left, across the top, down the right.",
-        "Use `repeat 4 → ⬆️`, then `repeat 4 → ➡️`, then `repeat 4 → ⬇️`.",
-        "Each loop does ONE block four times — you grab a 🪽 fin at each corner."
+        "A NEW 🔁 Loops category appeared! Drag a `repeat` block, set the count to 5, and drop a ⬆️ Move up inside it.",
+        "Remember Task 4? You stacked FIVE ⬆️ blocks by hand. Now ONE repeat block does the whole climb!",
+        "Tap Play — Robo climbs all five squares from a single block."
       ],
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
           "cols": 5,
-          "rows": 5
+          "rows": 6
         },
         "startPos": {
-          "x": 0,
-          "y": 4
+          "x": 2,
+          "y": 5
         },
         "targetPos": {
-          "x": 4,
-          "y": 4
+          "x": 2,
+          "y": 0
         },
         "obstacles": [],
-        "collectibles": [
-          {
-            "x": 0,
-            "y": 0,
-            "emoji": "🪽"
-          },
-          {
-            "x": 4,
-            "y": 0,
-            "emoji": "🪽"
-          }
-        ],
+        "collectibles": [],
         "theme": "forest",
         "targetEmoji": "🐶"
       },
