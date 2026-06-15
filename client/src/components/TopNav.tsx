@@ -88,6 +88,7 @@ export function TopNav() {
           <span className="text-[13px] font-bold truncate" style={{ color: "var(--ctp-text)" }}>
             {lessonMeta?.title ?? "Loading…"}
           </span>
+          {projectId && lessonMeta && <ReplayStoryButton projectId={projectId} />}
           {lessonMeta && totalInLesson > 0 && (
             <>
               <NavSep />
@@ -549,5 +550,34 @@ function IconGear() {
       <circle cx="12" cy="12" r="3" />
       <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
     </svg>
+  );
+}
+
+/** 🎬 Replay the project's story onboarding overlay on demand. Sits next to
+ *  the lesson title in the in-workspace nav. Anyone can use it any time —
+ *  doesn't reset progress, doesn't change introSeen, just re-mounts the
+ *  overlay this once. */
+function ReplayStoryButton({ projectId }: { projectId: string }) {
+  const requestReplayIntro = useStore((s) => s.requestReplayIntro);
+  return (
+    <button
+      type="button"
+      onClick={() => requestReplayIntro(projectId)}
+      title="Replay the story"
+      aria-label="Replay the story"
+      className="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-full transition-colors press-bounce"
+      style={{
+        background: "rgba(203,166,247,0.10)",
+        color: "var(--ctp-mauve)",
+        border: "1px solid rgba(203,166,247,0.28)",
+      }}
+      onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(203,166,247,0.18)"; }}
+      onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(203,166,247,0.10)"; }}
+    >
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        {/* Play-in-frame icon — reads as "watch the intro again" */}
+        <path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5zm6 3.5v7l6-3.5-6-3.5z" />
+      </svg>
+    </button>
   );
 }

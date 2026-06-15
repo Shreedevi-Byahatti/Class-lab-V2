@@ -310,6 +310,13 @@ export type StoreState = {
   /** Stamp the story onboarding as seen for this project + namespace so
    *  it doesn't auto-replay on every workspace mount. */
   markIntroSeen(projectId: string): void;
+  /** Ephemeral (non-persisted) flag: when set to a projectId, that project's
+   *  story onboarding overlay force-mounts on next render even if introSeen.
+   *  Wired to the 🎬 "replay story" button next to the lesson title. Cleared
+   *  by the overlay's onClose. */
+  replayIntroFor: string | null;
+  requestReplayIntro(projectId: string): void;
+  clearReplayIntro(): void;
   /** Append a chat message to the persistent project history. */
   appendChat(projectId: string, msg: ChatMessage): void;
   /** Clear the chat history for this project (e.g. "Start over" button). */
@@ -429,6 +436,7 @@ export const useStore = create<StoreState>()(
       costCents: 0,
       pyodideReady: false,
       chatPrefill: null,
+      replayIntroFor: null,
 
       setUser: (userId, studentName) =>
         set((s) => {
@@ -1003,6 +1011,9 @@ export const useStore = create<StoreState>()(
             projects: { ...s.projects, [projectId]: { ...p, introSeen: true } },
           };
         }),
+
+      requestReplayIntro: (projectId) => set({ replayIntroFor: projectId }),
+      clearReplayIntro: () => set({ replayIntroFor: null }),
 
       appendChat: (projectId, msg) =>
         set((s) => {

@@ -454,9 +454,20 @@ export function ProjectWorkspacePage() {
     const fresh = (project.completedTaskIds?.length ?? 0) === 0 && !project.introSeen;
     setIntroOpen(fresh);
   }, [project?.introSeen, project?.completedTaskIds?.length, project]);
-  // Manual story replay (📖 in SproutSidebar) — bypasses the once-only
-  // gate above so the intro can be re-watched at any point of progress.
+  // Manual story replay (📖 in SproutSidebar OR 🎬 button in the TopNav next
+  // to the lesson title) — bypasses the once-only gate above so the intro can
+  // be re-watched at any point of progress. The TopNav button writes to the
+  // store's ephemeral replayIntroFor; we mirror it into the local flag so the
+  // existing mount condition / onClose plumbing keeps working unchanged.
   const [storyReplay, setStoryReplay] = useState(false);
+  const replayIntroFor = useStore((s) => s.replayIntroFor);
+  const clearReplayIntro = useStore((s) => s.clearReplayIntro);
+  useEffect(() => {
+    if (replayIntroFor && replayIntroFor === projectId) {
+      setStoryReplay(true);
+      clearReplayIntro();
+    }
+  }, [replayIntroFor, projectId, clearReplayIntro]);
 
   // K-2 auto-narration: when the current task changes (and the splash isn't
   // mid-flight), have Concy speak the title + instructions. Non-readers can
