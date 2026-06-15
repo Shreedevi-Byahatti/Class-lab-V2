@@ -125,11 +125,12 @@ export function TopNav() {
         </div>
       )}
 
-      {/* Right cluster — credits wallet + XP/level. The credit wallet is the
-       *  single resource the student sees; we deliberately do NOT show a dollar
-       *  figure (cost is internal-only) and the "+" generate menu is hidden from
-       *  students (they create only inside lessons, not free-form). */}
-      {!isStudentSession() && <PlusMenu onPick={(t) => setOpen(t)} inWorkspace={inWorkspace} />}
+      {/* Right cluster — credits wallet + XP/level. We deliberately do NOT
+       *  show a dollar figure (cost is internal-only). The "+" free-form
+       *  generate menu (Image / Video / Design / Code / Upload) is HIDDEN
+       *  FROM EVERYONE — it lets you generate outside any lesson, which has
+       *  no pedagogical purpose and would unbalance the daily credit cap.
+       *  Generation happens inside lessons (e.g. paint-rocket) or not at all. */}
       <CreditCounter />
       <div className="h-6 w-px mx-1" style={{ backgroundColor: "var(--ctp-crust)" }} />
       {/* In-room presence avatars — only renders when the user is in a
@@ -141,21 +142,6 @@ export function TopNav() {
       <LevelPill />
       <ProfileWidget onOpenSettings={() => setOpen("settings")} />
 
-      {open === "image" && projectId && (
-        <GenerateImageModal projectId={projectId} onClose={() => setOpen(null)} />
-      )}
-      {open === "video" && projectId && (
-        <GenerateVideoModal projectId={projectId} onClose={() => setOpen(null)} />
-      )}
-      {open === "code" && projectId && (
-        <NewCodeFileModal projectId={projectId} onClose={() => setOpen(null)} />
-      )}
-      {open === "upload" && projectId && (
-        <UploadModal projectId={projectId} onClose={() => setOpen(null)} />
-      )}
-      {open === "design" && projectId && (
-        <ComingSoonModal title="Design" onClose={() => setOpen(null)} />
-      )}
       {open === "settings" && <SettingsModal onClose={() => setOpen(null)} />}
     </header>
   );
