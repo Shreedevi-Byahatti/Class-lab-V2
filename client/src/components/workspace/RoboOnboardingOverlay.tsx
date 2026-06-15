@@ -397,21 +397,21 @@ function StoryCard({
 
         <SlideCanvas slide={slide} />
 
-        {/* Caption — centered glass card pinned to the bottom of the
-         *  illustration. Storybook-style: text-centered, generous padding, no
-         *  border (the soft shadow + backdrop blur do the separation work),
-         *  background slightly more opaque for legibility. Width is capped so
-         *  it doesn't stretch across the whole slide on wide screens. */}
+        {/* Caption — compact glass card pinned to the bottom of the
+         *  illustration. Storybook-style: text-centered, tight padding,
+         *  no border, single-line. Captions are designed short for KG-2
+         *  reading level so whitespace-nowrap is safe; max-width caps at
+         *  the illustration's inset width as a safety net. */}
         <div
-          className="absolute left-1/2 -translate-x-1/2 bottom-4 max-w-[92%] sm:max-w-[72%] px-6 py-4 rounded-2xl backdrop-blur-md text-center"
+          className="absolute left-1/2 -translate-x-1/2 bottom-3 max-w-[calc(100%-1.5rem)] px-5 py-2 rounded-xl backdrop-blur-md text-center whitespace-nowrap"
           style={{
             background: "rgba(8,8,18,0.66)",
             color: "white",
-            boxShadow: "0 10px 28px rgba(0,0,0,0.55)",
+            boxShadow: "0 8px 22px rgba(0,0,0,0.5)",
           }}
           key={`caption-${idx}`}
         >
-          <div className="text-[20px] sm:text-[22px] font-extrabold leading-snug">
+          <div className="text-[14px] sm:text-[15px] font-extrabold leading-tight">
             {slide.caption}
           </div>
         </div>
