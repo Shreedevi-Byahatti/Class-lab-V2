@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { apiCreateRoom, type NewRoomStudent, type RoomDetailStudent } from "@/lib/api";
 import { GRADE_OPTIONS, gradeLabel } from "@/lib/grade";
+import { buildPlayLinkShare } from "@/lib/playLink";
 
 const GRADES = GRADE_OPTIONS;
 
@@ -267,9 +268,9 @@ function CreatedView({
   }, [copiedId]);
   const origin = typeof window !== "undefined" ? window.location.origin : "";
 
-  async function copy(id: string, url: string) {
+  async function copy(id: string, name: string, url: string) {
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(buildPlayLinkShare(name, url));
       setCopiedId(id);
     } catch {/* ignore */}
   }
@@ -293,7 +294,7 @@ function CreatedView({
                 </div>
               </div>
               <button
-                onClick={() => copy(s.id, url)}
+                onClick={() => copy(s.id, s.name, url)}
                 className="px-3 py-1.5 rounded-full text-[12px] font-bold shrink-0"
                 style={{
                   background: copiedId === s.id ? "var(--ctp-green)" : "var(--ctp-mauve)",

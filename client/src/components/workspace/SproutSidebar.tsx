@@ -403,11 +403,16 @@ export function SproutSidebar({
           </h3>
           {currentTask.instructions && (
             <p
-              className="text-[13px] leading-snug overflow-hidden"
+              className="text-[13px] leading-snug overflow-hidden break-words"
               style={{
                 color: "var(--ctp-subtext1)",
                 display: "-webkit-box",
-                WebkitLineClamp: 2,
+                // 3-line clamp (was 2): a step's instruction must never get
+                // cut to invisibility on the student side. Steps 7-9 had
+                // longer copy that the old 2-line clamp truncated; the copy
+                // is now tighter AND the clamp has headroom. break-words
+                // stops a long emoji/word run from forcing a horizontal crop.
+                WebkitLineClamp: 3,
                 WebkitBoxOrient: "vertical",
               }}
               title={currentTask.instructions}

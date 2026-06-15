@@ -296,9 +296,14 @@ router.get("/:id/students/:studentId", async (req, res) => {
     .maybeSingle();
   if (!student) return res.status(404).json({ error: "student not in this room" });
 
+  // `extra` carries the full client state blob, including
+  // appLabProjects[projectId].workshopFills — that's where the student's
+  // AI-generated images (rocket paint, etc.) live. Selected here ONLY on
+  // the per-student detail endpoint (lazy, one student at a time) so the
+  // bulk room list stays light.
   const { data: progress } = await supabaseAdmin
     .from("student_progress")
-    .select("project_id, current_task_id, completed_task_ids, total_elapsed_ms, blocks_json, blocks_by_task, updated_at")
+    .select("project_id, current_task_id, completed_task_ids, total_elapsed_ms, blocks_json, blocks_by_task, extra, updated_at")
     .eq("student_id", student.id)
     .maybeSingle();
   res.json({ student, progress: progress ?? null });

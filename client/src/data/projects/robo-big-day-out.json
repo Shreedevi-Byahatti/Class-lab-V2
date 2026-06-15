@@ -538,7 +538,7 @@
         "decisions"
       ],
       "introducesConcept": "decisions",
-      "instructions": "Flashlight ON! 🔦 Robo can see one square ahead. Use the 🚦 if path clear block so Robo only steps when the way is safe — feel your way through!",
+      "instructions": "Flashlight ON! 🔦 Use the 🚦 if path clear block — Robo steps only when the way is safe.",
       "estimatedMinutes": 7,
       "hints": [
         "Open the new 🚦 Decisions category on the left.",
@@ -640,7 +640,7 @@
         "decisions"
       ],
       "rescuesFriend": "glimmer",
-      "instructions": "A winding path twists between the boulders. Don't guess the turns — write SMART code that LOOKS before every step, so Robo finds its own way to Glimmer 🦄 and grabs the 📡 🔋 🛰️ parts along the way.",
+      "instructions": "Don't guess the turns! Write SMART code that LOOKS before each step, so Robo reaches Glimmer 🦄 and grabs the parts. 📡🔋🛰️",
       "estimatedMinutes": 7,
       "hints": [
         "Don't hardcode the turns — let Robo DECIDE. Inside a loop: `if path clear (right) → move right`, then `if path clear (up) → move up`.",
@@ -780,7 +780,7 @@
         "ai-as-tool"
       ],
       "introducesConcept": "ai-as-tool",
-      "instructions": "You found ALL the parts! 🎉 Now make the rocket YOURS. Paint the NOSE, the BODY, and the FINS — drag three 'paint the …' blocks and type what each part looks like. AI puts them all together into ONE rocket!",
+      "instructions": "Make the rocket YOURS! 🎨 Drag three 'paint the …' blocks — nose, body, fins. Type an idea in each, and AI paints your rocket!",
       "estimatedMinutes": 6,
       "hints": [
         "Open 🎨 Workshop on the left. Drag THREE 'paint the …' blocks under the green flag.",

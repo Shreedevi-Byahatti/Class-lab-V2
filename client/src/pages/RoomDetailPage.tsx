@@ -9,12 +9,14 @@ import {
   apiAddRoomStudents,
   apiArchiveRoom,
   apiGetRoom,
+  apiGetRoomStudent,
   type RoomDetail,
   type RoomDetailProgress,
   type RoomDetailStudent,
 } from "@/lib/api";
 import { enterRoom } from "@/lib/roomContext";
 import { GRADE_OPTIONS, gradeLabel } from "@/lib/grade";
+import { buildPlayLinkShare } from "@/lib/playLink";
 import { ReadOnlyBlocklyMirror } from "@/components/rooms/ReadOnlyBlocklyMirror";
 
 export function RoomDetailPage() {
@@ -26,6 +28,10 @@ export function RoomDetailPage() {
   const [taskTitles, setTaskTitles] = useState<Record<string, string>>({});
   const [taskOrder, setTaskOrder] = useState<string[]>([]);
   const [projectTitle, setProjectTitle] = useState<string | null>(null);
+  // AI images the selected student generated. Fetched lazily (one student
+  // at a time) via the per-student detail endpoint, which returns the full
+  // `extra` blob; the bulk room list deliberately omits it to stay light.
+  const [aiImages, setAiImages] = useState<{ studentId: string; images: StudentAiImage[] } | null>(null);
 
   async function refresh() {
     try {
@@ -55,6 +61,21 @@ export function RoomDetailPage() {
     (data?.progress ?? []).forEach((p) => m.set(p.student_id, p));
     return m;
   }, [data]);
+
+  // When the teacher selects a student, pull their detail blob and extract
+  // any AI-generated images so she can see what the kid actually made.
+  useEffect(() => {
+    if (!selectedId || !roomId) { setAiImages(null); return; }
+    let cancelled = false;
+    void apiGetRoomStudent(roomId, selectedId)
+      .then((res) => {
+        if (cancelled) return;
+        const projectId = res.progress?.project_id ?? data?.room.projectId ?? "";
+        setAiImages({ studentId: selectedId, images: extractAiImages(res.progress?.extra, projectId) });
+      })
+      .catch(() => { if (!cancelled) setAiImages({ studentId: selectedId, images: [] }); });
+    return () => { cancelled = true; };
+  }, [selectedId, roomId, data?.room.projectId]);
 
   if (error) {
     return (
@@ -197,6 +218,9 @@ export function RoomDetailPage() {
                     )}
                   </div>
                   <ReadOnlyBlocklyMirror blocksJson={selectedProgress?.blocks_json ?? null} />
+                  {aiImages?.studentId === selected.id && aiImages.images.length > 0 && (
+                    <StudentAiGallery images={aiImages.images} />
+                  )}
                 </>
               ) : (
                 <div className="text-[13px] text-center py-8" style={{ color: "var(--ctp-overlay0)" }}>
@@ -206,6 +230,70 @@ export function RoomDetailPage() {
             </div>
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+type StudentAiImage = { url: string; prompt?: string; slot: string };
+
+/** Pull the student's AI-generated images out of the persisted state blob.
+ *  Path: extra.appLabProjects[projectId].workshopFills[slot].imageUrl
+ *  (the paint-rocket flow writes the same combined image to each slot, so
+ *  we dedupe by URL). Defensive about every hop — old/partial blobs are
+ *  common. */
+function extractAiImages(
+  extra: Record<string, unknown> | null | undefined,
+  projectId: string,
+): StudentAiImage[] {
+  if (!extra || typeof extra !== "object") return [];
+  const appLabProjects = (extra as { appLabProjects?: Record<string, unknown> }).appLabProjects;
+  const proj = appLabProjects?.[projectId] as { workshopFills?: Record<string, unknown> } | undefined;
+  const fills = proj?.workshopFills;
+  if (!fills || typeof fills !== "object") return [];
+  const out: StudentAiImage[] = [];
+  const seen = new Set<string>();
+  for (const [slot, raw] of Object.entries(fills)) {
+    const fill = raw as { imageUrl?: string; prompt?: string } | null;
+    const url = fill?.imageUrl;
+    if (url && !seen.has(url)) {
+      seen.add(url);
+      out.push({ url, prompt: fill?.prompt, slot });
+    }
+  }
+  return out;
+}
+
+/** Thumbnail strip of the student's AI creations, shown under the workspace
+ *  mirror so the teacher can see what the kid actually generated. Click a
+ *  thumbnail to open the full image in a new tab. */
+function StudentAiGallery({ images }: { images: StudentAiImage[] }) {
+  return (
+    <div className="rounded-lg p-3 mt-2"
+         style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}>
+      <div className="text-[10px] font-bold uppercase tracking-wider mb-2"
+           style={{ color: "var(--ctp-subtext0)" }}>
+        🎨 AI creations
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {images.map((img) => (
+          <a
+            key={img.url}
+            href={img.url}
+            target="_blank"
+            rel="noreferrer"
+            title={img.prompt ? `"${img.prompt}"` : img.slot}
+            className="block rounded-lg overflow-hidden shrink-0"
+            style={{ border: "1px solid var(--ctp-surface0)", width: 96, height: 96 }}
+          >
+            <img
+              src={img.url}
+              alt={img.prompt ?? img.slot}
+              loading="lazy"
+              className="w-full h-full object-cover"
+            />
+          </a>
+        ))}
       </div>
     </div>
   );
@@ -242,7 +330,7 @@ function StudentRow({
 
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(playUrl);
+      await navigator.clipboard.writeText(buildPlayLinkShare(student.name, playUrl));
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {/* ignore */}

@@ -454,6 +454,10 @@ export function apiGetRoomStudent(roomId: string, studentId: string) {
       completed_task_ids: string[];
       total_elapsed_ms: number;
       blocks_json: unknown | null;
+      /** Full client state blob — holds appLabProjects[projectId].workshopFills,
+       *  i.e. the student's AI-generated images. Only present on this
+       *  per-student detail endpoint, not the bulk room list. */
+      extra: Record<string, unknown> | null;
       updated_at: string;
     } | null;
   }>("GET", `/api/rooms/${roomId}/students/${studentId}`);
