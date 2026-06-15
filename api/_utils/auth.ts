@@ -36,6 +36,11 @@ const TEACHER_CACHE_MS = 5 * 60 * 1000;
 /**
  * Returns true if this auth user is a recognised teacher, claiming a
  * pending invite (and creating the teachers row) on first contact.
+ *
+ * Side effect: stamps the canonical role on user_profiles so future
+ * dashboards / queries can read role straight off the profile instead
+ * of joining against teachers + ADMIN_EMAILS. Admin wins over teacher
+ * if both apply (matches the 006d backfill order).
  */
 async function resolveTeacher(userId: string, email: string): Promise<boolean> {
   const cached = teacherCache.get(userId);
@@ -47,6 +52,10 @@ async function resolveTeacher(userId: string, email: string): Promise<boolean> {
     .eq("id", userId)
     .maybeSingle();
   if (existing) {
+    // Already a teacher row — make sure user_profiles role is in sync.
+    // (Fire-and-forget; a failed update is harmless and gets fixed by
+    // 006d on the next run.)
+    void stampProfileRole(userId, email);
     teacherCache.set(userId, Date.now());
     return true;
   }
@@ -76,8 +85,24 @@ async function resolveTeacher(userId: string, email: string): Promise<boolean> {
     .from("teacher_invites")
     .update({ claimed_by: userId })
     .eq("email", lower);
+  void stampProfileRole(userId, email);
   teacherCache.set(userId, Date.now());
   return true;
+}
+
+/** Stamp user_profiles.role = 'admin' or 'teacher' based on the email.
+ *  No-op if user_profiles doesn't have a row yet (the handle_new_user
+ *  trigger creates it on auth signup; if we beat the trigger somehow,
+ *  the next call catches up). */
+async function stampProfileRole(userId: string, email: string): Promise<void> {
+  const role = isAdminEmail(email) ? "admin" : "teacher";
+  const { error } = await supabaseAdmin
+    .from("user_profiles")
+    .update({ role })
+    .eq("id", userId);
+  if (error) {
+    console.warn("[auth] user_profiles role stamp failed:", error.message);
+  }
 }
 
 export async function requireAuth(req: Request, res: Response, next: NextFunction) {
