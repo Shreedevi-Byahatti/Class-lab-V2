@@ -87,7 +87,7 @@ const CreateRoomBody = z.object({
     .array(
       z.object({
         name: z.string().min(1).max(80),
-        grade: z.number().int().min(1).max(12).nullable().optional(),
+        grade: z.number().int().min(0).max(12).nullable().optional(),
       }),
     )
     .min(1)
@@ -164,7 +164,7 @@ const AddStudentsBody = z.object({
     .array(
       z.object({
         name: z.string().min(1).max(80),
-        grade: z.number().int().min(1).max(12).nullable().optional(),
+        grade: z.number().int().min(0).max(12).nullable().optional(),
       }),
     )
     .min(1)

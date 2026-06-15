@@ -14,6 +14,7 @@ import {
   type RoomDetailStudent,
 } from "@/lib/api";
 import { enterRoom } from "@/lib/roomContext";
+import { GRADE_OPTIONS, gradeLabel } from "@/lib/grade";
 import { ReadOnlyBlocklyMirror } from "@/components/rooms/ReadOnlyBlocklyMirror";
 
 export function RoomDetailPage() {
@@ -179,9 +180,9 @@ export function RoomDetailPage() {
                        style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}>
                     <div className="text-[15px] font-semibold" style={{ color: "var(--ctp-text)" }}>
                       {selected.name}
-                      {selected.grade && (
+                      {selected.grade != null && (
                         <span className="ml-2 text-[11px] font-normal" style={{ color: "var(--ctp-subtext0)" }}>
-                          Grade {selected.grade}
+                          {gradeLabel(selected.grade)}
                         </span>
                       )}
                     </div>
@@ -344,7 +345,7 @@ function StudentRow({
  *  same name + grade pair used in the create-room dialog, so the experience
  *  matches. On success the parent refetches so the new student appears in
  *  the roster with their own Copy-link button. */
-const ADD_GRADES = [1, 2, 3, 4, 5] as const;
+const ADD_GRADES = GRADE_OPTIONS;
 
 function AddStudentForm({ roomId, onAdded }: { roomId: string; onAdded: () => void }) {
   const [open, setOpen] = useState(false);
@@ -415,7 +416,7 @@ function AddStudentForm({ roomId, onAdded }: { roomId: string; onAdded: () => vo
         >
           <option value="">Grade…</option>
           {ADD_GRADES.map((g) => (
-            <option key={g} value={g}>Grade {g}</option>
+            <option key={g} value={g}>{gradeLabel(g)}</option>
           ))}
         </select>
       </div>

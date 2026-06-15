@@ -4,8 +4,9 @@
 // links are visible IN the dialog and copy-to-clipboard right there.
 import { useEffect, useMemo, useState } from "react";
 import { apiCreateRoom, type NewRoomStudent, type RoomDetailStudent } from "@/lib/api";
+import { GRADE_OPTIONS, gradeLabel } from "@/lib/grade";
 
-const GRADES = [1, 2, 3, 4, 5] as const;
+const GRADES = GRADE_OPTIONS;
 
 // Project picker — only Robo today, but the field exists in the schema
 // so future projects (different grade bands) drop in without migrations.
@@ -230,7 +231,7 @@ function StudentRow({
       >
         <option value="">Grade…</option>
         {GRADES.map((g) => (
-          <option key={g} value={g}>Grade {g}</option>
+          <option key={g} value={g}>{gradeLabel(g)}</option>
         ))}
       </select>
       <button
