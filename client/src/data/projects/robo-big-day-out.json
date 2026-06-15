@@ -538,7 +538,7 @@
         "decisions"
       ],
       "introducesConcept": "decisions",
-      "instructions": "Flashlight ON! 🔦 Use the 🚦 if path clear block — Robo steps only when the way is safe.",
+      "instructions": "Flashlight ON! 🔦 Use the 🚦 if path clear block so Robo looks before he moves — no crashing!",
       "estimatedMinutes": 7,
       "hints": [
         "Open the new 🚦 Decisions category on the left.",
@@ -602,12 +602,12 @@
       "theory": {
         "title": "Decisions — IF this, THEN that",
         "graphic": "decisions",
-        "body": "Programs make **choices**. They look at the world and decide what to do next.\n\n**IF** the path ahead is clear, **THEN** move forward. Otherwise, turn. That's an *if-then* — and the flashlight you earned in Sparky's cave lets Robo SEE the path to decide.\n\nThis tiny idea runs everything smart. A self-driving car: *if* something's in front, *then* brake. A game: *if* you reach the flag, *then* you win. Stack up enough IFs and your code starts to think.",
+        "body": "Move without looking, and **CRASH** 💥 — Robo smacks into a rock. Smart programs **check first**, then decide what to do.\n\n**IF** the path ahead is clear, **THEN** move forward. If it's blocked, don't! That's an *if-then* — and the flashlight you earned in Sparky's cave lets Robo SEE the path to decide.\n\nThis tiny idea runs everything smart. A self-driving car: *if* something's in front, *then* brake. A game: *if* you reach the flag, *then* you win. Stack up enough IFs and your code starts to think.",
         "beats": [
           {
             "scene": "decide-problem",
-            "caption": "Which way is **safe**? Robo can't tell!",
-            "say": "Uh oh. Two paths! One is blocked by a rock. It is too dark — Robo cannot tell which way is safe!"
+            "caption": "No looking = 💥 **CRASH**!",
+            "say": "Watch! Robo moves without looking and — CRASH! He smacked right into a rock. Ouch! We need a smarter way."
           },
           {
             "scene": "decide-check",
@@ -827,7 +827,7 @@
     {
       "id": "launch",
       "title": "🚀 Launch through space!",
-      "whatYoullLearn": "Loops in space",
+      "whatYoullLearn": "Time your moves with loops",
       "conceptIds": [
         "loops"
       ],
@@ -903,8 +903,8 @@
         "beats": [
           {
             "scene": "dodge-timing",
-            "caption": "Watch the ☄️ — **time** your dash!",
-            "say": "The asteroid moves up and down. Watch it. Wait for it. Then dash across when the path is clear!"
+            "caption": "Watch… wait… **GO!** ⏱️",
+            "say": "The asteroid moves up and down. WATCH it. WAIT for it. Then GO — dash across when your path is clear!"
           },
           {
             "scene": "loop-motion",

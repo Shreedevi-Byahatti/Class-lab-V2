@@ -50,7 +50,16 @@ export function ProjectCompletionCelebration() {
   const project = projects[celebrating];
   if (!project) return null;
 
-  // Try to find a "hero" output to display (last image/pdf in outputs).
+  // Hero: show what the KID actually made. The signature creation — the
+  // painted rocket — lives in workshopFills (NOT in assets/outputs), which
+  // is why the finale used to fall back to a lonely 🏆. Prefer that, then
+  // any image output, then the trophy.
+  const rocketUrl = (() => {
+    const fills = project.appLabProjects?.[project.projectId]?.workshopFills;
+    if (!fills) return null;
+    for (const f of Object.values(fills)) if (f?.imageUrl) return f.imageUrl;
+    return null;
+  })();
   const heroAsset =
     project.outputIds
       .map((id) => assets[id])
@@ -60,10 +69,13 @@ export function ProjectCompletionCelebration() {
       .map((id) => assets[id])
       .reverse()
       .find((a) => a && a.kind === "image");
+  const heroUrl = rocketUrl ?? (heroAsset?.kind === "image" ? heroAsset.public_url : null);
 
   const minutes = Math.floor(project.totalElapsedMs / 60000);
   const completedTasks = project.completedTaskIds.length;
-  const cost = (project.totalCostCents / 100).toFixed(2);
+  // Crew rescued — the meaningful "what did I save" stat, replacing the
+  // $-spent figure (cost is hidden from everyone by product decision).
+  const crew = project.appLabProjects?.[project.projectId]?.rescuedFriends?.length ?? 0;
 
   return (
     <div
@@ -77,7 +89,7 @@ export function ProjectCompletionCelebration() {
       <Confetti pieces={80} />
 
       <div
-        className="relative w-full max-w-md animate-fab-pop"
+        className="relative w-full max-w-sm max-h-[90vh] overflow-y-auto animate-fab-pop"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Story-card */}
@@ -103,20 +115,27 @@ export function ProjectCompletionCelebration() {
               <h1 className="hero-text text-3xl mt-1">You did it!</h1>
             </div>
 
-            {/* Hero image / placeholder */}
-            <div
-              className="aspect-square w-full rounded-2xl overflow-hidden mb-4 flex items-center justify-center"
-              style={{
-                backgroundColor: "var(--ctp-mantle)",
-                border: "2px solid var(--ctp-surface0)",
-              }}
-            >
-              {heroAsset && heroAsset.kind === "image" ? (
-                <img src={heroAsset.public_url} alt={heroAsset.filename} className="w-full h-full object-cover" />
-              ) : (
-                <div className="text-7xl">🏆</div>
-              )}
-            </div>
+            {/* Hero — the kid's own creation when we have it; a compact
+                trophy when we don't (no more giant empty square). */}
+            {heroUrl ? (
+              <div
+                className="w-full rounded-2xl overflow-hidden mb-4 flex items-center justify-center"
+                style={{
+                  backgroundColor: "var(--ctp-mantle)",
+                  border: "2px solid var(--ctp-surface0)",
+                  maxHeight: 224,
+                }}
+              >
+                <img
+                  src={heroUrl}
+                  alt="Your creation"
+                  className="w-full object-contain"
+                  style={{ maxHeight: 224 }}
+                />
+              </div>
+            ) : (
+              <div className="text-center text-6xl mb-3" aria-hidden>🏆</div>
+            )}
 
             {/* Avatar + Name */}
             <div className="flex items-center justify-center gap-2 mb-4">
@@ -137,11 +156,12 @@ export function ProjectCompletionCelebration() {
               </span>
             </div>
 
-            {/* Stats */}
-            <div className="grid grid-cols-3 gap-2 mb-5">
-              <Stat label="Tasks" value={String(completedTasks)} />
+            {/* Stats — cost is intentionally NOT shown (hidden from everyone).
+                Crew rescued takes its place when the project has a crew. */}
+            <div className={`grid gap-2 mb-5 ${crew > 0 ? "grid-cols-3" : "grid-cols-2"}`}>
+              <Stat label="Steps" value={String(completedTasks)} />
               <Stat label="Time"  value={`${minutes}m`} />
-              <Stat label="Spent" value={`$${cost}`} />
+              {crew > 0 && <Stat label="Crew" value={`${crew} 🦸`} />}
             </div>
 
             <div className="text-center text-[12px] mb-4" style={{ color: "var(--ctp-subtext0)" }}>
