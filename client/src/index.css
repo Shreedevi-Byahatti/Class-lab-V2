@@ -387,22 +387,20 @@ body:hover::-webkit-scrollbar-thumb, html:hover::-webkit-scrollbar-thumb {
 a:not([class]) { color: var(--ctp-blue); }
 a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #74c7ec); }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    /* Must STOP infinite animations, not just shrink their duration. With
-     * only `animation-duration: 0.01ms`, an `...infinite` animation loops
-     * ~100,000×/sec — so the robot's idle breathe, the part pulses, the
-     * asteroid spin, the level-complete glow, and every ConceptBeats loop
-     * VIBRATE violently instead of being calmed. This bites any device with
-     * "reduce motion" enabled (e.g. Windows with Animation effects off).
-     * Capping iteration-count to 1 lets each animation settle on its end
-     * state and stop. */
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
+/* NOTE: intentionally NO global `@media (prefers-reduced-motion: reduce)`
+ * animation/transition reset here. ClassLab is a motion-based learning tool —
+ * the robot stepping through the maze, the idle breathe, and the ConceptBeats
+ * demos ARE the teaching content, not decoration. A blanket reduced-motion
+ * reset broke that two ways on machines with reduce-motion enabled (e.g.
+ * Windows with "Animation effects" off):
+ *   1. The old rule shrank duration to 0.01ms but left infinite loops running
+ *      → robot breathe / part pulses / beats demos VIBRATED ~100,000×/sec.
+ *   2. Capping iteration-count to 1 stopped the vibration but DISABLED the
+ *      teaching animations entirely → frozen beats, lifeless robot.
+ * Our animations are deliberately gentle (slow 2.4s breathe, 600ms steps), so
+ * they read as calm, not jarring, on every device. If we ever need to honor
+ * reduced-motion for genuinely decorative effects (aurora drift, confetti),
+ * scope it to THOSE classes — never a global `*` reset. */
 
 /* ═══════════════════════════════════════════════════════════════════
    SNAP-INSPIRED EXTRAS — hero text, fire, FAB, confetti, NEW pulse
