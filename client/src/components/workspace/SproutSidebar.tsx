@@ -170,7 +170,7 @@ export function SproutSidebar({
 
   return (
     <aside
-      className="w-[420px] shrink-0 flex flex-col"
+      className="sprout-rail shrink-0 flex flex-col"
       style={{
         backgroundColor: "var(--ctp-mantle)",
         borderLeft: "1px solid var(--ctp-crust)",
@@ -338,7 +338,7 @@ export function SproutSidebar({
        *  the original progressive "Need help? (n/N)" disclosure. */}
       {currentTask && (
         <div
-          className="px-5 py-3 shrink-0"
+          className="sprout-rail__chrome px-5 py-3 shrink-0"
           style={{
             background:
               "linear-gradient(180deg, rgba(203,166,247,0.10) 0%, rgba(203,166,247,0.04) 100%)",
@@ -436,7 +436,7 @@ export function SproutSidebar({
        *  below is a fixed square so there's no layout pressure to
        *  collapse it. */}
       {lesson.crew && lesson.crew.length > 0 && (
-        <CrewPanel crew={lesson.crew} rescued={rescued} />
+        <CrewPanel crew={lesson.crew} rescued={rescued} className="sprout-rail__chrome" />
       )}
 
       {/* ── Embedded stage ──────────────────────────────────────────── */}
@@ -494,7 +494,7 @@ export function SproutSidebar({
       {/* ── Nav arrows + "I did it!" ────────────────────────────────── */}
       {currentTask && (
         <div
-          className="px-3 py-3 flex items-center gap-2 shrink-0"
+          className="sprout-rail__chrome px-3 py-3 flex items-center gap-2 shrink-0"
           style={{
             borderTop: "1px solid var(--ctp-crust)",
             background: "var(--ctp-mantle)",

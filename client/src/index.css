@@ -727,3 +727,34 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
 .blocklyFlyoutLabelBackground {
   fill: rgba(203, 166, 247, 0.10) !important;
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   SPROUT SIDEBAR (K-2 step-focus rail) — responsive sizing
+   The rail embeds the level stage (maze) beneath fixed chrome: header,
+   step info, crew strip, nav footer. On short or DPI-scaled viewports
+   (e.g. a 125%-scaled Windows laptop has far fewer logical pixels than
+   a Mac at 100%) the fixed-px chrome used to crush the stage to ~170px
+   — too small for kids to read the grid.
+
+   Two levers, NO rail scrollbar (intentionally — a scrollbar here hides
+   the footer "I did it!" button):
+     1. Fluid rail width — a bigger stage on desktop/iMac, and never
+        wider than needed on small laptops / iPad (frees the middle
+        workspace column).
+     2. Compress the chrome's vertical padding as the viewport gets
+        shorter, so the flex-1 stage keeps usable height. We shrink the
+        chrome (safe) rather than force a stage min-height (which would
+        overflow the rail).
+
+   NOTE: this is the targeted fix for the crushed-stage symptom. The
+   complete cross-device answer (so a Windows laptop renders the SAME
+   proportions as a Mac, not just an un-crushed stage) is fluid root
+   typography — a larger rem-conversion refactor tracked separately.
+   ═══════════════════════════════════════════════════════════════════ */
+.sprout-rail { width: clamp(380px, 27vw, 500px); }
+@media (max-height: 780px) {
+  .sprout-rail__chrome { padding-top: 0.45rem; padding-bottom: 0.45rem; }
+}
+@media (max-height: 640px) {
+  .sprout-rail__chrome { padding-top: 0.3rem; padding-bottom: 0.3rem; }
+}
