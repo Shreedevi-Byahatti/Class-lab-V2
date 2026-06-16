@@ -181,14 +181,21 @@ export function Markdown({
   );
 }
 
-/** Inline pass: **bold** and `code`. Plain text otherwise. */
+/** Inline pass: **bold**, *italic*, and `code`. Plain text otherwise.
+ *  Alternation order matters — bold MUST come before italic so `**foo**`
+ *  is consumed by the bold rule, not as two adjacent italic delimiters.
+ *  Italic requires a non-space, non-* character right after the opener so
+ *  a stray `*` in prose (e.g. "2 * 3") doesn't accidentally start a span. */
+const INLINE_RE = /(\*\*[^*\n]+\*\*|\*[^\s*][^*\n]*?\*|`[^`\n]+`)/g;
+
 export function renderInline(text: string): ReactNode[] {
   const out: ReactNode[] = [];
-  const re = /(\*\*[^*]+\*\*|`[^`]+`)/g;
   let last = 0;
   let m: RegExpExecArray | null;
   let key = 0;
-  while ((m = re.exec(text)) !== null) {
+  // Reset lastIndex — INLINE_RE is module-scoped and used across calls.
+  INLINE_RE.lastIndex = 0;
+  while ((m = INLINE_RE.exec(text)) !== null) {
     if (m.index > last) out.push(text.slice(last, m.index));
     const tok = m[0];
     if (tok.startsWith("**")) {
@@ -206,6 +213,13 @@ export function renderInline(text: string): ReactNode[] {
         >
           {tok.slice(1, -1)}
         </code>,
+      );
+    } else {
+      // Single-* italic
+      out.push(
+        <em key={++key} style={{ fontStyle: "italic" }}>
+          {tok.slice(1, -1)}
+        </em>,
       );
     }
     last = m.index + tok.length;
