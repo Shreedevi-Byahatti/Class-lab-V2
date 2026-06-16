@@ -114,6 +114,17 @@ Superhero Comic).
 | R18 | Accurate README + supported device/browser matrix | G7 |
 | R19 | Recurring audits + dependency/supply-chain scanning | G8 |
 | R20 | Feature flags / canary for risky rollouts | G3 |
+| R21 | Agent grounding: Truth-Contract `CLAUDE.md` (view-before-claim, run-before-describe, confidence blocks, stop-and-push-back, end-of-task gates) + an adversarial critic pass before Tier-C/structural changes | G7 |
+
+> **Scope note on agent-ops (deliberate trim, 2026-06-16):** R10/R21 install the
+> *grounding* layer that fits our cadence now — a Truth-Contract `CLAUDE.md`, ADRs,
+> a lightweight `STATUS.md`, a PR template, and the critic-pass ritual. We
+> **defer** the heavier agent-OS machinery (a typed memory directory, `SessionStart`/
+> `PreCompact`/`post-commit` **hooks**, a skills directory, and a fixture-validated
+> eval *scaffold*) to **Phase 2**. Rationale: hooks run on a *local* Claude install,
+> not in our ephemeral cloud sessions, and memory/skills/eval-scaffold have no
+> substrate or recurring use until local dev exists. Building them now would be
+> machinery without a workflow to run on. (See ADR-0004.)
 
 ---
 
@@ -133,9 +144,13 @@ Classify by blast radius — **A** cosmetic / **B** logic-UX / **C** critical
 (data/auth/money/migration) / **AI** — *when in doubt, classify up*. Run the
 matching checks: typecheck+build → tests → local → visual regression (UI) → preview
 on staging → device matrix (visual) → schema-diff+backward-compat+backup
-(migrations) → AI eval (AI) → human review → **rollback identified** → post-deploy
+(migrations) → AI eval (AI) → **adversarial critic pass (Tier-C/structural: a
+separate skeptical review against the actual filesystem, ideally a fresh agent
+instance, before merge)** → human review → **rollback identified** → post-deploy
 smoke + observability watch. Every PR answers: blast radius, reversibility (note: a
-code rollback does **not** undo a migration), verification, blind spots.
+code rollback does **not** undo a migration), verification, blind spots — and any
+change >10 lines / new file carries a **confidence block** (Verified `file:line` /
+Inferred / Guessing).
 
 ### 7.2 Automated nets
 - **CI** (required on `main`): typecheck, lint, test, build, preview.
@@ -161,11 +176,28 @@ written down.
 > (what shipped, evidence each acceptance item passed, rollback in place, what's
 > next) and **wait for your sign-off** before the next phase.
 
-### Phase 0 — Foundations *(R10, R18-partial)* · Risk: A
-**Objective:** agent memory + handoff + PR discipline so work is resumable and gated.
-- Tasks (CC): `CLAUDE.md` (architecture map, the Gate, "never push `main`", gotchas: Noto/Safari, reduced-motion, CSS-zoom↔Blockly, service-role scoping); `docs/decisions/` ADR template + ADRs for the calls already made; `docs/STATUS.md`; `.github/PULL_REQUEST_TEMPLATE.md` (risk questions); `docs/support-matrix.md`; `evals/` scaffold.
-- **Acceptance:** ✅ CLAUDE.md present & accurate · ✅ ≥3 ADRs (emoji, reduced-motion, branch model) · ✅ PR template enforces the 4 risk questions · ✅ STATUS.md reflects reality · ✅ support matrix defined.
-- Rollback: docs-only; revert.
+### Phase 0 — Foundations (grounding) *(R10, R21, R18-partial)* · Risk: A
+**Objective:** the agent-grounding layer that fits our cadence — so work is
+resumable, claims are evidence-backed, and the gate is documented. (Heavier
+agent-OS machinery — memory dir, hooks, skills, eval scaffold — deferred to
+Phase 2; see the scope note in §5 and ADR-0004.)
+- Tasks (CC): **`CLAUDE.md` Truth Contract** (the 5 discipline rules + confidence
+  blocks + meta-principles "constructed artifacts aren't ground truth" /
+  "enable-don't-script" / "honestly-broken beats fabricated-fine"; the Release
+  Gate incl. the adversarial critic pass; "agents work on branches, open PRs,
+  never push the prod branch"; how to run locally + the "not-yet-safe-until-Phase-2"
+  caveat; architecture map; the gotchas already paid for — Noto/Safari,
+  no-blanket-reduced-motion, CSS-zoom↔Blockly, service-role owner-scoping,
+  two-migration-dir hazard, README-describes-wrong-product); `docs/decisions/`
+  ADR template + ADR-0001..0004 for calls already made; `docs/STATUS.md`
+  (lightweight handoff); `.github/PULL_REQUEST_TEMPLATE.md` (risk questions +
+  confidence block + tier); `docs/support-matrix.md`.
+- **Acceptance:** ✅ `CLAUDE.md` present, accurate, encodes the Truth Contract +
+  gate + gotchas · ✅ ≥4 ADRs (emoji, reduced-motion, branch model, agent-ops
+  deferral) · ✅ PR template enforces the 4 risk questions + confidence block ·
+  ✅ `STATUS.md` reflects reality · ✅ support matrix defined · ✅ delivered as a PR
+  (models the gate).
+- Rollback: docs-only; revert / close PR.
 
 ### Phase 1 — Stop-the-bleeding *(R17, R6-partial, R12-partial)* · Risk: A/B (+1 C-small)
 **Objective:** kill cheapest high-impact issues now, manual gate.
