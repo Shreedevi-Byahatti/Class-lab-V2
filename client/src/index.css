@@ -106,18 +106,18 @@ html[data-theme="light"] {
   body {
     background-color: var(--ctp-base);
     color: var(--ctp-text);
-    /* "Noto Color Emoji" lives LAST in the stack — AFTER `sans-serif`.
-     * This means OS emoji wins on every device (Apple on Mac, Segoe on
-     * Windows, system Noto on Chromebook); the bundled Noto is just a
-     * safety net for systems with no emoji font at all. We tried putting
-     * Noto earlier (so the same Noto glyph would render everywhere) in
-     * 6a49f82 — it gave us cross-device consistency but broke visibility
-     * on Safari, which couldn't render several of our Noto subsets
-     * (concept-card icons, toolbox category icons, crew tiles all went
-     * blank). Visibility > consistency: kids must SEE the icons.
-     * Cross-device consistency is now a separate workstream (SVG icons
-     * for critical UI affordances like the Move-block arrows). */
-    font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif, "Noto Color Emoji";
+    /* NO "Noto Color Emoji" in the stack — let each OS use its native emoji
+     * font (Apple Color Emoji on Mac/iPad, Segoe on Windows, system Noto on
+     * ChromeOS). We bundled Noto for cross-device consistency, but Safari
+     * FAILS to render our self-hosted COLRv1 Noto subsets — and because no
+     * font earlier in the stack carries emoji glyphs, Safari reached Noto for
+     * every emoji char and drew NOTHING (maze sprites, onboarding concept
+     * chips, toolbox/concept-card icons all went invisible on Safari/iPad).
+     * Putting Noto "last" didn't help — "last" still gets reached. Removing
+     * it entirely lets Safari's last-resort matching fall to Apple Color
+     * Emoji, which renders. Visibility > cross-device consistency (the
+     * pixel-identical-emoji goal is a separate SVG-icon workstream). */
+    font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
     margin: 0;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

@@ -62,23 +62,19 @@ const config: Config = {
         muted:   "#a6adc8",  // = ctp.subtext0
       },
       fontFamily: {
-        // Inter (self-hosted) is the primary UI face — replaced the dead
-        // "gg sans" discord.com hotlink. "Noto Color Emoji" sits LAST —
-        // after `sans-serif` — so OS emoji wins on every device
-        // (Apple/Segoe/system-Noto); bundled Noto is a safety net for
-        // systems with no emoji font. We tried putting Noto earlier
-        // (commit 6a49f82) for cross-device pixel-identical emoji, but
-        // Safari failed on several Noto subsets and icons went blank
-        // (concept cards, toolbox categories, crew tiles). Visibility >
-        // consistency. Cross-device emoji consistency is a separate
-        // workstream — SVG icons for critical UI like Move-block arrows.
+        // Inter (self-hosted) is the primary UI face. NO "Noto Color Emoji"
+        // in any stack — Safari fails to render our self-hosted Noto subsets,
+        // and since no earlier font carries emoji, Safari reached Noto for
+        // every emoji char and drew nothing (maze sprites, onboarding chips,
+        // toolbox/concept icons all invisible on Safari/iPad). Removing it
+        // lets each OS use its native emoji font (Apple/Segoe/system-Noto).
+        // Pixel-identical cross-device emoji is a separate SVG-icon workstream.
         sans: [
           '"Inter"',
           '"Helvetica Neue"',
           "Helvetica",
           "Arial",
           "sans-serif",
-          '"Noto Color Emoji"',
         ],
         display: [
           '"Inter"',
@@ -86,9 +82,8 @@ const config: Config = {
           "Helvetica",
           "Arial",
           "sans-serif",
-          '"Noto Color Emoji"',
         ],
-        mono: ['"JetBrains Mono"', "Menlo", "Consolas", "ui-monospace", "monospace", '"Noto Color Emoji"'],
+        mono: ['"JetBrains Mono"', "Menlo", "Consolas", "ui-monospace", "monospace"],
       },
       borderRadius: {
         DEFAULT: "0.375rem",
