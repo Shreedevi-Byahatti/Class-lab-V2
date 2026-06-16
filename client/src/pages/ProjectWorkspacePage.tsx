@@ -124,7 +124,14 @@ export function ProjectWorkspacePage() {
   useEffect(() => {
     if (!projectId || !projectVisible || unlockBlocked) return;
     ensureProject(projectId);
-    loadProject(projectId);
+    // Track when project state has actually loaded (server for students,
+    // local/room for teachers). The onboarding gate waits for this so it
+    // doesn't flash the overlay open on optimistic "fresh" state and then
+    // yank it shut a second later when real progress arrives — the Safari
+    // student-view flash. settle on both success and failure (the store
+    // falls back to local state on network error, so it's still "ready").
+    setStateReady(false);
+    loadProject(projectId).finally(() => setStateReady(true));
 
     // Pull this user's library assets so the project's asset IDs resolve to
     // real LibraryAsset rows (needed for FilesPanel + image-source picker).
@@ -456,13 +463,24 @@ export function ProjectWorkspacePage() {
   // Reset by resetProject() so the project's Refresh CTA replays it.
   const markIntroSeen = useStore((s) => s.markIntroSeen);
   const [introOpen, setIntroOpen] = useState(false);
+  // Set true once loadProject settles (see mount effect). Gating the intro
+  // decision on this prevents the Safari student-view flash where the overlay
+  // opened on optimistic local state and then closed when server progress
+  // arrived.
+  const [stateReady, setStateReady] = useState(false);
   useEffect(() => {
-    if (!project) return;
-    // Fresh project state with no completed tasks AND no intro-seen flag
-    // → first visit in this namespace → play the story.
+    // Wait until the real project state is loaded before deciding — otherwise
+    // we'd open on optimistic "fresh" state and flash closed when the server
+    // says the student already saw it.
+    if (!project || !stateReady) return;
     const fresh = (project.completedTaskIds?.length ?? 0) === 0 && !project.introSeen;
-    setIntroOpen(fresh);
-  }, [project?.introSeen, project?.completedTaskIds?.length, project]);
+    // ONLY ever OPEN from this effect; never auto-close. Closing is owned by
+    // the user (Skip / Let's start → markIntroSeen). A background project
+    // update that flips `fresh` to false must NOT yank an open overlay shut.
+    // Re-opening after a reset still works: resetProject() clears introSeen,
+    // `fresh` becomes true again, and this re-runs to open it.
+    if (fresh) setIntroOpen(true);
+  }, [project?.introSeen, project?.completedTaskIds?.length, project, stateReady]);
   // Manual story replay (📖 in SproutSidebar OR 🎬 button in the TopNav next
   // to the lesson title) — bypasses the once-only gate above so the intro can
   // be re-watched at any point of progress. The TopNav button writes to the
