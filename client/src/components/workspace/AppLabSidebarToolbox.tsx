@@ -296,7 +296,7 @@ export function AppLabSidebarToolbox({
                   <span style={{ fontSize: 13 }}>{label}</span>
                 </span>
                 <span style={{ fontSize: 9, color: "var(--ctp-overlay1)" }}>
-                  {isExpanded ? "▼" : "▶"}
+                  {isExpanded ? "▼" : "▸"}
                 </span>
               </button>
 

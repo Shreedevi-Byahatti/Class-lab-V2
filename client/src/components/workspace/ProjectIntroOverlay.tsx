@@ -131,7 +131,7 @@ export function ProjectIntroOverlay({
               }}
               aria-label="Start the game"
             >
-              <span aria-hidden>▶</span>
+              <span aria-hidden>▶️</span>
               <span>Let's start!</span>
             </button>
           </div>

@@ -246,7 +246,7 @@ export function ProjectWorkspacePage() {
     }
     const code = project?.codeBuffers[activeTab.id] ?? "";
     setRunning(true);
-    setOutput((c) => [...c, { kind: "info", text: "▶ Running…", ts: Date.now() }]);
+    setOutput((c) => [...c, { kind: "info", text: "▶️ Running…", ts: Date.now() }]);
     // Surface the bottom Console tab so the student sees Run output without
     // having to click around. They can flip back to Notes any time.
     setBottomTab("console");

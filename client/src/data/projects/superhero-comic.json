@@ -16,7 +16,7 @@
       "title": "Today you're making a comic 🦸",
       "whatYoullLearn": "Why this project is going to be fun",
       "conceptIds": ["input-vs-output"],
-      "instructions": "In 40 minutes you'll ship a real PDF comic starring a superhero version of YOU. AI draws, you code, then it's yours forever. Hit ▶ to see it. 🚀",
+      "instructions": "In 40 minutes you'll ship a real PDF comic starring a superhero version of YOU. AI draws, you code, then it's yours forever. Hit ▶️ to see it. 🚀",
       "estimatedMinutes": 3,
       "cta": {
         "action": "watch-video",
@@ -143,7 +143,7 @@
       "title": "Peek at your pictures with code 🔍",
       "whatYoullLearn": "How code can open and look at pictures",
       "conceptIds": ["file-io"],
-      "instructions": "Time to write your FIRST tiny bit of code! It opens your 3 pictures and prints how big each one is (in pixels). Hit ▶ Run when you're ready to see what happens.",
+      "instructions": "Time to write your FIRST tiny bit of code! It opens your 3 pictures and prints how big each one is (in pixels). Hit ▶️ Run when you're ready to see what happens.",
       "starterCode": "from PIL import Image\n\nhero = Image.open('hero.png')\nprint('hero:', hero.size, hero.mode)\n# YOUR CODE: do the same for strip.png and cover.png\n",
       "language": "python",
       "hints": [
@@ -156,7 +156,7 @@
       "cta": {
         "action": "open-editor",
         "label": "Open explore.py",
-        "hint": "Focuses this task's code tab — hit ▶ Run to execute"
+        "hint": "Focuses this task's code tab — hit ▶️ Run to execute"
       },
       "theory": {
         "title": "A picture is just a grid of dots",
@@ -184,7 +184,7 @@
       "cta": {
         "action": "open-editor",
         "label": "Open slice.py",
-        "hint": "Fill in the 4 crops, hit ▶ Run"
+        "hint": "Fill in the 4 crops, hit ▶️ Run"
       },
       "theory": {
         "title": "Why pictures count from the TOP-LEFT",
@@ -245,7 +245,7 @@
       "cta": {
         "action": "open-editor",
         "label": "Open border.py",
-        "hint": "Loop + ImageOps.expand, hit ▶ Run"
+        "hint": "Loop + ImageOps.expand, hit ▶️ Run"
       },
       "theory": {
         "title": "The magic of loops 🔁",
@@ -319,7 +319,7 @@
       "cta": {
         "action": "open-editor",
         "label": "Open pdf.py",
-        "hint": "Uncomment the .save line and ▶ Run — comic.pdf appears in Output"
+        "hint": "Uncomment the .save line and ▶️ Run — comic.pdf appears in Output"
       },
       "theory": {
         "title": "Why PDFs are so cool 📕",

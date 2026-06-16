@@ -297,7 +297,7 @@ export function SequencingGraphic({ className = "" }: { className?: string }) {
   // render on every tick — pure CSS animation.
   const STEP_MS = 600;
   const blocks = [
-    { tone: "#F59E0B", dark: "#B45309", glyph: "🟢", label: "when ▶ clicked" },
+    { tone: "#F59E0B", dark: "#B45309", glyph: "🟢", label: "when ▶️ clicked" },
     { tone: "#3B82F6", dark: "#1D4ED8", glyph: "⬆️", label: "Move up" },
     { tone: "#3B82F6", dark: "#1D4ED8", glyph: "⬆️", label: "Move up" },
     { tone: "#3B82F6", dark: "#1D4ED8", glyph: "⬆️", label: "Move up" },

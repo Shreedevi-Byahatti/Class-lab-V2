@@ -297,7 +297,7 @@ function IntroCard({
           }}
           aria-label="Begin the story"
         >
-          <span aria-hidden>▶</span>
+          <span aria-hidden>▶️</span>
           <span>Begin the story</span>
         </button>
         <button

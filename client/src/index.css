@@ -131,10 +131,13 @@ html[data-theme="light"] {
   body {
     background-color: var(--ctp-base);
     color: var(--ctp-text);
-    /* "Noto Color Emoji" LAST: text chars use gg sans / Noto Sans; emoji
-     * chars (absent from those) fall through to our bundled emoji font, so
-     * every device renders identical emoji artwork instead of OS emoji. */
-    font-family: "gg sans", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif, "Noto Color Emoji";
+    /* "Noto Color Emoji" lives BEFORE `sans-serif` in the stack: each
+     * @font-face has a unicode-range covering only emoji codepoints, so text
+     * chars cascade past it to gg sans / Noto Sans, but emoji chars resolve
+     * to our bundled font instead of falling through to `sans-serif` (which
+     * triggers OS emoji rendering — Apple on Mac, Segoe on Windows — and
+     * defeats the whole point of bundling Noto). */
+    font-family: "gg sans", "Noto Sans", "Noto Color Emoji", "Helvetica Neue", Helvetica, Arial, sans-serif;
     margin: 0;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

@@ -62,28 +62,31 @@ const config: Config = {
         muted:   "#a6adc8",  // = ctp.subtext0
       },
       fontFamily: {
-        // "Noto Color Emoji" appended LAST so font-sans / font-display
-        // utilities also fall through to the bundled emoji font for emoji
-        // glyphs (consistent artwork across Mac / Chromebook / Windows).
+        // "Noto Color Emoji" sits BEFORE `sans-serif`: each @font-face has a
+        // unicode-range covering only emoji codepoints, so text characters
+        // cascade past it to gg sans / Noto Sans, but emoji characters
+        // resolve to our bundled font instead of falling through to
+        // `sans-serif` (which triggers OS emoji — Apple on Mac, Segoe on
+        // Windows — and defeats the whole point of bundling Noto).
         sans: [
           '"gg sans"',
           '"Noto Sans"',
+          '"Noto Color Emoji"',
           '"Helvetica Neue"',
           "Helvetica",
           "Arial",
           "sans-serif",
-          '"Noto Color Emoji"',
         ],
         display: [
           '"gg sans"',
           '"Noto Sans"',
+          '"Noto Color Emoji"',
           '"Helvetica Neue"',
           "Helvetica",
           "Arial",
           "sans-serif",
-          '"Noto Color Emoji"',
         ],
-        mono: ['"JetBrains Mono"', "Menlo", "Consolas", "ui-monospace", "monospace", '"Noto Color Emoji"'],
+        mono: ['"JetBrains Mono"', '"Noto Color Emoji"', "Menlo", "Consolas", "ui-monospace", "monospace"],
       },
       borderRadius: {
         DEFAULT: "0.375rem",

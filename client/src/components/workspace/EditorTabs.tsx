@@ -156,7 +156,7 @@ export function EditorTabs({
   if (allTabs.length === 0) {
     return (
       <div className="flex-1 grid place-items-center text-muted text-sm">
-        No file open. Click ▶ a task or 💻 Code → New File.
+        No file open. Click a task or 💻 Code → New File.
       </div>
     );
   }

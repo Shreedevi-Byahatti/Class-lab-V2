@@ -122,7 +122,7 @@
       "hints": [
         "Open the 🎮 Game category in the toolbox. The 🏆 block says \"if [ ] reaches 5 then WIN with prize\".",
         "Drag it under your repeat loop (at the very bottom of the green-flag stack).",
-        "Drag the `score` variable (purple block from 📦 Variables) into the empty slot before \"reaches\". Hit ▶ Play. Get 5 right. Watch the trophy appear!"
+        "Drag the `score` variable (purple block from 📦 Variables) into the empty slot before \"reaches\". Hit ▶️ Play. Get 5 right. Watch the trophy appear!"
       ],
       "theory": {
         "title": "Programs make decisions",

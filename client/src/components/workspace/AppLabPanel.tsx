@@ -612,7 +612,7 @@ export function AppLabPanel({
                 letterSpacing: 0.3,
               }}
             >
-              {status === "running" ? <>⏹ Stop</> : <>▶ Play</>}
+              {status === "running" ? <>⏹ Stop</> : <>▶️ Play</>}
             </button>
             <button
               onClick={onReset}
