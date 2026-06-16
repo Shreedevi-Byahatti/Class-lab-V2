@@ -26,6 +26,7 @@ import { NewCodeFileModal } from "@/components/tools/NewCodeFileModal";
 import { UploadModal } from "@/components/tools/UploadModal";
 import { runPython, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
 import { apiListLibrary, apiSaveOutput } from "@/lib/api";
+import { isStudentSession } from "@/lib/studentSession";
 import { isK2AgeBand } from "@/lib/gradeMode";
 import { isRoboProject } from "@/lib/blockly/toolbox";
 import projectIndex from "@/data/projects/index.json";
@@ -127,9 +128,17 @@ export function ProjectWorkspacePage() {
 
     // Pull this user's library assets so the project's asset IDs resolve to
     // real LibraryAsset rows (needed for FilesPanel + image-source picker).
-    apiListLibrary({ projectId })
-      .then((r) => putAssets(r.assets))
-      .catch((e) => console.warn("[workspace] loadLibrary failed:", e));
+    // TEACHER-ONLY: library_assets is written exclusively by the teacher
+    // tools/* paths; the student play path never writes it (see
+    // api/_utils/limits.ts — the two sources are disjoint). Students have no
+    // Supabase JWT, so calling this for a student session always 401s with
+    // "missing Bearer token". Skip it entirely for students — there's nothing
+    // to list, and it just adds a guaranteed-failing request on every load.
+    if (!isStudentSession()) {
+      apiListLibrary({ projectId })
+        .then((r) => putAssets(r.assets))
+        .catch((e) => console.warn("[workspace] loadLibrary failed:", e));
+    }
 
     (async () => {
       try {
