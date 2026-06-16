@@ -131,13 +131,18 @@ html[data-theme="light"] {
   body {
     background-color: var(--ctp-base);
     color: var(--ctp-text);
-    /* "Noto Color Emoji" lives BEFORE `sans-serif` in the stack: each
-     * @font-face has a unicode-range covering only emoji codepoints, so text
-     * chars cascade past it to gg sans / Noto Sans, but emoji chars resolve
-     * to our bundled font instead of falling through to `sans-serif` (which
-     * triggers OS emoji rendering — Apple on Mac, Segoe on Windows — and
-     * defeats the whole point of bundling Noto). */
-    font-family: "gg sans", "Noto Sans", "Noto Color Emoji", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    /* "Noto Color Emoji" lives LAST in the stack — AFTER `sans-serif`.
+     * This means OS emoji wins on every device (Apple on Mac, Segoe on
+     * Windows, system Noto on Chromebook); the bundled Noto is just a
+     * safety net for systems with no emoji font at all. We tried putting
+     * Noto earlier (so the same Noto glyph would render everywhere) in
+     * 6a49f82 — it gave us cross-device consistency but broke visibility
+     * on Safari, which couldn't render several of our Noto subsets
+     * (concept-card icons, toolbox category icons, crew tiles all went
+     * blank). Visibility > consistency: kids must SEE the icons.
+     * Cross-device consistency is now a separate workstream (SVG icons
+     * for critical UI affordances like the Move-block arrows). */
+    font-family: "gg sans", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif, "Noto Color Emoji";
     margin: 0;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

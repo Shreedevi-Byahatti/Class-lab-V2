@@ -62,31 +62,33 @@ const config: Config = {
         muted:   "#a6adc8",  // = ctp.subtext0
       },
       fontFamily: {
-        // "Noto Color Emoji" sits BEFORE `sans-serif`: each @font-face has a
-        // unicode-range covering only emoji codepoints, so text characters
-        // cascade past it to gg sans / Noto Sans, but emoji characters
-        // resolve to our bundled font instead of falling through to
-        // `sans-serif` (which triggers OS emoji — Apple on Mac, Segoe on
-        // Windows — and defeats the whole point of bundling Noto).
+        // "Noto Color Emoji" sits LAST — after `sans-serif`. OS emoji wins
+        // on every device (Apple/Segoe/system-Noto); bundled Noto is a
+        // safety net for systems with no emoji font. We tried putting Noto
+        // earlier (commit 6a49f82) for cross-device pixel-identical emoji,
+        // but Safari failed on several Noto subsets and icons went blank
+        // (concept cards, toolbox categories, crew tiles). Visibility >
+        // consistency. Cross-device consistency is now a separate
+        // workstream — SVG icons for critical UI like Move-block arrows.
         sans: [
           '"gg sans"',
           '"Noto Sans"',
-          '"Noto Color Emoji"',
           '"Helvetica Neue"',
           "Helvetica",
           "Arial",
           "sans-serif",
+          '"Noto Color Emoji"',
         ],
         display: [
           '"gg sans"',
           '"Noto Sans"',
-          '"Noto Color Emoji"',
           '"Helvetica Neue"',
           "Helvetica",
           "Arial",
           "sans-serif",
+          '"Noto Color Emoji"',
         ],
-        mono: ['"JetBrains Mono"', '"Noto Color Emoji"', "Menlo", "Consolas", "ui-monospace", "monospace"],
+        mono: ['"JetBrains Mono"', "Menlo", "Consolas", "ui-monospace", "monospace", '"Noto Color Emoji"'],
       },
       borderRadius: {
         DEFAULT: "0.375rem",
