@@ -20,7 +20,7 @@
       "Steer the rocket through asteroids and blast off to the home planet"
     ],
     "concepts": [
-      "Events — when ▶ Play is clicked",
+      "Events — when ▶️ Play is clicked",
       "Sequencing — order matters",
       "Loops — repeat without typing",
       "Decisions — IF this, THEN that",
@@ -96,19 +96,19 @@
         "targetEmoji": "☀️"
       },
       "theory": {
-        "title": "Events — when ▶ Play is clicked",
+        "title": "Events — when ▶️ Play is clicked",
         "graphic": "events",
-        "body": "Programs don't run on their own — they wait for something to happen. We call that something an **event**.\n\nThe green-flag block at the top of your code is an event. It means: *when ▶ Play is clicked, run the blocks below me.*\n\nEvery app on your phone works this way. Tap an icon → it opens. Press a key → it types. **When X happens, do Y** — that's event-driven thinking, and it's everywhere.",
+        "body": "Programs don't run on their own — they wait for something to happen. We call that something an **event**.\n\nThe green-flag block at the top of your code is an event. It means: *when ▶️ Play is clicked, run the blocks below me.*\n\nEvery app on your phone works this way. Tap an icon → it opens. Press a key → it types. **When X happens, do Y** — that's event-driven thinking, and it's everywhere.",
         "beats": [
           {
             "scene": "events-wait",
-            "caption": "Code **waits** until something happens.",
-            "say": "See this block? It is asleep. Blocks do not run by themselves. They wait... and wait... for something to happen!"
+            "caption": "Code sleeps — until an **event** wakes it up.",
+            "say": "This block is asleep. It needs an **event** — something that happens — to wake it up and run."
           },
           {
             "scene": "events-tap",
-            "caption": "Tap **Play** — and the code runs!",
-            "say": "Watch! Tap the Play button, and the code runs. Robo wakes up!"
+            "caption": "Tap **▶️ Play** — that's the event!",
+            "say": "Watch — tap the Play button. THAT'S an event. The code wakes up and runs!"
           },
           {
             "scene": "events-life",

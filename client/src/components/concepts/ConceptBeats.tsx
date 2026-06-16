@@ -787,7 +787,7 @@ function EventsWaitScene() {
             }}
           >
             <span className="text-[14px]" aria-hidden>🟢</span>
-            <span className="text-[12px] font-extrabold tracking-wide">when ▶ Play is clicked</span>
+            <span className="text-[12px] font-extrabold tracking-wide">when ▶️ Play is clicked</span>
           </div>
           <span
             className="absolute -top-4 -right-4 text-[20px]"
@@ -1036,7 +1036,7 @@ function DragSnapScene({
             }}
           >
             <span className="text-[14px]" aria-hidden>🟢</span>
-            <span className="text-[12px] font-extrabold tracking-wide">when ▶ Play is clicked</span>
+            <span className="text-[12px] font-extrabold tracking-wide">when ▶️ Play is clicked</span>
           </div>
 
           {/* Dashed target slot */}
@@ -1459,7 +1459,7 @@ function SmartYourTurnScene() {
           style={{ background: EVENT_AMBER, borderBottom: `4px solid ${EVENT_AMBER_DARK}`, color: "white" }}
         >
           <span className="text-[13px]" aria-hidden>🟢</span>
-          <span className="text-[12px] font-extrabold tracking-wide">when ▶ Play is clicked</span>
+          <span className="text-[12px] font-extrabold tracking-wide">when ▶️ Play is clicked</span>
         </div>
         {/* repeat */}
         <div
