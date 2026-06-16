@@ -792,11 +792,11 @@
     {
       "id": "launch",
       "title": "🚀 Launch through space!",
-      "whatYoullLearn": "Time your moves with loops",
+      "whatYoullLearn": "Use loops to wait for the right moment",
       "conceptIds": [
         "loops"
       ],
-      "instructions": "Time it right! A ☄️ asteroid is flying up and down the middle. Cross when it's NOT in your way, and reach HOME 🏠.",
+      "instructions": "Watch the ☄️ asteroid. Use a **loop** to dash across when your path is clear — reach HOME 🏠.",
       "estimatedMinutes": 5,
       "hints": [
         "Watch the ☄️ asteroid — it moves ONE square every time Robo moves.",
@@ -863,8 +863,8 @@
         "wallEmoji": "☄️"
       },
       "theory": {
-        "title": "Code in motion",
-        "body": "In the cockpit, every block you ran changed the world *in real time*. ⬆️ and ⬇️ moved the rocket the instant your program reached them.\n\nThis is how every video game works: you press → code runs → the screen changes, over and over, many times a second.\n\nAnd the secret behind smooth motion? **Loops**. Instead of 4 separate move blocks, `repeat 4 times` does the job with one wrapper. Bump it to 10 and watch Robo dodge even longer.",
+        "title": "Watch, wait, loop",
+        "body": "The asteroid is moving. Move at the wrong time → **CRASH** 💥. Smart coders **WAIT for the right moment**, then go fast.\n\nWhen your path opens, you've got just a few squares to cover — quick! That's a job for a **loop**. Instead of stamping ⬆️ four times, write `repeat 4 → ⬆️`: one block, four moves, perfect timing.\n\nLoops are how code keeps doing the right thing without you spamming blocks. Bump 4 to 10 and watch Robo go even further.",
         "beats": [
           {
             "scene": "dodge-timing",
@@ -873,8 +873,8 @@
           },
           {
             "scene": "loop-motion",
-            "caption": "Loops make the rocket **fly**!",
-            "say": "Repeat, repeat, repeat! Loops move your rocket square by square, super smooth."
+            "caption": "**One loop**, four moves — perfect timing.",
+            "say": "When the path opens, there's no time to stamp ⬆️ four times. Use `repeat 4` — one block does it all."
           }
         ]
       }
