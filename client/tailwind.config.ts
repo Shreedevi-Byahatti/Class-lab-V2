@@ -62,17 +62,18 @@ const config: Config = {
         muted:   "#a6adc8",  // = ctp.subtext0
       },
       fontFamily: {
-        // "Noto Color Emoji" sits LAST — after `sans-serif`. OS emoji wins
-        // on every device (Apple/Segoe/system-Noto); bundled Noto is a
-        // safety net for systems with no emoji font. We tried putting Noto
-        // earlier (commit 6a49f82) for cross-device pixel-identical emoji,
-        // but Safari failed on several Noto subsets and icons went blank
+        // Inter (self-hosted) is the primary UI face — replaced the dead
+        // "gg sans" discord.com hotlink. "Noto Color Emoji" sits LAST —
+        // after `sans-serif` — so OS emoji wins on every device
+        // (Apple/Segoe/system-Noto); bundled Noto is a safety net for
+        // systems with no emoji font. We tried putting Noto earlier
+        // (commit 6a49f82) for cross-device pixel-identical emoji, but
+        // Safari failed on several Noto subsets and icons went blank
         // (concept cards, toolbox categories, crew tiles). Visibility >
-        // consistency. Cross-device consistency is now a separate
+        // consistency. Cross-device emoji consistency is a separate
         // workstream — SVG icons for critical UI like Move-block arrows.
         sans: [
-          '"gg sans"',
-          '"Noto Sans"',
+          '"Inter"',
           '"Helvetica Neue"',
           "Helvetica",
           "Arial",
@@ -80,8 +81,7 @@ const config: Config = {
           '"Noto Color Emoji"',
         ],
         display: [
-          '"gg sans"',
-          '"Noto Sans"',
+          '"Inter"',
           '"Helvetica Neue"',
           "Helvetica",
           "Arial",

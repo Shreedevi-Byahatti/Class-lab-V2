@@ -7,39 +7,14 @@
    - Surfaces: base #1e1e2e, mantle #181825, crust #11111b, surface0 #313244
    - Accent: mauve #cba6f7 (primary), blue #89b4fa (links), lavender #b4befe
    - Text: text #cdd6f4, subtext0 #a6adc8, subtext1 #bac2de
-   - gg sans typography (Discord font, system fallback)
+   - Inter typography (self-hosted, system fallback)
    - 6px radius, subtle borders
    ═══════════════════════════════════════════════════════════════════ */
 
-/* gg sans — Discord's custom font */
-@font-face {
-  font-family: "gg sans";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("https://discord.com/assets/da18e0a512f8a9aca830.woff2") format("woff2");
-}
-@font-face {
-  font-family: "gg sans";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("https://discord.com/assets/8f7c8e3a0e26bf5e7e69.woff2") format("woff2");
-}
-@font-face {
-  font-family: "gg sans";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("https://discord.com/assets/a36ec7596f6d3b9aaa30.woff2") format("woff2");
-}
-@font-face {
-  font-family: "gg sans";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("https://discord.com/assets/4b09fef0f4a6a3a4e3e7.woff2") format("woff2");
-}
+/* UI + mono fonts (Inter, JetBrains Mono) are self-hosted in
+ * fonts-self-hosted.css. We dropped the old "gg sans" hotlink from
+ * discord.com (ToS violation + started returning 403 everywhere, hard
+ * 403 on Safari) in favor of self-hosted Inter. */
 
 /* ════════ THEME TOKENS ════════
  * Default = dark (Catppuccin Mocha). [data-theme="light"] swaps to Latte;
@@ -142,7 +117,7 @@ html[data-theme="light"] {
      * blank). Visibility > consistency: kids must SEE the icons.
      * Cross-device consistency is now a separate workstream (SVG icons
      * for critical UI affordances like the Move-block arrows). */
-    font-family: "gg sans", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif, "Noto Color Emoji";
+    font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif, "Noto Color Emoji";
     margin: 0;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
