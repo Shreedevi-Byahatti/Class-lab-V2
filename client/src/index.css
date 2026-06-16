@@ -389,8 +389,18 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
+    /* Must STOP infinite animations, not just shrink their duration. With
+     * only `animation-duration: 0.01ms`, an `...infinite` animation loops
+     * ~100,000×/sec — so the robot's idle breathe, the part pulses, the
+     * asteroid spin, the level-complete glow, and every ConceptBeats loop
+     * VIBRATE violently instead of being calmed. This bites any device with
+     * "reduce motion" enabled (e.g. Windows with Animation effects off).
+     * Capping iteration-count to 1 lets each animation settle on its end
+     * state and stop. */
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
