@@ -521,18 +521,18 @@
     },
     {
       "id": "sparkys-flashlight",
-      "title": "💡 Look before you leap",
+      "title": "🔦 Find Glimmer 🦄 in the dark forest",
       "whatYoullLearn": "Decisions — IF this, THEN that",
       "conceptIds": [
         "decisions"
       ],
       "introducesConcept": "decisions",
-      "instructions": "Flashlight ON! 🔦 Put an 🚦 if path clear check before each move, so Robo looks before he leaps — no crashing!",
+      "instructions": "Glimmer's lost in the dark! Flashlight ON 🔦 — put an 🚦 if path clear before each step so Robo doesn't crash into trees and finds her safe.",
       "estimatedMinutes": 7,
       "hints": [
         "Open the new 🚦 Decisions category on the left.",
         "Drag `if path clear up` under the green flag, and drop a ⬆️ Move up inside it.",
-        "Check before EACH move: up, up, then left. One look, one step. (Next level, Robo will do this all by himself!)"
+        "Check before EACH move: one look, one step — Glimmer 🦄 is waiting in the dark."
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -549,11 +549,86 @@
           "y": 2
         },
         "obstacles": [
-          { "x": 0, "y": 0 }, { "x": 1, "y": 0 }, { "x": 2, "y": 0 }, { "x": 3, "y": 0 }, { "x": 4, "y": 0 },
-          { "x": 0, "y": 1 }, { "x": 1, "y": 1 }, { "x": 2, "y": 1 }, { "x": 3, "y": 1 }, { "x": 4, "y": 1 },
-          { "x": 0, "y": 2 }, { "x": 4, "y": 2 },
-          { "x": 0, "y": 3 }, { "x": 1, "y": 3 }, { "x": 2, "y": 3 }, { "x": 4, "y": 3 },
-          { "x": 0, "y": 4 }, { "x": 1, "y": 4 }, { "x": 2, "y": 4 }, { "x": 4, "y": 4 }
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 3,
+            "y": 0
+          },
+          {
+            "x": 4,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 4,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 4
+          },
+          {
+            "x": 1,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 4,
+            "y": 4
+          }
         ],
         "collectibles": [],
         "crashOnWall": true,
@@ -561,55 +636,108 @@
         "visionRadius": 1,
         "theme": "night",
         "solvedTheme": "flashlight",
-        "targetEmoji": "🏕️",
-        "wallEmoji": "🪨"
+        "targetEmoji": "🦄",
+        "wallEmoji": "🌲"
       },
       "theory": {
         "title": "Decisions — IF this, THEN that",
         "graphic": "decisions",
-        "body": "Move without looking, and **CRASH** 💥 — Robo smacks into a rock. Smart programs **check first**, then decide what to do.\n\n**IF** the path ahead is clear, **THEN** move forward. If it's blocked, don't! That's an *if-then* — and the flashlight you earned in Sparky's cave lets Robo SEE the path to decide.\n\nThis tiny idea runs everything smart. A self-driving car: *if* something's in front, *then* brake. A game: *if* you reach the flag, *then* you win. Stack up enough IFs and your code starts to think.",
+        "body": "Move without looking, and **CRASH** 💥 — Robo smacks into a tree. Smart programs **check first**, then decide what to do.\n\n**IF** the path ahead is clear, **THEN** move forward. If it's blocked, don't! That's an *if-then* — and Sparky's flashlight lets Robo SEE the path to decide.\n\nThis tiny idea runs everything smart. A self-driving car: *if* something's in front, *then* brake. A game: *if* you reach the flag, *then* you win. Stack up enough IFs and your code starts to think.",
         "beats": [
           {
             "scene": "decide-problem",
             "caption": "No looking = 💥 **CRASH**!",
-            "say": "Watch! Robo moves without looking and — CRASH! He smacked right into a rock. Ouch! We need a smarter way."
+            "say": "Watch! Robo runs blind in the dark — CRASH into a tree! In a dark forest, every step needs a smarter way."
           },
           {
             "scene": "decide-check",
             "caption": "The flashlight **checks** the path!",
-            "say": "Sparky's flashlight checks the path! Rock ahead? No way. Clear path? Let's go!"
+            "say": "Sparky's flashlight lights up what's ahead. Tree blocking the way? Stop. Path clear? Go!"
           },
           {
             "scene": "decide-ifthen",
             "caption": "**IF** it's clear, **THEN** move!",
-            "say": "That is the rule! If the path is clear, then move. If it is blocked, go another way!"
+            "say": "One rule: if the path is clear, move. If it's blocked, go another way."
           },
           {
             "scene": "decide-life",
             "caption": "Rain → umbrella. That's a **decision**!",
-            "say": "You decide all day long! If it rains, take an umbrella. If the light is red, stop. That is called a decision!"
+            "say": "You decide all day! Raining? Grab an umbrella. Red light? Stop. That's a decision."
           },
           {
             "scene": "decide-your-turn",
-            "caption": "**Your turn!** Try the new 🚦 block.",
-            "say": "Now your turn! Flashlight on. Drag an if path clear block and drop a Move inside — check, then step. Do that before each move!"
+            "caption": "**Your turn!** Bring Glimmer home 🦄",
+            "say": "Flashlight on. Drag an `if path clear` and drop a Move inside — check, then step. One safe step at a time until you find Glimmer."
+          }
+        ]
+      },
+      "rescuesFriend": "glimmer"
+    },
+    {
+      "id": "paint-rocket",
+      "title": "🎨 Paint Robo's Rocket!",
+      "whatYoullLearn": "AI prompting — type, watch AI draw",
+      "conceptIds": [
+        "sequencing",
+        "ai-as-tool"
+      ],
+      "introducesConcept": "ai-as-tool",
+      "instructions": "Crew is home! Now Robo needs his rocket ready for the trip back. 🎨 Drag three 'paint the …' blocks — nose, body, fins. Type an idea in each, and AI paints your rocket!",
+      "estimatedMinutes": 6,
+      "hints": [
+        "Open 🎨 Workshop on the left. Drag THREE 'paint the …' blocks under the green flag.",
+        "Set one to nose, one to body, one to fins — then type an idea in each: 'a tiger', 'rainbow stripes', 'fire'.",
+        "All three parts need words. Press Play and watch your three ideas become ONE rocket!"
+      ],
+      "stageType": "workshop",
+      "stageConfig": {
+        "scene": "workshop",
+        "requiredSlots": [
+          "nose",
+          "body",
+          "fins"
+        ]
+      },
+      "theory": {
+        "title": "AI is a tool — you're the designer",
+        "graphic": "ai-as-tool",
+        "body": "The 'paint the …' block doesn't draw the picture itself — it asks **AI** to draw whatever YOU type. You write 'a tiger'; AI makes a tiger. Type something wilder and you get something wilder.\n\nThis is **prompting** — asking AI for exactly what you want. The clearer your words, the better the result. 'A rocket' works. 'A rocket with tiger stripes and neon flames' works even better.\n\nYou're not just playing — you're directing. Real designers and engineers use AI exactly like this, every single day.",
+        "beats": [
+          {
+            "scene": "ai-magic",
+            "caption": "Type words — AI **paints** them!",
+            "say": "Here is something amazing. Type any words, and AI paints them! Type a tiger, get a tiger!"
+          },
+          {
+            "scene": "ai-clear",
+            "caption": "**Clear** words make better pictures!",
+            "say": "The clearer your words, the better the picture! A cat is good. A flying rainbow cat is amazing!"
+          },
+          {
+            "scene": "ai-life",
+            "caption": "AI is a **tool** — you're the boss!",
+            "say": "You imagine it. You type it. AI draws it. AI is a tool, and you are the boss!"
+          },
+          {
+            "scene": "ai-your-turn",
+            "caption": "**Your turn!** Paint Robo's rocket.",
+            "say": "Now your turn! Drag a paint block, type your idea, and watch your rocket come to life!"
           }
         ]
       }
     },
     {
       "id": "save-glimmer",
-      "title": "Sweep through Glimmer 🦄's meadow",
-      "whatYoullLearn": "Loop + look + decide",
+      "title": "🛰️ Power up the ship",
+      "whatYoullLearn": "Smart code — loop + look + decide",
       "conceptIds": [
         "decisions"
       ],
-      "rescuesFriend": "glimmer",
-      "instructions": "Don't guess the turns! Write SMART code that LOOKS before each step, so Robo reaches Glimmer 🦄 and grabs the parts. 📡🔋🛰️",
+      "instructions": "Robo's rocket needs three parts to fly home: 📡 antenna, 🔋 fuel cell, 🛰️ satellite. Sweep the field — write SMART code that LOOKS before each step, then head to the launchpad 🚀.",
       "estimatedMinutes": 7,
       "hints": [
         "Don't hardcode the turns — let Robo DECIDE. Inside a loop: `if path clear (right) → move right`, then `if path clear (up) → move up`.",
-        "Every move is guarded by an `if path clear`, so Robo never crashes into a boulder — which means you can `repeat` lots of times and it still works out.",
+        "Every move is guarded by an `if path clear`, so Robo never crashes into a crate — `repeat` lots of times and he'll still gather every part safely.",
         "Try `repeat 8 →` with `if path clear right: move right` and `if path clear up: move up` inside. Smart code finds its own way!"
       ],
       "stageType": "maze",
@@ -711,103 +839,50 @@
         ],
         "crashOnWall": true,
         "theme": "meadow",
-        "targetEmoji": "🦄",
+        "targetEmoji": "🚀",
         "wallEmoji": "🪨"
       },
       "theory": {
         "title": "Smart code",
-        "body": "Last level, you checked by hand before each move. Now put that check inside a **loop**: `repeat → if path clear, then move`. Robo checks the world, chooses, and keeps going — every step, on its own.\n\nThat's the leap from *a list of instructions* to *a tiny brain*. The program doesn't just follow steps — it **reacts**. It adapts to what it finds.\n\nEvery robot, every game character, every app that feels 'alive' is doing this: loop, look, decide, repeat. You just built one.",
+        "body": "You found Glimmer with the flashlight — one careful step at a time. Now put that same `if path clear` check INSIDE a **loop** — and Robo checks before EVERY step, all on his own.\n\nThat's the leap from *a list of instructions* to *a tiny brain*. The program doesn't just follow steps — it **reacts**. It adapts to what it finds.\n\nEvery robot, every game character, every app that feels 'alive' is doing this: loop, look, decide, repeat. You just built one.",
         "beats": [
           {
             "scene": "brain-loop",
-            "caption": "Loop + look + decide = a tiny **brain**!",
-            "say": "Last time, you checked by hand. Now loop it! Look and decide on every step. Loop, look, decide — a tiny brain!"
+            "caption": "Put the check **inside a loop** = a tiny brain!",
+            "say": "One `if path clear` is one step. Put it INSIDE a `repeat` loop — and Robo checks before EVERY step on his own. Loop. Look. Decide. A tiny **brain**."
           },
           {
             "scene": "auto-robo",
             "caption": "Smart code finds its **own** way!",
-            "say": "Watch the blocks! Robo checks right — clear? Scoot right! Then checks up — clear? Hop up! Two little checks, over and over, till he reaches Glimmer!"
+            "say": "Robo checks right — clear? Scoot right. Checks up — clear? Hop up. Two checks inside one loop — Robo grabs every part without a single crash."
           },
           {
             "scene": "smart-your-turn",
-            "caption": "**Your turn!** Two checks inside a 🔁 repeat.",
-            "say": "Now your turn! Inside a repeat, drop two if path clear blocks — one for right, one for up. Robo checks both, again and again, all on his own!"
-          }
-        ]
-      }
-    },
-    {
-      "id": "paint-rocket",
-      "title": "🎨 Paint Robo's Rocket!",
-      "whatYoullLearn": "AI prompting — type, watch AI draw",
-      "conceptIds": [
-        "sequencing",
-        "ai-as-tool"
-      ],
-      "introducesConcept": "ai-as-tool",
-      "instructions": "Make the rocket YOURS! 🎨 Drag three 'paint the …' blocks — nose, body, fins. Type an idea in each, and AI paints your rocket!",
-      "estimatedMinutes": 6,
-      "hints": [
-        "Open 🎨 Workshop on the left. Drag THREE 'paint the …' blocks under the green flag.",
-        "Set one to nose, one to body, one to fins — then type an idea in each: 'a tiger', 'rainbow stripes', 'fire'.",
-        "All three parts need words. Press Play and watch your three ideas become ONE rocket!"
-      ],
-      "stageType": "workshop",
-      "stageConfig": {
-        "scene": "workshop",
-        "requiredSlots": [
-          "nose",
-          "body",
-          "fins"
-        ]
-      },
-      "theory": {
-        "title": "AI is a tool — you're the designer",
-        "graphic": "ai-as-tool",
-        "body": "The 'paint the …' block doesn't draw the picture itself — it asks **AI** to draw whatever YOU type. You write 'a tiger'; AI makes a tiger. Type something wilder and you get something wilder.\n\nThis is **prompting** — asking AI for exactly what you want. The clearer your words, the better the result. 'A rocket' works. 'A rocket with tiger stripes and neon flames' works even better.\n\nYou're not just playing — you're directing. Real designers and engineers use AI exactly like this, every single day.",
-        "beats": [
-          {
-            "scene": "ai-magic",
-            "caption": "Type words — AI **paints** them!",
-            "say": "Here is something amazing. Type any words, and AI paints them! Type a tiger, get a tiger!"
-          },
-          {
-            "scene": "ai-clear",
-            "caption": "**Clear** words make better pictures!",
-            "say": "The clearer your words, the better the picture! A cat is good. A flying rainbow cat is amazing!"
-          },
-          {
-            "scene": "ai-life",
-            "caption": "AI is a **tool** — you're the boss!",
-            "say": "You imagine it. You type it. AI draws it. AI is a tool, and you are the boss!"
-          },
-          {
-            "scene": "ai-your-turn",
-            "caption": "**Your turn!** Paint Robo's rocket.",
-            "say": "Now your turn! Drag a paint block, type your idea, and watch your rocket come to life!"
+            "caption": "**Your turn!** Two `if path clear`s inside a 🔁 loop.",
+            "say": "Drop a `repeat`. Inside it: `if path clear right → move right` AND `if path clear up → move up`. Robo sweeps the field, grabs all 3 parts, lands at the launchpad."
           }
         ]
       }
     },
     {
       "id": "launch",
-      "title": "🚀 Launch through space!",
-      "whatYoullLearn": "Use loops to wait for the right moment",
+      "title": "🌍 Fly Robo home!",
+      "whatYoullLearn": "Pilot Robo home through space",
       "conceptIds": [
         "loops"
       ],
-      "instructions": "Watch the ☄️ asteroid. Use a **loop** to dash across when your path is clear — reach HOME 🏠.",
+      "instructions": "All systems ready! Pilot Robo's rocket home — watch the ☄️ asteroid, use a loop to dash past, and reach Earth 🌍.",
       "estimatedMinutes": 5,
       "hints": [
         "Watch the ☄️ asteroid — it moves ONE square every time Robo moves.",
-        "Go up the left side first, then dash across the top while the asteroid is low.",
-        "Try `repeat 4 → ⬆️`, then `repeat 4 → ➡️`. If you crash, Reset and shift your timing."
+        "Go up the left side first, then fire the engines right along the top while the asteroid is low.",
+        "Try `repeat 4 → ⬆️`, then `repeat 5 → ➡️`. If you crash, Reset and shift your timing."
       ],
       "stageType": "maze",
       "stageConfig": {
         "theme": "space",
         "gridSize": {
-          "cols": 5,
+          "cols": 6,
           "rows": 5
         },
         "startPos": {
@@ -815,7 +890,7 @@
           "y": 4
         },
         "targetPos": {
-          "x": 4,
+          "x": 5,
           "y": 0
         },
         "obstacles": [],
@@ -859,22 +934,22 @@
           }
         ],
         "robotEmoji": "🚀",
-        "targetEmoji": "🏠",
+        "targetEmoji": "🌍",
         "wallEmoji": "☄️"
       },
       "theory": {
-        "title": "Watch, wait, loop",
-        "body": "The asteroid is moving. Move at the wrong time → **CRASH** 💥. Smart coders **WAIT for the right moment**, then go fast.\n\nWhen your path opens, you've got just a few squares to cover — quick! That's a job for a **loop**. Instead of stamping ⬆️ four times, write `repeat 4 → ⬆️`: one block, four moves, perfect timing.\n\nLoops are how code keeps doing the right thing without you spamming blocks. Bump 4 to 10 and watch Robo go even further.",
+        "title": "All the way home",
+        "body": "This is it — the trip back to Robo's home planet. One asteroid stands between you and Earth.\n\n**Watch** the asteroid — it swings up and down. **Wait** for a clear window. Then a **loop** does the rest: `repeat 4 → ⬆️` fires the engines four squares in one block. Time it right and you slip past untouched.\n\nLoops are how every video game character moves smoothly, how a rocket fires its boosters, how code does big things with small instructions. You've used them to climb, to dance, to dodge — and now, to fly home.",
         "beats": [
           {
             "scene": "dodge-timing",
-            "caption": "Watch… wait… **GO!** ⏱️",
-            "say": "The asteroid moves up and down. WATCH it. WAIT for it. Then GO — dash across when your path is clear!"
+            "caption": "Watch the ☄️ — wait for the gap — **HOME**! 🌍",
+            "say": "The asteroid swings up and down. WATCH it. WAIT for a clear window. Then fire the engines and FLY!"
           },
           {
             "scene": "loop-motion",
-            "caption": "**One loop**, four moves — perfect timing.",
-            "say": "When the path opens, there's no time to stamp ⬆️ four times. Use `repeat 4` — one block does it all."
+            "caption": "**One loop** = perfect path home.",
+            "say": "When the gap opens, you've got just a few squares to cross. `repeat 4 → ⬆️` does it in one block — engines firing, Earth in sight."
           }
         ]
       }
