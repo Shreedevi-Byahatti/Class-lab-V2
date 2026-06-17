@@ -191,7 +191,7 @@
         "sequencing"
       ],
       "rescuesFriend": "whiskers",
-      "instructions": "Grab the 🔺 nose cone, THEN reach Whiskers 🐱. Mix ⬆️ up + ➡️ right — mind the tree!",
+      "instructions": "Grab the 🔺 nose cone, THEN reach Whiskers 🐱. Mix ⬆️ up + ➡️ right. Mind the tree!",
       "estimatedMinutes": 4,
       "hints": [
         "First go grab the 🔺 part, THEN head to Whiskers 🐱. You must touch both!",
@@ -268,7 +268,7 @@
       "conceptIds": [
         "sequencing"
       ],
-      "instructions": "Same ⬆️ block, again and again — FIVE times to reach the 🔧 engine. Phew!",
+      "instructions": "Same ⬆️ block, again and again. FIVE times to reach the 🔧 engine. Phew!",
       "estimatedMinutes": 5,
       "hints": [
         "Count the squares from Robo up to the 🔧 engine — there are FIVE.",
@@ -326,7 +326,7 @@
       ],
       "introducesConcept": "loops",
       "rescuesFriend": "beep",
-      "instructions": "Beep 🐶 is five squares straight up! One 🔁 `repeat 5 → ⬆️` does it all — no more stacking!",
+      "instructions": "Beep 🐶 is five squares straight up! One 🔁 `repeat 5 → ⬆️` does it all. No more stacking!",
       "estimatedMinutes": 6,
       "hints": [
         "A NEW 🔁 Loops category appeared! Drag a `repeat` block, set the count to 5, and drop a ⬆️ Move up inside it.",
@@ -388,7 +388,7 @@
         "loops"
       ],
       "rescuesFriend": "sparky",
-      "instructions": "Zig-zag up through the cave tunnel — grab the 🪟 window and 🎁 gift on the ledges — and reach Sparky 🐉 at the top!",
+      "instructions": "Zig-zag up through the cave tunnel. Grab the 🪟 window and 🎁 gift on the ledges, then reach Sparky 🐉 at the top!",
       "estimatedMinutes": 5,
       "hints": [
         "The tunnel climbs like a staircase: up a little, across a little, up again, across again.",
@@ -527,7 +527,7 @@
         "decisions"
       ],
       "introducesConcept": "decisions",
-      "instructions": "Find Glimmer 🦄 in the dark forest! 🔦 Use `if path clear` before each move — don't crash into trees.",
+      "instructions": "Find Glimmer 🦄 in the dark forest! 🔦 Use `if path clear` before each move, so Robo doesn't crash into trees.",
       "estimatedMinutes": 7,
       "hints": [
         "Open the new 🚦 Decisions category on the left.",
@@ -682,7 +682,7 @@
         "ai-as-tool"
       ],
       "introducesConcept": "ai-as-tool",
-      "instructions": "Crew is home! 🎨 Drag three 'paint the …' blocks — nose, body, fins. Type an idea in each!",
+      "instructions": "Crew is home! 🎨 Drag three 'paint the …' blocks: nose, body, fins. Type an idea in each!",
       "estimatedMinutes": 6,
       "hints": [
         "Open 🎨 Workshop on the left. Drag THREE 'paint the …' blocks under the green flag.",
@@ -733,7 +733,7 @@
       "conceptIds": [
         "decisions"
       ],
-      "instructions": "Sweep the field for 📡 antenna, 🔋 fuel, 🛰️ satellite. Use `if path clear` in a loop — head to the launchpad 🚀.",
+      "instructions": "Sweep the field for 📡 antenna, 🔋 fuel, 🛰️ satellite. Use `if path clear` in a loop, then head to the launchpad 🚀.",
       "estimatedMinutes": 7,
       "hints": [
         "Don't hardcode the turns — let Robo DECIDE. Inside a loop: `if path clear (right) → move right`, then `if path clear (up) → move up`.",
@@ -871,7 +871,7 @@
       "conceptIds": [
         "loops"
       ],
-      "instructions": "Watch the ☄️ asteroid. Use a **loop** to dash across when your path is clear — reach HOME 🏠.",
+      "instructions": "Watch the ☄️ asteroid. Use a loop to dash across when your path is clear, then reach HOME 🏠.",
       "estimatedMinutes": 5,
       "hints": [
         "Watch the ☄️ asteroid — it moves ONE square every time Robo moves.",
