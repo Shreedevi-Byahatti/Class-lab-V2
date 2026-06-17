@@ -309,8 +309,8 @@ export const ROBO_STEP_ORDER = [
   "beeps-spring",       // 🔁 Loops unlock here
   "sparkys-cave",
   "sparkys-flashlight", // 🚦 Decisions unlock here
-  "save-glimmer",
   "paint-rocket",       // 🎨 Workshop unlocks here
+  "save-glimmer",
   "launch",
   "big-party",
   "wrap",
