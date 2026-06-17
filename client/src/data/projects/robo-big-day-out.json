@@ -866,23 +866,23 @@
     },
     {
       "id": "launch",
-      "title": "🌍 Fly Robo home!",
-      "whatYoullLearn": "Pilot Robo home through space",
+      "title": "🚀 Launch through space!",
+      "whatYoullLearn": "Use loops to wait for the right moment",
       "conceptIds": [
         "loops"
       ],
-      "instructions": "All systems ready! 🚀 Watch the ☄️ asteroid — use a loop to dash past and reach Earth 🌍.",
+      "instructions": "Watch the ☄️ asteroid. Use a **loop** to dash across when your path is clear — reach HOME 🏠.",
       "estimatedMinutes": 5,
       "hints": [
         "Watch the ☄️ asteroid — it moves ONE square every time Robo moves.",
-        "Go up the left side first, then fire the engines right along the top while the asteroid is low.",
-        "Try `repeat 4 → ⬆️`, then `repeat 5 → ➡️`. If you crash, Reset and shift your timing."
+        "Go up the left side first, then dash across the top while the asteroid is low.",
+        "Try `repeat 4 → ⬆️`, then `repeat 4 → ➡️`. If you crash, Reset and shift your timing."
       ],
       "stageType": "maze",
       "stageConfig": {
         "theme": "space",
         "gridSize": {
-          "cols": 6,
+          "cols": 5,
           "rows": 5
         },
         "startPos": {
@@ -890,7 +890,7 @@
           "y": 4
         },
         "targetPos": {
-          "x": 5,
+          "x": 4,
           "y": 0
         },
         "obstacles": [],
@@ -934,22 +934,22 @@
           }
         ],
         "robotEmoji": "🚀",
-        "targetEmoji": "🌍",
+        "targetEmoji": "🏠",
         "wallEmoji": "☄️"
       },
       "theory": {
-        "title": "All the way home",
-        "body": "This is it — the trip back to Robo's home planet. One asteroid stands between you and Earth.\n\n**Watch** the asteroid — it swings up and down. **Wait** for a clear window. Then a **loop** does the rest: `repeat 4 → ⬆️` fires the engines four squares in one block. Time it right and you slip past untouched.\n\nLoops are how every video game character moves smoothly, how a rocket fires its boosters, how code does big things with small instructions. You've used them to climb, to dance, to dodge — and now, to fly home.",
+        "title": "Watch, wait, loop",
+        "body": "The asteroid is moving. Move at the wrong time → **CRASH** 💥. Smart coders **WAIT for the right moment**, then go fast.\n\nWhen your path opens, you've got just a few squares to cover — quick! That's a job for a **loop**. Instead of stamping ⬆️ four times, write `repeat 4 → ⬆️`: one block, four moves, perfect timing.\n\nLoops are how code keeps doing the right thing without you spamming blocks. Bump 4 to 10 and watch Robo go even further.",
         "beats": [
           {
             "scene": "dodge-timing",
-            "caption": "Watch the ☄️ — wait for the gap — **HOME**! 🌍",
-            "say": "The asteroid swings up and down. WATCH it. WAIT for a clear window. Then fire the engines and FLY!"
+            "caption": "Watch… wait… **GO!** ⏱️",
+            "say": "The asteroid moves up and down. WATCH it. WAIT for it. Then GO — dash across when your path is clear!"
           },
           {
             "scene": "loop-motion",
-            "caption": "**One loop** = perfect path home.",
-            "say": "When the gap opens, you've got just a few squares to cross. `repeat 4 → ⬆️` does it in one block — engines firing, Earth in sight."
+            "caption": "**One loop**, four moves — perfect timing.",
+            "say": "When the path opens, there's no time to stamp ⬆️ four times. Use `repeat 4` — one block does it all."
           }
         ]
       }
