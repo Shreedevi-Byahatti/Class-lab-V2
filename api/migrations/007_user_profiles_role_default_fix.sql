@@ -1,0 +1,39 @@
+-- ════════════════════════════════════════════════════════════════════
+-- ClassLab migration 007 — user_profiles.role DEFAULT fix.
+--
+-- Bug this patches
+-- ─────────────────
+-- Migration 006d (this dir) tightened the CHECK on user_profiles.role to
+-- ('admin', 'teacher', 'student') but never touched the column DEFAULT,
+-- which was set to 'user' way back in migrations/002_user_profiles.sql
+-- (the LEGACY migration dir).
+--
+-- The legacy dir also defines the on_auth_user_created trigger that
+-- inserts (id, email) into user_profiles without specifying role — so
+-- the column falls back to its DEFAULT ('user'), which 006d's CHECK now
+-- rejects. Result: every fresh teacher-invite minted via Supabase
+-- generateLink failed with "Database error saving new user" because the
+-- trigger blew up and Supabase rolled back the auth.users insert.
+--
+-- This is exactly the two-migration-dir hazard CLAUDE.md flags: legacy
+-- migrations/ holds the trigger, api/migrations/ holds the constraint,
+-- nothing keeps them in sync, and 006d quietly broke invites in prod.
+--
+-- Why 'teacher' and not 'student'
+-- ───────────────────────────────
+-- auth.users in this app is teacher-only (students don't sign up; they
+-- access via /play/<token>, see 006d header). The only flows that
+-- insert into auth.users are admin teacher-invites and the admin
+-- bootstrap. For admins, api/_utils/auth.ts:stampProfileRole re-stamps
+-- role='admin' on the first authenticated request, so 'teacher' is a
+-- correct placeholder. For invited teachers it's the final value.
+--
+-- Applied to prod
+-- ───────────────
+-- Already executed on prod via the Supabase SQL Editor (2026-06-17)
+-- to unblock invites immediately. This file records the change so a
+-- fresh `api/migrations/` apply on a new environment doesn't re-bug
+-- itself. Idempotent — re-running is a no-op.
+-- ════════════════════════════════════════════════════════════════════
+
+alter table public.user_profiles alter column role set default 'teacher';
