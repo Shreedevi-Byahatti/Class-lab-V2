@@ -9,5 +9,6 @@ build
 .env.local
 .env.*.local
 .vercel
-.claude/
+.claude/*
+!.claude/skills/
 *.tsbuildinfo
