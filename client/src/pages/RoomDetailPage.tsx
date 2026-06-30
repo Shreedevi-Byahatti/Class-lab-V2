@@ -699,10 +699,9 @@ function GroupMetrics({ data, mods, completedCount, onSelect }: { data: RoomDeta
   const avg = (f: (m: NonNullable<RoomDetailStudent["metrics"]>) => number) =>
     withM.length ? withM.reduce((a, s) => a + f(s.metrics!), 0) / withM.length : 0;
   const avgPace = Math.round(avg((m) => m.paceLessonsPerWeek) * 10) / 10;
-  const avgFirstTry = Math.round(avg((m) => m.firstTryRate));
   const now = Date.now();
   const activeWeek = students.filter((s) => s.last_seen_at && now - new Date(s.last_seen_at).getTime() < 7 * 86_400_000).length;
-  const needHelp = students.filter((s) => s.metrics?.status === "help").length;
+  const needHelpStudents = students.filter((s) => s.metrics?.status === "help");
 
   const card = "rounded-xl p-4" as const;
   const cardStyle = { background: "#fff", border: "1px solid #e6e3f0" } as const;
@@ -723,16 +722,25 @@ function GroupMetrics({ data, mods, completedCount, onSelect }: { data: RoomDeta
         </div>
       </div>
 
-      {/* This-week aggregates */}
+      {/* This-week aggregates — only the two that hold up. */}
       <div className={card} style={cardStyle}>
         <div className={label} style={{ color: "#8839ef" }}>This week</div>
         <div className="grid grid-cols-2 gap-3">
-          <Big v={`${avgPace}`} k="avg pace" sub="lessons/wk" />
-          <Big v={`${avgFirstTry}%`} k="first-try" sub="accuracy" />
           <Big v={`${activeWeek}/${students.length}`} k="active" sub="this week" />
-          <Big v={`${needHelp}`} k="needs help" sub="students" c={needHelp > 0 ? "#e8590c" : undefined} />
+          <Big v={`~${avgPace}`} k="avg pace" sub="lessons/wk" />
         </div>
       </div>
+
+      {/* Needs-attention — named + actionable, not a gauge. */}
+      {needHelpStudents.length > 0 && (
+        <div className="rounded-xl p-3 flex items-start gap-2" style={{ background: "rgba(232,89,12,0.08)", border: "1px solid rgba(232,89,12,0.22)" }}>
+          <span className="text-[14px] leading-none mt-0.5">⚠️</span>
+          <div className="text-[12px]" style={{ color: "#9a3412" }}>
+            <span className="font-bold">{needHelpStudents.map((s) => s.name).join(", ")}</span>{" "}
+            {needHelpStudents.length === 1 ? "needs" : "need"} a check-in.
+          </div>
+        </div>
+      )}
 
       {/* Students — click to drill down */}
       <div className={card} style={cardStyle}>
@@ -783,6 +791,10 @@ function Big({ v, k, sub, c }: { v: string; k: string; sub?: string; c?: string 
 function StudentDrillDown({ student, mods, onClose, onEnter }: { student: RoomDetailStudent; mods: ModuleData[]; onClose: () => void; onEnter: (pid: string) => void }) {
   const m = student.metrics;
   const lessons = mods.flatMap((md) => md.lessons ?? []).filter((l) => l.projectId);
+  const doneCount = lessons.filter((l) => (student.projectPct?.[l.projectId as string] ?? 0) >= 100).length;
+  const learnedConcepts = [...new Set(
+    lessons.filter((l) => (student.projectPct?.[l.projectId as string] ?? 0) >= 100).map((l) => l.concept).filter(Boolean),
+  )] as string[];
   const st = m?.status ? STATUS_META[m.status] : null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-6 animate-fade-in" style={{ background: "rgba(24,20,48,0.45)" }} onClick={onClose}>
@@ -800,13 +812,25 @@ function StudentDrillDown({ student, mods, onClose, onEnter }: { student: RoomDe
           <button onClick={onClose} className="w-8 h-8 rounded-full grid place-items-center text-[16px]" style={{ color: "#9a98a8", background: "#f4f2fa" }}>✕</button>
         </div>
 
-        {/* snapshot */}
+        {/* snapshot — lead with completion + effort, not "accuracy" */}
         {m && (
           <div className="p-5 grid grid-cols-4 gap-3" style={{ borderBottom: "1px solid #f0eef7" }}>
-            <Big v={`${m.paceLessonsPerWeek}`} k="pace" sub="/wk" />
-            <Big v={`${m.firstTryRate}%`} k="first-try" sub="accuracy" />
-            <Big v={`${m.totalTimeMin}m`} k="time" sub="total" />
+            <Big v={`${doneCount}/${lessons.length}`} k="lessons" sub="completed" />
+            <Big v={`${m.totalTimeMin}m`} k="time" sub="invested" />
             <Big v={`${m.streakWeeks}w`} k="streak" sub="active" />
+            <Big v={`~${m.paceLessonsPerWeek}`} k="pace" sub="/wk" />
+          </div>
+        )}
+
+        {/* concepts learned — what a parent actually wants to see */}
+        {learnedConcepts.length > 0 && (
+          <div className="px-5 pt-4">
+            <div className="text-[10px] font-bold uppercase tracking-wider mb-2" style={{ color: "#8839ef" }}>Concepts learned</div>
+            <div className="flex flex-wrap gap-1.5">
+              {learnedConcepts.map((c) => (
+                <span key={c} className="text-[11px] font-bold px-2.5 py-1 rounded-full" style={{ background: "rgba(64,160,43,0.12)", color: "#40a02b" }}>✓ {c}</span>
+              ))}
+            </div>
           </div>
         )}
 
@@ -826,7 +850,7 @@ function StudentDrillDown({ student, mods, onClose, onEnter }: { student: RoomDe
                   <div className="flex-1 min-w-0">
                     <div className="text-[12.5px] font-semibold truncate" style={{ color: "#2e2a45" }}>L{l.n} · {l.title}</div>
                     <div className="text-[10.5px]" style={{ color: "#6b6880" }}>
-                      {ls ? `${ls.timeMin}m · ${ls.attempts} tries/task · ${ls.firstTry ? "got most first try" : "needed retries"}` : status === "todo" ? "not started" : `${pct}%`}
+                      {ls ? `${ls.timeMin} min · ${ls.attempts} tries` : status === "todo" ? "not started" : `${pct}%`}
                     </div>
                   </div>
                   <span className="w-12 text-right text-[12px] font-bold tabular-nums" style={{ color: sc }}>{status === "todo" ? "—" : `${pct}%`}</span>
@@ -837,7 +861,7 @@ function StudentDrillDown({ student, mods, onClose, onEnter }: { student: RoomDe
           </div>
           {m?.status === "help" && (
             <div className="mt-4 p-3 rounded-xl text-[12px]" style={{ background: "rgba(232,89,12,0.08)", border: "1px solid rgba(232,89,12,0.25)", color: "#9a3412" }}>
-              ⚠️ Falling behind — low pace ({m.paceLessonsPerWeek}/wk) and high attempts ({m.avgAttempts}/task). Worth a check-in.
+              ⚠️ Falling behind the group — slow pace (~{m.paceLessonsPerWeek}/wk){student.last_seen_at ? `, last active ${humanAge(new Date(student.last_seen_at))}` : ""}. Worth a check-in.
             </div>
           )}
         </div>
