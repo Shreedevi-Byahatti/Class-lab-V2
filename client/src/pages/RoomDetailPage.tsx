@@ -109,7 +109,7 @@ export function RoomDetailPage() {
 
   return (
     <div className="h-full overflow-y-auto" style={{ backgroundColor: "var(--ctp-base)" }}>
-      <div className={`${data.room.type === "paid" ? "max-w-4xl" : "max-w-6xl"} mx-auto px-10 py-8`}>
+      <div className="max-w-6xl mx-auto px-10 py-8">
         <div className="flex items-start justify-between gap-4 mb-6">
           <div>
             <button onClick={() => navigate("/rooms")} className="text-[12px] mb-2"
@@ -563,7 +563,9 @@ function PaidModulesView({ data, onRefresh }: { data: RoomDetail; onRefresh: () 
   }
 
   return (
-    <div className="space-y-3">
+    <div className="grid gap-6 items-start" style={{ gridTemplateColumns: "minmax(240px, 280px) 1fr" }}>
+      <GroupMetrics data={data} mods={mods} completedCount={completed.size} />
+      <div className="space-y-3 min-w-0">
       {mods.map((mod, mi) => {
         const mid = mod.id ?? String(mi);
         const lessons = mod.lessons ?? [];
@@ -664,6 +666,89 @@ function PaidModulesView({ data, onRefresh }: { data: RoomDetail; onRefresh: () 
           </div>
         );
       })}
+      </div>
+    </div>
+  );
+}
+
+/** Group metrics — the left rail of a classroom: curriculum progress, each
+ *  student's current lesson + completion, and engagement. Answers "how is this
+ *  group doing?" at a glance and fills the side space. */
+function GroupMetrics({ data, mods, completedCount }: { data: RoomDetail; mods: ModuleData[]; completedCount: number }) {
+  const students = data.students;
+  const allLessons = mods.flatMap((m) => m.lessons ?? []);
+  const playable = allLessons.filter((l) => l.projectId);
+  const totalLessons = allLessons.length;
+  const pct = totalLessons ? Math.round((completedCount / totalLessons) * 100) : 0;
+
+  // Per-student "current lesson": the one in progress, else last completed, else first.
+  const currentFor = (s: RoomDetailStudent) => {
+    const get = (pid?: string) => (pid ? s.projectPct?.[pid] ?? 0 : 0);
+    const inProg = playable.find((l) => get(l.projectId) > 0 && get(l.projectId) < 100);
+    if (inProg) return { l: inProg, p: get(inProg.projectId), done: false };
+    const lastDone = [...playable].reverse().find((l) => get(l.projectId) >= 100);
+    if (lastDone) return { l: lastDone, p: 100, done: true };
+    return { l: playable[0], p: 0, done: false };
+  };
+
+  const lastSeenMs = Math.max(0, ...students.map((s) => (s.last_seen_at ? new Date(s.last_seen_at).getTime() : 0)));
+  const card = "rounded-xl p-4" as const;
+  const cardStyle = { background: "#fff", border: "1px solid #e6e3f0" } as const;
+  const label = "text-[10px] font-bold uppercase tracking-wider mb-2";
+
+  return (
+    <aside className="space-y-3">
+      {/* Curriculum progress */}
+      <div className={card} style={cardStyle}>
+        <div className={label} style={{ color: "#8839ef" }}>Curriculum</div>
+        <div className="flex items-baseline gap-1.5">
+          <span className="text-3xl font-extrabold tabular-nums" style={{ color: "#2e2a45" }}>{completedCount}</span>
+          <span className="text-[14px] font-bold" style={{ color: "#9a98a8" }}>/ {totalLessons} lessons</span>
+        </div>
+        <div className="text-[11px] mb-2" style={{ color: "#6b6880" }}>completed by the class</div>
+        <div className="h-2 rounded-full overflow-hidden" style={{ background: "#f0eef7" }}>
+          <div className="h-full rounded-full" style={{ width: `${pct}%`, background: "var(--ctp-green)" }} />
+        </div>
+      </div>
+
+      {/* Per-student progress */}
+      <div className={card} style={cardStyle}>
+        <div className={label} style={{ color: "#8839ef" }}>Students · {students.length}</div>
+        <div className="space-y-2.5">
+          {students.map((s) => {
+            const c = currentFor(s);
+            return (
+              <div key={s.id} className="flex items-center gap-2.5">
+                <span className="w-8 h-8 rounded-full grid place-items-center text-[12px] font-extrabold shrink-0" style={{ background: "rgba(203,166,247,0.18)", color: "#8839ef" }}>
+                  {s.name.slice(0, 1).toUpperCase()}
+                </span>
+                <div className="flex-1 min-w-0">
+                  <div className="text-[12.5px] font-semibold truncate" style={{ color: "#2e2a45" }}>{s.name}{s.grade != null ? ` · ${gradeLabel(s.grade)}` : ""}</div>
+                  <div className="text-[10.5px] truncate" style={{ color: "#6b6880" }}>
+                    {c.l ? `${c.done ? "Done with" : "On"} Lesson ${c.l.n} · ${c.p}%` : "Not started"}
+                    {s.last_seen_at ? ` · ${humanAge(new Date(s.last_seen_at))}` : ""}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Engagement */}
+      <div className={card} style={cardStyle}>
+        <div className={label} style={{ color: "#8839ef" }}>Engagement</div>
+        <Metric k="Unlocked" v={`${data.room.unlocked?.length ?? 0} lesson${(data.room.unlocked?.length ?? 0) === 1 ? "" : "s"}`} />
+        <Metric k="Last active" v={lastSeenMs > 0 ? humanAge(new Date(lastSeenMs)) : "never"} />
+      </div>
+    </aside>
+  );
+}
+function Metric({ k, v }: { k: string; v: string }) {
+  return (
+    <div className="flex items-center justify-between py-1">
+      <span className="text-[12px]" style={{ color: "#6b6880" }}>{k}</span>
+      <span className="text-[12px] font-bold" style={{ color: "#2e2a45" }}>{v}</span>
     </div>
   );
 }
