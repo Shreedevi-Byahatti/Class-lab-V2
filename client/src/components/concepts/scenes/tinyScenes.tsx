@@ -1,0 +1,1074 @@
+import React from "react";
+
+/**
+ * Tiny & the Giant World, Module 1 beat scenes (clean emoji/CSS, NOT pixel).
+ * Each renders BIG in the teach-stage cabinet for a beat. Caption/say come from
+ * the lesson JSON. Exported as TINY_SCENES, spread into ConceptBeats SCENES.
+ * Tiny's emoji is 🐭 (placeholder pending final look).
+ */
+
+const Frame: React.FC<{ children: React.ReactNode; bg?: string }> = ({ children, bg = "#eaf6ec" }) => (
+  <div
+    style={{
+      width: "100%", maxWidth: 360, aspectRatio: "4 / 3", margin: "0 auto",
+      borderRadius: 22, background: bg, position: "relative", overflow: "hidden",
+      display: "grid", placeItems: "center", boxShadow: "0 12px 30px rgba(60,80,60,.14)",
+    }}
+  >
+    {children}
+  </div>
+);
+const Cap: React.FC<{ children: React.ReactNode; color?: string }> = ({ children, color = "#5b6b56" }) => (
+  <div style={{ position: "absolute", bottom: 14, fontSize: 13, fontWeight: 800, color }}>{children}</div>
+);
+
+// 1 · the empty nest
+const EmptyNest = () => (
+  <Frame bg="#efe7d8">
+    <div style={{ display: "flex", alignItems: "flex-end", gap: 14 }}>
+      <div style={{ fontSize: 46 }}>🐭</div>
+      <div style={{ fontSize: 40, opacity: 0.5 }}>🛏️</div>
+    </div>
+    <div style={{ position: "absolute", top: 22, right: 56, fontSize: 26, transform: "rotate(-12deg)" }}>📄</div>
+    <Cap>Pib's bed is empty…</Cap>
+  </Frame>
+);
+// 2 · resolve
+const Resolve = () => (
+  <Frame bg="#fff3e0">
+    <div style={{ fontSize: 64, animation: "tn-bob 1.6s ease-in-out infinite" }}>🐭</div>
+    <div style={{ position: "absolute", top: 26, fontSize: 22 }}>✨</div>
+    <Cap color="#b4631e">"I'm coming, Pib!"</Cap>
+    <style>{`@keyframes tn-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}`}</style>
+  </Frame>
+);
+// 3 · the giant meadow
+const Meadow = () => (
+  <Frame bg="#dcf0d8">
+    <div style={{ position: "absolute", left: 28, bottom: 40, fontSize: 30 }}>🐭</div>
+    <div style={{ position: "absolute", right: 26, top: 30, fontSize: 40, opacity: 0.85 }}>🚪</div>
+    <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: "34%", background: "#bfe3b6" }} />
+    <Cap>The Rug Meadow, door far away</Cap>
+  </Frame>
+);
+// 4 · one command = one step
+const CmdOne = () => (
+  <Frame>
+    <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+      <div style={{ background: "#4EA1FF", color: "#fff", fontWeight: 800, padding: "10px 16px", borderRadius: 12, boxShadow: "0 3px 0 #2f7fd6" }}>➡️ step</div>
+      <div style={{ fontSize: 24, color: "#9aa3c7" }}>→</div>
+      <div style={{ fontSize: 46, animation: "tn-hop 1.2s ease-in-out infinite" }}>🐭</div>
+    </div>
+    <style>{`@keyframes tn-hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-12px)}}`}</style>
+  </Frame>
+);
+// 5 · the three verbs
+const Verbs = () => (
+  <Frame bg="#eef2fb">
+    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <span style={{ background: "#4EA1FF", color: "#fff", fontWeight: 800, padding: "6px 14px", borderRadius: 10, fontSize: 14 }}>➡️ step, move</span>
+      <span style={{ background: "#9b6bff", color: "#fff", fontWeight: 800, padding: "6px 14px", borderRadius: 10, fontSize: 14 }}>⤴️ jump, leap over things</span>
+      <span style={{ background: "#ff9f43", color: "#fff", fontWeight: 800, padding: "6px 14px", borderRadius: 10, fontSize: 14 }}>📣 call, shout for Pib</span>
+    </div>
+    <Cap>Tiny can step, jump, and call!</Cap>
+  </Frame>
+);
+// 6 · your turn
+const YourTurn = () => (
+  <Frame>
+    <div style={{ position: "relative", display: "grid", placeItems: "center" }}>
+      <div style={{ fontSize: 54 }}>🐭</div>
+      <div style={{ position: "absolute", bottom: -8, right: -30, fontSize: 26, animation: "tn-point 1.1s ease-in-out infinite" }}>👆</div>
+    </div>
+    <Cap>Your turn, get Tiny moving!</Cap>
+    <style>{`@keyframes tn-point{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}`}</style>
+  </Frame>
+);
+// 7 · at the door
+const AtDoor = () => (
+  <Frame bg="#dcf0d8">
+    <div style={{ position: "absolute", top: 18, fontSize: 26 }}>🎉</div>
+    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+      <span style={{ fontSize: 18, opacity: 0.5 }}>· · ·</span>
+      <span style={{ fontSize: 44 }}>🐭</span>
+      <span style={{ fontSize: 44 }}>🚪</span>
+    </div>
+    <Cap>You got Tiny across the meadow!</Cap>
+  </Frame>
+);
+// 8 · next: the kitchen
+const NextKitchen = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="flex items-center gap-4" style={{ fontSize: 46 }}>
+      <span>🚪</span><span style={{ fontSize: 26, color: "#8839ef", fontWeight: 800 }}>→</span><span>🍴</span>
+    </div>
+    <div className="text-[19px] font-extrabold">Next time: the <span style={{ color: "#8839ef" }}>Kitchen</span>!</div>
+    <div className="text-center text-[14px] font-semibold max-w-[420px]" style={{ color: "#475569" }}>
+      Through the door is a giant kitchen full of new puzzles for Tiny.
+    </div>
+  </div>
+);
+
+// ─── Lesson 1 · "Tiny's Signal" (night garden) ───
+const NightGarden = () => (
+  <Frame bg="#1e2748">
+    <div style={{ position: "absolute", top: 16, right: 30, fontSize: 30 }}>🌙</div>
+    <div style={{ position: "absolute", top: 26, left: 40, fontSize: 16 }}>✨</div>
+    <div style={{ position: "absolute", top: 54, right: 96, fontSize: 12 }}>✨</div>
+    <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: "38%", background: "#26305a" }} />
+    <div style={{ position: "absolute", bottom: 30, left: 44, fontSize: 26 }}>🐭</div>
+    <div style={{ position: "absolute", top: 32, right: 64, fontSize: 22, animation: "tn-bob2 1.8s ease-in-out infinite" }}>🐦</div>
+    <Cap color="#cbd5e1">Night falls, Pib searches above</Cap>
+    <style>{`@keyframes tn-bob2{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}`}</style>
+  </Frame>
+);
+const TinyFrozen = () => (
+  <Frame bg="#2b3357">
+    <div style={{ fontSize: 60, filter: "grayscale(0.35) brightness(0.9)" }}>🐭</div>
+    <div style={{ position: "absolute", top: 44, right: 120, fontSize: 26, color: "#fff" }}>❓</div>
+    <Cap color="#cbd5e1">Tiny waits for YOU</Cap>
+  </Frame>
+);
+const ClapAnalogy = () => (
+  <Frame bg="#fff3e0">
+    <div style={{ fontSize: 58, animation: "tn-hop2 1s ease-in-out infinite" }}>👏</div>
+    <Cap color="#b4631e">"Clap once" → one clap</Cap>
+    <style>{`@keyframes tn-hop2{0%,100%{transform:scale(1)}45%{transform:scale(1.14)}}`}</style>
+  </Frame>
+);
+const CommandDefine = () => (
+  <Frame>
+    <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+      <div style={{ background: "#4EA1FF", color: "#fff", fontWeight: 800, padding: "10px 16px", borderRadius: 12, boxShadow: "0 3px 0 #2f7fd6" }}>➡️ step</div>
+      <div style={{ fontSize: 22, color: "#9aa3c7" }}>→</div>
+      <div style={{ fontSize: 42, animation: "tn-hop3 1.2s ease-in-out infinite" }}>🐭</div>
+    </div>
+    <Cap>One command = one action</Cap>
+    <style>{`@keyframes tn-hop3{0%,100%{transform:translateY(0)}40%{transform:translateY(-12px)}}`}</style>
+  </Frame>
+);
+const Mission = () => {
+  const steps = [
+    { b: "➡️ Move", c: "#4EA1FF" },
+    { b: "⤴️ Jump 🌿", c: "#9b6bff" },
+    { b: "📣 Call 🐦", c: "#ff9f43" },
+    { b: "➡️ Move", c: "#4EA1FF" },
+  ];
+  return (
+    <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+      <div className="text-center text-[20px] font-extrabold leading-snug">
+        The big crossing, use <span style={{ color: "#8839ef" }}>everything</span>!
+      </div>
+      <div className="flex items-center gap-1.5 flex-wrap justify-center">
+        <span style={{ fontSize: 26 }}>🐭</span>
+        {steps.map((s, i) => (
+          <span key={i} className="rounded-md px-2.5 py-1 text-white font-extrabold text-[11px]" style={{ background: s.c }}>{s.b}</span>
+        ))}
+        <span style={{ fontSize: 26 }}>🚪</span>
+      </div>
+      <div className="text-center text-[14px] font-semibold max-w-[460px]" style={{ color: "#475569" }}>
+        Move to the hedge, <b>Jump</b> over it, <b>Call</b> for Pib, then <b>Move</b> to the door.
+      </div>
+    </div>
+  );
+};
+const TinySays = () => (
+  <Frame bg="#eef2fb">
+    <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 40 }}>
+      <span>🧒</span>
+      <span style={{ fontSize: 22, color: "#8839ef" }}>➡️</span>
+      <span>🧍</span>
+    </div>
+    <Cap color="#5b6b56">You command · Tiny obeys</Cap>
+  </Frame>
+);
+const OneAtATime = () => (
+  <Frame>
+    <div style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "center" }}>
+      <span style={{ background: "#4EA1FF", color: "#fff", fontWeight: 800, padding: "6px 16px", borderRadius: 10, fontSize: 14, boxShadow: "0 0 0 3px #fde68a" }}>➡️ step</span>
+      <span style={{ fontSize: 22 }}>☝️</span>
+    </div>
+    <Cap>One command at a time</Cap>
+  </Frame>
+);
+const BeExact = () => (
+  <Frame bg="#fff3e0">
+    <div style={{ position: "absolute", top: 18, fontSize: 22 }}>⚠️</div>
+    <div style={{ position: "relative" }}>
+      <span style={{ fontSize: 54 }}>🐭</span>
+      <span style={{ position: "absolute", top: -6, right: -30, fontSize: 24 }}>❓</span>
+    </div>
+    <Cap color="#b4631e">"Go!", but go WHERE?</Cap>
+  </Frame>
+);
+
+// ─── T1 · "What is a command?", a self-contained teach SLIDE (headline +
+//     live demo + body + real-life analogy in one composition). ───
+const CMD_EXAMPLES = [
+  { b: "➡️ Move right", c: "#4EA1FF", d: "moves one square →" },
+  { b: "⬆️ Move up", c: "#4EA1FF", d: "moves one square ↑" },
+  { b: "⤴️ Jump", c: "#9b6bff", d: "leaps over a thing" },
+];
+const CmdWhat = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-3.5 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[20px] font-extrabold leading-snug">
+      A command is <span style={{ color: "#8839ef" }}>one exact instruction</span>
+    </div>
+    {/* MANY examples → the child generalizes "command" (each does ONE thing) */}
+    <div className="flex flex-col gap-2">
+      {CMD_EXAMPLES.map((r, i) => (
+        <div key={r.b} className="flex items-center gap-2.5">
+          <span
+            className="inline-flex items-center justify-center rounded-lg px-3 py-1.5 text-white font-extrabold text-[12.5px]"
+            style={{ background: r.c, width: 124, animation: `cw-glow${i} 2s ease-in-out infinite` }}
+          >
+            {r.b}
+          </span>
+          <span className="text-[17px]" style={{ color: "#94a3b8" }}>→</span>
+          <span className="text-[22px]" style={{ animation: `cw-hop 1.4s ease-in-out ${i * 0.2}s infinite` }}>🐭</span>
+          <span className="text-[13px] font-semibold" style={{ color: "#475569" }}>{r.d}</span>
+        </div>
+      ))}
+    </div>
+    {/* the "exact" attribute, taught by contrast (non-example vs example) */}
+    <div className="flex items-center gap-2 mt-0.5">
+      <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-bold" style={{ background: "#fee2e2", color: "#b91c1c" }}>
+        ❌ “go?” <span style={{ opacity: 0.75, fontWeight: 600 }}>go where?</span>
+      </span>
+      <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-bold" style={{ background: "#dcfce7", color: "#15803d" }}>
+        ✅ “Move right” <span style={{ opacity: 0.75, fontWeight: 600 }}>clear!</span>
+      </span>
+    </div>
+    <style>{`
+      @keyframes cw-hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-9px)}}
+      @keyframes cw-glow0{0%,100%{box-shadow:0 0 0 0 rgba(78,161,255,0)}50%{box-shadow:0 0 0 4px rgba(78,161,255,0.22)}}
+      @keyframes cw-glow1{0%,100%{box-shadow:0 0 0 0 rgba(155,107,255,0)}50%{box-shadow:0 0 0 4px rgba(155,107,255,0.22)}}
+      @keyframes cw-glow2{0%,100%{box-shadow:0 0 0 0 rgba(255,159,67,0)}50%{box-shadow:0 0 0 4px rgba(255,159,67,0.22)}}
+    `}</style>
+  </div>
+);
+
+// ─── T1 · last beat, DEMONSTRATION of the key movements the student will do
+//     in BlockLab: drag a command under the flag → press Run → Tiny moves. ───
+const CmdDemo = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-5 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">
+      Now <span style={{ color: "#8839ef" }}>you're the programmer</span>, drag a command, then <span style={{ color: "#10b981" }}>Run</span>
+    </div>
+    <div className="flex items-center gap-10">
+      {/* building the program */}
+      <div className="flex flex-col items-center" style={{ gap: 4 }}>
+        <div className="rounded-md px-3 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#f59e0b" }}>🚩 when run</div>
+        <div className="relative">
+          <div className="rounded-lg px-3 py-2 text-white font-extrabold text-[12px]" style={{ background: "#4EA1FF", boxShadow: "0 3px 0 #2f7fd6", animation: "cd-drop 3s ease-in-out infinite" }}>➡️ Move right</div>
+          <span className="absolute text-[20px]" style={{ right: -16, bottom: -12, animation: "cd-drop 3s ease-in-out infinite" }}>👆</span>
+        </div>
+        <div className="mt-2 rounded-full px-3.5 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#10b981", boxShadow: "0 3px 0 #0a8f5f", animation: "cd-run 3s ease-in-out infinite" }}>▶ Run</div>
+      </div>
+      {/* the stage result */}
+      <div className="flex flex-col items-center" style={{ gap: 6 }}>
+        <div className="flex gap-1.5">
+          {[0, 1].map((i) => (
+            <div key={i} className="grid place-items-center rounded-lg" style={{ width: 46, height: 46, background: "#eef2fb", border: "1px solid #e2e8f0" }}>
+              {i === 1 ? <span style={{ fontSize: 22 }}>🍄</span> : null}
+            </div>
+          ))}
+        </div>
+        <span className="text-[26px]" style={{ animation: "cd-hop 3s ease-in-out infinite" }}>🐭</span>
+      </div>
+    </div>
+    <style>{`
+      @keyframes cd-drop{0%,18%{transform:translate(-26px,-16px);opacity:.55}34%,100%{transform:translate(0,0);opacity:1}}
+      @keyframes cd-run{0%,45%{transform:scale(1)}52%{transform:scale(.86)}60%,100%{transform:scale(1)}}
+      @keyframes cd-hop{0%,60%{transform:translate(0,0)}74%{transform:translate(26px,-12px)}88%,100%{transform:translate(26px,0)}}
+    `}</style>
+  </div>
+);
+
+// ─── T2 · "Commands run in order", teaches ORDER MATTERS by contrast: the
+//     same two blocks in a different order send Tiny to a different place. ───
+const OrderCol = ({ blocks, end, ring }: { blocks: string[]; end: string; ring: string }) => (
+  <div className="flex flex-col items-center gap-2">
+    <div className="flex flex-col gap-1">
+      {blocks.map((b, i) => (
+        <span key={i} className="rounded-md px-3 py-1.5 text-white font-extrabold text-[12px]" style={{ background: b === "➡️" ? "#4EA1FF" : "#9b6bff" }}>
+          {i + 1}  {b} {b === "➡️" ? "step" : "jump"}
+        </span>
+      ))}
+    </div>
+    <span style={{ fontSize: 16, color: "#94a3b8" }}>↓</span>
+    <div className="grid place-items-center rounded-lg" style={{ width: 46, height: 46, background: ring, border: "1px solid #e2e8f0" }}>
+      <span style={{ fontSize: 24 }}>🐭</span>
+    </div>
+    <span className="text-[11px] font-bold" style={{ color: "#64748b" }}>{end}</span>
+  </div>
+);
+const CmdOrder = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[20px] font-extrabold leading-snug">
+      The <span style={{ color: "#8839ef" }}>order</span> of commands matters
+    </div>
+    <div className="flex items-center gap-5">
+      <OrderCol blocks={["➡️", "⤴️"]} end="ends here" ring="#dcfce7" />
+      <span className="text-[12px] font-extrabold" style={{ color: "#94a3b8" }}>vs</span>
+      <OrderCol blocks={["⤴️", "➡️"]} end="ends THERE" ring="#fee2e2" />
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>
+      Same blocks, <b style={{ color: "#1e293b" }}>different order</b> → Tiny ends in a different place!
+    </div>
+  </div>
+);
+// T2 · demonstration, stack TWO commands in order, press Run, Tiny follows.
+const CmdOrderDemo = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-5 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">
+      Stack commands <span style={{ color: "#8839ef" }}>in order</span>, then press <span style={{ color: "#10b981" }}>Run</span>
+    </div>
+    <div className="flex items-center gap-10">
+      <div className="flex flex-col items-center" style={{ gap: 4 }}>
+        <div className="rounded-md px-3 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#f59e0b" }}>🚩 when run</div>
+        <div className="rounded-lg px-3.5 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#4EA1FF", boxShadow: "0 3px 0 #2f7fd6" }}>➡️ step</div>
+        <div className="relative">
+          <div className="rounded-lg px-3.5 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#4EA1FF", boxShadow: "0 3px 0 #2f7fd6", animation: "co-drop 3.2s ease-in-out infinite" }}>➡️ step</div>
+          <span className="absolute text-[18px]" style={{ right: -14, bottom: -10, animation: "co-drop 3.2s ease-in-out infinite" }}>👆</span>
+        </div>
+        <div className="mt-1.5 rounded-full px-3.5 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#10b981", boxShadow: "0 3px 0 #0a8f5f", animation: "co-run 3.2s ease-in-out infinite" }}>▶ Run</div>
+      </div>
+      <div className="flex flex-col items-center" style={{ gap: 6 }}>
+        <div className="flex gap-1.5">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="grid place-items-center rounded-lg" style={{ width: 42, height: 42, background: "#eef2fb", border: "1px solid #e2e8f0" }}>
+              {i === 2 ? <span style={{ fontSize: 20 }}>🍄</span> : null}
+            </div>
+          ))}
+        </div>
+        <span className="text-[24px]" style={{ animation: "co-hop 3.2s ease-in-out infinite" }}>🐭</span>
+      </div>
+    </div>
+    <style>{`
+      @keyframes co-drop{0%,22%{transform:translate(-24px,-14px);opacity:.55}38%,100%{transform:translate(0,0);opacity:1}}
+      @keyframes co-run{0%,48%{transform:scale(1)}55%{transform:scale(.86)}63%,100%{transform:scale(1)}}
+      @keyframes co-hop{0%,60%{transform:translateX(0)}72%{transform:translateX(44px)}84%{transform:translateX(44px)}90%,100%{transform:translateX(88px)}}
+    `}</style>
+  </div>
+);
+
+// ─── Step 3 · "Jump over!", a new command. Taught by contrast: Move bonks
+//     into a rock; Jump leaps over it. ───
+const CmdJump = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[20px] font-extrabold leading-snug">
+      The <span style={{ color: "#9b6bff" }}>Jump</span> command leaps over things
+    </div>
+    <div className="flex items-center gap-6">
+      <div className="flex flex-col items-center gap-2">
+        <span className="rounded-lg px-3 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#4EA1FF" }}>➡️ Move right</span>
+        <div className="flex items-center" style={{ fontSize: 24 }}><span>🐭</span><span>🪨</span></div>
+        <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold" style={{ background: "#fee2e2", color: "#b91c1c" }}>❌ bonk!</span>
+      </div>
+      <span className="text-[12px] font-extrabold" style={{ color: "#94a3b8" }}>vs</span>
+      <div className="flex flex-col items-center gap-2">
+        <span className="rounded-lg px-3 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#9b6bff" }}>⤴️ Jump over</span>
+        <div className="flex items-end" style={{ fontSize: 24 }}><span style={{ transform: "translateY(-10px)" }}>🐭</span><span>🪨</span></div>
+        <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold" style={{ background: "#dcfce7", color: "#15803d" }}>✅ over!</span>
+      </div>
+    </div>
+    <div className="text-center text-[14px] font-semibold" style={{ color: "#475569" }}>Use <b>Jump</b> to get over a rock or a twig.</div>
+  </div>
+);
+const CmdJumpDemo = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-5 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">Drag <span style={{ color: "#9b6bff" }}>Jump over</span>, then press <span style={{ color: "#10b981" }}>Run</span></div>
+    <div className="flex items-center gap-10">
+      <div className="flex flex-col items-center" style={{ gap: 4 }}>
+        <div className="rounded-md px-3 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#f59e0b" }}>🚩 when run</div>
+        <div className="rounded-lg px-3 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#4EA1FF" }}>➡️ Move right</div>
+        <div className="relative">
+          <div className="rounded-lg px-3 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#9b6bff", animation: "cj-drop 3s ease-in-out infinite" }}>⤴️ Jump over</div>
+          <span className="absolute text-[18px]" style={{ right: -14, bottom: -10, animation: "cj-drop 3s ease-in-out infinite" }}>👆</span>
+        </div>
+        <div className="mt-1.5 rounded-full px-3.5 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#10b981", animation: "cj-run 3s ease-in-out infinite" }}>▶ Run</div>
+      </div>
+      <div className="flex items-end gap-1" style={{ fontSize: 26 }}>
+        <span style={{ animation: "cj-hop 3s ease-in-out infinite" }}>🐭</span>
+        <span>🪨</span>
+        <span style={{ fontSize: 22 }}>🍄</span>
+      </div>
+    </div>
+    <style>{`
+      @keyframes cj-drop{0%,22%{transform:translate(-22px,-12px);opacity:.55}38%,100%{transform:translate(0,0);opacity:1}}
+      @keyframes cj-run{0%,48%{transform:scale(1)}55%{transform:scale(.86)}63%,100%{transform:scale(1)}}
+      @keyframes cj-hop{0%,58%{transform:translate(0,0)}74%{transform:translate(34px,-22px)}88%,100%{transform:translate(60px,0)}}
+    `}</style>
+  </div>
+);
+
+// ─── Step 4 · "Call for Pib", the heart command: shout, and Pib calls back. ───
+const CmdCall = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[20px] font-extrabold leading-snug">
+      The <span style={{ color: "#ff9f43" }}>Call</span> command shouts for Pib
+    </div>
+    <div className="flex items-center gap-4">
+      <span className="rounded-lg px-3 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#ff9f43" }}>📣 Call for Pib</span>
+      <span className="text-[18px]" style={{ color: "#94a3b8" }}>→</span>
+      <div className="flex items-center gap-2">
+        <span style={{ fontSize: 26 }}>🐭</span>
+        <span className="rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ background: "#fff7ed", color: "#b4631e" }}>“Pib!”</span>
+        <span className="text-[12px]" style={{ color: "#cbd5e1" }}>· · ·</span>
+        <span className="rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ background: "#eef2fb", color: "#475569" }}>“…Tiny?”</span>
+        <span style={{ fontSize: 22, animation: "cc-bob 1.6s ease-in-out infinite" }}>🐦</span>
+      </div>
+    </div>
+    <div className="text-center text-[14px] font-semibold" style={{ color: "#475569" }}>Get close, then <b>Call</b>, and Pib calls back!</div>
+    <style>{`@keyframes cc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}`}</style>
+  </div>
+);
+const CmdCallDemo = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-5 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">Drag <span style={{ color: "#ff9f43" }}>Call for Pib</span>, then press <span style={{ color: "#10b981" }}>Run</span></div>
+    <div className="flex items-center gap-10">
+      <div className="flex flex-col items-center" style={{ gap: 4 }}>
+        <div className="rounded-md px-3 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#f59e0b" }}>🚩 when run</div>
+        <div className="rounded-lg px-3 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#4EA1FF" }}>➡️ Move right</div>
+        <div className="relative">
+          <div className="rounded-lg px-3 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#ff9f43", animation: "cl-drop 3s ease-in-out infinite" }}>📣 Call for Pib</div>
+          <span className="absolute text-[18px]" style={{ right: -14, bottom: -10, animation: "cl-drop 3s ease-in-out infinite" }}>👆</span>
+        </div>
+        <div className="mt-1.5 rounded-full px-3.5 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#10b981", animation: "cl-run 3s ease-in-out infinite" }}>▶ Run</div>
+      </div>
+      <div className="flex items-center gap-2" style={{ fontSize: 24 }}>
+        <span>🐭</span>
+        <span className="rounded-full px-2 py-0.5 text-[12px] font-bold" style={{ background: "#eef2fb", color: "#475569", animation: "cl-pib 3s ease-in-out infinite" }}>…Tiny?</span>
+      </div>
+    </div>
+    <style>{`
+      @keyframes cl-drop{0%,22%{transform:translate(-22px,-12px);opacity:.55}38%,100%{transform:translate(0,0);opacity:1}}
+      @keyframes cl-run{0%,48%{transform:scale(1)}55%{transform:scale(.86)}63%,100%{transform:scale(1)}}
+      @keyframes cl-pib{0%,60%{opacity:0;transform:translateX(-6px)}72%,100%{opacity:1;transform:translateX(0)}}
+    `}</style>
+  </div>
+);
+
+// ─── DRAW · Tiny's tail glows, the same Move commands now draw a line. ───
+const GLOW = "rgba(136,57,239,0.45)";
+const CmdDraw = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6 py-4" style={{ color: "#1e293b" }}>
+    <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-bold" style={{ background: "#eef2fb", color: "#475569" }}>
+      🌑 Pib heard you, but it's too dark to <b style={{ color: "#1e293b" }}>see</b> you!
+    </span>
+    <div className="text-center text-[20px] font-extrabold leading-snug">
+      Draw a glowing <span style={{ color: "#8839ef" }}>signal</span>!
+    </div>
+    <div className="flex items-center gap-3">
+      <span className="rounded-lg px-3 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#4EA1FF" }}>➡️ Move right</span>
+      <span className="text-[17px]" style={{ color: "#94a3b8" }}>→</span>
+      <div className="flex">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="rounded-md" style={{ width: 30, height: 30, background: GLOW, margin: 1 }} />
+        ))}
+        <div className="rounded-md grid place-items-center" style={{ width: 30, height: 30, background: GLOW, margin: 1, fontSize: 20 }}>🐭</div>
+      </div>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[450px]" style={{ color: "#475569" }}>
+      Tiny's tail glows, every <b>Move</b> draws <b>light</b>. Make a signal so Pib can find you!
+    </div>
+  </div>
+);
+const CmdDrawDemo = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-5 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">Stack <span style={{ color: "#8839ef" }}>Move</span> blocks to draw, then press <span style={{ color: "#10b981" }}>Run</span></div>
+    <div className="flex items-center gap-10">
+      <div className="flex flex-col items-center" style={{ gap: 4 }}>
+        <div className="rounded-md px-3 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#f59e0b" }}>🚩 when run</div>
+        <div className="rounded-lg px-3 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#4EA1FF" }}>➡️ Move right</div>
+        <div className="rounded-lg px-3 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#4EA1FF" }}>➡️ Move right</div>
+        <div className="mt-1.5 rounded-full px-3.5 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#10b981", animation: "cdr-run 3s ease-in-out infinite" }}>▶ Run</div>
+      </div>
+      <div className="flex">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="rounded-md" style={{ width: 34, height: 34, margin: 1, background: GLOW, animation: `cdr-fill 3s ease-in-out ${i * 0.4}s infinite` }} />
+        ))}
+        <div className="rounded-md grid place-items-center" style={{ width: 34, height: 34, margin: 1, fontSize: 22, animation: "cdr-pen 3s ease-in-out infinite" }}>🐭</div>
+      </div>
+    </div>
+    <style>{`
+      @keyframes cdr-run{0%,40%{transform:scale(1)}48%{transform:scale(.86)}56%,100%{transform:scale(1)}}
+      @keyframes cdr-fill{0%,50%{opacity:.12}65%,100%{opacity:1}}
+      @keyframes cdr-pen{0%,50%{transform:translateX(-104px)}70%,100%{transform:translateX(0)}}
+    `}</style>
+  </div>
+);
+
+// ─── Step 7 · celebrate ───
+const TinyReunite = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div style={{ position: "relative" }}>
+      <div className="flex items-center gap-2" style={{ fontSize: 52 }}>
+        <span style={{ animation: "tr-hop 1.2s ease-in-out infinite" }}>🐭</span>
+        <span style={{ fontSize: 30 }}>🤝</span>
+        <span style={{ animation: "tr-hop 1.2s ease-in-out infinite .3s" }}>🐦</span>
+      </div>
+      <span style={{ position: "absolute", top: -14, left: "50%", transform: "translateX(-50%)", fontSize: 26 }}>🎉</span>
+    </div>
+    <div className="text-center text-[19px] font-extrabold">Pib saw your signal and found you!</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>
+      You guided Tiny with <b>commands</b>, move, jump, call, then <b>drew a glowing signal</b> to light the way home. That's coding!
+    </div>
+    <style>{`@keyframes tr-hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-8px)}}`}</style>
+  </div>
+);
+
+// ─── T1 · Block programming, the toolbox blocks ARE commands; you drag them
+//     and snap them together into a program. Names "block programming". ───
+const CmdBlocks = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[20px] font-extrabold leading-snug">
+      Snap <span style={{ color: "#8839ef" }}>blocks</span> to make a program
+    </div>
+    <div className="flex items-center gap-4">
+      {/* toolbox */}
+      <div className="rounded-xl px-2.5 py-2 flex flex-col gap-1.5" style={{ background: "#f1f5f9", border: "1px solid #e2e8f0" }}>
+        <span className="text-[9px] font-extrabold text-center" style={{ color: "#94a3b8" }}>🧰 TOOLBOX</span>
+        <span className="rounded-md px-2.5 py-1 text-white font-extrabold text-[11px]" style={{ background: "#4EA1FF" }}>➡️ Move right</span>
+        <span className="rounded-md px-2.5 py-1 text-white font-extrabold text-[11px]" style={{ background: "#4EA1FF" }}>⬆️ Move up</span>
+      </div>
+      <span className="text-[18px]" style={{ color: "#94a3b8", animation: "cb-pt 1.2s ease-in-out infinite" }}>👉</span>
+      {/* workspace, snapped program */}
+      <div className="flex flex-col items-center" style={{ gap: 2 }}>
+        <div className="rounded-md px-2.5 py-1 text-white font-extrabold text-[10px]" style={{ background: "#f59e0b" }}>🚩 when run</div>
+        <div className="rounded-md px-2.5 py-1 text-white font-extrabold text-[11px]" style={{ background: "#4EA1FF" }}>➡️ Move right</div>
+        <div className="relative rounded-md px-2.5 py-1 text-white font-extrabold text-[11px]" style={{ background: "#4EA1FF", animation: "cb-snap 2.4s ease-in-out infinite" }}>
+          ➡️ Move right
+          <span className="absolute -right-9 -top-2 text-[10px] font-black px-1.5 py-0.5 rounded-full" style={{ background: "#fde68a", color: "#92400e" }}>click!</span>
+        </div>
+      </div>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>
+      Blocks are <b style={{ color: "#1e293b" }}>commands</b>. Snap them into a <b style={{ color: "#1e293b" }}>program</b>, that's <b style={{ color: "#8839ef" }}>block programming</b>!
+    </div>
+    <style>{`
+      @keyframes cb-pt{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+      @keyframes cb-snap{0%,55%{transform:translateY(-7px);opacity:.5}70%,100%{transform:translateY(0);opacity:1}}
+    `}</style>
+  </div>
+);
+
+// ─── Lesson 2 · "The Cluttered Kitchen" (Sequence / Algorithm) ───
+// L2-T1 · a PLAN is a list of ordered steps, like a recipe
+const PlanWhat = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[20px] font-extrabold leading-snug">
+      Your steps run <span style={{ color: "#8839ef" }}>in order</span>
+    </div>
+    <div className="flex flex-col gap-1.5">
+      {["1   ➡️ Move right", "2   ➡️ Move right", "3   ⬆️ Move up"].map((s, i) => (
+        <span key={i} className="rounded-md px-3.5 py-1.5 text-white font-extrabold text-[13px]" style={{ background: "#4EA1FF" }}>{s}</span>
+      ))}
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>
+      A <b style={{ color: "#1e293b" }}>list of steps, in the right order</b>, like a recipe.
+    </div>
+  </div>
+);
+// L2-T1b · read the plan, run it, the plan walks Tiny to the door
+const PlanDemo = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">Read your steps, then press <span style={{ color: "#10b981" }}>Run</span></div>
+    <div className="flex items-center gap-8">
+      <div className="flex flex-col gap-1">
+        {["➡️", "➡️", "⬇️", "⬇️"].map((b, i) => (
+          <span key={i} className="rounded-md px-3 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#4EA1FF" }}>{i + 1}  {b}</span>
+        ))}
+      </div>
+      <div className="flex flex-col gap-1">
+        {[0, 1, 2].map((r) => (
+          <div key={r} className="flex gap-1">
+            {[0, 1, 2].map((c) => {
+              const onPath = r === 0 || c === 2;
+              const isMouse = r === 0 && c === 0, isDoor = r === 2 && c === 2;
+              return (
+                <div key={c} className="grid place-items-center rounded-md" style={{ width: 34, height: 34, background: onPath ? "#fef9c3" : "#eef2fb", border: "1px solid #e2e8f0" }}>
+                  {isMouse ? <span style={{ fontSize: 18 }}>🐭</span> : isDoor ? <span style={{ fontSize: 18 }}>🚪</span> : null}
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </div>
+    <div className="text-center text-[13px] font-semibold" style={{ color: "#475569" }}>Your steps walk Tiny to the door 🚪</div>
+  </div>
+);
+// L2-T7 · debugging, a bug is one wrong step (Tiny bonks)
+const FindBug = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[19px] font-extrabold">A <span style={{ color: "#ef4444" }}>bug</span> is one wrong step</div>
+    <div className="flex items-center gap-6">
+      <div className="flex flex-col gap-1">
+        <span className="rounded-md px-3 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#4EA1FF" }}>1  ➡️ right</span>
+        <span className="rounded-md px-3 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#4EA1FF" }}>2  ⬇️ down</span>
+        <span className="rounded-md px-3 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#ef4444" }}>3  ➡️ right  ❌</span>
+      </div>
+      <div style={{ fontSize: 36 }}>🐭💥</div>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>
+      The <b style={{ color: "#ef4444" }}>last step</b> sends Tiny the wrong way, find it and fix it!
+    </div>
+  </div>
+);
+// L2-T7b · fix the wrong step → it works (that's debugging)
+const FindBugDemo = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">Fix the wrong step → <span style={{ color: "#10b981" }}>Run</span></div>
+    <div className="flex items-center gap-6">
+      <div className="flex flex-col gap-1">
+        <span className="rounded-md px-3 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#4EA1FF" }}>1  ➡️ right</span>
+        <span className="rounded-md px-3 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#4EA1FF" }}>2  ⬇️ down</span>
+        <span className="rounded-md px-3 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#10b981" }}>3  ⬇️ down  ✅</span>
+      </div>
+      <div style={{ fontSize: 36, animation: "l2-bob 1.6s ease-in-out infinite" }}>🐭</div>
+    </div>
+    <div className="text-center text-[13px] font-semibold" style={{ color: "#475569" }}>Now the steps work, that's <b style={{ color: "#1e293b" }}>debugging</b>!</div>
+    <style>{`@keyframes l2-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}`}</style>
+  </div>
+);
+// L2 · celebrate, Tiny & Pib reach the doorway
+const KitchenCross = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="flex items-center gap-3" style={{ fontSize: 44 }}>
+      <span>🐭</span><span>🐦</span><span style={{ fontSize: 26, color: "#8839ef", fontWeight: 800 }}>→</span><span>🚪</span>
+    </div>
+    <div className="text-[20px] font-extrabold">You crossed the giant kitchen!</div>
+    <div className="text-center text-[14px] font-semibold max-w-[420px]" style={{ color: "#475569" }}>
+      Tiny and Pib reach the doorway, one step closer to home.
+    </div>
+  </div>
+);
+// L2 · hook to Lesson 3, the Counter Cliffs
+const NextCounter = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="flex items-center gap-4" style={{ fontSize: 44 }}>
+      <span>🚪</span><span style={{ fontSize: 26, color: "#8839ef", fontWeight: 800 }}>→</span><span>🧗</span>
+    </div>
+    <div className="text-[19px] font-extrabold">Next time: the <span style={{ color: "#8839ef" }}>Counter Cliffs</span>!</div>
+    <div className="text-center text-[14px] font-semibold max-w-[420px]" style={{ color: "#475569" }}>
+      A giant counter to climb, all the way up!
+    </div>
+  </div>
+);
+
+// L2-T1a · concrete-first, you already make plans every day (socks before shoes)
+const PlanReallife = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[19px] font-extrabold">You already do things <span style={{ color: "#8839ef" }}>in order</span> every day</div>
+    <div className="flex items-center gap-6">
+      <div className="flex flex-col gap-1.5">
+        <span className="rounded-md px-3.5 py-1.5 text-white font-extrabold text-[13px]" style={{ background: "#4EA1FF" }}>1   🧦 socks</span>
+        <span className="rounded-md px-3.5 py-1.5 text-white font-extrabold text-[13px]" style={{ background: "#4EA1FF" }}>2   👟 shoes</span>
+      </div>
+      <div className="flex flex-col items-center gap-1">
+        <span style={{ fontSize: 12, color: "#ef4444", fontWeight: 800 }}>shoes first?</span>
+        <span style={{ fontSize: 28 }}>👟🧦</span>
+        <span style={{ fontSize: 18 }}>❌</span>
+      </div>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>
+      Steps go in an <b style={{ color: "#1e293b" }}>order</b>, socks BEFORE shoes!
+    </div>
+  </div>
+);
+// L2-T4 · plan-first habit, read the whole maze, plan the route, THEN run
+const PlanFirst = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[19px] font-extrabold">Work out the <span style={{ color: "#8839ef" }}>order</span> first</div>
+    <div className="flex items-center gap-6">
+      <div className="flex flex-col gap-1">
+        {[0, 1, 2, 3].map((r) => (
+          <div key={r} style={{ display: "flex", gap: 4 }}>
+            {[0, 1, 2, 3].map((c) => {
+              const isWall = c === 1 && r <= 2;
+              const onPath = !isWall && (c === 0 || r === 3);
+              const isMouse = r === 0 && c === 0, isDoor = r === 3 && c === 3;
+              return (
+                <div key={c} className="grid place-items-center rounded-md" style={{ width: 28, height: 28, background: isWall ? "#e2e8f0" : onPath ? "#fef9c3" : "#eef2fb", border: onPath ? "2px dashed #f59e0b" : "1px solid #e2e8f0" }}>
+                  {isMouse ? <span style={{ fontSize: 15 }}>🐭</span> : isDoor ? <span style={{ fontSize: 15 }}>🚪</span> : isWall ? <span style={{ fontSize: 13 }}>🥫</span> : null}
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+      <div className="text-[30px]">👀</div>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>
+      Look first, trace the path in your head, <b style={{ color: "#1e293b" }}>then press Run</b>.
+    </div>
+  </div>
+);
+// L2-T4b · why order matters, same steps, wrong order, you bonk (mirrors the maze)
+const OrderMatters = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">Get the <span style={{ color: "#8839ef" }}>order</span> wrong, and you bonk!</div>
+    <div className="flex items-center gap-5">
+      <div className="flex flex-col items-center gap-1.5 rounded-xl px-3 py-2.5" style={{ background: "#dcfce7" }}>
+        <div className="flex gap-1.5">
+          <span className="rounded px-2 py-1 text-white font-extrabold text-[12px]" style={{ background: "#10b981" }}>1 ⬇️ down</span>
+          <span className="rounded px-2 py-1 text-white font-extrabold text-[12px]" style={{ background: "#10b981" }}>2 ➡️ across</span>
+        </div>
+        <span style={{ fontSize: 24 }}>😊 🚪</span>
+      </div>
+      <span className="text-[12px] font-extrabold" style={{ color: "#94a3b8" }}>vs</span>
+      <div className="flex flex-col items-center gap-1.5 rounded-xl px-3 py-2.5" style={{ background: "#fee2e2" }}>
+        <div className="flex gap-1.5">
+          <span className="rounded px-2 py-1 text-white font-extrabold text-[12px]" style={{ background: "#ef4444" }}>1 ➡️ across</span>
+          <span className="rounded px-2 py-1 text-white font-extrabold text-[12px]" style={{ background: "#ef4444" }}>2 ⬇️ down</span>
+        </div>
+        <span style={{ fontSize: 24 }}>💥 🥫</span>
+      </div>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[450px]" style={{ color: "#475569" }}>
+      Same steps, <b style={{ color: "#ef4444" }}>wrong order</b>, wrong result, just like Tiny bonking the cans!
+    </div>
+  </div>
+);
+
+// L2 · EFFICIENCY, two plans reach the same door; the shorter one is better
+const TwoRoutes = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[19px] font-extrabold">Two paths, <span style={{ color: "#8839ef" }}>one door</span></div>
+    <div className="flex items-center gap-7">
+      <div className="flex flex-col items-center gap-1.5">
+        <div className="flex flex-col gap-0.5">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <span key={i} className="rounded px-2.5 py-0.5 text-white font-bold text-[10px]" style={{ background: "#f59e0b" }}>➡️</span>
+          ))}
+        </div>
+        <span className="text-[11px] font-extrabold" style={{ color: "#b45309" }}>the long way</span>
+      </div>
+      <div className="flex flex-col items-center gap-1.5">
+        <div className="flex flex-col gap-0.5">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <span key={i} className="rounded px-2.5 py-0.5 text-white font-bold text-[10px]" style={{ background: "#10b981" }}>➡️</span>
+          ))}
+        </div>
+        <span className="text-[11px] font-extrabold" style={{ color: "#15803d" }}>the short way ✓</span>
+      </div>
+      <span style={{ fontSize: 30 }}>🚪</span>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[450px]" style={{ color: "#475569" }}>
+      Both reach the door, but the <b style={{ color: "#10b981" }}>short way</b> uses fewer steps.
+    </div>
+  </div>
+);
+
+// ─────────────────────────────────────────────────────────────────────────
+// Lesson 3 · "The Counter Cliffs", Loops
+// ─────────────────────────────────────────────────────────────────────────
+
+// L3 · story intro, Tiny + Pib at the foot of the giant cliffs, looking up
+const ClimbIntro = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">The giant <span style={{ color: "#8839ef" }}>Counter Cliffs</span></div>
+    <div className="flex items-end gap-4">
+      <div className="flex flex-col items-center gap-1">
+        <span className="text-[26px]">🧀</span>
+        <div className="rounded-lg" style={{ width: 46, height: 120, background: "linear-gradient(180deg,#3a3260,#211c3a)", border: "2px solid #4a4170" }} />
+        <span className="text-[24px]">🐭</span>
+      </div>
+      <div className="flex flex-col items-center gap-0.5">
+        <span style={{ fontSize: 22, color: "#8839ef" }}>⬆️</span>
+        <span className="text-[12px] font-extrabold" style={{ color: "#64748b" }}>climb up</span>
+        <span className="text-[20px]">🐦</span>
+      </div>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>
+      Pib can't fly up yet. <b style={{ color: "#1e293b" }}>Tiny climbs for both of them!</b>
+    </div>
+  </div>
+);
+
+// L3 · loops reveal, part 1 (Concrete), a tall stack of the same block
+const LoopsStack = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">So many of the <span style={{ color: "#ef4444" }}>same block</span>!</div>
+    <div className="flex flex-col gap-0.5">
+      {Array.from({ length: 6 }).map((_, i) => (
+        <span key={i} className="rounded px-3 py-1 text-white font-extrabold text-[11px]" style={{ background: "#4EA1FF" }}>Move</span>
+      ))}
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>
+      Six Move blocks, stacked one by one. <b style={{ color: "#ef4444" }}>So much work!</b>
+    </div>
+  </div>
+);
+
+// L3 · loops reveal, part 2 (Representational + Anchor), the stack squashes to one
+const LoopsSquash = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">One <span style={{ color: "#10b981" }}>loop</span> does it all!</div>
+    <div className="flex items-center gap-4">
+      <div className="flex flex-col gap-0.5" style={{ opacity: 0.4 }}>
+        {Array.from({ length: 6 }).map((_, i) => (
+          <span key={i} className="rounded px-2 py-0.5 text-white font-bold text-[9px]" style={{ background: "#4EA1FF" }}>⬆️</span>
+        ))}
+      </div>
+      <span style={{ fontSize: 22, color: "#10b981" }}>→</span>
+      <div className="flex flex-col items-center gap-0.5 rounded-xl px-3 py-2" style={{ background: "#dcfce7", border: "2px solid #10b981" }}>
+        <span className="rounded px-3 py-1 text-white font-extrabold text-[12px]" style={{ background: "#0FBD8C" }}>🔁 Repeat 6</span>
+        <span className="rounded px-3 py-1 text-white font-extrabold text-[11px]" style={{ background: "#4EA1FF" }}>Move</span>
+      </div>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[450px]" style={{ color: "#475569" }}>
+      One <b style={{ color: "#10b981" }}>Repeat</b> block does the work of <b>six</b>.
+    </div>
+  </div>
+);
+
+// L3 · real-life anchor, you loop every day
+const LoopsClap = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">You <span style={{ color: "#8839ef" }}>loop</span> every day!</div>
+    <div className="flex items-center gap-3">
+      <span className="text-[34px]">👏</span>
+      <span className="text-[34px]">👏</span>
+      <span className="text-[34px]">👏</span>
+    </div>
+    <div className="rounded-lg px-4 py-1.5 text-white font-extrabold text-[13px]" style={{ background: "#0FBD8C" }}>🔁 Repeat 3, 👏 clap</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>
+      Clap, clap, clap is just <b style={{ color: "#10b981" }}>repeat clap three times</b>.
+    </div>
+  </div>
+);
+
+// L3 · the loop number sets how far you climb, Repeat 3 vs Repeat 5
+const LoopsCount = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">The <span style={{ color: "#8839ef" }}>number</span> sets the climb</div>
+    <div className="flex items-end gap-8">
+      <div className="flex flex-col items-center gap-1.5">
+        <div className="flex flex-col gap-0.5">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <span key={i} className="rounded px-2.5 text-white font-bold text-[10px]" style={{ background: "#4EA1FF" }}>⬆️</span>
+          ))}
+        </div>
+        <span className="rounded px-2 py-0.5 text-white font-extrabold text-[10px]" style={{ background: "#0FBD8C" }}>🔁 Repeat 3</span>
+        <span className="text-[11px] font-extrabold" style={{ color: "#64748b" }}>climbs 3</span>
+      </div>
+      <div className="flex flex-col items-center gap-1.5">
+        <div className="flex flex-col gap-0.5">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <span key={i} className="rounded px-2.5 text-white font-bold text-[10px]" style={{ background: "#4EA1FF" }}>⬆️</span>
+          ))}
+        </div>
+        <span className="rounded px-2 py-0.5 text-white font-extrabold text-[10px]" style={{ background: "#0FBD8C" }}>🔁 Repeat 5</span>
+        <span className="text-[11px] font-extrabold" style={{ color: "#64748b" }}>climbs 5</span>
+      </div>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[450px]" style={{ color: "#475569" }}>
+      Count the steps to the ledge, then put that <b style={{ color: "#8839ef" }}>number</b> in the loop.
+    </div>
+  </div>
+);
+
+// L3 · efficiency for loops, 12 stacked vs one loop
+const TwoLoops = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">Two ways up, <span style={{ color: "#8839ef" }}>one cliff</span></div>
+    <div className="flex items-end gap-7">
+      <span className="text-[26px]">🧀</span>
+      <div className="flex flex-col items-center gap-1.5">
+        <div className="flex flex-col gap-0.5">
+          {Array.from({ length: 12 }).map((_, i) => (
+            <span key={i} className="rounded px-2 text-white font-bold text-[8px]" style={{ background: "#f59e0b" }}>⬆️</span>
+          ))}
+        </div>
+        <span className="text-[11px] font-extrabold" style={{ color: "#b45309" }}>the long way</span>
+      </div>
+      <div className="flex flex-col items-center gap-1.5">
+        <div className="flex flex-col items-center gap-0.5 rounded-lg px-2 py-1.5" style={{ background: "#dcfce7", border: "2px solid #10b981" }}>
+          <span className="rounded px-2 py-0.5 text-white font-extrabold text-[10px]" style={{ background: "#0FBD8C" }}>🔁 Repeat 12</span>
+          <span className="rounded px-2 py-0.5 text-white font-bold text-[10px]" style={{ background: "#4EA1FF" }}>⬆️</span>
+        </div>
+        <span className="text-[11px] font-extrabold" style={{ color: "#15803d" }}>the short way ✓</span>
+      </div>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[450px]" style={{ color: "#475569" }}>
+      Both reach the top, but the <b style={{ color: "#10b981" }}>loop</b> uses far fewer blocks.
+    </div>
+  </div>
+);
+
+// L3 · pattern reveal, part 1: a loop can repeat a PATTERN (any direction)
+const LoopAnyDirection = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">A loop isn't always <span style={{ color: "#ef4444" }}>straight</span>!</div>
+    <div className="flex items-center gap-6">
+      <div className="flex flex-col items-center gap-1.5">
+        <div className="rounded-lg px-3 py-1 text-white font-extrabold text-[11px]" style={{ background: "#0FBD8C" }}>🔁 Repeat 4</div>
+        <div className="rounded px-3 py-1 text-white font-bold text-[13px]" style={{ background: "#4EA1FF" }}>➡️</div>
+        <span className="text-[11px] font-extrabold" style={{ color: "#94a3b8" }}>straight</span>
+      </div>
+      <span style={{ fontSize: 18, color: "#8839ef" }}>vs</span>
+      <div className="flex flex-col items-center gap-1.5">
+        <div className="rounded-lg px-3 py-1 text-white font-extrabold text-[11px]" style={{ background: "#0FBD8C" }}>🔁 Repeat 4</div>
+        <div className="rounded px-2.5 py-1 text-white font-bold text-[13px] flex gap-1.5" style={{ background: "#4EA1FF" }}><span>➡️</span><span>⬆️</span></div>
+        <span className="text-[11px] font-extrabold" style={{ color: "#10b981" }}>a pattern!</span>
+      </div>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[450px]" style={{ color: "#475569" }}>
+      A loop can repeat a whole <b style={{ color: "#10b981" }}>pattern</b>, not just one block.
+    </div>
+  </div>
+);
+
+// L3 · pattern reveal, part 2: arrow demo of right-up, right-up
+const PatternArrows = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">Right, up… <span style={{ color: "#8839ef" }}>again and again</span></div>
+    <div className="flex items-center gap-2 text-[22px]">
+      {["➡️", "⬆️", "➡️", "⬆️", "➡️", "⬆️"].map((a, i) => (
+        <span key={i} style={{ opacity: 0.55 + (i % 2) * 0.0 }}>{a}</span>
+      ))}
+    </div>
+    <div className="flex flex-col items-center gap-0.5 rounded-xl px-3 py-2" style={{ background: "#dcfce7", border: "2px solid #10b981" }}>
+      <span className="rounded px-3 py-1 text-white font-extrabold text-[12px]" style={{ background: "#0FBD8C" }}>🔁 Repeat 5</span>
+      <span className="rounded px-3 py-0.5 text-white font-bold text-[11px]" style={{ background: "#4EA1FF" }}>➡️ Move right</span>
+      <span className="rounded px-3 py-0.5 text-white font-bold text-[11px]" style={{ background: "#4EA1FF" }}>⬆️ Move up</span>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[450px]" style={{ color: "#475569" }}>
+      Put <b>both</b> arrows inside one <b style={{ color: "#10b981" }}>Repeat</b> — the pattern runs again and again.
+    </div>
+  </div>
+);
+
+// L3 · combine: loop UP to a break, JUMP it, loop UP more (plan in parts)
+const LoopAndJump = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">Mix <span style={{ color: "#10b981" }}>loops</span> and <span style={{ color: "#9b6bff" }}>jumps</span>!</div>
+    <div className="flex items-end gap-2">
+      <div className="flex flex-col items-center gap-1 rounded-lg px-2 py-1.5" style={{ background: "#dcfce7", border: "2px solid #10b981" }}>
+        <span className="rounded px-2 py-0.5 text-white font-extrabold text-[10px]" style={{ background: "#0FBD8C" }}>🔁 Repeat</span>
+        <span className="rounded px-2 py-0.5 text-white font-bold text-[10px]" style={{ background: "#4EA1FF" }}>⬆️</span>
+        <span className="text-[9px] font-extrabold" style={{ color: "#15803d" }}>up to the break</span>
+      </div>
+      <span style={{ fontSize: 16 }}>→</span>
+      <div className="flex flex-col items-center gap-1 rounded-lg px-2 py-1.5" style={{ background: "#ede9fe", border: "2px solid #9b6bff" }}>
+        <span className="rounded px-2 py-0.5 text-white font-extrabold text-[10px]" style={{ background: "#9b6bff" }}>⤴️ Jump</span>
+        <span className="text-[13px]">💥</span>
+        <span className="text-[9px] font-extrabold" style={{ color: "#7c3aed" }}>over it</span>
+      </div>
+      <span style={{ fontSize: 16 }}>→</span>
+      <div className="flex flex-col items-center gap-1 rounded-lg px-2 py-1.5" style={{ background: "#dcfce7", border: "2px solid #10b981" }}>
+        <span className="rounded px-2 py-0.5 text-white font-extrabold text-[10px]" style={{ background: "#0FBD8C" }}>🔁 Repeat</span>
+        <span className="rounded px-2 py-0.5 text-white font-bold text-[10px]" style={{ background: "#4EA1FF" }}>⬆️</span>
+        <span className="text-[9px] font-extrabold" style={{ color: "#15803d" }}>climb more</span>
+      </div>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[460px]" style={{ color: "#475569" }}>
+      Break the climb into <b>parts</b>: loop to the break, <b style={{ color: "#9b6bff" }}>jump</b> it, then loop again.
+    </div>
+  </div>
+);
+
+// L3 · "a loop INSIDE a loop" — the inner loop climbs one step, the outer
+// loop does every step. Deliberately NOT called "nested loops".
+const LoopInsideLoop = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">Put a loop <span style={{ color: "#8839ef" }}>inside</span> a loop!</div>
+    <div className="rounded-xl p-2 flex flex-col gap-1" style={{ background: "#dcfce7", border: "2px solid #10b981" }}>
+      <span className="rounded px-3 py-1 text-white font-extrabold text-[12px] self-start" style={{ background: "#0FBD8C" }}>🔁 Repeat 3</span>
+      <div className="ml-4 rounded-lg p-1.5 flex flex-col gap-1" style={{ background: "#bbf7d0", border: "2px dashed #0d9488" }}>
+        <span className="rounded px-3 py-0.5 text-white font-extrabold text-[11px] self-start" style={{ background: "#14b8a6" }}>🔁 Repeat 2</span>
+        <span className="ml-3 rounded px-3 py-0.5 text-white font-bold text-[11px] self-start" style={{ background: "#4EA1FF" }}>⬆️ Move up</span>
+      </div>
+      <span className="ml-4 rounded px-3 py-0.5 text-white font-bold text-[11px] self-start" style={{ background: "#4EA1FF" }}>➡️ Move right</span>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[460px]" style={{ color: "#475569" }}>
+      The <b style={{ color: "#14b8a6" }}>inside</b> loop climbs one step. The <b style={{ color: "#0FBD8C" }}>outside</b> loop does every step!
+    </div>
+  </div>
+);
+
+// L3 · celebrate, at the summit
+const ClimbTop = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-[40px]">🧀</div>
+    <div className="flex items-center gap-1 text-[34px]">🐭🐦</div>
+    <div className="text-center text-[18px] font-extrabold">Top of the <span style={{ color: "#8839ef" }}>cliffs</span>!</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>
+      Loops carried Tiny and Pib <b style={{ color: "#10b981" }}>all the way up</b>.
+    </div>
+  </div>
+);
+
+// L3 · tease next lesson, the Dripping Sink
+const NextSink = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6" style={{ color: "#1e293b" }}>
+    <div className="flex items-center gap-2 text-[34px]">💧🚰💧</div>
+    <div className="text-center text-[18px] font-extrabold">Next: the <span style={{ color: "#3b82f6" }}>Dripping Sink</span></div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>
+      What's that <b style={{ color: "#3b82f6" }}>dripping</b> sound? Dodge the drips next time!
+    </div>
+  </div>
+);
+
+export const TINY_SCENES: Record<string, React.ComponentType> = {
+  // T1 · What is a command?
+  "cmd-what": CmdWhat,
+  "cmd-blocks": CmdBlocks,
+  "cmd-demo": CmdDemo,
+  // T2 · Commands run in order
+  "cmd-order": CmdOrder,
+  "cmd-order-demo": CmdOrderDemo,
+  // DRAW · commands that draw a glowing line
+  "cmd-draw": CmdDraw,
+  "cmd-draw-demo": CmdDrawDemo,
+  // T3 · Jump · T4 · Call · T7 · celebrate
+  "cmd-jump": CmdJump,
+  "cmd-jump-demo": CmdJumpDemo,
+  "cmd-call": CmdCall,
+  "cmd-call-demo": CmdCallDemo,
+  "tiny-reunite": TinyReunite,
+  // Lesson 1 · "Tiny's Signal"
+  "night-garden": NightGarden,
+  "tiny-frozen": TinyFrozen,
+  "clap-analogy": ClapAnalogy,
+  "command-define": CommandDefine,
+  "mission": Mission,
+  "tiny-says": TinySays,
+  "one-at-a-time": OneAtATime,
+  "be-exact": BeExact,
+  "tiny-empty-nest": EmptyNest,
+  "tiny-resolve": Resolve,
+  "tiny-meadow": Meadow,
+  "tiny-cmd-one": CmdOne,
+  "tiny-verbs": Verbs,
+  "tiny-your-turn": YourTurn,
+  "tiny-at-door": AtDoor,
+  "tiny-next-kitchen": NextKitchen,
+  // Lesson 2 · "The Cluttered Kitchen"
+  "plan-reallife": PlanReallife,
+  "plan-what": PlanWhat,
+  "plan-demo": PlanDemo,
+  "plan-first": PlanFirst,
+  "order-matters": OrderMatters,
+  "two-routes": TwoRoutes,
+  "find-bug": FindBug,
+  "find-bug-demo": FindBugDemo,
+  "kitchen-cross": KitchenCross,
+  "next-counter": NextCounter,
+  // Lesson 3 · "The Counter Cliffs"
+  "climb-intro": ClimbIntro,
+  "loops-stack": LoopsStack,
+  "loops-squash": LoopsSquash,
+  "loops-count": LoopsCount,
+  "loops-clap": LoopsClap,
+  "two-loops": TwoLoops,
+  "loop-any-direction": LoopAnyDirection,
+  "pattern-arrows": PatternArrows,
+  "loop-and-jump": LoopAndJump,
+  "loop-inside-loop": LoopInsideLoop,
+  "climb-top": ClimbTop,
+  "next-sink": NextSink,
+};

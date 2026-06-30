@@ -41,6 +41,38 @@ for (const { dir, opcode, label, emoji } of DIRS) {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
+ * 🦘 TINY-WORLD VERBS — jump (leap forward over a gap/twig) and call (call
+ * for Pib). Emit `await rt.jump()` / `await rt.call()`, handled by the
+ * stage's jump()/call(). Stages without them no-op safely.
+ * ───────────────────────────────────────────────────────────────────── */
+
+Blockly.Blocks["movement_jump"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("⤴️  Jump over");
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour("#9b6bff");
+    this.setTooltip("Leap forward over a gap or a twig.");
+  },
+};
+javascriptGenerator.forBlock["movement_jump"] = function () {
+  return `await rt.jump();\n`;
+};
+
+Blockly.Blocks["tiny_call"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("📣  Call for Pib");
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour("#ff9f43");
+    this.setTooltip("Call out — Pib calls back!");
+  },
+};
+javascriptGenerator.forBlock["tiny_call"] = function () {
+  return `await rt.call();\n`;
+};
+
+/* ─────────────────────────────────────────────────────────────────────────
  * 🚦 DECISIONS — sensor block that asks the stage "is the path clear in
  * direction X?" Returns true/false. Pairs with Blockly's stdlib
  * controls_if for "if path clear then …" branches.

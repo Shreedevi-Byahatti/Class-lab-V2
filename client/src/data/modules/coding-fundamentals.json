@@ -1,0 +1,141 @@
+{
+  "id": "coding-fundamentals",
+  "curriculum": "coding",
+  "curriculumTitle": "Coding",
+  "course": "coding-g1-2",
+  "courseTitle": "Coding · Grades 1–2",
+  "title": "Coding Fundamentals",
+  "subtitle": "A 10-lesson coding adventure for Grades 1–2 — from your very first command to drawing your own creations. Join Tiny the mouse in a giant night-garden 🌙.",
+  "ageBand": "1-2",
+  "world": "The Giant Garden",
+  "hero": "Tiny",
+  "estimatedWeeks": 10,
+  "emoji": "🐭",
+  "lessons": [
+    {
+      "n": 1,
+      "title": "Tiny's Signal",
+      "concept": "Commands",
+      "wing": "Command",
+      "summary": "Help Tiny the mouse cross a giant dark garden to find Pib — give commands, jump obstacles, call out, and draw a glowing signal.",
+      "objectives": [
+        "Give move, jump and call commands",
+        "Stack blocks in the right order",
+        "Draw a glowing signal with code"
+      ],
+      "status": "open",
+      "projectId": "tiny-l1-signal"
+    },
+    {
+      "n": 2,
+      "title": "The Cluttered Kitchen",
+      "concept": "Sequence & Algorithm",
+      "wing": "Sequence",
+      "summary": "Tiny found Pib — now to get home! Cross the giant kitchen floor: plan a route, in the right order, around the fork, the mug and a spilled noodle.",
+      "objectives": [
+        "Plan an ordered route around obstacles",
+        "Find and fix a wrong step (debug)"
+      ],
+      "status": "open",
+      "projectId": "tiny-l2-kitchen"
+    },
+    {
+      "n": 3,
+      "title": "The Counter Cliffs",
+      "concept": "Loops",
+      "wing": "Loop",
+      "summary": "Pib can't fly up yet, so Tiny must climb the giant Counter Cliffs. Stacking blocks gets tiring — until one little loop climbs them all.",
+      "objectives": [
+        "Replace a stack of repeated blocks with a loop",
+        "Count the steps and set the loop number",
+        "Pick the shorter plan (loop, not stack)"
+      ],
+      "status": "open",
+      "projectId": "tiny-l3-climb"
+    },
+    {
+      "n": 4,
+      "title": "Dodge the Drips",
+      "concept": "Events",
+      "wing": "Event",
+      "summary": "PLACEHOLDER — At the giant sink, drips fall on a beat. Make Tiny react — when a drip falls, dodge it.",
+      "objectives": [
+        "Use an event to trigger an action",
+        "React at the right moment"
+      ],
+      "status": "placeholder"
+    },
+    {
+      "n": 5,
+      "title": "Past the Cat",
+      "concept": "Conditionals",
+      "wing": "Choice",
+      "summary": "PLACEHOLDER — Sneak past the sleeping cat. Move only IF it is safe; else wait. Tiny makes choices.",
+      "objectives": [
+        "Use if / else to make a decision",
+        "Pick an action based on a condition"
+      ],
+      "status": "placeholder"
+    },
+    {
+      "n": 6,
+      "title": "Crumbs for the Road",
+      "concept": "Variables",
+      "wing": "Counter",
+      "summary": "PLACEHOLDER — Gather crumbs in the pantry for the long way left. Keep a count that changes as you collect.",
+      "objectives": [
+        "Create a count variable",
+        "Change and show a value as it updates"
+      ],
+      "status": "placeholder"
+    },
+    {
+      "n": 7,
+      "title": "Through the Leaves",
+      "concept": "Nested Loops",
+      "wing": "Pattern",
+      "summary": "PLACEHOLDER — Weave through rows and rows of giant leaves on the windowsill. A loop inside a loop makes the pattern.",
+      "objectives": [
+        "Nest one loop inside another",
+        "Make a repeating pattern"
+      ],
+      "status": "placeholder"
+    },
+    {
+      "n": 8,
+      "title": "The Great Stairs",
+      "concept": "Apply (combine)",
+      "wing": "Adventurer",
+      "summary": "PLACEHOLDER — The last big climb home, using everything: loops, choices and order together.",
+      "objectives": [
+        "Combine several concepts in one project",
+        "Plan before you build"
+      ],
+      "status": "placeholder"
+    },
+    {
+      "n": 9,
+      "title": "The Last Stretch",
+      "concept": "Apply (synthesis)",
+      "wing": "Ace",
+      "summary": "PLACEHOLDER — One tricky hallway before dawn. Mix every skill to get Tiny and Pib through in time.",
+      "objectives": [
+        "Use the right concept for each part",
+        "Solve a multi-step challenge"
+      ],
+      "status": "placeholder"
+    },
+    {
+      "n": 10,
+      "title": "Home at Last",
+      "concept": "Capstone (Draw)",
+      "wing": "Golden",
+      "summary": "PLACEHOLDER — Home as the sun rises! Make a welcome-home light show with everything you've learned. Tiny graduates!",
+      "objectives": [
+        "Design an original program",
+        "Use all the module's concepts together"
+      ],
+      "status": "placeholder"
+    }
+  ]
+}

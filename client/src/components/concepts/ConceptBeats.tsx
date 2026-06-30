@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import * as voice from "@/lib/voice";
+import { setCurrentBeat, clearCurrentBeat } from "@/lib/reportContext";
 import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
+import { COMMANDS_SCENES } from "./scenes/commandsScenes";
+import { GAME_MAKER_SCENES } from "./scenes/gameMakerScenes";
+import { TINY_SCENES } from "./scenes/tinyScenes";
 
 /**
  * ConceptBeats — the K-2 "picture story" player for LabConcepts slides.
@@ -31,6 +35,7 @@ export function ConceptBeatsPlayer({
   fill = false,
   className = "",
   onFinish,
+  finishLabel = "Let's try! →",
 }: {
   beats: LessonTheoryBeat[];
   /** Fill mode: the player stretches to its parent's height — the canvas
@@ -38,11 +43,16 @@ export function ConceptBeatsPlayer({
    *  and caption + dots + Next pin to the bottom band, no scrolling. */
   fill?: boolean;
   className?: string;
-  /** Called when the kid taps "Let's try!" on the LAST beat — the parent
-   *  routes them into BlockLab so Learn flows straight into Do. */
+  /** Called when the kid taps the finish button on the LAST beat — the parent
+   *  advances the step (to BlockLab if the next step is a puzzle, else on). */
   onFinish?: () => void;
+  /** Label for that finish button. "Let's try! →" when the next step is a
+   *  BlockLab puzzle; "Next →" / "Finish →" when it isn't. */
+  finishLabel?: string;
 }) {
   const [idx, setIdx] = useState(0);
+  // Question beats gate "Next" until the correct option is tapped.
+  const [solved, setSolved] = useState(false);
   // Reset to the first beat when the source array changes — otherwise
   // navigating from a step with N beats to a step with fewer beats can
   // leave idx out of range and the player renders nothing.
@@ -51,11 +61,34 @@ export function ConceptBeatsPlayer({
   const safeIdx = Math.min(idx, beats.length - 1);
   const beat = beats[safeIdx];
   const isLast = safeIdx === beats.length - 1;
+  const isQuestion = !!beat?.options?.length;
+  const isInteraction = !!beat?.interaction;
+  // Beats that must be completed before "Next" (question OR hands-on).
+  const gated = (isQuestion || isInteraction) && !solved;
+  // Re-lock the gate whenever the beat changes.
+  useEffect(() => { setSolved(false); }, [safeIdx, beats]);
+
+  // Tell the bug-report capture which beat is open (for content reports).
+  useEffect(() => {
+    setCurrentBeat(safeIdx, beat?.scene ?? beat?.image ?? (beat?.options ? "mcq" : beat?.explainer?.term) ?? null);
+  }, [safeIdx, beat]);
+  useEffect(() => () => clearCurrentBeat(), []);
+
+  // Image-beat steps are a story storyboard (like the onboarding): they
+  // auto-advance once, pause while the child/teacher hovers the picture, and
+  // STOP on the last slide (no loop). A small Replay CTA restarts it.
+  const isStory = !!beat?.image;
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (!isStory || isLast || paused || gated) return;
+    const t = setTimeout(() => setIdx((i) => Math.min(i + 1, beats.length - 1)), 4600);
+    return () => clearTimeout(t);
+  }, [safeIdx, isStory, isLast, paused, gated, beats.length]);
 
   // Narrate on every beat change. Cancel any prior speech first so a fast
   // tapper never hears two narrations stacked.
   useEffect(() => {
-    const text = beat?.say ?? stripMarkup(beat?.caption ?? "");
+    const text = beat?.say ?? stripMarkup(beat?.caption ?? beat?.explainer?.text ?? "");
     if (!text) return;
     voice.cancel();
     voice.speak(text).catch(() => {});
@@ -63,10 +96,14 @@ export function ConceptBeatsPlayer({
   }, [safeIdx, beat]);
 
   if (!beat) return null;
-  const Scene = SCENES[beat.scene];
+  const Scene = beat.scene ? SCENES[beat.scene] : undefined;
 
   return (
-    <div className={`select-none ${fill ? "flex flex-col items-center" : ""} ${className}`}>
+    <div
+      className={`select-none ${fill ? "flex flex-col items-center" : ""} ${className}`}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
       {/* Stage — key on idx so the scene unmounts/remounts and its CSS
        *  animations restart from zero every time the beat opens.
        *  Capped to a sensible card-like footprint so scenes don't end up
@@ -82,7 +119,7 @@ export function ConceptBeatsPlayer({
             "inset 0 2px 4px rgba(15,23,42,0.05), 0 4px 18px rgba(15,23,42,0.06)",
           minHeight: 260,
           maxHeight: 420,
-          maxWidth: 760,
+          maxWidth: 820,
         }}
       >
         <div
@@ -96,12 +133,30 @@ export function ConceptBeatsPlayer({
           }}
         />
         <div className="relative z-10 h-full">
-          {Scene ? <Scene /> : null}
+          {isInteraction ? (
+            <InteractionPanel kind={beat.interaction as string} onDone={() => setSolved(true)} />
+          ) : isQuestion ? (
+            <QuestionPanel beat={beat} onCorrect={() => setSolved(true)} />
+          ) : beat.image ? (
+            <ImageSlide src={beat.image} caption={beat.caption} />
+          ) : beat.explainer ? (
+            <ExplainerSlide {...beat.explainer} />
+          ) : Scene ? <Scene /> : (
+            /* Beat with a not-yet-animated scene id → on-brand placeholder
+             *  (Spark floating). The caption + narration below still teach. */
+            <div className="h-full w-full grid place-items-center">
+              <div style={{ fontSize: 96, animation: "cb-float 2.4s ease-in-out infinite", filter: "drop-shadow(0 8px 16px rgba(0,0,0,0.15))" }} aria-hidden>🐲</div>
+              <style>{`@keyframes cb-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}`}</style>
+            </div>
+          )}
         </div>
       </div>
 
       {/* Caption — one big line, one highlighted signal word. FIXED height
-       *  so a wrapping caption can never resize the canvas above it. */}
+       *  so a wrapping caption can never resize the canvas above it. Hidden
+       *  when the slide owns its own text (a rich self-contained scene with
+       *  caption: "" ), so there's no thin duplicate line under the slide. */}
+      {beat.caption && !beat.image && !beat.explainer && !isQuestion ? (
       <div className="mt-3 h-10 shrink-0 flex items-center justify-center gap-2.5 px-2">
         <p
           className="text-center font-extrabold leading-snug"
@@ -132,11 +187,14 @@ export function ConceptBeatsPlayer({
         </button>
         */}
       </div>
+      ) : null}
 
       {/* Dots + Next / Let's try. Fixed-height band so the canvas never
        *  resizes when the button swaps. On the last beat, Next becomes
-       *  "Let's try!" and hands the kid over to BlockLab via onFinish. */}
+       *  "Let's try!" and hands the kid over to BlockLab via onFinish.
+       *  Dots hidden for a single-slide step (nothing to page through). */}
       <div className="mt-2 h-14 shrink-0 flex items-center justify-center gap-4">
+        {beats.length > 1 && (
         <div className="flex items-center gap-2">
           {beats.map((_, i) => (
             <button
@@ -155,7 +213,12 @@ export function ConceptBeatsPlayer({
             />
           ))}
         </div>
-        {!isLast ? (
+        )}
+        {gated ? (
+          <span className="font-bold text-[13px]" style={{ color: "var(--ctp-subtext0)" }}>
+            {isQuestion ? "Tap your answer ↑" : "Give it a try ↑"}
+          </span>
+        ) : !isLast ? (
           <button
             type="button"
             onClick={() => setIdx((i) => Math.min(i + 1, beats.length - 1))}
@@ -179,7 +242,7 @@ export function ConceptBeatsPlayer({
               boxShadow: "0 6px 18px rgba(34,197,94,0.45)",
             }}
           >
-            Let's try! →
+            {finishLabel}
           </button>
         ) : null}
       </div>
@@ -201,6 +264,174 @@ function renderCaption(text: string): React.ReactNode[] {
     ) : (
       <span key={i}>{part}</span>
     ),
+  );
+}
+
+/** Inline MCQ for a question beat — renders in the slide canvas (no popup).
+ *  Tap an option → its feedback shows; the correct one locks the panel and
+ *  unlocks "Next" via onCorrect. Wrong answers can be retried. */
+function QuestionPanel({
+  beat,
+  onCorrect,
+}: {
+  beat: LessonTheoryBeat;
+  onCorrect: () => void;
+}) {
+  const [chosen, setChosen] = useState<number | null>(null);
+  useEffect(() => { setChosen(null); }, [beat]);
+  const opts = beat.options ?? [];
+  const chosenOpt = chosen != null ? opts[chosen] : null;
+  const locked = !!chosenOpt?.correct;
+  // ≤3 options → a single vertical column; 4 → a 2×2 grid.
+  const twoCol = opts.length >= 4;
+  return (
+    <div className="h-full w-full flex flex-col items-center justify-center gap-4 p-5">
+      {/* The question lives INSIDE the frame, above the options. */}
+      {beat.caption ? (
+        <p
+          className="text-center font-extrabold leading-snug px-2"
+          style={{ color: "var(--ctp-text)", fontSize: 19 }}
+        >
+          {renderCaption(beat.caption)}
+        </p>
+      ) : null}
+      <div className={twoCol ? "grid grid-cols-2 gap-2.5 w-full max-w-md" : "flex flex-col gap-2.5 w-full max-w-sm"}>
+        {opts.map((o, i) => {
+          const revealed = chosen === i;
+          const bg = !revealed ? "#ffffff" : o.correct ? "#dcfce7" : "#fee2e2";
+          const border = !revealed ? "#e2e8f0" : o.correct ? "#22c55e" : "#ef4444";
+          return (
+            <button
+              key={i}
+              type="button"
+              disabled={locked}
+              onClick={() => { setChosen(i); if (o.correct) onCorrect(); }}
+              className="px-4 py-3 rounded-xl font-extrabold text-[15px] text-left press-bounce border-2 transition-colors"
+              style={{ background: bg, borderColor: border, color: "#1f2937" }}
+            >
+              <span className="mr-2" aria-hidden>{revealed ? (o.correct ? "✅" : "❌") : "○"}</span>
+              {o.label}
+            </button>
+          );
+        })}
+      </div>
+      {chosenOpt && (
+        <p
+          className="text-center font-bold text-[14px] px-3"
+          style={{ color: chosenOpt.correct ? "#15803d" : "#b91c1c" }}
+        >
+          {chosenOpt.feedback ?? (chosenOpt.correct ? "Correct!" : "Try again!")}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Text-forward definition / explainer slide: a term heading, an explanation,
+ *  and optional bullet points. For ideas that need spelling out, not just a
+ *  one-line caption or a cartoon scene. The teacher reads it at their pace. */
+function ExplainerSlide({ term, text, points }: { term?: string; text: string; points?: string[] }) {
+  return (
+    <div className="absolute inset-0 flex flex-col justify-center px-8 py-7 overflow-auto">
+      <div className="mx-auto w-full max-w-[560px] flex flex-col gap-3.5">
+      {term ? (
+        <div className="flex items-center gap-2.5">
+          <span style={{ fontSize: 28 }} aria-hidden>📖</span>
+          <span className="font-extrabold leading-tight" style={{ fontSize: 23, color: "var(--ctp-mauve)" }}>{term}</span>
+        </div>
+      ) : null}
+      <div className="font-semibold" style={{ fontSize: 17, lineHeight: 1.55, color: "var(--ctp-text)" }}>{renderCaption(text)}</div>
+      {points && points.length ? (
+        <ul className="flex flex-col gap-2 mt-1 m-0 p-0" style={{ listStyle: "none" }}>
+          {points.map((p, i) => (
+            <li key={i} className="flex items-start gap-2.5" style={{ fontSize: 15.5, color: "var(--ctp-subtext1)" }}>
+              <span style={{ color: "var(--ctp-green)", fontWeight: 800 }}>✓</span>
+              <span>{renderCaption(p)}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      </div>
+    </div>
+  );
+}
+
+/** Full-bleed story image with the caption overlaid — image slides a teacher
+ *  narrates (like the onboarding storyboard). Falls back if the image 404s. */
+function ImageSlide({ src, caption }: { src: string; caption?: string }) {
+  const [broken, setBroken] = useState(false);
+  // Reset the fallback whenever the image changes. Without this, a 404 on one
+  // step's image leaves `broken` true, and because the slide element is reused
+  // across steps (same key), it would hide the NEXT step's valid image.
+  useEffect(() => { setBroken(false); }, [src]);
+  return (
+    <div className="absolute inset-0 overflow-hidden rounded-2xl">
+      {broken ? (
+        <div className="absolute inset-0 grid place-items-center" style={{ background: "linear-gradient(160deg,#1e2748,#3a2a6e)" }}>
+          <span style={{ fontSize: 88 }} aria-hidden>🖼️</span>
+        </div>
+      ) : (
+        <img src={src} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} onError={() => setBroken(true)} />
+      )}
+      {caption && (
+        <div className="absolute left-1/2 -translate-x-1/2 bottom-3 max-w-[98%] px-4 py-2 rounded-xl backdrop-blur-md text-center" style={{ background: "rgba(8,8,18,0.66)", color: "white", boxShadow: "0 8px 22px rgba(0,0,0,0.5)" }}>
+          <div className="text-[15px] sm:text-[16px] font-extrabold leading-tight whitespace-nowrap">{renderCaption(caption)}</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Hands-on micro-interaction in the slide canvas. The child's FIRST command:
+ *  tap "➡️ step" and Tiny obeys, one square at a time, until it reaches the 🍄
+ *  — then onDone() unlocks the finish button. (kind reserved for future
+ *  interactions; only "tiny-step" exists today.) */
+export function InteractionPanel({ onDone }: { kind: string; onDone: () => void }) {
+  const COLS = 2;
+  const TARGET = 1;
+  const [pos, setPos] = useState(0);
+  useEffect(() => { setPos(0); }, []);
+  const done = pos >= TARGET;
+  return (
+    <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6">
+      <div className="text-center text-[15px] font-extrabold" style={{ color: "#1e293b" }}>
+        Your turn — tap <span style={{ color: "#4EA1FF" }}>step</span> to walk Tiny to the 🍄
+      </div>
+      <div className="flex gap-1.5">
+        {Array.from({ length: COLS }).map((_, i) => (
+          <div
+            key={i}
+            className="grid place-items-center rounded-lg"
+            style={{ width: 54, height: 54, background: i === pos ? "#eef2fb" : "#f7f8fc", border: "1px solid #e2e8f0" }}
+          >
+            {i === pos ? (
+              <span key={pos} style={{ fontSize: 28, animation: "ip-hop .45s ease" }}>🐭</span>
+            ) : i === TARGET ? (
+              <span style={{ fontSize: 24 }}>🍄</span>
+            ) : null}
+          </div>
+        ))}
+      </div>
+      {done ? (
+        <p className="text-center font-bold text-[14px]" style={{ color: "#15803d" }}>
+          ✨ You commanded Tiny! Each tap = one step.
+        </p>
+      ) : (
+        <button
+          type="button"
+          onClick={() => {
+            const n = Math.min(pos + 1, TARGET);
+            setPos(n);
+            if (n >= TARGET) onDone();
+          }}
+          className="inline-flex items-center gap-1.5 rounded-xl px-5 py-3 text-white font-extrabold text-[15px] press-bounce"
+          style={{ background: "#4EA1FF", boxShadow: "0 4px 0 #2f7fd6" }}
+        >
+          ➡️ step
+        </button>
+      )}
+      <style>{`@keyframes ip-hop{0%{transform:translateY(-10px)}100%{transform:translateY(0)}}`}</style>
+    </div>
   );
 }
 
@@ -264,6 +495,12 @@ const SCENES: Record<string, React.ComponentType> = {
   "party-crew": PartyCrewScene,
   "journey-map": JourneyMapScene,
   "ship-life": ShipLifeScene,
+  // Coding Fundamentals · Lesson 1 (Commands) — animated beat scenes.
+  ...COMMANDS_SCENES,
+  // Game Maker · Module 1 — clean emoji/CSS beat scenes.
+  ...GAME_MAKER_SCENES,
+  // Tiny & the Giant World · Module 1 — clean emoji/CSS beat scenes.
+  ...TINY_SCENES,
 };
 
 /* Shared bits ─────────────────────────────────────────────────────────── */

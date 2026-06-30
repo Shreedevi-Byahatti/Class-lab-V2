@@ -10,6 +10,7 @@ import applabRoutes from "./_routes/applab.routes.js";
 import authRoutes from "./_routes/auth.routes.js";
 import playRoutes from "./_routes/play.routes.js";
 import roomsRoutes from "./_routes/rooms.routes.js";
+import reportRoutes from "./_routes/report.routes.js";
 
 const app = express();
 const PORT = Number(process.env.SERVER_PORT ?? 3001);
@@ -50,6 +51,7 @@ app.use("/api/state", stateRoutes);
 app.use("/api/library", libraryRoutes);
 app.use("/api/settings", settingsRoutes);
 app.use("/api/applab", applabRoutes);
+app.use("/api/report", reportRoutes);
 
 app.use((err: any, _req: any, res: any, _next: any) => {
   // Body-parser throws PayloadTooLargeError (type: entity.too.large) when

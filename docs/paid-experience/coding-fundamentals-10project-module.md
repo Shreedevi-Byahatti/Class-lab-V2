@@ -1,4 +1,9 @@
-# Coding Fundamentals — 10-Project Storyline Module (concept v1)
+# Coding Fundamentals — 10-Project Storyline Module (concept v1) — SUPERSEDED
+
+> ⚠️ **Superseded by [`coding-fundamentals-module.md`](./coding-fundamentals-module.md)** (the
+> LOCKED spec: Skyforge Academy world + Sparkwing companion + the reconciled 10-beat arc).
+> Kept for history — the storyline options here (A/B/C) are resolved and the concept ladder is
+> superseded by the faithful BrightChamps mapping in the locked spec.
 
 *Status: ideation draft for reaction. Workstream B of the "paid project experience."
 Source: BrightChamps "Coding Fundamentals" G1-2 curriculum (extracted from the module-

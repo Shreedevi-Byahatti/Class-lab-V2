@@ -26,6 +26,7 @@ export type LabConceptsContent =
   | { kind: "theory"; theory: LessonTaskTheory; conceptIds?: string[]; introducesConcept?: string; projectId: string; taskId: string }
   | { kind: "quiz";   quiz: LessonTaskQuiz; conceptIds?: string[]; projectId: string; taskId: string; onCompleted?: () => void }
   | { kind: "video";  title: string; videoUrl: string; projectId: string; taskId: string; poster?: string }
+  | { kind: "activity"; activityType: "puzzle" | "draw" | "create"; title: string; instructions?: string; projectId: string; taskId: string }
   | null;
 
 export function LabConceptsPanel({
@@ -36,6 +37,7 @@ export function LabConceptsPanel({
   onPlayVideo,
   onClose,
   onLetsTry,
+  finishLabel,
 }: {
   content: LabConceptsContent;
   /** When provided, replaces the Close button with [<] / [>] arrows that
@@ -50,14 +52,16 @@ export function LabConceptsPanel({
   /** Clears the LabConcepts content back to the empty state. Currently
    *  only wired into the video player's close button. */
   onClose?: () => void;
-  /** Beats slides: "Let's try!" on the final beat → route to BlockLab. */
+  /** Beats slides: finish button on the final beat → advance the step. */
   onLetsTry?: () => void;
+  /** Label for that finish button — "Let's try! →" vs "Next →" vs "Finish →". */
+  finishLabel?: string;
 }) {
   if (!content) {
     return <EmptyState />;
   }
   if (content.kind === "theory") {
-    return <TheoryBody {...content} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} />;
+    return <TheoryBody {...content} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} finishLabel={finishLabel} />;
   }
   if (content.kind === "quiz") {
     return <QuizBody {...content} onPrev={onPrev} onNext={onNext} position={position} />;
@@ -65,7 +69,101 @@ export function LabConceptsPanel({
   if (content.kind === "video") {
     return <VideoBody {...content} onPrev={onPrev} onNext={onNext} position={position} onClose={onClose} />;
   }
+  if (content.kind === "activity") {
+    return <ActivityIntro {...content} onPrev={onPrev} onNext={onNext} position={position} onLetsTry={onLetsTry} finishLabel={finishLabel} />;
+  }
   return null;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * ACTIVITY INTRO — the branded "template" slide for a step that's a pure
+ * activity (no teaching beats). One identifiable look per activity type, with
+ * a single "Let's try!" CTA that drops the kid into BlockLab. Same fixed-width
+ * container + header as the beats slides, so nothing shifts between slides.
+ * ───────────────────────────────────────────────────────────────────────── */
+
+const ACTIVITY_TEMPLATES: Record<"puzzle" | "draw" | "create", {
+  icon: string; label: string; tint: string; grad: string; ring: string; bg: string;
+}> = {
+  puzzle: { icon: "🧩", label: "Puzzle Time!", tint: "#2563eb", grad: "linear-gradient(135deg,#4EA1FF,#8b5cf6)", ring: "rgba(78,161,255,0.30)", bg: "linear-gradient(160deg,#eef4ff,#f3f0ff)" },
+  draw:   { icon: "🎨", label: "Draw Time!",   tint: "#8839ef", grad: "linear-gradient(135deg,#8b5cf6,#ec4899)", ring: "rgba(136,57,239,0.30)", bg: "linear-gradient(160deg,#f5f0ff,#fdf0fb)" },
+  create: { icon: "✨", label: "Make Your Own!", tint: "#d97706", grad: "linear-gradient(135deg,#f59e0b,#ec4899)", ring: "rgba(245,158,11,0.30)", bg: "linear-gradient(160deg,#fff7ed,#fff0f5)" },
+};
+
+function ActivityIntro({
+  activityType,
+  title,
+  instructions,
+  onPrev,
+  onNext,
+  position,
+  onLetsTry,
+  finishLabel,
+}: {
+  activityType: "puzzle" | "draw" | "create";
+  title: string;
+  instructions?: string;
+  onPrev?: () => void;
+  onNext?: () => void;
+  position?: { index: number; total: number };
+  onLetsTry?: () => void;
+  finishLabel?: string;
+}) {
+  const T = ACTIVITY_TEMPLATES[activityType];
+  return (
+    <div className="flex-1 min-h-0 flex flex-col" style={{ background: "var(--ctp-base)" }}>
+      <div className="h-1 shrink-0" style={{ background: "linear-gradient(90deg, var(--ctp-mauve), var(--snap-pink), var(--snap-yellow))" }} />
+      <div className="flex-1 min-h-0 w-full max-w-[820px] mx-auto px-6 py-4 flex flex-col">
+        {/* Same header shape as the beats slides: title left, nav right. */}
+        <div className="shrink-0 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <span
+              className="w-9 h-9 rounded-full grid place-items-center text-[18px] shrink-0"
+              style={{ background: T.bg, border: `1px solid ${T.ring}` }}
+              aria-hidden
+            >
+              {T.icon}
+            </span>
+            <h2 className="hero-text text-2xl leading-tight truncate">{title}</h2>
+          </div>
+          <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
+        </div>
+
+        {/* The board — branded template card, same footprint as a beat canvas. */}
+        <div
+          className="relative rounded-2xl border overflow-hidden w-full flex-1 min-h-0 mt-3 grid place-items-center"
+          style={{ background: T.bg, borderColor: T.ring, minHeight: 260, maxHeight: 420, maxWidth: 820, boxShadow: "inset 0 2px 4px rgba(15,23,42,0.04)" }}
+        >
+          <div className="text-center px-6">
+            <div style={{ fontSize: 72, animation: "ai-bob 1.8s ease-in-out infinite", filter: "drop-shadow(0 10px 18px rgba(0,0,0,0.12))" }} aria-hidden>{T.icon}</div>
+            <div
+              className="mt-2 font-black tracking-tight"
+              style={{ fontSize: 30, background: T.grad, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}
+            >
+              {T.label}
+            </div>
+            {instructions && (
+              <p className="mt-2 text-[15px] font-semibold max-w-[440px] mx-auto" style={{ color: "#475569" }}>{instructions}</p>
+            )}
+          </div>
+          <style>{`@keyframes ai-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}`}</style>
+        </div>
+
+        {/* CTA band — mirrors the beat player's button row height. */}
+        <div className="mt-2 h-14 shrink-0 flex items-center justify-center">
+          <button
+            type="button"
+            onClick={onLetsTry}
+            className="px-6 py-2.5 rounded-full font-extrabold text-[15px] press-bounce snap-pulse inline-flex items-center gap-2"
+            style={{ background: T.grad, color: "white", boxShadow: `0 8px 22px ${T.ring}` }}
+          >
+            <span aria-hidden>{activityType === "create" ? "🖌️" : activityType === "draw" ? "✏️" : "▶️"}</span>
+            <span>{finishLabel ?? "Let's try! →"}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 /**
@@ -107,7 +205,6 @@ function VideoBody({
 
   return (
     <div className="flex-1 min-h-0 flex flex-col" style={{ background: "var(--ctp-base)" }}>
-      <div className="h-1" style={{ background: "linear-gradient(90deg, var(--ctp-mauve), var(--snap-pink), var(--snap-yellow))" }} />
       <div className="px-4 py-2.5 flex items-center justify-between gap-2 shrink-0" style={{ borderBottom: "1px solid var(--ctp-surface0)" }}>
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-[10px] uppercase tracking-[0.18em] font-extrabold" style={{ color: "var(--snap-pink)" }}>
@@ -286,6 +383,7 @@ function TheoryBody({
   position,
   onPlayVideo,
   onLetsTry,
+  finishLabel,
 }: {
   theory: LessonTaskTheory;
   conceptIds?: string[];
@@ -300,8 +398,9 @@ function TheoryBody({
   /** Lets the parent swap the LabConcepts content over to a video player
    *  when the theory has an attached videoUrl. */
   onPlayVideo?: (url: string, title: string) => void;
-  /** Beats mode: final-beat "Let's try!" → parent routes to BlockLab. */
+  /** Beats mode: final-beat finish button → parent advances the step. */
   onLetsTry?: () => void;
+  finishLabel?: string;
 }) {
   const projects = useStore((s) => s.projects);
   const completedTaskIds = completedTaskIdSet(projects);
@@ -333,7 +432,7 @@ function TheoryBody({
     return (
       <div className="flex-1 min-h-0 flex flex-col" style={{ background: "var(--ctp-base)" }}>
         <div className="h-1 shrink-0" style={{ background: "linear-gradient(90deg, var(--ctp-mauve), var(--snap-pink), var(--snap-yellow))" }} />
-        <div className="flex-1 min-h-0 w-full max-w-[900px] mx-auto px-6 py-4 flex flex-col">
+        <div className="flex-1 min-h-0 w-full max-w-[820px] mx-auto px-6 py-4 flex flex-col">
           <div className="shrink-0 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               {primaryConcept && (
@@ -347,7 +446,7 @@ function TheoryBody({
             </div>
             <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
           </div>
-          <ConceptBeatsPlayer beats={theory.beats} fill className="flex-1 min-h-0 mt-3" onFinish={onLetsTry} />
+          <ConceptBeatsPlayer beats={theory.beats} fill className="flex-1 min-h-0 mt-3" onFinish={onLetsTry} finishLabel={finishLabel} />
         </div>
         {openConceptId && (() => {
           const c = getConcept(openConceptId);
@@ -373,7 +472,7 @@ function TheoryBody({
       {/* Top stripe to keep the celebratory feel */}
       <div className="h-1" style={{ background: "linear-gradient(90deg, var(--ctp-mauve), var(--snap-pink), var(--snap-yellow))" }} />
 
-      <div className="max-w-[760px] mx-auto px-6 py-6">
+      <div className="max-w-[820px] mx-auto px-6 py-6">
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] font-extrabold mb-1" style={{ color: "var(--snap-pink)" }}>
@@ -685,7 +784,7 @@ function QuizBody({
   return (
     <div className="flex-1 min-h-0 overflow-y-auto" style={{ background: "var(--ctp-base)" }}>
       <div className="h-1" style={{ background: "linear-gradient(90deg, var(--ctp-mauve), var(--snap-pink), var(--snap-yellow))" }} />
-      <div className="max-w-[760px] mx-auto px-6 py-6">
+      <div className="max-w-[820px] mx-auto px-6 py-6">
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] font-extrabold mb-1" style={{ color: "var(--snap-pink)" }}>

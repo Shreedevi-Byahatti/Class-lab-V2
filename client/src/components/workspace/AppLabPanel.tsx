@@ -34,11 +34,11 @@ const CLASSLAB_THEME = Blockly.Theme.defineTheme("classlab", {
   name: "classlab",
   base: Blockly.Themes.Classic,
   componentStyles: {
-    workspaceBackgroundColour: "#1e1e2e",     // ctp-base
-    toolboxBackgroundColour:   "#181825",     // ctp-mantle
-    toolboxForegroundColour:   "#cdd6f4",     // ctp-text
-    flyoutBackgroundColour:    "#11111b",     // ctp-crust
-    flyoutForegroundColour:    "#cdd6f4",
+    workspaceBackgroundColour: "#1e1e2e",     // canvas stays dark
+    toolboxBackgroundColour:   "#ffffff",     // light category rail
+    toolboxForegroundColour:   "#3a3f55",     // dark label on light
+    flyoutBackgroundColour:    "#f7f8fc",     // light palette
+    flyoutForegroundColour:    "#3a3f55",
     flyoutOpacity:             1,
     scrollbarColour:           "#45475a",
     insertionMarkerColour:     "#cba6f7",     // ctp-mauve
@@ -68,16 +68,42 @@ const DEFAULT_PETS: { id: string; label: string; emoji: string; src: string }[] 
   { id: "unicorn", label: "Unicorn", emoji: "🦄", src: "/pets/unicorn.png" },
 ];
 
+/** Hover label for the icon-only toolbar buttons. Parent button must carry
+ *  the `group` class; this fades in on hover. */
+function ToolbarTip({ children }: { children: React.ReactNode }) {
+  return (
+    <span
+      className="absolute top-full left-1/2 -translate-x-1/2 mt-1.5 px-2 py-0.5 rounded-md text-[11px] font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-30"
+      style={{ background: "#1e1e2e", color: "#fff" }}
+    >
+      {children}
+    </span>
+  );
+}
+
 export function AppLabPanel({
   projectId,
   stageType = "sprite",
   stageConfig,
+  starterBlocks,
   onWin,
   workspaceRefOut,
   embeddedStage = false,
   externalMazeStageRef,
+  toolboxName,
+  hints,
 }: {
   projectId: string;
+  /** Optional pre-loaded program for the CURRENT task (a Blockly workspace-save
+   *  JSON) — e.g. a broken plan to debug. Loaded when the child arrives at the
+   *  task and hasn't solved it. Undefined for every task without it (a no-op). */
+  starterBlocks?: object;
+  /** Lesson-declared toolbox name (data-driven palette). Falls back to the
+   *  legacy id-based mapping in toolboxForProject when omitted. */
+  toolboxName?: string;
+  /** The current step's hints — surfaced as a 💡 Hint button in the toolbar
+   *  (progressive popover) so the lesson rail stays clean. */
+  hints?: string[];
   /** Which Stage component to mount. Defaults to "sprite" (the Magic Pet
    *  flow) so existing projects work unchanged. "maze" mounts MazeStage. */
   stageType?: StageType;
@@ -160,6 +186,11 @@ export function AppLabPanel({
   // projects (Robot Home) have a fixed protagonist drawn by the stage.
   // PARKED: pet picker belongs to magic-pet (sprite stage). No catalog
   // project uses the sprite stage today, so this is always false.
+  // Toolbar hint popover — progressive reveal, resets per step.
+  const [hintOpen, setHintOpen] = useState(false);
+  const [hintRevealed, setHintRevealed] = useState(0);
+  useEffect(() => { setHintRevealed(0); setHintOpen(false); }, [hints]);
+
   const showPetPicker = stageType === "sprite" && !petUrl;
 
   // Resolve filenames in this project's Assets folder for the asset-picker block.
@@ -178,7 +209,7 @@ export function AppLabPanel({
   useEffect(() => {
     if (!containerRef.current) return;
     const ws = Blockly.inject(containerRef.current, {
-      toolbox: toolboxForProject(projectId) as unknown as Blockly.utils.toolbox.ToolboxDefinition,
+      toolbox: toolboxForProject(projectId, toolboxName) as unknown as Blockly.utils.toolbox.ToolboxDefinition,
       renderer: "zelos",
       theme: CLASSLAB_THEME,
       trashcan: true,
@@ -328,6 +359,29 @@ export function AppLabPanel({
     // workspace when assets change (that would dump the kid's blocks).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId]);
+
+  /* ── Per-task TOOLBOX swap ─────────────────────────────────────────────
+   *  A lesson can override the palette per step (task.toolbox → toolboxName).
+   *  When it changes (without remounting the workspace, which would dump the
+   *  kid's blocks), re-apply it in place. The mount effect already set the
+   *  initial toolbox, so this is a no-op on first paint and only fires on a
+   *  genuine per-task palette change. */
+  useEffect(() => {
+    const ws = workspaceRef.current;
+    if (!ws) return;
+    try {
+      ws.updateToolbox(
+        toolboxForProject(projectId, toolboxName) as unknown as Blockly.utils.toolbox.ToolboxDefinition,
+      );
+      // updateToolbox rebuilds the flyout — re-apply our shrunk flyout scale.
+      const flyout = ws.getFlyout();
+      const flyoutWs = (flyout as { getWorkspace?: () => Blockly.WorkspaceSvg } | null)?.getWorkspace?.();
+      if (flyoutWs) flyoutWs.setScale(0.85);
+    } catch (e) {
+      console.warn("[AppLab] per-task updateToolbox failed:", e);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [toolboxName]);
 
   /* ── Run / Stop ───────────────────────────────────────────────────────── */
   const onRun = useCallback(() => {
@@ -544,6 +598,27 @@ export function AppLabPanel({
     return () => window.clearTimeout(t);
   }, [currentTaskId]);
 
+  /* ── Per-task STARTER program (e.g. a broken plan to debug) ────────────
+   *  When the child ARRIVES at a task that ships a `starterBlocks` program
+   *  and hasn't solved it yet, load that program into BlockLab so they fix
+   *  THE GIVEN code instead of building from scratch. Reloads on re-entry
+   *  until the task is completed. Fully guarded: tasks without starterBlocks
+   *  (every production lesson today) take this path as a no-op. */
+  useEffect(() => {
+    const ws = workspaceRef.current;
+    if (!ws || !starterBlocks) return;
+    if (currentTaskId && completedTaskIds?.includes(currentTaskId)) return;
+    const t = window.setTimeout(() => {
+      try {
+        ws.clear();
+        Blockly.serialization.workspaces.load(starterBlocks as object, ws);
+      } catch (e) {
+        console.warn("[applab] failed to load task starter program:", e);
+      }
+    }, 40);
+    return () => window.clearTimeout(t);
+  }, [currentTaskId, starterBlocks, completedTaskIds]);
+
   /* ── Pet picker (first-open of magic-pet) ─────────────────────────────── */
   function pickPet(petSrc: string) {
     setAppLabPet(projectId, petSrc);
@@ -595,12 +670,14 @@ export function AppLabPanel({
           <div
             className="absolute top-3 right-3 z-20 flex items-center gap-3 pointer-events-none"
           >
+            {/* Play / Reset / Hint — all icon-only, name shown on hover. */}
             <button
               onClick={status === "running" ? onStop : onRun}
               disabled={showPetPicker}
-              className="pointer-events-auto inline-flex items-center gap-2 px-5 py-2 rounded-full font-extrabold transition-all press-bounce disabled:opacity-40 disabled:cursor-not-allowed"
+              aria-label={status === "running" ? "Stop" : "Play"}
+              className="group pointer-events-auto relative w-11 h-11 rounded-full inline-flex items-center justify-center transition-all press-bounce disabled:opacity-40 disabled:cursor-not-allowed"
               style={{
-                fontSize: 16,
+                fontSize: 19,
                 background: status === "running"
                   ? "linear-gradient(135deg, #FF3344, #E03060)"
                   : "linear-gradient(135deg, #00C853, #2EBC4F)",
@@ -609,27 +686,55 @@ export function AppLabPanel({
                 boxShadow: status === "running"
                   ? "0 6px 18px rgba(255,51,68,0.5), inset 0 -3px 0 rgba(0,0,0,0.18)"
                   : "0 6px 18px rgba(0,200,83,0.5), inset 0 -3px 0 rgba(0,0,0,0.18)",
-                letterSpacing: 0.3,
               }}
             >
-              {status === "running" ? <>⏹ Stop</> : <>▶️ Play</>}
+              <span aria-hidden>{status === "running" ? "⏹" : "▶️"}</span>
+              <ToolbarTip>{status === "running" ? "Stop" : "Play"}</ToolbarTip>
             </button>
             <button
               onClick={onReset}
               disabled={showPetPicker || status === "running"}
-              className="pointer-events-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-bold text-[14px] press-bounce transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+              aria-label="Reset"
+              className="group pointer-events-auto relative w-11 h-11 rounded-full inline-flex items-center justify-center text-[18px] press-bounce transition-all disabled:opacity-40 disabled:cursor-not-allowed"
               style={{
-                background: "rgba(255,255,255,0.10)",
+                background: "rgba(255,255,255,0.12)",
                 color: "white",
-                border: "2px solid rgba(255,255,255,0.22)",
+                border: "2px solid rgba(255,255,255,0.25)",
                 backdropFilter: "blur(4px)",
                 WebkitBackdropFilter: "blur(4px)",
               }}
-              title="Clear your blocks and start over"
             >
               <span aria-hidden>↺</span>
-              <span>Reset</span>
+              <ToolbarTip>Reset</ToolbarTip>
             </button>
+            {hints && hints.length > 0 && (
+              <div className="pointer-events-auto relative">
+                <button
+                  onClick={() => { setHintOpen((o) => !o); if (hintRevealed === 0) setHintRevealed(1); }}
+                  aria-label="Need help?"
+                  className="group relative w-11 h-11 rounded-full inline-flex items-center justify-center text-[18px] press-bounce transition-all"
+                  style={{ background: "rgba(251,191,36,0.15)", color: "#fcd34d", border: "1px solid rgba(251,191,36,0.30)" }}
+                >
+                  <span aria-hidden>💡</span>
+                  {hintRevealed < hints.length && (
+                    <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full text-[9px] font-extrabold inline-flex items-center justify-center" style={{ background: "#d97706", color: "#fff", border: "1.5px solid #1e1e2e" }}>{hints.length - hintRevealed}</span>
+                  )}
+                  <ToolbarTip>Need help?</ToolbarTip>
+                </button>
+                {hintOpen && (
+                  <div className="absolute right-0 top-full mt-2 w-72 rounded-2xl p-3 text-left z-30" style={{ background: "#fff", border: "1px solid #f0d9a8", boxShadow: "0 16px 36px rgba(180,120,20,0.22)" }}>
+                    <div className="text-[13px] font-extrabold mb-1.5" style={{ color: "#b45309" }}>💡 Hint {Math.max(1, hintRevealed)} of {hints.length}</div>
+                    <p className="text-[13px] leading-snug" style={{ color: "#5a4a2a" }}>{hints[Math.max(0, hintRevealed - 1)]}</p>
+                    <div className="flex items-center justify-between mt-3">
+                      <button onClick={() => setHintOpen(false)} className="text-[12px] font-extrabold" style={{ color: "#a4856a" }}>Got it</button>
+                      {hintRevealed < hints.length && (
+                        <button onClick={() => setHintRevealed((r) => r + 1)} className="px-3.5 py-1.5 rounded-[10px] text-[12px] font-extrabold press-bounce" style={{ background: "#f59e0b", color: "#fff", boxShadow: "0 3px 0 #d97706" }}>Next hint →</button>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
             {/* [share-ui] Share button hidden — the /u/<handle>/a/<projectId>
                 share flow isn't built yet. To restore: un-comment this
                 block. The supporting state (shareFlash, handle lookup) and

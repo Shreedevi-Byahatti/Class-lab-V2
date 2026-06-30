@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import projectIndex from "@/data/projects/index.json";
+import codingFundamentals from "@/data/modules/coding-fundamentals.json";
 import { useStore } from "@/store";
 import { stickerStyle } from "@/lib/profile";
 import { Flame, OrbitSparkles } from "@/components/lab/LabOrnaments";
@@ -30,10 +31,14 @@ export function LandingPage() {
     ).then(setItems);
   }, []);
 
+  // Lessons that belong to a module are surfaced under the module card below,
+  // not as loose project cards — keep the flat lists module-free.
+  const flat = items.filter((p) => !p.id.startsWith("coding-fundamentals"));
+
   // Split + pick most-recent in-progress
-  const inProgress = items.filter((p) => projects[p.id] && !projects[p.id].completedAt);
-  const todo = items.filter((p) => !projects[p.id]);
-  const done = items.filter((p) => projects[p.id]?.completedAt);
+  const inProgress = flat.filter((p) => projects[p.id] && !projects[p.id].completedAt);
+  const todo = flat.filter((p) => !projects[p.id]);
+  const done = flat.filter((p) => projects[p.id]?.completedAt);
   const mostRecent = inProgress.slice().sort((a, b) => {
     const ta = projects[a.id]?.startedAt ?? 0;
     const tb = projects[b.id]?.startedAt ?? 0;
@@ -101,6 +106,13 @@ export function LandingPage() {
             <StatPill label="Completed"   value={done.length}       color="var(--ctp-green)" />
           </div>
         </div>
+
+        {/* Learning modules — structured multi-lesson courses (net-new layer) */}
+        <Section title="Learning Modules" subtitle="Structured, multi-lesson courses">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <ModuleCard module={codingFundamentals} />
+          </div>
+        </Section>
 
         {/* Featured "Continue where you left off" hero */}
         {mostRecent && <ContinueHero project={mostRecent} state={projects[mostRecent.id]} />}
@@ -259,6 +271,56 @@ function Grid({ items, statusOf }: { items: ProjectListEntry[]; statusOf: (id: s
         <ProjectCard key={p.id} project={p} status={statusOf(p.id)} />
       ))}
     </div>
+  );
+}
+
+function ModuleCard({
+  module,
+}: {
+  module: { id: string; title: string; subtitle: string; ageBand: string; emoji: string; lessons: { status: string }[] };
+}) {
+  const ready = module.lessons.filter((l) => l.status === "open").length;
+  return (
+    <Link
+      to={`/modules/${module.id}`}
+      className="group block rounded-lg p-4 transition-all"
+      style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.backgroundColor = "var(--ctp-surface0)";
+        e.currentTarget.style.borderColor = "var(--ctp-surface1)";
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.backgroundColor = "var(--ctp-mantle)";
+        e.currentTarget.style.borderColor = "var(--ctp-surface0)";
+      }}
+    >
+      <div className="flex items-start gap-3 mb-3">
+        <div
+          className="w-12 h-12 rounded-2xl grid place-items-center text-2xl shrink-0 transition-all group-hover:rounded-lg"
+          style={{ backgroundColor: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)" }}
+        >
+          {module.emoji}
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: "var(--ctp-mauve)" }} />
+            <span className="text-[10px] uppercase tracking-wider font-bold" style={{ color: "var(--ctp-mauve)" }}>
+              {`Module · ${module.lessons.length} lessons`}
+            </span>
+          </div>
+          <div className="text-[15px] font-semibold leading-snug mt-0.5" style={{ color: "var(--ctp-text)" }}>
+            {module.title}
+          </div>
+        </div>
+      </div>
+      <p className="text-[13px] leading-relaxed line-clamp-2 mb-3" style={{ color: "var(--ctp-subtext0)" }}>
+        {module.subtitle}
+      </p>
+      <div className="flex items-center gap-2 text-[11px]" style={{ color: "var(--ctp-overlay1)" }}>
+        <Tag>Grade {module.ageBand}</Tag>
+        <Tag>{`${ready} ready · ${module.lessons.length - ready} coming soon`}</Tag>
+      </div>
+    </Link>
   );
 }
 

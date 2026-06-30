@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
-import {
-  ROBO_SLIDES,
-  ROBO_CONCEPT_CHIPS,
-  type RoboSlide,
-} from "@/data/projects/robo-big-day-out-slides";
+import { type RoboSlide } from "@/data/projects/robo-big-day-out-slides";
 import type { LessonProject } from "./LessonSidebar";
+
+export type OnboardingChip = { icon: string; label: string };
 
 /**
  * Estimate how long a narration line takes to speak, so the progress bar
@@ -52,10 +50,22 @@ function estimateNarrationMs(text: string): number {
  */
 export function RoboOnboardingOverlay({
   project,
+  slides,
+  chips,
+  titleEmoji = "🚀",
+  kicker = "New Project",
+  storyLabel = "Story",
+  ctaLabel = "Let's go! 🚀",
   onClose,
   onLetsStart,
 }: {
   project: LessonProject;
+  slides: RoboSlide[];
+  chips: OnboardingChip[];
+  titleEmoji?: string;
+  kicker?: string;
+  storyLabel?: string;
+  ctaLabel?: string;
   onClose: () => void;
   onLetsStart?: () => void;
 }) {
@@ -67,7 +77,7 @@ export function RoboOnboardingOverlay({
   // narration's estimated duration. requestAnimationFrame so it looks
   // continuous; resets whenever the slide changes.
   const [progress, setProgress] = useState(0);
-  const total = ROBO_SLIDES.length;
+  const total = slides.length;
 
   // ── One combined effect per slide: drive the progress bar + advance
   //    after a fixed dwell. ────────────────────────────────────────────────
@@ -87,7 +97,7 @@ export function RoboOnboardingOverlay({
       return;
     }
     let cancelled = false;
-    const narration = ROBO_SLIDES[idx].narration;
+    const narration = slides[idx].narration;
 
     // Progress bar — fill over the slide's dwell time.
     setProgress(0);
@@ -145,7 +155,7 @@ export function RoboOnboardingOverlay({
   // as the kid plays the levels that introduce them.
   // Show ALL the project's concepts so the "What you'll learn" chips match
   // the "Concepts unlocked: n/6" count exactly.
-  const introChips = ROBO_CONCEPT_CHIPS;
+  const introChips = chips;
 
   return (
     <div
@@ -178,11 +188,16 @@ export function RoboOnboardingOverlay({
             <IntroCard
               project={project}
               chips={introChips}
+              titleEmoji={titleEmoji}
+              kicker={kicker}
               onBegin={beginStory}
               onSkip={letsStart}
             />
           ) : (
             <StoryCard
+              slides={slides}
+              storyLabel={storyLabel}
+              ctaLabel={ctaLabel}
               idx={idx}
               total={total}
               progress={progress}
@@ -207,11 +222,15 @@ export function RoboOnboardingOverlay({
 function IntroCard({
   project,
   chips,
+  titleEmoji,
+  kicker,
   onBegin,
   onSkip,
 }: {
   project: LessonProject;
-  chips: typeof ROBO_CONCEPT_CHIPS;
+  chips: OnboardingChip[];
+  titleEmoji: string;
+  kicker: string;
   onBegin: () => void;
   onSkip: () => void;
 }) {
@@ -226,7 +245,7 @@ function IntroCard({
             color: "white",
           }}
         >
-          New Project
+          {kicker}
         </span>
         <span
           className="text-[11px] font-medium"
@@ -238,7 +257,7 @@ function IntroCard({
 
       {/* Title + subtitle */}
       <h1 className="hero-text text-3xl sm:text-4xl leading-[1.05] mb-2">
-        🚀 {project.title}
+        {titleEmoji} {project.title}
       </h1>
       <p
         className="text-[15px] leading-snug mb-6"
@@ -321,6 +340,9 @@ function IntroCard({
  * ───────────────────────────────────────────────────────────────────────── */
 
 function StoryCard({
+  slides,
+  storyLabel,
+  ctaLabel,
   idx,
   total,
   progress,
@@ -331,6 +353,9 @@ function StoryCard({
   onStart,
   onClose,
 }: {
+  slides: RoboSlide[];
+  storyLabel: string;
+  ctaLabel: string;
   idx: number;
   total: number;
   progress: number;
@@ -341,13 +366,13 @@ function StoryCard({
   onStart: () => void;
   onClose: () => void;
 }) {
-  const slide = ROBO_SLIDES[idx];
+  const slide = slides[idx];
   return (
     <div>
       {/* Header row with skip back to BlockLab */}
       <div className="flex items-center justify-between mb-3">
         <div className="text-[10px] font-extrabold uppercase tracking-widest" style={{ color: "var(--ctp-mauve)" }}>
-          📖 Robo's Story · {idx + 1} of {total}
+          📖 {storyLabel} · {idx + 1} of {total}
         </div>
         <button
           type="button"
@@ -433,7 +458,7 @@ function StoryCard({
 
       {/* Dots */}
       <div className="flex items-center justify-center gap-2 mb-5">
-        {ROBO_SLIDES.map((_, i) => (
+        {slides.map((_, i) => (
           <button
             key={i}
             type="button"
@@ -466,8 +491,7 @@ function StoryCard({
           }}
           aria-label="Start the game"
         >
-          <span aria-hidden>🚀</span>
-          <span>Let's go save Robo!</span>
+          <span>{ctaLabel}</span>
         </button>
       </div>
     </div>

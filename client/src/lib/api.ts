@@ -1,5 +1,7 @@
 // Fetch wrapper that includes the Supabase JWT on every API call.
 import { supabase } from "./supabase";
+// DEV-ONLY: in-memory rooms mock (stripped from prod builds — see devRoomsMock.ts).
+import { DEV_ROOMS_MOCK, devRooms } from "./devRoomsMock";
 
 export type LibraryAsset = {
   id: string;
@@ -233,6 +235,19 @@ export function apiDeleteKey(provider: KeyProvider) {
   return request<{ ok: true }>("DELETE", `/api/settings/keys/${provider}`);
 }
 
+// ── report a problem ─────────────────────────────────────────────────────────
+export function apiReportBug(args: {
+  category: string;
+  message?: string;
+  projectId?: string;
+  taskId?: string;
+  stepLabel?: string;
+  url?: string;
+  context?: Record<string, unknown>;
+}) {
+  return request<{ ok: boolean }>("POST", "/api/report", args);
+}
+
 // ── library ─────────────────────────────────────────────────────────────────
 export function apiListLibrary(filters: { kind?: string; source?: string; projectId?: string } = {}) {
   const q = new URLSearchParams();
@@ -393,6 +408,9 @@ export type RoomStudentSummary = {
   currentTaskId: string | null;
   completedCount: number;
   lastActive: string | null;
+  /** How many whole lessons this student has finished (across the curriculum).
+   *  Optional until the backend computes it; the dev mock populates it. */
+  lessonsCompleted?: number;
 };
 
 export type RoomRow = {
@@ -401,6 +419,13 @@ export type RoomRow = {
   projectId: string;
   createdAt: string;
   students: RoomStudentSummary[];
+  /** Platform split: "demo" = self-created Robo trial (today's flow);
+   *  "paid" = backend-scheduled Tiny classroom. Optional until the
+   *  `classes.type` column lands; the dev mock populates it now. */
+  type?: "demo" | "paid";
+  /** Paid classes only — the scheduled class time, stored UTC, set by the
+   *  backend. Null/absent for walk-in demos. */
+  scheduledAt?: string | null;
 };
 
 export type RoomDetailStudent = {
@@ -422,15 +447,33 @@ export type RoomDetailProgress = {
   updated_at: string;
 };
 
+/** One past teaching session — auto-logged when the teacher enters a room.
+ *  Captures only what was taught + who showed up (no notes, by design). */
+export type RoomSession = {
+  id: string;
+  at: string;          // UTC ISO — when the session ran
+  projectId: string;   // the lesson taught that session
+  attendeeIds: string[];
+};
+
 export type RoomDetail = {
-  room: { id: string; name: string; projectId: string; createdAt: string };
+  room: {
+    id: string;
+    name: string;
+    projectId: string;
+    createdAt: string;
+    type?: "demo" | "paid";
+    scheduledAt?: string | null;
+  };
   students: RoomDetailStudent[];
   progress: RoomDetailProgress[];
+  sessions?: RoomSession[];
 };
 
 export type NewRoomStudent = { name: string; grade: number | null };
 
 export function apiListRooms() {
+  if (DEV_ROOMS_MOCK) return Promise.resolve(devRooms.list());
   return request<{ rooms: RoomRow[] }>("GET", "/api/rooms");
 }
 
@@ -439,6 +482,7 @@ export function apiCreateRoom(args: {
   projectId: string;
   students: NewRoomStudent[];
 }) {
+  if (DEV_ROOMS_MOCK) return Promise.resolve(devRooms.create(args));
   return request<{
     room: { id: string; name: string; projectId: string; createdAt: string };
     students: RoomDetailStudent[];
@@ -446,6 +490,7 @@ export function apiCreateRoom(args: {
 }
 
 export function apiGetRoomStudent(roomId: string, studentId: string) {
+  if (DEV_ROOMS_MOCK) return Promise.resolve(devRooms.getStudent(roomId, studentId));
   return request<{
     student: { id: string; name: string; grade: number | null };
     progress: {
@@ -464,10 +509,12 @@ export function apiGetRoomStudent(roomId: string, studentId: string) {
 }
 
 export function apiGetRoom(roomId: string) {
+  if (DEV_ROOMS_MOCK) return Promise.resolve(devRooms.get(roomId));
   return request<RoomDetail>("GET", `/api/rooms/${roomId}`);
 }
 
 export function apiAddRoomStudents(roomId: string, students: NewRoomStudent[]) {
+  if (DEV_ROOMS_MOCK) return Promise.resolve(devRooms.addStudents(roomId, students));
   return request<{ students: RoomDetailStudent[] }>(
     "POST",
     `/api/rooms/${roomId}/students`,
@@ -476,6 +523,7 @@ export function apiAddRoomStudents(roomId: string, students: NewRoomStudent[]) {
 }
 
 export function apiRegenerateRoomToken(roomId: string, studentId: string) {
+  if (DEV_ROOMS_MOCK) return Promise.resolve(devRooms.regenerate(roomId, studentId));
   return request<{ student: { id: string; name: string; token: string } }>(
     "POST",
     `/api/rooms/${roomId}/students/${studentId}/regenerate`,
@@ -483,6 +531,7 @@ export function apiRegenerateRoomToken(roomId: string, studentId: string) {
 }
 
 export function apiArchiveRoom(roomId: string) {
+  if (DEV_ROOMS_MOCK) return Promise.resolve(devRooms.archive(roomId));
   return request<{ ok: boolean }>("POST", `/api/rooms/${roomId}/archive`);
 }
 

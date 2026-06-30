@@ -60,6 +60,9 @@ const rt = {
     rpc("winPrize", { score, target, prompt }),
   // Maze / grid movement
   move: (direction: "up" | "down" | "left" | "right") => rpc("move", { direction }),
+  // Tiny-world verbs — leap a gap, call for Pib
+  jump: () => rpc("jump"),
+  call: () => rpc("call"),
   // Maze / grid sensor — returns true if the next tile in that direction
   // is in-bounds + not a wall. Used by Decisions blocks (if path clear …).
   pathClear: (direction: "up" | "down" | "left" | "right") =>

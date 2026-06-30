@@ -120,26 +120,23 @@ export function RoomDetailPage() {
               {data.room.name}
             </h1>
             <div className="text-[13px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>
-              {projectTitle ?? "Loading…"} · {studentCountLabel}
+              {data.room.type === "paid"
+                ? `${data.students.length === 1 ? "1:1" : `Group of ${data.students.length}`}${data.room.scheduledAt ? ` · Next class ${fmtNextClass(data.room.scheduledAt)}` : ""}`
+                : `${projectTitle ?? "Loading…"} · ${studentCountLabel}`}
             </div>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <DeleteRoomButton roomId={data.room.id} onDeleted={() => navigate("/rooms")} />
-            <button
-              onClick={() => enterRoom(data.room.id, `/projects/${data.room.projectId}`)}
-              className="px-5 py-2.5 rounded-full font-extrabold text-[14px] press-bounce"
-              style={{
-                background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
-                color: "#11111b",
-                boxShadow: "0 6px 18px rgba(255,45,135,0.4)",
-              }}
-            >
-              Enter room →
-            </button>
+          <div className="flex items-end gap-2 shrink-0">
+            {/* Paid classes are created + deleted from the backend only. */}
+            {data.room.type !== "paid" && (
+              <DeleteRoomButton roomId={data.room.id} onDeleted={() => navigate("/rooms")} />
+            )}
+            <EnterRoomControls roomId={data.room.id} projectId={data.room.projectId} />
           </div>
         </div>
 
-        {data.students.length === 0 ? (
+        {data.room.type === "paid" ? (
+          <PaidClassBody data={data} taskOrder={taskOrder} taskTitles={taskTitles} projectTitle={projectTitle} />
+        ) : data.students.length === 0 ? (
           <div className="rounded-lg p-10 text-center"
                style={{ backgroundColor: "var(--ctp-mantle)", border: "1px dashed var(--ctp-surface0)" }}>
             <div className="text-5xl mb-3">👋</div>
@@ -517,6 +514,228 @@ function humanAge(d: Date): string {
  *  Archiving kills every play link instantly — the token resolver rejects
  *  students whose room has archived_at set — and hides the room from the
  *  teacher's list. Data (progress, events) is retained server-side. */
+const startOfDay = (d: Date) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+function fmtNextClass(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const time = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  const off = Math.round((startOfDay(d).getTime() - startOfDay(new Date()).getTime()) / 86_400_000);
+  if (off === 0) return `Today ${time}`;
+  if (off === 1) return `Tomorrow ${time}`;
+  return `${d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} ${time}`;
+}
+function fmtSessionDate(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return `${d.toLocaleDateString(undefined, { month: "short", day: "numeric" })} · ${d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`;
+}
+
+/** Map projectId → { lesson number, title } from the curriculum module, so
+ *  sessions/lessons read as "Lesson 2 · The Cluttered Kitchen". */
+function useCurriculum(): Record<string, { n: number; title: string }> {
+  const [map, setMap] = useState<Record<string, { n: number; title: string }>>({});
+  useEffect(() => {
+    let alive = true;
+    import("@/data/modules/coding-fundamentals.json")
+      .then((m) => {
+        if (!alive) return;
+        const out: Record<string, { n: number; title: string }> = {};
+        ((m.default as { lessons?: { projectId?: string; title?: string }[] }).lessons ?? []).forEach((l, i) => {
+          if (l.projectId) out[l.projectId] = { n: i + 1, title: l.title ?? l.projectId };
+        });
+        setMap(out);
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  return map;
+}
+function lessonLabel(map: Record<string, { n: number; title: string }>, projectId: string): string {
+  const e = map[projectId];
+  return e ? `Lesson ${e.n} · ${e.title}` : projectId.replace(/-v\d+$/, "").replace(/-/g, " ");
+}
+
+/** PAID class cockpit — what a teacher needs the moment she opens the room:
+ *  what to teach (start here + booklet), who she's teaching (roster + progress),
+ *  and the session history (when · lesson · who attended). No live block-mirror
+ *  (that's a demo thing), no Delete (backend-owned). */
+function PaidClassBody({
+  data,
+  taskOrder,
+  taskTitles,
+  projectTitle,
+}: {
+  data: RoomDetail;
+  taskOrder: string[];
+  taskTitles: Record<string, string>;
+  projectTitle: string | null;
+}) {
+  const curriculum = useCurriculum();
+  const sessions = data.sessions ?? [];
+  const last = sessions[0];
+  const progressByStudent = new Map(data.progress.map((p) => [p.student_id, p]));
+  const total = taskOrder.length || 12;
+  const m = data.students.length;
+  const presentLabel = (attendeeIds: string[]) =>
+    attendeeIds.length === m ? "all present" : `${attendeeIds.length}/${m} present`;
+
+  return (
+    <div className="space-y-7">
+      {/* START HERE — the two questions she opens with: what was last, what now */}
+      <div className="rounded-lg p-4" style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)", boxShadow: "inset 3px 0 0 var(--ctp-mauve)" }}>
+        <div className="text-[10px] font-bold uppercase tracking-wider mb-2" style={{ color: "var(--ctp-subtext0)" }}>Start here</div>
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div>
+            <div className="text-[10px] uppercase tracking-wide font-bold mb-1" style={{ color: "var(--ctp-overlay0)" }}>Last session</div>
+            <div className="text-[13px]" style={{ color: "var(--ctp-text)" }}>
+              {last
+                ? <>{fmtSessionDate(last.at)} — {lessonLabel(curriculum, last.projectId)} <span style={{ color: "var(--ctp-overlay0)" }}>· {presentLabel(last.attendeeIds)}</span></>
+                : <span style={{ color: "var(--ctp-overlay0)" }}>First class — nothing taught yet.</span>}
+            </div>
+          </div>
+          <div>
+            <div className="text-[10px] uppercase tracking-wide font-bold mb-1" style={{ color: "var(--ctp-overlay0)" }}>Pick up at</div>
+            <div className="text-[13px] font-semibold" style={{ color: "var(--ctp-mauve)" }}>
+              {lessonLabel(curriculum, data.room.projectId)}
+            </div>
+            <div className="text-[11px] mt-0.5" style={{ color: "var(--ctp-overlay0)" }}>Use the lesson booklet above to start the session.</div>
+          </div>
+        </div>
+      </div>
+
+      {/* STUDENTS — who she's teaching + how far along */}
+      <div>
+        <div className="text-[11px] uppercase tracking-wider font-bold mb-2.5" style={{ color: "var(--ctp-subtext0)" }}>Students</div>
+        <div className="grid sm:grid-cols-2 gap-3">
+          {data.students.map((s) => {
+            const p = progressByStudent.get(s.id);
+            const stepIdx = p?.current_task_id ? taskOrder.indexOf(p.current_task_id) : -1;
+            const step = stepIdx >= 0 ? stepIdx + 1 : (p?.completed_task_ids.length ?? 0);
+            const done = p?.completed_task_ids.length ?? 0;
+            return (
+              <div key={s.id} className="rounded-lg p-3" style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-[14px] font-semibold truncate" style={{ color: "var(--ctp-text)" }}>{s.name}</div>
+                  {s.grade != null && <span className="text-[11px] shrink-0" style={{ color: "var(--ctp-subtext0)" }}>{gradeLabel(s.grade)}</span>}
+                </div>
+                <div className="text-[11px] mt-0.5 truncate" style={{ color: "var(--ctp-overlay0)" }}>
+                  {projectTitle ?? lessonLabel(curriculum, data.room.projectId)} · step {step}/{total}
+                </div>
+                <div className="mt-2 h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: "var(--ctp-surface0)" }}>
+                  <div className="h-full rounded-full" style={{ width: `${Math.min(100, Math.round((done / total) * 100))}%`, backgroundColor: "var(--ctp-mauve)" }} />
+                </div>
+                <div className="text-[10px] mt-1.5" style={{ color: "var(--ctp-overlay0)" }}>
+                  {s.last_seen_at ? `seen ${humanAge(new Date(s.last_seen_at))}` : "not seen yet"}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* PAST SESSIONS — when · lesson · who attended */}
+      <div>
+        <div className="text-[11px] uppercase tracking-wider font-bold mb-2.5" style={{ color: "var(--ctp-subtext0)" }}>Past sessions</div>
+        {sessions.length === 0 ? (
+          <div className="text-[13px] rounded-lg p-4" style={{ color: "var(--ctp-overlay0)", backgroundColor: "var(--ctp-mantle)", border: "1px dashed var(--ctp-surface0)" }}>
+            No sessions yet — your first class will be logged here automatically.
+          </div>
+        ) : (
+          <div className="rounded-lg overflow-hidden" style={{ border: "1px solid var(--ctp-surface0)" }}>
+            {sessions.map((sess, i) => (
+              <div key={sess.id} className="flex items-center gap-3 px-3 py-2.5 flex-wrap" style={{ backgroundColor: "var(--ctp-mantle)", borderTop: i ? "1px solid var(--ctp-surface0)" : "none" }}>
+                <span className="text-[12px] tabular-nums shrink-0" style={{ color: "var(--ctp-subtext0)", minWidth: 110 }}>{fmtSessionDate(sess.at)}</span>
+                <span className="text-[12px] font-semibold flex-1 min-w-0 truncate" style={{ color: "var(--ctp-text)" }}>{lessonLabel(curriculum, sess.projectId)}</span>
+                <span className="flex items-center gap-1.5 flex-wrap">
+                  {data.students.map((st) => {
+                    const here = sess.attendeeIds.includes(st.id);
+                    return (
+                      <span key={st.id} className="text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={here ? { color: "var(--ctp-green)", backgroundColor: "rgba(166,227,161,0.12)" } : { color: "var(--ctp-overlay0)", backgroundColor: "var(--ctp-surface0)" }}>
+                        {st.name} {here ? "✓" : "—"}
+                      </span>
+                    );
+                  })}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Start-a-session control. The teacher picks the lesson for THIS session from
+ *  the lesson booklet (the curriculum, in order); "Enter room" stays disabled
+ *  until a lesson is chosen. This is how a paid student moves L1 → L2 → L3 over
+ *  weeks — the room isn't pinned to one lesson; the teacher sets it per session. */
+function EnterRoomControls({ roomId, projectId }: { roomId: string; projectId: string }) {
+  const [options, setOptions] = useState<{ projectId: string; label: string }[]>([]);
+  const [selected, setSelected] = useState<string>("");
+
+  useEffect(() => {
+    let alive = true;
+    // Tiny (paid) rooms → the whole curriculum booklet, in order. A demo/Robo
+    // room has a single lesson, so pre-select it (no reason to gate).
+    if (projectId.startsWith("tiny")) {
+      import("@/data/modules/coding-fundamentals.json")
+        .then((m) => {
+          if (!alive) return;
+          const lessons = ((m.default as { lessons?: { projectId?: string; title?: string }[] }).lessons ?? [])
+            .map((l, i) => ({ ...l, n: i + 1 }))
+            .filter((l) => !!l.projectId)
+            .map((l) => ({ projectId: l.projectId as string, label: `Lesson ${l.n} · ${l.title ?? l.projectId}` }));
+          setOptions(lessons);
+          // Default to the room's current lesson if it's in the booklet.
+          if (lessons.some((o) => o.projectId === projectId)) setSelected(projectId);
+        })
+        .catch(() => { if (alive) setOptions([{ projectId, label: "This lesson" }]); });
+    } else {
+      setOptions([{ projectId, label: "This project" }]);
+      setSelected(projectId);
+    }
+    return () => { alive = false; };
+  }, [projectId]);
+
+  const ready = !!selected;
+  return (
+    <div className="flex flex-col items-end gap-1.5">
+      <div className="flex items-center gap-2">
+        <select
+          value={selected}
+          onChange={(e) => setSelected(e.target.value)}
+          className="input text-[13px] py-2"
+          style={{ minWidth: 200 }}
+          title="Choose the lesson for this session"
+        >
+          <option value="">📖 Choose lesson…</option>
+          {options.map((o) => (
+            <option key={o.projectId} value={o.projectId}>{o.label}</option>
+          ))}
+        </select>
+        <button
+          onClick={() => ready && enterRoom(roomId, `/projects/${selected}`)}
+          disabled={!ready}
+          className="px-5 py-2.5 rounded-full font-extrabold text-[14px] press-bounce disabled:opacity-40 disabled:cursor-not-allowed"
+          style={{
+            background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
+            color: "#11111b",
+            boxShadow: ready ? "0 6px 18px rgba(255,45,135,0.4)" : "none",
+          }}
+          title={ready ? "Start the session" : "Pick a lesson first"}
+        >
+          Enter room →
+        </button>
+      </div>
+      {!ready && (
+        <span className="text-[11px]" style={{ color: "var(--ctp-overlay0)" }}>
+          Pick a lesson to start the session
+        </span>
+      )}
+    </div>
+  );
+}
+
 function DeleteRoomButton({ roomId, onDeleted }: { roomId: string; onDeleted: () => void }) {
   const [armed, setArmed] = useState(false);
   const [busy, setBusy] = useState(false);
