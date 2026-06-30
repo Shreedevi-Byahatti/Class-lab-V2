@@ -263,7 +263,7 @@
     },
     {
       "id": "park-pain",
-      "title": "Park Patrol — 🔧 on the tall shelf",
+      "title": "Up to the 🔧 engine!",
       "whatYoullLearn": "The same block, over and over →",
       "conceptIds": [
         "sequencing"
@@ -1029,7 +1029,12 @@
             "say": "Robo and all his friends are home because of YOUR code. That is what real coders do, every single day!"
           }
         ]
-      }
+      },
+      "hints": [
+        "Grab the 🎂 cake in the top-LEFT corner first — climb straight up.",
+        "Then cross the top to the 🎈 balloon in the top-RIGHT corner.",
+        "Now bring everyone down to 🏠 HOME in the middle. Mix your loops and `if path clear` — you've got every tool now!"
+      ]
     },
     {
       "id": "wrap",
@@ -1060,7 +1065,11 @@
             "say": "You built it. You made it yours. And you finished the whole thing! Coders call that shipping. You shipped it!"
           }
         ]
-      }
+      },
+      "hints": [
+        "Tap the button to save your finished game to your Portfolio.",
+        "Your Portfolio keeps everything you build — show it to your family! 🌟"
+      ]
     }
   ]
 }
