@@ -107,12 +107,17 @@ export function LandingPage() {
           </div>
         </div>
 
-        {/* Learning modules — structured multi-lesson courses (net-new layer) */}
-        <Section title="Learning Modules" subtitle="Structured, multi-lesson courses">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <ModuleCard module={codingFundamentals} />
-          </div>
-        </Section>
+        {/* Learning modules — structured multi-lesson courses (net-new layer).
+         *  PAID curriculum (Tiny / Coding Fundamentals) is teacher + admin only:
+         *  students reach paid lessons only via a backend-scheduled room, never
+         *  by browsing here. Gated on !isStudentSession() (= teacher or admin). */}
+        {!isStudentSession() && (
+          <Section title="Learning Modules" subtitle="Structured, multi-lesson courses">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <ModuleCard module={codingFundamentals} />
+            </div>
+          </Section>
+        )}
 
         {/* Featured "Continue where you left off" hero */}
         {mostRecent && <ContinueHero project={mostRecent} state={projects[mostRecent.id]} />}

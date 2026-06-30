@@ -1,6 +1,7 @@
 import { Link, useParams, Navigate } from "react-router-dom";
 import codingFundamentals from "@/data/modules/coding-fundamentals.json";
 import { useStore } from "@/store";
+import { isStudentSession } from "@/lib/studentSession";
 
 /** A structured, multi-lesson course (net-new layer above projects). One module
  *  groups N ordered lessons; each "open" lesson points at a project JSON that
@@ -40,6 +41,9 @@ export function ModulePage() {
   const projects = useStore((s) => s.projects);
   const mod = moduleId ? MODULES[moduleId] : undefined;
   if (!mod) return <Navigate to="/projects" replace />;
+  // Paid curriculum modules are teacher + admin only — students reach paid
+  // lessons via a backend-scheduled room, never by browsing the module page.
+  if (isStudentSession()) return <Navigate to="/projects" replace />;
 
   const readyCount = mod.lessons.filter((l) => l.status === "open").length;
   const doneCount = mod.lessons.filter(
