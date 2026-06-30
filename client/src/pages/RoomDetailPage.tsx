@@ -525,12 +525,14 @@ function humanAge(d: Date): string {
 type ModuleLesson = { n?: number; title?: string; concept?: string; wing?: string; summary?: string; projectId?: string; status?: string };
 type ModuleData = { id?: string; title?: string; emoji?: string; lessons?: ModuleLesson[] };
 
+const titleCase = (s: string) => s.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+
 function PaidModulesView({ data, onRefresh }: { data: RoomDetail; onRefresh: () => void | Promise<void> }) {
   const moduleIds = data.room.modules ?? [];
   const unlocked = new Set(data.room.unlocked ?? []);
   const completed = new Set(data.room.completed ?? []);
   const [mods, setMods] = useState<ModuleData[]>([]);
-  const [open, setOpen] = useState<Record<string, boolean>>({});
+  const [sel, setSel] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [picked, setPicked] = useState<RoomDetailStudent | null>(null);
   const key = moduleIds.join(",");
@@ -538,12 +540,14 @@ function PaidModulesView({ data, onRefresh }: { data: RoomDetail; onRefresh: () 
   useEffect(() => {
     let alive = true;
     Promise.all(
-      moduleIds.map((id) => import(`@/data/modules/${id}.json`).then((m) => m.default as ModuleData).catch(() => null)),
+      moduleIds.map((id) =>
+        import(`@/data/modules/${id}.json`).then((m) => m.default as ModuleData).catch(() => ({ id, title: titleCase(id), lessons: [] } as ModuleData)),
+      ),
     ).then((list) => {
       if (!alive) return;
-      const ok = list.filter(Boolean) as ModuleData[];
-      setMods(ok);
-      setOpen(Object.fromEntries(ok.map((m, i) => [m.id ?? String(i), true])));
+      setMods(list);
+      const firstWithLessons = list.find((m) => (m.lessons ?? []).some((l) => l.projectId));
+      setSel((firstWithLessons ?? list[0])?.id ?? null);
     });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -562,111 +566,131 @@ function PaidModulesView({ data, onRefresh }: { data: RoomDetail; onRefresh: () 
     );
   }
 
+  const selMod = mods.find((m) => (m.id ?? "") === sel) ?? null;
+
   return (
     <>
     <div className="grid gap-6 items-start" style={{ gridTemplateColumns: "minmax(240px, 280px) 1fr" }}>
       <GroupMetrics data={data} mods={mods} completedCount={completed.size} onSelect={setPicked} />
-      <div className="space-y-3 min-w-0">
-      {mods.map((mod, mi) => {
-        const mid = mod.id ?? String(mi);
-        const lessons = mod.lessons ?? [];
-        const playable = lessons.filter((l) => l.projectId);
-        const doneCount = playable.filter((l) => completed.has(l.projectId as string)).length;
-        const unlockedCount = playable.filter((l) => unlocked.has(l.projectId as string)).length;
-        const expanded = open[mid] ?? true;
-        return (
-          <div key={mid} className="rounded-xl overflow-hidden" style={{ background: "#fff", border: "1px solid #ece9f4" }}>
-            <button
-              onClick={() => setOpen((o) => ({ ...o, [mid]: !expanded }))}
-              className="w-full px-4 py-3 flex items-center gap-3 text-left"
-              style={{ borderBottom: expanded ? "1px solid #f0eef7" : "none" }}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8839ef" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" style={{ transform: expanded ? "rotate(90deg)" : "none", transition: "transform 160ms" }}><polyline points="9 6 15 12 9 18" /></svg>
-              <span className="w-9 h-9 rounded-xl flex items-center justify-center text-[18px] shrink-0" style={{ background: "rgba(203,166,247,0.16)" }} aria-hidden>{mod.emoji ?? "📚"}</span>
-              <span className="flex-1 min-w-0">
-                <span className="block text-[14px] font-bold truncate" style={{ color: "#2e2a45" }}>{mod.title}</span>
-                <span className="block text-[11px] font-medium" style={{ color: "#6b6880" }}>{doneCount} completed · {unlockedCount} unlocked · {playable.length} lessons</span>
-              </span>
-              <span className="w-16 h-1.5 rounded-full overflow-hidden shrink-0" style={{ background: "#f0eef7" }}>
-                <span className="block h-full rounded-full" style={{ width: `${playable.length ? Math.round((doneCount / playable.length) * 100) : 0}%`, background: "var(--ctp-green)" }} />
-              </span>
-            </button>
-
-            {expanded && (
-              <div className="p-3 space-y-2" style={{ background: "#f8f7fc" }}>
-                {lessons.map((l, i) => {
-                  const pid = l.projectId;
-                  const ph = !pid;
-                  const isDone = pid ? completed.has(pid) : false;
-                  const isUnlocked = pid ? unlocked.has(pid) : false;
-                  const state = ph ? "soon" : isDone ? "done" : isUnlocked ? "open" : "locked";
-                  const badgeBg = isDone ? "var(--ctp-green)" : isUnlocked ? "#8839ef" : "#f0eef7";
-                  const badgeFg = isDone || isUnlocked ? "#fff" : "#9a98a8";
-                  const pill =
-                    state === "done" ? { t: "Completed", c: "#40a02b", b: "rgba(64,160,43,0.12)" }
-                    : state === "open" ? { t: "Unlocked", c: "#8839ef", b: "rgba(203,166,247,0.16)" }
-                    : state === "locked" ? { t: "Locked", c: "#9a98a8", b: "#f0eef7" }
-                    : { t: "Coming soon", c: "#9a98a8", b: "#f0eef7" };
-                  return (
-                    <div key={i} className="flex items-center gap-3 p-3 rounded-xl" style={{ background: "#fff", border: "1px solid #e6e3f0", opacity: ph ? 0.55 : 1 }}>
-                      <div className="w-9 h-9 rounded-xl grid place-items-center font-extrabold text-[14px] shrink-0" style={{ background: badgeBg, color: badgeFg }}>
-                        {isDone ? "✓" : l.n ?? i + 1}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-[10px] uppercase tracking-wider font-bold" style={{ color: state === "locked" || state === "soon" ? "#9a98a8" : "#8839ef" }}>
-                            Lesson {l.n ?? i + 1}{l.concept ? ` · ${l.concept}` : ""}
-                          </span>
-                          <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded" style={{ color: pill.c, background: pill.b }}>{pill.t}</span>
-                        </div>
-                        <div className="text-[15px] font-semibold mt-0.5 truncate" style={{ color: "#2e2a45" }}>{l.title}</div>
-                        {l.summary && <p className="text-[12.5px] mt-0.5 leading-snug line-clamp-2" style={{ color: "#6b6880" }}>{l.summary.replace(/^PLACEHOLDER\s*,?\s*/, "")}</p>}
-                        {(state === "open" || state === "done") && data.students.length > 0 && (
-                          <div className="flex items-center gap-4 flex-wrap mt-2">
-                            {data.students.map((s) => {
-                              const pct = s.projectPct?.[pid as string] ?? 0;
-                              return (
-                                <div key={s.id} className="flex items-center gap-1.5">
-                                  <span className="text-[10px] font-semibold w-12 truncate" style={{ color: pct > 0 ? "#2e2a45" : "#9a98a8" }}>{s.name}</span>
-                                  <span className="w-16 h-1.5 rounded-full overflow-hidden" style={{ background: "#ece9f4" }}>
-                                    <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: pct >= 100 ? "var(--ctp-green)" : "#8839ef" }} />
-                                  </span>
-                                  <span className="text-[10px] tabular-nums w-8" style={{ color: "#6b6880" }}>{pct}%</span>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-                      {/* Right column — fixed width so every row's actions line up. */}
-                      <div className="shrink-0 flex flex-col items-stretch gap-1.5 w-[108px]">
-                        {state === "soon" && <span className="text-[10px] font-bold text-center" style={{ color: "#9a98a8" }}>Coming soon</span>}
-                        {state === "locked" && (
-                          <button onClick={() => act(apiUnlockRoomProject(data.room.id, pid as string), pid as string)} disabled={busy === pid} className="text-[11px] font-extrabold py-1.5 rounded-full press-bounce disabled:opacity-50 text-center" style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b" }}>
-                            {busy === pid ? "…" : "🔓 Unlock"}
-                          </button>
-                        )}
-                        {/* Unlocked: just Enter. Completion is EARNED by the teacher
-                         *  finishing the project in the workspace, never a manual mark. */}
-                        {state === "open" && (
-                          <button onClick={() => enterRoom(data.room.id, `/projects/${pid}`)} className="text-[11px] font-bold py-1.5 rounded-full text-center" style={{ background: "#8839ef", color: "#fff" }}>Enter →</button>
-                        )}
-                        {state === "done" && (
-                          <button onClick={() => enterRoom(data.room.id, `/projects/${pid}`)} className="text-[11px] font-bold py-1.5 rounded-full text-center" style={{ color: "#8839ef", border: "1px solid rgba(203,166,247,0.5)" }}>Revisit →</button>
-                        )}
-                      </div>
+      <div className="min-w-0 space-y-4">
+        {/* Module grid — compact + scannable at any count. */}
+        <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))" }}>
+          {mods.map((mod, mi) => {
+            const mid = mod.id ?? String(mi);
+            const playable = (mod.lessons ?? []).filter((l) => l.projectId);
+            const empty = playable.length === 0;
+            const done = playable.filter((l) => completed.has(l.projectId as string)).length;
+            const unl = playable.filter((l) => unlocked.has(l.projectId as string)).length;
+            const isSel = sel === mid;
+            const progressPct = playable.length ? Math.round((done / playable.length) * 100) : 0;
+            const sColor = empty ? "#9a98a8" : done === playable.length ? "#40a02b" : unl > 0 ? "#8839ef" : "#9a98a8";
+            const sText = empty ? "Coming soon" : done === playable.length ? "Completed" : unl > 0 ? "In progress" : "Not started";
+            return (
+              <button key={mid} onClick={() => { if (!empty) setSel(isSel ? null : mid); }} disabled={empty}
+                className="rounded-xl p-3 text-left transition-all"
+                style={{ background: "#fff", border: isSel ? "1.5px solid #8839ef" : "1px solid #e6e3f0", opacity: empty ? 0.55 : 1, cursor: empty ? "default" : "pointer", boxShadow: isSel ? "0 4px 14px rgba(138,57,239,0.12)" : "none" }}>
+                <div className="flex items-start gap-2.5">
+                  <span className="w-9 h-9 rounded-xl flex items-center justify-center text-[18px] shrink-0" style={{ background: empty ? "#f0eef7" : "rgba(203,166,247,0.16)" }} aria-hidden>{mod.emoji ?? "📦"}</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-[13px] font-bold truncate" style={{ color: "#2e2a45" }}>{mod.title}</div>
+                    <div className="text-[9.5px] font-bold uppercase tracking-wide mt-0.5" style={{ color: sColor }}>{sText}</div>
+                  </div>
+                </div>
+                {empty ? (
+                  <div className="text-[11px] mt-2.5" style={{ color: "#9a98a8" }}>No lessons yet</div>
+                ) : (
+                  <>
+                    <div className="text-[11px] mt-2.5 mb-1.5" style={{ color: "#6b6880" }}>{done}/{playable.length} done · {unl} unlocked</div>
+                    <div className="h-1.5 rounded-full overflow-hidden" style={{ background: "#f0eef7" }}>
+                      <div className="h-full rounded-full" style={{ width: `${progressPct}%`, background: "var(--ctp-green)" }} />
                     </div>
-                  );
-                })}
-              </div>
-            )}
+                  </>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Selected module's lessons (master → detail). */}
+        {selMod && (selMod.lessons ?? []).length > 0 ? (
+          <div className="rounded-xl overflow-hidden" style={{ background: "#fff", border: "1px solid #e6e3f0" }}>
+            <div className="px-4 py-3 flex items-center gap-2.5" style={{ borderBottom: "1px solid #f0eef7" }}>
+              <span className="w-8 h-8 rounded-lg flex items-center justify-center text-[16px] shrink-0" style={{ background: "rgba(203,166,247,0.16)" }} aria-hidden>{selMod.emoji ?? "📚"}</span>
+              <span className="text-[14px] font-bold" style={{ color: "#2e2a45" }}>{selMod.title}</span>
+              <span className="text-[11px] font-medium" style={{ color: "#9a98a8" }}>· lessons</span>
+            </div>
+            <div className="p-3 space-y-2" style={{ background: "#f8f7fc" }}>
+              {(selMod.lessons ?? []).map((l, i) => (
+                <LessonRow key={i} l={l} i={i} students={data.students} unlocked={unlocked} completed={completed} busy={busy}
+                  onUnlock={(pid) => act(apiUnlockRoomProject(data.room.id, pid), pid)}
+                  onEnter={(pid) => enterRoom(data.room.id, `/projects/${pid}`)} />
+              ))}
+            </div>
           </div>
-        );
-      })}
+        ) : selMod ? (
+          <div className="rounded-xl p-6 text-center text-[13px]" style={{ background: "#fff", border: "1px dashed #e6e3f0", color: "#9a98a8" }}>
+            <span className="text-2xl block mb-1">🗂️</span>{selMod.title} has no lessons yet — coming soon.
+          </div>
+        ) : null}
       </div>
     </div>
     {picked && <StudentDrillDown student={picked} mods={mods} onClose={() => setPicked(null)} onEnter={(pid) => enterRoom(data.room.id, `/projects/${pid}`)} />}
     </>
+  );
+}
+
+/** One lesson row inside the selected module (unlock / enter / progress). */
+function LessonRow({ l, i, students, unlocked, completed, busy, onUnlock, onEnter }: {
+  l: ModuleLesson; i: number; students: RoomDetailStudent[];
+  unlocked: Set<string>; completed: Set<string>; busy: string | null;
+  onUnlock: (pid: string) => void; onEnter: (pid: string) => void;
+}) {
+  const pid = l.projectId;
+  const ph = !pid;
+  const isDone = pid ? completed.has(pid) : false;
+  const isUnlocked = pid ? unlocked.has(pid) : false;
+  const state = ph ? "soon" : isDone ? "done" : isUnlocked ? "open" : "locked";
+  const badgeBg = isDone ? "var(--ctp-green)" : isUnlocked ? "#8839ef" : "#f0eef7";
+  const badgeFg = isDone || isUnlocked ? "#fff" : "#9a98a8";
+  const pill =
+    state === "done" ? { t: "Completed", c: "#40a02b", b: "rgba(64,160,43,0.12)" }
+    : state === "open" ? { t: "Unlocked", c: "#8839ef", b: "rgba(203,166,247,0.16)" }
+    : state === "locked" ? { t: "Locked", c: "#9a98a8", b: "#f0eef7" }
+    : { t: "Coming soon", c: "#9a98a8", b: "#f0eef7" };
+  return (
+    <div className="flex items-center gap-3 p-3 rounded-xl" style={{ background: "#fff", border: "1px solid #e6e3f0", opacity: ph ? 0.55 : 1 }}>
+      <div className="w-9 h-9 rounded-xl grid place-items-center font-extrabold text-[14px] shrink-0" style={{ background: badgeBg, color: badgeFg }}>{isDone ? "✓" : l.n ?? i + 1}</div>
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-[10px] uppercase tracking-wider font-bold" style={{ color: state === "locked" || state === "soon" ? "#9a98a8" : "#8839ef" }}>Lesson {l.n ?? i + 1}{l.concept ? ` · ${l.concept}` : ""}</span>
+          <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded" style={{ color: pill.c, background: pill.b }}>{pill.t}</span>
+        </div>
+        <div className="text-[15px] font-semibold mt-0.5 truncate" style={{ color: "#2e2a45" }}>{l.title}</div>
+        {l.summary && <p className="text-[12.5px] mt-0.5 leading-snug line-clamp-2" style={{ color: "#6b6880" }}>{l.summary.replace(/^PLACEHOLDER\s*,?\s*/, "")}</p>}
+        {(state === "open" || state === "done") && students.length > 0 && (
+          <div className="flex items-center gap-4 flex-wrap mt-2">
+            {students.map((s) => {
+              const pct = s.projectPct?.[pid as string] ?? 0;
+              return (
+                <div key={s.id} className="flex items-center gap-1.5">
+                  <span className="text-[10px] font-semibold w-12 truncate" style={{ color: pct > 0 ? "#2e2a45" : "#9a98a8" }}>{s.name}</span>
+                  <span className="w-16 h-1.5 rounded-full overflow-hidden" style={{ background: "#ece9f4" }}><span className="block h-full rounded-full" style={{ width: `${pct}%`, background: pct >= 100 ? "var(--ctp-green)" : "#8839ef" }} /></span>
+                  <span className="text-[10px] tabular-nums w-8" style={{ color: "#6b6880" }}>{pct}%</span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+      <div className="shrink-0 flex flex-col items-stretch gap-1.5 w-[108px]">
+        {state === "soon" && <span className="text-[10px] font-bold text-center" style={{ color: "#9a98a8" }}>Coming soon</span>}
+        {state === "locked" && (
+          <button onClick={() => onUnlock(pid as string)} disabled={busy === pid} className="text-[11px] font-extrabold py-1.5 rounded-full press-bounce disabled:opacity-50 text-center" style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b" }}>{busy === pid ? "…" : "🔓 Unlock"}</button>
+        )}
+        {state === "open" && <button onClick={() => onEnter(pid as string)} className="text-[11px] font-bold py-1.5 rounded-full text-center" style={{ background: "#8839ef", color: "#fff" }}>Enter →</button>}
+        {state === "done" && <button onClick={() => onEnter(pid as string)} className="text-[11px] font-bold py-1.5 rounded-full text-center" style={{ color: "#8839ef", border: "1px solid rgba(203,166,247,0.5)" }}>Revisit →</button>}
+      </div>
+    </div>
   );
 }
 

@@ -304,6 +304,12 @@ setPaid("Myra · 1:1", ["tiny-l1-signal", "tiny-l2-kitchen"], ["tiny-l1-signal"]
 setPaid("Arjun · 1:1", ["tiny-l1-signal", "tiny-l2-kitchen", "tiny-l3-climb"], ["tiny-l1-signal", "tiny-l2-kitchen"]);
 setPaid("Saturday cohort", ["tiny-l1-signal"], []);
 setPaid("Ishaan · 1:1", ["tiny-l1-signal", "tiny-l2-kitchen"], ["tiny-l1-signal"]);
+// Demonstrate scale: a room assigned many modules (the extras have no JSON yet,
+// so they render as empty "coming soon" modules).
+{
+  const r = rooms.find((x) => x.name === "Arjun · 1:1");
+  if (r) r.modules = ["coding-fundamentals", "game-maker", "creative-coding", "robotics-basics", "web-builder", "ai-explorers", "math-quests", "science-lab", "music-makers", "story-coders"];
+}
 
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 
