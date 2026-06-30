@@ -937,7 +937,7 @@ const PatternArrows = () => (
       <span className="rounded px-3 py-0.5 text-white font-bold text-[11px]" style={{ background: "#4EA1FF" }}>⬆️ Move up</span>
     </div>
     <div className="text-center text-[14px] font-semibold max-w-[450px]" style={{ color: "#475569" }}>
-      Put <b>both</b> arrows inside one <b style={{ color: "#10b981" }}>Repeat</b> — the pattern runs again and again.
+      Put <b>both</b> arrows inside one <b style={{ color: "#10b981" }}>Repeat</b>, the pattern runs again and again.
     </div>
   </div>
 );
@@ -971,7 +971,7 @@ const LoopAndJump = () => (
   </div>
 );
 
-// L3 · "a loop INSIDE a loop" — the inner loop climbs one step, the outer
+// L3 · "a loop INSIDE a loop", the inner loop climbs one step, the outer
 // loop does every step. Deliberately NOT called "nested loops".
 const LoopInsideLoop = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
