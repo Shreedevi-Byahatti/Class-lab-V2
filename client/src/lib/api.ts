@@ -435,6 +435,8 @@ export type RoomDetailStudent = {
   token: string;
   created_at: string;
   last_seen_at: string | null;
+  /** Per-project completion % (paid rooms) — keyed by projectId. */
+  projectPct?: Record<string, number>;
 };
 
 export type RoomDetailProgress = {
@@ -464,6 +466,9 @@ export type RoomDetail = {
     createdAt: string;
     type?: "demo" | "paid";
     scheduledAt?: string | null;
+    /** Paid rooms: assigned module ids + teacher-unlocked project ids. */
+    modules?: string[];
+    unlocked?: string[];
   };
   students: RoomDetailStudent[];
   progress: RoomDetailProgress[];
@@ -533,6 +538,16 @@ export function apiRegenerateRoomToken(roomId: string, studentId: string) {
 export function apiArchiveRoom(roomId: string) {
   if (DEV_ROOMS_MOCK) return Promise.resolve(devRooms.archive(roomId));
   return request<{ ok: boolean }>("POST", `/api/rooms/${roomId}/archive`);
+}
+
+/** Teacher unlocks a project (one-way) for ALL students in a paid room. */
+export function apiUnlockRoomProject(roomId: string, projectId: string) {
+  if (DEV_ROOMS_MOCK) return Promise.resolve(devRooms.unlock(roomId, projectId));
+  return request<{ ok: boolean; unlocked: string[] }>(
+    "POST",
+    `/api/rooms/${roomId}/unlock`,
+    { projectId },
+  );
 }
 
 export function apiGetRoomTeacherProgress(roomId: string) {

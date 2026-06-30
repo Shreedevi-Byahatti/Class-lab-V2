@@ -37,6 +37,9 @@ type MockStudent = {
   completed_task_ids: string[];
   total_elapsed_ms: number;
   lessons_done: number;
+  /** Per-project completion %, keyed by projectId — powers the room's
+   *  module → project → per-student progress matrix. */
+  projectPct: Record<string, number>;
 };
 
 type MockSession = { id: string; at: string; projectId: string; attendeeIds: string[] };
@@ -50,6 +53,10 @@ type MockRoom = {
   type: "demo" | "paid";
   scheduledAt: string | null;
   sessions: MockSession[];
+  /** Paid rooms: module(s) the backend assigned + which projects the teacher
+   *  has unlocked (one-way) for ALL students in the room. */
+  modules?: string[];
+  unlocked?: string[];
 };
 
 let seq = 100;
@@ -91,6 +98,7 @@ function mkStudent(
     completed_task_ids: [],
     total_elapsed_ms: 0,
     lessons_done: 0,
+    projectPct: {},
     ...opts,
   };
 }
@@ -228,6 +236,27 @@ const rooms: MockRoom[] = [
   },
 ];
 
+// ── Paid-room module assignment + unlock state + per-project progress ──
+// Every paid room is assigned the Coding Fundamentals module; the teacher has
+// unlocked a subset of its projects (one-way). Each student carries per-project
+// completion %.
+diya.projectPct = { "tiny-l1-signal": 100, "tiny-l2-kitchen": 30 };
+kabir.projectPct = { "tiny-l1-signal": 60, "tiny-l2-kitchen": 0 };
+myra.projectPct = { "tiny-l1-signal": 100, "tiny-l2-kitchen": 45 };
+arjun.projectPct = { "tiny-l1-signal": 100, "tiny-l2-kitchen": 100, "tiny-l3-climb": 40 };
+sara.projectPct = { "tiny-l1-signal": 15 };
+imran.projectPct = { "tiny-l1-signal": 8 };
+ishaan.projectPct = { "tiny-l1-signal": 100, "tiny-l2-kitchen": 50 };
+const setPaid = (name: string, unlocked: string[]) => {
+  const r = rooms.find((x) => x.name === name);
+  if (r) { r.modules = ["coding-fundamentals"]; r.unlocked = unlocked; }
+};
+setPaid("Diya & Kabir", ["tiny-l1-signal", "tiny-l2-kitchen"]);
+setPaid("Myra · 1:1", ["tiny-l1-signal", "tiny-l2-kitchen"]);
+setPaid("Arjun · 1:1", ["tiny-l1-signal", "tiny-l2-kitchen", "tiny-l3-climb"]);
+setPaid("Saturday cohort", ["tiny-l1-signal"]);
+setPaid("Ishaan · 1:1", ["tiny-l1-signal", "tiny-l2-kitchen"]);
+
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 
 function toSummary(s: MockStudent): RoomStudentSummary {
@@ -249,6 +278,7 @@ function toDetailStudent(s: MockStudent): RoomDetailStudent {
     token: s.token,
     created_at: s.created_at,
     last_seen_at: s.last_seen_at,
+    projectPct: s.projectPct,
   };
 }
 
@@ -280,6 +310,8 @@ export const devRooms = {
         createdAt: r.createdAt,
         type: r.type,
         scheduledAt: r.scheduledAt,
+        modules: r.modules ?? [],
+        unlocked: r.unlocked ?? [],
       },
       sessions: [...r.sessions].sort((a, b) => b.at.localeCompare(a.at)),
       students: r.students.map(toDetailStudent),
@@ -349,5 +381,14 @@ export const devRooms = {
     const i = rooms.findIndex((x) => x.id === roomId);
     if (i >= 0) rooms.splice(i, 1);
     return { ok: true };
+  },
+
+  unlock(roomId: string, projectId: string) {
+    const r = rooms.find((x) => x.id === roomId);
+    if (r) {
+      r.unlocked = r.unlocked ?? [];
+      if (!r.unlocked.includes(projectId)) r.unlocked.push(projectId); // one-way
+    }
+    return { ok: true, unlocked: clone(r?.unlocked ?? []) };
   },
 };

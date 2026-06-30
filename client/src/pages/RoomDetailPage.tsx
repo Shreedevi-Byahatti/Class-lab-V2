@@ -10,6 +10,7 @@ import {
   apiArchiveRoom,
   apiGetRoom,
   apiGetRoomStudent,
+  apiUnlockRoomProject,
   type RoomDetail,
   type RoomDetailProgress,
   type RoomDetailStudent,
@@ -126,16 +127,19 @@ export function RoomDetailPage() {
             </div>
           </div>
           <div className="flex items-end gap-2 shrink-0">
-            {/* Paid classes are created + deleted from the backend only. */}
+            {/* Paid classes: backend-owned (no delete), and teaching happens by
+             *  entering a specific unlocked project below (no booklet here). */}
             {data.room.type !== "paid" && (
-              <DeleteRoomButton roomId={data.room.id} onDeleted={() => navigate("/rooms")} />
+              <>
+                <DeleteRoomButton roomId={data.room.id} onDeleted={() => navigate("/rooms")} />
+                <EnterRoomControls roomId={data.room.id} projectId={data.room.projectId} />
+              </>
             )}
-            <EnterRoomControls roomId={data.room.id} projectId={data.room.projectId} />
           </div>
         </div>
 
         {data.room.type === "paid" ? (
-          <PaidClassBody data={data} taskOrder={taskOrder} taskTitles={taskTitles} projectTitle={projectTitle} />
+          <PaidModulesView data={data} onRefresh={refresh} />
         ) : data.students.length === 0 ? (
           <div className="rounded-lg p-10 text-center"
                style={{ backgroundColor: "var(--ctp-mantle)", border: "1px dashed var(--ctp-surface0)" }}>
@@ -524,143 +528,122 @@ function fmtNextClass(iso: string): string {
   if (off === 1) return `Tomorrow ${time}`;
   return `${d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} ${time}`;
 }
-function fmtSessionDate(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  return `${d.toLocaleDateString(undefined, { month: "short", day: "numeric" })} · ${d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`;
-}
+/** PAID room cockpit — the modules assigned to this room. Each module expands
+ *  to its lessons; the teacher UNLOCKS a lesson (one-way) to make it available
+ *  to all students, ENTERS an unlocked lesson to teach it, and sees each
+ *  student's completion. Replaces the old per-session booklet/history view. */
+type ModuleLesson = { n?: number; title?: string; projectId?: string; status?: string };
+type ModuleData = { id?: string; title?: string; lessons?: ModuleLesson[] };
 
-/** Map projectId → { lesson number, title } from the curriculum module, so
- *  sessions/lessons read as "Lesson 2 · The Cluttered Kitchen". */
-function useCurriculum(): Record<string, { n: number; title: string }> {
-  const [map, setMap] = useState<Record<string, { n: number; title: string }>>({});
+function PaidModulesView({ data, onRefresh }: { data: RoomDetail; onRefresh: () => void | Promise<void> }) {
+  const moduleIds = data.room.modules ?? [];
+  const unlocked = new Set(data.room.unlocked ?? []);
+  const [mods, setMods] = useState<ModuleData[]>([]);
+  const [busy, setBusy] = useState<string | null>(null);
+  const key = moduleIds.join(",");
+
   useEffect(() => {
     let alive = true;
-    import("@/data/modules/coding-fundamentals.json")
-      .then((m) => {
-        if (!alive) return;
-        const out: Record<string, { n: number; title: string }> = {};
-        ((m.default as { lessons?: { projectId?: string; title?: string }[] }).lessons ?? []).forEach((l, i) => {
-          if (l.projectId) out[l.projectId] = { n: i + 1, title: l.title ?? l.projectId };
-        });
-        setMap(out);
-      })
-      .catch(() => {});
+    Promise.all(
+      moduleIds.map((id) =>
+        import(`@/data/modules/${id}.json`).then((m) => m.default as ModuleData).catch(() => null),
+      ),
+    ).then((list) => { if (alive) setMods(list.filter(Boolean) as ModuleData[]); });
     return () => { alive = false; };
-  }, []);
-  return map;
-}
-function lessonLabel(map: Record<string, { n: number; title: string }>, projectId: string): string {
-  const e = map[projectId];
-  return e ? `Lesson ${e.n} · ${e.title}` : projectId.replace(/-v\d+$/, "").replace(/-/g, " ");
-}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
 
-/** PAID class cockpit — what a teacher needs the moment she opens the room:
- *  what to teach (start here + booklet), who she's teaching (roster + progress),
- *  and the session history (when · lesson · who attended). No live block-mirror
- *  (that's a demo thing), no Delete (backend-owned). */
-function PaidClassBody({
-  data,
-  taskOrder,
-  taskTitles,
-  projectTitle,
-}: {
-  data: RoomDetail;
-  taskOrder: string[];
-  taskTitles: Record<string, string>;
-  projectTitle: string | null;
-}) {
-  const curriculum = useCurriculum();
-  const sessions = data.sessions ?? [];
-  const last = sessions[0];
-  const progressByStudent = new Map(data.progress.map((p) => [p.student_id, p]));
-  const total = taskOrder.length || 12;
-  const m = data.students.length;
-  const presentLabel = (attendeeIds: string[]) =>
-    attendeeIds.length === m ? "all present" : `${attendeeIds.length}/${m} present`;
+  async function unlock(projectId: string) {
+    setBusy(projectId);
+    try { await apiUnlockRoomProject(data.room.id, projectId); await onRefresh(); }
+    finally { setBusy(null); }
+  }
+
+  if (moduleIds.length === 0) {
+    return (
+      <div className="text-[13px] rounded-lg p-4" style={{ color: "var(--ctp-overlay0)", backgroundColor: "var(--ctp-mantle)", border: "1px dashed var(--ctp-surface0)" }}>
+        No module is assigned to this room yet. Paid modules are assigned from the backend.
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-7">
-      {/* START HERE — the two questions she opens with: what was last, what now */}
-      <div className="rounded-lg p-4" style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)", boxShadow: "inset 3px 0 0 var(--ctp-mauve)" }}>
-        <div className="text-[10px] font-bold uppercase tracking-wider mb-2" style={{ color: "var(--ctp-subtext0)" }}>Start here</div>
-        <div className="grid sm:grid-cols-2 gap-4">
-          <div>
-            <div className="text-[10px] uppercase tracking-wide font-bold mb-1" style={{ color: "var(--ctp-overlay0)" }}>Last session</div>
-            <div className="text-[13px]" style={{ color: "var(--ctp-text)" }}>
-              {last
-                ? <>{fmtSessionDate(last.at)} — {lessonLabel(curriculum, last.projectId)} <span style={{ color: "var(--ctp-overlay0)" }}>· {presentLabel(last.attendeeIds)}</span></>
-                : <span style={{ color: "var(--ctp-overlay0)" }}>First class — nothing taught yet.</span>}
+    <div className="space-y-6">
+      {mods.map((mod) => {
+        const lessons = mod.lessons ?? [];
+        const playable = lessons.filter((l) => l.projectId);
+        const unlockedCount = playable.filter((l) => unlocked.has(l.projectId as string)).length;
+        return (
+          <div key={mod.id} className="rounded-lg overflow-hidden" style={{ border: "1px solid var(--ctp-surface0)" }}>
+            <div className="px-4 py-3 flex items-center justify-between" style={{ backgroundColor: "var(--ctp-mantle)", borderBottom: "1px solid var(--ctp-surface0)" }}>
+              <div className="text-[14px] font-bold" style={{ color: "var(--ctp-text)" }}>{mod.title}</div>
+              <div className="text-[11px] font-bold" style={{ color: "var(--ctp-mauve)" }}>{unlockedCount} of {playable.length} unlocked</div>
+            </div>
+            <div>
+              {lessons.map((l, i) => {
+                const pid = l.projectId;
+                const placeholder = !pid;
+                const isUnlocked = pid ? unlocked.has(pid) : false;
+                return (
+                  <div key={i} className="px-4 py-2.5" style={{ borderTop: i ? "1px solid var(--ctp-surface0)" : "none", opacity: placeholder ? 0.5 : 1 }}>
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="text-[13px] font-semibold truncate" style={{ color: "var(--ctp-text)" }}>
+                        Lesson {l.n ?? i + 1} · {l.title}
+                      </div>
+                      <div className="shrink-0">
+                        {placeholder ? (
+                          <span className="text-[10px] font-bold" style={{ color: "var(--ctp-overlay0)" }}>coming soon</span>
+                        ) : isUnlocked ? (
+                          <div className="flex items-center gap-2">
+                            <span className="text-[10px] font-bold" style={{ color: "var(--ctp-green)" }}>🔓 Unlocked</span>
+                            <button
+                              onClick={() => enterRoom(data.room.id, `/projects/${pid}`)}
+                              className="text-[11px] font-bold px-2.5 py-1 rounded-full transition-colors"
+                              style={{ color: "var(--ctp-mauve)", border: "1px solid rgba(203,166,247,0.4)", background: "rgba(203,166,247,0.08)" }}
+                            >
+                              Enter to teach →
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => unlock(pid as string)}
+                            disabled={busy === pid}
+                            className="text-[11px] font-extrabold px-3 py-1 rounded-full press-bounce disabled:opacity-50"
+                            style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b" }}
+                          >
+                            {busy === pid ? "Unlocking…" : "🔓 Unlock"}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    {!placeholder && isUnlocked && (
+                      <div className="flex items-center gap-3 flex-wrap mt-1.5">
+                        {data.students.map((s) => {
+                          const pct = s.projectPct?.[pid as string] ?? 0;
+                          return (
+                            <div key={s.id} className="flex items-center gap-1.5">
+                              <span className="text-[10px] font-semibold" style={{ color: pct > 0 ? "var(--ctp-text)" : "var(--ctp-overlay0)" }}>{s.name}</span>
+                              <div className="w-14 h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: "var(--ctp-surface0)" }}>
+                                <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: pct >= 100 ? "var(--ctp-green)" : "var(--ctp-mauve)" }} />
+                              </div>
+                              <span className="text-[10px] tabular-nums" style={{ color: "var(--ctp-overlay0)" }}>{pct}%</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                    {!placeholder && !isUnlocked && (
+                      <div className="text-[10px] mt-1" style={{ color: "var(--ctp-overlay0)" }}>
+                        Locked — students can't see this yet. Unlock to make it available to the whole room.
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
-          <div>
-            <div className="text-[10px] uppercase tracking-wide font-bold mb-1" style={{ color: "var(--ctp-overlay0)" }}>Pick up at</div>
-            <div className="text-[13px] font-semibold" style={{ color: "var(--ctp-mauve)" }}>
-              {lessonLabel(curriculum, data.room.projectId)}
-            </div>
-            <div className="text-[11px] mt-0.5" style={{ color: "var(--ctp-overlay0)" }}>Use the lesson booklet above to start the session.</div>
-          </div>
-        </div>
-      </div>
-
-      {/* STUDENTS — who she's teaching + how far along */}
-      <div>
-        <div className="text-[11px] uppercase tracking-wider font-bold mb-2.5" style={{ color: "var(--ctp-subtext0)" }}>Students</div>
-        <div className="grid sm:grid-cols-2 gap-3">
-          {data.students.map((s) => {
-            const p = progressByStudent.get(s.id);
-            const stepIdx = p?.current_task_id ? taskOrder.indexOf(p.current_task_id) : -1;
-            const step = stepIdx >= 0 ? stepIdx + 1 : (p?.completed_task_ids.length ?? 0);
-            const done = p?.completed_task_ids.length ?? 0;
-            return (
-              <div key={s.id} className="rounded-lg p-3" style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}>
-                <div className="flex items-center justify-between gap-2">
-                  <div className="text-[14px] font-semibold truncate" style={{ color: "var(--ctp-text)" }}>{s.name}</div>
-                  {s.grade != null && <span className="text-[11px] shrink-0" style={{ color: "var(--ctp-subtext0)" }}>{gradeLabel(s.grade)}</span>}
-                </div>
-                <div className="text-[11px] mt-0.5 truncate" style={{ color: "var(--ctp-overlay0)" }}>
-                  {projectTitle ?? lessonLabel(curriculum, data.room.projectId)} · step {step}/{total}
-                </div>
-                <div className="mt-2 h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: "var(--ctp-surface0)" }}>
-                  <div className="h-full rounded-full" style={{ width: `${Math.min(100, Math.round((done / total) * 100))}%`, backgroundColor: "var(--ctp-mauve)" }} />
-                </div>
-                <div className="text-[10px] mt-1.5" style={{ color: "var(--ctp-overlay0)" }}>
-                  {s.last_seen_at ? `seen ${humanAge(new Date(s.last_seen_at))}` : "not seen yet"}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* PAST SESSIONS — when · lesson · who attended */}
-      <div>
-        <div className="text-[11px] uppercase tracking-wider font-bold mb-2.5" style={{ color: "var(--ctp-subtext0)" }}>Past sessions</div>
-        {sessions.length === 0 ? (
-          <div className="text-[13px] rounded-lg p-4" style={{ color: "var(--ctp-overlay0)", backgroundColor: "var(--ctp-mantle)", border: "1px dashed var(--ctp-surface0)" }}>
-            No sessions yet — your first class will be logged here automatically.
-          </div>
-        ) : (
-          <div className="rounded-lg overflow-hidden" style={{ border: "1px solid var(--ctp-surface0)" }}>
-            {sessions.map((sess, i) => (
-              <div key={sess.id} className="flex items-center gap-3 px-3 py-2.5 flex-wrap" style={{ backgroundColor: "var(--ctp-mantle)", borderTop: i ? "1px solid var(--ctp-surface0)" : "none" }}>
-                <span className="text-[12px] tabular-nums shrink-0" style={{ color: "var(--ctp-subtext0)", minWidth: 110 }}>{fmtSessionDate(sess.at)}</span>
-                <span className="text-[12px] font-semibold flex-1 min-w-0 truncate" style={{ color: "var(--ctp-text)" }}>{lessonLabel(curriculum, sess.projectId)}</span>
-                <span className="flex items-center gap-1.5 flex-wrap">
-                  {data.students.map((st) => {
-                    const here = sess.attendeeIds.includes(st.id);
-                    return (
-                      <span key={st.id} className="text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={here ? { color: "var(--ctp-green)", backgroundColor: "rgba(166,227,161,0.12)" } : { color: "var(--ctp-overlay0)", backgroundColor: "var(--ctp-surface0)" }}>
-                        {st.name} {here ? "✓" : "—"}
-                      </span>
-                    );
-                  })}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+        );
+      })}
     </div>
   );
 }
