@@ -650,12 +650,7 @@ function PaidModulesView({ data, onRefresh }: { data: RoomDetail; onRefresh: () 
                           <button onClick={() => enterRoom(data.room.id, `/projects/${pid}`)} className="text-[11px] font-bold py-1.5 rounded-full text-center" style={{ background: "#8839ef", color: "#fff" }}>Enter →</button>
                         )}
                         {state === "done" && (
-                          <>
-                            <span className="self-center w-7 h-7 rounded-full grid place-items-center" style={{ background: "var(--ctp-green)", color: "#fff" }} title="Completed by the teacher">
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-                            </span>
-                            <button onClick={() => enterRoom(data.room.id, `/projects/${pid}`)} className="text-[11px] font-bold py-1.5 rounded-full text-center" style={{ color: "#8839ef", border: "1px solid rgba(203,166,247,0.5)" }}>Revisit →</button>
-                          </>
+                          <button onClick={() => enterRoom(data.room.id, `/projects/${pid}`)} className="text-[11px] font-bold py-1.5 rounded-full text-center" style={{ color: "#8839ef", border: "1px solid rgba(203,166,247,0.5)" }}>Revisit →</button>
                         )}
                       </div>
                     </div>
