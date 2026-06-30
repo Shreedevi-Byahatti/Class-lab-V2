@@ -11,6 +11,7 @@ import {
   apiGetRoom,
   apiGetRoomStudent,
   apiUnlockRoomProject,
+  apiCompleteRoomLesson,
   type RoomDetail,
   type RoomDetailProgress,
   type RoomDetailStudent,
@@ -122,7 +123,7 @@ export function RoomDetailPage() {
             </h1>
             <div className="text-[13px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>
               {data.room.type === "paid"
-                ? `${data.students.length === 1 ? "1:1" : `Group of ${data.students.length}`}${data.room.scheduledAt ? ` · Next class ${fmtNextClass(data.room.scheduledAt)}` : ""}`
+                ? `${data.students.length === 1 ? "1:1" : `Group of ${data.students.length}`} · ${data.room.completed?.length ?? 0} lesson${(data.room.completed?.length ?? 0) === 1 ? "" : "s"} completed`
                 : `${projectTitle ?? "Loading…"} · ${studentCountLabel}`}
             </div>
           </div>
@@ -518,129 +519,135 @@ function humanAge(d: Date): string {
  *  Archiving kills every play link instantly — the token resolver rejects
  *  students whose room has archived_at set — and hides the room from the
  *  teacher's list. Data (progress, events) is retained server-side. */
-const startOfDay = (d: Date) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
-function fmtNextClass(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  const time = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-  const off = Math.round((startOfDay(d).getTime() - startOfDay(new Date()).getTime()) / 86_400_000);
-  if (off === 0) return `Today ${time}`;
-  if (off === 1) return `Tomorrow ${time}`;
-  return `${d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} ${time}`;
-}
-/** PAID room cockpit — the modules assigned to this room. Each module expands
- *  to its lessons; the teacher UNLOCKS a lesson (one-way) to make it available
- *  to all students, ENTERS an unlocked lesson to teach it, and sees each
- *  student's completion. Replaces the old per-session booklet/history view. */
+/** PAID room cockpit — the assigned module(s), collapsible. Each lesson is one
+ *  of: completed (teacher marked done) · unlocked (open to students, with
+ *  per-student progress) · locked (teacher can unlock, one-way) · coming-soon.
+ *  Teaching = Enter an unlocked lesson; progress is room-level + per-student. */
 type ModuleLesson = { n?: number; title?: string; projectId?: string; status?: string };
 type ModuleData = { id?: string; title?: string; lessons?: ModuleLesson[] };
 
 function PaidModulesView({ data, onRefresh }: { data: RoomDetail; onRefresh: () => void | Promise<void> }) {
   const moduleIds = data.room.modules ?? [];
   const unlocked = new Set(data.room.unlocked ?? []);
+  const completed = new Set(data.room.completed ?? []);
   const [mods, setMods] = useState<ModuleData[]>([]);
+  const [open, setOpen] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const key = moduleIds.join(",");
 
   useEffect(() => {
     let alive = true;
     Promise.all(
-      moduleIds.map((id) =>
-        import(`@/data/modules/${id}.json`).then((m) => m.default as ModuleData).catch(() => null),
-      ),
-    ).then((list) => { if (alive) setMods(list.filter(Boolean) as ModuleData[]); });
+      moduleIds.map((id) => import(`@/data/modules/${id}.json`).then((m) => m.default as ModuleData).catch(() => null)),
+    ).then((list) => {
+      if (!alive) return;
+      const ok = list.filter(Boolean) as ModuleData[];
+      setMods(ok);
+      setOpen(Object.fromEntries(ok.map((m, i) => [m.id ?? String(i), true])));
+    });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  async function unlock(projectId: string) {
-    setBusy(projectId);
-    try { await apiUnlockRoomProject(data.room.id, projectId); await onRefresh(); }
-    finally { setBusy(null); }
+  async function act(p: Promise<unknown>, busyKey: string) {
+    setBusy(busyKey);
+    try { await p; await onRefresh(); } finally { setBusy(null); }
   }
 
   if (moduleIds.length === 0) {
     return (
-      <div className="text-[13px] rounded-lg p-4" style={{ color: "var(--ctp-overlay0)", backgroundColor: "var(--ctp-mantle)", border: "1px dashed var(--ctp-surface0)" }}>
+      <div className="rounded-xl p-4 text-[13px]" style={{ background: "#fff", border: "1px dashed #ece9f4", color: "#6b6880" }}>
         No module is assigned to this room yet. Paid modules are assigned from the backend.
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      {mods.map((mod) => {
+    <div className="space-y-4">
+      {mods.map((mod, mi) => {
+        const mid = mod.id ?? String(mi);
         const lessons = mod.lessons ?? [];
         const playable = lessons.filter((l) => l.projectId);
+        const doneCount = playable.filter((l) => completed.has(l.projectId as string)).length;
         const unlockedCount = playable.filter((l) => unlocked.has(l.projectId as string)).length;
+        const expanded = open[mid] ?? true;
         return (
-          <div key={mod.id} className="rounded-lg overflow-hidden" style={{ border: "1px solid var(--ctp-surface0)" }}>
-            <div className="px-4 py-3 flex items-center justify-between" style={{ backgroundColor: "var(--ctp-mantle)", borderBottom: "1px solid var(--ctp-surface0)" }}>
-              <div className="text-[14px] font-bold" style={{ color: "var(--ctp-text)" }}>{mod.title}</div>
-              <div className="text-[11px] font-bold" style={{ color: "var(--ctp-mauve)" }}>{unlockedCount} of {playable.length} unlocked</div>
-            </div>
-            <div>
-              {lessons.map((l, i) => {
-                const pid = l.projectId;
-                const placeholder = !pid;
-                const isUnlocked = pid ? unlocked.has(pid) : false;
-                return (
-                  <div key={i} className="px-4 py-2.5" style={{ borderTop: i ? "1px solid var(--ctp-surface0)" : "none", opacity: placeholder ? 0.5 : 1 }}>
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="text-[13px] font-semibold truncate" style={{ color: "var(--ctp-text)" }}>
-                        Lesson {l.n ?? i + 1} · {l.title}
-                      </div>
-                      <div className="shrink-0">
-                        {placeholder ? (
-                          <span className="text-[10px] font-bold" style={{ color: "var(--ctp-overlay0)" }}>coming soon</span>
-                        ) : isUnlocked ? (
-                          <div className="flex items-center gap-2">
-                            <span className="text-[10px] font-bold" style={{ color: "var(--ctp-green)" }}>🔓 Unlocked</span>
-                            <button
-                              onClick={() => enterRoom(data.room.id, `/projects/${pid}`)}
-                              className="text-[11px] font-bold px-2.5 py-1 rounded-full transition-colors"
-                              style={{ color: "var(--ctp-mauve)", border: "1px solid rgba(203,166,247,0.4)", background: "rgba(203,166,247,0.08)" }}
-                            >
-                              Enter to teach →
-                            </button>
-                          </div>
-                        ) : (
-                          <button
-                            onClick={() => unlock(pid as string)}
-                            disabled={busy === pid}
-                            className="text-[11px] font-extrabold px-3 py-1 rounded-full press-bounce disabled:opacity-50"
-                            style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b" }}
-                          >
-                            {busy === pid ? "Unlocking…" : "🔓 Unlock"}
+          <div key={mid} className="rounded-xl overflow-hidden" style={{ background: "#fff", border: "1px solid #ece9f4" }}>
+            <button
+              onClick={() => setOpen((o) => ({ ...o, [mid]: !expanded }))}
+              className="w-full px-4 py-3 flex items-center gap-3 text-left"
+              style={{ borderBottom: expanded ? "1px solid #f0eef7" : "none" }}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8839ef" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" style={{ transform: expanded ? "rotate(90deg)" : "none", transition: "transform 160ms" }}><polyline points="9 6 15 12 9 18" /></svg>
+              <span className="w-8 h-8 rounded-lg flex items-center justify-center text-[16px] shrink-0" style={{ background: "rgba(203,166,247,0.16)" }} aria-hidden>📚</span>
+              <span className="flex-1 min-w-0">
+                <span className="block text-[14px] font-bold truncate" style={{ color: "#2e2a45" }}>{mod.title}</span>
+                <span className="block text-[11px] font-medium" style={{ color: "#6b6880" }}>{doneCount} completed · {unlockedCount} unlocked · {playable.length} lessons</span>
+              </span>
+              <span className="w-16 h-1.5 rounded-full overflow-hidden shrink-0" style={{ background: "#f0eef7" }}>
+                <span className="block h-full rounded-full" style={{ width: `${playable.length ? Math.round((doneCount / playable.length) * 100) : 0}%`, background: "var(--ctp-green)" }} />
+              </span>
+            </button>
+
+            {expanded && (
+              <div>
+                {lessons.map((l, i) => {
+                  const pid = l.projectId;
+                  const ph = !pid;
+                  const isDone = pid ? completed.has(pid) : false;
+                  const isUnlocked = pid ? unlocked.has(pid) : false;
+                  const state = ph ? "soon" : isDone ? "done" : isUnlocked ? "open" : "locked";
+                  const dot = state === "done" ? "var(--ctp-green)" : state === "open" ? "#8839ef" : "#cbc9d6";
+                  return (
+                    <div key={i} className="px-4 py-2.5" style={{ borderTop: i ? "1px solid #f4f2fa" : "none", opacity: ph ? 0.5 : 1 }}>
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: dot }} />
+                        <span className="flex-1 min-w-0 text-[13px] font-semibold truncate" style={{ color: "#2e2a45" }}>
+                          Lesson {l.n ?? i + 1} · {l.title}
+                        </span>
+                        {state === "soon" && <span className="text-[10px] font-bold shrink-0" style={{ color: "#9a98a8" }}>coming soon</span>}
+                        {state === "locked" && (
+                          <button onClick={() => act(apiUnlockRoomProject(data.room.id, pid as string), pid as string)} disabled={busy === pid} className="text-[11px] font-extrabold px-3 py-1 rounded-full press-bounce disabled:opacity-50 shrink-0" style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b" }}>
+                            {busy === pid ? "…" : "🔓 Unlock"}
                           </button>
                         )}
+                        {(state === "open" || state === "done") && (
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            {state === "done" ? (
+                              <button onClick={() => act(apiCompleteRoomLesson(data.room.id, pid as string), `c-${pid}`)} disabled={busy === `c-${pid}`} className="text-[10px] font-bold px-2 py-0.5 rounded-full disabled:opacity-50" style={{ color: "var(--ctp-green)", background: "rgba(64,160,43,0.12)" }}>✓ Completed</button>
+                            ) : (
+                              <button onClick={() => act(apiCompleteRoomLesson(data.room.id, pid as string), `c-${pid}`)} disabled={busy === `c-${pid}`} className="text-[11px] font-bold px-2.5 py-1 rounded-full disabled:opacity-50" style={{ color: "var(--ctp-green)", border: "1px solid rgba(64,160,43,0.4)", background: "rgba(64,160,43,0.08)" }}>
+                                {busy === `c-${pid}` ? "…" : "Mark done"}
+                              </button>
+                            )}
+                            <button onClick={() => enterRoom(data.room.id, `/projects/${pid}`)} className="text-[11px] font-bold px-2.5 py-1 rounded-full" style={{ color: "#8839ef", border: "1px solid rgba(203,166,247,0.5)", background: "rgba(203,166,247,0.10)" }}>Enter →</button>
+                          </div>
+                        )}
                       </div>
-                    </div>
-                    {!placeholder && isUnlocked && (
-                      <div className="flex items-center gap-3 flex-wrap mt-1.5">
-                        {data.students.map((s) => {
-                          const pct = s.projectPct?.[pid as string] ?? 0;
-                          return (
-                            <div key={s.id} className="flex items-center gap-1.5">
-                              <span className="text-[10px] font-semibold" style={{ color: pct > 0 ? "var(--ctp-text)" : "var(--ctp-overlay0)" }}>{s.name}</span>
-                              <div className="w-14 h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: "var(--ctp-surface0)" }}>
-                                <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: pct >= 100 ? "var(--ctp-green)" : "var(--ctp-mauve)" }} />
+                      {(state === "open" || state === "done") && (
+                        <div className="flex items-center gap-3 flex-wrap mt-1.5 pl-4">
+                          {data.students.map((s) => {
+                            const pct = s.projectPct?.[pid as string] ?? 0;
+                            return (
+                              <div key={s.id} className="flex items-center gap-1.5">
+                                <span className="text-[10px] font-semibold" style={{ color: pct > 0 ? "#2e2a45" : "#9a98a8" }}>{s.name}</span>
+                                <span className="w-12 h-1.5 rounded-full overflow-hidden" style={{ background: "#f0eef7" }}>
+                                  <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: pct >= 100 ? "var(--ctp-green)" : "#8839ef" }} />
+                                </span>
+                                <span className="text-[10px] tabular-nums" style={{ color: "#6b6880" }}>{pct}%</span>
                               </div>
-                              <span className="text-[10px] tabular-nums" style={{ color: "var(--ctp-overlay0)" }}>{pct}%</span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                    {!placeholder && !isUnlocked && (
-                      <div className="text-[10px] mt-1" style={{ color: "var(--ctp-overlay0)" }}>
-                        Locked — students can't see this yet. Unlock to make it available to the whole room.
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                      {state === "locked" && (
+                        <div className="text-[10px] mt-1 pl-4" style={{ color: "#9a98a8" }}>Hidden from students until you unlock it.</div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         );
       })}

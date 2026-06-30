@@ -57,6 +57,9 @@ type MockRoom = {
    *  has unlocked (one-way) for ALL students in the room. */
   modules?: string[];
   unlocked?: string[];
+  /** Lessons the TEACHER has marked complete in this room (room-level
+   *  progress — drives the classroom ordering "new → most completed"). */
+  completed?: string[];
 };
 
 let seq = 100;
@@ -247,15 +250,15 @@ arjun.projectPct = { "tiny-l1-signal": 100, "tiny-l2-kitchen": 100, "tiny-l3-cli
 sara.projectPct = { "tiny-l1-signal": 15 };
 imran.projectPct = { "tiny-l1-signal": 8 };
 ishaan.projectPct = { "tiny-l1-signal": 100, "tiny-l2-kitchen": 50 };
-const setPaid = (name: string, unlocked: string[]) => {
+const setPaid = (name: string, unlocked: string[], completed: string[] = []) => {
   const r = rooms.find((x) => x.name === name);
-  if (r) { r.modules = ["coding-fundamentals"]; r.unlocked = unlocked; }
+  if (r) { r.modules = ["coding-fundamentals"]; r.unlocked = unlocked; r.completed = completed; }
 };
-setPaid("Diya & Kabir", ["tiny-l1-signal", "tiny-l2-kitchen"]);
-setPaid("Myra · 1:1", ["tiny-l1-signal", "tiny-l2-kitchen"]);
-setPaid("Arjun · 1:1", ["tiny-l1-signal", "tiny-l2-kitchen", "tiny-l3-climb"]);
-setPaid("Saturday cohort", ["tiny-l1-signal"]);
-setPaid("Ishaan · 1:1", ["tiny-l1-signal", "tiny-l2-kitchen"]);
+setPaid("Diya & Kabir", ["tiny-l1-signal", "tiny-l2-kitchen"], ["tiny-l1-signal"]);
+setPaid("Myra · 1:1", ["tiny-l1-signal", "tiny-l2-kitchen"], ["tiny-l1-signal"]);
+setPaid("Arjun · 1:1", ["tiny-l1-signal", "tiny-l2-kitchen", "tiny-l3-climb"], ["tiny-l1-signal", "tiny-l2-kitchen"]);
+setPaid("Saturday cohort", ["tiny-l1-signal"], []);
+setPaid("Ishaan · 1:1", ["tiny-l1-signal", "tiny-l2-kitchen"], ["tiny-l1-signal"]);
 
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 
@@ -295,6 +298,7 @@ export const devRooms = {
           students: r.students.map(toSummary),
           type: r.type,
           scheduledAt: r.scheduledAt,
+          completedLessons: (r.completed ?? []).length,
         })),
       ),
     };
@@ -312,6 +316,7 @@ export const devRooms = {
         scheduledAt: r.scheduledAt,
         modules: r.modules ?? [],
         unlocked: r.unlocked ?? [],
+        completed: r.completed ?? [],
       },
       sessions: [...r.sessions].sort((a, b) => b.at.localeCompare(a.at)),
       students: r.students.map(toDetailStudent),
@@ -390,5 +395,17 @@ export const devRooms = {
       if (!r.unlocked.includes(projectId)) r.unlocked.push(projectId); // one-way
     }
     return { ok: true, unlocked: clone(r?.unlocked ?? []) };
+  },
+
+  // Teacher marks a lesson complete in this room (toggle, for the mock).
+  completeLesson(roomId: string, projectId: string) {
+    const r = rooms.find((x) => x.id === roomId);
+    if (r) {
+      r.completed = r.completed ?? [];
+      r.completed = r.completed.includes(projectId)
+        ? r.completed.filter((p) => p !== projectId)
+        : [...r.completed, projectId];
+    }
+    return { ok: true, completed: clone(r?.completed ?? []) };
   },
 };

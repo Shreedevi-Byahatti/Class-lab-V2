@@ -426,6 +426,9 @@ export type RoomRow = {
   /** Paid classes only — the scheduled class time, stored UTC, set by the
    *  backend. Null/absent for walk-in demos. */
   scheduledAt?: string | null;
+  /** Classroom rooms: how many lessons the teacher has completed in this room
+   *  (room-level progress — used to order the classroom list). */
+  completedLessons?: number;
 };
 
 export type RoomDetailStudent = {
@@ -466,9 +469,11 @@ export type RoomDetail = {
     createdAt: string;
     type?: "demo" | "paid";
     scheduledAt?: string | null;
-    /** Paid rooms: assigned module ids + teacher-unlocked project ids. */
+    /** Paid rooms: assigned module ids + teacher-unlocked project ids +
+     *  teacher-completed lesson ids. */
     modules?: string[];
     unlocked?: string[];
+    completed?: string[];
   };
   students: RoomDetailStudent[];
   progress: RoomDetailProgress[];
@@ -546,6 +551,16 @@ export function apiUnlockRoomProject(roomId: string, projectId: string) {
   return request<{ ok: boolean; unlocked: string[] }>(
     "POST",
     `/api/rooms/${roomId}/unlock`,
+    { projectId },
+  );
+}
+
+/** Teacher marks a lesson complete (or un-completes) in a room. */
+export function apiCompleteRoomLesson(roomId: string, projectId: string) {
+  if (DEV_ROOMS_MOCK) return Promise.resolve(devRooms.completeLesson(roomId, projectId));
+  return request<{ ok: boolean; completed: string[] }>(
+    "POST",
+    `/api/rooms/${roomId}/complete`,
     { projectId },
   );
 }

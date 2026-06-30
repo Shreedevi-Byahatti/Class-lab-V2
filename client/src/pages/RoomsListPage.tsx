@@ -31,33 +31,6 @@ function prettyProject(projectId: string): string {
   return projectId.replace(/-v\d+$/, "").replace(/-/g, " ");
 }
 
-const startOfDay = (d: Date) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
-function dayOffset(iso: string): number {
-  return Math.round((startOfDay(new Date(iso)).getTime() - startOfDay(new Date()).getTime()) / 86_400_000);
-}
-function fmtClassTime(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "Unscheduled";
-  const time = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-  const off = dayOffset(iso);
-  if (off === 0) return `Today · ${time}`;
-  if (off === 1) return `Tomorrow · ${time}`;
-  if (off === -1) return `Yesterday · ${time}`;
-  return `${d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} · ${time}`;
-}
-
-type Bucket = "today" | "upcoming" | "past";
-function bucketOf(r: RoomRow): Bucket {
-  if (!r.scheduledAt) return "past"; // unscheduled paid room → needs re-scheduling
-  const off = dayOffset(r.scheduledAt);
-  return off === 0 ? "today" : off > 0 ? "upcoming" : "past";
-}
-const BUCKET_COLOR: Record<Bucket, string> = {
-  today: "var(--ctp-green)",
-  upcoming: "var(--ctp-blue)",
-  past: "var(--ctp-overlay0)",
-};
-const BUCKET_ICON: Record<Bucket, string> = { today: "🟢", upcoming: "📅", past: "🕓" };
 function fmtCreated(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
@@ -104,20 +77,24 @@ export function RoomsListPage() {
   const recent = sorted.slice(0, 4);
   const rest = sorted.slice(4);
 
-  // Paid: bucket by schedule, sorted logically — Today & Upcoming soonest-first,
-  // Past most-recent-first.
-  const byTimeAsc = (a: RoomRow, b: RoomRow) => (a.scheduledAt ?? "").localeCompare(b.scheduledAt ?? "");
-  const byTimeDesc = (a: RoomRow, b: RoomRow) => (b.scheduledAt ?? "").localeCompare(a.scheduledAt ?? "");
-  const paidToday = filtered.filter((r) => bucketOf(r) === "today").sort(byTimeAsc);
-  const paidUpcoming = filtered.filter((r) => bucketOf(r) === "upcoming").sort(byTimeAsc);
-  const paidPast = filtered.filter((r) => bucketOf(r) === "past").sort(byTimeDesc);
+  // Classroom: order by lessons completed (most-progressed batches first),
+  // newest as the tie-break. No scheduling — progress is the spine.
+  const classrooms = useMemo(
+    () =>
+      [...filtered].sort(
+        (a, b) =>
+          (b.completedLessons ?? 0) - (a.completedLessons ?? 0) ||
+          b.createdAt.localeCompare(a.createdAt),
+      ),
+    [filtered],
+  );
 
   // Stats are scoped to the active toggle.
   const students = inTab.reduce((s, r) => s + r.students.length, 0);
-  const lessonsDone = inTab.reduce(
-    (s, r) => s + r.students.reduce((a, st) => a + (st.lessonsCompleted ?? 0), 0),
-    0,
-  );
+  const lessonsDone =
+    tab === "paid"
+      ? inTab.reduce((s, r) => s + (r.completedLessons ?? 0), 0)
+      : inTab.reduce((s, r) => s + r.students.reduce((a, st) => a + (st.lessonsCompleted ?? 0), 0), 0);
 
   const ready = all !== null;
 
@@ -130,7 +107,7 @@ export function RoomsListPage() {
             <h1 className="text-2xl font-bold" style={{ color: "var(--ctp-text)" }}>Rooms</h1>
             <p className="text-[13px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>
               {tab === "paid"
-                ? "Your scheduled paid classes. Open one to start a session and pick the lesson."
+                ? "Your classrooms, ordered by progress. Open one to unlock lessons and track each batch."
                 : "Walk-in trial rooms. Spin one up, share play links, run a demo."}
             </p>
           </div>
@@ -160,7 +137,7 @@ export function RoomsListPage() {
         {/* Slim, meaningful summary — scoped to the toggle. */}
         {ready && inTab.length > 0 && (
           <div className="grid grid-cols-3 gap-3 mb-7">
-            <Stat label={tab === "paid" ? "Paid classes" : "Demo rooms"} value={inTab.length} color="var(--ctp-mauve)" />
+            <Stat label={tab === "paid" ? "Classrooms" : "Demo rooms"} value={inTab.length} color="var(--ctp-mauve)" />
             <Stat label="Students" value={students} color="var(--ctp-green)" />
             <Stat label="Lessons completed" value={lessonsDone} color="var(--ctp-yellow)" />
           </div>
@@ -171,17 +148,9 @@ export function RoomsListPage() {
         ) : filtered.length === 0 ? (
           <EmptyState tab={tab} query={query} onCreate={() => setCreating(true)} />
         ) : tab === "paid" ? (
-          <div className="space-y-7">
-            {paidToday.length > 0 && (
-              <Section title="Today" dot={BUCKET_COLOR.today}>{paidToday.map((r) => <RoomCard key={r.id} room={r} />)}</Section>
-            )}
-            {paidUpcoming.length > 0 && (
-              <Section title="Upcoming" dot={BUCKET_COLOR.upcoming}>{paidUpcoming.map((r) => <RoomCard key={r.id} room={r} />)}</Section>
-            )}
-            {paidPast.length > 0 && (
-              <Section title="Past" dot={BUCKET_COLOR.past}>{paidPast.map((r) => <RoomCard key={r.id} room={r} />)}</Section>
-            )}
-          </div>
+          <Section title={query ? "Matches" : "Classrooms"} dot="var(--ctp-mauve)">
+            {classrooms.map((r) => <RoomCard key={r.id} room={r} />)}
+          </Section>
         ) : (
           <div className="space-y-7">
             <Section title={query ? "Matches" : "Recently active"}>
@@ -220,7 +189,7 @@ function Toggle({ tab, onChange, counts }: { tab: Tab; onChange: (t: Tab) => voi
               ? { background: "linear-gradient(135deg, var(--ctp-mauve), var(--ctp-blue))", color: "#11111b" }
               : { color: "var(--ctp-subtext0)", background: "transparent" }}
           >
-            {t === "paid" ? "Paid classes" : "Demos"}
+            {t === "paid" ? "Classroom" : "Demos"}
             <span className="ml-1.5 tabular-nums" style={{ opacity: 0.8 }}>{counts[t]}</span>
           </button>
         );
@@ -257,69 +226,73 @@ function RoomCard({ room }: { room: RoomRow }) {
   const navigate = useNavigate();
   const title = useProjectTitle(room.projectId);
   const paid = room.type === "paid";
-  const bucket = paid ? bucketOf(room) : null;
-  // Paid → open the room detail to start a session (pick the lesson). Demo →
-  // straight into the project (walk-in, fixed Robo).
   const go = () => (paid ? navigate(`/rooms/${room.id}`) : enterRoom(room.id, `/projects/${room.projectId}`));
-  const statusColor = bucket
-    ? BUCKET_COLOR[bucket]
-    : room.students.length > 0 ? "var(--ctp-green)" : "var(--ctp-overlay0)";
+  const n = room.students.length;
+  const done = room.completedLessons ?? 0;
+  // Classroom status = the teacher's room-level progress (lessons completed),
+  // NOT a schedule. Demo status = readiness.
+  const statusColor = paid
+    ? done > 0 ? "var(--ctp-green)" : "var(--ctp-mauve)"
+    : n > 0 ? "var(--ctp-green)" : "var(--ctp-overlay1)";
   const status = paid
-    ? room.scheduledAt ? fmtClassTime(room.scheduledAt) : "Needs scheduling"
-    : room.students.length > 0 ? `Ready · ${room.students.length} ${room.students.length === 1 ? "kid" : "kids"}` : "No students yet";
+    ? done > 0 ? `${done} lesson${done === 1 ? "" : "s"} done` : "New batch"
+    : n > 0 ? `Ready · ${n} ${n === 1 ? "kid" : "kids"}` : "No students yet";
   return (
     <div
       role="button"
       tabIndex={0}
       onClick={go}
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") go(); }}
-      title={paid ? "Open this class" : "Enter this room"}
-      className="block rounded-lg p-4 transition-colors cursor-pointer"
-      style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
-      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; }}
-      onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "var(--ctp-mantle)"; }}
+      title={paid ? "Open this classroom" : "Enter this room"}
+      className="block rounded-xl p-4 transition-all cursor-pointer"
+      style={{ backgroundColor: "#ffffff", border: "1px solid #ece9f4" }}
+      onMouseEnter={(e) => { e.currentTarget.style.borderColor = "rgba(203,166,247,0.5)"; e.currentTarget.style.boxShadow = "0 4px 14px rgba(138,57,239,0.08)"; }}
+      onMouseLeave={(e) => { e.currentTarget.style.borderColor = "#ece9f4"; e.currentTarget.style.boxShadow = "none"; }}
     >
       <div className="flex items-start gap-3">
-        <div className="w-10 h-10 rounded-lg shrink-0 flex items-center justify-center text-[20px]" style={{ backgroundColor: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)" }} aria-hidden>
-          {paid ? BUCKET_ICON[bucket!] : "🚀"}
+        <div
+          className="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center text-[20px]"
+          style={{ background: paid ? "rgba(203,166,247,0.16)" : "rgba(250,179,135,0.16)" }}
+          aria-hidden
+        >
+          {paid ? "🎓" : "🚀"}
         </div>
         <div className="flex-1 min-w-0">
-          {/* Top row: schedule/status (left, colour-coded) + lesson TAG (right) */}
+          {/* Top row: progress/status (left) + group / lesson chip (right) */}
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-1.5 min-w-0">
               <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: statusColor }} />
               <span className="text-[10px] uppercase tracking-wider font-bold truncate" style={{ color: statusColor }}>{status}</span>
-              {paid && room.students.length > 0 && (
-                <span className="text-[10px] font-bold shrink-0" style={{ color: "var(--ctp-overlay0)" }}>
-                  · {room.students.length === 1 ? "1:1" : `group of ${room.students.length}`}
-                </span>
-              )}
             </div>
-            <span
-              className="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 truncate max-w-[45%]"
-              style={{ backgroundColor: "rgba(250,179,135,0.16)", color: "var(--ctp-peach)" }}
-              title="Lesson"
-            >
-              {title ?? prettyProject(room.projectId)}
-            </span>
+            {paid ? (
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0" style={{ backgroundColor: "rgba(203,166,247,0.16)", color: "#8839ef" }}>
+                {n === 1 ? "1:1" : `Group of ${n}`}
+              </span>
+            ) : (
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 truncate max-w-[45%]" style={{ backgroundColor: "rgba(250,179,135,0.18)", color: "#e8590c" }} title="Lesson">
+                {title ?? prettyProject(room.projectId)}
+              </span>
+            )}
           </div>
           {/* Name */}
-          <div className="text-[15px] font-semibold truncate mt-1" style={{ color: "var(--ctp-text)" }}>{room.name}</div>
+          <div className="text-[15px] font-semibold truncate mt-1" style={{ color: "#2e2a45" }}>{room.name}</div>
           {/* Meta + CTA */}
           <div className="flex items-center justify-between gap-2 mt-2">
-            <span className="text-[11px]" style={{ color: "var(--ctp-overlay0)" }}>
-              {paid ? `created ${fmtCreated(room.createdAt)}` : `${room.students.length} ${room.students.length === 1 ? "kid" : "kids"}`}
+            <span className="text-[11px] font-medium truncate" style={{ color: "#6b6880" }}>
+              {paid
+                ? room.students.length > 0 ? room.students.map((s) => s.name).join(", ") : "No students yet"
+                : `${n} ${n === 1 ? "kid" : "kids"}`}
             </span>
             <Link
               to={`/rooms/${room.id}`}
               onClick={(e) => e.stopPropagation()}
               className="text-[11px] font-bold px-2.5 py-1 rounded-full transition-colors shrink-0"
-              style={{ color: "var(--ctp-mauve)", border: "1px solid rgba(203,166,247,0.4)", background: "rgba(203,166,247,0.08)" }}
-              onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(203,166,247,0.18)"; }}
-              onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(203,166,247,0.08)"; }}
-              title="See progress, sessions, play links"
+              style={{ color: "#8839ef", border: "1px solid rgba(203,166,247,0.5)", background: "rgba(203,166,247,0.10)" }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(203,166,247,0.22)"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(203,166,247,0.10)"; }}
+              title="See lessons, unlock, and per-student progress"
             >
-              View Details
+              View Details →
             </Link>
           </div>
         </div>
@@ -339,13 +312,13 @@ function EmptyState({ tab, query, onCreate }: { tab: Tab; query: string; onCreat
   }
   return (
     <div className="text-center py-16 rounded-lg" style={{ backgroundColor: "var(--ctp-mantle)", border: "1px dashed var(--ctp-surface0)" }}>
-      <div className="text-5xl mb-3">{tab === "paid" ? "📅" : "🏫"}</div>
+      <div className="text-5xl mb-3">{tab === "paid" ? "🎓" : "🏫"}</div>
       <div className="text-[15px] font-semibold mb-1" style={{ color: "var(--ctp-text)" }}>
-        {tab === "paid" ? "No classes scheduled" : "No demo rooms yet"}
+        {tab === "paid" ? "No classrooms yet" : "No demo rooms yet"}
       </div>
       <div className="text-[13px] mb-4" style={{ color: "var(--ctp-subtext0)" }}>
         {tab === "paid"
-          ? "Paid classes are scheduled by your ClassLab admin and appear here at class time."
+          ? "Classrooms are set up by your ClassLab admin and appear here with their students."
           : "Create a trial room to mint play links for a demo class."}
       </div>
       {tab === "demo" && (
