@@ -532,6 +532,7 @@ function PaidModulesView({ data, onRefresh }: { data: RoomDetail; onRefresh: () 
   const [mods, setMods] = useState<ModuleData[]>([]);
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState<string | null>(null);
+  const [picked, setPicked] = useState<RoomDetailStudent | null>(null);
   const key = moduleIds.join(",");
 
   useEffect(() => {
@@ -562,8 +563,9 @@ function PaidModulesView({ data, onRefresh }: { data: RoomDetail; onRefresh: () 
   }
 
   return (
+    <>
     <div className="grid gap-6 items-start" style={{ gridTemplateColumns: "minmax(240px, 280px) 1fr" }}>
-      <GroupMetrics data={data} mods={mods} completedCount={completed.size} />
+      <GroupMetrics data={data} mods={mods} completedCount={completed.size} onSelect={setPicked} />
       <div className="space-y-3 min-w-0">
       {mods.map((mod, mi) => {
         const mid = mod.id ?? String(mi);
@@ -663,20 +665,27 @@ function PaidModulesView({ data, onRefresh }: { data: RoomDetail; onRefresh: () 
       })}
       </div>
     </div>
+    {picked && <StudentDrillDown student={picked} mods={mods} onClose={() => setPicked(null)} onEnter={(pid) => enterRoom(data.room.id, `/projects/${pid}`)} />}
+    </>
   );
 }
 
 /** Group metrics — the left rail of a classroom: curriculum progress, each
  *  student's current lesson + completion, and engagement. Answers "how is this
  *  group doing?" at a glance and fills the side space. */
-function GroupMetrics({ data, mods, completedCount }: { data: RoomDetail; mods: ModuleData[]; completedCount: number }) {
+const STATUS_META: Record<string, { c: string; bg: string; t: string }> = {
+  ahead: { c: "#40a02b", bg: "rgba(64,160,43,0.12)", t: "Ahead" },
+  ontrack: { c: "#8839ef", bg: "rgba(203,166,247,0.16)", t: "On track" },
+  help: { c: "#e8590c", bg: "rgba(232,89,12,0.12)", t: "Needs help" },
+};
+
+function GroupMetrics({ data, mods, completedCount, onSelect }: { data: RoomDetail; mods: ModuleData[]; completedCount: number; onSelect: (s: RoomDetailStudent) => void }) {
   const students = data.students;
   const allLessons = mods.flatMap((m) => m.lessons ?? []);
   const playable = allLessons.filter((l) => l.projectId);
   const totalLessons = allLessons.length;
   const pct = totalLessons ? Math.round((completedCount / totalLessons) * 100) : 0;
 
-  // Per-student "current lesson": the one in progress, else last completed, else first.
   const currentFor = (s: RoomDetailStudent) => {
     const get = (pid?: string) => (pid ? s.projectPct?.[pid] ?? 0 : 0);
     const inProg = playable.find((l) => get(l.projectId) > 0 && get(l.projectId) < 100);
@@ -686,7 +695,15 @@ function GroupMetrics({ data, mods, completedCount }: { data: RoomDetail; mods: 
     return { l: playable[0], p: 0, done: false };
   };
 
-  const lastSeenMs = Math.max(0, ...students.map((s) => (s.last_seen_at ? new Date(s.last_seen_at).getTime() : 0)));
+  const withM = students.filter((s) => s.metrics);
+  const avg = (f: (m: NonNullable<RoomDetailStudent["metrics"]>) => number) =>
+    withM.length ? withM.reduce((a, s) => a + f(s.metrics!), 0) / withM.length : 0;
+  const avgPace = Math.round(avg((m) => m.paceLessonsPerWeek) * 10) / 10;
+  const avgFirstTry = Math.round(avg((m) => m.firstTryRate));
+  const now = Date.now();
+  const activeWeek = students.filter((s) => s.last_seen_at && now - new Date(s.last_seen_at).getTime() < 7 * 86_400_000).length;
+  const needHelp = students.filter((s) => s.metrics?.status === "help").length;
+
   const card = "rounded-xl p-4" as const;
   const cardStyle = { background: "#fff", border: "1px solid #e6e3f0" } as const;
   const label = "text-[10px] font-bold uppercase tracking-wider mb-2";
@@ -706,44 +723,125 @@ function GroupMetrics({ data, mods, completedCount }: { data: RoomDetail; mods: 
         </div>
       </div>
 
-      {/* Per-student progress */}
+      {/* This-week aggregates */}
+      <div className={card} style={cardStyle}>
+        <div className={label} style={{ color: "#8839ef" }}>This week</div>
+        <div className="grid grid-cols-2 gap-3">
+          <Big v={`${avgPace}`} k="avg pace" sub="lessons/wk" />
+          <Big v={`${avgFirstTry}%`} k="first-try" sub="accuracy" />
+          <Big v={`${activeWeek}/${students.length}`} k="active" sub="this week" />
+          <Big v={`${needHelp}`} k="needs help" sub="students" c={needHelp > 0 ? "#e8590c" : undefined} />
+        </div>
+      </div>
+
+      {/* Students — click to drill down */}
       <div className={card} style={cardStyle}>
         <div className={label} style={{ color: "#8839ef" }}>Students · {students.length}</div>
-        <div className="space-y-2.5">
+        <div className="space-y-0.5">
           {students.map((s) => {
             const c = currentFor(s);
+            const st = s.metrics?.status ? STATUS_META[s.metrics.status] : null;
             return (
-              <div key={s.id} className="flex items-center gap-2.5">
+              <button key={s.id} onClick={() => onSelect(s)} className="w-full flex items-center gap-2.5 p-1.5 rounded-lg text-left transition-colors" style={{ background: "transparent" }}
+                onMouseEnter={(e) => { e.currentTarget.style.background = "#f7f6fb"; }}
+                onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}>
                 <span className="w-8 h-8 rounded-full grid place-items-center text-[12px] font-extrabold shrink-0" style={{ background: "rgba(203,166,247,0.18)", color: "#8839ef" }}>
                   {s.name.slice(0, 1).toUpperCase()}
                 </span>
                 <div className="flex-1 min-w-0">
-                  <div className="text-[12.5px] font-semibold truncate" style={{ color: "#2e2a45" }}>{s.name}{s.grade != null ? ` · ${gradeLabel(s.grade)}` : ""}</div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[12.5px] font-semibold truncate" style={{ color: "#2e2a45" }}>{s.name}</span>
+                    {st && <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: st.c }} title={st.t} />}
+                  </div>
                   <div className="text-[10.5px] truncate" style={{ color: "#6b6880" }}>
-                    {c.l ? `${c.done ? "Done with" : "On"} Lesson ${c.l.n} · ${c.p}%` : "Not started"}
+                    {c.l ? `${c.done ? "Done" : "On"} L${c.l.n} · ${c.p}%` : "Not started"}
                     {s.last_seen_at ? ` · ${humanAge(new Date(s.last_seen_at))}` : ""}
                   </div>
                 </div>
-              </div>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#cbc9d6" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><polyline points="9 6 15 12 9 18" /></svg>
+              </button>
             );
           })}
         </div>
       </div>
-
-      {/* Engagement */}
-      <div className={card} style={cardStyle}>
-        <div className={label} style={{ color: "#8839ef" }}>Engagement</div>
-        <Metric k="Unlocked" v={`${data.room.unlocked?.length ?? 0} lesson${(data.room.unlocked?.length ?? 0) === 1 ? "" : "s"}`} />
-        <Metric k="Last active" v={lastSeenMs > 0 ? humanAge(new Date(lastSeenMs)) : "never"} />
-      </div>
     </aside>
   );
 }
-function Metric({ k, v }: { k: string; v: string }) {
+
+function Big({ v, k, sub, c }: { v: string; k: string; sub?: string; c?: string }) {
   return (
-    <div className="flex items-center justify-between py-1">
-      <span className="text-[12px]" style={{ color: "#6b6880" }}>{k}</span>
-      <span className="text-[12px] font-bold" style={{ color: "#2e2a45" }}>{v}</span>
+    <div>
+      <div className="text-[20px] font-extrabold tabular-nums leading-none" style={{ color: c ?? "#2e2a45" }}>{v}</div>
+      <div className="text-[10px] font-bold uppercase tracking-wide mt-1" style={{ color: c ?? "#6b6880" }}>{k}</div>
+      {sub && <div className="text-[9.5px]" style={{ color: "#9a98a8" }}>{sub}</div>}
+    </div>
+  );
+}
+
+/** Per-student drill-down — opens from the group rail. Snapshot stats + a
+ *  per-lesson breakdown (status, time, attempts) + a risk note. */
+function StudentDrillDown({ student, mods, onClose, onEnter }: { student: RoomDetailStudent; mods: ModuleData[]; onClose: () => void; onEnter: (pid: string) => void }) {
+  const m = student.metrics;
+  const lessons = mods.flatMap((md) => md.lessons ?? []).filter((l) => l.projectId);
+  const st = m?.status ? STATUS_META[m.status] : null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-6 animate-fade-in" style={{ background: "rgba(24,20,48,0.45)" }} onClick={onClose}>
+      <div className="w-full max-w-lg max-h-[86vh] overflow-y-auto rounded-2xl animate-scale-in" style={{ background: "#fff", boxShadow: "0 24px 60px rgba(0,0,0,0.3)" }} onClick={(e) => e.stopPropagation()}>
+        {/* header */}
+        <div className="p-5 flex items-center gap-3" style={{ borderBottom: "1px solid #f0eef7" }}>
+          <span className="w-11 h-11 rounded-full grid place-items-center text-[18px] font-extrabold shrink-0" style={{ background: "rgba(203,166,247,0.2)", color: "#8839ef" }}>{student.name.slice(0, 1).toUpperCase()}</span>
+          <div className="flex-1 min-w-0">
+            <div className="text-[18px] font-extrabold truncate" style={{ color: "#2e2a45" }}>{student.name}{student.grade != null ? ` · ${gradeLabel(student.grade)}` : ""}</div>
+            <div className="flex items-center gap-2 mt-0.5">
+              {st && <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full" style={{ color: st.c, background: st.bg }}>{st.t}</span>}
+              {student.last_seen_at && <span className="text-[11px]" style={{ color: "#9a98a8" }}>seen {humanAge(new Date(student.last_seen_at))}</span>}
+            </div>
+          </div>
+          <button onClick={onClose} className="w-8 h-8 rounded-full grid place-items-center text-[16px]" style={{ color: "#9a98a8", background: "#f4f2fa" }}>✕</button>
+        </div>
+
+        {/* snapshot */}
+        {m && (
+          <div className="p-5 grid grid-cols-4 gap-3" style={{ borderBottom: "1px solid #f0eef7" }}>
+            <Big v={`${m.paceLessonsPerWeek}`} k="pace" sub="/wk" />
+            <Big v={`${m.firstTryRate}%`} k="first-try" sub="accuracy" />
+            <Big v={`${m.totalTimeMin}m`} k="time" sub="total" />
+            <Big v={`${m.streakWeeks}w`} k="streak" sub="active" />
+          </div>
+        )}
+
+        {/* per-lesson breakdown */}
+        <div className="p-5">
+          <div className="text-[10px] font-bold uppercase tracking-wider mb-3" style={{ color: "#8839ef" }}>Lesson progress</div>
+          <div className="space-y-2">
+            {lessons.map((l) => {
+              const pid = l.projectId as string;
+              const pct = student.projectPct?.[pid] ?? 0;
+              const ls = student.lessonStats?.[pid];
+              const status = pct >= 100 ? "done" : pct > 0 ? "inprog" : "todo";
+              const sc = status === "done" ? "#40a02b" : status === "inprog" ? "#8839ef" : "#cbc9d6";
+              return (
+                <div key={pid} className="flex items-center gap-3 p-2.5 rounded-xl" style={{ background: "#faf9fd", border: "1px solid #f0eef7" }}>
+                  <span className="w-1.5 h-8 rounded-full shrink-0" style={{ background: sc }} />
+                  <div className="flex-1 min-w-0">
+                    <div className="text-[12.5px] font-semibold truncate" style={{ color: "#2e2a45" }}>L{l.n} · {l.title}</div>
+                    <div className="text-[10.5px]" style={{ color: "#6b6880" }}>
+                      {ls ? `${ls.timeMin}m · ${ls.attempts} tries/task · ${ls.firstTry ? "got most first try" : "needed retries"}` : status === "todo" ? "not started" : `${pct}%`}
+                    </div>
+                  </div>
+                  <span className="w-12 text-right text-[12px] font-bold tabular-nums" style={{ color: sc }}>{status === "todo" ? "—" : `${pct}%`}</span>
+                  {pct > 0 && pct < 100 && <button onClick={() => onEnter(pid)} className="text-[10px] font-bold px-2 py-1 rounded-full shrink-0" style={{ color: "#8839ef", border: "1px solid rgba(203,166,247,0.5)" }}>Enter</button>}
+                </div>
+              );
+            })}
+          </div>
+          {m?.status === "help" && (
+            <div className="mt-4 p-3 rounded-xl text-[12px]" style={{ background: "rgba(232,89,12,0.08)", border: "1px solid rgba(232,89,12,0.25)", color: "#9a3412" }}>
+              ⚠️ Falling behind — low pace ({m.paceLessonsPerWeek}/wk) and high attempts ({m.avgAttempts}/task). Worth a check-in.
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

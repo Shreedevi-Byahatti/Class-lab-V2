@@ -40,6 +40,18 @@ type MockStudent = {
   /** Per-project completion %, keyed by projectId — powers the room's
    *  module → project → per-student progress matrix. */
   projectPct: Record<string, number>;
+  /** Engagement metrics (mock) for the group rail + student drill-down. */
+  metrics?: {
+    paceLessonsPerWeek: number;
+    firstTryRate: number;   // % of tasks solved on the first Run
+    avgAttempts: number;    // avg Runs per task
+    streakWeeks: number;
+    sessionsPerWeek: number;
+    totalTimeMin: number;
+    status: "ahead" | "ontrack" | "help";
+  };
+  /** Per-lesson stats for the drill-down table, keyed by projectId. */
+  lessonStats?: Record<string, { timeMin: number; attempts: number; firstTry: boolean }>;
 };
 
 type MockSession = { id: string; at: string; projectId: string; attendeeIds: string[] };
@@ -250,6 +262,39 @@ arjun.projectPct = { "tiny-l1-signal": 100, "tiny-l2-kitchen": 100, "tiny-l3-cli
 sara.projectPct = { "tiny-l1-signal": 15 };
 imran.projectPct = { "tiny-l1-signal": 8 };
 ishaan.projectPct = { "tiny-l1-signal": 100, "tiny-l2-kitchen": 50 };
+// Engagement metrics + per-lesson stats (mock).
+const setMetrics = (
+  s: MockStudent,
+  metrics: NonNullable<MockStudent["metrics"]>,
+  lessonStats: MockStudent["lessonStats"],
+) => { s.metrics = metrics; s.lessonStats = lessonStats; };
+setMetrics(diya, { paceLessonsPerWeek: 1.0, firstTryRate: 68, avgAttempts: 1.7, streakWeeks: 4, sessionsPerWeek: 2, totalTimeMin: 150, status: "ontrack" }, {
+  "tiny-l1-signal": { timeMin: 92, attempts: 1.4, firstTry: true },
+  "tiny-l2-kitchen": { timeMin: 28, attempts: 2.1, firstTry: false },
+});
+setMetrics(kabir, { paceLessonsPerWeek: 0.4, firstTryRate: 41, avgAttempts: 3.3, streakWeeks: 1, sessionsPerWeek: 1, totalTimeMin: 72, status: "help" }, {
+  "tiny-l1-signal": { timeMin: 64, attempts: 3.3, firstTry: false },
+});
+setMetrics(myra, { paceLessonsPerWeek: 0.9, firstTryRate: 73, avgAttempts: 1.5, streakWeeks: 3, sessionsPerWeek: 2, totalTimeMin: 134, status: "ontrack" }, {
+  "tiny-l1-signal": { timeMin: 88, attempts: 1.3, firstTry: true },
+  "tiny-l2-kitchen": { timeMin: 46, attempts: 1.8, firstTry: true },
+});
+setMetrics(arjun, { paceLessonsPerWeek: 1.6, firstTryRate: 82, avgAttempts: 1.3, streakWeeks: 6, sessionsPerWeek: 3, totalTimeMin: 261, status: "ahead" }, {
+  "tiny-l1-signal": { timeMin: 70, attempts: 1.1, firstTry: true },
+  "tiny-l2-kitchen": { timeMin: 84, attempts: 1.2, firstTry: true },
+  "tiny-l3-climb": { timeMin: 51, attempts: 1.7, firstTry: false },
+});
+setMetrics(sara, { paceLessonsPerWeek: 0.3, firstTryRate: 60, avgAttempts: 1.9, streakWeeks: 1, sessionsPerWeek: 1, totalTimeMin: 18, status: "ontrack" }, {
+  "tiny-l1-signal": { timeMin: 18, attempts: 1.9, firstTry: true },
+});
+setMetrics(imran, { paceLessonsPerWeek: 0.2, firstTryRate: 50, avgAttempts: 2.4, streakWeeks: 1, sessionsPerWeek: 1, totalTimeMin: 11, status: "help" }, {
+  "tiny-l1-signal": { timeMin: 11, attempts: 2.4, firstTry: false },
+});
+setMetrics(ishaan, { paceLessonsPerWeek: 0.8, firstTryRate: 71, avgAttempts: 1.6, streakWeeks: 2, sessionsPerWeek: 2, totalTimeMin: 119, status: "ontrack" }, {
+  "tiny-l1-signal": { timeMin: 81, attempts: 1.4, firstTry: true },
+  "tiny-l2-kitchen": { timeMin: 38, attempts: 1.9, firstTry: false },
+});
+
 const setPaid = (name: string, unlocked: string[], completed: string[] = []) => {
   const r = rooms.find((x) => x.name === name);
   if (r) { r.modules = ["coding-fundamentals"]; r.unlocked = unlocked; r.completed = completed; }
@@ -282,6 +327,8 @@ function toDetailStudent(s: MockStudent): RoomDetailStudent {
     created_at: s.created_at,
     last_seen_at: s.last_seen_at,
     projectPct: s.projectPct,
+    metrics: s.metrics,
+    lessonStats: s.lessonStats,
   };
 }
 

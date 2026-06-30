@@ -440,6 +440,17 @@ export type RoomDetailStudent = {
   last_seen_at: string | null;
   /** Per-project completion % (paid rooms) — keyed by projectId. */
   projectPct?: Record<string, number>;
+  /** Engagement metrics for the group rail + student drill-down. */
+  metrics?: {
+    paceLessonsPerWeek: number;
+    firstTryRate: number;
+    avgAttempts: number;
+    streakWeeks: number;
+    sessionsPerWeek: number;
+    totalTimeMin: number;
+    status: "ahead" | "ontrack" | "help";
+  };
+  lessonStats?: Record<string, { timeMin: number; attempts: number; firstTry: boolean }>;
 };
 
 export type RoomDetailProgress = {
