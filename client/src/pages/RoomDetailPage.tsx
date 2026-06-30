@@ -109,7 +109,7 @@ export function RoomDetailPage() {
 
   return (
     <div className="h-full overflow-y-auto" style={{ backgroundColor: "var(--ctp-base)" }}>
-      <div className="max-w-6xl mx-auto px-10 py-8">
+      <div className={`${data.room.type === "paid" ? "max-w-4xl" : "max-w-6xl"} mx-auto px-10 py-8`}>
         <div className="flex items-start justify-between gap-4 mb-6">
           <div>
             <button onClick={() => navigate("/rooms")} className="text-[12px] mb-2"
@@ -556,14 +556,14 @@ function PaidModulesView({ data, onRefresh }: { data: RoomDetail; onRefresh: () 
 
   if (moduleIds.length === 0) {
     return (
-      <div className="max-w-3xl mx-auto rounded-xl p-4 text-[13px]" style={{ background: "#fff", border: "1px dashed #ece9f4", color: "#6b6880" }}>
+      <div className="rounded-xl p-4 text-[13px]" style={{ background: "#fff", border: "1px dashed #e6e3f0", color: "#6b6880" }}>
         No module is assigned to this room yet. Paid modules are assigned from the backend.
       </div>
     );
   }
 
   return (
-    <div className="max-w-3xl mx-auto space-y-4">
+    <div className="space-y-3">
       {mods.map((mod, mi) => {
         const mid = mod.id ?? String(mi);
         const lessons = mod.lessons ?? [];
@@ -590,7 +590,7 @@ function PaidModulesView({ data, onRefresh }: { data: RoomDetail; onRefresh: () 
             </button>
 
             {expanded && (
-              <div className="p-3 space-y-2">
+              <div className="p-3 space-y-2" style={{ background: "#f8f7fc" }}>
                 {lessons.map((l, i) => {
                   const pid = l.projectId;
                   const ph = !pid;
@@ -605,7 +605,7 @@ function PaidModulesView({ data, onRefresh }: { data: RoomDetail; onRefresh: () 
                     : state === "locked" ? { t: "Locked", c: "#9a98a8", b: "#f0eef7" }
                     : { t: "Coming soon", c: "#9a98a8", b: "#f0eef7" };
                   return (
-                    <div key={i} className="flex items-start gap-3 p-3 rounded-xl" style={{ background: "#fbfaff", border: "1px solid #f0eef7", opacity: ph ? 0.6 : 1 }}>
+                    <div key={i} className="flex items-center gap-3 p-3 rounded-xl" style={{ background: "#fff", border: "1px solid #e6e3f0", opacity: ph ? 0.55 : 1 }}>
                       <div className="w-9 h-9 rounded-xl grid place-items-center font-extrabold text-[14px] shrink-0" style={{ background: badgeBg, color: badgeFg }}>
                         {isDone ? "✓" : l.n ?? i + 1}
                       </div>
@@ -617,41 +617,42 @@ function PaidModulesView({ data, onRefresh }: { data: RoomDetail; onRefresh: () 
                           <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded" style={{ color: pill.c, background: pill.b }}>{pill.t}</span>
                         </div>
                         <div className="text-[15px] font-semibold mt-0.5 truncate" style={{ color: "#2e2a45" }}>{l.title}</div>
-                        {l.summary && <p className="text-[12.5px] mt-0.5 line-clamp-2" style={{ color: "#6b6880" }}>{l.summary.replace(/^PLACEHOLDER\s*,?\s*/, "")}</p>}
+                        {l.summary && <p className="text-[12.5px] mt-0.5 leading-snug line-clamp-2" style={{ color: "#6b6880" }}>{l.summary.replace(/^PLACEHOLDER\s*,?\s*/, "")}</p>}
                         {(state === "open" || state === "done") && data.students.length > 0 && (
-                          <div className="flex items-center gap-3 flex-wrap mt-2">
+                          <div className="flex items-center gap-4 flex-wrap mt-2">
                             {data.students.map((s) => {
                               const pct = s.projectPct?.[pid as string] ?? 0;
                               return (
                                 <div key={s.id} className="flex items-center gap-1.5">
-                                  <span className="text-[10px] font-semibold" style={{ color: pct > 0 ? "#2e2a45" : "#9a98a8" }}>{s.name}</span>
-                                  <span className="w-12 h-1.5 rounded-full overflow-hidden" style={{ background: "#ece9f4" }}>
+                                  <span className="text-[10px] font-semibold w-12 truncate" style={{ color: pct > 0 ? "#2e2a45" : "#9a98a8" }}>{s.name}</span>
+                                  <span className="w-16 h-1.5 rounded-full overflow-hidden" style={{ background: "#ece9f4" }}>
                                     <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: pct >= 100 ? "var(--ctp-green)" : "#8839ef" }} />
                                   </span>
-                                  <span className="text-[10px] tabular-nums" style={{ color: "#6b6880" }}>{pct}%</span>
+                                  <span className="text-[10px] tabular-nums w-8" style={{ color: "#6b6880" }}>{pct}%</span>
                                 </div>
                               );
                             })}
                           </div>
                         )}
                       </div>
-                      <div className="shrink-0 self-center flex flex-col items-end gap-1.5">
-                        {l.wing && <span className="text-[10px] px-2 py-0.5 rounded font-bold" style={{ background: "#fff7ed", color: "#e8590c" }}>{l.wing} 🏅</span>}
+                      {/* Right column — fixed width so every row's actions line up. */}
+                      <div className="shrink-0 flex flex-col items-stretch gap-1.5 w-[108px]">
+                        {state === "soon" && <span className="text-[10px] font-bold text-center" style={{ color: "#9a98a8" }}>Coming soon</span>}
                         {state === "locked" && (
-                          <button onClick={() => act(apiUnlockRoomProject(data.room.id, pid as string), pid as string)} disabled={busy === pid} className="text-[11px] font-extrabold px-3 py-1.5 rounded-full press-bounce disabled:opacity-50" style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b" }}>
+                          <button onClick={() => act(apiUnlockRoomProject(data.room.id, pid as string), pid as string)} disabled={busy === pid} className="text-[11px] font-extrabold py-1.5 rounded-full press-bounce disabled:opacity-50 text-center" style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b" }}>
                             {busy === pid ? "…" : "🔓 Unlock"}
                           </button>
                         )}
                         {state === "open" && (
                           <>
-                            <button onClick={() => enterRoom(data.room.id, `/projects/${pid}`)} className="text-[11px] font-bold px-3 py-1.5 rounded-full" style={{ color: "#8839ef", border: "1px solid rgba(203,166,247,0.5)", background: "rgba(203,166,247,0.10)" }}>Enter →</button>
-                            <button onClick={() => act(apiCompleteRoomLesson(data.room.id, pid as string), `c-${pid}`)} disabled={busy === `c-${pid}`} className="text-[10px] font-bold px-2.5 py-1 rounded-full disabled:opacity-50" style={{ color: "#40a02b", border: "1px solid rgba(64,160,43,0.4)" }}>{busy === `c-${pid}` ? "…" : "Mark done"}</button>
+                            <button onClick={() => enterRoom(data.room.id, `/projects/${pid}`)} className="text-[11px] font-bold py-1.5 rounded-full text-center" style={{ background: "#8839ef", color: "#fff" }}>Enter →</button>
+                            <button onClick={() => act(apiCompleteRoomLesson(data.room.id, pid as string), `c-${pid}`)} disabled={busy === `c-${pid}`} className="text-[10px] font-bold py-1 rounded-full disabled:opacity-50 text-center" style={{ color: "#40a02b", border: "1px solid rgba(64,160,43,0.35)" }}>{busy === `c-${pid}` ? "…" : "Mark done"}</button>
                           </>
                         )}
                         {state === "done" && (
                           <>
-                            <button onClick={() => enterRoom(data.room.id, `/projects/${pid}`)} className="text-[11px] font-bold px-3 py-1.5 rounded-full" style={{ color: "#8839ef", border: "1px solid rgba(203,166,247,0.5)", background: "rgba(203,166,247,0.10)" }}>Revisit →</button>
-                            <button onClick={() => act(apiCompleteRoomLesson(data.room.id, pid as string), `c-${pid}`)} disabled={busy === `c-${pid}`} className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ color: "#40a02b", background: "rgba(64,160,43,0.12)" }}>✓ Done</button>
+                            <button onClick={() => act(apiCompleteRoomLesson(data.room.id, pid as string), `c-${pid}`)} disabled={busy === `c-${pid}`} className="text-[10px] font-extrabold py-1 rounded-full disabled:opacity-50 text-center" style={{ color: "#40a02b", background: "rgba(64,160,43,0.12)" }}>✓ Completed</button>
+                            <button onClick={() => enterRoom(data.room.id, `/projects/${pid}`)} className="text-[11px] font-bold py-1.5 rounded-full text-center" style={{ color: "#8839ef", border: "1px solid rgba(203,166,247,0.5)" }}>Revisit →</button>
                           </>
                         )}
                       </div>
