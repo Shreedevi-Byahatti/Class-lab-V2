@@ -1,5 +1,20 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import type { StageHandlers } from "../worker";
+
+// Win-burst particle vectors — eight emoji radiating from the hero the instant
+// the goal is reached. The universal, art-friendly "YOU DID IT!" cue (replaces
+// the green ring on art boards and adds extra joy on emoji boards).
+const WIN_BURST: { e: string; x: string; y: string }[] = [
+  { e: "✨", x: "0px",   y: "-62px" },
+  { e: "⭐", x: "44px",  y: "-44px" },
+  { e: "🎉", x: "62px",  y: "0px" },
+  { e: "✨", x: "44px",  y: "44px" },
+  { e: "⭐", x: "0px",   y: "62px" },
+  { e: "🎉", x: "-44px", y: "44px" },
+  { e: "✨", x: "-62px", y: "0px" },
+  { e: "⭐", x: "-44px", y: "-44px" },
+];
 import { playPaintSfx } from "@/lib/sfx";
 
 /**
@@ -804,7 +819,10 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
             width: "min(100cqw, 100cqh)",
             height: "auto",
             containerType: "size",
-            boxShadow: solved ? "0 0 0 4px rgba(34,197,94,0.55)" : "none",
+            // On art (seamless) boards the green solve-ring fights the
+            // illustration and is redundant with the "✓ Solved" badge — so
+            // only emoji/themed boards (e.g. Robo) get the ring.
+            boxShadow: solved && !seamless ? "0 0 0 4px rgba(34,197,94,0.55)" : "none",
             // Reserve a top strip for the centered Parts tracker (lesson-
             // dependent — only when this level has collectibles), so the pill
             // sits above the grid with a clear gap instead of over the cells.
@@ -977,6 +995,22 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                           background: "radial-gradient(circle, rgba(252,196,72,0.55) 0%, rgba(252,196,72,0.12) 55%, rgba(252,196,72,0) 72%)",
                           boxShadow: "0 0 10px rgba(252,196,72,0.45)",
                           animation: "maze-part-pulse 2s ease-in-out infinite",
+                        }}
+                      />
+                    )}
+                    {/* DRAW-TARGET glow — the squares the kid must trace pulse
+                     *  with a purple halo (same attention-grab as the door's
+                     *  golden glow), so it's obvious which cells form the shape
+                     *  to draw. Without it the faint dashed outline is easy to
+                     *  miss on the busy grass. */}
+                    {onDrawTarget && !dark && !isRobot && (
+                      <span
+                        aria-hidden
+                        className="absolute inset-[12%] rounded-xl pointer-events-none"
+                        style={{
+                          background: "radial-gradient(circle, rgba(136,57,239,0.50) 0%, rgba(136,57,239,0.12) 55%, rgba(136,57,239,0) 72%)",
+                          boxShadow: "0 0 12px rgba(136,57,239,0.5)",
+                          animation: "maze-part-pulse 1.8s ease-in-out infinite",
                         }}
                       />
                     )}
@@ -1178,7 +1212,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                           boxShadow:
                             flash === "bonk"
                               ? "0 0 0 4px #F87171, 0 6px 14px rgba(220,38,38,0.5)"
-                              : flash === "win"
+                              : flash === "win" && !seamless
                                 ? "0 0 0 4px #22C55E, 0 0 24px rgba(34,197,94,0.7)"
                                 : seamless
                                   ? "none"
@@ -1237,6 +1271,24 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                             💨
                           </span>
                         )}
+                      </div>
+                    )}
+                    {isRobot && flash === "win" && (
+                      <div aria-hidden className="absolute inset-0 z-30 pointer-events-none" style={{ overflow: "visible" }}>
+                        {WIN_BURST.map((p, bi) => (
+                          <span
+                            key={bi}
+                            className="absolute left-1/2 top-1/2"
+                            style={{
+                              fontSize: `calc(${robotGlyph} * 0.46)`,
+                              lineHeight: 1,
+                              animation: `maze-win-burst 780ms ${bi * 35}ms ease-out forwards`,
+                              ...({ "--bx": p.x, "--by": p.y } as Record<string, string>),
+                            } as CSSProperties}
+                          >
+                            {p.e}
+                          </span>
+                        ))}
                       </div>
                     )}
                   </div>
@@ -1339,6 +1391,14 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
             0%   { opacity: 0; transform: scale(0.5) rotate(0deg); }
             30%  { opacity: 1; transform: scale(1.4) rotate(45deg); }
             100% { opacity: 0; transform: scale(0.8) rotate(180deg); }
+          }
+          /* Win burst — celebratory particles fly out from the hero the instant
+             the program reaches the goal. Works on every board (art OR emoji),
+             so it's the universal "YOU DID IT!" cue for all lessons. */
+          @keyframes maze-win-burst {
+            0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
+            25%  { opacity: 1; }
+            100% { opacity: 0; transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(1.05); }
           }
         `}</style>
       </div>

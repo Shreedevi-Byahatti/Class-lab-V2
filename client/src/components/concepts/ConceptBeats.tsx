@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import * as voice from "@/lib/voice";
 import { setCurrentBeat, clearCurrentBeat } from "@/lib/reportContext";
+import { useStore } from "@/store";
+import { XP_AWARDS } from "@/lib/profile";
+import { apiPlayEvent } from "@/lib/api";
+import { isStudentSession } from "@/lib/studentSession";
+import { quizKey, getQuizAnswer, saveQuizAnswer, type QuizAnswer } from "@/lib/quizProgress";
 import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
 import { COMMANDS_SCENES } from "./scenes/commandsScenes";
 import { GAME_MAKER_SCENES } from "./scenes/gameMakerScenes";
@@ -32,12 +37,17 @@ import { TINY_SCENES } from "./scenes/tinyScenes";
 
 export function ConceptBeatsPlayer({
   beats,
+  projectId,
+  taskId,
   fill = false,
   className = "",
   onFinish,
   finishLabel = "Let's try! →",
 }: {
   beats: LessonTheoryBeat[];
+  /** Lesson + task ids — used to tag persisted quiz-answer telemetry. */
+  projectId?: string;
+  taskId?: string;
   /** Fill mode: the player stretches to its parent's height — the canvas
    *  flex-grows (its size frozen by the panel, identical on every beat)
    *  and caption + dots + Next pin to the bottom band, no scrolling. */
@@ -53,6 +63,48 @@ export function ConceptBeatsPlayer({
   const [idx, setIdx] = useState(0);
   // Question beats gate "Next" until the correct option is tapped.
   const [solved, setSolved] = useState(false);
+  const awardXp = useStore((s) => s.awardXp);
+  // Bump this when a question is answered so the panel re-reads durable state.
+  const [, forceSync] = useState(0);
+
+  // One MCQ pick. Persist the selection to telemetry (student sessions only —
+  // a teacher reviewing in sandbox shouldn't pollute the kid's data), record
+  // durable per-question state, and award 5 XP the FIRST time this exact
+  // question is ever answered correctly (idempotent across remounts/reloads).
+  const handleAnswer = (
+    beatIndex: number,
+    optionIndex: number,
+    correct: boolean,
+    attempt: number,
+    revealed: boolean,
+  ) => {
+    const opt = beats[beatIndex]?.options?.[optionIndex];
+    if (isStudentSession()) {
+      void apiPlayEvent("quiz_answer", {
+        projectId: projectId ?? null,
+        taskId: taskId ?? null,
+        beatIndex,
+        question: stripMarkup(beats[beatIndex]?.caption ?? beats[beatIndex]?.say ?? ""),
+        optionIndex,
+        optionLabel: opt?.label ?? "",
+        correct,
+        attempt,
+      }).catch(() => {});
+    }
+    const key = quizKey(projectId, taskId, beatIndex);
+    const prev = getQuizAnswer(key);
+    const alreadyAwarded = !!prev?.awarded;
+    const payNow = correct && !alreadyAwarded;
+    if (payNow) awardXp(XP_AWARDS.quizCorrect, "Quick check ⭐");
+    saveQuizAnswer(key, {
+      picked: optionIndex,
+      correct,
+      attempts: attempt,
+      revealed,
+      awarded: alreadyAwarded || payNow,
+    });
+    forceSync((n) => n + 1);
+  };
   // Reset to the first beat when the source array changes — otherwise
   // navigating from a step with N beats to a step with fewer beats can
   // leave idx out of range and the player renders nothing.
@@ -65,8 +117,14 @@ export function ConceptBeatsPlayer({
   const isInteraction = !!beat?.interaction;
   // Beats that must be completed before "Next" (question OR hands-on).
   const gated = (isQuestion || isInteraction) && !solved;
-  // Re-lock the gate whenever the beat changes.
-  useEffect(() => { setSolved(false); }, [safeIdx, beats]);
+  // Re-lock the gate whenever the beat changes — but a question that was
+  // already resolved on a previous visit (correct, or answer revealed) stays
+  // unlocked, so paging back and forth doesn't trap the child.
+  useEffect(() => {
+    const saved = isQuestion ? getQuizAnswer(quizKey(projectId, taskId, safeIdx)) : null;
+    setSolved(!!saved && (saved.correct || saved.revealed));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [safeIdx, beats, isQuestion, projectId, taskId]);
 
   // Tell the bug-report capture which beat is open (for content reports).
   useEffect(() => {
@@ -136,7 +194,13 @@ export function ConceptBeatsPlayer({
           {isInteraction ? (
             <InteractionPanel kind={beat.interaction as string} onDone={() => setSolved(true)} />
           ) : isQuestion ? (
-            <QuestionPanel beat={beat} onCorrect={() => setSolved(true)} />
+            <QuestionPanel
+              beat={beat}
+              beatIndex={safeIdx}
+              saved={getQuizAnswer(quizKey(projectId, taskId, safeIdx))}
+              onAnswer={handleAnswer}
+              onResolved={() => setSolved(true)}
+            />
           ) : beat.image ? (
             <ImageSlide src={beat.image} caption={beat.caption} />
           ) : beat.explainer ? (
@@ -268,22 +332,60 @@ function renderCaption(text: string): React.ReactNode[] {
 }
 
 /** Inline MCQ for a question beat — renders in the slide canvas (no popup).
- *  Tap an option → its feedback shows; the correct one locks the panel and
- *  unlocks "Next" via onCorrect. Wrong answers can be retried. */
+ *  Tap an option → its feedback shows. A correct pick locks the panel, awards
+ *  XP (via onAnswer) and unlocks "Next" (via onResolved). The child gets ONE
+ *  retry: after a second wrong pick we reveal the right answer (highlighted)
+ *  and unlock "Next" anyway, so a 6-year-old is never trapped. Every pick —
+ *  right or wrong — is reported to onAnswer for persistence. */
+const MAX_TRIES = 2; // first attempt + one retry
+
 function QuestionPanel({
   beat,
-  onCorrect,
+  beatIndex,
+  saved,
+  onAnswer,
+  onResolved,
 }: {
   beat: LessonTheoryBeat;
-  onCorrect: () => void;
+  beatIndex: number;
+  /** Durable prior answer for this exact question (null if never answered). */
+  saved: QuizAnswer | null;
+  onAnswer: (beatIndex: number, optionIndex: number, correct: boolean, attempt: number, revealed: boolean) => void;
+  onResolved: () => void;
 }) {
-  const [chosen, setChosen] = useState<number | null>(null);
-  useEffect(() => { setChosen(null); }, [beat]);
+  // Seed from durable state so a revisited question shows the prior answer
+  // (locked) instead of resetting — the panel remounts per beat (canvas is
+  // keyed on idx), so this initializer runs fresh for each question.
+  const [chosen, setChosen] = useState<number | null>(saved ? saved.picked : null);
+  const [wrongCount, setWrongCount] = useState(saved ? (saved.correct ? saved.attempts - 1 : saved.attempts) : 0);
+  // Retry spent without a correct pick → reveal the answer + let them move on.
+  const [revealed, setRevealed] = useState(!!saved?.revealed);
+
   const opts = beat.options ?? [];
   const chosenOpt = chosen != null ? opts[chosen] : null;
-  const locked = !!chosenOpt?.correct;
+  const gotItRight = !!chosenOpt?.correct;
+  const locked = gotItRight || revealed;
   // ≤3 options → a single vertical column; 4 → a 2×2 grid.
   const twoCol = opts.length >= 4;
+
+  const pick = (i: number) => {
+    if (locked) return;
+    const correct = !!opts[i]?.correct;
+    const attempt = wrongCount + 1; // 1-based: 1 = first try, 2 = the retry
+    setChosen(i);
+    const willReveal = !correct && attempt >= MAX_TRIES;
+    onAnswer(beatIndex, i, correct, attempt, willReveal);
+    if (correct) {
+      onResolved();
+    } else {
+      setWrongCount(attempt);
+      if (willReveal) {
+        setRevealed(true);
+        onResolved();
+      }
+    }
+  };
+
   return (
     <div className="h-full w-full flex flex-col items-center justify-center gap-4 p-5">
       {/* The question lives INSIDE the frame, above the options. */}
@@ -297,32 +399,42 @@ function QuestionPanel({
       ) : null}
       <div className={twoCol ? "grid grid-cols-2 gap-2.5 w-full max-w-md" : "flex flex-col gap-2.5 w-full max-w-sm"}>
         {opts.map((o, i) => {
-          const revealed = chosen === i;
-          const bg = !revealed ? "#ffffff" : o.correct ? "#dcfce7" : "#fee2e2";
-          const border = !revealed ? "#e2e8f0" : o.correct ? "#22c55e" : "#ef4444";
+          // After the retry is spent, highlight the correct answer even if the
+          // child never tapped it — so they see what the answer was.
+          const showState = chosen === i || (revealed && o.correct);
+          const bg = !showState ? "#ffffff" : o.correct ? "#dcfce7" : "#fee2e2";
+          const border = !showState ? "#e2e8f0" : o.correct ? "#22c55e" : "#ef4444";
           return (
             <button
               key={i}
               type="button"
               disabled={locked}
-              onClick={() => { setChosen(i); if (o.correct) onCorrect(); }}
-              className="px-4 py-3 rounded-xl font-extrabold text-[15px] text-left press-bounce border-2 transition-colors"
+              onClick={() => pick(i)}
+              className="px-4 py-3 rounded-xl font-extrabold text-[15px] text-left press-bounce border-2 transition-colors disabled:cursor-default"
               style={{ background: bg, borderColor: border, color: "#1f2937" }}
             >
-              <span className="mr-2" aria-hidden>{revealed ? (o.correct ? "✅" : "❌") : "○"}</span>
+              <span className="mr-2" aria-hidden>{showState ? (o.correct ? "✅" : "❌") : "○"}</span>
               {o.label}
             </button>
           );
         })}
       </div>
-      {chosenOpt && (
+      {/* Feedback: green on success; on a first wrong try nudge a retry; once
+       *  the retry is spent, point at the revealed answer. */}
+      {revealed && !gotItRight ? (
+        <p className="text-center font-bold text-[14px] px-3" style={{ color: "#b45309" }}>
+          The answer is highlighted above 👆
+        </p>
+      ) : chosenOpt ? (
         <p
           className="text-center font-bold text-[14px] px-3"
           style={{ color: chosenOpt.correct ? "#15803d" : "#b91c1c" }}
         >
-          {chosenOpt.feedback ?? (chosenOpt.correct ? "Correct!" : "Try again!")}
+          {chosenOpt.correct
+            ? (chosenOpt.feedback ?? "Correct!")
+            : `${chosenOpt.feedback ?? "Not quite."} One more try 💪`}
         </p>
-      )}
+      ) : null}
     </div>
   );
 }

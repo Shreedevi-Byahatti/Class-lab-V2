@@ -5,6 +5,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { supabaseAdmin } from "../_utils/supabase.js";
 import { requireStudent, resolveStudentToken, touchLastSeen } from "../_utils/playAuth.js";
+import { buildBugReportRow, persistBugReport } from "../_utils/bugReport.js";
 import { generateImage, downloadAndStoreImage } from "../_generation/imageGenerator.js";
 import { chat } from "../_generation/aiAssist.js";
 import {
@@ -225,6 +226,7 @@ const EventBody = z.object({
     "ai_call",
     "story_replay",
     "project_complete",
+    "quiz_answer",
   ]),
   payload: z.record(z.unknown()).optional(),
 });
@@ -239,6 +241,19 @@ router.post("/event", requireStudent, async (req, res) => {
   if (error) {
     return res.status(500).json({ error: `event insert failed: ${error.message}` });
   }
+  res.json({ ok: true });
+});
+
+// ── POST /api/play/report — student-filed bug report ──────────────────
+// Same payload as the teacher route, but identity comes from the play token:
+// tagged with BOTH the student and their teacher. Never blocks a learner.
+router.post("/report", requireStudent, async (req, res) => {
+  const b = (req.body ?? {}) as Record<string, unknown>;
+  await persistBugReport({
+    ...buildBugReportRow(b, req.headers["user-agent"]),
+    student_id: req.student!.id,
+    teacher_id: req.student!.teacherId,
+  });
   res.json({ ok: true });
 });
 

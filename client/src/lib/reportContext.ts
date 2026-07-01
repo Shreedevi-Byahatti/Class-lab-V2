@@ -41,6 +41,40 @@ let beat: { index: number; id?: string | null } | null = null;
 export function setCurrentBeat(index: number, id?: string | null) { beat = { index, id: id ?? null }; }
 export function clearCurrentBeat() { beat = null; }
 
+/** Parsed device/browser facts so triage doesn't have to decode a UA string:
+ *  which OS, which browser, phone vs tablet vs desktop, touch, screen size. */
+function getDevice() {
+  if (typeof navigator === "undefined") return null;
+  const ua = navigator.userAgent || "";
+  const os =
+    /iPhone|iPad|iPod/i.test(ua) ? "iOS" :
+    /Android/i.test(ua) ? "Android" :
+    /Mac OS X|Macintosh/i.test(ua) ? "macOS" :
+    /Windows/i.test(ua) ? "Windows" :
+    /CrOS/i.test(ua) ? "ChromeOS" :
+    /Linux/i.test(ua) ? "Linux" : "Unknown";
+  const browser =
+    /Edg\//i.test(ua) ? "Edge" :
+    /OPR\/|Opera/i.test(ua) ? "Opera" :
+    /Chrome\//i.test(ua) ? "Chrome" :
+    /Firefox\//i.test(ua) ? "Firefox" :
+    /Safari\//i.test(ua) ? "Safari" : "Unknown";
+  const touch = typeof navigator !== "undefined" && (navigator.maxTouchPoints ?? 0) > 0;
+  const form =
+    /iPad|Tablet/i.test(ua) || (os === "Android" && !/Mobile/i.test(ua)) ? "tablet" :
+    /Mobi|iPhone|Android.*Mobile/i.test(ua) ? "phone" :
+    touch ? "touch-laptop" : "desktop";
+  return {
+    os,
+    browser,
+    form,
+    touch,
+    screen: typeof screen !== "undefined" ? { w: screen.width, h: screen.height } : null,
+    language: typeof navigator !== "undefined" ? navigator.language ?? null : null,
+    online: typeof navigator !== "undefined" ? navigator.onLine : null,
+  };
+}
+
 export function getReportContext() {
   const env = (import.meta.env ?? {}) as Record<string, string | undefined>;
   return {
@@ -51,5 +85,6 @@ export function getReportContext() {
     zoom: typeof window !== "undefined" ? Math.round((window.devicePixelRatio ?? 1) * 100) / 100 : null,
     build_sha: env.VITE_BUILD_SHA ?? null,
     user_agent: typeof navigator !== "undefined" ? navigator.userAgent : null,
+    device: getDevice(),
   };
 }

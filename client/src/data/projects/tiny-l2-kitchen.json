@@ -53,12 +53,11 @@
         "obstacles": [],
         "robotEmoji": "🐭",
         "targetEmoji": "🚪",
-        "trail": true,
         "theme": "kitchen",
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/wood-floor.png",
-          "floorBg": "#FFE1A4",
+          "floorBg": "#E3F2FD",
           "target": "/tiny/assets/door.png"
         }
       },
@@ -130,12 +129,11 @@
         "robotEmoji": "🐭",
         "targetEmoji": "🚪",
         "wallEmoji": "🍴",
-        "trail": true,
         "theme": "kitchen",
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/wood-floor.png",
-          "floorBg": "#FFE1A4",
+          "floorBg": "#E3F2FD",
           "target": "/tiny/assets/door.png",
           "wall": "/tiny/assets/fork.png"
         }
@@ -186,12 +184,11 @@
         "robotEmoji": "🐭",
         "targetEmoji": "🚪",
         "wallEmoji": "☕",
-        "trail": true,
         "theme": "kitchen",
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/wood-floor.png",
-          "floorBg": "#FFE1A4",
+          "floorBg": "#E3F2FD",
           "target": "/tiny/assets/door.png",
           "wall": "/tiny/assets/mug.png"
         }
@@ -250,12 +247,11 @@
         "robotEmoji": "🐭",
         "targetEmoji": "🚪",
         "wallEmoji": "🥫",
-        "trail": true,
         "theme": "kitchen",
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/wood-floor.png",
-          "floorBg": "#FFE1A4",
+          "floorBg": "#E3F2FD",
           "target": "/tiny/assets/door.png",
           "wall": "/tiny/assets/soda.png"
         }
@@ -318,13 +314,12 @@
         ],
         "robotEmoji": "🐭",
         "targetEmoji": "🚪",
-        "trail": true,
         "theme": "kitchen",
         "wallEmoji": "🍪",
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/wood-floor.png",
-          "floorBg": "#FFE1A4",
+          "floorBg": "#E3F2FD",
           "target": "/tiny/assets/door.png",
           "wall": "/tiny/assets/cookie.png"
         }
@@ -402,13 +397,12 @@
         ],
         "robotEmoji": "🐭",
         "targetEmoji": "🚪",
-        "trail": true,
         "theme": "kitchen",
         "wallEmoji": "🍞",
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/wood-floor.png",
-          "floorBg": "#FFE1A4",
+          "floorBg": "#E3F2FD",
           "target": "/tiny/assets/door.png",
           "wall": "/tiny/assets/bread.png"
         }
@@ -465,12 +459,11 @@
         "robotEmoji": "🐭",
         "targetEmoji": "🚪",
         "wallEmoji": "🍪",
-        "trail": true,
         "theme": "kitchen",
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/wood-floor.png",
-          "floorBg": "#FFE1A4",
+          "floorBg": "#E3F2FD",
           "target": "/tiny/assets/door.png",
           "wall": "/tiny/assets/cookie.png"
         }
@@ -514,13 +507,16 @@
             "options": [
               {
                 "label": "Put the steps in order",
-                "correct": true
+                "correct": true,
+                "feedback": "Yes! Plan the order first, then run."
               },
               {
-                "label": "Press Run fast"
+                "label": "Press Run fast",
+                "feedback": "Hmm, plan the order first, then run."
               },
               {
-                "label": "Just guess"
+                "label": "Just guess",
+                "feedback": "Guessing is tricky. Plan the order first!"
               }
             ]
           },
@@ -529,13 +525,16 @@
             "options": [
               {
                 "label": "A different path",
-                "correct": true
+                "correct": true,
+                "feedback": "Right! A new order makes a new path."
               },
               {
-                "label": "The same path"
+                "label": "The same path",
+                "feedback": "Not quite, a new order changes the path."
               },
               {
-                "label": "Nothing happens"
+                "label": "Nothing happens",
+                "feedback": "It does change! A new order makes a new path."
               }
             ]
           },
@@ -544,13 +543,16 @@
             "options": [
               {
                 "label": "The one with fewer steps",
-                "correct": true
+                "correct": true,
+                "feedback": "Yes! Fewer steps is the shorter, better way."
               },
               {
-                "label": "The longer one"
+                "label": "The longer one",
+                "feedback": "The longer way works, but fewer steps is better."
               },
               {
-                "label": "They are the same"
+                "label": "They are the same",
+                "feedback": "Fewer steps wins, it's the shorter way."
               }
             ]
           }
@@ -601,12 +603,11 @@
         "robotEmoji": "🐭",
         "targetEmoji": "🚪",
         "wallEmoji": "🥣",
-        "trail": true,
         "theme": "kitchen",
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/wood-floor.png",
-          "floorBg": "#FFE1A4",
+          "floorBg": "#E3F2FD",
           "target": "/tiny/assets/door.png",
           "wall": "/tiny/assets/bowl.png"
         }
@@ -735,12 +736,11 @@
         "robotEmoji": "🐭",
         "targetEmoji": "🚪",
         "wallEmoji": "🥫",
-        "trail": true,
         "theme": "kitchen",
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/wood-floor.png",
-          "floorBg": "#FFE1A4",
+          "floorBg": "#E3F2FD",
           "target": "/tiny/assets/door.png",
           "wall": "/tiny/assets/soda.png"
         }
@@ -846,13 +846,12 @@
         ],
         "robotEmoji": "🐭",
         "targetEmoji": "🚪",
-        "trail": true,
         "theme": "kitchen",
         "wallEmoji": "🍜",
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/wood-floor.png",
-          "floorBg": "#FFE1A4",
+          "floorBg": "#E3F2FD",
           "target": "/tiny/assets/door.png",
           "wall": "/tiny/assets/noodles.png"
         }
@@ -939,13 +938,12 @@
         ],
         "robotEmoji": "🐭",
         "targetEmoji": "🚪",
-        "trail": true,
         "theme": "kitchen",
         "wallEmoji": "📦",
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/wood-floor.png",
-          "floorBg": "#FFE1A4",
+          "floorBg": "#E3F2FD",
           "target": "/tiny/assets/door.png",
           "wall": "/tiny/assets/box.png"
         }
@@ -1007,13 +1005,12 @@
         ],
         "robotEmoji": "🐭",
         "targetEmoji": "🚪",
-        "trail": true,
         "theme": "kitchen",
         "wallEmoji": "🍅",
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/wood-floor.png",
-          "floorBg": "#FFE1A4",
+          "floorBg": "#E3F2FD",
           "target": "/tiny/assets/door.png",
           "wall": "/tiny/assets/tomato.png"
         }
@@ -1053,13 +1050,16 @@
             "options": [
               {
                 "label": "In the right order",
-                "correct": true
+                "correct": true,
+                "feedback": "Yes! The right order makes your steps work."
               },
               {
-                "label": "All mixed up"
+                "label": "All mixed up",
+                "feedback": "Mixed up gets Tiny lost. Put them in order!"
               },
               {
-                "label": "Upside down"
+                "label": "Upside down",
+                "feedback": "Not quite, steps work best in the right order."
               }
             ]
           },
@@ -1068,13 +1068,16 @@
             "options": [
               {
                 "label": "The order of the steps",
-                "correct": true
+                "correct": true,
+                "feedback": "Right! Change the order to find a new path."
               },
               {
-                "label": "Tiny's color"
+                "label": "Tiny's color",
+                "feedback": "Color won't help. Change the order of the steps."
               },
               {
-                "label": "Nothing"
+                "label": "Nothing",
+                "feedback": "Try changing the order of the steps!"
               }
             ]
           },
@@ -1083,13 +1086,16 @@
             "options": [
               {
                 "label": "A step that is wrong",
-                "correct": true
+                "correct": true,
+                "feedback": "Yes! A bug is a step that's wrong. Fix it!"
               },
               {
-                "label": "A real bug"
+                "label": "A real bug",
+                "feedback": "Not a real bug! It's a step that's wrong."
               },
               {
-                "label": "The goal"
+                "label": "The goal",
+                "feedback": "Nope, a bug is a step that's wrong."
               }
             ]
           },
@@ -1098,13 +1104,16 @@
             "options": [
               {
                 "label": "Jump over",
-                "correct": true
+                "correct": true,
+                "feedback": "Yes! Jump leaps Tiny over the noodle."
               },
               {
-                "label": "Move right"
+                "label": "Move right",
+                "feedback": "Move just walks into it. Try Jump over!"
               },
               {
-                "label": "Call for Pib"
+                "label": "Call for Pib",
+                "feedback": "Call shouts for Pib; it doesn't jump. Try Jump over!"
               }
             ]
           },
@@ -1113,13 +1122,16 @@
             "options": [
               {
                 "label": "The right order reaches the goal",
-                "correct": true
+                "correct": true,
+                "feedback": "Yes! The right order gets Tiny to the goal."
               },
               {
-                "label": "It makes Tiny faster"
+                "label": "It makes Tiny faster",
+                "feedback": "Not speed, the right order reaches the goal."
               },
               {
-                "label": "It picks a color"
+                "label": "It picks a color",
+                "feedback": "Not color, the right order reaches the goal."
               }
             ]
           }
@@ -1128,7 +1140,7 @@
     },
     {
       "id": "you-did-it",
-      "title": "Across the kitchen floor!",
+      "title": "You did it!",
       "instructions": "You crossed the giant kitchen! Tap Continue.",
       "stageType": "teach",
       "conceptIds": [
@@ -1141,21 +1153,36 @@
         "kind": "celebrate"
       },
       "theory": {
-        "title": "Across the kitchen floor!",
-        "body": "You crossed the giant kitchen! Tap Continue.",
+        "title": "You did it!",
+        "body": "You crossed the giant kitchen. Let's celebrate, recap, and peek at what's next.",
         "beats": [
           {
-            "scene": "kitchen-cross",
-            "caption": "You crossed the giant kitchen!",
-            "say": "You put the steps in order and got Tiny and Pib all the way across the giant kitchen. One step closer to home!"
+            "image": "/tiny/l2/finale-outcome.png",
+            "caption": "You crossed the giant kitchen! 🧀",
+            "say": "You planned every step and guided Tiny all the way across the giant, cluttered kitchen floor, past forks, mugs and crumbs, without waking the cat. One room closer to Pib!"
           },
           {
-            "scene": "next-counter",
-            "caption": "Next time: the Counter Cliffs!",
-            "say": "But quick, before the cat wakes up! Next time, Tiny climbs the giant Counter Cliffs."
+            "explainer": {
+              "term": "What you learned",
+              "text": "You're a smart planner now! You can…",
+              "points": [
+                "**Plan** your steps before you press Run.",
+                "Put steps **in order** to make the right path.",
+                "**Debug**, spot a step that's wrong and fix it.",
+                "Take the **short path**, fewer steps is smarter."
+              ]
+            },
+            "caption": "",
+            "say": "You're a smart planner now! You can plan your steps before you run. You can put steps in order to make the right path. You can debug, that means spot a wrong step and fix it. And you can take the short path, because fewer steps is smarter. Great work!"
+          },
+          {
+            "image": "/tiny/l2/finale-living-room.png",
+            "caption": "Next time: up the giant **Staircase**! 🐱",
+            "say": "The glowing signal leads all the way up a giant staircase! Next time, Tiny must tiptoe up the tall, tall stairs to reach Pib at the very top, past a sleeping cat. Shhh, stay quiet!"
           }
         ]
       }
     }
-  ]
+  ],
+  "thumbnail": "/tiny/l2/slide-1.png"
 }

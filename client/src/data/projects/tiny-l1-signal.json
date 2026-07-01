@@ -52,12 +52,11 @@
         "obstacles": [],
         "robotEmoji": "🐭",
         "targetEmoji": "🍄",
-        "trail": true,
         "theme": "garden-night",
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/grass.png",
-          "floorBg": "#A3D24D",
+          "floorBg": "#E3F2FD",
           "target": "/tiny/assets/mushroom.png"
         }
       },
@@ -118,12 +117,11 @@
         "obstacles": [],
         "robotEmoji": "🐭",
         "targetEmoji": "🍄",
-        "trail": true,
         "theme": "garden-night",
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/grass.png",
-          "floorBg": "#A3D24D",
+          "floorBg": "#E3F2FD",
           "target": "/tiny/assets/mushroom.png"
         }
       },
@@ -174,12 +172,11 @@
         "obstacles": [],
         "robotEmoji": "🐭",
         "targetEmoji": "🍄",
-        "trail": true,
         "theme": "garden-night",
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/grass.png",
-          "floorBg": "#A3D24D",
+          "floorBg": "#E3F2FD",
           "target": "/tiny/assets/mushroom.png"
         }
       },
@@ -235,14 +232,13 @@
         ],
         "robotEmoji": "🐭",
         "targetEmoji": "🍄",
-        "trail": true,
         "theme": "garden-night",
         "wallEmoji": "🪨",
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/grass.png",
           "wall": "/tiny/assets/stone.png",
-          "floorBg": "#A3D24D",
+          "floorBg": "#E3F2FD",
           "target": "/tiny/assets/mushroom.png"
         }
       },
@@ -308,13 +304,12 @@
         ],
         "robotEmoji": "🐭",
         "targetEmoji": "🍄",
-        "trail": true,
         "theme": "garden-night",
         "wallEmoji": "🪨",
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/grass.png",
-          "floorBg": "#A3D24D",
+          "floorBg": "#E3F2FD",
           "wall": "/tiny/assets/stone.png",
           "target": "/tiny/assets/mushroom.png"
         }
@@ -378,13 +373,12 @@
         ],
         "robotEmoji": "🐭",
         "targetEmoji": "🍄",
-        "trail": true,
         "theme": "garden-night",
         "wallEmoji": "🪨",
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/grass.png",
-          "floorBg": "#A3D24D",
+          "floorBg": "#E3F2FD",
           "wall": "/tiny/assets/stone.png",
           "target": "/tiny/assets/mushroom.png"
         }
@@ -454,13 +448,12 @@
         ],
         "robotEmoji": "🐭",
         "targetEmoji": "🍄",
-        "trail": true,
         "theme": "garden-night",
         "wallEmoji": "🪨",
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/grass.png",
-          "floorBg": "#A3D24D",
+          "floorBg": "#E3F2FD",
           "wall": "/tiny/assets/stone.png",
           "target": "/tiny/assets/mushroom.png"
         }
@@ -507,7 +500,6 @@
         "obstacles": [],
         "robotEmoji": "🐭",
         "targetEmoji": "🌼",
-        "trail": true,
         "theme": "garden-night",
         "requireCall": true,
         "pibPos": {
@@ -517,7 +509,7 @@
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/grass.png",
-          "floorBg": "#A3D24D",
+          "floorBg": "#E3F2FD",
           "target": "/tiny/assets/flower.png",
           "pib": "/tiny/assets/pib.png"
         }
@@ -587,7 +579,6 @@
         ],
         "robotEmoji": "🐭",
         "targetEmoji": "🚪",
-        "trail": true,
         "theme": "garden-night",
         "wallEmoji": "🌿",
         "requireCall": true,
@@ -598,7 +589,7 @@
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/grass.png",
-          "floorBg": "#A3D24D",
+          "floorBg": "#E3F2FD",
           "wall": "/tiny/assets/hedge.png",
           "pib": "/tiny/assets/pib.png",
           "target": "/tiny/assets/door.png"
@@ -671,7 +662,7 @@
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/grass.png",
-          "floorBg": "#A3D24D"
+          "floorBg": "#E3F2FD"
         }
       },
       "theory": {
@@ -750,7 +741,7 @@
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/grass.png",
-          "floorBg": "#A3D24D"
+          "floorBg": "#E3F2FD"
         }
       },
       "theory": {
@@ -834,7 +825,7 @@
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/grass.png",
-          "floorBg": "#A3D24D"
+          "floorBg": "#E3F2FD"
         }
       },
       "theory": {
@@ -885,7 +876,7 @@
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/grass.png",
-          "floorBg": "#A3D24D"
+          "floorBg": "#E3F2FD"
         }
       },
       "theory": {
@@ -1038,20 +1029,35 @@
       "theory": {
         "title": "You did it!",
         "graphic": "commands",
-        "body": "Tiny and Pib are together again, thanks to your commands.",
+        "body": "Your signal reached Pib. Let's celebrate, recap, and peek at what's next.",
         "beats": [
           {
-            "scene": "tiny-reunite",
-            "caption": "Pib followed your signal home! 🎉",
-            "say": "Pib saw your glowing signal and followed it home! You guided Tiny with commands and drew a signal to light the way. That's coding!"
+            "image": "/tiny/l1/finale-outcome.png",
+            "caption": "Your glowing signal reached Pib's home! 🌟",
+            "say": "Your signal lit up the whole dark garden, and a warm light answered from the little house. Pib is in there, and now Tiny knows the way home!"
           },
           {
-            "scene": "tiny-next-kitchen",
-            "caption": "Next time: the giant **Kitchen**!",
-            "say": "Next time: through the door to the giant Kitchen, a brand new adventure."
+            "explainer": {
+              "term": "What you learned",
+              "text": "You're a real programmer now! You can…",
+              "points": [
+                "Give **commands**, one clear instruction, like **Move**, **Jump**, or **Call**.",
+                "Put commands **in order** so Tiny goes the right way.",
+                "Snap commands into a **program** that runs in order.",
+                "Use commands to **draw** a glowing path, step by step."
+              ]
+            },
+            "caption": "",
+            "say": "You're a real programmer now! You can give commands, like Move, Jump, and Call. You can put them in order so Tiny goes the right way. You can snap them into a program. And you can use commands to draw a glowing path. Amazing work!"
+          },
+          {
+            "image": "/tiny/l1/finale-kitchen.png",
+            "caption": "Next time: sneak into the **house**! 🪟",
+            "say": "Follow the glowing signal through the door! Next time, Tiny sneaks into the giant house, room by room, to find the way to Pib. Stay quiet, the cat is sleeping!"
           }
         ]
       }
     }
-  ]
+  ],
+  "thumbnail": "/tiny/slide-1.png"
 }

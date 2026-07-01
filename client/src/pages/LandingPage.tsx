@@ -1,7 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import projectIndex from "@/data/projects/index.json";
-import codingFundamentals from "@/data/modules/coding-fundamentals.json";
 import { useStore } from "@/store";
 import { stickerStyle } from "@/lib/profile";
 import { Flame, OrbitSparkles } from "@/components/lab/LabOrnaments";
@@ -31,19 +30,39 @@ export function LandingPage() {
     ).then(setItems);
   }, []);
 
-  // Lessons that belong to a module are surfaced under the module card below,
-  // not as loose project cards — keep the flat lists module-free.
-  const flat = items.filter((p) => !p.id.startsWith("coding-fundamentals"));
+  // Paid Tiny lessons (tiny-*) are teacher + admin only — students reach them
+  // via a backend-scheduled room, never by browsing here. (coding-fundamentals*
+  // are stray ids kept out of the flat list.)
+  const flat = items.filter(
+    (p) =>
+      !p.id.startsWith("coding-fundamentals") &&
+      !(p.id.startsWith("tiny-") && isStudentSession()),
+  );
 
-  // Split + pick most-recent in-progress
-  const inProgress = flat.filter((p) => projects[p.id] && !projects[p.id].completedAt);
-  const todo = flat.filter((p) => !projects[p.id]);
+  // Split by ACTUAL progress (not merely "has an entry"): a freshly Refreshed
+  // project keeps a clean entry — zero completed/won tasks — and should read as
+  // New again, exactly like a never-opened one. So "new" = no progress, not
+  // "no entry".
+  const hasProgress = (id: string) => {
+    const st = projects[id];
+    return !!st && ((st.completedTaskIds?.length ?? 0) > 0 || (st.wonTaskIds?.length ?? 0) > 0);
+  };
   const done = flat.filter((p) => projects[p.id]?.completedAt);
-  const mostRecent = inProgress.slice().sort((a, b) => {
+  const inProgress = flat.filter((p) => !projects[p.id]?.completedAt && hasProgress(p.id));
+  const todo = flat.filter((p) => !projects[p.id]?.completedAt && !hasProgress(p.id));
+  const inProgressSorted = inProgress.slice().sort((a, b) => {
     const ta = projects[a.id]?.startedAt ?? 0;
     const tb = projects[b.id]?.startedAt ?? 0;
     return tb - ta;
-  })[0];
+  });
+  // One unified tray, ordered: in-progress (most recent first) → fresh → done.
+  const allProjects = [...inProgressSorted, ...todo, ...done];
+  const statusOf = (id: string): "new" | "in-progress" | "done" =>
+    projects[id]?.completedAt ? "done" : hasProgress(id) ? "in-progress" : "new";
+  // The most-recent in-progress project is featured in "Pick up where you left
+  // off"; the tray below lists everything else (no duplicate of the featured).
+  const mostRecent = inProgressSorted[0];
+  const gridItems = allProjects.filter((p) => p.id !== mostRecent?.id);
 
   const greetName = profileHandle || studentName || "friend";
 
@@ -52,11 +71,12 @@ export function LandingPage() {
       className="h-full overflow-y-auto relative"
       style={{ backgroundColor: "var(--ctp-base)" }}
     >
-      {/* AI hero backdrop — looping wild-lab video pinned to the BOTTOM of the
-          page so the lab equipment is in the lower band. PNG poster shows
-          instantly while the MP4 loads, and also if the browser refuses
-          autoplay. Top-fade mask so it doesn't hard-cut against the welcome
-          banner sitting above. */}
+      {/* Lab-scene backdrop — pinned to the FOOT of the page (shelf at the
+          bottom), its top edge fading into the surface. The content flows from
+          the TOP over it in its original place, so the welcome + "pick up where
+          you left off" sit on the scene; the single project tray follows right
+          after. As projects grow, the white surface simply extends downward and
+          the scene rides at the foot — nothing straddles a hard edge. */}
       <video
         autoPlay
         muted
@@ -67,21 +87,21 @@ export function LandingPage() {
         aria-hidden
         className="absolute inset-x-0 bottom-0 w-full pointer-events-none"
         style={{
-          maskImage: "linear-gradient(180deg, transparent 0%, black 18%, black 100%)",
-          WebkitMaskImage: "linear-gradient(180deg, transparent 0%, black 18%, black 100%)",
+          maskImage: "linear-gradient(180deg, transparent 0%, black 26%, black 100%)",
+          WebkitMaskImage: "linear-gradient(180deg, transparent 0%, black 26%, black 100%)",
         }}
       >
         <source src="/home-backdrop.mp4" type="video/mp4" />
       </video>
 
-      {/* SVG lab ornaments — extra motion accents up top where the page is
-          otherwise empty. They keep the upper area feeling alive. */}
+      {/* SVG lab ornaments — motion accents up top. */}
       <div aria-hidden className="absolute pointer-events-none" style={{ top: "10vh", left: "4vw", opacity: 0.85 }}>
         <OrbitSparkles size={70} />
       </div>
       <div aria-hidden className="absolute pointer-events-none" style={{ top: "8vh", right: "6vw", opacity: 0.75 }}>
         <Flame size={32} />
       </div>
+
       <div className="relative max-w-6xl mx-auto px-10 py-10">
         {/* Welcome banner */}
         <div
@@ -94,9 +114,7 @@ export function LandingPage() {
           }}
         >
           <div>
-            <h1 className="text-3xl font-extrabold mb-1 hero-text">
-              Hey, {greetName} 👋
-            </h1>
+            <h1 className="text-3xl font-extrabold mb-1 hero-text">Hey, {greetName} 👋</h1>
             <p className="text-[14px]" style={{ color: "var(--ctp-subtext0)" }}>
               Pick a project and ship something. Everything you make goes into your portfolio.
             </p>
@@ -107,47 +125,25 @@ export function LandingPage() {
           </div>
         </div>
 
-        {/* Learning modules — structured multi-lesson courses (net-new layer).
-         *  PAID curriculum (Tiny / Coding Fundamentals) is teacher + admin only:
-         *  students reach paid lessons only via a backend-scheduled room, never
-         *  by browsing here. Gated on !isStudentSession() (= teacher or admin). */}
-        {!isStudentSession() && (
-          <Section title="Learning Modules" subtitle="Structured, multi-lesson courses">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <ModuleCard module={codingFundamentals} />
-            </div>
-          </Section>
-        )}
-
-        {/* Featured "Continue where you left off" hero */}
+        {/* Pick up where you left off */}
         {mostRecent && <ContinueHero project={mostRecent} state={projects[mostRecent.id]} />}
 
-        {/* Other in-progress (if more than 1) */}
-        {inProgress.length > 1 && (
-          <Section title="Also in progress" subtitle="More projects you've started">
-            <Grid items={inProgress.filter((p) => p.id !== mostRecent?.id)} statusOf={() => "in-progress"} />
+        {/* ── SINGLE TRAY — every other project. Each card carries its own
+            status (✨ New / In Progress / Completed), so one tray replaces the
+            old three sections and grows downward as lessons are added. ── */}
+        {allProjects.length === 0 ? (
+          <Section title="All projects" subtitle="Jump back in, or start something new">
+            <div className="text-center py-12" style={{ color: "var(--ctp-overlay0)" }}>
+              Loading projects…
+            </div>
           </Section>
-        )}
-
-        {/* Available */}
-        {todo.length > 0 && (
-          <Section title="Available" subtitle="Fresh projects to start">
-            <Grid items={todo} statusOf={() => "new"} />
+        ) : gridItems.length > 0 ? (
+          // Only render the tray when there's something OTHER than the featured
+          // "continue" project — otherwise it's a bare heading over an empty grid.
+          <Section title="All projects" subtitle="Jump back in, or start something new">
+            <Grid items={gridItems} statusOf={statusOf} />
           </Section>
-        )}
-
-        {/* Done */}
-        {done.length > 0 && (
-          <Section title="Completed" subtitle="Already shipped">
-            <Grid items={done} statusOf={() => "done"} />
-          </Section>
-        )}
-
-        {items.length === 0 && (
-          <div className="text-center py-12" style={{ color: "var(--ctp-overlay0)" }}>
-            Loading projects…
-          </div>
-        )}
+        ) : null}
       </div>
     </div>
   );
@@ -172,8 +168,6 @@ function ContinueHero({
         onClick={(e) => projectClickClearsRoom(e, `/projects/${project.id}`)}
         className="block rounded-2xl overflow-hidden press-bounce transition-all"
         style={{
-          // Solid dark base FIRST so text is readable over the video, then the
-          // colorful gradient on top for the Gen-Z vibe.
           background:
             "linear-gradient(135deg, rgba(203,166,247,0.18) 0%, rgba(255,45,135,0.15) 60%, rgba(255,252,0,0.10) 100%), rgba(17,17,27,0.85)",
           backdropFilter: "blur(12px)",
@@ -206,25 +200,6 @@ function ContinueHero({
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            {!isStudentSession() && (
-              <button
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  refreshProject(project.id, project.title);
-                }}
-                className="px-3 py-2.5 rounded-full font-bold text-[12px] transition-colors flex items-center gap-1"
-                style={{
-                  color: "white",
-                  background: "rgba(255,255,255,0.12)",
-                  border: "1px solid rgba(255,255,255,0.2)",
-                }}
-                title="Wipe progress on this project and replay from the story"
-              >
-                <span aria-hidden>↺</span>
-                <span>Refresh</span>
-              </button>
-            )}
             <button
               className="px-5 py-2.5 rounded-full font-extrabold text-[13px] press-bounce"
               style={{
@@ -279,60 +254,10 @@ function Grid({ items, statusOf }: { items: ProjectListEntry[]; statusOf: (id: s
   );
 }
 
-function ModuleCard({
-  module,
-}: {
-  module: { id: string; title: string; subtitle: string; ageBand: string; emoji: string; lessons: { status: string }[] };
-}) {
-  const ready = module.lessons.filter((l) => l.status === "open").length;
-  return (
-    <Link
-      to={`/modules/${module.id}`}
-      className="group block rounded-lg p-4 transition-all"
-      style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.backgroundColor = "var(--ctp-surface0)";
-        e.currentTarget.style.borderColor = "var(--ctp-surface1)";
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.backgroundColor = "var(--ctp-mantle)";
-        e.currentTarget.style.borderColor = "var(--ctp-surface0)";
-      }}
-    >
-      <div className="flex items-start gap-3 mb-3">
-        <div
-          className="w-12 h-12 rounded-2xl grid place-items-center text-2xl shrink-0 transition-all group-hover:rounded-lg"
-          style={{ backgroundColor: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)" }}
-        >
-          {module.emoji}
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: "var(--ctp-mauve)" }} />
-            <span className="text-[10px] uppercase tracking-wider font-bold" style={{ color: "var(--ctp-mauve)" }}>
-              {`Module · ${module.lessons.length} lessons`}
-            </span>
-          </div>
-          <div className="text-[15px] font-semibold leading-snug mt-0.5" style={{ color: "var(--ctp-text)" }}>
-            {module.title}
-          </div>
-        </div>
-      </div>
-      <p className="text-[13px] leading-relaxed line-clamp-2 mb-3" style={{ color: "var(--ctp-subtext0)" }}>
-        {module.subtitle}
-      </p>
-      <div className="flex items-center gap-2 text-[11px]" style={{ color: "var(--ctp-overlay1)" }}>
-        <Tag>Grade {module.ageBand}</Tag>
-        <Tag>{`${ready} ready · ${module.lessons.length - ready} coming soon`}</Tag>
-      </div>
-    </Link>
-  );
-}
-
 function ProjectCard({ project, status }: { project: ProjectListEntry; status: "new" | "in-progress" | "done" }) {
   const navigate = useNavigate();
   const statusMeta = {
-    new:           { label: "New",         color: "var(--ctp-blue)" },
+    new:           { label: "Not started", color: "var(--ctp-overlay1)" },
     "in-progress": { label: "In Progress", color: "var(--ctp-yellow)" },
     done:          { label: "Completed",   color: "var(--ctp-green)" },
   }[status];
@@ -341,7 +266,7 @@ function ProjectCard({ project, status }: { project: ProjectListEntry; status: "
     <Link
       to={`/projects/${project.id}`}
       onClick={(e) => projectClickClearsRoom(e, `/projects/${project.id}`)}
-      className="group block rounded-lg p-4 transition-all"
+      className="group relative block rounded-lg p-4 transition-all"
       style={{
         backgroundColor: "var(--ctp-mantle)",
         border: "1px solid var(--ctp-surface0)",
@@ -355,6 +280,21 @@ function ProjectCard({ project, status }: { project: ProjectListEntry; status: "
         e.currentTarget.style.borderColor = "var(--ctp-surface0)";
       }}
     >
+      {/* First-time projects wear a bright NEW sticker so a fresh project on
+       *  the shelf is unmistakable. Shows only while unattempted. */}
+      {status === "new" && (
+        <span
+          className="absolute -top-2 -right-2 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide shadow-lg z-10"
+          style={{
+            background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
+            color: "#11111b",
+            boxShadow: "0 4px 12px rgba(255,45,135,0.4)",
+          }}
+        >
+          ✨ New
+        </span>
+      )}
+
       <div className="flex items-start gap-3 mb-3">
         <div
           className="w-12 h-12 rounded-2xl shrink-0 transition-all group-hover:rounded-lg"
@@ -364,6 +304,10 @@ function ProjectCard({ project, status }: { project: ProjectListEntry; status: "
           }}
         />
         <div className="flex-1 min-w-0">
+          {/* Always show the status line so the title sits at the same height on
+           *  every card. "New" is signalled by the corner ✨ sticker, so the
+           *  inline label for an unstarted project reads "Not started" (no
+           *  duplicate of the word "New"). */}
           <div className="flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: statusMeta.color }} />
             <span className="text-[10px] uppercase tracking-wider font-bold" style={{ color: statusMeta.color }}>
@@ -383,23 +327,6 @@ function ProjectCard({ project, status }: { project: ProjectListEntry; status: "
       <div className="flex items-center gap-2 text-[11px]" style={{ color: "var(--ctp-overlay1)" }}>
         <Tag>Grade {project.ageBand}</Tag>
         <Tag>⏱ {project.estimatedMinutes} min</Tag>
-        {!isStudentSession() && (status === "in-progress" || status === "done") && (
-          <button
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              refreshProject(project.id, project.title);
-            }}
-            className="ml-auto px-2 py-0.5 rounded font-medium transition-colors flex items-center gap-1"
-            style={{ color: "var(--ctp-blue)" }}
-            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "rgba(137,180,250,0.12)"; }}
-            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent"; }}
-            title="Wipe progress on this project and replay from the story"
-          >
-            <span aria-hidden>↺</span>
-            <span>Refresh</span>
-          </button>
-        )}
       </div>
     </Link>
   );
@@ -429,24 +356,6 @@ import { getRoomContext, leaveRoom } from "@/lib/roomContext";
  *  (we never explicitly left), clear it and reload — the persist key
  *  flips back to the sandbox namespace so the workspace renders the
  *  teacher's own state, not the room's. */
-/** Refresh CTA on project cards — teacher-only escape hatch. Wipes the
- *  per-project slice (completed / won / checkpoint / blocks / workshop
- *  fills / rescued friends / intro-seen) then hard-reloads so the
- *  workspace boots clean, story onboarding included. Honors the current
- *  namespace (sandbox vs room) — wipes whatever context the teacher is
- *  in, not someone else's. */
-function refreshProject(projectId: string, label: string) {
-  if (isStudentSession()) return; // never expose to a play-link student
-  const ok = window.confirm(
-    `Refresh "${label}"?\n\nThis wipes your progress on this project — completed steps, painted rocket, rescued friends, everything — and plays the story onboarding again from the start. Use this when you want a clean re-attempt.`,
-  );
-  if (!ok) return;
-  useStore.getState().resetProject(projectId);
-  // Reload so any in-memory stage caches and the workspace mount cycle
-  // come back fresh. Persist subscription has already flushed.
-  window.setTimeout(() => window.location.reload(), 80);
-}
-
 function projectClickClearsRoom(e: React.MouseEvent, path: string) {
   if (!getRoomContext()) return; // sandbox already — let Link handle it
   e.preventDefault();

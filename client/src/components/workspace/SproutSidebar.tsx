@@ -411,15 +411,15 @@ export function SproutSidebar({
                     boxShadow: "0 10px 30px rgba(136,57,239,0.08)",
                   }}
                 >
+                  {/* Standard companion card: just the kind pill + a "look left"
+                   *  hint. The step title already shows in the center panel, so
+                   *  repeating it here (e.g. "You did it!") is redundant. */}
                   <span
                     className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-extrabold"
                     style={{ background: "#fff", border: "1px solid #e2d9f7", color: "#8839ef" }}
                   >
                     {kindLabel[kind] ?? "💡 Learn"}
                   </span>
-                  <div className="mt-3 text-[16px] font-extrabold leading-snug" style={{ color: "#3a3f55" }}>
-                    {currentTask?.title}
-                  </div>
                   <div className="mt-3 text-[13px] font-bold" style={{ color: "#7a8194" }}>
                     {kindHint[kind] ?? "👈 Watch the slides"}
                   </div>
@@ -517,7 +517,7 @@ export function SproutSidebar({
             // Teach steps: the ONE call-to-action is the slides' "Continue" in
             // the center. The rail shows only a hint — no competing button.
             <div className="flex-1 py-3 text-center text-[13px] font-bold" style={{ color: "var(--ctp-subtext0)" }}>
-              👈 Read the slides, then <span style={{ color: "var(--ctp-mauve)" }}>Continue</span>
+              👈 {(currentTask?.stageConfig as { kind?: string } | undefined)?.kind === "checkpoint" ? "Answer" : "Read"}, then <span style={{ color: "var(--ctp-mauve)" }}>Continue</span>
             </div>
           ) : currentTask.cta && onCtaAction ? (
             // Final step (e.g. wrap → "Visit my Portfolio"). The task's CTA

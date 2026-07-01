@@ -53,7 +53,11 @@ function isActivityStep(t: LessonTask): boolean {
 
 export function ProjectWorkspacePage() {
   const { projectId = "" } = useParams<{ projectId: string }>();
-  const projectVisible = VISIBLE_PROJECT_IDS.has(projectId);
+  // Paid Tiny lessons are teacher/admin-only — enforce it on the route too, not
+  // just by hiding them from the project list, so a student can't deep-link to
+  // /projects/tiny-* (mirrors the LandingPage filter).
+  const projectVisible =
+    VISIBLE_PROJECT_IDS.has(projectId) && !(isStudentSession() && projectId.startsWith("tiny-"));
   const [lesson, setLesson] = useState<LessonProject | null>(null);
 
   const navigate = useNavigate();
