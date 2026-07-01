@@ -1,0 +1,576 @@
+{
+  "id": "tiny-l3-climb-stairs",
+  "title": "Lesson 3 · The Grand Staircase",
+  "subtitle": "Tiny smells cheese at the top of the giant Grand Staircase. But Pib is a baby bird and can't fly up yet, so Tiny must climb every step. The stairs is SO tall that stacking blocks gets tiring, until one little loop climbs them all.",
+  "ageBand": "1-2",
+  "estimatedMinutes": 45,
+  "stage": "sky",
+  "toolbox": "climb-loops",
+  "sidebarMode": "stepFocus",
+  "outcomes": {
+    "skills": [
+      "Use a loop to repeat a climb step many times",
+      "Count the steps and set the loop number",
+      "Pick the shorter plan (loop instead of stacking)"
+    ],
+    "concepts": [
+      "Loops",
+      "Sequencing",
+      "Efficiency"
+    ],
+    "tools": [
+      "ClassLab BlockLab"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "base-of-the-cliffs",
+      "title": "The giant stairs",
+      "instructions": "Pib can't fly up! Climb the stairs for both of you. Stack Move up blocks to reach the cheese 🧀.",
+      "stageType": "sky",
+      "conceptIds": [
+        "commands",
+        "sequencing"
+      ],
+      "hints": [
+        "Count the steps from Tiny up to the cheese.",
+        "Stack that many Move up blocks, then press Run."
+      ],
+      "stageConfig": {
+        "robotEmoji": "🐭",
+        "targetEmoji": "🧀",
+        "theme": "stairs",
+        "targetFlaps": 3,
+        "robotImage": "/tiny/assets/tiny.png"
+      },
+      "theory": {
+        "title": "The giant stairs",
+        "body": "Pib can't fly up! Climb the stairs for both of you. Stack Move up blocks to reach the cheese 🧀.",
+        "beats": [
+          {
+            "scene": "climb-intro",
+            "caption": "Pib can't fly up, **Tiny climbs** for both!",
+            "say": "Tiny smells cheese at the top of the giant Grand Staircase! But Pib is a baby bird and can't fly up yet. So Tiny will climb every step, and carry Pib to the top. Up we go!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "first-ledge",
+      "title": "Keep climbing",
+      "instructions": "Keep climbing! Count the steps, then stack that many Move up blocks to reach the cheese 🧀.",
+      "stageType": "sky",
+      "conceptIds": [
+        "commands",
+        "sequencing"
+      ],
+      "hints": [
+        "Count the steps up to the cheese.",
+        "Stack that many Move up blocks."
+      ],
+      "stageConfig": {
+        "robotEmoji": "🐭",
+        "targetEmoji": "🧀",
+        "theme": "stairs",
+        "targetFlaps": 4,
+        "robotImage": "/tiny/assets/tiny.png"
+      },
+      "theory": {
+        "title": "Keep climbing",
+        "body": "Keep climbing! Count the steps, then stack that many Move up blocks to reach the cheese 🧀.",
+        "beats": [
+          {
+            "image": "/tiny/l3/step2-1.png",
+            "caption": "Up the stairs, step by step! 🧗",
+            "say": "Tiny grabs the first stone step and pulls Pib up after. One step down, lots more to go!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "the-tall-stretch",
+      "title": "Up and up",
+      "instructions": "So tall! Stack Move up blocks all the way up the stairs to the cheese 🧀.",
+      "stageType": "sky",
+      "conceptIds": [
+        "commands"
+      ],
+      "hints": [
+        "That is a lot of blocks to stack!",
+        "Count the steps, then stack one Move up for each."
+      ],
+      "stageConfig": {
+        "robotEmoji": "🐭",
+        "targetEmoji": "🧀",
+        "theme": "stairs",
+        "targetFlaps": 6,
+        "robotImage": "/tiny/assets/tiny.png"
+      },
+      "theory": {
+        "title": "Up and up",
+        "body": "So tall! Stack Move up blocks all the way up the stairs to the cheese 🧀.",
+        "beats": [
+          {
+            "image": "/tiny/l3/step3-1.png",
+            "caption": "The stairs goes up and up! 😮",
+            "say": "Higher and higher! So many blocks to stack. Tiny's little arms are getting tired. There must be an easier way."
+          }
+        ]
+      }
+    },
+    {
+      "id": "loop-up",
+      "title": "One magic block",
+      "instructions": "A loop does the work for you! Put one Move up inside a Repeat block to climb to the cheese 🧀.",
+      "stageType": "sky",
+      "conceptIds": [
+        "loops"
+      ],
+      "hints": [
+        "Drag a Repeat block, then drop one Move up inside it.",
+        "Count the steps up, and set the Repeat number to match."
+      ],
+      "stageConfig": {
+        "robotEmoji": "🐭",
+        "targetEmoji": "🧀",
+        "theme": "stairs",
+        "targetFlaps": 6,
+        "robotImage": "/tiny/assets/tiny.png"
+      },
+      "theory": {
+        "title": "One magic block",
+        "body": "A loop does the work for you! Put one Move up inside a Repeat block to climb to the cheese 🧀.",
+        "beats": [
+          {
+            "scene": "loops-stack",
+            "caption": "So many of the **same** block!",
+            "say": "Look at all those Move up blocks. The same one, six times over. Stacking them is so much work."
+          },
+          {
+            "scene": "loops-squash",
+            "caption": "One **loop** does the work of six!",
+            "say": "Watch this! All six squash into ONE block: Repeat 6, Move up. One little block does the work of six."
+          },
+          {
+            "explainer": {
+              "term": "Loops",
+              "text": "A **loop** does the same step many times for you. Instead of stacking six Move up blocks, you put one Move up **inside** a **Repeat** block and set the number. One block, done!",
+              "points": [
+                "Put the step inside the Repeat block.",
+                "Set how many times to repeat.",
+                "One block does the work of many."
+              ]
+            }
+          },
+          {
+            "scene": "loops-count",
+            "caption": "The **number** sets how far you climb.",
+            "say": "The number is how far you climb. Repeat 3 climbs three steps. Repeat 5 climbs five. Count the steps, then set the number."
+          },
+          {
+            "scene": "loops-clap",
+            "caption": "You **loop** every day, clap clap clap!",
+            "say": "You already loop every day! Clap clap clap is just, repeat clap three times. Now let's loop Tiny up the stairs."
+          }
+        ]
+      },
+      "introducesConcept": "loops"
+    },
+    {
+      "id": "count-the-climb",
+      "title": "Count the climb",
+      "instructions": "Count the steps to the cheese, then set your Repeat number to reach 🧀.",
+      "stageType": "sky",
+      "conceptIds": [
+        "loops"
+      ],
+      "hints": [
+        "Count the squares from Tiny up to the cheese.",
+        "Put that number in the Repeat block."
+      ],
+      "stageConfig": {
+        "robotEmoji": "🐭",
+        "targetEmoji": "🧀",
+        "theme": "stairs",
+        "targetFlaps": 5,
+        "robotImage": "/tiny/assets/tiny.png"
+      },
+      "theory": {
+        "title": "Count the climb",
+        "body": "Count the steps to the cheese, then set your Repeat number to reach 🧀.",
+        "beats": [
+          {
+            "image": "/tiny/l3/step6-1.png",
+            "caption": "Count the steps to the step!",
+            "say": "How many steps up to the next step? Count them, tell the Repeat loop that number, and climb."
+          }
+        ]
+      }
+    },
+    {
+      "id": "loops-everywhere",
+      "title": "Loops everywhere!",
+      "instructions": "Tap the right answer.",
+      "stageType": "teach",
+      "conceptIds": [
+        "loops"
+      ],
+      "stageConfig": {
+        "kind": "unplugged"
+      },
+      "theory": {
+        "title": "Loops everywhere!",
+        "body": "Loops are everywhere. Let's spot them!",
+        "beats": [
+          {
+            "scene": "loops-clap",
+            "caption": "Clap, clap, clap, that's a **loop**!",
+            "say": "Clap three times. Brush your teeth, brush brush brush. Those are loops! Doing the same thing again and again."
+          },
+          {
+            "caption": "Which one is a **loop**?",
+            "options": [
+              {
+                "label": "Clap, clap, clap",
+                "correct": true
+              },
+              {
+                "label": "Open the door once"
+              },
+              {
+                "label": "Say your name"
+              }
+            ]
+          },
+          {
+            "caption": "A loop lets you do a step...",
+            "options": [
+              {
+                "label": "Many times, with one block",
+                "correct": true
+              },
+              {
+                "label": "One time only"
+              },
+              {
+                "label": "Never"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "up-then-across",
+      "title": "A big climb",
+      "instructions": "A big climb! Count the steps, then set your Repeat loop to reach the cheese 🧀.",
+      "stageType": "sky",
+      "conceptIds": [
+        "loops",
+        "sequencing"
+      ],
+      "hints": [
+        "Count the steps up to the cheese.",
+        "Set your Repeat number to that count."
+      ],
+      "stageConfig": {
+        "robotEmoji": "🐭",
+        "targetEmoji": "🧀",
+        "theme": "stairs",
+        "targetFlaps": 8,
+        "robotImage": "/tiny/assets/tiny.png"
+      },
+      "theory": {
+        "title": "A big climb",
+        "body": "A big climb! Count the steps, then set your Repeat loop to reach the cheese 🧀.",
+        "beats": [
+          {
+            "image": "/tiny/l3/step8-1.png",
+            "caption": "Up, up, up the big staircase! 🧗",
+            "say": "Two loops this time! One to climb up the stairs, then one to walk along the stone shelf to the cheese."
+          }
+        ]
+      }
+    },
+    {
+      "id": "the-tallest-climb",
+      "title": "The tallest climb",
+      "instructions": "The tallest staircase yet! Use one big Repeat loop to reach the cheese 🧀.",
+      "stageType": "sky",
+      "conceptIds": [
+        "loops",
+        "efficiency"
+      ],
+      "hints": [
+        "Way too many to stack, this is a job for a loop!",
+        "Count the steps up and set one big Repeat number."
+      ],
+      "stageConfig": {
+        "robotEmoji": "🐭",
+        "targetEmoji": "🧀",
+        "theme": "stairs",
+        "targetFlaps": 9,
+        "robotImage": "/tiny/assets/tiny.png"
+      },
+      "theory": {
+        "title": "The tallest climb",
+        "body": "The tallest staircase yet! Use one big Repeat loop to reach the cheese 🧀.",
+        "beats": [
+          {
+            "image": "/tiny/l3/step9-1.png",
+            "caption": "The tallest staircase yet! One big loop. 💪",
+            "say": "Whoa, the tallest wall of all! Stacking would take forever. One big Repeat loop carries them up."
+          }
+        ]
+      }
+    },
+    {
+      "id": "the-short-way",
+      "title": "The short way",
+      "instructions": "Tap through to see why loops win.",
+      "stageType": "teach",
+      "conceptIds": [
+        "efficiency",
+        "loops"
+      ],
+      "stageConfig": {
+        "kind": "concept"
+      },
+      "theory": {
+        "title": "The short way",
+        "body": "Two plans climb the same staircase. The short one wins.",
+        "beats": [
+          {
+            "scene": "two-loops",
+            "caption": "Both work, but the **loop** is shorter.",
+            "say": "Both plans climb the stairs. One stacks twelve blocks. The other uses one Repeat loop. Both work, but the loop is the short way. Fewer blocks, less to go wrong."
+          },
+          {
+            "explainer": {
+              "term": "Efficiency",
+              "text": "When two plans both work, the **shorter** one is better. A loop turns a tall stack of blocks into one small block. Fewer blocks means less to do and less that can go wrong.",
+              "points": [
+                "Both plans reach the top.",
+                "The loop uses far fewer blocks.",
+                "Shorter plan = the better plan."
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "mind-the-gap",
+      "title": "Count it right",
+      "instructions": "Loop up the stairs, ⤴️ Jump over the broken step, then loop up to the cheese 🧀.",
+      "stageType": "sky",
+      "conceptIds": [
+        "loops",
+        "sequencing"
+      ],
+      "hints": [
+        "Use a Repeat loop to climb, Jump to clear the broken step.",
+        "Repeat 4 up, Jump over, then Repeat 3 up."
+      ],
+      "stageConfig": {
+        "robotEmoji": "🐭",
+        "targetEmoji": "🧀",
+        "theme": "stairs",
+        "targetFlaps": 9,
+        "gaps": [
+          5
+        ],
+        "robotImage": "/tiny/assets/tiny.png"
+      },
+      "theory": {
+        "title": "Count it right",
+        "body": "Loop up the stairs, ⤴️ Jump over the broken step, then loop up to the cheese 🧀.",
+        "beats": [
+          {
+            "image": "/tiny/l3/step11-1.png",
+            "caption": "Loop up, jump the broken step, loop up! 🦘",
+            "say": "A high step with a long drop below! Loop along it, slow and steady, while Pib holds on tight. Then one step up."
+          }
+        ]
+      }
+    },
+    {
+      "id": "almost-the-top",
+      "title": "The cheese in sight",
+      "instructions": "So close! Loop up, ⤴️ Jump the broken step, and loop to the cheese at the top 🧀.",
+      "stageType": "sky",
+      "conceptIds": [
+        "loops"
+      ],
+      "hints": [
+        "Loops for the long climbs, Jump for the broken step.",
+        "Repeat 5 up, Jump over, then Repeat 2 up."
+      ],
+      "stageConfig": {
+        "robotEmoji": "🐭",
+        "targetEmoji": "🧀",
+        "theme": "stairs",
+        "targetFlaps": 9,
+        "gaps": [
+          6
+        ],
+        "robotImage": "/tiny/assets/tiny.png"
+      },
+      "theory": {
+        "title": "The cheese in sight",
+        "body": "So close! Loop up, ⤴️ Jump the broken step, and loop to the cheese at the top 🧀.",
+        "beats": [
+          {
+            "image": "/tiny/l3/step12-1.png",
+            "caption": "Loops and a jump to the top! 🏆",
+            "say": "Almost at the top! Tiny can see the cheese. One more big climb, then along to the very top of the stairss."
+          }
+        ]
+      }
+    },
+    {
+      "id": "climb-your-way",
+      "title": "The very top, your way",
+      "instructions": "You're a loop master! Use a Repeat loop to climb as high as you like 🧗.",
+      "stageType": "sky",
+      "conceptIds": [
+        "loops",
+        "sequencing"
+      ],
+      "hints": [
+        "Look at the steps, then plan your loops up and across.",
+        "Count each straight part and give each loop its number."
+      ],
+      "stageConfig": {
+        "robotEmoji": "🐭",
+        "targetEmoji": "🧀",
+        "theme": "stairs",
+        "free": true,
+        "robotImage": "/tiny/assets/tiny.png"
+      },
+      "theory": {
+        "title": "The very top, your way",
+        "body": "You're a loop master! Use a Repeat loop to climb as high as you like 🧗.",
+        "beats": [
+          {
+            "image": "/tiny/l3/step13-1.png",
+            "caption": "Climb as high as you like! 🏆",
+            "say": "The last climb! You know loops now. Plan your own way up the steps to the cheese at the very top."
+          }
+        ]
+      }
+    },
+    {
+      "id": "did-it-stick",
+      "title": "Quick check",
+      "instructions": "Tap the right answer for each question.",
+      "stageType": "teach",
+      "conceptIds": [
+        "loops",
+        "sequencing",
+        "efficiency",
+        "commands"
+      ],
+      "stageConfig": {
+        "kind": "checkpoint"
+      },
+      "theory": {
+        "title": "Quick check",
+        "body": "A few quick questions about loops.",
+        "beats": [
+          {
+            "caption": "What does a **loop** do?",
+            "options": [
+              {
+                "label": "Does a step many times",
+                "correct": true
+              },
+              {
+                "label": "Does a step one time"
+              },
+              {
+                "label": "Picks a color"
+              }
+            ]
+          },
+          {
+            "caption": "Tiny climbs **6 steps up**. The best plan is...",
+            "options": [
+              {
+                "label": "Repeat 6, Move up",
+                "correct": true
+              },
+              {
+                "label": "Stack 6 Move up blocks"
+              },
+              {
+                "label": "One Move up block"
+              }
+            ]
+          },
+          {
+            "caption": "Two plans both reach the top. Which is **better**?",
+            "options": [
+              {
+                "label": "The one with fewer blocks",
+                "correct": true
+              },
+              {
+                "label": "The longer one"
+              },
+              {
+                "label": "They are the same"
+              }
+            ]
+          },
+          {
+            "caption": "To go up THEN along the shelf, you use...",
+            "options": [
+              {
+                "label": "A loop up, then a loop across",
+                "correct": true
+              },
+              {
+                "label": "Only one loop up"
+              },
+              {
+                "label": "No loops at all"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "you-did-it",
+      "title": "Top of the stairss!",
+      "instructions": "You climbed the giant stairs! Tap Continue.",
+      "stageType": "teach",
+      "conceptIds": [
+        "loops",
+        "sequencing",
+        "efficiency",
+        "commands"
+      ],
+      "stageConfig": {
+        "kind": "celebrate"
+      },
+      "theory": {
+        "title": "Top of the stairss!",
+        "body": "You climbed the giant stairs! Tap Continue.",
+        "beats": [
+          {
+            "scene": "climb-top",
+            "caption": "You climbed the giant stairs!",
+            "say": "You did it! Loops carried Tiny and Pib all the way up the giant stairs, right to the cheese. Look how far down the floor is now!"
+          },
+          {
+            "scene": "next-sink",
+            "caption": "Next time: the Dripping Sink!",
+            "say": "But shhh, what's that dripping sound? Next time, Tiny and Pib must dodge the drips at the giant sink."
+          }
+        ]
+      }
+    }
+  ]
+}

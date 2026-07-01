@@ -1,5 +1,20 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import type { StageHandlers } from "../worker";
+
+// Win-burst particle vectors — eight emoji radiating from the hero the instant
+// the goal is reached. The universal, art-friendly "YOU DID IT!" cue (replaces
+// the green ring on art boards and adds extra joy on emoji boards).
+const WIN_BURST: { e: string; x: string; y: string }[] = [
+  { e: "✨", x: "0px",   y: "-62px" },
+  { e: "⭐", x: "44px",  y: "-44px" },
+  { e: "🎉", x: "62px",  y: "0px" },
+  { e: "✨", x: "44px",  y: "44px" },
+  { e: "⭐", x: "0px",   y: "62px" },
+  { e: "🎉", x: "-44px", y: "44px" },
+  { e: "✨", x: "-62px", y: "0px" },
+  { e: "⭐", x: "-44px", y: "-44px" },
+];
 import { playPaintSfx } from "@/lib/sfx";
 
 /**
@@ -81,6 +96,35 @@ export type MazeConfig = {
    *  theme once the kid's decision code clears the path — the visuals follow
    *  the story. Backward compatible: undefined → theme never changes. */
   solvedTheme?: ThemeName;
+  /** DRAW mode — when true, every tile the robot steps on stays coloured (a
+   *  pen trail), so the same move blocks become a "draw a shape" mechanic
+   *  instead of just navigation. Off (default) = normal maze, no trail. */
+  trail?: boolean;
+  /** Artist DRAW puzzle — the set of tiles that make up the target shape to
+   *  trace. The shape is shown faintly; the level is SOLVED when every one of
+   *  these tiles has been drawn (stepped on). Implies a pen trail. */
+  drawTarget?: { x: number; y: number }[];
+  /** Free-draw (the "create your own" artifact) — no target shape; SOLVED once
+   *  the kid has drawn at least a few tiles. Implies a pen trail. */
+  drawFree?: boolean;
+  /** When true, the level is only solved once a Call for Pib has run (plus the
+   *  normal target). Makes the Call step actually require a Call. */
+  requireCall?: boolean;
+  /** Where Pib waits on the board (so "Call for Pib" has a visible target).
+   *  Rendered as 🐦; perks up when a Call runs. */
+  pibPos?: { x: number; y: number };
+  /** A non-interactive story landmark on a cell (e.g. the sleeping cat at the
+   *  foot of the stairs). Rendered LARGE with a 💤; not a wall, not walkable
+   *  logic — purely the scene's stakes made visible on the board. */
+  landmark?: { x: number; y: number; emoji: string };
+  /** Optional real-art PNG sprites that REPLACE the emoji/colour for this
+   *  level: `floor` tile, `wall` tile, `robot` (Tiny), `target` (goal). Each is
+   *  graceful — a missing file falls back to the emoji/themed colour. */
+  assets?: { floor?: string; wall?: string; robot?: string; target?: string; floorBg?: string; pib?: string };
+  /** Light up the walkable route as a glowing golden SIGNAL trail (the module's
+   *  light motif) so the path is shown by light, not by step/obstacle icons.
+   *  Pair with `wallEmoji:""` so the walls recede to plain blocks. */
+  signalPath?: boolean;
 };
 
 export type ThemeName =
@@ -91,13 +135,22 @@ export type ThemeName =
   | "night"
   | "space"
   | "flashlight"
-  | "party";
+  | "party"
+  | "cliff"
+  | "kitchen"
+  | "garden-night"
+  | "livingroom"
+  | "bookshelf";
 
 type ThemeStyle = {
   wrapperBg: string;
   frameBg: string;
   frameBorder: string;
   cellBg: string;
+  /** Optional SECOND tile colour. When set, empty cells render as a
+   *  checkerboard (cellBg / cellBgAlt by (x+y) parity) so the board reads
+   *  like a game floor, not a flat wash. Themes without it are unchanged. */
+  cellBgAlt?: string;
   cellDots: string;
   cellShadow: string;
   wallBg: string;
@@ -174,17 +227,16 @@ const THEMES: Record<ThemeName, ThemeStyle> = {
       "0 8px 16px rgba(0,0,0,0.55), inset 0 -3px 0 rgba(251,191,36,0.35)",
   },
   night: {
-    wrapperBg:
-      "radial-gradient(ellipse at 70% 12%, #3730a3 0%, #1e293b 55%, #0f172a 100%)",
-    frameBg: "linear-gradient(180deg, #1e293b 0%, #0f172a 100%)",
-    frameBorder: "6px solid rgba(148,163,184,0.6)",
-    cellBg: "rgba(226,232,240,0.14)",
-    cellDots: "radial-gradient(rgba(148,163,184,0.30) 1px, transparent 1px)",
-    cellShadow: "inset 0 -2px 0 rgba(0,0,0,0.30)",
-    wallBg: "rgba(15,23,42,0.72)",
+    wrapperBg: "linear-gradient(180deg, rgba(54,69,106,0.5) 0%, rgba(35,47,80,0.5) 100%)",
+    frameBg: "linear-gradient(180deg, #2c3a5c 0%, #1c2848 100%)",
+    frameBorder: "6px solid rgba(165,180,210,0.65)",
+    cellBg: "#4d5c88",
+    cellDots: "none",
+    cellShadow: "inset 0 -2px 0 rgba(0,0,0,0.28)",
+    wallBg: "#2a3a5e",
     robotShadowIdle:
       "0 8px 16px rgba(0,0,0,0.5), inset 0 -3px 0 rgba(148,163,184,0.30)",
-    decor: { starfield: true },
+    decor: {},
   },
   space: {
     wrapperBg:
@@ -226,6 +278,92 @@ const THEMES: Record<ThemeName, ThemeStyle> = {
     robotShadowIdle:
       "0 8px 16px rgba(112,26,117,0.25), inset 0 -3px 0 rgba(236,72,153,0.25)",
   },
+  // Vertical moonlit cliff face (the Counter Cliffs climb). The wrapper goes
+  // LIGHT at the top (the summit, moonlit) → DARK at the bottom (the long drop
+  // to the floor), so the board reads as height, not a flat grid. Walls are
+  // warm stone LEDGES jutting from the cool rock face.
+  cliff: {
+    wrapperBg: "linear-gradient(180deg, #5b5478 0%, #3a3454 45%, #1a1626 100%)",
+    frameBg: "linear-gradient(180deg, #3a3454 0%, #1a1626 100%)",
+    frameBorder: "6px solid rgba(190,170,210,0.55)",
+    cellBg: "rgba(150,140,178,0.14)",
+    cellDots: "radial-gradient(rgba(205,195,225,0.16) 1px, transparent 1px)",
+    cellShadow: "inset 0 -2px 0 rgba(0,0,0,0.32)",
+    wallBg: "rgba(110,95,76,0.88)",
+    robotShadowIdle:
+      "0 8px 16px rgba(0,0,0,0.5), inset 0 -3px 0 rgba(190,170,210,0.30)",
+  },
+  // Warm moonlit kitchen floor — a CHECKERBOARD of two wood tones under cool
+  // window-light, so the board reads like a cosy game floor instead of the flat
+  // blue `night` grid. The food clutter (fork/mug/cookies) pops on the warm wood.
+  kitchen: {
+    // Soft "ceramic kitchen" palette: warm-cream room, sage-green board (the
+    // tile gaps read as the board/grid lines), ivory + beige ceramic tiles,
+    // muted-olive cabinet border, warm-brown depth. (Grid-lines vs board are
+    // one colour in our render — the gap shows frameBg — so they're merged.)
+    wrapperBg: "#D4E3D4",
+    frameBg: "#BFD8C1",
+    frameBorder: "6px solid #8FAF8F",
+    cellBg: "#FFF9EE",
+    cellBgAlt: "#E6D6B8",
+    cellDots: "none",
+    cellShadow: "inset 0 -2px 0 rgba(120,95,70,0.12)",
+    wallBg: "#8FAF8F",
+    robotShadowIdle:
+      "0 8px 16px rgba(120,95,70,0.18), inset 0 -3px 0 rgba(120,95,70,0.12)",
+  },
+  // Moonlit forest-floor palette (L1 garden), matching the game-look mockup:
+  // dark forest-night surround, a mossy-green board (the tile gaps read as the
+  // board), and dark teal-green tiles. Colour only — no illustrated art.
+  "garden-night": {
+    wrapperBg: "radial-gradient(ellipse at 50% 0%, #1d3c2f 0%, #13302a 55%, #0d2122 100%)",
+    frameBg: "#79a44d",
+    frameBorder: "6px solid #6e9a45",
+    cellBg: "#214a3f",
+    cellDots: "none",
+    cellShadow: "inset 0 -2px 0 rgba(0,0,0,0.30)",
+    wallBg: "#3a4d3a",
+    robotShadowIdle:
+      "0 8px 16px rgba(0,0,0,0.45), inset 0 -3px 0 rgba(160,200,120,0.28)",
+  },
+  // Warm parquet living-room floor under cool moonlight (L3). Two oak tones
+  // CHECKERBOARD as the wood planks; deep-walnut seams read as the grid lines.
+  // Matches the polish of `kitchen`/`garden-night` (light, high-contrast tiles)
+  // — distinct warm-wood palette so it isn't the flat blue `night` grid.
+  livingroom: {
+    // Value hierarchy for CLARITY (wrapperBg is the surround AND the grid-lines
+    // shown through the cell gaps): medium-oak surround/grid → PALE cream tiles
+    // (crisply outlined) → caramel walls. Light overall, but tiles read clearly.
+    wrapperBg: "#8A6038",
+    frameBg: "#C9A06A",
+    frameBorder: "6px solid #A8814F",
+    cellBg: "#FBF3DF",
+    cellBgAlt: "#ECDAB4",
+    cellDots: "none",
+    cellShadow: "inset 0 -2px 0 rgba(70,46,24,0.16)",
+    wallBg: "#C99257",
+    robotShadowIdle:
+      "0 8px 16px rgba(120,90,50,0.25), inset 0 -3px 0 rgba(220,185,140,0.28)",
+  },
+  // A giant wooden BOOKCASE seen face-on (L3 finale). The WALLS are packed
+  // colourful book spines (the 📚 emoji on a warm-shadow cell), so a dense board
+  // reads as a full shelf, not bricks; the PATH is a light "climbing gap" up the
+  // front so the mouse + route pop against the books.
+  bookshelf: {
+    // Same CLARITY hierarchy as livingroom (medium-oak surround/grid → pale
+    // cream tiles → warm book-brown walls), so the steps read clearly and the
+    // board isn't a low-contrast warm wash.
+    wrapperBg: "#8A6038",
+    frameBg: "#C9A06A",
+    frameBorder: "6px solid #A8814F",
+    cellBg: "#FCF6E6",
+    cellBgAlt: "#EFDFBC",
+    cellDots: "none",
+    cellShadow: "inset 0 -2px 0 rgba(70,46,24,0.16)",
+    wallBg: "#C2864A",
+    robotShadowIdle:
+      "0 8px 16px rgba(120,90,50,0.25), inset 0 -3px 0 rgba(160,125,80,0.22)",
+  },
 };
 
 export type MazeResult = "win" | "lose" | "running";
@@ -252,6 +390,32 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
     const robotEmoji = config.robotEmoji ?? "🤖";
     const targetEmoji = config.targetEmoji ?? "🏠";
     const wallEmoji = config.wallEmoji ?? "🧱";
+    // Optional real-art sprites — when present, PNGs replace the emoji/colour
+    // for floor / wall / robot / target. Each is graceful: a missing file just
+    // falls back to the emoji/themed colour, so the lesson never breaks.
+    const assets = config.assets;
+    const signalPath = config.signalPath;
+    // SEAMLESS mode: when a floor sprite is supplied, drop the tile gaps,
+    // rounded corners, cell shadows and the robot's white box so the board
+    // reads as one continuous ground with the mouse standing ON it — not a
+    // gridded game board. Emoji mazes (no floor asset) keep the tiled look.
+    const seamless = !!assets?.floor;
+    // The ground colour shown BEHIND transparent grass/stone sprites (and as the
+    // surround) so the see-through areas blend into one field.
+    const floorBgColor = assets?.floorBg ?? "#88b840";
+    // Artist DRAW mode — target shape to trace + free-draw flag. A trail is
+    // implied whenever drawing is on.
+    const drawTargetSet = useMemo(
+      () => new Set((config.drawTarget ?? []).map((c) => `${c.x},${c.y}`)),
+      [config.drawTarget],
+    );
+    const drawFree = !!config.drawFree;
+    const drawing = drawTargetSet.size > 0 || drawFree;
+    // When set, the level isn't solved until a Call for Pib has been run.
+    const requireCall = !!config.requireCall;
+    // DRAW mode — tiles the robot has stepped on, kept coloured as a pen trail.
+    const trailOn = !!config.trail || drawing;
+    const visitedRef = useRef<Set<string>>(new Set([`${startPos.x},${startPos.y}`]));
     // Theme palette — drives the wrapper bg, frame fill, cell look and
     // ambient decorations. Looked up by name from the THEMES map; unknown
     // names fall back to the default garden board. `space` stays a derived
@@ -277,6 +441,8 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
 
     const [pos, setPos] = useState(startPos);
     const [flash, setFlash] = useState<"none" | "bonk" | "win">("none");
+    // Pib answering a Call — shows a 🐦 "…Tiny?" reply over the board.
+    const [pibCall, setPibCall] = useState(false);
     // Which collectible cells have been picked up this run, as "x,y" keys.
     const [collected, setCollected] = useState<Set<string>>(new Set());
 
@@ -373,6 +539,8 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
     const crashedRef = useRef(false);
     const gridRef = useRef(gridSize);
     const atTargetRef = useRef(false);
+    // Whether a Call for Pib has run this attempt (for requireCall levels).
+    const calledRef = useRef(false);
 
     // Where each moving asteroid sits at a given tick.
     const movingCellsAt = (t: number) =>
@@ -395,6 +563,9 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
       setPos(startPos);
       setFlash("none");
       setLitCells(new Set());
+      setPibCall(false);
+      calledRef.current = false;
+      visitedRef.current = new Set([`${startPos.x},${startPos.y}`]);
     }, [startPos, targetPos, obstacles, collectibles, movingObstacles, gridSize]);
 
     // As Robo moves, light (and permanently reveal) every cell within
@@ -457,6 +628,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
           return;
         }
         posRef.current = { x: nx, y: ny };
+        visitedRef.current.add(`${nx},${ny}`);
         setPos({ x: nx, y: ny });
 
         // Crash if the rocket flew INTO an asteroid's current cell. The
@@ -492,13 +664,48 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         }
         await sleep(STEP_MS);
       },
-      // True the moment the robot stands on the target with every part
-      // collected (and hasn't crashed). The worker checks this after each
-      // move and halts the program, so a loop never grinds on past the win.
-      isSolved: () =>
-        atTargetRef.current &&
-        collectedRef.current.size >= collectiblesRef.current.length &&
-        !crashedRef.current,
+      // Tiny-world verb — leap forward (rightward, the crossing direction)
+      // over the tile ahead: clears a twig/gap a normal step can't pass.
+      jump: async () => {
+        if (crashedRef.current) return;
+        const c = posRef.current;
+        const nx = c.x + 2, ny = c.y;
+        if (!isInBounds(nx, ny) || isWall(nx, ny)) {
+          setFlash("bonk");
+          await sleep(STEP_MS);
+          setFlash("none");
+          return;
+        }
+        posRef.current = { x: nx, y: ny };
+        visitedRef.current.add(`${nx},${ny}`);
+        setPos({ x: nx, y: ny });
+        if (nx === targetRef.current.x && ny === targetRef.current.y) {
+          atTargetRef.current = true;
+        }
+        await sleep(STEP_MS);
+      },
+      // Tiny-world verb — call for Pib: Pib answers with a "…Tiny?" reply
+      // that appears over the board (the heart beat made visible).
+      call: async () => {
+        calledRef.current = true;
+        setPibCall(true);
+        await sleep(900);
+      },
+      // True the moment the win condition is met (worker halts on it).
+      //  · DRAW puzzle → every target tile has been traced.
+      //  · Free-draw → never auto-halt (let the whole drawing run; the end
+      //    result decides), so the kid's full program draws.
+      //  · Normal maze → on the target with every collectible.
+      isSolved: () => {
+        if (crashedRef.current) return false;
+        if (drawTargetSet.size > 0) {
+          for (const k of drawTargetSet) if (!visitedRef.current.has(k)) return false;
+          return true;
+        }
+        if (drawFree) return false;
+        if (requireCall && !calledRef.current) return false;
+        return atTargetRef.current && collectedRef.current.size >= collectiblesRef.current.length;
+      },
       // No-op handlers for any sprite-stage primitives that might leak into
       // a maze project's program. Keeps the worker dispatch from throwing.
       say: async () => {},
@@ -515,21 +722,30 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
       handlers,
       reset() {
         posRef.current = startPos;
+        visitedRef.current = new Set([`${startPos.x},${startPos.y}`]);
         atTargetRef.current = false;
         collectedRef.current = new Set();
         tickRef.current = 0;
         crashedRef.current = false;
+        calledRef.current = false;
         setCollected(new Set());
         setTick(0);
         setCrashed(false);
         setPos(startPos);
         setFlash("none");
+        setPibCall(false);
       },
       getResult() {
-        // Crashing into a moving asteroid = lose (try again), even if the
-        // rocket technically reached home. Otherwise win requires the
-        // target AND every collectible part.
+        // Crashing = lose. DRAW puzzle = win once every target tile is traced.
+        // Free-draw = win once the kid has drawn at least a few tiles. Normal
+        // maze = the target AND every collectible part.
         if (crashedRef.current) return "lose";
+        if (drawTargetSet.size > 0) {
+          for (const k of drawTargetSet) if (!visitedRef.current.has(k)) return "lose";
+          return "win";
+        }
+        if (drawFree) return visitedRef.current.size >= 5 ? "win" : "lose";
+        if (requireCall && !calledRef.current) return "lose";
         const total = collectiblesRef.current.length;
         const gotAll = collectedRef.current.size >= total;
         return atTargetRef.current && gotAll ? "win" : "lose";
@@ -580,7 +796,9 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
       <div
         className="h-full w-full flex items-center justify-center p-3 overflow-hidden"
         style={{
-          background: TH.wrapperBg,
+          // In seamless mode, match the surround to the ground colour so the
+          // field blends edge-to-edge instead of sitting in a dark frame.
+          background: seamless ? floorBgColor : TH.wrapperBg,
           // Container queries — lets the frame below compute its size
           // against the actual available space (cqw / cqh), not its
           // intrinsic content. Fixes the "tiny 150px maze in a huge
@@ -593,19 +811,37 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
          *  is identical on every step. containerType:size makes it the
          *  reference for the cells' `--cell` sizing below. */}
         <div
-          className="relative rounded-[28px] p-3 sm:p-4 flex items-center justify-center"
+          className="relative flex items-center justify-center"
           style={{
-            background: TH.frameBg,
-            border: TH.frameBorder,
+            background: "transparent",
+            border: "none",
             aspectRatio: "1 / 1",
             width: "min(100cqw, 100cqh)",
             height: "auto",
             containerType: "size",
-            boxShadow: solved
-              ? "0 0 0 4px rgba(34,197,94,0.55), 0 20px 40px rgba(30,58,138,0.25), 0 8px 16px rgba(30,58,138,0.18)"
-              : "0 20px 40px rgba(30,58,138,0.25), 0 8px 16px rgba(30,58,138,0.18)",
+            // On art (seamless) boards the green solve-ring fights the
+            // illustration and is redundant with the "✓ Solved" badge — so
+            // only emoji/themed boards (e.g. Robo) get the ring.
+            // No green solve-border on any board — the "✓ Solved" badge + the
+            // win burst are the indicators. (The ring fought both the art and
+            // the emoji boards.)
+            boxShadow: "none",
+            // Reserve a top strip for the centered Parts tracker (lesson-
+            // dependent — only when this level has collectibles), so the pill
+            // sits above the grid with a clear gap instead of over the cells.
+            paddingTop: collectibles.length > 0 ? "clamp(34px, 10%, 60px)" : undefined,
           }}
         >
+          {pibCall && (
+            <div
+              className="absolute z-30 left-1/2 -translate-x-1/2 top-2 flex items-center gap-1.5 px-3 py-1.5 rounded-full animate-fab-pop"
+              style={{ background: "rgba(255,255,255,0.92)", boxShadow: "0 6px 18px rgba(0,0,0,0.25)" }}
+            >
+              <span style={{ fontSize: 18 }} aria-hidden>🐦</span>
+              <span className="text-[12px] font-extrabold" style={{ color: "#475569" }}>…Tiny?</span>
+            </div>
+          )}
+          <style>{`@keyframes mz-pibwait{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@keyframes mz-pib{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.12)}}@keyframes mz-cat-breathe{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.05)}}@keyframes mz-zzz{0%,100%{opacity:0.4;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}`}</style>
           {/* Themed ambient decoration: a dotted starfield wash on the dark
            *  themes (space, night). Lives in its OWN clipped layer (rounded
            *  + overflow-hidden) so the frame itself can stay un-clipped —
@@ -642,7 +878,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
            *  and knows they still have one to grab. */}
           {collectibles.length > 0 && (
             <div
-              className="absolute -top-3 left-3 z-30 flex items-center gap-1.5 px-2.5 py-1 rounded-full pointer-events-none"
+              className="absolute top-1.5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-2.5 py-1 rounded-full pointer-events-none"
               style={{
                 background: "white",
                 boxShadow: "0 6px 14px rgba(30,58,138,0.25), 0 0 0 2px #BFDBFE",
@@ -670,7 +906,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
             </div>
           )}
           <div
-            className="grid gap-1.5"
+            className={`grid ${seamless ? "gap-0" : "gap-1.5"}`}
             style={{
               // Fixed square cells, centered in the fixed square frame. A
               // sparse grid (4x4) → big cells; a dense one (6x5) → smaller
@@ -685,9 +921,16 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                 const x = i % gridSize.cols;
                 const y = Math.floor(i / gridSize.cols);
                 const wall = isWall(x, y);
+                // Draw puzzles have no "goal tile" — the shape IS the goal.
                 const isTarget =
-                  x === targetPos.x && y === targetPos.y;
+                  !drawing && x === targetPos.x && y === targetPos.y;
                 const isRobot = pos.x === x && pos.y === y;
+                const onTrail = trailOn && !isRobot && !isTarget && !wall && visitedRef.current.has(`${x},${y}`);
+                // Artist DRAW puzzle — a target-shape tile not yet drawn shows
+                // a faint dashed outline (the shape to trace).
+                const onDrawTarget = drawTargetSet.has(`${x},${y}`) && !onTrail;
+                const isPib = !!config.pibPos && config.pibPos.x === x && config.pibPos.y === y && !isRobot;
+                const isLandmark = !!config.landmark && config.landmark.x === x && config.landmark.y === y;
                 const part = collectibles.find((c) => c.x === x && c.y === y);
                 const partGot = part ? collected.has(`${x},${y}`) : false;
                 // A moving asteroid currently parked on this cell.
@@ -708,17 +951,36 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                   litCells.has(`${x},${y}`);
                 const dark = fogOfWar && !litNow;
                 const beacon = dark && isTarget;
+                // Checkerboard the empty floor when the theme opts in (cellBgAlt).
+                const floorBg = TH.cellBgAlt && (x + y) % 2 === 1 ? TH.cellBgAlt : TH.cellBg;
+                // Sprite textures. The FLOOR sprite paints EVERY cell — floor,
+                // trail/draw-target, AND walls — so the drawn line and the wall
+                // clutter both just overlay the floor (see the layers below).
+                const floorImg = !dark && assets?.floor;
+                const wallSprite = !dark && wall && assets?.wall; // clutter sits ON the floor
+                const wallOnlyBg = !!(wallSprite && !assets?.floor); // no floor art → wall fills cell
+                const anyImg = !!(floorImg || wallOnlyBg);
                 return (
                   <div
                     key={i}
-                    className="rounded-2xl flex items-center justify-center relative"
+                    className={`${seamless ? "" : "rounded-2xl"} flex items-center justify-center relative`}
                     style={{
-                      background: dark ? "rgba(8,11,24,0.92)" : wall ? TH.wallBg : TH.cellBg,
-                      // Subtle dot pattern inside each empty cell so the
-                      // grid reads as a tactile board, not a flat wash.
-                      backgroundImage: dark || wall ? "none" : TH.cellDots,
-                      backgroundSize: "8px 8px",
-                      boxShadow: dark
+                      backgroundColor: dark ? "rgba(8,11,24,0.92)" : seamless ? floorBgColor : onTrail ? "rgba(136,57,239,0.32)" : onDrawTarget ? "rgba(136,57,239,0.16)" : wall ? TH.wallBg : floorBg,
+                      outline: onDrawTarget ? "3px dashed rgba(136,57,239,0.85)" : undefined,
+                      outlineOffset: "-3px",
+                      // Real-art textures when the lesson ships PNGs (a missing
+                      // file silently falls back to the themed colour); otherwise
+                      // the subtle dot pattern so the grid reads as a board.
+                      backgroundImage:
+                        floorImg ? `url(${assets!.floor})`
+                        : wallOnlyBg ? `url(${assets!.wall})`
+                        : dark || wall ? "none" : TH.cellDots,
+                      backgroundSize: anyImg ? "100% 100%" : "8px 8px",
+                      backgroundRepeat: anyImg ? "no-repeat" : "repeat",
+                      imageRendering: anyImg ? "pixelated" : undefined,
+                      boxShadow: seamless
+                        ? "none"
+                        : dark
                         ? "inset 0 0 14px rgba(0,0,0,0.7)"
                         : wall
                         ? "inset 0 -3px 0 rgba(0,0,0,0.22), inset 0 2px 0 rgba(255,255,255,0.18)"
@@ -726,6 +988,45 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                       transition: "background 260ms ease",
                     }}
                   >
+                    {/* SIGNAL trail — the walkable route glows golden (the light
+                     *  motif), so the way up reads as light, not step-icons. */}
+                    {signalPath && !wall && !dark && !isRobot && (
+                      <span
+                        aria-hidden
+                        className="absolute inset-[14%] rounded-full pointer-events-none"
+                        style={{
+                          background: "radial-gradient(circle, rgba(252,196,72,0.55) 0%, rgba(252,196,72,0.12) 55%, rgba(252,196,72,0) 72%)",
+                          boxShadow: "0 0 10px rgba(252,196,72,0.45)",
+                          animation: "maze-part-pulse 2s ease-in-out infinite",
+                        }}
+                      />
+                    )}
+                    {/* DRAW-TARGET glow — the squares the kid must trace pulse
+                     *  with a purple halo (same attention-grab as the door's
+                     *  golden glow), so it's obvious which cells form the shape
+                     *  to draw. Without it the faint dashed outline is easy to
+                     *  miss on the busy grass. */}
+                    {onDrawTarget && !dark && !isRobot && (
+                      <span
+                        aria-hidden
+                        className="absolute inset-[12%] rounded-xl pointer-events-none"
+                        style={{
+                          background: "radial-gradient(circle, rgba(136,57,239,0.50) 0%, rgba(136,57,239,0.12) 55%, rgba(136,57,239,0) 72%)",
+                          boxShadow: "0 0 12px rgba(136,57,239,0.5)",
+                          animation: "maze-part-pulse 1.8s ease-in-out infinite",
+                        }}
+                      />
+                    )}
+                    {/* Drawn line — on a sprite floor the trail can't be a cell
+                     *  colour (the grass covers it), so paint it as an overlay
+                     *  ON TOP of the grass. (drawTarget keeps its dashed outline.) */}
+                    {seamless && onTrail && (
+                      <span
+                        aria-hidden
+                        className="absolute inset-0 pointer-events-none"
+                        style={{ background: "rgba(136,57,239,0.45)", boxShadow: "inset 0 0 8px rgba(136,57,239,0.55)" }}
+                      />
+                    )}
                     {/* In the dark, a warm halo behind the goal so the hut
                      *  reads as a lit beacon you're heading toward. */}
                     {beacon && (
@@ -746,12 +1047,14 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                         />
                       </span>
                     )}
-                    {wall && !dark && (
+                    {wall && !dark && wallEmoji && !assets?.wall && (
                       <span
                         aria-hidden
                         // In space, the asteroid obstacles SPIN + bob so the
                         // grid feels alive and exciting — movement without
-                        // breaking the plannable puzzle.
+                        // breaking the plannable puzzle. An EMPTY wallEmoji ("")
+                        // renders the cell as a solid themed block (no sprite) —
+                        // used for clean wooden step-blocks (L3 staircases).
                         className={space ? "maze-asteroid" : ""}
                         style={{
                           fontSize: wallGlyph,
@@ -787,7 +1090,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                     {/* The goal is ALWAYS visible — even in the dark — so the
                      *  kid always knows where home is. Only the WALLS are
                      *  hidden by fog. In the dark it gets a warm glow to pop. */}
-                    {isTarget && !isRobot && (
+                    {isTarget && !isRobot && !assets?.target && (
                       <span
                         aria-hidden
                         className="relative"
@@ -800,6 +1103,88 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                         }}
                       >
                         {targetEmoji}
+                      </span>
+                    )}
+                    {/* Glow BEHIND the target sprite (between floor tile and the
+                     *  door/goal) so the goal pops on a busy floor. */}
+                    {isTarget && !isRobot && assets?.target && (
+                      <span
+                        aria-hidden
+                        className="absolute rounded-full pointer-events-none"
+                        style={{
+                          inset: "-2%",
+                          background: "radial-gradient(circle, rgba(255,201,46,0.9) 0%, rgba(255,190,20,0.5) 32%, rgba(255,179,0,0.18) 52%, rgba(255,179,0,0) 66%)",
+                          filter: "blur(5px)",
+                          animation: "maze-part-pulse 1.6s ease-in-out infinite",
+                        }}
+                      />
+                    )}
+                    {isTarget && !isRobot && assets?.target && (
+                      <div
+                        aria-hidden
+                        className="absolute"
+                        style={{ inset: "9%", backgroundImage: `url(${assets.target})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", filter: "drop-shadow(0 3px 6px rgba(0,0,0,0.45))" }}
+                      />
+                    )}
+                    {/* Wall clutter (bread, etc.) — sits ON the floor as an inset
+                     *  sprite with the floor showing around it, not a solid block. */}
+                    {wallSprite && assets?.floor && (
+                      <div
+                        aria-hidden
+                        className="absolute"
+                        style={{ inset: "6%", backgroundImage: `url(${assets.wall})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", imageRendering: "pixelated", filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.35))" }}
+                      />
+                    )}
+                    {isPib && (
+                      <span
+                        aria-hidden
+                        className="relative flex items-center justify-center"
+                        style={{
+                          ...(assets?.pib ? { width: "84%", height: "84%" } : { fontSize: targetGlyph, lineHeight: 1 }),
+                          filter: "drop-shadow(0 0 8px rgba(255,159,67,0.6))",
+                          animation: pibCall ? "mz-pib 0.5s ease-in-out infinite" : "mz-pibwait 2.4s ease-in-out infinite",
+                        }}
+                      >
+                        {assets?.pib ? (
+                          <span
+                            className="absolute inset-0"
+                            style={{
+                              backgroundImage: `url(${assets.pib})`,
+                              backgroundSize: "contain",
+                              backgroundRepeat: "no-repeat",
+                              backgroundPosition: "center",
+                              imageRendering: "pixelated",
+                            }}
+                          />
+                        ) : (
+                          "🐦"
+                        )}
+                      </span>
+                    )}
+                    {/* Story landmark (e.g. the sleeping cat) — large, spilling
+                     *  past its cell, gently breathing, with a floating 💤.
+                     *  Non-interactive: just the scene's stakes, on the board. */}
+                    {isLandmark && !dark && (
+                      <span
+                        aria-hidden
+                        className="absolute z-10 pointer-events-none"
+                        style={{
+                          fontSize: `calc(${cell} * 1.05)`,
+                          lineHeight: 1,
+                          left: "50%",
+                          top: "46%",
+                          transform: "translate(-50%,-50%)",
+                          filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.45))",
+                          animation: "mz-cat-breathe 3.2s ease-in-out infinite",
+                        }}
+                      >
+                        {config.landmark!.emoji}
+                        <span
+                          className="absolute"
+                          style={{ top: "-26%", right: "-18%", fontSize: `calc(${cell} * 0.42)`, animation: "mz-zzz 3.2s ease-in-out infinite" }}
+                        >
+                          💤
+                        </span>
                       </span>
                     )}
                     {/* Collectible part — pulsing glow ring while on the
@@ -823,15 +1208,17 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                     )}
                     {isRobot && (
                       <div
-                        className="absolute inset-[8%] rounded-2xl bg-white flex items-center justify-center"
+                        className={`absolute inset-[8%] rounded-2xl ${seamless ? "" : "bg-white"} flex items-center justify-center`}
                         style={{
                           fontSize: robotGlyph,
                           lineHeight: 1,
                           boxShadow:
                             flash === "bonk"
+                              // Red crash ring stays (useful feedback). No green
+                              // win ring — the burst + hop + Solved badge cover it.
                               ? "0 0 0 4px #F87171, 0 6px 14px rgba(220,38,38,0.5)"
-                              : flash === "win"
-                                ? "0 0 0 4px #22C55E, 0 0 24px rgba(34,197,94,0.7)"
+                              : seamless
+                                ? "none"
                                 : TH.robotShadowIdle,
                           transition: "box-shadow 200ms ease",
                           // Micro-animation classes:
@@ -851,7 +1238,14 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                                 : "robo-breathe 2.4s ease-in-out infinite",
                         }}
                       >
-                        <span aria-hidden>{robotEmoji}</span>
+                        {!assets?.robot && <span aria-hidden>{robotEmoji}</span>}
+                        {assets?.robot && (
+                          <div
+                            aria-hidden
+                            className="absolute inset-0"
+                            style={{ backgroundImage: `url(${assets.robot})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", imageRendering: "pixelated", filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.4))" }}
+                          />
+                        )}
                         {picking && (
                           <span
                             aria-hidden
@@ -880,6 +1274,24 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                             💨
                           </span>
                         )}
+                      </div>
+                    )}
+                    {isRobot && flash === "win" && (
+                      <div aria-hidden className="absolute inset-0 z-30 pointer-events-none" style={{ overflow: "visible" }}>
+                        {WIN_BURST.map((p, bi) => (
+                          <span
+                            key={bi}
+                            className="absolute left-1/2 top-1/2"
+                            style={{
+                              fontSize: `calc(${robotGlyph} * 0.46)`,
+                              lineHeight: 1,
+                              animation: `maze-win-burst 780ms ${bi * 35}ms ease-out forwards`,
+                              ...({ "--bx": p.x, "--by": p.y } as Record<string, string>),
+                            } as CSSProperties}
+                          >
+                            {p.e}
+                          </span>
+                        ))}
                       </div>
                     )}
                   </div>
@@ -982,6 +1394,14 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
             0%   { opacity: 0; transform: scale(0.5) rotate(0deg); }
             30%  { opacity: 1; transform: scale(1.4) rotate(45deg); }
             100% { opacity: 0; transform: scale(0.8) rotate(180deg); }
+          }
+          /* Win burst — celebratory particles fly out from the hero the instant
+             the program reaches the goal. Works on every board (art OR emoji),
+             so it's the universal "YOU DID IT!" cue for all lessons. */
+          @keyframes maze-win-burst {
+            0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
+            25%  { opacity: 1; }
+            100% { opacity: 0; transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(1.05); }
           }
         `}</style>
       </div>

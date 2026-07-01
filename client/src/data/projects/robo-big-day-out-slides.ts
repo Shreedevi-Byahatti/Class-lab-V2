@@ -1,6 +1,6 @@
 /**
  * Story slides for Robo's Big Day Out onboarding. Replaces the video splash
- * Magic Pet uses — kids see 6 landscape panels, each with a short caption
+ * Magic Pet uses, kids see 6 landscape panels, each with a short caption
  * and a "read aloud" narration line. The slider auto-advances; the narration
  * is spoken via voice.ts when each slide appears.
  *
@@ -13,7 +13,7 @@ export type RoboSlide = {
   /** Image URL (public path or absolute URL). When omitted the slider
    *  renders a stylized gradient placeholder + the slide's emoji. */
   image?: string;
-  /** Headline drawn over the bottom of the image. Keep it punchy — kids
+  /** Headline drawn over the bottom of the image. Keep it punchy, kids
    *  read it AT A GLANCE while the narration plays. */
   caption: string;
   /** Spoken aloud via voice.ts when this slide appears. Written for
@@ -78,12 +78,12 @@ export const ROBO_SLIDES: RoboSlide[] = [
   },
 ];
 
-/** Concept chips shown above the slider — the teacher/parent talking points
+/** Concept chips shown above the slider, the teacher/parent talking points
  *  for "what you'll learn today." Mirrors lesson.outcomes.concepts but kept
  *  here so we can tune wording independently for the splash. */
 // These MUST mirror the project's actual concepts (the 6 the LabConcepts
 // HUD counts): events, sequencing, loops, decisions, ai-as-tool,
-// shipping-mindset. Keep them in sync — a chip the project never teaches
+// shipping-mindset. Keep them in sync, a chip the project never teaches
 // (the old "Math") confuses kids + parents and breaks the count.
 export const ROBO_CONCEPT_CHIPS = [
   { icon: "⚡", label: "Events" },

@@ -1,0 +1,149 @@
+{
+  "id": "tiny-l1-first-steps-out",
+  "title": "Level 1 · First Steps Out",
+  "subtitle": "Pib is gone — guide brave little Tiny across the giant Rug Meadow to the door.",
+  "ageBand": "1-2",
+  "estimatedMinutes": 45,
+  "stage": "maze",
+  "sidebarMode": "stepFocus",
+  "toolbox": "robot-home",
+  "outcomes": {
+    "skills": [
+      "Give Tiny one exact command at a time",
+      "Use step, jump, and call to cross the meadow",
+      "Stack commands in the right order to reach a goal"
+    ],
+    "concepts": ["Commands — one block is one instruction"],
+    "tools": ["ClassLab BlockLab"]
+  },
+  "tasks": [
+    {
+      "id": "the-empty-nest",
+      "title": "Pib is gone!",
+      "whatYoullLearn": "Meet Tiny and the mission",
+      "conceptIds": ["commands"],
+      "instructions": "Tap through — find out what happened to Pib.",
+      "estimatedMinutes": 2,
+      "stageType": "teach",
+      "stageConfig": { "kind": "story" },
+      "theory": {
+        "title": "Pib is gone!",
+        "graphic": "commands",
+        "body": "Tiny's friend Pib floated away — out the door. Brave little Tiny sets out to find it.",
+        "beats": [
+          { "scene": "tiny-empty-nest", "caption": "Tiny woke up — but **Pib's bed was empty!**", "say": "A note fluttered down: Pib floated away on a paper boat — right out the door!" },
+          { "scene": "tiny-resolve", "caption": "*'I'm coming, Pib!'*", "say": "Tiny is small… but brave. Time to set out." },
+          { "scene": "tiny-meadow", "caption": "The **Rug Meadow** — door far away.", "say": "To Tiny, the rug is a GIANT field. And Tiny only moves when YOU tell it." }
+        ]
+      }
+    },
+    {
+      "id": "what-is-a-command",
+      "title": "How to tell Tiny what to do",
+      "whatYoullLearn": "A command is one exact instruction",
+      "conceptIds": ["commands"],
+      "introducesConcept": "commands",
+      "instructions": "Learn Tiny's moves — then go get it across the meadow!",
+      "estimatedMinutes": 3,
+      "stageType": "teach",
+      "stageConfig": { "kind": "concept" },
+      "theory": {
+        "title": "Tiny's commands",
+        "graphic": "commands",
+        "body": "A command is one exact instruction. Tiny can step, jump, and call.",
+        "beats": [
+          { "scene": "tiny-cmd-one", "caption": "One block = **one command**.", "say": "A command is one exact instruction. Tell Tiny 'step' and it steps once." },
+          { "scene": "tiny-verbs", "caption": "Tiny can **step, jump, and call**!", "say": "Step to move, jump to leap over things, and call to shout for Pib." },
+          { "scene": "tiny-your-turn", "caption": "**Your turn** — get Tiny moving!", "say": "Stack commands and Tiny does them in order. Let's cross the meadow!" }
+        ]
+      }
+    },
+    {
+      "id": "step-out",
+      "title": "First steps out",
+      "whatYoullLearn": "Give step commands",
+      "conceptIds": ["commands"],
+      "instructions": "Give Tiny ➡️ step commands to walk out onto the meadow — reach the ✿! Then press ▶ Go.",
+      "estimatedMinutes": 5,
+      "hints": [
+        "Drag two ➡️ Move-right blocks under the green flag.",
+        "Press ▶ Go and watch Tiny's footprints!"
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": { "cols": 6, "rows": 4 },
+        "startPos": { "x": 0, "y": 2 },
+        "targetPos": { "x": 2, "y": 2 },
+        "obstacles": [],
+        "robotEmoji": "🐭",
+        "targetEmoji": "✿",
+        "trail": true
+      }
+    },
+    {
+      "id": "jump-the-twig",
+      "title": "Jump the twig!",
+      "whatYoullLearn": "Use the jump command",
+      "conceptIds": ["commands"],
+      "instructions": "A twig 🌿 blocks the path — you can't step through it! Step up to it, then ⤴️ JUMP over it to the ✿.",
+      "estimatedMinutes": 6,
+      "hints": [
+        "Move right once to reach the twig, then use the ⤴️ Jump over block.",
+        "Jump leaps Tiny right over the twig — try: Move right, Jump over."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": { "cols": 6, "rows": 4 },
+        "startPos": { "x": 0, "y": 2 },
+        "targetPos": { "x": 3, "y": 2 },
+        "obstacles": [{ "x": 2, "y": 2 }],
+        "robotEmoji": "🐭",
+        "targetEmoji": "✿",
+        "wallEmoji": "🌿",
+        "trail": true
+      }
+    },
+    {
+      "id": "reach-the-door",
+      "title": "Reach the door",
+      "whatYoullLearn": "Combine step, jump, and call",
+      "conceptIds": ["commands"],
+      "instructions": "Reach the giant door 🚪! Step, ⤴️ JUMP the twig 🌿, and 📣 CALL for Pib on the way — Pib will hear you!",
+      "estimatedMinutes": 8,
+      "hints": [
+        "Step to the twig, JUMP over it, then walk on to the door.",
+        "Add a 📣 Call for Pib — somewhere along the way!"
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": { "cols": 6, "rows": 4 },
+        "startPos": { "x": 0, "y": 2 },
+        "targetPos": { "x": 5, "y": 2 },
+        "obstacles": [{ "x": 3, "y": 2 }],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚪",
+        "wallEmoji": "🌿",
+        "trail": true
+      }
+    },
+    {
+      "id": "at-the-door",
+      "title": "Across the meadow!",
+      "whatYoullLearn": "Celebrate — Tiny crossed the meadow",
+      "conceptIds": ["commands"],
+      "instructions": "You got Tiny across the meadow! Tap Continue.",
+      "estimatedMinutes": 2,
+      "stageType": "teach",
+      "stageConfig": { "kind": "celebrate" },
+      "theory": {
+        "title": "Across the meadow!",
+        "graphic": "commands",
+        "body": "Tiny stepped, jumped, and called its way across — all with your commands.",
+        "beats": [
+          { "scene": "tiny-at-door", "caption": "You got Tiny **across the meadow**! 🎉", "say": "Look at the footprints — you guided Tiny all the way to the door, with commands in order!" },
+          { "scene": "tiny-next-kitchen", "caption": "Next: the **Kitchen** — a giant maze!", "say": "Through the door is a maze of dropped giant things. Onward — to find Pib!" }
+        ]
+      }
+    }
+  ]
+}

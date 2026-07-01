@@ -59,7 +59,7 @@ export function TopNav() {
   return (
     <header
       className="h-14 flex items-center px-3 gap-2 shrink-0"
-      style={{ backgroundColor: "var(--ctp-mantle)", borderBottom: "1px solid var(--ctp-crust)" }}
+      style={{ backgroundColor: "#ffffff", borderBottom: "1px solid #ece9f4" }}
     >
       {/* Brand — AI-generated logo with subtle glow on hover */}
       <Link to="/" className="flex items-center gap-2 group shrink-0">
@@ -112,8 +112,8 @@ export function TopNav() {
       ) : (
         /* Centred global nav links — only on non-workspace pages */
         <div className="flex-1 flex items-center justify-center gap-1">
-          {/* Teacher-only: Rooms is the live-class cockpit + their default
-           *  landing, so it sits first. Students never see it. */}
+          {/* Teacher-only: Rooms holds both paid classes and demos behind a
+           *  toggle. Students never see it. */}
           {!isStudentSession() && (
             <NavLink to="/rooms" active={location.pathname === "/rooms"}>Rooms</NavLink>
           )}

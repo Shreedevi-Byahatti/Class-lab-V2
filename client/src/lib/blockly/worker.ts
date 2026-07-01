@@ -45,6 +45,10 @@ export type StageHandlers = {
   /** Grid-stage primitive (MazeStage). Move the robot one tile in the given
    *  cardinal direction. Stages that don't implement movement no-op safely. */
   move?(direction: "up" | "down" | "left" | "right"): Promise<void>;
+  /** Tiny-world verb — leap forward (over a gap/twig). No-ops safely. */
+  jump?(): Promise<void>;
+  /** Tiny-world verb — call for Pib; Pib calls back. No-ops safely. */
+  call?(): Promise<void>;
   /** Grid-stage sensor — true if the next tile in the direction is in-
    *  bounds and not a wall. Used by Decisions blocks. */
   pathClear?(direction: "up" | "down" | "left" | "right"): Promise<boolean>;
@@ -292,6 +296,25 @@ export class AppLabRun {
             if (stage.isSolved?.()) {
               worker.postMessage({ type: "stop" });
               return; // don't reply — the worker tears down on STOP
+            }
+            return reply();
+          }
+          case "jump": {
+            // Tiny-world — leap forward over a gap/twig. No-op on stages
+            // without it. Halts on win like move.
+            if (typeof stage.jump === "function") {
+              await stage.jump();
+            }
+            if (stage.isSolved?.()) {
+              worker.postMessage({ type: "stop" });
+              return;
+            }
+            return reply();
+          }
+          case "call": {
+            // Tiny-world — call for Pib (a flavor/heart beat). No-op safe.
+            if (typeof stage.call === "function") {
+              await stage.call();
             }
             return reply();
           }

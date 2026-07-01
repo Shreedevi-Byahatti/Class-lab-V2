@@ -8,6 +8,7 @@ import { useStore } from "@/store";
 import { apiAiCode } from "@/lib/api";
 import { CREDIT_COST } from "@/lib/credits";
 import { EditorContextMenu, EditorMenuAction } from "./EditorContextMenu";
+import { BugReportButton } from "./BugReportButton";
 
 export type EditorTab = {
   id: string;
@@ -163,73 +164,63 @@ export function EditorTabs({
 
   return (
     <div className="flex-1 min-h-0 flex flex-col">
-      {/* Unified tab strip — LabChat/Whiteboard pseudo-tabs + open file tabs.
-       *  Chrome-browser-style: rounded top corners, the active tab pops up
-       *  to the surface color so it visually merges with the content below.
-       *  File tabs have a close X (pseudo tabs are non-closable). */}
+      {/* Tab strip — flat, Gmail-style: icon + label, a colored underline marks
+       *  the active tab; no boxes. One brand accent for the active state. */}
       <div
-        className="flex items-end shrink-0 pt-1 px-1"
-        style={{ backgroundColor: "var(--ctp-mantle)" }}
+        className="flex items-stretch shrink-0 h-11 overflow-x-auto thin-scroll px-1"
+        style={{ backgroundColor: "#ffffff", borderBottom: "1px solid #ece9f4" }}
       >
-        <div className="flex items-end gap-0.5 overflow-x-auto thin-scroll">
-          {allTabs.map((t) => {
-            const isActive = t.id === activeTabId;
-            const accent =
-              t.id === PSEUDO_TAB.chatbot    ? "var(--snap-pink)"
-            : t.id === PSEUDO_TAB.whiteboard ? "var(--snap-yellow)"
-            : t.id === PSEUDO_TAB.concepts   ? "var(--ctp-mauve)"
-            : "var(--ctp-mauve)";
-            return (
-              <div
-                key={t.id}
-                className="group relative flex items-center shrink-0"
-                style={{
-                  borderTopLeftRadius:  10,
-                  borderTopRightRadius: 10,
-                  background: isActive ? "var(--ctp-base)" : "transparent",
-                  paddingLeft:  10,
-                  paddingRight: t.kind === "file" ? 4 : 12,
-                  paddingTop:   6,
-                  paddingBottom: 6,
-                  marginBottom: -1,
-                  borderTop:    `2px solid ${isActive ? accent : "transparent"}`,
-                  // pseudo-tab accents already set via the `accent` const
-                  // below; keep the same border on file tabs.
-                  borderLeft:   isActive ? "1px solid var(--ctp-surface0)" : "1px solid transparent",
-                  borderRight:  isActive ? "1px solid var(--ctp-surface0)" : "1px solid transparent",
-                  borderBottom: isActive ? "1px solid var(--ctp-base)" : "1px solid transparent",
-                  cursor: "pointer",
-                }}
-                onClick={() => onActivate(t.id)}
+        {allTabs.map((t) => {
+          const isActive = t.id === activeTabId;
+          const ACCENT = "#8839ef";
+          return (
+            <div
+              key={t.id}
+              onClick={() => onActivate(t.id)}
+              className={`group relative flex items-center shrink-0 cursor-pointer transition-colors ${isActive ? "" : "hover:bg-[#f7f5fc]"}`}
+              style={{
+                padding: t.kind === "file" ? "0 8px 0 16px" : "0 18px",
+                background: isActive ? "#f4f1fb" : "transparent",
+              }}
+            >
+              <span
+                className={`text-[13px] whitespace-nowrap ${t.kind === "file" ? "font-mono font-semibold" : isActive ? "font-extrabold" : "font-bold"}`}
+                style={{ color: isActive ? ACCENT : "#5f6470" }}
               >
-                <span
-                  className={`text-xs whitespace-nowrap ${t.kind === "file" ? "font-mono" : "font-semibold"}`}
-                  style={{ color: isActive ? "var(--ctp-text)" : "var(--ctp-subtext0)" }}
+                {t.label}
+              </span>
+              {t.kind === "file" && onCloseTab && (
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); onCloseTab(t.id); }}
+                  className={`ml-2 w-4 h-4 rounded flex items-center justify-center transition-opacity ${isActive ? "opacity-70 hover:opacity-100" : "opacity-0 group-hover:opacity-100"}`}
+                  style={{ color: "#8b93a7" }}
+                  title="Close"
+                  aria-label="Close tab"
                 >
-                  {t.label}
-                </span>
-                {t.kind === "file" && onCloseTab && (
-                  <button
-                    type="button"
-                    onClick={(e) => { e.stopPropagation(); onCloseTab(t.id); }}
-                    className={`ml-1.5 w-4 h-4 rounded flex items-center justify-center transition-opacity ${isActive ? "opacity-70 hover:opacity-100" : "opacity-0 group-hover:opacity-100"}`}
-                    style={{ color: "var(--ctp-subtext0)" }}
-                    onMouseEnter={(e) => { e.currentTarget.style.background = "var(--ctp-surface1)"; e.currentTarget.style.color = "var(--ctp-text)"; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "var(--ctp-subtext0)"; }}
-                    title="Close"
-                    aria-label="Close tab"
-                  >
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round">
-                      <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-                    </svg>
-                  </button>
-                )}
-              </div>
-            );
-          })}
-        </div>
-        {/* Bottom rule that the active tab visually merges into */}
-        <div className="flex-1 self-stretch" style={{ borderBottom: "1px solid var(--ctp-surface0)" }} />
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round">
+                    <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                </button>
+              )}
+              {/* active underline — thin line under the filled selected tab */}
+              {isActive && (
+                <span className="absolute left-0 right-0 bottom-0" style={{ height: 2.5, background: ACCENT }} />
+              )}
+            </div>
+          );
+        })}
+        {/* Report-a-problem — pushed to the right end of the rail. */}
+        <BugReportButton
+          projectId={projectId}
+          taskId={project?.currentTaskId}
+          activeTab={activeTabId}
+          stepLabel={
+            allTabs.find((t) => t.id === activeTabId)?.label
+              ? `${allTabs.find((t) => t.id === activeTabId)?.label}${project?.currentTaskId ? ` · ${project.currentTaskId}` : ""}`
+              : project?.currentTaskId
+          }
+        />
       </div>
 
       {/* AI assist panel — matches LabChat pill pattern */}

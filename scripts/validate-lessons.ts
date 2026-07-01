@@ -9,9 +9,12 @@
  * CI. Purely static — reads JSON files only; never touches the database, AI, or the
  * network. Safe to run anywhere, including against prod env vars.
  *
+ * Concept-registry integrity is a HARD error: any conceptIds / introducesConcept that
+ * isn't a real id in client/src/data/concepts/registry.json fails the build. A typo or
+ * a phantom "concept" (e.g. a game command masquerading as one) can't ship silently.
+ *
  * Also emits non-blocking WARNINGS for things that aren't structural errors but are
- * almost always mistakes: a project id that doesn't match its filename/registry slug,
- * and conceptIds that don't exist in the concept registry.
+ * almost always mistakes: a project id that doesn't match its filename/registry slug.
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -80,22 +83,35 @@ function main(): number {
       continue;
     }
 
-    // ---- soft warnings (do not fail the build) ----
     const project = result.data;
-    const warnings: string[] = [];
-    if (project.id !== slug) {
-      warnings.push(`project id "${project.id}" != registry slug "${slug}"`);
-    }
+
+    // ---- concept-registry integrity (HARD error) ----
+    // Every conceptIds / introducesConcept reference must resolve to a real id
+    // in the registry. Skip only if the registry itself failed to load (size 0),
+    // so a broken registry read doesn't mask every lesson at once.
     if (conceptIds.size > 0) {
       const unknown = new Set<string>();
       for (const task of project.tasks) {
         for (const c of task.conceptIds ?? []) {
           if (!conceptIds.has(c)) unknown.add(c);
         }
+        if (task.introducesConcept && !conceptIds.has(task.introducesConcept)) {
+          unknown.add(task.introducesConcept);
+        }
       }
       if (unknown.size) {
-        warnings.push(`conceptIds not in registry: ${[...unknown].join(", ")}`);
+        console.log(`${RED("✗")} ${slug}  ${RED(`${unknown.size} unknown concept id(s)`)}`);
+        console.log(`    ${RED("•")} not in concept registry: ${[...unknown].join(", ")}`);
+        console.log("");
+        errorCount++;
+        continue;
       }
+    }
+
+    // ---- soft warnings (do not fail the build) ----
+    const warnings: string[] = [];
+    if (project.id !== slug) {
+      warnings.push(`project id "${project.id}" != registry slug "${slug}"`);
     }
 
     if (warnings.length) {

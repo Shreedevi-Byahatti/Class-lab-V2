@@ -251,6 +251,27 @@ export function apiRenameAsset(assetId: string, filename: string) {
   return request<{ asset: LibraryAsset }>("PATCH", `/api/library/${assetId}`, { filename });
 }
 
+// ── Report a problem ─────────────────────────────────────────────────
+export function apiReportBug(args: {
+  category: string;
+  /** Specific sub-reason within the category (e.g. "typo", "layout"). */
+  reason?: string;
+  message?: string;
+  projectId?: string;
+  taskId?: string;
+  stepLabel?: string;
+  url?: string;
+  context?: Record<string, unknown>;
+}) {
+  // Route by role so the report is tagged to the right reporter: a student
+  // play session goes through the play token (→ student_id + teacher_id); a
+  // teacher/admin goes through the JWT path (→ teacher_id).
+  if (isStudentSession()) {
+    return playRequest<{ ok: boolean }>("POST", "/api/play/report", args);
+  }
+  return request<{ ok: boolean }>("POST", "/api/report", args);
+}
+
 // ── Auth / access gate ───────────────────────────────────────────────
 
 export type Whoami = {

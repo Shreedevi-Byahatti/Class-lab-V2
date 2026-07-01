@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lesson 1 · Tiny's Signal — Teaching Deep-Dive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1b1033; --ink2:#3a3358; --muted:#6b6488;
+    --indigo:#1e2748; --indigo2:#26305a;
+    --mauve:#8839ef; --violet:#6d5acc; --blue:#4ea1ff;
+    --pink:#ec4899; --gold:#f59e0b; --amber:#fbbf24; --green:#22c55e; --teal:#2f6f5a;
+    --bg:#f6f5fb; --card:#ffffff; --line:#ece8f6;
+    --shadow:0 18px 50px rgba(40,20,80,.10);
+    --shadow-sm:0 8px 24px rgba(40,20,80,.08);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,.disp{font-family:Fredoka,Inter,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.1}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+  .eyebrow{font-family:Inter;font-weight:800;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--mauve)}
+  section{padding:88px 0}
+  .lead{font-size:19px;color:var(--ink2)}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;font-weight:700;font-size:13px}
+  .center{text-align:center}.mt0{margin-top:0}
+
+  /* HERO */
+  .hero{position:relative;overflow:hidden;color:#fff;
+    background:radial-gradient(1100px 600px at 80% -10%,rgba(236,72,153,.45),transparent 60%),
+               radial-gradient(900px 600px at 10% 110%,rgba(245,158,11,.35),transparent 55%),
+               linear-gradient(160deg,#140a2e 0%,#1e2748 40%,#3a2a6e 80%,#6d5acc 130%)}
+  .hero .wrap{padding-top:96px;padding-bottom:104px;position:relative;z-index:2}
+  .hero .eyebrow{color:#ffd9a8}
+  .hero h1{font-size:clamp(40px,6.5vw,78px);margin:.25em 0 .2em;background:linear-gradient(120deg,#fff,#ffe3c2 50%,#ffc2e6);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{font-size:clamp(17px,2.2vw,21px);max-width:700px;color:#e9e3ff}
+  .hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+  .hero .meta .pill{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(4px)}
+  .stars{position:absolute;inset:0;z-index:1;background-image:
+    radial-gradient(1.5px 1.5px at 12% 22%,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 28% 75%,#fff,transparent),
+    radial-gradient(2px 2px at 62% 30%,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 82% 60%,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 92% 18%,#fff,transparent),
+    radial-gradient(2px 2px at 48% 88%,#fff,transparent);opacity:.55}
+  .floaty{position:absolute;z-index:2;filter:drop-shadow(0 12px 24px rgba(0,0,0,.4));animation:bob 4s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+  .moon{position:absolute;top:54px;right:8%;font-size:88px;z-index:1;filter:drop-shadow(0 0 30px rgba(255,221,168,.5))}
+
+  /* STORY strip */
+  .story{background:#fff}
+  .story .big{font-size:clamp(24px,3.4vw,38px);max-width:900px;color:var(--ink)}
+  .story .big b{background:linear-gradient(120deg,var(--mauve),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .beats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:42px}
+  .sb{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:22px;position:relative}
+  .sb .e{font-size:30px}
+  .sb h3{font-size:16px;margin:10px 0 6px}
+  .sb p{margin:0;color:var(--muted);font-size:13.5px}
+  .sb:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:38px;font-size:20px;color:var(--violet);font-weight:800;z-index:3}
+
+  /* STATS band */
+  .stats{background:var(--indigo);color:#fff;position:relative;overflow:hidden}
+  .stats .stars{opacity:.4}.stats .wrap{position:relative;z-index:2}
+  .stat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;text-align:center}
+  .stat-grid .s b{font-family:Fredoka;font-size:clamp(30px,4vw,46px);display:block;line-height:1;color:#ffd9a8}
+  .stat-grid .s span{font-size:13px;color:#cbd5f5}
+
+  /* HOW WE TEACH — phase flow */
+  .teach{background:linear-gradient(180deg,#f6f5fb,#efe9fc)}
+  h2.big{font-size:clamp(28px,4vw,44px);margin:.1em 0 .25em}
+  .sub{color:var(--muted);max-width:720px;font-size:16px}
+  .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:46px;position:relative}
+  .fcard{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px 22px;position:relative;box-shadow:var(--shadow-sm)}
+  .fcard .k{font-family:Fredoka;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mauve)}
+  .fcard .ic{font-size:32px;margin:8px 0}
+  .fcard h3{margin:0 0 6px;font-size:18px}
+  .fcard p{margin:0;color:var(--muted);font-size:13.5px}
+  .fcard:not(:last-child)::after{content:"→";position:absolute;right:-13px;top:50%;transform:translateY(-50%);font-size:22px;color:var(--violet);font-weight:800;z-index:3}
+  .force{display:flex;gap:16px;align-items:flex-start;background:linear-gradient(120deg,#fff7ed,#fdf2f8);border:1px solid #f6dfc4;border-radius:20px;padding:24px;margin-top:30px}
+  .force .ic{font-size:32px}
+  .force h3{margin:0 0 6px;font-size:18px}.force p{margin:0;color:var(--ink2);font-size:14.5px}
+
+  /* SLIDE TYPES */
+  .slides{background:#fff}
+  .slide-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:44px}
+  .sl{display:flex;gap:18px;background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:24px}
+  .sl .ic{flex:0 0 52px;height:52px;border-radius:15px;display:grid;place-items:center;font-size:26px;color:#fff}
+  .sl.t1 .ic{background:linear-gradient(120deg,#4ea1ff,#8839ef)}
+  .sl.t2 .ic{background:linear-gradient(120deg,#8839ef,#ec4899)}
+  .sl.t3 .ic{background:linear-gradient(120deg,#f59e0b,#ec4899)}
+  .sl.t4 .ic{background:linear-gradient(120deg,#22c55e,#4ea1ff)}
+  .sl h3{margin:0 0 6px;font-size:18px}
+  .sl p{margin:0;color:var(--muted);font-size:14px}
+  .sl .tag{display:inline-block;margin-top:8px;font-size:11px;font-weight:800;letter-spacing:.04em;padding:4px 10px;border-radius:999px;background:#efeafe;color:var(--mauve)}
+
+  /* CONCEPT BY CONCEPT */
+  .concepts{background:linear-gradient(180deg,#efe9fc,#f6f5fb)}
+  .clist{display:grid;gap:18px;margin-top:44px}
+  .cc{background:#fff;border:1px solid var(--line);border-radius:24px;padding:0;overflow:hidden;box-shadow:var(--shadow-sm)}
+  .cc .top{display:flex;align-items:center;gap:16px;padding:22px 26px;border-bottom:1px solid var(--line)}
+  .cc .top .e{flex:0 0 50px;height:50px;border-radius:14px;display:grid;place-items:center;font-size:26px;background:linear-gradient(120deg,#f4f1fb,#efeafe)}
+  .cc .top h3{margin:0;font-size:21px}
+  .cc .top .where{margin-left:auto;font-size:12px;font-weight:800;color:var(--violet);background:#f0ecfb;padding:6px 12px;border-radius:999px;white-space:nowrap}
+  .cc .grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .cc .col{padding:20px 26px}
+  .cc .col:first-child{border-right:1px solid var(--line)}
+  .cc .col .k{font-family:Fredoka;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mauve);margin-bottom:8px}
+  .cc .col p{margin:0 0 8px;font-size:14.5px;color:var(--ink2)}
+  .cc .col ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
+  .cc .col li{margin-bottom:5px}
+  .cc .col b{color:var(--ink)}
+
+  /* EVERY STEP — acts */
+  .l1{background:#fff}
+  .acts{display:grid;gap:22px;margin-top:44px}
+  .act{border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:var(--shadow-sm)}
+  .act .ah{display:flex;align-items:center;gap:14px;padding:20px 26px;color:#fff}
+  .act .ah .badge{font-family:Fredoka;font-size:13px;letter-spacing:.1em;text-transform:uppercase;background:rgba(255,255,255,.2);padding:5px 12px;border-radius:999px}
+  .act .ah h3{margin:0;font-size:22px;color:#fff}
+  .act.a1 .ah{background:linear-gradient(120deg,#4ea1ff,#8839ef)}
+  .act.a2 .ah{background:linear-gradient(120deg,#8839ef,#ec4899)}
+  .act.a3 .ah{background:linear-gradient(120deg,#f59e0b,#ec4899)}
+  .act.a4 .ah{background:linear-gradient(120deg,#22c55e,#4ea1ff)}
+  .act .body{padding:14px 22px 24px}
+  .stepline{display:grid;gap:10px}
+  .st{display:grid;grid-template-columns:40px 1fr auto;gap:16px;align-items:start;padding:14px 16px;border-radius:14px;background:var(--bg)}
+  .st .num{font-family:Fredoka;font-size:18px;color:var(--violet);text-align:center;padding-top:2px}
+  .st .t b{font-size:15px}
+  .st .t .how{display:block;color:var(--ink2);font-size:13.5px;margin-top:3px}
+  .st .t .how em{color:var(--mauve);font-style:normal;font-weight:700}
+  .st .t .grid{display:inline-block;margin-top:6px;font-size:11px;font-weight:700;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px 8px}
+  .st .kind{font-size:11px;font-weight:800;letter-spacing:.04em;padding:5px 10px;border-radius:999px;white-space:nowrap;align-self:start}
+  .k-teach{background:#eef2ff;color:#4f46e5}
+  .k-puzzle{background:#e0f0ff;color:#1d6fd6}
+  .k-story{background:#fdeafd;color:#a21caf}
+  .k-draw{background:#f5e8ff;color:#9333ea}
+  .k-check{background:#fff4e0;color:#c2740c}
+  .k-celebrate{background:#e9fbef;color:#15803d}
+
+  /* UNDER THE HOOD */
+  .hood{background:var(--indigo);color:#fff;position:relative;overflow:hidden}
+  .hood .stars{opacity:.4}.hood .wrap{position:relative;z-index:2}
+  .hood h2{color:#fff}.hood .sub{color:#cbd5f5}
+  .feature{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:42px}
+  .ff{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:24px}
+  .ff .ic{font-size:26px}
+  .ff h3{margin:8px 0 6px;font-size:17px;color:#fff}
+  .ff p{margin:0;color:#c2c9ec;font-size:14px}
+
+  /* OUTCOMES */
+  .out{background:linear-gradient(180deg,#f6f5fb,#efe9fc)}
+  .out-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:42px}
+  .oc{background:#fff;border-radius:20px;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+  .oc .ic{font-size:28px}.oc h3{font-size:16px;margin:10px 0 8px}
+  .oc ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
+  .oc li{margin-bottom:6px}
+
+  /* FOOTER */
+  .foot{background:var(--indigo);color:#cdd4f2;text-align:center;padding:64px 0}
+  .foot h2{color:#fff;font-size:clamp(24px,3.4vw,38px)}
+  .foot .pill{background:linear-gradient(120deg,#ffd9a8,#ffc2e6);color:#1b1033;margin-top:18px;font-size:15px;padding:12px 22px}
+
+  @media(max-width:880px){
+    .beats,.flow,.slide-grid,.feature,.out-grid,.stat-grid{grid-template-columns:1fr}
+    .stat-grid{grid-template-columns:repeat(2,1fr)}
+    .cc .grid{grid-template-columns:1fr}.cc .col:first-child{border-right:0;border-bottom:1px solid var(--line)}
+    .sb:not(:last-child)::after,.fcard:not(:last-child)::after{content:"↓";right:50%;top:auto;bottom:-12px;transform:translateX(50%)}
+    .st{grid-template-columns:32px 1fr}.st .kind{grid-column:2}
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="stars"></div>
+  <span class="moon">🌙</span>
+  <span class="floaty" style="left:7%;bottom:16%;font-size:52px">🐭</span>
+  <span class="floaty" style="right:13%;bottom:28%;animation-delay:1.2s;font-size:38px">🐦</span>
+  <span class="floaty" style="right:30%;bottom:14%;animation-delay:.6s;font-size:30px">🍄</span>
+  <div class="wrap">
+    <div class="eyebrow">ClassLab · Coding Fundamentals · Lesson 1 of 10 · Grades 1–2</div>
+    <h1>Tiny's Signal</h1>
+    <p>A teaching deep-dive into the <b>first lesson</b> — every activity, and exactly <em>how</em> we teach <em>what</em> we teach. One brave little mouse, six real coding ideas, fifteen steps that build from a single command to a child's own creation.</p>
+    <div class="meta">
+      <span class="pill">🎯 Concept: Commands</span>
+      <span class="pill">⏱ ~45 minutes</span>
+      <span class="pill">🧱 Real block coding</span>
+      <span class="pill">🎨 Ends in a make-your-own</span>
+    </div>
+  </div>
+</header>
+
+<!-- STORY -->
+<section class="story">
+  <div class="wrap">
+    <div class="eyebrow">The story that carries the learning</div>
+    <p class="big">Night falls in a giant garden and Pib the bird is <b>lost</b>. The child must <b>command Tiny</b> across the dark — and <b>draw a glowing signal</b> so Pib can find the way home.</p>
+    <div class="beats">
+      <div class="sb"><div class="e">🐭</div><h3>Tiny is small, the world is giant</h3><p>To a mouse, a garden is an enormous, slightly scary place — instantly relatable to a 6-year-old.</p></div>
+      <div class="sb"><div class="e">🧭</div><h3>Cross the garden</h3><p>Move, turn the right way, and <em>jump</em> the obstacles that block a tiny mouse's path.</p></div>
+      <div class="sb"><div class="e">📣</div><h3>Pib can hear, not see</h3><p>A <b>Call</b> reaches Pib — but it's too dark. Hearing isn't enough; Pib needs to <em>see</em> Tiny.</p></div>
+      <div class="sb"><div class="e">✨</div><h3>Draw the signal</h3><p>So Tiny draws a glowing signal with code. Pib sees it, follows it home — and the two reunite.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats">
+  <div class="stars"></div>
+  <div class="wrap">
+    <div class="stat-grid">
+      <div class="s"><b>15</b><span>steps</span></div>
+      <div class="s"><b>6</b><span>tracked concepts</span></div>
+      <div class="s"><b>5</b><span>teach-and-do steps</span></div>
+      <div class="s"><b>8</b><span>practice puzzles</span></div>
+      <div class="s"><b>1</b><span>make-your-own</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW WE TEACH -->
+<section class="teach">
+  <div class="wrap">
+    <div class="eyebrow">The teaching model</div>
+    <h2 class="big">Every new idea follows the same four beats</h2>
+    <p class="sub">A child never just "gets a puzzle." When a step introduces a concept, the LabConcepts board runs a tiny lesson first — concrete, then named, then a do-it-with-me — before they touch the real blocks. Practice steps drop the teach and add story.</p>
+    <div class="flow">
+      <div class="fcard"><div class="k">1 · Teach</div><div class="ic">💡</div><h3>Show it concretely</h3><p>An animated scene shows the idea with real examples — "Move right is a command," not a definition to memorise.</p></div>
+      <div class="fcard"><div class="k">2 · Name</div><div class="ic">🏷️</div><h3>Give it the real word</h3><p>We name it the way programmers do — <b>command</b>, <b>program</b>, <b>sequence</b>, <b>block programming</b> — and call the child a <b>programmer</b>.</p></div>
+      <div class="fcard"><div class="k">3 · Do</div><div class="ic">🧱</div><h3>Try it in BlockLab</h3><p>Drag the real Move / Jump / Call blocks, snap them, press Run. The puzzle is the smallest one that needs the new idea.</p></div>
+      <div class="fcard"><div class="k">4 · Check</div><div class="ic">✅</div><h3>Prove it stuck</h3><p>The lesson ends with quick questions that ask the child to use the words and ideas back — including "who's the programmer? YOU."</p></div>
+    </div>
+    <div class="force">
+      <div class="ic">🚧</div>
+      <div><h3>The puzzle <em>forces</em> the idea — you can't shortcut the learning</h3>
+      <p>We don't trust a child to "choose" the new concept. A full wall of rocks makes <b>Jump</b> the only way through. The Call levels won't complete until a <b>Call</b> is actually run. Wrong order bonks the rock. The mechanic enforces the concept — so finishing the puzzle <em>is</em> proof of understanding.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE TYPES -->
+<section class="slides">
+  <div class="wrap">
+    <div class="eyebrow">What the child sees on each step</div>
+    <h2 class="big">Four kinds of slide, one consistent board</h2>
+    <p class="sub">The left "LabConcepts" board always teaches or sets up; the right is BlockLab where the doing happens. Which slide plays depends on the step's job.</p>
+    <div class="slide-grid">
+      <div class="sl t1"><div class="ic">💡</div><div><h3>Concept slide</h3><p>Animated teaching scenes (concrete → named → your-turn) on the steps that introduce a new idea. Narrated, paced by the teacher with Next.</p><span class="tag">Steps 1 · 4 · 6 · 8 · 10</span></div></div>
+      <div class="sl t2"><div class="ic">🖼️</div><div><h3>Story slide</h3><p>On practice steps there's no concept to re-teach — instead a short, auto-playing picture storyboard extends the story and frames the puzzle, then "Let's try →".</p><span class="tag">The 8 puzzle steps</span></div></div>
+      <div class="sl t3"><div class="ic">🧱</div><div><h3>The BlockLab puzzle</h3><p>The real activity: drag Move / Jump / Call / draw blocks, snap a program, press Run. Win conditions are checked by the engine, not faked.</p><span class="tag">Every step</span></div></div>
+      <div class="sl t4"><div class="ic">✅</div><div><h3>Check &amp; celebrate</h3><p>An inline 5-question quiz that gates on the right answer, then a reunion scene that recaps and hooks the next lesson.</p><span class="tag">Steps 14 · 15</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONCEPT BY CONCEPT -->
+<section class="concepts">
+  <div class="wrap">
+    <div class="eyebrow">What we teach — and how</div>
+    <h2 class="big">The six concepts, one at a time</h2>
+    <p class="sub">Each is a tracked concept with its own slide and medallion — the child watches "Concepts unlocked: 6/6" fill as they go. Here's the idea, where it's introduced, and the exact way it's taught and made unavoidable.</p>
+    <div class="clist">
+
+      <div class="cc">
+        <div class="top"><span class="e">🎯</span><h3>Commands</h3><span class="where">Step 1 · introduces</span></div>
+        <div class="grid">
+          <div class="col"><div class="k">The idea</div><p>A command is <b>one exact instruction</b>. One block = one command; the computer obeys it, exactly.</p></div>
+          <div class="col"><div class="k">How we teach it</div><ul>
+            <li><b>Show:</b> a scene with real commands — Move right, Move up, Jump.</li>
+            <li><b>Contrast:</b> a vague "go?" fails; "Move right" works.</li>
+            <li><b>Do:</b> a single Move block on a tiny <b>2×2</b> board — the smallest possible program.</li>
+          </ul></div>
+        </div>
+      </div>
+
+      <div class="cc">
+        <div class="top"><span class="e">📚</span><h3>Block programming</h3><span class="where">Step 1 · beat 2</span></div>
+        <div class="grid">
+          <div class="col"><div class="k">The idea</div><p>You build programs by <b>snapping blocks</b> — no typing. A stack of blocks is a <b>program</b>; the child doing it is a <b>programmer</b>.</p></div>
+          <div class="col"><div class="k">How we teach it</div><ul>
+            <li><b>Show:</b> a block dragged from the toolbox snaps under the green flag.</li>
+            <li><b>Name:</b> "snapping blocks to make a program = block programming (Blockly)."</li>
+            <li><b>Reinforce:</b> every one of the 15 steps happens in real BlockLab.</li>
+          </ul></div>
+        </div>
+      </div>
+
+      <div class="cc">
+        <div class="top"><span class="e">🔢</span><h3>Sequencing</h3><span class="where">Step 4 · introduces</span></div>
+        <div class="grid">
+          <div class="col"><div class="k">The idea</div><p>Blocks run <b>top to bottom</b>. The same blocks in a different <b>order</b> make a different path — order <em>is</em> the program.</p></div>
+          <div class="col"><div class="k">How we teach it</div><ul>
+            <li><b>Show:</b> same two blocks, swapped — two different endings.</li>
+            <li><b>Do:</b> a path that bends around a rock — across, <em>then</em> up (4×4).</li>
+            <li><b>Force:</b> the rock means the wrong order bonks; step 5 flips it (down, then across).</li>
+          </ul></div>
+        </div>
+      </div>
+
+      <div class="cc">
+        <div class="top"><span class="e">🦘</span><h3>Jump</h3><span class="where">Step 6 · introduces</span></div>
+        <div class="grid">
+          <div class="col"><div class="k">The idea</div><p>A <b>Move</b> walks into a wall and bonks. <b>Jump</b> leaps clean over the obstacle in front.</p></div>
+          <div class="col"><div class="k">How we teach it</div><ul>
+            <li><b>Contrast:</b> a scene of Move bonking vs Jump hopping over.</li>
+            <li><b>Force:</b> a <b>full wall of rocks</b> spans the path — Jump is the <em>only</em> way through, no detour.</li>
+            <li><b>Apply:</b> step 7 chains Jump with more steps on a wider board.</li>
+          </ul></div>
+        </div>
+      </div>
+
+      <div class="cc">
+        <div class="top"><span class="e">📣</span><h3>Call</h3><span class="where">Step 8 · introduces</span></div>
+        <div class="grid">
+          <div class="col"><div class="k">The idea</div><p>A command needn't move you — <b>Call</b> sends a <b>signal</b>. Tiny calls, Pib calls back. It's the story's turning point.</p></div>
+          <div class="col"><div class="k">How we teach it</div><ul>
+            <li><b>Show:</b> Tiny shouts; Pib (on the board) hears and answers.</li>
+            <li><b>Force:</b> the level <em>requires</em> a Call to win — reaching the spot isn't enough.</li>
+            <li><b>Combine:</b> step 9 needs Move + Jump + Call together — the big crossing.</li>
+          </ul></div>
+        </div>
+      </div>
+
+      <div class="cc">
+        <div class="top"><span class="e">🎨</span><h3>Drawing with code</h3><span class="where">Step 10 · introduces</span></div>
+        <div class="grid">
+          <div class="col"><div class="k">The idea</div><p>Commands don't only move — they can <b>make</b>. Tiny's glowing tail leaves a line; code becomes a drawing, then art.</p></div>
+          <div class="col"><div class="k">How we teach it</div><ul>
+            <li><b>Reframe:</b> the same Move blocks now <em>draw</em> light along a dashed path.</li>
+            <li><b>Scaffold:</b> trace a line → an L → a full square (given shapes).</li>
+            <li><b>Create:</b> step 13 is a blank canvas — the child invents and keeps their <em>own</em> signal.</li>
+          </ul></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- EVERY STEP -->
+<section class="l1">
+  <div class="wrap">
+    <div class="eyebrow">Every step, in order</div>
+    <h2 class="big">All 15 activities — what the child does &amp; how it teaches</h2>
+    <p class="sub">Grouped into four acts. <b>Teach + Do</b> steps run a concept slide then a forcing puzzle; <b>Story + Do</b> steps play a picture storyboard then practise; the board grows from 2×2 to 6×5 as programs get braver.</p>
+
+    <div class="acts">
+      <div class="act a1">
+        <div class="ah"><span class="badge">Act 1 · Learn to command</span><h3>🎯 Commands &amp; order</h3></div>
+        <div class="body"><div class="stepline">
+          <div class="st"><div class="num">1</div><div class="t"><b>What is a command?</b><span class="how">Concept slide teaches <em>command → block programming → you're the programmer</em>, then one Move block sends Tiny to the 🍄.<span class="grid">2×2 · introduces Commands + Block programming</span></span></div><span class="kind k-teach">Teach + Do</span></div>
+          <div class="st"><div class="num">2</div><div class="t"><b>Two steps</b><span class="how">Story storyboard: a glowing mushroom 2 steps away → take 2 steps to reach it. Stack <em>two</em> Move blocks.<span class="grid">3×3 · practice</span></span></div><span class="kind k-story">Story + Do</span></div>
+          <div class="st"><div class="num">3</div><div class="t"><b>The long walk</b><span class="how">A longer program — count the squares, add enough Move blocks to cross the clearing.<span class="grid">5×3 · practice</span></span></div><span class="kind k-puzzle">Story + Do</span></div>
+          <div class="st"><div class="num">4</div><div class="t"><b>Commands run in order</b><span class="how">Concept slide: same blocks, different order, different path. Then a bend around a rock — across, <em>then</em> up.<span class="grid">4×4 · introduces Sequencing</span></span></div><span class="kind k-teach">Teach + Do</span></div>
+          <div class="st"><div class="num">5</div><div class="t"><b>Down, then across</b><span class="how">A rock blocks the way right — go <em>down</em> first, then across. The order is forced.<span class="grid">4×4 · practice</span></span></div><span class="kind k-puzzle">Story + Do</span></div>
+        </div></div>
+      </div>
+
+      <div class="act a2">
+        <div class="ah"><span class="badge">Act 2 · New powers</span><h3>🦘 Jump &amp; 📣 Call</h3></div>
+        <div class="body"><div class="stepline">
+          <div class="st"><div class="num">6</div><div class="t"><b>Jump over!</b><span class="how">Concept slide: Move bonks, Jump leaps. A <em>full wall</em> of rocks makes Jump the only way through.<span class="grid">5×4 · introduces Jump</span></span></div><span class="kind k-teach">Teach + Do</span></div>
+          <div class="st"><div class="num">7</div><div class="t"><b>Jump and go</b><span class="how">Chain it: move to the wall, Jump over, keep going to the 🍄 on a wider board.<span class="grid">6×4 · practice</span></span></div><span class="kind k-puzzle">Story + Do</span></div>
+          <div class="st"><div class="num">8</div><div class="t"><b>Call for Pib</b><span class="how">Concept slide: shout and Pib calls back. Pib waits on the board; the win <em>requires</em> a Call command.<span class="grid">6×4 · introduces Call · requireCall</span></span></div><span class="kind k-teach">Teach + Do</span></div>
+          <div class="st"><div class="num">9</div><div class="t"><b>The big crossing</b><span class="how">Everything at once — Move, Jump the hedge, Call for Pib, reach the door. The act's boss puzzle.<span class="grid">6×4 · practice · jump + call</span></span></div><span class="kind k-puzzle">Story + Do</span></div>
+        </div></div>
+      </div>
+
+      <div class="act a3">
+        <div class="ah"><span class="badge">Act 3 · Draw the signal</span><h3>🎨 Coding as making</h3></div>
+        <div class="body"><div class="stepline">
+          <div class="st"><div class="num">10</div><div class="t"><b>Draw a line of light</b><span class="how">Concept slide: commands now <em>draw</em>. Stack Move blocks to trace a glowing line along the dashed path.<span class="grid">5×3 · introduces Drawing · drawTarget</span></span></div><span class="kind k-teach">Teach + Draw</span></div>
+          <div class="st"><div class="num">11</div><div class="t"><b>Draw an L</b><span class="how">Turn the line into a corner — trace down, then across.<span class="grid">4×4 · drawTarget</span></span></div><span class="kind k-draw">Story + Draw</span></div>
+          <div class="st"><div class="num">12</div><div class="t"><b>Draw a square</b><span class="how">Trace a whole shape — all four sides, back to the start.<span class="grid">4×4 · drawTarget</span></span></div><span class="kind k-draw">Story + Draw</span></div>
+          <div class="st"><div class="num">13</div><div class="t"><b>Your signal for Pib</b><span class="how">Blank canvas — the child draws their <em>own</em> glowing signal (any shape, 5+ cells). Saved &amp; theirs.<span class="grid">6×5 · drawFree · create</span></span></div><span class="kind k-draw">Create</span></div>
+        </div></div>
+      </div>
+
+      <div class="act a4">
+        <div class="ah"><span class="badge">Act 4 · Land it</span><h3>✅ Check &amp; celebrate</h3></div>
+        <div class="body"><div class="stepline">
+          <div class="st"><div class="num">14</div><div class="t"><b>Quick check</b><span class="how">Five inline questions gate on the right answer: command · order · jump · block programming · "who's the programmer? — <em>YOU</em>."<span class="grid">recaps all 6 concepts</span></span></div><span class="kind k-check">Check</span></div>
+          <div class="st"><div class="num">15</div><div class="t"><b>You did it!</b><span class="how">Pib sees the signal and finds Tiny — they reunite. Recap, then a hook to Lesson 2: the Kitchen.<span class="grid">celebrate · next-lesson hook</span></span></div><span class="kind k-celebrate">Celebrate</span></div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- UNDER THE HOOD -->
+<section class="hood">
+  <div class="stars"></div>
+  <div class="wrap">
+    <div class="eyebrow" style="color:#ffd9a8">Why it teaches, not just entertains</div>
+    <h2 class="big">The design choices under the hood</h2>
+    <p class="sub">The fun is the hook; these are the decisions that make the learning real and unavoidable.</p>
+    <div class="feature">
+      <div class="ff"><div class="ic">📐</div><h3>The level grows with the learner</h3><p>Boards climb from a tiny 2×2 to a 6×5 — the child <em>sees</em> the world getting bigger as their programs get braver.</p></div>
+      <div class="ff"><div class="ic">🚧</div><h3>Puzzles that force the idea</h3><p>A full wall makes Jump the only path; Call levels won't complete without a Call; wrong order bonks the rock. Finishing <em>is</em> the proof.</p></div>
+      <div class="ff"><div class="ic">🧱</div><h3>Real block coding throughout</h3><p>Every activity is BlockLab — drag real Move / Jump / Call / draw blocks and press Run. No tap-the-screen fake interactions.</p></div>
+      <div class="ff"><div class="ic">🏅</div><h3>Concepts are tracked, not implied</h3><p>Six named concepts each unlock a medallion and slide; "Concepts unlocked: 6/6" makes invisible learning visible to child and teacher.</p></div>
+      <div class="ff"><div class="ic">📖</div><h3>Story does the motivating</h3><p>Practice steps get auto-playing picture storyboards so the teacher narrates and the mission stays alive between puzzles — no dead "level 7."</p></div>
+      <div class="ff"><div class="ic">🖌️</div><h3>From tracing to creating</h3><p>The draw arc ends on a blank canvas: the child invents and keeps their own signal — code as self-expression, not just problem-solving.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- OUTCOMES -->
+<section class="out">
+  <div class="wrap">
+    <div class="eyebrow">By the end of Lesson 1</div>
+    <h2 class="big">What the child walks away with</h2>
+    <div class="out-grid">
+      <div class="oc"><div class="ic">🧠</div><h3>Skills</h3><ul>
+        <li>Give the computer one exact command at a time</li>
+        <li>Put commands in the right order to reach a goal</li>
+        <li>Tell when a wrong result is an ordering problem</li>
+      </ul></div>
+      <div class="oc"><div class="ic">📚</div><h3>Concepts &amp; words</h3><ul>
+        <li>Command · Program · Sequence</li>
+        <li>Block programming · Programmer</li>
+        <li>Jump · Call · Drawing with code</li>
+      </ul></div>
+      <div class="oc"><div class="ic">🎁</div><h3>A keepsake</h3><ul>
+        <li>Their own glowing signal, drawn with code</li>
+        <li>A reunited Tiny &amp; Pib — a story they finished</li>
+        <li>6 of 6 concepts unlocked</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="eyebrow" style="color:#ffd9a8">The journey continues</div>
+    <h2>Lesson 1 is just the first leg home.</h2>
+    <p style="max-width:600px;margin:14px auto 0">Nine more lessons take Tiny — and the child — from commands to sequences, debugging, loops and beyond, all the way to building a world of their own.</p>
+    <div class="pill">🐭 Next stop: the Kitchen → Sequences &amp; Algorithms</div>
+  </div>
+</footer>
+
+</body>
+</html>

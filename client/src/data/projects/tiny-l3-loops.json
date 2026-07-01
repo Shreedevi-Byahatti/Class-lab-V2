@@ -1,0 +1,654 @@
+{
+  "id": "tiny-l3-loops",
+  "title": "Lesson 3 · Up to the Landing",
+  "subtitle": "Loops — hide from the cat and climb to Pib",
+  "ageBand": "1-2",
+  "estimatedMinutes": 45,
+  "stage": "maze",
+  "toolbox": "robot-home-loops",
+  "sidebarMode": "stepFocus",
+  "outcomes": {
+    "skills": [
+      "Use a repeat loop",
+      "Count the right number",
+      "Loop a pattern",
+      "Jump a broken step"
+    ],
+    "concepts": [
+      "Loops",
+      "Counting",
+      "Sequencing",
+      "Commands"
+    ],
+    "tools": [
+      "BlockLab"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "long-floorboard",
+      "title": "The long floor",
+      "toolbox": "robot-home",
+      "conceptIds": [
+        "commands",
+        "sequencing"
+      ],
+      "instructions": "Sneak around the sleeping cat to the stairs. 🐾 Stack Move blocks!",
+      "hints": [
+        "Go along the bottom, then up the side, around the cat.",
+        "Stack Move right, then Move up, then Run."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 5,
+          "rows": 4
+        },
+        "startPos": {
+          "x": 0,
+          "y": 3
+        },
+        "targetPos": {
+          "x": 4,
+          "y": 0
+        },
+        "robotEmoji": "🐭",
+        "targetEmoji": "🪜",
+        "theme": "livingroom",
+        "landmark": {
+          "x": 2,
+          "y": 2,
+          "emoji": "🐈"
+        },
+        "assets": {
+          "robot": "/tiny/assets/tiny.png"
+        }
+      },
+      "theory": {
+        "title": "The long floor",
+        "body": "Tiny is inside the house, cross to the stairs.",
+        "beats": [
+          {
+            "image": "/tiny/l3/long-floorboard.png",
+            "caption": "Tiptoe past the sleeping cat! 🐾",
+            "say": "Tiny slipped inside. Pib is somewhere up high. The cat is fast asleep, tiptoe across to the stairs."
+          }
+        ]
+      },
+      "estimatedMinutes": 2
+    },
+    {
+      "id": "loop-the-rug",
+      "title": "One magic block",
+      "toolbox": "robot-home-loops",
+      "introducesConcept": "loops",
+      "conceptIds": [
+        "loops"
+      ],
+      "instructions": "A long rug! 🧶 Loop across it, count the squares first.",
+      "hints": [
+        "Count the squares across the rug.",
+        "Put that number in the Repeat, Move right inside."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 9,
+          "rows": 3
+        },
+        "startPos": {
+          "x": 0,
+          "y": 1
+        },
+        "targetPos": {
+          "x": 8,
+          "y": 1
+        },
+        "robotEmoji": "🐭",
+        "targetEmoji": "🪜",
+        "theme": "livingroom",
+        "assets": {
+          "robot": "/tiny/assets/tiny.png"
+        }
+      },
+      "theory": {
+        "title": "One magic block",
+        "body": "Stacking the same block over and over is so much work. A loop does it for you.",
+        "beats": [
+          {
+            "scene": "loops-clap",
+            "caption": "You **loop** every day!",
+            "say": "Clap, clap, clap, that's just 'repeat clap three times'. You loop all the time!"
+          },
+          {
+            "scene": "loops-stack",
+            "caption": "So many of the **same block**!",
+            "say": "Crossing this long rug by stacking Move blocks one by one is so much work."
+          },
+          {
+            "scene": "loops-squash",
+            "caption": "One **loop** does it all!",
+            "say": "A repeat block runs the block inside it again and again, one block, many moves."
+          },
+          {
+            "explainer": {
+              "term": "Loop",
+              "text": "A **repeat** loop runs the block inside it again and again. Pick a number, and it does exactly that many. **Your turn**, loop across the rug!",
+              "points": [
+                "Put a Move block inside Repeat",
+                "Set the number to how far",
+                "One loop, less work 🔁"
+              ]
+            }
+          }
+        ]
+      },
+      "estimatedMinutes": 2
+    },
+    {
+      "id": "the-chair-legs",
+      "title": "Right, up, repeat",
+      "toolbox": "robot-home-loops",
+      "conceptIds": [
+        "loops",
+        "sequencing"
+      ],
+      "instructions": "Up through the chair legs! 🪑 Loop the pattern: right, up, right, up.",
+      "hints": [
+        "The path repeats: Move right, then Move up.",
+        "Put BOTH blocks inside one Repeat, set it to 5."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 6,
+          "rows": 6
+        },
+        "startPos": {
+          "x": 0,
+          "y": 5
+        },
+        "targetPos": {
+          "x": 5,
+          "y": 0
+        },
+        "robotEmoji": "🐭",
+        "targetEmoji": "🪜",
+        "theme": "livingroom",
+        "obstacles": [
+          {
+            "x": 2,
+            "y": 5
+          },
+          {
+            "x": 3,
+            "y": 5
+          },
+          {
+            "x": 4,
+            "y": 5
+          },
+          {
+            "x": 5,
+            "y": 5
+          },
+          {
+            "x": 3,
+            "y": 4
+          },
+          {
+            "x": 4,
+            "y": 4
+          },
+          {
+            "x": 5,
+            "y": 4
+          },
+          {
+            "x": 4,
+            "y": 3
+          },
+          {
+            "x": 5,
+            "y": 3
+          },
+          {
+            "x": 5,
+            "y": 2
+          }
+        ],
+        "wallEmoji": "🪑",
+        "assets": {
+          "robot": "/tiny/assets/tiny.png"
+        }
+      },
+      "theory": {
+        "title": "Right, up, repeat",
+        "body": "A loop can repeat a whole pattern, not just one block.",
+        "beats": [
+          {
+            "scene": "loop-any-direction",
+            "caption": "A loop isn't always straight!",
+            "say": "A loop can repeat a whole pattern, not just one block, in any direction."
+          },
+          {
+            "scene": "pattern-arrows",
+            "caption": "Right, up… again and again!",
+            "say": "Put Move right and Move up together inside one Repeat, and the whole pattern runs over and over."
+          }
+        ]
+      },
+      "estimatedMinutes": 2
+    },
+    {
+      "id": "count-the-steps",
+      "title": "The first landing",
+      "toolbox": "climb-loops",
+      "conceptIds": [
+        "loops"
+      ],
+      "instructions": "Climb to the first landing. 🪟 Count the steps, set your Repeat just right.",
+      "hints": [
+        "Count the steps up to the landing.",
+        "Put that number in the Repeat, Move up inside."
+      ],
+      "stageType": "sky",
+      "estimatedMinutes": 2,
+      "stageConfig": {
+        "theme": "stairs",
+        "robotEmoji": "🐭",
+        "targetEmoji": "🪟",
+        "bgImage": "/tiny/l3/staircase-bg.png",
+        "targetFlaps": 5,
+        "robotImage": "/tiny/assets/tiny.png"
+      },
+      "theory": {
+        "title": "The first landing",
+        "body": "Far up, a tiny window glows, could that be Pib? Count the steps and loop up to the landing.",
+        "beats": [
+          {
+            "image": "/tiny/l3/first-landing.png",
+            "caption": "Up to the first landing! 🪟",
+            "say": "Far up, a tiny window glows, could that be Pib? Count the steps and loop up to the landing."
+          }
+        ]
+      }
+    },
+    {
+      "id": "broken-step",
+      "title": "Loops and jumps",
+      "toolbox": "climb-loops",
+      "conceptIds": [
+        "loops"
+      ],
+      "instructions": "A broken step! ⤴️ Loop up to it, Jump over, then loop up to the top landing.",
+      "hints": [
+        "Break it into parts: loop up, then Jump.",
+        "Repeat 3 up, Jump over, then Repeat 1 up."
+      ],
+      "stageType": "sky",
+      "estimatedMinutes": 2,
+      "stageConfig": {
+        "theme": "stairs",
+        "robotEmoji": "🐭",
+        "targetEmoji": "🪟",
+        "bgImage": "/tiny/l3/staircase-bg.png",
+        "targetFlaps": 6,
+        "gaps": [
+          4
+        ],
+        "robotImage": "/tiny/assets/tiny.png"
+      },
+      "theory": {
+        "title": "Loops and jumps",
+        "body": "A step is cracked. Loop up to it, jump over, then loop up. That brings you to Pib's room, but he's high on the bookshelf!",
+        "beats": [
+          {
+            "scene": "loop-and-jump",
+            "caption": "Mix loops and jumps!",
+            "say": "Break the climb into parts, loop up to the break, jump over it, then loop again."
+          },
+          {
+            "image": "/tiny/l3/broken-step.png",
+            "caption": "Jump the broken step! ⤴️",
+            "say": "A step is cracked. Loop up to it, jump over, then loop up. That brings you to Pib's room, but he's high on the bookshelf!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "loop-inside-loop",
+      "title": "A loop inside a loop",
+      "toolbox": "robot-home-loops",
+      "conceptIds": [
+        "loops"
+      ],
+      "instructions": "Climb the bookshelf! 📚 Each step is 2 high, use a loop INSIDE a loop.",
+      "hints": [
+        "Inside loop: Repeat 2 Move up. Outside: that, then Move right.",
+        "Repeat 2 of [ Repeat 2 Move up, Move right ]."
+      ],
+      "stageType": "maze",
+      "estimatedMinutes": 3,
+      "stageConfig": {
+        "gridSize": {
+          "cols": 3,
+          "rows": 5
+        },
+        "startPos": {
+          "x": 0,
+          "y": 4
+        },
+        "targetPos": {
+          "x": 2,
+          "y": 0
+        },
+        "robotEmoji": "🐭",
+        "targetEmoji": "🪜",
+        "theme": "bookshelf",
+        "wallEmoji": "",
+        "obstacles": [
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 4
+          }
+        ],
+        "signalPath": true,
+        "assets": {
+          "robot": "/tiny/assets/tiny.png"
+        }
+      },
+      "theory": {
+        "title": "A loop inside a loop",
+        "body": "You can put a loop inside a loop, the inside one climbs a step, the outside one does every step.",
+        "beats": [
+          {
+            "scene": "loop-inside-loop",
+            "caption": "Put a loop **inside** a loop!",
+            "say": "Each bookshelf step is the same, climb up, step over. Put a Repeat for the climb INSIDE a Repeat for the steps."
+          },
+          {
+            "image": "/tiny/l3/bookshelf.png",
+            "caption": "Climb the giant bookshelf! 📚",
+            "say": "Pib is high on the bookshelf. Every shelf-step is the same, so a loop inside a loop climbs them all."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tall-bookshelf",
+      "title": "The tall bookshelf",
+      "toolbox": "robot-home-loops",
+      "conceptIds": [
+        "loops"
+      ],
+      "instructions": "Taller steps, each 3 high! A loop inside a loop climbs them. 🪜",
+      "hints": [
+        "Inside loop climbs 3, outside does each step.",
+        "Repeat 2 of [ Repeat 3 Move up, Move right ]."
+      ],
+      "stageType": "maze",
+      "estimatedMinutes": 3,
+      "stageConfig": {
+        "gridSize": {
+          "cols": 3,
+          "rows": 7
+        },
+        "startPos": {
+          "x": 0,
+          "y": 6
+        },
+        "targetPos": {
+          "x": 2,
+          "y": 0
+        },
+        "robotEmoji": "🐭",
+        "targetEmoji": "🪜",
+        "theme": "bookshelf",
+        "wallEmoji": "📚",
+        "obstacles": [
+          {
+            "x": 1,
+            "y": 4
+          },
+          {
+            "x": 1,
+            "y": 5
+          },
+          {
+            "x": 1,
+            "y": 6
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 5
+          },
+          {
+            "x": 2,
+            "y": 6
+          }
+        ],
+        "assets": {
+          "robot": "/tiny/assets/tiny.png"
+        }
+      },
+      "theory": {
+        "title": "The tall bookshelf",
+        "body": "Taller steps, the inside loop saves even more blocks.",
+        "beats": [
+          {
+            "image": "/tiny/l3/bookshelf.png",
+            "caption": "Up the tall bookshelf! 📚",
+            "say": "Taller shelves now, three high each. The inside loop climbs each one, no stacking!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "reach-pib",
+      "title": "Up to Pib! (the big finish)",
+      "toolbox": "robot-home-loops",
+      "conceptIds": [
+        "loops",
+        "sequencing"
+      ],
+      "instructions": "Up to Pib! 🐦 Loop inside a loop, all the way up the bookshelf.",
+      "hints": [
+        "Inside loop climbs each step, outside does all of them.",
+        "Repeat 3 of [ Repeat 2 Move up, Move right ]."
+      ],
+      "stageType": "maze",
+      "estimatedMinutes": 3,
+      "stageConfig": {
+        "gridSize": {
+          "cols": 4,
+          "rows": 7
+        },
+        "startPos": {
+          "x": 0,
+          "y": 6
+        },
+        "targetPos": {
+          "x": 3,
+          "y": 0
+        },
+        "robotEmoji": "🐭",
+        "targetEmoji": "🐦",
+        "theme": "bookshelf",
+        "wallEmoji": "📚",
+        "obstacles": [
+          {
+            "x": 1,
+            "y": 5
+          },
+          {
+            "x": 1,
+            "y": 6
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 5
+          },
+          {
+            "x": 2,
+            "y": 6
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 4
+          },
+          {
+            "x": 3,
+            "y": 5
+          },
+          {
+            "x": 3,
+            "y": 6
+          }
+        ],
+        "assets": {
+          "robot": "/tiny/assets/tiny.png"
+        }
+      },
+      "theory": {
+        "title": "Up to Pib! (the big finish)",
+        "body": "Everything together: a loop inside a loop, all the way up to Pib.",
+        "beats": [
+          {
+            "image": "/tiny/l3/pib-shelf.png",
+            "caption": "Up to Pib! 🐦",
+            "say": "The grand bookshelf, and Pib at the very top! One loop inside a loop carries you all the way up to your friend."
+          }
+        ]
+      }
+    },
+    {
+      "id": "did-it-stick",
+      "title": "Did it stick?",
+      "conceptIds": [
+        "loops"
+      ],
+      "instructions": "Two quick thinks!",
+      "stageType": "teach",
+      "theory": {
+        "title": "Did it stick?",
+        "body": "Show what you know about loops.",
+        "beats": [
+          {
+            "caption": "What does a **repeat 4** loop do?",
+            "options": [
+              {
+                "label": "Runs the inside blocks 4 times",
+                "correct": true,
+                "feedback": "Exactly! 🔁"
+              },
+              {
+                "label": "Runs them 1 time",
+                "feedback": "No, the number is how many times."
+              },
+              {
+                "label": "Deletes the blocks",
+                "feedback": "Nope, it repeats them!"
+              }
+            ]
+          },
+          {
+            "caption": "A staircase has lots of **same tall steps**. The tidy way?",
+            "options": [
+              {
+                "label": "Put a loop inside a loop",
+                "correct": true,
+                "feedback": "Yes! Inside loop climbs a step, outside does them all. 🔁"
+              },
+              {
+                "label": "Drag a hundred Move blocks",
+                "feedback": "That works but it's so much dragging!"
+              },
+              {
+                "label": "Only one Move up",
+                "feedback": "That's just one step, not the whole staircase."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "you-did-it",
+      "title": "You did it!",
+      "conceptIds": [
+        "loops"
+      ],
+      "instructions": "You reached Pib!",
+      "stageType": "teach",
+      "theory": {
+        "title": "You did it!",
+        "body": "You climbed all the way up and reached Pib. Reunited at last!",
+        "beats": [
+          {
+            "image": "/tiny/l3/reunion.png",
+            "caption": "Tiny and Pib, together again! 🐭🐦",
+            "say": "You used loops to cross the floor and climb the stairs, and reached Pib! Now, how do we get out before sunrise?"
+          }
+        ]
+      },
+      "estimatedMinutes": 2
+    }
+  ]
+}

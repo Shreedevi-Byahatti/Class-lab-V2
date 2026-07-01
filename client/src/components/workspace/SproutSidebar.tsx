@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useStore } from "@/store";
 import { MazeStage, type MazeConfig, type MazeStageRef } from "@/lib/blockly/stages/MazeStage";
 import { ScavengeStage, type ScavengeConfig } from "@/lib/blockly/stages/ScavengeStage";
 import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";
 import { CockpitStage, type CockpitConfig } from "@/lib/blockly/stages/CockpitStage";
+import { SkyStage, type SkyConfig } from "@/lib/blockly/stages/SkyStage";
+import { PixelMazeStage } from "@/lib/blockly/stages/PixelMazeStage";
 import type { LessonProject, LessonTask } from "./LessonSidebar";
-import { CrewPanel } from "./CrewPanel";
 
 /**
  * Sprout-tier sidebar: shows ONE step at a time + an embedded stage + prev/
@@ -73,6 +74,20 @@ export function SproutSidebar({
   const currentIdx = lesson.tasks.findIndex((t) => t.id === currentTaskId);
   const currentTask = currentIdx >= 0 ? lesson.tasks[currentIdx] : lesson.tasks[0];
   const isDone = currentTask ? completed.has(currentTask.id) : false;
+
+  // The "I did it!" gate must reflect THIS attempt, not a past win: wonTaskIds
+  // is persisted + append-only, so re-entering a previously-won step would
+  // otherwise show "I did it!" while the maze sits unrun at the start. Reset on
+  // every step change, and only re-enable once the LIVE stage reports a win.
+  const [wonHere, setWonHere] = useState(false);
+  useEffect(() => { setWonHere(false); }, [currentTask?.id]);
+  useEffect(() => {
+    if (currentTask && won.has(currentTask.id) && mazeStageRef.current?.getResult?.() === "win") {
+      setWonHere(true);
+    }
+  });
+
+  const isTeach = (currentTask?.stageType ?? lesson.stage) === "teach";
   const prevTask = currentIdx > 0 ? lesson.tasks[currentIdx - 1] : null;
   const nextTask = currentIdx >= 0 && currentIdx < lesson.tasks.length - 1
     ? lesson.tasks[currentIdx + 1]
@@ -170,10 +185,10 @@ export function SproutSidebar({
 
   return (
     <aside
-      className="sprout-rail shrink-0 flex flex-col"
+      className="sprout-rail shrink-0 flex flex-col relative"
       style={{
-        backgroundColor: "var(--ctp-mantle)",
-        borderLeft: "1px solid var(--ctp-crust)",
+        backgroundColor: "#ffffff",
+        borderLeft: "1px solid #e4e2ee",
       }}
     >
       {/* ── Header: project title + progress dots + timeline toggle ─────
@@ -183,10 +198,10 @@ export function SproutSidebar({
        *  (Earlier the whole row was one button and the dots were inert
        *  spans — clicking a dot just opened the drawer.) */}
       <div
-        className="h-11 shrink-0 px-5 flex items-center justify-between gap-3 w-full"
+        className="h-11 shrink-0 px-4 flex items-center justify-between gap-3 w-full"
         style={{
-          borderBottom: "1px solid var(--ctp-crust)",
-          background: timelineOpen ? "var(--ctp-surface0)" : "transparent",
+          borderBottom: "1px solid #edeaf5",
+          background: "#ffffff",
         }}
       >
         <button
@@ -196,12 +211,12 @@ export function SproutSidebar({
           aria-label={timelineOpen ? "Hide all steps" : "Show all steps"}
           className="flex-1 min-w-0 text-left h-full flex items-center transition-colors"
         >
-          <h2 className="text-[13px] font-bold truncate" style={{ color: "var(--ctp-text)" }}>
-            {lesson.title}
+          <h2 className="flex-1 min-w-0 text-[12.5px] font-extrabold truncate pr-2" style={{ color: "#3a3f55" }}>
+            Step {currentIdx + 1} <span style={{ color: "#9a86d6", fontWeight: 700 }}>of {lesson.tasks.length}</span>
           </h2>
         </button>
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="flex gap-1.5">
+        <div className="flex items-center gap-1.5 shrink-0 rounded-[8px] px-2 py-1" style={{ background: "#fff", border: "1px solid #e2d9f7" }}>
+          <div className="flex gap-1">
             {lesson.tasks.map((t, i) => {
               const done = completed.has(t.id);
               const current = i === currentIdx;
@@ -212,31 +227,20 @@ export function SproutSidebar({
                   onClick={() => { if (!current) onSelectTask(t.id); }}
                   className="rounded-full transition-all press-bounce"
                   style={{
-                    width: current ? 9 : 8,
-                    height: current ? 9 : 8,
-                    background: done
-                      ? "var(--ctp-green)"
-                      : current
-                      ? "var(--ctp-mauve)"
-                      : "var(--ctp-surface1)",
-                    boxShadow: current ? "0 0 0 2px rgba(203,166,247,0.35)" : "none",
+                    width: 7,
+                    height: 7,
+                    background: done ? "#40a02b" : current ? "#0ea5e9" : "#d4d9e4",
                     cursor: current ? "default" : "pointer",
                   }}
                   onMouseEnter={(e) => {
                     if (!current) {
-                      e.currentTarget.style.transform = "scale(1.5)";
-                      e.currentTarget.style.background = done
-                        ? "var(--ctp-green)"
-                        : "var(--ctp-mauve)";
+                      e.currentTarget.style.transform = "scale(1.4)";
+                      e.currentTarget.style.background = done ? "#40a02b" : "#0ea5e9";
                     }
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.transform = "scale(1)";
-                    e.currentTarget.style.background = done
-                      ? "var(--ctp-green)"
-                      : current
-                      ? "var(--ctp-mauve)"
-                      : "var(--ctp-surface1)";
+                    e.currentTarget.style.background = done ? "#40a02b" : current ? "#0ea5e9" : "#d4d9e4";
                   }}
                   title={`Step ${i + 1}: ${t.title}${done ? " ✓" : ""}`}
                   aria-label={`Go to step ${i + 1}: ${t.title}`}
@@ -261,7 +265,7 @@ export function SproutSidebar({
               strokeLinecap="round"
               strokeLinejoin="round"
               style={{
-                color: "var(--ctp-subtext0)",
+                color: "#9a86d6",
                 transform: timelineOpen ? "rotate(180deg)" : "rotate(0deg)",
                 transition: "transform 180ms ease",
               }}
@@ -278,8 +282,8 @@ export function SproutSidebar({
        *  any selection so the kid is back to focus mode. */}
       {timelineOpen && (
         <div
-          className="shrink-0 max-h-[40vh] overflow-y-auto py-1.5 animate-slide-up"
-          style={{ borderBottom: "1px solid var(--ctp-crust)", background: "var(--ctp-base)" }}
+          className="absolute left-0 right-0 z-30 max-h-[70vh] overflow-y-auto py-1.5 animate-slide-up"
+          style={{ top: 44, borderBottom: "1px solid #dce1ea", background: "#fff", boxShadow: "0 18px 40px rgba(60,60,90,0.22)" }}
         >
           {lesson.tasks.map((t, i) => {
             const done = completed.has(t.id);
@@ -332,124 +336,107 @@ export function SproutSidebar({
         </div>
       )}
 
-      {/* ── Current step: badge + actions + title + instruction + hints ──
-       *  Clean top section: step badge on the left, [📚 Learn] + [🔊] icon
-       *  actions on the right. No big NEW banner, no tip toggle. Hints use
-       *  the original progressive "Need help? (n/N)" disclosure. */}
-      {currentTask && (
+      {/* ── Title + Learn + instruction — sits ABOVE the stage ───────── */}
+      {currentTask && !isTeach && (
         <div
-          className="sprout-rail__chrome px-5 py-3 shrink-0"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(203,166,247,0.10) 0%, rgba(203,166,247,0.04) 100%)",
-            borderBottom: "1px solid var(--ctp-crust)",
-          }}
+          className="px-4 py-3 shrink-0"
+          style={{ background: "#fff", borderBottom: "1px solid #eef1f6" }}
         >
-          <div className="flex items-center justify-between mb-2 gap-2">
-            <span
-              className="text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-md transition-colors shrink-0"
-              style={
-                isDone
-                  ? {
-                      background: "rgba(166,227,161,0.20)",
-                      color: "var(--ctp-green)",
-                      border: "1px solid rgba(166,227,161,0.45)",
-                    }
-                  : {
-                      background: "rgba(203,166,247,0.18)",
-                      color: "var(--ctp-mauve)",
-                      border: "1px solid rgba(203,166,247,0.3)",
-                    }
-              }
+          <div className="flex items-center justify-between gap-2 mb-1.5">
+            <h3 className="min-w-0 truncate text-[14px] font-extrabold" style={{ color: "#3a3f55" }}>
+              {currentTask.title}
+            </h3>
+            <button
+              type="button"
+              onClick={() => onOpenConcept(currentTask)}
+              className="shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-extrabold press-bounce"
+              style={{ background: "#f4f1fb", border: "1px solid #e2d9f7", color: "#8839ef" }}
             >
-              {isDone ? `✓ Step ${currentIdx + 1} done` : `Step ${currentIdx + 1} of ${lesson.tasks.length}`}
-            </span>
-            <div className="flex items-center gap-1.5 shrink-0">
-              {/* 📚 Learn — opens this step's concept in the LabConcepts tab.
-               *  Replaces the old 🆕 NEW banner; lives top-right next to the
-               *  read-aloud icon (matched pair). */}
-              {currentTask.theory && (
-                <button
-                  type="button"
-                  onClick={() => onOpenConcept(currentTask)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-bold press-bounce transition-colors shrink-0"
-                  style={{
-                    background: "rgba(203,166,247,0.18)",
-                    color: "var(--ctp-mauve)",
-                    border: "1px solid rgba(203,166,247,0.35)",
-                  }}
-                  title="Learn the concept behind this step"
-                >
-                  <span aria-hidden>📚</span>
-                  <span>Learn</span>
-                </button>
-              )}
-              {/* [voice-ui] 🔊 Read aloud — hidden while voice is globally
-                  disabled. To restore: un-comment + restore voice.ts. */}
-              {/*
-              {currentTask.instructions && (
-                <ReadAloudButton
-                  text={`${currentTask.title}. ${currentTask.instructions}`}
-                />
-              )}
-              */}
-            </div>
+              📚 Learn
+            </button>
           </div>
-          <h3
-            className="text-[18px] font-extrabold leading-snug mb-1"
-            style={{ color: "var(--ctp-text)" }}
-          >
-            {currentTask.title}
-          </h3>
           {currentTask.instructions && (
-            <p
-              className="text-[13px] leading-snug overflow-hidden break-words"
-              style={{
-                color: "var(--ctp-subtext1)",
-                display: "-webkit-box",
-                // 3-line clamp (was 2): a step's instruction must never get
-                // cut to invisibility on the student side. Steps 7-9 had
-                // longer copy that the old 2-line clamp truncated; the copy
-                // is now tighter AND the clamp has headroom. break-words
-                // stops a long emoji/word run from forcing a horizontal crop.
-                WebkitLineClamp: 3,
-                WebkitBoxOrient: "vertical",
-              }}
-              title={currentTask.instructions}
-            >
-              {currentTask.instructions}
-            </p>
-          )}
-          {/* Progressive hints — same gated "Need help? (n/N) → reveal next"
-           *  affordance as the original LessonSidebar. Kids think first;
-           *  hints reveal one at a time on demand. */}
-          {currentTask.hints && currentTask.hints.length > 0 && (
-            <div className="mt-2.5">
-              <Hints hints={currentTask.hints} />
-            </div>
+            <div className="text-[13.5px] leading-relaxed" style={{ color: "#3a3f55" }}>{renderInstr(currentTask.instructions)}</div>
           )}
         </div>
       )}
 
-      {/* ── Crew strip (rescue-arc projects only) ─────────────────────
-       *  Always open — kids like seeing their friends, and the stage
-       *  below is a fixed square so there's no layout pressure to
-       *  collapse it. */}
-      {lesson.crew && lesson.crew.length > 0 && (
-        <CrewPanel crew={lesson.crew} rescued={rescued} className="sprout-rail__chrome" />
+      {/* ── Crew rail — rescued-friends roster, in the CHROME above the stage
+       *  (not an overlay), so it never collides with the in-stage Parts pill. ── */}
+      {lesson.crew && lesson.crew.length > 0
+        && (currentTask?.stageType ?? lesson.stage) !== "teach" && (
+        <CrewRail crew={lesson.crew} rescued={rescued} />
       )}
 
-      {/* ── Embedded stage ──────────────────────────────────────────── */}
+      {/* ── Stage — full-bleed game viewport (sky / maze / teach prompt).
+       *  Step title + instruction sit ABOVE; dock below. ── */}
       <div
-        className="flex-1 min-h-0 flex items-center justify-center p-4"
-        style={{ background: "var(--ctp-base)" }}
+        className={`relative flex-1 min-h-0 ${["sky", "maze"].includes((currentTask?.stageType ?? lesson.stage) ?? "") ? "" : "flex items-center justify-center p-4"}`}
+        style={{ background: "#ffffff" }}
       >
         {(() => {
           // Per-task stage override > lesson default. Scavenge and Maze
           // share the same imperative ref shape (MazeStageRef), so the
           // parent's mazeStageRef wires either one for AppLabRun handlers.
           const activeStageType = currentTask?.stageType ?? lesson.stage;
+          // "teach" steps (story / concept / unplugged / checkpoint / celebrate)
+          // play their beats BIG in the center (LabConcepts, driven by the
+          // parent). The rail just points there + "I did it!" — no duplicate.
+          if (activeStageType === "teach") {
+            // No game on a teach step — the lesson is the beats in the center.
+            // Rather than a fake empty stage, the rail is a clean companion
+            // card: what this step teaches + where to look + how to advance.
+            const kindLabel: Record<string, string> = {
+              story: "📖 Story",
+              concept: "💡 Learn",
+              unplugged: "✋ Try it",
+              checkpoint: "✅ Quick check",
+              celebrate: "🎉 Celebrate",
+            };
+            const kindHint: Record<string, string> = {
+              story: "👈 Watch the story",
+              concept: "👈 Watch the slides",
+              unplugged: "👈 Try it together",
+              checkpoint: "👈 Answer on the left",
+              celebrate: "👈 See it on the left",
+            };
+            const kind = (currentTask?.stageConfig as { kind?: string } | undefined)?.kind ?? "concept";
+            return (
+              <div className="w-full h-full flex items-center justify-center p-5 animate-fab-pop">
+                <div
+                  className="w-full max-w-[264px] rounded-[26px] px-6 py-8 text-center"
+                  style={{
+                    background: "linear-gradient(160deg,#f7f5ff,#eef4ff)",
+                    border: "1px solid #e7e1f7",
+                    boxShadow: "0 10px 30px rgba(136,57,239,0.08)",
+                  }}
+                >
+                  {/* Standard companion card: just the kind pill + a "look left"
+                   *  hint. The step title already shows in the center panel, so
+                   *  repeating it here (e.g. "You did it!") is redundant. */}
+                  <span
+                    className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-extrabold"
+                    style={{ background: "#fff", border: "1px solid #e2d9f7", color: "#8839ef" }}
+                  >
+                    {kindLabel[kind] ?? "💡 Learn"}
+                  </span>
+                  <div className="mt-3 text-[13px] font-bold" style={{ color: "#7a8194" }}>
+                    {kindHint[kind] ?? "👈 Watch the slides"}
+                  </div>
+                </div>
+              </div>
+            );
+          }
           if (!currentTask?.stageConfig) return renderFinaleCard();
+          if (activeStageType === "sky") {
+            return (
+              <SkyStage
+                ref={mazeStageRef}
+                config={currentTask.stageConfig as unknown as SkyConfig}
+                solved={isDone}
+              />
+            );
+          }
           if (activeStageType === "scavenge") {
             return (
               <ScavengeStage
@@ -479,6 +466,18 @@ export function SproutSidebar({
             );
           }
           if (activeStageType === "maze") {
+            // SPIKE: the test copy renders the pixel-world maze so it can be
+            // compared against live Robo's emoji maze. Same MazeConfig + ref
+            // contract, different renderer.
+            if (lesson.id === "robo-big-day-out-copy") {
+              return (
+                <PixelMazeStage
+                  ref={mazeStageRef}
+                  config={currentTask.stageConfig as unknown as MazeConfig}
+                  solved={isDone}
+                />
+              );
+            }
             return (
               <MazeStage
                 ref={mazeStageRef}
@@ -494,28 +493,33 @@ export function SproutSidebar({
       {/* ── Nav arrows + "I did it!" ────────────────────────────────── */}
       {currentTask && (
         <div
-          className="sprout-rail__chrome px-3 py-3 flex items-center gap-2 shrink-0"
+          className="sprout-rail__chrome px-4 py-5 flex items-center gap-2 shrink-0"
           style={{
-            borderTop: "1px solid var(--ctp-crust)",
-            background: "var(--ctp-mantle)",
+            borderTop: "1px solid #edeaf5",
+            background: "#fff",
           }}
         >
           <button
             type="button"
             onClick={() => prevTask && onSelectTask(prevTask.id)}
             disabled={!prevTask}
-            className="w-11 h-11 rounded-full flex items-center justify-center font-extrabold text-[18px] press-bounce transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+            className="w-11 h-11 rounded-[13px] flex items-center justify-center font-extrabold text-[18px] press-bounce transition-all disabled:opacity-40 disabled:cursor-not-allowed"
             style={{
-              background: "var(--ctp-surface0)",
-              color: "var(--ctp-text)",
-              border: "1px solid var(--ctp-surface1)",
+              background: "#f4f1fb",
+              color: "#8b7bbf",
             }}
             aria-label="Previous step"
             title={prevTask ? `Previous: ${prevTask.title}` : "No previous step"}
           >
             ←
           </button>
-          {currentTask.cta && onCtaAction ? (
+          {isTeach ? (
+            // Teach steps: the ONE call-to-action is the slides' "Continue" in
+            // the center. The rail shows only a hint — no competing button.
+            <div className="flex-1 py-3 text-center text-[13px] font-bold" style={{ color: "var(--ctp-subtext0)" }}>
+              👈 {(currentTask?.stageConfig as { kind?: string } | undefined)?.kind === "checkpoint" ? "Answer" : "Read"}, then <span style={{ color: "var(--ctp-mauve)" }}>Continue</span>
+            </div>
+          ) : currentTask.cta && onCtaAction ? (
             // Final step (e.g. wrap → "Visit my Portfolio"). The task's CTA
             // takes precedence over the generic "I did it!" mark-done flow
             // so the kid lands on a real next action (Portfolio, etc.)
@@ -524,7 +528,7 @@ export function SproutSidebar({
             <button
               type="button"
               onClick={() => onCtaAction(currentTask.cta!.action, currentTask)}
-              className="flex-1 py-3 rounded-full font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2"
+              className="flex-1 py-3.5 rounded-2xl font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2"
               style={{
                 background:
                   "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
@@ -561,8 +565,8 @@ export function SproutSidebar({
             // been won (stage emitted 'win') or has no stage to win (theory
             // / wrap / pick-pet style tasks). Stops kids + adults from
             // toggling completion + collecting XP without doing the work.
-            const requiresWin = !!currentTask.stageType;
-            const winReached = won.has(currentTask.id);
+            const requiresWin = !!currentTask.stageType && currentTask.stageType !== "teach";
+            const winReached = wonHere;
             const enabled = !requiresWin || winReached;
             return (
               <button
@@ -573,22 +577,20 @@ export function SproutSidebar({
                   ? undefined
                   : "Run your program and reach the goal first."}
                 aria-disabled={!enabled}
-                className="flex-1 py-3 rounded-full font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2 transition-all"
+                className="flex-1 py-3.5 rounded-[13px] font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2 transition-all"
                 style={enabled
                   ? {
-                      background: "linear-gradient(135deg, var(--ctp-green), var(--snap-yellow))",
-                      color: "#11111b",
-                      boxShadow: "0 8px 18px rgba(166,227,161,0.4)",
+                      background: "#10b981",
+                      color: "#fff",
+                      boxShadow: "0 4px 0 #0a8f5f",
                     }
                   : {
-                      background: "var(--ctp-surface0)",
-                      color: "var(--ctp-subtext0)",
-                      boxShadow: "none",
+                      background: "#e3e8f0",
+                      color: "#a4adc0",
                       cursor: "not-allowed",
                     }}
               >
-                {enabled ? <CheckCircle /> : <span aria-hidden>🔒</span>}
-                <span>{enabled ? "I did it!" : "Run your program first"}</span>
+                {enabled ? <span>I did it!&nbsp;&nbsp;→</span> : (<><span aria-hidden>🔒</span><span>Run your program first</span></>)}
               </button>
             );
           })()}
@@ -596,11 +598,10 @@ export function SproutSidebar({
             type="button"
             onClick={() => nextTask && onSelectTask(nextTask.id)}
             disabled={!nextTask}
-            className="w-11 h-11 rounded-full flex items-center justify-center font-extrabold text-[18px] press-bounce transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+            className="w-11 h-11 rounded-[13px] flex items-center justify-center font-extrabold text-[18px] press-bounce transition-all disabled:opacity-40 disabled:cursor-not-allowed"
             style={{
-              background: "var(--ctp-surface0)",
-              color: "var(--ctp-text)",
-              border: "1px solid var(--ctp-surface1)",
+              background: "#f4f1fb",
+              color: "#8b7bbf",
             }}
             aria-label="Next step"
             title={nextTask ? `Next: ${nextTask.title}` : "No next step"}
@@ -619,6 +620,63 @@ export function SproutSidebar({
  * box emoji clashed on the green button; this is a crisp dark check inside
  * a white disc that reads well on the green gradient.
  */
+/**
+ * Crew RAIL — the rescued-friends collection indicator. Lives in the rail
+ * CHROME (above the stage), NOT as a stage overlay, so it never collides with
+ * the in-stage Parts tracker. Shows freed/total + each friend's emoji: lit when
+ * rescued, dimmed + grayscale when not. (Collectible "parts" stay as the stage
+ * overlay; the crew is a persistent roster, so it belongs in the rail.)
+ */
+function CrewRail({ crew, rescued }: { crew: Array<{ id: string; name: string; emoji?: string }>; rescued: Set<string> }) {
+  const freed = crew.filter((c) => rescued.has(c.id)).length;
+  return (
+    <div
+      className="px-4 py-2 shrink-0 flex items-center gap-2"
+      style={{ background: "#fff", borderBottom: "1px solid #eef1f6" }}
+    >
+      <span className="text-[10px] font-extrabold uppercase tracking-wide" style={{ color: "#8839ef" }}>
+        🚀 Crew
+      </span>
+      <span className="text-[11px] font-extrabold tabular-nums" style={{ color: "#3a3f55" }}>
+        {freed}/{crew.length}
+      </span>
+      <div className="flex items-center gap-1.5 ml-auto">
+        {crew.map((c) => {
+          const got = rescued.has(c.id);
+          return (
+            <span
+              key={c.id}
+              className="grid place-items-center text-[16px] transition-all duration-300"
+              style={{
+                width: 24,
+                height: 24,
+                opacity: got ? 1 : 0.4,
+                filter: got ? "none" : "grayscale(1)",
+                transform: got ? "scale(1)" : "scale(0.85)",
+              }}
+              title={got ? `${c.name} — rescued!` : `${c.name} — not yet rescued`}
+              aria-label={got ? `${c.name} rescued` : `${c.name} not yet rescued`}
+            >
+              {c.emoji ?? "❔"}
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** **bold** in a step instruction → highlighted blue keyword (rest stays bold). */
+function renderInstr(text: string): React.ReactNode[] {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((p, i) =>
+    p.startsWith("**") && p.endsWith("**") ? (
+      <span key={i} style={{ color: "var(--ctp-blue)" }}>{p.slice(2, -2)}</span>
+    ) : (
+      <span key={i}>{p}</span>
+    ),
+  );
+}
+
 function CheckCircle() {
   return (
     <span

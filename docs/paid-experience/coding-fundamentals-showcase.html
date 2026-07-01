@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Coding Fundamentals · Sky School — ClassLab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky:#38bdf8; --sky-deep:#0284c7; --sky-ink:#0369a1;
+    --mauve:#8839ef; --mauve-soft:#f4f1fb; --mauve-bd:#e2d9f7;
+    --green:#10b981; --green-deep:#0a8f5f;
+    --amber:#f59e0b; --amber-deep:#b45309; --amber-soft:#fffaf0;
+    --pink:#ec4899;
+    --ink:#2d3142; --ink-soft:#5b6172; --muted:#8b93a7;
+    --page:#eef4fb; --card:#ffffff; --line:#e4e9f2;
+    --shadow:0 18px 40px rgba(48,70,120,.10);
+    --shadow-sm:0 8px 20px rgba(48,70,120,.08);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:"Nunito",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    color:var(--ink); background:var(--page); line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4,.display{font-family:"Baloo 2","Nunito",system-ui,sans-serif; margin:0; line-height:1.15;}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 24px;}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px; font-weight:800; font-size:13px;
+    letter-spacing:.08em; text-transform:uppercase; color:var(--mauve);
+    background:var(--mauve-soft); border:1px solid var(--mauve-bd);
+    padding:6px 14px; border-radius:999px;
+  }
+  .section{padding:74px 0;}
+  .section h2{font-size:38px; font-weight:800; letter-spacing:-.01em;}
+  .section .lead{font-size:18px; color:var(--ink-soft); max-width:680px; margin:14px 0 0; font-weight:600;}
+  .center{text-align:center;}
+  .center .lead{margin-left:auto; margin-right:auto;}
+
+  /* ── HERO ── */
+  .hero{position:relative; overflow:hidden; padding:96px 0 110px;
+    background:
+      radial-gradient(120% 90% at 80% -10%, #d9f0ff 0%, rgba(217,240,255,0) 55%),
+      linear-gradient(180deg,#cdeafe 0%, #e7f4ff 48%, var(--page) 100%);
+  }
+  .sun{position:absolute; top:54px; right:9%; width:96px; height:96px; border-radius:50%;
+    background:radial-gradient(circle at 38% 38%, #ffe9a3, #ffd25e);
+    box-shadow:0 0 0 16px rgba(255,224,138,.28), 0 0 60px rgba(255,210,94,.6); z-index:0;}
+  .cloud{position:absolute; background:#fff; border-radius:999px; filter:drop-shadow(0 12px 18px rgba(80,120,170,.12)); opacity:.95; z-index:0;}
+  .cloud::before,.cloud::after{content:""; position:absolute; background:#fff; border-radius:50%;}
+  .c1{width:150px;height:42px; top:130px; left:6%; animation:drift 9s ease-in-out infinite alternate;}
+  .c1::before{width:64px;height:64px; top:-26px; left:24px;} .c1::after{width:48px;height:48px; top:-18px; left:78px;}
+  .c2{width:110px;height:32px; top:230px; right:18%; animation:drift 11s ease-in-out infinite alternate-reverse;}
+  .c2::before{width:46px;height:46px; top:-20px; left:18px;} .c2::after{width:36px;height:36px; top:-12px; left:58px;}
+  .c3{width:90px;height:26px; bottom:70px; left:16%; animation:drift 8s ease-in-out infinite alternate;}
+  .c3::before{width:38px;height:38px; top:-16px; left:14px;} .c3::after{width:30px;height:30px; top:-10px; left:48px;}
+  @keyframes drift{from{transform:translateX(-12px)} to{transform:translateX(16px)}}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+  .hero .wrap{position:relative; z-index:2; text-align:center;}
+  .hero .brand{display:inline-flex; align-items:center; gap:10px; font-family:"Baloo 2"; font-weight:800; font-size:18px; color:var(--sky-ink); margin-bottom:26px;}
+  .hero .brand .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--mauve),#b57bff);display:grid;place-items:center;font-size:18px;box-shadow:0 6px 14px rgba(136,57,239,.4);}
+  .hero h1{font-size:68px; font-weight:800; letter-spacing:-.02em; color:var(--ink);}
+  .hero h1 .grad{background:linear-gradient(120deg,var(--sky-deep),var(--mauve)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .hero .dragon{font-size:88px; display:block; margin-bottom:6px; animation:float 4s ease-in-out infinite; filter:drop-shadow(0 16px 22px rgba(80,120,170,.25));}
+  .hero p.sub{font-size:21px; color:var(--ink-soft); max-width:680px; margin:20px auto 0; font-weight:600;}
+  .hero .meta{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:34px;}
+  .chip{background:#fff; border:1px solid var(--line); border-radius:999px; padding:10px 18px; font-weight:800; font-size:15px; box-shadow:var(--shadow-sm); display:inline-flex; gap:8px; align-items:center;}
+  .chip b{color:var(--sky-deep);}
+
+  /* ── BIG IDEA ── */
+  .idea-grid{display:grid; grid-template-columns:1.1fr .9fr; gap:34px; align-items:center; margin-top:14px;}
+  .idea-card{background:var(--card); border:1px solid var(--line); border-radius:26px; padding:34px; box-shadow:var(--shadow);}
+  .idea-card h2{font-size:30px;}
+  .idea-card p{font-size:17px; color:var(--ink-soft); font-weight:600;}
+  .why{display:flex; flex-direction:column; gap:14px; margin-top:8px;}
+  .why .row{display:flex; gap:14px; align-items:flex-start; background:#fff; border:1px solid var(--line); border-radius:18px; padding:16px 18px; box-shadow:var(--shadow-sm);}
+  .why .ic{font-size:26px; flex-shrink:0;}
+  .why b{display:block; font-family:"Baloo 2"; font-size:16px;}
+  .why span{font-size:14.5px; color:var(--ink-soft); font-weight:600;}
+
+  /* ── LADDER ── */
+  .ladder{display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-top:36px;}
+  .rung{position:relative; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px 16px; box-shadow:var(--shadow-sm); transition:transform .15s, box-shadow .15s;}
+  .rung:hover{transform:translateY(-4px); box-shadow:var(--shadow);}
+  .rung .n{position:absolute; top:-12px; left:16px; width:30px;height:30px;border-radius:9px; display:grid;place-items:center; font-family:"Baloo 2"; font-weight:800; color:#fff; font-size:14px; box-shadow:0 6px 12px rgba(0,0,0,.14);}
+  .rung h4{font-size:16px; margin-top:12px;}
+  .rung small{display:block; color:var(--muted); font-weight:700; font-size:12.5px; margin-top:4px;}
+  .rung .emoji{font-size:22px;}
+
+  /* ── TABLE ── */
+  .tablecard{background:var(--card); border:1px solid var(--line); border-radius:24px; box-shadow:var(--shadow); overflow:hidden; margin-top:32px;}
+  table{width:100%; border-collapse:collapse; font-size:15px;}
+  thead th{background:#f7f9fd; text-align:left; font-family:"Baloo 2"; font-weight:700; color:var(--ink-soft); font-size:13px; letter-spacing:.04em; text-transform:uppercase; padding:16px 18px; border-bottom:2px solid var(--line);}
+  tbody td{padding:15px 18px; border-bottom:1px solid #eef2f8; vertical-align:middle;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:#fbfcff;}
+  td .ltitle{font-family:"Baloo 2"; font-weight:700; font-size:15.5px; color:var(--ink); display:flex; align-items:center; gap:9px;}
+  td .lnum{width:26px;height:26px;border-radius:8px;background:var(--mauve-soft);color:var(--mauve);display:grid;place-items:center;font-weight:800;font-size:13px;flex-shrink:0;}
+  td .does{color:var(--ink-soft); font-weight:600; font-size:14px;}
+  .pill{display:inline-block; padding:4px 11px; border-radius:999px; font-weight:800; font-size:12.5px; white-space:nowrap;}
+  .pill.concept{background:#eaf6ff; color:var(--sky-deep);}
+  .pill.reward{background:#fff5e6; color:var(--amber-deep);}
+  .num-cell{font-family:"Baloo 2"; font-weight:800; text-align:center; color:var(--ink);}
+  tfoot td{background:#f7f9fd; font-family:"Baloo 2"; font-weight:800; padding:16px 18px; font-size:15px;}
+
+  /* ── LESSON FLOW ── */
+  .flow{display:flex; flex-direction:column; gap:0; margin-top:34px;}
+  .step{display:grid; grid-template-columns:64px 1fr; gap:20px; position:relative;}
+  .step .rail{display:flex; flex-direction:column; align-items:center;}
+  .step .dot{width:46px;height:46px;border-radius:14px; display:grid;place-items:center; font-size:22px; color:#fff; box-shadow:0 8px 16px rgba(0,0,0,.14); z-index:2; flex-shrink:0;}
+  .step .line{width:3px; flex:1; background:linear-gradient(var(--line),var(--line)); margin:4px 0; border-radius:2px; min-height:18px;}
+  .step:last-child .line{display:none;}
+  .step .body{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px 20px; box-shadow:var(--shadow-sm); margin-bottom:18px; flex:1;}
+  .step .body h4{font-size:18px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .tag{font-size:11px; font-weight:800; padding:3px 9px; border-radius:7px; letter-spacing:.03em; text-transform:uppercase;}
+  .tag.teach{background:var(--mauve-soft); color:var(--mauve);}
+  .tag.puzzle{background:#e7f7ff; color:var(--sky-deep);}
+  .tag.unplugged{background:#eafff3; color:var(--green-deep);}
+  .tag.free{background:#fef0fa; color:var(--pink);}
+  .tag.celebrate{background:#fff5e6; color:var(--amber-deep);}
+  .step .body p{margin:9px 0 0; color:var(--ink-soft); font-weight:600; font-size:14.5px;}
+  .beatline{margin-top:12px; display:flex; flex-wrap:wrap; gap:7px; align-items:center;}
+  .beatline .lbl{font-size:12px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-right:2px;}
+  .beat{background:#f6f8fc; border:1px solid var(--line); border-radius:9px; padding:5px 10px; font-size:13px; font-weight:700; color:var(--ink-soft);}
+  .beat b{color:var(--mauve);}
+  .rescue{display:inline-flex; align-items:center; gap:6px; background:#eafff3; border:1px solid #c7f0db; color:var(--green-deep); font-weight:800; font-size:13px; padding:4px 11px; border-radius:999px; margin-top:10px;}
+  .post{margin-top:10px; display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .post .pcard{background:linear-gradient(180deg,#fbfdff,#f4f8ff); border:1px dashed #c9d6ec; border-radius:16px; padding:16px 18px;}
+  .post .pcard b{font-family:"Baloo 2"; font-size:15px;} .post .pcard small{color:var(--mauve); font-weight:800; text-transform:uppercase; font-size:11px; letter-spacing:.05em;}
+  .post .pcard p{margin:6px 0 0; font-size:13.5px; color:var(--ink-soft); font-weight:600;}
+
+  /* ── BEAT MODEL ── */
+  .beatmodel{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:30px;}
+  .bm{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px 18px; box-shadow:var(--shadow-sm); text-align:center;}
+  .bm .big{font-size:34px;} .bm h4{margin-top:8px; font-size:16px;} .bm p{font-size:13.5px; color:var(--ink-soft); font-weight:600; margin:6px 0 0;}
+  .bm .ar{color:var(--mauve); font-weight:800;}
+
+  /* ── THEMES ── */
+  .themes{display:grid; grid-template-columns:repeat(3,1fr); gap:22px; margin-top:34px;}
+  .theme{border-radius:24px; overflow:hidden; box-shadow:var(--shadow); border:1px solid var(--line); background:#fff; display:flex; flex-direction:column;}
+  .theme .top{padding:30px 24px 26px; color:#fff; position:relative; overflow:hidden;}
+  .theme .top .ico{font-size:50px; display:block; filter:drop-shadow(0 8px 12px rgba(0,0,0,.2));}
+  .theme .top h3{font-size:25px; font-weight:800; margin-top:8px;}
+  .theme .top .tag2{display:inline-block; margin-top:8px; background:rgba(255,255,255,.22); border:1px solid rgba(255,255,255,.35); padding:4px 12px; border-radius:999px; font-weight:800; font-size:12.5px;}
+  .theme.sky .top{background:linear-gradient(150deg,#38bdf8,#0284c7);}
+  .theme.garden .top{background:linear-gradient(150deg,#34d399,#0a8f5f);}
+  .theme.reef .top{background:linear-gradient(150deg,#22d3ee,#6366f1);}
+  .theme .badge-live{position:absolute; top:16px; right:16px; background:#fff; color:var(--green-deep); font-weight:800; font-size:11px; padding:4px 10px; border-radius:999px; letter-spacing:.04em;}
+  .theme .badge-idea{position:absolute; top:16px; right:16px; background:rgba(255,255,255,.92); color:var(--mauve); font-weight:800; font-size:11px; padding:4px 10px; border-radius:999px; letter-spacing:.04em;}
+  .theme .bd{padding:22px 24px 26px;}
+  .theme .bd p{margin:0 0 14px; font-size:14.5px; color:var(--ink-soft); font-weight:600;}
+  .theme .map{list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:8px;}
+  .theme .map li{font-size:13.5px; font-weight:700; color:var(--ink); display:flex; gap:8px;}
+  .theme .map li b{color:var(--mauve); min-width:74px; flex-shrink:0;}
+  .swatches{display:flex; gap:6px; margin-top:16px;}
+  .sw{width:26px;height:26px;border-radius:8px; border:1px solid rgba(0,0,0,.06);}
+
+  footer{padding:50px 0 64px; text-align:center; color:var(--muted); font-weight:700; font-size:14px;}
+  footer .logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--mauve),#b57bff);display:inline-grid;place-items:center;font-size:20px;margin-bottom:12px;box-shadow:0 8px 16px rgba(136,57,239,.4);}
+
+  @media(max-width:900px){
+    .hero h1{font-size:46px} .section h2{font-size:30px}
+    .idea-grid{grid-template-columns:1fr} .ladder{grid-template-columns:repeat(2,1fr)}
+    .beatmodel{grid-template-columns:repeat(2,1fr)} .themes{grid-template-columns:1fr}
+    .post{grid-template-columns:1fr}
+    .scrollx{overflow-x:auto} table{min-width:720px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ════ HERO ════ -->
+<header class="hero">
+  <div class="sun"></div>
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+  <div class="wrap">
+    <div class="brand"><span class="logo">🧪</span> ClassLab · Coding Fundamentals</div>
+    <span class="dragon">🐲</span>
+    <h1>Welcome to <span class="grad">Sky School</span></h1>
+    <p class="sub">A story-first coding adventure for ages 6–8, where children teach <b>Spark</b>, a dragon who can't fly yet — one command at a time. Every coding concept becomes a new flying power.</p>
+    <div class="meta">
+      <span class="chip">🎯 <b>10</b>&nbsp;lessons</span>
+      <span class="chip">🧩 <b>35</b>&nbsp;hands-on steps</span>
+      <span class="chip">💡 <b>82</b>&nbsp;learning beats</span>
+      <span class="chip">🪽 <b>10</b>&nbsp;Wings to earn</span>
+      <span class="chip">👧 Grades&nbsp;<b>1–2</b></span>
+    </div>
+  </div>
+</header>
+
+<!-- ════ THE BIG IDEA ════ -->
+<section class="section">
+  <div class="wrap">
+    <span class="eyebrow">✨ The Big Idea</span>
+    <div class="idea-grid">
+      <div class="idea-card">
+        <h2>One story. Ten powers. Zero boredom.</h2>
+        <p>High above the clouds is <b>Sky School</b>, where baby dragons learn to fly. Spark can't fly yet — it needs a child to <b>give it commands</b>. As children solve playful sky-puzzles, they rescue trapped sky-friends, earn flight <b>Wings</b>, and quietly master the real building blocks of computer science.</p>
+        <p>Nothing feels like "a coding lesson." It feels like helping a friend fly. The computer-science concept hides inside the adventure — concrete first, named later, always something the child <b>does</b>.</p>
+      </div>
+      <div class="why">
+        <div class="row"><span class="ic">🧸</span><div><b>Built for 6–8 year-olds</b><span>Pictures + ≤10-word captions. Reading-light, tap-friendly, emoji-native.</span></div></div>
+        <div class="row"><span class="ic">🛠️</span><div><b>Every step is a doing</b><span>A puzzle to solve or an off-screen game — never a passive slide.</span></div></div>
+        <div class="row"><span class="ic">🪜</span><div><b>A true learning ladder</b><span>Concrete → picture → name it → your turn. Each concept reuses the last.</span></div></div>
+        <div class="row"><span class="ic">🏅</span><div><b>Visible progress</b><span>Rescue a friend, earn a Wing, climb the sky. Mastery you can see.</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ LEARNING LADDER ════ -->
+<section class="section" style="background:linear-gradient(180deg,#fff,#f6faff);">
+  <div class="wrap center">
+    <span class="eyebrow">🪜 The Learning Ladder</span>
+    <h2>Ten rungs, concrete to creative</h2>
+    <p class="lead">The order is deliberate: each new idea is built on the one below it, and abstract ideas only arrive after children have felt the need for them.</p>
+  </div>
+  <div class="wrap">
+    <div class="ladder">
+      <div class="rung"><span class="n" style="background:#38bdf8">1</span><span class="emoji">⬆️</span><h4>Commands</h4><small>One block, one instruction</small></div>
+      <div class="rung"><span class="n" style="background:#0ea5e9">2</span><span class="emoji">🪜</span><h4>Sequence</h4><small>Order matters</small></div>
+      <div class="rung"><span class="n" style="background:#6366f1">3</span><span class="emoji">🐞</span><h4>Debugging</h4><small>Find &amp; fix the mistake</small></div>
+      <div class="rung"><span class="n" style="background:#8839ef">4</span><span class="emoji">🔁</span><h4>Loops</h4><small>Again and again</small></div>
+      <div class="rung"><span class="n" style="background:#a855f7">5</span><span class="emoji">⚡</span><h4>Events</h4><small>When this, do that</small></div>
+      <div class="rung"><span class="n" style="background:#ec4899">6</span><span class="emoji">🔀</span><h4>Conditionals</h4><small>Make a choice</small></div>
+      <div class="rung"><span class="n" style="background:#f43f5e">7</span><span class="emoji">🔢</span><h4>Variables</h4><small>Keep the score</small></div>
+      <div class="rung"><span class="n" style="background:#f59e0b">8</span><span class="emoji">🌀</span><h4>Nested Loops</h4><small>Loops inside loops</small></div>
+      <div class="rung"><span class="n" style="background:#10b981">9</span><span class="emoji">🧩</span><h4>Synthesis</h4><small>Put it together</small></div>
+      <div class="rung"><span class="n" style="background:#0a8f5f">10</span><span class="emoji">🎨</span><h4>Big Build</h4><small>Draw &amp; create</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ THE 10 LESSONS ════ -->
+<section class="section">
+  <div class="wrap">
+    <span class="eyebrow">📚 The Module</span>
+    <h2>The ten lessons</h2>
+    <p class="lead">Each lesson teaches one concept end-to-end: an introduce-step with the full four-beat teach, then applied steps that twist it, then a reward Wing.</p>
+    <div class="tablecard scrollx">
+      <table>
+        <thead>
+          <tr>
+            <th>Lesson</th><th>Concept / Skill</th><th>What the child does</th><th>Reward</th>
+            <th style="text-align:center">Steps</th><th style="text-align:center">Beats</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div class="ltitle"><span class="lnum">1</span>Give the Command</div></td>
+            <td><span class="pill concept">Commands</span></td>
+            <td class="does">First flaps — one block makes one move</td>
+            <td><span class="pill reward">🪽 Command Wing</span></td>
+            <td class="num-cell">4</td><td class="num-cell">9</td>
+          </tr>
+          <tr>
+            <td><div class="ltitle"><span class="lnum">2</span>Step by Step</div></td>
+            <td><span class="pill concept">Sequence &amp; Algorithm</span></td>
+            <td class="does">Order the moves to reach the goal</td>
+            <td><span class="pill reward">🪽 Sequence Wing</span></td>
+            <td class="num-cell">4</td><td class="num-cell">10</td>
+          </tr>
+          <tr>
+            <td><div class="ltitle"><span class="lnum">3</span>Spot the Mistake</div></td>
+            <td><span class="pill concept">Debugging</span></td>
+            <td class="does">Find the one wrong block &amp; repair it</td>
+            <td><span class="pill reward">🛠️ Fix-It Badge</span></td>
+            <td class="num-cell">3</td><td class="num-cell">8</td>
+          </tr>
+          <tr>
+            <td><div class="ltitle"><span class="lnum">4</span>Again and Again</div></td>
+            <td><span class="pill concept">Loops</span></td>
+            <td class="does">Replace five blocks with one repeat</td>
+            <td><span class="pill reward">🪽 Loop Wing</span></td>
+            <td class="num-cell">4</td><td class="num-cell">9</td>
+          </tr>
+          <tr>
+            <td><div class="ltitle"><span class="lnum">5</span>When This, Do That</div></td>
+            <td><span class="pill concept">Events</span></td>
+            <td class="does">"When tapped / when run" triggers a program</td>
+            <td><span class="pill reward">🪽 Event Wing</span></td>
+            <td class="num-cell">3</td><td class="num-cell">8</td>
+          </tr>
+          <tr>
+            <td><div class="ltitle"><span class="lnum">6</span>Make a Choice</div></td>
+            <td><span class="pill concept">Conditionals</span></td>
+            <td class="does">"If path clear → go, else → turn"</td>
+            <td><span class="pill reward">🪽 Choice Wing</span></td>
+            <td class="num-cell">3</td><td class="num-cell">8</td>
+          </tr>
+          <tr>
+            <td><div class="ltitle"><span class="lnum">7</span>Keep the Score</div></td>
+            <td><span class="pill concept">Variables</span></td>
+            <td class="does">Collect stars; watch the score climb</td>
+            <td><span class="pill reward">🪽 Counter Wing</span></td>
+            <td class="num-cell">3</td><td class="num-cell">8</td>
+          </tr>
+          <tr>
+            <td><div class="ltitle"><span class="lnum">8</span>Loops Inside Loops</div></td>
+            <td><span class="pill concept">Nested Loops</span></td>
+            <td class="does">A loop inside a loop draws a grid</td>
+            <td><span class="pill reward">🪽 Spiral Wing</span></td>
+            <td class="num-cell">4</td><td class="num-cell">9</td>
+          </tr>
+          <tr>
+            <td><div class="ltitle"><span class="lnum">9</span>Put It Together</div></td>
+            <td><span class="pill concept">Synthesis</span></td>
+            <td class="does">Mix every power in a mini-trial</td>
+            <td><span class="pill reward">🏅 Ace Badge</span></td>
+            <td class="num-cell">4</td><td class="num-cell">6</td>
+          </tr>
+          <tr>
+            <td><div class="ltitle"><span class="lnum">10</span>Your Big Build</div></td>
+            <td><span class="pill concept">Capstone · Draw</span></td>
+            <td class="does">Spark's pen draws — design &amp; share a show</td>
+            <td><span class="pill reward">🎓 Pilot Wings</span></td>
+            <td class="num-cell">3</td><td class="num-cell">7</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr><td colspan="4">Whole module</td><td class="num-cell">35</td><td class="num-cell">82</td></tr>
+        </tfoot>
+      </table>
+    </div>
+    <p class="lead" style="margin-top:18px; font-size:15px;">35 steps in total — <b>31 interactive puzzles + 4 unplugged</b> off-screen activities — carrying <b>~82 beats</b>, with the full 4-beat teach on each of the <b>9 introduce-steps</b>.</p>
+  </div>
+</section>
+
+<!-- ════ INSIDE ONE LESSON ════ -->
+<section class="section" style="background:linear-gradient(180deg,#f6faff,#fff);">
+  <div class="wrap">
+    <span class="eyebrow">🔬 Inside One Lesson</span>
+    <h2>Lesson 1 · "Give the Command", step by step</h2>
+    <p class="lead">A lesson is an ordered list of steps. The child warms up with story, learns the idea, plays it out off-screen, then proves it across rising sky-puzzles — rescuing a friend at each one — and finishes with a celebration.</p>
+
+    <div class="flow">
+      <div class="step">
+        <div class="rail"><div class="dot" style="background:#8839ef">📖</div><div class="line"></div></div>
+        <div class="body">
+          <h4>Welcome to Sky School <span class="tag teach">Story</span></h4>
+          <p>Meet Spark and the three friends waiting to be rescued. Sets the mission and the heart.</p>
+          <div class="beatline"><span class="lbl">3 beats</span>
+            <span class="beat">Welcome, <b>cadet!</b></span><span class="beat">Spark <b>can't fly</b> yet…</span><span class="beat">Three friends need <b>rescuing</b>!</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="rail"><div class="dot" style="background:#8839ef">💡</div><div class="line"></div></div>
+        <div class="body">
+          <h4>What is a command? <span class="tag teach">Concept · introduces Commands</span></h4>
+          <p>The full four-beat teach: do it, name it, connect it to real life, then hand it over.</p>
+          <div class="beatline"><span class="lbl">4 beats</span>
+            <span class="beat">Tap ⬆️ — fly <b>one</b> step</span><span class="beat">One block = <b>one command</b></span><span class="beat">Telling = a <b>command</b>!</span><span class="beat"><b>Your turn!</b></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="rail"><div class="dot" style="background:#0a8f5f">🙋</div><div class="line"></div></div>
+        <div class="body">
+          <h4>Command Captain <span class="tag unplugged">Unplugged</span></h4>
+          <p>Off the screen: children take turns commanding a partner — jump!, spin!, sit! — feeling that a command is followed <i>exactly</i>.</p>
+          <div class="beatline"><span class="lbl">2 beats</span>
+            <span class="beat"><b>You</b> are the captain!</span><span class="beat">They do <b>exactly</b> what you say</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="rail"><div class="dot" style="background:#38bdf8">🧩</div><div class="line"></div></div>
+        <div class="body">
+          <h4>Spark's first flap <span class="tag puzzle">Sky Puzzle · 1 flap</span></h4>
+          <p>Add a single ⬆️ flap and press Play. One command, one fly-up.</p>
+          <span class="rescue">🌬️ Rescues Breezy</span>
+          <div class="beatline"><span class="lbl">2 beats</span>
+            <span class="beat">Give Spark its <b>first</b> command</span><span class="beat">One command <b>freed</b> Breezy!</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="rail"><div class="dot" style="background:#38bdf8">🧩</div><div class="line"></div></div>
+        <div class="body">
+          <h4>Two little flaps <span class="tag puzzle">Sky Puzzle · 2 flaps</span></h4>
+          <p>A higher goal needs more commands — one flap per cloud.</p>
+          <span class="rescue">☁️ Rescues Nimbus</span>
+          <div class="beatline"><span class="lbl">2 beats</span>
+            <span class="beat">One isn't enough — give <b>two</b></span><span class="beat">They run <b>top to bottom</b></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="rail"><div class="dot" style="background:#38bdf8">🧩</div><div class="line"></div></div>
+        <div class="body">
+          <h4>Three big flaps <span class="tag puzzle">Sky Puzzle · 3 flaps</span></h4>
+          <p>Count the clouds and give exactly that many — not too few, not too many.</p>
+          <span class="rescue">🌟 Rescues Sunny</span>
+          <div class="beatline"><span class="lbl">2 beats</span>
+            <span class="beat">Count the clouds — give that <b>many</b></span><span class="beat">Not too few, not too <b>many</b>!</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="rail"><div class="dot" style="background:#ec4899">🎉</div><div class="line"></div></div>
+        <div class="body">
+          <h4>Spark's Sky Show <span class="tag free">Free Play</span></h4>
+          <p>No single right answer — add any flaps and make Spark dance up to the ⭐. Creativity, on the same idea.</p>
+          <div class="beatline"><span class="lbl">2 beats</span>
+            <span class="beat">Make your <b>own</b> sky show!</span><span class="beat">Your <b>commands</b>, your way</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="rail"><div class="dot" style="background:#f59e0b">🪽</div></div>
+        <div class="body">
+          <h4>The Command Wing <span class="tag celebrate">Celebrate</span></h4>
+          <p>All three friends are free and Spark can fly — because of the child. The Command Wing is earned.</p>
+          <div class="beatline"><span class="lbl">2 beats</span>
+            <span class="beat">You earned the <b>Command Wing</b>! 🪽</span><span class="beat">All <b>three friends</b> are free!</span>
+          </div>
+          <div class="post">
+            <div class="pcard"><small>Post-class · Constraint Challenge</small><b>Catch the Sparkles</b><p>Guide Spark to catch all 3 ✨ then reach the ⭐ — using only commands.</p></div>
+            <div class="pcard"><small>Post-class · Help-a-Crew</small><b>The Sky Bridge</b><p>Walk Spark across the bridge with ➡️ commands — show a grown-up!</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ BEAT MODEL ════ -->
+<section class="section">
+  <div class="wrap center">
+    <span class="eyebrow">💡 How One Step Teaches</span>
+    <h2>The beat model</h2>
+    <p class="lead">Every step is <b>something the child does</b>, wrapped in its own tiny "Learn" slides — the <b>beats</b>. An introduce-step carries the full four-beat teach; every other step gets 2–3 applied beats.</p>
+  </div>
+  <div class="wrap">
+    <div class="beatmodel">
+      <div class="bm"><span class="big">🧱</span><h4>1 · Concrete</h4><p>Do the thing first — tap, move, watch it happen.</p></div>
+      <div class="bm"><span class="big">🖼️</span><h4>2 · Picture</h4><p>See it as a simple image with a ≤10-word caption.</p></div>
+      <div class="bm"><span class="big">🏷️</span><h4>3 · Name it</h4><p>Anchor to real life, then give the idea its real word.</p></div>
+      <div class="bm"><span class="big">🙌</span><h4>4 · Your turn</h4><p>Hand it over — the child does it themselves.</p></div>
+    </div>
+    <p class="lead center" style="margin:22px auto 0; font-size:15px;">Each beat = <b>a picture</b> + <b>a caption</b> (the <span style="color:var(--mauve);font-weight:800">bold</span> word is the signal) + <b>a spoken line</b>. The goal Spark says aloud is kept separate from the Learn slides, and hints reveal one at a time.</p>
+  </div>
+</section>
+
+<!-- ════ MORE THEMES ════ -->
+<section class="section" style="background:linear-gradient(180deg,#fff,#f4f8ff);">
+  <div class="wrap center">
+    <span class="eyebrow">🎨 Same Ladder, New Worlds</span>
+    <h2>Two more themes we can explore</h2>
+    <p class="lead">The ten-concept ladder is the engine; the <b>theme</b> is the skin. The same lessons can live in any world a 6–8-year-old loves — here are two strong directions beside Sky School.</p>
+  </div>
+  <div class="wrap">
+    <div class="themes">
+
+      <div class="theme sky">
+        <div class="top">
+          <span class="badge-live">● LIVE</span>
+          <span class="ico">🐲</span>
+          <h3>Sky School</h3>
+          <span class="tag2">Flight · Rescue · Wings</span>
+        </div>
+        <div class="bd">
+          <p>Teach Spark the dragon to fly. Solve sky-puzzles, rescue cloud-friends, earn flight Wings. The world we've built today.</p>
+          <ul class="map">
+            <li><b>Commands</b> flap up between clouds</li>
+            <li><b>Loops</b> flap a tall climb in one block</li>
+            <li><b>Variables</b> count rescued sky-friends</li>
+          </ul>
+          <div class="swatches"><span class="sw" style="background:#38bdf8"></span><span class="sw" style="background:#0284c7"></span><span class="sw" style="background:#ffe08a"></span><span class="sw" style="background:#fff"></span></div>
+        </div>
+      </div>
+
+      <div class="theme garden">
+        <div class="top">
+          <span class="badge-idea">◆ IDEA</span>
+          <span class="ico">🌱</span>
+          <h3>Sprout's Garden</h3>
+          <span class="tag2">Nature · Grow · Cozy</span>
+        </div>
+        <div class="bd">
+          <p>Sprout, a tiny watering-can bot, brings a sleepy garden to life — plot by plot. Calm, nurturing, growth you can watch. Broadly appealing and gentle.</p>
+          <ul class="map">
+            <li><b>Commands</b> hop plot to plot</li>
+            <li><b>Loops</b> water a whole row of seeds</li>
+            <li><b>Conditionals</b> "if the flower is thirsty"</li>
+            <li><b>Variables</b> count the blooms</li>
+            <li><b>Capstone</b> design a dream garden</li>
+          </ul>
+          <div class="swatches"><span class="sw" style="background:#34d399"></span><span class="sw" style="background:#0a8f5f"></span><span class="sw" style="background:#fbbf24"></span><span class="sw" style="background:#f472b6"></span></div>
+        </div>
+      </div>
+
+      <div class="theme reef">
+        <div class="top">
+          <span class="badge-idea">◆ IDEA</span>
+          <span class="ico">🐢</span>
+          <h3>Tide-Pool Rescue</h3>
+          <span class="tag2">Ocean · Explore · Pearls</span>
+        </div>
+        <div class="bd">
+          <p>Coral the baby sea-turtle explores a glowing reef, freeing trapped sea-friends and collecting pearls. The same rescue-arc as Robo, in a bright underwater world.</p>
+          <ul class="map">
+            <li><b>Commands</b> swim across the reef</li>
+            <li><b>Debugging</b> a current scrambled the route</li>
+            <li><b>Events</b> "when a wave comes"</li>
+            <li><b>Variables</b> count collected pearls</li>
+            <li><b>Capstone</b> draw a coral mural</li>
+          </ul>
+          <div class="swatches"><span class="sw" style="background:#22d3ee"></span><span class="sw" style="background:#6366f1"></span><span class="sw" style="background:#f472b6"></span><span class="sw" style="background:#fde68a"></span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span class="logo">🧪</span>
+    <div><b style="color:var(--ink)">ClassLab</b> · Coding Fundamentals — a story-first coding module for Grades 1–2</div>
+    <div style="margin-top:6px">Sky School theme · 10 lessons · 35 steps · 82 beats</div>
+  </div>
+</footer>
+
+</body>
+</html>

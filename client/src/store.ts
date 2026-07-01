@@ -9,6 +9,7 @@ import { persist } from "zustand/middleware";
 import { apiGetState, apiSaveState, apiUploadSnapshot, apiPlayProgressGet, apiPlayProgressPut, apiGetRoomTeacherProgress, apiSaveRoomTeacherProgress, LibraryAsset } from "./lib/api";
 import { getStudentToken, isStudentSession } from "./lib/studentSession";
 import { getRoomContext } from "./lib/roomContext";
+import { clearQuizProgress } from "./lib/quizProgress";
 import {
   AvatarId,
   BadgeId,
@@ -803,6 +804,10 @@ export const useStore = create<StoreState>()(
             profile: { ...s.profile, concepts },
           };
         });
+        // Quick-check answers live in their own localStorage bucket (not the
+        // store), so clear them here too — otherwise a reset lesson's quiz
+        // stays answered and its XP can't be re-earned.
+        clearQuizProgress(projectId);
         // Flush immediately (not just via the debounced subscribe) so the
         // server CLEARS completed_at right away. Otherwise a load fired before
         // the debounce lands re-hydrates the stale timestamp and the project

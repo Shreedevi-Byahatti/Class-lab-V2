@@ -193,6 +193,8 @@ export const TOOLBOX_ROBOT_HOME = {
         { kind: "block", type: "movement_right" },
         { kind: "block", type: "movement_down" },
         { kind: "block", type: "movement_left" },
+        { kind: "block", type: "movement_jump" },
+        { kind: "block", type: "tiny_call" },
       ],
     },
   ],
@@ -275,6 +277,93 @@ export const TOOLBOX_ROBO_BIG_DAY_OUT = {
   ],
 };
 
+/**
+ * Robot Home + Loops toolbox — Sprout-tier with the 🔁 Loops category unlocked.
+ * Used by the climb lesson (Counter Cliffs), where stacking many Move-up blocks
+ * is the felt problem and `repeat` is the reveal. Identical to Robot Home plus
+ * Blockly's stdlib `controls_repeat_ext`; deliberately NO Decisions/AI/math —
+ * the palette gates the lesson to exactly Commands + Loops.
+ */
+export const TOOLBOX_ROBOT_HOME_LOOPS = {
+  kind: "categoryToolbox",
+  contents: [
+    {
+      kind: "category",
+      name: "⚡ Start",
+      colour: "#FFAB19",
+      contents: [
+        { kind: "block", type: "event_when_flag_clicked" },
+      ],
+    },
+    {
+      kind: "category",
+      name: "🏃 Move",
+      colour: "#4EA1FF",
+      contents: [
+        { kind: "block", type: "movement_up" },
+        { kind: "block", type: "movement_right" },
+        { kind: "block", type: "movement_down" },
+        { kind: "block", type: "movement_left" },
+        { kind: "block", type: "movement_jump" },
+      ],
+    },
+    {
+      kind: "category",
+      name: "🔁 Loops",
+      colour: "#0FBD8C",
+      contents: [
+        {
+          kind: "block",
+          type: "controls_repeat_ext",
+          inputs: {
+            TIMES: { shadow: { type: "math_number", fields: { NUM: 5 } } },
+          },
+        },
+      ],
+    },
+  ],
+};
+
+/**
+ * Climb toolbox — for the SkyStage cliff climb, with the blocks a student has
+ * EARNED by Lesson 3 that apply to a vertical climb: ⬆️ Move up, ⤴️ Jump over
+ * (learned in L1 — now used to clear ledge GAPS), and 🔁 Loops. Horizontal
+ * moves / Call are omitted only because a 1-wide cliff has no place for them
+ * (they'd be dead blocks); everything cumulative that *can* act here is enabled.
+ */
+export const TOOLBOX_CLIMB_LOOPS = {
+  kind: "categoryToolbox",
+  contents: [
+    {
+      kind: "category",
+      name: "⚡ Start",
+      colour: "#FFAB19",
+      contents: [{ kind: "block", type: "event_when_flag_clicked" }],
+    },
+    {
+      kind: "category",
+      name: "🧗 Climb",
+      colour: "#4EA1FF",
+      contents: [
+        { kind: "block", type: "movement_up" },
+        { kind: "block", type: "movement_jump" },
+      ],
+    },
+    {
+      kind: "category",
+      name: "🔁 Loops",
+      colour: "#0FBD8C",
+      contents: [
+        {
+          kind: "block",
+          type: "controls_repeat_ext",
+          inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 5 } } } },
+        },
+      ],
+    },
+  ],
+};
+
 /** True for any variant of the Robo's Big Day Out project (v1, v2, …).
  *  All Robo-specific behavior — toolbox, seed, category locking, the
  *  story onboarding overlay — keys off this so experiment clones behave
@@ -283,9 +372,22 @@ export function isRoboProject(projectId: string): boolean {
   return projectId.startsWith("robo-big-day-out");
 }
 
-/** Pick the toolbox for a given project. Defaults to the Magic-Pet toolbox
- *  for any project we haven't explicitly mapped. */
-export function toolboxForProject(projectId: string) {
+/** Named toolboxes a lesson can request via its `toolbox` JSON field — so a new
+ *  project picks its palette from DATA instead of needing a hardcoded id branch
+ *  here. Add a key, reference it from the lesson; no code change per project. */
+const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> = {
+  "robot-home": TOOLBOX_ROBOT_HOME,
+  "robot-home-loops": TOOLBOX_ROBOT_HOME_LOOPS,
+  "climb-loops": TOOLBOX_CLIMB_LOOPS,
+  "robo-big-day-out": TOOLBOX_ROBO_BIG_DAY_OUT,
+  "generic": TOOLBOX,
+};
+
+/** Pick the toolbox for a given project. A lesson's declared `toolbox` name
+ *  wins (data-driven); otherwise fall back to the legacy id mapping so Robo /
+ *  robot-home stay byte-for-byte unchanged. Magic-Pet toolbox is the default. */
+export function toolboxForProject(projectId: string, toolboxName?: string) {
+  if (toolboxName && TOOLBOXES_BY_NAME[toolboxName]) return TOOLBOXES_BY_NAME[toolboxName];
   if (projectId === "robot-home") return TOOLBOX_ROBOT_HOME;
   if (isRoboProject(projectId)) return TOOLBOX_ROBO_BIG_DAY_OUT;
   return TOOLBOX;
