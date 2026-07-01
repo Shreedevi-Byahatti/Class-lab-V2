@@ -118,6 +118,7 @@ export const XP_AWARDS = {
   codeRun:         5,
   aiAssist:        2,
   streakBonus:     50,
+  quizCorrect:     5,   // each Quick-check question answered correctly
 };
 
 // ── Gamertag generator ────────────────────────────────────────────

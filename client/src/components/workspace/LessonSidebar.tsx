@@ -71,12 +71,28 @@ export type LessonTaskTheory = {
 };
 
 export type LessonTheoryBeat = {
-  /** Scene id registered in ConceptBeats.tsx, e.g. "loops-stack". */
-  scene: string;
-  /** One short caption line. Supports **bold** for the single signal word. */
-  caption: string;
+  /** Scene id registered in ConceptBeats.tsx, e.g. "loops-stack". Omitted on
+   *  question beats (the MCQ panel replaces the scene). */
+  scene?: string;
+  /** Full-bleed story image (public path) — when set, the beat renders the
+   *  image (object-cover) with the caption overlaid, like the onboarding
+   *  storyboard. Lets a step open with image slides the teacher narrates. */
+  image?: string;
+  /** A text-forward definition / explainer slide (no visual scene) for ideas
+   *  that need spelling out in detail, not just a one-line caption. */
+  explainer?: { term?: string; text: string; points?: string[] };
+  /** One short caption line. Supports **bold** for the single signal word.
+   *  On a question beat this is the question itself. Optional on explainer/
+   *  image beats, which own their own text. */
+  caption?: string;
   /** What the narrator says (defaults to the caption stripped of markup). */
   say?: string;
+  /** When present, this beat is an inline MCQ knowledge-check: the kid taps an
+   *  option, sees its feedback, and can only advance after the correct one. */
+  options?: { label: string; correct?: boolean; feedback?: string }[];
+  /** When present, this beat is a hands-on micro-interaction (e.g. "tiny-step":
+   *  tap a command, watch Tiny obey). Advancing is gated until it's done. */
+  interaction?: string;
 };
 
 export type LessonTask = {
@@ -103,11 +119,18 @@ export type LessonTask = {
    *  platform — each stage component knows how to read it (MazeStage reads
    *  gridSize/startPos/targetPos/obstacles; SpriteStage ignores this). */
   stageConfig?: Record<string, unknown>;
+  /** Optional pre-loaded BlockLab program (a Blockly workspace-save JSON) that
+   *  loads when the child ARRIVES at this task and hasn't solved it yet — e.g.
+   *  a BROKEN plan for a debugging step to fix. No-op for tasks without it. */
+  starterBlocks?: object;
   /** Optional per-task override for which Stage component to mount. When
    *  unset, the lesson-level `stage` is used. Lets a single project mix
    *  stage flavors step-by-step (e.g. Robo uses "scavenge" for path-walking
    *  steps and "workshop"/"cockpit" for build/flight steps). */
-  stageType?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit";
+  stageType?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "sky";
+  /** Optional per-task palette override (a named toolbox). Falls back to the
+   *  project-level `toolbox`. Lets a mixed lesson swap palettes per step. */
+  toolbox?: string;
   /** Rescue-arc projects (Robo's Big Day Out): id of a Crew friend that
    *  this task rescues on completion. The friend gets added to
    *  appLabProjects[projectId].rescuedFriends and the level-complete
@@ -119,6 +142,9 @@ export type LessonTask = {
    *  introducing task. SproutSidebar renders a "🆕 NEW" badge inline
    *  in the step block so the kid sees what they're about to learn. */
   introducesConcept?: string;
+  /** Teach steps only: a hands-on micro-activity in the RIGHT-rail stage
+   *  (e.g. "tiny-step"), while the center teaches. */
+  interaction?: string;
 };
 
 /** A collectible friend on a rescue-arc project — declared at the lesson
@@ -163,14 +189,22 @@ export type LessonProject = {
    *  Home style). "scavenge" = side-scrolling natural scene + robot (Robo's
    *  path-walking steps). New stages register in client/src/lib/blockly/
    *  stages. Tasks can override per-step via `task.stageType`. */
-  stage?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit";
+  stage?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach";
+  /** Lesson-declared Blockly palette (data-driven). Names a toolbox registered
+   *  in toolbox.ts (TOOLBOXES_BY_NAME), e.g. "robot-home" (Start + 4 Move
+   *  blocks) for a maze lesson. Omit to fall back to the legacy per-id mapping. */
+  toolbox?: string;
   /** Right-rail layout for this project. "stepList" (default) shows the
    *  full task list with the active task expanded — good for older grades
    *  who can navigate a checklist. "stepFocus" shows ONE step at a time
    *  with prev/next arrows and the stage embedded in the same column —
    *  good for K-2 projects (Robot Home). Drives whether
-   *  ProjectWorkspacePage mounts LessonSidebar or SproutSidebar. */
-  sidebarMode?: "stepList" | "stepFocus";
+   *  ProjectWorkspacePage mounts LessonSidebar or SproutSidebar. "shell"
+   *  is the next-gen layout: a stable shell (boards-in-one-container with
+   *  crossfade · BlockLab+stage doing-zone · activity-navigator rail) that
+   *  reuses the same real panels, gated so "stepFocus" projects (Robo) are
+   *  untouched. Mounts WorkspaceShell. */
+  sidebarMode?: "stepList" | "stepFocus" | "shell";
   /** Collectible cast for rescue-arc projects. SproutSidebar renders a
    *  Crew strip showing each slot (silhouette when not yet rescued, full
    *  emoji + name when collected). Tasks reference these via
@@ -420,7 +454,7 @@ function TaskDetail({
         // Same gate as SproutSidebar: theory-only tasks (no stageType) stay
         // freely clickable; tasks that have a stage must actually emit a
         // 'win' before the kid can mark themselves done.
-        const requiresWin = !!task.stageType;
+        const requiresWin = !!task.stageType && task.stageType !== "teach";
         const winReached = (useStore.getState().projects[projectId]?.wonTaskIds ?? []).includes(task.id);
         const enabled = !requiresWin || winReached;
         return (

@@ -8,9 +8,11 @@ import { EditorTabs, EditorTab, PSEUDO_TAB } from "@/components/workspace/Editor
 import { ConsolePanel, ConsoleEntry } from "@/components/workspace/ConsolePanel";
 import { LessonSidebar, LessonProject, LessonTask } from "@/components/workspace/LessonSidebar";
 import { SproutSidebar } from "@/components/workspace/SproutSidebar";
+import { ShellSidebar } from "@/components/workspace/ShellSidebar";
 import type { MazeStageRef } from "@/lib/blockly/stages/MazeStage";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
 import { RoboOnboardingOverlay } from "@/components/workspace/RoboOnboardingOverlay";
+import { getOnboarding } from "@/data/projects/onboarding";
 import { QuizModal } from "@/components/workspace/QuizModal";
 import { ChatPanel } from "@/components/workspace/ChatPanel";
 import { AppLabPanel } from "@/components/workspace/AppLabPanel";
@@ -36,9 +38,26 @@ import projectIndex from "@/data/projects/index.json";
  *  reached by direct URL. */
 const VISIBLE_PROJECT_IDS = new Set(projectIndex as string[]);
 
+/** Which branded activity-template a beat-less activity step should show. */
+function activityTypeOf(t: LessonTask): "puzzle" | "draw" | "create" {
+  const cfg = t.stageConfig as { drawTarget?: unknown; drawFree?: unknown } | undefined;
+  if (cfg?.drawFree) return "create";
+  if (cfg?.drawTarget) return "draw";
+  return "puzzle";
+}
+/** A beat-less step that's a real activity (has a stage to play) gets the
+ *  branded activity template instead of a plain title slide. */
+function isActivityStep(t: LessonTask): boolean {
+  return !t.theory && !!t.stageType && t.stageType !== "teach" && !!t.stageConfig;
+}
+
 export function ProjectWorkspacePage() {
   const { projectId = "" } = useParams<{ projectId: string }>();
-  const projectVisible = VISIBLE_PROJECT_IDS.has(projectId);
+  // Paid Tiny lessons are teacher/admin-only — enforce it on the route too, not
+  // just by hiding them from the project list, so a student can't deep-link to
+  // /projects/tiny-* (mirrors the LandingPage filter).
+  const projectVisible =
+    VISIBLE_PROJECT_IDS.has(projectId) && !(isStudentSession() && projectId.startsWith("tiny-"));
   const [lesson, setLesson] = useState<LessonProject | null>(null);
 
   const navigate = useNavigate();
@@ -83,6 +102,10 @@ export function ProjectWorkspacePage() {
   // LabConcepts tab content: theory or quiz to render inline. Cleared via the
   // panel's "Close" button.
   const [labConcepts, setLabConcepts] = useState<LabConceptsContent>(null);
+  // Set when the user pages slides via the LabConcepts ‹ › arrows, so the
+  // step-change auto-switch keeps them on LabConcepts (smooth slide-to-slide
+  // browsing) instead of bouncing to BlockLab on a beat-less step.
+  const browsingConceptsRef = useRef(false);
   const useLegacyPopups = useStore((s) => !!s.profile.useLegacyPopups);
   // Bottom panel tab: Notes is default; auto-flips to Console when output arrives.
   const [bottomTab, setBottomTab] = useState<"notes" | "console">("notes");
@@ -530,18 +553,37 @@ export function ProjectWorkspacePage() {
   useEffect(() => {
     if (!lesson || !currentTaskIdForSync) return;
     const t = lesson.tasks.find((x) => x.id === currentTaskIdForSync);
-    if (!t?.theory) return;
+    if (!t) return;
+    // Always keep a LabConcepts entry for the current step — real beats if it
+    // has them, else a simple title slide (title + what-to-do) — so the
+    // LabConcepts "of N" count always matches the step count.
     setLabConcepts((prev) => {
       if (prev && prev.taskId === t.id) return prev; // already in sync
+      if (isActivityStep(t)) {
+        return { kind: "activity", activityType: activityTypeOf(t), title: t.title, instructions: t.instructions, projectId, taskId: t.id };
+      }
       return {
         kind: "theory",
-        theory: t.theory!,
+        theory: t.theory ?? { title: t.title, body: t.instructions ?? "" },
         conceptIds: t.conceptIds,
         introducesConcept: t.introducesConcept,
         projectId,
         taskId: t.id,
       };
     });
+    // A step that has teaching BEATS plays them first in the center
+    // (LabConcepts); its last beat's "Let's try!" then switches to BlockLab —
+    // teaching and activity live in ONE step (the Robo model). A step with no
+    // beats goes straight to BlockLab.
+    // Gated to lessons that use teach steps so Robo (no teach steps) is
+    // untouched and keeps its own no-auto-sync flow.
+    if (lesson.tasks.some((x) => x.stageType === "teach")) {
+      // Every step opens on its LabConcepts slide — teaching beats OR the
+      // branded activity template ("Puzzle/Draw/Create Time" + "Let's try!").
+      // The slide's CTA then drops the kid into BlockLab.
+      browsingConceptsRef.current = false;
+      setActiveTabId(PSEUDO_TAB.concepts);
+    }
   }, [lesson, currentTaskIdForSync, projectId]);
 
 
@@ -645,6 +687,148 @@ export function ProjectWorkspacePage() {
   }
   if (!lesson) return <div className="p-8 text-muted">Loading project…</div>;
 
+  // ── Panel nodes built ONCE and shared by both layouts: EditorTabs
+  //    (stepList / stepFocus) and WorkspaceShell (the new "shell" mode).
+  //    Same real panels — ChatPanel, WhiteboardPanel, LabConceptsPanel (the
+  //    beat-slide player), AppLabPanel (real Blockly + its own stage) — just
+  //    arranged differently. Nothing is faked. ──
+  const chatbotNode = (
+    <ChatPanel
+      projectId={projectId}
+      projectTitle={lesson.title}
+      currentTaskTitle={lesson.tasks.find((t) => t.id === project?.currentTaskId)?.title}
+      currentTaskCode={project?.currentTaskId ? project?.codeBuffers[project.currentTaskId] : undefined}
+      currentBlocksJson={project?.appLabProjects?.[projectId]?.blocks}
+      completedTaskTitles={(project?.completedTaskIds ?? [])
+        .map((id) => lesson.tasks.find((t) => t.id === id)?.title)
+        .filter((t): t is string => !!t)}
+      assetFilenames={(project?.assetIds ?? [])
+        .map((id) => assets[id]?.filename)
+        .filter((n): n is string => !!n)}
+      openFileNames={tabs.map((t) => t.filename)}
+    />
+  );
+  const whiteboardNode = (
+    <WhiteboardPanel projectId={projectId} currentTaskId={project?.currentTaskId} />
+  );
+  const conceptsNode = (() => {
+    // Every step gets a LabConcepts entry so the "of N" matches the step count.
+    // A step with no beats falls back to a simple title slide (title + what-to-do).
+    const titleTheory = (t: LessonTask) => ({ title: t.title, body: t.instructions ?? "" });
+    const navigable = lesson.tasks.map((t) => ({
+      task: t,
+      kind: (t.quiz && !t.theory ? "quiz" : isActivityStep(t) ? "activity" : "theory") as "theory" | "quiz" | "activity",
+    }));
+    const currentConceptIdx = labConcepts
+      ? navigable.findIndex((n) => n.task.id === labConcepts.taskId)
+      : -1;
+    const loadAt = (idx: number) => {
+      const n = navigable[idx];
+      if (!n) return;
+      // Slide-level browsing: stay on the LabConcepts tab even if this step
+      // has no beats (the auto-switch reads this flag and won't go to BlockLab).
+      browsingConceptsRef.current = true;
+      selectTask(n.task.id);
+      setActiveTabId(PSEUDO_TAB.concepts);
+      if (n.kind === "activity") {
+        setLabConcepts({ kind: "activity", activityType: activityTypeOf(n.task), title: n.task.title, instructions: n.task.instructions, projectId, taskId: n.task.id });
+      } else if (n.kind === "theory") {
+        setLabConcepts({
+          kind: "theory",
+          theory: n.task.theory ?? titleTheory(n.task),
+          conceptIds: n.task.conceptIds,
+          introducesConcept: n.task.introducesConcept,
+          projectId,
+          taskId: n.task.id,
+        });
+      } else if (n.kind === "quiz" && n.task.quiz) {
+        setLabConcepts({
+          kind: "quiz",
+          quiz: n.task.quiz,
+          conceptIds: n.task.conceptIds,
+          projectId,
+          taskId: n.task.id,
+          onCompleted: () => {
+            stopTimer(projectId, n.task.id);
+            markTaskComplete(projectId, n.task.id);
+            unlockConcepts(n.task.conceptIds ?? [], projectId, n.task.id);
+          },
+        });
+      }
+    };
+    return (
+      <LabConceptsPanel
+        content={labConcepts}
+        finishLabel={(() => {
+          // If THIS step has its own BlockLab activity (a non-teach stage), the
+          // last beat's button drops into BlockLab in the SAME step → "Let's
+          // try!". A pure teach step (story/check) advances to the next step.
+          const cur = labConcepts ? lesson.tasks.find((x) => x.id === labConcepts.taskId) : undefined;
+          if (cur && cur.stageType && cur.stageType !== "teach") return "Let's try! →";
+          const i = cur ? lesson.tasks.findIndex((x) => x.id === cur.id) : -1;
+          const next = i >= 0 ? lesson.tasks[i + 1] : undefined;
+          return next ? "Next →" : "Finish →";
+        })()}
+        position={currentConceptIdx >= 0 ? { index: currentConceptIdx, total: navigable.length } : undefined}
+        onPrev={currentConceptIdx > 0 ? () => loadAt(currentConceptIdx - 1) : undefined}
+        onNext={currentConceptIdx >= 0 && currentConceptIdx < navigable.length - 1 ? () => loadAt(currentConceptIdx + 1) : undefined}
+        onPlayVideo={(url, title) => {
+          if (!labConcepts) return;
+          setLabConcepts({
+            kind: "video",
+            title,
+            videoUrl: url,
+            projectId,
+            taskId: labConcepts.taskId,
+          });
+        }}
+        onClose={() => setLabConcepts(null)}
+        onLetsTry={() => {
+          // On a teach step, "Let's try!" means "done reading" → mark it + go to
+          // the next step (no Blockly puzzle to try). On a puzzle step, go build.
+          const t = lesson.tasks.find((x) => x.id === project?.currentTaskId);
+          if (t?.stageType === "teach") {
+            stopTimer(projectId, t.id);
+            markTaskComplete(projectId, t.id);
+            const idx = lesson.tasks.findIndex((x) => x.id === t.id);
+            const nextT = lesson.tasks[idx + 1];
+            if (nextT) selectTask(nextT.id);
+            else { markProjectComplete(projectId); navigate("/modules/coding-fundamentals"); } // last step → lesson complete
+          } else {
+            setActiveTabId(PSEUDO_TAB.applab);
+          }
+        }}
+      />
+    );
+  })();
+  const appLabNode =
+    (lesson.stage || lesson.tasks.some((t) => t.cta?.action === "applab")) ? (
+      <AppLabPanel
+        projectId={projectId}
+        toolboxName={
+          lesson.tasks.find((t) => t.id === project?.currentTaskId)?.toolbox
+            ?? lesson.toolbox
+        }
+        hints={lesson.tasks.find((t) => t.id === project?.currentTaskId)?.hints}
+        stageType={
+          lesson.tasks.find((t) => t.id === project?.currentTaskId)?.stageType
+            ?? lesson.stage
+            ?? "sprite"
+        }
+        stageConfig={
+          lesson.tasks.find((t) => t.id === project?.currentTaskId)?.stageConfig
+        }
+        starterBlocks={
+          lesson.tasks.find((t) => t.id === project?.currentTaskId)?.starterBlocks
+        }
+        onWin={handleMazeWin}
+        embeddedStage={lesson.sidebarMode === "stepFocus" || lesson.sidebarMode === "shell"}
+        externalMazeStageRef={
+          lesson.sidebarMode === "stepFocus" || lesson.sidebarMode === "shell" ? mazeStageRef : undefined
+        }
+      />
+    ) : null;
+
   return (
     <div className="h-full flex">
       {/* Files sidebar hides ENTIRELY on the BlockLab tab — the kid said
@@ -679,121 +863,10 @@ export function ProjectWorkspacePage() {
             onCloseTab={closeTab}
             onRun={run}
             running={running}
-            chatbotPanel={
-              <ChatPanel
-                projectId={projectId}
-                projectTitle={lesson.title}
-                currentTaskTitle={lesson.tasks.find((t) => t.id === project?.currentTaskId)?.title}
-                currentTaskCode={project?.currentTaskId ? project?.codeBuffers[project.currentTaskId] : undefined}
-                currentBlocksJson={project?.appLabProjects?.[projectId]?.blocks}
-                completedTaskTitles={(project?.completedTaskIds ?? [])
-                  .map((id) => lesson.tasks.find((t) => t.id === id)?.title)
-                  .filter((t): t is string => !!t)}
-                assetFilenames={(project?.assetIds ?? [])
-                  .map((id) => assets[id]?.filename)
-                  .filter((n): n is string => !!n)}
-                openFileNames={tabs.map((t) => t.filename)}
-              />
-            }
-            whiteboardPanel={
-              <WhiteboardPanel
-                projectId={projectId}
-                currentTaskId={project?.currentTaskId}
-              />
-            }
-            conceptsPanel={(() => {
-              // Build the list of navigable concept entries — every lesson task
-              // that has theory or a quiz. Prev/next jumps between them.
-              const navigable = lesson.tasks
-                .map((t) => {
-                  if (t.theory) return { task: t, kind: "theory" as const };
-                  if (t.quiz)   return { task: t, kind: "quiz"   as const };
-                  return null;
-                })
-                .filter((x): x is { task: LessonTask; kind: "theory" | "quiz" } => !!x);
-              const currentIdx = labConcepts
-                ? navigable.findIndex((n) => n.task.id === labConcepts.taskId)
-                : -1;
-              const loadAt = (idx: number) => {
-                const n = navigable[idx];
-                if (!n) return;
-                // Keep the right-side step IN SYNC: navigating concepts with
-                // the prev/next arrows also moves the active task, so the
-                // sidebar (and stage) follow along.
-                selectTask(n.task.id);
-                if (n.kind === "theory" && n.task.theory) {
-                  setLabConcepts({
-                    kind: "theory",
-                    theory: n.task.theory,
-                    conceptIds: n.task.conceptIds,
-                    introducesConcept: n.task.introducesConcept,
-                    projectId,
-                    taskId: n.task.id,
-                  });
-                } else if (n.kind === "quiz" && n.task.quiz) {
-                  setLabConcepts({
-                    kind: "quiz",
-                    quiz: n.task.quiz,
-                    conceptIds: n.task.conceptIds,
-                    projectId,
-                    taskId: n.task.id,
-                    onCompleted: () => {
-                      stopTimer(projectId, n.task.id);
-                      markTaskComplete(projectId, n.task.id);
-                      unlockConcepts(n.task.conceptIds ?? [], projectId, n.task.id);
-                    },
-                  });
-                }
-              };
-              return (
-                <LabConceptsPanel
-                  content={labConcepts}
-                  position={currentIdx >= 0 ? { index: currentIdx, total: navigable.length } : undefined}
-                  onPrev={currentIdx > 0 ? () => loadAt(currentIdx - 1) : undefined}
-                  onNext={currentIdx >= 0 && currentIdx < navigable.length - 1 ? () => loadAt(currentIdx + 1) : undefined}
-                  onPlayVideo={(url, title) => {
-                    if (!labConcepts) return;
-                    setLabConcepts({
-                      kind: "video",
-                      title,
-                      videoUrl: url,
-                      projectId,
-                      taskId: labConcepts.taskId,
-                    });
-                  }}
-                  onClose={() => setLabConcepts(null)}
-                  onLetsTry={() => setActiveTabId(PSEUDO_TAB.applab)}
-                />
-              );
-            })()}
-            appLabPanel={
-              // Only mount when this lesson actually uses App Lab — either a
-              // task explicitly opens it via cta.action === "applab", OR the
-              // lesson declares a Stage component (Sprout-tier projects like
-              // Robot Home that live entirely in BlockLab). Saves Blockly's
-              // ~2MB load for projects that don't need it.
-              (lesson.stage || lesson.tasks.some((t) => t.cta?.action === "applab")) ? (
-                <AppLabPanel
-                  projectId={projectId}
-                  stageType={
-                    // Per-task override > lesson default — lets a project
-                    // mix stage flavors step-by-step (Robo uses scavenge
-                    // for path-walking, future workshop/cockpit for builds).
-                    lesson.tasks.find((t) => t.id === project?.currentTaskId)?.stageType
-                      ?? lesson.stage
-                      ?? "sprite"
-                  }
-                  stageConfig={
-                    lesson.tasks.find((t) => t.id === project?.currentTaskId)?.stageConfig
-                  }
-                  onWin={handleMazeWin}
-                  embeddedStage={lesson.sidebarMode === "stepFocus"}
-                  externalMazeStageRef={
-                    lesson.sidebarMode === "stepFocus" ? mazeStageRef : undefined
-                  }
-                />
-              ) : null
-            }
+            chatbotPanel={chatbotNode}
+            whiteboardPanel={whiteboardNode}
+            conceptsPanel={conceptsNode}
+            appLabPanel={appLabNode}
           />
         </div>
         {/* Hide Notes/Console rail entirely on BlockLab tab — kids dropping
@@ -856,13 +929,43 @@ export function ProjectWorkspacePage() {
           </div>
         </div>
       </div>
-      {lesson.sidebarMode === "stepFocus" ? (
+      {lesson.sidebarMode === "shell" ? (
+        // Next-gen: horizontal tabs (EditorTabs, left) + this resizable, cohesive
+        // right rail. embeddedStage routes the stage into ShellSidebar.
+        <ShellSidebar
+          lesson={lesson}
+          mazeStageRef={mazeStageRef}
+          onSelectTask={selectTask}
+          onMarkDone={(taskId) => {
+            const t = lesson.tasks.find((x) => x.id === taskId);
+            stopTimer(projectId, taskId);
+            markTaskComplete(projectId, taskId);
+            if (t?.conceptIds) unlockConcepts(t.conceptIds, projectId, taskId);
+            if (t?.stageType === "workshop") setMazeWinTaskId(taskId);
+          }}
+          onUnmark={(taskId) => unmarkTaskComplete(projectId, taskId)}
+          onOpenConcept={(task) => {
+            if (!task.theory) return;
+            setLabConcepts({
+              kind: "theory",
+              theory: task.theory,
+              conceptIds: task.conceptIds,
+              introducesConcept: task.introducesConcept,
+              projectId,
+              taskId: task.id,
+            });
+            if (task.conceptIds?.length) unlockConcepts(task.conceptIds, projectId, task.id);
+            setActiveTabId(PSEUDO_TAB.concepts);
+          }}
+          onCtaAction={handleTaskCta}
+        />
+      ) : lesson.sidebarMode === "stepFocus" ? (
         // Sprout-tier: one step at a time + embedded stage + prev/next arrows.
         // Robot Home et al.
         <SproutSidebar
           lesson={lesson}
           mazeStageRef={mazeStageRef}
-          onReplayStory={isRoboProject(projectId) ? () => setStoryReplay(true) : undefined}
+          onReplayStory={getOnboarding(projectId) ? () => setStoryReplay(true) : undefined}
           onSelectTask={selectTask}
           onMarkDone={(taskId) => {
             const t = lesson.tasks.find((x) => x.id === taskId);
@@ -925,27 +1028,35 @@ export function ProjectWorkspacePage() {
       {fabOpen === "code"   && <NewCodeFileModal   projectId={projectId} onClose={() => setFabOpen(null)} />}
       {fabOpen === "upload" && <UploadModal        projectId={projectId} onClose={() => setFabOpen(null)} />}
 
-      {(introOpen || storyReplay) && isRoboProject(projectId) && (
-        // Robo-specific splash: storyboard slider + narration + concept chips.
-        // Replaces the generic ProjectIntroOverlay for this project only.
-        // Also opened on demand via the 📖 replay button (storyReplay).
-        <RoboOnboardingOverlay
-          project={lesson}
-          onClose={() => {
-            setIntroOpen(false);
-            setStoryReplay(false);
-            // Persist the dismiss to project state so we don't re-pop it
-            // on every workspace mount.
-            markIntroSeen(projectId);
-          }}
-          onLetsStart={() => {
-            if (lesson.tasks.some((t) => t.cta?.action === "applab") || lesson.stage) {
-              setActiveTabId(PSEUDO_TAB.applab);
-            }
-          }}
-        />
-      )}
-      {introOpen && !isRoboProject(projectId) && (
+      {(() => {
+        // Per-project story onboarding (storyboard slider + narration + chips),
+        // driven by the registry — Robo, Tiny, and any future lesson with an
+        // entry. Also opened on demand via the 📖 replay button (storyReplay).
+        const ob = getOnboarding(projectId);
+        if (!((introOpen || storyReplay) && ob)) return null;
+        return (
+          <RoboOnboardingOverlay
+            project={lesson}
+            slides={ob.slides}
+            chips={ob.chips}
+            titleEmoji={ob.titleEmoji}
+            kicker={ob.kicker}
+            storyLabel={ob.storyLabel}
+            ctaLabel={ob.ctaLabel}
+            onClose={() => {
+              setIntroOpen(false);
+              setStoryReplay(false);
+              markIntroSeen(projectId);
+            }}
+            onLetsStart={() => {
+              if (lesson.tasks.some((t) => t.cta?.action === "applab") || lesson.stage) {
+                setActiveTabId(PSEUDO_TAB.applab);
+              }
+            }}
+          />
+        );
+      })()}
+      {introOpen && !getOnboarding(projectId) && (
         <ProjectIntroOverlay
           project={lesson}
           onClose={() => { setIntroOpen(false); markIntroSeen(projectId); }}
