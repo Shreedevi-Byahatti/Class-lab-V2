@@ -1453,8 +1453,11 @@ const CrossTrail = () => (
           {[0, 1, 2, 3, 4, 5].map((c) => {
             const path = [[0, 3], [1, 3], [1, 2], [2, 2], [2, 1], [3, 1], [3, 0], [4, 0], [5, 0]].some(([px, py]) => px === c && py === r);
             const cheese = [[2, 2], [3, 1]].some(([px, py]) => px === c && py === r);
+            // the maze's actual bread walls (stageConfig.obstacles) — drawn so
+            // this diagram visibly IS the board the child plays next
+            const bread = [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [2, 0], [2, 3], [3, 2], [3, 3], [4, 1], [4, 2], [4, 3], [5, 1], [5, 2], [5, 3]].some(([px, py]) => px === c && py === r);
             const isMouse = r === 3 && c === 0, isGoal = r === 0 && c === 5;
-            return (<div key={c} className="grid place-items-center rounded" style={{ width: 22, height: 22, background: path ? "#fef9c3" : "#e5e0d4", border: "1px solid #e2e8f0" }}>{isMouse ? <span style={{ fontSize: 13, display: "inline-block", animation: "ct-bob 1.8s ease-in-out infinite" }}>🐭</span> : isGoal ? <span style={{ fontSize: 13, display: "inline-block", animation: "ct-pulse 1.6s ease-in-out infinite" }}>🧀</span> : cheese ? <span style={{ fontSize: 11, display: "inline-block", animation: "ct-pulse 1.6s ease-in-out .6s infinite" }}>🧀</span> : null}</div>);
+            return (<div key={c} className="grid place-items-center rounded" style={{ width: 22, height: 22, background: path ? "#fef9c3" : bread ? "#f6e3c5" : "#e5e0d4", border: "1px solid #e2e8f0" }}>{isMouse ? <span style={{ fontSize: 13, display: "inline-block", animation: "ct-bob 1.8s ease-in-out infinite" }}>🐭</span> : isGoal ? <span style={{ fontSize: 13, display: "inline-block", animation: "ct-pulse 1.6s ease-in-out infinite" }}>🧀</span> : cheese ? <span style={{ fontSize: 11, display: "inline-block", animation: "ct-pulse 1.6s ease-in-out .6s infinite" }}>🧀</span> : bread ? <span style={{ fontSize: 11 }} aria-hidden>🍞</span> : null}</div>);
           })}
         </div>
       ))}
