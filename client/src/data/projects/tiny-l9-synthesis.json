@@ -1,0 +1,800 @@
+{
+  "id": "tiny-l9-synthesis",
+  "title": "Lesson 9 · The Last Stretch",
+  "subtitle": "The last tricky stretch, where each part needs two powers together. Plan, then build.",
+  "ageBand": "1-2",
+  "estimatedMinutes": 45,
+  "stage": "maze",
+  "toolbox": "robot-home-loops",
+  "sidebarMode": "stepFocus",
+  "outcomes": {
+    "skills": [
+      "Pick the right power for each part",
+      "Combine concepts",
+      "Plan before building",
+      "Design your own program"
+    ],
+    "concepts": [
+      "Loops",
+      "Variables",
+      "Nested Loops",
+      "Conditionals"
+    ],
+    "tools": [
+      "BlockLab"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "the-last-stretch",
+      "title": "The Last Stretch",
+      "stepType": "story",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "loops"
+      ],
+      "instructions": "Watch.",
+      "stageType": "teach",
+      "theory": {
+        "title": "The Last Stretch",
+        "body": "Two powers at once.",
+        "beats": [
+          {
+            "type": "story",
+            "teacherNote": "Final tricky bit — powers TOGETHER.",
+            "image": "/tiny/l9/last-stretch.png",
+            "caption": "The Last Stretch 🏡",
+            "say": "Home is in sight! But this last stretch is tricky, each part needs TWO powers working together."
+          },
+          {
+            "type": "story",
+            "teacherNote": "Encourage planning.",
+            "image": "/tiny/l9/plan.png",
+            "caption": "Plan it first",
+            "say": "Look before you leap. Which two powers does each part need? Plan, then build!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plan-then-loop",
+      "title": "Plan, then loop and gather",
+      "stepType": "guided",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 10,
+      "conceptIds": [
+        "loops",
+        "variables"
+      ],
+      "facets": [
+        "repeat-single"
+      ],
+      "toolbox": "robot-home-loops",
+      "instructions": "Plan with me first — which powers does this stretch need? Then YOU try it on the right: loop to gather the whole row of crumbs, count them all!",
+      "success": "All crumbs gathered.",
+      "intendedSolution": "repeat 6 [ move right ] gathering every crumb",
+      "commonError": "Repeat too small.",
+      "teacherNote": "Loops + variables. Walk the plan live, then hand it over.",
+      "hints": [
+        "One loop gathers the row.",
+        "Watch the count."
+      ],
+      "theory": {
+        "title": "Plan, then loop and gather",
+        "body": "Read the whole problem, pick your powers, then build.",
+        "beats": [
+          {
+            "type": "concept",
+            "teacherNote": "Walk the plan live, then hand it over.",
+            "caption": "Plan it, then you try 🧩",
+            "say": "Read the whole stretch: it's ONE row of crumbs. Pick your powers — a loop to walk the row, counting each crumb. Now YOU try it on the right!",
+            "explainer": {
+              "term": "Combine powers 🧩",
+              "text": "Real problems need powers TOGETHER. A **loop** that **gathers crumbs**. A **nest** that climbs rows. Read the whole problem, pick your powers, build.",
+              "points": [
+                "Read the whole problem",
+                "Pick TWO powers",
+                "Build them together"
+              ]
+            }
+          }
+        ]
+      },
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 7,
+          "rows": 2
+        },
+        "startPos": {
+          "x": 0,
+          "y": 1
+        },
+        "targetPos": {
+          "x": 6,
+          "y": 1
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 3,
+            "y": 0
+          },
+          {
+            "x": 4,
+            "y": 0
+          },
+          {
+            "x": 5,
+            "y": 0
+          },
+          {
+            "x": 6,
+            "y": 0
+          }
+        ],
+        "collectibles": [
+          {
+            "x": 1,
+            "y": 1,
+            "emoji": "🍞"
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "emoji": "🍞"
+          },
+          {
+            "x": 3,
+            "y": 1,
+            "emoji": "🍞"
+          },
+          {
+            "x": 4,
+            "y": 1,
+            "emoji": "🍞"
+          },
+          {
+            "x": 5,
+            "y": 1,
+            "emoji": "🍞"
+          }
+        ],
+        "counterLabel": "Crumbs",
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚪",
+        "wallEmoji": "🌿",
+        "theme": "livingroom",
+        "assets": {
+          "robot": "/tiny/assets/tiny.png",
+          "floor": "/tiny/assets/l2-tile.png"
+        }
+      }
+    },
+    {
+      "id": "weave-and-gather",
+      "title": "Weave and gather",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "hard",
+      "estimatedMinutes": 6,
+      "conceptIds": [
+        "loops",
+        "variables"
+      ],
+      "toolbox": "robot-home-loops",
+      "instructions": "Crumbs on a zig-zag! Loop the up-right PATTERN to weave and gather.",
+      "success": "Tiny weaves and gathers.",
+      "intendedSolution": "repeat 3 [ move up, move right ] over the crumbs",
+      "commonError": "Only one block in the loop.",
+      "teacherNote": "Pattern loop + gather.",
+      "hints": [
+        "Two blocks inside: up, right.",
+        "Gather as you weave."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 4,
+          "rows": 4
+        },
+        "startPos": {
+          "x": 0,
+          "y": 3
+        },
+        "targetPos": {
+          "x": 3,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 3
+          }
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚪",
+        "wallEmoji": "🌿",
+        "theme": "livingroom",
+        "assets": {
+          "robot": "/tiny/assets/tiny.png",
+          "floor": "/tiny/assets/l2-tile.png"
+        },
+        "collectibles": [
+          {
+            "x": 0,
+            "y": 2,
+            "emoji": "🍞"
+          },
+          {
+            "x": 1,
+            "y": 1,
+            "emoji": "🍞"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🍞"
+          }
+        ],
+        "counterLabel": "Crumbs"
+      },
+      "facets": []
+    },
+    {
+      "id": "compass-check",
+      "title": "Compass Check",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "conceptIds": [
+        "nested-loops",
+        "variables"
+      ],
+      "instructions": "Two thinks!",
+      "stageType": "teach",
+      "theory": {
+        "title": "Compass Check",
+        "body": "Combine.",
+        "beats": [
+          {
+            "type": "question",
+            "teacherNote": "Vote.",
+            "caption": "Rows AND rows of crumbs to gather. Best powers?",
+            "options": [
+              {
+                "label": "Nested loop + count",
+                "correct": true,
+                "feedback": "Yes! Nest for the rows, count to gather. 🌀🔢"
+              },
+              {
+                "label": "Just one Move",
+                "feedback": "You need loops for rows and rows."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Reinforce planning.",
+            "caption": "What should you do BEFORE building a tricky level?",
+            "options": [
+              {
+                "label": "Plan — pick your powers",
+                "correct": true,
+                "feedback": "Right! Plan first."
+              },
+              {
+                "label": "Just start dragging",
+                "feedback": "Planning first saves fixing."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "nested-climb",
+      "title": "Nested climb",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "hard",
+      "estimatedMinutes": 6,
+      "conceptIds": [
+        "nested-loops",
+        "loops"
+      ],
+      "toolbox": "robot-home-loops",
+      "instructions": "Rows of leaves, taller! Nest a loop in a loop to climb it all.",
+      "success": "Tiny climbs the nested stretch.",
+      "intendedSolution": "repeat 4 [ repeat 3 [up], right ]",
+      "commonError": "Wrong inner/outer numbers.",
+      "teacherNote": "Nested synthesis.",
+      "hints": [
+        "Inside climbs a row.",
+        "Outside repeats the rows."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 5,
+          "rows": 13
+        },
+        "startPos": {
+          "x": 0,
+          "y": 12
+        },
+        "targetPos": {
+          "x": 4,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 4
+          },
+          {
+            "x": 0,
+            "y": 5
+          },
+          {
+            "x": 0,
+            "y": 6
+          },
+          {
+            "x": 0,
+            "y": 7
+          },
+          {
+            "x": 0,
+            "y": 8
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 4
+          },
+          {
+            "x": 1,
+            "y": 5
+          },
+          {
+            "x": 1,
+            "y": 10
+          },
+          {
+            "x": 1,
+            "y": 11
+          },
+          {
+            "x": 1,
+            "y": 12
+          },
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 7
+          },
+          {
+            "x": 2,
+            "y": 8
+          },
+          {
+            "x": 2,
+            "y": 9
+          },
+          {
+            "x": 2,
+            "y": 10
+          },
+          {
+            "x": 2,
+            "y": 11
+          },
+          {
+            "x": 2,
+            "y": 12
+          },
+          {
+            "x": 3,
+            "y": 4
+          },
+          {
+            "x": 3,
+            "y": 5
+          },
+          {
+            "x": 3,
+            "y": 6
+          },
+          {
+            "x": 3,
+            "y": 7
+          },
+          {
+            "x": 3,
+            "y": 8
+          },
+          {
+            "x": 3,
+            "y": 9
+          },
+          {
+            "x": 3,
+            "y": 10
+          },
+          {
+            "x": 3,
+            "y": 11
+          },
+          {
+            "x": 3,
+            "y": 12
+          },
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 3
+          },
+          {
+            "x": 4,
+            "y": 4
+          },
+          {
+            "x": 4,
+            "y": 5
+          },
+          {
+            "x": 4,
+            "y": 6
+          },
+          {
+            "x": 4,
+            "y": 7
+          },
+          {
+            "x": 4,
+            "y": 8
+          },
+          {
+            "x": 4,
+            "y": 9
+          },
+          {
+            "x": 4,
+            "y": 10
+          },
+          {
+            "x": 4,
+            "y": 11
+          },
+          {
+            "x": 4,
+            "y": 12
+          }
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🍃",
+        "wallEmoji": "🍃",
+        "theme": "bookshelf",
+        "assets": {
+          "robot": "/tiny/assets/tiny.png",
+          "floor": "/tiny/assets/l2-tile.png"
+        }
+      },
+      "facets": []
+    },
+    {
+      "id": "sneak-the-last-hall",
+      "title": "Sneak the last hall",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "hard",
+      "estimatedMinutes": 7,
+      "conceptIds": [
+        "conditionals",
+        "loops"
+      ],
+      "toolbox": "robot-home-stealth",
+      "instructions": "The cat's back! Loop your if…else to sneak the whole last hall home.",
+      "success": "Tiny sneaks the final hall.",
+      "intendedSolution": "repeat 12 [ if cat looking → hold, else → move ]",
+      "commonError": "Repeat too small.",
+      "teacherNote": "Conditionals + loops.",
+      "hints": [
+        "Loop the decision.",
+        "Trust it every step."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 9,
+          "rows": 2
+        },
+        "startPos": {
+          "x": 0,
+          "y": 1
+        },
+        "targetPos": {
+          "x": 8,
+          "y": 1
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 3,
+            "y": 0
+          },
+          {
+            "x": 4,
+            "y": 0
+          },
+          {
+            "x": 5,
+            "y": 0
+          },
+          {
+            "x": 6,
+            "y": 0
+          },
+          {
+            "x": 7,
+            "y": 0
+          },
+          {
+            "x": 8,
+            "y": 0
+          }
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚪",
+        "wallEmoji": "",
+        "theme": "livingroom",
+        "stealth": {
+          "guard": {
+            "x": 4,
+            "y": 0,
+            "emoji": "🐱"
+          },
+          "pattern": [
+            false,
+            false,
+            true,
+            false,
+            true
+          ]
+        },
+        "assets": {
+          "robot": "/tiny/assets/tiny.png",
+          "floor": "/tiny/assets/l2-tile.png"
+        }
+      },
+      "facets": []
+    },
+    {
+      "id": "make-your-own-stretch",
+      "title": "Your own stretch",
+      "stepType": "create",
+      "track": "core",
+      "difficulty": "hard",
+      "estimatedMinutes": 6,
+      "conceptIds": [
+        "loops"
+      ],
+      "toolbox": "robot-home-loops",
+      "instructions": "Your turn! ✨ Build the trickiest stretch you can and solve it your way.",
+      "success": "The child solves their own stretch.",
+      "intendedSolution": "(open)",
+      "commonError": "—",
+      "teacherNote": "Open create.",
+      "hints": [
+        "Combine powers!",
+        "Plan first."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 4,
+          "rows": 4
+        },
+        "startPos": {
+          "x": 0,
+          "y": 3
+        },
+        "targetPos": {
+          "x": 3,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 3
+          }
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🏡",
+        "wallEmoji": "🌿",
+        "theme": "livingroom",
+        "assets": {
+          "robot": "/tiny/assets/tiny.png",
+          "floor": "/tiny/assets/l2-tile.png"
+        }
+      },
+      "facets": []
+    },
+    {
+      "id": "you-did-it",
+      "title": "You did it!",
+      "stepType": "celebrate",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "conceptIds": [
+        "loops"
+      ],
+      "instructions": "Done!",
+      "stageType": "teach",
+      "theory": {
+        "title": "You did it!",
+        "body": "Powers combined.",
+        "beats": [
+          {
+            "type": "recap",
+            "teacherNote": "Name it: 'you combined powers and planned first.'",
+            "caption": "Synthesis Star! 🧩",
+            "say": "You combined your powers, loop AND gather, nest AND climb, sneak AND loop, and PLANNED before you built. Real coding!"
+          },
+          {
+            "type": "celebrate",
+            "teacherNote": "Cheer!",
+            "image": "/tiny/l9/home-in-sight.png",
+            "caption": "Home in sight! 🎉",
+            "say": "The last stretch is behind Tiny, home is right there!"
+          },
+          {
+            "type": "cliffhanger",
+            "teacherNote": "Next hook.",
+            "image": "/tiny/l9/front-door.png",
+            "caption": "The front door…",
+            "say": "One tiny hop to the door… and Tiny gets to make its OWN adventure. (Next time!)"
+          }
+        ]
+      }
+    }
+  ]
+}

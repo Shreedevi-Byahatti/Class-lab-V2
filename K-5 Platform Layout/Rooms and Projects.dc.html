@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; }
+  @keyframes cl-tw { 0%,100%{ opacity:.4 } 50%{ opacity:1 } }
+  @keyframes cl-float { 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-7px) } }
+</style>
+</helmet>
+
+<!-- INTRO -->
+<div style="position:absolute; left:80px; top:48px; width:3060px; font-family:'Inter',sans-serif;">
+  <div style="background:#ffffff; border:1px solid #ccd0da; border-radius:16px; padding:26px 32px; display:flex; gap:40px; align-items:center; color:#4c4f69; box-shadow:0 1px 3px rgba(0,0,0,.05);">
+    <div style="flex:0 0 auto; max-width:560px;">
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;"><span style="width:42px; height:42px; border-radius:13px; background:linear-gradient(135deg,#8839ef,#FF2D87); display:flex; align-items:center; justify-content:center; font-size:21px;">🧪</span><div style="font-weight:800; font-size:25px; color:#3a3c52;">Rooms &amp; Projects</div></div>
+      <div style="font-size:14.5px; color:#6c6f85; line-height:1.5;">Rooms is the <b style="color:#4c4f69;">dashboard a teacher comes back to between classes</b> — resume a class, review how each small group (4–5 kids) is doing, and manage rosters &amp; links. Live "who needs help right now" lives <i>inside</i> the room while teaching, not here. Projects leads with a cinematic active-project hero.</div>
+    </div>
+    <div style="flex:1; display:grid; grid-template-columns:repeat(3,1fr); gap:14px;">
+      <div style="background:#eff1f5; border:1px solid #ccd0da; border-radius:13px; padding:16px;"><div style="font-size:20px; margin-bottom:6px;">↩️</div><div style="font-weight:700; font-size:14px; color:#3a3c52;">Pick up teaching</div><div style="font-size:12.5px; color:#7c7f93; line-height:1.45; margin-top:3px;">The dashboard opens on "resume your last class" — one tap back into the room.</div></div>
+      <div style="background:#eff1f5; border:1px solid #ccd0da; border-radius:13px; padding:16px;"><div style="font-size:20px; margin-bottom:6px;">📊</div><div style="font-weight:700; font-size:14px; color:#3a3c52;">Review, not firefight</div><div style="font-size:12.5px; color:#7c7f93; line-height:1.45; margin-top:3px;">Each class shows standing — who's done, who's behind — for planning the next session.</div></div>
+      <div style="background:#eff1f5; border:1px solid #ccd0da; border-radius:13px; padding:16px;"><div style="font-size:20px; margin-bottom:6px;">✨</div><div style="font-weight:700; font-size:14px; color:#3a3c52;">A hero with wow</div><div style="font-size:12.5px; color:#7c7f93; line-height:1.45; margin-top:3px;">The active project becomes an immersive scene, not a flat card.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ ROOMS (dashboard) ════════ -->
+<div style="position:absolute; left:80px; top:340px; width:1460px; font-family:'Inter',sans-serif;">
+  <div data-drags-parent="1" style="display:inline-flex; align-items:center; gap:10px; margin-bottom:13px; cursor:grab;"><span style="font-weight:800; font-size:17px; color:#fff; background:linear-gradient(135deg,#8839ef,#FF2D87); padding:6px 14px; border-radius:999px;">Rooms</span><span style="font-size:13px; color:#4c4f69; opacity:.65;">the dashboard between classes</span></div>
+  <div style="background:#eff1f5; border:1px solid #ccd0da; border-radius:16px; overflow:hidden; height:980px; display:flex; flex-direction:column; color:#4c4f69; box-shadow:0 10px 40px rgba(60,60,90,.14);">
+    <!-- nav -->
+    <div style="height:56px; flex:0 0 auto; background:#fff; border-bottom:1px solid #dce0e8; display:flex; align-items:center; gap:10px; padding:0 16px;">
+      <span style="width:32px; height:32px; border-radius:9px; background:linear-gradient(135deg,#8839ef,#FF2D87); display:flex; align-items:center; justify-content:center; font-size:16px;">🧪</span><span style="font-weight:800; font-size:16px; background:linear-gradient(135deg,#8839ef,#FF2D87); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;">ClassLab</span>
+      <div style="flex:1; display:flex; justify-content:center; gap:4px;"><span style="padding:7px 15px; border-radius:999px; font-weight:700; font-size:13.5px; color:#fff; background:linear-gradient(135deg,#8839ef,#FF2D87);">Rooms</span><span style="padding:7px 15px; border-radius:999px; font-weight:600; font-size:13.5px; color:#6c6f85;">Projects</span><span style="padding:7px 15px; border-radius:999px; font-weight:600; font-size:13.5px; color:#6c6f85;">Library</span><span style="padding:7px 15px; border-radius:999px; font-weight:600; font-size:13.5px; color:#6c6f85;">Concepts</span><span style="padding:7px 15px; border-radius:999px; font-weight:600; font-size:13.5px; color:#6c6f85;">Portfolio</span></div>
+      <div style="display:flex; align-items:center; gap:5px; background:#eff1f5; border:1px solid #ccd0da; border-radius:999px; padding:5px 11px;"><span style="font-size:12px;">💎</span><span style="font-size:12px; font-weight:700; color:#df8e1d;">540</span></div>
+      <div style="width:32px; height:32px; border-radius:50%; background:#dce0e8; display:flex; align-items:center; justify-content:center; font-size:16px; border:1px solid #ccd0da;">🦊</div>
+    </div>
+    <!-- page -->
+    <div style="flex:1; overflow:hidden; padding:24px 32px;">
+      <div style="max-width:1280px; margin:0 auto;">
+        <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:18px;">
+          <div><h1 style="margin:0; font-size:25px; font-weight:800; color:#3a3c52;">Welcome back, Ms. Rivera 👋</h1><p style="margin:5px 0 0; font-size:13.5px; color:#6c6f85;">Pick up a class, or review how your groups are doing.</p></div>
+          <div style="display:flex; gap:9px;"><div style="background:#fff; border:1px solid #ccd0da; border-radius:999px; padding:8px 14px; color:#8c8fa1; font-size:13px; width:160px;">🔍 Search rooms…</div><div style="background:linear-gradient(135deg,#FF2D87,#f5c518); color:#11111b; font-weight:800; font-size:13px; border-radius:999px; padding:9px 18px; box-shadow:0 6px 16px rgba(255,45,135,.3);">+ Create room</div></div>
+        </div>
+        <!-- RESUME hero -->
+        <div style="border-radius:16px; padding:18px 20px; margin-bottom:20px; display:flex; align-items:center; gap:16px; background:linear-gradient(135deg, rgba(136,57,239,.1), rgba(255,45,135,.07)); border:1px solid #d6cbf2;">
+          <span style="width:54px; height:54px; border-radius:15px; background:#fff; display:flex; align-items:center; justify-content:center; font-size:27px; box-shadow:0 5px 14px rgba(60,60,90,.12);">🚀</span>
+          <div style="flex:1; min-width:0;"><div style="font-size:10px; font-weight:800; letter-spacing:.06em; color:#8839ef;">PICK UP WHERE YOU LEFT OFF</div><div style="font-size:18px; font-weight:800; color:#3a3c52; margin-top:1px;">Sky Class 3B · Robo's Big Day Out</div><div style="font-size:12.5px; color:#6c6f85; margin-top:2px;">Last taught 2 days ago · class is on Step 4–7 · 1 of 5 finished</div></div>
+          <span style="background:linear-gradient(135deg,#8839ef,#FF2D87); color:#fff; font-weight:800; font-size:14px; border-radius:999px; padding:12px 26px; box-shadow:0 8px 20px rgba(136,57,239,.35);">Open room →</span>
+        </div>
+        <!-- stat row (calm review metrics) -->
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:13px; margin-bottom:20px;">
+          <div style="background:#fff; border:1px solid #ccd0da; border-radius:13px; padding:13px 16px;"><div style="display:flex; align-items:center; gap:7px; font-size:10px; font-weight:800; letter-spacing:.05em; color:#6c6f85; text-transform:uppercase;"><span style="width:6px; height:6px; border-radius:50%; background:#8839ef;"></span>Classes</div><div style="font-size:27px; font-weight:800; margin-top:3px; color:#3a3c52;">6</div></div>
+          <div style="background:#fff; border:1px solid #ccd0da; border-radius:13px; padding:13px 16px;"><div style="display:flex; align-items:center; gap:7px; font-size:10px; font-weight:800; letter-spacing:.05em; color:#6c6f85; text-transform:uppercase;"><span style="width:6px; height:6px; border-radius:50%; background:#1e66f5;"></span>Students</div><div style="font-size:27px; font-weight:800; margin-top:3px; color:#3a3c52;">23</div></div>
+          <div style="background:#fff; border:1px solid #ccd0da; border-radius:13px; padding:13px 16px;"><div style="display:flex; align-items:center; gap:7px; font-size:10px; font-weight:800; letter-spacing:.05em; color:#6c6f85; text-transform:uppercase;"><span style="width:6px; height:6px; border-radius:50%; background:#df8e1d;"></span>Avg completion</div><div style="font-size:27px; font-weight:800; margin-top:3px; color:#3a3c52;">58<span style="font-size:15px; color:#8c8fa1;">%</span></div></div>
+          <div style="background:#fff; border:1px solid #ccd0da; border-radius:13px; padding:13px 16px;"><div style="display:flex; align-items:center; gap:7px; font-size:10px; font-weight:800; letter-spacing:.05em; color:#6c6f85; text-transform:uppercase;"><span style="width:6px; height:6px; border-radius:50%; background:#40a02b;"></span>Classes done</div><div style="font-size:27px; font-weight:800; margin-top:3px; color:#3a3c52;">2</div></div>
+        </div>
+        <!-- YOUR ROOMS -->
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:11px;"><span style="font-size:11px; font-weight:800; letter-spacing:.06em; color:#6c6f85;">YOUR ROOMS</span><div style="display:flex; gap:7px;"><span style="background:#fff; border:1px solid #ccd0da; border-radius:8px; padding:6px 11px; font-size:12px; font-weight:600; color:#5c5f77;">Project: All ▾</span><span style="background:#fff; border:1px solid #ccd0da; border-radius:8px; padding:6px 11px; font-size:12px; font-weight:600; color:#5c5f77;">⇅ Recently taught ▾</span></div></div>
+        <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:14px;">
+          <!-- room card 1 -->
+          <div style="background:#fff; border:1px solid #ccd0da; border-radius:14px; padding:16px;">
+            <div style="display:flex; align-items:center; gap:11px; margin-bottom:13px;">
+              <span style="width:42px; height:42px; border-radius:12px; background:#eff1f5; display:flex; align-items:center; justify-content:center; font-size:21px;">🚀</span>
+              <div style="flex:1; min-width:0;"><div style="font-weight:800; font-size:15px; color:#3a3c52;">Sky Class 3B</div><div style="font-size:11.5px; color:#8c8fa1;">Robo's Big Day Out · Grade 1–2</div></div>
+              <span style="font-size:11px; color:#8c8fa1;">2d ago</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:9px; margin-bottom:13px;"><div style="flex:1; height:8px; border-radius:999px; background:#e6e9ef; overflow:hidden;"><div style="width:48%; height:100%; background:linear-gradient(90deg,#8839ef,#FF2D87);"></div></div><span style="font-size:11px; font-weight:700; color:#8c8fa1;">48% · avg step 5/12</span></div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;">
+              <span style="display:inline-flex; align-items:center; gap:5px; background:rgba(64,160,43,.1); border:1px solid rgba(64,160,43,.25); border-radius:8px; padding:3px 9px 3px 6px; font-size:11.5px; color:#3a3c52;">🦊 Maya <span style="color:#40a02b; font-weight:800;">✓</span></span>
+              <span style="display:inline-flex; align-items:center; gap:5px; background:#eff1f5; border:1px solid #dce0e8; border-radius:8px; padding:3px 9px 3px 6px; font-size:11.5px; color:#3a3c52;">🐼 Leo <span style="color:#8c8fa1; font-weight:700;">st 4</span></span>
+              <span style="display:inline-flex; align-items:center; gap:5px; background:#eff1f5; border:1px solid #dce0e8; border-radius:8px; padding:3px 9px 3px 6px; font-size:11.5px; color:#3a3c52;">🐯 Aria <span style="color:#8c8fa1; font-weight:700;">st 7</span></span>
+              <span style="display:inline-flex; align-items:center; gap:5px; background:rgba(223,142,29,.1); border:1px solid rgba(223,142,29,.3); border-radius:8px; padding:3px 9px 3px 6px; font-size:11.5px; color:#3a3c52;">🐸 Sam <span style="color:#c87a16; font-weight:800;">behind</span></span>
+              <span style="display:inline-flex; align-items:center; gap:5px; background:rgba(64,160,43,.1); border:1px solid rgba(64,160,43,.25); border-radius:8px; padding:3px 9px 3px 6px; font-size:11.5px; color:#3a3c52;">🐰 Kim <span style="color:#40a02b; font-weight:800;">✓</span></span>
+            </div>
+            <div style="display:flex; gap:8px; border-top:1px solid #eef0f4; padding-top:12px;"><span style="flex:1; text-align:center; background:linear-gradient(135deg,#8839ef,#FF2D87); color:#fff; font-weight:800; font-size:13px; border-radius:999px; padding:9px 0;">Open room</span><span style="background:#eff1f5; border:1px solid #dce0e8; color:#5c5f77; font-weight:700; font-size:13px; border-radius:999px; padding:9px 14px;">Manage</span><span style="background:#eff1f5; border:1px solid #dce0e8; color:#5c5f77; font-weight:700; font-size:13px; border-radius:999px; padding:9px 12px;">🔗</span></div>
+          </div>
+          <!-- room card 2 -->
+          <div style="background:#fff; border:1px solid #ccd0da; border-radius:14px; padding:16px;">
+            <div style="display:flex; align-items:center; gap:11px; margin-bottom:13px;">
+              <span style="width:42px; height:42px; border-radius:12px; background:#eff1f5; display:flex; align-items:center; justify-content:center; font-size:21px;">🐾</span>
+              <div style="flex:1; min-width:0;"><div style="font-weight:800; font-size:15px; color:#3a3c52;">Room 5A · Morning</div><div style="font-size:11.5px; color:#8c8fa1;">Magic Pet · Grade 2</div></div>
+              <span style="font-size:11px; color:#8c8fa1;">today</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:9px; margin-bottom:13px;"><div style="flex:1; height:8px; border-radius:999px; background:#e6e9ef; overflow:hidden;"><div style="width:34%; height:100%; background:linear-gradient(90deg,#8839ef,#FF2D87);"></div></div><span style="font-size:11px; font-weight:700; color:#8c8fa1;">34% · avg step 3/8</span></div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;">
+              <span style="display:inline-flex; align-items:center; gap:5px; background:#eff1f5; border:1px solid #dce0e8; border-radius:8px; padding:3px 9px 3px 6px; font-size:11.5px; color:#3a3c52;">🐨 Noah <span style="color:#8c8fa1; font-weight:700;">st 3</span></span>
+              <span style="display:inline-flex; align-items:center; gap:5px; background:#eff1f5; border:1px solid #dce0e8; border-radius:8px; padding:3px 9px 3px 6px; font-size:11.5px; color:#3a3c52;">🦝 Zoe <span style="color:#8c8fa1; font-weight:700;">st 5</span></span>
+              <span style="display:inline-flex; align-items:center; gap:5px; background:#eff1f5; border:1px solid #dce0e8; border-radius:8px; padding:3px 9px 3px 6px; font-size:11.5px; color:#3a3c52;">🦔 Ivy <span style="color:#8c8fa1; font-weight:700;">st 3</span></span>
+              <span style="display:inline-flex; align-items:center; gap:5px; background:rgba(223,142,29,.1); border:1px solid rgba(223,142,29,.3); border-radius:8px; padding:3px 9px 3px 6px; font-size:11.5px; color:#3a3c52;">🐢 Max <span style="color:#c87a16; font-weight:800;">behind</span></span>
+              <span style="display:inline-flex; align-items:center; gap:5px; background:#fff; border:1px dashed #ccd0da; border-radius:8px; padding:3px 9px; font-size:11.5px; color:#9ca0b0;">＋ seat</span>
+            </div>
+            <div style="display:flex; gap:8px; border-top:1px solid #eef0f4; padding-top:12px;"><span style="flex:1; text-align:center; background:linear-gradient(135deg,#8839ef,#FF2D87); color:#fff; font-weight:800; font-size:13px; border-radius:999px; padding:9px 0;">Open room</span><span style="background:#eff1f5; border:1px solid #dce0e8; color:#5c5f77; font-weight:700; font-size:13px; border-radius:999px; padding:9px 14px;">Manage</span><span style="background:#eff1f5; border:1px solid #dce0e8; color:#5c5f77; font-weight:700; font-size:13px; border-radius:999px; padding:9px 12px;">🔗</span></div>
+          </div>
+          <!-- room card 3 (done) -->
+          <div style="background:#fff; border:1px solid #ccd0da; border-radius:14px; padding:16px;">
+            <div style="display:flex; align-items:center; gap:11px; margin-bottom:13px;">
+              <span style="width:42px; height:42px; border-radius:12px; background:#eff1f5; display:flex; align-items:center; justify-content:center; font-size:21px;">🦸</span>
+              <div style="flex:1; min-width:0;"><div style="font-weight:800; font-size:15px; color:#3a3c52;">After-school Coders</div><div style="font-size:11.5px; color:#8c8fa1;">Superhero Comic · Grade 2–3</div></div>
+              <span style="font-size:10px; font-weight:800; color:#40a02b; background:rgba(64,160,43,.12); border-radius:999px; padding:3px 9px;">DONE</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:9px; margin-bottom:13px;"><div style="flex:1; height:8px; border-radius:999px; background:#e6e9ef; overflow:hidden;"><div style="width:100%; height:100%; background:linear-gradient(90deg,#40a02b,#a6e3a1);"></div></div><span style="font-size:11px; font-weight:700; color:#40a02b;">100% · all finished 🎉</span></div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;">
+              <span style="display:inline-flex; align-items:center; gap:5px; background:rgba(64,160,43,.1); border:1px solid rgba(64,160,43,.25); border-radius:8px; padding:3px 9px 3px 6px; font-size:11.5px; color:#3a3c52;">🐰 Pip <span style="color:#40a02b; font-weight:800;">✓</span></span>
+              <span style="display:inline-flex; align-items:center; gap:5px; background:rgba(64,160,43,.1); border:1px solid rgba(64,160,43,.25); border-radius:8px; padding:3px 9px 3px 6px; font-size:11.5px; color:#3a3c52;">🐼 Bo <span style="color:#40a02b; font-weight:800;">✓</span></span>
+              <span style="display:inline-flex; align-items:center; gap:5px; background:rgba(64,160,43,.1); border:1px solid rgba(64,160,43,.25); border-radius:8px; padding:3px 9px 3px 6px; font-size:11.5px; color:#3a3c52;">🐯 Lia <span style="color:#40a02b; font-weight:800;">✓</span></span>
+              <span style="display:inline-flex; align-items:center; gap:5px; background:rgba(64,160,43,.1); border:1px solid rgba(64,160,43,.25); border-radius:8px; padding:3px 9px 3px 6px; font-size:11.5px; color:#3a3c52;">🦊 Eli <span style="color:#40a02b; font-weight:800;">✓</span></span>
+              <span style="display:inline-flex; align-items:center; gap:5px; background:rgba(64,160,43,.1); border:1px solid rgba(64,160,43,.25); border-radius:8px; padding:3px 9px 3px 6px; font-size:11.5px; color:#3a3c52;">🐻 Mo <span style="color:#40a02b; font-weight:800;">✓</span></span>
+            </div>
+            <div style="display:flex; gap:8px; border-top:1px solid #eef0f4; padding-top:12px;"><span style="flex:1; text-align:center; background:#eff1f5; border:1px solid #dce0e8; color:#5c5f77; font-weight:800; font-size:13px; border-radius:999px; padding:9px 0;">View results</span><span style="background:#eff1f5; border:1px solid #dce0e8; color:#5c5f77; font-weight:700; font-size:13px; border-radius:999px; padding:9px 14px;">Assign next</span></div>
+          </div>
+          <!-- room card 4 (not started) -->
+          <div style="background:#fff; border:1px solid #ccd0da; border-radius:14px; padding:16px;">
+            <div style="display:flex; align-items:center; gap:11px; margin-bottom:13px;">
+              <span style="width:42px; height:42px; border-radius:12px; background:#eff1f5; display:flex; align-items:center; justify-content:center; font-size:21px;">🏠</span>
+              <div style="flex:1; min-width:0;"><div style="font-weight:800; font-size:15px; color:#3a3c52;">Room 2A</div><div style="font-size:11.5px; color:#8c8fa1;">Robot Home · Grade 1</div></div>
+              <span style="font-size:10px; font-weight:800; color:#8c8fa1; background:#eff1f5; border:1px solid #dce0e8; border-radius:999px; padding:3px 9px;">NOT STARTED</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:9px; margin-bottom:13px;"><div style="flex:1; height:8px; border-radius:999px; background:#e6e9ef; overflow:hidden;"><div style="width:0%; height:100%; background:#8839ef;"></div></div><span style="font-size:11px; font-weight:700; color:#8c8fa1;">Links not shared yet</span></div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;">
+              <span style="display:inline-flex; align-items:center; gap:5px; background:#eff1f5; border:1px solid #dce0e8; border-radius:8px; padding:3px 9px 3px 6px; font-size:11.5px; color:#8c8fa1;">🐶 Ada</span>
+              <span style="display:inline-flex; align-items:center; gap:5px; background:#eff1f5; border:1px solid #dce0e8; border-radius:8px; padding:3px 9px 3px 6px; font-size:11.5px; color:#8c8fa1;">🐱 Ren</span>
+              <span style="display:inline-flex; align-items:center; gap:5px; background:#eff1f5; border:1px solid #dce0e8; border-radius:8px; padding:3px 9px 3px 6px; font-size:11.5px; color:#8c8fa1;">🦁 Tom</span>
+              <span style="display:inline-flex; align-items:center; gap:5px; background:#fff; border:1px dashed #ccd0da; border-radius:8px; padding:3px 9px; font-size:11.5px; color:#9ca0b0;">＋ add students</span>
+            </div>
+            <div style="display:flex; gap:8px; border-top:1px solid #eef0f4; padding-top:12px;"><span style="flex:1; text-align:center; background:linear-gradient(135deg,#FF2D87,#f5c518); color:#11111b; font-weight:800; font-size:13px; border-radius:999px; padding:9px 0;">🔗 Share play links</span><span style="background:#eff1f5; border:1px solid #dce0e8; color:#5c5f77; font-weight:700; font-size:13px; border-radius:999px; padding:9px 14px;">Manage</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:11px; font-size:13.5px; color:#4c4f69; max-width:1460px; line-height:1.5;"><b style="color:#8839ef;">Reframed for "between classes":</b> opens on <i>resume your last class</i>, calm review metrics, and a card per room showing the whole 4–5-kid roster's <b>standing</b> (done / step / behind) plus the right next action — Open room, Manage, share links, view results. The live "who needs help this second" view belongs inside the room while she's actually teaching.</div>
+</div>
+
+<!-- ════════ PROJECTS (wow) ════════ -->
+<div style="position:absolute; left:1620px; top:340px; width:1460px; font-family:'Inter',sans-serif;">
+  <div data-drags-parent="1" style="display:inline-flex; align-items:center; gap:10px; margin-bottom:13px; cursor:grab;"><span style="font-weight:800; font-size:17px; color:#fff; background:linear-gradient(135deg,#1e66f5,#8839ef); padding:6px 14px; border-radius:999px;">Projects</span><span style="font-size:13px; color:#4c4f69; opacity:.65;">cinematic active hero</span></div>
+  <div style="background:#eff1f5; border:1px solid #ccd0da; border-radius:16px; overflow:hidden; height:980px; display:flex; flex-direction:column; color:#4c4f69; box-shadow:0 10px 40px rgba(60,60,90,.14);">
+    <div style="height:56px; flex:0 0 auto; background:#fff; border-bottom:1px solid #dce0e8; display:flex; align-items:center; gap:10px; padding:0 16px;">
+      <span style="width:32px; height:32px; border-radius:9px; background:linear-gradient(135deg,#8839ef,#FF2D87); display:flex; align-items:center; justify-content:center; font-size:16px;">🧪</span><span style="font-weight:800; font-size:16px; background:linear-gradient(135deg,#8839ef,#FF2D87); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;">ClassLab</span>
+      <div style="flex:1; display:flex; justify-content:center; gap:4px;"><span style="padding:7px 15px; border-radius:999px; font-weight:600; font-size:13.5px; color:#6c6f85;">Rooms</span><span style="padding:7px 15px; border-radius:999px; font-weight:700; font-size:13.5px; color:#fff; background:linear-gradient(135deg,#8839ef,#FF2D87);">Projects</span><span style="padding:7px 15px; border-radius:999px; font-weight:600; font-size:13.5px; color:#6c6f85;">Library</span><span style="padding:7px 15px; border-radius:999px; font-weight:600; font-size:13.5px; color:#6c6f85;">Concepts</span><span style="padding:7px 15px; border-radius:999px; font-weight:600; font-size:13.5px; color:#6c6f85;">Portfolio</span></div>
+      <div style="display:flex; align-items:center; gap:5px; background:#eff1f5; border:1px solid #ccd0da; border-radius:999px; padding:5px 11px;"><span style="font-size:12px;">💎</span><span style="font-size:12px; font-weight:700; color:#df8e1d;">540</span></div>
+      <div style="width:32px; height:32px; border-radius:50%; background:#dce0e8; display:flex; align-items:center; justify-content:center; font-size:16px; border:1px solid #ccd0da;">🦊</div>
+    </div>
+    <div style="flex:1; overflow:hidden; padding:24px 32px;">
+      <div style="max-width:1180px; margin:0 auto;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;"><h1 style="margin:0; font-size:24px; font-weight:800; color:#3a3c52;">Hey, Maya 👋</h1><div style="display:flex; gap:8px;"><span style="display:flex; align-items:center; gap:5px; background:#fff; border:1px solid #ccd0da; border-radius:999px; padding:6px 12px; font-size:12px; font-weight:800; color:#fe640b;">🔥 5-day streak</span><span style="display:flex; align-items:center; gap:5px; background:#fff; border:1px solid #ccd0da; border-radius:999px; padding:6px 12px; font-size:12px; font-weight:800; color:#df8e1d;">🏅 3 badges</span></div></div>
+        <!-- CINEMATIC HERO -->
+        <div style="position:relative; border-radius:22px; overflow:hidden; margin-bottom:22px; background:radial-gradient(ellipse at 82% 18%, rgba(203,166,247,.45), transparent 46%), radial-gradient(ellipse at 10% 90%, rgba(255,45,135,.3), transparent 48%), linear-gradient(135deg,#312e81 0%,#1e1b4b 55%,#3b0764 100%); box-shadow:0 16px 40px rgba(49,46,129,.4);">
+          <div style="position:absolute; inset:0; background-image:radial-gradient(1.5px 1.5px at 14% 30%, #fff 99%, transparent), radial-gradient(1px 1px at 30% 70%, #fff 99%, transparent), radial-gradient(2px 2px at 54% 22%, #fff 99%, transparent), radial-gradient(1px 1px at 68% 60%, #fff 99%, transparent), radial-gradient(1.5px 1.5px at 88% 44%, #fff 99%, transparent), radial-gradient(1px 1px at 44% 86%, #fff 99%, transparent); opacity:.7; pointer-events:none;"></div>
+          <div style="position:absolute; top:-40px; right:60px; width:120px; height:120px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #fde7b0, #f5a524); box-shadow:0 0 50px rgba(245,165,36,.5); animation:cl-float 5s ease-in-out infinite;"></div>
+          <div style="position:absolute; bottom:-30px; right:230px; width:60px; height:60px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #f5c2e7,#FF2D87); opacity:.7;"></div>
+          <div style="position:relative; display:flex; align-items:center; gap:28px; padding:30px 34px;">
+            <div style="flex:1; min-width:0;">
+              <div style="display:inline-flex; align-items:center; gap:7px; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.25); border-radius:999px; padding:4px 12px; margin-bottom:13px;"><span style="width:6px; height:6px; border-radius:50%; background:#f5c518;"></span><span style="font-size:10px; font-weight:800; letter-spacing:.08em; color:#fff;">CONTINUE · STEP 4 OF 12</span></div>
+              <div style="font-size:34px; font-weight:900; color:#fff; line-height:1.05; letter-spacing:-.02em;">Robo's Big Day Out</div>
+              <div style="font-size:14px; color:rgba(255,255,255,.8); margin-top:8px; max-width:440px; line-height:1.5;">Robo crashed on Earth! Find the spaceship parts, paint the rocket with AI, dodge asteroids, and blast home.</div>
+              <div style="display:flex; align-items:center; gap:14px; margin-top:18px;">
+                <span style="background:linear-gradient(135deg,#FF2D87,#f5c518); color:#11111b; font-weight:800; font-size:15px; border-radius:999px; padding:13px 30px; box-shadow:0 10px 26px rgba(255,45,135,.5);">▶ Pick up where I left off</span>
+                <div style="display:flex; align-items:center; gap:6px;"><span style="font-size:11px; color:rgba(255,255,255,.65); font-weight:700;">CREW</span><span style="width:28px; height:28px; border-radius:9px; background:rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center; font-size:15px;">🐱</span><span style="width:28px; height:28px; border-radius:9px; background:rgba(255,255,255,.06); display:flex; align-items:center; justify-content:center; font-size:14px; opacity:.5;">🐶</span><span style="width:28px; height:28px; border-radius:9px; background:rgba(255,255,255,.06); display:flex; align-items:center; justify-content:center; font-size:14px; opacity:.5;">🐉</span><span style="width:28px; height:28px; border-radius:9px; background:rgba(255,255,255,.06); display:flex; align-items:center; justify-content:center; font-size:14px; opacity:.5;">🦄</span></div>
+              </div>
+              <div style="margin-top:16px; max-width:440px;"><div style="height:8px; border-radius:999px; background:rgba(255,255,255,.18); overflow:hidden;"><div style="width:33%; height:100%; background:linear-gradient(90deg,#f5c518,#FF2D87);"></div></div><div style="font-size:11px; color:rgba(255,255,255,.6); margin-top:5px;">3 of 12 tasks done · next up: Spring Beep 🐶 free</div></div>
+            </div>
+            <div style="flex:0 0 auto; position:relative; width:200px; height:200px; display:flex; align-items:center; justify-content:center;">
+              <div style="position:absolute; width:180px; height:180px; border-radius:50%; border:2px dashed rgba(255,255,255,.2);"></div>
+              <div style="position:absolute; width:200px; height:60px; border-radius:50%; border:2px solid rgba(245,197,24,.4); transform:rotate(-20deg);"></div>
+              <div style="font-size:104px; filter:drop-shadow(0 14px 24px rgba(0,0,0,.45)); animation:cl-float 4s ease-in-out infinite;">🤖</div>
+              <div style="position:absolute; top:24px; left:20px; font-size:18px; animation:cl-tw 2.4s infinite;">✨</div>
+              <div style="position:absolute; bottom:30px; right:14px; font-size:14px; animation:cl-tw 3s infinite;">⭐</div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;"><span style="font-size:11px; font-weight:800; letter-spacing:.06em; color:#6c6f85;">LEARNING MODULES</span><span style="font-size:12px; font-weight:700; color:#8839ef;">See all →</span></div>
+        <div style="display:flex; flex-direction:column; gap:11px;">
+          <div style="background:#fff; border:1px solid #ccd0da; border-radius:14px; padding:0; display:flex; align-items:stretch; overflow:hidden;">
+            <div style="width:64px; flex:0 0 auto; background:linear-gradient(135deg,#8839ef,#b07cf0); display:flex; align-items:center; justify-content:center; font-size:28px;">🧠</div>
+            <div style="flex:1; min-width:0; padding:14px 18px; display:flex; align-items:center; gap:16px;"><div style="flex:1;"><div style="display:flex; align-items:center; gap:8px;"><span style="font-size:16px; font-weight:800; color:#3a3c52;">Coding Fundamentals</span><span style="font-size:10px; font-weight:800; color:#40a02b; background:rgba(64,160,43,.12); border-radius:999px; padding:2px 8px;">IN PROGRESS</span></div><div style="font-size:12.5px; color:#6c6f85; margin-top:2px;">Events, sequencing, loops &amp; decisions · Grade 1–2</div><div style="display:flex; align-items:center; gap:8px; margin-top:9px;"><div style="flex:1; max-width:300px; height:7px; border-radius:999px; background:#e6e9ef; overflow:hidden;"><div style="width:33%; height:100%; background:linear-gradient(90deg,#8839ef,#FF2D87);"></div></div><span style="font-size:11px; font-weight:700; color:#8c8fa1;">2 / 6 lessons</span></div></div><span style="background:linear-gradient(135deg,#FF2D87,#f5c518); color:#11111b; font-weight:800; font-size:13px; border-radius:999px; padding:10px 20px; box-shadow:0 6px 16px rgba(255,45,135,.3);">Continue →</span></div>
+          </div>
+          <div style="background:#fff; border:1px solid #ccd0da; border-radius:14px; padding:0; display:flex; align-items:stretch; overflow:hidden;">
+            <div style="width:64px; flex:0 0 auto; background:linear-gradient(135deg,#1e66f5,#74a7f7); display:flex; align-items:center; justify-content:center; font-size:28px;">🎨</div>
+            <div style="flex:1; min-width:0; padding:14px 18px; display:flex; align-items:center; gap:16px;"><div style="flex:1;"><div style="display:flex; align-items:center; gap:8px;"><span style="font-size:16px; font-weight:800; color:#3a3c52;">Create with AI</span><span style="font-size:10px; font-weight:800; color:#1e66f5; background:rgba(30,102,245,.1); border-radius:999px; padding:2px 8px;">NEW</span></div><div style="font-size:12.5px; color:#6c6f85; margin-top:2px;">Prompt, paint, and design — you direct, the AI draws · Grade 2–3</div><div style="display:flex; gap:5px; margin-top:10px;"><span style="width:10px; height:10px; border-radius:50%; background:#e0dcec;"></span><span style="width:10px; height:10px; border-radius:50%; background:#e0dcec;"></span><span style="width:10px; height:10px; border-radius:50%; background:#e0dcec;"></span><span style="width:10px; height:10px; border-radius:50%; background:#e0dcec;"></span><span style="width:10px; height:10px; border-radius:50%; background:#e0dcec;"></span></div></div><span style="border:1.5px solid #8839ef; color:#8839ef; font-weight:800; font-size:13px; border-radius:999px; padding:9px 20px;">Start →</span></div>
+          </div>
+          <div style="background:#fff; border:1px solid #ccd0da; border-radius:14px; padding:0; display:flex; align-items:stretch; overflow:hidden; opacity:.74;">
+            <div style="width:64px; flex:0 0 auto; background:linear-gradient(135deg,#bcc0cc,#d3d8e0); display:flex; align-items:center; justify-content:center; font-size:28px;">🕹️</div>
+            <div style="flex:1; min-width:0; padding:14px 18px; display:flex; align-items:center; gap:16px;"><div style="flex:1;"><div style="display:flex; align-items:center; gap:8px;"><span style="font-size:16px; font-weight:800; color:#3a3c52;">Make a Game</span><span style="font-size:10px; font-weight:800; color:#8c8fa1; background:#eff1f5; border:1px solid #dce0e8; border-radius:999px; padding:2px 8px;">🔒 COMING SOON</span></div><div style="font-size:12.5px; color:#6c6f85; margin-top:2px;">Sprites, scores, and rules — build something you can play · Grade 2–3</div></div><span style="border:1.5px solid #ccd0da; color:#8c8fa1; font-weight:800; font-size:13px; border-radius:999px; padding:9px 20px;">Notify me</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:11px; font-size:13.5px; color:#4c4f69; max-width:1460px; line-height:1.5;"><b style="color:#1e66f5;">The wow:</b> the active project is a cinematic scene — Robo floating in space with orbit rings, a glowing planet, the story, crew, and a big glowing "Pick up". Streak + badges add momentum; modules keep the calm white card grammar below.</div>
+</div>
+
+<!-- ════════ MODULE DETAIL ════════ -->
+<div style="position:absolute; left:80px; top:1410px; width:1460px; font-family:'Inter',sans-serif;">
+  <div data-drags-parent="1" style="display:inline-flex; align-items:center; gap:10px; margin-bottom:13px; cursor:grab;"><span style="font-weight:800; font-size:17px; color:#fff; background:linear-gradient(135deg,#df8e1d,#FF2D87); padding:6px 14px; border-radius:999px;">Module detail</span><span style="font-size:13px; color:#4c4f69; opacity:.65;">lessons on a timeline</span></div>
+  <div style="background:#eff1f5; border:1px solid #ccd0da; border-radius:16px; overflow:hidden; height:900px; display:flex; flex-direction:column; color:#4c4f69; box-shadow:0 10px 40px rgba(60,60,90,.14);">
+    <div style="height:56px; flex:0 0 auto; background:#fff; border-bottom:1px solid #dce0e8; display:flex; align-items:center; gap:10px; padding:0 16px;">
+      <span style="width:32px; height:32px; border-radius:9px; background:linear-gradient(135deg,#8839ef,#FF2D87); display:flex; align-items:center; justify-content:center; font-size:16px;">🧪</span><span style="font-weight:800; font-size:16px; background:linear-gradient(135deg,#8839ef,#FF2D87); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;">ClassLab</span>
+      <div style="flex:1; display:flex; justify-content:center; gap:4px;"><span style="padding:7px 15px; border-radius:999px; font-weight:600; font-size:13.5px; color:#6c6f85;">Rooms</span><span style="padding:7px 15px; border-radius:999px; font-weight:700; font-size:13.5px; color:#fff; background:linear-gradient(135deg,#8839ef,#FF2D87);">Projects</span><span style="padding:7px 15px; border-radius:999px; font-weight:600; font-size:13.5px; color:#6c6f85;">Library</span><span style="padding:7px 15px; border-radius:999px; font-weight:600; font-size:13.5px; color:#6c6f85;">Concepts</span><span style="padding:7px 15px; border-radius:999px; font-weight:600; font-size:13.5px; color:#6c6f85;">Portfolio</span></div>
+      <div style="display:flex; align-items:center; gap:5px; background:#eff1f5; border:1px solid #ccd0da; border-radius:999px; padding:5px 11px;"><span style="font-size:12px;">💎</span><span style="font-size:12px; font-weight:700; color:#df8e1d;">540</span></div>
+      <div style="width:32px; height:32px; border-radius:50%; background:#dce0e8; display:flex; align-items:center; justify-content:center; font-size:16px; border:1px solid #ccd0da;">🦊</div>
+    </div>
+    <div style="flex:1; overflow:hidden; padding:24px 32px;">
+      <div style="max-width:1140px; margin:0 auto;">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px; font-size:13px;"><span style="color:#8839ef; font-weight:600;">Projects</span><span style="color:#bcc0cc;">/</span><span style="color:#5c5f77; font-weight:700;">Coding Fundamentals</span></div>
+        <div style="background:#fff; border:1px solid #ccd0da; border-radius:16px; padding:22px; display:flex; align-items:center; gap:18px; margin-bottom:20px;">
+          <span style="width:66px; height:66px; border-radius:18px; background:#eff1f5; display:flex; align-items:center; justify-content:center; font-size:34px;">🧠</span>
+          <div style="flex:1; min-width:0;">
+            <div style="display:flex; align-items:center; gap:9px;"><h1 style="margin:0; font-size:23px; font-weight:800; color:#3a3c52;">Coding Fundamentals</h1><span style="font-size:10px; font-weight:800; color:#40a02b; background:rgba(64,160,43,.12); border-radius:999px; padding:3px 9px;">IN PROGRESS</span></div>
+            <div style="font-size:13.5px; color:#6c6f85; margin-top:4px; max-width:620px; line-height:1.5;">The very first big ideas in code — events, order, loops, and decisions — taught through Robo's adventure across six short lessons.</div>
+            <div style="display:flex; align-items:center; gap:14px; margin-top:10px; font-size:12px; color:#8c8fa1; font-weight:600;"><span>👶 Grade 1–2</span><span>·</span><span>📚 6 lessons</span><span>·</span><span>⏱ ~45 min</span></div>
+          </div>
+          <div style="position:relative; width:74px; height:74px; border-radius:50%; background:conic-gradient(#8839ef 0% 33%, #e6e9ef 33% 100%); display:flex; align-items:center; justify-content:center;"><div style="width:56px; height:56px; border-radius:50%; background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center;"><span style="font-size:17px; font-weight:800; color:#3a3c52;">2/6</span><span style="font-size:9px; color:#8c8fa1;">done</span></div></div>
+        </div>
+        <div style="display:grid; grid-template-columns:1.85fr 1fr; gap:20px;">
+          <div>
+            <div style="font-size:11px; font-weight:800; letter-spacing:.06em; color:#6c6f85; margin-bottom:12px;">LESSONS</div>
+            <div style="display:flex; flex-direction:column;">
+              <div style="display:flex; gap:14px;"><div style="display:flex; flex-direction:column; align-items:center;"><span style="width:30px; height:30px; border-radius:50%; background:#40a02b; color:#fff; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:800;">✓</span><span style="flex:1; width:2px; background:#d3d8e0;"></span></div><div style="flex:1; background:#fff; border:1px solid #ccd0da; border-radius:13px; padding:14px 16px; margin-bottom:11px; display:flex; align-items:center; gap:12px;"><div style="flex:1;"><div style="font-size:15px; font-weight:700; color:#3a3c52;">1 · Give the Command</div><div style="display:flex; gap:7px; margin-top:6px;"><span style="font-size:10px; font-weight:700; background:#eff1f5; border:1px solid #dce0e8; color:#5c5f77; border-radius:6px; padding:3px 8px;">⚡ Events</span><span style="font-size:11px; color:#8c8fa1; align-self:center;">~3 min</span></div></div><span style="font-size:12.5px; font-weight:700; color:#40a02b;">Review</span></div></div>
+              <div style="display:flex; gap:14px;"><div style="display:flex; flex-direction:column; align-items:center;"><span style="width:30px; height:30px; border-radius:50%; background:#40a02b; color:#fff; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:800;">✓</span><span style="flex:1; width:2px; background:#d3d8e0;"></span></div><div style="flex:1; background:#fff; border:1px solid #ccd0da; border-radius:13px; padding:14px 16px; margin-bottom:11px; display:flex; align-items:center; gap:12px;"><div style="flex:1;"><div style="font-size:15px; font-weight:700; color:#3a3c52;">2 · Find the Star</div><div style="display:flex; gap:7px; margin-top:6px;"><span style="font-size:10px; font-weight:700; background:#eff1f5; border:1px solid #dce0e8; color:#5c5f77; border-radius:6px; padding:3px 8px;">📋 Sequencing</span><span style="font-size:11px; color:#8c8fa1; align-self:center;">~4 min</span></div></div><span style="font-size:12.5px; font-weight:700; color:#40a02b;">Review</span></div></div>
+              <div style="display:flex; gap:14px;"><div style="display:flex; flex-direction:column; align-items:center;"><span style="width:30px; height:30px; border-radius:50%; background:#8839ef; color:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; box-shadow:0 0 0 4px rgba(136,57,239,.18);">▶</span><span style="flex:1; width:2px; background:#d3d8e0;"></span></div><div style="flex:1; background:#fff; border:2px solid #8839ef; border-radius:13px; padding:14px 16px; margin-bottom:11px; display:flex; align-items:center; gap:12px; box-shadow:0 6px 18px rgba(136,57,239,.14);"><div style="flex:1;"><div style="font-size:15px; font-weight:800; color:#3a3c52;">3 · Loops &amp; Repeats</div><div style="display:flex; gap:7px; margin-top:6px;"><span style="font-size:10px; font-weight:700; background:rgba(136,57,239,.1); border:1px solid rgba(136,57,239,.25); color:#8839ef; border-radius:6px; padding:3px 8px;">🔁 Loops</span><span style="font-size:11px; color:#8c8fa1; align-self:center;">~6 min · up next</span></div></div><span style="background:linear-gradient(135deg,#FF2D87,#f5c518); color:#11111b; font-weight:800; font-size:12.5px; border-radius:999px; padding:9px 18px; box-shadow:0 6px 16px rgba(255,45,135,.3);">Continue →</span></div></div>
+              <div style="display:flex; gap:14px;"><div style="display:flex; flex-direction:column; align-items:center;"><span style="width:30px; height:30px; border-radius:50%; background:#e6e9ef; color:#9ca0b0; display:flex; align-items:center; justify-content:center; font-size:13px;">🔒</span><span style="flex:1; width:2px; background:#d3d8e0;"></span></div><div style="flex:1; background:#fff; border:1px solid #ccd0da; border-radius:13px; padding:14px 16px; margin-bottom:11px; display:flex; align-items:center; gap:12px; opacity:.7;"><div style="flex:1;"><div style="font-size:15px; font-weight:700; color:#5c5f77;">4 · Make a Decision</div><div style="display:flex; gap:7px; margin-top:6px;"><span style="font-size:10px; font-weight:700; background:#eff1f5; border:1px solid #dce0e8; color:#5c5f77; border-radius:6px; padding:3px 8px;">🚦 Decisions</span><span style="font-size:11px; color:#8c8fa1; align-self:center;">~7 min</span></div></div><span style="font-size:12px; color:#9ca0b0; font-weight:700;">Locked</span></div></div>
+              <div style="display:flex; gap:14px;"><div style="display:flex; flex-direction:column; align-items:center;"><span style="width:30px; height:30px; border-radius:50%; background:#e6e9ef; color:#9ca0b0; display:flex; align-items:center; justify-content:center; font-size:13px;">🔒</span><span style="flex:1; width:2px; background:#d3d8e0;"></span></div><div style="flex:1; background:#fff; border:1px solid #ccd0da; border-radius:13px; padding:14px 16px; margin-bottom:11px; display:flex; align-items:center; gap:12px; opacity:.7;"><div style="flex:1;"><div style="font-size:15px; font-weight:700; color:#5c5f77;">5 · Paint with AI</div><div style="display:flex; gap:7px; margin-top:6px;"><span style="font-size:10px; font-weight:700; background:#eff1f5; border:1px solid #dce0e8; color:#5c5f77; border-radius:6px; padding:3px 8px;">🤖 AI as a tool</span><span style="font-size:11px; color:#8c8fa1; align-self:center;">~6 min</span></div></div><span style="font-size:12px; color:#9ca0b0; font-weight:700;">Locked</span></div></div>
+              <div style="display:flex; gap:14px;"><div style="display:flex; flex-direction:column; align-items:center;"><span style="width:30px; height:30px; border-radius:50%; background:#e6e9ef; color:#9ca0b0; display:flex; align-items:center; justify-content:center; font-size:13px;">🏁</span></div><div style="flex:1; background:#fff; border:1px solid #ccd0da; border-radius:13px; padding:14px 16px; display:flex; align-items:center; gap:12px; opacity:.7;"><div style="flex:1;"><div style="font-size:15px; font-weight:700; color:#5c5f77;">6 · Final Project</div><div style="display:flex; gap:7px; margin-top:6px;"><span style="font-size:10px; font-weight:700; background:#eff1f5; border:1px solid #dce0e8; color:#5c5f77; border-radius:6px; padding:3px 8px;">🎉 Bring it together</span><span style="font-size:11px; color:#8c8fa1; align-self:center;">~7 min</span></div></div><span style="font-size:12px; color:#9ca0b0; font-weight:700;">Locked</span></div></div>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div style="background:#fff; border:1px solid #ccd0da; border-radius:14px; padding:16px;">
+              <div style="font-size:11px; font-weight:800; letter-spacing:.05em; color:#6c6f85; margin-bottom:11px;">CONCEPTS YOU'LL LEARN</div>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <div style="display:flex; align-items:center; gap:9px; font-size:13px; color:#4c4f69;"><span style="width:24px; height:24px; border-radius:7px; background:#eff1f5; display:flex; align-items:center; justify-content:center; font-size:13px;">⚡</span> Events <span style="margin-left:auto; font-size:11px; color:#40a02b; font-weight:700;">✓</span></div>
+                <div style="display:flex; align-items:center; gap:9px; font-size:13px; color:#4c4f69;"><span style="width:24px; height:24px; border-radius:7px; background:#eff1f5; display:flex; align-items:center; justify-content:center; font-size:13px;">📋</span> Sequencing <span style="margin-left:auto; font-size:11px; color:#40a02b; font-weight:700;">✓</span></div>
+                <div style="display:flex; align-items:center; gap:9px; font-size:13px; color:#4c4f69;"><span style="width:24px; height:24px; border-radius:7px; background:rgba(136,57,239,.1); display:flex; align-items:center; justify-content:center; font-size:13px;">🔁</span> Loops <span style="margin-left:auto; font-size:11px; color:#8839ef; font-weight:700;">now</span></div>
+                <div style="display:flex; align-items:center; gap:9px; font-size:13px; color:#8c8fa1;"><span style="width:24px; height:24px; border-radius:7px; background:#eff1f5; display:flex; align-items:center; justify-content:center; font-size:13px;">🚦</span> Decisions</div>
+                <div style="display:flex; align-items:center; gap:9px; font-size:13px; color:#8c8fa1;"><span style="width:24px; height:24px; border-radius:7px; background:#eff1f5; display:flex; align-items:center; justify-content:center; font-size:13px;">🤖</span> AI as a tool</div>
+              </div>
+            </div>
+            <div style="background:#fff; border:1px solid #ccd0da; border-radius:14px; padding:16px;">
+              <div style="font-size:11px; font-weight:800; letter-spacing:.05em; color:#6c6f85; margin-bottom:9px;">SKILLS</div>
+              <div style="font-size:12.5px; color:#6c6f85; line-height:1.6;">Stack blocks in order · use a loop instead of repeating · make Robo decide with IF · type a prompt and watch AI draw.</div>
+            </div>
+            <div style="background:linear-gradient(135deg, rgba(136,57,239,.1), rgba(255,45,135,.08)); border:1px solid #d6cbf2; border-radius:14px; padding:16px; text-align:center;">
+              <div style="font-size:12.5px; color:#5c5f77; margin-bottom:10px;">You're <b style="color:#3a3c52;">on lesson 3</b> — keep the streak going!</div>
+              <div style="background:linear-gradient(135deg,#FF2D87,#f5c518); color:#11111b; font-weight:800; font-size:13.5px; border-radius:999px; padding:11px 0; box-shadow:0 6px 16px rgba(255,45,135,.3);">Continue Loops &amp; Repeats →</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:11px; font-size:13.5px; color:#4c4f69; max-width:1460px; line-height:1.5;"><b style="color:#df8e1d;">Module detail:</b> a header with progress ring + continue CTA, lessons on a status timeline (done · current · locked), and a side panel mapping the concepts &amp; skills.</div>
+</div>
+</x-dc>
+</body>
+</html>

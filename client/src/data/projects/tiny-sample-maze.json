@@ -1,0 +1,169 @@
+{
+  "id": "tiny-sample-maze",
+  "title": "Sample · Maze + Movement",
+  "subtitle": "A minimal, schema-valid maze lesson — the golden compiler fixture.",
+  "ageBand": "1-2",
+  "estimatedMinutes": 10,
+  "stage": "maze",
+  "toolbox": "robot-home-loops",
+  "sidebarMode": "stepFocus",
+  "outcomes": {
+    "skills": ["Move", "Loop", "Fix a loop"],
+    "concepts": ["commands", "loops", "debugging"],
+    "tools": ["BlockLab"]
+  },
+  "tasks": [
+    {
+      "id": "intro",
+      "title": "The Path",
+      "stepType": "story",
+      "track": "core",
+      "estimatedMinutes": 1,
+      "conceptIds": ["commands"],
+      "instructions": "Watch the story.",
+      "stageType": "teach",
+      "theory": {
+        "title": "The Path",
+        "body": "Walk Tiny home.",
+        "beats": [
+          { "type": "story", "teacherNote": "Set the scene.", "image": "/tiny/l1/tiny-meadow.png", "caption": "Home is that way →", "say": "Help Tiny walk all the way home." }
+        ]
+      }
+    },
+    {
+      "id": "walk-right",
+      "title": "Walk right",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "easy",
+      "estimatedMinutes": 3,
+      "conceptIds": ["commands"],
+      "facets": [],
+      "toolbox": "robot-home",
+      "instructions": "Stack ➡️ Move right blocks to reach the door.",
+      "success": "Tiny reaches the door.",
+      "intendedSolution": "Move right ×3 (stacked)",
+      "commonError": "Stops short.",
+      "teacherNote": "Let them count the tiles.",
+      "hints": ["Add Move right until Tiny reaches the door.", "Count the squares."],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": { "cols": 4, "rows": 1 },
+        "startPos": { "x": 0, "y": 0 },
+        "targetPos": { "x": 3, "y": 0 },
+        "obstacles": [],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚪",
+        "theme": "livingroom",
+        "assets": { "robot": "/tiny/assets/tiny.png", "floor": "/tiny/assets/l2-tile.png", "target": "/tiny/assets/door.png" }
+      }
+    },
+    {
+      "id": "loop-it",
+      "title": "Loop it",
+      "stepType": "guided",
+      "track": "core",
+      "difficulty": "easy",
+      "estimatedMinutes": 3,
+      "conceptIds": ["loops"],
+      "introducesConcept": "loops",
+      "facets": ["repeat-single"],
+      "toolbox": "robot-home-loops",
+      "paletteGate": true,
+      "instructions": "One Repeat with Move right beats a big stack. Put Move right inside the Repeat.",
+      "success": "Tiny reaches the door using a loop.",
+      "intendedSolution": "repeat 5 [ Move right ]",
+      "commonError": "Move right beside the Repeat, not inside.",
+      "teacherNote": "Demo dropping Move inside Repeat, then hand over.",
+      "hints": ["Put Move right INSIDE the Repeat.", "Set the number to 5."],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": { "cols": 6, "rows": 1 },
+        "startPos": { "x": 0, "y": 0 },
+        "targetPos": { "x": 5, "y": 0 },
+        "obstacles": [],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚪",
+        "theme": "livingroom",
+        "assets": { "robot": "/tiny/assets/tiny.png", "floor": "/tiny/assets/l2-tile.png", "target": "/tiny/assets/door.png" }
+      },
+      "theory": {
+        "title": "What's a loop?",
+        "body": "Repeat runs blocks again and again.",
+        "beats": [
+          { "type": "concept", "scene": "loops-squash", "teacherNote": "One loop = many blocks.", "caption": "One **loop** does it all!", "say": "One Repeat does the work of many Move blocks." },
+          { "type": "demo", "scene": "tiny-loop-your-turn", "teacherNote": "Demo, then hand over.", "caption": "**Your turn!** Drop Move right inside Repeat.", "say": "Now YOU try it on the right." }
+        ]
+      }
+    },
+    {
+      "id": "fix-it",
+      "title": "Fix the plan",
+      "stepType": "debug",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 2,
+      "conceptIds": ["loops", "debugging"],
+      "facets": ["debug-loop"],
+      "toolbox": "robot-home-loops",
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "hat",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "controls_repeat_ext",
+                  "id": "rep",
+                  "inputs": {
+                    "TIMES": { "shadow": { "type": "math_number", "id": "num", "fields": { "NUM": 2 } } },
+                    "DO": { "block": { "type": "movement_right", "id": "mr" } }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "instructions": "The loop stops short — fix the Repeat number so Tiny reaches the door.",
+      "success": "Tiny reaches the door after the fix.",
+      "intendedSolution": "change Repeat 2 → 5",
+      "commonError": "Adds blocks outside the loop instead of fixing the number.",
+      "teacherNote": "Run it, watch it stop short, then fix the number.",
+      "hints": ["Run it — Tiny stops short.", "Make the Repeat number bigger (5)."],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": { "cols": 6, "rows": 1 },
+        "startPos": { "x": 0, "y": 0 },
+        "targetPos": { "x": 5, "y": 0 },
+        "obstacles": [],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚪",
+        "theme": "livingroom",
+        "assets": { "robot": "/tiny/assets/tiny.png", "floor": "/tiny/assets/l2-tile.png", "target": "/tiny/assets/door.png" }
+      }
+    },
+    {
+      "id": "done",
+      "title": "You did it!",
+      "stepType": "celebrate",
+      "track": "core",
+      "estimatedMinutes": 1,
+      "conceptIds": ["loops"],
+      "instructions": "You made it home!",
+      "stageType": "teach",
+      "theory": {
+        "title": "You did it!",
+        "body": "Home at last.",
+        "beats": [
+          { "type": "celebrate", "teacherNote": "Cheer!", "caption": "Home! 🎉", "say": "Tiny is home at last!" },
+          { "type": "cliffhanger", "teacherNote": "Tease next.", "caption": "What's that sound? 💧", "say": "Next time, a brand-new adventure!" }
+        ]
+      }
+    }
+  ]
+}

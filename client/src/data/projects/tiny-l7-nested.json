@@ -1,0 +1,1192 @@
+{
+  "id": "tiny-l7-nested",
+  "title": "Lesson 7 · Through the Leaves",
+  "subtitle": "A giant plant blocks the way, rows and rows of leaves. Climbing them one by one takes forever, until Tiny puts a loop INSIDE a loop: the inside climbs a row, the outside repeats every row.",
+  "ageBand": "1-2",
+  "estimatedMinutes": 45,
+  "stage": "maze",
+  "toolbox": "robot-home-loops",
+  "sidebarMode": "stepFocus",
+  "outcomes": {
+    "skills": [
+      "Put a loop inside a loop",
+      "Set rows and row-height",
+      "See the inside loop finish first",
+      "Fix a wrong nest"
+    ],
+    "concepts": [
+      "Nested Loops",
+      "Loops",
+      "Counting",
+      "Debugging"
+    ],
+    "tools": [
+      "BlockLab"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "the-leaf-jungle",
+      "title": "The Leaf Jungle",
+      "stepType": "story",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "nested-loops"
+      ],
+      "instructions": "Watch the story.",
+      "stageType": "teach",
+      "theory": {
+        "title": "The Leaf Jungle",
+        "body": "Rows and rows of leaves.",
+        "beats": [
+          {
+            "type": "story",
+            "teacherNote": "A towering wall of leaves — rows and rows.",
+            "image": "/tiny/l7/jungle-wide.png",
+            "caption": "The Leaf Jungle 🍃",
+            "say": "The way home is blocked by a giant plant, rows and rows and rows of leaves, all the way up! Tiny must climb through them."
+          },
+          {
+            "type": "story",
+            "teacherNote": "Ask: 'each row is the same — is there a clever way?'",
+            "image": "/tiny/l7/leaf-rows.png",
+            "caption": "So many rows!",
+            "say": "Every row of leaves is the same little climb. Climbing them one by one would take forever… unless!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "whats-a-nested-loop",
+      "title": "A loop inside a loop",
+      "stepType": "guided",
+      "track": "core",
+      "difficulty": "easy",
+      "estimatedMinutes": 12,
+      "conceptIds": [
+        "nested-loops",
+        "loops"
+      ],
+      "introducesConcept": "nested-loops",
+      "facets": [
+        "loop-in-loop"
+      ],
+      "toolbox": "robot-home-loops",
+      "instructions": "🌀 Watch a loop inside a loop — then YOU try! Climb ONE row of leaves with a loop. Repeat Move up to the top of the row.",
+      "success": "Tiny climbs the row.",
+      "intendedSolution": "repeat 2 [ move up ] for one row",
+      "commonError": "Wrong count.",
+      "teacherNote": "Recall a single loop, one row. This is the INSIDE loop we'll nest.",
+      "hints": [
+        "Loop Move up for the row.",
+        "Count the leaves in the row."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 2,
+          "rows": 3
+        },
+        "startPos": {
+          "x": 0,
+          "y": 2
+        },
+        "targetPos": {
+          "x": 1,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 2
+          }
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🍃",
+        "wallEmoji": "🍃",
+        "theme": "bookshelf",
+        "assets": {
+          "robot": "/tiny/assets/tiny.png",
+          "floor": "/tiny/assets/l2-tile.png"
+        }
+      },
+      "theory": {
+        "title": "A loop inside a loop",
+        "body": "Repeat a repeat.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "loop-inside-loop",
+            "teacherNote": "Point at the picture: the INSIDE loop climbs one row; the OUTSIDE loop repeats that whole row again and again.",
+            "caption": "Put a loop **inside** a loop!",
+            "say": "You can put a loop INSIDE another loop! The inside loop does one row of leaves. The outside loop repeats that whole row, again and again. A little loop, inside a big loop!"
+          },
+          {
+            "type": "unplugged",
+            "teacherNote": "Do it: 'jump-jump-clap' × 3. Inner = jump-jump, outer = do it 3 times.",
+            "caption": "🎮 Jump-Jump-Clap!",
+            "say": "Jump, jump, CLAP! Jump, jump, CLAP! Jump, jump, CLAP! The jump-jumps are the INSIDE loop; doing the whole thing 3 times is the OUTSIDE loop!"
+          },
+          {
+            "type": "demo",
+            "scene": "tiny-nest-your-turn",
+            "teacherNote": "Demo live first, then hand it over. Drop a Repeat INSIDE a Repeat — the inside loop climbs one row, the outside repeats the rows.",
+            "caption": "**Your turn!** Drop a 🔁 Repeat inside the Repeat.",
+            "say": "The inside loop climbs one row; the outside loop repeats it for every row! Now YOU try it on the right, put a loop inside the loop. 🌀"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stack-two-rows",
+      "title": "Two rows the hard way",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "nested-loops",
+        "loops"
+      ],
+      "facets": [],
+      "toolbox": "robot-home-loops",
+      "instructions": "TWO rows now. Do the row-loop, step right, then the row-loop AGAIN. So much repeating!",
+      "success": "Tiny climbs both rows.",
+      "intendedSolution": "repeat 2 [up], right, repeat 2 [up], right (stacked, no nest)",
+      "commonError": "Forgets the step between rows.",
+      "teacherNote": "Feel the pain — writing the row-loop over and over. That sets up nesting next!",
+      "hints": [
+        "Row-loop, then Move right, then row-loop again.",
+        "Ugh, so repetitive — there's a better way coming!"
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 3,
+          "rows": 5
+        },
+        "startPos": {
+          "x": 0,
+          "y": 4
+        },
+        "targetPos": {
+          "x": 2,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 4
+          }
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🍃",
+        "wallEmoji": "🍃",
+        "theme": "bookshelf",
+        "assets": {
+          "robot": "/tiny/assets/tiny.png",
+          "floor": "/tiny/assets/l2-tile.png"
+        }
+      }
+    },
+    {
+      "id": "nest-it",
+      "title": "Nest it!",
+      "stepType": "guided",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "nested-loops"
+      ],
+      "facets": [
+        "loop-in-loop"
+      ],
+      "toolbox": "robot-home-loops",
+      "instructions": "🌀 Put the row-loop INSIDE another Repeat! repeat 3 [ repeat 2 [up], right ]. One nest climbs every row!",
+      "success": "Tiny climbs all rows with a nested loop.",
+      "intendedSolution": "repeat 3 [ repeat 2 [up], right ] — a loop inside a loop",
+      "commonError": "Row-loop placed beside, not inside, the outer Repeat.",
+      "teacherNote": "THE reveal. Drag the row-loop INSIDE a second Repeat. Do it together.",
+      "hints": [
+        "Drop your row-loop INSIDE a new Repeat.",
+        "Add Move right after it, inside the outer loop."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 4,
+          "rows": 7
+        },
+        "startPos": {
+          "x": 0,
+          "y": 6
+        },
+        "targetPos": {
+          "x": 3,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 5
+          },
+          {
+            "x": 1,
+            "y": 6
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 5
+          },
+          {
+            "x": 2,
+            "y": 6
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 4
+          },
+          {
+            "x": 3,
+            "y": 5
+          },
+          {
+            "x": 3,
+            "y": 6
+          }
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🍃",
+        "wallEmoji": "🍃",
+        "theme": "bookshelf",
+        "assets": {
+          "robot": "/tiny/assets/tiny.png",
+          "floor": "/tiny/assets/l2-tile.png"
+        }
+      }
+    },
+    {
+      "id": "compass-check",
+      "title": "Compass Check",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "conceptIds": [
+        "nested-loops"
+      ],
+      "instructions": "Two quick thinks!",
+      "stageType": "teach",
+      "theory": {
+        "title": "Compass Check",
+        "body": "Quick check.",
+        "beats": [
+          {
+            "type": "question",
+            "teacherNote": "Vote first.",
+            "caption": "In a loop inside a loop, which finishes first?",
+            "options": [
+              {
+                "label": "The INSIDE loop, each time",
+                "correct": true,
+                "feedback": "Yes! The inside finishes a full row, then the outside goes again. 🌀"
+              },
+              {
+                "label": "The outside loop",
+                "feedback": "No — the inside finishes each time before the outside repeats."
+              },
+              {
+                "label": "They finish together",
+                "feedback": "The inside runs fully first, every outside turn."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Reinforce rows×columns: outside number × inside number = total climbs.",
+            "caption": "repeat 3 [ repeat 2 [up] ] climbs how many ups in all?",
+            "options": [
+              {
+                "label": "6",
+                "correct": true,
+                "feedback": "Right! 3 rows × 2 = 6. 🔢"
+              },
+              {
+                "label": "5",
+                "feedback": "3 × 2 = 6."
+              },
+              {
+                "label": "2",
+                "feedback": "That's just one row — the outside repeats it 3 times."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "taller-flights",
+      "title": "Taller rows",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "nested-loops"
+      ],
+      "facets": [
+        "rows-cols"
+      ],
+      "toolbox": "robot-home-loops",
+      "instructions": "Taller rows now! Set the INSIDE number for the row height and the OUTSIDE number for how many rows.",
+      "success": "Tiny climbs the taller nested rows.",
+      "intendedSolution": "taller rows: repeat 3 [ repeat 3 [up], right ]",
+      "commonError": "Mixes up inner and outer numbers.",
+      "teacherNote": "Two numbers: inside = row height, outside = number of rows. Rows × columns!",
+      "hints": [
+        "Inside number = how tall each row.",
+        "Outside number = how many rows."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 4,
+          "rows": 10
+        },
+        "startPos": {
+          "x": 0,
+          "y": 9
+        },
+        "targetPos": {
+          "x": 3,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 4
+          },
+          {
+            "x": 0,
+            "y": 5
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 7
+          },
+          {
+            "x": 1,
+            "y": 8
+          },
+          {
+            "x": 1,
+            "y": 9
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 5
+          },
+          {
+            "x": 2,
+            "y": 6
+          },
+          {
+            "x": 2,
+            "y": 7
+          },
+          {
+            "x": 2,
+            "y": 8
+          },
+          {
+            "x": 2,
+            "y": 9
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 4
+          },
+          {
+            "x": 3,
+            "y": 5
+          },
+          {
+            "x": 3,
+            "y": 6
+          },
+          {
+            "x": 3,
+            "y": 7
+          },
+          {
+            "x": 3,
+            "y": 8
+          },
+          {
+            "x": 3,
+            "y": 9
+          }
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🍃",
+        "wallEmoji": "🍃",
+        "theme": "bookshelf",
+        "assets": {
+          "robot": "/tiny/assets/tiny.png",
+          "floor": "/tiny/assets/l2-tile.png"
+        }
+      }
+    },
+    {
+      "id": "change-the-shape",
+      "title": "Change the shape",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "nested-loops"
+      ],
+      "facets": [
+        "rows-cols"
+      ],
+      "toolbox": "robot-home-loops",
+      "instructions": "A wide, short field! Fewer rows but each one taller. Change both numbers to fit.",
+      "success": "Tiny climbs the wide-short nested field.",
+      "intendedSolution": "wide field: repeat 2 [ repeat 4 [up], right ]",
+      "commonError": "Uses the same numbers as before.",
+      "teacherNote": "Same nest, different numbers = a different shape. Rows and columns.",
+      "hints": [
+        "Set inside and outside to match this field.",
+        "Count the rows, count each row's height."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 3,
+          "rows": 9
+        },
+        "startPos": {
+          "x": 0,
+          "y": 8
+        },
+        "targetPos": {
+          "x": 2,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 5
+          },
+          {
+            "x": 1,
+            "y": 6
+          },
+          {
+            "x": 1,
+            "y": 7
+          },
+          {
+            "x": 1,
+            "y": 8
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 5
+          },
+          {
+            "x": 2,
+            "y": 6
+          },
+          {
+            "x": 2,
+            "y": 7
+          },
+          {
+            "x": 2,
+            "y": 8
+          }
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🍃",
+        "wallEmoji": "🍃",
+        "theme": "bookshelf",
+        "assets": {
+          "robot": "/tiny/assets/tiny.png",
+          "floor": "/tiny/assets/l2-tile.png"
+        }
+      }
+    },
+    {
+      "id": "fix-the-nest",
+      "title": "Fix the nest",
+      "stepType": "debug",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "nested-loops",
+        "debugging"
+      ],
+      "facets": [
+        "loop-in-loop"
+      ],
+      "toolbox": "robot-home-loops",
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "controls_repeat_ext",
+                  "id": "outer",
+                  "inputs": {
+                    "TIMES": {
+                      "shadow": {
+                        "type": "math_number",
+                        "id": "outern",
+                        "fields": {
+                          "NUM": 3
+                        }
+                      }
+                    },
+                    "DO": {
+                      "block": {
+                        "type": "controls_repeat_ext",
+                        "id": "inner",
+                        "inputs": {
+                          "TIMES": {
+                            "shadow": {
+                              "type": "math_number",
+                              "id": "innern",
+                              "fields": {
+                                "NUM": 3
+                              }
+                            }
+                          },
+                          "DO": {
+                            "block": {
+                              "type": "movement_up",
+                              "id": "up"
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "movement_right",
+                            "id": "mr"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "instructions": "The nest is wrong, the INSIDE number is too big and Tiny climbs too far! 🍃 Fix the inside number.",
+      "success": "Tiny climbs right after fixing the inner loop.",
+      "intendedSolution": "fix the inner number to 2: repeat 3 [ repeat 2 [up], right ]",
+      "commonError": "Changes the outer number instead of the inner.",
+      "teacherNote": "Debug a nest. Run it — Tiny overshoots each row. The INSIDE number is too big; fix it.",
+      "hints": [
+        "Run it — Tiny climbs too high each row.",
+        "The INSIDE (row) number is too big. Make it smaller."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 4,
+          "rows": 7
+        },
+        "startPos": {
+          "x": 0,
+          "y": 6
+        },
+        "targetPos": {
+          "x": 3,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 5
+          },
+          {
+            "x": 1,
+            "y": 6
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 5
+          },
+          {
+            "x": 2,
+            "y": 6
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 4
+          },
+          {
+            "x": 3,
+            "y": 5
+          },
+          {
+            "x": 3,
+            "y": 6
+          }
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🍃",
+        "wallEmoji": "🍃",
+        "theme": "bookshelf",
+        "assets": {
+          "robot": "/tiny/assets/tiny.png",
+          "floor": "/tiny/assets/l2-tile.png"
+        }
+      }
+    },
+    {
+      "id": "the-grand-climb",
+      "title": "The grand climb",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "hard",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "nested-loops",
+        "loops"
+      ],
+      "facets": [
+        "loop-in-loop",
+        "rows-cols"
+      ],
+      "toolbox": "robot-home-loops",
+      "instructions": "The tallest leaf-wall! 🍃 One nested loop climbs it ALL. Set both numbers and go.",
+      "success": "Tiny climbs the whole jungle wall.",
+      "intendedSolution": "the grand climb: repeat 4 [ repeat 2 [up], right ]",
+      "commonError": "Tries to stack instead of nest, or wrong counts.",
+      "teacherNote": "Synthesis — a big nested climb. Plan: how many rows, how tall each?",
+      "hints": [
+        "One nest does it all.",
+        "Outside = rows, inside = row height."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 5,
+          "rows": 9
+        },
+        "startPos": {
+          "x": 0,
+          "y": 8
+        },
+        "targetPos": {
+          "x": 4,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 4
+          },
+          {
+            "x": 0,
+            "y": 5
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 7
+          },
+          {
+            "x": 1,
+            "y": 8
+          },
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 5
+          },
+          {
+            "x": 2,
+            "y": 6
+          },
+          {
+            "x": 2,
+            "y": 7
+          },
+          {
+            "x": 2,
+            "y": 8
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 4
+          },
+          {
+            "x": 3,
+            "y": 5
+          },
+          {
+            "x": 3,
+            "y": 6
+          },
+          {
+            "x": 3,
+            "y": 7
+          },
+          {
+            "x": 3,
+            "y": 8
+          },
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 3
+          },
+          {
+            "x": 4,
+            "y": 4
+          },
+          {
+            "x": 4,
+            "y": 5
+          },
+          {
+            "x": 4,
+            "y": 6
+          },
+          {
+            "x": 4,
+            "y": 7
+          },
+          {
+            "x": 4,
+            "y": 8
+          }
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🍃",
+        "wallEmoji": "🍃",
+        "theme": "bookshelf",
+        "assets": {
+          "robot": "/tiny/assets/tiny.png",
+          "floor": "/tiny/assets/l2-tile.png"
+        }
+      }
+    },
+    {
+      "id": "make-your-own-field",
+      "title": "Grow your own field",
+      "stepType": "create",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "nested-loops"
+      ],
+      "facets": [],
+      "toolbox": "robot-home-loops",
+      "instructions": "Your turn! ✨ Use a loop inside a loop to climb your own leaf field to the top.",
+      "success": "The child climbs a field with a nested loop.",
+      "intendedSolution": "(open) repeat N [ repeat M [up], right ]",
+      "commonError": "—",
+      "teacherNote": "Open create. Ask: what were your two numbers, rows and row-height?",
+      "hints": [
+        "A loop inside a loop.",
+        "Pick your rows and your row height."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 4,
+          "rows": 7
+        },
+        "startPos": {
+          "x": 0,
+          "y": 6
+        },
+        "targetPos": {
+          "x": 3,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 5
+          },
+          {
+            "x": 1,
+            "y": 6
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 5
+          },
+          {
+            "x": 2,
+            "y": 6
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 4
+          },
+          {
+            "x": 3,
+            "y": 5
+          },
+          {
+            "x": 3,
+            "y": 6
+          }
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🍃",
+        "wallEmoji": "🍃",
+        "theme": "bookshelf",
+        "assets": {
+          "robot": "/tiny/assets/tiny.png",
+          "floor": "/tiny/assets/l2-tile.png"
+        }
+      }
+    },
+    {
+      "id": "you-did-it",
+      "title": "You did it!",
+      "stepType": "celebrate",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "conceptIds": [
+        "nested-loops"
+      ],
+      "instructions": "Through the leaves!",
+      "stageType": "teach",
+      "theory": {
+        "title": "You did it!",
+        "body": "A loop inside a loop climbed it all.",
+        "beats": [
+          {
+            "type": "recap",
+            "teacherNote": "Name it: 'a loop INSIDE a loop, inside climbs a row, outside repeats the rows.'",
+            "caption": "You're a Nester! 🌀",
+            "say": "You put a loop INSIDE a loop! The inside climbed one row, the outside did every row. A tiny nest climbed the whole giant jungle!"
+          },
+          {
+            "type": "celebrate",
+            "teacherNote": "Cheer!",
+            "image": "/tiny/l7/through-leaves.png",
+            "caption": "Through the jungle! 🎉",
+            "say": "Row by row, Tiny climbed all the way through the leaves and out the other side!"
+          },
+          {
+            "type": "cliffhanger",
+            "teacherNote": "Next hook.",
+            "image": "/tiny/l7/great-stairs.png",
+            "caption": "The Great Stairs",
+            "say": "Almost home now! Just one thing left, the Great Stairs, where Tiny will need EVERY trick at once. (Next time!)"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -67,6 +67,23 @@ const rt = {
   // is in-bounds + not a wall. Used by Decisions blocks (if path clear …).
   pathClear: (direction: "up" | "down" | "left" | "right") =>
     rpc<boolean>("pathClear", { direction }),
+  // Stealth (L5) — is the guard cat's gaze on Tiny right now? Moving while
+  // this is true = caught. `wait` freezes Tiny for one gaze beat (safe).
+  catLooking: () => rpc<boolean>("catLooking"),
+  wait: () => rpc("wait"),
+  // Events (L4) — the toy makes a noise; the ToyRoomStage cat dashes to it,
+  // clearing Tiny's path. Fired from inside a `when toy tapped` handler.
+  noise: () => rpc("noise"),
+  // Artist (L3) — TurtleStage pen. `forward` draws a line one step; `turn`
+  // rotates the brush by a number of degrees. Loops draw whole shapes.
+  forward: () => rpc("forward"),
+  turn: (deg: string) => rpc("turn", { deg }),
+  // Events (L4, SinkStage) — Tiny hops aside; if a drip is falling right now,
+  // it's dodged. Fired from inside a `when tapped` handler.
+  dodge: () => rpc("dodge"),
+  // Variables (L6) — add to the child-authored Crumbs counter the stage
+  // tracks. The home door opens only when the value reaches gateCount.
+  changeVar: (n: number) => rpc("changeVar", { n }),
   // WorkshopStage — record the kid's description for one rocket part
   // (nose / body / fins). The worker BUFFERS these and, when the program
   // finishes, stitches all three into ONE prompt → ONE AI image → ONE credit.

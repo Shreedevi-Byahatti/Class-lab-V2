@@ -1,0 +1,738 @@
+{
+  "id": "tiny-l8-combine",
+  "title": "Lesson 8 · The Great Stairs",
+  "subtitle": "Every power at once, one landing per trick, climbing the Great Stairs home.",
+  "ageBand": "1-2",
+  "estimatedMinutes": 45,
+  "stage": "maze",
+  "toolbox": "robot-home-loops",
+  "sidebarMode": "stepFocus",
+  "outcomes": {
+    "skills": [
+      "Pick the right power for each part",
+      "Combine concepts",
+      "Plan before building",
+      "Design your own program"
+    ],
+    "concepts": [
+      "Loops",
+      "Events",
+      "Conditionals",
+      "Variables",
+      "Nested Loops"
+    ],
+    "tools": [
+      "BlockLab"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "the-great-stairs",
+      "title": "The Great Stairs",
+      "stepType": "story",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "loops"
+      ],
+      "instructions": "Watch.",
+      "stageType": "teach",
+      "theory": {
+        "title": "The Great Stairs",
+        "body": "The last climb.",
+        "beats": [
+          {
+            "type": "story",
+            "teacherNote": "Big moment — last climb, using EVERYTHING.",
+            "image": "/tiny/l8/great-stairs.png",
+            "caption": "The Great Stairs 🪜",
+            "say": "Home is at the top of the Great Stairs! Every landing is a different challenge, and Tiny needs EVERY power learned so far."
+          },
+          {
+            "type": "story",
+            "teacherNote": "Remind them of their powers.",
+            "image": "/tiny/l8/powers.png",
+            "caption": "All your powers!",
+            "say": "Loops, events, decisions, counting, nests, you've got them all. Plan each landing, then climb!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recall-and-loop-landing",
+      "title": "Recap your powers, then Landing 1",
+      "stepType": "guided",
+      "track": "core",
+      "difficulty": "easy",
+      "estimatedMinutes": 10,
+      "conceptIds": [
+        "loops"
+      ],
+      "facets": [
+        "repeat-single",
+        "set-count"
+      ],
+      "toolbox": "robot-home-loops",
+      "instructions": "Recap all your powers together, then YOU try Landing 1 on the right — loop your way up. repeat Move up, and count the steps.",
+      "success": "Tiny climbs the flight.",
+      "intendedSolution": "repeat 5 [ move up ]",
+      "commonError": "Wrong count.",
+      "teacherNote": "Recap each power live, then hand it over — the child builds Landing 1 (loop Move up) themselves.",
+      "hints": [
+        "Loop Move up.",
+        "Count the steps."
+      ],
+      "theory": {
+        "title": "Your powers",
+        "body": "Pick the right one, then climb Landing 1.",
+        "beats": [
+          {
+            "type": "concept",
+            "teacherNote": "Read each power and its job.",
+            "explainer": {
+              "term": "Pick the right power 🧰",
+              "text": "Each landing needs the RIGHT power. **Loop** to repeat. **When-tapped** to react. **If/else** to decide. **Count** to gather. **Nest** for rows and rows.",
+              "points": [
+                "Look at the landing",
+                "Which power fits?",
+                "Plan, then build"
+              ]
+            }
+          },
+          {
+            "type": "demo",
+            "teacherNote": "Recap live, then hand it over — point at Landing 1 and let the class pick the loop power, then they build it on the right.",
+            "caption": "Watch, then you try",
+            "say": "Landing 1 is a straight climb — the RIGHT power here is a loop! Watch: repeat Move up. Now YOU try it on the right! 🪜"
+          }
+        ]
+      },
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 2,
+          "rows": 6
+        },
+        "startPos": {
+          "x": 1,
+          "y": 5
+        },
+        "targetPos": {
+          "x": 1,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 4
+          },
+          {
+            "x": 0,
+            "y": 5
+          }
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚪",
+        "wallEmoji": "🪜",
+        "theme": "livingroom",
+        "assets": {
+          "robot": "/tiny/assets/tiny.png",
+          "floor": "/tiny/assets/l2-tile.png"
+        }
+      },
+      "facets": []
+    },
+    {
+      "id": "dodge-landing",
+      "title": "Drip landing",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "events"
+      ],
+      "toolbox": "robot-home-dodge",
+      "instructions": "Landing 2! A leaky pipe. Wire when tapped → hop aside, and tap to dodge!",
+      "success": "Tiny dodges to the next landing.",
+      "intendedSolution": "when tapped → hop; tap at the drip",
+      "commonError": "Empty rule.",
+      "teacherNote": "Events power!",
+      "hints": [
+        "Wire when-tapped → hop.",
+        "Tap at the drip."
+      ],
+      "stageType": "sink",
+      "stageConfig": {
+        "length": 6,
+        "drips": [
+          3
+        ],
+        "dodgeWindowMs": 900,
+        "robotEmoji": "🐭",
+        "dripEmoji": "💧",
+        "exitEmoji": "🚪",
+        "assets": {
+          "robot": "/tiny/assets/tiny.png"
+        }
+      },
+      "facets": []
+    },
+    {
+      "id": "compass-check",
+      "title": "Which power?",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "conceptIds": [
+        "loops",
+        "conditionals"
+      ],
+      "instructions": "Match!",
+      "stageType": "teach",
+      "theory": {
+        "title": "Which power?",
+        "body": "Match it.",
+        "beats": [
+          {
+            "type": "question",
+            "teacherNote": "Vote.",
+            "caption": "A cat is watching the landing. Which power?",
+            "options": [
+              {
+                "label": "If / else (decide)",
+                "correct": true,
+                "feedback": "Yes! Decide: hold or move. 🐱"
+              },
+              {
+                "label": "A loop",
+                "feedback": "A loop repeats — you need to DECIDE."
+              },
+              {
+                "label": "Counting",
+                "feedback": "Counting gathers — this needs a decision."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Vote.",
+            "caption": "A row of crumbs to collect. Which power?",
+            "options": [
+              {
+                "label": "Count / gather",
+                "correct": true,
+                "feedback": "Right! Keep a count. 🔢"
+              },
+              {
+                "label": "If / else",
+                "feedback": "No decision — just gather and count."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sneak-landing",
+      "title": "Cat landing",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "conditionals"
+      ],
+      "toolbox": "robot-home-stealth",
+      "instructions": "Landing 3! A cat guards it. Loop your if…else to sneak past.",
+      "success": "Tiny sneaks to the next landing.",
+      "intendedSolution": "repeat 8 [ if cat looking → hold, else → move ]",
+      "commonError": "Moves while watched.",
+      "teacherNote": "Conditionals power!",
+      "hints": [
+        "Loop your if…else.",
+        "Hold when watched."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 6,
+          "rows": 2
+        },
+        "startPos": {
+          "x": 0,
+          "y": 1
+        },
+        "targetPos": {
+          "x": 5,
+          "y": 1
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 3,
+            "y": 0
+          },
+          {
+            "x": 4,
+            "y": 0
+          },
+          {
+            "x": 5,
+            "y": 0
+          }
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚪",
+        "wallEmoji": "",
+        "theme": "livingroom",
+        "stealth": {
+          "guard": {
+            "x": 3,
+            "y": 0,
+            "emoji": "🐱"
+          },
+          "pattern": [
+            false,
+            false,
+            true
+          ]
+        },
+        "assets": {
+          "robot": "/tiny/assets/tiny.png",
+          "floor": "/tiny/assets/l2-tile.png"
+        }
+      },
+      "facets": []
+    },
+    {
+      "id": "gather-landing",
+      "title": "Crumb landing",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "variables"
+      ],
+      "toolbox": "robot-home-loops",
+      "instructions": "Landing 4! Gather every crumb, watch the count climb.",
+      "success": "All crumbs gathered.",
+      "intendedSolution": "repeat 5 [ move right ] gathering crumbs",
+      "commonError": "Misses a crumb.",
+      "teacherNote": "Variables power!",
+      "hints": [
+        "Loop to gather.",
+        "Get them all."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 6,
+          "rows": 2
+        },
+        "startPos": {
+          "x": 0,
+          "y": 1
+        },
+        "targetPos": {
+          "x": 5,
+          "y": 1
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 3,
+            "y": 0
+          },
+          {
+            "x": 4,
+            "y": 0
+          },
+          {
+            "x": 5,
+            "y": 0
+          }
+        ],
+        "collectibles": [
+          {
+            "x": 1,
+            "y": 1,
+            "emoji": "🍞"
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "emoji": "🍞"
+          },
+          {
+            "x": 3,
+            "y": 1,
+            "emoji": "🍞"
+          },
+          {
+            "x": 4,
+            "y": 1,
+            "emoji": "🍞"
+          }
+        ],
+        "counterLabel": "Crumbs",
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚪",
+        "wallEmoji": "🌿",
+        "theme": "livingroom",
+        "assets": {
+          "robot": "/tiny/assets/tiny.png",
+          "floor": "/tiny/assets/l2-tile.png"
+        }
+      },
+      "facets": []
+    },
+    {
+      "id": "nest-landing",
+      "title": "Leaf landing",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "hard",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "nested-loops"
+      ],
+      "toolbox": "robot-home-loops",
+      "instructions": "Landing 5! Rows of leaves. Nest a loop in a loop to climb them all.",
+      "success": "Tiny climbs the nested rows.",
+      "intendedSolution": "repeat 3 [ repeat 2 [up], right ]",
+      "commonError": "Stacks instead of nests.",
+      "teacherNote": "Nested-loops power!",
+      "hints": [
+        "A loop inside a loop.",
+        "Inside climbs a row."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 4,
+          "rows": 7
+        },
+        "startPos": {
+          "x": 0,
+          "y": 6
+        },
+        "targetPos": {
+          "x": 3,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 5
+          },
+          {
+            "x": 1,
+            "y": 6
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 5
+          },
+          {
+            "x": 2,
+            "y": 6
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 4
+          },
+          {
+            "x": 3,
+            "y": 5
+          },
+          {
+            "x": 3,
+            "y": 6
+          }
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🍃",
+        "wallEmoji": "🍃",
+        "theme": "bookshelf",
+        "assets": {
+          "robot": "/tiny/assets/tiny.png",
+          "floor": "/tiny/assets/l2-tile.png"
+        }
+      },
+      "facets": []
+    },
+    {
+      "id": "the-final-door",
+      "title": "Home's front door",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "hard",
+      "estimatedMinutes": 5,
+      "conceptIds": [
+        "loops",
+        "sequencing"
+      ],
+      "toolbox": "robot-home-loops",
+      "instructions": "The top! 🏡 Weave up the last steps with a pattern loop to the front door.",
+      "success": "Tiny reaches home's door.",
+      "intendedSolution": "repeat 3 [ move up, move right ]",
+      "commonError": "Forgets the pattern.",
+      "teacherNote": "Combine loop + pattern.",
+      "hints": [
+        "Loop the up-right pattern.",
+        "Almost home!"
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 4,
+          "rows": 4
+        },
+        "startPos": {
+          "x": 0,
+          "y": 3
+        },
+        "targetPos": {
+          "x": 3,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 3
+          }
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🏡",
+        "wallEmoji": "🪜",
+        "theme": "livingroom",
+        "assets": {
+          "robot": "/tiny/assets/tiny.png",
+          "floor": "/tiny/assets/l2-tile.png"
+        }
+      },
+      "facets": []
+    },
+    {
+      "id": "make-your-own-stairs",
+      "title": "Your own landing",
+      "stepType": "create",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "loops"
+      ],
+      "toolbox": "robot-home-loops",
+      "instructions": "Your turn! ✨ Climb your own landing to the door with any powers you like.",
+      "success": "The child reaches the door.",
+      "intendedSolution": "(open)",
+      "commonError": "—",
+      "teacherNote": "Open create.",
+      "hints": [
+        "Use any power!",
+        "Have fun."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 2,
+          "rows": 5
+        },
+        "startPos": {
+          "x": 1,
+          "y": 4
+        },
+        "targetPos": {
+          "x": 1,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 4
+          }
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚪",
+        "wallEmoji": "🪜",
+        "theme": "livingroom",
+        "assets": {
+          "robot": "/tiny/assets/tiny.png",
+          "floor": "/tiny/assets/l2-tile.png"
+        }
+      },
+      "facets": []
+    },
+    {
+      "id": "you-did-it",
+      "title": "You did it!",
+      "stepType": "celebrate",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "conceptIds": [
+        "loops"
+      ],
+      "instructions": "Climbed!",
+      "stageType": "teach",
+      "theory": {
+        "title": "You did it!",
+        "body": "Every power.",
+        "beats": [
+          {
+            "type": "recap",
+            "teacherNote": "Name it: 'you picked the RIGHT power for each landing.'",
+            "caption": "Power Master! 🧰",
+            "say": "You climbed the whole Great Stairs, picking the right power for every landing, loops, events, decisions, counting, nests. All of them!"
+          },
+          {
+            "type": "celebrate",
+            "teacherNote": "Cheer!",
+            "image": "/tiny/l8/at-the-door.png",
+            "caption": "At the door! 🎉",
+            "say": "Tiny stands at the top, right at home's front door!"
+          },
+          {
+            "type": "cliffhanger",
+            "teacherNote": "Next hook.",
+            "image": "/tiny/l8/one-more.png",
+            "caption": "One last stretch…",
+            "say": "So close! Just one last tricky stretch to go. (Next time!)"
+          }
+        ]
+      }
+    }
+  ]
+}

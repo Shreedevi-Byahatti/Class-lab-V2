@@ -93,6 +93,10 @@ export function ProjectWorkspacePage() {
   // mounted inside SproutSidebar — this ref is shared with AppLabPanel so
   // AppLabRun can still read the stage's handlers at run time.
   const mazeStageRef = useRef<MazeStageRef | null>(null);
+  // Shared tap fn — AppLabPanel points this at its run.tap so a stage embedded
+  // in the sidebar (e.g. L4 ToyRoomStage toy) can fire taps into the worker.
+  const characterTapRef = useRef<((spriteId: string) => void) | null>(null);
+  const onCharacterTap = useCallback((spriteId: string) => characterTapRef.current?.(spriteId), []);
   // Which code files are currently open as tabs. Closed by default — student
   // opens a file by clicking it in the left Files panel (or via the lesson
   // sidebar's "Open …" CTA).
@@ -614,13 +618,17 @@ export function ProjectWorkspacePage() {
   // Tracks the task the kid just won (snapshot at win time so the splash's
   // title stays correct even while currentTaskId is being advanced).
   const [mazeWinTaskId, setMazeWinTaskId] = useState<string | null>(null);
+  // Mastery star for the current win (3 = within the forcing budget / used the
+  // required construct; 2 = a brute-force win). Shown on the splash.
+  const [wonStars, setWonStars] = useState<number>(3);
 
   const addRescuedFriend = useStore((s) => s.addRescuedFriend);
   const markTaskWon = useStore((s) => s.markTaskWon);
 
-  const handleMazeWin = useCallback(() => {
+  const handleMazeWin = useCallback((stars?: number) => {
     const tid = useStore.getState().projects[projectId]?.currentTaskId;
     if (!tid) return;
+    setWonStars(stars ?? 3);
     // Stamp the task as 'genuinely solved' — unlocks the 'I did it!' CTA
     // for this taskId so the kid can't fake completion without actually
     // running their code to a win state.
@@ -826,6 +834,7 @@ export function ProjectWorkspacePage() {
         externalMazeStageRef={
           lesson.sidebarMode === "stepFocus" || lesson.sidebarMode === "shell" ? mazeStageRef : undefined
         }
+        externalTapRef={characterTapRef}
       />
     ) : null;
 
@@ -965,6 +974,7 @@ export function ProjectWorkspacePage() {
         <SproutSidebar
           lesson={lesson}
           mazeStageRef={mazeStageRef}
+          onCharacterTap={onCharacterTap}
           onReplayStory={getOnboarding(projectId) ? () => setStoryReplay(true) : undefined}
           onSelectTask={selectTask}
           onMarkDone={(taskId) => {
@@ -1144,6 +1154,7 @@ export function ProjectWorkspacePage() {
           <LevelCompleteSplash
             taskTitle={winTask.title}
             isLastLevel={isLastMazeLevel}
+            stars={wonStars}
             onNext={handleMazeNext}
             rescuedFriend={friend ? {
               name: friend.name,

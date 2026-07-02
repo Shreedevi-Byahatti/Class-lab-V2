@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson Data Schema — L3 fully worked</title>
+<style>
+  :root{
+    --bg:#FFF9EC; --panel:#ffffff; --ink:#2b2320; --soft:#7a6f66; --line:#eadfce;
+    --story:#6366f1; --teach:#8b5cf6; --guided:#0ea5a4; --practice:#3b82f6;
+    --debug:#f59e0b; --create:#22a06b; --check:#ec4899; --celebrate:#e0a11b;
+    --easy:#22a06b; --med:#e0a11b; --hard:#e0533b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:960px;margin:0 auto;padding:0 24px 96px}
+  header.hero{background:linear-gradient(180deg,#fff6df,#fff9ec);border-bottom:1px solid var(--line);
+    padding:44px 0 30px;margin-bottom:8px}
+  header.hero .wrap{padding-bottom:0}
+  .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:800;color:var(--celebrate)}
+  h1{font-size:34px;line-height:1.15;margin:.35em 0 .25em;letter-spacing:-.01em}
+  .sub{color:var(--soft);font-size:16px;max-width:720px}
+  h2{font-size:24px;margin:44px 0 14px;letter-spacing:-.01em;border-bottom:2px solid var(--line);padding-bottom:8px}
+  h3{font-size:17px;margin:26px 0 10px}
+  p{margin:10px 0}
+  code,.mono{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+  code{background:#f3ead6;padding:1px 6px;border-radius:6px}
+  table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px;background:var(--panel);
+    border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#faf3e3;font-weight:700}
+  tr:last-child td{border-bottom:0}
+  .center{text-align:center}
+  /* badges */
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800;
+    color:#fff;white-space:nowrap;line-height:1.5}
+  .b-story{background:var(--story)} .b-teach{background:var(--teach)} .b-guided{background:var(--guided)}
+  .b-practice{background:var(--practice)} .b-debug{background:var(--debug)} .b-create{background:var(--create)}
+  .b-check{background:var(--check)} .b-celebrate{background:var(--celebrate)}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;
+    background:#f0e6d2;color:#6b5d4d;border:1px solid var(--line)}
+  .concept{display:inline-block;padding:1px 7px;border-radius:6px;font-size:12px;font-weight:700;margin:0 2px 2px 0}
+  .c-new{background:#efe7ff;color:#6d28d9;border:1px solid #d9c9ff}
+  .c-rev{background:#e9f6ef;color:#177a53;border:1px solid #cdeadb}
+  .diff{font-weight:800;font-size:12px;padding:2px 8px;border-radius:999px}
+  .d-easy{background:#e6f5ed;color:var(--easy)} .d-med{background:#fdf3dd;color:#a9770f} .d-hard{background:#fbe7e1;color:var(--hard)}
+  .track-bonus{background:#fdeaf4;color:#b4327c;border:1px solid #f6cbe2}
+  /* step card */
+  .step{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--practice);
+    border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px rgba(80,60,30,.04)}
+  .step.t-story{border-left-color:var(--story)} .step.t-teach{border-left-color:var(--teach)}
+  .step.t-guided{border-left-color:var(--guided)} .step.t-practice{border-left-color:var(--practice)}
+  .step.t-debug{border-left-color:var(--debug)} .step.t-create{border-left-color:var(--create)}
+  .step.t-check{border-left-color:var(--check)} .step.t-celebrate{border-left-color:var(--celebrate)}
+  .step h4{margin:0 0 4px;font-size:19px}
+  .step .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 12px}
+  .field{margin:8px 0}
+  .field .k{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
+  .field .v{margin-top:2px}
+  ul.hints{margin:4px 0 0;padding-left:18px} ul.hints li{margin:3px 0}
+  .callout{border-radius:10px;padding:8px 12px;margin:6px 0;font-size:14px}
+  .co-success{background:#e9f6ef;border:1px solid #cdeadb}
+  .co-err{background:#fdf1e7;border:1px solid #f6d9bf}
+  .co-sol{background:#eef2ff;border:1px solid #d6ddfb;font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:13px}
+  /* beat */
+  .beat{background:#fcf8ee;border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin:8px 0}
+  .beat .bt{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+  .beat .cap{font-weight:700;margin:3px 0}
+  .beat .say{color:#4a423b;font-style:italic}
+  .beat .say:before{content:"“"} .beat .say:after{content:"”"}
+  .opt{margin:3px 0;padding-left:2px} .opt.ok{color:#177a53;font-weight:700} .opt.no{color:#9a8c7d}
+  .fb{color:var(--soft);font-style:italic;font-size:13px}
+  .diagram{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;
+    font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:13px;white-space:pre;overflow:auto;color:#4a423b}
+  .note{background:#fdf3dd;border:1px solid #f0dfb0;border-radius:10px;padding:10px 14px;font-size:14px}
+  footer{color:var(--soft);font-size:13px;margin-top:40px;border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+
+<header class="hero"><div class="wrap">
+  <div class="kicker">Coding Fundamentals · G1–2 · Data Schema</div>
+  <h1>Lesson Data Schema — Lesson 3 fully worked</h1>
+  <p class="sub">The definitive structure for a lesson, with <b>L3 · “Across the Living Room” (Loops)</b>
+  filled in completely — every field, every line of on-screen copy, in the Grade-1 voice. This is the
+  frozen template; L1, L2, L4, L5 are authored to match it.</p>
+</div></header>
+
+<div class="wrap">
+
+<h2>1 · The three levels</h2>
+<div class="diagram">LESSON  (a project)        → the 45-minute adventure leg
+ └─ STEP  (a task)         → one screen-unit with a purpose (story / teach / practice / …)
+     └─ BEAT (a slide)     → one non-interactive screen inside a step (story / concept / question / …)</div>
+<p>A <b>STEP</b> is either a <b>slide step</b> (story / teach / checkpoint / celebrate → <i>beats only, no coding</i>)
+or a <b>coding step</b> (practice / guided / debug / create → <i>a stage + instructions + hints</i>, with an optional lead-in beat).
+A <b>BEAT</b> is always a non-interactive slide. <b>The coding puzzle is the step’s stage, never a beat.</b></p>
+
+<h2>2 · Vocabularies (the tags)</h2>
+<h3>Step type — what the task <i>is</i></h3>
+<p>
+<span class="badge b-story">story</span>
+<span class="badge b-teach">teach</span>
+<span class="badge b-guided">guided</span>
+<span class="badge b-practice">practice</span>
+<span class="badge b-debug">debug</span>
+<span class="badge b-create">create</span>
+<span class="badge b-check">checkpoint</span>
+<span class="badge b-celebrate">celebrate</span>
+</p>
+<table>
+<tr><th>type</th><th>coding?</th><th>purpose</th></tr>
+<tr><td><span class="badge b-story">story</span></td><td>no</td><td>narrative slides (hook / cliffhanger)</td></tr>
+<tr><td><span class="badge b-teach">teach</span></td><td>no</td><td>learn-the-idea slides (I-Do)</td></tr>
+<tr><td><span class="badge b-guided">guided</span></td><td>yes</td><td>build a solution <i>with the class</i> (We-Do)</td></tr>
+<tr><td><span class="badge b-practice">practice</span></td><td>yes</td><td>build a solution <i>solo</i> (You-Do)</td></tr>
+<tr><td><span class="badge b-debug">debug</span></td><td>yes</td><td>fix a <i>given, broken</i> program</td></tr>
+<tr><td><span class="badge b-create">create</span></td><td>yes</td><td>open-ended build</td></tr>
+<tr><td><span class="badge b-check">checkpoint</span></td><td>no</td><td>gated MCQ (Compass / Quick Check)</td></tr>
+<tr><td><span class="badge b-celebrate">celebrate</span></td><td>no</td><td>recap + reward + hook</td></tr>
+</table>
+
+<h3>Beat type — the slide kinds (the puzzle is the stage, not a beat)</h3>
+<table>
+<tr><th>beat type</th><th>shape</th><th>what’s on it</th></tr>
+<tr><td><span class="pill">story</span></td><td>image + caption + say</td><td>a story picture</td></tr>
+<tr><td><span class="pill">concept</span></td><td>explainer (term + text + points)</td><td>the definition</td></tr>
+<tr><td><span class="pill">example</span></td><td>image + caption + say</td><td>an illustrated instance</td></tr>
+<tr><td><span class="pill">unplugged</span></td><td>caption + say</td><td>an off-screen game written as on-screen instructions</td></tr>
+<tr><td><span class="pill">demo</span></td><td>teacher-script + a static example beat</td><td>a modeled run (not fake animation)</td></tr>
+<tr><td><span class="pill">question</span></td><td>caption + options[]</td><td>one MCQ</td></tr>
+<tr><td><span class="pill">recap</span></td><td>caption + say</td><td>what-you-learned</td></tr>
+<tr><td><span class="pill">celebrate</span></td><td>image + caption + say</td><td>the win</td></tr>
+<tr><td><span class="pill">cliffhanger</span></td><td>image + caption + say</td><td>next-lesson teaser</td></tr>
+</table>
+
+<h3>Other tags</h3>
+<p><b>Concept:</b> <span class="concept c-new">★ new</span> = the headline concept (<code>introducesConcept</code>) ·
+<span class="concept c-rev">· review</span> = reviewed from a past lesson. <i>Single vs multiple is read straight off <code>conceptIds[]</code> — there is no separate “load” field.</i></p>
+<p><b>Difficulty</b> (coding steps only, an <b>estimate to validate</b>):
+<span class="diff d-easy">🟢 Easy</span> <span class="diff d-med">🟡 Medium</span> <span class="diff d-hard">🔴 Hard</span> — distinct from concept count.</p>
+<p><b>Track:</b> <span class="pill">core</span> (everyone) · <span class="pill track-bonus">bonus</span> (Challenge Bank — optional, fast finishers).</p>
+<p><b>Differentiation</b> (cross-cutting, not a per-step tag): Helper → <code>hints[]</code> · Pathfinder → the bonus steps · Reteach → replay the concept slide after a failed checkpoint.</p>
+
+<h2>3 · Field set — and when each applies</h2>
+<table>
+<tr><th>field</th><th class="center">story</th><th class="center">teach</th><th class="center">coding*</th><th class="center">checkpoint</th><th class="center">celebrate</th></tr>
+<tr><td><code>stepType</code></td><td class="center">✓</td><td class="center">✓</td><td class="center">✓</td><td class="center">✓</td><td class="center">✓</td></tr>
+<tr><td><code>suggestedMin</code> (est)</td><td class="center">✓</td><td class="center">✓</td><td class="center">✓</td><td class="center">✓</td><td class="center">✓</td></tr>
+<tr><td><code>track</code></td><td class="center">✓</td><td class="center">✓</td><td class="center">✓</td><td class="center">✓</td><td class="center">✓</td></tr>
+<tr><td><code>conceptIds[]</code> (+introduces)</td><td class="center">ctx</td><td class="center">✓</td><td class="center">✓</td><td class="center">✓</td><td class="center">✓</td></tr>
+<tr><td><code>beats[]</code></td><td class="center">✓</td><td class="center">✓</td><td class="center">lead-in</td><td class="center">✓</td><td class="center">✓</td></tr>
+<tr><td><code>stage</code> + <code>stageConfig</code></td><td class="center">—</td><td class="center">—</td><td class="center">✓</td><td class="center">—</td><td class="center">—</td></tr>
+<tr><td><code>toolbox</code> (+paletteGate?)</td><td class="center">—</td><td class="center">—</td><td class="center">✓</td><td class="center">—</td><td class="center">—</td></tr>
+<tr><td><code>instructions</code></td><td class="center">—</td><td class="center">—</td><td class="center">✓</td><td class="center">—</td><td class="center">—</td></tr>
+<tr><td><code>difficulty</code> (est)</td><td class="center">—</td><td class="center">—</td><td class="center">✓</td><td class="center">—</td><td class="center">—</td></tr>
+<tr><td><code>success</code></td><td class="center">—</td><td class="center">—</td><td class="center">✓</td><td class="center">—</td><td class="center">—</td></tr>
+<tr><td><code>intendedSolution</code></td><td class="center">—</td><td class="center">—</td><td class="center">✓</td><td class="center">—</td><td class="center">—</td></tr>
+<tr><td><code>commonError</code></td><td class="center">—</td><td class="center">—</td><td class="center">opt</td><td class="center">—</td><td class="center">—</td></tr>
+<tr><td><code>hints[]</code></td><td class="center">—</td><td class="center">—</td><td class="center">✓</td><td class="center">—</td><td class="center">—</td></tr>
+</table>
+<p class="note"><b>Rule:</b> a field earns its place only if it’s (a) not derivable from another field and (b) drives a build or a decision. <code>load</code> failed both → removed. <b>Estimates to validate via telemetry:</b> <code>difficulty</code>, <code>suggestedMin</code> — capture <b>time-on-step · #retries · #hints-opened · win/lose</b> and compare real vs suggested.</p>
+
+<h2>4 · Tone / copy rules (the Grade-1 voice)</h2>
+<ul>
+<li>Short sentences, one idea each. Warm, excited, a little playful. Emoji as punctuation, not decoration.</li>
+<li>Talk <i>to</i> the child (“Your turn!”) and <i>about</i> Tiny (“Tiny tiptoes past the cat”).</li>
+<li>Concept words <b>bold</b> on first use; numbers as digits (“repeat 6”).</li>
+<li>Never scold a wrong answer — nudge (“No — the number is how many times.”).</li>
+<li>Every lesson ends on a <b>cliffhanger</b> into the next.</li>
+</ul>
+
+<h2>5 · The 45-minute arc</h2>
+<table>
+<tr><th>Phase</th><th>Min</th><th>L3 steps</th></tr>
+<tr><td>Hook</td><td>5</td><td>1</td></tr>
+<tr><td>I-Do</td><td>10</td><td>2</td></tr>
+<tr><td>Try (feel the pain)</td><td>2</td><td>3</td></tr>
+<tr><td>We-Do</td><td>5</td><td>4</td></tr>
+<tr><td>You-Do</td><td>14</td><td>5 · 6 · 7 · 8 · 9</td></tr>
+<tr><td>Stretch (bonus)</td><td>flex</td><td>10</td></tr>
+<tr><td>Create</td><td>4</td><td>11</td></tr>
+<tr><td>Reflect</td><td>2</td><td>12</td></tr>
+</table>
+<p class="note"><b>Core total ≈ 40 min + ~5 min bonus flex = 45.</b></p>
+
+<h2>6 · Lesson 3 — the exact reference</h2>
+<table>
+<tr><th>field</th><th>value</th></tr>
+<tr><td><code>id</code></td><td><code>tiny-l3-loops</code></td></tr>
+<tr><td><code>title</code></td><td><b>Lesson 3 · Across the Living Room</b></td></tr>
+<tr><td><code>subtitle</code></td><td><i>“Tiny reaches the giant living room. The staircase is the way up to Pib — but it’s SO far, and a cat’s asleep on the floor. One little loop will get Tiny across.”</i></td></tr>
+<tr><td>concept (NEW)</td><td><span class="concept c-new">★ Loops</span></td></tr>
+<tr><td>world / stage</td><td>The Living Room · tall top-down <b>maze</b> (PNG tiles) · target = the staircase (top)</td></tr>
+<tr><td>toolbox arc</td><td>Move ⬆️⬇️⬅️➡️ (from L1/L2) → <b>+Repeat unlocks at Step 4</b></td></tr>
+<tr><td>ageBand / minutes</td><td>1–2 · 45</td></tr>
+<tr><td>assets</td><td class="mono">living-room-wide · cat-asleep · stack-vs-loop · tiny-at-stairs · stairs-up · tiles: wood-plank, rug, sofa, armchair, table-leg, toy-box, book-stack, plant, staircase, tiny, cat-sleeping</td></tr>
+</table>
+
+<!-- STEP 1 -->
+<div class="step t-story">
+  <h4>Step 1 · The living room</h4>
+  <div class="meta"><span class="badge b-story">story</span><span class="pill">Hook</span><span class="pill">⏱ 4 min</span><span class="pill">core</span><span class="pill">concept: — (sets up Loops)</span></div>
+  <div class="beat"><div class="bt">beat 1.1 · story · img: living-room-wide.png</div>
+    <div class="cap">The Giant Living Room</div>
+    <div class="say">Tiny slips into the huge dark living room. Far, far across, a staircase climbs up into the shadows — that’s the way to Pib!</div></div>
+  <div class="beat"><div class="bt">beat 1.2 · story · img: cat-asleep.png</div>
+    <div class="cap">Shhh… a cat! 🐱</div>
+    <div class="say">A big cat is curled up asleep, right in the middle. And the floor is SO wide. One little step at a time will take forever… and might wake the cat!</div></div>
+</div>
+
+<!-- STEP 2 -->
+<div class="step t-teach">
+  <h4>Step 2 · What’s a loop?</h4>
+  <div class="meta"><span class="badge b-teach">teach</span><span class="pill">I-Do</span><span class="pill">⏱ 8 min</span><span class="pill">core</span><span class="concept c-new">★ Loops (introduces)</span></div>
+  <div class="beat"><div class="bt">beat 2.1 · concept</div>
+    <div class="cap">Loop 🔁</div>
+    <div class="say">A <b>loop</b> does the same thing again and again — and you say it just ONCE. Instead of stacking the same block over and over, you pop it inside a <b>Repeat</b> and pick a number.</div>
+    <div class="fb">points: “Say it once” · “Pick how many times” · “The loop does the rest!”</div></div>
+  <div class="beat"><div class="bt">beat 2.2 · unplugged</div>
+    <div class="cap">🎮 Let’s play — Clap Repeat!</div>
+    <div class="say">Everyone clap 5 times with me! One… two… three… four… five! We didn’t say ‘clap’ five whole times — we said ‘clap 5’. That’s a loop!</div></div>
+  <div class="beat"><div class="bt">beat 2.3 · example · img: stack-vs-loop.png</div>
+    <div class="cap">Six blocks… or one?</div>
+    <div class="say">Look — six ‘Move up’ blocks all in a row. A loop squashes them into ONE: repeat 6, with Move up inside. Same climb, way less work!</div></div>
+  <div class="beat"><div class="bt">beat 2.4 · demo (teacher-led + this static beat)</div>
+    <div class="cap">Watch Tiny loop</div>
+    <div class="say">Watch me: Move up, Move up, Move up… so slow! Now — one Repeat, set it to 6, press Go. Whoosh — Tiny goes all the way up!</div></div>
+</div>
+
+<!-- STEP 3 -->
+<div class="step t-practice">
+  <h4>Step 3 · Stack it <span style="font-weight:400;color:var(--soft)">(the old way)</span></h4>
+  <div class="meta"><span class="badge b-practice">practice</span><span class="pill">Try</span><span class="pill">⏱ 2 min</span><span class="pill">core</span><span class="diff d-easy">🟢 Easy</span><span class="concept c-rev">· Commands (L1)</span></div>
+  <div class="field"><div class="k">toolbox</div><div class="v">Move only — <b>paletteGate: intentional</b> (Repeat is LOCKED so the stacking is really felt)</div></div>
+  <div class="field"><div class="k">instructions</div><div class="v">“Cross the wooden floor to the rug! Add ⬆️ Move up blocks one by one. (No Repeat yet — feel how many it takes!)”</div></div>
+  <div class="callout co-success"><b>success:</b> Tiny reaches the rug tile.</div>
+  <div class="callout co-sol">intendedSolution: Move up ×4 (stacked)</div>
+  <div class="callout co-err"><b>commonError:</b> stops short — too few blocks / loses count.</div>
+  <div class="field"><div class="k">hints</div><ul class="hints"><li>Keep adding Move up until Tiny reaches the rug.</li><li>Count the squares — that’s how many Move blocks you need.</li></ul></div>
+  <div class="beat"><div class="bt">beat 3.1 · story (lead-in)</div><div class="cap">The old way</div><div class="say">Off we go — one little step at a time!</div></div>
+</div>
+
+<!-- STEP 4 -->
+<div class="step t-guided">
+  <h4>Step 4 · First loop together</h4>
+  <div class="meta"><span class="badge b-guided">guided</span><span class="pill">We-Do</span><span class="pill">⏱ 5 min</span><span class="pill">core</span><span class="diff d-easy">🟢 Easy</span><span class="concept c-new">★ Loops</span></div>
+  <div class="field"><div class="k">toolbox</div><div class="v">Move + <b>Repeat 🔓 (unlocks here)</b></div></div>
+  <div class="field"><div class="k">instructions</div><div class="v">“🔓 New block — Repeat! Let’s cross that same floor with ONE loop. Put Move up <b>inside</b> Repeat, then set the number.”</div></div>
+  <div class="callout co-success"><b>success:</b> Tiny crosses to the rug using a repeat loop.</div>
+  <div class="callout co-sol">intendedSolution: repeat 4 [ Move up ]</div>
+  <div class="callout co-err"><b>commonError:</b> puts Move up <i>next to</i> Repeat, not <i>inside</i> its mouth.</div>
+  <div class="field"><div class="k">hints</div><ul class="hints"><li>Drop Move up INSIDE the Repeat’s mouth.</li><li>Set the number to how far — 4.</li></ul></div>
+  <div class="beat"><div class="bt">beat 4.1 · concept (mini)</div><div class="cap">Your new block: Repeat 🔁</div><div class="say">Whatever you tuck inside Repeat, it does again and again. Try it!</div></div>
+  <div class="note">Guided move: teacher sets it to 2 on purpose → Tiny stops short → the class fixes it to 4 together (previews debugging).</div>
+</div>
+
+<!-- STEP 5 -->
+<div class="step t-practice">
+  <h4>Step 5 · One little loop</h4>
+  <div class="meta"><span class="badge b-practice">practice</span><span class="pill">You-Do</span><span class="pill">⏱ 3 min</span><span class="pill">core</span><span class="diff d-easy">🟢 Easy</span><span class="concept c-new">★ Loops</span></div>
+  <div class="field"><div class="k">toolbox</div><div class="v">Move + Repeat</div></div>
+  <div class="field"><div class="k">instructions</div><div class="v">“A long rug! 🧶 Use ONE Repeat to cross it. Count the squares first.”</div></div>
+  <div class="callout co-success"><b>success:</b> Tiny crosses the rug.</div>
+  <div class="callout co-sol">intendedSolution: repeat 6 [ Move up ]</div>
+  <div class="callout co-err"><b>commonError:</b> wrong count, or Move left outside the Repeat.</div>
+  <div class="field"><div class="k">hints</div><ul class="hints"><li>Put Move up inside Repeat.</li><li>Count the rug squares — set that number.</li></ul></div>
+</div>
+
+<!-- STEP 6 -->
+<div class="step t-check">
+  <h4>Step 6 · Compass Check 🧭</h4>
+  <div class="meta"><span class="badge b-check">checkpoint</span><span class="pill">You-Do</span><span class="pill">⏱ 2 min</span><span class="pill">core</span><span class="concept c-new">★ Loops</span><span class="concept c-rev">· Efficiency (L2)</span></div>
+  <div class="note">gate: 2 wrong → replay Step 2’s concept slide before going on.</div>
+  <div class="beat"><div class="bt">beat 6.1 · question</div><div class="cap">What does <b>Repeat 4</b> do?</div>
+    <div class="opt ok">✅ Runs the block inside it 4 times <span class="fb">— “Yes! 🔁 Four times, from one little loop.”</span></div>
+    <div class="opt no">✗ Runs it 1 time <span class="fb">— “No — the number is how many times.”</span></div>
+    <div class="opt no">✗ Deletes the block <span class="fb">— “Nope — it repeats it!”</span></div></div>
+  <div class="beat"><div class="bt">beat 6.2 · question</div><div class="cap">Two plans reach the sofa. Which is the <b>smart</b> one?</div>
+    <div class="opt ok">✅ A loop — one Repeat block <span class="fb">— “Right! Fewer blocks, same walk. 👍”</span></div>
+    <div class="opt no">✗ A big stack of Move blocks <span class="fb">— “That works… but it’s SO much dragging!”</span></div></div>
+</div>
+
+<!-- STEP 7 -->
+<div class="step t-practice">
+  <h4>Step 7 · Count to the rug</h4>
+  <div class="meta"><span class="badge b-practice">practice</span><span class="pill">You-Do</span><span class="pill">⏱ 3 min</span><span class="pill">core</span><span class="diff d-med">🟡 Medium</span><span class="concept c-new">★ Loops</span><span class="concept c-rev">· Counting</span></div>
+  <div class="field"><div class="k">toolbox</div><div class="v">Move + Repeat</div></div>
+  <div class="field"><div class="k">instructions</div><div class="v">“Stop RIGHT at the rug’s edge, by the sofa! 🛋️ Set your Repeat to the exact number. Too far and you’ll bump the sofa.”</div></div>
+  <div class="callout co-success"><b>success:</b> Tiny lands exactly on the rug-edge tile (does not overshoot into the sofa).</div>
+  <div class="callout co-sol">intendedSolution: repeat 5 [ Move up ]</div>
+  <div class="callout co-err"><b>commonError:</b> off-by-one — counts tiles instead of steps, overshoots, bonks the sofa.</div>
+  <div class="field"><div class="k">hints</div><ul class="hints"><li>Count the squares to the rug edge first.</li><li>Too far bumps the sofa — count again!</li></ul></div>
+</div>
+
+<!-- STEP 8 -->
+<div class="step t-debug">
+  <h4>Step 8 · Fix the plan</h4>
+  <div class="meta"><span class="badge b-debug">debug</span><span class="pill">You-Do</span><span class="pill">⏱ 3 min</span><span class="pill">core</span><span class="diff d-med">🟡 Medium</span><span class="concept c-new">★ Loops</span><span class="concept c-rev">· Debugging (L2)</span></div>
+  <div class="field"><div class="k">toolbox</div><div class="v">Move + Repeat — <b>starterBlocks pre-filled with the buggy program</b></div></div>
+  <div class="field"><div class="k">instructions</div><div class="v">“Tiny’s plan is almost right — but he stops SHORT of the toy box! 🧸 Read it, spot the mistake, and fix the number.”</div></div>
+  <div class="callout co-success"><b>success:</b> Tiny reaches the toy box after the fix.</div>
+  <div class="callout co-sol">starterBlocks: repeat 5 [ Move up ]  (should be 6)  →  intendedSolution: change 5 → 6</div>
+  <div class="callout co-err"><b>commonError:</b> changes the wrong thing, or adds a new block instead of fixing the number.</div>
+  <div class="field"><div class="k">hints</div><ul class="hints"><li>First, guess: where does Tiny stop? Count the steps.</li><li>Is the number too big or too small?</li></ul></div>
+</div>
+
+<!-- STEP 9 -->
+<div class="step t-practice">
+  <h4>Step 9 · Up to the stairs <span style="font-weight:400;color:var(--soft)">(synthesis)</span></h4>
+  <div class="meta"><span class="badge b-practice">practice</span><span class="pill">You-Do</span><span class="pill">⏱ 4 min</span><span class="pill">core</span><span class="diff d-hard">🔴 Hard</span><span class="concept c-new">★ Loops</span><span class="concept c-rev">· Sequence</span><span class="concept c-rev">· Efficiency</span><span class="concept c-rev">· Commands</span></div>
+  <div class="field"><div class="k">toolbox</div><div class="v">Move + Repeat</div></div>
+  <div class="field"><div class="k">instructions</div><div class="v">“The big one! 🪜 Loop up the long hall, turn to slip past the sleeping cat, then loop up to the staircase. A stack of blocks would be HUGE — use loops!”</div></div>
+  <div class="callout co-success"><b>success:</b> Tiny reaches the staircase tile (without stepping on the cat’s cell).</div>
+  <div class="callout co-sol">intendedSolution: repeat 6 [ Move up ] → Move right → repeat 3 [ Move up ]</div>
+  <div class="callout co-err"><b>commonError:</b> forgets the turn, wrong loop counts, or tries to stack it all.</div>
+  <div class="field"><div class="k">hints</div><ul class="hints"><li>Loop up the long part first.</li><li>Turn right to go around the cat, then loop up again.</li></ul></div>
+</div>
+
+<!-- STEP 10 -->
+<div class="step t-practice">
+  <h4>Step 10 · Challenge Bank 🦅</h4>
+  <div class="meta"><span class="badge b-practice">practice</span><span class="pill">Stretch</span><span class="pill">⏱ flex ~5</span><span class="pill track-bonus">BONUS</span><span class="diff d-hard">🔴 Hard</span><span class="concept c-new">★ Loops</span><span class="concept c-rev">· Efficiency</span><span class="pill">Pathfinder · no hints</span></div>
+  <div class="field"><div class="k">bonus puzzles</div><ul class="hints">
+    <li><b>B1 · The longest hall</b> — a huge stretch; cross it with one loop.</li>
+    <li><b>B2 · Fewest blocks</b> — reach the stairs with the shortest program you can.</li>
+    <li><b>B3 · Two rugs</b> — two loops, one after another.</li>
+    <li><b>B4 · Guess first</b> — say the number out loud, then build it once, no edits.</li>
+  </ul></div>
+</div>
+
+<!-- STEP 11 -->
+<div class="step t-create">
+  <h4>Step 11 · Cross your own room ✏️</h4>
+  <div class="meta"><span class="badge b-create">create</span><span class="pill">Create</span><span class="pill">⏱ 4 min</span><span class="pill">core</span><span class="diff d-med">🟡 Medium</span><span class="concept c-new">★ Loops</span></div>
+  <div class="field"><div class="k">toolbox</div><div class="v">Move + Repeat</div></div>
+  <div class="field"><div class="k">instructions</div><div class="v">“Your turn! Pick how big your room is, then use loops to walk Tiny wherever you like. Make your own path! ✨”</div></div>
+  <div class="callout co-success"><b>success:</b> the child runs a program with at least one loop (open — no single right answer).</div>
+  <div class="field"><div class="k">hints</div><ul class="hints"><li>Pick how wide, then loop across.</li><li>Try two loops for a fun path!</li></ul></div>
+</div>
+
+<!-- STEP 12 -->
+<div class="step t-celebrate">
+  <h4>Step 12 · You did it! 🎉</h4>
+  <div class="meta"><span class="badge b-celebrate">celebrate</span><span class="pill">Reflect</span><span class="pill">⏱ 2 min</span><span class="pill">core</span><span class="concept c-new">★ Loops</span></div>
+  <div class="beat"><div class="bt">beat 12.1 · recap</div><div class="cap">You’re a Loop Master! 🔁</div>
+    <div class="say">You used ONE little loop to cross the whole giant room — no more stacking a hundred blocks! You told Tiny how many times, and the loop did the rest.</div></div>
+  <div class="beat"><div class="bt">beat 12.2 · celebrate · img: tiny-at-stairs.png</div><div class="cap">Up to the stairs! 🎉</div>
+    <div class="say">Tiny tiptoed past the cat and made it all the way to the staircase!</div></div>
+  <div class="beat"><div class="bt">beat 12.3 · cliffhanger · img: stairs-up.png</div><div class="cap">What’s that sound? 💧</div>
+    <div class="say">Up the creaky stairs Tiny climbs… drip… drip… drip… What IS that dripping sound? (Next time!)</div></div>
+</div>
+
+<h2>7 · How it maps to the project JSON</h2>
+<div class="diagram">LESSON  → project JSON: id, title, subtitle, stage, toolbox, ageBand, estimatedMinutes, tasks[]
+ └ STEP → a task:       id, title, stepType, suggestedMin(=estimatedMinutes), track,
+                        conceptIds[], introducesConcept, stageType, stageConfig, toolbox,
+                        instructions, hints[], starterBlocks?, difficulty, success,
+                        intendedSolution, commonError?, theory{ title, body, beats[] }
+     └ BEAT → theory.beats[] item: image|caption|say  ·  explainer{term,text,points}
+                                    ·  options[]  ·  (unplugged = caption+say)</div>
+<p class="note"><b>Proposed schema additions</b> (to make the template explicit in data): a <code>type</code> enum on each beat and <code>stepType</code> + <code>difficulty</code> + <code>success</code> + <code>intendedSolution</code> + <code>commonError</code> + <code>track</code> on each task. Today <code>stepType</code> / beat-type are <i>inferred</i>; making them explicit tags makes the whole structure self-describing and lintable.</p>
+
+<footer>Coding Fundamentals · “Tiny &amp; the Giant World” · Lesson data schema reference · Lesson 3 fully worked. Source: <span class="mono">docs/paid-experience/lesson-schema-reference.md</span></footer>
+
+</div>
+</body>
+</html>

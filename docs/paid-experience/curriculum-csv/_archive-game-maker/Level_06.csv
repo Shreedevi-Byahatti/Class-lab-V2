@@ -1,0 +1,14 @@
+Field,Detail
+Lesson,6
+Cabinet,2 — Coin Dash
+Arc,Make it playable
+Chapter,Hands On!
+Concept,Events  (THE payoff lesson)
+"Outcome — ""I can…""",Make Pip respond to ME — 'when I press/tap → Pip moves'
+Story beat,Until now you PROGRAMMED Pip; now you give the PLAYER controls — Pip reacts to hands. Now it's a game you PLAY.
+Build (the playable piece),'when [key/tap] → Pip jumps/moves' — control Pip live.
+ONE creative choice,The control (tap vs arrows) and Pip's action (jump vs dash).
+Unplugged hook (concrete-first),"'When I clap, you jump' (alarm clock, doorbell = event → action)."
+Canvas needed,NEW — input / event canvas. MUST land before L6 (the R2 milestone)
+Accumulates,Starts Cabinet 2 — a controllable Pip.
+Assessment checkpoint,Adds a 'when pressed' control that moves Pip.

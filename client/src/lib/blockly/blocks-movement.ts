@@ -104,3 +104,84 @@ javascriptGenerator.forBlock["sensor_path_clear"] = function (block) {
     1, // Order.ATOMIC — safe for use anywhere
   ];
 };
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * 🐈 STEALTH — the L5 "sneak past the cat" primitives. `sensor_cat_looking`
+ * asks the stage "is the guard cat looking right now?" (true/false) so the
+ * kid can branch: `if cat looking → hold still, else → move`. `tiny_wait`
+ * is the freeze action for the THEN branch — Tiny holds while a gaze passes
+ * (it advances the gaze beat, so a stealth level never deadlocks).
+ * ───────────────────────────────────────────────────────────────────── */
+
+Blockly.Blocks["sensor_cat_looking"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("👀  cat is looking");
+    this.setOutput(true, "Boolean");
+    this.setColour(COLOR_DECISIONS);
+    this.setTooltip("True while the cat's eyes are open. Moving now gets you caught!");
+  },
+};
+javascriptGenerator.forBlock["sensor_cat_looking"] = function () {
+  return [`(await rt.catLooking())`, 1 /* Order.ATOMIC */];
+};
+
+Blockly.Blocks["tiny_wait"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("🙈  hold still");
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour(COLOR_MOVE);
+    this.setTooltip("Freeze in place while the cat is looking. Safe — you don't move.");
+  },
+};
+javascriptGenerator.forBlock["tiny_wait"] = function () {
+  return `await rt.wait();\n`;
+};
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * ✏️ ARTIST — the L3 "draw with a loop" primitives (TurtleStage). A pen that
+ * moves forward drawing a line, plus a turn. `repeat 4 [draw forward, turn a
+ * corner]` makes a square; `repeat 8 [draw forward, turn a little]` makes a
+ * sun. The loop is what turns a few blocks into a whole shape — code.org's
+ * Artist model, re-themed as Tiny's glowing brush (the L1 signal brush,
+ * returning to light the dark way to Pib).
+ * ───────────────────────────────────────────────────────────────────── */
+
+const COLOR_DRAW = "#9B6DFF"; // artist purple
+
+Blockly.Blocks["pen_forward"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("✏️  draw forward");
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour(COLOR_DRAW);
+    this.setTooltip("Draw a line one step forward.");
+  },
+};
+javascriptGenerator.forBlock["pen_forward"] = function () {
+  return `await rt.forward();\n`;
+};
+
+// A turn with a kid-friendly angle picker: "a little" (45°) for suns/stars,
+// "a corner" (90°) for squares, "a lot" (120°) for triangles.
+const TURN_ANGLES: [string, string][] = [
+  ["a little ↪", "45"],
+  ["a corner ↪", "90"],
+  ["a lot ↪", "120"],
+];
+
+Blockly.Blocks["pen_turn"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput()
+      .appendField("↪️  turn")
+      .appendField(new Blockly.FieldDropdown(TURN_ANGLES), "ANGLE");
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour(COLOR_DRAW);
+    this.setTooltip("Turn the brush. A little makes round shapes; a corner makes squares.");
+  },
+};
+javascriptGenerator.forBlock["pen_turn"] = function (block) {
+  const deg = block.getFieldValue("ANGLE") || "90";
+  return `await rt.turn(${JSON.stringify(deg)});\n`;
+};

@@ -1,0 +1,14 @@
+Field,Detail
+Lesson,3
+Cabinet,1 — Pip Runs
+Arc,Build the game
+Chapter,Fix the Glitch
+Concept,Debugging
+"Outcome — ""I can…""",FIND and FIX a wrong step
+Story beat,Pip's program has a glitch — it walks into a wall / misses the goal. Squash the glitch.
+Build (the playable piece),A broken sequence; use STEP (run one block at a time) to find the bad block; fix it; Pip wins.
+ONE creative choice,Pick Pip's 'fixed it!' celebration.
+Unplugged hook (concrete-first),A maze drawn wrong — trace red (wrong) vs green (right) to find the bad turn.
+Canvas needed,Tile stage + a Step-run mode (small add)
+Accumulates,Cabinet 1 works reliably.
+Assessment checkpoint,Finds & fixes the one wrong block.

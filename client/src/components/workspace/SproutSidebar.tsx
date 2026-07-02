@@ -5,6 +5,9 @@ import { ScavengeStage, type ScavengeConfig } from "@/lib/blockly/stages/Scaveng
 import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";
 import { CockpitStage, type CockpitConfig } from "@/lib/blockly/stages/CockpitStage";
 import { SkyStage, type SkyConfig } from "@/lib/blockly/stages/SkyStage";
+import { ToyRoomStage, type ToyRoomConfig } from "@/lib/blockly/stages/ToyRoomStage";
+import { TurtleStage, type TurtleConfig } from "@/lib/blockly/stages/TurtleStage";
+import { SinkStage, type SinkConfig } from "@/lib/blockly/stages/SinkStage";
 import { PixelMazeStage } from "@/lib/blockly/stages/PixelMazeStage";
 import type { LessonProject, LessonTask } from "./LessonSidebar";
 
@@ -35,9 +38,13 @@ export function SproutSidebar({
   onOpenConcept,
   onCtaAction,
   onReplayStory,
+  onCharacterTap,
 }: {
   lesson: LessonProject;
   mazeStageRef: React.MutableRefObject<MazeStageRef | null>;
+  /** Routes a stage tap (e.g. the L4 ToyRoomStage toy) up to AppLabPanel's
+   *  run.tap so the kid's `when toy tapped` handler fires. */
+  onCharacterTap?: (spriteId: string) => void;
   onSelectTask: (taskId: string) => void;
   onMarkDone: (taskId: string) => void;
   onUnmark: (taskId: string) => void;
@@ -371,7 +378,7 @@ export function SproutSidebar({
       {/* ── Stage — full-bleed game viewport (sky / maze / teach prompt).
        *  Step title + instruction sit ABOVE; dock below. ── */}
       <div
-        className={`relative flex-1 min-h-0 ${["sky", "maze"].includes((currentTask?.stageType ?? lesson.stage) ?? "") ? "" : "flex items-center justify-center p-4"}`}
+        className={`relative flex-1 min-h-0 ${["sky", "maze", "toyroom", "turtle", "sink"].includes((currentTask?.stageType ?? lesson.stage) ?? "") ? "" : "flex items-center justify-center p-4"}`}
         style={{ background: "#ffffff" }}
       >
         {(() => {
@@ -434,6 +441,32 @@ export function SproutSidebar({
                 ref={mazeStageRef}
                 config={currentTask.stageConfig as unknown as SkyConfig}
                 solved={isDone}
+              />
+            );
+          }
+          if (activeStageType === "toyroom") {
+            return (
+              <ToyRoomStage
+                ref={mazeStageRef}
+                config={currentTask.stageConfig as unknown as ToyRoomConfig}
+                onToyTap={onCharacterTap}
+              />
+            );
+          }
+          if (activeStageType === "turtle") {
+            return (
+              <TurtleStage
+                ref={mazeStageRef}
+                config={currentTask.stageConfig as unknown as TurtleConfig}
+              />
+            );
+          }
+          if (activeStageType === "sink") {
+            return (
+              <SinkStage
+                ref={mazeStageRef}
+                config={currentTask.stageConfig as unknown as SinkConfig}
+                onToyTap={onCharacterTap}
               />
             );
           }

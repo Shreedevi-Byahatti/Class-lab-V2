@@ -190,6 +190,18 @@ export function ConceptBeatsPlayer({
             backgroundSize: "24px 24px",
           }}
         />
+        {/* Subtle "tap an answer" nudge, top-centre, only while a question is
+         *  still unanswered — quiet by design (the answers below are the focus). */}
+        {isQuestion && gated && (
+          <div className="absolute top-2 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+            <span
+              className="text-[11px] font-bold px-2.5 py-0.5 rounded-full"
+              style={{ background: "rgba(148,163,184,0.14)", color: "var(--ctp-subtext0)", letterSpacing: "0.02em" }}
+            >
+              tap an answer
+            </span>
+          </div>
+        )}
         <div className="relative z-10 h-full">
           {isInteraction ? (
             <InteractionPanel kind={beat.interaction as string} onDone={() => setSolved(true)} />
@@ -258,30 +270,64 @@ export function ConceptBeatsPlayer({
        *  "Let's try!" and hands the kid over to BlockLab via onFinish.
        *  Dots hidden for a single-slide step (nothing to page through). */}
       <div className="mt-2 h-14 shrink-0 flex items-center justify-center gap-4">
-        {beats.length > 1 && (
-        <div className="flex items-center gap-2">
-          {beats.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              aria-label={`Part ${i + 1}`}
-              onClick={() => setIdx(i)}
-              className="rounded-full transition-all press-bounce"
-              style={{
-                width: i === safeIdx ? 22 : 9,
-                height: 9,
-                background: i === safeIdx
-                  ? "linear-gradient(90deg, var(--snap-pink), var(--snap-yellow))"
-                  : i < safeIdx ? "var(--ctp-overlay1)" : "var(--ctp-surface1)",
-              }}
-            />
-          ))}
-        </div>
-        )}
+        {beats.length > 1 && (isQuestion ? (
+          /* QUESTION pagination — numbered, tappable pills (a real tap target,
+           *  not a 9px dot) with an answered ✓ state, so jumping between
+           *  questions is easy and legible for a 6-year-old. */
+          <div className="flex items-center gap-1.5">
+            {beats.map((_, i) => {
+              const ans = getQuizAnswer(quizKey(projectId, taskId, i));
+              const done = !!ans && (ans.correct || ans.revealed);
+              const cur = i === safeIdx;
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  aria-label={`Question ${i + 1}${done ? " (answered)" : ""}`}
+                  onClick={() => setIdx(i)}
+                  className="rounded-full flex items-center justify-center font-extrabold press-bounce transition-all"
+                  style={{
+                    width: 28, height: 28, fontSize: 12,
+                    background: cur
+                      ? "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))"
+                      : done ? "var(--ctp-green)" : "var(--ctp-surface1)",
+                    color: cur || done ? "#11111b" : "var(--ctp-subtext0)",
+                    boxShadow: cur ? "0 3px 10px rgba(255,45,135,0.35)" : "none",
+                  }}
+                >
+                  {done && !cur ? "✓" : i + 1}
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="flex items-center gap-2">
+            {beats.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={`Part ${i + 1}`}
+                onClick={() => setIdx(i)}
+                className="rounded-full transition-all press-bounce"
+                style={{
+                  width: i === safeIdx ? 22 : 9,
+                  height: 9,
+                  background: i === safeIdx
+                    ? "linear-gradient(90deg, var(--snap-pink), var(--snap-yellow))"
+                    : i < safeIdx ? "var(--ctp-overlay1)" : "var(--ctp-surface1)",
+                }}
+              />
+            ))}
+          </div>
+        ))}
         {gated ? (
-          <span className="font-bold text-[13px]" style={{ color: "var(--ctp-subtext0)" }}>
-            {isQuestion ? "Tap your answer ↑" : "Give it a try ↑"}
-          </span>
+          /* Questions: the top-centre "tap an answer" nudge covers this, so keep
+           *  the bottom band clean. Hands-on beats still show their hint. */
+          isQuestion ? null : (
+            <span className="font-bold text-[13px]" style={{ color: "var(--ctp-subtext0)" }}>
+              Give it a try ↑
+            </span>
+          )
         ) : !isLast ? (
           <button
             type="button"
@@ -293,7 +339,7 @@ export function ConceptBeatsPlayer({
               boxShadow: "0 6px 18px rgba(255,45,135,0.4)",
             }}
           >
-            Next →
+            {isQuestion ? "Next question →" : "Next →"}
           </button>
         ) : onFinish ? (
           <button

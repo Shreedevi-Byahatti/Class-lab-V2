@@ -28,11 +28,15 @@ export function LevelCompleteSplash({
   isLastLevel,
   onNext,
   rescuedFriend,
+  stars = 3,
 }: {
   taskTitle: string;
   isLastLevel: boolean;
   onNext: () => void;
   rescuedFriend?: RescuedFriendInfo;
+  /** Mastery star (2 or 3). 2 = a brute-force win → gently nudge toward the
+   *  smart way (a loop / fewer blocks). Default 3 (no forcing). */
+  stars?: number;
 }) {
   const audioCtxRef = useRef<AudioContext | null>(null);
 
@@ -141,6 +145,20 @@ export function LevelCompleteSplash({
           <h1 className="hero-text text-4xl mb-2 leading-tight">
             {rescuedFriend ? `You saved ${rescuedFriend.name}!` : "You did it!"}
           </h1>
+          {/* Mastery stars — 3 gold for the smart way, else 2 + a gentle nudge
+           *  toward the concept (a loop / fewer blocks). Kids WANT all 3. */}
+          <div className="flex items-center justify-center gap-1 mb-1.5" aria-label={`${stars} of 3 stars`}>
+            {[1, 2, 3].map((n) => (
+              <span key={n} className="text-3xl" style={{ filter: n <= stars ? "none" : "grayscale(1) opacity(0.35)", transform: n === 2 ? "translateY(-4px)" : undefined }}>
+                ⭐
+              </span>
+            ))}
+          </div>
+          {stars < 3 && (
+            <div className="text-[13px] font-bold mb-4" style={{ color: "var(--ctp-subtext0)" }}>
+              You made it! Can you do it the <span style={{ color: "var(--ctp-mauve)" }}>smart way</span> — with a loop / fewer blocks — for ⭐⭐⭐?
+            </div>
+          )}
           {rescuedFriend?.voiceLine ? (
             <div
               className="mb-6 rounded-2xl px-4 py-3 inline-block max-w-full"

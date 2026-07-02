@@ -52,6 +52,25 @@ export type StageHandlers = {
   /** Grid-stage sensor — true if the next tile in the direction is in-
    *  bounds and not a wall. Used by Decisions blocks. */
   pathClear?(direction: "up" | "down" | "left" | "right"): Promise<boolean>;
+  /** Stealth sensor (L5) — true while the guard cat's gaze is on Tiny.
+   *  Moving while true = caught. Stages without it return false. */
+  catLooking?(): Promise<boolean>;
+  /** Stealth verb (L5) — Tiny holds still for one gaze beat (advances the
+   *  gaze so a stealth level never deadlocks). No-ops safely. */
+  wait?(): Promise<void>;
+  /** Events verb (L4) — toy makes a noise; the ToyRoomStage cat dashes to
+   *  the toy, clearing Tiny's path for a window. No-ops safely. */
+  noise?(): Promise<void>;
+  /** Events verb (L4, SinkStage) — Tiny hops aside; if a drip is falling now,
+   *  it's dodged. Opens a short safe window. No-ops safely. */
+  dodge?(): Promise<void>;
+  /** Variables verb (L6, MazeStage) — add `n` to the child-authored Crumbs
+   *  counter; the home door opens once it reaches gateCount. No-op safe. */
+  changeVar?(n: number): Promise<void>;
+  /** Artist verbs (L3, TurtleStage) — `forward` draws a line one step in the
+   *  brush's heading; `turn` rotates the brush by `deg` degrees. No-op safe. */
+  forward?(): Promise<void>;
+  turn?(deg: number): Promise<void>;
   /** Grid-stage query — true once the win condition is met (robot on the
    *  target with every collectible grabbed, and not crashed). When a move
    *  lands in a solved state the worker HALTS the program immediately, so a
@@ -328,6 +347,46 @@ export class AppLabRun {
               ? await stage.pathClear(dir)
               : true;
             return reply(clear);
+          }
+          case "catLooking": {
+            // Stealth sensor (L5) — replies true while the guard cat's gaze is
+            // on Tiny. Stages without it return false (never "caught") so a
+            // stray block in a non-stealth project runs the ELSE branch.
+            const looking = typeof stage.catLooking === "function"
+              ? await stage.catLooking()
+              : false;
+            return reply(looking);
+          }
+          case "wait": {
+            // Stealth (L5) — Tiny holds still for one gaze beat. No-op safe.
+            if (typeof stage.wait === "function") await stage.wait();
+            return reply();
+          }
+          case "noise": {
+            // Events (L4) — toy noise lures the ToyRoomStage cat. No-op safe.
+            if (typeof stage.noise === "function") await stage.noise();
+            return reply();
+          }
+          case "dodge": {
+            // Events (L4) — SinkStage: Tiny hops aside to dodge a drip. No-op safe.
+            if (typeof stage.dodge === "function") await stage.dodge();
+            return reply();
+          }
+          case "changeVar": {
+            // Variables (L6) — MazeStage: add to the Crumbs counter. No-op safe.
+            if (typeof stage.changeVar === "function") await stage.changeVar(Number(msg.n ?? 1));
+            return reply();
+          }
+          case "forward": {
+            // Artist (L3) — TurtleStage pen draws forward. Halts on solve.
+            if (typeof stage.forward === "function") await stage.forward();
+            if (stage.isSolved?.()) { worker.postMessage({ type: "stop" }); return; }
+            return reply();
+          }
+          case "turn": {
+            // Artist (L3) — TurtleStage pen turns by `deg` degrees. No-op safe.
+            if (typeof stage.turn === "function") await stage.turn(Number(msg.deg ?? 90));
+            return reply();
           }
           case "paintPart": {
             // Workshop primitive — the kid's `paint the nose like "a tiger"`

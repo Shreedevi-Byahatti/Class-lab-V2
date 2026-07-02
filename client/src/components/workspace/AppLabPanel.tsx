@@ -18,12 +18,16 @@ import { MazeStage, type MazeStageRef, type MazeConfig } from "@/lib/blockly/sta
 import { ScavengeStage, type ScavengeConfig } from "@/lib/blockly/stages/ScavengeStage";
 import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";
 import { CockpitStage, type CockpitConfig } from "@/lib/blockly/stages/CockpitStage";
+import { ToyRoomStage, type ToyRoomConfig } from "@/lib/blockly/stages/ToyRoomStage";
+import { TurtleStage, type TurtleConfig } from "@/lib/blockly/stages/TurtleStage";
+import { SinkStage, type SinkConfig } from "@/lib/blockly/stages/SinkStage";
 import { type StageType, isPathStage, hasGetResult } from "@/lib/blockly/stages/registry";
 import { refreshAssetPicker } from "@/lib/blockly/blocks";
 import { AppLabRun, warmRuntimeWorker, type EcosystemHandlers } from "@/lib/blockly/worker";
 import { StagePreview, type StagePreviewRef } from "@/lib/blockly/StagePreview";
 import { SEED_BY_PROJECT } from "@/lib/blockly/seedProjects/magic-pet.seed";
 import { ResizeHandle } from "@/components/shared/ResizeHandle";
+import { generateRunCode } from "@/lib/blockly/runCode";
 
 /**
  * Custom Blockly theme that matches ClassLab's identity. Mocha dark base +
@@ -81,6 +85,28 @@ function ToolbarTip({ children }: { children: React.ReactNode }) {
   );
 }
 
+const HAT_TYPES = new Set([
+  "event_when_flag_clicked", "event_when_tapped",
+  "event_when_character_tapped", "event_when_toy_tapped",
+]);
+/** Mastery star for a winning run. 3★ = within `maxBlocks` AND contains every
+ *  `requireBlockType` (the loop / fewest-blocks path); 2★ = a brute-force win.
+ *  No forcing declared on stageConfig ⇒ 3★. Counts the child's MEANINGFUL
+ *  blocks (non-shadow, non-hat), so a stack of 8 moves = 8, a loop = 2. */
+function masteryStars(
+  ws: Blockly.WorkspaceSvg | null,
+  cfg?: Record<string, unknown>,
+): number {
+  const maxBlocks = typeof cfg?.maxBlocks === "number" ? cfg.maxBlocks : undefined;
+  const require = Array.isArray(cfg?.requireBlockType) ? (cfg.requireBlockType as string[]) : [];
+  if (maxBlocks == null && require.length === 0) return 3;
+  const blocks = ws?.getAllBlocks(false) ?? [];
+  const meaningful = blocks.filter((b) => !b.isShadow() && !HAT_TYPES.has(b.type));
+  const withinBudget = maxBlocks == null || meaningful.length <= maxBlocks;
+  const hasRequired = require.every((t) => blocks.some((b) => b.type === t));
+  return withinBudget && hasRequired ? 3 : 2;
+}
+
 export function AppLabPanel({
   projectId,
   stageType = "sprite",
@@ -90,6 +116,7 @@ export function AppLabPanel({
   workspaceRefOut,
   embeddedStage = false,
   externalMazeStageRef,
+  externalTapRef,
   toolboxName,
   hints,
 }: {
@@ -111,8 +138,10 @@ export function AppLabPanel({
    *  Shape is opaque to AppLabPanel; the active Stage component reads it. */
   stageConfig?: Record<string, unknown>;
   /** Fired AFTER the active maze task is marked complete on a successful
-   *  run. The parent owns the celebration UI + auto-advance flow. */
-  onWin?: () => void;
+   *  run. `stars` is 3 for a mastery solution (within `maxBlocks` + using any
+   *  `requireBlockType`) or 2 for a brute-force win — the parent shows it on the
+   *  celebration splash. Undefined ⇒ no forcing declared (treated as 3). */
+  onWin?: (stars?: number) => void;
   /** Optional out-ref so a parent (e.g. ProjectWorkspacePage) can read the
    *  Blockly workspace and drive it from elsewhere — currently used by the
    *  AppLabSidebarToolbox so toolbox-category clicks in the left sidebar
@@ -127,6 +156,11 @@ export function AppLabPanel({
    *  (SproutSidebar). This ref is shared with the parent so AppLabRun can
    *  still read the stage's handlers + getResult at run time. */
   externalMazeStageRef?: React.MutableRefObject<MazeStageRef | null>;
+  /** When the stage is embedded in the parent (SproutSidebar), tap events on
+   *  a tappable stage (e.g. the L4 ToyRoomStage toy) must still reach this
+   *  panel's AppLabRun. The parent shares this ref; we point it at our
+   *  onCharacterTap so the embedded stage can fire taps into the worker. */
+  externalTapRef?: React.MutableRefObject<((spriteId: string) => void) | null>;
 }) {
   const project = useStore((s) => s.projects[projectId]);
   const assets = useStore((s) => s.assets);
@@ -432,7 +466,9 @@ export function AppLabPanel({
     runRef.current?.stop();
     stage.reset();
     stage.handlers.resetScore?.();
-    const code = javascriptGenerator.workspaceToCode(workspaceRef.current);
+    // Hat semantics: the flag is required (only the flag/tap stacks run, loose
+    // blocks are ignored) — EXCEPT Robo, whose live programs may predate it.
+    const code = generateRunCode(workspaceRef.current, { strict: !isRoboProject(projectId) });
     setErrorMsg(null);
     const ecosystem: EcosystemHandlers = {
       useAsset: async (filename) => {
@@ -462,6 +498,11 @@ export function AppLabPanel({
             if (result === "win") {
               const tid = project?.currentTaskId;
               if (tid) markTaskComplete(projectId, tid);
+              // MASTERY STAR — 3★ if the solution respects the lesson's forcing
+              // budget (`maxBlocks` / `requireBlockType` on stageConfig); 2★ for
+              // a brute-force win. No forcing declared ⇒ 3★. This is what makes
+              // loops/efficiency "count" without blocking a child's progress.
+              const stars = masteryStars(workspaceRef.current, stageConfig);
               if (stageType === "workshop") {
                 // Workshop / AI flow: don't auto-pop the celebration splash.
                 // The kid should get a moment with their painted rocket
@@ -469,11 +510,11 @@ export function AppLabPanel({
                 // parent can mark the task "won" (CTA enables) + record the
                 // rescued friend, but the parent suppresses the actual splash
                 // and waits for the kid to tap the bottom CTA themselves.
-                onWin?.();
+                onWin?.(stars);
               } else {
                 // Maze / movement: small delay so the kid sees the win-glow
                 // on the stage before the splash takes over.
-                setTimeout(() => onWin?.(), 450);
+                setTimeout(() => onWin?.(stars), 450);
               }
             }
           }
@@ -520,6 +561,12 @@ export function AppLabPanel({
   const onCharacterTap = useCallback((spriteId: string) => {
     runRef.current?.tap(spriteId);
   }, []);
+  // Share the tap fn with the parent so a stage embedded in SproutSidebar
+  // (e.g. the L4 ToyRoomStage toy) can route taps into this panel's run.
+  useEffect(() => {
+    if (externalTapRef) externalTapRef.current = onCharacterTap;
+    return () => { if (externalTapRef) externalTapRef.current = null; };
+  }, [externalTapRef, onCharacterTap]);
 
   /* ── Per-step palette LOCKING (Robo only) ─────────────────────────────
    *  All categories are always in the toolbox (the kid sees what's
@@ -912,6 +959,23 @@ export function AppLabPanel({
                     targetPos: { x: 0, y: 0 },
                     obstacles: [],
                   }) as MazeConfig}
+                />
+              ) : stageType === "toyroom" ? (
+                <ToyRoomStage
+                  ref={mazeStageRef}
+                  config={(stageConfig ?? { length: 5 }) as ToyRoomConfig}
+                  onToyTap={onCharacterTap}
+                />
+              ) : stageType === "turtle" ? (
+                <TurtleStage
+                  ref={mazeStageRef}
+                  config={(stageConfig ?? { free: true }) as TurtleConfig}
+                />
+              ) : stageType === "sink" ? (
+                <SinkStage
+                  ref={mazeStageRef}
+                  config={(stageConfig ?? { length: 6, drips: [3] }) as SinkConfig}
+                  onToyTap={onCharacterTap}
                 />
               ) : (
                 <StagePreview ref={spriteStageRef} petUrl={petUrl} onCharacterTap={onCharacterTap} />

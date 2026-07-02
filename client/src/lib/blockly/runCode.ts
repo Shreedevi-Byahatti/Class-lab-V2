@@ -1,0 +1,42 @@
+import * as Blockly from "blockly/core";
+import { javascriptGenerator } from "blockly/javascript";
+
+/** Hat blocks that start/receive a program: the green flag + the tap hats
+ *  (incl. Magic-Pet's legacy `event_when_character_tapped`, so it isn't seen
+ *  as a loose block). */
+const HAT_BLOCKS = [
+  "event_when_flag_clicked",
+  "event_when_character_tapped",
+  "event_when_toy_tapped",
+  "event_when_tapped",
+];
+
+/**
+ * Generate the kid's code with HAT semantics: run only the stack under the
+ * `when green flag clicked` hat (+ any tap handlers) and IGNORE loose /
+ * disconnected top-level blocks.
+ *
+ * Blockly's `workspaceToCode` runs EVERY top block — which caused live bugs:
+ * a stray disconnected stack executed, and a program with no flag ran anyway
+ * (the green flag was cosmetic). This makes the flag load-bearing.
+ *
+ * `strict` (default true): with NO hat present, run nothing — the flag is
+ * required. Pass `strict:false` for Robo, whose live programs may predate the
+ * flag and must keep running via `workspaceToCode`.
+ */
+export function generateRunCode(
+  ws: Blockly.Workspace | null | undefined,
+  { strict = true }: { strict?: boolean } = {},
+): string {
+  if (!ws) return "";
+  const hats = ws.getTopBlocks(true).filter((b) => HAT_BLOCKS.includes(b.type));
+  if (hats.length === 0) return strict ? "" : javascriptGenerator.workspaceToCode(ws);
+  javascriptGenerator.init(ws);
+  const body = hats
+    .map((b) => {
+      const c = javascriptGenerator.blockToCode(b);
+      return Array.isArray(c) ? String(c[0]) : String(c);
+    })
+    .join("");
+  return javascriptGenerator.finish(body);
+}

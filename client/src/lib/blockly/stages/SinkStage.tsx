@@ -1,0 +1,163 @@
+import { forwardRef, useImperativeHandle, useMemo, useRef, useState } from "react";
+import type { StageHandlers } from "../worker";
+import type { MazeStageRef } from "./MazeStage";
+
+/**
+ * Sink stage — the L4 EVENTS lesson ("Dodge the Drips"). A slippery sink seen
+ * side-on: Tiny walks left → right to the exit 🚪 under a `when green flag →
+ * walk` program, but drips 💧 fall onto certain tiles. Stepping onto a dripping
+ * tile SPLASHES Tiny — unless he's mid-dodge.
+ *
+ * The kid wires `when tapped → hop aside` and TAPS Tiny at the right moment to
+ * dodge (react at the right moment — the whole point of events). A tap fires
+ * the registered handler (onTap), which lands here as `dodge()` and opens a
+ * short safe window.
+ *
+ * Lifecycle note (same as ToyRoomStage): completion reads getResult() at
+ * program END, so the WIN (reaching the exit) must happen while the flag-body
+ * walk runs — which it does. The tap-dodge just has to fire mid-walk.
+ */
+export type SinkConfig = {
+  /** Lane length in tiles. Tiny starts at 0, exit at length-1. */
+  length: number;
+  /** Tiles (x) that have a falling drip — stepping on one un-dodged = splash. */
+  drips: number[];
+  /** How long a tap keeps Tiny safe (ms). Default 900. */
+  dodgeWindowMs?: number;
+  robotEmoji?: string;
+  dripEmoji?: string;
+  exitEmoji?: string;
+  assets?: { robot?: string };
+};
+
+const STEP_MS = 600;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+type Props = {
+  config: SinkConfig;
+  /** Called when the kid taps Tiny — the panel routes it to run.tap(). */
+  onToyTap?: (spriteId: string) => void;
+};
+
+export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ config, onToyTap }, ref) {
+  const length = Math.max(2, config.length);
+  const lastX = length - 1;
+  const drips = useMemo(() => new Set(config.drips ?? []), [config.drips]);
+  const dodgeWindowMs = config.dodgeWindowMs ?? 900;
+  const robotEmoji = config.robotEmoji ?? "🐭";
+  const dripEmoji = config.dripEmoji ?? "💧";
+  const exitEmoji = config.exitEmoji ?? "🚪";
+
+  const posRef = useRef(0);
+  const splashedRef = useRef(false);
+  const wonRef = useRef(false);
+  const dodgingRef = useRef(false);
+  const dodgeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const [pos, setPos] = useState(0);
+  const [splashed, setSplashed] = useState(false);
+  const [won, setWon] = useState(false);
+  const [dodging, setDodging] = useState(false);
+  const [tapped, setTapped] = useState(false);
+  const [flash, setFlash] = useState<"none" | "bonk" | "splash">("none");
+
+  const clearDodge = () => { if (dodgeTimer.current) { clearTimeout(dodgeTimer.current); dodgeTimer.current = null; } };
+
+  const handlers: StageHandlers = useMemo(() => ({
+    move: async (direction) => {
+      if (splashedRef.current || wonRef.current) return;
+      if (direction !== "right") { setFlash("bonk"); await sleep(STEP_MS); setFlash("none"); return; }
+      const nx = posRef.current + 1;
+      if (nx > lastX) { setFlash("bonk"); await sleep(STEP_MS); setFlash("none"); return; }
+      // Stepping onto a dripping tile while NOT mid-dodge = splash.
+      if (drips.has(nx) && !dodgingRef.current) {
+        splashedRef.current = true;
+        setSplashed(true);
+        setFlash("splash");
+        await sleep(STEP_MS);
+        return;
+      }
+      posRef.current = nx;
+      setPos(nx);
+      if (nx === lastX) { wonRef.current = true; setWon(true); }
+      await sleep(STEP_MS);
+    },
+    // Fired from inside `when tapped → hop aside`. Opens a safe window.
+    dodge: async () => {
+      dodgingRef.current = true;
+      setDodging(true);
+      clearDodge();
+      dodgeTimer.current = setTimeout(() => { dodgingRef.current = false; setDodging(false); }, dodgeWindowMs);
+      await sleep(220);
+    },
+    isSolved: () => wonRef.current,
+    say: async () => {},
+    showCharacter: async () => {},
+    hideCharacter: async () => {},
+    setBackground: async () => {},
+    showAnswerButtons: async () => false,
+    bumpScore: () => {},
+    resetScore: () => {},
+    celebrate: async () => {},
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [drips, lastX, dodgeWindowMs]);
+
+  useImperativeHandle(ref, () => ({
+    handlers,
+    reset() {
+      clearDodge();
+      posRef.current = 0; splashedRef.current = false; wonRef.current = false; dodgingRef.current = false;
+      setPos(0); setSplashed(false); setWon(false); setDodging(false); setFlash("none");
+    },
+    getResult() { return splashedRef.current ? "lose" : wonRef.current ? "win" : "running"; },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [handlers]);
+
+  const xPct = (x: number) => ((x + 0.5) / length) * 100;
+  const onTapTiny = () => { setTapped(true); onToyTap?.("TINY"); };
+
+  return (
+    <div className="relative w-full h-full overflow-hidden rounded-[18px]" style={{ background: "linear-gradient(180deg,#bfe3f2 0%,#a7d4ea 50%,#8fc3dd 100%)", containerType: "size" }}>
+      {/* the tap / faucet up top */}
+      <div className="absolute" style={{ left: "6%", top: "4%", fontSize: "clamp(20px,7cqh,34px)" }}>🚰</div>
+
+      {/* Sink floor band */}
+      <div className="absolute inset-x-0" style={{ bottom: "20%", height: "24%", background: "linear-gradient(180deg,#dfeef5,#c3dde8)", borderTop: "3px solid #ffffff" }} />
+
+      {/* Falling drips over drip tiles */}
+      {[...drips].map((x) => (
+        <div key={x} className="absolute" style={{ left: `${xPct(x)}%`, top: "12%", transform: "translateX(-50%)", fontSize: "clamp(16px,5cqh,26px)", animation: "sink-drip 1.3s ease-in infinite", filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.15))" }}>
+          {dripEmoji}
+        </div>
+      ))}
+
+      {/* Exit door */}
+      <div className="absolute flex items-center justify-center" style={{ left: `${xPct(lastX)}%`, bottom: "26%", transform: "translateX(-50%)", fontSize: "clamp(26px,9cqh,48px)", filter: won ? "drop-shadow(0 0 14px rgba(255,205,120,0.9))" : "drop-shadow(0 3px 6px rgba(0,0,0,0.35))" }}>
+        {exitEmoji}
+      </div>
+
+      {/* Tiny — tappable; hops up when dodging */}
+      <button type="button" onClick={onTapTiny} aria-label="Tap Tiny to dodge" className="absolute" style={{ left: `${xPct(pos)}%`, bottom: dodging ? "42%" : "26%", transform: "translateX(-50%)", background: "transparent", border: "none", cursor: "pointer", padding: 4, transition: "left .3s ease, bottom .18s ease", filter: flash === "splash" ? "drop-shadow(0 0 10px rgba(56,132,222,0.95))" : "drop-shadow(0 3px 5px rgba(0,0,0,0.4))" }}>
+        {config.assets?.robot ? (
+          <img src={config.assets.robot} alt="" style={{ width: "clamp(26px,8cqh,46px)", height: "clamp(26px,8cqh,46px)", objectFit: "contain" }} />
+        ) : (
+          <span style={{ fontSize: "clamp(26px,8cqh,46px)", lineHeight: 1 }}>{robotEmoji}</span>
+        )}
+        {!tapped && (
+          <span aria-hidden className="absolute inset-0" style={{ borderRadius: "50%", boxShadow: "0 0 0 3px rgba(255,255,255,0.7)", animation: "maze-part-pulse 1.4s ease-in-out infinite" }} />
+        )}
+      </button>
+
+      {splashed && (
+        <div className="absolute inset-0 z-40 flex items-center justify-center animate-fade-in" style={{ background: "rgba(56,132,222,0.22)" }}>
+          <div className="px-4 py-2 rounded-full font-extrabold" style={{ background: "rgba(255,255,255,0.94)", color: "#2f6fb3" }}>Splash! 💦 Tap Reset and try again</div>
+        </div>
+      )}
+      {won && (
+        <div className="absolute z-30" style={{ left: "50%", top: "10%", transform: "translateX(-50%)" }}>
+          <div className="px-4 py-2 rounded-full font-extrabold animate-fab-pop" style={{ background: "rgba(255,255,255,0.94)", color: "#2f6fb3" }}>Across the sink! 🎉</div>
+        </div>
+      )}
+    </div>
+  );
+});

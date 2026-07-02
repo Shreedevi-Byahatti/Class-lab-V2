@@ -1013,7 +1013,208 @@ const NextSink = () => (
   </div>
 );
 
+// Animated "drag THIS block into place" — the precise your-turn handover.
+// A stationary CONTAINER (a hat, or a block with a slot) waits; the PIECE the
+// child must drag glides in with a 👆 and SNAPS home. Mirrors the child's exact
+// first move — no character, just the blocks, like the workspace they're about
+// to touch. `indent` = the piece nests INSIDE the container (a loop / an if);
+// otherwise it snaps UNDER it (a hat).
+const TinyDrag: React.FC<{
+  container: string; containerColor: string; containerDark: string;
+  piece: string; pieceColor: string; pieceDark: string; indent?: boolean;
+}> = ({ container, containerColor, containerDark, piece, pieceColor, pieceDark, indent }) => {
+  const C = 5200;
+  return (
+    <div className="h-full flex flex-col items-center justify-center" style={{ minHeight: 240 }}>
+      <div style={{ position: "relative", width: 230 }}>
+        <div style={{ background: containerColor, borderBottom: `4px solid ${containerDark}`, color: "#fff", fontWeight: 800, fontSize: 13, borderRadius: 12, padding: "9px 16px", width: 210 }}>{container}</div>
+        <div style={{ marginLeft: indent ? 24 : 8, marginTop: 6, width: 168, height: 32, borderRadius: 9, animation: `td-slot ${C}ms linear infinite` }} aria-hidden />
+        <div style={{ position: "absolute", left: indent ? 24 : 8, top: 52, width: 168, background: pieceColor, borderBottom: `3px solid ${pieceDark}`, color: "#fff", fontWeight: 800, fontSize: 12, borderRadius: 9, padding: "7px 12px", animation: `td-drag ${C}ms ease-in-out infinite` }} aria-hidden>
+          {piece}
+          <span style={{ position: "absolute", right: -12, bottom: -16, fontSize: 24, animation: `td-finger ${C}ms linear infinite` }}>👆</span>
+        </div>
+        <span style={{ position: "absolute", left: indent ? 20 : 4, top: 48, width: 176, height: 40, borderRadius: 10, border: "3px solid #10B981", opacity: 0, animation: `td-flash ${C}ms linear infinite` }} aria-hidden />
+      </div>
+      <div className="mt-3 text-[13px] font-extrabold" style={{ color: "#10b981", animation: `td-done ${C}ms linear infinite` }}>snap! ✓</div>
+      <style>{`
+        @keyframes td-slot{0%,55%{border:2px dashed #94A3B8;background:rgba(148,163,184,.10)}60%,100%{border:2px dashed transparent;background:transparent}}
+        @keyframes td-drag{0%,12%{transform:translate(148px,118px) rotate(4deg)}52%{transform:translate(0,0) rotate(0)}56%{transform:translate(0,-3px)}60%,100%{transform:translate(0,0)}}
+        @keyframes td-finger{0%,60%{opacity:1}68%,100%{opacity:0}}
+        @keyframes td-flash{0%,54%{opacity:0;transform:scale(1)}60%{opacity:1;transform:scale(1.05)}72%,100%{opacity:0;transform:scale(1.14)}}
+        @keyframes td-done{0%,62%{opacity:0}70%,92%{opacity:1}100%{opacity:0}}
+      `}</style>
+    </div>
+  );
+};
+// L3 · drop Move up INSIDE a Repeat (no flag — events come in L4)
+const LoopYourTurn = () => <TinyDrag container="🔁 Repeat 4" containerColor="#0FBD8C" containerDark="#0a8f6a" piece="⬆️ Move up" pieceColor="#4EA1FF" pieceDark="#2f7fd6" indent />;
+// L7 · drop a Repeat INSIDE a Repeat
+const NestYourTurn = () => <TinyDrag container="🔁 Repeat 3" containerColor="#0FBD8C" containerDark="#0a8f6a" piece="🔁 Repeat 2" pieceColor="#14b8a6" pieceDark="#0d9488" indent />;
+
+// ═══ Lesson 4 · "Dodge the Drips" (events) ═══
+// The green flag is the GO signal — code tucked under it runs.
+const EvFlag = () => (
+  <Frame bg="#eaf6ec">
+    <div style={{ display: "flex", flexDirection: "column", gap: 5, alignItems: "center" }}>
+      <span style={{ background: "#ff9f43", color: "#fff", fontWeight: 800, padding: "8px 16px", borderRadius: 12, fontSize: 13, boxShadow: "0 3px 0 #e07f1e" }}>when 🟢 clicked</span>
+      <span style={{ background: "#4EA1FF", color: "#fff", fontWeight: 800, padding: "6px 16px", borderRadius: 10, fontSize: 12 }}>➡️ Move</span>
+      <span style={{ fontSize: 18, color: "#9aa3c7" }}>↓</span>
+      <span style={{ fontSize: 42, animation: "tn-go 1.2s ease-in-out infinite" }}>🐭</span>
+    </div>
+    <Cap color="#2f7d3a">Green flag = GO!</Cap>
+    <style>{`@keyframes tn-go{0%,100%{transform:translateX(0)}50%{transform:translateX(12px)}}`}</style>
+  </Frame>
+);
+// tap the sprite → it reacts right now (dodge)
+const EvTap = () => (
+  <Frame bg="#e8f1ff">
+    <div style={{ position: "absolute", top: 22, fontSize: 28 }}>💧</div>
+    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+      <span style={{ fontSize: 24, animation: "tn-tap 1.1s ease-in-out infinite" }}>👆</span>
+      <span style={{ background: "#ff9f43", color: "#fff", fontWeight: 800, padding: "6px 12px", borderRadius: 10, fontSize: 12 }}>when tapped</span>
+      <span style={{ fontSize: 18, color: "#9aa3c7" }}>→</span>
+      <span style={{ fontSize: 40, animation: "tn-hopaside 1.1s ease-in-out infinite" }}>🐭</span>
+    </div>
+    <Cap color="#2563eb">Tap → Tiny hops aside!</Cap>
+    <style>{`@keyframes tn-tap{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}@keyframes tn-hopaside{0%,100%{transform:translateX(0)}50%{transform:translateX(14px) rotate(8deg)}}`}</style>
+  </Frame>
+);
+// real-life: a signal starts an action
+const EvLife = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">A <span style={{ color: "#ff9f43" }}>signal</span> starts an action!</div>
+    <div className="flex items-center gap-4">
+      <div className="flex flex-col items-center gap-0.5"><span className="text-[30px]">🔔</span><span className="text-[11px] font-bold" style={{ color: "#64748b" }}>bell rings</span></div>
+      <span style={{ fontSize: 18, color: "#8839ef" }}>→</span>
+      <div className="flex flex-col items-center gap-0.5"><span className="text-[30px]">🙋</span><span className="text-[11px] font-bold" style={{ color: "#64748b" }}>you answer</span></div>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>
+      The bell rings, YOU answer. A signal, then an action, that's an <b style={{ color: "#ff9f43" }}>event</b>!
+    </div>
+  </div>
+);
+// L4 · snap Move UNDER the green-flag hat (events introduced here)
+const EvYourTurn = () => <TinyDrag container="when 🟢 clicked" containerColor="#ff9f43" containerDark="#e07f1e" piece="➡️ Move" pieceColor="#4EA1FF" pieceDark="#2f7fd6" />;
+// L4 · attach a SEPARATE 'when tapped' rule — drop hop aside under the tap hat
+const EvTapYourTurn = () => <TinyDrag container="👆 when tapped" containerColor="#ff9f43" containerDark="#e07f1e" piece="🤸 hop aside" pieceColor="#06b6d4" pieceDark="#0891b2" />;
+
+// ═══ Lesson 5 · "Past the Cat" (conditionals) ═══
+// look first — is the cat watching?
+const DecLook = () => (
+  <Frame bg="#f3eaff">
+    <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+      <span style={{ fontSize: 44 }}>🐭</span>
+      <span style={{ fontSize: 22, animation: "tn-look 1.3s ease-in-out infinite" }}>👀</span>
+      <span style={{ fontSize: 48 }}>🐱</span>
+    </div>
+    <div style={{ position: "absolute", top: 22, fontSize: 24 }}>❓</div>
+    <Cap color="#7c3aed">Is the cat looking?</Cap>
+    <style>{`@keyframes tn-look{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}`}</style>
+  </Frame>
+);
+// if looking → hold still, else → move
+const DecIfElse = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">Ask, then <span style={{ color: "#ec4899" }}>decide</span>!</div>
+    <div className="flex flex-col gap-1.5 rounded-xl px-3 py-2.5" style={{ background: "#fce7f3", border: "2px solid #ec4899" }}>
+      <span className="rounded px-3 py-1 text-white font-extrabold text-[12px] self-start" style={{ background: "#ec4899" }}>❓ IF cat looking</span>
+      <span className="ml-3 rounded px-3 py-0.5 text-white font-bold text-[11px] self-start" style={{ background: "#f59e0b" }}>🧍 Hold still</span>
+      <span className="rounded px-3 py-1 text-white font-extrabold text-[12px] self-start" style={{ background: "#ec4899" }}>ELSE</span>
+      <span className="ml-3 rounded px-3 py-0.5 text-white font-bold text-[11px] self-start" style={{ background: "#4EA1FF" }}>➡️ Move right</span>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[450px]" style={{ color: "#475569" }}>
+      IF the cat looks, hold still. ELSE (it's asleep), sneak on!
+    </div>
+  </div>
+);
+// real-life if-then
+const DecLife = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">You <span style={{ color: "#ec4899" }}>decide</span> every day!</div>
+    <div className="flex items-center gap-5">
+      <div className="flex items-center gap-1.5"><span className="text-[26px]">🌧️</span><span style={{ fontSize: 16, color: "#8839ef" }}>→</span><span className="text-[26px]">☂️</span></div>
+      <div className="flex items-center gap-1.5"><span className="text-[26px]">🔴</span><span style={{ fontSize: 16, color: "#8839ef" }}>→</span><span className="text-[26px]">✋</span></div>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>
+      IF it rains, take an umbrella. IF the light's red, stop. That's a <b style={{ color: "#ec4899" }}>decision</b>!
+    </div>
+  </div>
+);
+// L5 · drop the "cat looking?" sensor INTO the if…else block
+const DecYourTurn = () => <TinyDrag container="❓ if … else" containerColor="#ec4899" containerDark="#be2d78" piece="🐱 cat looking?" pieceColor="#a855f7" pieceDark="#7c2fce" indent />;
+
+// ═══ Lesson 6 · "Crumbs for the Road" (variables) ═══
+// a variable is a labelled box that holds a number
+const VarBox = () => (
+  <Frame bg="#f5f0ff">
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", background: "#a855f7", color: "#fff", borderRadius: 14, padding: "10px 20px", boxShadow: "0 4px 0 #7c2fce" }}>
+        <span style={{ fontSize: 12, fontWeight: 800, opacity: 0.9 }}>Crumbs</span>
+        <span style={{ fontSize: 30, fontWeight: 900 }}>0</span>
+      </div>
+      <span style={{ fontSize: 26 }}>🐭</span>
+    </div>
+    <Cap color="#7c2fce">A box that holds a number</Cap>
+  </Frame>
+);
+// collect a crumb → the number grows
+const VarCount = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">Grab a crumb, the number <span style={{ color: "#a855f7" }}>grows</span>!</div>
+    <div className="flex items-center gap-3">
+      <span className="text-[26px]">🫓</span>
+      <span style={{ fontSize: 18, color: "#8839ef" }}>→</span>
+      <div className="flex items-center gap-1 text-[15px] font-extrabold">
+        <span className="rounded px-2 py-1 text-white" style={{ background: "#a855f7" }}>0</span>
+        <span style={{ color: "#94a3b8" }}>→</span>
+        <span className="rounded px-2 py-1 text-white" style={{ background: "#a855f7" }}>1</span>
+        <span style={{ color: "#94a3b8" }}>→</span>
+        <span className="rounded px-2 py-1 text-white" style={{ background: "#a855f7" }}>2</span>
+      </div>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>
+      Every crumb Tiny eats, the <b style={{ color: "#a855f7" }}>Crumbs</b> box counts up by one.
+    </div>
+  </div>
+);
+// real-life counters
+const VarLife = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">You <span style={{ color: "#a855f7" }}>count</span> every day!</div>
+    <div className="flex items-center gap-5 text-[30px]">
+      <div className="flex flex-col items-center gap-0.5"><span>🏆</span><span className="text-[11px] font-bold" style={{ color: "#64748b" }}>score</span></div>
+      <div className="flex flex-col items-center gap-0.5"><span>🕯️</span><span className="text-[11px] font-bold" style={{ color: "#64748b" }}>candles</span></div>
+      <div className="flex flex-col items-center gap-0.5"><span>✋</span><span className="text-[11px] font-bold" style={{ color: "#64748b" }}>fingers</span></div>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>
+      Points, candles, fingers, a number you keep and add to is a <b style={{ color: "#a855f7" }}>variable</b>.
+    </div>
+  </div>
+);
+// L6 · drop "🍞 add 1 to Crumbs" INSIDE the loop — each crumb builds the count
+// that unlocks the home door
+const VarYourTurn = () => <TinyDrag container="🔁 Repeat" containerColor="#0FBD8C" containerDark="#0a8f6a" piece="🍞 add 1 to Crumbs" pieceColor="#a855f7" pieceDark="#7c2fce" indent />;
+
 export const TINY_SCENES: Record<string, React.ComponentType> = {
+  // Lesson 4 · "Dodge the Drips" (events)
+  "ev-flag": EvFlag,
+  "ev-tap": EvTap,
+  "ev-life": EvLife,
+  "ev-your-turn": EvYourTurn,
+  "ev-tap-your-turn": EvTapYourTurn,
+  // Lesson 5 · "Past the Cat" (conditionals)
+  "dec-look": DecLook,
+  "dec-ifelse": DecIfElse,
+  "dec-life": DecLife,
+  "dec-your-turn": DecYourTurn,
+  // Lesson 6 · "Crumbs for the Road" (variables)
+  "var-box": VarBox,
+  "var-count": VarCount,
+  "var-life": VarLife,
+  "var-your-turn": VarYourTurn,
+  // Your-turn drags for lessons reusing existing concept scenes
+  "tiny-loop-your-turn": LoopYourTurn,
+  "tiny-nest-your-turn": NestYourTurn,
   // T1 · What is a command?
   "cmd-what": CmdWhat,
   "cmd-blocks": CmdBlocks,

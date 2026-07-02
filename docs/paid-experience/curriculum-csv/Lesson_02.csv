@@ -1,0 +1,47 @@
+"LESSON 2 — ""The Cluttered Kitchen""  ·  The Kitchen Floor  ·  Concept: Algorithm / Sequence  ·  45 min  ·  BUILT (improved v2)"
+
+Status,BUILT — mirrors client/src/data/projects/tiny-l2-kitchen.json (14 steps). Differentiation model: docs/paid-experience/differentiation-and-checkpoints.md.
+Land · Project,The Kitchen Floor · The Cluttered Maze
+Headline concept,Algorithm = a PLAN you make FIRST to reach a goal (advances past L1's 'order matters')
+Concepts used,Algorithm/Sequencing (CRUX) · Debugging (touch → L3 crux) · Jump (review) · Commands (review)
+Story,"Tiny found Pib — now to get HOME. They slip into the giant kitchen; the floor is a maze of dropped things (fork, mug, spilled noodle). Pib scouts ahead. Plan the route, in order, to the doorway — before the cat wakes (hooks L3/L6)."
+"Outcome (""I can…"")",Make a plan (algorithm) BEFORE I act · plan an ordered route around obstacles · find and fix a wrong step (debug).
+Differentiation,"Teacher-led, 3 paths (engine has no auto-pacing yet — see design doc). 🐣 Helper = both hints + trace together · 🐭 Trail = the step · 🦅 Pathfinder = a Challenge-Bank bonus. Levers we have NOW: hints (support), replay the concept slide (reteach), Challenge Bank (stretch)."
+Checkpoints,TWO real in-app gates: 🧭 Compass Check (step 7) + ✅ Quick Check (step 13). Gate: 0 wrong → 🦅 bonus · 1 wrong → 🐭 continue · 2 wrong → 🐣 REPLAY the concept slide before going on.
+Structure,14 steps · 4 acts (A plan is steps in order · Plan before you run · Fix the plan · The big crossing & create) · 4 teach · 7 mazes · 1 create · 2 checkpoints · 1 celebrate
+
+Step,Title,Kind,Concept (NEW · review),LabConcepts slide (LEFT board),Story image · caption,BlockLab stage (grid · start→goal · obstacle),Instructions (in-world),Hints (= 🐣 Helper lever),Win condition,Pace: 🐣 Helper → 🐭 Trail → 🦅 Pathfinder,Teaching note
+1,What's a plan?,Teach + Do,NEW: Algorithm/Sequencing,"3 beats — plan-reallife (concrete: socks BEFORE shoes), plan-what (an algorithm = a plan, steps in order, like a recipe), plan-demo (read the plan → Run)",—,"maze · 3×3 · (0,0)→(2,2) · none",Tiny needs a PLAN to cross. Stack Move blocks in order to get Tiny to the door 🚪.,"Trace with your finger first | Stack Move right + Move down, then ▶ Run",Reach 🚪,🐣 trace together + both hints · 🐭 plan it · 🦅 fewest blocks,"Concrete→name→do. Names ALGORITHM = a plan (the new headline, past L1's 'order')."
+2,Around the fork,Story + Do,crux: Sequencing,Story slide,step2-1 'A giant fork blocks the path!' (Pib scouts ahead),"maze · 4×4 · (0,0)→(3,3) · 🍴 fork-fence",A giant fork 🍴 fell across the floor! Plan a route around it to the door 🚪.,"Go down past the fork, then across | Move down, then Move right",Reach 🚪,🐣 both hints · 🐭 plan around · 🦅 no hints,First detour — plan an ordered route around one obstacle.
+3,The mug boulder,Story + Do,crux: Sequencing,Story slide,step3-1 'A tipped mug — go around it!',"maze · 4×4 · (0,0)→(3,3) · ☕ 2×2 mug",A giant mug ☕ rolled into the way! Plan the order of moves to get around it.,"Down the side, then across | Move down, then Move right",Reach 🚪,🐣 hint · 🐭 solve · 🦅 the other way around,More turns — the plan grows.
+4,Plan before you run,Teach + Do,deepen: plan-first habit,"1 beat — plan-first (read the WHOLE maze, trace the route, THEN press Run)",—,"maze · 4×4 · (0,0)→(3,3) · 🧀 L-corridor (one order works)",Look at the WHOLE maze and plan the route first — only one order reaches the door 🚪.,"Trace the whole path before building | Go down first, then right",Reach 🚪,🐣 trace aloud together · 🐭 plan-first · 🦅 plan it blind (no edits),THE new depth: an algorithm is a plan made FIRST — not guess-and-run. Replaces the L1-redundant 'order matters'.
+5,"Two ways, one door",Story + Do,crux: Sequencing,Story slide,step5-1 'Which way home? Pick the right order.',"maze · 5×4 · (0,0)→(4,0) · 🥫 wall",Two paths look open — but only one ORDER gets Tiny home 🚪. Plan it first!,"Plan before you run | Down, across, then up",Reach 🚪,🐣 hints · 🐭 plan · 🦅 no hints,Wrong plan dead-ends — planning pays off.
+6,The long thread,Story + Do,crux: Sequencing,Story slide,"step6-1 'A long, winding route across the floor.'","maze · 5×5 · (0,0)→(4,4) · 🥄 two walls (snake)","Plan the whole winding route, in order, to the door 🚪.","Break it into legs | Right, down, left, down, right",Reach 🚪,🐣 do it in legs together · 🐭 solve · 🦅 fewest blocks,Longest algorithm so far — a multi-leg plan.
+7,Tiny's Compass Check,Checkpoint,gate,Inline MCQ — 2 gated questions (below),—,teach (no stage),Quick check before Act 2 — tap the right answer.,(gated until correct),Both correct,GATE → 0 wrong: 🦅 bonus · 1: 🐭 continue · 2: 🐣 REPLAY the slide,Mid-lesson checkpoint — catches a lost child before the harder act.
+8,The broken plan,Teach + Do,TOUCH: Debugging,"2 beats — find-bug (a bug = one wrong step; watch Tiny bonk), find-bug-demo (fix the step → debugging)",—,"maze · 5×4 · (0,0)→(4,3) · 🥣 wall",Tiny's first try walks into the cereal! Find the wrong step and fix the ORDER.,"Watch where Tiny bonks — that's the bug | Go right first, THEN down",Reach 🚪,🐣 step through together · 🐭 debug · 🦅 fix in one try,Debug-by-doing (engine can't pre-load a broken program — honest touch; L3 makes it the crux).
+9,Fix it again,Story + Do,TOUCH: Debugging,Story slide,step8-1 'The plan's wrong again — squash the bug!',"maze · 5×4 · (0,0)→(0,3) · 🧇 wall","Your plan might bonk again! Find the wrong step, fix it, reach the door 🚪.","Where does Tiny bonk? | Down one, right and around, then down",Reach 🚪,🐣 hints · 🐭 fix · 🦅 no hints,Reinforces find-and-fix on a new layout.
+10,Mind the puddle,Story + Do,review: Jump,Story slide,"step9-1 'A spilled noodle — jump it!' (Pib hops over, Tiny can't)","maze · 6×4 · (0,2)→(5,0) · 🍜 noodle wall","A spilled noodle 🍜 blocks the path! ⤴️ Jump over it, then plan the rest.","Move to it, then ⤴️ Jump | Move, Jump over, Move, then up",Reach 🚪,🐣 hints · 🐭 jump+plan · 🦅 no hints,Brings L1's Jump into a planning maze (spiral).
+11,The whole kitchen,Story + Do,Combine,Story slide,step10-1 'The whole kitchen — one big plan!',"maze · 6×5 · (0,0)→(5,4) · 🧱 two walls (big snake)",The door home 🚪 is across the whole kitchen! Plan ONE big ordered route.,"Plan it in legs | Right, down, left, down, right",Reach 🚪,🐣 legs together · 🐭 solve · 🦅 fewest blocks,Boss maze — the longest algorithm.
+12,Plan your own path home,Create,Create,Story slide,step11-1 'You're the route-planner!',"maze · 6×5 · (0,4)→(5,0) · scattered 🥫",Plan YOUR OWN way across the kitchen to the door 🚪 — any route that works!,"Pick a path, plan it in order | Dead-end = a bug, fix it",Reach 🚪 (own route),🐣 copy a shown route · 🐭 own route · 🦅 fewest blocks / two-door bonus,Open algorithm authoring — the child designs their own plan.
+13,Quick check,Checkpoint,recap,Inline MCQ — 5 gated questions (below),—,teach (no stage),Tap the right answer for each question.,(gated until correct),All correct,"GATE → 2 wrong: reteach the weakest idea, then celebrate",Final checkpoint — algorithm · order · bug · jump · plan-to-goal.
+14,Home for the night,Celebrate,recap,"2 scenes — kitchen-cross (Tiny & Pib reach the doorway), next-counter (hook to L3 — before the cat wakes)",—,teach (no stage),You crossed the giant kitchen! Tap Continue.,—,Tap Continue,—,Pays off the kitchen leg; hooks L3 (Counter Cliffs) + seeds the cat (L6).
+
+STEP 7 · COMPASS CHECK (mid-lesson gate)
+#,Question,Correct,Distractors
+Q1,What should you do BEFORE you run?,Plan the whole route,Press Run fast · Just guess
+Q2,"Same steps, a new order makes…",A different path,The same path · Nothing happens
+
+STEP 13 · QUICK CHECK (final gate)
+#,Question,Correct,Distractors
+Q1,What is an algorithm?,A plan — a list of steps in order,A kind of food · A color of block
+Q2,Tiny hit a dead end. What should you change?,The ORDER of the steps,Tiny's color · Nothing
+Q3,A bug in a plan is…,A step that's wrong,A real bug · The goal
+Q4,Which block leaps over the noodle?,Jump over,Move right · Call for Pib
+Q5,What does an algorithm help Tiny do?,Plan the steps to reach the goal,Run faster · Pick a color
+
+"CHALLENGE BANK — 🦅 Pathfinder stretch (same kitchen, no new concept; teacher routes fast finishers here)"
+#,Bonus,Stretches
+B1,Fewest blocks — reach the door with the shortest plan,planning / efficiency
+B2,"Two doors — reach one door, then the other",longer sequences
+B3,"The crowded floor — a denser maze, no hints",independent planning
+B4,"Plan it blind — say the whole plan aloud, build once, no edits",reading-ahead

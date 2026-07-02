@@ -1,0 +1,23 @@
+"ClassLab · Coding Fundamentals — ""Tiny & the Giant World""  ·  Grades 1–2 (ages 6–8)"
+
+THE STORY,"Tiny, a thumb-sized mouse, must cross the GIANT world to find — and get home with — its lost friend Pib, before dark. To Tiny, ordinary things are epic: the garden a wilderness, the kitchen a maze, the cat a dragon. YOU are Tiny's guide — you give the exact instructions to get through each place."
+THE MODEL,"Lesson = PROJECT (an adventure leg with a real accomplishment, not a concept drilled). Each project uses as many concepts as it needs; ONE is the new headline that advances the ladder, the rest spiral from earlier. Distinct challenge TYPE per lesson so no two feel the same."
+Audience,Grades 1–2 (ages 6–8)
+Format,45 min/lesson · 2 lessons/week · 10 lessons (~5 weeks)
+Hero · Friend,Tiny (mouse) · Pib (bird)
+Arc,Find Pib in the garden (L1) → journey HOME together through the giant house (L2–L9) → safe home (L10).
+
+THE 10 PROJECTS
+#,Land · Project,Challenge type,NEW concept (headline),Status
+1,The Giant Garden · Tiny's Signal,open path → draw,Commands,BUILT & shippable
+2,The Kitchen Floor · The Cluttered Maze,maze,Sequence / Algorithm,DRAFT (this folder)
+3,The Counter Cliffs · The Broken Plan,repair,Debugging,planned
+4,The Table-Leg · The Big Climb,climb,Loops,planned
+5,The Dripping Sink · Dodge the Drips,dodge,Events,planned
+6,The Cat's Room · Past the Dragon,sneak,Conditionals,planned
+7,The Pantry · Crumbs for the Road,gather,Variables / Count,planned
+8,The Plant Jungle · Through the Leaves,pattern,Nested loops,planned
+9,The Great Stairs · The Last Climb,gauntlet,Combine (all),planned
+10,Home · Reunion,create,Create / design,planned
+
+FILES,"Lesson_01.csv = the TRUE built lesson (mirrors client/src/data/projects/tiny-l1-signal.json). Lesson_02.csv = DRAFT design spec. _archive-game-maker/ = the superseded ""Game Maker / Pip"" design, kept for reference."

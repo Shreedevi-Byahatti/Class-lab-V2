@@ -1,0 +1,644 @@
+{
+  "id": "tiny-l5-conditionals",
+  "title": "Lesson 5 · Past the Cat",
+  "subtitle": "The cat is awake and guarding the only way out. Its eyes open on a rhythm you can't predict — so Tiny must SENSE when it's watching and DECIDE, every step, with an if…else.",
+  "ageBand": "1-2",
+  "estimatedMinutes": 45,
+  "stage": "maze",
+  "toolbox": "robot-home-stealth",
+  "sidebarMode": "stepFocus",
+  "outcomes": {
+    "skills": [
+      "Sense a yes/no with a sensor",
+      "Decide with if / else",
+      "Loop a decision every step",
+      "Fix a backwards rule"
+    ],
+    "concepts": [
+      "Conditionals",
+      "Loops",
+      "Sequencing",
+      "Debugging"
+    ],
+    "tools": [
+      "BlockLab"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "the-cats-room",
+      "title": "The Cat's Room",
+      "stepType": "story",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "conditionals"
+      ],
+      "instructions": "Watch the story.",
+      "stageType": "teach",
+      "theory": {
+        "title": "The Cat's Room",
+        "body": "The cat is awake now.",
+        "beats": [
+          {
+            "type": "story",
+            "teacherNote": "Big eyes — the cat is AWAKE now, not asleep. Danger!",
+            "image": "/tiny/l5/cat-awake.png",
+            "caption": "The cat woke up! 👀",
+            "say": "At the top of the stairs, the cat is WIDE awake, guarding the only way out. Its eyes blink open… then shut… on a rhythm nobody can guess."
+          },
+          {
+            "type": "story",
+            "teacherNote": "Ask: 'the blinks are different every time — how do we get past?'",
+            "image": "/tiny/l5/hallway.png",
+            "caption": "One way past",
+            "say": "Tiny has to sneak down the hall. But the cat's eyes open when you least expect it! Move while it's watching and you're caught. Tiny can't memorise the blinks — he has to LOOK and DECIDE, every single step."
+          }
+        ]
+      }
+    },
+    {
+      "id": "red-light-green-light",
+      "title": "Red Light, Green Light",
+      "stepType": "unplugged",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "conceptIds": [
+        "conditionals"
+      ],
+      "facets": [
+        "sense",
+        "if-else"
+      ],
+      "instructions": "Stand up! Watch the teacher. RED light means FREEZE. GREEN light means GO.",
+      "theory": {
+        "title": "Red Light, Green Light",
+        "body": "Look first. Then decide: freeze or go.",
+        "beats": [
+          {
+            "type": "unplugged",
+            "teacherNote": "Everyone stands at the back wall. YOU are the sensor — the cat's eyes. Hold up RED, say 'FREEZE!'. Hold up GREEN, say 'GO!'. Praise the ones who LOOKED before they moved.",
+            "caption": "**Red** = freeze. **Green** = go. 🖐️",
+            "say": "Stand up tall by the wall. I'm the cat's eyes! When I show RED, you FREEZE. When I show GREEN, you creep forward. Ready? Look at me first… GREEN! …RED, freeze!"
+          },
+          {
+            "type": "unplugged",
+            "teacherNote": "Switch colours at RANDOM gaps — a long green, then a snap red. Anyone who moves on red goes back to the wall. Then ask: 'you couldn't guess my colour — so what did you HAVE to do every time?' (Look first!)",
+            "caption": "You **LOOK**, then you **DECIDE**.",
+            "say": "I'll switch when you least expect it! (green… green… RED!) You can't guess my colour — so you have to LOOK every single step, then decide: is it red? Freeze. Else, go. That's a decision — and it's exactly how Tiny will sneak past the cat."
+          }
+        ]
+      }
+    },
+    {
+      "id": "whats-a-decision",
+      "title": "What's a decision?",
+      "stepType": "guided",
+      "track": "core",
+      "difficulty": "easy",
+      "estimatedMinutes": 12,
+      "conceptIds": [
+        "conditionals",
+        "loops"
+      ],
+      "introducesConcept": "conditionals",
+      "facets": [
+        "sense",
+        "if",
+        "if-else"
+      ],
+      "toolbox": "robot-home-stealth",
+      "instructions": "Watch Tiny decide, then YOU try! 👀 The board flashes RED the instant the cat looks. Put an if…else INSIDE a repeat: 'if cat looking → hold still, else → move right'. Loop it so Tiny reaches the door however the cat blinks.",
+      "theory": {
+        "title": "What's a decision?",
+        "body": "if this, do one thing, else do another.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "dec-look",
+            "teacherNote": "First you SENSE — ask a yes/no question: is the cat looking?",
+            "caption": "Is the cat **looking**?",
+            "say": "Code can LOOK and DECIDE! First Tiny senses, asks a yes-or-no question: is the cat looking? Then he picks what to do."
+          },
+          {
+            "type": "example",
+            "scene": "dec-ifelse",
+            "teacherNote": "Emphasize the two paths: IF true → one thing, ELSE → the other.",
+            "caption": "Ask, then **decide**!",
+            "say": "IF the cat is looking, hold still. ELSE, the cat's eyes are shut, so sneak on! One question, two paths, always the safe one."
+          },
+          {
+            "type": "unplugged",
+            "scene": "dec-life",
+            "teacherNote": "Callback to Red Light, Green Light: red = freeze, green = go. YOU are the sensor.",
+            "caption": "You **decide** every day!",
+            "say": "Red card, FREEZE! Green card, GO! IF it rains, take an umbrella. You look, then you decide. That's a decision!"
+          },
+          {
+            "type": "demo",
+            "scene": "dec-your-turn",
+            "teacherNote": "Demo live first, then hand it over. Point out: the blinks change EVERY run, so only checking works — and a repeat keeps checking every step.",
+            "caption": "**Your turn!** Drop 🐱 cat looking? into the if…else, inside a repeat.",
+            "say": "Watch: IF the cat's looking, Tiny holds still. ELSE, Tiny moves. Loop it in a repeat so it checks every step — even though the cat blinks differently each time. Now YOU try it on the right!"
+          }
+        ]
+      },
+      "success": "Tiny loops his if/else down the short hall to the door, holding still whenever the cat looks.",
+      "intendedSolution": "repeat 8 [ if cat looking → hold still, else → move right ] — the hall is 2 moves; the generous repeat keeps checking so holds on looking beats can't strand Tiny, and he stops the instant he reaches the door.",
+      "commonError": "Uses a single if/else with no loop — a hold on the first looking beat then runs out, so Tiny never reaches the door even though the rule is right.",
+      "teacherNote": "First decision. The cat's gaze is RANDOM — a plain 'move right' loses whenever the eyes happen to be open, so the sensor is required. FAIRNESS: the if/else is looped in a small repeat over a 2-move hall, so a CORRECT rule always reaches home no matter which beat the cat is looking — a single un-looped if/else could end on a hold and feel like losing a right answer. Point out the 'cat looking' sensor — that's the SENSE. Then the if/else picks, and the repeat keeps it going.",
+      "hints": [
+        "Grab the if…else block from Decisions and drop 'cat looking' in the gap: hold if looking, else move.",
+        "Put that if…else INSIDE a Repeat so it checks every step.",
+        "Make the repeat bigger than the hall (like 8) — a hold uses up a turn, and Tiny stops at the door anyway."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 3,
+          "rows": 2
+        },
+        "startPos": {
+          "x": 0,
+          "y": 1
+        },
+        "targetPos": {
+          "x": 2,
+          "y": 1
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 0
+          }
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚪",
+        "wallEmoji": "",
+        "theme": "livingroom",
+        "stealth": {
+          "guard": {
+            "x": 1,
+            "y": 0,
+            "emoji": "🐱"
+          },
+          "random": true,
+          "lookProbability": 0.35
+        },
+        "assets": {
+          "robot": "/tiny/assets/tiny.png",
+          "floor": "/tiny/assets/l2-tile.png"
+        }
+      }
+    },
+    {
+      "id": "freeze-or-go",
+      "title": "Freeze or go",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "conditionals"
+      ],
+      "facets": [
+        "if-else"
+      ],
+      "toolbox": "robot-home-stealth",
+      "instructions": "A few steps now — and the cat's eyes flash open and shut when you least expect it! Stack an 'if…else' for each step. Freeze when the board turns red, go when it's clear.",
+      "success": "Tiny reaches the door without ever moving while the board is red.",
+      "intendedSolution": "Stack several if cat looking → hold still, else → move right blocks in a row (about 8 copies, since a hold on a looking beat spends one copy).",
+      "commonError": "Too few if/else blocks, or moving without checking — gets caught on a looking beat.",
+      "teacherNote": "The gaze is RANDOM, so a stack of plain 'move right' loses. Let them stack a few if/else and feel it get repetitive — that sets up leaning harder on the loop. Because holds waste a copy, stack MORE if/else than there are tiles (~8 for a 2-step hall).",
+      "hints": [
+        "One if…else per step — but add a few extra, because holding uses one up.",
+        "Freeze when the board flashes red, move when it's clear."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 3,
+          "rows": 2
+        },
+        "startPos": {
+          "x": 0,
+          "y": 1
+        },
+        "targetPos": {
+          "x": 2,
+          "y": 1
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 0
+          }
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚪",
+        "wallEmoji": "",
+        "theme": "livingroom",
+        "stealth": {
+          "guard": {
+            "x": 1,
+            "y": 0,
+            "emoji": "🐱"
+          },
+          "random": true,
+          "lookProbability": 0.4
+        },
+        "assets": {
+          "robot": "/tiny/assets/tiny.png",
+          "floor": "/tiny/assets/l2-tile.png"
+        }
+      }
+    },
+    {
+      "id": "sneak-the-hall",
+      "title": "Sneak the hall",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "hard",
+      "estimatedMinutes": 6,
+      "conceptIds": [
+        "conditionals",
+        "loops"
+      ],
+      "facets": [
+        "if-else",
+        "loop-a-decision"
+      ],
+      "toolbox": "robot-home-stealth",
+      "instructions": "Long hall, and the cat blinks fast! Stacking if…else is so much work. LOOP it — repeat [ if cat looking → hold, else → move ] — so Tiny checks every step, however the cat blinks, all the way to the door.",
+      "success": "Tiny sneaks the whole long hall to the door, never moving while red.",
+      "intendedSolution": "Loop the check: repeat 20 [ if cat looking → hold still, else → move right ] — the hall needs 6 moves, but hold beats waste turns, so make the repeat BIG (20). Tiny stops the instant he reaches the door.",
+      "commonError": "Forgets to loop, or the repeat number is too small so Tiny runs out of turns before the door.",
+      "teacherNote": "The payoff step — one if/else inside a Repeat checks every single step down a long, fast-blinking hall. Random gaze means many turns are 'wasted' holding — so the repeat count must be GENEROUS (~3× the moves needed). Tiny halts at the door, so extra loops are harmless. This is the whole point: no memorised rhythm survives; only sense-and-decide-every-step wins.",
+      "hints": [
+        "Put your if…else INSIDE a Repeat.",
+        "Make the number BIG (like 20) — holds use up turns, and Tiny stops at the door anyway."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 7,
+          "rows": 2
+        },
+        "startPos": {
+          "x": 0,
+          "y": 1
+        },
+        "targetPos": {
+          "x": 6,
+          "y": 1
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 3,
+            "y": 0
+          },
+          {
+            "x": 4,
+            "y": 0
+          },
+          {
+            "x": 5,
+            "y": 0
+          },
+          {
+            "x": 6,
+            "y": 0
+          }
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚪",
+        "wallEmoji": "",
+        "theme": "livingroom",
+        "stealth": {
+          "guard": {
+            "x": 3,
+            "y": 0,
+            "emoji": "🐱"
+          },
+          "random": true,
+          "lookProbability": 0.5
+        },
+        "assets": {
+          "robot": "/tiny/assets/tiny.png",
+          "floor": "/tiny/assets/l2-tile.png"
+        }
+      }
+    },
+    {
+      "id": "fix-the-rule",
+      "title": "Fix the rule",
+      "stepType": "debug",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "conditionals",
+        "debugging"
+      ],
+      "facets": [
+        "debug-conditional"
+      ],
+      "toolbox": "robot-home-stealth",
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "h",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "controls_repeat_ext",
+                  "id": "rep1",
+                  "inputs": {
+                    "TIMES": {
+                      "shadow": {
+                        "type": "math_number",
+                        "id": "num1",
+                        "fields": {
+                          "NUM": 14
+                        }
+                      }
+                    },
+                    "DO": {
+                      "block": {
+                        "type": "controls_if",
+                        "id": "if1",
+                        "extraState": {
+                          "hasElse": true
+                        },
+                        "inputs": {
+                          "IF0": {
+                            "block": {
+                              "type": "sensor_cat_looking",
+                              "id": "s1"
+                            }
+                          },
+                          "DO0": {
+                            "block": {
+                              "type": "movement_right",
+                              "id": "mr"
+                            }
+                          },
+                          "ELSE": {
+                            "block": {
+                              "type": "tiny_wait",
+                              "id": "tw"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "instructions": "Tiny's rule is BACKWARDS — he moves when the cat LOOKS, and freezes when it's safe! 🙀 Run it and watch him get caught, then SWAP the two branches to fix it.",
+      "success": "Tiny sneaks safely all the way to the door after the swap.",
+      "intendedSolution": "Swap the two branches so it reads: if cat looking → hold still, else → move right (the repeat 14 loop is already there — leave it).",
+      "commonError": "Changes the sensor instead of swapping the branches, or deletes the loop.",
+      "teacherNote": "Debug a decision. The starter has a BACKWARDS if/else inside a repeat 14 loop — with random gaze it moves right into the cat's stare and loses reliably. Run it, watch Tiny get caught moving while red, THEN swap the branches. Keep the loop.",
+      "hints": [
+        "Run it — Tiny moves right when the board is RED. That's backwards!",
+        "Swap them: hold when looking, move when the eyes are shut."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 5,
+          "rows": 2
+        },
+        "startPos": {
+          "x": 0,
+          "y": 1
+        },
+        "targetPos": {
+          "x": 4,
+          "y": 1
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 3,
+            "y": 0
+          },
+          {
+            "x": 4,
+            "y": 0
+          }
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚪",
+        "wallEmoji": "",
+        "theme": "livingroom",
+        "stealth": {
+          "guard": {
+            "x": 2,
+            "y": 0,
+            "emoji": "🐱"
+          },
+          "random": true,
+          "lookProbability": 0.5
+        },
+        "assets": {
+          "robot": "/tiny/assets/tiny.png",
+          "floor": "/tiny/assets/l2-tile.png"
+        }
+      }
+    },
+    {
+      "id": "make-your-own-sneak",
+      "title": "Make your own sneak",
+      "stepType": "create",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 5,
+      "conceptIds": [
+        "conditionals"
+      ],
+      "facets": [
+        "loop-a-decision"
+      ],
+      "toolbox": "robot-home-stealth",
+      "instructions": "Your turn! ✨ Sneak Tiny down the hall with an if…else loop. The cat blinks its own way — trust your rule and get all the way to the door!",
+      "success": "The child reaches the door using a looped if/else decision.",
+      "intendedSolution": "Build your own sense-and-decide loop, e.g. repeat 14 [ if cat looking → hold still, else → move right ] — an open build; the same sense-and-decide loop wins whatever the cat does. Keep the repeat generous (14).",
+      "commonError": "Repeat too small, or moving without the sensor check.",
+      "teacherNote": "Open create. The gaze is random, so the child's own program must genuinely sense-and-decide — no hand-timed sequence works. Ask: whose sneak was smoothest? Everyone's rule handles the cat.",
+      "hints": [
+        "Loop an if…else, and make the repeat number big (14).",
+        "Hold when the board is red, move when it's clear."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 5,
+          "rows": 2
+        },
+        "startPos": {
+          "x": 0,
+          "y": 1
+        },
+        "targetPos": {
+          "x": 4,
+          "y": 1
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 3,
+            "y": 0
+          },
+          {
+            "x": 4,
+            "y": 0
+          }
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚪",
+        "wallEmoji": "",
+        "theme": "livingroom",
+        "stealth": {
+          "guard": {
+            "x": 2,
+            "y": 0,
+            "emoji": "🐱"
+          },
+          "random": true,
+          "lookProbability": 0.45
+        },
+        "assets": {
+          "robot": "/tiny/assets/tiny.png",
+          "floor": "/tiny/assets/l2-tile.png"
+        }
+      }
+    },
+    {
+      "id": "sense-then-decide",
+      "title": "Sense, then decide",
+      "stepType": "reflect",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "conditionals"
+      ],
+      "instructions": "Let's remember what we did.",
+      "theory": {
+        "title": "Sense, then decide",
+        "body": "Look first with a sensor, then decide with if / else.",
+        "beats": [
+          {
+            "type": "recap",
+            "teacherNote": "Say it slowly and point at each part: 'first we SENSE — is the cat looking? Then we DECIDE — if looking, hold; else, move.' Ask the class to say the rule back to you.",
+            "caption": "First **sense**, then **decide** — if / else. 🧠",
+            "say": "Here's the big idea we learned: first you SENSE — you look and ask a yes-or-no question, is the cat looking? Then you DECIDE — IF it's looking, hold still; ELSE, move. Sense, then decide — that's an if…else!"
+          },
+          {
+            "type": "recap",
+            "teacherNote": "Connect back to the loop: ask 'why did we put it in a repeat?' (so it checks EVERY step). Then ask for a real-life 'if…else' — if it rains, umbrella; else, sunhat.",
+            "caption": "Check **every** step. 🔁",
+            "say": "And we LOOPED it, so Tiny checks every single step — because the cat blinks a new way every time. Can you think of an if…else from your day? IF it's cold, wear a coat, ELSE, a t-shirt. You decide all day long!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "you-did-it",
+      "title": "You did it!",
+      "stepType": "celebrate",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "conditionals"
+      ],
+      "instructions": "You snuck past the cat!",
+      "stageType": "teach",
+      "theory": {
+        "title": "You did it!",
+        "body": "You made Tiny decide.",
+        "beats": [
+          {
+            "type": "recap",
+            "teacherNote": "Name it: 'you SENSED, then DECIDED — if/else — every step, no matter how the cat blinked.'",
+            "caption": "You're a Decider! ❓",
+            "say": "You taught Tiny to LOOK and DECIDE — if the cat's watching, freeze; else, go. One little rule that works no matter how the cat blinks!"
+          },
+          {
+            "type": "celebrate",
+            "teacherNote": "Cheer!",
+            "image": "/tiny/l5/tiny-escapes.png",
+            "caption": "Past the cat! 🎉",
+            "say": "Tiny watched, waited, and slipped right past the cat, out the door!"
+          },
+          {
+            "type": "cliffhanger",
+            "teacherNote": "Build the next hook.",
+            "image": "/tiny/l5/pantry.png",
+            "caption": "So hungry…",
+            "say": "Free at last! But it's a long way home, and Tiny's tummy rumbles… time to gather some crumbs. (Next time!)"
+          }
+        ]
+      }
+    }
+  ]
+}

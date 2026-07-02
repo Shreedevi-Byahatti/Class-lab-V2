@@ -1,0 +1,31 @@
+"ClassLab · Coding Fundamentals — Module 1: ""Game Maker"""
+
+THE STORY,"You're a game maker. Your arcade starts DARK and empty. Each lesson you bring one more game to life, cabinet by cabinet — until the whole arcade glows and, at the Game Jam, friends play the games YOU made."
+Arc in 3 acts,Act 1 (L1–5) BUILD the game  →  Act 2 (L6–9) MAKE IT PLAYABLE  →  Act 3 (L10–12) DESIGN YOUR OWN & SHOW IT
+
+Field,Detail
+Audience,Grades 1–2 (ages 6–8)
+Format,45 min/lesson · 2 lessons/week · 12 lessons (~6 weeks)
+Mascot,Pip — a tiny pixel hero who STARS in your games; can't move/score until YOU code it (so every power visibly brings Pip to life)
+Connection,ONE arcade · 3 cabinets · each cabinet grows across ~4 lessons & is finished on a Build Day
+Concept order,Commands → Sequence → Debugging → Loops → [Build] → Events → Conditionals → Variables/Score → [Build] → Nested/Patterns → Create → [Jam]
+
+CABINET (= a story act),Lessons,Arc,Game,What the child feels
+1 — Pip Runs,L1–L5,Build the game,A runner,"""I built a game world"""
+2 — Coin Dash,L6–L9,Make it playable,A catch game,"""I can PLAY my game"""
+3 — Your Own Game,L10–L12,Design your own,Your game,"""I MADE my own game"""
+
+STORY ARC (how each lesson builds the story)
+Level,Chapter,Concept,Story beat (what happens),What lights up in the arcade
+Level 1,Switch On Pip,Commands,"Pip is a frozen grey sprite in a DARK, empty arcade — your first commands switch it on.",Cabinet 1: Pip wakes up & moves
+Level 2,The First Level,Sequence,Pip needs to cross to the goal flag — the order of your commands IS the level.,Cabinet 1: a path + goal appear
+Level 3,Fix the Glitch,Debugging,Pip's program glitches and crashes — you hunt the bad step and fix it.,Cabinet 1: the level works reliably
+Level 4,Fill the Level,Loops,The level looks bare — one loop fills it with coins & obstacles fast.,Cabinet 1: fills with stuff
+Level 5,Pip's First Game!,Combine,"Cabinet 1 lights up fully — Pip runs your level start to finish. Name it, share it.",★ CABINET 1 DONE — your first game
+Level 6,Hands On!,Events,You stop programming Pip and hand the PLAYER the controls — now it can be PLAYED.,Cabinet 2: a Pip you control
+Level 7,The Rules,Conditionals,"A game needs stakes — you add the win/lose rules (catch = good, spike = over).",Cabinet 2: rules & stakes
+Level 8,Keep Score,Variables,The game can't remember points — you wire up the scoreboard.,Cabinet 2: a live scoreboard
+Level 9,The Coin Dash!,Combine,"Cabinet 2 lights up — a real game you control, with rules and a score. Share it.",★ CABINET 2 DONE — a catch game
+Level 10,Design a Level,Nested/Patterns,"A great game needs DESIGNED levels, not random — you lay one out with patterns.",Cabinet 3: a designed level
+Level 11,Make It Yours,Create,Now YOU design a whole game from the pieces you've earned.,Cabinet 3: your signature game
+Level 12,The Game Jam!,Showcase,The arcade is FULL and glowing — you open the doors and friends play the games YOU made.,★ THE GAME JAM — the arcade opens

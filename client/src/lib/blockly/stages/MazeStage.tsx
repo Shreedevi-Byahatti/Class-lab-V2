@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { StageHandlers } from "../worker";
+import SceneBackdrop from "./SceneBackdrop";
 
 // Win-burst particle vectors — eight emoji radiating from the hero the instant
 // the goal is reached. The universal, art-friendly "YOU DID IT!" cue (replaces
@@ -36,6 +37,21 @@ import { playPaintSfx } from "@/lib/sfx";
  *     atTarget → win.
  */
 
+/** Wraps the maze board in the dressed SceneBackdrop scene (full-bleed floor +
+ *  props + framed playfield) ONLY for tasks that ship the PiB art set; every
+ *  other lesson/theme passes straight through unchanged. Module-scope so its
+ *  identity is stable (no remount). */
+function MaybeScene({ dressed, cols, rows, theme, children }: {
+  dressed: boolean; cols: number; rows: number; theme: string; children: ReactNode;
+}) {
+  if (!dressed) return <>{children}</>;
+  return (
+    <SceneBackdrop cols={cols} rows={rows} theme={theme as never} assetBase="/tiny/assets">
+      {children}
+    </SceneBackdrop>
+  );
+}
+
 export type MazeConfig = {
   /** Grid columns (x) and rows (y). */
   gridSize: { cols: number; rows: number };
@@ -64,6 +80,10 @@ export type MazeConfig = {
   targetEmoji?: string;
   /** Wall sprite emoji. Defaults to 🧱. */
   wallEmoji?: string;
+  /** Label for the collectible badge (default "Parts"). Set to "Crumbs" etc.
+   *  When set, the badge also shows the running COUNT as a number — the visible
+   *  "variable" for L6 (a count that climbs as Tiny gathers). */
+  counterLabel?: string;
   /** When true, running INTO a wall (or off the grid) crashes the run —
    *  Robo flashes red, the program halts, and getResult() returns "lose"
    *  ("try again"). Default (false) is the gentle behaviour: a bonk just
@@ -85,6 +105,36 @@ export type MazeConfig = {
    *  Robo sees exactly the cells `if path clear` can sense ("you see as far
    *  as you can check"). Manhattan distance. */
   visionRadius?: number;
+  /** STEALTH (L5 "sneak past the cat") — a guard cat whose gaze swings on a
+   *  fixed rhythm. `pattern` is the gaze sequence, cycled beat-by-beat: each
+   *  Tiny action (move OR `hold still`) advances one beat, and each read of
+   *  the `cat is looking` sensor reports the CURRENT beat. Calling `move`
+   *  while the current beat is `true` (eyes open) = CAUGHT (crash → lose).
+   *  The winning program is therefore `if cat looking → hold still, else →
+   *  move` — it works for ANY rhythm, which is the whole point of a
+   *  conditional. A naive `repeat [move]` gets caught on the first open beat.
+   *  Undefined = a normal (non-stealth) maze. */
+  stealth?: {
+    /** Where the guard cat sits (visual + the eye indicator anchors here). */
+    guard: { x: number; y: number; emoji?: string };
+    /** Gaze rhythm, cycled: true = eyes open (looking), false = eyes shut
+     *  (safe). e.g. [false,false,true] = looks every 3rd beat. Optional when
+     *  `random` is set. */
+    pattern?: boolean[];
+    /** When true, a FRESH random gaze schedule is rolled every run (each beat
+     *  true with probability `lookProbability`) so a hardcoded move/hold
+     *  sequence can't survive — ONLY `if cat looking → hold, else → move`
+     *  wins. This is what makes the conditional genuinely required. */
+    random?: boolean;
+    /** Chance each beat's gaze is "looking" when `random`. Default 0.5. */
+    lookProbability?: number;
+  };
+  /** VARIABLE (L6) — when set, the home door stays LOCKED until the child's
+   *  Crumbs counter (driven by the `🍞 add 1` block → changeVar) reaches this.
+   *  Forces the child to actually author the value. */
+  gateCount?: number;
+  /** Label for the Crumbs badge (default "Crumbs"). */
+  varLabel?: string;
   /** Visual setting for the board. Each value re-skins the frame, wrapper,
    *  cells and ambient decorations to match a story beat — same grid
    *  mechanic, different place, so a level reads as "Sparky's cave" or
@@ -120,7 +170,7 @@ export type MazeConfig = {
   /** Optional real-art PNG sprites that REPLACE the emoji/colour for this
    *  level: `floor` tile, `wall` tile, `robot` (Tiny), `target` (goal). Each is
    *  graceful — a missing file falls back to the emoji/themed colour. */
-  assets?: { floor?: string; wall?: string; robot?: string; target?: string; floorBg?: string; pib?: string };
+  assets?: { floor?: string; wall?: string; robot?: string; target?: string; floorBg?: string; pib?: string; robotSheet?: string };
   /** Light up the walkable route as a glowing golden SIGNAL trail (the module's
    *  light motif) so the path is shown by light, not by step/obstacle icons.
    *  Pair with `wallEmoji:""` so the walls recede to plain blocks. */
@@ -301,10 +351,10 @@ const THEMES: Record<ThemeName, ThemeStyle> = {
     // tile gaps read as the board/grid lines), ivory + beige ceramic tiles,
     // muted-olive cabinet border, warm-brown depth. (Grid-lines vs board are
     // one colour in our render — the gap shows frameBg — so they're merged.)
-    wrapperBg: "#D4E3D4",
+    wrapperBg: "#FFF9EC",
     frameBg: "#BFD8C1",
     frameBorder: "6px solid #8FAF8F",
-    cellBg: "#FFF9EE",
+    cellBg: "#FFF9EC",
     cellBgAlt: "#E6D6B8",
     cellDots: "none",
     cellShadow: "inset 0 -2px 0 rgba(120,95,70,0.12)",
@@ -394,6 +444,11 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
     // for floor / wall / robot / target. Each is graceful: a missing file just
     // falls back to the emoji/themed colour, so the lesson never breaks.
     const assets = config.assets;
+    // DRESSED SCENE — opt-in per task by shipping the PiB art set (robot/floor
+    // named `pib-*`). When on, SceneBackdrop owns the floor + surround dressing
+    // and the board becomes a transparent, full-bleed field. Everything else
+    // renders exactly as before.
+    const dressed = !!(assets && (String(assets.robot ?? "").includes("pib-") || String(assets.floor ?? "").includes("pib-")));
     const signalPath = config.signalPath;
     // SEAMLESS mode: when a floor sprite is supplied, drop the tile gaps,
     // rounded corners, cell shadows and the robot's white box so the board
@@ -430,7 +485,11 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
     // therefore the whole sidebar's stage height) never moves. `--cell` is
     // the square cell edge: the largest that fits BOTH the columns and rows
     // inside the frame. 92 (not 100) leaves room for gaps + padding slack.
-    const cell = `min(${(92 / gridSize.cols).toFixed(2)}cqw, ${(92 / gridSize.rows).toFixed(2)}cqh)`;
+    // Dressed boards fill the SceneBackdrop playfield exactly (100/cols), so
+    // cells stay square + edge-to-edge; plain boards keep the 92% inset box.
+    const cell = dressed
+      ? `min(${(100 / gridSize.cols).toFixed(2)}cqw, ${(100 / gridSize.rows).toFixed(2)}cqh)`
+      : `min(${(92 / gridSize.cols).toFixed(2)}cqw, ${(92 / gridSize.rows).toFixed(2)}cqh)`;
     // Glyphs are a fraction of the cell — clean and proportional at any
     // density. Target/part slightly bigger than the robot so goals pop.
     const robotGlyph = `calc(${cell} * 0.6)`;
@@ -445,6 +504,39 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
     const [pibCall, setPibCall] = useState(false);
     // Which collectible cells have been picked up this run, as "x,y" keys.
     const [collected, setCollected] = useState<Set<string>>(new Set());
+
+    // ── Variable (L6) — a child-authored "Crumbs" counter. The `🍞 add 1`
+    // block calls changeVar; when `gateCount` is set the home door stays LOCKED
+    // until varValue reaches it, so the value is load-bearing, not decoration.
+    const varRef = useRef(0);
+    const [varValue, setVarValue] = useState(0);
+    const gateCount = config.gateCount;
+
+    // ── Stealth (L5) ──────────────────────────────────────────────────
+    const stealth = config.stealth;
+    // Current gaze beat + a boolean mirror for the eye indicator. The beat
+    // advances on each Tiny action (move / hold still); the sensor reads it.
+    const gazeBeatRef = useRef(0);
+    const [gazeOpen, setGazeOpen] = useState(false);
+    // A gaze schedule rolled FRESH each run when `stealth.random` — so a
+    // hardcoded move/hold sequence can't survive; only the `cat looking` sensor
+    // does. Otherwise the static `pattern` is used (deterministic, legacy).
+    const gazeSeqRef = useRef<boolean[]>([]);
+    const rollGaze = () => {
+      if (stealth?.random) {
+        const p = stealth.lookProbability ?? 0.5;
+        gazeSeqRef.current = Array.from({ length: 64 }, () => Math.random() < p);
+      }
+    };
+    const gazeAt = (beat: number): boolean => {
+      if (!stealth) return false;
+      if (stealth.random) {
+        const seq = gazeSeqRef.current;
+        return seq.length > 0 && !!seq[beat % seq.length];
+      }
+      const pat = stealth.pattern ?? [];
+      return pat.length > 0 && !!pat[beat % pat.length];
+    };
 
     // ── Fog of war ────────────────────────────────────────────────────
     const fogOfWar = config.fogOfWar ?? false;
@@ -557,6 +649,11 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
       collectedRef.current = new Set();
       tickRef.current = 0;
       crashedRef.current = false;
+      gazeBeatRef.current = 0;
+      rollGaze();
+      setGazeOpen(gazeAt(0));
+      varRef.current = 0;
+      setVarValue(0);
       setCollected(new Set());
       setTick(0);
       setCrashed(false);
@@ -605,6 +702,17 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         // Once crashed into a moving asteroid, the run is over — ignore the
         // rest of the program so the kid clearly sees the crash + retries.
         if (crashedRef.current) return;
+        // STEALTH (L5): moving while the cat's eyes are open = CAUGHT. The
+        // gaze beat is sampled HERE (same beat the `cat is looking` sensor
+        // just reported, since neither the sensor nor `if` advances it), so
+        // a correct `if cat looking → hold still, else → move` is always safe.
+        if (stealth && gazeAt(gazeBeatRef.current)) {
+          crashedRef.current = true;
+          setCrashed(true);
+          setFlash("bonk");
+          await sleep(STEP_MS);
+          return;
+        }
         const cur = posRef.current;
         let nx = cur.x, ny = cur.y;
         if (direction === "up") ny -= 1;
@@ -662,6 +770,11 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         if (nx === targetRef.current.x && ny === targetRef.current.y) {
           atTargetRef.current = true;
         }
+        // STEALTH: a completed step consumes one gaze beat.
+        if (stealth) {
+          gazeBeatRef.current += 1;
+          setGazeOpen(gazeAt(gazeBeatRef.current));
+        }
         await sleep(STEP_MS);
       },
       // Tiny-world verb — leap forward (rightward, the crossing direction)
@@ -691,11 +804,40 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         setPibCall(true);
         await sleep(900);
       },
+      // Stealth sensor (L5) — report the CURRENT gaze beat WITHOUT advancing
+      // it, so the following `move`/`hold still` acts on the same beat.
+      catLooking: async () => {
+        if (!stealth) return false;
+        const looking = gazeAt(gazeBeatRef.current);
+        setGazeOpen(looking);
+        return looking;
+      },
+      // Stealth verb (L5) — Tiny freezes for one gaze beat. Safe (no move),
+      // and it advances the beat so a `hold still` on an open-eye beat lets
+      // the rhythm roll on (no deadlock).
+      wait: async () => {
+        if (crashedRef.current) return;
+        if (stealth) {
+          gazeBeatRef.current += 1;
+          setGazeOpen(gazeAt(gazeBeatRef.current));
+        }
+        await sleep(STEP_MS);
+      },
+      // Variables verb (L6) — add to the child-authored Crumbs counter. The
+      // home door (gateCount) opens only once the value is high enough, so a
+      // program that never places this block can never win a gated level.
+      changeVar: async (n: number) => {
+        if (crashedRef.current) return;
+        varRef.current += n;
+        setVarValue(varRef.current);
+        playPaintSfx();
+      },
       // True the moment the win condition is met (worker halts on it).
       //  · DRAW puzzle → every target tile has been traced.
       //  · Free-draw → never auto-halt (let the whole drawing run; the end
       //    result decides), so the kid's full program draws.
-      //  · Normal maze → on the target with every collectible.
+      //  · Normal maze → on the target with every collectible (+ the Crumbs
+      //    gate, when set).
       isSolved: () => {
         if (crashedRef.current) return false;
         if (drawTargetSet.size > 0) {
@@ -704,6 +846,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         }
         if (drawFree) return false;
         if (requireCall && !calledRef.current) return false;
+        if (gateCount != null && varRef.current < gateCount) return false;
         return atTargetRef.current && collectedRef.current.size >= collectiblesRef.current.length;
       },
       // No-op handlers for any sprite-stage primitives that might leak into
@@ -727,6 +870,8 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         collectedRef.current = new Set();
         tickRef.current = 0;
         crashedRef.current = false;
+        gazeBeatRef.current = 0;
+        setGazeOpen(gazeAt(0));
         calledRef.current = false;
         setCollected(new Set());
         setTick(0);
@@ -748,21 +893,33 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         if (requireCall && !calledRef.current) return "lose";
         const total = collectiblesRef.current.length;
         const gotAll = collectedRef.current.size >= total;
-        return atTargetRef.current && gotAll ? "win" : "lose";
+        const varOk = gateCount == null || varRef.current >= gateCount;
+        return atTargetRef.current && gotAll && varOk ? "win" : "lose";
       },
     }), [startPos]); // handlers captures refs, safe to omit
 
-    // Trigger the win flash only when the robot reaches the target AND all
-    // parts are collected (and didn't crash) — landing home with parts still
-    // on the grid, or after a crash, is not a win.
+    // Trigger the win flash only when the task is ACTUALLY won — this must
+    // mirror isSolved/getResult, not just "standing on the target":
+    // draw steps have startPos === targetPos, so an at-target-only check
+    // fired the celebration on mount; and requireCall steps flashed "win"
+    // on reaching the door without ever calling.
     useEffect(() => {
       if (crashed) return;
-      const onTarget = pos.x === targetPos.x && pos.y === targetPos.y;
+      if (drawTargetSet.size > 0) {
+        for (const k of drawTargetSet) if (!visitedRef.current.has(k)) return;
+      } else if (drawFree) {
+        if (visitedRef.current.size < 5) return;   // getResult's signal rule
+      } else {
+        if (pos.x !== targetPos.x || pos.y !== targetPos.y) return;
+        if (requireCall && !calledRef.current) return;
+      }
       const gotAll = collected.size >= collectibles.length;
-      if (onTarget && gotAll) {
+      const varOk = gateCount == null || varValue >= gateCount;
+      if (gotAll && varOk) {
         setFlash("win");
       }
-    }, [pos, targetPos, collected, collectibles.length, crashed]);
+    }, [pos, targetPos, collected, collectibles.length, crashed, gateCount, varValue,
+        drawTargetSet, drawFree, requireCall, pibCall]);
 
     // Moving asteroids pace on their OWN real-time clock — one cell every
     // ASTEROID_MS, independent of the rocket's moves. This is what makes it
@@ -798,7 +955,10 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         style={{
           // In seamless mode, match the surround to the ground colour so the
           // field blends edge-to-edge instead of sitting in a dark frame.
-          background: seamless ? floorBgColor : TH.wrapperBg,
+          // Dressed scenes: SceneBackdrop owns the ground → transparent + no pad
+          // so the scene bleeds to the panel edges.
+          background: dressed ? "transparent" : seamless ? floorBgColor : TH.wrapperBg,
+          padding: dressed ? 0 : undefined,
           // Container queries — lets the frame below compute its size
           // against the actual available space (cqw / cqh), not its
           // intrinsic content. Fixes the "tiny 150px maze in a huge
@@ -806,18 +966,19 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
           containerType: "size",
         }}
       >
-        {/* The maze frame — ALWAYS a fixed square that fills the panel.
-         *  aspect-ratio is locked to 1/1 (not the grid's), so the white box
-         *  is identical on every step. containerType:size makes it the
-         *  reference for the cells' `--cell` sizing below. */}
+        {/* The maze frame. Plain boards: a fixed 1/1 square that fills the
+         *  panel. Dressed boards: fill the SceneBackdrop playfield (100%×100%)
+         *  so cells align to the gold frame + surround. containerType:size makes
+         *  it the reference for the cells' `--cell` sizing below. */}
+        <MaybeScene dressed={dressed} cols={gridSize.cols} rows={gridSize.rows} theme={baseTheme}>
         <div
           className="relative flex items-center justify-center"
           style={{
             background: "transparent",
             border: "none",
-            aspectRatio: "1 / 1",
-            width: "min(100cqw, 100cqh)",
-            height: "auto",
+            aspectRatio: dressed ? undefined : "1 / 1",
+            width: dressed ? "100%" : "min(100cqw, 100cqh)",
+            height: dressed ? "100%" : "auto",
             containerType: "size",
             // On art (seamless) boards the green solve-ring fights the
             // illustration and is redundant with the "✓ Solved" badge — so
@@ -834,7 +995,23 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
               className="absolute z-30 left-1/2 -translate-x-1/2 top-2 flex items-center gap-1.5 px-3 py-1.5 rounded-full animate-fab-pop"
               style={{ background: "rgba(255,255,255,0.92)", boxShadow: "0 6px 18px rgba(0,0,0,0.25)" }}
             >
-              <span style={{ fontSize: 18 }} aria-hidden>🐦</span>
+              {assets?.pib ? (
+                <span
+                  aria-hidden
+                  style={{
+                    width: 22,
+                    height: 22,
+                    display: "inline-block",
+                    backgroundImage: `url(${assets.pib})`,
+                    backgroundSize: "contain",
+                    backgroundRepeat: "no-repeat",
+                    backgroundPosition: "center",
+                    imageRendering: "pixelated",
+                  }}
+                />
+              ) : (
+                <span style={{ fontSize: 18 }} aria-hidden>🐦</span>
+              )}
               <span className="text-[12px] font-extrabold" style={{ color: "#475569" }}>…Tiny?</span>
             </div>
           )}
@@ -869,6 +1046,32 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
               <span>Solved</span>
             </div>
           )}
+          {/* Crumbs counter + door lock (L6 variable). The child's `add 1`
+           *  blocks drive this value; the home door opens only at gateCount. */}
+          {gateCount != null && (
+            <div
+              className="absolute top-1.5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-2.5 py-1 rounded-full pointer-events-none"
+              style={{ background: "white", boxShadow: "0 6px 14px rgba(124,45,206,0.28), 0 0 0 2px #e9d5ff" }}
+            >
+              <span className="text-[13px]" aria-hidden>🍞</span>
+              <span className="text-[10px] font-extrabold uppercase tracking-wide" style={{ color: "#7c2fce" }}>
+                {config.varLabel ?? "Crumbs"}
+              </span>
+              <span className="text-[15px] font-extrabold leading-none tabular-nums" style={{ color: "#7c2fce" }}>
+                {varValue} / {gateCount}
+              </span>
+              <span className="text-[13px]" aria-hidden>{varValue >= gateCount ? "🔓" : "🔒"}</span>
+            </div>
+          )}
+          {/* STEALTH danger telegraph (L5) — the whole board flushes red the
+           *  instant the cat's eyes open, so "don't move now!" is unmissable. */}
+          {stealth && gazeOpen && (
+            <div
+              aria-hidden
+              className="absolute inset-0 z-20 pointer-events-none rounded-2xl"
+              style={{ boxShadow: "inset 0 0 0 3px rgba(239,68,68,0.95), inset 0 0 44px rgba(239,68,68,0.4)" }}
+            />
+          )}
           {/* Parts tracker — floats above the grid's top-left when the
            *  level has collectibles. Shows each part as a chip that lights
            *  up when picked up, so the kid sees "2 of 3 parts" at a glance
@@ -882,8 +1085,13 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
               }}
             >
               <span className="text-[10px] font-extrabold uppercase tracking-wide" style={{ color: "#1E3A8A" }}>
-                Parts
+                {config.counterLabel ?? "Parts"}
               </span>
+              {config.counterLabel && (
+                <span className="text-[15px] font-extrabold leading-none tabular-nums" style={{ color: "#1E3A8A" }}>
+                  {collected.size}
+                </span>
+              )}
               {collectibles.map((c, ci) => {
                 const got = collected.has(`${c.x},${c.y}`);
                 return (
@@ -928,6 +1136,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                 const onDrawTarget = drawTargetSet.has(`${x},${y}`) && !onTrail;
                 const isPib = !!config.pibPos && config.pibPos.x === x && config.pibPos.y === y && !isRobot;
                 const isLandmark = !!config.landmark && config.landmark.x === x && config.landmark.y === y;
+                const isGuard = !!stealth && stealth.guard.x === x && stealth.guard.y === y && !isRobot;
                 const part = collectibles.find((c) => c.x === x && c.y === y);
                 const partGot = part ? collected.has(`${x},${y}`) : false;
                 // A moving asteroid currently parked on this cell.
@@ -953,7 +1162,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                 // Sprite textures. The FLOOR sprite paints EVERY cell — floor,
                 // trail/draw-target, AND walls — so the drawn line and the wall
                 // clutter both just overlay the floor (see the layers below).
-                const floorImg = !dark && assets?.floor;
+                const floorImg = !dark && !dressed && assets?.floor;
                 const wallSprite = !dark && wall && assets?.wall; // clutter sits ON the floor
                 const wallOnlyBg = !!(wallSprite && !assets?.floor); // no floor art → wall fills cell
                 const anyImg = !!(floorImg || wallOnlyBg);
@@ -962,21 +1171,24 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                     key={i}
                     className={`${seamless ? "" : "rounded-2xl"} flex items-center justify-center relative`}
                     style={{
-                      backgroundColor: dark ? "rgba(8,11,24,0.92)" : seamless ? floorBgColor : onTrail ? "rgba(136,57,239,0.32)" : onDrawTarget ? "rgba(136,57,239,0.16)" : wall ? TH.wallBg : floorBg,
-                      outline: onDrawTarget ? "3px dashed rgba(136,57,239,0.85)" : undefined,
-                      outlineOffset: "-3px",
+                      backgroundColor: dressed ? (onTrail ? "rgba(136,57,239,0.32)" : onDrawTarget ? "rgba(136,57,239,0.16)" : "transparent") : dark ? "rgba(8,11,24,0.92)" : seamless ? floorBgColor : onTrail ? "rgba(136,57,239,0.32)" : onDrawTarget ? "rgba(136,57,239,0.16)" : wall ? TH.wallBg : floorBg,
+                      // (drawTarget dash lives in an overlay span below — the
+                      // cell outline hides under floor art + the night tint)
                       // Real-art textures when the lesson ships PNGs (a missing
                       // file silently falls back to the themed colour); otherwise
                       // the subtle dot pattern so the grid reads as a board.
                       backgroundImage:
                         floorImg ? `url(${assets!.floor})`
                         : wallOnlyBg ? `url(${assets!.wall})`
-                        : dark || wall ? "none" : TH.cellDots,
+                        : (dressed && !drawing) || dark || wall ? "none" : TH.cellDots,
                       backgroundSize: anyImg ? "100% 100%" : "8px 8px",
                       backgroundRepeat: anyImg ? "no-repeat" : "repeat",
                       imageRendering: anyImg ? "pixelated" : undefined,
                       boxShadow: seamless
-                        ? "none"
+                        // hairline grid on art boards so cells stay countable
+                        // (kids plan moves by counting tiles — the studio
+                        // gallery shows the same subtle grid)
+                        ? (dressed ? "inset 0 0 0 1px rgba(12,20,33,0.22)" : "none")
                         : dark
                         ? "inset 0 0 14px rgba(0,0,0,0.7)"
                         : wall
@@ -998,19 +1210,21 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                         }}
                       />
                     )}
-                    {/* DRAW-TARGET glow — the squares the kid must trace pulse
-                     *  with a purple halo (same attention-grab as the door's
-                     *  golden glow), so it's obvious which cells form the shape
-                     *  to draw. Without it the faint dashed outline is easy to
-                     *  miss on the busy grass. */}
-                    {onDrawTarget && !dark && !isRobot && (
+                    {/* DRAW-TARGET: a tight static dashed square + soft wash,
+                     *  as an overlay so it sits ABOVE the floor sprite and the
+                     *  night tint (a plain cell outline vanishes there). Bright
+                     *  lavender dash for the dark garden. No pulse, no outer
+                     *  glow — the old radial halo read as oversized blurry
+                     *  boxes "vibrating" out of phase. */}
+                    {onDrawTarget && !dark && !onTrail && (
                       <span
                         aria-hidden
-                        className="absolute inset-[12%] rounded-xl pointer-events-none"
+                        className="absolute inset-[8%] pointer-events-none"
                         style={{
-                          background: "radial-gradient(circle, rgba(136,57,239,0.50) 0%, rgba(136,57,239,0.12) 55%, rgba(136,57,239,0) 72%)",
-                          boxShadow: "0 0 12px rgba(136,57,239,0.5)",
-                          animation: "maze-part-pulse 1.8s ease-in-out infinite",
+                          border: "3px dashed rgba(196,140,255,0.95)",
+                          borderRadius: 8,
+                          background: "rgba(136,57,239,0.22)",
+                          boxShadow: "inset 0 0 6px rgba(136,57,239,0.35)",
                         }}
                       />
                     )}
@@ -1084,6 +1298,24 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                         {movingEmoji}
                       </span>
                     )}
+                    {/* STEALTH guard cat (L5). Eyes OPEN (👀) = looking, moving
+                     *  now = caught; eyes SHUT (😴) = safe. The badge mirrors
+                     *  the live gaze beat so the kid can read the rhythm. */}
+                    {isGuard && (
+                      <span aria-hidden className="absolute z-20 pointer-events-none" style={{ left: "50%", top: "48%", transform: "translate(-50%,-50%)", fontSize: `calc(${cell} * 0.62)`, lineHeight: 1, filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.45))" }}>
+                        {stealth?.guard.emoji ?? "🐈"}
+                        <span
+                          className="absolute"
+                          style={{
+                            top: "-34%", right: "-20%", fontSize: `calc(${cell} * 0.4)`,
+                            filter: gazeOpen ? "drop-shadow(0 0 6px rgba(248,113,113,0.9))" : "none",
+                            animation: gazeOpen ? "maze-part-pulse 0.9s ease-in-out infinite" : "none",
+                          }}
+                        >
+                          {gazeOpen ? "👀" : "😴"}
+                        </span>
+                      </span>
+                    )}
                     {/* The goal is ALWAYS visible — even in the dark — so the
                      *  kid always knows where home is. Only the WALLS are
                      *  hidden by fog. In the dark it gets a warm glow to pop. */}
@@ -1120,7 +1352,10 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                       <div
                         aria-hidden
                         className="absolute"
-                        style={{ inset: "9%", backgroundImage: `url(${assets.target})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", filter: "drop-shadow(0 3px 6px rgba(0,0,0,0.45))" }}
+                        // gentle float so the goal reads alive (the pulsing glow
+                        // behind it washes out under the night tint) — same
+                        // motion language as the studio gallery's target
+                        style={{ inset: "9%", backgroundImage: `url(${assets.target})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", filter: "drop-shadow(0 3px 6px rgba(0,0,0,0.45))", animation: "mz-pibwait 2.4s ease-in-out infinite" }}
                       />
                     )}
                     {/* Wall clutter (bread, etc.) — sits ON the floor as an inset
@@ -1226,23 +1461,52 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                           //     leans the way he's going).
                           //   robo-win — celebratory hop on solve.
                           //   robo-bonk — shake on wall hit.
+                          // Sprite-sheet mouse animates via its own frames —
+                          // stacking the emoji-era lean/breathe transforms on
+                          // top reads as jitter. Only the win hop stays (it
+                          // pairs with the arms-up celebrate frames).
                           animation: flash === "win"
                             ? "robo-win 700ms cubic-bezier(.34,1.56,.64,1)"
-                            : flash === "bonk"
-                              ? "robo-bonk 280ms ease-in-out"
-                              : stepping && moveDir
-                                ? `robo-step-${moveDir} 260ms cubic-bezier(.34,1.56,.64,1)`
-                                : "robo-breathe 2.4s ease-in-out infinite",
+                            : assets?.robotSheet
+                              ? (flash === "bonk" ? "robo-bonk 280ms ease-in-out" : "none")
+                              : flash === "bonk"
+                                ? "robo-bonk 280ms ease-in-out"
+                                : stepping && moveDir
+                                  ? `robo-step-${moveDir} 260ms cubic-bezier(.34,1.56,.64,1)`
+                                  : "robo-breathe 2.4s ease-in-out infinite",
                         }}
                       >
-                        {!assets?.robot && <span aria-hidden>{robotEmoji}</span>}
-                        {assets?.robot && (
+                        {!assets?.robot && !assets?.robotSheet && <span aria-hidden>{robotEmoji}</span>}
+                        {/* Animated sprite-sheet robot (studio mouse: 4 cols x
+                         *  7 rows — idle/walk R/up/down/celebrate/bonk/jump).
+                         *  Percentage background math keeps it resolution-free;
+                         *  walking left mirrors the right-facing row. */}
+                        {assets?.robotSheet ? (
+                          <div
+                            aria-hidden
+                            className="absolute inset-0"
+                            style={{ filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.4))", transform: stepping && moveDir === "left" ? "scaleX(-1)" : undefined }}
+                          >
+                            <div
+                              className={
+                                flash === "win"
+                                  ? "pibm pibm--celebrate"
+                                  : flash === "bonk"
+                                    ? "pibm pibm--bonk"
+                                    : stepping && moveDir
+                                      ? `pibm pibm--walk-${moveDir === "left" ? "right" : moveDir}`
+                                      : "pibm pibm--idle"
+                              }
+                              style={{ width: "100%", height: "100%", backgroundImage: `url(${assets.robotSheet})`, backgroundSize: "400% 700%", imageRendering: "pixelated" }}
+                            />
+                          </div>
+                        ) : assets?.robot ? (
                           <div
                             aria-hidden
                             className="absolute inset-0"
                             style={{ backgroundImage: `url(${assets.robot})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", imageRendering: "pixelated", filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.4))" }}
                           />
-                        )}
+                        ) : null}
                         {picking && (
                           <span
                             aria-hidden
@@ -1273,7 +1537,10 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                         )}
                       </div>
                     )}
-                    {isRobot && flash === "win" && (
+                    {/* emoji burst yields when the sprite-sheet mouse plays its
+                     *  own celebrate loop — piling glyphs on the character read
+                     *  as overlap clutter ("only the mouse on win"). */}
+                    {isRobot && flash === "win" && !assets?.robotSheet && (
                       <div aria-hidden className="absolute inset-0 z-30 pointer-events-none" style={{ overflow: "visible" }}>
                         {WIN_BURST.map((p, bi) => (
                           <span
@@ -1319,6 +1586,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
             </div>
           )}
         </div>
+        </MaybeScene>
 
         {/* Keyframes — co-located so the stage is self-contained. */}
         <style>{`
@@ -1374,6 +1642,20 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
             30%  { opacity: 0.7; }
             100% { opacity: 0; transform: translate(-50%, 120%) scale(1.2); }
           }
+          /* Sprite-sheet robot (assets.robotSheet, 4x7 grid of 32px cells).
+           * background-size 400% 700% -> col x at 0/33.33/66.67/100 percent,
+           * row y at multiples of 16.6667 percent. 140ms per walk frame,
+           * matching the studio engine. */
+          .pibm { background-repeat: no-repeat; background-position: 0% 0%; }
+          .pibm--idle { animation: pibm-idle 3.4s infinite; }
+          .pibm--walk-right { background-position-y: 16.6667%; animation: pibm-walk4 0.56s steps(4) infinite; }
+          .pibm--walk-up { background-position-y: 33.3333%; animation: pibm-walk4 0.56s steps(4) infinite; }
+          .pibm--walk-down { background-position-y: 50%; animation: pibm-walk4 0.56s steps(4) infinite; }
+          .pibm--celebrate { background-position-y: 66.6667%; animation: pibm-cel 0.48s steps(2) infinite; }
+          .pibm--bonk { background-position: 0% 83.3333%; }
+          @keyframes pibm-walk4 { from { background-position-x: 0%; } to { background-position-x: 133.3333%; } }
+          @keyframes pibm-cel { from { background-position-x: 0%; } to { background-position-x: 66.6667%; } }
+          @keyframes pibm-idle { 0%, 91% { background-position-x: 0%; } 91.001%, 100% { background-position-x: 33.3333%; } }
           @keyframes robo-win {
             0%   { transform: translateY(0) rotate(0deg) scale(1); }
             30%  { transform: translateY(-22%) rotate(-12deg) scale(1.1); }

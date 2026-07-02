@@ -41,17 +41,17 @@
     },
     {
       "n": 3,
-      "title": "The Counter Cliffs",
+      "title": "Across the Living Room",
       "concept": "Loops",
       "wing": "Loop",
-      "summary": "Pib can't fly up yet, so Tiny must climb the giant Counter Cliffs. Stacking blocks gets tiring, until one little loop climbs them all.",
+      "summary": "Pib is up the stairs, but the giant living room is SO wide, and a cat's asleep on the floor. Stacking blocks gets tiring, until one little loop carries Tiny across.",
       "objectives": [
         "Replace a stack of repeated blocks with a loop",
         "Count the steps and set the loop number",
         "Pick the shorter plan (loop, not stack)"
       ],
       "status": "open",
-      "projectId": "tiny-l3-climb"
+      "projectId": "tiny-l3-loops"
     },
     {
       "n": 4,
@@ -63,7 +63,8 @@
         "Use an event to trigger an action",
         "React at the right moment"
       ],
-      "status": "placeholder"
+      "status": "open",
+      "projectId": "tiny-l4-events"
     },
     {
       "n": 5,
@@ -75,7 +76,8 @@
         "Use if / else to make a decision",
         "Pick an action based on a condition"
       ],
-      "status": "placeholder"
+      "status": "open",
+      "projectId": "tiny-l5-conditionals"
     },
     {
       "n": 6,
@@ -87,7 +89,8 @@
         "Create a count variable",
         "Change and show a value as it updates"
       ],
-      "status": "placeholder"
+      "status": "open",
+      "projectId": "tiny-l6-variables"
     },
     {
       "n": 7,
@@ -99,7 +102,8 @@
         "Nest one loop inside another",
         "Make a repeating pattern"
       ],
-      "status": "placeholder"
+      "status": "open",
+      "projectId": "tiny-l7-nested"
     },
     {
       "n": 8,
@@ -111,7 +115,8 @@
         "Combine several concepts in one project",
         "Plan before you build"
       ],
-      "status": "placeholder"
+      "status": "open",
+      "projectId": "tiny-l8-combine"
     },
     {
       "n": 9,
@@ -123,7 +128,8 @@
         "Use the right concept for each part",
         "Solve a multi-step challenge"
       ],
-      "status": "placeholder"
+      "status": "open",
+      "projectId": "tiny-l9-synthesis"
     },
     {
       "n": 10,
@@ -135,7 +141,8 @@
         "Design an original program",
         "Use all the module's concepts together"
       ],
-      "status": "placeholder"
+      "status": "open",
+      "projectId": "tiny-l10-capstone"
     }
   ]
 }

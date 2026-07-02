@@ -7,7 +7,8 @@
     "dev": "concurrently -k -n client,api -c green,cyan \"pnpm -F @class-lab/client dev\" \"pnpm -F @class-lab/api dev\"",
     "build": "pnpm -F @class-lab/client build",
     "typecheck": "pnpm -r typecheck",
-    "validate:lessons": "pnpm -F @class-lab/api exec tsx ../scripts/validate-lessons.ts"
+    "validate:lessons": "pnpm -F @class-lab/api exec tsx ../scripts/validate-lessons.ts",
+    "eval:lesson": "node scripts/eval-lesson.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.0.1"

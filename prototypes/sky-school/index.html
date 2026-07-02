@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sky School — navigation prototype</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap');
+  *{ font-family:'Baloo 2', system-ui, sans-serif; }
+  .cloud{ position:absolute; background:#fff; border-radius:9999px; filter:blur(.5px); opacity:.85; animation:drift linear infinite; }
+  @keyframes drift{ from{ transform:translateX(-12vw);} to{ transform:translateX(112vw);} }
+  @keyframes pop{ 0%{transform:scale(.6);opacity:0} 60%{transform:scale(1.12)} 100%{transform:scale(1);opacity:1} }
+  .pop{ animation:pop .45s ease-out both; }
+  @keyframes floaty{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  .floaty{ animation:floaty 2.6s ease-in-out infinite; }
+  @keyframes flyup{ from{ bottom:8%; } }
+  .pulse-ring{ box-shadow:0 0 0 0 rgba(56,189,248,.7); animation:pr 1.8s infinite; }
+  @keyframes pr{ 70%{ box-shadow:0 0 0 16px rgba(56,189,248,0);} 100%{ box-shadow:0 0 0 0 rgba(56,189,248,0);} }
+  .path-line{ stroke:#fff; stroke-width:6; stroke-dasharray:2 16; stroke-linecap:round; opacity:.8; }
+</style>
+</head>
+<body class="min-h-screen overflow-x-hidden bg-gradient-to-b from-sky-400 via-sky-300 to-sky-100 text-slate-800 select-none">
+
+<!-- drifting clouds -->
+<div id="clouds" class="fixed inset-0 pointer-events-none z-0"></div>
+
+<!-- ===== TOP BAR ===== -->
+<header class="relative z-20 flex items-center justify-between px-5 py-3">
+  <div class="flex items-center gap-2 text-white drop-shadow">
+    <span class="text-3xl">☁️</span>
+    <div class="leading-none">
+      <div class="text-xl font-extrabold">Sky School</div>
+      <div class="text-[11px] font-semibold opacity-90">Coding · Grades 1–2</div>
+    </div>
+  </div>
+  <div class="flex items-center gap-3">
+    <!-- XP / level -->
+    <div class="flex items-center gap-2 rounded-full bg-white/85 px-3 py-1.5 shadow">
+      <span class="grid h-7 w-7 place-items-center rounded-full bg-amber-400 text-white font-extrabold" id="lvl">1</span>
+      <div class="w-24">
+        <div class="h-2 w-full rounded-full bg-slate-200"><div id="xpbar" class="h-2 rounded-full bg-amber-400 transition-all" style="width:10%"></div></div>
+        <div class="text-[10px] font-bold text-slate-500"><span id="xp">25</span> XP</div>
+      </div>
+    </div>
+    <!-- spark -->
+    <div class="flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1.5 shadow">
+      <span class="text-2xl floaty" id="sparkMini">🐲</span>
+      <span class="text-xs font-bold text-slate-600">Spark</span>
+    </div>
+  </div>
+</header>
+
+<main class="relative z-10 mx-auto max-w-md px-4 pb-24">
+
+  <!-- =================== SCREEN 1: COURSE MAP =================== -->
+  <section id="screen-map">
+    <div class="mt-1 text-center">
+      <h1 class="text-2xl font-extrabold text-white drop-shadow">Coding Fundamentals</h1>
+      <p class="text-sm font-semibold text-white/90 drop-shadow">Help Spark earn its wings — one lesson at a time ✨</p>
+    </div>
+
+    <!-- Wing Board -->
+    <div class="mt-3 rounded-3xl bg-white/85 p-3 shadow-lg backdrop-blur">
+      <div class="mb-1.5 flex items-center justify-between">
+        <span class="text-xs font-extrabold uppercase tracking-wide text-sky-600">Spark's Wings</span>
+        <span class="text-xs font-bold text-slate-500"><span id="wingCount">0</span> / 10</span>
+      </div>
+      <div id="wingBoard" class="grid grid-cols-10 gap-1.5"></div>
+    </div>
+
+    <!-- Next class banner -->
+    <div class="mt-3 flex items-center gap-2 rounded-2xl bg-indigo-500/90 px-4 py-2 text-white shadow">
+      <span class="text-lg">🗓️</span>
+      <div class="text-xs font-semibold leading-tight">Your next class is <b>live now</b> — Lesson 1 is open!<br><span class="opacity-80">Lesson 2 unlocks at your next class · Fri 4:00pm</span></div>
+    </div>
+
+    <!-- Flight path of lessons -->
+    <div class="relative mt-4">
+      <svg class="absolute inset-0 h-full w-full" id="pathSvg" preserveAspectRatio="none"></svg>
+      <div id="nodes" class="relative flex flex-col gap-3"></div>
+    </div>
+  </section>
+
+  <!-- =================== SCREEN 2: LESSON =================== -->
+  <section id="screen-lesson" class="hidden">
+    <button onclick="goMap()" class="mb-2 mt-1 flex items-center gap-1 rounded-full bg-white/85 px-3 py-1.5 text-sm font-bold text-slate-600 shadow">← Sky School</button>
+
+    <!-- lesson header + step rail -->
+    <div class="rounded-3xl bg-white/90 p-4 shadow-lg backdrop-blur">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="text-[11px] font-extrabold uppercase tracking-wide text-sky-500">Lesson 1 · Trial</div>
+          <h2 class="text-xl font-extrabold leading-tight" id="lessonTitle">First Flap</h2>
+        </div>
+        <div class="rounded-2xl bg-amber-100 px-3 py-1 text-center">
+          <div class="text-[10px] font-bold text-amber-700">EARN</div>
+          <div class="text-sm font-extrabold text-amber-700">Command Wing</div>
+        </div>
+      </div>
+      <div id="stepRail" class="mt-3 flex items-center gap-1"></div>
+    </div>
+
+    <!-- step body -->
+    <div id="stepBody" class="mt-3"></div>
+
+    <!-- nav -->
+    <div class="mt-3 flex items-center justify-between">
+      <button id="btnBack" onclick="step(-1)" class="rounded-full bg-white/85 px-5 py-2.5 text-sm font-bold text-slate-500 shadow disabled:opacity-40">Back</button>
+      <button id="btnNext" onclick="step(1)" class="rounded-full bg-sky-500 px-7 py-2.5 text-sm font-extrabold text-white shadow-lg">Next →</button>
+    </div>
+  </section>
+</main>
+
+<script>
+// ---------- the MODULE data (drives the map) ----------
+const MODULE = {
+  world:"Sky School", hero:"Spark",
+  lessons:[
+    {n:1,  title:"First Flap",      concept:"Commands",     wing:"Command",  state:"open"},
+    {n:2,  title:"Flight Path",     concept:"Sequence",     wing:"Path",     state:"locked"},
+    {n:3,  title:"The Tangle",      concept:"Debugging",    wing:"Fix-It",   state:"locked"},
+    {n:4,  title:"Round & Round",   concept:"Loops",        wing:"Loop",     state:"locked"},
+    {n:5,  title:"Magic Words",     concept:"Events",       wing:"Spark",    state:"locked"},
+    {n:6,  title:"Which Way?",      concept:"Conditionals", wing:"Choice",   state:"locked"},
+    {n:7,  title:"Star Counter",    concept:"Variables",    wing:"Counter",  state:"locked"},
+    {n:8,  title:"Patterns",        concept:"Nested loops", wing:"Pattern",  state:"locked"},
+    {n:9,  title:"Spark's Adventure",concept:"Apply",       wing:"Adventurer",state:"locked"},
+    {n:10, title:"The Big Show",    concept:"Capstone",     wing:"Golden",   state:"locked"},
+  ]
+};
+
+// ---------- LESSON 1 data (drives the typed-step player) ----------
+const LESSON1 = {
+  id:"cf-l01", title:"First Flap", concept:"Commands", earnsWing:"Command",
+  steps:[
+    { type:"story", icon:"📖", title:"Welcome, Cadet!",
+      body:"This is <b>Spark</b> 🐲 — a baby dragon who <i>can't fly yet</i>. At Sky School, you teach Spark to fly by giving it <b>commands</b>. Ready for your first trial: <b>First Flap</b>?",
+      art:"🐲" },
+    { type:"concept", icon:"💡", title:"What is a Command?",
+      body:"A <b>command</b> is <b>one instruction</b> that tells Spark to do <i>one thing</i>.<br><br>The command <span class='rounded bg-sky-100 px-2 py-0.5 font-bold text-sky-700'>flap ⬆️</span> makes Spark flap up <b>once</b>.",
+      art:"💡" },
+    { type:"puzzle", icon:"🧩", title:"Fly up to the cloud!",
+      body:"Add <b>flap</b> commands, then press <b>Run</b> to send Spark up to the ☁️. Reach the glowing cloud to win!",
+      target:3 },
+    { type:"build", icon:"🎨", title:"Your turn — make a flap dance!",
+      body:"Add as many flaps as you like and watch Spark bounce. This one's just for fun — <b>there's no wrong answer.</b>",
+      target:0 },
+    { type:"checkpoint", icon:"🔎", title:"Quick think!",
+      body:"If one <b>flap ⬆️</b> moves Spark up by one cloud… how many flaps to reach a cloud <b>3</b> high?",
+      choices:["2","3","5"], answer:1 },
+    { type:"celebrate", icon:"🏅", title:"You did it!",
+      body:"Spark just earned its <b>first feather</b> and you unlocked the <b>Command Wing</b>! 🪽<br><br><span class='text-xs text-slate-500'>Parent card: “Your child learned <b>COMMANDS</b> — the building block of all code.”</span>",
+      art:"🪽" },
+  ],
+  postClass:{ icon:"🏠", title:"Tonight's Mission",
+    body:"<b>Be the dragon!</b> Ask a grown-up to give YOU one command at a time (“take one step… now flap your arms”) to guide you to the kitchen. One command = one action!" }
+};
+
+// ---------- state ----------
+let state = { xp:25, wings:0, lessonDone:false };
+
+// ---------- clouds ----------
+(function(){ const c=document.getElementById('clouds');
+  for(let i=0;i<7;i++){ const e=document.createElement('div'); const w=60+Math.random()*120;
+    e.className='cloud'; e.style.width=w+'px'; e.style.height=(w*0.42)+'px';
+    e.style.top=(Math.random()*80)+'%'; e.style.animationDuration=(26+Math.random()*30)+'s';
+    e.style.animationDelay=(-Math.random()*30)+'s'; c.appendChild(e);} })();
+
+// ---------- render: course map ----------
+function renderMap(){
+  // wing board
+  const wb=document.getElementById('wingBoard'); wb.innerHTML='';
+  MODULE.lessons.forEach((l,i)=>{
+    const earned = i < state.wings;
+    const d=document.createElement('div');
+    d.className="grid aspect-square place-items-center rounded-xl text-lg "+(earned?"bg-amber-300 shadow-inner":"bg-slate-200/70");
+    d.textContent = earned ? "🪽" : "·";
+    if(earned) d.classList.add('pop');
+    wb.appendChild(d);
+  });
+  document.getElementById('wingCount').textContent=state.wings;
+
+  // nodes — clean full-width column with a dashed flight-path down the icons
+  const nodes=document.getElementById('nodes'); nodes.innerHTML='';
+  MODULE.lessons.forEach((l,i)=>{
+    const done = i < state.wings;
+    const open = l.state==='open' && !done;
+    const wrap=document.createElement('div'); wrap.className="w-full";
+    const ring = open?'ring-4 ring-sky-300 pulse-ring':'';
+    const bg = done?'bg-emerald-400':(open?'bg-white':'bg-white/55');
+    const txt = done?'text-white':(open?'text-slate-800':'text-slate-400');
+    const badge = done?'✅':(open?'▶️':'🔒');
+    wrap.innerHTML=`
+      <button ${open||done?`onclick="openLesson()"`:''} class="flex w-full items-center gap-3 rounded-2xl ${bg} ${ring} px-3 py-2.5 text-left shadow-lg ${open||done?'active:scale-95':'cursor-not-allowed'} transition">
+        <span class="relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-xl ${done?'bg-emerald-500':'bg-sky-100'} text-xl">${done?'🐲':badge}</span>
+        <span class="min-w-0 flex-1">
+          <span class="block text-[10px] font-bold uppercase ${done?'text-emerald-100':'text-sky-500'}">Lesson ${l.n} · ${l.concept}</span>
+          <span class="block truncate text-base font-extrabold ${txt}">${l.title}</span>
+        </span>
+        <span class="shrink-0 rounded-lg ${done?'bg-emerald-500 text-white':'bg-amber-100 text-amber-700'} px-2 py-1 text-[10px] font-extrabold">${l.wing} 🪽</span>
+      </button>`;
+    nodes.appendChild(wrap);
+  });
+  drawPath();
+}
+function drawPath(){
+  const svg=document.getElementById('pathSvg'); const host=document.getElementById('nodes');
+  requestAnimationFrame(()=>{
+    const h=host.offsetHeight, w=host.offsetWidth; svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+    let d=''; const btns=[...host.querySelectorAll('button')];
+    btns.forEach((b,i)=>{ const r=b.getBoundingClientRect(), hr=host.getBoundingClientRect();
+      const x=r.left-hr.left+34, y=r.top-hr.top+r.height/2; d+=(i?'L':'M')+x+' '+y+' '; });
+    svg.innerHTML=`<path class="path-line" fill="none" d="${d}"/>`;
+  });
+}
+
+// ---------- LESSON player ----------
+let si=0;
+function openLesson(){ si=0; document.getElementById('screen-map').classList.add('hidden');
+  document.getElementById('screen-lesson').classList.remove('hidden'); renderStep(); window.scrollTo(0,0); }
+function goMap(){ document.getElementById('screen-lesson').classList.add('hidden');
+  document.getElementById('screen-map').classList.remove('hidden'); renderMap(); window.scrollTo(0,0); }
+
+function renderRail(){
+  const r=document.getElementById('stepRail'); r.innerHTML='';
+  LESSON1.steps.forEach((s,i)=>{
+    const on=i===si, past=i<si;
+    const el=document.createElement('div');
+    el.className="grid h-7 w-7 place-items-center rounded-full text-xs transition "+
+      (on?"bg-sky-500 text-white scale-110 shadow":past?"bg-emerald-400 text-white":"bg-slate-200 text-slate-400");
+    el.textContent=s.icon; r.appendChild(el);
+    if(i<LESSON1.steps.length-1){ const line=document.createElement('div'); line.className="h-1 flex-1 rounded "+(past?"bg-emerald-300":"bg-slate-200"); r.appendChild(line);}
+  });
+}
+function renderStep(){
+  renderRail();
+  const s=LESSON1.steps[si]; const b=document.getElementById('stepBody');
+  document.getElementById('btnBack').disabled = si===0;
+  const next=document.getElementById('btnNext');
+  next.textContent = si===LESSON1.steps.length-1 ? "Finish 🎉" : "Next →";
+
+  let inner = `<div class="rounded-3xl bg-white/90 p-5 shadow-lg backdrop-blur pop">
+      <div class="mb-2 flex items-center gap-2"><span class="text-2xl">${s.icon}</span>
+      <h3 class="text-lg font-extrabold">${s.title}</h3>
+      <span class="ml-auto rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-400">${s.type}</span></div>
+      <p class="text-[15px] leading-snug text-slate-700">${s.body}</p>`;
+
+  if(s.type==='story'||s.type==='celebrate'){
+    inner += `<div class="mt-3 grid place-items-center"><div class="text-7xl floaty">${s.art}</div></div>`;
+  }
+  if(s.type==='puzzle'||s.type==='build'){ inner += puzzleUI(s); }
+  if(s.type==='checkpoint'){ inner += checkUI(s); }
+  inner += `</div>`;
+
+  // pace tiers chip for puzzle
+  if(s.type==='puzzle'){
+    inner += `<div class="mt-2 flex justify-center gap-1 text-[11px] font-bold">
+      <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-emerald-700">floor · 2 clouds</span>
+      <span class="rounded-full bg-sky-100 px-2 py-0.5 text-sky-700">★ headline · 3</span>
+      <span class="rounded-full bg-violet-100 px-2 py-0.5 text-violet-700">ceiling · pattern</span></div>`;
+  }
+  if(s.type==='celebrate' && !state.lessonDone){
+    inner += `<button onclick="finishLesson()" class="mt-3 w-full rounded-2xl bg-amber-400 py-3 text-base font-extrabold text-white shadow-lg active:scale-95">Claim the Command Wing 🪽 (+100 XP)</button>`;
+  }
+  if(s.type==='celebrate'){
+    inner += `<div class="mt-3 rounded-2xl bg-indigo-50 p-3"><div class="flex items-center gap-2 text-sm font-extrabold text-indigo-700">${LESSON1.postClass.icon} ${LESSON1.postClass.title}</div><p class="mt-1 text-[13px] leading-snug text-indigo-900/80">${LESSON1.postClass.body}</p></div>`;
+  }
+  b.innerHTML = inner;
+}
+
+// puzzle interaction (stub engine: stack flap commands, Run sends Spark up)
+let prog=[];
+function puzzleUI(s){
+  return `<div class="mt-3 grid grid-cols-[1fr_auto] gap-3">
+    <!-- sky play area -->
+    <div class="relative h-56 overflow-hidden rounded-2xl bg-gradient-to-b from-sky-200 to-sky-50 ring-2 ring-sky-100">
+      ${[3,2,1].map(k=>`<div class="absolute left-0 right-0 flex justify-center" style="bottom:${12+k*24}%"><span id="cloud${k}" class="text-3xl ${s.target===k?'drop-shadow-[0_0_8px_gold]':''}">${s.target===k?'⭐':'☁️'}</span></div>`).join('')}
+      <div id="spark" class="absolute left-1/2 -translate-x-1/2 text-4xl transition-all duration-300" style="bottom:8%">🐲</div>
+    </div>
+    <!-- block tray + program -->
+    <div class="flex w-28 flex-col">
+      <button onclick="addFlap()" class="rounded-xl bg-sky-500 py-2 text-sm font-extrabold text-white shadow active:scale-95">flap ⬆️</button>
+      <div class="mt-2 flex-1 rounded-xl bg-slate-100 p-1.5">
+        <div class="text-[9px] font-bold uppercase text-slate-400">when run</div>
+        <div id="prog" class="mt-1 space-y-1"></div>
+      </div>
+      <button onclick="runProg(${s.target})" class="mt-2 rounded-xl bg-emerald-500 py-2 text-sm font-extrabold text-white shadow active:scale-95">▶ Run</button>
+      <button onclick="resetProg()" class="mt-1 rounded-xl bg-white py-1 text-[11px] font-bold text-slate-400 shadow">reset</button>
+    </div>
+  </div>
+  <div id="puzzleMsg" class="mt-2 text-center text-sm font-bold"></div>`;
+}
+function addFlap(){ if(prog.length>=6)return; prog.push('flap'); paintProg(); }
+function resetProg(){ prog=[]; paintProg(); const sp=document.getElementById('spark'); if(sp)sp.style.bottom='8%'; document.getElementById('puzzleMsg').textContent=''; }
+function paintProg(){ const p=document.getElementById('prog'); if(!p)return; p.innerHTML=prog.map(()=>`<div class="rounded-md bg-sky-500 py-1 text-center text-xs font-bold text-white">flap ⬆️</div>`).join(''); }
+function runProg(target){
+  const sp=document.getElementById('spark'); const msg=document.getElementById('puzzleMsg'); let i=0;
+  const tick=()=>{ if(i<prog.length){ i++; sp.style.bottom=(8+i*24)+'%'; setTimeout(tick,320);} else done(); };
+  const done=()=>{ if(target===0){ msg.className="mt-2 text-center text-sm font-bold text-violet-600"; msg.textContent="🎉 Nice flap dance!"; return; }
+    if(prog.length===target){ msg.className="mt-2 text-center text-sm font-bold text-emerald-600"; msg.textContent="⭐ You reached the cloud! Win!"; }
+    else { msg.className="mt-2 text-center text-sm font-bold text-amber-600"; msg.textContent=prog.length<target?"Almost — add more flaps!":"Too many — try fewer!"; } };
+  tick();
+}
+function checkUI(s){
+  return `<div class="mt-3 grid grid-cols-3 gap-2">${s.choices.map((c,i)=>`<button onclick="pick(this,${i===s.answer})" class="rounded-2xl bg-slate-100 py-4 text-xl font-extrabold text-slate-700 shadow active:scale-95">${c}</button>`).join('')}</div><div id="checkMsg" class="mt-2 text-center text-sm font-bold"></div>`;
+}
+function pick(el,ok){ const m=document.getElementById('checkMsg');
+  if(ok){ el.className=el.className.replace('bg-slate-100','bg-emerald-400 text-white'); m.className="mt-2 text-center text-sm font-bold text-emerald-600"; m.textContent="✅ Yes! 3 high = 3 flaps."; }
+  else { el.className=el.className.replace('bg-slate-100','bg-rose-300'); m.className="mt-2 text-center text-sm font-bold text-rose-600"; m.textContent="Not quite — count the clouds!"; } }
+
+function step(d){ const ns=si+d; if(ns<0||ns>=LESSON1.steps.length){ if(ns>=LESSON1.steps.length) goMap(); return; }
+  si=ns; prog=[]; renderStep(); window.scrollTo(0,0); }
+
+function finishLesson(){
+  if(!state.lessonDone){ state.lessonDone=true; state.wings=1; state.xp+=100;
+    MODULE.lessons[1].state='open'; // lesson 2 unlocks
+    document.getElementById('xp').textContent=state.xp;
+    document.getElementById('xpbar').style.width=Math.min(100,(state.xp/625*100))+'%';
+    document.getElementById('lvl').textContent=Math.floor(Math.sqrt(state.xp/25));
+    document.getElementById('sparkMini').textContent='🐉'; // spark grew
+  }
+  renderStep();
+}
+
+renderMap();
+// allow direct-linking a screen for review screenshots: #lesson or #lesson-5 (step index)
+if(location.hash.startsWith('#lesson')){ openLesson(); const m=location.hash.match(/#lesson-(\d+)/); if(m){ si=Math.min(+m[1],LESSON1.steps.length-1); renderStep(); } }
+</script>
+</body>
+</html>

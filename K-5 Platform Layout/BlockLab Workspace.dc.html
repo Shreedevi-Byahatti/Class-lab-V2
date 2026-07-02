@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&amp;family=Nunito:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+  body { margin:0; }
+  .baloo { font-family:'Baloo 2', system-ui, sans-serif; }
+  @keyframes cl-float { 0%,100%{ transform:translateX(-50%) translateY(0) } 50%{ transform:translateX(-50%) translateY(-7px) } }
+  @keyframes cl-tw { 0%,100%{ opacity:.4 } 50%{ opacity:1 } }
+  @keyframes cl-glow { 0%,100%{ box-shadow:0 4px 0 #0a8f5f, 0 0 0 0 rgba(16,185,129,.5) } 50%{ box-shadow:0 4px 0 #0a8f5f, 0 0 0 9px rgba(16,185,129,0) } }
+  @keyframes cl-ring { 0%,100%{ box-shadow:0 3px 0 #0284c7, 0 0 0 0 rgba(56,189,248,.55) } 70%{ box-shadow:0 3px 0 #0284c7, 0 0 0 10px rgba(56,189,248,0) } }
+  @keyframes cl-pop { 0%{ transform:translateY(-6px); opacity:0 } 100%{ transform:translateY(0); opacity:1 } }
+</style>
+</helmet>
+
+<!-- ══════════ INTRO ══════════ -->
+<div style="position:absolute; left:80px; top:48px; width:2820px; font-family:'Nunito',sans-serif;">
+  <div style="background:#ffffff; border:1px solid #d6dbe6; border-radius:18px; padding:28px 34px; display:flex; gap:38px; align-items:center; color:#3a3f55;">
+    <div style="flex:0 0 auto; max-width:540px;">
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
+        <span style="width:44px; height:44px; border-radius:13px; background:#8839ef; display:flex; align-items:center; justify-content:center; font-size:22px;">🧩</span>
+        <div class="baloo" style="font-weight:800; font-size:26px; letter-spacing:-.01em;">BlockLab — best of both, made modular</div>
+      </div>
+      <div style="font-size:15px; color:#6b7280; line-height:1.55;">One workspace that takes the <b style="color:#3a3f55;">structure</b> of the live ClassLab product and the <b style="color:#3a3f55;">warmth + big immersive stage</b> of the Sky School prototype — assembled from fixed <b style="color:#3a3f55;">shell slots</b> that a project simply <b style="color:#3a3f55;">plugs a theme into</b>. Flat, calm, kid-friendly.</div>
+    </div>
+    <div style="flex:1; display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+      <div style="background:#f4f1fb; border:1px solid #e2d9f7; border-radius:14px; padding:16px 18px;">
+        <div style="font-size:10px; font-weight:900; letter-spacing:.08em; color:#8839ef; margin-bottom:8px;">KEPT FROM THE REAL PRODUCT ①</div>
+        <div style="font-size:13px; color:#4a4f63; line-height:1.5;">Top-nav progress chrome · the activity-tab system · category-rail + palette · the <b>lesson driver</b> with step dots, hints, and the gated “I did it”.</div>
+      </div>
+      <div style="background:#eaf6fe; border:1px solid #cfe9fb; border-radius:14px; padding:16px 18px;">
+        <div style="font-size:10px; font-weight:900; letter-spacing:.08em; color:#0284c7; margin-bottom:8px;">KEPT FROM SKY SCHOOL ②</div>
+        <div style="font-size:13px; color:#4a4f63; line-height:1.5;">Warm Baloo type &amp; flat light chrome · the Course→Lesson breadcrumb · the <b>story-first</b> card · a clean “when run” palette · the <b>stage as a big immersive column</b>, not a thumbnail.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ HERO — composed workspace ══════════ -->
+<div style="position:absolute; left:80px; top:300px; width:1480px; font-family:'Nunito',sans-serif;">
+  <div data-drags-parent="1" style="display:inline-flex; align-items:center; gap:10px; margin-bottom:13px; cursor:grab;">
+    <span class="baloo" style="font-weight:800; font-size:17px; color:#fff; background:#8839ef; padding:6px 14px; border-radius:999px;">The composed workspace</span>
+    <span style="font-size:13px; color:#3a3f55; opacity:.6;">BlockLab · Sky School theme · Lesson 1</span>
+  </div>
+  <div style="background:#eef1f6; border:1px solid #d6dbe6; border-radius:18px; overflow:hidden; height:872px; display:flex; flex-direction:column; color:#3a3f55; box-shadow:0 14px 44px rgba(60,60,90,.12);">
+
+    <!-- TOP NAV -->
+    <div style="height:54px; flex:0 0 auto; background:#fff; border-bottom:1px solid #dce1ea; display:flex; align-items:center; gap:11px; padding:0 16px;">
+      <span style="width:32px; height:32px; border-radius:9px; background:#8839ef; display:flex; align-items:center; justify-content:center; font-size:16px;">🧩</span>
+      <span class="baloo" style="font-weight:800; font-size:15px; color:#3a3f55;">ClassLab</span>
+      <span style="color:#cbd2de;">/</span>
+      <span style="font-size:13px; color:#8b93a7;">Sky School</span><span style="color:#cbd2de;">·</span><span style="font-size:13px; color:#8b93a7;">Coding Fundamentals</span><span style="color:#cbd2de;">·</span><span style="font-size:13px; font-weight:800; color:#5a6076;">Lesson 1 · First Flap</span>
+      <div style="flex:1;"></div>
+      <span style="display:flex; align-items:center; gap:6px; background:#f4f1fb; border:1px solid #e2d9f7; border-radius:999px; padding:4px 11px; font-size:12px; font-weight:800; color:#8839ef;">✨ Wings 0/10</span>
+      <span style="display:flex; align-items:center; gap:5px; background:#f1f4f9; border:1px solid #dce1ea; border-radius:999px; padding:4px 11px; font-size:12px; font-weight:800; color:#d97706;">💎 18</span>
+      <div style="display:flex; align-items:center; gap:7px;"><span style="width:24px; height:24px; border-radius:50%; background:#f59e0b; color:#fff; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:900;">1</span><div style="width:56px; height:6px; border-radius:999px; background:#e3e8f0; overflow:hidden;"><div style="width:12%; height:100%; background:#f59e0b;"></div></div></div>
+      <span style="font-size:20px;">🐲</span>
+    </div>
+
+    <!-- ACTIVITY TABS + LESSON-DRIVER HEADER -->
+    <div style="height:44px; flex:0 0 auto; background:#fff; border-bottom:1px solid #dce1ea; display:flex; align-items:stretch;">
+      <div style="flex:1; min-width:0; display:flex; align-items:stretch; padding-left:10px;">
+        <span class="baloo" style="display:flex; align-items:center; gap:7px; padding:0 16px; color:#8839ef; font-weight:700; font-size:13.5px; box-shadow:inset 0 -3px 0 #8839ef;">🧩 BlockLab</span>
+        <span class="baloo" style="display:flex; align-items:center; gap:7px; padding:0 16px; color:#8b93a7; font-weight:700; font-size:13.5px;">📖 Concepts</span>
+        <span class="baloo" style="display:flex; align-items:center; gap:7px; padding:0 16px; color:#8b93a7; font-weight:700; font-size:13.5px;">🎬 Storyboard</span>
+        <span class="baloo" style="display:flex; align-items:center; gap:7px; padding:0 16px; color:#8b93a7; font-weight:700; font-size:13.5px;">💬 Ask</span>
+        <span style="display:flex; align-items:center; justify-content:center; align-self:center; width:26px; height:26px; border-radius:8px; border:1px dashed #cdd3e0; color:#b4bccc; font-size:14px; margin-left:4px;">＋</span>
+      </div>
+      <!-- lesson-driver header zone (aligns to rail below) -->
+      <div style="width:512px; box-sizing:border-box; flex:0 0 auto; border-left:1px solid #dce1ea; background:#f7f5fd; display:flex; align-items:center; gap:11px; padding:0 16px;">
+        <span class="baloo" style="font-size:13.5px; font-weight:800; color:#3a3f55;">Step 1 · First Flap</span>
+        <div style="flex:1;"></div>
+        <span style="display:flex; align-items:center; gap:8px; cursor:pointer; background:#fff; border:1px solid #e2d9f7; border-radius:9px; padding:5px 9px;" title="Change step"><span style="display:flex; gap:5px; align-items:center;"><span style="width:8px; height:8px; border-radius:50%; background:#8839ef;"></span><span style="width:7px; height:7px; border-radius:50%; background:#d9d2ee;"></span><span style="width:7px; height:7px; border-radius:50%; background:#d9d2ee;"></span></span><span style="color:#9a86d6; font-size:11px;">▾</span></span>
+      </div>
+    </div>
+
+    <!-- BODY -->
+    <div style="flex:1; display:flex; min-height:0;">
+
+      <!-- TOOLBOX: category rail -->
+      <div style="width:66px; flex:0 0 auto; background:#f1f4f9; border-right:1px solid #dce1ea; display:flex; flex-direction:column; align-items:center; padding:10px 0; gap:6px;">
+        <div style="display:flex; flex-direction:column; align-items:center; gap:3px; padding:7px 0; width:54px; border-radius:13px; background:#fff; box-shadow:inset 0 0 0 1.5px #38bdf8;"><span style="font-size:18px;">⬆️</span><span class="baloo" style="font-size:9px; font-weight:700; color:#0284c7;">Move</span></div>
+        <div style="display:flex; flex-direction:column; align-items:center; gap:3px; padding:7px 0; width:54px; border-radius:13px; opacity:.5;"><span style="font-size:18px;">🔁</span><span class="baloo" style="font-size:9px; font-weight:700; color:#8b93a7;">Loops</span></div>
+        <div style="display:flex; flex-direction:column; align-items:center; gap:3px; padding:7px 0; width:54px; border-radius:13px; opacity:.45;"><span style="width:30px; height:30px; border-radius:9px; background:#e3e8f0; display:flex; align-items:center; justify-content:center; font-size:13px;">🔒</span><span class="baloo" style="font-size:9px; font-weight:700; color:#a4adc0;">More</span></div>
+      </div>
+
+      <!-- TOOLBOX: palette -->
+      <div style="width:150px; flex:0 0 auto; background:#f6f8fb; border-right:1px solid #dce1ea; display:flex; flex-direction:column; min-height:0;">
+        <div style="padding:13px 15px 8px; font-weight:900; font-size:10px; letter-spacing:.1em; color:#a4adc0;">COMMANDS</div>
+        <div style="flex:1; padding:0 13px 14px; display:flex; flex-direction:column; gap:9px; overflow:hidden;">
+          <div style="background:#38bdf8; border-radius:11px; padding:10px 13px; color:#fff; display:flex; align-items:center; justify-content:space-between; box-shadow:0 3px 0 #0284c7;"><span class="baloo" style="font-weight:800; font-size:14px;">flap</span><span style="font-size:14px;">⬆️</span></div>
+          <div style="background:#7dd3fc; border-radius:11px; padding:10px 13px; color:#fff; display:flex; align-items:center; justify-content:space-between; box-shadow:0 3px 0 #38bdf8;"><span class="baloo" style="font-weight:800; font-size:14px;">glide</span><span style="font-size:14px;">➡️</span></div>
+          <div style="margin-top:4px; font-weight:900; font-size:9px; letter-spacing:.08em; color:#b9c1d1;">COMING SOON</div>
+          <div style="background:#e8ecf3; border-radius:11px; padding:10px 13px; color:#a4adc0; display:flex; align-items:center; justify-content:space-between;"><span class="baloo" style="font-weight:700; font-size:14px;">repeat</span><span style="font-size:13px;">🔁</span></div>
+          <div style="margin-top:auto; background:#eaf6fe; border:1px dashed #bfe0fb; border-radius:11px; padding:9px 11px; font-size:10.5px; color:#0284c7; line-height:1.4;">🪽 Free Spark to unlock <b>repeat</b>.</div>
+        </div>
+      </div>
+
+      <!-- EDITOR CANVAS -->
+      <div style="flex:1; min-width:0; display:flex; flex-direction:column; background:#fff; background-image:radial-gradient(#cdd5e3 1.1px, transparent 1.1px); background-size:18px 18px;">
+        <div style="height:46px; flex:0 0 auto; display:flex; align-items:center; gap:9px; padding:0 15px; border-bottom:1px solid #eef1f6;">
+          <span style="font-size:12px; font-weight:800; color:#8b93a7;">BlockLab</span><span style="color:#cbd2de;">·</span><span style="font-size:12px; color:#a4adc0;">drag commands into <b style="color:#8b93a7;">when run</b></span>
+          <div style="flex:1;"></div>
+          <span style="display:flex; align-items:center; gap:6px; background:#10b981; border-radius:999px; padding:7px 17px; color:#fff; box-shadow:0 3px 0 #0a8f5f;"><span class="baloo" style="font-weight:800; font-size:13px;">▶ Play</span></span>
+          <span style="display:flex; align-items:center; gap:6px; background:#fff; border:1px solid #dce1ea; border-radius:999px; padding:7px 13px; color:#8b93a7;"><span class="baloo" style="font-weight:800; font-size:13px;">↺ Reset</span></span>
+          <span style="width:1px; height:20px; background:#e3e8f0; margin:0 1px;"></span>
+          <span style="display:flex; align-items:center; gap:6px; background:#fffaf0; border:1px solid #fae3bd; border-radius:999px; padding:7px 12px; color:#b45309;"><span style="font-size:13px;">💡</span><span class="baloo" style="font-weight:800; font-size:13px;">Hint</span><span style="font-size:10px; font-weight:800; color:#d97706; background:#fef3c7; border-radius:6px; padding:1px 6px;">0/2</span></span>
+        </div>
+        <div style="flex:1; padding:22px 26px; overflow:hidden;">
+          <div style="display:inline-block;">
+            <div class="baloo" style="background:#f59e0b; border-radius:12px 12px 4px 4px; padding:9px 18px; color:#fff; font-weight:800; font-size:14px; box-shadow:0 3px 0 #d97706;">when run ▸</div>
+            <div style="min-width:168px; border:2px solid #fcd34d; border-top:0; border-radius:0 0 12px 12px; background:#fffbeb; padding:8px; display:flex; flex-direction:column; gap:7px;">
+              <div style="background:#38bdf8; border-radius:10px; padding:9px 13px; color:#fff; display:flex; align-items:center; gap:8px; box-shadow:0 3px 0 #0284c7;"><span class="baloo" style="font-weight:800; font-size:13.5px;">flap</span><span style="margin-left:auto; font-size:13px;">⬆️</span></div>
+              <div style="background:#38bdf8; border-radius:10px; padding:9px 13px; color:#fff; display:flex; align-items:center; gap:8px; box-shadow:0 3px 0 #0284c7;"><span class="baloo" style="font-weight:800; font-size:13.5px;">flap</span><span style="margin-left:auto; font-size:13px;">⬆️</span></div>
+              <div style="border:2px dashed #d6c089; border-radius:10px; padding:8px 13px; color:#c9a94a; font-weight:700; font-size:12px;">drop a flap here</div>
+            </div>
+          </div>
+          <p style="margin:14px 0 0; font-size:12px; font-weight:700; color:#a4adc0;">2 commands — press <b style="color:#0284c7;">▶ Play</b> →</p>
+        </div>
+      </div>
+
+      <!-- THEATER: lesson driver + stage + dock -->
+      <div style="width:512px; flex:0 0 auto; background:#fff; border-left:1px solid #dce1ea; display:flex; flex-direction:column; min-height:0;">
+
+        <!-- STAGE (flat, immersive) -->
+        <div style="flex:1; min-height:0; position:relative; overflow:hidden; background:#bfe6fb;">
+          <!-- flat horizon band -->
+          <div style="position:absolute; left:0; right:0; bottom:0; height:34%; background:#a7d9f5;"></div>
+          <!-- flat sun -->
+          <div style="position:absolute; right:26px; top:24px; width:42px; height:42px; border-radius:50%; background:#ffe08a;"></div>
+          <!-- flat clouds -->
+          <div style="position:absolute; left:30px; top:38px; width:60px; height:18px; border-radius:999px; background:#ffffff; opacity:.92;"></div>
+          <div style="position:absolute; left:46px; top:30px; width:34px; height:18px; border-radius:999px; background:#ffffff; opacity:.92;"></div>
+          <div style="position:absolute; right:80px; top:96px; width:46px; height:15px; border-radius:999px; background:#ffffff; opacity:.85;"></div>
+          <!-- flight path guide -->
+          <div style="position:absolute; left:50%; top:24%; bottom:14%; width:0; border-left:3px dashed rgba(255,255,255,.85); transform:translateX(-50%);"></div>
+          <!-- goal star -->
+          <div style="position:absolute; left:50%; top:18%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:3px;">
+            <span style="font-size:34px;">⭐</span>
+            <span class="baloo" style="font-size:9px; font-weight:800; color:#0369a1; background:rgba(255,255,255,.8); border-radius:6px; padding:1px 7px;">GOAL</span>
+          </div>
+          <!-- spark -->
+          <div style="position:absolute; left:50%; bottom:11%; transform:translateX(-50%); animation:cl-float 2.4s ease-in-out infinite;">
+            <span style="font-size:42px;">🐲</span>
+          </div>
+          <!-- header + live status -->
+          
+          <div style="position:absolute; left:12px; right:12px; bottom:12px; display:flex; align-items:center; gap:8px; background:rgba(255,255,255,.9); border-radius:11px; padding:8px 12px;">
+            <span style="width:8px; height:8px; border-radius:50%; background:#94a3b8;"></span>
+            <span style="font-size:12px; font-weight:700; color:#475569;"><b>Spark</b> is waiting on the ground.</span>
+          </div>
+        </div>
+
+        <!-- INSTRUCTION + LEARN (just above the run CTA) -->
+        <div style="flex:0 0 auto; padding:14px 16px 4px; display:flex; gap:10px; align-items:flex-start;">
+          <span style="font-size:16px; line-height:1.35;">🎯</span>
+          <div style="flex:1; font-size:14px; color:#3a3f55; line-height:1.5;"><b>Spark can't fly yet.</b> Add <b style="color:#0284c7;">one flap ⬆️</b>, then press <b>▶ Play</b> to reach the ⭐.</div>
+          <span class="baloo" style="flex:0 0 auto; display:flex; align-items:center; gap:5px; background:#f4f1fb; border:1px solid #e2d9f7; border-radius:999px; padding:6px 13px; color:#8839ef; font-weight:700; font-size:12px;">📚 Learn</span>
+        </div>
+
+        <!-- ACTION DOCK -->
+        <div style="flex:0 0 auto; padding:12px 16px; border-top:1px solid #eef1f6; display:flex; align-items:center; gap:10px;">
+          <span style="width:42px; height:42px; border-radius:13px; background:#f1f4f9; display:flex; align-items:center; justify-content:center; font-size:17px; color:#8b93a7;">←</span>
+          <span class="baloo" style="flex:1; text-align:center; background:#e3e8f0; border-radius:13px; padding:13px 0; color:#a4adc0; font-weight:800; font-size:14.5px;">🔒 Run your program first</span>
+          <span style="width:42px; height:42px; border-radius:13px; background:#f1f4f9; display:flex; align-items:center; justify-content:center; font-size:17px; color:#8b93a7;">→</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:11px; font-size:13.5px; color:#5a6076; max-width:1480px; line-height:1.5;"><b style="color:#8839ef;">The rail is now all stage.</b> Step + progress moved up into the <b>activity tab bar</b> (lesson context belongs with the tabs), and the <b>task name · Learn · instruction</b> group together right above Run — the “where &amp; what” sits with the action, the stage gets the full height, and the teacher-presence pill is gone.</div>
+</div>
+
+<!-- ══════════ ANATOMY ══════════ -->
+<div style="position:absolute; left:1620px; top:300px; width:1180px; font-family:'Nunito',sans-serif;">
+  <div data-drags-parent="1" style="display:inline-flex; align-items:center; gap:10px; margin-bottom:13px; cursor:grab;">
+    <span class="baloo" style="font-weight:800; font-size:17px; color:#fff; background:#0ea5e9; padding:6px 14px; border-radius:999px;">Modular anatomy</span>
+    <span style="font-size:13px; color:#3a3f55; opacity:.6;">fixed shell · swappable plug-ins</span>
+  </div>
+  <div style="background:#fff; border:1px solid #d6dbe6; border-radius:18px; padding:22px; height:872px; box-sizing:border-box; color:#3a3f55; box-shadow:0 14px 44px rgba(60,60,90,.12); display:flex; flex-direction:column;">
+    <div style="display:flex; gap:16px; margin-bottom:16px;">
+      <span style="display:flex; align-items:center; gap:7px; font-size:12px; font-weight:800; color:#5a6076;"><span style="width:14px; height:14px; border-radius:4px; background:#eef1f6; border:1.5px solid #b9c1d1;"></span> Shell module — fixed, every activity</span>
+      <span style="display:flex; align-items:center; gap:7px; font-size:12px; font-weight:800; color:#5a6076;"><span style="width:14px; height:14px; border-radius:4px; background:#f4f1fb; border:1.5px dashed #b794f4;"></span> Project plug-in — swaps per theme</span>
+    </div>
+    <div style="flex:1; display:flex; flex-direction:column; gap:10px; min-height:0;">
+      <!-- TopNav spans both -->
+      <div style="background:#eef1f6; border:1.5px solid #b9c1d1; border-radius:11px; padding:10px 14px; display:flex; align-items:center; gap:10px;">
+        <span class="baloo" style="font-weight:800; font-size:13px;">TopNav</span>
+        <span style="font-size:11.5px; color:#6b7280;">brand · breadcrumb · gems · XP · avatar</span>
+        <span style="margin-left:auto; font-size:10.5px; font-weight:800; color:#8839ef; background:#f4f1fb; border:1px dashed #b794f4; border-radius:7px; padding:3px 9px;">＋ breadcrumb plug-in</span>
+      </div>
+      <!-- TWO COLUMNS -->
+      <div style="flex:1; display:flex; gap:10px; min-height:0;">
+        <!-- ACTIVITY AREA -->
+        <div style="flex:1.5; display:flex; flex-direction:column; min-width:0;">
+          <div style="display:flex; align-items:center; gap:7px; margin-bottom:7px;"><span style="width:9px; height:9px; border-radius:3px; background:#0ea5e9;"></span><span class="baloo" style="font-weight:800; font-size:12.5px; color:#0a6e8f; letter-spacing:.03em;">ACTIVITY AREA</span><span style="font-size:11px; color:#9aa1b2;">— where kids build</span></div>
+          <div style="flex:1; border:1.5px solid #b9c1d1; border-radius:12px; overflow:hidden; display:flex; flex-direction:column; background:#fff; min-height:0;">
+            <div style="background:#eef1f6; border-bottom:1.5px solid #cdd3e0; padding:9px 12px; display:flex; align-items:center; gap:8px;">
+              <span class="baloo" style="font-weight:800; font-size:12.5px;">Activity tabs</span>
+              <span style="font-size:11px; color:#6b7280;">BlockLab · Concepts · Storyboard · Ask</span>
+              <span style="margin-left:auto; font-size:10px; font-weight:800; color:#8839ef; background:#f4f1fb; border:1px dashed #b794f4; border-radius:6px; padding:2px 7px;">＋ add a surface</span>
+            </div>
+            <div style="flex:1; display:flex; min-height:0;">
+              <div style="width:104px; flex:0 0 auto; border-right:1.5px dashed #b794f4; background:#f4f1fb; padding:11px 10px; display:flex; flex-direction:column;">
+                <span class="baloo" style="font-weight:800; font-size:11.5px; color:#6d28d9;">Toolbox</span>
+                <span style="font-size:10px; color:#7c5bd0; line-height:1.35; margin-top:4px;">rail + palette</span>
+                <div style="margin-top:auto; font-size:9.5px; font-weight:800; color:#6d28d9; line-height:1.3;">plug-in: the block set (Move · Loops · Paint…)</div>
+              </div>
+              <div style="flex:1; padding:13px; display:flex; flex-direction:column; min-width:0;">
+                <span class="baloo" style="font-weight:800; font-size:12.5px;">Canvas / Editor</span>
+                <span style="font-size:11px; color:#6b7280; line-height:1.4; margin-top:4px;">blocks snap together · Play · Reset · Hint · the “must run before advancing” gate lives here.</span>
+                <div style="margin-top:auto; font-size:10.5px; font-weight:800; color:#8839ef; background:#f4f1fb; border:1px dashed #b794f4; border-radius:8px; padding:7px 9px; line-height:1.35;">plug-in: the editor itself — Blockly today, a text or app builder tomorrow. Any toolbox fits the left.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- LESSON DRIVER -->
+        <div style="flex:1; display:flex; flex-direction:column; min-width:0;">
+          <div style="display:flex; align-items:center; gap:7px; margin-bottom:7px;"><span style="width:9px; height:9px; border-radius:3px; background:#8839ef;"></span><span class="baloo" style="font-weight:800; font-size:12.5px; color:#6d28d9; letter-spacing:.03em;">LESSON DRIVER</span><span style="font-size:11px; color:#9aa1b2;">— guides &amp; rewards</span></div>
+          <div style="flex:1; border:1.5px solid #b9c1d1; border-radius:12px; overflow:hidden; display:flex; flex-direction:column; background:#fff; min-height:0;">
+            <div style="background:#f7f5fd; border-bottom:1.5px solid #e0d6f5; padding:9px 12px;">
+              <span class="baloo" style="font-weight:800; font-size:12.5px;">Step indicator + switch task</span>
+              <span style="font-size:10.5px; color:#6b7280; line-height:1.35; display:block; margin-top:2px;">progress · dropdown to revisit a finished step — no skipping ahead</span>
+            </div>
+            <div style="flex:1; background:#f4f1fb; border-bottom:1.5px solid #e0d6f5; padding:11px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:0;">
+              <span class="baloo" style="font-weight:800; font-size:12.5px; color:#6d28d9;">Activity stage</span>
+              <span style="font-size:10.5px; color:#7c5bd0; line-height:1.35; margin-top:3px;">the big immersive scene — <b>fully a plug-in:</b> sky · maze · launch bay</span>
+              <div style="display:flex; gap:5px; margin-top:5px;"><span style="font-size:14px;">☁️</span><span style="font-size:14px;">🌽</span><span style="font-size:14px;">🪐</span></div>
+            </div>
+            <div style="border-bottom:1.5px solid #eef1f6; padding:9px 12px;">
+              <span class="baloo" style="font-weight:800; font-size:12.5px;">Instruction / detail</span>
+              <span style="font-size:10.5px; color:#6b7280; line-height:1.35; display:block; margin-top:2px;">instruction · Learn — right above the action</span>
+            </div>
+            <div style="padding:9px 12px; background:#fafbfc;">
+              <span class="baloo" style="font-weight:800; font-size:12.5px;">Navigation</span>
+              <span style="font-size:10.5px; color:#6b7280; line-height:1.35; display:block; margin-top:2px;">← · gated “I did it!” · →</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:14px; padding-top:14px; border-top:1px solid #eef1f6; font-size:13px; color:#5a6076; line-height:1.55;"><b style="color:#0ea5e9;">Two columns, one divider:</b> the <b style="color:#0a6e8f;">Activity Area</b> (tabs → canvas, with any toolbox on the left) is where kids build; the <b style="color:#6d28d9;">Lesson Driver</b> (step &amp; switch → stage → instruction → navigation) guides them. Swap the toolbox, editor, and stage scene per project — the two-column frame never moves.</div>
+  </div>
+</div>
+
+<!-- ══════════ SCALE PROOF — same shell, swapped theme ══════════ -->
+<div style="position:absolute; left:80px; top:1320px; width:1480px; font-family:'Nunito',sans-serif;">
+  <div data-drags-parent="1" style="display:inline-flex; align-items:center; gap:10px; margin-bottom:13px; cursor:grab;">
+    <span class="baloo" style="font-weight:800; font-size:17px; color:#fff; background:#f59e0b; padding:6px 14px; border-radius:999px;">Same shell · swapped plug-ins</span>
+    <span style="font-size:13px; color:#3a3f55; opacity:.6;">Robo's Big Day Out · paint · launch bay</span>
+  </div>
+  <div style="background:#eef1f6; border:1px solid #d6dbe6; border-radius:18px; overflow:hidden; height:760px; display:flex; flex-direction:column; color:#3a3f55; box-shadow:0 14px 44px rgba(60,60,90,.12);">
+    <!-- topnav -->
+    <div style="height:54px; flex:0 0 auto; background:#fff; border-bottom:1px solid #dce1ea; display:flex; align-items:center; gap:11px; padding:0 16px;">
+      <span style="width:32px; height:32px; border-radius:9px; background:#8839ef; display:flex; align-items:center; justify-content:center; font-size:16px;">🧩</span>
+      <span class="baloo" style="font-weight:800; font-size:15px; color:#3a3f55;">ClassLab</span>
+      <span style="color:#cbd2de;">/</span>
+      <span style="font-size:13px; color:#8b93a7;">Robo's Big Day Out</span><span style="color:#cbd2de;">·</span><span style="font-size:13px; font-weight:800; color:#5a6076;">Step 8 · Paint the Rocket</span>
+      <div style="flex:1;"></div>
+      <span style="display:flex; align-items:center; gap:6px; background:#f4f1fb; border:1px solid #e2d9f7; border-radius:999px; padding:4px 11px; font-size:12px; font-weight:800; color:#8839ef;">✨ Concepts 5/6</span>
+      <span style="font-size:20px;">🤖</span>
+    </div>
+    <!-- tabs + lesson-driver header -->
+    <div style="height:44px; flex:0 0 auto; background:#fff; border-bottom:1px solid #dce1ea; display:flex; align-items:stretch;">
+      <div style="flex:1; min-width:0; display:flex; align-items:stretch; padding-left:10px;">
+        <span class="baloo" style="display:flex; align-items:center; gap:7px; padding:0 16px; color:#8839ef; font-weight:700; font-size:13.5px; box-shadow:inset 0 -3px 0 #8839ef;">🧩 BlockLab</span>
+        <span class="baloo" style="display:flex; align-items:center; gap:7px; padding:0 16px; color:#8b93a7; font-weight:700; font-size:13.5px;">📖 Concepts</span>
+        <span class="baloo" style="display:flex; align-items:center; gap:7px; padding:0 16px; color:#8b93a7; font-weight:700; font-size:13.5px;">🎬 Storyboard</span>
+        <span class="baloo" style="display:flex; align-items:center; gap:7px; padding:0 16px; color:#8b93a7; font-weight:700; font-size:13.5px;">💬 Ask</span>
+      </div>
+      <!-- lesson-driver header zone (aligns to rail below) -->
+      <div style="width:512px; box-sizing:border-box; flex:0 0 auto; border-left:1px solid #dce1ea; background:#f4faf8; display:flex; align-items:center; gap:11px; padding:0 16px;">
+        <span class="baloo" style="font-size:13.5px; font-weight:800; color:#3a3f55;">Step 8 · Paint the Rocket</span>
+        <div style="flex:1;"></div>
+        <span style="display:flex; align-items:center; gap:8px; cursor:pointer; background:#fff; border:1px solid #cdeee8; border-radius:9px; padding:5px 9px;" title="Change step"><span style="display:flex; gap:5px; align-items:center;"><span style="width:8px; height:8px; border-radius:50%; background:#10b981;"></span><span style="width:8px; height:8px; border-radius:50%; background:#10b981;"></span><span style="width:8px; height:8px; border-radius:50%; background:#14b8a6;"></span><span style="width:7px; height:7px; border-radius:50%; background:#cfe6e1;"></span></span><span style="color:#7cc9bd; font-size:11px;">▾</span></span>
+      </div>
+    </div>
+    <div style="flex:1; display:flex; min-height:0;">
+      <!-- rail: Paint active -->
+      <div style="width:66px; flex:0 0 auto; background:#f1f4f9; border-right:1px solid #dce1ea; display:flex; flex-direction:column; align-items:center; padding:10px 0; gap:6px;">
+        <div style="display:flex; flex-direction:column; align-items:center; gap:3px; opacity:.55;"><span style="font-size:17px;">🏁</span><span class="baloo" style="font-size:9px; font-weight:700; color:#8b93a7;">Start</span></div>
+        <div style="display:flex; flex-direction:column; align-items:center; gap:3px; opacity:.55;"><span style="font-size:17px;">🏃</span><span class="baloo" style="font-size:9px; font-weight:700; color:#8b93a7;">Move</span></div>
+        <div style="display:flex; flex-direction:column; align-items:center; gap:3px; opacity:.55;"><span style="font-size:17px;">🔁</span><span class="baloo" style="font-size:9px; font-weight:700; color:#8b93a7;">Loops</span></div>
+        <div style="display:flex; flex-direction:column; align-items:center; gap:3px; padding:7px 0; width:54px; border-radius:13px; background:#fff; box-shadow:inset 0 0 0 1.5px #14b8a6;"><span style="font-size:17px;">🎨</span><span class="baloo" style="font-size:9px; font-weight:700; color:#0d9488;">Paint</span></div>
+      </div>
+      <!-- palette -->
+      <div style="width:150px; flex:0 0 auto; background:#f6f8fb; border-right:1px solid #dce1ea; display:flex; flex-direction:column; min-height:0;">
+        <div style="padding:13px 15px 8px; font-weight:900; font-size:10px; letter-spacing:.1em; color:#a4adc0;">PAINT</div>
+        <div style="padding:0 13px; display:flex; flex-direction:column; gap:9px;">
+          <div style="background:#14b8a6; border-radius:11px; padding:9px 12px; color:#fff; box-shadow:0 3px 0 #0d9488;"><span class="baloo" style="font-weight:800; font-size:12.5px;">🎨 paint nose</span></div>
+          <div style="background:#14b8a6; border-radius:11px; padding:9px 12px; color:#fff; box-shadow:0 3px 0 #0d9488;"><span class="baloo" style="font-weight:800; font-size:12.5px;">🎨 paint body</span></div>
+          <div style="background:#14b8a6; border-radius:11px; padding:9px 12px; color:#fff; box-shadow:0 3px 0 #0d9488;"><span class="baloo" style="font-weight:800; font-size:12.5px;">🎨 paint fins</span></div>
+        </div>
+      </div>
+      <!-- canvas -->
+      <div style="flex:1; min-width:0; display:flex; flex-direction:column; background:#fff; background-image:radial-gradient(#cdd5e3 1.1px, transparent 1.1px); background-size:18px 18px;">
+        <div style="height:46px; flex:0 0 auto; display:flex; align-items:center; gap:9px; padding:0 15px; border-bottom:1px solid #eef1f6;">
+          <span style="display:flex; align-items:center; gap:6px; background:#10b981; border-radius:999px; padding:7px 17px; color:#fff; box-shadow:0 3px 0 #0a8f5f;"><span class="baloo" style="font-weight:800; font-size:13px;">▶ Play</span></span>
+          <span style="display:flex; align-items:center; gap:6px; background:#fff; border:1px solid #dce1ea; border-radius:999px; padding:7px 13px; color:#8b93a7;"><span class="baloo" style="font-weight:800; font-size:13px;">↺ Reset</span></span>
+          <div style="flex:1;"></div>
+          <span style="display:flex; align-items:center; gap:6px; background:#f0fbf8; border:1px solid #c4ebe1; border-radius:999px; padding:7px 12px; color:#0d9488;"><span style="font-size:13px;">💡</span><span class="baloo" style="font-weight:800; font-size:13px;">Hint</span><span style="font-size:10px; font-weight:800; color:#0d9488; background:#d6f5f0; border-radius:6px; padding:1px 6px;">1/3</span></span>
+        </div>
+        <div style="flex:1; padding:20px 24px; overflow:hidden;">
+          <div style="display:inline-block;">
+            <div class="baloo" style="background:#f59e0b; border-radius:12px 12px 4px 4px; padding:9px 18px; color:#fff; font-weight:800; font-size:14px; box-shadow:0 3px 0 #d97706;">when run ▸</div>
+            <div style="min-width:210px; border:2px solid #fcd34d; border-top:0; border-radius:0 0 12px 12px; background:#fffbeb; padding:8px; display:flex; flex-direction:column; gap:7px;">
+              <div style="background:#14b8a6; border-radius:10px; padding:9px 12px; color:#fff; font-size:12.5px; box-shadow:0 3px 0 #0d9488; display:flex; gap:6px; flex-wrap:wrap; align-items:center;"><span class="baloo" style="font-weight:800;">🎨 paint nose</span> like <span style="background:#fff; color:#3a3f55; border-radius:5px; padding:1px 7px; font-weight:800;">a tiger</span></div>
+              <div style="background:#14b8a6; border-radius:10px; padding:9px 12px; color:#fff; font-size:12.5px; box-shadow:0 3px 0 #0d9488; display:flex; gap:6px; flex-wrap:wrap; align-items:center;"><span class="baloo" style="font-weight:800;">🎨 paint body</span> like <span style="background:#fff; color:#3a3f55; border-radius:5px; padding:1px 7px; font-weight:800;">rainbow</span></div>
+              <div style="border:2px dashed #d6c089; border-radius:10px; padding:8px 12px; color:#c9a94a; font-weight:700; font-size:12px;">drop “paint fins” here</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- theater: LAUNCH BAY stage (flat) -->
+      <div style="width:512px; flex:0 0 auto; background:#fff; border-left:1px solid #dce1ea; display:flex; flex-direction:column; min-height:0;">
+        <!-- LAUNCH BAY (flat) -->
+        <div style="flex:1; min-height:0; position:relative; overflow:hidden; background:#312e81;">
+          <div style="position:absolute; left:14%; top:22%; width:3px; height:3px; border-radius:50%; background:#fff; opacity:.8;"></div>
+          <div style="position:absolute; left:64%; top:30%; width:2px; height:2px; border-radius:50%; background:#fff; opacity:.7;"></div>
+          <div style="position:absolute; left:82%; top:56%; width:3px; height:3px; border-radius:50%; background:#fff; opacity:.8;"></div>
+          <div style="position:absolute; left:34%; top:66%; width:2px; height:2px; border-radius:50%; background:#fff; opacity:.6;"></div>
+          <div style="position:absolute; left:24%; top:44%; width:2px; height:2px; border-radius:50%; background:#fff; opacity:.6;"></div>
+          <div style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; gap:5px;">
+            <div style="width:64px; height:48px; border-radius:32px 32px 10px 10px; background:rgba(110,231,183,.16); border:2px solid #6ee7b7; display:flex; align-items:center; justify-content:center; font-size:22px;">🐯</div>
+            <div style="width:90px; height:96px; border-radius:14px; background:rgba(110,231,183,.16); border:2px solid #6ee7b7; display:flex; align-items:center; justify-content:center; font-size:30px;">🌈</div>
+            <div style="display:flex; gap:7px;"><div style="width:38px; height:34px; border-radius:6px 0 14px 6px; border:2px dashed #fcd34d; background:rgba(252,211,77,.12); display:flex; align-items:center; justify-content:center; font-size:9px; color:#fcd34d; font-weight:800;">…</div><div style="width:14px; height:24px; border-radius:0 0 5px 5px; background:#fb923c;"></div><div style="width:38px; height:34px; border-radius:0 6px 6px 14px; border:2px dashed #fcd34d; background:rgba(252,211,77,.12);"></div></div>
+          </div>
+          <span class="baloo" style="position:absolute; left:14px; top:12px; font-size:10px; font-weight:900; letter-spacing:.06em; color:#ddd6fe; background:rgba(0,0,0,.28); border-radius:7px; padding:3px 9px;">LAUNCH BAY</span>
+          <div style="position:absolute; left:12px; right:12px; bottom:12px; display:flex; align-items:center; gap:8px; background:rgba(255,255,255,.92); border-radius:11px; padding:8px 12px;">
+            <span style="width:8px; height:8px; border-radius:50%; background:#14b8a6;"></span>
+            <span style="font-size:12px; font-weight:700; color:#475569;"><b style="color:#0d9488;">2 of 3</b> parts painted — one fin to go!</span>
+          </div>
+        </div>
+        <!-- INSTRUCTION + LEARN (just above the run CTA) -->
+        <div style="flex:0 0 auto; padding:14px 16px 4px; display:flex; gap:10px; align-items:flex-start;">
+          <span style="font-size:16px; line-height:1.35;">🎯</span>
+          <div style="flex:1; font-size:14px; color:#3a3f55; line-height:1.5;"><b>Crew is home!</b> Drag <b style="color:#0d9488;">paint nose, body &amp; fins</b>, type an idea in each, then press <b>▶ Play</b>.</div>
+          <span class="baloo" style="flex:0 0 auto; display:flex; align-items:center; gap:5px; background:#f4f1fb; border:1px solid #e2d9f7; border-radius:999px; padding:6px 13px; color:#8839ef; font-weight:700; font-size:12px;">📚 Learn</span>
+        </div>
+        <div style="flex:0 0 auto; padding:12px 16px; border-top:1px solid #eef1f6; display:flex; align-items:center; gap:10px;">
+          <span style="width:42px; height:42px; border-radius:13px; background:#f1f4f9; display:flex; align-items:center; justify-content:center; font-size:17px; color:#8b93a7;">←</span>
+          <span class="baloo" style="flex:1; text-align:center; background:#e3e8f0; border-radius:13px; padding:13px 0; color:#a4adc0; font-weight:800; font-size:14.5px;">🔒 Paint all 3 parts</span>
+          <span style="width:42px; height:42px; border-radius:13px; background:#f1f4f9; display:flex; align-items:center; justify-content:center; font-size:17px; color:#8b93a7;">→</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:11px; font-size:13.5px; color:#5a6076; max-width:1480px; line-height:1.5;"><b style="color:#f59e0b;">Nothing in the frame is maze- or sky-specific:</b> swap the breadcrumb, the block set (Move → Paint), and the stage scene (sky → launch bay) — the same flat shell, same right-rail pattern (story → goal → stage → status → dock), hosts a totally different activity.</div>
+</div>
+
+<!-- ══════════ ACTION DOCK FLOW ══════════ -->
+<div style="position:absolute; left:1620px; top:1320px; width:1180px; font-family:'Nunito',sans-serif;">
+  <div data-drags-parent="1" style="display:inline-flex; align-items:center; gap:10px; margin-bottom:13px; cursor:grab;">
+    <span class="baloo" style="font-weight:800; font-size:17px; color:#fff; background:#10b981; padding:6px 14px; border-radius:999px;">The “I did it!” logic</span>
+    <span style="font-size:13px; color:#3a3f55; opacity:.6;">one gated dock, every step</span>
+  </div>
+  <div style="display:flex; flex-direction:column; gap:14px;">
+    <div style="background:#fff; border:1px solid #d6dbe6; border-radius:15px; padding:16px 18px; display:flex; align-items:center; gap:16px;">
+      <span style="width:30px; height:30px; flex:0 0 auto; border-radius:50%; background:#eef1f6; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:13px; color:#8b93a7;">1</span>
+      <div style="flex:0 0 230px;"><div class="baloo" style="font-weight:800; font-size:14px; color:#3a3f55;">Placed, not run</div><div style="font-size:12.5px; color:#6b7280; line-height:1.4; margin-top:1px;">Blocks are in — but the advance button stays locked. Kids can't skip the doing.</div></div>
+      <span class="baloo" style="flex:1; text-align:center; background:#e3e8f0; border-radius:12px; padding:12px 0; color:#a4adc0; font-weight:800; font-size:14px;">🔒 Run your program first</span>
+    </div>
+    <div style="background:#fff; border:1px solid #d6dbe6; border-radius:15px; padding:16px 18px; display:flex; align-items:center; gap:16px;">
+      <span style="width:30px; height:30px; flex:0 0 auto; border-radius:50%; background:#e0f2fe; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:13px; color:#0284c7;">2</span>
+      <div style="flex:0 0 230px;"><div class="baloo" style="font-weight:800; font-size:14px; color:#0284c7;">Running…</div><div style="font-size:12.5px; color:#6b7280; line-height:1.4; margin-top:1px;">Press Play — Spark flaps up the sky live, each block lights as it runs.</div></div>
+      <div style="flex:1; display:flex; align-items:center; gap:10px;">
+        <div style="flex:1; display:flex; gap:5px;"><div style="flex:1; height:8px; border-radius:999px; background:#38bdf8;"></div><div style="flex:1; height:8px; border-radius:999px; background:#38bdf8;"></div><div style="flex:1; height:8px; border-radius:999px; background:#dbe7f3;"></div></div>
+        <span class="baloo" style="font-size:12.5px; font-weight:800; color:#0284c7;">🐲 flapping…</span>
+      </div>
+    </div>
+    <div style="background:#f0fbf6; border:1px solid #bfe9d4; border-radius:15px; padding:16px 18px; display:flex; align-items:center; gap:16px;">
+      <span style="width:30px; height:30px; flex:0 0 auto; border-radius:50%; background:#10b981; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:14px; color:#fff;">✓</span>
+      <div style="flex:0 0 230px;"><div class="baloo" style="font-weight:800; font-size:14px; color:#0a8f5f;">Done — Spark flew! 🎉</div><div style="font-size:12.5px; color:#5a6076; line-height:1.4; margin-top:1px;">Reached the cloud. Earns <b>+50 XP</b> and a 🪽 Wing toward the Command badge.</div></div>
+      <span class="baloo" style="flex:1; text-align:center; background:#10b981; border-radius:12px; padding:12px 0; color:#fff; font-weight:800; font-size:14px; box-shadow:0 4px 0 #0a8f5f; animation:cl-glow 2.6s ease-in-out infinite;">I did it! →</span>
+    </div>
+    <div style="border-radius:15px; padding:18px 20px; display:flex; align-items:center; gap:16px; position:relative; overflow:hidden; background:#312e81; border:1px solid #4c1d95;">
+      <div style="position:absolute; left:20%; top:30%; width:3px; height:3px; border-radius:50%; background:#fff; opacity:.8;"></div>
+      <div style="position:absolute; left:76%; top:40%; width:3px; height:3px; border-radius:50%; background:#fff; opacity:.8;"></div>
+      <div style="position:absolute; left:50%; top:64%; width:2px; height:2px; border-radius:50%; background:#fff; opacity:.6;"></div>
+      <span style="position:relative; font-size:40px; flex:0 0 auto;">🪐</span>
+      <div style="position:relative; flex:0 0 230px; color:#fff;"><div style="font-size:9px; font-weight:900; letter-spacing:.16em; color:#fbbf24; margin-bottom:3px;">🚀 LESSON COMPLETE</div><div class="baloo" style="font-weight:800; font-size:16px;">Spark earned its Wings!</div><div style="font-size:12px; color:rgba(255,255,255,.78); line-height:1.4; margin-top:2px;">Learned COMMANDS — the building block of all code.</div></div>
+      <span class="baloo" style="position:relative; flex:1; text-align:center; background:#FF2D87; border-radius:12px; padding:12px 0; color:#fff; font-weight:800; font-size:14px;">✨ Sky map · next lesson →</span>
+    </div>
+  </div>
+  <div style="margin-top:14px; font-size:13px; color:#5a6076; line-height:1.55;"><b style="color:#10b981;">One rule, everywhere:</b> the dock is locked until the program actually runs and the goal is met — so “I did it!” always means the child <i>did</i>, not clicked through. Same component on every step, from First Flap to the launch finale.</div>
+</div>
+
+<!-- ══════════ HINT — OPEN STATE (close-up) ══════════ -->
+<div style="position:absolute; left:80px; top:2200px; width:1480px; font-family:'Nunito',sans-serif;">
+  <div data-drags-parent="1" style="display:inline-flex; align-items:center; gap:10px; margin-bottom:13px; cursor:grab;">
+    <span class="baloo" style="font-weight:800; font-size:17px; color:#fff; background:#f59e0b; padding:6px 14px; border-radius:999px;">Hint · open state</span>
+    <span style="font-size:13px; color:#3a3f55; opacity:.6;">tap the toolbar Hint → progressive reveal, anchored in the doing-zone</span>
+  </div>
+  <div style="display:flex; gap:20px; align-items:stretch;">
+
+    <!-- close-up of the editor -->
+    <div style="flex:1; min-width:0; background:#eef1f6; border:1px solid #d6dbe6; border-radius:18px; overflow:hidden; box-shadow:0 14px 44px rgba(60,60,90,.12); display:flex; flex-direction:column;">
+      <!-- mini context strip -->
+      <div style="height:34px; flex:0 0 auto; background:#e8ecf3; border-bottom:1px solid #dce1ea; display:flex; align-items:center; gap:8px; padding:0 14px;">
+        <span class="baloo" style="background:#fff; color:#8839ef; font-weight:700; font-size:12px; padding:4px 12px; border-radius:8px 8px 0 0; box-shadow:0 -2px 0 #8839ef inset;">🧩 BlockLab</span>
+        <span style="font-size:11px; color:#a4adc0;">— editor close-up</span>
+      </div>
+      <div style="flex:1; display:flex; min-height:380px;">
+        <!-- palette with highlighted flap -->
+        <div style="width:206px; flex:0 0 auto; background:#f6f8fb; border-right:1px solid #dce1ea; padding:16px 16px; position:relative;">
+          <div style="font-weight:900; font-size:11px; letter-spacing:.1em; color:#a4adc0; margin-bottom:12px;">COMMANDS</div>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <!-- highlighted flap -->
+            <div style="position:relative;">
+              <div style="background:#38bdf8; border-radius:13px; padding:13px 16px; color:#fff; display:flex; align-items:center; justify-content:space-between; animation:cl-ring 1.5s infinite;"><span class="baloo" style="font-weight:800; font-size:17px;">flap</span><span style="font-size:17px;">⬆️</span></div>
+              <div style="position:absolute; right:-12px; top:50%; transform:translateY(-50%); font-size:22px;">👈</div>
+            </div>
+            <div style="background:#7dd3fc; border-radius:13px; padding:13px 16px; color:#fff; display:flex; align-items:center; justify-content:space-between; opacity:.85;"><span class="baloo" style="font-weight:800; font-size:17px;">glide</span><span style="font-size:17px;">➡️</span></div>
+            <div style="margin-top:2px; font-weight:900; font-size:10px; letter-spacing:.08em; color:#b9c1d1;">COMING SOON</div>
+            <div style="background:#e8ecf3; border-radius:13px; padding:13px 16px; color:#a4adc0; display:flex; align-items:center; justify-content:space-between;"><span class="baloo" style="font-weight:700; font-size:17px;">repeat</span><span style="font-size:16px;">🔁</span></div>
+          </div>
+        </div>
+        <!-- canvas with toolbar + open popover -->
+        <div style="flex:1; min-width:0; position:relative; display:flex; flex-direction:column; background:#fff; background-image:radial-gradient(#cdd5e3 1.1px, transparent 1.1px); background-size:18px 18px;">
+          <!-- toolbar -->
+          <div style="height:54px; flex:0 0 auto; display:flex; align-items:center; gap:10px; padding:0 18px; border-bottom:1px solid #eef1f6;">
+            <span style="display:flex; align-items:center; gap:6px; background:#10b981; border-radius:999px; padding:9px 20px; color:#fff; box-shadow:0 3px 0 #0a8f5f;"><span class="baloo" style="font-weight:800; font-size:15px;">▶ Play</span></span>
+            <span style="display:flex; align-items:center; gap:6px; background:#fff; border:1px solid #dce1ea; border-radius:999px; padding:9px 16px; color:#8b93a7;"><span class="baloo" style="font-weight:800; font-size:15px;">↺ Reset</span></span>
+            <div style="flex:1;"></div>
+            <!-- ACTIVE hint button -->
+            <span style="position:relative; display:flex; align-items:center; gap:7px; background:#f59e0b; border-radius:999px; padding:9px 15px; color:#fff; box-shadow:0 3px 0 #d97706;"><span style="font-size:15px;">💡</span><span class="baloo" style="font-weight:800; font-size:15px;">Hint</span><span style="font-size:11px; font-weight:800; color:#b45309; background:#fff; border-radius:6px; padding:1px 7px;">1/2</span></span>
+          </div>
+          <!-- blocks -->
+          <div style="flex:1; padding:22px 26px; overflow:hidden;">
+            <div style="display:inline-block;">
+              <div class="baloo" style="background:#f59e0b; border-radius:12px 12px 4px 4px; padding:10px 20px; color:#fff; font-weight:800; font-size:16px; box-shadow:0 3px 0 #d97706;">when run ▸</div>
+              <div style="min-width:188px; border:2px solid #fcd34d; border-top:0; border-radius:0 0 12px 12px; background:#fffbeb; padding:9px; display:flex; flex-direction:column; gap:8px;">
+                <div style="background:#38bdf8; border-radius:11px; padding:11px 15px; color:#fff; display:flex; align-items:center; gap:8px; box-shadow:0 3px 0 #0284c7;"><span class="baloo" style="font-weight:800; font-size:15px;">flap</span><span style="margin-left:auto; font-size:14px;">⬆️</span></div>
+                <div style="border:2px dashed #d6c089; border-radius:11px; padding:10px 15px; color:#c9a94a; font-weight:700; font-size:13px;">drop a flap here</div>
+              </div>
+            </div>
+          </div>
+          <!-- POPOVER anchored under Hint button -->
+          <div style="position:absolute; top:50px; right:16px; width:300px; animation:cl-pop .18s ease-out;">
+            <!-- caret -->
+            <div style="position:absolute; top:-7px; right:34px; width:14px; height:14px; background:#fff; border-left:1px solid #f0d9a8; border-top:1px solid #f0d9a8; transform:rotate(45deg);"></div>
+            <div style="background:#fff; border:1px solid #f0d9a8; border-radius:14px; box-shadow:0 16px 36px rgba(180,120,20,.22); overflow:hidden;">
+              <div style="display:flex; align-items:center; gap:8px; padding:12px 15px 0;">
+                <span style="font-size:16px;">💡</span>
+                <span class="baloo" style="font-weight:800; font-size:14px; color:#b45309;">Hint 1 of 2</span>
+                <div style="flex:1;"></div>
+                <div style="display:flex; gap:5px; align-items:center;"><span style="width:8px; height:8px; border-radius:50%; background:#f59e0b;"></span><span style="width:8px; height:8px; border-radius:50%; background:#f4e3c0;"></span></div>
+              </div>
+              <div style="padding:8px 15px 14px; font-size:14px; color:#5a4a2a; line-height:1.5;">Tap the <b style="color:#0284c7;">flap ⬆️</b> block in the palette to drop it under <b>“when run”</b>.</div>
+              <div style="display:flex; gap:8px; padding:0 13px 13px;">
+                <span class="baloo" style="flex:0 0 auto; font-size:13px; font-weight:800; color:#a4856a; padding:9px 14px;">Got it</span>
+                <div style="flex:1;"></div>
+                <span class="baloo" style="background:#f59e0b; border-radius:10px; padding:9px 16px; color:#fff; font-weight:800; font-size:13px; box-shadow:0 3px 0 #d97706;">Next hint →</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- state ladder -->
+    <div style="width:300px; flex:0 0 auto; background:#fff; border:1px solid #d6dbe6; border-radius:18px; padding:18px; box-shadow:0 14px 44px rgba(60,60,90,.12); display:flex; flex-direction:column;">
+      <div style="font-weight:900; font-size:11px; letter-spacing:.08em; color:#a4adc0; margin-bottom:14px;">HOW IT STEPS</div>
+      <!-- s1 -->
+      <div style="display:flex; gap:12px; align-items:flex-start; margin-bottom:14px;">
+        <span style="width:26px; height:26px; flex:0 0 auto; border-radius:50%; background:#eef1f6; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:12px; color:#8b93a7;">0</span>
+        <div style="flex:1;">
+          <div class="baloo" style="font-weight:800; font-size:14px; color:#3a3f55; margin-bottom:5px;">Resting</div>
+          <span style="display:inline-flex; align-items:center; gap:5px; background:#fffaf0; border:1px solid #fae3bd; border-radius:999px; padding:5px 11px; color:#b45309; font-size:12px; font-weight:800;">💡 Hint <span style="background:#fef3c7; border-radius:5px; padding:1px 6px; font-size:10px;">0/2</span></span>
+          <div style="font-size:11.5px; color:#8b93a7; line-height:1.4; margin-top:6px;">Quiet in the toolbar. Pulses gently only after a failed run.</div>
+        </div>
+      </div>
+      <!-- s2 -->
+      <div style="display:flex; gap:12px; align-items:flex-start; margin-bottom:14px;">
+        <span style="width:26px; height:26px; flex:0 0 auto; border-radius:50%; background:#fef3c7; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:12px; color:#b45309;">1</span>
+        <div style="flex:1;">
+          <div class="baloo" style="font-weight:800; font-size:14px; color:#b45309; margin-bottom:5px;">Tap → nudge</div>
+          <div style="font-size:12.5px; color:#5a6076; line-height:1.45;">First hint points at the <b>action</b>: “tap the flap block.” Counter → <b>1/2</b>. Popover opens right under the button.</div>
+        </div>
+      </div>
+      <!-- s3 -->
+      <div style="display:flex; gap:12px; align-items:flex-start; margin-bottom:16px;">
+        <span style="width:26px; height:26px; flex:0 0 auto; border-radius:50%; background:#fde68a; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:12px; color:#92400e;">2</span>
+        <div style="flex:1;">
+          <div class="baloo" style="font-weight:800; font-size:14px; color:#92400e; margin-bottom:5px;">Tap again → show me</div>
+          <div style="font-size:12.5px; color:#5a6076; line-height:1.45;">Last hint is concrete (“you only need 1 flap”) and <b>highlights the exact block</b> with a pulsing ring. Counter caps at <b>2/2</b>.</div>
+        </div>
+      </div>
+      <div style="margin-top:auto; background:#f6f8fb; border:1px solid #e3e8f0; border-radius:12px; padding:12px 13px; font-size:11.5px; color:#6b7280; line-height:1.5;"><b style="color:#3a3f55;">Stays free</b> for K-5 — no gem cost — but the count is logged, so the teacher can see who leaned on hints. Re-readable; never resets within a task.</div>
+    </div>
+  </div>
+  <div style="margin-top:11px; font-size:13.5px; color:#5a6076; max-width:1480px; line-height:1.5;"><b style="color:#f59e0b;">The interaction:</b> Hint lives with Play/Reset, so it opens a popover <i>in the doing-zone</i> — not across the screen. Hints reveal one at a time, gentle → specific, the final one pointing straight at the block. The child is never dumped the answer; each tap is one small step more.</div>
+</div>
+<!-- ══════════ PROGRESS — OPEN STATE (close-up) ══════════ -->
+<div style="position:absolute; left:1620px; top:2200px; width:1140px; font-family:'Nunito',sans-serif;">
+  <div data-drags-parent="1" style="display:inline-flex; align-items:center; gap:10px; margin-bottom:13px; cursor:grab;">
+    <span class="baloo" style="font-weight:800; font-size:17px; color:#fff; background:#8839ef; padding:6px 14px; border-radius:999px;">Progress · open state</span>
+    <span style="font-size:13px; color:#3a3f55; opacity:.6;">tap the step pill → check progress &amp; replay finished steps</span>
+  </div>
+  <div style="display:flex; gap:20px; align-items:stretch;">
+    <!-- the open control -->
+    <div style="flex:0 0 430px; background:#f7fafc; border:1px solid #d6dbe6; border-radius:18px; padding:16px; box-shadow:0 14px 44px rgba(60,60,90,.12);">
+      <!-- trigger row (open) -->
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+        <div style="display:flex; align-items:center; gap:9px;">
+          <span class="baloo" style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:#fff; background:#8839ef; border-radius:9px; padding:6px 12px; box-shadow:0 0 0 3px rgba(136,57,239,.18);">📋 Step 3 of 6 <span style="font-size:10px;">▴</span></span>
+          <div style="display:flex; gap:4px; align-items:center;"><span style="width:8px; height:8px; border-radius:50%; background:#40a02b;"></span><span style="width:8px; height:8px; border-radius:50%; background:#40a02b;"></span><span style="width:9px; height:9px; border-radius:50%; background:#8839ef;"></span><span style="width:8px; height:8px; border-radius:50%; background:#dbe2ec;"></span><span style="width:8px; height:8px; border-radius:50%; background:#dbe2ec;"></span><span style="width:8px; height:8px; border-radius:50%; background:#dbe2ec;"></span></div>
+        </div>
+        <span class="baloo" style="background:#f4f1fb; border:1px solid #e2d9f7; border-radius:999px; padding:5px 11px; color:#8839ef; font-weight:700; font-size:12px;">📚 Learn</span>
+      </div>
+      <!-- dropdown panel -->
+      <div style="background:#fff; border:1px solid #e3e8f0; border-radius:14px; box-shadow:0 16px 36px rgba(60,60,90,.16); overflow:hidden;">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:13px 15px 10px;">
+          <span class="baloo" style="font-size:14px; font-weight:800; color:#3a3f55;">Your steps</span>
+          <span style="font-size:11px; font-weight:800; color:#40a02b;">2 of 6 done</span>
+        </div>
+        <div style="padding:0 15px 11px;"><div style="height:7px; border-radius:999px; background:#eef1f6; overflow:hidden;"><div style="width:42%; height:100%; background:#40a02b;"></div></div></div>
+        <!-- done -->
+        <div style="display:flex; align-items:center; gap:11px; padding:10px 15px; border-top:1px solid #f1f4f9;">
+          <span style="width:26px; height:26px; flex:0 0 auto; border-radius:50%; background:#40a02b; color:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800;">✓</span>
+          <span class="baloo" style="flex:1; font-size:14px; font-weight:700; color:#3a3f55;">Meet Spark</span>
+          <span class="baloo" style="display:flex; align-items:center; gap:5px; font-size:11px; font-weight:800; color:#0284c7; background:#e0f2fe; border-radius:8px; padding:5px 10px;">↺ Replay</span>
+        </div>
+        <!-- done -->
+        <div style="display:flex; align-items:center; gap:11px; padding:10px 15px; border-top:1px solid #f1f4f9;">
+          <span style="width:26px; height:26px; flex:0 0 auto; border-radius:50%; background:#40a02b; color:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800;">✓</span>
+          <span class="baloo" style="flex:1; font-size:14px; font-weight:700; color:#3a3f55;">First Flap</span>
+          <span class="baloo" style="display:flex; align-items:center; gap:5px; font-size:11px; font-weight:800; color:#0284c7; background:#e0f2fe; border-radius:8px; padding:5px 10px;">↺ Replay</span>
+        </div>
+        <!-- current -->
+        <div style="display:flex; align-items:center; gap:11px; padding:11px 15px; background:#f4f1fb; border-top:1px solid #ece4fb; box-shadow:inset 3px 0 0 #8839ef;">
+          <span style="width:26px; height:26px; flex:0 0 auto; border-radius:50%; background:#8839ef; color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800;">▶</span>
+          <span class="baloo" style="flex:1; font-size:14px; font-weight:800; color:#3a3f55;">Reach the Star</span>
+          <span class="baloo" style="font-size:11px; font-weight:800; color:#8839ef;">You're here</span>
+        </div>
+        <!-- locked -->
+        <div style="display:flex; align-items:center; gap:11px; padding:10px 15px; border-top:1px solid #f1f4f9; opacity:.65;">
+          <span style="width:26px; height:26px; flex:0 0 auto; border-radius:50%; background:#eef1f6; color:#a4adc0; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800;">4</span>
+          <span class="baloo" style="flex:1; font-size:14px; font-weight:700; color:#8b93a7;">Flap Dance</span>
+          <span style="font-size:13px; color:#b9c1d1;">🔒</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:11px; padding:10px 15px; border-top:1px solid #f1f4f9; opacity:.65;">
+          <span style="width:26px; height:26px; flex:0 0 auto; border-radius:50%; background:#eef1f6; color:#a4adc0; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800;">5</span>
+          <span class="baloo" style="flex:1; font-size:14px; font-weight:700; color:#8b93a7;">Cloud Hopper</span>
+          <span style="font-size:13px; color:#b9c1d1;">🔒</span>
+        </div>
+        <!-- milestone locked -->
+        <div style="display:flex; align-items:center; gap:11px; padding:10px 15px; border-top:1px solid #f1f4f9; opacity:.65;">
+          <span style="width:26px; height:26px; flex:0 0 auto; border-radius:8px; background:#f1ecfb; display:flex; align-items:center; justify-content:center; font-size:14px;">🪽</span>
+          <span class="baloo" style="flex:1; font-size:14px; font-weight:700; color:#8b93a7;">The Command Wing</span>
+          <span style="font-size:13px; color:#b9c1d1;">🔒</span>
+        </div>
+        <div style="padding:11px 15px; border-top:1px solid #f1f4f9; background:#fbfcfe; font-size:11.5px; color:#8b93a7; line-height:1.45;">Tap a <b style="color:#40a02b;">✓ finished</b> step to play it again. New steps unlock as you go.</div>
+      </div>
+    </div>
+    <!-- explanation -->
+    <div style="flex:1; min-width:0; background:#fff; border:1px solid #d6dbe6; border-radius:18px; padding:22px; box-shadow:0 14px 44px rgba(60,60,90,.12); display:flex; flex-direction:column;">
+      <div class="baloo" style="font-size:21px; font-weight:800; color:#3a3f55;">Progress, not navigation</div>
+      <div style="font-size:13.5px; color:#5a6076; line-height:1.55; margin-top:6px; margin-bottom:18px;">The step pill answers two kid/teacher questions — <b>“how far am I?”</b> and <b>“can I redo that one?”</b> — without becoming a free-for-all menu that lets a child skip ahead and get lost.</div>
+      <div style="display:flex; flex-direction:column; gap:11px;">
+        <div style="display:flex; gap:12px; align-items:flex-start; background:#f0faf2; border:1px solid #c9e9cf; border-radius:13px; padding:13px 15px;">
+          <span style="width:30px; height:30px; flex:0 0 auto; border-radius:50%; background:#40a02b; color:#fff; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:800;">✓</span>
+          <div style="flex:1;"><div class="baloo" style="font-size:14px; font-weight:800; color:#2f7d3f;">Done → Replay</div><div style="font-size:12.5px; color:#4a6b50; line-height:1.45; margin-top:2px;">Finished steps stay open. Tap <b>↺ Replay</b> to go back and play one again — great for review or a confidence boost.</div></div>
+        </div>
+        <div style="display:flex; gap:12px; align-items:flex-start; background:#f4f1fb; border:1px solid #e2d9f7; border-radius:13px; padding:13px 15px;">
+          <span style="width:30px; height:30px; flex:0 0 auto; border-radius:50%; background:#8839ef; color:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800;">▶</span>
+          <div style="flex:1;"><div class="baloo" style="font-size:14px; font-weight:800; color:#6d28d9;">Current → You're here</div><div style="font-size:12.5px; color:#5b4a86; line-height:1.45; margin-top:2px;">The active step is highlighted and marked, so a kid never loses their place after looking around.</div></div>
+        </div>
+        <div style="display:flex; gap:12px; align-items:flex-start; background:#f4f6f9; border:1px solid #e1e6ee; border-radius:13px; padding:13px 15px;">
+          <span style="width:30px; height:30px; flex:0 0 auto; border-radius:50%; background:#eef1f6; display:flex; align-items:center; justify-content:center; font-size:14px;">🔒</span>
+          <div style="flex:1;"><div class="baloo" style="font-size:14px; font-weight:800; color:#6b7280;">Locked → No skipping</div><div style="font-size:12.5px; color:#6b7280; line-height:1.45; margin-top:2px;">Future steps are visible (so the goal feels real) but not tappable — the lesson still unfolds in order.</div></div>
+        </div>
+      </div>
+      <div style="flex:1;"></div>
+      <div style="margin-top:16px; padding-top:14px; border-top:1px solid #eef1f6; font-size:12.5px; color:#6b7280; line-height:1.5;"><b style="color:#3a3f55;">Why split it out:</b> the resting pill stays tiny (just “Step 3 of 6”), so the rail is calm. The list only appears on tap — a deliberate “let me check / go back” moment, not something competing with the stage.</div>
+    </div>
+  </div>
+</div></x-dc>
+</body>
+</html>

@@ -1,0 +1,14 @@
+Field,Detail
+Lesson,8
+Cabinet,2 — Coin Dash
+Arc,Make it playable
+Chapter,Keep Score
+Concept,Variables / Score
+"Outcome — ""I can…""",Use a SCORE that changes — up when Pip catches a coin
+Story beat,The game must remember points. Add the scoreboard.
+Build (the playable piece),A score variable; +1 per coin; shown on the cabinet; win at N.
+ONE creative choice,Points-per-coin and the score-to-win.
+Unplugged hook (concrete-first),A tally that changes — count claps; a score going up.
+Canvas needed,Game canvas + score variable + display
+Accumulates,Cabinet 2 gains a live scoreboard.
+Assessment checkpoint,Makes a score that goes up on a catch.

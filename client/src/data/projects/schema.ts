@@ -56,7 +56,7 @@ const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "deca
 /** Scavenge scenes — keep in sync with `ScavengeScene` in ScavengeStage.tsx. */
 const ScavengeScene = z.enum(["meadow", "cave", "forest", "rocky", "night"]);
 
-export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky"] as const;
+export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink"] as const;
 export const StageType = z.enum(STAGE_TYPES);
 
 // ---------------------------------------------------------------------------
@@ -78,9 +78,38 @@ const MazeConfig = z
     robotEmoji: z.string().optional(),
     targetEmoji: z.string().optional(),
     wallEmoji: z.string().optional(),
+    counterLabel: z.string().optional(),
     crashOnWall: z.boolean().optional(),
     fogOfWar: z.boolean().optional(),
     visionRadius: z.number().int().positive().optional(),
+    /** VARIABLE (L6) — a child-authored counter that gates the win. The
+     *  `🍞 add 1 to Crumbs` block calls `changeVar`; when `gateCount` is set the
+     *  home door stays LOCKED until `varValue >= gateCount`. Forces the child to
+     *  actually build the value, not just walk. `varLabel` names the badge. */
+    gateCount: z.number().int().positive().optional(),
+    varLabel: z.string().optional(),
+    /** FORCING (concept mastery, read in the run path by AppLabPanel).
+     *  `maxBlocks`: a brute-force/stacked solution still WINS but earns only 2★;
+     *  staying within budget (the loop / fewest-blocks path) earns 3★.
+     *  `requireBlockType`: block types the 3★ solution must contain
+     *  (e.g. `["controls_repeat_ext"]` to force a loop). */
+    maxBlocks: z.number().int().positive().optional(),
+    requireBlockType: z.array(z.string()).optional(),
+    /** STEALTH (L5) — a guard cat whose gaze swings. `pattern` (true=looking)
+     *  cycles one beat per Tiny action; `move` while looking = caught. Winning
+     *  program: `if cat looking → hold still, else → move`. When `random` is
+     *  set, a FRESH gaze schedule is rolled each run (probability
+     *  `lookProbability`, default 0.5) so a hardcoded move/hold sequence can't
+     *  survive — only the sensor does. `pattern` is then optional. */
+    stealth: z
+      .object({
+        guard: Cell.extend({ emoji: z.string().optional() }).strict(),
+        pattern: z.array(z.boolean()).min(1).optional(),
+        random: z.boolean().optional(),
+        lookProbability: z.number().min(0).max(1).optional(),
+      })
+      .strict()
+      .optional(),
     theme: ThemeName.optional(),
     solvedTheme: ThemeName.optional(),
     trail: z.boolean().optional(),
@@ -104,6 +133,9 @@ const MazeConfig = z
       target: z.string().optional(),
       floorBg: z.string().optional(),
       pib: z.string().optional(),
+      /** Sprite sheet (4 cols x 7 rows, 32px cells) animating the robot:
+       *  idle / walk x4 dirs / celebrate / bonk / jump. Falls back to `robot`. */
+      robotSheet: z.string().optional(),
     }).strict().optional(),
     /** Light the walkable route as a golden signal trail (replaces step-icons). */
     signalPath: z.boolean().optional(),
@@ -180,6 +212,66 @@ const SkyConfig = z
     targetEmoji: z.string().optional(),
     theme: z.enum(["sky", "cliff", "stairs"]).optional(),
     bgImage: z.string().optional(),
+    /** Illustrated tread PNG, tiled onto every computed step (game-like art
+     *  without coordinate-tuning). Falls back to the CSS tread if missing. */
+    stepSprite: z.string().optional(),
+    /** (stairs) A seamless back-wall tile that repeats to fill any screen
+     *  height (resolution-independent). CSS gradient wall if missing. */
+    bgTile: z.string().optional(),
+    /** A non-interactive sleeping cat beside a step — story only in L3 (the
+     *  real cat interaction is L5). `image` overrides the emoji. */
+    cat: z.object({ step: z.number().int().nonnegative(), image: z.string().optional() }).strict().optional(),
+  })
+  .strict();
+
+/** ToyRoomStage (L4 events) — a horizontal room: Tiny walks to the door, a
+ *  cat blocks a chokepoint, a tappable toy lures it via `when toy tapped →
+ *  make a noise`. See ToyRoomStage.tsx. */
+const ToyRoomConfig = z
+  .object({
+    length: z.number().int().min(2),
+    cat: z.object({ x: z.number().int().nonnegative() }).strict().optional(),
+    toy: z.object({ x: z.number().int().nonnegative() }).strict().optional(),
+    lureWindowMs: z.number().int().positive().optional(),
+    robotEmoji: z.string().optional(),
+    catEmoji: z.string().optional(),
+    toyEmoji: z.string().optional(),
+    doorEmoji: z.string().optional(),
+    assets: z.object({ robot: z.string().optional() }).strict().optional(),
+  })
+  .strict();
+
+/** TurtleStage (L3 Artist) — draw shapes with a loop. A level declares the
+ *  intended shape as `targetShape { sides, turn }` (the outline `repeat sides
+ *  [forward, turn]` traces), or `free` for a free-draw canvas. */
+const TurtleConfig = z
+  .object({
+    start: z.object({ x: z.number(), y: z.number() }).strict().optional(),
+    startHeading: z.number().optional(),
+    step: z.number().positive().optional(),
+    targetShape: z
+      .object({ sides: z.number().int().min(1), turn: z.number(), step: z.number().positive().optional() })
+      .strict()
+      .optional(),
+    free: z.boolean().optional(),
+    minSegments: z.number().int().positive().optional(),
+    brushColor: z.string().optional(),
+    bg: z.string().optional(),
+    robotEmoji: z.string().optional(),
+  })
+  .strict();
+
+/** SinkStage (L4 events) — Tiny walks a sink lane; drips fall on `drips` tiles;
+ *  tap Tiny to `dodge`. See SinkStage.tsx. */
+const SinkConfig = z
+  .object({
+    length: z.number().int().min(2),
+    drips: z.array(z.number().int().nonnegative()),
+    dodgeWindowMs: z.number().int().positive().optional(),
+    robotEmoji: z.string().optional(),
+    dripEmoji: z.string().optional(),
+    exitEmoji: z.string().optional(),
+    assets: z.object({ robot: z.string().optional() }).strict().optional(),
   })
   .strict();
 
@@ -192,6 +284,9 @@ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> =
   sprite: SpriteConfig,
   teach: TeachConfig,
   sky: SkyConfig,
+  toyroom: ToyRoomConfig,
+  turtle: TurtleConfig,
+  sink: SinkConfig,
 };
 
 // ---------------------------------------------------------------------------
@@ -201,6 +296,10 @@ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> =
 const TheoryBeat = z.object({
   scene: z.string().optional(),
   image: z.string().optional(),
+  /** Art spec / alt text for an `image` beat — what the illustration should
+   *  depict (for the art pipeline + accessibility). Authored even when the PNG
+   *  is still a placeholder. */
+  imageDescription: z.string().optional(),
   caption: z.string().optional(),
   say: z.string().optional(),
   /** When present, this beat is an inline MCQ (a knowledge-check STEP that
@@ -229,6 +328,15 @@ const TheoryBeat = z.object({
       points: z.array(z.string()).optional(),
     })
     .optional(),
+  /** Teacher "cheat note" for THIS beat — what to say / do / ask aloud while
+   *  it's on screen (e.g. "actually clap 5 together; then ask: did we say clap
+   *  five times, or clap-5?"). Facilitator-only; never shown to the child. */
+  teacherNote: z.string().optional(),
+  /** Optional explicit beat type tag (self-describing; otherwise inferred from
+   *  which fields are present). */
+  type: z
+    .enum(["story", "concept", "example", "unplugged", "demo", "question", "recap", "celebrate", "cliffhanger"])
+    .optional(),
 });
 
 const Theory = z.object({
@@ -250,6 +358,34 @@ const Task = z
     whatYoullLearn: z.string().optional(),
     conceptIds: z.array(z.string()).optional(),
     introducesConcept: z.string().optional(),
+    /** ── Lesson-design metadata (schema-reference tags; engine ignores these,
+     *  they persist the data structure for authoring, review + telemetry). ── */
+    /** The step's role in the 45-min arc. (Distinct from `stageType`, which is
+     *  the engine renderer.) */
+    stepType: z
+      .enum(["story", "teach", "unplugged", "guided", "practice", "debug", "create", "reflect", "checkpoint", "celebrate"])
+      .optional(),
+    /** Which SUB-SKILLS of the concept this step drills (e.g. loops →
+     *  ["repeat-pattern"]). Checked against `concept-facets.json` by
+     *  `eval:lesson` for coverage (did the lesson teach the whole concept?)
+     *  and variety (is one facet drilled to death?). */
+    facets: z.array(z.string()).optional(),
+    /** Estimated challenge of a coding step — validated later vs telemetry. */
+    difficulty: z.enum(["easy", "medium", "hard"]).optional(),
+    /** core = everyone · bonus = Challenge-Bank (fast finishers). */
+    track: z.enum(["core", "bonus"]).optional(),
+    /** The win condition in words (coding steps). */
+    success: z.string().optional(),
+    /** The target program in words/pseudo (coding steps) — also the auto-playtest oracle. */
+    intendedSolution: z.string().optional(),
+    /** The predictable mistake this step anticipates (informs hints + debug). */
+    commonError: z.string().optional(),
+    /** Marks an INTENTIONAL toolbox restriction (e.g. Repeat locked to force
+     *  stacking) so it isn't "fixed" as a cumulative-palette bug later. */
+    paletteGate: z.boolean().optional(),
+    /** Teacher "cheat note" for a CODING step (facilitator guidance for the
+     *  activity — how to run it, what to watch for). Never shown to the child. */
+    teacherNote: z.string().optional(),
     /** Teach steps only: a hands-on micro-activity rendered in the RIGHT-rail
      *  stage (e.g. "tiny-step" — tap a command, watch Tiny obey), while the
      *  center teaches. Keeps "doing" on the right where activities live. */

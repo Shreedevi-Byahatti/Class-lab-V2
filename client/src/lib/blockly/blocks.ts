@@ -89,6 +89,86 @@ javascriptGenerator.forBlock["event_when_character_tapped"] = function () {
   return "";
 };
 
+// L4 EVENTS — a real, wired tap hat. Unlike the legacy `_character_tapped`
+// (a no-op next-stack hat kept for the Magic Pet toolbox), this is a C-shape
+// whose body is captured and registered against the runtime's onTap: tapping
+// the toy on the ToyRoomStage fires it. `registerTap` is injected into the
+// kid-code scope by worker-runtime. This is the block that makes "when the
+// toy is tapped, DO something" actually happen — the whole point of L4.
+Blockly.Blocks["event_when_toy_tapped"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("👆  when toy tapped");
+    this.appendStatementInput("DO");
+    this.setColour(COLOR.events);
+    this.setTooltip("Runs the blocks inside whenever you tap the toy on the stage.");
+  },
+};
+javascriptGenerator.forBlock["event_when_toy_tapped"] = function (block) {
+  const body = javascriptGenerator.statementToCode(block, "DO");
+  // Register the body as the tap handler instead of running it inline.
+  return "registerTap(async () => {\n" + body + "});\n";
+};
+
+// L4 EVENTS — the action a toy makes when tapped: a noise that lures the cat.
+Blockly.Blocks["toy_noise"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("🔔  make a noise");
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour(COLOR.sound);
+    this.setTooltip("The toy makes a noise — the cat runs over to look!");
+  },
+};
+javascriptGenerator.forBlock["toy_noise"] = function () {
+  return "await rt.noise();\n";
+};
+
+// L4 EVENTS — "Dodge the Drips". A generic tap hat (tap TINY to react) + the
+// dodge action. Same registerTap plumbing as the toy-tap hat.
+Blockly.Blocks["event_when_tapped"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("👆  when tapped");
+    this.appendStatementInput("DO");
+    this.setColour(COLOR.events);
+    this.setTooltip("Runs the blocks inside whenever you tap Tiny on the stage.");
+  },
+};
+javascriptGenerator.forBlock["event_when_tapped"] = function (block) {
+  const body = javascriptGenerator.statementToCode(block, "DO");
+  return "registerTap(async () => {\n" + body + "});\n";
+};
+
+// The dodge action — Tiny hops aside for a moment, safe from a falling drip.
+Blockly.Blocks["tiny_dodge"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("🤸  hop aside");
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour(COLOR.looks);
+    this.setTooltip("Tiny hops aside — dodging a drip if one is falling right now!");
+  },
+};
+javascriptGenerator.forBlock["tiny_dodge"] = function () {
+  return "await rt.dodge();\n";
+};
+
+// L6 VARIABLES — "Crumbs for the Road". A child-authored counter: each block
+// adds 1 to the Crumbs value the stage tracks. The home door only opens once
+// the value reaches the level's gateCount, so the child MUST place these — the
+// variable's value is load-bearing, not decorative.
+Blockly.Blocks["var_change_crumbs"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("🍞  add 1 to Crumbs");
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour("#a855f7");
+    this.setTooltip("Add one to your Crumbs count. The door home opens when you have enough!");
+  },
+};
+javascriptGenerator.forBlock["var_change_crumbs"] = function () {
+  return "await rt.changeVar(1);\n";
+};
+
 /* ─────────────────────────────────────────────────────────────────────────────
  * LOOKS
  * ─────────────────────────────────────────────────────────────────────────── */

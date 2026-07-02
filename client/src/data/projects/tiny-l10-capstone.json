@@ -1,0 +1,406 @@
+{
+  "id": "tiny-l10-capstone",
+  "title": "Lesson 10 · Home at Last",
+  "subtitle": "Tiny's home! Now YOU are the coder, design your own adventure using everything you learned.",
+  "ageBand": "1-2",
+  "estimatedMinutes": 45,
+  "stage": "maze",
+  "toolbox": "robot-home-loops",
+  "sidebarMode": "stepFocus",
+  "outcomes": {
+    "skills": [
+      "Pick the right power for each part",
+      "Combine concepts",
+      "Plan before building",
+      "Design your own program"
+    ],
+    "concepts": [
+      "Loops",
+      "Events",
+      "Conditionals",
+      "Variables",
+      "Nested Loops"
+    ],
+    "tools": [
+      "BlockLab"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "home-at-last",
+      "title": "Home at Last",
+      "stepType": "story",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "loops"
+      ],
+      "instructions": "Watch.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Home at Last",
+        "body": "Tiny is home!",
+        "beats": [
+          {
+            "type": "story",
+            "teacherNote": "The payoff — home with Pib.",
+            "image": "/tiny/l10/home.png",
+            "caption": "Home at Last! 🏡",
+            "say": "Tiny made it, all the way home, with Pib safe and sound! What an adventure."
+          },
+          {
+            "type": "story",
+            "teacherNote": "Turn it over to the child.",
+            "image": "/tiny/l10/your-turn.png",
+            "caption": "Now YOU are the coder",
+            "say": "You guided Tiny the whole way. Now it's YOUR turn, make your own little adventure with everything you learned!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recap-and-build-a-path",
+      "title": "Everything you learned — now build a path",
+      "stepType": "guided",
+      "track": "core",
+      "difficulty": "easy",
+      "estimatedMinutes": 10,
+      "conceptIds": [
+        "loops"
+      ],
+      "facets": [
+        "repeat-single"
+      ],
+      "toolbox": "robot-home-loops",
+      "instructions": "Recap all your powers, then warm up: loop Tiny across to start your own adventure.",
+      "success": "Tiny crosses.",
+      "intendedSolution": "repeat 4 [ move right ]",
+      "commonError": "—",
+      "teacherNote": "Recap the whole toolbox live, then hand it over — the child loops Tiny across as a warm-up.",
+      "hints": [
+        "Loop across.",
+        "Any way you like."
+      ],
+      "theory": {
+        "title": "Everything you learned",
+        "body": "Your toolbox.",
+        "beats": [
+          {
+            "type": "concept",
+            "teacherNote": "Recap live, then hand it over.",
+            "explainer": {
+              "term": "You can do all this! 🌟",
+              "text": "Look what you learned: **commands**, **order**, **loops**, **events**, **decisions**, **counting**, **nests**. You're a real coder now — start with a warm-up. Now YOU try it on the right: loop Tiny across!",
+              "points": [
+                "Pick your idea",
+                "Use your powers",
+                "Make it yours!"
+              ]
+            }
+          }
+        ]
+      },
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 2,
+          "rows": 5
+        },
+        "startPos": {
+          "x": 1,
+          "y": 4
+        },
+        "targetPos": {
+          "x": 1,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 4
+          }
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "⭐",
+        "wallEmoji": "🌸",
+        "theme": "livingroom",
+        "assets": {
+          "robot": "/tiny/assets/tiny.png",
+          "floor": "/tiny/assets/l2-tile.png"
+        }
+      }
+    },
+    {
+      "id": "gather-treasures",
+      "title": "Gather treasures",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 6,
+      "conceptIds": [
+        "variables",
+        "loops"
+      ],
+      "toolbox": "robot-home-loops",
+      "instructions": "Add a goal! Gather all the ⭐ treasures with loops, keep count.",
+      "success": "All treasures gathered.",
+      "intendedSolution": "loops to gather every treasure",
+      "commonError": "Misses one.",
+      "teacherNote": "Add a collecting goal.",
+      "hints": [
+        "Loop to gather.",
+        "Get them all."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 6,
+          "rows": 2
+        },
+        "startPos": {
+          "x": 0,
+          "y": 1
+        },
+        "targetPos": {
+          "x": 5,
+          "y": 1
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 3,
+            "y": 0
+          },
+          {
+            "x": 4,
+            "y": 0
+          },
+          {
+            "x": 5,
+            "y": 0
+          }
+        ],
+        "collectibles": [
+          {
+            "x": 1,
+            "y": 1,
+            "emoji": "⭐"
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "emoji": "⭐"
+          },
+          {
+            "x": 3,
+            "y": 1,
+            "emoji": "⭐"
+          },
+          {
+            "x": 4,
+            "y": 1,
+            "emoji": "⭐"
+          }
+        ],
+        "counterLabel": "Stars",
+        "robotEmoji": "🐭",
+        "targetEmoji": "🏡",
+        "wallEmoji": "🌿",
+        "theme": "livingroom",
+        "assets": {
+          "robot": "/tiny/assets/tiny.png",
+          "floor": "/tiny/assets/l2-tile.png"
+        }
+      },
+      "facets": []
+    },
+    {
+      "id": "make-your-own-adventure",
+      "title": "Make your OWN adventure",
+      "stepType": "create",
+      "track": "core",
+      "difficulty": "hard",
+      "estimatedMinutes": 15,
+      "conceptIds": [
+        "loops"
+      ],
+      "toolbox": "robot-home-loops",
+      "instructions": "The big one! ✨ Design your OWN path home, gather, loop, weave, however you like. Make it yours!",
+      "success": "The child builds and solves their own adventure.",
+      "intendedSolution": "(open) any program that reaches home",
+      "commonError": "—",
+      "teacherNote": "THE capstone — open creation. Let them design freely; celebrate different ideas. The payoff of the whole module.",
+      "hints": [
+        "Pick your idea.",
+        "Use any powers.",
+        "Make it yours!"
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 2,
+          "rows": 6
+        },
+        "startPos": {
+          "x": 1,
+          "y": 5
+        },
+        "targetPos": {
+          "x": 1,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 4
+          },
+          {
+            "x": 0,
+            "y": 5
+          }
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🏡",
+        "wallEmoji": "🌸",
+        "theme": "livingroom",
+        "assets": {
+          "robot": "/tiny/assets/tiny.png",
+          "floor": "/tiny/assets/l2-tile.png"
+        }
+      },
+      "facets": []
+    },
+    {
+      "id": "did-it-stick",
+      "title": "Did it stick?",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "conceptIds": [
+        "loops",
+        "conditionals"
+      ],
+      "instructions": "Big thinks!",
+      "stageType": "teach",
+      "theory": {
+        "title": "Did it stick?",
+        "body": "You know it all!",
+        "beats": [
+          {
+            "type": "question",
+            "teacherNote": "Celebrate their knowledge.",
+            "caption": "A loop lets you…",
+            "options": [
+              {
+                "label": "Repeat without writing it again",
+                "correct": true,
+                "feedback": "Yes! 🔁"
+              },
+              {
+                "label": "Only move once",
+                "feedback": "That's one command."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Celebrate — they know if/else too. Every answer is a power they earned.",
+            "caption": "If / else lets you…",
+            "options": [
+              {
+                "label": "Look and DECIDE",
+                "correct": true,
+                "feedback": "Right! ❓"
+              },
+              {
+                "label": "Count things",
+                "feedback": "That's a variable."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "youre-a-coder",
+      "title": "You're a Coder!",
+      "stepType": "celebrate",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "loops"
+      ],
+      "instructions": "You did it!",
+      "stageType": "teach",
+      "theory": {
+        "title": "You're a Coder!",
+        "body": "The whole journey.",
+        "beats": [
+          {
+            "type": "recap",
+            "teacherNote": "Big recap — the whole journey.",
+            "caption": "You're a Coder! 🏅",
+            "say": "From your very first command to your OWN adventure, you learned loops, events, decisions, counting, and nests, and helped Tiny all the way home. You're a real coder!"
+          },
+          {
+            "type": "celebrate",
+            "teacherNote": "Hand out the badge!",
+            "image": "/tiny/l10/certificate.png",
+            "caption": "Coder Badge! 🏅🎉",
+            "say": "Here's your Coder Badge, you earned every bit of it. Tiny and Pib say THANK YOU!"
+          },
+          {
+            "type": "cliffhanger",
+            "teacherNote": "Leave them excited to keep making. Their coding journey continues!",
+            "image": "/tiny/l10/keep-coding.png",
+            "caption": "Just the beginning… 🚀",
+            "say": "This is only the start! Keep making your OWN adventures, there are so many more waiting for you to code!"
+          }
+        ]
+      }
+    }
+  ]
+}
