@@ -12,3 +12,11 @@ build
 .claude/*
 !.claude/skills/
 *.tsbuildinfo
+
+# vendored downloads / working files — kept on disk, not in the repo
+pixel-agents-main/
+ui-ux-pro-max-skill-main/
+pixellab-mcp-master/
+New Assets/
+K-5 Platform Layout/
+*.json.bak
