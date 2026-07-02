@@ -615,7 +615,10 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         window.setTimeout(() => setPicking(false), 520);
       }
       prevPosRef.current = pos;
-      const t = window.setTimeout(() => setStepping(false), 260);
+      // hold 'stepping' through the whole glide (sheet robot slides ~480ms
+      // per 600ms step) so walk frames don't flick off mid-move; the old
+      // 260ms pulse only covered the lean animation
+      const t = window.setTimeout(() => setStepping(false), 560);
       return () => window.clearTimeout(t);
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [pos.x, pos.y]);
@@ -1111,7 +1114,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
             </div>
           )}
           <div
-            className={`grid ${seamless ? "gap-0" : "gap-1.5"}`}
+            className={`relative grid ${seamless ? "gap-0" : "gap-1.5"}`}
             style={{
               // Fixed square cells, centered in the fixed square frame. A
               // sparse grid (4x4) → big cells; a dense one (6x5) → smaller
@@ -1438,7 +1441,9 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                         {part.emoji ?? "⭐"}
                       </span>
                     )}
-                    {isRobot && (
+                    {/* sheet robots on seamless boards render as the gliding
+                     *  overlay after the cells (cell-render = teleporting) */}
+                    {isRobot && !(assets?.robotSheet && seamless) && (
                       <div
                         className={`absolute inset-[8%] rounded-2xl ${seamless ? "" : "bg-white"} flex items-center justify-center`}
                         style={{
@@ -1561,6 +1566,60 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                   </div>
                 );
               },
+            )}
+            {/* GLIDING sprite-sheet robot: a mirror grid (absolute, same
+             *  tracks + centering, ignored by auto-placement) holds one
+             *  cell-sized child that translates in cell-units with a
+             *  transition — smooth slides between tiles, like the studio,
+             *  instead of the cell-to-cell teleport. */}
+            {assets?.robotSheet && seamless && (
+              <div
+                aria-hidden
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: `repeat(${gridSize.cols}, ${cell})`,
+                  gridTemplateRows: `repeat(${gridSize.rows}, ${cell})`,
+                  placeContent: "center",
+                  zIndex: 20,
+                }}
+              >
+                <div
+                  style={{
+                    gridColumn: 1,
+                    gridRow: 1,
+                    position: "relative",
+                    transform: `translate(${pos.x * 100}%, ${pos.y * 100}%)`,
+                    transition: "transform 480ms linear",
+                  }}
+                >
+                  <div
+                    className="absolute inset-[8%]"
+                    style={{
+                      animation: flash === "win"
+                        ? "robo-win 700ms cubic-bezier(.34,1.56,.64,1)"
+                        : flash === "bonk"
+                          ? "robo-bonk 280ms ease-in-out"
+                          : "none",
+                      filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.4))",
+                      transform: stepping && moveDir === "left" ? "scaleX(-1)" : undefined,
+                    }}
+                  >
+                    <div
+                      className={
+                        flash === "win"
+                          ? "pibm pibm--celebrate"
+                          : flash === "bonk"
+                            ? "pibm pibm--bonk"
+                            : stepping && moveDir
+                              ? `pibm pibm--walk-${moveDir === "left" ? "right" : moveDir}`
+                              : "pibm pibm--idle"
+                      }
+                      style={{ width: "100%", height: "100%", backgroundImage: `url(${assets.robotSheet})`, backgroundSize: "400% 700%", imageRendering: "pixelated" }}
+                    />
+                  </div>
+                </div>
+              </div>
             )}
           </div>
 

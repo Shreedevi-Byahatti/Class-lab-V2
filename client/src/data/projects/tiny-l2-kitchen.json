@@ -3,7 +3,7 @@
   "title": "Lesson 2 · The Cluttered Kitchen",
   "subtitle": "Tiny found Pib, and the long way home begins. First, cross the giant kitchen floor: put your steps in the right ORDER to walk Tiny around everything in the way.",
   "ageBand": "1-2",
-  "estimatedMinutes": 43,
+  "estimatedMinutes": 45,
   "stage": "maze",
   "toolbox": "robot-home",
   "sidebarMode": "stepFocus",
@@ -186,7 +186,7 @@
         "order-matters",
         "plan-route"
       ],
-      "estimatedMinutes": 6
+      "estimatedMinutes": 5
     },
     {
       "id": "order-the-path",
@@ -278,7 +278,86 @@
         "order-matters",
         "plan-route"
       ],
-      "estimatedMinutes": 6
+      "estimatedMinutes": 5
+    },
+    {
+      "id": "quick-check",
+      "title": "Quick Check",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "sequencing"
+      ],
+      "instructions": "Two quick thinks before we fix some plans! Tap the right answer.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Quick Check",
+        "body": "A fast check before the next challenge.",
+        "beats": [
+          {
+            "type": "question",
+            "teacherNote": "Vote by hand first, then tap. Land on: plan BEFORE you run.",
+            "caption": "What do you do **first**, before you press Run?",
+            "options": [
+              {
+                "label": "Plan the path — trace it with your finger",
+                "correct": true,
+                "feedback": "Yes! Plan first, then run."
+              },
+              {
+                "label": "Press Run and see what happens",
+                "correct": false,
+                "feedback": ""
+              },
+              {
+                "label": "Grab as many blocks as you can",
+                "correct": false,
+                "feedback": ""
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Tie back to the bonk: wrong order = wrong path.",
+            "caption": "Tiny's steps are in the **wrong order**. What happens?",
+            "options": [
+              {
+                "label": "Tiny takes a wrong path and bonks something",
+                "correct": true,
+                "feedback": "Right! Order changes the path."
+              },
+              {
+                "label": "Nothing changes at all",
+                "correct": false,
+                "feedback": ""
+              },
+              {
+                "label": "Tiny moves faster",
+                "correct": false,
+                "feedback": ""
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Same blocks, different order = different place.",
+            "caption": "To get around the fork you need RIGHT then UP. Which step goes **first**?",
+            "options": [
+              {
+                "label": "Move right",
+                "correct": true,
+                "feedback": "Yes! The first step runs first."
+              },
+              {
+                "label": "Move up",
+                "correct": false,
+                "feedback": ""
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "broken-plan",
@@ -626,7 +705,126 @@
       "facets": [
         "plan-route"
       ],
-      "estimatedMinutes": 6
+      "estimatedMinutes": 5
+    },
+    {
+      "id": "big-check",
+      "title": "Big Check",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "sequencing",
+        "debugging"
+      ],
+      "instructions": "You learned a lot in the kitchen! Five quick thinks — tap the right answer.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Big Check",
+        "body": "Show what you know.",
+        "beats": [
+          {
+            "type": "question",
+            "teacherNote": "Warm-up: what a plan is.",
+            "caption": "A **plan** is…",
+            "options": [
+              {
+                "label": "Thinking out Tiny's path before you build",
+                "correct": true,
+                "feedback": "Yes!"
+              },
+              {
+                "label": "Pressing Run over and over",
+                "correct": false,
+                "feedback": ""
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Reinforce sequencing.",
+            "caption": "Why does the **order** of steps matter?",
+            "options": [
+              {
+                "label": "Tiny does them one-by-one, so a wrong order takes a wrong path",
+                "correct": true,
+                "feedback": "Exactly!"
+              },
+              {
+                "label": "It doesn't matter at all",
+                "correct": false,
+                "feedback": ""
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Define a bug simply.",
+            "caption": "A **bug** is…",
+            "options": [
+              {
+                "label": "One wrong step in your plan",
+                "correct": true,
+                "feedback": "Right — find it and fix it!"
+              },
+              {
+                "label": "A little snack for Tiny",
+                "correct": false,
+                "feedback": ""
+              },
+              {
+                "label": "A kind of block",
+                "correct": false,
+                "feedback": ""
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "This is debugging — the heart of Lesson 2.",
+            "caption": "Tiny bonks the mug! What's the smart thing to do?",
+            "options": [
+              {
+                "label": "Find the wrong step and fix just that one",
+                "correct": true,
+                "feedback": "Yes — that's debugging!"
+              },
+              {
+                "label": "Throw the whole plan away and start over",
+                "correct": false,
+                "feedback": ""
+              },
+              {
+                "label": "Give up",
+                "correct": false,
+                "feedback": ""
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Bring it together: plan first.",
+            "caption": "What's the BEST way to cross the kitchen without bonking?",
+            "options": [
+              {
+                "label": "Trace the path and plan the order first, then run",
+                "correct": true,
+                "feedback": "Perfect planning!"
+              },
+              {
+                "label": "Run fast and hope for the best",
+                "correct": false,
+                "feedback": ""
+              },
+              {
+                "label": "Add as many blocks as you can",
+                "correct": false,
+                "feedback": ""
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "plan-first",

@@ -998,6 +998,12 @@
             "caption": "Commands run in **ORDER**, top to bottom.",
             "say": "And the big idea: commands run in ORDER, top to bottom. The same blocks in a different order send Tiny to a different place. Order matters!",
             "teacherNote": "Remind them of the rock crash: wrong order really did stop the run. Order is the whole point."
+          },
+          {
+            "type": "recap",
+            "caption": "You can **build** a program and **draw** with it. 🎨",
+            "say": "And look what else you did today! You snapped command blocks together to build a program. And with Tiny's glowing tail, you used commands to DRAW your very own signal of light. You're a real programmer now!",
+            "teacherNote": "Name the two big skills from the ending: building a program by snapping blocks (that's block programming), and drawing with code. These are in the lesson outcomes — don't skip them."
           }
         ]
       },
@@ -1033,11 +1039,11 @@
           },
           {
             "type": "story",
-            "teacherNote": "Slow down for the warm reunion beat — this is the emotional payoff of Lesson 1.",
+            "teacherNote": "The payoff: the signal reaches Pib's house and a warm light answers back. Keep the journey OPEN — Tiny now knows the way, but isn't home yet. That's what next lesson is for.",
             "image": "/tiny/l1/finale-outcome.png",
-            "imageDescription": "Tiny and Pib joyfully reunited in the moonlit garden — Pib swooping down to hug the little mouse, the glowing golden signal-line trailing all the way back to the warm mouse-hole home. Sparkles, happy warm mood. Storybook pixel-art.",
-            "caption": "Together again! 🤗",
-            "say": "Pib saw the light and swooped down through the moonlight. The two friends hugged at last — Tiny found Pib!"
+            "imageDescription": "Tiny stands in the moonlit garden, tail glowing, as a bright golden signal-line trails all the way across to a warm little mouse-hole house in the distance — Pib's home, its round window glowing gold in answer. Fireflies and sparkles, hopeful warm mood. Storybook pixel-art.",
+            "caption": "Pib's home answered! 🏠",
+            "say": "Look — far across the garden, a warm light answered from the little house! Pib is in there, waiting. Now Tiny knows exactly which way is home."
           },
           {
             "type": "cliffhanger",
