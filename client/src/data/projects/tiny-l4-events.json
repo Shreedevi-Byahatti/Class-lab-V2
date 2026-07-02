@@ -58,7 +58,7 @@
     },
     {
       "id": "clap-and-jump",
-      "title": "When I clap, you JUMP!",
+      "title": "Unplugged Activity",
       "stepType": "unplugged",
       "track": "core",
       "estimatedMinutes": 5,
@@ -67,7 +67,7 @@
       ],
       "instructions": "Stand up! When your teacher claps, JUMP.",
       "theory": {
-        "title": "When I clap, you JUMP!",
+        "title": "Unplugged Activity",
         "body": "A signal, then an action. That's an event.",
         "beats": [
           {

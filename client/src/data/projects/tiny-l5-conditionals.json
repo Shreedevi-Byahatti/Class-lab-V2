@@ -59,7 +59,7 @@
     },
     {
       "id": "red-light-green-light",
-      "title": "Red Light, Green Light",
+      "title": "Unplugged Activity",
       "stepType": "unplugged",
       "track": "core",
       "estimatedMinutes": 5,
@@ -72,7 +72,7 @@
       ],
       "instructions": "Stand up! Watch the teacher. RED light means FREEZE. GREEN light means GO.",
       "theory": {
-        "title": "Red Light, Green Light",
+        "title": "Unplugged Activity",
         "body": "Look first. Then decide: freeze or go.",
         "beats": [
           {

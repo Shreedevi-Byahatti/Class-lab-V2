@@ -205,6 +205,9 @@ export type LessonProject = {
    *  reuses the same real panels, gated so "stepFocus" projects (Robo) are
    *  untouched. Mounts WorkspaceShell. */
   sidebarMode?: "stepList" | "stepFocus" | "shell";
+  /** Immersive beats: LabConcepts board fills the panel with title + caption +
+   *  navigation overlaid (opt-in; unset = classic card layout). */
+  immersiveBeats?: boolean;
   /** Collectible cast for rescue-arc projects. SproutSidebar renders a
    *  Crew strip showing each slot (silhouette when not yet rescued, full
    *  emoji + name when collected). Tasks reference these via

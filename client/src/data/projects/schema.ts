@@ -445,6 +445,10 @@ export const ProjectSchema = z.object({
   estimatedMinutes: z.number().positive().optional(),
   stage: StageType.optional(),
   sidebarMode: z.string().optional(),
+  /** Immersive beats: the LabConcepts board fills the whole panel with the
+   *  title + caption + navigation overlaid on top (more room for content).
+   *  Opt-in per project; unset = the classic card layout. */
+  immersiveBeats: z.boolean().optional(),
   toolbox: z.string().optional(),
   thumbnail: z.string().optional(),
   outputs: z

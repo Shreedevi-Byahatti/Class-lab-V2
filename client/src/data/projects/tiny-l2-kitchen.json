@@ -25,7 +25,7 @@
     {
       "id": "kitchen-arrival",
       "title": "Into the giant kitchen",
-      "instructions": "Tiny and Pib slip into the giant kitchen. Tap Continue to begin.",
+      "instructions": "The giant kitchen! Pib left a trail of cheese crumbs 🧀 to guide Tiny to the gate. Tap Continue to start.",
       "stageType": "teach",
       "conceptIds": [
         "sequencing"
@@ -41,15 +41,16 @@
             "type": "story",
             "scene": "plan-reallife",
             "image": "/tiny/l2/slide-1.png",
-            "caption": "Tiny found Pib! Now, home the long way.",
-            "say": "Tiny found Pib, and the long way home begins! They slip into the giant kitchen. It is HUGE, and stuff is everywhere, forks, mugs, and crumbs all over the floor.",
+            "caption": "Into the giant kitchen, on the way home.",
+            "say": "Tiny follows the glowing signal into the giant kitchen. And look, Pib scattered a trail of cheese crumbs across the floor to guide Tiny all the way to the gate!",
             "teacherNote": "Read it warmly; set the scene. This is just story, no coding yet."
           },
           {
             "type": "story",
             "caption": "To cross, Tiny needs a **plan**.",
-            "say": "To get all the way across, Tiny cannot just run. Tiny needs a plan, the steps in the right order, around everything in the way.",
-            "teacherNote": "Point at the mess on screen; ask the class, how would YOU cross?"
+            "say": "To cross to the gate, Tiny follows Pib’s cheese crumbs one step at a time, in the right order, around all the giant clutter.",
+            "teacherNote": "Point at the mess on screen; ask the class, how would YOU cross?",
+            "scene": "kitchen-plan"
           }
         ]
       },
@@ -59,8 +60,8 @@
     },
     {
       "id": "trace-first",
-      "title": "Trace it with your finger",
-      "instructions": "Before Tiny moves, trace the path with your finger. No screen needed!",
+      "title": "Unplugged Activity",
+      "instructions": "Before Tiny moves, trace Pib’s cheese-crumb trail with your finger. No screen needed!",
       "stageType": "teach",
       "conceptIds": [
         "sequencing"
@@ -72,31 +73,33 @@
         ]
       },
       "theory": {
-        "title": "Trace it with your finger",
+        "title": "Unplugged Activity",
         "body": "Good coders plan before they move. Trace the path with your finger first, then move for real.",
         "beats": [
           {
             "type": "unplugged",
             "caption": "**Plan first.** Trace the path with your finger.",
-            "say": "Before we move Tiny, let's plan! Hold up your finger. Trace a path in the air, or on your desk, from start to the door, going around the mess. Say each turn out loud: right, right, down!",
-            "teacherNote": "Everyone traces together in the air first. Then have pairs trace on the desk and say each turn aloud. No blocks yet, this is the plan."
+            "say": "Before we move Tiny, let us plan! Hold up your finger and trace Pib’s cheese-crumb trail, from Tiny to the cheese, going around the mess. Say each turn out loud: right, right, up!",
+            "teacherNote": "Everyone traces together in the air first. Then have pairs trace on the desk and say each turn aloud. No blocks yet, this is the plan.",
+            "scene": "trace-finger"
           },
           {
             "type": "unplugged",
             "caption": "Now you have a **plan** to follow.",
-            "say": "Did your finger reach the door? Great, that is your plan! Now when we use blocks, we just follow the plan our finger already made.",
-            "teacherNote": "Ask two kids to describe their traced path aloud before moving on. Praise anyone who spotted a dead end early."
+            "say": "Did your finger follow the crumbs to the cheese? Great, that is your plan! Now when we use blocks, we just follow the trail our finger already traced.",
+            "teacherNote": "Ask two kids to describe their traced path aloud before moving on. Praise anyone who spotted a dead end early.",
+            "scene": "trace-plan"
           }
         ]
       },
       "stepType": "unplugged",
       "track": "core",
-      "estimatedMinutes": 5
+      "estimatedMinutes": 4
     },
     {
       "id": "what-is-a-plan",
       "title": "Around the fork",
-      "instructions": "A big fork is in the way! 🍴 Plan your steps in order to walk Tiny around it to the door 🚪.",
+      "instructions": "Pib’s crumbs lead around a big fork! 🍴 Put your steps in order to follow the trail and collect the cheese 🧀 past it.",
       "stageType": "maze",
       "conceptIds": [
         "sequencing",
@@ -124,24 +127,42 @@
           {
             "x": 1,
             "y": 1
+          },
+          {
+            "x": 2,
+            "y": 1
           }
         ],
         "crashOnWall": true,
         "robotEmoji": "🐭",
-        "targetEmoji": "🚪",
+        "targetEmoji": "🧀",
         "wallEmoji": "🍴",
         "theme": "kitchen",
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/l2-tile.png",
           "floorBg": "#FFF9EC",
-          "target": "/tiny/assets/door.png",
-          "wall": "/tiny/assets/fork.png"
-        }
+          "target": "/tiny/assets/pib-target-cheese.png",
+          "wall": "/tiny/assets/fork.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+        },
+        "collectibles": [
+          {
+            "x": 1,
+            "y": 0,
+            "emoji": "🧀"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🧀"
+          }
+        ],
+        "counterLabel": "Cheese"
       },
       "theory": {
         "title": "Around the fork",
-        "body": "A big fork is in the way! 🍴 Put the Move blocks in the right order to walk Tiny around it to the door 🚪.",
+        "body": "A big fork is in the way! 🍴 Put the Move blocks in the right order to walk Tiny around it to the cheese 🧀.",
         "beats": [
           {
             "scene": "plan-what",
@@ -178,20 +199,19 @@
       "stepType": "guided",
       "track": "core",
       "difficulty": "easy",
-      "success": "Tiny reaches 🚪.",
-      "intendedSolution": "Plan around the fork: place the right blocks to reach 🚪",
+      "success": "Tiny reaches 🧀.",
+      "intendedSolution": "Move up, Move right, Move right, Move right, Move down, go up and over the fork to reach 🧀.",
       "commonError": "Wrong order, or walks straight into the fork.",
       "teacherNote": "Guided demo, watch the route, then have them build the same plan. Roam and nudge with the hints.",
       "facets": [
-        "order-matters",
-        "plan-route"
+        "order-matters"
       ],
-      "estimatedMinutes": 5
+      "estimatedMinutes": 4
     },
     {
       "id": "order-the-path",
       "title": "Order the whole path",
-      "instructions": "Cookies block the middle! 🍪 Put ALL your steps in the right order to walk Tiny around them to the door 🚪. One wrong step bonks a cookie!",
+      "instructions": "The crumb trail winds around a pile of cookies! 🍪 Put ALL your steps in order to follow it and collect every crumb 🧀.",
       "hints": [
         "Trace the whole path with your finger first, then put the steps in that order.",
         "Go right, then up and over the cookies, then keep right and down to the door."
@@ -220,30 +240,52 @@
             "y": 1
           },
           {
+            "x": 3,
+            "y": 1
+          },
+          {
             "x": 2,
+            "y": 2
+          },
+          {
+            "x": 3,
             "y": 2
           }
         ],
         "crashOnWall": true,
         "robotEmoji": "🐭",
-        "targetEmoji": "🚪",
+        "targetEmoji": "🧀",
         "wallEmoji": "🍪",
         "theme": "kitchen",
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/l2-tile.png",
           "floorBg": "#FFF9EC",
-          "target": "/tiny/assets/door.png",
-          "wall": "/tiny/assets/cookie.png"
-        }
+          "target": "/tiny/assets/pib-target-cheese.png",
+          "wall": "/tiny/assets/cookie.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+        },
+        "collectibles": [
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🧀"
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "emoji": "🧀"
+          }
+        ],
+        "counterLabel": "Cheese"
       },
       "theory": {
         "title": "Order the whole path",
-        "body": "Cookies block the middle! 🍪 This is a longer path with more turns. Put ALL your steps in the right order to walk Tiny around them to the door 🚪.",
+        "body": "Cookies block the middle! 🍪 This is a longer path with more turns. Put ALL your steps in the right order to walk Tiny around them to the cheese 🧀.",
         "beats": [
           {
             "scene": "two-routes",
-            "caption": "A longer path — **order** every step.",
+            "caption": "A longer path, **order** every step.",
             "say": "The cookies block the middle. This path is longer, with more turns. You have to put every step in the right order to get all the way around to the door.",
             "teacherNote": "Point at the winding path on screen. Ask, what is the FIRST step? What comes next?"
           },
@@ -270,15 +312,162 @@
       "stepType": "practice",
       "track": "core",
       "difficulty": "medium",
-      "success": "Tiny reaches 🚪.",
-      "intendedSolution": "Order the whole path around the cookies: place the blocks in order to reach 🚪",
+      "success": "Tiny reaches 🧀.",
+      "intendedSolution": "Move right, Move up, Move right, Move right, Move right, Move down, go up and over the cookies to reach 🧀.",
       "commonError": "Steps out of order, or walks straight into the cookies.",
-      "teacherNote": "This is the longest ordered path so far. Have them trace the whole route first, then put every step in order. If a step is out of order Tiny bonks a cookie — that's the lesson.",
+      "teacherNote": "This is the longest ordered path so far. Have them trace the whole route first, then put every step in order. If a step is out of order Tiny bonks a cookie, that's the lesson.",
       "facets": [
         "order-matters",
         "plan-route"
       ],
-      "estimatedMinutes": 5
+      "estimatedMinutes": 4
+    },
+    {
+      "id": "long-counter",
+      "title": "The long counter",
+      "whatYoullLearn": "A longer path, more steps in order",
+      "conceptIds": [
+        "sequencing",
+        "commands"
+      ],
+      "instructions": "The longest crumb trail yet! 🧀 It winds up and across the counter. Put ALL your steps in the right order to follow it, past the bread, all the way to the cheese.",
+      "estimatedMinutes": 4,
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 6,
+          "rows": 4
+        },
+        "startPos": {
+          "x": 0,
+          "y": 3
+        },
+        "targetPos": {
+          "x": 5,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 3
+          },
+          {
+            "x": 5,
+            "y": 1
+          },
+          {
+            "x": 5,
+            "y": 2
+          },
+          {
+            "x": 5,
+            "y": 3
+          }
+        ],
+        "collectibles": [
+          {
+            "x": 2,
+            "y": 2,
+            "emoji": "🧀"
+          },
+          {
+            "x": 3,
+            "y": 1,
+            "emoji": "🧀"
+          }
+        ],
+        "counterLabel": "Cheese",
+        "robotEmoji": "🐭",
+        "targetEmoji": "🧀",
+        "theme": "kitchen",
+        "wallEmoji": "🍞",
+        "crashOnWall": true,
+        "assets": {
+          "floor": "/tiny/assets/l2-tile.png",
+          "robot": "/tiny/assets/tiny.png",
+          "target": "/tiny/assets/pib-target-cheese.png",
+          "wall": "/tiny/assets/bread.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+        }
+      },
+      "theory": {
+        "title": "The long counter",
+        "graphic": "commands",
+        "body": "A longer, winding path, every step in the right order.",
+        "beats": [
+          {
+            "type": "story",
+            "scene": "cross-trail",
+            "caption": "The longest crumb trail yet 🧀",
+            "say": "This is the long counter! Pib’s cheese crumbs wind all the way up and across it. It is the longest trail yet, with lots of turns.",
+            "teacherNote": "Set up the mastery challenge, the biggest crossing so far."
+          },
+          {
+            "scene": "cross-your-turn",
+            "caption": "**Your turn!** Follow the crumbs, in order.",
+            "say": "Plan the whole route first: right, up, right, up, following the crumbs, all the way to the cheese. Every step in the right order!",
+            "teacherNote": "Let them plan the full path before building. One step out of order and Tiny bonks the clutter."
+          }
+        ]
+      },
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "hard",
+      "success": "Tiny collects every crumb and reaches the cheese.",
+      "intendedSolution": "Move right, up, right, up, right, up, right, right, following the winding crumb trail to the cheese 🧀.",
+      "commonError": "Steps out of order, so Tiny bonks the clutter.",
+      "teacherNote": "The mastery puzzle: a long winding path with many turns. Let them plan the whole route first.",
+      "facets": [
+        "plan-route"
+      ],
+      "hints": [
+        "Follow the cheese crumbs, they show the way.",
+        "Right, up, right, up, all the way to the cheese 🧀."
+      ]
     },
     {
       "id": "quick-check",
@@ -301,7 +490,7 @@
             "caption": "What do you do **first**, before you press Run?",
             "options": [
               {
-                "label": "Plan the path — trace it with your finger",
+                "label": "Plan the path, trace it with your finger",
                 "correct": true,
                 "feedback": "Yes! Plan first, then run."
               },
@@ -361,8 +550,8 @@
     },
     {
       "id": "broken-plan",
-      "title": "The wrong order",
-      "instructions": "Tiny's last step walks into the cereal! 🥣 Fix that step so Tiny gets to the door 🚪.",
+      "title": "Debug Activity",
+      "instructions": "The plan to the cheese glitched, the last step walks into the cereal! 🥣 Fix that step to follow the crumbs to the cheese 🧀.",
       "stageType": "maze",
       "conceptIds": [
         "debugging",
@@ -402,20 +591,34 @@
         ],
         "crashOnWall": true,
         "robotEmoji": "🐭",
-        "targetEmoji": "🚪",
+        "targetEmoji": "🧀",
         "wallEmoji": "🥣",
         "theme": "kitchen",
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/l2-tile.png",
           "floorBg": "#FFF9EC",
-          "target": "/tiny/assets/door.png",
-          "wall": "/tiny/assets/bowl.png"
-        }
+          "target": "/tiny/assets/pib-target-cheese.png",
+          "wall": "/tiny/assets/bowl.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+        },
+        "collectibles": [
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🧀"
+          },
+          {
+            "x": 3,
+            "y": 2,
+            "emoji": "🧀"
+          }
+        ],
+        "counterLabel": "Cheese"
       },
       "theory": {
-        "title": "The wrong order",
-        "body": "Tiny's last step walks into the cereal! 🥣 Fix that step so Tiny gets to the door 🚪.",
+        "title": "Debug Activity",
+        "body": "Tiny's last step walks into the cereal! 🥣 Fix that step so Tiny gets to the cheese 🧀.",
         "beats": [
           {
             "scene": "find-bug",
@@ -495,10 +698,10 @@
       "stepType": "debug",
       "track": "core",
       "difficulty": "medium",
-      "success": "Tiny reaches 🚪.",
-      "intendedSolution": "The wrong order: place the right blocks to reach 🚪",
+      "success": "Tiny reaches 🧀.",
+      "intendedSolution": "The last Move right walks into the cereal, change it to Move down so Tiny reaches 🧀.",
       "commonError": "Wrong order, or stops short of the goal.",
-      "teacherNote": "Debugging — have them RUN it, spot where it goes wrong, then fix.",
+      "teacherNote": "Debugging, have them RUN it, spot where it goes wrong, then fix.",
       "facets": [
         "debug"
       ],
@@ -506,8 +709,8 @@
     },
     {
       "id": "fix-again",
-      "title": "The missing step",
-      "instructions": "Tiny stopped before the door! 🚪 Find the missing step and add it to reach the door.",
+      "title": "Debug Activity",
+      "instructions": "Tiny stopped before the last crumb! 🧀 Find the missing step and add it to reach the cheese.",
       "stageType": "maze",
       "conceptIds": [
         "debugging",
@@ -550,25 +753,39 @@
         ],
         "crashOnWall": true,
         "robotEmoji": "🐭",
-        "targetEmoji": "🚪",
+        "targetEmoji": "🧀",
         "wallEmoji": "🥫",
         "theme": "kitchen",
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/l2-tile.png",
           "floorBg": "#FFF9EC",
-          "target": "/tiny/assets/door.png",
-          "wall": "/tiny/assets/soda.png"
-        }
+          "target": "/tiny/assets/pib-target-cheese.png",
+          "wall": "/tiny/assets/soda.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+        },
+        "collectibles": [
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🧀"
+          },
+          {
+            "x": 4,
+            "y": 1,
+            "emoji": "🧀"
+          }
+        ],
+        "counterLabel": "Cheese"
       },
       "theory": {
-        "title": "The missing step",
-        "body": "Tiny stopped before the door! 🚪 Find the missing step and add it to reach the door.",
+        "title": "Debug Activity",
+        "body": "Tiny stopped before the cheese! 🧀 Find the missing step and add it to reach the cheese.",
         "beats": [
           {
             "image": "/tiny/l2/step8-1.png",
             "caption": "Uh oh! Tiny's steps stopped too soon.",
-            "say": "Uh oh! Tiny's steps stopped too soon, before the door. Find the missing step and add it.",
+            "say": "So close to the far side of the kitchen! But Tiny’s steps stopped one square short of the door. Find the missing step and add it, then Tiny is across.",
             "teacherNote": "Read it warmly; check the class is following."
           }
         ]
@@ -619,10 +836,10 @@
       "stepType": "debug",
       "track": "core",
       "difficulty": "hard",
-      "success": "Tiny reaches 🚪.",
-      "intendedSolution": "The missing step: place the right blocks to reach 🚪",
+      "success": "Tiny reaches 🧀.",
+      "intendedSolution": "Tiny stops one square short, add a Move down at the end to reach 🧀.",
       "commonError": "Wrong order, or stops short of the goal.",
-      "teacherNote": "Debugging — have them RUN it, spot where it goes wrong, then fix.",
+      "teacherNote": "Debugging, have them RUN it, spot where it goes wrong, then fix.",
       "facets": [
         "debug"
       ],
@@ -631,7 +848,7 @@
     {
       "id": "design-your-kitchen",
       "title": "Cross your own kitchen",
-      "instructions": "Tomatoes everywhere! 🍅 Plan your OWN path and put the steps in order to get Tiny to the door 🚪.",
+      "instructions": "The gate is in sight! 🚪 But tomatoes rolled everywhere. Plan your OWN path, in order, to reach the gate out of the kitchen.",
       "stageType": "maze",
       "conceptIds": [
         "sequencing"
@@ -680,7 +897,8 @@
           "floor": "/tiny/assets/l2-tile.png",
           "floorBg": "#FFF9EC",
           "target": "/tiny/assets/door.png",
-          "wall": "/tiny/assets/tomato.png"
+          "wall": "/tiny/assets/tomato.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
         }
       },
       "theory": {
@@ -690,8 +908,8 @@
           {
             "image": "/tiny/l2/step11-1.png",
             "caption": "Almost across! Watch out for the tomatoes! 🍅",
-            "say": "Almost across! But tomatoes rolled everywhere. This one is all yours, plan your own path and put your steps in order to the door. There is more than one way!",
-            "teacherNote": "Open create — there are many winning paths. Ask a few kids to share their route; if someone found a short one, celebrate it."
+            "say": "You are almost across! The gate out of the kitchen is close. Plan your own path, put your steps in order, and reach the gate.",
+            "teacherNote": "Open create, there are many winning paths. Ask a few kids to share their route; if someone found a short one, celebrate it."
           }
         ]
       },
@@ -699,13 +917,13 @@
       "track": "core",
       "difficulty": "hard",
       "success": "Tiny reaches 🚪.",
-      "intendedSolution": "Plan your own path: place the right blocks to reach 🚪",
+      "intendedSolution": "One way: Move up ×4, then Move right ×5, around the tomatoes to the gate 🚪 (any valid ordered path works).",
       "commonError": "Wrong order, or stops short of the goal.",
-      "teacherNote": "Open create — celebrate different solutions; ask a few kids to share their path.",
+      "teacherNote": "Open create, celebrate different solutions; ask a few kids to share their path.",
       "facets": [
         "plan-route"
       ],
-      "estimatedMinutes": 5
+      "estimatedMinutes": 4
     },
     {
       "id": "big-check",
@@ -717,7 +935,7 @@
         "sequencing",
         "debugging"
       ],
-      "instructions": "You learned a lot in the kitchen! Five quick thinks — tap the right answer.",
+      "instructions": "You learned a lot in the kitchen! Five quick thinks, tap the right answer.",
       "stageType": "teach",
       "theory": {
         "title": "Big Check",
@@ -765,7 +983,7 @@
               {
                 "label": "One wrong step in your plan",
                 "correct": true,
-                "feedback": "Right — find it and fix it!"
+                "feedback": "Right, find it and fix it!"
               },
               {
                 "label": "A little snack for Tiny",
@@ -781,13 +999,13 @@
           },
           {
             "type": "question",
-            "teacherNote": "This is debugging — the heart of Lesson 2.",
+            "teacherNote": "This is debugging, the heart of Lesson 2.",
             "caption": "Tiny bonks the mug! What's the smart thing to do?",
             "options": [
               {
                 "label": "Find the wrong step and fix just that one",
                 "correct": true,
-                "feedback": "Yes — that's debugging!"
+                "feedback": "Yes, that's debugging!"
               },
               {
                 "label": "Throw the whole plan away and start over",
@@ -828,7 +1046,7 @@
     },
     {
       "id": "plan-first",
-      "title": "Plan first, order the steps",
+      "title": "What we learned",
       "instructions": "Let's remember what you learned. Tap Continue.",
       "stageType": "teach",
       "conceptIds": [
@@ -839,23 +1057,24 @@
         "kind": "concept"
       },
       "theory": {
-        "title": "Plan first, order the steps",
+        "title": "What we learned",
         "body": "The two big ideas from the kitchen: plan first, and put your steps in the right order.",
         "beats": [
           {
             "type": "recap",
             "caption": "**Plan first.** Then put the steps in order.",
             "say": "Think back across the kitchen. Every time, you planned first, traced the path, then put your steps in the right order, one after another, all the way around to the door.",
-            "teacherNote": "Recap beat. Ask the class the two big rules aloud: plan first, and put the steps in the right order."
+            "teacherNote": "Recap beat. Ask the class the two big rules aloud: plan first, and put the steps in the right order.",
+            "scene": "plan-first"
           },
           {
             "explainer": {
-              "term": "What you learned",
-              "text": "Two rules to remember from the cluttered kitchen:",
+              "term": "The big ideas ⭐",
+              "text": "Everything you learned crossing the kitchen:",
               "points": [
-                "**Plan first** — trace the path, then put your steps in the right order.",
-                "**Order matters** — one step out of order and Tiny bonks something.",
-                "**Debug** — a bug is one wrong step; find it and fix it."
+                "**Plan first**, trace the path, then put your steps in the right order.",
+                "**Order matters**, one step out of order and Tiny bonks something.",
+                "**Debug**, a bug is one wrong step; find it and fix it."
               ]
             },
             "teacherNote": "Have kids repeat, plan first, order the steps. This is the takeaway."
@@ -883,17 +1102,17 @@
         "body": "You crossed the giant kitchen. Let's celebrate and peek at what's next.",
         "beats": [
           {
-            "type": "celebrate",
+            "type": "story",
             "image": "/tiny/l2/finale-outcome.png",
             "caption": "You crossed the giant kitchen! 🧀",
-            "say": "You planned every step and put them in the right order to guide Tiny all the way across the giant, cluttered kitchen floor, past forks, mugs and crumbs. One room closer to Pib!",
+            "say": "You followed Pib’s cheese crumbs and put every step in the right order, guiding Tiny all the way across the giant kitchen, past forks, cookies and cans, to the gate. One room closer to home!",
             "teacherNote": "Big celebration. Name the two rules once more: plan first, put the steps in the right order."
           },
           {
             "type": "cliffhanger",
             "image": "/tiny/l2/finale-living-room.png",
             "caption": "Next time: up the giant **Staircase**! 🐱",
-            "say": "The glowing signal leads all the way up a giant staircase! Next time, Tiny must tiptoe up the tall, tall stairs, past a sleeping cat. Shhh, stay quiet!",
+            "say": "Through the gate is a giant living room with a tall, tall staircase! Next time, Tiny must tiptoe up the stairs, past a sleeping cat. Shhh, stay quiet!",
             "teacherNote": "Build excitement for Lesson 3. Read it warmly."
           }
         ]

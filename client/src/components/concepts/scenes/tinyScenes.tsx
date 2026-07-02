@@ -574,22 +574,24 @@ const PlanWhat = () => (
 // L2-T1b · read the plan, run it, the plan walks Tiny to the door
 const PlanDemo = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
-    <div className="text-center text-[18px] font-extrabold">Read your steps, then press <span style={{ color: "#10b981" }}>Run</span></div>
+    <div className="text-center text-[18px] font-extrabold">Watch: read the steps <span style={{ color: "#8839ef" }}>in order</span>, then press <span style={{ color: "#10b981" }}>Run</span></div>
     <div className="flex items-center gap-8">
       <div className="flex flex-col gap-1">
-        {["➡️", "➡️", "⬇️", "⬇️"].map((b, i) => (
-          <span key={i} className="rounded-md px-3 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#4EA1FF" }}>{i + 1}  {b}</span>
+        {["⬆️ up", "➡️ right", "➡️ right", "➡️ right", "⬇️ down"].map((b, i) => (
+          <span key={i} className="rounded-md px-3 py-1 text-white font-extrabold text-[11px]" style={{ background: "#4EA1FF", display: "inline-block", animation: `pd-lit 3s ease-in-out ${0.2 + i * 0.4}s infinite` }}>{i + 1}  {b}</span>
         ))}
       </div>
+      {/* mini board matching what-is-a-plan: a 2-wide fork, path up and over */}
       <div className="flex flex-col gap-1">
         {[0, 1, 2].map((r) => (
           <div key={r} className="flex gap-1">
-            {[0, 1, 2].map((c) => {
-              const onPath = r === 0 || c === 2;
-              const isMouse = r === 0 && c === 0, isDoor = r === 2 && c === 2;
+            {[0, 1, 2, 3].map((c) => {
+              const fork = r === 1 && (c === 1 || c === 2);
+              const onPath = r === 0 || (r === 1 && (c === 0 || c === 3));
+              const isMouse = r === 1 && c === 0, isDoor = r === 1 && c === 3;
               return (
-                <div key={c} className="grid place-items-center rounded-md" style={{ width: 34, height: 34, background: onPath ? "#fef9c3" : "#eef2fb", border: "1px solid #e2e8f0" }}>
-                  {isMouse ? <span style={{ fontSize: 18 }}>🐭</span> : isDoor ? <span style={{ fontSize: 18 }}>🚪</span> : null}
+                <div key={c} className="grid place-items-center rounded" style={{ width: 28, height: 28, background: fork ? "#fde68a" : onPath ? "#fef9c3" : "#eef2fb", border: "1px solid #e2e8f0" }}>
+                  {isMouse ? <span style={{ fontSize: 15 }}>🐭</span> : isDoor ? <span style={{ fontSize: 15 }}>🧀</span> : fork ? <span style={{ fontSize: 13 }}>🍴</span> : null}
                 </div>
               );
             })}
@@ -597,7 +599,8 @@ const PlanDemo = () => (
         ))}
       </div>
     </div>
-    <div className="text-center text-[13px] font-semibold" style={{ color: "#475569" }}>Your steps walk Tiny to the door 🚪</div>
+    <div className="text-center text-[13px] font-semibold" style={{ color: "#475569" }}>Up and over the fork, then down to the cheese 🧀</div>
+    <style>{`@keyframes pd-lit{0%,100%{filter:brightness(1);transform:scale(1)}8%{filter:brightness(1.4);transform:scale(1.08)}22%{filter:brightness(1);transform:scale(1)}}`}</style>
   </div>
 );
 // L2-T7 · debugging, a bug is one wrong step (Tiny bonks)
@@ -736,28 +739,26 @@ const OrderMatters = () => (
 // L2 · EFFICIENCY, two plans reach the same door; the shorter one is better
 const TwoRoutes = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
-    <div className="text-center text-[19px] font-extrabold">Two paths, <span style={{ color: "#8839ef" }}>one door</span></div>
-    <div className="flex items-center gap-7">
-      <div className="flex flex-col items-center gap-1.5">
-        <div className="flex flex-col gap-0.5">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <span key={i} className="rounded px-2.5 py-0.5 text-white font-bold text-[10px]" style={{ background: "#f59e0b" }}>➡️</span>
-          ))}
+    <div className="text-center text-[19px] font-extrabold">A longer path, <span style={{ color: "#8839ef" }}>more steps in order</span></div>
+    {/* mini board matching order-the-path: a 2x2 cookie block, path up and over */}
+    <div className="flex flex-col gap-1">
+      {[0, 1, 2].map((r) => (
+        <div key={r} className="flex gap-1">
+          {[0, 1, 2, 3, 4].map((c) => {
+            const cookie = (c === 2 || c === 3) && (r === 1 || r === 2);
+            const onPath = r === 0 || (r === 1 && (c === 0 || c === 1 || c === 4));
+            const isMouse = r === 1 && c === 0, isDoor = r === 1 && c === 4;
+            return (
+              <div key={c} className="grid place-items-center rounded" style={{ width: 26, height: 26, background: cookie ? "#fbbf24" : onPath ? "#fef9c3" : "#eef2fb", border: "1px solid #e2e8f0" }}>
+                {isMouse ? <span style={{ fontSize: 14 }}>🐭</span> : isDoor ? <span style={{ fontSize: 14 }}>🧀</span> : cookie ? <span style={{ fontSize: 12 }}>🍪</span> : null}
+              </div>
+            );
+          })}
         </div>
-        <span className="text-[11px] font-extrabold" style={{ color: "#b45309" }}>the long way</span>
-      </div>
-      <div className="flex flex-col items-center gap-1.5">
-        <div className="flex flex-col gap-0.5">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <span key={i} className="rounded px-2.5 py-0.5 text-white font-bold text-[10px]" style={{ background: "#10b981" }}>➡️</span>
-          ))}
-        </div>
-        <span className="text-[11px] font-extrabold" style={{ color: "#15803d" }}>the short way ✓</span>
-      </div>
-      <span style={{ fontSize: 30 }}>🚪</span>
+      ))}
     </div>
     <div className="text-center text-[14px] font-semibold max-w-[450px]" style={{ color: "#475569" }}>
-      Both reach the door, but the <b style={{ color: "#10b981" }}>short way</b> uses fewer steps.
+      The cookies block the middle, so the path is <b>longer, with more turns</b>. Put every step in the <b>right order</b> to get all the way around.
     </div>
   </div>
 );
@@ -1195,7 +1196,309 @@ const VarLife = () => (
 // that unlocks the home door
 const VarYourTurn = () => <TinyDrag container="🔁 Repeat" containerColor="#0FBD8C" containerDark="#0a8f6a" piece="🍞 add 1 to Crumbs" pieceColor="#a855f7" pieceDark="#7c2fce" indent />;
 
+// ─── Lesson 1 · non-image slides that were bare text — now designed scenes ───
+// (Only true story photos stay as image slides; everything else is a component.)
+
+// wrap-up beat 1 · "A command is one exact instruction"
+const RecapCommand = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[20px] font-extrabold leading-snug">
+      A <span style={{ color: "#4EA1FF" }}>command</span> is one exact instruction
+    </div>
+    <div className="flex items-center gap-3">
+      <div className="flex flex-col gap-1.5">
+        <span className="rounded-lg px-3 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#4EA1FF" }}>➡️ Move</span>
+        <span className="rounded-lg px-3 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#9b6bff" }}>⤴️ Jump</span>
+        <span className="rounded-lg px-3 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#ff9f43" }}>📣 Call</span>
+      </div>
+      <span className="text-[18px]" style={{ color: "#94a3b8" }}>→</span>
+      <span style={{ fontSize: 46, display: "inline-block", animation: "rc-hop 1.4s ease-in-out infinite" }}>🐭</span>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>
+      One command tells Tiny to do <b>one thing</b>. Move, Jump, or Call, one at a time.
+    </div>
+    <style>{`@keyframes rc-hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-8px)}}`}</style>
+  </div>
+);
+
+// wrap-up beat 3 · "You can build a program and draw with it"
+const RecapBuildDraw = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[20px] font-extrabold leading-snug">
+      You <span style={{ color: "#8839ef" }}>build</span> and <span style={{ color: "#8839ef" }}>draw</span> with blocks
+    </div>
+    <div className="flex items-center gap-4">
+      <div className="flex flex-col items-center" style={{ gap: 2 }}>
+        <div className="rounded-md px-2.5 py-1 text-white font-extrabold text-[10px]" style={{ background: "#f59e0b" }}>🚩 when run</div>
+        <div className="rounded-md px-2.5 py-1 text-white font-extrabold text-[11px]" style={{ background: "#4EA1FF" }}>➡️ Move</div>
+        <div className="rounded-md px-2.5 py-1 text-white font-extrabold text-[11px]" style={{ background: "#4EA1FF" }}>⬆️ Move</div>
+      </div>
+      <span className="text-[18px]" style={{ color: "#94a3b8" }}>→</span>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 22px)", gap: 2 }}>
+        {[1, 1, 1, 0, 0, 1, 1, 1, 1].map((on, i) => (
+          <div key={i} className="rounded-sm" style={{ width: 22, height: 22, background: on ? GLOW : "transparent" }} />
+        ))}
+      </div>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>
+      Snap blocks to <b>build a program</b>, and Tiny's glowing tail <b>draws</b> it as light!
+    </div>
+  </div>
+);
+
+// be-the-robot beat 1 · "Everyone stand up and be a robot"
+const UnpluggedRobots = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-bold" style={{ background: "#eef2fb", color: "#475569" }}>✋ No screen, stand up!</span>
+    <div className="text-center text-[20px] font-extrabold leading-snug">Everyone be a <span style={{ color: "#10b981" }}>robot</span> 🤖</div>
+    <div className="flex items-end gap-3" style={{ fontSize: 40 }}>
+      {["0s", "0.2s", "0.4s", "0.6s"].map((d, i) => (
+        <span key={i} style={{ display: "inline-block", animation: `ur-bob 1.4s ease-in-out ${d} infinite` }}>🤖</span>
+      ))}
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>A robot only moves when it hears a <b>command</b>.</div>
+    <style>{`@keyframes ur-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}`}</style>
+  </div>
+);
+
+// be-the-robot beat 2 · "One command = one step"
+const UnpluggedOneStep = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[20px] font-extrabold leading-snug">One command = <span style={{ color: "#4EA1FF" }}>one step</span></div>
+    <div className="flex items-center gap-3">
+      <span className="rounded-lg px-3 py-1.5 text-white font-extrabold text-[13px]" style={{ background: "#4EA1FF", display: "inline-block", animation: "uos-say 2.4s ease-in-out infinite" }}>🗣️ "Step!"</span>
+      <span className="text-[18px]" style={{ color: "#94a3b8" }}>→</span>
+      <span style={{ fontSize: 44, display: "inline-block", animation: "uos-step 2.4s ease-in-out infinite" }}>🧒</span>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Hear "step", take <b>one</b> step forward. Just one!</div>
+    <style>{`@keyframes uos-say{0%,40%{transform:scale(1)}50%{transform:scale(1.1)}60%,100%{transform:scale(1)}}@keyframes uos-step{0%,50%{transform:translateX(0)}72%,100%{transform:translateX(16px)}}`}</style>
+  </div>
+);
+
+// be-the-robot beat 3 · "The order you hear them is the order you do them"
+const UnpluggedOrder = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[20px] font-extrabold leading-snug">The <span style={{ color: "#ff9f43" }}>order</span> changes where you land</div>
+    <div className="flex items-center gap-6">
+      <div className="flex flex-col items-center gap-1">
+        <span className="text-[11px] font-extrabold" style={{ color: "#94a3b8" }}>step, step, turn</span>
+        <span style={{ fontSize: 34 }}>🧒➡️</span>
+      </div>
+      <div className="flex flex-col items-center gap-1">
+        <span className="text-[11px] font-extrabold" style={{ color: "#94a3b8" }}>turn, step, step</span>
+        <span style={{ fontSize: 34 }}>🧒⬆️</span>
+      </div>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Same commands, different <b>order</b>, and you end up somewhere else!</div>
+  </div>
+);
+
+// you-did-it beat 1 · "You did it!" celebrate
+const SignalCelebrate = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div style={{ position: "relative" }}>
+      <span style={{ fontSize: 56, display: "inline-block", animation: "sc-hop 1.2s ease-in-out infinite" }}>🐭</span>
+      <span style={{ position: "absolute", top: -16, left: "50%", transform: "translateX(-50%)", fontSize: 26, animation: "sc-pop 1.6s ease-in-out infinite" }}>🎉</span>
+      <span style={{ position: "absolute", top: 6, right: -22, fontSize: 20 }}>✨</span>
+      <span style={{ position: "absolute", bottom: 0, left: -22, fontSize: 18 }}>⭐</span>
+    </div>
+    <div className="text-center text-[22px] font-extrabold" style={{ color: "#8839ef" }}>You did it! 🌟</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Your glowing signal blazed across the whole dark garden!</div>
+    <style>{`@keyframes sc-hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-10px)}}@keyframes sc-pop{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.2)}}`}</style>
+  </div>
+);
+
+// big-crossing (step 8) · COMBINE Move + Jump + Call in order — distinct from
+// step 7's Call-intro scenes (cmd-call / cmd-call-demo).
+const CmdCombine = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[20px] font-extrabold leading-snug">
+      Now use <span style={{ color: "#8839ef" }}>everything</span>, in order
+    </div>
+    <div className="flex items-center gap-1.5 flex-wrap justify-center">
+      <span className="rounded-lg px-2.5 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#4EA1FF" }}>➡️ Move</span>
+      <span className="text-[14px]" style={{ color: "#cbd5e1" }}>→</span>
+      <span className="rounded-lg px-2.5 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#9b6bff" }}>⤴️ Jump</span>
+      <span className="text-[14px]" style={{ color: "#cbd5e1" }}>→</span>
+      <span className="rounded-lg px-2.5 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#4EA1FF" }}>➡️ Move</span>
+      <span className="text-[14px]" style={{ color: "#cbd5e1" }}>→</span>
+      <span className="rounded-lg px-2.5 py-1.5 text-white font-extrabold text-[12px]" style={{ background: "#ff9f43" }}>📣 Call</span>
+      <span className="text-[14px]" style={{ color: "#cbd5e1" }}>→</span>
+      <span style={{ fontSize: 24 }}>🚪</span>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>
+      Move to the door, then Call for Pib to open it. Everything you learned, in the <b>right order</b>!
+    </div>
+  </div>
+);
+const CmdCombineDemo = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-5 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">Stack them <span style={{ color: "#8839ef" }}>in order</span>, then press <span style={{ color: "#10b981" }}>Run</span></div>
+    <div className="flex items-center gap-10">
+      <div className="flex flex-col items-center" style={{ gap: 3 }}>
+        <div className="rounded-md px-3 py-1 text-white font-extrabold text-[11px]" style={{ background: "#f59e0b" }}>🚩 when run</div>
+        <div className="rounded-lg px-3 py-1 text-white font-extrabold text-[11px]" style={{ background: "#4EA1FF" }}>➡️ Move right</div>
+        <div className="rounded-lg px-3 py-1 text-white font-extrabold text-[11px]" style={{ background: "#9b6bff" }}>⤴️ Jump over</div>
+        <div className="rounded-lg px-3 py-1 text-white font-extrabold text-[11px]" style={{ background: "#4EA1FF" }}>➡️ Move right</div>
+        <div className="rounded-lg px-3 py-1 text-white font-extrabold text-[11px]" style={{ background: "#ff9f43" }}>📣 Call for Pib</div>
+        <div className="mt-1 rounded-full px-3.5 py-1 text-white font-extrabold text-[11px]" style={{ background: "#10b981", display: "inline-block", animation: "ccd-run 3.4s ease-in-out infinite" }}>▶ Run</div>
+      </div>
+      <div className="flex items-center gap-1.5" style={{ fontSize: 24 }}>
+        <span style={{ display: "inline-block", animation: "ccd-cross 3.4s ease-in-out infinite" }}>🐭</span>
+        <span style={{ fontSize: 20 }}>🌿</span>
+        <span style={{ fontSize: 26 }}>🚪</span>
+      </div>
+    </div>
+    <style>{`
+      @keyframes ccd-run{0%,55%{transform:scale(1)}62%{transform:scale(.86)}70%,100%{transform:scale(1)}}
+      @keyframes ccd-cross{0%,55%{transform:translateX(0)}75%,100%{transform:translateX(30px)}}
+    `}</style>
+  </div>
+);
+
+// ─── Lesson 2 · non-image slides that were bare text — now designed scenes ───
+
+// kitchen-arrival story beat · "To cross, Tiny needs a plan"
+const KitchenPlan = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[20px] font-extrabold leading-snug">A giant, cluttered <span style={{ color: "#8839ef" }}>kitchen</span></div>
+    <div className="flex items-center gap-3" style={{ fontSize: 30 }}>
+      <span style={{ display: "inline-block", animation: "kp-bob 1.8s ease-in-out infinite" }}>🐭</span>
+      <span style={{ fontSize: 24 }}>🍴</span>
+      <span style={{ fontSize: 26 }}>☕</span>
+      <span style={{ fontSize: 22, display: "inline-block", animation: "kp-pulse 1.6s ease-in-out infinite" }}>🧀</span>
+      <span>🚪</span>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Forks, mugs and crumbs everywhere! To follow Pib’s crumbs to the gate, Tiny needs a <b>plan</b>: the steps in the right order.</div>
+    <style>{`@keyframes kp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@keyframes kp-pulse{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.2);filter:brightness(1.2)}}`}</style>
+  </div>
+);
+
+// trace-first beat 1 · "Plan first. Trace the path with your finger" (unplugged)
+const TraceFinger = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-bold" style={{ background: "#eef2fb", color: "#475569" }}>✋ No screen, use your finger</span>
+    <div className="text-center text-[20px] font-extrabold leading-snug">Trace the path <span style={{ color: "#8839ef" }}>first</span></div>
+    <div className="flex items-center gap-2" style={{ fontSize: 30 }}>
+      <span>🐭</span>
+      <span style={{ color: "#8839ef", fontWeight: 900, fontSize: 22, letterSpacing: 2 }}>→ → ↑</span>
+      <span>🚪</span>
+      <span style={{ fontSize: 26, display: "inline-block", animation: "tf-bob 1.4s ease-in-out infinite" }}>👆</span>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Before Tiny moves, trace the way to the door with your finger. Say it out loud: <b>right, right, up!</b></div>
+    <style>{`@keyframes tf-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}`}</style>
+  </div>
+);
+
+// trace-first beat 2 · "Now you have a plan to follow" (unplugged)
+const TracePlan = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[20px] font-extrabold leading-snug">Now you have a <span style={{ color: "#8839ef" }}>plan</span> 🗺️</div>
+    <div className="flex flex-col items-start gap-1.5">
+      {["1  ➡️ right", "2  ➡️ right", "3  ⬆️ up"].map((s, i) => (
+        <span key={i} className="rounded-md px-3 py-1 text-white font-extrabold text-[12px]" style={{ background: "#4EA1FF", display: "inline-block", animation: `tp-lit 2.6s ease-in-out ${0.2 + i * 0.4}s infinite` }}>{s}</span>
+      ))}
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Your finger already found the way! When we use blocks, we just <b>follow the plan</b>.</div>
+    <style>{`@keyframes tp-lit{0%,100%{filter:brightness(1);transform:scale(1)}10%{filter:brightness(1.4);transform:scale(1.06)}24%{filter:brightness(1);transform:scale(1)}}`}</style>
+  </div>
+);
+
+// what-is-a-plan (step 3) · "your turn" demo — plan the path OVER the fork
+const PlanYourTurn = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold"><span style={{ color: "#8839ef" }}>Your turn!</span> Plan the path over the fork 🍴</div>
+    <div className="flex items-center gap-1.5 flex-wrap justify-center">
+      <span style={{ fontSize: 26, display: "inline-block", animation: "pyt-hop 3s ease-in-out infinite" }}>🐭</span>
+      {["⬆️ up", "➡️ right", "➡️ right", "➡️ right", "⬇️ down"].map((s, i) => (
+        <span key={i} className="rounded-md px-2.5 py-1 text-white font-extrabold text-[11px]" style={{ background: "#4EA1FF", display: "inline-block", animation: `pyt-lit 3s ease-in-out ${0.3 + i * 0.3}s infinite` }}>{s}</span>
+      ))}
+      <span style={{ fontSize: 24, display: "inline-block", animation: "pyt-pop 3s ease-in-out infinite" }}>🧀</span>
+    </div>
+    <div className="text-center text-[13px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Start with <b>Move up</b> to climb over the fork, follow the crumbs, then down to the cheese 🧀. Put the steps <b>in order</b>!</div>
+    <style>{`
+      @keyframes pyt-hop{0%,100%{transform:translateY(0)}6%{transform:translateY(-7px)}12%{transform:translateY(0)}}
+      @keyframes pyt-lit{0%,100%{filter:brightness(1);transform:scale(1)}8%{filter:brightness(1.4);transform:scale(1.1)}20%{filter:brightness(1);transform:scale(1)}}
+      @keyframes pyt-pop{0%,78%{transform:scale(1)}88%{transform:scale(1.3)}100%{transform:scale(1)}}
+    `}</style>
+  </div>
+);
+// order-the-path (step 4) · "your turn" demo — order the whole path around cookies
+const TwoRoutesYourTurn = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold"><span style={{ color: "#8839ef" }}>Your turn!</span> Order the whole path around the cookies 🍪</div>
+    <div className="flex items-center gap-1.5 flex-wrap justify-center">
+      <span style={{ fontSize: 26, display: "inline-block", animation: "trt-hop 3.4s ease-in-out infinite" }}>🐭</span>
+      {["➡️ right", "⬆️ up", "➡️ right", "➡️ right", "➡️ right", "⬇️ down"].map((s, i) => (
+        <span key={i} className="rounded-md px-2.5 py-1 text-white font-extrabold text-[11px]" style={{ background: "#4EA1FF", display: "inline-block", animation: `trt-lit 3.4s ease-in-out ${0.3 + i * 0.28}s infinite` }}>{s}</span>
+      ))}
+      <span style={{ fontSize: 24, display: "inline-block", animation: "trt-pop 3.4s ease-in-out infinite" }}>🧀</span>
+    </div>
+    <div className="text-center text-[13px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Follow the crumbs right to the cookies, <b>up and over the top</b>, then down to the cheese 🧀. Every step <b>in order</b>!</div>
+    <style>{`
+      @keyframes trt-hop{0%,100%{transform:translateY(0)}6%{transform:translateY(-7px)}12%{transform:translateY(0)}}
+      @keyframes trt-lit{0%,100%{filter:brightness(1);transform:scale(1)}8%{filter:brightness(1.4);transform:scale(1.1)}20%{filter:brightness(1);transform:scale(1)}}
+      @keyframes trt-pop{0%,80%{transform:scale(1)}90%{transform:scale(1.3)}100%{transform:scale(1)}}
+    `}</style>
+  </div>
+);
+
+// big-crossing (new) · the longest cheese-crumb trail, weaving up and across
+const CrossTrail = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[20px] font-extrabold leading-snug">The <span style={{ color: "#8839ef" }}>longest</span> crumb trail yet 🧀</div>
+    <div className="flex flex-col gap-1">
+      {[0, 1, 2, 3].map((r) => (
+        <div key={r} className="flex gap-1">
+          {[0, 1, 2, 3, 4, 5].map((c) => {
+            const path = [[0, 3], [1, 3], [1, 2], [2, 2], [2, 1], [3, 1], [3, 0], [4, 0], [5, 0]].some(([px, py]) => px === c && py === r);
+            const cheese = [[2, 2], [3, 1]].some(([px, py]) => px === c && py === r);
+            const isMouse = r === 3 && c === 0, isGoal = r === 0 && c === 5;
+            return (<div key={c} className="grid place-items-center rounded" style={{ width: 22, height: 22, background: path ? "#fef9c3" : "#e5e0d4", border: "1px solid #e2e8f0" }}>{isMouse ? <span style={{ fontSize: 13, display: "inline-block", animation: "ct-bob 1.8s ease-in-out infinite" }}>🐭</span> : isGoal ? <span style={{ fontSize: 13, display: "inline-block", animation: "ct-pulse 1.6s ease-in-out infinite" }}>🧀</span> : cheese ? <span style={{ fontSize: 11, display: "inline-block", animation: "ct-pulse 1.6s ease-in-out .6s infinite" }}>🧀</span> : null}</div>);
+          })}
+        </div>
+      ))}
+    </div>
+    <div className="text-center text-[13px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Pib’s crumbs wind up and across the counter. <b>Many turns</b>, all in the right <b>order</b>.</div>
+    <style>{`@keyframes ct-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}@keyframes ct-pulse{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.22);filter:brightness(1.2)}}`}</style>
+  </div>
+);
+const CrossYourTurn = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold"><span style={{ color: "#8839ef" }}>Your turn!</span> Follow the crumbs, step by step</div>
+    <div className="flex items-center gap-1 flex-wrap justify-center">
+      <span style={{ fontSize: 24, display: "inline-block", animation: "cyt-hop 3.6s ease-in-out infinite" }}>🐭</span>
+      {["➡️", "⬆️", "➡️", "⬆️", "➡️", "⬆️", "➡️", "➡️"].map((a, i) => (<span key={i} className="rounded px-2 py-1 text-white font-extrabold text-[11px]" style={{ background: "#4EA1FF", display: "inline-block", animation: `cyt-lit 3.6s ease-in-out ${0.25 + i * 0.22}s infinite` }}>{a}</span>))}
+      <span style={{ fontSize: 22, display: "inline-block", animation: "cyt-pop 3.6s ease-in-out infinite" }}>🧀</span>
+    </div>
+    <div className="text-center text-[13px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Right, up, right, up, all the way to the cheese. Put every step in the <b>right order</b>!</div>
+    <style>{`
+      @keyframes cyt-hop{0%,100%{transform:translateY(0)}6%{transform:translateY(-6px)}12%{transform:translateY(0)}}
+      @keyframes cyt-lit{0%,100%{filter:brightness(1);transform:scale(1)}8%{filter:brightness(1.4);transform:scale(1.12)}20%{filter:brightness(1);transform:scale(1)}}
+      @keyframes cyt-pop{0%,82%{transform:scale(1)}92%{transform:scale(1.3)}100%{transform:scale(1)}}
+    `}</style>
+  </div>
+);
+
 export const TINY_SCENES: Record<string, React.ComponentType> = {
+  // Lesson 2 · big-crossing cheese-trail scenes
+  "cross-trail": CrossTrail,
+  "cross-your-turn": CrossYourTurn,
+  // Lesson 2 · non-image scenes for previously bare-text beats
+  "kitchen-plan": KitchenPlan,
+  "trace-finger": TraceFinger,
+  "trace-plan": TracePlan,
+  "plan-your-turn": PlanYourTurn,
+  "two-routes-your-turn": TwoRoutesYourTurn,
+  // Lesson 1 · non-image recap / unplugged / celebrate scenes
+  "recap-command": RecapCommand,
+  "cmd-combine": CmdCombine,
+  "cmd-combine-demo": CmdCombineDemo,
+  "recap-build-draw": RecapBuildDraw,
+  "unplugged-robots": UnpluggedRobots,
+  "unplugged-one-step": UnpluggedOneStep,
+  "unplugged-order": UnpluggedOrder,
+  "signal-celebrate": SignalCelebrate,
   // Lesson 4 · "Dodge the Drips" (events)
   "ev-flag": EvFlag,
   "ev-tap": EvTap,

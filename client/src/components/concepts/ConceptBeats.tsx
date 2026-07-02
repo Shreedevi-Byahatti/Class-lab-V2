@@ -40,11 +40,15 @@ export function ConceptBeatsPlayer({
   projectId,
   taskId,
   fill = false,
+  immersive = false,
   className = "",
   onFinish,
   finishLabel = "Let's try! →",
 }: {
   beats: LessonTheoryBeat[];
+  /** Immersive layout: the board fills the panel and the caption + dots +
+   *  Next button overlay the bottom over a scrim (more room for content). */
+  immersive?: boolean;
   /** Lesson + task ids — used to tag persisted quiz-answer telemetry. */
   projectId?: string;
   taskId?: string;
@@ -132,16 +136,9 @@ export function ConceptBeatsPlayer({
   }, [safeIdx, beat]);
   useEffect(() => () => clearCurrentBeat(), []);
 
-  // Image-beat steps are a story storyboard (like the onboarding): they
-  // auto-advance once, pause while the child/teacher hovers the picture, and
-  // STOP on the last slide (no loop). A small Replay CTA restarts it.
-  const isStory = !!beat?.image;
-  const [paused, setPaused] = useState(false);
-  useEffect(() => {
-    if (!isStory || isLast || paused || gated) return;
-    const t = setTimeout(() => setIdx((i) => Math.min(i + 1, beats.length - 1)), 4600);
-    return () => clearTimeout(t);
-  }, [safeIdx, isStory, isLast, paused, gated, beats.length]);
+  // Pacing is entirely tap-driven — the child/teacher advances each beat with
+  // the Next button (or a dot). No auto-advance timer: beats never move on
+  // their own, so nobody loses a slide before they're ready to read/watch it.
 
   // Narrate on every beat change. Cancel any prior speech first so a fast
   // tapper never hears two narrations stacked.
@@ -156,21 +153,25 @@ export function ConceptBeatsPlayer({
   if (!beat) return null;
   const Scene = beat.scene ? SCENES[beat.scene] : undefined;
 
+  // ── IMMERSIVE (opt-in, per project): the "board" was only a container — drop
+  //    its card chrome + size caps so the beat CONTENT (scenes / images) lands
+  //    directly on the LabConcepts canvas and grows to fill it. The title, ‹ ›
+  //    nav and the bottom dots+Next stay exactly where they are. Classic layout
+  //    is unchanged when immersive is off.
   return (
     <div
       className={`select-none ${fill ? "flex flex-col items-center" : ""} ${className}`}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
     >
       {/* Stage — key on idx so the scene unmounts/remounts and its CSS
-       *  animations restart from zero every time the beat opens.
-       *  Capped to a sensible card-like footprint so scenes don't end up
-       *  as tiny compositions floating in a huge whitespace canvas on
-       *  tall panels (scenes were designed at ~260-380px tall). */}
+       *  animations restart from zero every time the beat opens. Classic mode
+       *  caps it to a card-like footprint; immersive fills the canvas. */}
       <div
         key={safeIdx}
-        className={`relative rounded-2xl border overflow-hidden w-full ${fill ? "flex-1 min-h-0" : ""}`}
-        style={{
+        className={`relative overflow-hidden w-full ${immersive ? "" : "rounded-2xl border"} ${fill ? "flex-1 min-h-0" : ""}`}
+        style={immersive ? {
+          background: "transparent",
+          minHeight: 260,
+        } : {
           background: "#F8FAFC",
           borderColor: "#E2E8F0",
           boxShadow:
@@ -180,16 +181,18 @@ export function ConceptBeatsPlayer({
           maxWidth: 820,
         }}
       >
-        <div
-          aria-hidden
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, rgba(100,116,139,0.08) 1px, transparent 1px)," +
-              "linear-gradient(to bottom, rgba(100,116,139,0.08) 1px, transparent 1px)",
-            backgroundSize: "24px 24px",
-          }}
-        />
+        {!immersive && (
+          <div
+            aria-hidden
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              backgroundImage:
+                "linear-gradient(to right, rgba(100,116,139,0.08) 1px, transparent 1px)," +
+                "linear-gradient(to bottom, rgba(100,116,139,0.08) 1px, transparent 1px)",
+              backgroundSize: "24px 24px",
+            }}
+          />
+        )}
         {/* Subtle "tap an answer" nudge, top-centre, only while a question is
          *  still unanswered — quiet by design (the answers below are the focus). */}
         {isQuestion && gated && (
@@ -232,7 +235,7 @@ export function ConceptBeatsPlayer({
        *  so a wrapping caption can never resize the canvas above it. Hidden
        *  when the slide owns its own text (a rich self-contained scene with
        *  caption: "" ), so there's no thin duplicate line under the slide. */}
-      {beat.caption && !beat.image && !beat.explainer && !isQuestion ? (
+      {beat.caption && !beat.scene && !beat.image && !beat.explainer && !isQuestion ? (
       <div className="mt-3 h-10 shrink-0 flex items-center justify-center gap-2.5 px-2">
         <p
           className="text-center font-extrabold leading-snug"

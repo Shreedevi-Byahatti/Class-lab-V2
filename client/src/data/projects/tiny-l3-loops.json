@@ -59,7 +59,7 @@
     },
     {
       "id": "clap-loop",
-      "title": "Clap it three times",
+      "title": "Unplugged Activity",
       "stepType": "unplugged",
       "track": "core",
       "estimatedMinutes": 4,
@@ -69,7 +69,7 @@
       "instructions": "Stand up! We're going to clap together, no computers yet.",
       "stageType": "teach",
       "theory": {
-        "title": "You loop every day",
+        "title": "Unplugged Activity",
         "body": "Doing the same thing again and again is a loop.",
         "beats": [
           {

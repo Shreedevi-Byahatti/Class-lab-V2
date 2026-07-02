@@ -772,6 +772,8 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         }
         if (nx === targetRef.current.x && ny === targetRef.current.y) {
           atTargetRef.current = true;
+          // Reached the goal AND already called → Pib answers now.
+          if (calledRef.current) setPibCall(true);
         }
         // STEALTH: a completed step consumes one gaze beat.
         if (stealth) {
@@ -797,14 +799,19 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         setPos({ x: nx, y: ny });
         if (nx === targetRef.current.x && ny === targetRef.current.y) {
           atTargetRef.current = true;
+          if (calledRef.current) setPibCall(true);
         }
         await sleep(STEP_MS);
       },
-      // Tiny-world verb — call for Pib: Pib answers with a "…Tiny?" reply
-      // that appears over the board (the heart beat made visible).
+      // Tiny-world verb — call for Pib. Pib only answers once Tiny has actually
+      // reached the spot to call from (the target tile) — calling from anywhere
+      // else does NOT fire the "…Tiny?" reply (that false-positive was a bug:
+      // Pib "answered" before Tiny reached the flower). The call still counts
+      // toward the win, and if Tiny reaches the goal AFTER calling, the reply
+      // fires then (see move/jump). requireCall win also needs atTarget.
       call: async () => {
         calledRef.current = true;
-        setPibCall(true);
+        if (atTargetRef.current) setPibCall(true);
         await sleep(900);
       },
       // Stealth sensor (L5) — report the CURRENT gaze beat WITHOUT advancing

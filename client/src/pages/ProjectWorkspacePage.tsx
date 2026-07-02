@@ -767,6 +767,7 @@ export function ProjectWorkspacePage() {
     return (
       <LabConceptsPanel
         content={labConcepts}
+        immersive={!!lesson.immersiveBeats}
         finishLabel={(() => {
           // If THIS step has its own BlockLab activity (a non-teach stage), the
           // last beat's button drops into BlockLab in the SAME step → "Let's

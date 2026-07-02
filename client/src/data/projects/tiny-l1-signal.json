@@ -48,7 +48,7 @@
             "caption": "This is **Tiny**, all alone in the dark garden. 🌙",
             "say": "This is Tiny, a tiny little mouse, lost in a giant garden. The sun is going down, and it's getting dark and scary out here.",
             "teacherNote": "Set the scene slowly. Ask: have you ever been somewhere dark? How did it feel?",
-            "imageDescription": "Tiny — a small round grey pixel-art mouse with a tiny satchel — stands alone at night in a huge dark garden. Big glowing moon, a few stars, tall grass blades looming taller than the mouse. Mood: small, brave, a little lonely. Storybook pixel-art, cool blue night palette."
+            "imageDescription": "Tiny, a small round grey pixel-art mouse with a tiny satchel, stands alone at night in a huge dark garden. Big glowing moon, a few stars, tall grass blades looming taller than the mouse. Mood: small, brave, a little lonely. Storybook pixel-art, cool blue night palette."
           },
           {
             "type": "story",
@@ -56,7 +56,7 @@
             "caption": "Tiny's friend **Pib** is waiting at home. 🏠",
             "say": "Far away, Tiny's best friend Pib is waiting at home, worried. Tiny can't see the way. But Tiny can hear YOU. You will give Tiny commands to reach safety!",
             "teacherNote": "Point out YOU are the helper. Build the buy-in before the first activity.",
-            "imageDescription": "Across the dark garden, a cosy mouse-hole home glows warm gold inside a tree root. Pib — a small round friendly bird — waits hopefully at the lit doorway, peering out for Tiny. Warm gold light against cool blue night. Storybook pixel-art."
+            "imageDescription": "Across the dark garden, a cosy mouse-hole home glows warm gold inside a tree root. Pib, a small round friendly bird, waits hopefully at the lit doorway, peering out for Tiny. Warm gold light against cool blue night. Storybook pixel-art."
           }
         ]
       },
@@ -65,7 +65,7 @@
     },
     {
       "id": "be-the-robot",
-      "title": "Be the Robot",
+      "title": "Unplugged Activity",
       "whatYoullLearn": "A command is one exact step you say out loud",
       "conceptIds": [
         "commands"
@@ -80,7 +80,7 @@
         ]
       },
       "theory": {
-        "title": "Be the Robot",
+        "title": "Unplugged Activity",
         "graphic": "commands",
         "body": "Before we use the computer, WE will be the robots. One command means one step.",
         "beats": [
@@ -88,19 +88,22 @@
             "type": "unplugged",
             "caption": "Everyone stand up and be a robot! 🤖",
             "say": "Let's play a game. Everyone stand up. You are all little robots now. A robot only moves when it hears a command.",
-            "teacherNote": "Get every child standing with space to take one step. Energy up."
+            "teacherNote": "Get every child standing with space to take one step. Energy up.",
+            "scene": "unplugged-robots"
           },
           {
             "type": "unplugged",
             "caption": "One command = **one step**.",
             "say": "When I say 'step', you take ONE step forward. Just one! Ready? Step. Freeze. Step. Freeze. See, one command, one step.",
-            "teacherNote": "Say 'step' clearly, pause between each. Praise kids who take exactly one step, not two."
+            "teacherNote": "Say 'step' clearly, pause between each. Praise kids who take exactly one step, not two.",
+            "scene": "unplugged-one-step"
           },
           {
             "type": "unplugged",
             "caption": "The **order** you hear them is the order you do them.",
             "say": "Now listen closely: step, step, turn. Do them in that order! What if I said turn, step, step? You'd end up somewhere different. The order matters!",
-            "teacherNote": "Run it twice with the order swapped so kids SEE they land in a different spot. That's the whole lesson, felt in the body."
+            "teacherNote": "Run it twice with the order swapped so kids SEE they land in a different spot. That's the whole lesson, felt in the body.",
+            "scene": "unplugged-order"
           }
         ]
       },
@@ -315,7 +318,7 @@
               {
                 "label": "Top to bottom, one after another",
                 "correct": true,
-                "feedback": "Right! Order matters — top block first."
+                "feedback": "Right! Order matters, top block first."
               },
               {
                 "label": "All at once",
@@ -337,7 +340,7 @@
               {
                 "label": "Move right",
                 "correct": true,
-                "feedback": "Yes! First block runs first — order changes the path."
+                "feedback": "Yes! First block runs first, order changes the path."
               },
               {
                 "label": "Move up",
@@ -491,6 +494,25 @@
           "pib": "/tiny/assets/pib-pib-bird.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png"
         }
+      },
+      "theory": {
+        "title": "Call for Pib",
+        "graphic": "commands",
+        "body": "A new command: Call. It shouts for Pib, even in the dark.",
+        "beats": [
+          {
+            "scene": "cmd-call",
+            "caption": "**Call** shouts for Pib.",
+            "say": "Here's a new command: Call! It shouts for Pib. Reach the flower, then Call, and Pib calls back!",
+            "teacherNote": "Introduce Call on its own HERE, before the big crossing combines everything."
+          },
+          {
+            "scene": "cmd-call-demo",
+            "caption": "**Your turn!** Reach the 🌼, then Call.",
+            "say": "Move Tiny to the flower, then drag a Call for Pib block and press Run. Listen for Pib!",
+            "teacherNote": "Make sure they add the Call block after Tiny reaches the flower."
+          }
+        ]
       }
     },
     {
@@ -501,7 +523,7 @@
         "commands",
         "sequencing"
       ],
-      "instructions": "The door 🚪 is close! Move to the hedge 🌿, ⤴️ Jump over it, 📣 Call for Pib, then Move to the door.",
+      "instructions": "The door 🚪 is close! Move to the hedge 🌿, ⤴️ Jump over it, Move to the door, then 📣 Call for Pib to open it!",
       "estimatedMinutes": 4,
       "stageType": "maze",
       "stageConfig": {
@@ -559,28 +581,28 @@
         "body": "Use step, jump, and call together, in the right order, to reach the door. The Call command shouts for Pib so Pib knows you're coming.",
         "beats": [
           {
-            "scene": "cmd-call",
-            "caption": "**Call** shouts for Pib.",
-            "say": "The Call command shouts for Pib. Get close and Call, and Pib calls back! You'll need it to open the door.",
-            "teacherNote": "Read it warmly; check the class is following."
+            "scene": "cmd-combine",
+            "caption": "Now use **everything**, in order.",
+            "say": "You know Move, Jump, AND Call now! This is the big one. Move all the way to the door, then Call for Pib to open it, everything in the right order.",
+            "teacherNote": "Synthesis step, no NEW command. The challenge is combining Move, Jump, and Call in the right order."
           },
           {
-            "scene": "cmd-call-demo",
-            "caption": "**Your turn!** Use it all, in the right order.",
-            "say": "This is the big one! Move to the hedge, Jump over it, Call for Pib, then Move to the door. Use everything you've learned, in the right order.",
-            "teacherNote": "Read it warmly; remind them the Call block is required this time."
+            "scene": "cmd-combine-demo",
+            "caption": "**Your turn!** Move, Jump, Move, Call.",
+            "say": "Move to the hedge, Jump over it, Move to the door, then Call for Pib. Everything you learned, in the right order!",
+            "teacherNote": "Remind them the Call block is required this time, then let them try independently."
           }
         ]
       },
       "hints": [
-        "Move to the hedge, Jump over it, Call for Pib, then Move to the door.",
-        "You need a 📣 Call for Pib block too, try: Move right, Jump over, Call for Pib, Move right."
+        "Move to the hedge, Jump over it, then Move to the door.",
+        "You need a 📣 Call for Pib block too. Try: Move right, Jump over, Move right, Call for Pib."
       ],
       "stepType": "practice",
       "track": "core",
       "difficulty": "hard",
       "success": "Tiny reaches 🚪 and calls for Pib.",
-      "intendedSolution": "The big crossing: move right to the hedge, jump over it, call for Pib, then move right to the door 🚪",
+      "intendedSolution": "The big crossing: move right to the hedge, jump over it, move right to the door, then call for Pib to open it 🚪",
       "commonError": "Forgets the Call for Pib block, so the door stays shut.",
       "teacherNote": "Let them try independently; if the door won't open, ask if they remembered to Call.",
       "facets": [
@@ -657,11 +679,11 @@
         "beats": [
           {
             "type": "story",
-            "teacherNote": "Set the scene: Tiny’s tail glows now — every Move draws light.",
+            "teacherNote": "Set the scene: Tiny’s tail glows now, every Move draws light.",
             "image": "/tiny/step11-1.png",
             "imageDescription": "Tiny in the dark garden with its tail glowing gold, drawing a bright line of light along the ground as it moves. Sparkles trailing. Pixel-art, garden night.",
             "caption": "Draw a line of light! ✨",
-            "say": "Tiny’s tail is GLOWING now — every Move draws a line of light. Trace the dashed path!"
+            "say": "Tiny’s tail is GLOWING now, every Move draws a line of light. Trace the dashed path!"
           }
         ]
       }
@@ -850,7 +872,7 @@
         "sequencing",
         "debugging"
       ],
-      "instructions": "You learned a lot! Five quick thinks — tap the right answer.",
+      "instructions": "You learned a lot! Five quick thinks, tap the right answer.",
       "stageType": "teach",
       "theory": {
         "title": "Big Check",
@@ -898,7 +920,7 @@
               {
                 "label": "⤴️ Jump over",
                 "correct": true,
-                "feedback": "Yes — Jump leaps right over."
+                "feedback": "Yes, Jump leaps right over."
               },
               {
                 "label": "➡️ Move right",
@@ -942,7 +964,7 @@
               {
                 "label": "The commands were in the wrong ORDER",
                 "correct": true,
-                "feedback": "Yes — fix the order and try again. That's debugging!"
+                "feedback": "Yes, fix the order and try again. That's debugging!"
               },
               {
                 "label": "Tiny got tired",
@@ -980,30 +1002,26 @@
         "beats": [
           {
             "type": "recap",
-            "caption": "A **command** is one exact instruction.",
-            "say": "Let's remember. A command is one thing you tell Tiny to do, like Move, Jump, or Call. One command, one action.",
-            "teacherNote": "Ask the class to call out the commands they used today: Move, Jump, Call."
+            "scene": "recap-command",
+            "caption": "Let us remember what we learned!",
+            "say": "Let us remember everything you learned in the garden tonight.",
+            "teacherNote": "Recap warmly; ask the class to call out the commands they used."
           },
           {
             "type": "recap",
+            "caption": "",
+            "say": "You can give commands, put them in order, build a program, and even draw with code. You are a real programmer now!",
+            "teacherNote": "Read each point aloud; these are the lesson outcomes.",
             "explainer": {
-              "term": "Commands run in ORDER",
-              "text": "Commands run top to bottom, one after another. Change the order and Tiny goes somewhere else, or bonks a rock!",
+              "term": "The big ideas ⭐",
+              "text": "Everything you learned in the garden tonight:",
               "points": [
-                "One block = one command.",
-                "Commands run top to bottom, in order.",
-                "Wrong order = Tiny goes the wrong way."
+                "A **command** is one exact instruction, like Move, Jump, or Call.",
+                "Commands run in **ORDER**, top to bottom.",
+                "You snap command **blocks** together to build a program.",
+                "You can **draw** a glowing signal with commands."
               ]
-            },
-            "caption": "Commands run in **ORDER**, top to bottom.",
-            "say": "And the big idea: commands run in ORDER, top to bottom. The same blocks in a different order send Tiny to a different place. Order matters!",
-            "teacherNote": "Remind them of the rock crash: wrong order really did stop the run. Order is the whole point."
-          },
-          {
-            "type": "recap",
-            "caption": "You can **build** a program and **draw** with it. 🎨",
-            "say": "And look what else you did today! You snapped command blocks together to build a program. And with Tiny's glowing tail, you used commands to DRAW your very own signal of light. You're a real programmer now!",
-            "teacherNote": "Name the two big skills from the ending: building a program by snapping blocks (that's block programming), and drawing with code. These are in the lesson outcomes — don't skip them."
+            }
           }
         ]
       },
@@ -1032,26 +1050,20 @@
         "body": "Your signal reached Pib. Let's celebrate, recap, and peek at what's next.",
         "beats": [
           {
-            "type": "celebrate",
-            "teacherNote": "Big cheer! They lit the signal and finished the whole garden.",
-            "caption": "You did it! 🌟",
-            "say": "Your glowing signal blazed across the whole dark garden — bright enough for the whole world to see!"
-          },
-          {
             "type": "story",
-            "teacherNote": "The payoff: the signal reaches Pib's house and a warm light answers back. Keep the journey OPEN — Tiny now knows the way, but isn't home yet. That's what next lesson is for.",
+            "teacherNote": "The payoff: the signal reaches Pib's house and a warm light answers back. Keep the journey OPEN, Tiny now knows the way, but isn't home yet. That's what next lesson is for.",
             "image": "/tiny/l1/finale-outcome.png",
-            "imageDescription": "Tiny stands in the moonlit garden, tail glowing, as a bright golden signal-line trails all the way across to a warm little mouse-hole house in the distance — Pib's home, its round window glowing gold in answer. Fireflies and sparkles, hopeful warm mood. Storybook pixel-art.",
+            "imageDescription": "Tiny stands in the moonlit garden, tail glowing, as a bright golden signal-line trails all the way across to a warm little mouse-hole house in the distance, Pib's home, its round window glowing gold in answer. Fireflies and sparkles, hopeful warm mood. Storybook pixel-art.",
             "caption": "Pib's home answered! 🏠",
-            "say": "Look — far across the garden, a warm light answered from the little house! Pib is in there, waiting. Now Tiny knows exactly which way is home."
+            "say": "Look, far across the garden, a warm light answered from the little house! Pib is in there, waiting. Now Tiny knows exactly which way is home."
           },
           {
             "type": "cliffhanger",
             "teacherNote": "Lower your voice for mystery; set up Lesson 2 (the kitchen).",
             "image": "/tiny/l1/finale-kitchen.png",
-            "imageDescription": "A giant cluttered kitchen from a tiny mouse's-eye view — a huge fork, mug, and stacked cans loom like furniture; a big door far across the tiled floor. Tiny peeks in from the doorway, curious. Mood: exciting, a little daunting. Pixel-art.",
+            "imageDescription": "A giant cluttered kitchen from a tiny mouse's-eye view, a huge fork, mug, and stacked cans loom like furniture; a big door far across the tiled floor. Tiny peeks in from the doorway, curious. Mood: exciting, a little daunting. Pixel-art.",
             "caption": "Next time: into the house! 🪟",
-            "say": "But home is still far away. Next time, Tiny slips into the GIANT house — full of forks, mugs, and a sleeping cat. Can you plan the way across? (Next time!)"
+            "say": "But home is still far away. Next time, Tiny slips into the GIANT house, full of forks, mugs, and a sleeping cat. Can you plan the way across? (Next time!)"
           }
         ]
       },
