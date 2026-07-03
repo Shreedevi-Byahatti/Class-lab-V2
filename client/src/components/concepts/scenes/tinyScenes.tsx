@@ -1056,30 +1056,30 @@ const NestYourTurn = () => <TinyDrag container="🔁 Repeat 3" containerColor="#
 // ═══ Lesson 4 · "Dodge the Drips" (events) ═══
 // The green flag is the GO signal — code tucked under it runs.
 const EvFlag = () => (
-  <Frame bg="#eaf6ec">
-    <div style={{ display: "flex", flexDirection: "column", gap: 5, alignItems: "center" }}>
-      <span style={{ background: "#ff9f43", color: "#fff", fontWeight: 800, padding: "8px 16px", borderRadius: 12, fontSize: 13, boxShadow: "0 3px 0 #e07f1e" }}>when 🟢 clicked</span>
-      <span style={{ background: "#4EA1FF", color: "#fff", fontWeight: 800, padding: "6px 16px", borderRadius: 10, fontSize: 12 }}>➡️ Move</span>
-      <span style={{ fontSize: 18, color: "#9aa3c7" }}>↓</span>
-      <span style={{ fontSize: 42, animation: "tn-go 1.2s ease-in-out infinite" }}>🐭</span>
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[20px] font-extrabold leading-snug">The green flag is a <span style={{ color: "#10b981" }}>when</span> 🟢</div>
+    <div className="flex flex-col items-center gap-1.5">
+      <span style={{ background: "#ff9f43", color: "#fff", fontWeight: 800, padding: "7px 16px", borderRadius: 12, fontSize: 13, boxShadow: "0 3px 0 #e07f1e" }}>when 🟢 clicked</span>
+      <span style={{ background: "#4EA1FF", color: "#fff", fontWeight: 800, padding: "5px 16px", borderRadius: 10, fontSize: 12 }}>➡️ Move</span>
+      <span style={{ fontSize: 44, marginTop: 4, display: "inline-block", animation: "tn-go 1.2s ease-in-out infinite" }}>🐭</span>
     </div>
-    <Cap color="#2f7d3a">Green flag = GO!</Cap>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>WHEN the flag is clicked, the code under it runs and Tiny walks. Green flag = <b>GO</b>!</div>
     <style>{`@keyframes tn-go{0%,100%{transform:translateX(0)}50%{transform:translateX(12px)}}`}</style>
-  </Frame>
+  </div>
 );
 // tap the sprite → it reacts right now (dodge)
 const EvTap = () => (
-  <Frame bg="#e8f1ff">
-    <div style={{ position: "absolute", top: 22, fontSize: 28 }}>💧</div>
-    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-      <span style={{ fontSize: 24, animation: "tn-tap 1.1s ease-in-out infinite" }}>👆</span>
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[20px] font-extrabold leading-snug">A new event: <span style={{ color: "#06b6d4" }}>when tapped</span> 👆</div>
+    <div className="flex items-center gap-3">
+      <span style={{ fontSize: 30, display: "inline-block", animation: "tn-tap 1.1s ease-in-out infinite" }}>👆</span>
       <span style={{ background: "#ff9f43", color: "#fff", fontWeight: 800, padding: "6px 12px", borderRadius: 10, fontSize: 12 }}>when tapped</span>
-      <span style={{ fontSize: 18, color: "#9aa3c7" }}>→</span>
-      <span style={{ fontSize: 40, animation: "tn-hopaside 1.1s ease-in-out infinite" }}>🐭</span>
+      <span style={{ fontSize: 20, color: "#9aa3c7" }}>→</span>
+      <span style={{ fontSize: 44, display: "inline-block", animation: "tn-hopaside 1.1s ease-in-out infinite" }}>🐭</span>
     </div>
-    <Cap color="#2563eb">Tap → Tiny hops aside!</Cap>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>WHEN you tap Tiny, he hops aside. Tap is the <b>signal</b>, hop is the <b>action</b>, to dodge a drip!</div>
     <style>{`@keyframes tn-tap{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}@keyframes tn-hopaside{0%,100%{transform:translateX(0)}50%{transform:translateX(14px) rotate(8deg)}}`}</style>
-  </Frame>
+  </div>
 );
 // real-life: a signal starts an action
 const EvLife = () => (
@@ -1101,57 +1101,62 @@ const EvYourTurn = () => <TinyDrag container="when 🟢 clicked" containerColor=
 const EvTapYourTurn = () => <TinyDrag container="👆 when tapped" containerColor="#ff9f43" containerDark="#e07f1e" piece="🤸 hop aside" pieceColor="#06b6d4" pieceDark="#0891b2" caption="Your turn! Drop 🤸 hop aside in when tapped" />;
 // L4 · the mental model — an event = WHEN this happens → DO that
 const EvRule = () => (
-  <Frame bg="#eef2ff">
-    <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
-        <span style={{ fontSize: 38, display: "inline-block", animation: "evr-when 1.6s ease-in-out infinite" }}>🔔</span>
-        <span style={{ fontSize: 11, fontWeight: 800, color: "#ff9f43" }}>WHEN this</span>
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[20px] font-extrabold leading-snug">An event = <span style={{ color: "#ff9f43" }}>when this</span> → <span style={{ color: "#4EA1FF" }}>do that</span></div>
+    <div className="flex items-center gap-5">
+      <div className="flex flex-col items-center gap-1">
+        <span style={{ fontSize: 46, display: "inline-block", animation: "evr-when 1.6s ease-in-out infinite" }}>🔔</span>
+        <span className="text-[12px] font-extrabold" style={{ color: "#ff9f43" }}>WHEN this</span>
       </div>
-      <span style={{ fontSize: 24, color: "#8839ef" }}>→</span>
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
-        <span style={{ fontSize: 38, display: "inline-block", animation: "evr-do 1.6s ease-in-out infinite" }}>🐭</span>
-        <span style={{ fontSize: 11, fontWeight: 800, color: "#4EA1FF" }}>DO that</span>
+      <span style={{ fontSize: 26, color: "#8839ef" }}>→</span>
+      <div className="flex flex-col items-center gap-1">
+        <span style={{ fontSize: 46, display: "inline-block", animation: "evr-do 1.6s ease-in-out infinite" }}>🐭</span>
+        <span className="text-[12px] font-extrabold" style={{ color: "#4EA1FF" }}>DO that</span>
       </div>
     </div>
-    <Cap color="#4f46e5">An event = when this → do that</Cap>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>When <b>this</b> happens, do <b>that</b>. Code can wait for a signal, then act!</div>
     <style>{`@keyframes evr-when{0%,100%{transform:scale(1)}40%{transform:scale(1.2)}}@keyframes evr-do{0%,52%{transform:translateX(0)}70%{transform:translateX(12px)}86%,100%{transform:translateX(0)}}`}</style>
-  </Frame>
+  </div>
 );
 // L4 · two rules run together, each with its own WHEN
 const EvTwo = () => (
-  <Frame bg="#e8f1ff">
-    <div style={{ display: "flex", gap: 12 }}>
-      <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-        <span style={{ background: "#ff9f43", color: "#fff", fontWeight: 800, padding: "5px 9px", borderRadius: 8, fontSize: 10, display: "inline-block", animation: "evt-a 2s ease-in-out infinite" }}>when 🟢</span>
-        <span style={{ background: "#4EA1FF", color: "#fff", fontWeight: 800, padding: "4px 9px", borderRadius: 7, fontSize: 9, marginLeft: 8 }}>➡️ walk</span>
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[20px] font-extrabold leading-snug">Two rules, each its own <span style={{ color: "#ff9f43" }}>when</span></div>
+    <div className="flex items-start gap-7">
+      <div className="flex flex-col gap-1 items-start">
+        <span style={{ background: "#ff9f43", color: "#fff", fontWeight: 800, padding: "5px 11px", borderRadius: 9, fontSize: 12, display: "inline-block", animation: "evt-a 2s ease-in-out infinite" }}>when 🟢</span>
+        <span style={{ background: "#4EA1FF", color: "#fff", fontWeight: 800, padding: "4px 11px", borderRadius: 8, fontSize: 11, marginLeft: 12 }}>➡️ walk</span>
       </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-        <span style={{ background: "#ff9f43", color: "#fff", fontWeight: 800, padding: "5px 9px", borderRadius: 8, fontSize: 10, display: "inline-block", animation: "evt-b 2s ease-in-out infinite 1s" }}>👆 tapped</span>
-        <span style={{ background: "#06b6d4", color: "#fff", fontWeight: 800, padding: "4px 9px", borderRadius: 7, fontSize: 9, marginLeft: 8 }}>🤸 hop</span>
+      <div className="flex flex-col gap-1 items-start">
+        <span style={{ background: "#ff9f43", color: "#fff", fontWeight: 800, padding: "5px 11px", borderRadius: 9, fontSize: 12, display: "inline-block", animation: "evt-b 2s ease-in-out infinite 1s" }}>👆 tapped</span>
+        <span style={{ background: "#06b6d4", color: "#fff", fontWeight: 800, padding: "4px 11px", borderRadius: 8, fontSize: 11, marginLeft: 12 }}>🤸 hop</span>
       </div>
     </div>
-    <Cap color="#2563eb">Two rules, each its own WHEN</Cap>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Both rules run at the same time. Each <b>when</b> is its own separate rule!</div>
     <style>{`@keyframes evt-a{0%,100%{filter:brightness(1)}18%{filter:brightness(1.4)}}@keyframes evt-b{0%,100%{filter:brightness(1)}18%{filter:brightness(1.4)}}`}</style>
-  </Frame>
+  </div>
 );
 // L4 reflect · events are everywhere (real-life montage)
 const EvEverywhere = () => (
-  <Frame bg="#eef2ff">
-    <div style={{ display: "flex", gap: 22, alignItems: "center" }}>
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
-        <span style={{ fontSize: 30, display: "inline-block", animation: "eve-a 2.2s ease-in-out infinite" }}>🔔</span>
-        <span style={{ fontSize: 15, color: "#8839ef" }}>↓</span>
-        <span style={{ fontSize: 26 }}>🚪</span>
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[20px] font-extrabold leading-snug">Events are <span style={{ color: "#8839ef" }}>everywhere</span>! 🔔</div>
+    <div className="flex items-start gap-8">
+      <div className="flex flex-col items-center gap-0.5">
+        <span style={{ fontSize: 34, display: "inline-block", animation: "eve-a 2.2s ease-in-out infinite" }}>🔔</span>
+        <span style={{ fontSize: 16, color: "#8839ef" }}>↓</span>
+        <span style={{ fontSize: 30 }}>🚪</span>
+        <span className="text-[11px] font-bold" style={{ color: "#94a3b8" }}>ring → open</span>
       </div>
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
-        <span style={{ fontSize: 30, display: "inline-block", animation: "eve-a 2.2s ease-in-out infinite .8s" }}>⏰</span>
-        <span style={{ fontSize: 15, color: "#8839ef" }}>↓</span>
-        <span style={{ fontSize: 26 }}>🙋</span>
+      <div className="flex flex-col items-center gap-0.5">
+        <span style={{ fontSize: 34, display: "inline-block", animation: "eve-a 2.2s ease-in-out infinite .8s" }}>⏰</span>
+        <span style={{ fontSize: 16, color: "#8839ef" }}>↓</span>
+        <span style={{ fontSize: 30 }}>🙋</span>
+        <span className="text-[11px] font-bold" style={{ color: "#94a3b8" }}>beep → wake</span>
       </div>
     </div>
-    <Cap color="#4f46e5">When this → do that, everywhere!</Cap>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Doorbell rings, you open. Alarm beeps, you wake. <b>When this → do that</b>!</div>
     <style>{`@keyframes eve-a{0%,100%{transform:scale(1)}30%{transform:scale(1.2)}}`}</style>
-  </Frame>
+  </div>
 );
 // L4 story · Tiny climbs the stairs and finds the leaky sink (the L3 drip!)
 // Interim CSS setting-scene — bathroom wall → wooden counter → basin, filling
@@ -1188,39 +1193,42 @@ const SinkSplash = () => (
 );
 // L4 unplugged · teacher claps (signal) → kids jump (action) = an event
 const ClapJump = () => (
-  <Frame bg="#fff3e0">
-    <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
-        <span style={{ fontSize: 40, animation: "cj-clap 1.1s ease-in-out infinite" }}>🙌</span>
-        <span style={{ fontSize: 11, fontWeight: 800, color: "#b4631e" }}>CLAP</span>
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-bold" style={{ background: "#fff0dd", color: "#b4631e" }}>✋ No screen, stand up!</span>
+    <div className="text-center text-[20px] font-extrabold leading-snug">Wait for the <span style={{ color: "#f59e0b" }}>clap</span>… then JUMP!</div>
+    <div className="flex items-center gap-5">
+      <div className="flex flex-col items-center gap-1">
+        <span style={{ fontSize: 42, display: "inline-block", animation: "cj-clap 1.1s ease-in-out infinite" }}>🙌</span>
+        <span className="text-[12px] font-extrabold" style={{ color: "#b4631e" }}>CLAP</span>
       </div>
-      <span style={{ fontSize: 22, color: "#f59e0b" }}>→</span>
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
-        <span style={{ fontSize: 40, display: "inline-block", animation: "cj-jump 1.1s ease-in-out infinite" }}>🤸</span>
-        <span style={{ fontSize: 11, fontWeight: 800, color: "#b4631e" }}>JUMP</span>
+      <span style={{ fontSize: 24, color: "#f59e0b" }}>→</span>
+      <div className="flex flex-col items-center gap-1">
+        <span style={{ fontSize: 42, display: "inline-block", animation: "cj-jump 1.1s ease-in-out infinite" }}>🤸</span>
+        <span className="text-[12px] font-extrabold" style={{ color: "#b4631e" }}>JUMP</span>
       </div>
     </div>
-    <Cap color="#b4631e">Signal, then action, an event!</Cap>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>The clap is the <b>signal</b>, the jump is the <b>action</b>. That's an event!</div>
     <style>{`@keyframes cj-clap{0%,45%{transform:scale(1)}55%{transform:scale(1.2)}70%,100%{transform:scale(1)}}@keyframes cj-jump{0%,55%{transform:translateY(0)}72%{transform:translateY(-16px)}88%,100%{transform:translateY(0)}}`}</style>
-  </Frame>
+  </div>
 );
 // L4 create · you build BOTH rules — the flag walk AND the tap dodge
 const EvBuildBoth = () => (
-  <Frame bg="#eef2ff">
-    <div style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
-      <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-        <span style={{ background: "#ff9f43", color: "#fff", fontWeight: 800, padding: "6px 10px", borderRadius: 9, fontSize: 11 }}>when 🟢</span>
-        <span style={{ background: "#0FBD8C", color: "#fff", fontWeight: 800, padding: "5px 10px", borderRadius: 8, fontSize: 10, marginLeft: 10 }}>🔁 Repeat</span>
-        <span style={{ background: "#4EA1FF", color: "#fff", fontWeight: 800, padding: "5px 10px", borderRadius: 8, fontSize: 10, marginLeft: 20 }}>➡️ Move</span>
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[20px] font-extrabold leading-snug">Build <span style={{ color: "#4f46e5" }}>BOTH</span> rules yourself!</div>
+    <div className="flex items-start gap-7">
+      <div className="flex flex-col gap-1 items-start">
+        <span style={{ background: "#ff9f43", color: "#fff", fontWeight: 800, padding: "5px 11px", borderRadius: 9, fontSize: 12 }}>when 🟢</span>
+        <span style={{ background: "#0FBD8C", color: "#fff", fontWeight: 800, padding: "4px 11px", borderRadius: 8, fontSize: 11, marginLeft: 12 }}>🔁 Repeat</span>
+        <span style={{ background: "#4EA1FF", color: "#fff", fontWeight: 800, padding: "4px 11px", borderRadius: 8, fontSize: 11, marginLeft: 24 }}>➡️ Move</span>
       </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-        <span style={{ background: "#ff9f43", color: "#fff", fontWeight: 800, padding: "6px 10px", borderRadius: 9, fontSize: 11 }}>👆 tapped</span>
-        <span style={{ background: "#06b6d4", color: "#fff", fontWeight: 800, padding: "5px 10px", borderRadius: 8, fontSize: 10, marginLeft: 10, display: "inline-block", animation: "ebb-pulse 1.2s ease-in-out infinite" }}>🤸 hop aside</span>
+      <div className="flex flex-col gap-1 items-start">
+        <span style={{ background: "#ff9f43", color: "#fff", fontWeight: 800, padding: "5px 11px", borderRadius: 9, fontSize: 12 }}>👆 tapped</span>
+        <span style={{ background: "#06b6d4", color: "#fff", fontWeight: 800, padding: "4px 11px", borderRadius: 8, fontSize: 11, marginLeft: 12, display: "inline-block", animation: "ebb-pulse 1.2s ease-in-out infinite" }}>🤸 hop aside</span>
       </div>
     </div>
-    <Cap color="#4f46e5">Build BOTH rules yourself!</Cap>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>A <b>when 🟢</b> rule that walks, AND a <b>when tapped</b> rule that hops. Two whens!</div>
     <style>{`@keyframes ebb-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}`}</style>
-  </Frame>
+  </div>
 );
 // L4 celebrate · Tiny hops to the door, dry
 const SinkCrossed = () => (

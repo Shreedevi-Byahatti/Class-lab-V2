@@ -528,24 +528,20 @@ function ImageSlide({ src, caption }: { src: string; caption?: string }) {
   return (
     <div className="absolute inset-0 overflow-hidden rounded-2xl">
       {broken ? (
-        /* No art yet → a clean, labelled illustration slot showing the slide's
-         *  text, so a story beat reads as an intentional "art goes here" slide
-         *  (matching the L1/L2 image slides) instead of a broken image. */
+        /* No art yet → a clean, FULL-BLEED slide showing the beat's text (same
+         *  full-bleed treatment as the L1 unplugged beats — no floating card /
+         *  dashed box), so a story beat reads as an intentional "art goes here"
+         *  slide instead of a random bordered box. */
         <div
-          className="absolute inset-0 grid place-items-center px-8 text-center"
-          style={{ background: "linear-gradient(160deg,#eef3fc,#dbe4f6)", border: "2px dashed #b9c6e2", borderRadius: 16 }}
+          className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-10 text-center"
+          style={{ background: "linear-gradient(160deg,#f4f7fc,#e7edf8)" }}
         >
-          <div>
-            <div style={{ fontSize: 56, opacity: 0.8 }} aria-hidden>🖼️</div>
-            {caption && (
-              <div style={{ marginTop: 10, fontSize: 21, fontWeight: 800, color: "#33415b", lineHeight: 1.25 }}>
-                {renderCaption(caption)}
-              </div>
-            )}
-            <div style={{ marginTop: 10, fontSize: 11, fontWeight: 800, letterSpacing: "0.09em", color: "#8ea0c2", textTransform: "uppercase" }}>
-              illustration
+          <div style={{ fontSize: 50, opacity: 0.5 }} aria-hidden>🖼️</div>
+          {caption && (
+            <div style={{ fontSize: 22, fontWeight: 800, color: "#334155", lineHeight: 1.3, maxWidth: 460 }}>
+              {renderCaption(caption)}
             </div>
-          </div>
+          )}
         </div>
       ) : (
         <img src={src} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} onError={() => setBroken(true)} />
