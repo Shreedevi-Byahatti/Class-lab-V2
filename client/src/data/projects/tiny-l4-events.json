@@ -37,7 +37,7 @@
       "stageType": "teach",
       "theory": {
         "title": "The Dripping Sink",
-        "body": "A leaky tap drips over the sink.",
+        "body": "A cracked pipe drips over the sink.",
         "beats": [
           {
             "type": "story",
@@ -148,7 +148,6 @@
         "exitEmoji": "🚩",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
-          "faucet": "/tiny/assets/pib-sink-faucet.png",
           "drip": "/tiny/assets/pib-sink-drip.png",
           "exit": "/tiny/assets/pib-target-flag.png",
           "ledge": "/tiny/assets/pib-sink-ledge.png",
@@ -160,7 +159,11 @@
           "pipe": "/tiny/assets/pib-sink-pipe.png",
           "leak": "/tiny/assets/pib-sink-leak.png",
           "cabinet": "/tiny/assets/pib-floor-wood.png",
-          "clutter": "/tiny/assets/pib-sink-clutter.png"
+          "clutter": "/tiny/assets/pib-sink-clutter.png",
+          "wallDecor": [
+            "/tiny/assets/pib-sink-mirror.png",
+            "/tiny/assets/pib-sink-towel.png"
+          ]
         }
       }
     },
@@ -200,7 +203,6 @@
         "exitEmoji": "🚩",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
-          "faucet": "/tiny/assets/pib-sink-faucet.png",
           "drip": "/tiny/assets/pib-sink-drip.png",
           "exit": "/tiny/assets/pib-target-flag.png",
           "ledge": "/tiny/assets/pib-sink-ledge.png",
@@ -212,7 +214,11 @@
           "pipe": "/tiny/assets/pib-sink-pipe.png",
           "leak": "/tiny/assets/pib-sink-leak.png",
           "cabinet": "/tiny/assets/pib-floor-wood.png",
-          "clutter": "/tiny/assets/pib-sink-clutter.png"
+          "clutter": "/tiny/assets/pib-sink-clutter.png",
+          "wallDecor": [
+            "/tiny/assets/pib-sink-mirror.png",
+            "/tiny/assets/pib-sink-towel.png"
+          ]
         }
       },
       "starterBlocks": {
@@ -377,7 +383,6 @@
         "exitEmoji": "🚩",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
-          "faucet": "/tiny/assets/pib-sink-faucet.png",
           "drip": "/tiny/assets/pib-sink-drip.png",
           "exit": "/tiny/assets/pib-target-flag.png",
           "ledge": "/tiny/assets/pib-sink-ledge.png",
@@ -389,7 +394,11 @@
           "pipe": "/tiny/assets/pib-sink-pipe.png",
           "leak": "/tiny/assets/pib-sink-leak.png",
           "cabinet": "/tiny/assets/pib-floor-wood.png",
-          "clutter": "/tiny/assets/pib-sink-clutter.png"
+          "clutter": "/tiny/assets/pib-sink-clutter.png",
+          "wallDecor": [
+            "/tiny/assets/pib-sink-mirror.png",
+            "/tiny/assets/pib-sink-towel.png"
+          ]
         }
       },
       "starterBlocks": {
@@ -466,7 +475,6 @@
         "exitEmoji": "🚩",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
-          "faucet": "/tiny/assets/pib-sink-faucet.png",
           "drip": "/tiny/assets/pib-sink-drip.png",
           "exit": "/tiny/assets/pib-target-flag.png",
           "ledge": "/tiny/assets/pib-sink-ledge.png",
@@ -478,7 +486,11 @@
           "pipe": "/tiny/assets/pib-sink-pipe.png",
           "leak": "/tiny/assets/pib-sink-leak.png",
           "cabinet": "/tiny/assets/pib-floor-wood.png",
-          "clutter": "/tiny/assets/pib-sink-clutter.png"
+          "clutter": "/tiny/assets/pib-sink-clutter.png",
+          "wallDecor": [
+            "/tiny/assets/pib-sink-mirror.png",
+            "/tiny/assets/pib-sink-towel.png"
+          ]
         }
       },
       "starterBlocks": {
@@ -582,7 +594,6 @@
         "exitEmoji": "🚩",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
-          "faucet": "/tiny/assets/pib-sink-faucet.png",
           "drip": "/tiny/assets/pib-sink-drip.png",
           "exit": "/tiny/assets/pib-target-flag.png",
           "ledge": "/tiny/assets/pib-sink-ledge.png",
@@ -594,11 +605,15 @@
           "pipe": "/tiny/assets/pib-sink-pipe.png",
           "leak": "/tiny/assets/pib-sink-leak.png",
           "cabinet": "/tiny/assets/pib-floor-wood.png",
-          "clutter": "/tiny/assets/pib-sink-clutter.png"
+          "clutter": "/tiny/assets/pib-sink-clutter.png",
+          "wallDecor": [
+            "/tiny/assets/pib-sink-mirror.png",
+            "/tiny/assets/pib-sink-towel.png"
+          ]
         }
       },
       "theory": {
-        "title": "Something went wrong",
+        "title": "Debug Activity",
         "body": "A rule is empty.",
         "beats": [
           {
@@ -650,7 +665,6 @@
         "exitEmoji": "🚩",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
-          "faucet": "/tiny/assets/pib-sink-faucet.png",
           "drip": "/tiny/assets/pib-sink-drip.png",
           "exit": "/tiny/assets/pib-target-flag.png",
           "ledge": "/tiny/assets/pib-sink-ledge.png",
@@ -662,7 +676,11 @@
           "pipe": "/tiny/assets/pib-sink-pipe.png",
           "leak": "/tiny/assets/pib-sink-leak.png",
           "cabinet": "/tiny/assets/pib-floor-wood.png",
-          "clutter": "/tiny/assets/pib-sink-clutter.png"
+          "clutter": "/tiny/assets/pib-sink-clutter.png",
+          "wallDecor": [
+            "/tiny/assets/pib-sink-mirror.png",
+            "/tiny/assets/pib-sink-towel.png"
+          ]
         }
       },
       "theory": {
