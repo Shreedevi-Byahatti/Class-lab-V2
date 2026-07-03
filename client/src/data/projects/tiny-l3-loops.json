@@ -116,10 +116,10 @@
       "success": "Tiny crosses using a repeat loop.",
       "intendedSolution": "repeat 6 [ Move up ], one loop climbs the whole trail to the stairs 🪜.",
       "commonError": "Move up beside Repeat, not inside.",
-      "teacherNote": "Demo it LIVE first, drag Move up inside Repeat, set 2 on purpose so it falls short, then fix to 4 as a class. THEN hand the same puzzle over for them to build themselves. A stack of Move blocks won't fit the budget, the loop must appear.",
+      "teacherNote": "Demo it LIVE first, drag Move up inside Repeat, set 2 on purpose so it falls short, then fix to 6 as a class. THEN hand the same puzzle over for them to build themselves. A stack of Move blocks won't fit the budget, the loop must appear.",
       "hints": [
         "Drop Move up INSIDE the Repeat.",
-        "Set the number to 4."
+        "Set the number to 6."
       ],
       "stageType": "maze",
       "stageConfig": {

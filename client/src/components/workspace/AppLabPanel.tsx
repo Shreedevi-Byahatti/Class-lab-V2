@@ -186,7 +186,7 @@ export function AppLabPanel({
     return hasGetResult(stageType) ? mazeStageRef.current : spriteStageRef.current;
   }
 
-  const [status, setStatus] = useState<"idle" | "running" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "running" | "error" | "notyet">("idle");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [shareFlash, setShareFlash] = useState<string | null>(null);
   // Workshop-stage pre-Play validation. When the active task lists
@@ -496,26 +496,39 @@ export function AppLabPanel({
           if (hasGetResult(stageType)) {
             const result = mazeStageRef.current?.getResult();
             if (result === "win") {
-              const tid = project?.currentTaskId;
-              if (tid) markTaskComplete(projectId, tid);
               // MASTERY STAR — 3★ if the solution respects the lesson's forcing
               // budget (`maxBlocks` / `requireBlockType` on stageConfig); 2★ for
-              // a brute-force win. No forcing declared ⇒ 3★. This is what makes
-              // loops/efficiency "count" without blocking a child's progress.
+              // a brute-force win. No forcing declared ⇒ 3★.
               const stars = masteryStars(workspaceRef.current, stageConfig);
-              if (stageType === "workshop") {
-                // Workshop / AI flow: don't auto-pop the celebration splash.
-                // The kid should get a moment with their painted rocket
-                // before the splash takes over. We DO call onWin here so the
-                // parent can mark the task "won" (CTA enables) + record the
-                // rescued friend, but the parent suppresses the actual splash
-                // and waits for the kid to tap the bottom CTA themselves.
-                onWin?.(stars);
+              const cfg = stageConfig as { maxBlocks?: number; requireBlockType?: unknown } | undefined;
+              const forced = !!cfg && (cfg.maxBlocks != null || Array.isArray(cfg.requireBlockType));
+              if (forced && stars < 3) {
+                // STRICT forcing: reached the goal, but a lesson whose whole
+                // point is the loop/short path was brute-forced. Don't pass —
+                // the win-glow already showed, so nudge the tidy way and leave
+                // the task incomplete (no markTaskComplete / onWin). Only fires
+                // on levels that DECLARE forcing (today: L3 loops).
+                setStatus("notyet");
+                setErrorMsg("You got there! Now do it the tidy way, use a Repeat loop 🔁");
               } else {
-                // Maze / movement: small delay so the kid sees the win-glow
-                // on the stage before the splash takes over.
-                setTimeout(() => onWin?.(stars), 450);
+                const tid = project?.currentTaskId;
+                if (tid) markTaskComplete(projectId, tid);
+                if (stageType === "workshop") {
+                  // Workshop / AI flow: don't auto-pop the celebration splash.
+                  onWin?.(stars);
+                } else {
+                  // Maze / movement: small delay so the kid sees the win-glow
+                  // on the stage before the splash takes over.
+                  setTimeout(() => onWin?.(stars), 450);
+                }
               }
+            } else {
+              // Non-win finish (fell short, forgot a block, under-counted,
+              // stopped early in the sink). Previously SILENT on non-crash
+              // levels — the kid saw nothing and the "I did it" button stayed
+              // locked. Give a kind, recoverable nudge.
+              setStatus("notyet");
+              setErrorMsg("Not there yet, tap Reset and try again!");
             }
           }
         }
@@ -824,14 +837,16 @@ export function AppLabPanel({
           {/* Flash toast — share-link feedback OR error message. Bottom-
            *  center of the canvas so it never collides with the action
            *  cluster (now top-right). Slides in, auto-dismisses. */}
-          {(shareFlash || (status === "error" && errorMsg)) && (
+          {(shareFlash || ((status === "error" || status === "notyet") && errorMsg)) && (
             <div
               className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 px-3.5 py-1.5 rounded-full text-[12px] font-bold max-w-[80%] truncate pointer-events-none animate-fade-in"
               style={{
                 background: status === "error"
                   ? "linear-gradient(135deg, #E71D36, #FF6680)"
+                  : status === "notyet"
+                  ? "linear-gradient(135deg, #FF9F43, #FFC048)"
                   : "linear-gradient(135deg, var(--ctp-mauve), var(--snap-pink))",
-                color: "white",
+                color: status === "notyet" ? "#5a3d00" : "white",
                 boxShadow: "0 8px 18px rgba(0,0,0,0.4)",
               }}
             >
