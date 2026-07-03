@@ -190,7 +190,8 @@
             "x": 1,
             "y": 0,
             "emoji": "🐱",
-            "assetShut": "/tiny/assets/pib-prop-cat.png"
+            "assetShut": "/tiny/assets/pib-prop-cat.png",
+            "asset": "/tiny/assets/pib-prop-cat-awake.png"
           },
           "random": true,
           "lookProbability": 0.35
@@ -282,7 +283,8 @@
             "x": 3,
             "y": 0,
             "emoji": "🐱",
-            "assetShut": "/tiny/assets/pib-prop-cat.png"
+            "assetShut": "/tiny/assets/pib-prop-cat.png",
+            "asset": "/tiny/assets/pib-prop-cat-awake.png"
           },
           "random": true,
           "lookProbability": 0.5
@@ -521,7 +523,8 @@
             "x": 2,
             "y": 0,
             "emoji": "🐱",
-            "assetShut": "/tiny/assets/pib-prop-cat.png"
+            "assetShut": "/tiny/assets/pib-prop-cat.png",
+            "asset": "/tiny/assets/pib-prop-cat-awake.png"
           },
           "random": true,
           "lookProbability": 0.5
@@ -607,7 +610,8 @@
             "x": 3,
             "y": 0,
             "emoji": "🐱",
-            "assetShut": "/tiny/assets/pib-prop-cat.png"
+            "assetShut": "/tiny/assets/pib-prop-cat.png",
+            "asset": "/tiny/assets/pib-prop-cat-awake.png"
           },
           "random": true,
           "lookProbability": 0.45
