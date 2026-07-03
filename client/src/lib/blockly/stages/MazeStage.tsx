@@ -1484,9 +1484,10 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                         aria-hidden
                         className={`flex items-center justify-center rounded-full ${assets?.part ? "absolute" : ""}`}
                         style={{
-                          // Sprite parts render smaller than the target sprite
-                          // so a crumb never reads as the goal.
-                          ...(assets?.part ? { inset: "18%" } : { fontSize: targetGlyph, lineHeight: 1 }),
+                          // Sprite parts match the target sprite's size (9%
+                          // inset) — every cheese on the board reads the same;
+                          // the goal is distinguished by its float animation.
+                          ...(assets?.part ? { inset: "6%" } : { fontSize: targetGlyph, lineHeight: 1 }),
                           background:
                             "radial-gradient(circle, rgba(251,191,36,0.55) 0%, rgba(251,191,36,0) 68%)",
                           filter:
@@ -1498,7 +1499,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                           <span
                             className="absolute"
                             style={{
-                              inset: "10%",
+                              inset: "3%",
                               backgroundImage: `url(${assets.part})`,
                               backgroundSize: "contain",
                               backgroundRepeat: "no-repeat",
