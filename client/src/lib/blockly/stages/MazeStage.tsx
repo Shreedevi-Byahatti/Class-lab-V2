@@ -997,7 +997,11 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
             // Reserve a top strip for the centered Parts tracker (lesson-
             // dependent — only when this level has collectibles), so the pill
             // sits above the grid with a clear gap instead of over the cells.
-            paddingTop: collectibles.length > 0 ? "clamp(34px, 10%, 60px)" : undefined,
+            // NOT on dressed boards: padding shrinks the cq content box, so the
+            // grid would fall out of register with SceneBackdrop's lattice
+            // (two mismatched grids) — there the pill floats in the dressing
+            // ring above the playfield instead.
+            paddingTop: collectibles.length > 0 && !dressed ? "clamp(34px, 10%, 60px)" : undefined,
           }}
         >
           {pibCall && (
@@ -1088,8 +1092,11 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
            *  and knows they still have one to grab. */}
           {collectibles.length > 0 && (
             <div
-              className="absolute top-1.5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-2.5 py-1 rounded-full pointer-events-none"
+              className="absolute left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-2.5 py-1 rounded-full pointer-events-none"
               style={{
+                // Dressed boards fill the playfield edge-to-edge, so the pill
+                // lifts into the sacrificial dressing ring above it.
+                top: dressed ? "-34px" : "6px",
                 background: "white",
                 boxShadow: "0 6px 14px rgba(30,58,138,0.25), 0 0 0 2px #BFDBFE",
               }}
