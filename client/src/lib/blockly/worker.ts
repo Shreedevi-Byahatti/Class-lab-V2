@@ -64,6 +64,12 @@ export type StageHandlers = {
   /** Events verb (L4, SinkStage) — Tiny hops aside; if a drip is falling now,
    *  it's dodged. Opens a short safe window. No-ops safely. */
   dodge?(): Promise<void>;
+  /** Events v2 (L4 Sink-Top Dash, SinkStage) — a `when <hazard>` rule registers
+   *  up-front that a hazard type is handled + how (hop/jump). No-op safe. */
+  registerHazard?(hazard: string, action: string): Promise<void>;
+  /** Events v2 — Tiny walks across the sink, reacting at each hazard using the
+   *  registered rules; an unhandled hazard fails. No-op safe. */
+  walk?(): Promise<void>;
   /** Variables verb (L6, MazeStage) — add `n` to the child-authored Crumbs
    *  counter; the home door opens once it reaches gateCount. No-op safe. */
   changeVar?(n: number): Promise<void>;
@@ -370,6 +376,19 @@ export class AppLabRun {
           case "dodge": {
             // Events (L4) — SinkStage: Tiny hops aside to dodge a drip. No-op safe.
             if (typeof stage.dodge === "function") await stage.dodge();
+            return reply();
+          }
+          case "registerHazard": {
+            // Events v2 (L4 Sink-Top Dash) — a `when <hazard>` rule registers,
+            // up-front, that a hazard type is handled + how. No-op safe.
+            if (typeof stage.registerHazard === "function")
+              await stage.registerHazard(String(msg.hazard ?? ""), String(msg.action ?? "hop"));
+            return reply();
+          }
+          case "walk": {
+            // Events v2 — Tiny walks across, reacting at each hazard. Halts on win.
+            if (typeof stage.walk === "function") await stage.walk();
+            if (stage.isSolved?.()) { worker.postMessage({ type: "stop" }); return; }
             return reply();
           }
           case "changeVar": {

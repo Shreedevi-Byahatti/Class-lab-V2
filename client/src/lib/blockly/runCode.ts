@@ -9,6 +9,11 @@ const HAT_BLOCKS = [
   "event_when_character_tapped",
   "event_when_toy_tapped",
   "event_when_tapped",
+  // Events v2 (L4 "Sink-Top Dash") — world-triggered hazard hats. They compile
+  // to `registerHazard(...)` and (like the tap hats) sort BEFORE the flag hat,
+  // so the stage knows the handlers before the `walk` under the flag runs.
+  "event_when_drip",
+  "event_when_clutter",
 ];
 
 /**

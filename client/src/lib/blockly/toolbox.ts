@@ -568,20 +568,21 @@ export const TOOLBOX_ROBOT_HOME_DODGE = {
   kind: "categoryToolbox",
   contents: [
     { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
-    { kind: "category", name: "👆 When Tapped", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_tapped" }] },
+    { kind: "category", name: "🏃 Move", colour: "#4EA1FF", contents: [{ kind: "block", type: "tiny_walk" }] },
     {
-      kind: "category", name: "🏃 Move", colour: "#4EA1FF",
+      // World-triggered event hats — the sink fires these; the kid's rule reacts.
+      kind: "category", name: "💥 Events", colour: "#FFAB19",
       contents: [
-        { kind: "block", type: "movement_up" },
-        { kind: "block", type: "movement_right" },
-        { kind: "block", type: "movement_down" },
-        { kind: "block", type: "movement_left" },
+        { kind: "block", type: "event_when_drip" },
+        { kind: "block", type: "event_when_clutter" },
       ],
     },
-    { kind: "category", name: "🤸 Dodge", colour: "#9966FF", contents: [{ kind: "block", type: "tiny_dodge" }] },
     {
-      kind: "category", name: "🔁 Loops", colour: "#0FBD8C",
-      contents: [{ kind: "block", type: "controls_repeat_ext", inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 6 } } } } }],
+      kind: "category", name: "🤸 Do", colour: "#9966FF",
+      contents: [
+        { kind: "block", type: "tiny_hop" },
+        { kind: "block", type: "tiny_jump" },
+      ],
     },
   ],
 };

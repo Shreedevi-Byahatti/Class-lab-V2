@@ -81,6 +81,12 @@ const rt = {
   // Events (L4, SinkStage) — Tiny hops aside; if a drip is falling right now,
   // it's dodged. Fired from inside a `when tapped` handler.
   dodge: () => rpc("dodge"),
+  // Events v2 (L4 "Sink-Top Dash", SinkStage) — WORLD-triggered events.
+  // `registerHazard` runs once up-front from each `when <hazard>` hat, telling
+  // the stage which hazards the kid handled + how (hop/jump). `walk` then walks
+  // Tiny across; the stage reacts at each hazard using those registrations.
+  registerHazard: (hazard: string, action: string) => rpc("registerHazard", { hazard, action }),
+  walk: () => rpc("walk"),
   // Variables (L6) — add to the child-authored Crumbs counter the stage
   // tracks. The home door opens only when the value reaches gateCount.
   changeVar: (n: number) => rpc("changeVar", { n }),
