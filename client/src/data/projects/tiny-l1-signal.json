@@ -1,7 +1,7 @@
 {
   "id": "tiny-l1-signal",
   "title": "Lesson 1 · Tiny's Signal",
-  "subtitle": "Night's falling in the giant garden. Command Tiny to safety, and draw a glowing signal so Pib can find it.",
+  "subtitle": "Night falls in the giant garden, and Pib is lost! Follow the one light, command Tiny through the dark, and send up a glowing signal so Pib can find you.",
   "ageBand": "1-2",
   "estimatedMinutes": 45,
   "stage": "maze",
@@ -45,16 +45,16 @@
           {
             "type": "story",
             "image": "/tiny/slide-1.png",
-            "caption": "This is **Tiny**, all alone in the dark garden. 🌙",
-            "say": "This is Tiny, a tiny little mouse, lost in a giant garden. The sun is going down, and it's getting dark and scary out here.",
+            "caption": "This is **Tiny**, and Pib is lost! 🌙",
+            "say": "This is Tiny, a tiny little mouse, out in a giant garden at night. Tiny's best friend Pib wandered off and is LOST somewhere in the dark!",
             "teacherNote": "Set the scene slowly. Ask: have you ever been somewhere dark? How did it feel?",
             "imageDescription": "Tiny, a small round grey pixel-art mouse with a tiny satchel, stands alone at night in a huge dark garden. Big glowing moon, a few stars, tall grass blades looming taller than the mouse. Mood: small, brave, a little lonely. Storybook pixel-art, cool blue night palette."
           },
           {
             "type": "story",
             "image": "/tiny/slide-2.png",
-            "caption": "Tiny's friend **Pib** is waiting at home. 🏠",
-            "say": "Far away, Tiny's best friend Pib is waiting at home, worried. Tiny can't see the way. But Tiny can hear YOU. You will give Tiny commands to reach safety!",
+            "caption": "One **light** to follow 🏚️",
+            "say": "Far across the garden, one light glows in the giant house. It is the only light in the dark, so Tiny will follow it to search for Pib. Tiny cannot see the way, but Tiny can hear YOU. Give Tiny commands to reach it!",
             "teacherNote": "Point out YOU are the helper. Build the buy-in before the first activity.",
             "imageDescription": "Across the dark garden, a cosy mouse-hole home glows warm gold inside a tree root. Pib, a small round friendly bird, waits hopefully at the lit doorway, peering out for Tiny. Warm gold light against cool blue night. Storybook pixel-art."
           }
@@ -503,7 +503,7 @@
           {
             "scene": "cmd-call",
             "caption": "**Call** shouts for Pib.",
-            "say": "Here's a new command: Call! It shouts for Pib. Reach the flower, then Call, and Pib calls back!",
+            "say": "Here's a new command: Call! It shouts Pib's name into the dark. Reach the flower, then Call, and listen, a faint little cheep answers from far, far away!",
             "teacherNote": "Introduce Call on its own HERE, before the big crossing combines everything."
           },
           {
@@ -523,7 +523,7 @@
         "commands",
         "sequencing"
       ],
-      "instructions": "The door 🚪 is close! Move to the hedge 🌿, ⤴️ Jump over it, Move to the door, then 📣 Call for Pib to open it!",
+      "instructions": "The house door 🚪 is close! Move to the hedge 🌿, ⤴️ Jump over it, Move to the door, then 📣 Call for Pib!",
       "estimatedMinutes": 4,
       "stageType": "maze",
       "stageConfig": {
@@ -583,7 +583,7 @@
           {
             "scene": "cmd-combine",
             "caption": "Now use **everything**, in order.",
-            "say": "You know Move, Jump, AND Call now! This is the big one. Move all the way to the door, then Call for Pib to open it, everything in the right order.",
+            "say": "You know Move, Jump, AND Call now! This is the big one. Move all the way to the house door, then Call for Pib, everything in the right order.",
             "teacherNote": "Synthesis step, no NEW command. The challenge is combining Move, Jump, and Call in the right order."
           },
           {
@@ -792,7 +792,7 @@
         "drawing"
       ],
       "introducesConcept": "drawing",
-      "instructions": "Now light YOUR signal! 🌟 Tiny's tail glows, use Move blocks to draw your own glowing shape, at least 5 squares, so Pib can find you.",
+      "instructions": "Now send YOUR signal! 🌟 It is too dark for Pib to see you, so use Move blocks to draw a big glowing shape, at least 5 squares, that Pib can spot from far away!",
       "estimatedMinutes": 4,
       "stageType": "maze",
       "stageConfig": {
@@ -831,13 +831,13 @@
             "teacherNote": "Set the scene for this step before they build.",
             "image": "/tiny/step13-1.png",
             "imageDescription": "Tiny stands in an open moonlit clearing, tail glowing, ready to draw any shape of light. Sparkles, inviting blank space. Pixel-art.",
-            "caption": "Light your very own signal! 🌟",
-            "say": "Your turn, light YOUR own signal for Pib!"
+            "caption": "Send up your very own signal! 🌟",
+            "say": "Your turn, send up YOUR own glowing signal for Pib to spot!"
           },
           {
             "scene": "cmd-draw",
             "caption": "Every Move now **draws** a line of light. ✨",
-            "say": "Pib heard you call, but it's too dark to see you. Good news: Tiny's tail glows. Every Move now draws a line of light.",
+            "say": "Tiny called and called, but it is too dark for Pib to see where Tiny is. Good news: Tiny's tail glows! Every Move now draws a line of light. Draw a big signal Pib cannot miss.",
             "teacherNote": "Read it warmly; check the class is following."
           },
           {
@@ -1038,7 +1038,7 @@
         "sequencing",
         "drawing"
       ],
-      "instructions": "You guided Tiny to Pib! Tap Continue.",
+      "instructions": "Pib answered your signal! Tap Continue.",
       "estimatedMinutes": 3,
       "stageType": "teach",
       "stageConfig": {
@@ -1054,16 +1054,16 @@
             "teacherNote": "The payoff: the signal reaches Pib's house and a warm light answers back. Keep the journey OPEN, Tiny now knows the way, but isn't home yet. That's what next lesson is for.",
             "image": "/tiny/l1/finale-outcome.png",
             "imageDescription": "Tiny stands in the moonlit garden, tail glowing, as a bright golden signal-line trails all the way across to a warm little mouse-hole house in the distance, Pib's home, its round window glowing gold in answer. Fireflies and sparkles, hopeful warm mood. Storybook pixel-art.",
-            "caption": "Pib's home answered! 🏠",
-            "say": "Look, far across the garden, a warm light answered from the little house! Pib is in there, waiting. Now Tiny knows exactly which way is home."
+            "caption": "Pib answered, from the house! 🏚️",
+            "say": "Tiny's glowing signal lit up the whole dark garden, and look, a light blinked back from a window in the giant house! It is Pib! Pib saw Tiny's signal and answered. Pib is INSIDE the house!"
           },
           {
             "type": "cliffhanger",
             "teacherNote": "Lower your voice for mystery; set up Lesson 2 (the kitchen).",
             "image": "/tiny/l1/finale-kitchen.png",
             "imageDescription": "A giant cluttered kitchen from a tiny mouse's-eye view, a huge fork, mug, and stacked cans loom like furniture; a big door far across the tiled floor. Tiny peeks in from the doorway, curious. Mood: exciting, a little daunting. Pixel-art.",
-            "caption": "Next time: into the house! 🪟",
-            "say": "But home is still far away. Next time, Tiny slips into the GIANT house, full of forks, mugs, and a sleeping cat. Can you plan the way across? (Next time!)"
+            "caption": "Into the house! 🪟",
+            "say": "Now Tiny knows where Pib is. Next time, Tiny sneaks into the giant kitchen, following the crumbs Pib dropped while wandering lost. (Next time!)"
           }
         ]
       },

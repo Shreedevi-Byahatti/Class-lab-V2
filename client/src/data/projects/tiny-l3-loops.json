@@ -793,73 +793,14 @@
       }
     },
     {
-      "id": "loop-art",
-      "title": "Draw with loops",
-      "stepType": "create",
-      "track": "core",
-      "difficulty": "medium",
-      "estimatedMinutes": 4,
-      "conceptIds": [
-        "loops"
-      ],
-      "facets": [],
-      "toolbox": "robot-home-artist",
-      "instructions": "Make your OWN shape with a loop! ✨ Loop ✏️ forward and ↪️ turn, a corner makes a square, a little turn makes a round shape. What will you draw?",
-      "success": "Tiny draws a shape with a loop.",
-      "intendedSolution": "repeat N [ pen forward, turn ], a square, triangle, star or sun, your choice!",
-      "commonError": "Forgets to loop, or draws only one line.",
-      "teacherNote": "The creative loops finish, a loop draws a repeating shape. Any shape counts.",
-      "hints": [
-        "Put ✏️ forward AND ↪️ turn inside the Repeat.",
-        "4 sides + a corner = a square. More sides + a little turn = a round shape."
-      ],
-      "stageType": "turtle",
-      "stageConfig": {
-        "free": true,
-        "minSegments": 12,
-        "startHeading": 0,
-        "robotEmoji": "🐭",
-        "brushColor": "#FCC448",
-        "requireBlockType": [
-          "controls_repeat_ext"
-        ],
-        "assets": {
-          "robot": "/tiny/assets/pib-robot-mouse.png",
-          "pib": "/tiny/assets/pib-pib-bird.png",
-          "dressing": [
-            "/tiny/assets/pib-prop-couch.png",
-            "/tiny/assets/pib-prop-plant.png",
-            "/tiny/assets/pib-wall-shelf.png",
-            "/tiny/assets/pib-prop-lamp.png",
-            "/tiny/assets/pib-prop-tv.png"
-          ]
-        }
-      },
-      "whatYoullLearn": "Loop a pattern to make a shape",
-      "theory": {
-        "title": "Draw with loops",
-        "graphic": "loops",
-        "body": "A loop draws a shape, forward and turn, again and again.",
-        "beats": [
-          {
-            "type": "story",
-            "scene": "loop-shape",
-            "caption": "Loop it to draw a **shape** ✨",
-            "say": "Put pen forward and a turn inside a Repeat, and the loop draws a shape! A corner makes a square, a little turn makes a circle. Make YOUR shape.",
-            "teacherNote": "Open create, celebrate different shapes: squares, triangles, stars, suns."
-          }
-        ]
-      }
-    },
-    {
       "id": "build-stairs",
-      "title": "Build the light stairs",
+      "title": "Build the stairs of light",
       "whatYoullLearn": "Loop a pattern to build",
       "conceptIds": [
         "loops",
         "sequencing"
       ],
-      "instructions": "Build a glowing staircase of light! ✨ Loop the up-right pattern to draw each step, all the way up.",
+      "instructions": "The way up is dark! ✨ Loop the up-right step pattern with your glowing tail to BUILD each stair of light, all the way to the top.",
       "estimatedMinutes": 4,
       "stageType": "maze",
       "stageConfig": {

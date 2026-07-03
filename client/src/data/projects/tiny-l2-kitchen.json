@@ -1,7 +1,7 @@
 {
   "id": "tiny-l2-kitchen",
   "title": "Lesson 2 · The Cluttered Kitchen",
-  "subtitle": "Tiny found Pib, and the long way home begins. First, cross the giant kitchen floor: put your steps in the right ORDER to walk Tiny around everything in the way.",
+  "subtitle": "Tiny sneaks into the giant house to find Pib, following the crumb trail. First, cross the giant kitchen floor: put your steps in the right ORDER to walk Tiny around everything in the way.",
   "ageBand": "1-2",
   "estimatedMinutes": 45,
   "stage": "maze",
@@ -25,7 +25,7 @@
     {
       "id": "kitchen-arrival",
       "title": "Into the giant kitchen",
-      "instructions": "The giant kitchen! Pib left a trail of cheese crumbs 🧀 to guide Tiny to the gate. Tap Continue to start.",
+      "instructions": "The giant kitchen! Pib dropped a trail of cheese crumbs 🧀 while wandering, follow them to the gate. Tap Continue to start.",
       "stageType": "teach",
       "conceptIds": [
         "sequencing"
@@ -35,14 +35,14 @@
       },
       "theory": {
         "title": "Into the giant kitchen",
-        "body": "Tiny found Pib, and the long way home begins. First they must cross the giant kitchen floor.",
+        "body": "Tiny sneaks into the giant house to find Pib, following the crumb trail. First they must cross the giant kitchen floor.",
         "beats": [
           {
             "type": "story",
             "scene": "plan-reallife",
             "image": "/tiny/l2/slide-1.png",
-            "caption": "Into the giant kitchen, on the way home.",
-            "say": "Tiny follows the glowing signal into the giant kitchen. And look, Pib scattered a trail of cheese crumbs across the floor to guide Tiny all the way to the gate!",
+            "caption": "Into the giant kitchen, hunting for Pib.",
+            "say": "Tiny slips into the giant kitchen, still following Pib's trail. And look, cheese crumbs Pib dropped while wandering lost, scattered all the way to the gate! Follow them across the floor.",
             "teacherNote": "Read it warmly; set the scene. This is just story, no coding yet."
           },
           {

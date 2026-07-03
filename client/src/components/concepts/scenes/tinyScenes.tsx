@@ -1265,6 +1265,87 @@ const DecLife = () => (
 );
 // L5 · drop the "cat looking?" sensor INTO the if…else block
 const DecYourTurn = () => <TinyDrag container="❓ if … else" containerColor="#ec4899" containerDark="#be2d78" piece="🐱 cat looking?" pieceColor="#a855f7" pieceDark="#7c2fce" indent />;
+// L5 story · the cat is awake and has Pib cornered
+const CatGuard = () => (
+  <Frame bg="#1e293b">
+    <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: "34%", background: "#0f172a" }} />
+    <div style={{ display: "flex", alignItems: "flex-end", gap: 18 }}>
+      <span style={{ fontSize: 56, display: "inline-block", animation: "cg-breathe 3s ease-in-out infinite" }}>🐱</span>
+      <span style={{ fontSize: 30, display: "inline-block", animation: "cg-tremble 0.5s ease-in-out infinite" }}>🐦</span>
+    </div>
+    <div style={{ position: "absolute", top: 24, left: 70, fontSize: 20, animation: "cg-eyes 2.6s ease-in-out infinite" }}>👀</div>
+    <Cap color="#cbd5e1">The cat has Pib cornered!</Cap>
+    <style>{`@keyframes cg-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}@keyframes cg-tremble{0%,100%{transform:translateX(0)}25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}@keyframes cg-eyes{0%,45%{opacity:1}55%,92%{opacity:0.2}100%{opacity:1}}`}</style>
+  </Frame>
+);
+// L5 story · the blink rhythm changes — look every step
+const CatBlink = () => (
+  <Frame bg="#e8ecf5">
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
+      <span style={{ fontSize: 46 }}>🐱</span>
+      <div style={{ display: "flex", gap: 10, fontSize: 12, fontWeight: 800 }}>
+        <span style={{ color: "#d20f39", display: "inline-block", animation: "cb-red 2.4s ease-in-out infinite" }}>👀 LOOK</span>
+        <span style={{ color: "#40a02b", display: "inline-block", animation: "cb-green 2.4s ease-in-out infinite" }}>😑 SHUT</span>
+      </div>
+    </div>
+    <Cap color="#475569">Blinks change, look every step!</Cap>
+    <style>{`@keyframes cb-red{0%,40%{opacity:1;transform:scale(1.12)}50%,100%{opacity:.3;transform:scale(1)}}@keyframes cb-green{0%,45%{opacity:.3;transform:scale(1)}55%,100%{opacity:1;transform:scale(1.12)}}`}</style>
+  </Frame>
+);
+// L5 unplugged · red light / green light
+const RedLight = () => (
+  <Frame bg="#fff3e0">
+    <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
+        <span style={{ fontSize: 34, display: "inline-block", animation: "rl-red 2.2s ease-in-out infinite" }}>🔴</span>
+        <span style={{ fontSize: 10, fontWeight: 800, color: "#d20f39" }}>FREEZE</span>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
+        <span style={{ fontSize: 34, display: "inline-block", animation: "rl-green 2.2s ease-in-out infinite" }}>🟢</span>
+        <span style={{ fontSize: 10, fontWeight: 800, color: "#40a02b" }}>GO</span>
+      </div>
+      <span style={{ fontSize: 36, display: "inline-block", animation: "rl-kid 2.2s ease-in-out infinite" }}>🧍</span>
+    </div>
+    <Cap color="#b4631e">Red freeze, green go, LOOK first!</Cap>
+    <style>{`@keyframes rl-red{0%,45%{opacity:1;transform:scale(1.12)}55%,100%{opacity:.25;transform:scale(1)}}@keyframes rl-green{0%,45%{opacity:.25;transform:scale(1)}55%,100%{opacity:1;transform:scale(1.12)}}@keyframes rl-kid{0%,45%{transform:translateX(0)}55%,100%{transform:translateX(10px)}}`}</style>
+  </Frame>
+);
+// L5 · loop the decision — if/else inside a repeat, checks every step
+const DecLoop = () => (
+  <Frame bg="#eef2ff">
+    <div>
+      <div style={{ background: "#0FBD8C", color: "#fff", fontWeight: 800, padding: "6px 12px", borderRadius: 9, fontSize: 12 }}>🔁 Repeat</div>
+      <div style={{ marginLeft: 16, marginTop: 5, background: "#8839ef", color: "#fff", fontWeight: 800, padding: "5px 10px", borderRadius: 8, fontSize: 10, display: "inline-block", animation: "dl-pulse 1.6s ease-in-out infinite" }}>❓ if 🐱 looks → hold · else → move</div>
+    </div>
+    <Cap color="#4f46e5">Loop the decision, check every step</Cap>
+    <style>{`@keyframes dl-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}`}</style>
+  </Frame>
+);
+// L5 celebrate · Tiny reaches Pib at last
+const FreePib = () => (
+  <Frame bg="#eafaf0">
+    <div style={{ position: "absolute", top: 20, fontSize: 22 }}>🎉</div>
+    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+      <span style={{ fontSize: 44, display: "inline-block", animation: "fp-hug 1.2s ease-in-out infinite" }}>🐭</span>
+      <span style={{ fontSize: 38, display: "inline-block", animation: "fp-hug 1.2s ease-in-out infinite .1s" }}>🐦</span>
+    </div>
+    <Cap color="#2f7d3a">Tiny found Pib, at last!</Cap>
+    <style>{`@keyframes fp-hug{0%,100%{transform:translateX(0)}50%{transform:translateX(4px) scale(1.06)}}`}</style>
+  </Frame>
+);
+// L5 cliffhanger · out to the garden together → L6
+const CatEscape = () => (
+  <Frame bg="#dcf0d8">
+    <div style={{ position: "absolute", right: 24, top: 34, fontSize: 24, opacity: 0.9 }}>🌙</div>
+    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+      <span style={{ fontSize: 36, display: "inline-block", animation: "ce-walk 1.1s ease-in-out infinite" }}>🐭</span>
+      <span style={{ fontSize: 32, display: "inline-block", animation: "ce-walk 1.1s ease-in-out infinite .2s" }}>🐦</span>
+    </div>
+    <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: "30%", background: "#bfe3b6" }} />
+    <Cap color="#2f7d3a">Out to the garden, together!</Cap>
+    <style>{`@keyframes ce-walk{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}`}</style>
+  </Frame>
+);
 
 // ═══ Lesson 6 · "Crumbs for the Road" (variables) ═══
 // a variable is a labelled box that holds a number
@@ -1733,6 +1814,12 @@ export const TINY_SCENES: Record<string, React.ComponentType> = {
   "dec-ifelse": DecIfElse,
   "dec-life": DecLife,
   "dec-your-turn": DecYourTurn,
+  "cat-guard": CatGuard,
+  "cat-blink": CatBlink,
+  "redlight": RedLight,
+  "dec-loop": DecLoop,
+  "free-pib": FreePib,
+  "cat-escape": CatEscape,
   // Lesson 6 · "Crumbs for the Road" (variables)
   "var-box": VarBox,
   "var-count": VarCount,
