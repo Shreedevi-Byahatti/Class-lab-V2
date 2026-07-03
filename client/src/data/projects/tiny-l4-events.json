@@ -278,51 +278,51 @@
           {
             "type": "question",
             "teacherNote": "Vote first.",
-            "caption": "When does a 'when tapped → hop' rule run?",
+            "caption": "When does a 'when 💧 a drip → hop' rule run?",
             "options": [
               {
-                "label": "Whenever you tap Tiny",
+                "label": "Every time Tiny reaches a drip",
                 "correct": true,
-                "feedback": "Yes! It waits, then runs WHEN you tap. 👆"
+                "feedback": "Yes! The sink fires it, your rule reacts, at EVERY drip."
               },
               {
-                "label": "Right at the start, once",
+                "label": "Only when you tap Tiny",
                 "correct": false,
-                "feedback": "No, that's the green flag. Tap runs on a TAP."
+                "feedback": "No tapping! The drip itself triggers the rule."
               },
               {
-                "label": "Never",
+                "label": "Once, at the very start",
                 "correct": false,
-                "feedback": "It runs every time you tap!"
+                "feedback": "That is the green flag. This one waits for a drip."
               }
             ]
           },
           {
             "type": "question",
             "teacherNote": "Reinforce.",
-            "caption": "Your 'when tapped' rule is EMPTY. You tap Tiny. What happens?",
+            "caption": "Your 'when 💧 a drip' rule is EMPTY. What happens at a drip?",
             "options": [
               {
-                "label": "Nothing, the rule has no action",
+                "label": "Nothing, so Tiny splashes",
                 "correct": true,
-                "feedback": "Right! An event needs an action inside it."
+                "feedback": "Right! An empty rule does nothing."
               },
               {
                 "label": "Tiny hops anyway",
                 "correct": false,
-                "feedback": "No, with nothing inside, nothing happens."
+                "feedback": "No, with nothing inside, the rule does nothing."
               }
             ]
           },
           {
             "type": "question",
             "teacherNote": "Point at the two hats on the canvas.",
-            "caption": "How many rules does Tiny need to WALK and DODGE?",
+            "caption": "Drips AND clutter. How many rules does Tiny need?",
             "options": [
               {
-                "label": "Two: one 'when 🟢', one 'when tapped'",
+                "label": "Two: one 'when 💧', one 'when 🪥'",
                 "correct": true,
-                "feedback": "Yes! Each job has its own 'when'."
+                "feedback": "Yes! Each signal gets its own rule."
               },
               {
                 "label": "Just one big rule",
@@ -414,7 +414,7 @@
         "beats": [
           {
             "type": "concept",
-            "scene": "ev-tap",
+            "scene": "ev-clutter",
             "teacherNote": "Point: clutter is a NEW signal, so it gets its own when-rule.",
             "caption": "A new event: **when clutter** 🪥",
             "say": "Here is a NEW event. WHEN Tiny reaches clutter, he jumps over it! A different signal needs its OWN rule."
@@ -700,15 +700,15 @@
           {
             "type": "question",
             "teacherNote": "Vote.",
-            "caption": "To DODGE, what goes inside 'when tapped'?",
+            "caption": "To get past a drip, what goes inside 'when 💧 a drip'?",
             "options": [
               {
                 "label": "Hop aside 🤸",
                 "correct": true,
-                "feedback": "Right! That is the dodge action."
+                "feedback": "Right! That is the reaction."
               },
               {
-                "label": "Move right ➡️",
+                "label": "Walk ➡️",
                 "correct": false,
                 "feedback": "That walks him INTO the drip!"
               },
@@ -744,22 +744,22 @@
           {
             "type": "question",
             "teacherNote": "Vote.",
-            "caption": "You tap and nothing happens. The bug?",
+            "caption": "Tiny splashes at the drip. What is the bug?",
             "options": [
               {
-                "label": "The 'when tapped' rule is empty",
+                "label": "The 'when 💧' rule is empty",
                 "correct": true,
-                "feedback": "Yes! Put an action inside it."
+                "feedback": "Yes! Put a reaction inside it."
               },
               {
-                "label": "Tiny is tired",
+                "label": "Tiny is too slow",
                 "correct": false,
-                "feedback": "Tiny always follows your rules."
+                "feedback": "There is no timing, it is the rule."
               },
               {
-                "label": "The flag is broken",
+                "label": "The door is locked",
                 "correct": false,
-                "feedback": "The flag is for walking, not tapping."
+                "feedback": "The rule is empty!"
               }
             ]
           }
@@ -784,7 +784,7 @@
             "type": "recap",
             "teacherNote": "Say it together and count on fingers: 'When THIS happens (1)… do THAT (2).' Then ask: 'what was Tiny's signal? what was his action?'",
             "caption": "An event = **when this happens → do that**.",
-            "say": "An event is a rule: when THIS happens, do THAT. When the flag is clicked, Tiny walks. When you tap, Tiny hops. A signal, then an action!",
+            "say": "An event is a rule: when THIS happens, do THAT. When the flag is clicked, Tiny walks. When a drip falls, Tiny hops, all on its own. A signal, then an action!",
             "scene": "ev-life"
           },
           {
@@ -803,10 +803,10 @@
               "term": "The big ideas ⭐",
               "text": "Everything you learned at the sink:",
               "points": [
-                "An **event** runs code WHEN something happens.",
+                "An **event** runs a rule WHEN a signal happens.",
                 "🟢 When the flag is clicked → Tiny walks.",
-                "👆 When you tap → Tiny hops aside.",
-                "Each **when** is its own rule, put an action inside!"
+                "💧 When a drip → hop. 🪥 When clutter → jump.",
+                "The world fires it, and it runs EVERY time!"
               ]
             }
           }
