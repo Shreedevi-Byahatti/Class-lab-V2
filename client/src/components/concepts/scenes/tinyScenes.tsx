@@ -1022,8 +1022,8 @@ const NextSink = () => (
 // otherwise it snaps UNDER it (a hat).
 const TinyDrag: React.FC<{
   container: string; containerColor: string; containerDark: string;
-  piece: string; pieceColor: string; pieceDark: string; indent?: boolean;
-}> = ({ container, containerColor, containerDark, piece, pieceColor, pieceDark, indent }) => {
+  piece: string; pieceColor: string; pieceDark: string; indent?: boolean; caption?: string;
+}> = ({ container, containerColor, containerDark, piece, pieceColor, pieceDark, indent, caption }) => {
   const C = 5200;
   return (
     <div className="h-full flex flex-col items-center justify-center" style={{ minHeight: 240 }}>
@@ -1037,6 +1037,7 @@ const TinyDrag: React.FC<{
         <span style={{ position: "absolute", left: indent ? 20 : 4, top: 48, width: 176, height: 40, borderRadius: 10, border: "3px solid #10B981", opacity: 0, animation: `td-flash ${C}ms linear infinite` }} aria-hidden />
       </div>
       <div className="mt-3 text-[13px] font-extrabold" style={{ color: "#10b981", animation: `td-done ${C}ms linear infinite` }}>snap! ✓</div>
+      {caption && <div className="mt-1.5 text-[13px] font-extrabold text-center px-3" style={{ color: "#5b6b56" }}>{caption}</div>}
       <style>{`
         @keyframes td-slot{0%,55%{border:2px dashed #94A3B8;background:rgba(148,163,184,.10)}60%,100%{border:2px dashed transparent;background:transparent}}
         @keyframes td-drag{0%,12%{transform:translate(148px,118px) rotate(4deg)}52%{transform:translate(0,0) rotate(0)}56%{transform:translate(0,-3px)}60%,100%{transform:translate(0,0)}}
@@ -1048,9 +1049,9 @@ const TinyDrag: React.FC<{
   );
 };
 // L3 · drop Move up INSIDE a Repeat (no flag — events come in L4)
-const LoopYourTurn = () => <TinyDrag container="🔁 Repeat 4" containerColor="#0FBD8C" containerDark="#0a8f6a" piece="⬆️ Move up" pieceColor="#4EA1FF" pieceDark="#2f7fd6" indent />;
+const LoopYourTurn = () => <TinyDrag container="🔁 Repeat 4" containerColor="#0FBD8C" containerDark="#0a8f6a" piece="⬆️ Move up" pieceColor="#4EA1FF" pieceDark="#2f7fd6" indent caption="Your turn! Drop ⬆️ Move up inside Repeat" />;
 // L7 · drop a Repeat INSIDE a Repeat
-const NestYourTurn = () => <TinyDrag container="🔁 Repeat 3" containerColor="#0FBD8C" containerDark="#0a8f6a" piece="🔁 Repeat 2" pieceColor="#14b8a6" pieceDark="#0d9488" indent />;
+const NestYourTurn = () => <TinyDrag container="🔁 Repeat 3" containerColor="#0FBD8C" containerDark="#0a8f6a" piece="🔁 Repeat 2" pieceColor="#14b8a6" pieceDark="#0d9488" indent caption="Your turn! Drop a Repeat inside the Repeat" />;
 
 // ═══ Lesson 4 · "Dodge the Drips" (events) ═══
 // The green flag is the GO signal — code tucked under it runs.
@@ -1095,9 +1096,9 @@ const EvLife = () => (
   </div>
 );
 // L4 · snap Move UNDER the green-flag hat (events introduced here)
-const EvYourTurn = () => <TinyDrag container="when 🟢 clicked" containerColor="#ff9f43" containerDark="#e07f1e" piece="➡️ Move" pieceColor="#4EA1FF" pieceDark="#2f7fd6" />;
+const EvYourTurn = () => <TinyDrag container="when 🟢 clicked" containerColor="#ff9f43" containerDark="#e07f1e" piece="➡️ Move" pieceColor="#4EA1FF" pieceDark="#2f7fd6" caption="Your turn! Snap ➡️ Move under the flag" />;
 // L4 · attach a SEPARATE 'when tapped' rule — drop hop aside under the tap hat
-const EvTapYourTurn = () => <TinyDrag container="👆 when tapped" containerColor="#ff9f43" containerDark="#e07f1e" piece="🤸 hop aside" pieceColor="#06b6d4" pieceDark="#0891b2" />;
+const EvTapYourTurn = () => <TinyDrag container="👆 when tapped" containerColor="#ff9f43" containerDark="#e07f1e" piece="🤸 hop aside" pieceColor="#06b6d4" pieceDark="#0891b2" caption="Your turn! Drop 🤸 hop aside in when tapped" />;
 // L4 · the mental model — an event = WHEN this happens → DO that
 const EvRule = () => (
   <Frame bg="#eef2ff">
@@ -1283,7 +1284,7 @@ const DecLife = () => (
   </div>
 );
 // L5 · drop the "cat looking?" sensor INTO the if…else block
-const DecYourTurn = () => <TinyDrag container="❓ if … else" containerColor="#ec4899" containerDark="#be2d78" piece="🐱 cat looking?" pieceColor="#a855f7" pieceDark="#7c2fce" indent />;
+const DecYourTurn = () => <TinyDrag container="❓ if … else" containerColor="#ec4899" containerDark="#be2d78" piece="🐱 cat looking?" pieceColor="#a855f7" pieceDark="#7c2fce" indent caption="Your turn! Drop 🐱 cat looking? in the if…else" />;
 // L5 story · the cat is awake and has Pib cornered
 const CatGuard = () => (
   <Frame bg="#1e293b">
@@ -1416,7 +1417,7 @@ const VarLife = () => (
 );
 // L6 · drop "🍞 add 1 to Crumbs" INSIDE the loop — each crumb builds the count
 // that unlocks the home door
-const VarYourTurn = () => <TinyDrag container="🔁 Repeat" containerColor="#0FBD8C" containerDark="#0a8f6a" piece="🍞 add 1 to Crumbs" pieceColor="#a855f7" pieceDark="#7c2fce" indent />;
+const VarYourTurn = () => <TinyDrag container="🔁 Repeat" containerColor="#0FBD8C" containerDark="#0a8f6a" piece="🍞 add 1 to Crumbs" pieceColor="#a855f7" pieceDark="#7c2fce" indent caption="Your turn! Drop 🍞 add 1 inside Repeat" />;
 
 // ─── Lesson 1 · non-image slides that were bare text — now designed scenes ───
 // L1 story · the giant house with ONE lit window, the only light to follow.
