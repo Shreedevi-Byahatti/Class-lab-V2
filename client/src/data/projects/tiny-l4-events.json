@@ -1,7 +1,7 @@
 {
   "id": "tiny-l4-events",
   "title": "Lesson 4 · Dodge the Drips",
-  "subtitle": "The stairs end at a giant sink, and drips fall from a cracked pipe across the only way on. Tiny must cross the wet counter and DODGE the instant a drip falls. Make rules: when the flag, walk; when tapped, hop!",
+  "subtitle": "The top of the stairs is a giant sink, and it's an obstacle course! Drips fall and clutter blocks the way. Tiny can't stop, so make RULES: when a drip, hop; when clutter, jump. The sink fires each hazard, and your rules react on their own.",
   "ageBand": "1-2",
   "estimatedMinutes": 45,
   "stage": "sink",
@@ -10,9 +10,9 @@
   "outcomes": {
     "skills": [
       "Start a program with the green flag",
-      "Make a 'when tapped' rule",
-      "React at the right moment",
-      "Fix an empty rule"
+      "Make a 'when a drip' rule",
+      "React automatically to the world",
+      "Handle two events at once"
     ],
     "concepts": [
       "Events",
@@ -103,7 +103,7 @@
         "start-event"
       ],
       "toolbox": "robot-home-dodge",
-      "instructions": "The sink is calm. 🚰 Put Tiny's walk under the green flag 🟢, then press ▶!",
+      "instructions": "The sink is calm. 🚰 Put ➡️ walk under the green flag 🟢, then press ▶!",
       "theory": {
         "title": "What's an event?",
         "body": "Code that runs WHEN something happens.",
@@ -132,21 +132,20 @@
         ]
       },
       "success": "Tiny walks the whole counter to the flag when you press Go.",
-      "intendedSolution": "when green flag → repeat 5 [ move right ]",
-      "commonError": "Doesn't loop the walk / too few moves.",
+      "intendedSolution": "when 🟢 flag → walk. The flag is the start signal; walk is what Tiny does.",
+      "commonError": "Forgets to put walk under the flag.",
       "teacherNote": "Just the START event here, the flag runs the walk. Keep it simple before the dodging begins.",
       "hints": [
-        "Snap a Repeat with Move right under the green flag.",
-        "Press ▶ to start."
+        "Snap ➡️ walk under the green flag.",
+        "Press ▶ to send Tiny across."
       ],
       "stageType": "sink",
       "stageConfig": {
         "length": 6,
         "drips": [],
-        "dodgeWindowMs": 900,
+        "clutter": [],
         "robotEmoji": "🐭",
-        "dripEmoji": "💧",
-        "exitEmoji": "🚩",
+        "exitEmoji": "🚪",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "faucet": "/tiny/assets/pib-sink-faucet.png",
@@ -166,7 +165,7 @@
     },
     {
       "id": "tap-to-hop",
-      "title": "Tap to hop",
+      "title": "Hop the drips",
       "stepType": "practice",
       "track": "core",
       "difficulty": "medium",
@@ -178,25 +177,26 @@
         "reactive-event"
       ],
       "toolbox": "robot-home-dodge",
-      "instructions": "Add a 👆 when tapped → 🤸 hop aside rule. Run, then tap Tiny at the drip! 💧",
+      "instructions": "Drips! 💧 Add a rule: when 💧 a drip → 🤸 hop aside. Press ▶, Tiny hops every drip on his own!",
       "success": "Tiny dodges the leak and reaches the flag dry.",
-      "intendedSolution": "Walk is seeded. Add a SEPARATE hat: when tapped → hop aside. Tap Tiny once as he nears the drip.",
-      "commonError": "Forgets to put 'hop aside' inside the when-tapped rule.",
-      "teacherNote": "The REACTIVE event, code runs WHEN tapped. Make sure 'hop aside' is INSIDE the when-tapped block. Timing takes a try or two, that's okay!",
+      "intendedSolution": "Walk is seeded. Add a SEPARATE rule: when 💧 a drip → hop aside. The one rule fires at BOTH drips automatically.",
+      "commonError": "Puts hop under the flag instead of in its own when-drip rule.",
+      "teacherNote": "The reactive event, and the big idea: ONE rule fires at EVERY drip. The world (sink) triggers it, not the kid, no tapping.",
       "hints": [
-        "Drag a 'when tapped' block onto the canvas, it's its OWN rule, not under the flag.",
-        "Drop 'hop aside' inside it, then tap Tiny just before the drip."
+        "Drag a 'when 💧 a drip' block onto the canvas, it's its OWN rule.",
+        "Drop 🤸 hop aside inside it, then press ▶."
       ],
       "stageType": "sink",
       "stageConfig": {
-        "length": 6,
+        "length": 7,
         "drips": [
-          3
+          2,
+          4
         ],
-        "dodgeWindowMs": 900,
+        "clutter": [],
         "robotEmoji": "🐭",
         "dripEmoji": "💧",
-        "exitEmoji": "🚩",
+        "exitEmoji": "🚪",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "faucet": "/tiny/assets/pib-sink-faucet.png",
@@ -224,25 +224,8 @@
               "y": 32,
               "next": {
                 "block": {
-                  "type": "controls_repeat_ext",
-                  "id": "rep",
-                  "inputs": {
-                    "TIMES": {
-                      "shadow": {
-                        "type": "math_number",
-                        "id": "n",
-                        "fields": {
-                          "NUM": 5
-                        }
-                      }
-                    },
-                    "DO": {
-                      "block": {
-                        "type": "movement_right",
-                        "id": "mr"
-                      }
-                    }
-                  }
+                  "type": "tiny_walk",
+                  "id": "w"
                 }
               }
             }
@@ -357,41 +340,39 @@
       }
     },
     {
-      "id": "dodge-two-drips",
-      "title": "Dodge the drips",
+      "id": "jump-the-clutter",
+      "title": "Jump the clutter",
       "stepType": "practice",
       "track": "core",
-      "difficulty": "hard",
-      "estimatedMinutes": 5,
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
       "conceptIds": [
         "events"
       ],
       "facets": [
-        "multiple-events",
         "reactive-event"
       ],
       "toolbox": "robot-home-dodge",
-      "instructions": "Three leaks! 💧 Add your when tapped → hop aside rule, run, tap EACH drip. Dodge 3/3!",
-      "success": "Tiny dodges all three drips and reaches the flag.",
-      "intendedSolution": "Walk seeded. Add when tapped → hop aside; tap at each of the drips across the sink.",
-      "commonError": "Taps too early, or drops one of the two event rules.",
-      "teacherNote": "The peak! TWO event rules working together, the start event AND the tap event, across several drips. Point out both 'when' blocks. Splashing is fine, retry!",
+      "instructions": "Clutter in the way! 🪥 Add a rule: when 🪥 clutter → ⤴️ jump over. Tiny jumps every one!",
+      "success": "Tiny jumps the clutter and reaches the door.",
+      "intendedSolution": "Walk seeded. Add when 🪥 clutter → jump over. A DIFFERENT signal, so it needs its own rule.",
+      "commonError": "Reuses the drip rule, clutter needs its own 'when 🪥' rule.",
+      "teacherNote": "A second kind of event. A new signal (clutter) needs its own when-rule, with a fitting action (jump).",
       "hints": [
-        "You have TWO rules: one for walking, one for hopping.",
-        "Tap Tiny at each drip, right as he reaches it."
+        "Clutter is a different hazard, it needs its OWN 'when 🪥 clutter' rule.",
+        "Drop ⤴️ jump over inside it."
       ],
       "stageType": "sink",
       "stageConfig": {
-        "length": 10,
-        "drips": [
-          2,
-          5,
-          8
+        "length": 7,
+        "drips": [],
+        "clutter": [
+          3,
+          5
         ],
-        "dodgeWindowMs": 900,
         "robotEmoji": "🐭",
-        "dripEmoji": "💧",
-        "exitEmoji": "🚩",
+        "clutterEmoji": "🪥",
+        "exitEmoji": "🚪",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "faucet": "/tiny/assets/pib-sink-faucet.png",
@@ -419,25 +400,96 @@
               "y": 32,
               "next": {
                 "block": {
-                  "type": "controls_repeat_ext",
-                  "id": "rep",
-                  "inputs": {
-                    "TIMES": {
-                      "shadow": {
-                        "type": "math_number",
-                        "id": "n",
-                        "fields": {
-                          "NUM": 9
-                        }
-                      }
-                    },
-                    "DO": {
-                      "block": {
-                        "type": "movement_right",
-                        "id": "mr"
-                      }
-                    }
-                  }
+                  "type": "tiny_walk",
+                  "id": "w"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "theory": {
+        "title": "A second event",
+        "body": "A new signal needs its own rule.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "ev-tap",
+            "teacherNote": "Point: clutter is a NEW signal, so it gets its own when-rule.",
+            "caption": "A new event: **when clutter** 🪥",
+            "say": "Here is a NEW event. WHEN Tiny reaches clutter, he jumps over it! A different signal needs its OWN rule."
+          }
+        ]
+      }
+    },
+    {
+      "id": "dodge-two-drips",
+      "title": "The mixed dash",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "hard",
+      "estimatedMinutes": 5,
+      "conceptIds": [
+        "events"
+      ],
+      "facets": [
+        "multiple-events",
+        "reactive-event"
+      ],
+      "toolbox": "robot-home-dodge",
+      "instructions": "Drips AND clutter! 💧🪥 Build BOTH rules: when 💧 → hop, when 🪥 → jump. Two events, one dash!",
+      "success": "Tiny dodges all three drips and reaches the flag.",
+      "intendedSolution": "Walk seeded. Add when 💧 → hop AND when 🪥 → jump. Both rules run together, each fires on its own signal.",
+      "commonError": "Builds only one rule, so Tiny fails at the other hazard.",
+      "teacherNote": "The peak: TWO events working together. Each 'when' waits for its own signal and fires every time.",
+      "hints": [
+        "You need TWO rules: one for 💧 drips, one for 🪥 clutter.",
+        "when 💧 → hop, and when 🪥 → jump."
+      ],
+      "stageType": "sink",
+      "stageConfig": {
+        "length": 8,
+        "drips": [
+          2,
+          5
+        ],
+        "clutter": [
+          3,
+          6
+        ],
+        "robotEmoji": "🐭",
+        "dripEmoji": "💧",
+        "clutterEmoji": "🪥",
+        "exitEmoji": "🚪",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "faucet": "/tiny/assets/pib-sink-faucet.png",
+          "drip": "/tiny/assets/pib-sink-drip.png",
+          "exit": "/tiny/assets/pib-target-flag.png",
+          "ledge": "/tiny/assets/pib-sink-ledge.png",
+          "wall": "/tiny/assets/pib-floor-kitchen.png",
+          "dressing": [
+            "/tiny/assets/pib-sink-sponge.png",
+            "/tiny/assets/pib-sink-plates.png"
+          ],
+          "pipe": "/tiny/assets/pib-sink-pipe.png",
+          "leak": "/tiny/assets/pib-sink-leak.png",
+          "cabinet": "/tiny/assets/pib-floor-wood.png"
+        }
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "tiny_walk",
+                  "id": "w"
                 }
               }
             }
@@ -491,45 +543,28 @@
               "y": 32,
               "next": {
                 "block": {
-                  "type": "controls_repeat_ext",
-                  "id": "rep",
-                  "inputs": {
-                    "TIMES": {
-                      "shadow": {
-                        "type": "math_number",
-                        "id": "n",
-                        "fields": {
-                          "NUM": 6
-                        }
-                      }
-                    },
-                    "DO": {
-                      "block": {
-                        "type": "movement_right",
-                        "id": "mr"
-                      }
-                    }
-                  }
+                  "type": "tiny_walk",
+                  "id": "w"
                 }
               }
             },
             {
-              "type": "event_when_tapped",
-              "id": "tap",
+              "type": "event_when_drip",
+              "id": "d",
               "x": 32,
-              "y": 190
+              "y": 170
             }
           ]
         }
       },
-      "instructions": "The 👆 when tapped rule is EMPTY! Drop 🤸 hop aside inside, then tap to dodge. 💦",
+      "instructions": "Tiny splashes at the drip! 💦 His when 💧 drip rule is EMPTY. Drop 🤸 hop aside inside it.",
       "success": "Tiny dodges after you fill the empty rule.",
-      "intendedSolution": "put 'hop aside' inside the empty 'when tapped' rule",
-      "commonError": "Adds hop outside the when-tapped block, or changes the walk.",
-      "teacherNote": "Debug an event. Run it, tap, and Tiny STILL splashes, because the rule is empty. Then drop 'hop aside' inside.",
+      "intendedSolution": "Put 'hop aside' inside the empty 'when 💧 a drip' rule, so it actually does something.",
+      "commonError": "Adds hop outside the when-drip rule, or changes the walk.",
+      "teacherNote": "Debug an event. The when-drip rule is EMPTY, so it never registers, Tiny walks into the drip. Drop hop aside inside.",
       "hints": [
-        "Run it, tapping does nothing! Why?",
-        "The 'when tapped' block is empty. Put 'hop aside' inside it."
+        "Run it, Tiny splashes because the drip rule is empty.",
+        "Drop 🤸 hop aside INSIDE the 'when 💧 a drip' block."
       ],
       "stageType": "sink",
       "stageConfig": {
@@ -537,10 +572,10 @@
         "drips": [
           3
         ],
-        "dodgeWindowMs": 900,
+        "clutter": [],
         "robotEmoji": "🐭",
         "dripEmoji": "💧",
-        "exitEmoji": "🚩",
+        "exitEmoji": "🚪",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "faucet": "/tiny/assets/pib-sink-faucet.png",
@@ -560,7 +595,7 @@
     },
     {
       "id": "make-your-own-sink",
-      "title": "The Big Crossing",
+      "title": "The Big Dash",
       "stepType": "create",
       "track": "core",
       "difficulty": "medium",
@@ -572,26 +607,29 @@
         "multiple-events"
       ],
       "toolbox": "robot-home-dodge",
-      "instructions": "Build BOTH rules: when 🟢 → walk, when tapped → hop aside. Tap each drip! ✨",
+      "instructions": "Your big dash! ✨ Build it ALL: when 🟢 → walk, when 💧 → hop, when 🪥 → jump. Cross the whole sink!",
       "success": "The child builds both rules and crosses the leaky counter to the flag.",
-      "intendedSolution": "(open) Build a 'when 🟢 → repeat move' rule AND a 'when tapped → hop aside' rule, then tap to dodge each drip.",
-      "commonError": "Builds only the walk and forgets the tap rule.",
-      "teacherNote": "The capstone, from a blank canvas. Ask: which two 'when' rules did you build?",
+      "intendedSolution": "(open) Build three rules: when 🟢 → walk, when 💧 → hop, when 🪥 → jump. Each event fires on its own signal.",
+      "commonError": "Forgets a rule, so Tiny fails at that hazard.",
+      "teacherNote": "The capstone, from a blank canvas. Ask: which three 'when' rules did you build?",
       "hints": [
-        "Start with two hats: 'when 🟢' and 'when tapped'.",
-        "Walk under the flag, hop aside under the tap. Then tap to dodge!"
+        "Start with 'when 🟢 → walk'.",
+        "Then a rule for each hazard: when 💧 → hop, when 🪥 → jump."
       ],
       "stageType": "sink",
       "stageConfig": {
-        "length": 7,
+        "length": 8,
         "drips": [
-          3,
-          5
+          2,
+          6
         ],
-        "dodgeWindowMs": 900,
+        "clutter": [
+          4
+        ],
         "robotEmoji": "🐭",
         "dripEmoji": "💧",
-        "exitEmoji": "🚩",
+        "clutterEmoji": "🪥",
+        "exitEmoji": "🚪",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "faucet": "/tiny/assets/pib-sink-faucet.png",

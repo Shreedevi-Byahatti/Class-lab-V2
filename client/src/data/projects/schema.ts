@@ -293,15 +293,19 @@ const TurtleConfig = z
 const SinkConfig = z
   .object({
     length: z.number().int().min(2),
-    drips: z.array(z.number().int().nonnegative()),
+    drips: z.array(z.number().int().nonnegative()).optional(),
+    /** Events v2 — tiles with clutter in the path (needs a `when 🪥` rule). */
+    clutter: z.array(z.number().int().nonnegative()).optional(),
     dodgeWindowMs: z.number().int().positive().optional(),
     robotEmoji: z.string().optional(),
     dripEmoji: z.string().optional(),
+    clutterEmoji: z.string().optional(),
     exitEmoji: z.string().optional(),
     assets: z.object({
       robot: z.string().optional(),
       faucet: z.string().optional(),
       drip: z.string().optional(),
+      clutter: z.string().optional(),
       exit: z.string().optional(),
       ledge: z.string().optional(),
       wall: z.string().optional(),
