@@ -189,7 +189,9 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
         const isExit = x === lastX;
         return (
           <div key={`tile${x}`} aria-hidden className="absolute" style={{
-            left: `${(x * 100) / length}%`, bottom: "20%", width: `${100 / length}%`, height: "24%",
+            // lane-aligned: same coordinate system as xPct (Tiny/drips/exit), so
+            // every tile sits directly under the sprite that walks it.
+            left: `${LANE_L + (x / length) * laneW}%`, bottom: "20%", width: `${laneW / length}%`, height: "24%",
             borderRight: x < lastX ? "1.5px dashed rgba(13,11,20,0.5)" : "none",
             background: hz === "drip" ? "rgba(56,132,222,0.16)" : hz === "clutter" ? "rgba(240,180,40,0.16)" : isExit ? "rgba(240,180,40,0.16)" : "transparent",
           }} />

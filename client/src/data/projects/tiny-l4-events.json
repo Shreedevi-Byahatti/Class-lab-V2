@@ -61,7 +61,7 @@
       "title": "Unplugged Activity",
       "stepType": "unplugged",
       "track": "core",
-      "estimatedMinutes": 5,
+      "estimatedMinutes": 4,
       "conceptIds": [
         "events"
       ],
@@ -94,7 +94,7 @@
       "stepType": "guided",
       "track": "core",
       "difficulty": "easy",
-      "estimatedMinutes": 12,
+      "estimatedMinutes": 8,
       "conceptIds": [
         "events"
       ],
@@ -599,7 +599,7 @@
       "stepType": "create",
       "track": "core",
       "difficulty": "medium",
-      "estimatedMinutes": 5,
+      "estimatedMinutes": 4,
       "conceptIds": [
         "events"
       ],
