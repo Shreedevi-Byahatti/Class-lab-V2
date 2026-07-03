@@ -1687,6 +1687,49 @@ const CrossYourTurn = () => (
 );
 
 // ─── Lesson 3 · Loops (cheese trail → staircase) ───
+// L3 story · the huge dark living room, staircase far off
+const L3Room = () => (
+  <Frame bg="#2a2440">
+    <div style={{ position: "absolute", right: 22, top: 30, fontSize: 34, opacity: 0.9 }}>🪜</div>
+    <div style={{ position: "absolute", bottom: 30, left: 26, fontSize: 30, display: "inline-block", animation: "l3r-hop 1.3s ease-in-out infinite" }}>🐭</div>
+    <div style={{ position: "absolute", bottom: 22, left: 66, display: "flex", gap: 16, fontSize: 26, opacity: 0.75 }}>
+      <span>🛋️</span><span>🛋️</span>
+    </div>
+    <Cap color="#cbd5e1">The huge dark living room</Cap>
+    <style>{`@keyframes l3r-hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}`}</style>
+  </Frame>
+);
+// L3 story · a big cat, fast asleep (danger, seeded for L5)
+const L3CatSleep = () => (
+  <Frame bg="#2a2440">
+    <span style={{ fontSize: 64, display: "inline-block", animation: "l3c-breathe 3s ease-in-out infinite" }}>🐱</span>
+    <span style={{ position: "absolute", top: 30, right: 58, fontSize: 24, display: "inline-block", animation: "l3c-z 3s ease-in-out infinite" }}>💤</span>
+    <Cap color="#cbd5e1">Shhh, a sleeping cat!</Cap>
+    <style>{`@keyframes l3c-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}@keyframes l3c-z{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}`}</style>
+  </Frame>
+);
+// L3 celebrate · Tiny reaches the staircase
+const L3AtStairs = () => (
+  <Frame bg="#dcf0d8">
+    <div style={{ position: "absolute", top: 22, fontSize: 22 }}>🎉</div>
+    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+      <span style={{ fontSize: 44, display: "inline-block", animation: "l3s-hop 1s ease-in-out infinite" }}>🐭</span>
+      <span style={{ fontSize: 18, color: "#94a3b8" }}>→</span>
+      <span style={{ fontSize: 40 }}>🪜</span>
+    </div>
+    <Cap color="#2f7d3a">Up to the stairs!</Cap>
+    <style>{`@keyframes l3s-hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}`}</style>
+  </Frame>
+);
+// L3 cliffhanger · climbing the stairs, a mysterious drip (→ L4)
+const L3StairsDrip = () => (
+  <Frame bg="#1e293b">
+    <span style={{ fontSize: 44, display: "inline-block", animation: "l3d-climb 1.4s ease-in-out infinite" }}>🐭</span>
+    <div style={{ position: "absolute", top: 22, right: 40, fontSize: 22, animation: "l3d-drip 1.7s ease-in infinite" }}>💧</div>
+    <Cap color="#cbd5e1">Up the stairs… drip… drip…</Cap>
+    <style>{`@keyframes l3d-climb{0%,100%{transform:translate(0,0)}50%{transform:translate(3px,-5px)}}@keyframes l3d-drip{0%{transform:translateY(0);opacity:.3}45%{opacity:1}100%{transform:translateY(50px);opacity:0}}`}</style>
+  </Frame>
+);
 const L3Clap = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
     <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-bold" style={{ background: "#eef2fb", color: "#475569" }}>✋ No screen, clap along!</span>
@@ -1770,6 +1813,10 @@ const LoopShape = () => (
 
 export const TINY_SCENES: Record<string, React.ComponentType> = {
   // Lesson 3 · loops cheese-trail scenes
+  "l3-room": L3Room,
+  "l3-cat-sleep": L3CatSleep,
+  "l3-at-stairs": L3AtStairs,
+  "l3-stairs-drip": L3StairsDrip,
   "loop-shape": LoopShape,
   "l3-clap": L3Clap,
   "l3-clap-repeat": L3ClapRepeat,

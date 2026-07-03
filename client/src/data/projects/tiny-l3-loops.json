@@ -43,16 +43,16 @@
           {
             "type": "story",
             "teacherNote": "Point at the staircase, 'that's how Tiny gets up to Pib.' Build the hush of the big room.",
-            "image": "/tiny/l3/living-room-wide.png",
             "caption": "The Giant Living Room",
-            "say": "Tiny slips into the huge dark living room. Far across, a staircase climbs up toward home, and Pib’s cheese crumbs trail all the way to it, weaving through the packed furniture."
+            "say": "Tiny slips into the huge dark living room. Far across, a staircase climbs up toward home, and Pib’s cheese crumbs trail all the way to it, weaving through the packed furniture.",
+            "scene": "l3-room"
           },
           {
             "type": "story",
             "teacherNote": "Whisper 'don't wake the cat!' Ask: 'how do we get through all that furniture?'",
-            "image": "/tiny/l3/cat-asleep.png",
             "caption": "Shhh… a cat! 🐱",
-            "say": "Sofas, tables, a sleeping cat, everywhere! Tiny follows the crumb trail, weaving through it all, to reach the stairs."
+            "say": "Sofas, tables, a sleeping cat, everywhere! Tiny follows the crumb trail, weaving through it all, to reach the stairs.",
+            "scene": "l3-cat-sleep"
           }
         ]
       }
@@ -239,6 +239,87 @@
       }
     },
     {
+      "id": "loop-across",
+      "title": "Loop across the shelf",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "loops"
+      ],
+      "facets": [
+        "repeat-single"
+      ],
+      "toolbox": "robot-home-loops",
+      "instructions": "Pib's crumbs run straight across the shelf! ➡️ Use ONE loop to follow them to the big cheese 🧀.",
+      "success": "Tiny loops Move right across the shelf, collecting every crumb to the cheese.",
+      "intendedSolution": "repeat 6 [ Move right ], one loop crosses the whole shelf.",
+      "commonError": "Stacks Move right blocks instead of looping, or the number is too small.",
+      "teacherNote": "A loop in a NEW direction, sideways this time. Same idea as climbing. A stack of Move rights is too many blocks for the budget, so the loop must appear.",
+      "hints": [
+        "Drop Move right INSIDE the Repeat.",
+        "Count the crumbs across, set the number to 6."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 7,
+          "rows": 2
+        },
+        "startPos": {
+          "x": 0,
+          "y": 1
+        },
+        "targetPos": {
+          "x": 6,
+          "y": 1
+        },
+        "obstacles": [],
+        "maxBlocks": 3,
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🧀",
+        "theme": "livingroom",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "floor": "/tiny/assets/pib-floor-wood.png",
+          "part": "/tiny/assets/pib-target-cheese.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+        },
+        "collectibles": [
+          {
+            "x": 1,
+            "y": 1,
+            "emoji": "🧀"
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "emoji": "🧀"
+          },
+          {
+            "x": 3,
+            "y": 1,
+            "emoji": "🧀"
+          },
+          {
+            "x": 4,
+            "y": 1,
+            "emoji": "🧀"
+          },
+          {
+            "x": 5,
+            "y": 1,
+            "emoji": "🧀"
+          }
+        ],
+        "counterLabel": "Cheese"
+      }
+    },
+    {
       "id": "weave-it",
       "title": "Weave the furniture",
       "stepType": "practice",
@@ -395,14 +476,14 @@
         "set-count"
       ],
       "toolbox": "robot-home-loops",
-      "instructions": "Count the cheese crumbs up to the stairs! 🧀 Set your Repeat number to grab every crumb and reach 🪜 exactly.",
-      "success": "Tiny reaches the rug edge.",
+      "instructions": "Count the steps up to the stairs 🪜, then set your Repeat to that number so Tiny climbs there EXACTLY, too many and he bonks the ceiling!",
+      "success": "Tiny loops Move up EXACTLY to the stairs, collecting every crumb.",
       "intendedSolution": "repeat 7 [ Move up ], count the crumbs, set the number, climb to 🪜.",
       "commonError": "Under-counts, stops short.",
       "teacherNote": "Counting focus. Count the gaps out loud BEFORE building. A stack of moves overflows the budget, so a loop with the RIGHT number is the smart way.",
       "hints": [
-        "Count the squares to the rug first.",
-        "Not there? Add one more to your Repeat number."
+        "Count the squares from Tiny up to the stairs, that is your Repeat number.",
+        "The stairs are 7 steps up, set your Repeat to 7."
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -512,7 +593,8 @@
             "emoji": "🧀"
           }
         ],
-        "counterLabel": "Cheese"
+        "counterLabel": "Cheese",
+        "crashOnWall": true
       },
       "theory": {
         "title": "Count the loop",
@@ -654,7 +736,7 @@
                         "type": "math_number",
                         "id": "n",
                         "fields": {
-                          "NUM": 5
+                          "NUM": 4
                         }
                       }
                     },
@@ -671,64 +753,56 @@
           ]
         }
       },
-      "instructions": "Tiny’s loop only goes UP and crashes into the sofa! 🛋️ Add a Move right inside the Repeat so he weaves the crumb trail to 🪜.",
+      "instructions": "Tiny's loop only goes UP and bonks the sofa! 🛋️ The weave needs Move right too. Add Move right inside the Repeat.",
       "success": "Tiny reaches the toy after the fix.",
-      "intendedSolution": "Add Move right inside the loop: repeat 5 [ Move up, Move right ] to weave to 🪜.",
+      "intendedSolution": "Add Move right inside the loop: repeat 4 [ Move up, Move right ] to weave up to the stairs.",
       "commonError": "Adds the move OUTSIDE the Repeat, or changes the number instead.",
       "teacherNote": "Debug a PATTERN loop. Have them RUN it, watch Tiny go straight up and miss, THEN find the missing Move right. Keep the fix INSIDE the Repeat, the budget won't allow a big stack.",
       "hints": [
-        "Run it, Tiny only goes up. What move is missing?",
-        "Add Move right INSIDE the Repeat, after Move up."
+        "Run it, Tiny climbs up and bonks the sofa, he never goes right!",
+        "Drop Move right INSIDE the Repeat, right after Move up."
       ],
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
-          "cols": 6,
-          "rows": 6
+          "cols": 5,
+          "rows": 5
         },
         "startPos": {
           "x": 0,
-          "y": 5
+          "y": 4
         },
         "targetPos": {
-          "x": 5,
+          "x": 4,
           "y": 0
         },
         "obstacles": [
           {
-            "x": 0,
-            "y": 3
+            "x": 1,
+            "y": 4
           },
           {
-            "x": 1,
+            "x": 0,
             "y": 2
           },
           {
             "x": 2,
+            "y": 3
+          },
+          {
+            "x": 1,
             "y": 1
           },
           {
             "x": 3,
-            "y": 0
-          },
-          {
-            "x": 1,
-            "y": 5
-          },
-          {
-            "x": 2,
-            "y": 4
-          },
-          {
-            "x": 3,
-            "y": 3
-          },
-          {
-            "x": 4,
             "y": 2
           },
           {
-            "x": 5,
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 4,
             "y": 1
           }
         ],
@@ -751,32 +825,21 @@
         "collectibles": [
           {
             "x": 1,
-            "y": 4,
-            "emoji": "🧀"
-          },
-          {
-            "x": 2,
             "y": 3,
             "emoji": "🧀"
           },
           {
-            "x": 3,
+            "x": 2,
             "y": 2,
             "emoji": "🧀"
           },
           {
-            "x": 4,
+            "x": 3,
             "y": 1,
             "emoji": "🧀"
           }
         ],
-        "counterLabel": "Cheese",
-        "landmark": {
-          "x": 4,
-          "y": 4,
-          "emoji": "🐱",
-          "asset": "/tiny/assets/pib-prop-cat.png"
-        }
+        "counterLabel": "Cheese"
       },
       "theory": {
         "title": "Debug Activity",
@@ -800,7 +863,7 @@
         "loops",
         "sequencing"
       ],
-      "instructions": "The way up is dark! ✨ Loop the up-right step pattern with your glowing tail to BUILD each stair of light, all the way to the top.",
+      "instructions": "The way up is dark! ✨ Loop your glowing tail to draw your OWN stairs of light, at least 5 steps, however you like.",
       "estimatedMinutes": 4,
       "stageType": "maze",
       "stageConfig": {
@@ -809,59 +872,13 @@
           "rows": 6
         },
         "startPos": {
-          "x": 0,
+          "x": 2,
           "y": 5
         },
         "targetPos": {
-          "x": 5,
-          "y": 0
+          "x": 2,
+          "y": 5
         },
-        "drawTarget": [
-          {
-            "x": 0,
-            "y": 5
-          },
-          {
-            "x": 0,
-            "y": 4
-          },
-          {
-            "x": 1,
-            "y": 4
-          },
-          {
-            "x": 1,
-            "y": 3
-          },
-          {
-            "x": 2,
-            "y": 3
-          },
-          {
-            "x": 2,
-            "y": 2
-          },
-          {
-            "x": 3,
-            "y": 2
-          },
-          {
-            "x": 3,
-            "y": 1
-          },
-          {
-            "x": 4,
-            "y": 1
-          },
-          {
-            "x": 4,
-            "y": 0
-          },
-          {
-            "x": 5,
-            "y": 0
-          }
-        ],
         "robotEmoji": "🐭",
         "theme": "livingroom",
         "requireBlockType": [
@@ -874,7 +891,9 @@
           "target": "/tiny/assets/pib-target-stairs.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png"
         },
-        "obstacles": []
+        "obstacles": [],
+        "drawFree": true,
+        "targetEmoji": ""
       },
       "theory": {
         "title": "Build the light stairs",
@@ -893,8 +912,8 @@
       "stepType": "create",
       "track": "core",
       "difficulty": "medium",
-      "success": "Tiny draws a glowing staircase with a loop.",
-      "intendedSolution": "repeat 5 [ Move up, Move right ] draws the staircase of light.",
+      "success": "The child loops a pen move to draw at least 5 tiles of light.",
+      "intendedSolution": "(open) Put a Move inside a Repeat so the glowing tail draws a rising trail of light, for example repeat 6 [ Move up ].",
       "commonError": "Forgets to loop, or draws only part of the stairs.",
       "teacherNote": "Creative build, the loop draws a repeating staircase pattern.",
       "facets": [],
@@ -1088,16 +1107,16 @@
           {
             "type": "story",
             "teacherNote": "Cheer!",
-            "image": "/tiny/l3/tiny-at-stairs.png",
             "caption": "Up to the stairs! 🎉",
-            "say": "Tiny wove past the sofas and the sleeping cat, all the way to the staircase!"
+            "say": "Tiny wove past the sofas and the sleeping cat, all the way to the staircase!",
+            "scene": "l3-at-stairs"
           },
           {
             "type": "cliffhanger",
             "teacherNote": "Lower your voice for mystery.",
-            "image": "/tiny/l3/stairs-up.png",
             "caption": "What's that sound? 💧",
-            "say": "Up the creaky stairs Tiny climbs… drip… drip… drip… What IS that dripping sound? (Next time!)"
+            "say": "Up the creaky stairs Tiny climbs… drip… drip… drip… What IS that dripping sound? (Next time!)",
+            "scene": "l3-stairs-drip"
           }
         ]
       }
