@@ -214,7 +214,9 @@ function evalLesson(id) {
       else add("PASS", `${where}: maze solvable, shortest ${d} moves`);
       // The "order-again" class: solution intends a turn, but a naive straight
       // line still wins → the path isn't really forced.
-      if (turnIntent(t.intendedSolution)) {
+      // (skip DRAW puzzles: winning = tracing the target shape, not reaching a
+      //  target tile, so "a naive line reaches the target" is a false positive.)
+      if (turnIntent(t.intendedSolution) && !t.stageConfig.drawTarget && !t.stageConfig.drawFree) {
         const nw = naiveWin(t.stageConfig);
         if (nw) add("WARN", `${where}: winnable by a naive "${nw}" line, but the solution intends a turn — is the path forced?`);
       }

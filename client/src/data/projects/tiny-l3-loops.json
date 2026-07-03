@@ -893,7 +893,7 @@
         "loops",
         "sequencing"
       ],
-      "instructions": "Loop your glowing tail to draw your OWN stairs, at least 5 steps. ✨",
+      "instructions": "Loop UP then RIGHT 5 times to draw the glowing staircase! 🪜✨",
       "estimatedMinutes": 4,
       "stageType": "maze",
       "stageConfig": {
@@ -902,11 +902,11 @@
           "rows": 6
         },
         "startPos": {
-          "x": 2,
+          "x": 0,
           "y": 5
         },
         "targetPos": {
-          "x": 2,
+          "x": 0,
           "y": 5
         },
         "robotEmoji": "🐭",
@@ -922,8 +922,53 @@
           "robotSheet": "/tiny/assets/char/mouse-sheet.png"
         },
         "obstacles": [],
-        "drawFree": true,
-        "targetEmoji": ""
+        "targetEmoji": "",
+        "drawTarget": [
+          {
+            "x": 0,
+            "y": 5
+          },
+          {
+            "x": 0,
+            "y": 4
+          },
+          {
+            "x": 1,
+            "y": 4
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 0
+          },
+          {
+            "x": 5,
+            "y": 0
+          }
+        ]
       },
       "theory": {
         "title": "Build the light stairs",
@@ -943,8 +988,8 @@
       "track": "core",
       "difficulty": "medium",
       "success": "The child loops a pen move to draw at least 5 tiles of light.",
-      "intendedSolution": "(open) Put a Move inside a Repeat so the glowing tail draws a rising trail of light, for example repeat 6 [ Move up ].",
-      "commonError": "Forgets to loop, or draws only part of the stairs.",
+      "intendedSolution": "repeat 5 [ Move up, Move right ]. The glowing tail traces a staircase rising to the right, matching the outline.",
+      "commonError": "Draws only up (a straight line, not a staircase), or forgets the Repeat.",
       "teacherNote": "Creative build, the loop draws a repeating staircase pattern.",
       "facets": [],
       "hints": [
