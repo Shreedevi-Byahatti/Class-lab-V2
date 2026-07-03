@@ -210,10 +210,10 @@
     {
       "id": "order-the-path",
       "title": "Order the whole path",
-      "instructions": "The crumb trail winds around a pile of cookies! 🍪 Put ALL your steps in order to follow it and collect every crumb 🧀.",
+      "instructions": "The crumb trail dips UNDER a pile of cookies! 🍪 Go down and under, then back up, and put ALL your steps in order to collect every crumb 🧀.",
       "hints": [
-        "Trace the whole path with your finger first, then put the steps in that order.",
-        "Go right, then up and over the cookies, then keep right and down to the door."
+        "Straight ahead is blocked, go DOWN first to slip under.",
+        "Under the cookies, then Move up at the end to reach the cheese."
       ],
       "conceptIds": [
         "sequencing"
@@ -223,7 +223,7 @@
       "stageConfig": {
         "gridSize": {
           "cols": 5,
-          "rows": 4
+          "rows": 3
         },
         "startPos": {
           "x": 0,
@@ -235,6 +235,10 @@
         },
         "obstacles": [
           {
+            "x": 1,
+            "y": 1
+          },
+          {
             "x": 2,
             "y": 1
           },
@@ -243,12 +247,16 @@
             "y": 1
           },
           {
+            "x": 1,
+            "y": 0
+          },
+          {
             "x": 2,
-            "y": 2
+            "y": 0
           },
           {
             "x": 3,
-            "y": 2
+            "y": 0
           }
         ],
         "crashOnWall": true,
@@ -267,12 +275,12 @@
         "collectibles": [
           {
             "x": 2,
-            "y": 0,
+            "y": 2,
             "emoji": "🧀"
           },
           {
             "x": 3,
-            "y": 0,
+            "y": 2,
             "emoji": "🧀"
           }
         ],
@@ -312,8 +320,8 @@
       "track": "core",
       "difficulty": "medium",
       "success": "Tiny reaches 🧀.",
-      "intendedSolution": "Move right, Move up, Move right, Move right, Move right, Move down, go up and over the cookies to reach 🧀.",
-      "commonError": "Steps out of order, or walks straight into the cookies.",
+      "intendedSolution": "Move down, Move right, Move right, Move right, Move right, Move up, go UNDER the cookies to reach 🧀.",
+      "commonError": "Tries to go straight or over, and bonks the cookies, the way is UNDER.",
       "teacherNote": "This is the longest ordered path so far. Have them trace the whole route first, then put every step in order. If a step is out of order Tiny bonks a cookie, that's the lesson.",
       "facets": [
         "order-matters",
