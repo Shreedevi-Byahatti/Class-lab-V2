@@ -1,12 +1,15 @@
-# Lesson 4 — story-slide image prompts (the 4 missing images)
+# Lessons 1 & 4 — story-slide image prompts (missing images)
 
-These 4 are the only missing images across L1–L4 (L1/L2 art exists, L3 uses CSS
-scenes). Drop the generated PNGs at the paths below. Target size **512×286
-(16:9 landscape)** to match every other story slide; the app crops with
-`object-cover`, so a little extra margin is fine.
+Missing story art across L1–L4: **one in L1** (a corrected hook slide — the old
+`slide-2.png` showed Pib at a doorway, which contradicts the "Pib answers from
+inside" story) and **four in L4**. (L2 art exists; L3 uses CSS scenes.) Drop the
+generated PNGs at the paths below. Target size **512×286 (16:9 landscape)** to
+match every other story slide; the app crops with `object-cover`, so a little
+extra margin is fine.
 
 | File | Beat | On-screen caption |
 |---|---|---|
+| `client/public/tiny/l1/hook-follow-light.png` | L1 · Night in the garden · 2 | "One light to follow 🏠" |
 | `client/public/tiny/l4/sink-arrive.png` | The Dripping Sink · 1 | "The dripping sound! 💧" |
 | `client/public/tiny/l4/sink-splash.png` | The Dripping Sink · 2 | "Splash! 💦" |
 | `client/public/tiny/l4/sink-crossed.png` | You did it! · 1 | "Across the sink! 🎉" |
@@ -129,6 +132,33 @@ awake, and watching.*
 > glowing eyes and Tiny's faint flickering tail-glow. **Mood:** suspense,
 > foreboding, a storybook cliffhanger — tense but still cute, never horror or
 > gore. No text, no watermark.
+
+---
+
+## L1 · `hook-follow-light.png` — "One light to follow 🏠" (Step 1, beat 2)
+
+*Story: far across the dark garden, one light glows in the giant house — the only
+light in the dark, so Tiny will follow it to search for the lost Pib.*
+
+> Polished 3D animated storybook illustration, Pixar/Illumination style, soft
+> cinematic night lighting, shallow depth of field, cozy magical mood, tiny-mouse
+> low point of view so everything looks giant. 16:9. **Match the palette and
+> render of `slide-1.png`** (the existing night-garden hook).
+>
+> **Scene:** Tiny — a small adorable grey house-mouse (big dark eyes, pink-inner
+> ears, rosy cheeks, a little brown satchel, and a curling tail with a soft
+> glowing golden tip) — stands small in the foreground of a vast dark garden at
+> night, seen three-quarter from behind, gazing across the garden. Far in the
+> distance rises the silhouette of a **GIANT house**, and in it a **single warm
+> golden window glows** — the only light in the darkness. Tiny looks toward that
+> one light, brave and determined, about to set off. Silhouetted oversized flowers
+> and blades of grass frame the foreground, fireflies drift as glowing specks, a
+> big soft moon and scattered stars hang above.
+>
+> **Light & palette:** deep purple-blue night, the one warm golden window as the
+> focal glow far across the garden, cool moonlight rim-lighting the grass, Tiny's
+> warm golden tail-tip. **Mood:** hopeful, adventurous, the very start of a
+> journey. No text, no watermark.
 
 ---
 
