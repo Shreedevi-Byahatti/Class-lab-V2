@@ -260,7 +260,7 @@
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "floor": "/tiny/assets/pib-floor-kitchen.png",
           "target": "/tiny/assets/pib-target-cheese.png",
-          "wall": "/tiny/assets/pib-wall-cookie.png",
+          "wall": "/tiny/assets/pib-target-cookie.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png"
         },
         "collectibles": [
