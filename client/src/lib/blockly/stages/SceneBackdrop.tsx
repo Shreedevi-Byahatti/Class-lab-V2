@@ -23,6 +23,9 @@ type ThemeName =
 
 const THEMES: Record<ThemeName, {
   floor: string; dressing: string[]; night?: boolean; water?: boolean;
+  /** composed furniture groups placed whole in the dressing (a living room
+   *  is a sofa SET around a table, not random scatter): [sprite, dx, dy] */
+  sets?: [string, number, number][][];
 }> = {
   forest:         { floor:'pib-floor-grass.png', water:true,
     dressing:['pib-wall-tree.png','pib-wall-bush.png','pib-prop-rock.png','pib-prop-flower.png','pib-target-mushroom.png'] },
@@ -35,7 +38,9 @@ const THEMES: Record<ThemeName, {
   kitchen:        { floor:'pib-floor-kitchen.png',
     dressing:['pib-prop-plant.png','pib-wall-box.png','pib-wall-can.png','pib-wall-bread.png','pib-wall-mug.png'] },
   livingroom:     { floor:'pib-floor-wood.png',
-    dressing:['pib-prop-plant.png','pib-prop-lamp.png'] },
+    dressing:['pib-prop-plant.png','pib-prop-lamp.png'],
+    sets:[ [['pib-prop-couch.png',0,0],['pib-prop-table.png',0,1],['pib-wall-sofa.png',1,1]],
+           [['pib-prop-tv.png',0,0],['pib-wall-shelf.png',1,0]] ] },
 };
 // sprites that cast light pools at night
 const GLOWING = new Set(['pib-target-mushroom.png', 'pib-prop-lamp.png']);
@@ -98,9 +103,31 @@ export default function SceneBackdrop({
     // Decorative ponds DISABLED (mirrors the studio): fake water in the
     // dressing reads as gameplay water to kids ("why is there a pond in my
     // lesson?"). Water should only ever come from the lesson's own grid.
+    // Composed furniture sets first — scanned from alternating corners so
+    // the groups spread out instead of piling up in one region.
+    const used = new Set<string>();
+    const inIsland = (x: number, y: number) =>
+      x >= ox && y >= oy && x < ox + cols && y < oy + rows;
+    (th.sets ?? []).forEach((set, si) => {
+      const ys = [...Array(outR).keys()], xs = [...Array(outC).keys()];
+      if (si % 2) { ys.reverse(); xs.reverse(); }
+      for (const y of ys) for (const x of xs) {
+        const cellsOk = set.every(([, dx, dy]) => {
+          const cx = x + dx, cy = y + dy;
+          return cx >= 0 && cy >= 0 && cx < outC && cy < outR &&
+            !inIsland(cx, cy) && !used.has(`${cx},${cy}`);
+        });
+        if (!cellsOk) continue;
+        for (const [img, dx, dy] of set) {
+          props.push({ x: x + dx, y: y + dy, img });
+          used.add(`${x + dx},${y + dy}`);
+        }
+        return;
+      }
+    });
     for (let y = 0; y < outR; y++) for (let x = 0; x < outC; x++) {
       const inside = x >= ox && y >= oy && x < ox + cols && y < oy + rows;
-      if (inside || ponds.has(`${x},${y}`)) continue;
+      if (inside || ponds.has(`${x},${y}`) || used.has(`${x},${y}`)) continue;
       if (noise(x, y) > 0.72)
         props.push({ x, y, img: th.dressing[Math.floor(noise(x + 57, y + 23) * th.dressing.length) % th.dressing.length] });
     }
