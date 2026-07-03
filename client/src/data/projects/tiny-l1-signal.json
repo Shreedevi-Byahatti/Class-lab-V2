@@ -52,11 +52,11 @@
           },
           {
             "type": "story",
-            "image": "/tiny/slide-2.png",
-            "caption": "One **light** to follow 🏚️",
+            "caption": "One **light** to follow 🏠",
             "say": "Far across the garden, one light glows in the giant house. It is the only light in the dark, so Tiny will follow it to search for Pib. Tiny cannot see the way, but Tiny can hear YOU. Give Tiny commands to reach it!",
             "teacherNote": "Point out YOU are the helper. Build the buy-in before the first activity.",
-            "imageDescription": "Across the dark garden, a cosy mouse-hole home glows warm gold inside a tree root. Pib, a small round friendly bird, waits hopefully at the lit doorway, peering out for Tiny. Warm gold light against cool blue night. Storybook pixel-art."
+            "imageDescription": "Across the dark garden, a cosy mouse-hole home glows warm gold inside a tree root. Pib, a small round friendly bird, waits hopefully at the lit doorway, peering out for Tiny. Warm gold light against cool blue night. Storybook pixel-art.",
+            "scene": "house-light"
           }
         ]
       },
@@ -1069,7 +1069,7 @@
             "teacherNote": "The payoff: the signal reaches Pib's house and a warm light answers back. Keep the journey OPEN, Tiny now knows the way, but isn't home yet. That's what next lesson is for.",
             "image": "/tiny/l1/finale-outcome.png",
             "imageDescription": "Tiny stands in the moonlit garden, tail glowing, as a bright golden signal-line trails all the way across to a warm little mouse-hole house in the distance, Pib's home, its round window glowing gold in answer. Fireflies and sparkles, hopeful warm mood. Storybook pixel-art.",
-            "caption": "Pib answered, from the house! 🏚️",
+            "caption": "Pib answered, from the house! 🏠",
             "say": "Tiny's glowing signal lit up the whole dark garden, and look, a light blinked back from a window in the giant house! It is Pib! Pib saw Tiny's signal and answered. Pib is INSIDE the house!"
           },
           {

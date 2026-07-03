@@ -1400,6 +1400,21 @@ const VarLife = () => (
 const VarYourTurn = () => <TinyDrag container="🔁 Repeat" containerColor="#0FBD8C" containerDark="#0a8f6a" piece="🍞 add 1 to Crumbs" pieceColor="#a855f7" pieceDark="#7c2fce" indent />;
 
 // ─── Lesson 1 · non-image slides that were bare text — now designed scenes ───
+// L1 story · the giant house with ONE lit window, the only light to follow.
+// (Replaces slide-2.png, whose art shows Pib waiting at a door — contradicts
+// the "Pib is lost, follow the light" premise. No Pib visible here.)
+const HouseLight = () => (
+  <Frame bg="#141a2e">
+    <div style={{ position: "absolute", top: 20, right: 38, fontSize: 20, opacity: 0.7 }}>🌙</div>
+    <div style={{ position: "relative", fontSize: 74, lineHeight: 1 }}>
+      🏠
+      <span style={{ position: "absolute", top: "40%", left: "45%", width: 11, height: 13, borderRadius: 2, background: "#ffd23f", boxShadow: "0 0 12px 4px rgba(255,210,63,0.85)", animation: "hl-glow 2s ease-in-out infinite" }} />
+    </div>
+    <div style={{ position: "absolute", bottom: 26, left: 28, fontSize: 26, display: "inline-block", animation: "hl-hop 1.4s ease-in-out infinite" }}>🐭</div>
+    <Cap color="#cbd5e1">One light to follow!</Cap>
+    <style>{`@keyframes hl-glow{0%,100%{opacity:.55}50%{opacity:1}}@keyframes hl-hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}`}</style>
+  </Frame>
+);
 // (Only true story photos stay as image slides; everything else is a component.)
 
 // wrap-up beat 1 · "A command is one exact instruction"
@@ -1834,6 +1849,7 @@ export const TINY_SCENES: Record<string, React.ComponentType> = {
   "plan-your-turn": PlanYourTurn,
   "two-routes-your-turn": TwoRoutesYourTurn,
   // Lesson 1 · non-image recap / unplugged / celebrate scenes
+  "house-light": HouseLight,
   "recap-command": RecapCommand,
   "cmd-combine": CmdCombine,
   "cmd-combine-demo": CmdCombineDemo,

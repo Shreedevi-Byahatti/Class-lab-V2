@@ -31,6 +31,9 @@ export type SinkConfig = {
 };
 
 const STEP_MS = 600;
+// Anti-mash: after a dodge window closes, taps are ignored for this long, so
+// a kid can't hold the safe window open by tapping fast — timing has to matter.
+const DODGE_COOLDOWN_MS = 250;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 type Props = {
@@ -52,7 +55,9 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
   const splashedRef = useRef(false);
   const wonRef = useRef(false);
   const dodgingRef = useRef(false);
+  const cooldownRef = useRef(false);
   const dodgeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cooldownTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [pos, setPos] = useState(0);
   const [splashed, setSplashed] = useState(false);
@@ -61,7 +66,11 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
   const [tapped, setTapped] = useState(false);
   const [flash, setFlash] = useState<"none" | "bonk" | "splash">("none");
 
-  const clearDodge = () => { if (dodgeTimer.current) { clearTimeout(dodgeTimer.current); dodgeTimer.current = null; } };
+  const clearDodge = () => {
+    if (dodgeTimer.current) { clearTimeout(dodgeTimer.current); dodgeTimer.current = null; }
+    if (cooldownTimer.current) { clearTimeout(cooldownTimer.current); cooldownTimer.current = null; }
+    cooldownRef.current = false;
+  };
 
   const handlers: StageHandlers = useMemo(() => ({
     move: async (direction) => {
@@ -82,12 +91,21 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
       if (nx === lastX) { wonRef.current = true; setWon(true); }
       await sleep(STEP_MS);
     },
-    // Fired from inside `when tapped → hop aside`. Opens a safe window.
+    // Fired from inside `when tapped → hop aside`. Opens ONE fixed safe window.
+    // A tap while already dodging (or in the post-dodge cooldown) does nothing —
+    // you can't hold the window open by mashing; a single well-timed tap dodges
+    // one drip, then you must tap again for the next.
     dodge: async () => {
+      if (dodgingRef.current || cooldownRef.current) { await sleep(120); return; }
       dodgingRef.current = true;
       setDodging(true);
-      clearDodge();
-      dodgeTimer.current = setTimeout(() => { dodgingRef.current = false; setDodging(false); }, dodgeWindowMs);
+      if (dodgeTimer.current) clearTimeout(dodgeTimer.current);
+      dodgeTimer.current = setTimeout(() => {
+        dodgingRef.current = false;
+        setDodging(false);
+        cooldownRef.current = true;
+        cooldownTimer.current = setTimeout(() => { cooldownRef.current = false; }, DODGE_COOLDOWN_MS);
+      }, dodgeWindowMs);
       await sleep(220);
     },
     isSolved: () => wonRef.current,
