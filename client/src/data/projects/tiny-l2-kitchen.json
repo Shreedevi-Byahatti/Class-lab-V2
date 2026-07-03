@@ -24,7 +24,7 @@
   "tasks": [
     {
       "id": "kitchen-arrival",
-      "title": "Into the giant kitchen",
+      "title": "Into the giant house",
       "instructions": "The giant kitchen! Pib dropped a trail of cheese crumbs 🧀 while wandering, follow them to the gate. Tap Continue to start.",
       "stageType": "teach",
       "conceptIds": [
@@ -39,17 +39,17 @@
         "beats": [
           {
             "type": "story",
-            "scene": "plan-reallife",
-            "caption": "Into the giant kitchen, hunting for Pib.",
-            "say": "Tiny slips into the giant kitchen, still following Pib's trail. And look, cheese crumbs Pib dropped while wandering lost, scattered all the way to the gate! Follow them across the floor.",
-            "teacherNote": "Read it warmly; set the scene. This is just story, no coding yet."
+            "caption": "Tiny sneaks into the house 🏠",
+            "say": "Following Pib’s trail, Tiny reached the giant house and slipped through a gap under the door. Inside it is dark and ENORMOUS! Pib is somewhere in here. Tiny creeps in on quiet paws to find them.",
+            "teacherNote": "Read it warmly; set the scene. This is just story, no coding yet.",
+            "image": "/tiny/l2/hook-sneak-in.png"
           },
           {
             "type": "story",
-            "caption": "To cross, Tiny needs a **plan**.",
-            "say": "To cross to the gate, Tiny follows Pib’s cheese crumbs one step at a time, in the right order, around all the giant clutter.",
+            "caption": "Pib’s crumb trail! 🧀",
+            "say": "In the giant kitchen, Tiny finds them, cheese crumbs Pib dropped while wandering, a trail leading all the way across the floor to the gate. To cross, follow the crumbs one step at a time, in the right order, around all the giant clutter.",
             "teacherNote": "Point at the mess on screen; ask the class, how would YOU cross?",
-            "scene": "kitchen-plan"
+            "image": "/tiny/l2/hook-kitchen-crumbs.png"
           }
         ]
       },
@@ -1117,9 +1117,9 @@
           },
           {
             "type": "cliffhanger",
-            "image": "/tiny/l2/finale-living-room.png",
-            "caption": "Next time: up the giant **Staircase**! 🐱",
-            "say": "Through the gate is a giant living room with a tall, tall staircase! Next time, Tiny must tiptoe up the stairs, past a sleeping cat. Shhh, stay quiet!",
+            "image": "/tiny/l2/cliff-staircase.png",
+            "caption": "Next: up the giant staircase 🪜",
+            "say": "Beyond the gate is a giant living room, and a staircase that climbs up, up, up into the dark, so many steps! Next time, Tiny must find a clever way to climb them all, and creep past a cat curled fast asleep. Shhh, stay quiet! Next time!",
             "teacherNote": "Build excitement for Lesson 3. Read it warmly."
           }
         ]
