@@ -275,7 +275,16 @@
           "x": 6,
           "y": 1
         },
-        "obstacles": [],
+        "obstacles": [
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 5,
+            "y": 0
+          }
+        ],
         "maxBlocks": 3,
         "requireBlockType": [
           "controls_repeat_ext"
@@ -287,7 +296,9 @@
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "floor": "/tiny/assets/pib-floor-wood.png",
           "part": "/tiny/assets/pib-target-cheese.png",
-          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "target": "/tiny/assets/pib-target-stairs.png",
+          "wall": "/tiny/assets/pib-wall-sofa.png"
         },
         "collectibles": [
           {
@@ -839,7 +850,13 @@
             "emoji": "🧀"
           }
         ],
-        "counterLabel": "Cheese"
+        "counterLabel": "Cheese",
+        "landmark": {
+          "x": 4,
+          "y": 4,
+          "emoji": "🐱",
+          "asset": "/tiny/assets/pib-prop-cat.png"
+        }
       },
       "theory": {
         "title": "Debug Activity",

@@ -165,7 +165,7 @@
         "reactive-event"
       ],
       "toolbox": "robot-home-dodge",
-      "instructions": "Tiny's walk is ready! 🚶 Now add a SECOND rule: drag a 'when tapped' block and drop 🤸 hop aside inside it. Press ▶, then TAP Tiny right as he reaches the drip! 💧",
+      "instructions": "Tiny's walk is ready! 🚶 Add a SECOND rule: drag a when tapped block and drop 🤸 hop aside inside it. Press ▶, then when 👆 tap! pops up over Tiny, TAP him to hop the drip! Watch the Dodged counter tick up. 💧",
       "success": "Tiny dodges the drip and reaches the door.",
       "intendedSolution": "Walk is seeded. Add a SEPARATE hat: when tapped → hop aside. Tap Tiny once as he nears the drip.",
       "commonError": "Forgets to put 'hop aside' inside the when-tapped rule.",
@@ -339,7 +339,7 @@
         "reactive-event"
       ],
       "toolbox": "robot-home-dodge",
-      "instructions": "Lots of drips! 💧💧💧 Tiny's walk is ready. Add your 'when tapped → hop aside' rule, then TAP at EACH drip as he passes.",
+      "instructions": "Lots of drips! 💧💧💧 Tiny's walk is ready. Add your when tapped → hop aside rule, press ▶, and TAP each time 👆 tap! appears. Get Dodged all the way to 3/3!",
       "success": "Tiny dodges every drip to the door.",
       "intendedSolution": "Walk seeded. Add when tapped → hop aside; tap at each of the drips across the sink.",
       "commonError": "Taps too early, or drops one of the two event rules.",
@@ -509,7 +509,7 @@
         "multiple-events"
       ],
       "toolbox": "robot-home-dodge",
-      "instructions": "Your big crossing! ✨ Build BOTH rules yourself: a when 🟢 rule that walks Tiny all the way across, AND a when tapped rule with hop aside. Then cross and dodge every drip!",
+      "instructions": "Your big crossing! ✨ Build BOTH rules yourself: a when 🟢 rule that walks Tiny all the way across, AND a when tapped rule with hop aside. Press ▶ and tap when 👆 tap! shows, dodge every drip to the door!",
       "success": "The child builds both rules (flag walk + tap-to-hop) from a blank canvas and crosses.",
       "intendedSolution": "(open) Build a 'when 🟢 → repeat move' rule AND a 'when tapped → hop aside' rule, then tap to dodge each drip.",
       "commonError": "Builds only the walk and forgets the tap rule.",

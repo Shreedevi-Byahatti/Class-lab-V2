@@ -482,7 +482,24 @@
           "x": 2,
           "y": 2
         },
-        "obstacles": [],
+        "obstacles": [
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 4,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 5,
+            "y": 3
+          }
+        ],
         "requireCall": true,
         "robotEmoji": "🐭",
         "targetEmoji": "🌼",
@@ -492,7 +509,12 @@
           "floor": "/tiny/assets/pib-floor-grass.png",
           "target": "/tiny/assets/pib-prop-flower.png",
           "pib": "/tiny/assets/pib-pib-bird.png",
-          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "wall": "/tiny/assets/pib-wall-bush.png"
+        },
+        "pibPos": {
+          "x": 4,
+          "y": 2
         }
       },
       "theory": {

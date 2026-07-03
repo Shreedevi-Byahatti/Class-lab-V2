@@ -64,6 +64,7 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
   const [won, setWon] = useState(false);
   const [dodging, setDodging] = useState(false);
   const [tapped, setTapped] = useState(false);
+  const [dodged, setDodged] = useState(0); // how many drips successfully hopped
   const [flash, setFlash] = useState<"none" | "bonk" | "splash">("none");
 
   const clearDodge = () => {
@@ -86,6 +87,8 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
         await sleep(STEP_MS);
         return;
       }
+      // Passed a drip tile WHILE dodging = a clean hop → tick the counter.
+      if (drips.has(nx)) setDodged((d) => d + 1);
       posRef.current = nx;
       setPos(nx);
       if (nx === lastX) { wonRef.current = true; setWon(true); }
@@ -125,7 +128,7 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
     reset() {
       clearDodge();
       posRef.current = 0; splashedRef.current = false; wonRef.current = false; dodgingRef.current = false;
-      setPos(0); setSplashed(false); setWon(false); setDodging(false); setFlash("none");
+      setPos(0); setSplashed(false); setWon(false); setDodging(false); setFlash("none"); setDodged(0); setTapped(false);
     },
     getResult() { return splashedRef.current ? "lose" : wonRef.current ? "win" : "running"; },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -133,11 +136,31 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
 
   const xPct = (x: number) => ((x + 0.5) / length) * 100;
   const onTapTiny = () => { setTapped(true); onToyTap?.("TINY"); };
+  // A drip is the very next tile and Tiny isn't hopping yet → prompt the tap,
+  // so the kid always knows WHEN to tap (timing is guided, not guessed).
+  const dripAhead = !won && !splashed && !dodging && drips.has(pos + 1);
 
   return (
     <div className="relative w-full h-full overflow-hidden rounded-[18px]" style={{ background: "linear-gradient(180deg,#bfe3f2 0%,#a7d4ea 50%,#8fc3dd 100%)", containerType: "size" }}>
       {/* the tap / faucet up top */}
       <div className="absolute" style={{ left: "6%", top: "4%", fontSize: "clamp(20px,7cqh,34px)" }}>🚰</div>
+
+      {/* Dodged counter — the measure: how many drips your rule hopped, like the
+       *  maze's cheese counter. Only shows when there are drips to dodge. */}
+      {drips.size > 0 && (
+        <div className="absolute z-30 flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-extrabold" style={{ right: "5%", top: "5%", background: "rgba(255,255,255,0.92)", color: "#2f6fb3", boxShadow: "0 2px 6px rgba(0,0,0,0.15)" }}>
+          <span aria-hidden>{dripEmoji}</span>
+          <span className="tabular-nums">Dodged {dodged}/{drips.size}</span>
+        </div>
+      )}
+
+      {/* "tap!" cue floating over Tiny when a drip is one step ahead */}
+      {dripAhead && (
+        <div aria-hidden className="absolute z-20 flex flex-col items-center" style={{ left: `${xPct(pos)}%`, bottom: "50%", transform: "translateX(-50%)", animation: "maze-part-pulse 0.7s ease-in-out infinite" }}>
+          <span style={{ fontSize: "clamp(16px,5cqh,24px)" }}>👆</span>
+          <span className="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold" style={{ background: "#ff9f43", color: "#fff" }}>tap!</span>
+        </div>
+      )}
 
       {/* Sink floor band */}
       <div className="absolute inset-x-0" style={{ bottom: "20%", height: "24%", background: "linear-gradient(180deg,#dfeef5,#c3dde8)", borderTop: "3px solid #ffffff" }} />
