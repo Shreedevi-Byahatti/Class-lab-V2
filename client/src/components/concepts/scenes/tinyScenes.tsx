@@ -1154,21 +1154,26 @@ const EvEverywhere = () => (
   </Frame>
 );
 // L4 story · Tiny climbs the stairs and finds the leaky sink (the L3 drip!)
+// Interim CSS setting-scene — bathroom wall → wooden counter → basin, filling
+// the whole card so it reads as a place, not scattered emoji. (Art candidate.)
 const SinkArrive = () => (
-  <Frame bg="#e8f1ff">
-    <div style={{ position: "absolute", top: 16, left: 48, fontSize: 22, animation: "sa-drip 1.7s ease-in infinite" }}>💧</div>
-    <div style={{ position: "absolute", top: 16, right: 84, fontSize: 22, animation: "sa-drip 1.7s ease-in infinite .6s" }}>💧</div>
-    <div style={{ position: "absolute", top: 36, left: 0, right: 0, textAlign: "center", fontSize: 52 }}>🚰</div>
-    <div style={{ position: "absolute", right: 22, top: 40, fontSize: 28, opacity: 0.9 }}>🚪</div>
-    {/* the creaky stairs, rising toward the sink */}
-    <div style={{ position: "absolute", bottom: 22, left: 34, display: "flex", alignItems: "flex-end", gap: 3 }}>
-      <span style={{ display: "inline-block", width: 16, height: 12, background: "#c9a06a", borderRadius: 2 }} />
-      <span style={{ display: "inline-block", width: 16, height: 22, background: "#b98c52", borderRadius: 2 }} />
-      <span style={{ display: "inline-block", width: 16, height: 32, background: "#a97c42", borderRadius: 2 }} />
+  <Frame bg="#e6f2fb">
+    <div aria-hidden style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,#eef6fd 0%,#dcecf8 56%,#c79a63 56%,#b9884f 65%,#aecbe2 65%,#8fb4d4 100%)" }} />
+    <div aria-hidden style={{ position: "absolute", top: "8%", right: "9%", fontSize: 22, opacity: 0.8 }}>🌙</div>
+    {/* faucet mounted on the wall, leaking onto the counter */}
+    <div aria-hidden style={{ position: "absolute", top: "5%", left: "50%", transform: "translateX(-50%)", fontSize: 58, filter: "drop-shadow(0 3px 4px rgba(0,0,0,.2))" }}>🚰</div>
+    <span aria-hidden style={{ position: "absolute", top: "29%", left: "40%", fontSize: 26, animation: "sa-drip 1.7s ease-in infinite" }}>💧</span>
+    <span aria-hidden style={{ position: "absolute", top: "29%", left: "58%", fontSize: 26, animation: "sa-drip 1.7s ease-in infinite .7s" }}>💧</span>
+    {/* the door on the far side of the counter = the only way on */}
+    <span aria-hidden style={{ position: "absolute", right: "7%", bottom: "37%", fontSize: 48, filter: "drop-shadow(0 2px 3px rgba(0,0,0,.25))" }}>🚪</span>
+    {/* creaky stairs rising to the counter, Tiny climbing up */}
+    <div aria-hidden style={{ position: "absolute", bottom: "35%", left: "6%", display: "flex", alignItems: "flex-end", gap: 3 }}>
+      <span style={{ width: 18, height: 16, background: "#b98c52", borderRadius: 2 }} />
+      <span style={{ width: 18, height: 30, background: "#956c34", borderRadius: 2 }} />
     </div>
-    <div style={{ position: "absolute", bottom: 28, left: 22, fontSize: 26, display: "inline-block", animation: "sa-hop 1.3s ease-in-out infinite" }}>🐭</div>
-    <Cap color="#2563eb">Up the stairs to the sink!</Cap>
-    <style>{`@keyframes sa-drip{0%{transform:translateY(0);opacity:.25}45%{opacity:1}100%{transform:translateY(56px);opacity:0}}@keyframes sa-hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}`}</style>
+    <span aria-hidden style={{ position: "absolute", bottom: "37%", left: "20%", fontSize: 44, display: "inline-block", animation: "sa-hop 1.3s ease-in-out infinite" }}>🐭</span>
+    <Cap color="#1e40af">Up the stairs to the sink!</Cap>
+    <style>{`@keyframes sa-drip{0%{transform:translateY(0);opacity:.3}45%{opacity:1}100%{transform:translateY(46px);opacity:0}}@keyframes sa-hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}`}</style>
   </Frame>
 );
 // L4 story · step under a falling drip → SPLASH
