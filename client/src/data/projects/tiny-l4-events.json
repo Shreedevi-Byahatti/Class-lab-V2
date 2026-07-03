@@ -150,7 +150,7 @@
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "faucet": "/tiny/assets/pib-sink-faucet.png",
           "drip": "/tiny/assets/pib-sink-drip.png",
-          "exit": "/tiny/assets/pib-target-flag.png",
+          "exit": "/tiny/assets/pib-target-door.png",
           "ledge": "/tiny/assets/pib-sink-ledge.png",
           "wall": "/tiny/assets/pib-floor-kitchen.png",
           "dressing": [
@@ -201,7 +201,7 @@
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "faucet": "/tiny/assets/pib-sink-faucet.png",
           "drip": "/tiny/assets/pib-sink-drip.png",
-          "exit": "/tiny/assets/pib-target-flag.png",
+          "exit": "/tiny/assets/pib-target-door.png",
           "ledge": "/tiny/assets/pib-sink-ledge.png",
           "wall": "/tiny/assets/pib-floor-kitchen.png",
           "dressing": [
@@ -377,7 +377,7 @@
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "faucet": "/tiny/assets/pib-sink-faucet.png",
           "drip": "/tiny/assets/pib-sink-drip.png",
-          "exit": "/tiny/assets/pib-target-flag.png",
+          "exit": "/tiny/assets/pib-target-door.png",
           "ledge": "/tiny/assets/pib-sink-ledge.png",
           "wall": "/tiny/assets/pib-floor-kitchen.png",
           "dressing": [
@@ -465,7 +465,7 @@
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "faucet": "/tiny/assets/pib-sink-faucet.png",
           "drip": "/tiny/assets/pib-sink-drip.png",
-          "exit": "/tiny/assets/pib-target-flag.png",
+          "exit": "/tiny/assets/pib-target-door.png",
           "ledge": "/tiny/assets/pib-sink-ledge.png",
           "wall": "/tiny/assets/pib-floor-kitchen.png",
           "dressing": [
@@ -580,7 +580,7 @@
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "faucet": "/tiny/assets/pib-sink-faucet.png",
           "drip": "/tiny/assets/pib-sink-drip.png",
-          "exit": "/tiny/assets/pib-target-flag.png",
+          "exit": "/tiny/assets/pib-target-door.png",
           "ledge": "/tiny/assets/pib-sink-ledge.png",
           "wall": "/tiny/assets/pib-floor-kitchen.png",
           "dressing": [
@@ -634,7 +634,7 @@
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "faucet": "/tiny/assets/pib-sink-faucet.png",
           "drip": "/tiny/assets/pib-sink-drip.png",
-          "exit": "/tiny/assets/pib-target-flag.png",
+          "exit": "/tiny/assets/pib-target-door.png",
           "ledge": "/tiny/assets/pib-sink-ledge.png",
           "wall": "/tiny/assets/pib-floor-kitchen.png",
           "dressing": [

@@ -222,33 +222,19 @@ function evalLesson(id) {
       }
     }
 
-    // SINK solvability (L4 "dodge the drips"): the flag-walk must actually reach
-    // the exit tile (length-1), and the drips must be dodgeable. The dodge itself
-    // is a real-time tap (not simulable), but this proves the walk + win-path.
+    // SINK solvability (L4 "Sink-Top Dash", world-triggered events): `walk`
+    // takes Tiny to the exit tile (length-1); each hazard (drip / clutter) auto-
+    // fires the rule the kid registered. Proves the walk + hazard placement.
     if (t.stageType === "sink" && t.stageConfig) {
       const cfg = t.stageConfig;
       const len = cfg.length ?? 0, exit = len - 1;
-      const drips = (cfg.drips ?? []).slice().sort((a, b) => a - b);
-      // seeded walk = `when flag → repeat N [ move right ]`, if present
-      const seed = t.starterBlocks?.blocks?.blocks ?? [];
-      const rep = seed.find((b) => b.type === "event_when_flag_clicked")?.next?.block;
-      let walkN = null;
-      if (rep?.type === "controls_repeat_ext" && rep.inputs?.DO?.block?.type === "movement_right") {
-        const n = rep.inputs?.TIMES?.shadow?.fields?.NUM;
-        if (typeof n === "number") walkN = n;
-      }
+      const hazards = [...(cfg.drips ?? []), ...(cfg.clutter ?? [])].sort((a, b) => a - b);
       if (len < 2) add("FAIL", `${where}: sink length ${len} too short to cross`);
-      else if (walkN != null && walkN < exit)
-        add("FAIL", `${where}: seeded walk repeat ${walkN} STOPS SHORT of exit tile ${exit} — can never win`);
       else
-        add("PASS", `${where}: sink solvable, ${walkN != null ? `seeded walk repeat ${walkN}` : `walk (repeat ≥ ${exit})`} reaches exit ${exit}, ${drips.length} drip(s) to tap-dodge`);
-      // drip placement + spacing sanity
-      for (const d of drips)
-        if (d <= 0 || d >= len) add("WARN", `${where}: drip at tile ${d} is off-lane (start/exit or beyond)`);
-      if (drips.includes(exit)) add("WARN", `${where}: a drip sits ON the exit tile ${exit} — must dodge to win, intended?`);
-      for (let i = 1; i < drips.length; i++)
-        if (drips[i] - drips[i - 1] < 2)
-          add("WARN", `${where}: drips ${drips[i - 1]} & ${drips[i]} are adjacent — one tap may cover both (space them ≥2 apart)`);
+        add("PASS", `${where}: sink solvable, walk reaches exit ${exit}, ${(cfg.drips ?? []).length} drip + ${(cfg.clutter ?? []).length} clutter to auto-react`);
+      // hazards must sit on a middle tile (never on the start or the exit)
+      for (const x of hazards)
+        if (x <= 0 || x >= exit) add("WARN", `${where}: hazard at tile ${x} is on the start/exit (put it on tiles 1..${exit - 1})`);
     }
   }
 
