@@ -35,6 +35,10 @@ export type TurtleConfig = {
   /** Canvas background. Default dark (the unlit upstairs). */
   bg?: string;
   robotEmoji?: string;
+  /** Real-art sprites: `robot` (Tiny at the pen), `pib` (the bird the light is
+   *  for), `dressing` (night-silhouette furniture ring around the canvas edge).
+   *  All graceful — missing entries fall back to the emoji / plain dark. */
+  assets?: { robot?: string; pib?: string; dressing?: string[] };
 };
 
 type Pt = { x: number; y: number };
@@ -185,10 +189,52 @@ export const TurtleStage = forwardRef<MazeStageRef, Props>(function TurtleStage(
   const drawnPoints = path.map((p) => `${p.x},${p.y}`).join(" ");
   const targetPoints = target ? target.map((p) => `${p.x},${p.y}`).join(" ") : "";
 
+  // How much light the kid has drawn (0→1): free mode counts segments toward
+  // minSegments, guided mode approximates by the target's side count. Drives
+  // the room "warming up" and Pib brightening — the drawing lights the house.
+  const lit = won ? 1 : Math.min(1, (path.length - 1) / (config.free ? minSegments : (config.targetShape?.sides ?? 8)));
+  const assets = config.assets;
+  // Night-silhouette furniture ring: fixed edge slots, filled from the
+  // dressing list. Positions hug the border so the drawing centre stays clear.
+  const SLOTS: { left: string; top: string; size: string }[] = [
+    { left: "7%", top: "88%", size: "16cqmin" },   // bottom-left
+    { left: "92%", top: "86%", size: "13cqmin" },  // bottom-right
+    { left: "4%", top: "44%", size: "12cqmin" },   // left-mid
+    { left: "95%", top: "40%", size: "12cqmin" },  // right-mid
+    { left: "13%", top: "10%", size: "10cqmin" },  // top-left
+  ];
+
   return (
     <div className="relative w-full h-full overflow-hidden rounded-[18px]" style={{ background: bg, containerType: "size" }}>
+      {/* faint floorboards — the dark room is still a ROOM */}
+      <div className="absolute inset-0" style={{ backgroundImage: "repeating-linear-gradient(90deg, rgba(255,255,255,0.030) 0 1px, transparent 1px 12.5%)" }} />
       {/* faint sparkles for the dark room */}
-      <div className="absolute inset-0" style={{ backgroundImage: "radial-gradient(1.5px 1.5px at 20% 30%, rgba(255,255,255,0.25), transparent), radial-gradient(1.5px 1.5px at 70% 20%, rgba(255,255,255,0.18), transparent), radial-gradient(1.5px 1.5px at 85% 60%, rgba(255,255,255,0.2), transparent)" }} />
+      <div className="absolute inset-0" style={{ backgroundImage: "radial-gradient(1.5px 1.5px at 20% 30%, rgba(255,255,255,0.25), transparent), radial-gradient(1.5px 1.5px at 70% 20%, rgba(255,255,255,0.18), transparent), radial-gradient(1.5px 1.5px at 85% 60%, rgba(255,255,255,0.2), transparent), radial-gradient(1.5px 1.5px at 35% 75%, rgba(255,255,255,0.16), transparent), radial-gradient(1.5px 1.5px at 60% 55%, rgba(255,255,255,0.14), transparent)" }} />
+      {/* the room warms up as light gets drawn */}
+      <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(90% 80% at 50% 65%, rgba(255,190,110,0.30) 0%, rgba(255,190,110,0.10) 45%, transparent 75%)", opacity: lit, transition: "opacity .6s ease" }} />
+      {/* night-silhouette furniture hugging the edges — brightens with the room */}
+      {(assets?.dressing ?? []).slice(0, SLOTS.length).map((img, i) => (
+        <div
+          key={i}
+          aria-hidden
+          className="absolute pointer-events-none"
+          style={{
+            left: SLOTS[i].left,
+            top: SLOTS[i].top,
+            width: SLOTS[i].size,
+            height: SLOTS[i].size,
+            transform: "translate(-50%,-50%)",
+            backgroundImage: `url(${img})`,
+            backgroundSize: "contain",
+            backgroundRepeat: "no-repeat",
+            backgroundPosition: "center bottom",
+            imageRendering: "pixelated",
+            filter: `brightness(${0.28 + lit * 0.5}) saturate(${0.5 + lit * 0.5})`,
+            opacity: 0.9,
+            transition: "filter .6s ease",
+          }}
+        />
+      ))}
 
       <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full" preserveAspectRatio="xMidYMid meet">
         {/* target outline to trace (guided levels) */}
@@ -207,9 +253,31 @@ export const TurtleStage = forwardRef<MazeStageRef, Props>(function TurtleStage(
         />
       </svg>
 
-      {/* Pib waiting up top — the reason for the light */}
-      <div className="absolute" style={{ left: "50%", top: "6%", transform: "translateX(-50%)", fontSize: "clamp(16px,5cqh,26px)", filter: won ? "drop-shadow(0 0 8px rgba(255,215,120,0.9))" : "none" }}>
-        🐦
+      {/* Pib waiting up top — the reason for the light. Starts huddled and dim
+       *  in the dark; every segment of light comforts him a little more. */}
+      <div
+        className="absolute"
+        style={{
+          left: "50%",
+          top: "6%",
+          transform: `translateX(-50%) scale(${assets?.pib ? 0.88 + lit * 0.12 : 1})`,
+          ...(assets?.pib ? { width: "9cqmin", height: "9cqmin" } : { fontSize: "clamp(16px,5cqh,26px)" }),
+          filter: won
+            ? "drop-shadow(0 0 8px rgba(255,215,120,0.9))"
+            : assets?.pib
+            ? `brightness(${0.55 + lit * 0.45})`
+            : "none",
+          transition: "filter .6s ease, transform .6s ease",
+        }}
+      >
+        {assets?.pib ? (
+          <span
+            className="absolute inset-0"
+            style={{ backgroundImage: `url(${assets.pib})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", imageRendering: "pixelated" }}
+          />
+        ) : (
+          "🐦"
+        )}
       </div>
 
       {/* the brush / Tiny at the pen tip */}
@@ -218,13 +286,33 @@ export const TurtleStage = forwardRef<MazeStageRef, Props>(function TurtleStage(
         style={{
           left: `${pos.x}%`,
           top: `${pos.y}%`,
-          transform: `translate(-50%,-50%) rotate(${head}deg)`,
-          fontSize: "clamp(16px,5cqh,26px)",
+          // sprite Tiny stays upright (a rotating mouse reads wrong) — the
+          // glowing brush-tip dot below carries the heading instead
+          transform: `translate(-50%,-50%)${assets?.robot ? "" : ` rotate(${head}deg)`}`,
+          ...(assets?.robot ? { width: "10cqmin", height: "10cqmin" } : { fontSize: "clamp(16px,5cqh,26px)" }),
           transition: "left .42s linear, top .42s linear, transform .2s ease",
           filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.5))",
         }}
       >
-        {robotEmoji}
+        {assets?.robot ? (
+          <>
+            {/* warm glow pool so the pen reads in the dark */}
+            <span className="absolute pointer-events-none" style={{ inset: "-38%", background: "radial-gradient(circle, rgba(255,205,120,0.38) 0%, transparent 62%)" }} />
+            <span
+              className="absolute inset-0"
+              style={{ backgroundImage: `url(${assets.robot})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", imageRendering: "pixelated" }}
+            />
+            {/* heading indicator: the brush tip, orbiting with the pen's turn */}
+            <span className="absolute inset-0 pointer-events-none" style={{ transform: `rotate(${head}deg)`, transition: "transform .2s ease" }}>
+              <span
+                className="absolute rounded-full"
+                style={{ left: "50%", top: "-14%", width: "18%", height: "18%", transform: "translateX(-50%)", background: brushColor, boxShadow: `0 0 6px 2px ${brushColor}` }}
+              />
+            </span>
+          </>
+        ) : (
+          robotEmoji
+        )}
       </div>
 
       {won && (
