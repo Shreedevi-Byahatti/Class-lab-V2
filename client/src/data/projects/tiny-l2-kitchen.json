@@ -1117,9 +1117,9 @@
           },
           {
             "type": "cliffhanger",
-            "image": "/tiny/l2/cliff-staircase.png",
-            "caption": "Next: up the giant staircase 🪜",
-            "say": "Beyond the gate is a giant living room, and a staircase that climbs up, up, up into the dark, so many steps! Next time, Tiny must find a clever way to climb them all, and creep past a cat curled fast asleep. Shhh, stay quiet! Next time!",
+            "image": "/tiny/l2/cliff-livingroom.png",
+            "caption": "Next: past the sleeping cat! 🐱",
+            "say": "Beyond the gate is a giant living room, crowded with sofas and tables, and a big CAT curled up fast asleep! Next time, Tiny must weave quietly through all the furniture, without waking the cat, to reach the staircase up toward Pib. Shhh, stay quiet! Next time!",
             "teacherNote": "Build excitement for Lesson 3. Read it warmly."
           }
         ]

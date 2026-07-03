@@ -6,7 +6,7 @@ Drop the generated PNGs at:
 |---|---|---|
 | `client/public/tiny/l2/hook-sneak-in.png` | Step 1 · beat 1 | "Tiny sneaks into the house 🏠" |
 | `client/public/tiny/l2/hook-kitchen-crumbs.png` | Step 1 · beat 2 | "Pib's crumb trail! 🧀" |
-| `client/public/tiny/l2/cliff-staircase.png` | Finale · beat 2 (cliffhanger) | "Next: up the giant staircase 🪜" |
+| `client/public/tiny/l2/cliff-livingroom.png` | Finale · beat 2 (cliffhanger) | "Next: past the sleeping cat! 🐱" |
 
 ---
 
@@ -35,12 +35,14 @@ Light: deep blue-black interior, one cool moonlight shaft from the door-gap, Tin
 Scene: Tiny stands small at the near edge of an ENORMOUS kitchen floor at night, gazing along a winding trail of little golden cheese crumbs that scatter across the giant tiled floor. The trail weaves between towering clutter — a fallen fork, a giant cookie, a tin can, an upturned mug — toward a small gate / doorway glowing warmly in the far distance. Tiny looks hopeful, one paw forward, about to follow the crumbs. The crumbs catch a soft warm glow.
 Light: cool moonlight from a high window, a warm glow on the crumb trail and the distant gate, Tiny's golden tail-tip. Mood: hopeful discovery, the start of the crossing. Keep the bottom ~18% clear for the caption.
 
-## Frame 3 · `cliff-staircase.png` — "Next: up the giant staircase 🪜" (cliffhanger → L3)
+## Frame 3 · `cliff-livingroom.png` — "Next: past the sleeping cat! 🐱" (cliffhanger → L3)
 
-*Sets up Lesson 3 (climbing the stairs) and foreshadows the cat.*
+*Sets up Lesson 3, "Across the Living Room": weave through the furniture past the
+sleeping cat to reach the stairs. The living room + cat is the challenge; the
+staircase is the goal in the distance.*
 
-Scene: A giant grand wooden staircase rises up, up, up into deep shadow, seen from the very bottom where Tiny stands tiny and craning to look up at the towering steps — so many of them, vanishing into darkness above. Off to one side, softly lit by a dying fireplace glow, a big cat is curled up FAST ASLEEP on a sofa — peaceful, but a looming hint of danger. Warm firelight pools on a patterned rug in the foreground.
-Light: warm orange firelight against deep blue night shadow, the staircase climbing into darkness, Tiny small and hopeful at the foot, the sleeping cat gently rim-lit. Mood: daunting, adventurous, a quiet lurking danger — a cliffhanger. Keep the bottom ~18% clear for the caption.
+Scene: A vast, dark, cluttered living room at night, low mouse's-eye view. In the foreground Tiny stands tiny among towering furniture he must weave through — a giant sofa, an armchair, a coffee table, table legs like tree trunks. Curled up FAST ASLEEP on the big sofa is a large cat, softly lit by a dying fireplace glow — peaceful, but a looming danger not to be woken. Far across the room a grand staircase climbs up into shadow — the goal, the way up toward Pib. A faint trail of Pib's glowing cheese crumbs winds between the furniture toward the stairs.
+Light: warm firelight pooling on the rug and rim-lighting the sleeping cat, deep blue night shadows, the distant staircase catching a sliver of moonlight, Tiny's golden tail-tip. Mood: tense and adventurous, tiptoeing quiet past a lurking danger — a cliffhanger. Keep the bottom ~18% clear for the caption.
 
 ---
 
