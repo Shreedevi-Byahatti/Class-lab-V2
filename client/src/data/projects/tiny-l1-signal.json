@@ -612,13 +612,14 @@
     {
       "id": "draw-a-line",
       "title": "Draw a line of light",
-      "stepType": "practice",
+      "stepType": "guided",
       "track": "core",
       "difficulty": "medium",
       "estimatedMinutes": 2,
       "conceptIds": [
         "commands",
-        "sequencing"
+        "sequencing",
+        "drawing"
       ],
       "facets": [
         "give-command"
@@ -684,9 +685,24 @@
             "imageDescription": "Tiny in the dark garden with its tail glowing gold, drawing a bright line of light along the ground as it moves. Sparkles trailing. Pixel-art, garden night.",
             "caption": "Draw a line of light! ✨",
             "say": "Tiny’s tail is GLOWING now, every Move draws a line of light. Trace the dashed path!"
+          },
+          {
+            "type": "concept",
+            "scene": "cmd-draw",
+            "teacherNote": "Point at the glowing trail, each Move paints one tile of light.",
+            "caption": "Every Move draws a **line of light** ✨",
+            "say": "Watch! Tiny's tail glows now, so every Move draws a glowing line behind him. That is how Tiny makes a signal in the dark."
+          },
+          {
+            "type": "demo",
+            "scene": "cmd-draw-demo",
+            "teacherNote": "Hand it over, they stack Move right to draw the line.",
+            "caption": "**Your turn!** Stack ➡️ Move right to draw the line.",
+            "say": "Now YOU draw it, stack Move right blocks along the dashed path to draw a line of light."
           }
         ]
-      }
+      },
+      "introducesConcept": "drawing"
     },
     {
       "id": "draw-a-square",
@@ -770,7 +786,7 @@
       },
       "theory": {
         "title": "Draw a signal shape",
-        "body": "",
+        "body": "Turn at each corner to draw all four sides.",
         "beats": [
           {
             "type": "story",
@@ -779,6 +795,13 @@
             "imageDescription": "A glowing golden square outline drawn on the dark garden floor, Tiny at a corner mid-draw, tail trailing light. Pixel-art.",
             "caption": "Draw the whole glowing square! ✨",
             "say": "Now trace a bright square, all four sides of light!"
+          },
+          {
+            "type": "demo",
+            "scene": "cmd-draw-demo",
+            "teacherNote": "The hard part is turning at each corner, plan the four sides first.",
+            "caption": "**Your turn!** Trace all four sides.",
+            "say": "A square has FOUR sides. Draw right, then down, then left, then up, turning at each corner, all the way back to the start."
           }
         ]
       }
@@ -791,7 +814,6 @@
         "commands",
         "drawing"
       ],
-      "introducesConcept": "drawing",
       "instructions": "Now send YOUR signal! 🌟 It is too dark for Pib to see you, so use Move blocks to draw a big glowing shape, at least 5 squares, that Pib can spot from far away!",
       "estimatedMinutes": 4,
       "stageType": "maze",
@@ -835,12 +857,6 @@
             "say": "Your turn, send up YOUR own glowing signal for Pib to spot!"
           },
           {
-            "scene": "cmd-draw",
-            "caption": "Every Move now **draws** a line of light. ✨",
-            "say": "Tiny called and called, but it is too dark for Pib to see where Tiny is. Good news: Tiny's tail glows! Every Move now draws a line of light. Draw a big signal Pib cannot miss.",
-            "teacherNote": "Read it warmly; check the class is following."
-          },
-          {
             "scene": "cmd-draw-demo",
             "caption": "**Your turn!** Draw a shape only you could make.",
             "say": "Now make YOUR signal, stack any Move blocks, right, up, down, left, to draw a shape only you could make. At least 5 squares!",
@@ -869,8 +885,7 @@
       "estimatedMinutes": 4,
       "conceptIds": [
         "commands",
-        "sequencing",
-        "debugging"
+        "sequencing"
       ],
       "instructions": "You learned a lot! Five quick thinks, tap the right answer.",
       "stageType": "teach",
@@ -964,7 +979,7 @@
               {
                 "label": "The commands were in the wrong ORDER",
                 "correct": true,
-                "feedback": "Yes, fix the order and try again. That's debugging!"
+                "feedback": "Yes! A different ORDER takes a different path, fix the order and try again."
               },
               {
                 "label": "Tiny got tired",
