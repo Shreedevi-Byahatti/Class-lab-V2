@@ -32,7 +32,16 @@ export function generateRunCode(
   const hats = ws.getTopBlocks(true).filter((b) => HAT_BLOCKS.includes(b.type));
   if (hats.length === 0) return strict ? "" : javascriptGenerator.workspaceToCode(ws);
   javascriptGenerator.init(ws);
-  const body = hats
+  // Register event handlers BEFORE the flag body runs. The `when 🟢` hat emits
+  // an AWAITED, long-running program; the tap hats emit `registerTap(...)`
+  // (instant, non-blocking). If the flag hat is compiled first (it's the seeded
+  // block at the top), its walk runs to completion before registerTap ever
+  // executes — so a tap DURING the walk (the whole L4 dodge mechanic) hits a
+  // null handler and does nothing. Emit the flag hat LAST so onTap is set first.
+  const ordered = hats
+    .slice()
+    .sort((a, b) => (a.type === "event_when_flag_clicked" ? 1 : 0) - (b.type === "event_when_flag_clicked" ? 1 : 0));
+  const body = ordered
     .map((b) => {
       const c = javascriptGenerator.blockToCode(b);
       return Array.isArray(c) ? String(c[0]) : String(c);
