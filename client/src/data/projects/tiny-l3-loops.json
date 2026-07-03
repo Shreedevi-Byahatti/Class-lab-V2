@@ -45,14 +45,14 @@
             "teacherNote": "Point at the staircase, 'that's how Tiny gets up to Pib.' Build the hush of the big room.",
             "caption": "The Giant Living Room",
             "say": "Tiny slips into the huge dark living room. Far across, a staircase climbs up toward home, and Pib’s cheese crumbs trail all the way to it, weaving through the packed furniture.",
-            "scene": "l3-room"
+            "image": "/tiny/l3/hook-livingroom.png"
           },
           {
             "type": "story",
             "teacherNote": "Whisper 'don't wake the cat!' Ask: 'how do we get through all that furniture?'",
             "caption": "Shhh… a cat! 🐱",
             "say": "Sofas, tables, and a big CAT fast asleep! One clumsy bump and it will WAKE. Tiny must weave along the crumb trail, quiet as a mouse, all the way to the stairs.",
-            "scene": "l3-cat-sleep"
+            "image": "/tiny/l3/hook-cat.png"
           }
         ]
       }
@@ -328,6 +328,19 @@
           }
         ],
         "counterLabel": "Cheese"
+      },
+      "theory": {
+        "title": "Loop across the shelf",
+        "body": "The same step, over and over.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/l3/loop-shelf.png",
+            "caption": "Onto the long shelf 🧀",
+            "say": "Pib’s crumbs run in a straight line along a long shelf to a big piece of cheese. It is the SAME step over and over, so use ONE loop to follow them all the way across.",
+            "teacherNote": "Point at the repeating line of crumbs, one Move, looped, does the whole shelf."
+          }
+        ]
       }
     },
     {
@@ -1126,14 +1139,14 @@
             "teacherNote": "Cheer!",
             "caption": "Up to the stairs! 🎉",
             "say": "Tiny wove past the sofas and the sleeping cat, all the way to the staircase!",
-            "scene": "l3-at-stairs"
+            "image": "/tiny/l3/finale-stairs.png"
           },
           {
             "type": "cliffhanger",
             "teacherNote": "Lower your voice for mystery.",
             "caption": "What's that sound? 💧",
             "say": "Up the creaky stairs Tiny climbs… drip… drip… drip… What IS that dripping sound? (Next time!)",
-            "scene": "l3-stairs-drip"
+            "image": "/tiny/l3/cliff-drip.png"
           }
         ]
       }
