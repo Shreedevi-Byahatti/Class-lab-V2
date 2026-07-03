@@ -42,15 +42,15 @@
           {
             "type": "story",
             "teacherNote": "Last time Tiny heard a drip at the top of the stairs. Here it is, the leaky sink, and it washed Pib's crumb trail away.",
-            "caption": "The dripping sound! 💧",
-            "say": "At the top of the stairs is a giant sink, and THAT was the dripping sound! A cracked pipe leaks, drip, drip, right across the wet counter. The water washed Pib's crumb trail away, but there is a flag on the far side, the only way on. Tiny must cross to reach it.",
+            "caption": "The dripping sink! 🚰",
+            "say": "At the top of the stairs is a giant sink, and it is a slippery obstacle course! Drips fall from a cracked pipe, and clutter is strewn across the wet counter. A door waits on the far side, the only way on. Tiny must cross.",
             "image": "/tiny/l4/sink-arrive.png"
           },
           {
             "type": "story",
             "teacherNote": "Ask: 'how does Tiny cross without getting splashed?'",
-            "caption": "Splash! 💦",
-            "say": "Step under a falling drip and, SPLASH! Tiny has to cross the slippery counter and dodge every drip to reach the flag.",
+            "caption": "Drips and clutter in the way! 💧🪥",
+            "say": "Step under a falling drip and, SPLASH! Bump into the clutter and, BONK! Tiny cannot stop, so he needs RULES to react to each danger on his own.",
             "image": "/tiny/l4/sink-splash.png"
           }
         ]
@@ -239,8 +239,8 @@
           {
             "type": "story",
             "image": "/tiny/l4/leak-starts.png",
-            "caption": "A leak starts! 💧",
-            "say": "Tiny steps onto the wet counter and, drip! A leak begins right in his path. A green-flag walk alone will march him straight into it, he needs a way to DODGE the moment it drips.",
+            "caption": "Drips are falling! 💧",
+            "say": "The first stretch, drips! They fall from the cracked pipe onto the counter. Tiny needs a rule, when a drip, hop aside, and it will fire at every one.",
             "teacherNote": "Set the problem before the solution: the drip is the danger, the tap-rule is the answer."
           },
           {
@@ -503,8 +503,8 @@
           {
             "type": "story",
             "image": "/tiny/l4/pipe-cracks.png",
-            "caption": "The pipe cracks! 💧💧💧",
-            "say": "CRACK! The old pipe splits, and now THREE leaks drip across the counter. Same rules as before, but Tiny must dodge every single one to reach the flag.",
+            "caption": "Drips AND clutter! 💧🪥",
+            "say": "Now BOTH dangers at once, drips AND clutter! Tiny needs both rules, one for each signal, to dash all the way across.",
             "teacherNote": "The escalation, three drips now. Same when-tapped rule, more timing."
           },
           {
@@ -591,6 +591,19 @@
           "leak": "/tiny/assets/pib-sink-leak.png",
           "cabinet": "/tiny/assets/pib-floor-wood.png"
         }
+      },
+      "theory": {
+        "title": "Something went wrong",
+        "body": "A rule is empty.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/l4/stuck.png",
+            "caption": "Splash! 💦 What went wrong?",
+            "say": "Uh oh, SPLASH! Tiny walked right into a drip. One of his rules is EMPTY, so it did nothing at all. Find the empty rule and fix it!",
+            "teacherNote": "The debug hook: Tiny fails because the when-drip rule is empty. Run it, see the splash, then fill the rule."
+          }
+        ]
       }
     },
     {
@@ -833,13 +846,13 @@
             "type": "story",
             "teacherNote": "Name it: WHEN the flag, walk. WHEN tapped, hop. Code that reacts!",
             "caption": "Across the sink! 🎉",
-            "say": "Not one splash! You made rules that WAIT and REACT, when the flag walk, when tapped hop, and Tiny dodged every drip all the way to the flag.",
+            "say": "Not one splash, not one bonk! Your rules reacted to every drip and every bit of clutter, all on their own, and Tiny dashed to the door.",
             "image": "/tiny/l4/sink-crossed.png"
           },
           {
             "type": "cliffhanger",
             "teacherNote": "Build the next hook.",
-            "caption": "A shadow…",
+            "caption": "A shadow… 🐱",
             "say": "Through the flag… but a big shadow slinks across the wall. The cat is awake, and watching. Next time!",
             "image": "/tiny/l4/cat-shadow.png"
           }

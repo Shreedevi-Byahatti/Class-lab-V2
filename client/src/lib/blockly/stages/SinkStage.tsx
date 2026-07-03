@@ -149,10 +149,12 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
   const xPct = (x: number) => LANE_L + ((x + 0.5) / length) * laneW;
 
   const A = config.assets;
-  const tinyBottom = reaction === "jump" ? "48%" : reaction === "hop" ? "40%" : "26%";
+  // Everything STANDS ON the counter top (~42%) — same ground line as the
+  // faucet and dressing, so nobody floats inside the counter's front face.
+  const tinyBottom = reaction === "jump" ? "60%" : reaction === "hop" ? "52%" : "41%";
 
   return (
-    <div className="relative w-full h-full overflow-hidden rounded-[18px]" style={{ background: "linear-gradient(180deg,#bfe3f2 0%,#a7d4ea 50%,#8fc3dd 100%)", containerType: "size" }}>
+    <div className="relative w-full h-full overflow-hidden" style={{ background: "linear-gradient(180deg,#bfe3f2 0%,#a7d4ea 50%,#8fc3dd 100%)", containerType: "size" }}>
       {/* kitchen-wall backdrop above the counter */}
       {A?.wall && (
         <div aria-hidden className="absolute inset-x-0 top-0" style={{ height: "56%", backgroundImage: `url(${A.wall})`, backgroundSize: "11cqmin 11cqmin", imageRendering: "pixelated", opacity: 0.9 }} />
@@ -164,6 +166,10 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
       {A?.leak && [...drips].map((x) => (
         <div key={`leak${x}`} aria-hidden className="absolute" style={{ left: `${xPct(x)}%`, bottom: "50.5%", transform: "translateX(-50%)", width: "9cqmin", height: "11cqmin", backgroundImage: `url(${A.leak})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center top", imageRendering: "pixelated", zIndex: 1 }} />
       ))}
+      {/* vertical riser joining the faucet column to the pipe */}
+      {A?.pipe && A?.faucet && drips.size > 0 && (
+        <div aria-hidden className="absolute" style={{ left: "5%", bottom: "44%", width: "2.4cqmin", height: "13%", background: "linear-gradient(90deg,#8d949e 0%,#e8ecf1 45%,#aab2bc 100%)", borderLeft: "1.5px solid #161018", borderRight: "1.5px solid #161018" }} />
+      )}
       {/* the tap on the counter's left end */}
       <div className="absolute" style={{ left: "0.5%", bottom: "43%", ...(A?.faucet ? { width: "21cqmin", height: "21cqmin", backgroundImage: `url(${A.faucet})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "left bottom", imageRendering: "pixelated", filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.25))", zIndex: 1 } : { fontSize: "clamp(20px,7cqh,34px)" }) }}>
         {A?.faucet ? null : "🚰"}
@@ -198,21 +204,26 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
         );
       })}
 
-      {/* falling drips */}
+      {/* décor clutter behind the lane, standing on the counter top */}
+      {(A?.dressing ?? []).slice(0, 2).map((img, i) => (
+        <div key={`dress${i}`} aria-hidden className="absolute" style={{ left: i === 0 ? "14%" : "78%", bottom: "42%", width: "11cqmin", height: "11cqmin", backgroundImage: `url(${img})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center bottom", imageRendering: "pixelated", filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.25))", opacity: 0.95 }} />
+      ))}
+
+      {/* falling drips — they form at the leaks and land on the counter top */}
       {[...drips].map((x) => (
-        <div key={`drip${x}`} className="absolute" style={{ left: `${xPct(x)}%`, bottom: "47%", transform: "translateX(-50%)", ...(A?.drip ? { width: "5cqmin", height: "5cqmin", backgroundImage: `url(${A.drip})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", imageRendering: "pixelated" } : { fontSize: "clamp(16px,5cqh,26px)" }), animation: "sink-drip 1.3s ease-in infinite", filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.15))" }}>
+        <div key={`drip${x}`} className="absolute" style={{ left: `${xPct(x)}%`, bottom: "49%", transform: "translateX(-50%)", ...(A?.drip ? { width: "5cqmin", height: "5cqmin", backgroundImage: `url(${A.drip})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", imageRendering: "pixelated" } : { fontSize: "clamp(16px,5cqh,26px)" }), animation: "sink-drip 1.3s ease-in infinite", filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.15))" }}>
           {A?.drip ? null : dripEmoji}
         </div>
       ))}
-      {/* clutter in the path */}
+      {/* clutter lying ON the counter top, in the path */}
       {[...clutter].map((x) => (
-        <div key={`clut${x}`} aria-hidden className="absolute" style={{ left: `${xPct(x)}%`, bottom: "30%", transform: "translateX(-50%) rotate(-8deg)", ...(A?.clutter ? { width: "9cqmin", height: "9cqmin", backgroundImage: `url(${A.clutter})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center bottom", imageRendering: "pixelated" } : { fontSize: "clamp(20px,7cqh,32px)" }), filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.2))" }}>
+        <div key={`clut${x}`} aria-hidden className="absolute" style={{ left: `${xPct(x)}%`, bottom: "41.5%", transform: "translateX(-50%) rotate(-8deg)", ...(A?.clutter ? { width: "10cqmin", height: "10cqmin", backgroundImage: `url(${A.clutter})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center bottom", imageRendering: "pixelated" } : { fontSize: "clamp(20px,7cqh,32px)" }), filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.2))" }}>
           {A?.clutter ? null : clutterEmoji}
         </div>
       ))}
 
-      {/* Exit door */}
-      <div className="absolute flex items-center justify-center" style={{ left: `${xPct(lastX)}%`, bottom: "26%", transform: "translateX(-50%)", ...(A?.exit ? { width: "13cqmin", height: "13cqmin", backgroundImage: `url(${A.exit})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center bottom", imageRendering: "pixelated" } : { fontSize: "clamp(26px,9cqh,48px)" }), filter: won ? "drop-shadow(0 0 14px rgba(255,205,120,0.9))" : "drop-shadow(0 3px 6px rgba(0,0,0,0.35))" }}>
+      {/* Exit — standing on the counter top like everything else */}
+      <div className="absolute flex items-center justify-center" style={{ left: `${xPct(lastX)}%`, bottom: "41%", transform: "translateX(-50%)", ...(A?.exit ? { width: "13cqmin", height: "13cqmin", backgroundImage: `url(${A.exit})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center bottom", imageRendering: "pixelated" } : { fontSize: "clamp(26px,9cqh,48px)" }), filter: won ? "drop-shadow(0 0 14px rgba(255,205,120,0.9))" : "drop-shadow(0 3px 6px rgba(0,0,0,0.35))" }}>
         {A?.exit ? null : exitEmoji}
       </div>
 
