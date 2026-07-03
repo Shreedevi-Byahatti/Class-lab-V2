@@ -170,8 +170,9 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
       {A?.pipe && A?.faucet && drips.size > 0 && (
         <div aria-hidden className="absolute" style={{ left: "5%", bottom: "44%", width: "2.4cqmin", height: "13%", background: "linear-gradient(90deg,#8d949e 0%,#e8ecf1 45%,#aab2bc 100%)", borderLeft: "1.5px solid #161018", borderRight: "1.5px solid #161018" }} />
       )}
-      {/* the tap on the counter's left end */}
-      <div className="absolute" style={{ left: "0.5%", bottom: "43%", ...(A?.faucet ? { width: "21cqmin", height: "21cqmin", backgroundImage: `url(${A.faucet})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "left bottom", imageRendering: "pixelated", filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.25))", zIndex: 1 } : { fontSize: "clamp(20px,7cqh,34px)" }) }}>
+      {/* the tap on the counter's left end — CONSTRAINED to the margin zone
+       *  (width = LANE_L%), so it can never reach tile 0 on any lane length */}
+      <div className="absolute" style={{ left: "0%", bottom: "42%", width: `${LANE_L}%`, ...(A?.faucet ? { height: "18cqmin", backgroundImage: `url(${A.faucet})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center bottom", imageRendering: "pixelated", filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.25))", zIndex: 1 } : { fontSize: "clamp(20px,7cqh,34px)" }) }}>
         {A?.faucet ? null : "🚰"}
       </div>
 
@@ -206,7 +207,7 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
 
       {/* décor clutter behind the lane, standing on the counter top */}
       {(A?.dressing ?? []).slice(0, 2).map((img, i) => (
-        <div key={`dress${i}`} aria-hidden className="absolute" style={{ left: i === 0 ? "14%" : "78%", bottom: "42%", width: "11cqmin", height: "11cqmin", backgroundImage: `url(${img})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center bottom", imageRendering: "pixelated", filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.25))", opacity: 0.95 }} />
+        <div key={`dress${i}`} aria-hidden className="absolute" style={{ left: i === 0 ? "31%" : "78%", bottom: "42%", width: "10cqmin", height: "10cqmin", backgroundImage: `url(${img})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center bottom", imageRendering: "pixelated", filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.25))", opacity: 0.92 }} />
       ))}
 
       {/* falling drips — they form at the leaks and land on the counter top */}
