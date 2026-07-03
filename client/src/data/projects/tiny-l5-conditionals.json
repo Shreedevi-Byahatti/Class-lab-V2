@@ -100,8 +100,7 @@
       "difficulty": "easy",
       "estimatedMinutes": 12,
       "conceptIds": [
-        "conditionals",
-        "loops"
+        "conditionals"
       ],
       "introducesConcept": "conditionals",
       "facets": [
@@ -110,7 +109,7 @@
         "if-else"
       ],
       "toolbox": "robot-home-stealth",
-      "instructions": "Watch Tiny decide, then YOU try! 👀 The board flashes RED the instant the cat looks. Put an if…else INSIDE a repeat: 'if cat looking → hold still, else → move right'. Loop it so Tiny reaches the door however the cat blinks.",
+      "instructions": "Watch Tiny decide, then YOU try! 👀 The board flashes RED the instant the cat looks. Make an if…else, 'if cat looking → hold still, else → move right', and STACK a few (one decision per step) to sneak to the door.",
       "theory": {
         "title": "What's a decision?",
         "body": "if this, do one thing, else do another.",
@@ -140,19 +139,18 @@
             "type": "demo",
             "scene": "dec-your-turn",
             "teacherNote": "Demo live first, then hand it over. Point out: the blinks change EVERY run, so only checking works, and a repeat keeps checking every step.",
-            "caption": "**Your turn!** Drop 🐱 cat looking? into the if…else, inside a repeat.",
-            "say": "Watch: IF the cat's looking, Tiny holds still. ELSE, Tiny moves. Loop it in a repeat so it checks every step, even though the cat blinks differently each time. Now YOU try it on the right!"
+            "caption": "**Your turn!** Stack a few 🐱 if…else decisions.",
+            "say": "Watch: IF the cat's looking, Tiny holds still. ELSE, Tiny moves. Stack a few of these, one decision per step, so Tiny sneaks across however the cat blinks. Now YOU try it on the right!"
           }
         ]
       },
       "success": "Tiny loops his if/else down the short hall to the door, holding still whenever the cat looks.",
-      "intendedSolution": "repeat 8 [ if cat looking → hold still, else → move right ], the hall is 2 moves; the generous repeat keeps checking so holds on looking beats can't strand Tiny, and he stops the instant he reaches the door.",
-      "commonError": "Uses a single if/else with no loop, a hold on the first looking beat then runs out, so Tiny never reaches the door even though the rule is right.",
-      "teacherNote": "First decision. The cat's gaze is RANDOM, a plain 'move right' loses whenever the eyes happen to be open, so the sensor is required. FAIRNESS: the if/else is looped in a small repeat over a 2-move hall, so a CORRECT rule always reaches home no matter which beat the cat is looking, a single un-looped if/else could end on a hold and feel like losing a right answer. Point out the 'cat looking' sensor, that's the SENSE. Then the if/else picks, and the repeat keeps it going.",
+      "intendedSolution": "Stack about 4 or 5 'if cat looking → hold still, else → move right' blocks, one per step; a hold on a looking beat spends one, so add a couple extra. The short 2-move hall + gentle gaze let a correct stack reach the door.",
+      "commonError": "Moves without an if…else check (caught on a looking beat), or stacks too few so a couple of holds strand Tiny short.",
+      "teacherNote": "First decision, taught by STACKING one if/else per step. The gaze is RANDOM, so a plain 'move' loses whenever the eyes are open, the sensor + if/else is required. Stack a few (a hold wastes a turn, so add extra). Looping the decision comes in the next step.",
       "hints": [
-        "Grab the if…else block from Decisions and drop 'cat looking' in the gap: hold if looking, else move.",
-        "Put that if…else INSIDE a Repeat so it checks every step.",
-        "Make the repeat bigger than the hall (like 8), a hold uses up a turn, and Tiny stops at the door anyway."
+        "Grab the if…else block from Decisions, drop 'cat looking' in the gap: hold if looking, else move.",
+        "STACK a few of them, one for each step, and add a couple extra because a hold uses one up."
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -199,173 +197,6 @@
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/l2-tile.png"
         }
-      }
-    },
-    {
-      "id": "freeze-or-go",
-      "title": "Freeze or go",
-      "stepType": "practice",
-      "track": "core",
-      "difficulty": "medium",
-      "estimatedMinutes": 4,
-      "conceptIds": [
-        "conditionals"
-      ],
-      "facets": [
-        "if-else"
-      ],
-      "toolbox": "robot-home-stealth",
-      "instructions": "A few steps now, and the cat's eyes flash open and shut when you least expect it! Stack an 'if…else' for each step. Freeze when the board turns red, go when it's clear.",
-      "success": "Tiny reaches the door without ever moving while the board is red.",
-      "intendedSolution": "Stack several if cat looking → hold still, else → move right blocks in a row (about 8 copies, since a hold on a looking beat spends one copy).",
-      "commonError": "Too few if/else blocks, or moving without checking, gets caught on a looking beat.",
-      "teacherNote": "The gaze is RANDOM, so a stack of plain 'move right' loses. Let them stack a few if/else and feel it get repetitive, that sets up leaning harder on the loop. Because holds waste a copy, stack MORE if/else than there are tiles (~8 for a 2-step hall).",
-      "hints": [
-        "One if…else per step, but add a few extra, because holding uses one up.",
-        "Freeze when the board flashes red, move when it's clear."
-      ],
-      "stageType": "maze",
-      "stageConfig": {
-        "gridSize": {
-          "cols": 3,
-          "rows": 2
-        },
-        "startPos": {
-          "x": 0,
-          "y": 1
-        },
-        "targetPos": {
-          "x": 2,
-          "y": 1
-        },
-        "obstacles": [
-          {
-            "x": 0,
-            "y": 0
-          },
-          {
-            "x": 1,
-            "y": 0
-          },
-          {
-            "x": 2,
-            "y": 0
-          }
-        ],
-        "robotEmoji": "🐭",
-        "targetEmoji": "🚪",
-        "wallEmoji": "",
-        "theme": "livingroom",
-        "stealth": {
-          "guard": {
-            "x": 1,
-            "y": 0,
-            "emoji": "🐱"
-          },
-          "random": true,
-          "lookProbability": 0.4
-        },
-        "assets": {
-          "robot": "/tiny/assets/tiny.png",
-          "floor": "/tiny/assets/l2-tile.png"
-        }
-      },
-      "theory": {
-        "title": "One decision per step",
-        "body": "Look, then freeze or go.",
-        "beats": [
-          {
-            "type": "concept",
-            "scene": "dec-ifelse",
-            "teacherNote": "One if/else = one step's decision. Stack a few.",
-            "caption": "One **decision** for each step",
-            "say": "The cat blinks faster now. Make ONE decision for each step: IF the cat is looking, hold still, ELSE move. Stack a few, and add a couple extra, a hold uses up a turn."
-          }
-        ]
-      }
-    },
-    {
-      "id": "quick-check",
-      "title": "Quick Check",
-      "stepType": "checkpoint",
-      "track": "core",
-      "estimatedMinutes": 2,
-      "conceptIds": [
-        "conditionals"
-      ],
-      "instructions": "Three quick thinks!",
-      "stageType": "teach",
-      "theory": {
-        "title": "Quick Check",
-        "body": "Quick check.",
-        "beats": [
-          {
-            "type": "question",
-            "teacherNote": "Vote.",
-            "caption": "To sneak past the cat, what does Tiny do FIRST?",
-            "options": [
-              {
-                "label": "LOOK, is the cat watching?",
-                "correct": true,
-                "feedback": "Yes! Sense first, always look."
-              },
-              {
-                "label": "Run as fast as he can",
-                "correct": false,
-                "feedback": "He would run right into the cat's stare!"
-              },
-              {
-                "label": "Close his eyes",
-                "correct": false,
-                "feedback": "Then he cannot see the cat at all!"
-              }
-            ]
-          },
-          {
-            "type": "question",
-            "teacherNote": "Vote.",
-            "caption": "The cat is LOOKING. What should Tiny do?",
-            "options": [
-              {
-                "label": "Hold still",
-                "correct": true,
-                "feedback": "Right! Freeze when the eyes are open."
-              },
-              {
-                "label": "Move",
-                "correct": false,
-                "feedback": "Move while it looks and Tiny is caught!"
-              },
-              {
-                "label": "Meow back",
-                "correct": false,
-                "feedback": "That would give Tiny away!"
-              }
-            ]
-          },
-          {
-            "type": "question",
-            "teacherNote": "Vote.",
-            "caption": "Why put the if…else inside a Repeat?",
-            "options": [
-              {
-                "label": "So it checks EVERY step",
-                "correct": true,
-                "feedback": "Yes! The cat blinks a new way each time."
-              },
-              {
-                "label": "To go faster",
-                "correct": false,
-                "feedback": "It is about checking, not speed."
-              },
-              {
-                "label": "It does not matter",
-                "correct": false,
-                "feedback": "Without the loop, Tiny checks only once!"
-              }
-            ]
-          }
-        ]
       }
     },
     {
@@ -465,6 +296,90 @@
             "teacherNote": "Stress: one if/else inside a Repeat checks every step.",
             "caption": "**Loop** the decision 🔁",
             "say": "This hall is long and stacking if…else is so much work! Put ONE if…else inside a Repeat, and it checks every single step, however the cat blinks."
+          }
+        ]
+      }
+    },
+    {
+      "id": "quick-check",
+      "title": "Quick Check",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "conceptIds": [
+        "conditionals"
+      ],
+      "instructions": "Three quick thinks!",
+      "stageType": "teach",
+      "theory": {
+        "title": "Quick Check",
+        "body": "Quick check.",
+        "beats": [
+          {
+            "type": "question",
+            "teacherNote": "Vote.",
+            "caption": "To sneak past the cat, what does Tiny do FIRST?",
+            "options": [
+              {
+                "label": "LOOK, is the cat watching?",
+                "correct": true,
+                "feedback": "Yes! Sense first, always look."
+              },
+              {
+                "label": "Run as fast as he can",
+                "correct": false,
+                "feedback": "He would run right into the cat's stare!"
+              },
+              {
+                "label": "Close his eyes",
+                "correct": false,
+                "feedback": "Then he cannot see the cat at all!"
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Vote.",
+            "caption": "The cat is LOOKING. What should Tiny do?",
+            "options": [
+              {
+                "label": "Hold still",
+                "correct": true,
+                "feedback": "Right! Freeze when the eyes are open."
+              },
+              {
+                "label": "Move",
+                "correct": false,
+                "feedback": "Move while it looks and Tiny is caught!"
+              },
+              {
+                "label": "Meow back",
+                "correct": false,
+                "feedback": "That would give Tiny away!"
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Vote.",
+            "caption": "Why put the if…else inside a Repeat?",
+            "options": [
+              {
+                "label": "So it checks EVERY step",
+                "correct": true,
+                "feedback": "Yes! The cat blinks a new way each time."
+              },
+              {
+                "label": "To go faster",
+                "correct": false,
+                "feedback": "It is about checking, not speed."
+              },
+              {
+                "label": "It does not matter",
+                "correct": false,
+                "feedback": "Without the loop, Tiny checks only once!"
+              }
+            ]
           }
         ]
       }
@@ -621,19 +536,19 @@
         "loop-a-decision"
       ],
       "toolbox": "robot-home-stealth",
-      "instructions": "Your turn! ✨ Sneak Tiny all the way to Pib 🐦 with an if…else loop. The cat blinks its own way, trust your rule and reach Pib!",
+      "instructions": "Your big sneak to Pib 🐦! Use your if…else to check the cat every step, and reach Pib your own way. The cat blinks how it likes, trust your rule!",
       "success": "The child reaches Pib using a looped if/else decision.",
-      "intendedSolution": "Build your own sense-and-decide loop, e.g. repeat 14 [ if cat looking → hold still, else → move right ], an open build; the same sense-and-decide loop wins whatever the cat does. Keep the repeat generous (14).",
+      "intendedSolution": "(open) Use a sense-and-decide if…else to cross, however you build it, stacked or looped. The same check wins whatever the cat does.",
       "commonError": "Repeat too small, or moving without the sensor check.",
       "teacherNote": "Open create, and the rescue moment. The gaze is random, so the child's own program must genuinely sense-and-decide, no hand-timed sequence works. Ask: whose sneak reached Pib smoothest?",
       "hints": [
-        "Loop an if…else, and make the repeat number big (14).",
-        "Hold when the board is red, move when it's clear."
+        "Check the cat with an if…else before every step.",
+        "Hold when the board is red, move when it's clear, and keep going to Pib."
       ],
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
-          "cols": 5,
+          "cols": 6,
           "rows": 2
         },
         "startPos": {
@@ -641,7 +556,7 @@
           "y": 1
         },
         "targetPos": {
-          "x": 4,
+          "x": 5,
           "y": 1
         },
         "obstacles": [
@@ -664,6 +579,10 @@
           {
             "x": 4,
             "y": 0
+          },
+          {
+            "x": 5,
+            "y": 0
           }
         ],
         "robotEmoji": "🐭",
@@ -672,7 +591,7 @@
         "theme": "livingroom",
         "stealth": {
           "guard": {
-            "x": 2,
+            "x": 3,
             "y": 0,
             "emoji": "🐱"
           },
