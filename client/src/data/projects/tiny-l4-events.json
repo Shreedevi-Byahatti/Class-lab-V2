@@ -44,7 +44,7 @@
             "teacherNote": "Last time Tiny heard a drip at the top of the stairs. Here it is, the leaky sink, and it washed Pib's crumb trail away.",
             "scene": "sink-arrive",
             "caption": "The dripping sound! 💧",
-            "say": "At the top of the stairs, Pib's crumb trail STOPS, the leaky sink washed it clean away! But Pib must be close now. A tap drips, drip, drip, right across the only way across."
+            "say": "At the top of the stairs, Tiny finds the dripping sound, a giant leaky sink! But the water washed Pib's crumb trail clean away. How will Tiny find Pib now? There is only one way on, straight across the dripping sink."
           },
           {
             "type": "story",
@@ -254,7 +254,7 @@
       "conceptIds": [
         "events"
       ],
-      "instructions": "Three quick thinks!",
+      "instructions": "Catch your breath at the edge of the sink, three quick thinks!",
       "stageType": "teach",
       "theory": {
         "title": "Quick Check",
