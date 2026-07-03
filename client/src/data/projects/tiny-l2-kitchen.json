@@ -139,11 +139,10 @@
         "wallEmoji": "🍴",
         "theme": "kitchen",
         "assets": {
-          "robot": "/tiny/assets/tiny.png",
-          "floor": "/tiny/assets/l2-tile.png",
-          "floorBg": "#FFF9EC",
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "floor": "/tiny/assets/pib-floor-kitchen.png",
           "target": "/tiny/assets/pib-target-cheese.png",
-          "wall": "/tiny/assets/fork.png",
+          "wall": "/tiny/assets/pib-wall-fork.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png"
         },
         "collectibles": [
@@ -258,11 +257,10 @@
         "wallEmoji": "🍪",
         "theme": "kitchen",
         "assets": {
-          "robot": "/tiny/assets/tiny.png",
-          "floor": "/tiny/assets/l2-tile.png",
-          "floorBg": "#FFF9EC",
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "floor": "/tiny/assets/pib-floor-kitchen.png",
           "target": "/tiny/assets/pib-target-cheese.png",
-          "wall": "/tiny/assets/cookie.png",
+          "wall": "/tiny/assets/pib-wall-cookie.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png"
         },
         "collectibles": [
@@ -427,10 +425,10 @@
         "wallEmoji": "🍞",
         "crashOnWall": true,
         "assets": {
-          "floor": "/tiny/assets/l2-tile.png",
-          "robot": "/tiny/assets/tiny.png",
+          "floor": "/tiny/assets/pib-floor-kitchen.png",
+          "robot": "/tiny/assets/pib-robot-mouse.png",
           "target": "/tiny/assets/pib-target-cheese.png",
-          "wall": "/tiny/assets/bread.png",
+          "wall": "/tiny/assets/pib-wall-bread.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png"
         }
       },
@@ -595,11 +593,10 @@
         "wallEmoji": "🥣",
         "theme": "kitchen",
         "assets": {
-          "robot": "/tiny/assets/tiny.png",
-          "floor": "/tiny/assets/l2-tile.png",
-          "floorBg": "#FFF9EC",
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "floor": "/tiny/assets/pib-floor-kitchen.png",
           "target": "/tiny/assets/pib-target-cheese.png",
-          "wall": "/tiny/assets/bowl.png",
+          "wall": "/tiny/assets/pib-wall-bowl.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png"
         },
         "collectibles": [
@@ -757,11 +754,10 @@
         "wallEmoji": "🥫",
         "theme": "kitchen",
         "assets": {
-          "robot": "/tiny/assets/tiny.png",
-          "floor": "/tiny/assets/l2-tile.png",
-          "floorBg": "#FFF9EC",
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "floor": "/tiny/assets/pib-floor-kitchen.png",
           "target": "/tiny/assets/pib-target-cheese.png",
-          "wall": "/tiny/assets/soda.png",
+          "wall": "/tiny/assets/pib-wall-can.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png"
         },
         "collectibles": [
@@ -893,11 +889,10 @@
         "theme": "kitchen",
         "wallEmoji": "🍅",
         "assets": {
-          "robot": "/tiny/assets/tiny.png",
-          "floor": "/tiny/assets/l2-tile.png",
-          "floorBg": "#FFF9EC",
-          "target": "/tiny/assets/door.png",
-          "wall": "/tiny/assets/tomato.png",
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "floor": "/tiny/assets/pib-floor-kitchen.png",
+          "target": "/tiny/assets/pib-target-door.png",
+          "wall": "/tiny/assets/pib-wall-tomato.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png"
         }
       },
