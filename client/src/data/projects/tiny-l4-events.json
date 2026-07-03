@@ -102,7 +102,7 @@
         "start-event"
       ],
       "toolbox": "robot-home-dodge",
-      "instructions": "Watch how a program starts on the green flag 🟢, then YOU try it! Put a Repeat with Move right under the green flag so Tiny walks ALL the way across, then press ▶.",
+      "instructions": "Watch how a program starts on the green flag 🟢, then YOU try it! Put Tiny's walk under the green flag so he walks ALL the way across, then press ▶.",
       "theory": {
         "title": "What's an event?",
         "body": "Code that runs WHEN something happens.",
@@ -509,7 +509,7 @@
         "multiple-events"
       ],
       "toolbox": "robot-home-dodge",
-      "instructions": "Your big crossing! ✨ Build BOTH rules yourself: a when 🟢 rule that Repeats a walk so Tiny crosses the WHOLE sink, AND a when tapped rule with hop aside. Then cross and dodge every drip!",
+      "instructions": "Your big crossing! ✨ Build BOTH rules yourself: a when 🟢 rule that walks Tiny all the way across, AND a when tapped rule with hop aside. Then cross and dodge every drip!",
       "success": "The child builds both rules (flag walk + tap-to-hop) from a blank canvas and crosses.",
       "intendedSolution": "(open) Build a 'when 🟢 → repeat move' rule AND a 'when tapped → hop aside' rule, then tap to dodge each drip.",
       "commonError": "Builds only the walk and forgets the tap rule.",
