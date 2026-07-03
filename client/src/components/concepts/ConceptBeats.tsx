@@ -528,13 +528,29 @@ function ImageSlide({ src, caption }: { src: string; caption?: string }) {
   return (
     <div className="absolute inset-0 overflow-hidden rounded-2xl">
       {broken ? (
-        <div className="absolute inset-0 grid place-items-center" style={{ background: "linear-gradient(160deg,#1e2748,#3a2a6e)" }}>
-          <span style={{ fontSize: 88 }} aria-hidden>🖼️</span>
+        /* No art yet → a clean, labelled illustration slot showing the slide's
+         *  text, so a story beat reads as an intentional "art goes here" slide
+         *  (matching the L1/L2 image slides) instead of a broken image. */
+        <div
+          className="absolute inset-0 grid place-items-center px-8 text-center"
+          style={{ background: "linear-gradient(160deg,#eef3fc,#dbe4f6)", border: "2px dashed #b9c6e2", borderRadius: 16 }}
+        >
+          <div>
+            <div style={{ fontSize: 56, opacity: 0.8 }} aria-hidden>🖼️</div>
+            {caption && (
+              <div style={{ marginTop: 10, fontSize: 21, fontWeight: 800, color: "#33415b", lineHeight: 1.25 }}>
+                {renderCaption(caption)}
+              </div>
+            )}
+            <div style={{ marginTop: 10, fontSize: 11, fontWeight: 800, letterSpacing: "0.09em", color: "#8ea0c2", textTransform: "uppercase" }}>
+              illustration
+            </div>
+          </div>
         </div>
       ) : (
         <img src={src} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} onError={() => setBroken(true)} />
       )}
-      {caption && (
+      {caption && !broken && (
         <div className="absolute left-1/2 -translate-x-1/2 bottom-3 max-w-[98%] px-4 py-2 rounded-xl backdrop-blur-md text-center" style={{ background: "rgba(8,8,18,0.66)", color: "white", boxShadow: "0 8px 22px rgba(0,0,0,0.5)" }}>
           <div className="text-[15px] sm:text-[16px] font-extrabold leading-tight whitespace-nowrap">{renderCaption(caption)}</div>
         </div>

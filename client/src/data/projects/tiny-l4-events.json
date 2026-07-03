@@ -42,16 +42,16 @@
           {
             "type": "story",
             "teacherNote": "Last time Tiny heard a drip at the top of the stairs. Here it is, the leaky sink, and it washed Pib's crumb trail away.",
-            "scene": "sink-arrive",
             "caption": "The dripping sound! 💧",
-            "say": "At the top of the stairs is a giant sink, and THAT was the dripping sound! A cracked pipe leaks, drip, drip, right across the wet counter. The water washed Pib's crumb trail away, but there is a door on the far side, the only way on. Tiny must cross to reach it."
+            "say": "At the top of the stairs is a giant sink, and THAT was the dripping sound! A cracked pipe leaks, drip, drip, right across the wet counter. The water washed Pib's crumb trail away, but there is a door on the far side, the only way on. Tiny must cross to reach it.",
+            "image": "/tiny/l4/sink-arrive.png"
           },
           {
             "type": "story",
             "teacherNote": "Ask: 'how does Tiny cross without getting splashed?'",
-            "scene": "sink-splash",
             "caption": "Splash! 💦",
-            "say": "Step under a falling drip and, SPLASH! Tiny has to cross the slippery counter and dodge every drip to reach the door."
+            "say": "Step under a falling drip and, SPLASH! Tiny has to cross the slippery counter and dodge every drip to reach the door.",
+            "image": "/tiny/l4/sink-splash.png"
           }
         ]
       }
@@ -774,17 +774,17 @@
         "beats": [
           {
             "type": "story",
-            "scene": "sink-crossed",
             "teacherNote": "Name it: WHEN the flag, walk. WHEN tapped, hop. Code that reacts!",
             "caption": "Across the sink! 🎉",
-            "say": "Not one splash! You made rules that WAIT and REACT, when the flag walk, when tapped hop, and Tiny dodged every drip all the way to the door."
+            "say": "Not one splash! You made rules that WAIT and REACT, when the flag walk, when tapped hop, and Tiny dodged every drip all the way to the door.",
+            "image": "/tiny/l4/sink-crossed.png"
           },
           {
             "type": "cliffhanger",
-            "scene": "cat-shadow",
             "teacherNote": "Build the next hook.",
             "caption": "A shadow…",
-            "say": "Through the door… but a big shadow slinks across the wall. The cat is awake, and watching. Next time!"
+            "say": "Through the door… but a big shadow slinks across the wall. The cat is awake, and watching. Next time!",
+            "image": "/tiny/l4/cat-shadow.png"
           }
         ]
       }
