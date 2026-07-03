@@ -19,7 +19,8 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 
 type ThemeName =
-  | 'garden' | 'garden-night' | 'forest' | 'meadow' | 'kitchen' | 'livingroom';
+  | 'garden' | 'garden-night' | 'forest' | 'meadow' | 'kitchen' | 'livingroom'
+  | 'livingroom-night';
 
 const THEMES: Record<ThemeName, {
   floor: string; dressing: string[]; night?: boolean; water?: boolean;
@@ -39,6 +40,12 @@ const THEMES: Record<ThemeName, {
     dressing:['pib-prop-plant.png','pib-wall-box.png','pib-wall-can.png','pib-wall-bread.png','pib-wall-mug.png'] },
   livingroom:     { floor:'pib-floor-wood.png',
     dressing:['pib-prop-plant.png','pib-prop-lamp.png'],
+    sets:[ [['pib-prop-couch.png',0,0],['pib-prop-table.png',0,1],['pib-wall-sofa.png',1,1]],
+           [['pib-prop-tv.png',0,0],['pib-wall-shelf.png',1,0]] ] },
+  // the same room after dark (L5 sneaking): lamps glow, a stray yarn ball
+  // hints at the cat, night tint + fireflies come from the night flag
+  'livingroom-night': { floor:'pib-floor-wood.png', night:true,
+    dressing:['pib-prop-plant.png','pib-prop-lamp.png','pib-target-yarn.png'],
     sets:[ [['pib-prop-couch.png',0,0],['pib-prop-table.png',0,1],['pib-wall-sofa.png',1,1]],
            [['pib-prop-tv.png',0,0],['pib-wall-shelf.png',1,0]] ] },
 };

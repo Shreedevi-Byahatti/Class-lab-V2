@@ -47,6 +47,7 @@ const ThemeName = z.enum([
   "kitchen",
   "garden-night",
   "livingroom",
+  "livingroom-night",
   "bookshelf",
 ]);
 
@@ -108,6 +109,8 @@ const MazeConfig = z
           /** Eyes-open sprite (looking) / eyes-shut sprite (safe). */
           asset: z.string().optional(),
           assetShut: z.string().optional(),
+          /** Cushion/bed sprite rendered under the guard (the cat's spot). */
+          bed: z.string().optional(),
         }).strict(),
         pattern: z.array(z.boolean()).min(1).optional(),
         random: z.boolean().optional(),
@@ -302,6 +305,8 @@ const SinkConfig = z
       exit: z.string().optional(),
       ledge: z.string().optional(),
       wall: z.string().optional(),
+      pipe: z.string().optional(),
+      leak: z.string().optional(),
       dressing: z.array(z.string()).optional(),
     }).strict().optional(),
   })

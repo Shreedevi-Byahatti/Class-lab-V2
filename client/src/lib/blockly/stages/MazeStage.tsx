@@ -118,7 +118,9 @@ export type MazeConfig = {
     /** Where the guard cat sits (visual + the eye indicator anchors here).
      *  `asset` = eyes-open sprite, `assetShut` = eyes-shut sprite (falls back
      *  to `asset`, then the emoji). */
-    guard: { x: number; y: number; emoji?: string; asset?: string; assetShut?: string };
+    guard: { x: number; y: number; emoji?: string; asset?: string; assetShut?: string;
+      /** Cushion/bed sprite rendered under the guard (the cat's spot). */
+      bed?: string };
     /** Gaze rhythm, cycled: true = eyes open (looking), false = eyes shut
      *  (safe). e.g. [false,false,true] = looks every 3rd beat. Optional when
      *  `random` is set. */
@@ -192,6 +194,7 @@ export type ThemeName =
   | "kitchen"
   | "garden-night"
   | "livingroom"
+  | "livingroom-night"
   | "bookshelf";
 
 type ThemeStyle = {
@@ -396,6 +399,20 @@ const THEMES: Record<ThemeName, ThemeStyle> = {
     wallBg: "#C99257",
     robotShadowIdle:
       "0 8px 16px rgba(120,90,50,0.25), inset 0 -3px 0 rgba(220,185,140,0.28)",
+  },
+  // The living room after dark (L5 sneaking) — same hierarchy as livingroom,
+  // dimmed. Dressed boards mostly show SceneBackdrop's night scene instead.
+  "livingroom-night": {
+    wrapperBg: "#4C3520",
+    frameBg: "#6E4F2E",
+    frameBorder: "6px solid #5A3F24",
+    cellBg: "#D9C8A4",
+    cellBgAlt: "#C4B08A",
+    cellDots: "none",
+    cellShadow: "inset 0 -2px 0 rgba(40,26,14,0.22)",
+    wallBg: "#8A6038",
+    robotShadowIdle:
+      "0 8px 16px rgba(30,22,12,0.35), inset 0 -3px 0 rgba(180,150,110,0.22)",
   },
   // A giant wooden BOOKCASE seen face-on (L3 finale). The WALLS are packed
   // colourful book spines (the 📚 emoji on a warm-shadow cell), so a dense board
@@ -1375,19 +1392,34 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                         }}
                       >
                         {stealth?.guard.asset ? (
-                          <span
-                            className="absolute inset-0"
-                            style={{
-                              // pose swap IS the tell: eyes-open sprite while
-                              // looking, eyes-shut sprite (e.g. the curled
-                              // sleeping cat) while safe
-                              backgroundImage: `url(${gazeOpen ? stealth.guard.asset : (stealth.guard.assetShut ?? stealth.guard.asset)})`,
-                              backgroundSize: "contain",
-                              backgroundRepeat: "no-repeat",
-                              backgroundPosition: "center",
-                              imageRendering: "pixelated",
-                            }}
-                          />
+                          <>
+                            {stealth.guard.bed && (
+                              <span
+                                className="absolute"
+                                style={{
+                                  inset: "-6% -10% -12% -10%",
+                                  backgroundImage: `url(${stealth.guard.bed})`,
+                                  backgroundSize: "contain",
+                                  backgroundRepeat: "no-repeat",
+                                  backgroundPosition: "center bottom",
+                                  imageRendering: "pixelated",
+                                }}
+                              />
+                            )}
+                            <span
+                              className="absolute inset-0"
+                              style={{
+                                // pose swap IS the tell: eyes-open sprite while
+                                // looking, eyes-shut sprite (e.g. the curled
+                                // sleeping cat) while safe
+                                backgroundImage: `url(${gazeOpen ? stealth.guard.asset : (stealth.guard.assetShut ?? stealth.guard.asset)})`,
+                                backgroundSize: "contain",
+                                backgroundRepeat: "no-repeat",
+                                backgroundPosition: "center",
+                                imageRendering: "pixelated",
+                              }}
+                            />
+                          </>
                         ) : (
                           stealth?.guard.emoji ?? "🐈"
                         )}

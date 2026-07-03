@@ -30,10 +30,12 @@ export type SinkConfig = {
   /** Real-art sprites (all graceful, emoji/CSS fallbacks): `robot` (Tiny),
    *  `faucet` (the leaky tap), `drip` (falling drop), `exit` (the goal),
    *  `ledge` (counter tile the lane repeats), `wall` (backdrop tile),
-   *  `dressing` (sink clutter placed on the counter, behind the lane). */
+   *  `pipe` (horizontal pipe the faucet feeds — runs along the top; `leak`
+   *  joints sit on it above each drip tile so every drop visibly comes FROM
+   *  somewhere), `dressing` (sink clutter on the counter, behind the lane). */
   assets?: {
     robot?: string; faucet?: string; drip?: string; exit?: string;
-    ledge?: string; wall?: string; dressing?: string[];
+    ledge?: string; wall?: string; pipe?: string; leak?: string; dressing?: string[];
   };
 };
 
@@ -158,8 +160,26 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
           style={{ height: "56%", backgroundImage: `url(${A.wall})`, backgroundSize: "11cqmin 11cqmin", imageRendering: "pixelated", opacity: 0.9 }}
         />
       )}
-      {/* the tap / faucet up top */}
-      <div className="absolute" style={{ left: "6%", top: "4%", ...(A?.faucet ? { width: "16cqmin", height: "16cqmin", backgroundImage: `url(${A.faucet})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "left top", imageRendering: "pixelated", filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.25))" } : { fontSize: "clamp(20px,7cqh,34px)" }) }}>
+      {/* the leaky pipe running along the top — the water's SOURCE. The faucet
+       *  sits at its left end; a leak joint sits above every drip tile, so each
+       *  falling drop visibly comes from a crack in this pipe. */}
+      {A?.pipe && (
+        <div
+          aria-hidden
+          className="absolute"
+          style={{ left: "9%", right: 0, top: "7%", height: "7cqmin", backgroundImage: `url(${A.pipe})`, backgroundSize: "auto 100%", backgroundRepeat: "repeat-x", imageRendering: "pixelated", filter: "drop-shadow(0 3px 4px rgba(0,0,0,0.18))" }}
+        />
+      )}
+      {A?.leak && [...drips].map((x) => (
+        <div
+          key={`leak${x}`}
+          aria-hidden
+          className="absolute"
+          style={{ left: `${xPct(x)}%`, top: "5.5%", transform: "translateX(-50%)", width: "10cqmin", height: "10cqmin", backgroundImage: `url(${A.leak})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center top", imageRendering: "pixelated", zIndex: 1 }}
+        />
+      ))}
+      {/* the tap / faucet feeding the pipe */}
+      <div className="absolute" style={{ left: "3%", top: "3%", ...(A?.faucet ? { width: "16cqmin", height: "16cqmin", backgroundImage: `url(${A.faucet})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "left top", imageRendering: "pixelated", filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.25))", zIndex: 1 } : { fontSize: "clamp(20px,7cqh,34px)" }) }}>
         {A?.faucet ? null : "🚰"}
       </div>
 
@@ -194,6 +214,13 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
             : { background: "linear-gradient(180deg,#dfeef5,#c3dde8)", borderTop: "3px solid #ffffff" }),
         }}
       />
+      {/* the sink BASIN below the rim — collected water with a shine, so the
+       *  "giant sink" is an actual sink, not a floating shelf */}
+      <div aria-hidden className="absolute inset-x-0 bottom-0" style={{ height: "20%", background: "linear-gradient(180deg,#9fcce2 0%, #7db6d6 30%, #5d9cc4 100%)" }}>
+        <div className="absolute inset-x-0 top-0" style={{ height: 3, background: "rgba(255,255,255,0.75)" }} />
+        <div className="absolute" style={{ left: "12%", top: "22%", width: "22%", height: 2, background: "rgba(255,255,255,0.5)", borderRadius: 2 }} />
+        <div className="absolute" style={{ left: "58%", top: "45%", width: "14%", height: 2, background: "rgba(255,255,255,0.4)", borderRadius: 2 }} />
+      </div>
       {/* Dashed tile grid on the walk lane — the sink has no maze grid, so
        *  without this the distance (how far Tiny walks) and the drip tiles
        *  are invisible. Drip tiles read blue; the exit tile reads gold. */}

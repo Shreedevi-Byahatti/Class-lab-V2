@@ -184,14 +184,15 @@
         "robotEmoji": "🐭",
         "targetEmoji": "🚪",
         "wallEmoji": "",
-        "theme": "livingroom",
+        "theme": "livingroom-night",
         "stealth": {
           "guard": {
             "x": 1,
             "y": 0,
             "emoji": "🐱",
             "assetShut": "/tiny/assets/pib-prop-cat.png",
-            "asset": "/tiny/assets/pib-prop-cat-awake.png"
+            "asset": "/tiny/assets/pib-prop-cat-awake.png",
+            "bed": "/tiny/assets/pib-prop-cushion.png"
           },
           "random": true,
           "lookProbability": 0.35
@@ -277,14 +278,15 @@
         "robotEmoji": "🐭",
         "targetEmoji": "🚪",
         "wallEmoji": "",
-        "theme": "livingroom",
+        "theme": "livingroom-night",
         "stealth": {
           "guard": {
             "x": 3,
             "y": 0,
             "emoji": "🐱",
             "assetShut": "/tiny/assets/pib-prop-cat.png",
-            "asset": "/tiny/assets/pib-prop-cat-awake.png"
+            "asset": "/tiny/assets/pib-prop-cat-awake.png",
+            "bed": "/tiny/assets/pib-prop-cushion.png"
           },
           "random": true,
           "lookProbability": 0.5
@@ -517,14 +519,15 @@
         "robotEmoji": "🐭",
         "targetEmoji": "🚪",
         "wallEmoji": "",
-        "theme": "livingroom",
+        "theme": "livingroom-night",
         "stealth": {
           "guard": {
             "x": 2,
             "y": 0,
             "emoji": "🐱",
             "assetShut": "/tiny/assets/pib-prop-cat.png",
-            "asset": "/tiny/assets/pib-prop-cat-awake.png"
+            "asset": "/tiny/assets/pib-prop-cat-awake.png",
+            "bed": "/tiny/assets/pib-prop-cushion.png"
           },
           "random": true,
           "lookProbability": 0.5
@@ -604,14 +607,15 @@
         "robotEmoji": "🐭",
         "targetEmoji": "🐦",
         "wallEmoji": "",
-        "theme": "livingroom",
+        "theme": "livingroom-night",
         "stealth": {
           "guard": {
             "x": 3,
             "y": 0,
             "emoji": "🐱",
             "assetShut": "/tiny/assets/pib-prop-cat.png",
-            "asset": "/tiny/assets/pib-prop-cat-awake.png"
+            "asset": "/tiny/assets/pib-prop-cat-awake.png",
+            "bed": "/tiny/assets/pib-prop-cushion.png"
           },
           "random": true,
           "lookProbability": 0.45

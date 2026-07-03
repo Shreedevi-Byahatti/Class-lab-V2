@@ -156,8 +156,10 @@
           "wall": "/tiny/assets/pib-floor-kitchen.png",
           "dressing": [
             "/tiny/assets/pib-sink-sponge.png",
-            "/tiny/assets/pib-prop-plant.png"
-          ]
+            "/tiny/assets/pib-sink-plates.png"
+          ],
+          "pipe": "/tiny/assets/pib-sink-pipe.png",
+          "leak": "/tiny/assets/pib-sink-leak.png"
         }
       }
     },
@@ -203,8 +205,10 @@
           "wall": "/tiny/assets/pib-floor-kitchen.png",
           "dressing": [
             "/tiny/assets/pib-sink-sponge.png",
-            "/tiny/assets/pib-prop-plant.png"
-          ]
+            "/tiny/assets/pib-sink-plates.png"
+          ],
+          "pipe": "/tiny/assets/pib-sink-pipe.png",
+          "leak": "/tiny/assets/pib-sink-leak.png"
         }
       },
       "starterBlocks": {
@@ -388,8 +392,10 @@
           "wall": "/tiny/assets/pib-floor-kitchen.png",
           "dressing": [
             "/tiny/assets/pib-sink-sponge.png",
-            "/tiny/assets/pib-prop-plant.png"
-          ]
+            "/tiny/assets/pib-sink-plates.png"
+          ],
+          "pipe": "/tiny/assets/pib-sink-pipe.png",
+          "leak": "/tiny/assets/pib-sink-leak.png"
         }
       },
       "starterBlocks": {
@@ -527,8 +533,10 @@
           "wall": "/tiny/assets/pib-floor-kitchen.png",
           "dressing": [
             "/tiny/assets/pib-sink-sponge.png",
-            "/tiny/assets/pib-prop-plant.png"
-          ]
+            "/tiny/assets/pib-sink-plates.png"
+          ],
+          "pipe": "/tiny/assets/pib-sink-pipe.png",
+          "leak": "/tiny/assets/pib-sink-leak.png"
         }
       }
     },
@@ -575,8 +583,10 @@
           "wall": "/tiny/assets/pib-floor-kitchen.png",
           "dressing": [
             "/tiny/assets/pib-sink-sponge.png",
-            "/tiny/assets/pib-prop-plant.png"
-          ]
+            "/tiny/assets/pib-sink-plates.png"
+          ],
+          "pipe": "/tiny/assets/pib-sink-pipe.png",
+          "leak": "/tiny/assets/pib-sink-leak.png"
         }
       },
       "theory": {
