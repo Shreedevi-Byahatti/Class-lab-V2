@@ -646,12 +646,12 @@
               {
                 "label": "Does the job just once",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"Does a job again and again\"."
               },
               {
                 "label": "Nothing at all",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"Does a job again and again\"."
               }
             ]
           },
@@ -668,12 +668,12 @@
               {
                 "label": "No, only ever one block",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"Yes, a whole pattern repeats!\"."
               },
               {
                 "label": "You cannot put anything inside",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"Yes, a whole pattern repeats!\"."
               }
             ]
           },
@@ -690,12 +690,12 @@
               {
                 "label": "1",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"5\"."
               },
               {
                 "label": "Any number is fine",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"5\"."
               }
             ]
           }
@@ -953,7 +953,7 @@
               {
                 "label": "Doing it only once",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"Doing something again and again\"."
               }
             ]
           },
@@ -970,12 +970,12 @@
               {
                 "label": "Only Move up",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"Move up AND Move right\"."
               },
               {
                 "label": "Only Move right",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"Move up AND Move right\"."
               }
             ]
           },
@@ -992,12 +992,12 @@
               {
                 "label": "3",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"6\"."
               },
               {
                 "label": "10",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"6\"."
               }
             ]
           },
@@ -1014,12 +1014,12 @@
               {
                 "label": "The loop is too big",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"A step is missing inside the loop\"."
               },
               {
                 "label": "Nothing is wrong",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"A step is missing inside the loop\"."
               }
             ]
           },
@@ -1036,12 +1036,12 @@
               {
                 "label": "It is slower",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"Fewer blocks for a big job\"."
               },
               {
                 "label": "No reason",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"Fewer blocks for a big job\"."
               }
             ]
           }

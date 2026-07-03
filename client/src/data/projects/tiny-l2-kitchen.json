@@ -40,7 +40,6 @@
           {
             "type": "story",
             "scene": "plan-reallife",
-            "image": "/tiny/l2/slide-1.png",
             "caption": "Into the giant kitchen, hunting for Pib.",
             "say": "Tiny slips into the giant kitchen, still following Pib's trail. And look, cheese crumbs Pib dropped while wandering lost, scattered all the way to the gate! Follow them across the floor.",
             "teacherNote": "Read it warmly; set the scene. This is just story, no coding yet."
@@ -498,12 +497,12 @@
               {
                 "label": "Press Run and see what happens",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"Plan the path, trace it with your finger\"."
               },
               {
                 "label": "Grab as many blocks as you can",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"Plan the path, trace it with your finger\"."
               }
             ]
           },
@@ -520,12 +519,12 @@
               {
                 "label": "Nothing changes at all",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"Tiny takes a wrong path and bonks something\"."
               },
               {
                 "label": "Tiny moves faster",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"Tiny takes a wrong path and bonks something\"."
               }
             ]
           },
@@ -542,7 +541,7 @@
               {
                 "label": "Move up",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"Move right\"."
               }
             ]
           }
@@ -954,7 +953,7 @@
               {
                 "label": "Pressing Run over and over",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"Thinking out Tiny's path before you build\"."
               }
             ]
           },
@@ -971,7 +970,7 @@
               {
                 "label": "It doesn't matter at all",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"Tiny does them one-by-one, so a wrong order takes a wrong path\"."
               }
             ]
           },
@@ -988,12 +987,12 @@
               {
                 "label": "A little snack for Tiny",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"One wrong step in your plan\"."
               },
               {
                 "label": "A kind of block",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"One wrong step in your plan\"."
               }
             ]
           },
@@ -1010,12 +1009,12 @@
               {
                 "label": "Throw the whole plan away and start over",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"Find the wrong step and fix just that one\"."
               },
               {
                 "label": "Give up",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"Find the wrong step and fix just that one\"."
               }
             ]
           },
@@ -1032,12 +1031,12 @@
               {
                 "label": "Run fast and hope for the best",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"Trace the path and plan the order first, then run\"."
               },
               {
                 "label": "Add as many blocks as you can",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"Trace the path and plan the order first, then run\"."
               }
             ]
           }

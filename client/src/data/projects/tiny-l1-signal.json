@@ -301,12 +301,12 @@
               {
                 "label": "A big pile of all the blocks",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"One instruction that tells Tiny to do ONE thing\"."
               },
               {
                 "label": "A snack for Tiny",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"One instruction that tells Tiny to do ONE thing\"."
               }
             ]
           },
@@ -323,12 +323,12 @@
               {
                 "label": "All at once",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"Top to bottom, one after another\"."
               },
               {
                 "label": "Bottom to top",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"Top to bottom, one after another\"."
               }
             ]
           },
@@ -345,7 +345,7 @@
               {
                 "label": "Move up",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"Move right\"."
               }
             ]
           }
@@ -906,7 +906,7 @@
               {
                 "label": "Everything Tiny knows",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"One exact instruction for Tiny\"."
               }
             ]
           },
@@ -923,7 +923,7 @@
               {
                 "label": "It doesn't matter at all",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"Tiny does them top-to-bottom, so a different order takes a different path\"."
               }
             ]
           },
@@ -940,12 +940,12 @@
               {
                 "label": "➡️ Move right",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"⤴️ Jump over\"."
               },
               {
                 "label": "📣 Call for Pib",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"⤴️ Jump over\"."
               }
             ]
           },
@@ -962,12 +962,12 @@
               {
                 "label": "⤴️ Jump over",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"📣 Call for Pib\"."
               },
               {
                 "label": "➡️ Move right",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"📣 Call for Pib\"."
               }
             ]
           },
@@ -984,12 +984,12 @@
               {
                 "label": "Tiny got tired",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"The commands were in the wrong ORDER\"."
               },
               {
                 "label": "The garden is too dark",
                 "correct": false,
-                "feedback": ""
+                "feedback": "Not quite! The best answer is \"The commands were in the wrong ORDER\"."
               }
             ]
           }
