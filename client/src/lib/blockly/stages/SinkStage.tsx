@@ -35,6 +35,9 @@ export type SinkConfig = {
     cabinet?: string; dressing?: string[];
     /** Décor hanging on the wall above the pipe (mirror, towel, …). */
     wallDecor?: string[];
+    /** Sprite sheet (4 cols x 7 rows, same layout as the maze): idle / walk
+     *  x4 dirs / celebrate / bonk / jump. Animates the walk + jump pose. */
+    robotSheet?: string;
   };
 };
 
@@ -70,6 +73,7 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
   const [reaction, setReaction] = useState<null | "hop" | "jump">(null);
   const [passed, setPassed] = useState(0); // hazards crossed safely
   const [flash, setFlash] = useState<"none" | "splash" | "bonk">("none");
+  const [moving, setMoving] = useState(false); // drives the walk cycle
 
   const hazardAt = (x: number): "drip" | "clutter" | null =>
     drips.has(x) ? "drip" : clutter.has(x) ? "clutter" : null;
@@ -108,10 +112,12 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
     },
     // Walk all the way across, reacting at each hazard on the way.
     walk: async () => {
+      setMoving(true);
       while (!failedRef.current && !wonRef.current && posRef.current < lastX) {
         const ok = await stepOnto(posRef.current + 1);
         if (!ok) break;
       }
+      setMoving(false);
     },
     // Legacy: a single Move-right still works (walk one tile + react).
     move: async (direction: string) => {
@@ -119,7 +125,9 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
       if (direction !== "right") { setFlash("bonk"); await sleep(STEP_MS); setFlash("none"); return; }
       const nx = posRef.current + 1;
       if (nx > lastX) { setFlash("bonk"); await sleep(STEP_MS); setFlash("none"); return; }
+      setMoving(true);
       await stepOnto(nx);
+      setMoving(false);
     },
     dodge: async () => {}, // legacy tap action — no-op in v2
     isSolved: () => wonRef.current,
@@ -139,7 +147,7 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
     reset() {
       posRef.current = 0; wonRef.current = false; failedRef.current = false;
       handlersRef.current = {};
-      setPos(0); setWon(false); setFailed(null); setReaction(null); setPassed(0); setFlash("none");
+      setPos(0); setWon(false); setFailed(null); setReaction(null); setPassed(0); setFlash("none"); setMoving(false);
     },
     getResult() { return failedRef.current ? "lose" : wonRef.current ? "win" : "running"; },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -151,9 +159,6 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
   const xPct = (x: number) => LANE_L + ((x + 0.5) / length) * laneW;
 
   const A = config.assets;
-  // Everything STANDS ON the counter top (~42%) — same ground line as the
-  // faucet and dressing, so nobody floats inside the counter's front face.
-  const tinyBottom = reaction === "jump" ? "60%" : reaction === "hop" ? "52%" : "41%";
 
   return (
     <div className="relative w-full h-full overflow-hidden" style={{ background: "linear-gradient(180deg,#bfe3f2 0%,#a7d4ea 50%,#8fc3dd 100%)", containerType: "size" }}>
@@ -226,13 +231,24 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
         {A?.exit ? null : exitEmoji}
       </div>
 
-      {/* Tiny — walks + hops/jumps on his own */}
-      <div className="absolute" style={{ left: `${xPct(pos)}%`, bottom: tinyBottom, transform: "translateX(-50%)", transition: "left .3s ease, bottom .2s ease", filter: flash === "splash" ? "drop-shadow(0 0 10px rgba(56,132,222,0.95))" : flash === "bonk" ? "drop-shadow(0 0 10px rgba(240,180,40,0.95))" : "drop-shadow(0 3px 5px rgba(0,0,0,0.4))" }}>
-        {A?.robot ? (
-          <img src={A.robot} alt="" style={{ width: "clamp(26px,8cqh,46px)", height: "clamp(26px,8cqh,46px)", objectFit: "contain" }} />
-        ) : (
-          <span style={{ fontSize: "clamp(26px,8cqh,46px)", lineHeight: 1 }}>{robotEmoji}</span>
-        )}
+      {/* Tiny — glides along a FIXED ground line; hops/jumps are a parabolic
+       *  arc (keyframes with squash + landing) on an inner wrapper, and the
+       *  sprite sheet supplies real poses: walk cycle while moving, the jump
+       *  frame mid-air, idle (with a blink) when standing. */}
+      <div className="absolute" style={{ left: `${xPct(pos)}%`, bottom: "41%", transform: "translateX(-50%)", transition: `left ${STEP_MS * 0.92}ms linear`, filter: flash === "splash" ? "drop-shadow(0 0 10px rgba(56,132,222,0.95))" : flash === "bonk" ? "drop-shadow(0 0 10px rgba(240,180,40,0.95))" : "drop-shadow(0 3px 5px rgba(0,0,0,0.4))" }}>
+        <div style={{ animation: reaction === "jump" ? `sink-arc-jump ${STEP_MS}ms cubic-bezier(.3,.9,.6,1) both` : reaction === "hop" ? `sink-arc-hop ${STEP_MS}ms cubic-bezier(.3,.9,.6,1) both` : "none" }}>
+          {A?.robotSheet ? (
+            <div
+              aria-hidden
+              className={reaction ? "sinkm sinkm--jump" : moving && !won && !failed ? "sinkm sinkm--walk" : "sinkm sinkm--idle"}
+              style={{ width: "clamp(26px,8cqh,46px)", height: "clamp(26px,8cqh,46px)", backgroundImage: `url(${A.robotSheet})`, backgroundSize: "400% 700%", imageRendering: "pixelated" }}
+            />
+          ) : A?.robot ? (
+            <img src={A.robot} alt="" style={{ width: "clamp(26px,8cqh,46px)", height: "clamp(26px,8cqh,46px)", objectFit: "contain" }} />
+          ) : (
+            <span style={{ fontSize: "clamp(26px,8cqh,46px)", lineHeight: 1 }}>{robotEmoji}</span>
+          )}
+        </div>
       </div>
 
       {failed && (
@@ -247,7 +263,34 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
           <div className="px-4 py-2 rounded-full font-extrabold animate-fab-pop" style={{ background: "rgba(255,255,255,0.94)", color: "#2f6fb3" }}>Across the sink! 🎉</div>
         </div>
       )}
-      <style>{`@keyframes sink-drip{0%{transform:translate(-50%,0);opacity:.3}45%{opacity:1}100%{transform:translate(-50%,26px);opacity:0}}`}</style>
+      <style>{`
+        @keyframes sink-drip{0%{transform:translate(-50%,0);opacity:.3}45%{opacity:1}100%{transform:translate(-50%,26px);opacity:0}}
+        /* sheet poses — same 4x7 layout as the maze (rows: idle/walk-right/
+           walk-up/walk-down/celebrate/bonk/jump) */
+        .sinkm { background-repeat: no-repeat; background-position: 0% 0%; }
+        .sinkm--idle { animation: sinkm-idle 3.4s infinite; }
+        .sinkm--walk { background-position-y: 16.6667%; animation: sinkm-walk4 0.56s steps(4) infinite; }
+        .sinkm--jump { background-position: 0% 100%; }
+        @keyframes sinkm-walk4 { from { background-position-x: 0%; } to { background-position-x: 133.3333%; } }
+        @keyframes sinkm-idle { 0%, 91% { background-position-x: 0%; } 91.001%, 100% { background-position-x: 33.3333%; } }
+        /* parabolic hop/jump arc with a squash at takeoff + landing */
+        @keyframes sink-arc-hop {
+          0%   { transform: translateY(0) scale(1, 1); }
+          12%  { transform: translateY(2%) scale(1.08, 0.9); }
+          45%  { transform: translateY(-88%) scale(0.96, 1.05); }
+          70%  { transform: translateY(-60%) scale(0.98, 1.02); }
+          92%  { transform: translateY(2%) scale(1.06, 0.92); }
+          100% { transform: translateY(0) scale(1, 1); }
+        }
+        @keyframes sink-arc-jump {
+          0%   { transform: translateY(0) scale(1, 1); }
+          12%  { transform: translateY(3%) scale(1.12, 0.86); }
+          45%  { transform: translateY(-150%) scale(0.94, 1.08); }
+          70%  { transform: translateY(-105%) scale(0.97, 1.03); }
+          92%  { transform: translateY(3%) scale(1.08, 0.9); }
+          100% { transform: translateY(0) scale(1, 1); }
+        }
+      `}</style>
     </div>
   );
 });

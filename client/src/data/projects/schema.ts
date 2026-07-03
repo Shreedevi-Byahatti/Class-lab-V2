@@ -314,6 +314,8 @@ const SinkConfig = z
       dressing: z.array(z.string()).optional(),
       /** Décor hanging on the wall above the pipe (mirror, towel, …). */
       wallDecor: z.array(z.string()).optional(),
+      /** Sprite sheet (4x7, maze layout) animating walk / jump / idle. */
+      robotSheet: z.string().optional(),
     }).strict().optional(),
   })
   .strict();

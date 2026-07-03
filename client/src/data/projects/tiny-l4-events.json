@@ -163,7 +163,8 @@
           "wallDecor": [
             "/tiny/assets/pib-sink-mirror.png",
             "/tiny/assets/pib-sink-towel.png"
-          ]
+          ],
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
         }
       }
     },
@@ -218,7 +219,8 @@
           "wallDecor": [
             "/tiny/assets/pib-sink-mirror.png",
             "/tiny/assets/pib-sink-towel.png"
-          ]
+          ],
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
         }
       },
       "starterBlocks": {
@@ -398,7 +400,8 @@
           "wallDecor": [
             "/tiny/assets/pib-sink-mirror.png",
             "/tiny/assets/pib-sink-towel.png"
-          ]
+          ],
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
         }
       },
       "starterBlocks": {
@@ -490,7 +493,8 @@
           "wallDecor": [
             "/tiny/assets/pib-sink-mirror.png",
             "/tiny/assets/pib-sink-towel.png"
-          ]
+          ],
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
         }
       },
       "starterBlocks": {
@@ -609,7 +613,8 @@
           "wallDecor": [
             "/tiny/assets/pib-sink-mirror.png",
             "/tiny/assets/pib-sink-towel.png"
-          ]
+          ],
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
         }
       },
       "theory": {
@@ -680,7 +685,8 @@
           "wallDecor": [
             "/tiny/assets/pib-sink-mirror.png",
             "/tiny/assets/pib-sink-towel.png"
-          ]
+          ],
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
         }
       },
       "theory": {
