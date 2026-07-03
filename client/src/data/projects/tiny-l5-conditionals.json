@@ -110,7 +110,7 @@
         "if-else"
       ],
       "toolbox": "robot-home-stealth",
-      "instructions": "Watch Tiny decide, then YOU try! 👀 The board flashes RED the instant the cat looks. Make an if…else, 'if cat looking → hold still, else → move right', and STACK a few (one decision per step) to sneak safely past the cat.",
+      "instructions": "STACK a few if…else: if the cat looks 👀 → hold, else → move. Sneak past!",
       "theory": {
         "title": "What's a decision?",
         "body": "if this, do one thing, else do another.",
@@ -221,7 +221,7 @@
         "loop-a-decision"
       ],
       "toolbox": "robot-home-stealth",
-      "instructions": "Long hall, and the cat blinks fast! Stacking if…else is so much work. LOOP it, repeat [ if cat looking → hold, else → move ], so Tiny checks every step, however the cat blinks, all the way past the cat.",
+      "instructions": "Long hall! LOOP your if…else in a Repeat to check every step. 🔁",
       "success": "Tiny sneaks the whole long hall to the door, never moving while red.",
       "intendedSolution": "Loop the check: repeat 20 [ if cat looking → hold still, else → move right ], the hall needs 6 moves, but hold beats waste turns, so make the repeat BIG (20). Tiny stops the instant he reaches the door.",
       "commonError": "Forgets to loop, or the repeat number is too small so Tiny runs out of turns before the door.",
@@ -469,7 +469,7 @@
           ]
         }
       },
-      "instructions": "Tiny's rule is BACKWARDS, he moves when the cat LOOKS, and freezes when it's safe! 🙀 Run it and watch him get caught, then SWAP the two branches to fix it.",
+      "instructions": "The rule is BACKWARDS, Tiny moves when the cat LOOKS! 🙀 SWAP the two branches.",
       "success": "Tiny sneaks safely all the way to the door after the swap.",
       "intendedSolution": "Swap the two branches so it reads: if cat looking → hold still, else → move right (the repeat 14 loop is already there, leave it).",
       "commonError": "Changes the sensor instead of swapping the branches, or deletes the loop.",
@@ -552,7 +552,7 @@
         "loop-a-decision"
       ],
       "toolbox": "robot-home-stealth",
-      "instructions": "Your big sneak to Pib 🐦! Use your if…else to check the cat every step, and reach Pib your own way. The cat blinks how it likes, trust your rule!",
+      "instructions": "Your big sneak to Pib 🐦! Use your if…else to check the cat every step.",
       "success": "The child reaches Pib using a looped if/else decision.",
       "intendedSolution": "(open) Use a sense-and-decide if…else to cross, however you build it, stacked or looped. The same check wins whatever the cat does.",
       "commonError": "Repeat too small, or moving without the sensor check.",

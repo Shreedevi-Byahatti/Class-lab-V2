@@ -112,7 +112,7 @@
       ],
       "toolbox": "robot-home-loops",
       "paletteGate": true,
-      "instructions": "🔓 New block: Repeat! Pib’s crumbs go straight up between the sofas. Use ONE loop to follow them to the stairs 🪜.",
+      "instructions": "New block: Repeat! 🔓 Use ONE loop to climb the crumbs to the stairs 🪜.",
       "success": "Tiny crosses using a repeat loop.",
       "intendedSolution": "repeat 6 [ Move up ], one loop climbs the whole trail to the stairs 🪜.",
       "commonError": "Move up beside Repeat, not inside.",
@@ -252,7 +252,7 @@
         "repeat-single"
       ],
       "toolbox": "robot-home-loops",
-      "instructions": "Pib's crumbs run straight across the shelf! ➡️ Use ONE loop to follow them to the big cheese 🧀.",
+      "instructions": "Use ONE loop to follow the crumbs across to the cheese 🧀.",
       "success": "Tiny loops Move right across the shelf, collecting every crumb to the cheese.",
       "intendedSolution": "repeat 6 [ Move right ], one loop crosses the whole shelf.",
       "commonError": "Stacks Move right blocks instead of looping, or the number is too small.",
@@ -344,7 +344,7 @@
         "repeat-pattern"
       ],
       "toolbox": "robot-home-loops",
-      "instructions": "The crumb trail zig-zags through the furniture: up, right, up, right! 🧀 Loop that PATTERN to reach the stairs 🪜.",
+      "instructions": "The crumbs zig-zag: up, right, up, right! Loop that PATTERN. 🪜",
       "success": "Tiny weaves to the toy.",
       "intendedSolution": "repeat 5 [ Move up, Move right ], loop the up-right pattern to weave the whole trail to 🪜.",
       "commonError": "Puts only ONE block inside the loop (forgets Move right).",
@@ -487,7 +487,7 @@
         "set-count"
       ],
       "toolbox": "robot-home-loops",
-      "instructions": "Count the steps up to the stairs 🪜, then set your Repeat to that number so Tiny climbs there EXACTLY, too many and he bonks the ceiling!",
+      "instructions": "Count the steps to the stairs 🪜, then set your Repeat to that EXACT number.",
       "success": "Tiny loops Move up EXACTLY to the stairs, collecting every crumb.",
       "intendedSolution": "repeat 7 [ Move up ], count the crumbs, set the number, climb to 🪜.",
       "commonError": "Under-counts, stops short.",
@@ -764,7 +764,7 @@
           ]
         }
       },
-      "instructions": "Tiny's loop only goes UP and bonks the sofa! 🛋️ The weave needs Move right too. Add Move right inside the Repeat.",
+      "instructions": "Tiny's loop only goes UP and bonks the sofa 🛋️! Add Move right inside the Repeat.",
       "success": "Tiny reaches the toy after the fix.",
       "intendedSolution": "Add Move right inside the loop: repeat 4 [ Move up, Move right ] to weave up to the stairs.",
       "commonError": "Adds the move OUTSIDE the Repeat, or changes the number instead.",
@@ -880,7 +880,7 @@
         "loops",
         "sequencing"
       ],
-      "instructions": "The way up is dark! ✨ Loop your glowing tail to draw your OWN stairs of light, at least 5 steps, however you like.",
+      "instructions": "Loop your glowing tail to draw your OWN stairs, at least 5 steps. ✨",
       "estimatedMinutes": 4,
       "stageType": "maze",
       "stageConfig": {

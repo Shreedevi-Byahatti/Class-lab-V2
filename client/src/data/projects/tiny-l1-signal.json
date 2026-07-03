@@ -119,7 +119,7 @@
         "block-programming"
       ],
       "introducesConcept": "commands",
-      "instructions": "Drag ONE ➡️ Move right block under the green flag, then press ▶ Run to send Tiny to the 🍄.",
+      "instructions": "Drag one ➡️ Move right under the green flag, then press ▶!",
       "estimatedMinutes": 4,
       "stageType": "maze",
       "stageConfig": {
@@ -195,7 +195,7 @@
         "sequencing"
       ],
       "introducesConcept": "sequencing",
-      "instructions": "A rock 🪨 wall blocks the way up! Go ACROSS first, THEN up to the 🍄. Wrong order and Tiny bonks the rock, try again!",
+      "instructions": "A rock blocks the way! Go ACROSS first, THEN up to the 🍄.",
       "estimatedMinutes": 3,
       "stageType": "maze",
       "stageConfig": {
@@ -359,7 +359,7 @@
       "conceptIds": [
         "commands"
       ],
-      "instructions": "A rocky wall 🪨 blocks the whole path! Move right to reach it, then ⤴️ Jump over it to the 🍄.",
+      "instructions": "Move right to the wall 🪨, then ⤴️ Jump over it to the 🍄.",
       "estimatedMinutes": 3,
       "stageType": "maze",
       "stageConfig": {
@@ -459,7 +459,7 @@
       ],
       "facets": [],
       "toolbox": "robot-home",
-      "instructions": "Walk Tiny to the clearing 🌼 AND 📣 Call for Pib! Pib will hear you, even in the dark.",
+      "instructions": "Walk Tiny to the flower 🌼, then 📣 Call for Pib!",
       "success": "Tiny reaches the clearing and calls for Pib.",
       "intendedSolution": "Move right ×2, then Call for Pib",
       "commonError": "Forgets the Call block, so Pib never answers.",
@@ -545,7 +545,7 @@
         "commands",
         "sequencing"
       ],
-      "instructions": "The house door 🚪 is close! Move to the hedge 🌿, ⤴️ Jump over it, Move to the door, then 📣 Call for Pib!",
+      "instructions": "Move to the hedge 🌿, Jump over it, Move to the door 🚪, then Call for Pib!",
       "estimatedMinutes": 4,
       "stageType": "maze",
       "stageConfig": {
@@ -647,7 +647,7 @@
         "give-command"
       ],
       "toolbox": "robot-home",
-      "instructions": "Start Tiny's signal! ✨ Tiny's tail GLOWS now, every Move draws a line. Stack ➡️ Move right blocks along the dashed path.",
+      "instructions": "Tiny's tail GLOWS! ✨ Stack ➡️ Move right to draw a line of light.",
       "success": "The whole dashed line is drawn.",
       "intendedSolution": "Move right ×3 (draws the 4-tile line)",
       "commonError": "Stops short, the line isn't finished.",
@@ -741,7 +741,7 @@
         "sequence-order"
       ],
       "toolbox": "robot-home",
-      "instructions": "A bright signal shape! 🌟 Draw the whole square, trace all four sides (right, down, left, up) back to the start.",
+      "instructions": "Draw a square 🌟: right, down, left, up, back to the start.",
       "success": "The whole square is drawn.",
       "intendedSolution": "Move right ×2, down ×2, left ×2, up ×2 (traces the square)",
       "commonError": "A wrong turn, the square doesn't close.",
@@ -836,7 +836,7 @@
         "commands",
         "drawing"
       ],
-      "instructions": "Now send YOUR signal! 🌟 It is too dark for Pib to see you, so use Move blocks to draw a big glowing shape, at least 5 squares, that Pib can spot from far away!",
+      "instructions": "Draw YOUR own glowing signal, at least 5 squares, so Pib spots you! 🌟",
       "estimatedMinutes": 4,
       "stageType": "maze",
       "stageConfig": {

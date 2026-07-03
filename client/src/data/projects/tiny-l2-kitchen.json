@@ -98,7 +98,7 @@
     {
       "id": "what-is-a-plan",
       "title": "Around the fork",
-      "instructions": "Pib’s crumbs lead around a big fork! 🍴 Put your steps in order to follow the trail and collect the cheese 🧀 past it.",
+      "instructions": "Order your steps to follow the crumbs around the fork 🍴 to the cheese 🧀.",
       "stageType": "maze",
       "conceptIds": [
         "sequencing",
@@ -210,7 +210,7 @@
     {
       "id": "order-the-path",
       "title": "Order the whole path",
-      "instructions": "The crumb trail dips UNDER a pile of cookies! 🍪 Go down and under, then back up, and put ALL your steps in order to collect every crumb 🧀.",
+      "instructions": "Go DOWN and under the cookies 🍪, then up, to the cheese 🧀.",
       "hints": [
         "Straight ahead is blocked, go DOWN first to slip under.",
         "Under the cookies, then Move up at the end to reach the cheese."
@@ -337,7 +337,7 @@
         "sequencing",
         "commands"
       ],
-      "instructions": "The longest crumb trail yet! 🧀 It winds up and across the counter. Put ALL your steps in the right order to follow it, past the bread, all the way to the cheese.",
+      "instructions": "The longest trail! Order ALL your steps to the cheese 🧀.",
       "estimatedMinutes": 4,
       "stageType": "maze",
       "stageConfig": {
@@ -559,7 +559,7 @@
     {
       "id": "broken-plan",
       "title": "Debug Activity",
-      "instructions": "The plan to the cheese glitched, the last step walks into the cereal! 🥣 Fix that step to follow the crumbs to the cheese 🧀.",
+      "instructions": "The last step hits the cereal 🥣! Fix it to reach the cheese 🧀.",
       "stageType": "maze",
       "conceptIds": [
         "debugging",
@@ -718,7 +718,7 @@
     {
       "id": "fix-again",
       "title": "Debug Activity",
-      "instructions": "Tiny stopped before the last crumb! 🧀 Find the missing step and add it to reach the cheese.",
+      "instructions": "Tiny stops too soon! Add the missing step to the cheese 🧀.",
       "stageType": "maze",
       "conceptIds": [
         "debugging",
@@ -856,7 +856,7 @@
     {
       "id": "design-your-kitchen",
       "title": "Cross your own kitchen",
-      "instructions": "The gate is in sight! 🚪 But tomatoes rolled everywhere. Plan your OWN path, in order, to reach the gate out of the kitchen.",
+      "instructions": "Plan your OWN path around the tomatoes to the gate 🚪.",
       "stageType": "maze",
       "conceptIds": [
         "sequencing"

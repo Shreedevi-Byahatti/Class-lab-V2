@@ -103,7 +103,7 @@
         "start-event"
       ],
       "toolbox": "robot-home-dodge",
-      "instructions": "The sink is calm, no drips yet. 🚰 Teach Tiny to walk the WHOLE counter to the door: put his walk under the green flag 🟢, then press ▶ and watch him cross!",
+      "instructions": "The sink is calm. 🚰 Put Tiny's walk under the green flag 🟢, then press ▶!",
       "theory": {
         "title": "What's an event?",
         "body": "Code that runs WHEN something happens.",
@@ -175,7 +175,7 @@
         "reactive-event"
       ],
       "toolbox": "robot-home-dodge",
-      "instructions": "A leak starts dripping! 💧 Tiny's walk is ready. Add a SECOND rule so he can dodge: drag a 👆 when tapped block and drop 🤸 hop aside inside it. Press ▶, and when 👆 tap! pops up at the drip, TAP Tiny to hop it. Reach the door dry!",
+      "instructions": "Add a 👆 when tapped → 🤸 hop aside rule. Run, then tap Tiny at the drip! 💧",
       "success": "Tiny dodges the leak and reaches the door dry.",
       "intendedSolution": "Walk is seeded. Add a SEPARATE hat: when tapped → hop aside. Tap Tiny once as he nears the drip.",
       "commonError": "Forgets to put 'hop aside' inside the when-tapped rule.",
@@ -358,7 +358,7 @@
         "reactive-event"
       ],
       "toolbox": "robot-home-dodge",
-      "instructions": "The pipe cracks, now THREE leaks! 💧💧💧 Tiny's walk is ready. Add your 👆 when tapped → 🤸 hop aside rule, press ▶, and TAP at each 👆 tap! to hop every drip. Get Dodged to 3/3 and reach the door!",
+      "instructions": "Three leaks! 💧 Add your when tapped → hop aside rule, run, tap EACH drip. Dodge 3/3!",
       "success": "Tiny dodges all three drips and reaches the door.",
       "intendedSolution": "Walk seeded. Add when tapped → hop aside; tap at each of the drips across the sink.",
       "commonError": "Taps too early, or drops one of the two event rules.",
@@ -499,7 +499,7 @@
           ]
         }
       },
-      "instructions": "Tiny keeps getting SPLASHED even when you tap! 💦 His 👆 when tapped rule is EMPTY, so tapping does nothing. Drop 🤸 hop aside inside it, then run and tap to dodge across to the door.",
+      "instructions": "The 👆 when tapped rule is EMPTY! Drop 🤸 hop aside inside, then tap to dodge. 💦",
       "success": "Tiny dodges after you fill the empty rule.",
       "intendedSolution": "put 'hop aside' inside the empty 'when tapped' rule",
       "commonError": "Adds hop outside the when-tapped block, or changes the walk.",
@@ -546,7 +546,7 @@
         "multiple-events"
       ],
       "toolbox": "robot-home-dodge",
-      "instructions": "The whole counter is leaking, your big crossing! ✨ Build BOTH rules from scratch: a 🟢 when-flag rule that walks Tiny across, AND a 👆 when-tapped rule with 🤸 hop aside. Press ▶ and tap at each drip to reach the door your own way!",
+      "instructions": "Build BOTH rules: when 🟢 → walk, when tapped → hop aside. Tap each drip! ✨",
       "success": "The child builds both rules and crosses the leaky counter to the door.",
       "intendedSolution": "(open) Build a 'when 🟢 → repeat move' rule AND a 'when tapped → hop aside' rule, then tap to dodge each drip.",
       "commonError": "Builds only the walk and forgets the tap rule.",
