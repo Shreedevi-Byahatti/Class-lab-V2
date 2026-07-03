@@ -109,7 +109,7 @@
         "if-else"
       ],
       "toolbox": "robot-home-stealth",
-      "instructions": "Watch Tiny decide, then YOU try! 👀 The board flashes RED the instant the cat looks. Make an if…else, 'if cat looking → hold still, else → move right', and STACK a few (one decision per step) to sneak to the door.",
+      "instructions": "Watch Tiny decide, then YOU try! 👀 The board flashes RED the instant the cat looks. Make an if…else, 'if cat looking → hold still, else → move right', and STACK a few (one decision per step) to sneak safely past the cat.",
       "theory": {
         "title": "What's a decision?",
         "body": "if this, do one thing, else do another.",
@@ -215,7 +215,7 @@
         "loop-a-decision"
       ],
       "toolbox": "robot-home-stealth",
-      "instructions": "Long hall, and the cat blinks fast! Stacking if…else is so much work. LOOP it, repeat [ if cat looking → hold, else → move ], so Tiny checks every step, however the cat blinks, all the way to the door.",
+      "instructions": "Long hall, and the cat blinks fast! Stacking if…else is so much work. LOOP it, repeat [ if cat looking → hold, else → move ], so Tiny checks every step, however the cat blinks, all the way past the cat.",
       "success": "Tiny sneaks the whole long hall to the door, never moving while red.",
       "intendedSolution": "Loop the check: repeat 20 [ if cat looking → hold still, else → move right ], the hall needs 6 moves, but hold beats waste turns, so make the repeat BIG (20). Tiny stops the instant he reaches the door.",
       "commonError": "Forgets to loop, or the repeat number is too small so Tiny runs out of turns before the door.",
@@ -602,6 +602,19 @@
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/l2-tile.png"
         }
+      },
+      "theory": {
+        "title": "Sneak to Pib",
+        "body": "This one is all yours.",
+        "beats": [
+          {
+            "type": "demo",
+            "scene": "dec-your-turn",
+            "teacherNote": "Open build. They wire their own if…else and sneak to Pib.",
+            "caption": "**Your turn!** Sneak all the way to Pib 🐦.",
+            "say": "This one is all yours! Build your own if…else check, hold when the cat looks, move when it is safe, and sneak Tiny all the way to Pib."
+          }
+        ]
       }
     },
     {
