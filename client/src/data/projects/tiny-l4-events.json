@@ -43,14 +43,14 @@
             "type": "story",
             "teacherNote": "Last time Tiny heard a drip at the top of the stairs. Here it is, the leaky sink, and it washed Pib's crumb trail away.",
             "caption": "The dripping sound! 💧",
-            "say": "At the top of the stairs is a giant sink, and THAT was the dripping sound! A cracked pipe leaks, drip, drip, right across the wet counter. The water washed Pib's crumb trail away, but there is a door on the far side, the only way on. Tiny must cross to reach it.",
+            "say": "At the top of the stairs is a giant sink, and THAT was the dripping sound! A cracked pipe leaks, drip, drip, right across the wet counter. The water washed Pib's crumb trail away, but there is a flag on the far side, the only way on. Tiny must cross to reach it.",
             "image": "/tiny/l4/sink-arrive.png"
           },
           {
             "type": "story",
             "teacherNote": "Ask: 'how does Tiny cross without getting splashed?'",
             "caption": "Splash! 💦",
-            "say": "Step under a falling drip and, SPLASH! Tiny has to cross the slippery counter and dodge every drip to reach the door.",
+            "say": "Step under a falling drip and, SPLASH! Tiny has to cross the slippery counter and dodge every drip to reach the flag.",
             "image": "/tiny/l4/sink-splash.png"
           }
         ]
@@ -131,7 +131,7 @@
           }
         ]
       },
-      "success": "Tiny walks the whole counter to the door when you press Go.",
+      "success": "Tiny walks the whole counter to the flag when you press Go.",
       "intendedSolution": "when green flag → repeat 5 [ move right ]",
       "commonError": "Doesn't loop the walk / too few moves.",
       "teacherNote": "Just the START event here, the flag runs the walk. Keep it simple before the dodging begins.",
@@ -146,12 +146,12 @@
         "dodgeWindowMs": 900,
         "robotEmoji": "🐭",
         "dripEmoji": "💧",
-        "exitEmoji": "🚪",
+        "exitEmoji": "🚩",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "faucet": "/tiny/assets/pib-sink-faucet.png",
           "drip": "/tiny/assets/pib-sink-drip.png",
-          "exit": "/tiny/assets/pib-target-door.png",
+          "exit": "/tiny/assets/pib-target-flag.png",
           "ledge": "/tiny/assets/pib-sink-ledge.png",
           "wall": "/tiny/assets/pib-floor-kitchen.png",
           "dressing": [
@@ -179,7 +179,7 @@
       ],
       "toolbox": "robot-home-dodge",
       "instructions": "Add a 👆 when tapped → 🤸 hop aside rule. Run, then tap Tiny at the drip! 💧",
-      "success": "Tiny dodges the leak and reaches the door dry.",
+      "success": "Tiny dodges the leak and reaches the flag dry.",
       "intendedSolution": "Walk is seeded. Add a SEPARATE hat: when tapped → hop aside. Tap Tiny once as he nears the drip.",
       "commonError": "Forgets to put 'hop aside' inside the when-tapped rule.",
       "teacherNote": "The REACTIVE event, code runs WHEN tapped. Make sure 'hop aside' is INSIDE the when-tapped block. Timing takes a try or two, that's okay!",
@@ -196,12 +196,12 @@
         "dodgeWindowMs": 900,
         "robotEmoji": "🐭",
         "dripEmoji": "💧",
-        "exitEmoji": "🚪",
+        "exitEmoji": "🚩",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "faucet": "/tiny/assets/pib-sink-faucet.png",
           "drip": "/tiny/assets/pib-sink-drip.png",
-          "exit": "/tiny/assets/pib-target-door.png",
+          "exit": "/tiny/assets/pib-target-flag.png",
           "ledge": "/tiny/assets/pib-sink-ledge.png",
           "wall": "/tiny/assets/pib-floor-kitchen.png",
           "dressing": [
@@ -372,7 +372,7 @@
       ],
       "toolbox": "robot-home-dodge",
       "instructions": "Three leaks! 💧 Add your when tapped → hop aside rule, run, tap EACH drip. Dodge 3/3!",
-      "success": "Tiny dodges all three drips and reaches the door.",
+      "success": "Tiny dodges all three drips and reaches the flag.",
       "intendedSolution": "Walk seeded. Add when tapped → hop aside; tap at each of the drips across the sink.",
       "commonError": "Taps too early, or drops one of the two event rules.",
       "teacherNote": "The peak! TWO event rules working together, the start event AND the tap event, across several drips. Point out both 'when' blocks. Splashing is fine, retry!",
@@ -391,12 +391,12 @@
         "dodgeWindowMs": 900,
         "robotEmoji": "🐭",
         "dripEmoji": "💧",
-        "exitEmoji": "🚪",
+        "exitEmoji": "🚩",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "faucet": "/tiny/assets/pib-sink-faucet.png",
           "drip": "/tiny/assets/pib-sink-drip.png",
-          "exit": "/tiny/assets/pib-target-door.png",
+          "exit": "/tiny/assets/pib-target-flag.png",
           "ledge": "/tiny/assets/pib-sink-ledge.png",
           "wall": "/tiny/assets/pib-floor-kitchen.png",
           "dressing": [
@@ -452,7 +452,7 @@
             "type": "story",
             "image": "/tiny/l4/pipe-cracks.png",
             "caption": "The pipe cracks! 💧💧💧",
-            "say": "CRACK! The old pipe splits, and now THREE leaks drip across the counter. Same rules as before, but Tiny must dodge every single one to reach the door.",
+            "say": "CRACK! The old pipe splits, and now THREE leaks drip across the counter. Same rules as before, but Tiny must dodge every single one to reach the flag.",
             "teacherNote": "The escalation, three drips now. Same when-tapped rule, more timing."
           },
           {
@@ -540,12 +540,12 @@
         "dodgeWindowMs": 900,
         "robotEmoji": "🐭",
         "dripEmoji": "💧",
-        "exitEmoji": "🚪",
+        "exitEmoji": "🚩",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "faucet": "/tiny/assets/pib-sink-faucet.png",
           "drip": "/tiny/assets/pib-sink-drip.png",
-          "exit": "/tiny/assets/pib-target-door.png",
+          "exit": "/tiny/assets/pib-target-flag.png",
           "ledge": "/tiny/assets/pib-sink-ledge.png",
           "wall": "/tiny/assets/pib-floor-kitchen.png",
           "dressing": [
@@ -573,7 +573,7 @@
       ],
       "toolbox": "robot-home-dodge",
       "instructions": "Build BOTH rules: when 🟢 → walk, when tapped → hop aside. Tap each drip! ✨",
-      "success": "The child builds both rules and crosses the leaky counter to the door.",
+      "success": "The child builds both rules and crosses the leaky counter to the flag.",
       "intendedSolution": "(open) Build a 'when 🟢 → repeat move' rule AND a 'when tapped → hop aside' rule, then tap to dodge each drip.",
       "commonError": "Builds only the walk and forgets the tap rule.",
       "teacherNote": "The capstone, from a blank canvas. Ask: which two 'when' rules did you build?",
@@ -591,12 +591,12 @@
         "dodgeWindowMs": 900,
         "robotEmoji": "🐭",
         "dripEmoji": "💧",
-        "exitEmoji": "🚪",
+        "exitEmoji": "🚩",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "faucet": "/tiny/assets/pib-sink-faucet.png",
           "drip": "/tiny/assets/pib-sink-drip.png",
-          "exit": "/tiny/assets/pib-target-door.png",
+          "exit": "/tiny/assets/pib-target-flag.png",
           "ledge": "/tiny/assets/pib-sink-ledge.png",
           "wall": "/tiny/assets/pib-floor-kitchen.png",
           "dressing": [
@@ -753,7 +753,7 @@
             "type": "recap",
             "teacherNote": "Fish for real-life events: doorbell → open door, alarm → wake up, name called → say 'here'. Let two or three kids share one.",
             "caption": "Events are everywhere! 🔔",
-            "say": "Where else? When the doorbell rings, you open the door. When your name is called, you say 'here!' Those are events too. Can you think of one?",
+            "say": "Where else? When the flagbell rings, you open the flag. When your name is called, you say 'here!' Those are events too. Can you think of one?",
             "scene": "ev-everywhere"
           },
           {
@@ -795,14 +795,14 @@
             "type": "story",
             "teacherNote": "Name it: WHEN the flag, walk. WHEN tapped, hop. Code that reacts!",
             "caption": "Across the sink! 🎉",
-            "say": "Not one splash! You made rules that WAIT and REACT, when the flag walk, when tapped hop, and Tiny dodged every drip all the way to the door.",
+            "say": "Not one splash! You made rules that WAIT and REACT, when the flag walk, when tapped hop, and Tiny dodged every drip all the way to the flag.",
             "image": "/tiny/l4/sink-crossed.png"
           },
           {
             "type": "cliffhanger",
             "teacherNote": "Build the next hook.",
             "caption": "A shadow…",
-            "say": "Through the door… but a big shadow slinks across the wall. The cat is awake, and watching. Next time!",
+            "say": "Through the flag… but a big shadow slinks across the wall. The cat is awake, and watching. Next time!",
             "image": "/tiny/l4/cat-shadow.png"
           }
         ]

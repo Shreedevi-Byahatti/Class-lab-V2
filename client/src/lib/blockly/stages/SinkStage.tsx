@@ -144,7 +144,11 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [handlers]);
 
-  const xPct = (x: number) => ((x + 0.5) / length) * 100;
+  // The walk lane leaves a margin on the left — that zone belongs to the
+  // faucet, so the tap never overlaps tile 0, Tiny, or the grid.
+  const LANE_L = 13;
+  const laneW = 100 - LANE_L;
+  const xPct = (x: number) => LANE_L + ((x + 0.5) / length) * laneW;
   const onTapTiny = () => { setTapped(true); onToyTap?.("TINY"); };
   // A drip is the very next tile and Tiny isn't hopping yet → prompt the tap,
   // so the kid always knows WHEN to tap (timing is guided, not guessed).
@@ -152,7 +156,7 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
 
   const A = config.assets;
   return (
-    <div className="relative w-full h-full overflow-hidden rounded-[18px]" style={{ background: "linear-gradient(180deg,#bfe3f2 0%,#a7d4ea 50%,#8fc3dd 100%)", containerType: "size" }}>
+    <div className="relative w-full h-full overflow-hidden" style={{ background: "linear-gradient(180deg,#bfe3f2 0%,#a7d4ea 50%,#8fc3dd 100%)", containerType: "size" }}>
       {/* kitchen-wall tile backdrop above the counter */}
       {A?.wall && (
         <div
@@ -169,8 +173,12 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
         <div
           aria-hidden
           className="absolute"
-          style={{ left: "8%", right: 0, bottom: "56%", height: "5.5cqmin", backgroundImage: `url(${A.pipe})`, backgroundSize: "auto 100%", backgroundRepeat: "repeat-x", imageRendering: "pixelated", filter: "drop-shadow(0 3px 4px rgba(0,0,0,0.22))" }}
+          style={{ left: "5%", right: 0, bottom: "56%", height: "5.5cqmin", backgroundImage: `url(${A.pipe})`, backgroundSize: "auto 100%", backgroundRepeat: "repeat-x", imageRendering: "pixelated", filter: "drop-shadow(0 3px 4px rgba(0,0,0,0.22))" }}
         />
+      )}
+      {/* vertical riser joining the faucet column to the pipe */}
+      {A?.pipe && A?.faucet && (
+        <div aria-hidden className="absolute" style={{ left: "5%", bottom: "44%", width: "2.4cqmin", height: "13%", background: "linear-gradient(90deg,#8d949e 0%,#e8ecf1 45%,#aab2bc 100%)", borderLeft: "1.5px solid #161018", borderRight: "1.5px solid #161018" }} />
       )}
       {A?.leak && [...drips].map((x) => (
         <div
@@ -180,9 +188,9 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
           style={{ left: `${xPct(x)}%`, bottom: "50.5%", transform: "translateX(-50%)", width: "9cqmin", height: "11cqmin", backgroundImage: `url(${A.leak})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center top", imageRendering: "pixelated", zIndex: 1 }}
         />
       ))}
-      {/* the tap — STANDING on the counter at the left end, feeding the pipe
-       *  (its column meets the pipe's start), not floating in the sky */}
-      <div className="absolute" style={{ left: "0.5%", bottom: "43%", ...(A?.faucet ? { width: "21cqmin", height: "21cqmin", backgroundImage: `url(${A.faucet})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "left bottom", imageRendering: "pixelated", filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.25))", zIndex: 1 } : { fontSize: "clamp(20px,7cqh,34px)" }) }}>
+      {/* the tap — STANDING on the counter in its own left zone (the walk
+       *  lane starts at LANE_L, so the faucet never overlaps Tiny or a tile) */}
+      <div className="absolute" style={{ left: "0%", bottom: "43.5%", width: `${LANE_L}%`, ...(A?.faucet ? { height: "17cqmin", backgroundImage: `url(${A.faucet})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center bottom", imageRendering: "pixelated", filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.25))" } : { fontSize: "clamp(20px,7cqh,34px)" }) }}>
         {A?.faucet ? null : "🚰"}
       </div>
 
@@ -243,9 +251,10 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
             aria-hidden
             className="absolute"
             style={{
-              left: `${(x * 100) / length}%`, bottom: "20%",
-              width: `${100 / length}%`, height: "24%",
+              left: `${LANE_L + (x * laneW) / length}%`, bottom: "20%",
+              width: `${laneW / length}%`, height: "24%",
               borderRight: x < lastX ? "1.5px dashed rgba(13,11,20,0.5)" : "none",
+              borderLeft: x === 0 ? "1.5px dashed rgba(13,11,20,0.5)" : "none",
               background: isDrip ? "rgba(56,132,222,0.16)" : isExit ? "rgba(240,180,40,0.16)" : "transparent",
             }}
           />
@@ -263,7 +272,7 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
           aria-hidden
           className="absolute"
           style={{
-            left: i === 0 ? "17.5%" : "88%",
+            left: i === 0 ? "14%" : "80%",
             bottom: "42%",
             width: "11cqmin", height: "11cqmin",
             backgroundImage: `url(${img})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center bottom",
