@@ -44,6 +44,9 @@
   --snap-yellow:  #FFFC00;
   --snap-pink:    #FF2D87;
   --snap-flame:   #FF6B35;
+  /* Bottom-drawer panels (Notes/Console). Base in dark themes; pure white in
+   * light (Latte's #eff1f5 base reads as a gray wash for a writing surface). */
+  --panel-bg:     var(--ctp-base);
 }
 
 /* Vibe mode: full Snap-style remix — deeper near-black base, purple-tinted
@@ -97,6 +100,7 @@ html[data-theme="light"] {
   --snap-yellow:  #f5c518;
   --snap-pink:    #FF2D87;
   --snap-flame:   #FF6B35;
+  --panel-bg:     #ffffff;
 }
 
 @layer base {

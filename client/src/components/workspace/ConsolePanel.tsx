@@ -22,7 +22,7 @@ export function ConsolePanel({ entries, onClear }: { entries: ConsoleEntry[]; on
   return (
     <div
       className="relative h-full"
-      style={{ backgroundColor: "var(--ctp-base)" }}
+      style={{ backgroundColor: "var(--panel-bg)" }}
     >
       {/* Floating Clear, inside the scroll area top-right */}
       {entries.length > 0 && (

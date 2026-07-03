@@ -483,6 +483,18 @@ export function ProjectWorkspacePage() {
   useEffect(() => {
     if (typeof window !== "undefined") localStorage.setItem("classlab-console-h-v2", String(consoleHeight));
   }, [consoleHeight]);
+  // Bottom drawer open/close. The drawer is an OVERLAY (floats over the content
+  // instead of squeezing it), so the only way to collapse it is the tab: click
+  // a tab to open it to a comfy height; click the already-open tab to close.
+  const EXPANDED_CONSOLE_H = 220;
+  const toggleBottomPanel = (tab: "notes" | "console") => {
+    if (consoleHeight > 80 && bottomTab === tab) {
+      setConsoleHeight(COLLAPSED_CONSOLE_H); // clicking the open tab collapses it
+    } else {
+      setBottomTab(tab);
+      if (consoleHeight < 80) setConsoleHeight(EXPANDED_CONSOLE_H);
+    }
+  };
 
   // First-time intro overlay — driven by project.introSeen, which is
   // PER NAMESPACE (sandbox vs each room vs each student). A teacher who
@@ -858,7 +870,7 @@ export function ProjectWorkspacePage() {
           onOpenFile={openTab}
         />
       )}
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="flex-1 min-w-0 flex flex-col relative">
         <div className="flex-1 min-h-0 flex flex-col">
           <EditorTabs
             projectId={projectId}
@@ -879,65 +891,68 @@ export function ProjectWorkspacePage() {
             appLabPanel={appLabNode}
           />
         </div>
-        {/* Hide Notes/Console rail entirely on BlockLab tab — kids dropping
-         *  blocks don't need a Python stdout log or a code-notes pad, and
-         *  reclaiming the vertical space gives the Blockly workspace + stage
-         *  room to breathe. The rail comes back on every other tab. */}
+        {/* Notes/Console rail — hidden entirely on the BlockLab tab (kids
+         *  dropping blocks don't need a stdout log or notes pad, and the
+         *  reclaimed height lets the Blockly workspace breathe). On every
+         *  other tab it's an OVERLAY drawer: the tab strip stays pinned in
+         *  flow at the bottom (~28px), and the expanded body FLOATS above it
+         *  over the LabConcepts content instead of squeezing it. */}
         {activeTabId !== PSEUDO_TAB.applab && (
-          <ResizeHandle value={consoleHeight} onResize={setConsoleHeight} minPx={32} maxPx={600} />
-        )}
-        <div
-          style={{
-            height: activeTabId === PSEUDO_TAB.applab ? 0 : consoleHeight,
-            flexShrink: 0,
-            overflow: "hidden",
-          }}
-          className="flex flex-col"
-        >
-          {/* Bottom tab strip — always visible (lives inside the height-bound
-           *  container with shrink-0, so even when content collapses to 0 the
-           *  student still has the tabs to click). */}
-          <div
-            className="flex items-center shrink-0"
-            style={{
-              backgroundColor: "var(--ctp-mantle)",
-              borderTop: "1px solid var(--ctp-surface0)",
-              borderBottom: "1px solid var(--ctp-surface0)",
-              height: 28,
-            }}
-          >
-            <BottomTab
-              label="📝 Notes"
-              active={bottomTab === "notes"}
-              tint="var(--ctp-mauve)"
-              onClick={() => {
-                setBottomTab("notes");
-                if (consoleHeight < 80) setConsoleHeight(192);
-              }}
-            />
-            <BottomTab
-              label="💻 Console"
-              active={bottomTab === "console"}
-              tint="var(--ctp-green)"
-              onClick={() => {
-                setBottomTab("console");
-                if (consoleHeight < 80) setConsoleHeight(192);
-              }}
-              badge={consoleEntries.length > 0 ? consoleEntries.length : undefined}
-            />
-          </div>
-          <div className="flex-1 min-h-0 overflow-hidden">
-            {bottomTab === "notes" ? (
-              <NotesPanel
-                projectId={projectId}
-                tasks={lesson.tasks.map((t) => ({ id: t.id, title: t.title }))}
-                defaultTaskId={project?.currentTaskId}
-              />
-            ) : (
-              <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} />
+          <div className="shrink-0 relative" style={{ zIndex: 20 }}>
+            {/* Expanded body — absolute, anchored directly above the strip
+             *  (bottom-full). Out of flow, so it overlays the content rather
+             *  than shrinking it. Collapse by clicking the open tab. */}
+            {consoleHeight > 80 && (
+              <div
+                className="absolute left-0 right-0 bottom-full flex flex-col"
+                style={{
+                  height: consoleHeight,
+                  backgroundColor: "var(--panel-bg)",
+                  borderTop: "1px solid var(--ctp-surface0)",
+                  boxShadow: "0 -12px 28px rgba(0,0,0,0.30)",
+                }}
+              >
+                <ResizeHandle value={consoleHeight} onResize={setConsoleHeight} minPx={120} maxPx={600} />
+                <div className="flex-1 min-h-0 overflow-hidden">
+                  {bottomTab === "notes" ? (
+                    <NotesPanel
+                      projectId={projectId}
+                      tasks={lesson.tasks.map((t) => ({ id: t.id, title: t.title }))}
+                      defaultTaskId={project?.currentTaskId}
+                    />
+                  ) : (
+                    <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} />
+                  )}
+                </div>
+              </div>
             )}
+            {/* Tab strip — always in flow at the bottom. Click a tab to open the
+             *  drawer; click the already-open tab to close it. */}
+            <div
+              className="flex items-center shrink-0"
+              style={{
+                backgroundColor: "var(--ctp-mantle)",
+                borderTop: "1px solid var(--ctp-surface0)",
+                borderBottom: "1px solid var(--ctp-surface0)",
+                height: 28,
+              }}
+            >
+              <BottomTab
+                label="📝 Notes"
+                active={bottomTab === "notes" && consoleHeight > 80}
+                tint="var(--ctp-mauve)"
+                onClick={() => toggleBottomPanel("notes")}
+              />
+              <BottomTab
+                label="💻 Console"
+                active={bottomTab === "console" && consoleHeight > 80}
+                tint="var(--ctp-green)"
+                onClick={() => toggleBottomPanel("console")}
+                badge={consoleEntries.length > 0 ? consoleEntries.length : undefined}
+              />
+            </div>
           </div>
-        </div>
+        )}
       </div>
       {lesson.sidebarMode === "shell" ? (
         // Next-gen: horizontal tabs (EditorTabs, left) + this resizable, cohesive

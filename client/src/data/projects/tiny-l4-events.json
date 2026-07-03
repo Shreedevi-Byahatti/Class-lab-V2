@@ -41,17 +41,17 @@
         "beats": [
           {
             "type": "story",
-            "teacherNote": "Point at the drips. 'The tap is leaking, splash!'",
-            "image": "/tiny/l4/sink-wide.png",
-            "caption": "The Dripping Sink 💧",
-            "say": "Up the stairs, Tiny reaches a giant sink. A leaky tap drips… drip… drip… right across the only way to the door!"
+            "teacherNote": "Last time Tiny heard a drip at the top of the stairs. Here it is, the leaky sink, and it washed Pib's crumb trail away.",
+            "scene": "sink-arrive",
+            "caption": "The dripping sound! 💧",
+            "say": "At the top of the stairs, Pib's crumb trail STOPS, the leaky sink washed it clean away! But Pib must be close now. A tap drips, drip, drip, right across the only way across."
           },
           {
             "type": "story",
-            "teacherNote": "Ask: 'how does Tiny get across without getting splashed?'",
-            "image": "/tiny/l4/tiny-at-sink.png",
+            "teacherNote": "Ask: 'how does Tiny cross without getting splashed?'",
+            "scene": "sink-splash",
             "caption": "Splash! 💦",
-            "say": "Step under a falling drip and, SPLASH! Tiny has to cross the slippery sink and dodge the drips."
+            "say": "Step under a falling drip and, SPLASH! Tiny has to cross the slippery sink and dodge every drip."
           }
         ]
       }
@@ -72,18 +72,20 @@
         "beats": [
           {
             "type": "unplugged",
-            "teacherNote": "Everyone stands. 'When I CLAP, you JUMP!' Clap once — they jump. Praise the ones who WAITED for the clap.",
+            "teacherNote": "Everyone stands. 'When I CLAP, you JUMP!' Clap once, they jump. Praise the ones who WAITED for the clap.",
+            "scene": "clap-jump",
             "caption": "Wait for the **clap**… then JUMP! 🙌",
             "say": "Stand up tall. Here's the rule: when I clap, you JUMP. Ready? (clap!) You jumped! You didn't jump before, you WAITED for the clap."
           },
           {
             "type": "unplugged",
-            "teacherNote": "Clap at random gaps — a long wait, then a quick one. Then ask: 'what was our signal? what was our action?'",
+            "teacherNote": "Clap at random gaps, a long wait, then a quick one. Then ask: 'what was our signal? what was our action?'",
             "caption": "A **signal** → an **action** = an event!",
             "say": "Again! (clap!) Again! (long wait… clap!) The clap was our SIGNAL. The jump was our ACTION. When this happens, do that, that's an event!"
           }
         ]
-      }
+      },
+      "stageType": "teach"
     },
     {
       "id": "whats-an-event",
@@ -100,38 +102,38 @@
         "start-event"
       ],
       "toolbox": "robot-home-dodge",
-      "instructions": "Watch how a program starts on the green flag 🟢 — then YOU try it! Put Tiny's walk under the green flag and press ▶.",
+      "instructions": "Watch how a program starts on the green flag 🟢, then YOU try it! Put Tiny's walk under the green flag and press ▶.",
       "theory": {
         "title": "What's an event?",
         "body": "Code that runs WHEN something happens.",
         "beats": [
           {
             "type": "concept",
-            "scene": "ev-flag",
-            "teacherNote": "Emphasize WHEN. Not top-to-bottom — the code waits, then runs when the flag is pressed.",
-            "caption": "Green flag = **GO**!",
-            "say": "Some code runs WHEN something happens. When the green flag is clicked, Tiny walks! Whatever you snap under the flag runs the moment you press Go."
+            "scene": "ev-rule",
+            "teacherNote": "Tie back to the clap. Say the shape together: WHEN this, DO that.",
+            "caption": "An event = **when this → do that**",
+            "say": "Remember the clap? When the clap happened, you jumped. That is an EVENT: when THIS happens, do THAT. Code can WAIT for a 'when', then act."
           },
           {
-            "type": "example",
-            "scene": "ev-tap",
-            "teacherNote": "Point at the tap event. 'A DIFFERENT happening: when you tap, Tiny reacts right away.'",
-            "caption": "Tap → Tiny reacts!",
-            "say": "Here's another event: when you TAP Tiny, he hops aside right away! When this happens, do that. You'll use tap to dodge the drips!"
+            "type": "concept",
+            "scene": "ev-flag",
+            "teacherNote": "Point: the flag is the signal; whatever is under it is the action.",
+            "caption": "The green flag is a **when** 🟢",
+            "say": "Here is Tiny's first event. WHEN the green flag is clicked, Tiny walks! The flag is the 'when', the walk is what he does."
           },
           {
             "type": "demo",
             "scene": "ev-your-turn",
             "teacherNote": "Demo live first, then hand it over.",
             "caption": "**Your turn!** Snap ➡️ Move under the green flag.",
-            "say": "Watch: I snap Tiny's walk under the green flag and press Go — off he walks! Now YOU try it on the right: put the walk under the green flag and press ▶."
+            "say": "Watch: I put Tiny's walk under the green flag and press Go, off he walks! Now YOU try it: put the walk under the flag and press ▶."
           }
         ]
       },
       "success": "Tiny walks to the door when you press Go.",
       "intendedSolution": "when green flag → repeat 5 [ move right ]",
       "commonError": "Doesn't loop the walk / too few moves.",
-      "teacherNote": "Just the START event here — the flag runs the walk. Keep it simple before the dodging begins.",
+      "teacherNote": "Just the START event here, the flag runs the walk. Keep it simple before the dodging begins.",
       "hints": [
         "Snap a Repeat with Move right under the green flag.",
         "Press ▶ to start."
@@ -167,7 +169,7 @@
       "success": "Tiny dodges the drip and reaches the door.",
       "intendedSolution": "Walk is seeded. Add a SEPARATE hat: when tapped → hop aside. Tap Tiny once as he nears the drip.",
       "commonError": "Forgets to put 'hop aside' inside the when-tapped rule.",
-      "teacherNote": "The REACTIVE event — code runs WHEN tapped. Make sure 'hop aside' is INSIDE the when-tapped block. Timing takes a try or two — that's okay!",
+      "teacherNote": "The REACTIVE event, code runs WHEN tapped. Make sure 'hop aside' is INSIDE the when-tapped block. Timing takes a try or two, that's okay!",
       "hints": [
         "Drag a 'when tapped' block onto the canvas, it's its OWN rule, not under the flag.",
         "Drop 'hop aside' inside it, then tap Tiny just before the drip."
@@ -227,6 +229,13 @@
         "body": "Tiny walks already, give him a second rule.",
         "beats": [
           {
+            "type": "concept",
+            "scene": "ev-tap",
+            "teacherNote": "Stress it is a SEPARATE rule from the flag.",
+            "caption": "A new event: **when tapped** 👆",
+            "say": "Here is a NEW event. WHEN you tap Tiny, he hops aside! Tap is the 'when', hop is what he does. You will use it to dodge the drips."
+          },
+          {
             "type": "demo",
             "scene": "ev-tap-your-turn",
             "teacherNote": "Stress it's a SEPARATE hat, not under the flag. Drop hop aside inside 'when tapped', then tap Tiny at the drip.",
@@ -237,18 +246,18 @@
       }
     },
     {
-      "id": "compass-check",
-      "title": "Compass Check",
+      "id": "quick-check",
+      "title": "Quick Check",
       "stepType": "checkpoint",
       "track": "core",
       "estimatedMinutes": 2,
       "conceptIds": [
         "events"
       ],
-      "instructions": "Two quick thinks!",
+      "instructions": "Three quick thinks!",
       "stageType": "teach",
       "theory": {
-        "title": "Compass Check",
+        "title": "Quick Check",
         "body": "Quick check.",
         "beats": [
           {
@@ -263,10 +272,12 @@
               },
               {
                 "label": "Right at the start, once",
-                "feedback": "No — that's the green flag. Tap runs on a TAP."
+                "correct": false,
+                "feedback": "No, that's the green flag. Tap runs on a TAP."
               },
               {
                 "label": "Never",
+                "correct": false,
                 "feedback": "It runs every time you tap!"
               }
             ]
@@ -277,13 +288,36 @@
             "caption": "Your 'when tapped' rule is EMPTY. You tap Tiny. What happens?",
             "options": [
               {
-                "label": "Nothing — the rule has no action",
+                "label": "Nothing, the rule has no action",
                 "correct": true,
                 "feedback": "Right! An event needs an action inside it."
               },
               {
                 "label": "Tiny hops anyway",
-                "feedback": "No — with nothing inside, nothing happens."
+                "correct": false,
+                "feedback": "No, with nothing inside, nothing happens."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Point at the two hats on the canvas.",
+            "caption": "How many rules does Tiny need to WALK and DODGE?",
+            "options": [
+              {
+                "label": "Two: one 'when 🟢', one 'when tapped'",
+                "correct": true,
+                "feedback": "Yes! Each job has its own 'when'."
+              },
+              {
+                "label": "Just one big rule",
+                "correct": false,
+                "feedback": "Each 'when' is its own separate rule."
+              },
+              {
+                "label": "None, Tiny does it himself",
+                "correct": false,
+                "feedback": "Tiny only follows the rules you give!"
               }
             ]
           }
@@ -309,7 +343,7 @@
       "success": "Tiny dodges every drip to the door.",
       "intendedSolution": "Walk seeded. Add when tapped → hop aside; tap at each of the drips across the sink.",
       "commonError": "Taps too early, or drops one of the two event rules.",
-      "teacherNote": "The peak! TWO event rules working together — the start event AND the tap event — across several drips. Point out both 'when' blocks. Splashing is fine, retry!",
+      "teacherNote": "The peak! TWO event rules working together, the start event AND the tap event, across several drips. Point out both 'when' blocks. Splashing is fine, retry!",
       "hints": [
         "You have TWO rules: one for walking, one for hopping.",
         "Tap Tiny at each drip, right as he reaches it."
@@ -365,11 +399,24 @@
             }
           ]
         }
+      },
+      "theory": {
+        "title": "Two rules at once",
+        "body": "The flag walks; the tap dodges.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "ev-two",
+            "teacherNote": "Point at BOTH hats. Two events, working together.",
+            "caption": "Two rules, each its own **when**",
+            "say": "Now TWO rules run together! WHEN the flag, Tiny walks. WHEN you tap, he hops. Each has its own 'when', and both work at the same time."
+          }
+        ]
       }
     },
     {
       "id": "fix-the-rule",
-      "title": "Fix the rule",
+      "title": "Debug Activity",
       "stepType": "debug",
       "track": "core",
       "difficulty": "medium",
@@ -450,7 +497,7 @@
     },
     {
       "id": "make-your-own-sink",
-      "title": "Make your own crossing",
+      "title": "The Big Crossing",
       "stepType": "create",
       "track": "core",
       "difficulty": "medium",
@@ -458,16 +505,18 @@
       "conceptIds": [
         "events"
       ],
-      "facets": [],
+      "facets": [
+        "multiple-events"
+      ],
       "toolbox": "robot-home-dodge",
-      "instructions": "Your own sink! ✨ Tiny's walk is ready. Add a 'when tapped → hop aside' rule and dodge your own drips any way you like!",
-      "success": "The child crosses using a flag walk + a tap-to-hop rule.",
-      "intendedSolution": "(open) Walk seeded; add when tapped → hop aside and dodge the drips.",
-      "commonError": "—",
-      "teacherNote": "Open create. Ask: which two 'when' rules did you use?",
+      "instructions": "Your big crossing! ✨ Build BOTH rules yourself: a 'when 🟢 → walk' AND a 'when tapped → hop aside'. Then cross and dodge every drip your own way!",
+      "success": "The child builds both rules (flag walk + tap-to-hop) from a blank canvas and crosses.",
+      "intendedSolution": "(open) Build a 'when 🟢 → repeat move' rule AND a 'when tapped → hop aside' rule, then tap to dodge each drip.",
+      "commonError": "Builds only the walk and forgets the tap rule.",
+      "teacherNote": "The capstone, from a blank canvas. Ask: which two 'when' rules did you build?",
       "hints": [
-        "One rule for walking, one for hopping.",
-        "Tap to dodge!"
+        "Start with two hats: 'when 🟢' and 'when tapped'.",
+        "Walk under the flag, hop aside under the tap. Then tap to dodge!"
       ],
       "stageType": "sink",
       "stageConfig": {
@@ -484,46 +533,129 @@
           "robot": "/tiny/assets/tiny.png"
         }
       },
-      "starterBlocks": {
-        "blocks": {
-          "languageVersion": 0,
-          "blocks": [
-            {
-              "type": "event_when_flag_clicked",
-              "id": "f",
-              "x": 32,
-              "y": 32,
-              "next": {
-                "block": {
-                  "type": "controls_repeat_ext",
-                  "id": "rep",
-                  "inputs": {
-                    "TIMES": {
-                      "shadow": {
-                        "type": "math_number",
-                        "id": "n",
-                        "fields": {
-                          "NUM": 6
-                        }
-                      }
-                    },
-                    "DO": {
-                      "block": {
-                        "type": "movement_right",
-                        "id": "mr"
-                      }
-                    }
-                  }
-                }
+      "theory": {
+        "title": "Build both rules",
+        "body": "This time YOU make the whole thing.",
+        "beats": [
+          {
+            "type": "demo",
+            "scene": "ev-build-both",
+            "teacherNote": "Blank canvas. Remind them: two separate hats, each with its action inside.",
+            "caption": "**Your turn!** Build BOTH rules from scratch.",
+            "say": "This one is all yours! Build the walk under the green flag, AND a when-tapped rule with hop aside. Two rules, then cross and dodge every drip!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "big-check",
+      "title": "Big Check",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "conceptIds": [
+        "events"
+      ],
+      "instructions": "Last check, event maker!",
+      "stageType": "teach",
+      "theory": {
+        "title": "Big Check",
+        "body": "Show what you know.",
+        "beats": [
+          {
+            "type": "question",
+            "teacherNote": "Vote.",
+            "caption": "What starts Tiny walking?",
+            "options": [
+              {
+                "label": "The green flag 🟢",
+                "correct": true,
+                "feedback": "Yes! The flag is the GO signal."
+              },
+              {
+                "label": "A tap",
+                "correct": false,
+                "feedback": "A tap makes him HOP aside, not walk."
+              },
+              {
+                "label": "Nothing, he just goes",
+                "correct": false,
+                "feedback": "Code needs a start event!"
               }
-            }
-          ]
-        }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Vote.",
+            "caption": "To DODGE, what goes inside 'when tapped'?",
+            "options": [
+              {
+                "label": "Hop aside 🤸",
+                "correct": true,
+                "feedback": "Right! That is the dodge action."
+              },
+              {
+                "label": "Move right ➡️",
+                "correct": false,
+                "feedback": "That walks him INTO the drip!"
+              },
+              {
+                "label": "Nothing",
+                "correct": false,
+                "feedback": "An empty rule does nothing."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Vote.",
+            "caption": "An event means…",
+            "options": [
+              {
+                "label": "When THIS happens, do THAT",
+                "correct": true,
+                "feedback": "Yes! A signal, then an action."
+              },
+              {
+                "label": "Do everything at once",
+                "correct": false,
+                "feedback": "Each event waits for its own signal."
+              },
+              {
+                "label": "Only the green flag",
+                "correct": false,
+                "feedback": "Tap is an event too!"
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Vote.",
+            "caption": "You tap and nothing happens. The bug?",
+            "options": [
+              {
+                "label": "The 'when tapped' rule is empty",
+                "correct": true,
+                "feedback": "Yes! Put an action inside it."
+              },
+              {
+                "label": "Tiny is tired",
+                "correct": false,
+                "feedback": "Tiny always follows your rules."
+              },
+              {
+                "label": "The flag is broken",
+                "correct": false,
+                "feedback": "The flag is for walking, not tapping."
+              }
+            ]
+          }
+        ]
       }
     },
     {
       "id": "what-is-an-event-reflect",
-      "title": "So… what's an event?",
+      "title": "What we learned",
       "stepType": "reflect",
       "track": "core",
       "estimatedMinutes": 3,
@@ -532,23 +664,41 @@
       ],
       "instructions": "Talk about it: what makes an event?",
       "theory": {
-        "title": "So… what's an event?",
+        "title": "What we learned",
         "body": "An event = when THIS happens, do THAT.",
         "beats": [
           {
             "type": "recap",
             "teacherNote": "Say it together and count on fingers: 'When THIS happens (1)… do THAT (2).' Then ask: 'what was Tiny's signal? what was his action?'",
             "caption": "An event = **when this happens → do that**.",
-            "say": "An event is a rule: when THIS happens, do THAT. When the flag is clicked, Tiny walks. When you tap, Tiny hops. A signal, then an action!"
+            "say": "An event is a rule: when THIS happens, do THAT. When the flag is clicked, Tiny walks. When you tap, Tiny hops. A signal, then an action!",
+            "scene": "ev-life"
           },
           {
             "type": "recap",
             "teacherNote": "Fish for real-life events: doorbell → open door, alarm → wake up, name called → say 'here'. Let two or three kids share one.",
             "caption": "Events are everywhere! 🔔",
             "say": "Where else? When the doorbell rings, you open the door. When your name is called, you say 'here!' Those are events too. Can you think of one?"
+          },
+          {
+            "type": "recap",
+            "caption": "",
+            "say": "An event is a rule: when this happens, do that. That is how you make things react!",
+            "teacherNote": "Read each point; these are the lesson outcomes.",
+            "explainer": {
+              "term": "The big ideas ⭐",
+              "text": "Everything you learned at the sink:",
+              "points": [
+                "An **event** runs code WHEN something happens.",
+                "🟢 When the flag is clicked → Tiny walks.",
+                "👆 When you tap → Tiny hops aside.",
+                "Each **when** is its own rule, put an action inside!"
+              ]
+            }
           }
         ]
-      }
+      },
+      "stageType": "teach"
     },
     {
       "id": "you-did-it",
@@ -566,24 +716,18 @@
         "body": "You made Tiny react to events.",
         "beats": [
           {
-            "type": "recap",
-            "teacherNote": "Name it: 'WHEN the flag → walk, WHEN tapped → hop. Code that reacts!'",
-            "caption": "You're an Event Maker! 👆",
-            "say": "You made rules that WAIT and REACT — when the flag, walk; when tapped, hop! Tiny dodged every drip because you reacted at the right moment."
-          },
-          {
-            "type": "celebrate",
-            "teacherNote": "Cheer!",
-            "image": "/tiny/l4/tiny-crossed.png",
+            "type": "story",
+            "scene": "sink-crossed",
+            "teacherNote": "Name it: WHEN the flag, walk. WHEN tapped, hop. Code that reacts!",
             "caption": "Across the sink! 🎉",
-            "say": "Not one splash! Tiny hopped over every drip and made it to the door."
+            "say": "Not one splash! You made rules that WAIT and REACT, when the flag walk, when tapped hop, and Tiny dodged every drip all the way to the door."
           },
           {
             "type": "cliffhanger",
+            "scene": "cat-shadow",
             "teacherNote": "Build the next hook.",
-            "image": "/tiny/l4/cat-shadow.png",
             "caption": "A shadow…",
-            "say": "Through the door… but a big shadow slinks across the wall. The cat is awake, and watching. (Next time!)"
+            "say": "Through the door… but a big shadow slinks across the wall. The cat is awake, and watching. Next time!"
           }
         ]
       }

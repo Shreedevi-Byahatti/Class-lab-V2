@@ -166,7 +166,7 @@ export type MazeConfig = {
   /** A non-interactive story landmark on a cell (e.g. the sleeping cat at the
    *  foot of the stairs). Rendered LARGE with a 💤; not a wall, not walkable
    *  logic — purely the scene's stakes made visible on the board. */
-  landmark?: { x: number; y: number; emoji: string };
+  landmark?: { x: number; y: number; emoji: string; asset?: string };
   /** Optional real-art PNG sprites that REPLACE the emoji/colour for this
    *  level: `floor` tile, `wall` tile, `robot` (Tiny), `target` (goal). Each is
    *  graceful — a missing file falls back to the emoji/themed colour. */
@@ -1459,7 +1459,11 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                         aria-hidden
                         className="absolute z-10 pointer-events-none"
                         style={{
-                          fontSize: `calc(${cell} * 1.05)`,
+                          // sprite landmarks size like the other board art;
+                          // emoji fallback keeps the original glyph metrics
+                          ...(config.landmark!.asset
+                            ? { width: `calc(${cell} * 1.0)`, height: `calc(${cell} * 1.0)` }
+                            : { fontSize: `calc(${cell} * 1.05)` }),
                           lineHeight: 1,
                           left: "50%",
                           top: "46%",
@@ -1468,7 +1472,20 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                           animation: "mz-cat-breathe 3.2s ease-in-out infinite",
                         }}
                       >
-                        {config.landmark!.emoji}
+                        {config.landmark!.asset ? (
+                          <span
+                            className="absolute inset-0"
+                            style={{
+                              backgroundImage: `url(${config.landmark!.asset})`,
+                              backgroundSize: "contain",
+                              backgroundRepeat: "no-repeat",
+                              backgroundPosition: "center",
+                              imageRendering: "pixelated",
+                            }}
+                          />
+                        ) : (
+                          config.landmark!.emoji
+                        )}
                         <span
                           className="absolute"
                           style={{ top: "-26%", right: "-18%", fontSize: `calc(${cell} * 0.42)`, animation: "mz-zzz 3.2s ease-in-out infinite" }}
@@ -1492,7 +1509,10 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                             "radial-gradient(circle, rgba(251,191,36,0.55) 0%, rgba(251,191,36,0) 68%)",
                           filter:
                             "drop-shadow(0 3px 6px rgba(180,83,9,0.4))",
-                          animation: "maze-part-pulse 1.6s ease-in-out infinite",
+                          // Same gentle float as the goal sprite (mz-pibwait 2.4s)
+                          // so EVERY collectible + the target breathe identically
+                          // and in phase — no more mixed pulse/float rhythms.
+                          animation: "mz-pibwait 2.4s ease-in-out infinite",
                         }}
                       >
                         {assets?.part ? (

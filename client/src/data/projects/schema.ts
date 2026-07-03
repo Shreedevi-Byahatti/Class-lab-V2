@@ -124,7 +124,11 @@ const MazeConfig = z
     pibPos: z.object({ x: z.number(), y: z.number() }).optional(),
     /** Non-interactive story landmark (e.g. the sleeping cat) rendered large
      *  on a cell. Not a wall — just the scene's stakes, visible on the board. */
-    landmark: z.object({ x: z.number(), y: z.number(), emoji: z.string() }).strict().optional(),
+    landmark: z.object({
+      x: z.number(), y: z.number(), emoji: z.string(),
+      /** Sprite that replaces the emoji on the board (emoji stays the fallback). */
+      asset: z.string().optional(),
+    }).strict().optional(),
     /** Real-art PNG sprites that replace emoji/colour: floor/wall/robot/target. */
     assets: z.object({
       floor: z.string().optional(),
@@ -261,6 +265,18 @@ const TurtleConfig = z
     brushColor: z.string().optional(),
     bg: z.string().optional(),
     robotEmoji: z.string().optional(),
+    /** Real-art sprites: `robot` (Tiny at the pen), `pib` (the bird the light
+     *  is for), `dressing` (night-silhouette furniture ring around the canvas
+     *  edge). All graceful — missing files fall back to the emoji/plain dark. */
+    assets: z.object({
+      robot: z.string().optional(),
+      pib: z.string().optional(),
+      dressing: z.array(z.string()).optional(),
+    }).strict().optional(),
+    /** Mastery forcing (read by AppLabPanel, same as MazeConfig): a shape drawn
+     *  with a loop earns 3★; a long hand-stacked forward/turn list earns 2★. */
+    maxBlocks: z.number().int().positive().optional(),
+    requireBlockType: z.array(z.string()).optional(),
   })
   .strict();
 

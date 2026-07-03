@@ -53,7 +53,7 @@ export function NotesPanel({
   }
 
   return (
-    <div className="h-full relative" style={{ background: "var(--ctp-base)" }}>
+    <div className="h-full relative" style={{ background: "var(--panel-bg)" }}>
       <textarea
         value={draft}
         onChange={(e) => setDraft(e.target.value)}

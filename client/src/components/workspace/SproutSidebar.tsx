@@ -400,37 +400,18 @@ export function SproutSidebar({
               checkpoint: "✅ Quick check",
               celebrate: "🎉 Celebrate",
             };
-            const kindHint: Record<string, string> = {
-              story: "👈 Watch the story",
-              concept: "👈 Watch the slides",
-              unplugged: "👈 Try it together",
-              checkpoint: "👈 Answer on the left",
-              celebrate: "👈 See it on the left",
-            };
             const kind = (currentTask?.stageConfig as { kind?: string } | undefined)?.kind ?? "concept";
             return (
               <div className="w-full h-full flex items-center justify-center p-5 animate-fab-pop">
-                <div
-                  className="w-full max-w-[264px] rounded-[26px] px-6 py-8 text-center"
-                  style={{
-                    background: "linear-gradient(160deg,#f7f5ff,#eef4ff)",
-                    border: "1px solid #e7e1f7",
-                    boxShadow: "0 10px 30px rgba(136,57,239,0.08)",
-                  }}
+                {/* No-activity step: just the kind chip, centered — no card box.
+                 *  The step title + all copy live in the center panel, so any
+                 *  container/text here is redundant. */}
+                <span
+                  className="inline-flex items-center px-3 py-1.5 rounded-full text-[11px] font-extrabold"
+                  style={{ background: "#fff", border: "1px solid #e2d9f7", color: "#8839ef" }}
                 >
-                  {/* Standard companion card: just the kind pill + a "look left"
-                   *  hint. The step title already shows in the center panel, so
-                   *  repeating it here (e.g. "You did it!") is redundant. */}
-                  <span
-                    className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-extrabold"
-                    style={{ background: "#fff", border: "1px solid #e2d9f7", color: "#8839ef" }}
-                  >
-                    {kindLabel[kind] ?? "💡 Learn"}
-                  </span>
-                  <div className="mt-3 text-[13px] font-bold" style={{ color: "#7a8194" }}>
-                    {kindHint[kind] ?? "👈 Watch the slides"}
-                  </div>
-                </div>
+                  {kindLabel[kind] ?? "💡 Learn"}
+                </span>
               </div>
             );
           }

@@ -1098,6 +1098,128 @@ const EvLife = () => (
 const EvYourTurn = () => <TinyDrag container="when 🟢 clicked" containerColor="#ff9f43" containerDark="#e07f1e" piece="➡️ Move" pieceColor="#4EA1FF" pieceDark="#2f7fd6" />;
 // L4 · attach a SEPARATE 'when tapped' rule — drop hop aside under the tap hat
 const EvTapYourTurn = () => <TinyDrag container="👆 when tapped" containerColor="#ff9f43" containerDark="#e07f1e" piece="🤸 hop aside" pieceColor="#06b6d4" pieceDark="#0891b2" />;
+// L4 · the mental model — an event = WHEN this happens → DO that
+const EvRule = () => (
+  <Frame bg="#eef2ff">
+    <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
+        <span style={{ fontSize: 38, display: "inline-block", animation: "evr-when 1.6s ease-in-out infinite" }}>🔔</span>
+        <span style={{ fontSize: 11, fontWeight: 800, color: "#ff9f43" }}>WHEN this</span>
+      </div>
+      <span style={{ fontSize: 24, color: "#8839ef" }}>→</span>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
+        <span style={{ fontSize: 38, display: "inline-block", animation: "evr-do 1.6s ease-in-out infinite" }}>🐭</span>
+        <span style={{ fontSize: 11, fontWeight: 800, color: "#4EA1FF" }}>DO that</span>
+      </div>
+    </div>
+    <Cap color="#4f46e5">An event = when this → do that</Cap>
+    <style>{`@keyframes evr-when{0%,100%{transform:scale(1)}40%{transform:scale(1.2)}}@keyframes evr-do{0%,52%{transform:translateX(0)}70%{transform:translateX(12px)}86%,100%{transform:translateX(0)}}`}</style>
+  </Frame>
+);
+// L4 · two rules run together, each with its own WHEN
+const EvTwo = () => (
+  <Frame bg="#e8f1ff">
+    <div style={{ display: "flex", gap: 12 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+        <span style={{ background: "#ff9f43", color: "#fff", fontWeight: 800, padding: "5px 9px", borderRadius: 8, fontSize: 10, display: "inline-block", animation: "evt-a 2s ease-in-out infinite" }}>when 🟢</span>
+        <span style={{ background: "#4EA1FF", color: "#fff", fontWeight: 800, padding: "4px 9px", borderRadius: 7, fontSize: 9, marginLeft: 8 }}>➡️ walk</span>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+        <span style={{ background: "#ff9f43", color: "#fff", fontWeight: 800, padding: "5px 9px", borderRadius: 8, fontSize: 10, display: "inline-block", animation: "evt-b 2s ease-in-out infinite 1s" }}>👆 tapped</span>
+        <span style={{ background: "#06b6d4", color: "#fff", fontWeight: 800, padding: "4px 9px", borderRadius: 7, fontSize: 9, marginLeft: 8 }}>🤸 hop</span>
+      </div>
+    </div>
+    <Cap color="#2563eb">Two rules, each its own WHEN</Cap>
+    <style>{`@keyframes evt-a{0%,100%{filter:brightness(1)}18%{filter:brightness(1.4)}}@keyframes evt-b{0%,100%{filter:brightness(1)}18%{filter:brightness(1.4)}}`}</style>
+  </Frame>
+);
+// L4 story · Tiny climbs the stairs and finds the leaky sink (the L3 drip!)
+const SinkArrive = () => (
+  <Frame bg="#e8f1ff">
+    <div style={{ position: "absolute", top: 16, left: 48, fontSize: 22, animation: "sa-drip 1.7s ease-in infinite" }}>💧</div>
+    <div style={{ position: "absolute", top: 16, right: 84, fontSize: 22, animation: "sa-drip 1.7s ease-in infinite .6s" }}>💧</div>
+    <div style={{ position: "absolute", top: 36, left: 0, right: 0, textAlign: "center", fontSize: 52 }}>🚰</div>
+    <div style={{ position: "absolute", right: 22, top: 40, fontSize: 28, opacity: 0.9 }}>🚪</div>
+    {/* the creaky stairs, rising toward the sink */}
+    <div style={{ position: "absolute", bottom: 22, left: 34, display: "flex", alignItems: "flex-end", gap: 3 }}>
+      <span style={{ display: "inline-block", width: 16, height: 12, background: "#c9a06a", borderRadius: 2 }} />
+      <span style={{ display: "inline-block", width: 16, height: 22, background: "#b98c52", borderRadius: 2 }} />
+      <span style={{ display: "inline-block", width: 16, height: 32, background: "#a97c42", borderRadius: 2 }} />
+    </div>
+    <div style={{ position: "absolute", bottom: 28, left: 22, fontSize: 26, display: "inline-block", animation: "sa-hop 1.3s ease-in-out infinite" }}>🐭</div>
+    <Cap color="#2563eb">Up the stairs to the sink!</Cap>
+    <style>{`@keyframes sa-drip{0%{transform:translateY(0);opacity:.25}45%{opacity:1}100%{transform:translateY(56px);opacity:0}}@keyframes sa-hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}`}</style>
+  </Frame>
+);
+// L4 story · step under a falling drip → SPLASH
+const SinkSplash = () => (
+  <Frame bg="#dceafe">
+    <div style={{ position: "absolute", top: 22, fontSize: 26, animation: "ss-fall 1.9s ease-in infinite" }}>💧</div>
+    <div style={{ fontSize: 50 }}>🐭</div>
+    <div style={{ position: "absolute", fontSize: 42, animation: "ss-splash 1.9s ease-in infinite" }}>💦</div>
+    <Cap color="#2563eb">Step under a drip, SPLASH!</Cap>
+    <style>{`@keyframes ss-fall{0%,40%{transform:translateY(-42px);opacity:0}45%{opacity:1}68%{transform:translateY(26px);opacity:1}72%,100%{opacity:0}}@keyframes ss-splash{0%,70%{opacity:0;transform:scale(.4)}76%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.3)}}`}</style>
+  </Frame>
+);
+// L4 unplugged · teacher claps (signal) → kids jump (action) = an event
+const ClapJump = () => (
+  <Frame bg="#fff3e0">
+    <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
+        <span style={{ fontSize: 40, animation: "cj-clap 1.1s ease-in-out infinite" }}>🙌</span>
+        <span style={{ fontSize: 11, fontWeight: 800, color: "#b4631e" }}>CLAP</span>
+      </div>
+      <span style={{ fontSize: 22, color: "#f59e0b" }}>→</span>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
+        <span style={{ fontSize: 40, display: "inline-block", animation: "cj-jump 1.1s ease-in-out infinite" }}>🤸</span>
+        <span style={{ fontSize: 11, fontWeight: 800, color: "#b4631e" }}>JUMP</span>
+      </div>
+    </div>
+    <Cap color="#b4631e">Signal, then action, an event!</Cap>
+    <style>{`@keyframes cj-clap{0%,45%{transform:scale(1)}55%{transform:scale(1.2)}70%,100%{transform:scale(1)}}@keyframes cj-jump{0%,55%{transform:translateY(0)}72%{transform:translateY(-16px)}88%,100%{transform:translateY(0)}}`}</style>
+  </Frame>
+);
+// L4 create · you build BOTH rules — the flag walk AND the tap dodge
+const EvBuildBoth = () => (
+  <Frame bg="#eef2ff">
+    <div style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+        <span style={{ background: "#ff9f43", color: "#fff", fontWeight: 800, padding: "6px 10px", borderRadius: 9, fontSize: 11 }}>when 🟢</span>
+        <span style={{ background: "#0FBD8C", color: "#fff", fontWeight: 800, padding: "5px 10px", borderRadius: 8, fontSize: 10, marginLeft: 10 }}>🔁 Repeat</span>
+        <span style={{ background: "#4EA1FF", color: "#fff", fontWeight: 800, padding: "5px 10px", borderRadius: 8, fontSize: 10, marginLeft: 20 }}>➡️ Move</span>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+        <span style={{ background: "#ff9f43", color: "#fff", fontWeight: 800, padding: "6px 10px", borderRadius: 9, fontSize: 11 }}>👆 tapped</span>
+        <span style={{ background: "#06b6d4", color: "#fff", fontWeight: 800, padding: "5px 10px", borderRadius: 8, fontSize: 10, marginLeft: 10, display: "inline-block", animation: "ebb-pulse 1.2s ease-in-out infinite" }}>🤸 hop aside</span>
+      </div>
+    </div>
+    <Cap color="#4f46e5">Build BOTH rules yourself!</Cap>
+    <style>{`@keyframes ebb-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}`}</style>
+  </Frame>
+);
+// L4 celebrate · Tiny hops to the door, dry
+const SinkCrossed = () => (
+  <Frame bg="#eafaf0">
+    <div style={{ position: "absolute", top: 22, fontSize: 22 }}>🎉</div>
+    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+      <span style={{ fontSize: 46, display: "inline-block", animation: "sc-hop 1s ease-in-out infinite" }}>🐭</span>
+      <span style={{ fontSize: 18, color: "#94a3b8" }}>→</span>
+      <span style={{ fontSize: 40 }}>🚪</span>
+    </div>
+    <Cap color="#2f7d3a">Across the sink, not one splash!</Cap>
+    <style>{`@keyframes sc-hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}`}</style>
+  </Frame>
+);
+// L4 cliffhanger · a cat shadow slinks across the wall → L5
+const CatShadow = () => (
+  <Frame bg="#1e293b">
+    <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: "36%", background: "#0f172a" }} />
+    <span style={{ fontSize: 58, display: "inline-block", filter: "brightness(0) opacity(0.5)", animation: "cshadow-slink 3.2s ease-in-out infinite" }}>🐈</span>
+    <div style={{ position: "absolute", top: 26, right: 34, fontSize: 20, animation: "cshadow-eyes 2.6s ease-in-out infinite" }}>👀</div>
+    <Cap color="#cbd5e1">A shadow slinks by… the cat!</Cap>
+    <style>{`@keyframes cshadow-slink{0%,100%{transform:translateX(-38px)}50%{transform:translateX(38px)}}@keyframes cshadow-eyes{0%,60%{opacity:0}72%,100%{opacity:1}}`}</style>
+  </Frame>
+);
 
 // ═══ Lesson 5 · "Past the Cat" (conditionals) ═══
 // look first — is the cat watching?
@@ -1483,7 +1605,97 @@ const CrossYourTurn = () => (
   </div>
 );
 
+// ─── Lesson 3 · Loops (cheese trail → staircase) ───
+const L3Clap = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-bold" style={{ background: "#eef2fb", color: "#475569" }}>✋ No screen, clap along!</span>
+    <div className="text-center text-[20px] font-extrabold leading-snug">Clap the <span style={{ color: "#8839ef" }}>same</span> thing, again and again</div>
+    <div className="flex items-center gap-3" style={{ fontSize: 40 }}>
+      {[0, 1, 2].map((i) => (<span key={i} style={{ display: "inline-block", animation: `l3c-clap 2.4s ease-in-out ${i * 0.5}s infinite` }}>👏</span>))}
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>One, two, three, the SAME clap, three times. That is a loop!</div>
+    <style>{`@keyframes l3c-clap{0%,100%{transform:scale(1)}12%{transform:scale(1.3)}24%{transform:scale(1)}}`}</style>
+  </div>
+);
+const L3ClapRepeat = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[20px] font-extrabold leading-snug">Say it the <span style={{ color: "#0FBD8C" }}>short way</span> 🔁</div>
+    <div className="flex items-center gap-4">
+      <div className="flex flex-col gap-0.5" style={{ fontSize: 18 }}><span>👏 clap</span><span>👏 clap</span><span>👏 clap</span></div>
+      <span className="text-[18px]" style={{ color: "#94a3b8" }}>→</span>
+      <div className="rounded-lg px-3 py-2 text-white font-extrabold text-[13px]" style={{ background: "#0FBD8C" }}>🔁 repeat 3<div className="mt-1 ml-3 rounded px-2 py-1 text-white text-[12px]" style={{ background: "#4EA1FF" }}>👏 clap</div></div>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Same claps, fewer words: <b>repeat clap, 3 times!</b> That is what a loop does.</div>
+  </div>
+);
+const WeavePattern = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[20px] font-extrabold leading-snug">A loop can repeat a <span style={{ color: "#8839ef" }}>pattern</span> 🔁</div>
+    <div className="flex items-center gap-3">
+      <div className="rounded-lg px-3 py-2 text-white font-extrabold text-[12px]" style={{ background: "#0FBD8C" }}>🔁 repeat<div className="mt-1 rounded px-2 py-0.5 text-white text-[11px]" style={{ background: "#4EA1FF" }}>⬆️ up</div><div className="mt-0.5 rounded px-2 py-0.5 text-white text-[11px]" style={{ background: "#4EA1FF" }}>➡️ right</div></div>
+      <span className="text-[16px]" style={{ color: "#94a3b8" }}>→</span>
+      <span style={{ color: "#8839ef", fontWeight: 900, fontSize: 18, letterSpacing: 1 }}>↑→↑→↑→</span>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Put the WHOLE pattern, up AND right, inside one Repeat. The loop weaves it again and again!</div>
+  </div>
+);
+const WeaveYourTurn = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold"><span style={{ color: "#8839ef" }}>Your turn!</span> Put up AND right inside Repeat</div>
+    <div className="flex items-center gap-8">
+      <div className="rounded-lg px-3 py-2 text-white font-extrabold text-[12px]" style={{ background: "#0FBD8C", display: "inline-block", animation: "wyt-pulse 3s ease-in-out infinite" }}>🔁 repeat 5<div className="mt-1 rounded px-2 py-0.5 text-white text-[11px]" style={{ background: "#4EA1FF" }}>⬆️ Move up</div><div className="mt-0.5 rounded px-2 py-0.5 text-white text-[11px]" style={{ background: "#4EA1FF" }}>➡️ Move right</div></div>
+      <div className="flex items-center gap-1" style={{ fontSize: 22 }}><span style={{ display: "inline-block", animation: "wyt-hop 3s ease-in-out infinite" }}>🐭</span><span style={{ color: "#8839ef", fontWeight: 900 }}>↗↗↗</span><span>🪜</span></div>
+    </div>
+    <div className="text-center text-[13px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Both moves go INSIDE, in order. One loop weaves the whole crumb trail to 🪜!</div>
+    <style>{`@keyframes wyt-pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.2)}}@keyframes wyt-hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}`}</style>
+  </div>
+);
+const CountYourTurn = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold"><span style={{ color: "#8839ef" }}>Your turn!</span> Count the crumbs, set the number</div>
+    <div className="flex items-center gap-6">
+      <div className="flex flex-col items-center gap-0.5" style={{ fontSize: 16 }}>{[6, 5, 4, 3, 2, 1].map((n) => (<span key={n} style={{ display: "inline-block", animation: `cyt-pop 3s ease-in-out ${(6 - n) * 0.25}s infinite` }}>🧀</span>))}</div>
+      <div className="rounded-lg px-3 py-2 text-white font-extrabold text-[13px]" style={{ background: "#0FBD8C" }}>🔁 repeat <span style={{ background: "#fff", color: "#0FBD8C", borderRadius: 6, padding: "0 6px" }}>6</span><div className="mt-1 rounded px-2 py-0.5 text-white text-[11px]" style={{ background: "#4EA1FF" }}>⬆️ Move up</div></div>
+    </div>
+    <div className="text-center text-[13px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Count every crumb (6!), put that number in Repeat, and Tiny climbs to 🪜 exactly.</div>
+    <style>{`@keyframes cyt-pop{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.25);filter:brightness(1.2)}}`}</style>
+  </div>
+);
+const BuildStairsTurn = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">Loop it to <span style={{ color: "#8839ef" }}>build</span> the stairs ✨</div>
+    <div className="flex items-center gap-8">
+      <div className="rounded-lg px-3 py-2 text-white font-extrabold text-[12px]" style={{ background: "#0FBD8C" }}>🔁 repeat 5<div className="mt-1 rounded px-2 py-0.5 text-white text-[11px]" style={{ background: "#4EA1FF" }}>⬆️ Move up</div><div className="mt-0.5 rounded px-2 py-0.5 text-white text-[11px]" style={{ background: "#4EA1FF" }}>➡️ Move right</div></div>
+      <div className="flex flex-col-reverse gap-0.5">{[0, 1, 2, 3, 4].map((i) => (<div key={i} className="flex gap-0.5" style={{ marginLeft: i * 8 }}>{[0, 1].map((jj) => (<div key={jj} className="rounded-sm" style={{ width: 12, height: 12, background: "rgba(136,57,239,0.45)", animation: `bst-lit 3s ease-in-out ${i * 0.3}s infinite` }} />))}</div>))}</div>
+    </div>
+    <div className="text-center text-[13px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Loop Move up and Move right to draw a glowing staircase, step by step, up toward home!</div>
+    <style>{`@keyframes bst-lit{0%,100%{filter:brightness(1);opacity:.7}50%{filter:brightness(1.4);opacity:1}}`}</style>
+  </div>
+);
+
+// step 8 · turtle "Draw with loops" — a loop draws a shape (pen forward + turn)
+const LoopShape = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">Loop <span style={{ color: "#9B6DFF" }}>forward + turn</span> to draw a shape ✨</div>
+    <div className="flex items-center gap-8">
+      <div className="rounded-lg px-3 py-2 text-white font-extrabold text-[12px]" style={{ background: "#0FBD8C" }}>🔁 repeat 4<div className="mt-1 rounded px-2 py-0.5 text-white text-[11px]" style={{ background: "#9B6DFF" }}>✏️ forward</div><div className="mt-0.5 rounded px-2 py-0.5 text-white text-[11px]" style={{ background: "#9B6DFF" }}>↪️ turn a corner</div></div>
+      <span className="text-[16px]" style={{ color: "#94a3b8" }}>→</span>
+      <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden><rect x="10" y="10" width="44" height="44" rx="3" fill="none" stroke="#FCC448" strokeWidth="4" strokeDasharray="176" style={{ animation: "ls-draw 3s ease-in-out infinite" }} /></svg>
+    </div>
+    <div className="text-center text-[13px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>A <b>corner</b> turn makes a square, a <b>little</b> turn makes a round shape. What will YOU draw?</div>
+    <style>{`@keyframes ls-draw{0%{stroke-dashoffset:176}55%,100%{stroke-dashoffset:0}}`}</style>
+  </div>
+);
+
 export const TINY_SCENES: Record<string, React.ComponentType> = {
+  // Lesson 3 · loops cheese-trail scenes
+  "loop-shape": LoopShape,
+  "l3-clap": L3Clap,
+  "l3-clap-repeat": L3ClapRepeat,
+  "weave-pattern": WeavePattern,
+  "weave-your-turn": WeaveYourTurn,
+  "count-your-turn": CountYourTurn,
+  "build-stairs-turn": BuildStairsTurn,
   // Lesson 2 · big-crossing cheese-trail scenes
   "cross-trail": CrossTrail,
   "cross-your-turn": CrossYourTurn,
@@ -1508,6 +1720,14 @@ export const TINY_SCENES: Record<string, React.ComponentType> = {
   "ev-life": EvLife,
   "ev-your-turn": EvYourTurn,
   "ev-tap-your-turn": EvTapYourTurn,
+  "ev-rule": EvRule,
+  "ev-two": EvTwo,
+  "sink-arrive": SinkArrive,
+  "sink-splash": SinkSplash,
+  "clap-jump": ClapJump,
+  "ev-build-both": EvBuildBoth,
+  "sink-crossed": SinkCrossed,
+  "cat-shadow": CatShadow,
   // Lesson 5 · "Past the Cat" (conditionals)
   "dec-look": DecLook,
   "dec-ifelse": DecIfElse,
