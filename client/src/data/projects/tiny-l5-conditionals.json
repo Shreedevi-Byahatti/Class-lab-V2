@@ -10,9 +10,9 @@
   "outcomes": {
     "skills": [
       "Sense a yes/no with a sensor",
-      "Decide with if / else",
-      "Loop a decision every step",
-      "Fix a backwards rule"
+      "Decide with an if",
+      "Hold still, then move, every step",
+      "Fix a rule that never moves"
     ],
     "concepts": [
       "Conditionals",
@@ -99,7 +99,7 @@
       "stepType": "guided",
       "track": "core",
       "difficulty": "easy",
-      "estimatedMinutes": 12,
+      "estimatedMinutes": 9,
       "conceptIds": [
         "conditionals"
       ],
@@ -110,7 +110,7 @@
         "if-else"
       ],
       "toolbox": "robot-home-stealth",
-      "instructions": "STACK a few if…else: if the cat looks 👀 → hold, else → move. Sneak past!",
+      "instructions": "Each step: if the cat looks 👀 hold still, then ➡️ move. Repeat it to reach the door!",
       "theory": {
         "title": "What's a decision?",
         "body": "if this, do one thing, else do another.",
@@ -126,8 +126,8 @@
             "type": "example",
             "scene": "dec-ifelse",
             "teacherNote": "Emphasize the two paths: IF true → one thing, ELSE → the other.",
-            "caption": "Ask, then **decide**!",
-            "say": "IF the cat is looking, hold still. ELSE, the cat's eyes are shut, so sneak on! One question, two paths, always the safe one."
+            "caption": "Ask, then act!",
+            "say": "IF the cat is looking, hold still, and Tiny waits for the blink. Then, when it is safe, he moves on! One check, and Tiny always steps safely."
           },
           {
             "type": "unplugged",
@@ -140,18 +140,18 @@
             "type": "demo",
             "scene": "dec-your-turn",
             "teacherNote": "Demo live first, then hand it over. Point out: the blinks change EVERY run, so only checking works, and a repeat keeps checking every step.",
-            "caption": "**Your turn!** Stack a few 🐱 if…else decisions.",
-            "say": "Watch: IF the cat's looking, Tiny holds still. ELSE, Tiny moves. Stack a few of these, one decision per step, so Tiny sneaks across however the cat blinks. Now YOU try it on the right!"
+            "caption": "**Your turn!** Check, hold, then move.",
+            "say": "Watch: IF the cat's looking, Tiny holds still, then he moves. Put it in a Repeat so he checks EVERY step, however the cat blinks. Now YOU try it on the right!"
           }
         ]
       },
       "success": "Tiny loops his if/else down the short hall to the door, holding still whenever the cat looks.",
-      "intendedSolution": "Stack 4 or 5 'if cat looking → hold still, else → move right'. The cat's rhythm is gentle here, so a correct stack always reaches the door (a hold spends one, so stack a couple extra).",
-      "commonError": "Moves without an if…else check (caught on a looking beat), or stacks too few so a couple of holds strand Tiny short.",
+      "intendedSolution": "repeat 2 [ if cat looking → hold still ; move right ]. One loop turn = one tile, so Repeat = the tiles to the door (2). Holding waits out the stare, then the move is safe.",
+      "commonError": "Moves without the if check (caught), or forgets the move so Tiny never leaves the start.",
       "teacherNote": "First decision, taught by STACKING one if/else per step. The gaze is RANDOM, so a plain 'move' loses whenever the eyes are open, the sensor + if/else is required. Stack a few (a hold wastes a turn, so add extra). Looping the decision comes in the next step.",
       "hints": [
-        "Grab the if…else block from Decisions, drop 'cat looking' in the gap: hold if looking, else move.",
-        "STACK a few of them, one for each step, and add a couple extra because a hold uses one up."
+        "Grab 'if cat looking' from Decisions, put 'hold still' inside it, then 'move right' AFTER it.",
+        "Wrap it in a Repeat and set the number to the tiles to the door."
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -194,11 +194,8 @@
             "asset": "/tiny/assets/pib-prop-cat-awake.png",
             "bed": "/tiny/assets/pib-prop-cushion.png"
           },
-          "pattern": [
-            true,
-            false,
-            false
-          ]
+          "random": true,
+          "lookProbability": 0.5
         },
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
@@ -214,7 +211,7 @@
       "title": "Sneak the hall",
       "stepType": "practice",
       "track": "core",
-      "difficulty": "hard",
+      "difficulty": "medium",
       "estimatedMinutes": 6,
       "conceptIds": [
         "conditionals",
@@ -225,14 +222,14 @@
         "loop-a-decision"
       ],
       "toolbox": "robot-home-stealth",
-      "instructions": "Drop your if…else INSIDE the Repeat so it checks every step. 🔁",
+      "instructions": "Count the tiles to the door, Repeat that many: if the cat looks hold still, then move.",
       "success": "Tiny sneaks the whole long hall to the door, never moving while red.",
-      "intendedSolution": "The Repeat (16) is given. Drop ONE 'if cat looking → hold still, else → move right' inside it. The big count covers the wasted holds; Tiny stops at the door.",
-      "commonError": "Forgets to loop, or the repeat number is too small so Tiny runs out of turns before the door.",
+      "intendedSolution": "repeat 6 [ if cat looking → hold still ; move right ]. Repeat = 6 tiles. Any count >= the tiles wins (Tiny stops at the door); too few stops him short.",
+      "commonError": "Sets the Repeat smaller than the tiles, so Tiny stops short of the door.",
       "teacherNote": "The payoff step, one if/else inside a Repeat checks every single step down a long, fast-blinking hall. Random gaze means many turns are 'wasted' holding, so the repeat count must be GENEROUS (~3× the moves needed). Tiny halts at the door, so extra loops are harmless. This is the whole point: no memorised rhythm survives; only sense-and-decide-every-step wins.",
       "hints": [
-        "Build 'if cat looking → hold still, else → move right' and drop it INSIDE the Repeat.",
-        "The Repeat is already big (16), holds use up turns, and Tiny stops at the door anyway."
+        "Count the floor tiles to the door and set Repeat to that number.",
+        "Inside the Repeat: if cat looking → hold still, then move right."
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -292,7 +289,7 @@
             "bed": "/tiny/assets/pib-prop-cushion.png"
           },
           "random": true,
-          "lookProbability": 0.3
+          "lookProbability": 0.5
         },
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
@@ -310,40 +307,124 @@
             "type": "concept",
             "scene": "dec-loop",
             "teacherNote": "Stress: one if/else inside a Repeat checks every step.",
-            "caption": "**Loop** the decision 🔁",
-            "say": "This hall is long and stacking if…else is so much work! Put ONE if…else inside a Repeat, and it checks every single step, however the cat blinks."
+            "caption": "**Loop** it for every tile 🔁",
+            "say": "This hall is long! Put your check inside a Repeat and set it to the number of tiles, so Tiny checks and steps EVERY tile, all the way to the door."
           }
         ]
-      },
-      "starterBlocks": {
-        "blocks": {
-          "languageVersion": 0,
-          "blocks": [
-            {
-              "type": "event_when_flag_clicked",
-              "id": "h",
-              "x": 32,
-              "y": 32,
-              "next": {
-                "block": {
-                  "type": "controls_repeat_ext",
-                  "id": "rep",
-                  "inputs": {
-                    "TIMES": {
-                      "shadow": {
-                        "type": "math_number",
-                        "id": "n",
-                        "fields": {
-                          "NUM": 16
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          ]
+      }
+    },
+    {
+      "id": "watch-every-step",
+      "title": "Watch every step",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "hard",
+      "estimatedMinutes": 5,
+      "conceptIds": [
+        "conditionals",
+        "loops"
+      ],
+      "facets": [
+        "if",
+        "loop-a-decision"
+      ],
+      "toolbox": "robot-home-stealth",
+      "instructions": "The longest hall, and the cat is jumpy! Repeat the tiles: if it looks hold still, then move.",
+      "success": "Tiny crosses the long hall, checking every single step.",
+      "intendedSolution": "repeat 8 [ if cat looking → hold still ; move right ]. Longer hall, more tiles, same rule, so the Repeat number just gets bigger.",
+      "commonError": "Repeat set too small for the long hall.",
+      "teacherNote": "The challenge peak, a long hall with a jumpy cat. The rule is identical to the shorter hall, only the tile count (and the Repeat) grows, which is the whole point: one rule scales to any length.",
+      "hints": [
+        "Count ALL the tiles to the door, it is a long one!",
+        "Set Repeat to that number; each turn: if cat looking → hold still, then move right."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 9,
+          "rows": 2
+        },
+        "startPos": {
+          "x": 0,
+          "y": 1
+        },
+        "targetPos": {
+          "x": 8,
+          "y": 1
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 3,
+            "y": 0
+          },
+          {
+            "x": 4,
+            "y": 0
+          },
+          {
+            "x": 5,
+            "y": 0
+          },
+          {
+            "x": 6,
+            "y": 0
+          },
+          {
+            "x": 7,
+            "y": 0
+          },
+          {
+            "x": 8,
+            "y": 0
+          }
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚪",
+        "wallEmoji": "",
+        "theme": "livingroom",
+        "stealth": {
+          "guard": {
+            "x": 4,
+            "y": 0,
+            "emoji": "🐱",
+            "assetShut": "/tiny/assets/pib-prop-cat.png",
+            "asset": "/tiny/assets/pib-prop-cat-awake.png"
+          },
+          "random": true,
+          "lookProbability": 0.55
+        },
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "floor": "/tiny/assets/pib-floor-wood.png",
+          "wall": "/tiny/assets/pib-wall-sofa.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "target": "/tiny/assets/pib-target-door.png"
         }
+      },
+      "theory": {
+        "title": "One rule, any length",
+        "body": "Longer hall, bigger number.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "dec-loop",
+            "teacherNote": "Stress: same rule, just more tiles, so a bigger Repeat.",
+            "caption": "Same rule, **bigger** number",
+            "say": "This hall is the longest yet! But the rule is the SAME: check, hold, then move. Just count more tiles and Repeat more times."
+          }
+        ]
       }
     },
     {
@@ -408,7 +489,7 @@
           {
             "type": "question",
             "teacherNote": "Vote.",
-            "caption": "Why put the if…else inside a Repeat?",
+            "caption": "Why put your check inside a Repeat?",
             "options": [
               {
                 "label": "So it checks EVERY step",
@@ -457,14 +538,14 @@
               "next": {
                 "block": {
                   "type": "controls_repeat_ext",
-                  "id": "rep1",
+                  "id": "rep",
                   "inputs": {
                     "TIMES": {
                       "shadow": {
                         "type": "math_number",
-                        "id": "num1",
+                        "id": "n",
                         "fields": {
-                          "NUM": 14
+                          "NUM": 6
                         }
                       }
                     },
@@ -472,9 +553,6 @@
                       "block": {
                         "type": "controls_if",
                         "id": "if1",
-                        "extraState": {
-                          "hasElse": true
-                        },
                         "inputs": {
                           "IF0": {
                             "block": {
@@ -484,14 +562,8 @@
                           },
                           "DO0": {
                             "block": {
-                              "type": "movement_right",
-                              "id": "mr"
-                            }
-                          },
-                          "ELSE": {
-                            "block": {
                               "type": "tiny_wait",
-                              "id": "tw"
+                              "id": "w1"
                             }
                           }
                         }
@@ -504,14 +576,14 @@
           ]
         }
       },
-      "instructions": "The rule is BACKWARDS, Tiny moves when the cat LOOKS! 🙀 SWAP the two branches.",
+      "instructions": "Tiny checks and holds, but he never MOVES, so he's stuck! Add ➡️ Move right after the if.",
       "success": "Tiny sneaks safely all the way to the door after the swap.",
-      "intendedSolution": "Swap the two branches so it reads: if cat looking → hold still, else → move right (the repeat 14 loop is already there, leave it).",
-      "commonError": "Changes the sensor instead of swapping the branches, or deletes the loop.",
-      "teacherNote": "Debug a decision. The starter has a BACKWARDS if/else inside a repeat 14 loop, with random gaze it moves right into the cat's stare and loses reliably. Run it, watch Tiny get caught moving while red, THEN swap the branches. Keep the loop.",
+      "intendedSolution": "Add 'move right' AFTER the 'if cat looking → hold still' (inside the Repeat), so every turn Tiny checks, then steps.",
+      "commonError": "Puts move inside the if, or before the if.",
+      "teacherNote": "Debug a decision. The rule checks and holds but has NO move, so Tiny is stuck at the start. Run it, watch him not move, THEN add 'move right' after the if so he steps every turn. Keep the Repeat.",
       "hints": [
-        "Run it, Tiny moves right when the board is RED. That's backwards!",
-        "Swap them: hold when looking, move when the eyes are shut."
+        "Run it, Tiny checks and holds but never steps forward. Something is missing!",
+        "Drop 'move right' right AFTER the if block, inside the Repeat."
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -563,7 +635,7 @@
             "bed": "/tiny/assets/pib-prop-cushion.png"
           },
           "random": true,
-          "lookProbability": 0.3
+          "lookProbability": 0.5
         },
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
@@ -588,14 +660,14 @@
         "loop-a-decision"
       ],
       "toolbox": "robot-home-stealth",
-      "instructions": "Drop your if…else inside the Repeat and sneak all the way to Pib 🐦!",
+      "instructions": "Your big sneak to Pib 🐦! Count the tiles, Repeat that many: if it looks hold still, then move.",
       "success": "The child reaches Pib using a looped if/else decision.",
-      "intendedSolution": "The Repeat (16) is given. Build 'if cat looking → hold still, else → move right' inside it to sense-and-decide every step, all the way to Pib.",
+      "intendedSolution": "repeat 5 [ if cat looking → hold still ; move right ]. Repeat = the tiles to Pib.",
       "commonError": "Repeat too small, or moving without the sensor check.",
       "teacherNote": "Open create, and the rescue moment. The gaze is random, so the child's own program must genuinely sense-and-decide, no hand-timed sequence works. Ask: whose sneak reached Pib smoothest?",
       "hints": [
-        "Build 'if cat looking → hold still, else → move right' and drop it inside the Repeat.",
-        "Hold when the board is red, move when it's clear, and keep going to Pib."
+        "Count the tiles to Pib and set Repeat to that number.",
+        "Each turn: if cat looking → hold still, then move right."
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -651,7 +723,7 @@
             "bed": "/tiny/assets/pib-prop-cushion.png"
           },
           "random": true,
-          "lookProbability": 0.3
+          "lookProbability": 0.5
         },
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
@@ -670,39 +742,9 @@
             "scene": "dec-your-turn",
             "teacherNote": "Open build. They wire their own if…else and sneak to Pib.",
             "caption": "**Your turn!** Sneak all the way to Pib 🐦.",
-            "say": "This one is all yours! Build your own if…else check, hold when the cat looks, move when it is safe, and sneak Tiny all the way to Pib."
+            "say": "This one is all yours! Count the tiles to Pib, Repeat that many, and each step: if the cat looks, hold still, then move. Sneak all the way to Pib!"
           }
         ]
-      },
-      "starterBlocks": {
-        "blocks": {
-          "languageVersion": 0,
-          "blocks": [
-            {
-              "type": "event_when_flag_clicked",
-              "id": "h",
-              "x": 32,
-              "y": 32,
-              "next": {
-                "block": {
-                  "type": "controls_repeat_ext",
-                  "id": "rep",
-                  "inputs": {
-                    "TIMES": {
-                      "shadow": {
-                        "type": "math_number",
-                        "id": "n",
-                        "fields": {
-                          "NUM": 16
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        }
       }
     },
     {
@@ -723,22 +765,22 @@
           {
             "type": "question",
             "teacherNote": "Vote.",
-            "caption": "An if…else has how many paths?",
+            "caption": "Where does 'move right' go?",
             "options": [
               {
-                "label": "Two: one for yes, one for no",
+                "label": "After the if, so he moves every step",
                 "correct": true,
-                "feedback": "Yes! IF this, else that."
+                "feedback": "Yes! Check first, then always step."
               },
               {
-                "label": "Just one",
+                "label": "Inside the if, so he only moves when the cat looks",
                 "correct": false,
-                "feedback": "An if…else always has two."
+                "feedback": "That moves him right into the stare!"
               },
               {
-                "label": "None",
+                "label": "He doesn't need to move",
                 "correct": false,
-                "feedback": "It has two paths to pick from!"
+                "feedback": "Then he never reaches Pib!"
               }
             ]
           },
@@ -828,15 +870,15 @@
           {
             "type": "recap",
             "teacherNote": "Say it slowly and point at each part: 'first we SENSE, is the cat looking? Then we DECIDE, if looking, hold; else, move.' Ask the class to say the rule back to you.",
-            "caption": "First **sense**, then **decide**, if / else. 🧠",
-            "say": "Here's the big idea we learned: first you SENSE, you look and ask a yes-or-no question, is the cat looking? Then you DECIDE, IF it's looking, hold still; ELSE, move. Sense, then decide, that's an if…else!",
+            "caption": "First **sense**, then **decide** 🧠",
+            "say": "Here's the big idea: first you SENSE (is the cat looking?), then you DECIDE, IF it's looking, hold still; then move. Check, then step!",
             "scene": "dec-ifelse"
           },
           {
             "type": "recap",
             "teacherNote": "Connect back to the loop: ask 'why did we put it in a repeat?' (so it checks EVERY step). Then ask for a real-life 'if…else', if it rains, umbrella; else, sunhat.",
             "caption": "Check **every** step. 🔁",
-            "say": "And we LOOPED it, so Tiny checks every single step, because the cat blinks a new way every time. Can you think of an if…else from your day? IF it's cold, wear a coat, ELSE, a t-shirt. You decide all day long!",
+            "say": "And we put it in a Repeat, so Tiny checks every single step, because the cat blinks a new way every time. IF it's cold, wear a coat! You decide all day long.",
             "scene": "dec-loop"
           },
           {
@@ -849,9 +891,9 @@
               "text": "Everything you learned past the cat:",
               "points": [
                 "First **sense**, ask a yes-or-no question (is the cat looking?).",
-                "Then **decide** with **if…else**, two paths, pick the safe one.",
-                "**Loop** the decision so it checks **every** step.",
-                "A backwards rule gets you caught, put the right thing in each branch!"
+                "Then **decide** with an **if**: if looking, hold still.",
+                "Then **move**, and Repeat so it checks **every** step.",
+                "No move at all? Tiny is stuck, add the step!"
               ]
             }
           }

@@ -841,13 +841,21 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         setGazeOpen(looking);
         return looking;
       },
-      // Stealth verb (L5) — Tiny freezes for one gaze beat. Safe (no move),
-      // and it advances the beat so a `hold still` on an open-eye beat lets
-      // the rhythm roll on (no deadlock).
+      // Stealth verb (L5) — Tiny HOLDS STILL and waits out the cat's stare:
+      // advance the gaze until the eyes are shut, so the `move right` that
+      // follows lands safely. This makes ONE loop turn = ONE tile, so the
+      // Repeat count = the visible distance (e.g. repeat 6 for a 6-tile hall),
+      // instead of a hold silently burning a turn (which made 6 tiles need
+      // ~16 repeats — the count trap). Capped so a permanent stare can't
+      // deadlock.
       wait: async () => {
         if (crashedRef.current) return;
         if (stealth) {
-          gazeBeatRef.current += 1;
+          let guard = 0;
+          while (gazeAt(gazeBeatRef.current) && guard < 24) {
+            gazeBeatRef.current += 1;
+            guard += 1;
+          }
           setGazeOpen(gazeAt(gazeBeatRef.current));
         }
         await sleep(STEP_MS);
