@@ -851,11 +851,31 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
       wait: async () => {
         if (crashedRef.current) return;
         if (stealth) {
+          // TIPTOE: first wait out the cat's stare (freeze while the eyes are
+          // open)...
           let guard = 0;
           while (gazeAt(gazeBeatRef.current) && guard < 24) {
             gazeBeatRef.current += 1;
             guard += 1;
           }
+          // ...then take ONE quiet step forward (rightward, the crossing
+          // direction). Because the ELSE branch (`move`) also advances one tile,
+          // every loop turn = exactly one tile, so the Repeat count = the tile
+          // distance (repeat 6 crosses a 6-tile hall). The freeze is still here,
+          // as the wait; a plain `move` while the cat looks is still caught, so
+          // the if/else is still needed.
+          const cur = posRef.current;
+          const nx = cur.x + 1, ny = cur.y;
+          if (isInBounds(nx, ny) && !isWall(nx, ny)) {
+            posRef.current = { x: nx, y: ny };
+            visitedRef.current.add(`${nx},${ny}`);
+            setPos({ x: nx, y: ny });
+            if (nx === targetRef.current.x && ny === targetRef.current.y) {
+              atTargetRef.current = true;
+              if (calledRef.current) setPibCall(true);
+            }
+          }
+          gazeBeatRef.current += 1;
           setGazeOpen(gazeAt(gazeBeatRef.current));
         }
         await sleep(STEP_MS);

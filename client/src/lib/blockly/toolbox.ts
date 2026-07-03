@@ -457,11 +457,11 @@ export const TOOLBOX_ROBOT_HOME_STEALTH = {
       colour: "#FF6680",
       contents: [
         { kind: "block", type: "sensor_cat_looking" },
-        // Plain `if` (no else): the solution is `if cat looking → hold still`
-        // then `move right` AFTER it, so every loop turn takes exactly one step
-        // (repeat count = tile distance). An `else → move` would skip the move
-        // on looking turns, breaking count-=-tiles. Kids drag a ready "if … do".
-        { kind: "block", type: "controls_if" },
+        // if/else pre-attached (`hasElse`): the solution is `if cat looking →
+        // tiptoe, else → move right`. BOTH branches advance one tile (tiptoe
+        // waits out the stare then steps), so the Repeat count = the tile
+        // distance. Kids drag a ready "if … do … else …".
+        { kind: "block", type: "controls_if", extraState: { hasElse: true } },
       ],
     },
   ],

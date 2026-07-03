@@ -108,9 +108,10 @@ javascriptGenerator.forBlock["sensor_path_clear"] = function (block) {
 /* ─────────────────────────────────────────────────────────────────────────
  * 🐈 STEALTH — the L5 "sneak past the cat" primitives. `sensor_cat_looking`
  * asks the stage "is the guard cat looking right now?" (true/false) so the
- * kid can branch: `if cat looking → hold still, else → move`. `tiny_wait`
- * is the freeze action for the THEN branch — Tiny holds while a gaze passes
- * (it advances the gaze beat, so a stealth level never deadlocks).
+ * kid can branch: `if cat looking → tiptoe, else → move`. `tiny_wait` (the
+ * "tiptoe" action) waits out the stare (freezes while the eyes are open) and
+ * THEN takes one quiet step — so both if/else branches advance one tile and the
+ * Repeat count equals the tile distance.
  * ───────────────────────────────────────────────────────────────────── */
 
 Blockly.Blocks["sensor_cat_looking"] = {
@@ -127,11 +128,11 @@ javascriptGenerator.forBlock["sensor_cat_looking"] = function () {
 
 Blockly.Blocks["tiny_wait"] = {
   init(this: Blockly.Block) {
-    this.appendDummyInput().appendField("🙈  hold still");
+    this.appendDummyInput().appendField("🐾  tiptoe");
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setColour(COLOR_MOVE);
-    this.setTooltip("Freeze in place while the cat is looking. Safe — you don't move.");
+    this.setTooltip("Wait for the cat to blink, then sneak one quiet step. Safe while it's watching.");
   },
 };
 javascriptGenerator.forBlock["tiny_wait"] = function () {
