@@ -194,6 +194,27 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
             : { background: "linear-gradient(180deg,#dfeef5,#c3dde8)", borderTop: "3px solid #ffffff" }),
         }}
       />
+      {/* Dashed tile grid on the walk lane — the sink has no maze grid, so
+       *  without this the distance (how far Tiny walks) and the drip tiles
+       *  are invisible. Drip tiles read blue; the exit tile reads gold. */}
+      {Array.from({ length }, (_, x) => {
+        const isDrip = drips.has(x);
+        const isExit = x === lastX;
+        return (
+          <div
+            key={`tile${x}`}
+            aria-hidden
+            className="absolute"
+            style={{
+              left: `${xPct(x)}%`, bottom: "22%", transform: "translateX(-50%)",
+              width: `${(100 / length) * 0.84}%`, height: "20%",
+              border: `2px dashed ${isDrip ? "rgba(56,132,222,0.7)" : isExit ? "rgba(240,180,40,0.8)" : "rgba(90,120,150,0.4)"}`,
+              borderRadius: 6,
+              background: isDrip ? "rgba(56,132,222,0.12)" : isExit ? "rgba(240,180,40,0.12)" : "transparent",
+            }}
+          />
+        );
+      })}
       {/* wet marks on the drip tiles so the danger reads on the counter too */}
       {[...drips].map((x) => (
         <div key={`w${x}`} aria-hidden className="absolute" style={{ left: `${xPct(x)}%`, bottom: "40%", transform: "translateX(-50%)", width: "7cqmin", height: "2.2cqmin", borderRadius: "50%", background: "rgba(64,140,210,0.38)" }} />
