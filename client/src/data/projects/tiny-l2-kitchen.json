@@ -143,7 +143,8 @@
           "floor": "/tiny/assets/pib-floor-kitchen.png",
           "target": "/tiny/assets/pib-target-cheese.png",
           "wall": "/tiny/assets/pib-wall-fork.png",
-          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "part": "/tiny/assets/pib-target-cheese.png"
         },
         "collectibles": [
           {
@@ -261,7 +262,8 @@
           "floor": "/tiny/assets/pib-floor-kitchen.png",
           "target": "/tiny/assets/pib-target-cheese.png",
           "wall": "/tiny/assets/pib-target-cookie.png",
-          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "part": "/tiny/assets/pib-target-cheese.png"
         },
         "collectibles": [
           {
@@ -429,7 +431,8 @@
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "target": "/tiny/assets/pib-target-cheese.png",
           "wall": "/tiny/assets/pib-wall-bread.png",
-          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "part": "/tiny/assets/pib-target-cheese.png"
         }
       },
       "theory": {
@@ -597,7 +600,8 @@
           "floor": "/tiny/assets/pib-floor-kitchen.png",
           "target": "/tiny/assets/pib-target-cheese.png",
           "wall": "/tiny/assets/pib-wall-bowl.png",
-          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "part": "/tiny/assets/pib-target-cheese.png"
         },
         "collectibles": [
           {
@@ -758,7 +762,8 @@
           "floor": "/tiny/assets/pib-floor-kitchen.png",
           "target": "/tiny/assets/pib-target-cheese.png",
           "wall": "/tiny/assets/pib-wall-can.png",
-          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "part": "/tiny/assets/pib-target-cheese.png"
         },
         "collectibles": [
           {

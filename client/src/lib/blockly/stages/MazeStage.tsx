@@ -170,7 +170,7 @@ export type MazeConfig = {
   /** Optional real-art PNG sprites that REPLACE the emoji/colour for this
    *  level: `floor` tile, `wall` tile, `robot` (Tiny), `target` (goal). Each is
    *  graceful — a missing file falls back to the emoji/themed colour. */
-  assets?: { floor?: string; wall?: string; robot?: string; target?: string; floorBg?: string; pib?: string; robotSheet?: string };
+  assets?: { floor?: string; wall?: string; robot?: string; target?: string; floorBg?: string; pib?: string; robotSheet?: string; part?: string };
   /** Light up the walkable route as a glowing golden SIGNAL trail (the module's
    *  light motif) so the path is shown by light, not by step/obstacle icons.
    *  Pair with `wallEmoji:""` so the walls recede to plain blocks. */
@@ -1118,10 +1118,16 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                     style={{
                       filter: got ? "none" : "grayscale(1) opacity(0.4)",
                       transform: got ? "scale(1.1)" : "scale(0.9)",
+                      ...(assets?.part ? {
+                        width: 14, height: 14, display: "inline-block",
+                        backgroundImage: `url(${assets.part})`,
+                        backgroundSize: "contain", backgroundRepeat: "no-repeat",
+                        backgroundPosition: "center", imageRendering: "pixelated",
+                      } : {}),
                     }}
                     aria-hidden
                   >
-                    {c.emoji ?? "⭐"}
+                    {assets?.part ? null : (c.emoji ?? "⭐")}
                   </span>
                 );
               })}
@@ -1441,10 +1447,11 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                     {part && !partGot && !isRobot && !dark && (
                       <span
                         aria-hidden
-                        className="flex items-center justify-center rounded-full"
+                        className={`flex items-center justify-center rounded-full ${assets?.part ? "absolute" : ""}`}
                         style={{
-                          fontSize: targetGlyph,
-                          lineHeight: 1,
+                          // Sprite parts render smaller than the target sprite
+                          // so a crumb never reads as the goal.
+                          ...(assets?.part ? { inset: "18%" } : { fontSize: targetGlyph, lineHeight: 1 }),
                           background:
                             "radial-gradient(circle, rgba(251,191,36,0.55) 0%, rgba(251,191,36,0) 68%)",
                           filter:
@@ -1452,7 +1459,21 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                           animation: "maze-part-pulse 1.6s ease-in-out infinite",
                         }}
                       >
-                        {part.emoji ?? "⭐"}
+                        {assets?.part ? (
+                          <span
+                            className="absolute"
+                            style={{
+                              inset: "10%",
+                              backgroundImage: `url(${assets.part})`,
+                              backgroundSize: "contain",
+                              backgroundRepeat: "no-repeat",
+                              backgroundPosition: "center",
+                              imageRendering: "pixelated",
+                            }}
+                          />
+                        ) : (
+                          part.emoji ?? "⭐"
+                        )}
                       </span>
                     )}
                     {/* sheet robots on seamless boards render as the gliding

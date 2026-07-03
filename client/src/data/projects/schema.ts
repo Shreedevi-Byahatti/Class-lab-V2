@@ -136,6 +136,9 @@ const MazeConfig = z
       /** Sprite sheet (4 cols x 7 rows, 32px cells) animating the robot:
        *  idle / walk x4 dirs / celebrate / bonk / jump. Falls back to `robot`. */
       robotSheet: z.string().optional(),
+      /** Sprite for collectible parts — replaces each collectible's emoji on
+       *  the board so crumbs share the goal's art style. */
+      part: z.string().optional(),
     }).strict().optional(),
     /** Light the walkable route as a golden signal trail (replaces step-icons). */
     signalPath: z.boolean().optional(),
