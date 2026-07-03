@@ -6,6 +6,8 @@ Drop the generated PNGs at:
 |---|---|---|
 | `client/public/tiny/l4/sink-arrive.png` | Step 1 · beat 1 | "The dripping sound! 💧" |
 | `client/public/tiny/l4/sink-splash.png` | Step 1 · beat 2 | "Splash! 💦" |
+| `client/public/tiny/l4/leak-starts.png` | tap-to-hop · beat 1 | "A leak starts! 💧" |
+| `client/public/tiny/l4/pipe-cracks.png` | dodge-two-drips · beat 1 | "The pipe cracks! 💧💧💧" |
 | `client/public/tiny/l4/sink-crossed.png` | Finale · beat 1 | "Across the sink! 🎉" |
 | `client/public/tiny/l4/cat-shadow.png` | Finale · beat 2 (cliffhanger → L5) | "A shadow…" |
 
@@ -37,6 +39,20 @@ Light: cool deep-blue night, a soft shaft of moonlight from a window, bright spe
 
 Scene: On the wet porcelain sink counter at night, a big fat water droplet crashes down and EXPLODES into a splash right in front of Tiny — a crown of water and flying droplets frozen mid-air, ripples spreading. Tiny flinches back wide-eyed, one paw up, dodging the splash — cute and startled (playful, not frightened). The giant cracked faucet drips in the softly blurred background.
 Light: cool blue night with a bright highlight catching the splash, water sparkling, a warm accent from Tiny's tail-glow. Mood: startled, energetic, cute peril. Keep the bottom ~18% clear.
+
+## Frame 2b · `leak-starts.png` — "A leak starts! 💧" (mid-lesson, tap-to-hop)
+
+*The first drip appears right in Tiny's path — he needs a way to dodge.*
+
+Scene: Close on Tiny on the wet porcelain sink counter at night. Right ahead of him, a single fat water droplet is falling from the cracked pipe above onto a tile in his path — the drip stretched mid-fall, a small splash-ring forming where it will land. Tiny has paused, half-crouched, eyeing the falling drip, alert and ready to react.
+Light: cool blue night, a bright glint on the single falling droplet, Tiny's golden tail-tip. Mood: alert anticipation, the first small challenge. Keep the bottom ~18% clear.
+
+## Frame 2c · `pipe-cracks.png` — "The pipe cracks! 💧💧💧" (mid-lesson, dodge-two-drips)
+
+*The pipe splits — now three leaks. Same rule, more dodging.*
+
+Scene: Above the wet sink counter, the old cracked pipe SPLITS further with a jagged crack, and now THREE separate leaks drip down onto three tiles spread across the counter — three droplets caught mid-fall, three little splash-rings. Tiny stands on the counter looking up wide-eyed at the escalation, bracing himself, ready to dodge them all.
+Light: cool blue night, three bright glints on the falling drips, Tiny's golden tail-tip. Mood: escalated challenge, a bit daunting but cute and determined. Keep the bottom ~18% clear.
 
 ## Frame 3 · `sink-crossed.png` — "Across the sink! 🎉"
 

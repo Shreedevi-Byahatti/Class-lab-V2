@@ -254,6 +254,13 @@
         "body": "Tiny walks already, give him a second rule.",
         "beats": [
           {
+            "type": "story",
+            "image": "/tiny/l4/leak-starts.png",
+            "caption": "A leak starts! 💧",
+            "say": "Tiny steps onto the wet counter and, drip! A leak begins right in his path. A green-flag walk alone will march him straight into it, he needs a way to DODGE the moment it drips.",
+            "teacherNote": "Set the problem before the solution: the drip is the danger, the tap-rule is the answer."
+          },
+          {
             "type": "concept",
             "scene": "ev-tap",
             "teacherNote": "Stress it is a SEPARATE rule from the flag.",
@@ -441,6 +448,13 @@
         "title": "Two rules at once",
         "body": "The flag walks; the tap dodges.",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/l4/pipe-cracks.png",
+            "caption": "The pipe cracks! 💧💧💧",
+            "say": "CRACK! The old pipe splits, and now THREE leaks drip across the counter. Same rules as before, but Tiny must dodge every single one to reach the door.",
+            "teacherNote": "The escalation, three drips now. Same when-tapped rule, more timing."
+          },
           {
             "type": "concept",
             "scene": "ev-two",
