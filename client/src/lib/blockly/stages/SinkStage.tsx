@@ -166,13 +166,14 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
       {A?.leak && [...drips].map((x) => (
         <div key={`leak${x}`} aria-hidden className="absolute" style={{ left: `${xPct(x)}%`, bottom: "50.5%", transform: "translateX(-50%)", width: "9cqmin", height: "11cqmin", backgroundImage: `url(${A.leak})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center top", imageRendering: "pixelated", zIndex: 1 }} />
       ))}
-      {/* vertical riser joining the faucet column to the pipe */}
+      {/* vertical riser joining the faucet column (right edge of the margin
+       *  zone, where the sprite's column stands) to the pipe */}
       {A?.pipe && A?.faucet && drips.size > 0 && (
-        <div aria-hidden className="absolute" style={{ left: "5%", bottom: "44%", width: "2.4cqmin", height: "13%", background: "linear-gradient(90deg,#8d949e 0%,#e8ecf1 45%,#aab2bc 100%)", borderLeft: "1.5px solid #161018", borderRight: "1.5px solid #161018" }} />
+        <div aria-hidden className="absolute" style={{ left: `${LANE_L - 3}%`, bottom: "44%", width: "2.4cqmin", height: "13%", background: "linear-gradient(90deg,#8d949e 0%,#e8ecf1 45%,#aab2bc 100%)", borderLeft: "1.5px solid #161018", borderRight: "1.5px solid #161018" }} />
       )}
       {/* the tap on the counter's left end — CONSTRAINED to the margin zone
        *  (width = LANE_L%), so it can never reach tile 0 on any lane length */}
-      <div className="absolute" style={{ left: "0%", bottom: "42%", width: `${LANE_L}%`, ...(A?.faucet ? { height: "18cqmin", backgroundImage: `url(${A.faucet})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center bottom", imageRendering: "pixelated", filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.25))", zIndex: 1 } : { fontSize: "clamp(20px,7cqh,34px)" }) }}>
+      <div className="absolute" style={{ left: "0%", bottom: "42%", width: `${LANE_L}%`, ...(A?.faucet ? { height: "18cqmin", backgroundImage: `url(${A.faucet})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "right bottom", imageRendering: "pixelated", filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.25))", zIndex: 1 } : { fontSize: "clamp(20px,7cqh,34px)" }) }}>
         {A?.faucet ? null : "🚰"}
       </div>
 
@@ -205,10 +206,8 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
         );
       })}
 
-      {/* décor clutter behind the lane, standing on the counter top */}
-      {(A?.dressing ?? []).slice(0, 2).map((img, i) => (
-        <div key={`dress${i}`} aria-hidden className="absolute" style={{ left: i === 0 ? "31%" : "78%", bottom: "42%", width: "10cqmin", height: "10cqmin", backgroundImage: `url(${img})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center bottom", imageRendering: "pixelated", filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.25))", opacity: 0.92 }} />
-      ))}
+      {/* (no décor on the lane — props mid-view read as fake hazards; the
+       *  faucet, pipe, and cabinet carry the scene) */}
 
       {/* falling drips — they form at the leaks and land on the counter top */}
       {[...drips].map((x) => (
@@ -218,7 +217,7 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
       ))}
       {/* clutter lying ON the counter top, in the path */}
       {[...clutter].map((x) => (
-        <div key={`clut${x}`} aria-hidden className="absolute" style={{ left: `${xPct(x)}%`, bottom: "41.5%", transform: "translateX(-50%) rotate(-8deg)", ...(A?.clutter ? { width: "10cqmin", height: "10cqmin", backgroundImage: `url(${A.clutter})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center bottom", imageRendering: "pixelated" } : { fontSize: "clamp(20px,7cqh,32px)" }), filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.2))" }}>
+        <div key={`clut${x}`} aria-hidden className="absolute" style={{ left: `${xPct(x)}%`, bottom: "41.5%", transform: "translateX(-50%)", ...(A?.clutter ? { width: "10cqmin", height: "10cqmin", backgroundImage: `url(${A.clutter})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center bottom", imageRendering: "pixelated" } : { fontSize: "clamp(20px,7cqh,32px)" }), filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.2))" }}>
           {A?.clutter ? null : clutterEmoji}
         </div>
       ))}
