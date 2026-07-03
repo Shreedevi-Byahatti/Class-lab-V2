@@ -375,11 +375,11 @@
       ],
       "stageType": "sink",
       "stageConfig": {
-        "length": 8,
+        "length": 10,
         "drips": [
           2,
-          4,
-          6
+          5,
+          8
         ],
         "dodgeWindowMs": 900,
         "robotEmoji": "🐭",
@@ -420,7 +420,7 @@
                         "type": "math_number",
                         "id": "n",
                         "fields": {
-                          "NUM": 7
+                          "NUM": 9
                         }
                       }
                     },
