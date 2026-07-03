@@ -1144,6 +1144,43 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
               placeContent: "center",
             }}
           >
+            {/* Dressed boards: thin dashed internal grid (matches the studio
+             *  engine's ui.grid) so cells stay countable on art floors. Under
+             *  the cells so sprites draw over it. */}
+            {dressed && (
+              <svg
+                aria-hidden
+                className="absolute inset-0 pointer-events-none"
+                width="100%"
+                height="100%"
+                preserveAspectRatio="none"
+              >
+                {Array.from({ length: gridSize.cols - 1 }, (_, i) => (
+                  <line
+                    key={`v${i}`}
+                    x1={`${(100 * (i + 1)) / gridSize.cols}%`}
+                    y1="0%"
+                    x2={`${(100 * (i + 1)) / gridSize.cols}%`}
+                    y2="100%"
+                    stroke="rgba(13,11,20,0.55)"
+                    strokeWidth="1.5"
+                    strokeDasharray="6 6"
+                  />
+                ))}
+                {Array.from({ length: gridSize.rows - 1 }, (_, i) => (
+                  <line
+                    key={`h${i}`}
+                    x1="0%"
+                    y1={`${(100 * (i + 1)) / gridSize.rows}%`}
+                    x2="100%"
+                    y2={`${(100 * (i + 1)) / gridSize.rows}%`}
+                    stroke="rgba(13,11,20,0.55)"
+                    strokeWidth="1.5"
+                    strokeDasharray="6 6"
+                  />
+                ))}
+              </svg>
+            )}
             {Array.from({ length: gridSize.cols * gridSize.rows }).map(
               (_, i) => {
                 const x = i % gridSize.cols;
@@ -1208,10 +1245,8 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                       backgroundRepeat: anyImg ? "no-repeat" : "repeat",
                       imageRendering: anyImg ? "pixelated" : undefined,
                       boxShadow: seamless
-                        // hairline grid on art boards so cells stay countable
-                        // (kids plan moves by counting tiles — the studio
-                        // gallery shows the same subtle grid)
-                        ? (dressed ? "inset 0 0 0 1px rgba(12,20,33,0.22)" : "none")
+                        // dressed boards get the dashed SVG grid instead
+                        ? "none"
                         : dark
                         ? "inset 0 0 14px rgba(0,0,0,0.7)"
                         : wall
