@@ -86,7 +86,8 @@
             "type": "unplugged",
             "teacherNote": "Switch colours at RANDOM gaps, a long green, then a snap red. Anyone who moves on red goes back to the wall. Then ask: 'you couldn't guess my colour, so what did you HAVE to do every time?' (Look first!)",
             "caption": "You **LOOK**, then you **DECIDE**.",
-            "say": "I'll switch when you least expect it! (green… green… RED!) You can't guess my colour, so you have to LOOK every single step, then decide: is it red? Freeze. Else, go. That's a decision, and it's exactly how Tiny will sneak past the cat."
+            "say": "I'll switch when you least expect it! (green… green… RED!) You can't guess my colour, so you have to LOOK every single step, then decide: is it red? Freeze. Else, go. That's a decision, and it's exactly how Tiny will sneak past the cat.",
+            "scene": "dec-life"
           }
         ]
       },
@@ -757,13 +758,15 @@
             "type": "recap",
             "teacherNote": "Say it slowly and point at each part: 'first we SENSE, is the cat looking? Then we DECIDE, if looking, hold; else, move.' Ask the class to say the rule back to you.",
             "caption": "First **sense**, then **decide**, if / else. 🧠",
-            "say": "Here's the big idea we learned: first you SENSE, you look and ask a yes-or-no question, is the cat looking? Then you DECIDE, IF it's looking, hold still; ELSE, move. Sense, then decide, that's an if…else!"
+            "say": "Here's the big idea we learned: first you SENSE, you look and ask a yes-or-no question, is the cat looking? Then you DECIDE, IF it's looking, hold still; ELSE, move. Sense, then decide, that's an if…else!",
+            "scene": "dec-ifelse"
           },
           {
             "type": "recap",
             "teacherNote": "Connect back to the loop: ask 'why did we put it in a repeat?' (so it checks EVERY step). Then ask for a real-life 'if…else', if it rains, umbrella; else, sunhat.",
             "caption": "Check **every** step. 🔁",
-            "say": "And we LOOPED it, so Tiny checks every single step, because the cat blinks a new way every time. Can you think of an if…else from your day? IF it's cold, wear a coat, ELSE, a t-shirt. You decide all day long!"
+            "say": "And we LOOPED it, so Tiny checks every single step, because the cat blinks a new way every time. Can you think of an if…else from your day? IF it's cold, wear a coat, ELSE, a t-shirt. You decide all day long!",
+            "scene": "dec-loop"
           },
           {
             "type": "recap",

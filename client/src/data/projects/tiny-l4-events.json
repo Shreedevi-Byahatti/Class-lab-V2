@@ -81,7 +81,8 @@
             "type": "unplugged",
             "teacherNote": "Clap at random gaps, a long wait, then a quick one. Then ask: 'what was our signal? what was our action?'",
             "caption": "A **signal** → an **action** = an event!",
-            "say": "Again! (clap!) Again! (long wait… clap!) The clap was our SIGNAL. The jump was our ACTION. When this happens, do that, that's an event!"
+            "say": "Again! (clap!) Again! (long wait… clap!) The clap was our SIGNAL. The jump was our ACTION. When this happens, do that, that's an event!",
+            "scene": "ev-life"
           }
         ]
       },
@@ -723,7 +724,8 @@
             "type": "recap",
             "teacherNote": "Fish for real-life events: doorbell → open door, alarm → wake up, name called → say 'here'. Let two or three kids share one.",
             "caption": "Events are everywhere! 🔔",
-            "say": "Where else? When the doorbell rings, you open the door. When your name is called, you say 'here!' Those are events too. Can you think of one?"
+            "say": "Where else? When the doorbell rings, you open the door. When your name is called, you say 'here!' Those are events too. Can you think of one?",
+            "scene": "ev-everywhere"
           },
           {
             "type": "recap",

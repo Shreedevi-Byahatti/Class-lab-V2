@@ -1133,6 +1133,25 @@ const EvTwo = () => (
     <style>{`@keyframes evt-a{0%,100%{filter:brightness(1)}18%{filter:brightness(1.4)}}@keyframes evt-b{0%,100%{filter:brightness(1)}18%{filter:brightness(1.4)}}`}</style>
   </Frame>
 );
+// L4 reflect · events are everywhere (real-life montage)
+const EvEverywhere = () => (
+  <Frame bg="#eef2ff">
+    <div style={{ display: "flex", gap: 22, alignItems: "center" }}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
+        <span style={{ fontSize: 30, display: "inline-block", animation: "eve-a 2.2s ease-in-out infinite" }}>🔔</span>
+        <span style={{ fontSize: 15, color: "#8839ef" }}>↓</span>
+        <span style={{ fontSize: 26 }}>🚪</span>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
+        <span style={{ fontSize: 30, display: "inline-block", animation: "eve-a 2.2s ease-in-out infinite .8s" }}>⏰</span>
+        <span style={{ fontSize: 15, color: "#8839ef" }}>↓</span>
+        <span style={{ fontSize: 26 }}>🙋</span>
+      </div>
+    </div>
+    <Cap color="#4f46e5">When this → do that, everywhere!</Cap>
+    <style>{`@keyframes eve-a{0%,100%{transform:scale(1)}30%{transform:scale(1.2)}}`}</style>
+  </Frame>
+);
 // L4 story · Tiny climbs the stairs and finds the leaky sink (the L3 drip!)
 const SinkArrive = () => (
   <Frame bg="#e8f1ff">
@@ -1866,6 +1885,7 @@ export const TINY_SCENES: Record<string, React.ComponentType> = {
   "ev-tap-your-turn": EvTapYourTurn,
   "ev-rule": EvRule,
   "ev-two": EvTwo,
+  "ev-everywhere": EvEverywhere,
   "sink-arrive": SinkArrive,
   "sink-splash": SinkSplash,
   "clap-jump": ClapJump,
