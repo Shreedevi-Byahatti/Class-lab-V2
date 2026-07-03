@@ -27,7 +27,14 @@ export type SinkConfig = {
   robotEmoji?: string;
   dripEmoji?: string;
   exitEmoji?: string;
-  assets?: { robot?: string };
+  /** Real-art sprites (all graceful, emoji/CSS fallbacks): `robot` (Tiny),
+   *  `faucet` (the leaky tap), `drip` (falling drop), `exit` (the goal),
+   *  `ledge` (counter tile the lane repeats), `wall` (backdrop tile),
+   *  `dressing` (sink clutter placed on the counter, behind the lane). */
+  assets?: {
+    robot?: string; faucet?: string; drip?: string; exit?: string;
+    ledge?: string; wall?: string; dressing?: string[];
+  };
 };
 
 const STEP_MS = 600;
@@ -140,16 +147,31 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
   // so the kid always knows WHEN to tap (timing is guided, not guessed).
   const dripAhead = !won && !splashed && !dodging && drips.has(pos + 1);
 
+  const A = config.assets;
   return (
     <div className="relative w-full h-full overflow-hidden rounded-[18px]" style={{ background: "linear-gradient(180deg,#bfe3f2 0%,#a7d4ea 50%,#8fc3dd 100%)", containerType: "size" }}>
+      {/* kitchen-wall tile backdrop above the counter */}
+      {A?.wall && (
+        <div
+          aria-hidden
+          className="absolute inset-x-0 top-0"
+          style={{ height: "56%", backgroundImage: `url(${A.wall})`, backgroundSize: "11cqmin 11cqmin", imageRendering: "pixelated", opacity: 0.9 }}
+        />
+      )}
       {/* the tap / faucet up top */}
-      <div className="absolute" style={{ left: "6%", top: "4%", fontSize: "clamp(20px,7cqh,34px)" }}>🚰</div>
+      <div className="absolute" style={{ left: "6%", top: "4%", ...(A?.faucet ? { width: "16cqmin", height: "16cqmin", backgroundImage: `url(${A.faucet})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "left top", imageRendering: "pixelated", filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.25))" } : { fontSize: "clamp(20px,7cqh,34px)" }) }}>
+        {A?.faucet ? null : "🚰"}
+      </div>
 
       {/* Dodged counter — the measure: how many drips your rule hopped, like the
        *  maze's cheese counter. Only shows when there are drips to dodge. */}
       {drips.size > 0 && (
         <div className="absolute z-30 flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-extrabold" style={{ right: "5%", top: "5%", background: "rgba(255,255,255,0.92)", color: "#2f6fb3", boxShadow: "0 2px 6px rgba(0,0,0,0.15)" }}>
-          <span aria-hidden>{dripEmoji}</span>
+          {A?.drip ? (
+            <span aria-hidden className="inline-block" style={{ width: 14, height: 14, backgroundImage: `url(${A.drip})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", imageRendering: "pixelated" }} />
+          ) : (
+            <span aria-hidden>{dripEmoji}</span>
+          )}
           <span className="tabular-nums">Dodged {dodged}/{drips.size}</span>
         </div>
       )}
@@ -162,19 +184,47 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
         </div>
       )}
 
-      {/* Sink floor band */}
-      <div className="absolute inset-x-0" style={{ bottom: "20%", height: "24%", background: "linear-gradient(180deg,#dfeef5,#c3dde8)", borderTop: "3px solid #ffffff" }} />
+      {/* Sink floor band — counter tile when art is on, gradient otherwise */}
+      <div
+        className="absolute inset-x-0"
+        style={{
+          bottom: "20%", height: "24%",
+          ...(A?.ledge
+            ? { backgroundImage: `url(${A.ledge})`, backgroundSize: "auto 100%", backgroundRepeat: "repeat-x", imageRendering: "pixelated" }
+            : { background: "linear-gradient(180deg,#dfeef5,#c3dde8)", borderTop: "3px solid #ffffff" }),
+        }}
+      />
+      {/* wet marks on the drip tiles so the danger reads on the counter too */}
+      {[...drips].map((x) => (
+        <div key={`w${x}`} aria-hidden className="absolute" style={{ left: `${xPct(x)}%`, bottom: "40%", transform: "translateX(-50%)", width: "7cqmin", height: "2.2cqmin", borderRadius: "50%", background: "rgba(64,140,210,0.38)" }} />
+      ))}
+
+      {/* sink clutter on the counter, behind the walk lane */}
+      {(A?.dressing ?? []).slice(0, 2).map((img, i) => (
+        <div
+          key={`d${i}`}
+          aria-hidden
+          className="absolute"
+          style={{
+            left: i === 0 ? "1.5%" : "88%",
+            bottom: "42%",
+            width: "11cqmin", height: "11cqmin",
+            backgroundImage: `url(${img})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center bottom",
+            imageRendering: "pixelated", filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.25))", opacity: 0.95,
+          }}
+        />
+      ))}
 
       {/* Falling drips over drip tiles */}
       {[...drips].map((x) => (
-        <div key={x} className="absolute" style={{ left: `${xPct(x)}%`, top: "12%", transform: "translateX(-50%)", fontSize: "clamp(16px,5cqh,26px)", animation: "sink-drip 1.3s ease-in infinite", filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.15))" }}>
-          {dripEmoji}
+        <div key={x} className="absolute" style={{ left: `${xPct(x)}%`, top: "12%", transform: "translateX(-50%)", ...(A?.drip ? { width: "6cqmin", height: "6cqmin", backgroundImage: `url(${A.drip})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", imageRendering: "pixelated" } : { fontSize: "clamp(16px,5cqh,26px)" }), animation: "sink-drip 1.3s ease-in infinite", filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.15))" }}>
+          {A?.drip ? null : dripEmoji}
         </div>
       ))}
 
       {/* Exit door */}
-      <div className="absolute flex items-center justify-center" style={{ left: `${xPct(lastX)}%`, bottom: "26%", transform: "translateX(-50%)", fontSize: "clamp(26px,9cqh,48px)", filter: won ? "drop-shadow(0 0 14px rgba(255,205,120,0.9))" : "drop-shadow(0 3px 6px rgba(0,0,0,0.35))" }}>
-        {exitEmoji}
+      <div className="absolute flex items-center justify-center" style={{ left: `${xPct(lastX)}%`, bottom: "26%", transform: "translateX(-50%)", ...(A?.exit ? { width: "13cqmin", height: "13cqmin", backgroundImage: `url(${A.exit})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center bottom", imageRendering: "pixelated" } : { fontSize: "clamp(26px,9cqh,48px)" }), filter: won ? "drop-shadow(0 0 14px rgba(255,205,120,0.9))" : "drop-shadow(0 3px 6px rgba(0,0,0,0.35))" }}>
+        {A?.exit ? null : exitEmoji}
       </div>
 
       {/* Tiny — tappable; hops up when dodging */}

@@ -103,7 +103,12 @@ const MazeConfig = z
      *  survive — only the sensor does. `pattern` is then optional. */
     stealth: z
       .object({
-        guard: Cell.extend({ emoji: z.string().optional() }).strict(),
+        guard: Cell.extend({
+          emoji: z.string().optional(),
+          /** Eyes-open sprite (looking) / eyes-shut sprite (safe). */
+          asset: z.string().optional(),
+          assetShut: z.string().optional(),
+        }).strict(),
         pattern: z.array(z.boolean()).min(1).optional(),
         random: z.boolean().optional(),
         lookProbability: z.number().min(0).max(1).optional(),
@@ -290,7 +295,15 @@ const SinkConfig = z
     robotEmoji: z.string().optional(),
     dripEmoji: z.string().optional(),
     exitEmoji: z.string().optional(),
-    assets: z.object({ robot: z.string().optional() }).strict().optional(),
+    assets: z.object({
+      robot: z.string().optional(),
+      faucet: z.string().optional(),
+      drip: z.string().optional(),
+      exit: z.string().optional(),
+      ledge: z.string().optional(),
+      wall: z.string().optional(),
+      dressing: z.array(z.string()).optional(),
+    }).strict().optional(),
   })
   .strict();
 

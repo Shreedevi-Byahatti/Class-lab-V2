@@ -147,7 +147,16 @@
         "dripEmoji": "💧",
         "exitEmoji": "🚪",
         "assets": {
-          "robot": "/tiny/assets/tiny.png"
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "faucet": "/tiny/assets/pib-sink-faucet.png",
+          "drip": "/tiny/assets/pib-sink-drip.png",
+          "exit": "/tiny/assets/pib-target-door.png",
+          "ledge": "/tiny/assets/pib-sink-ledge.png",
+          "wall": "/tiny/assets/pib-floor-kitchen.png",
+          "dressing": [
+            "/tiny/assets/pib-sink-sponge.png",
+            "/tiny/assets/pib-prop-plant.png"
+          ]
         }
       }
     },
@@ -185,7 +194,16 @@
         "dripEmoji": "💧",
         "exitEmoji": "🚪",
         "assets": {
-          "robot": "/tiny/assets/tiny.png"
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "faucet": "/tiny/assets/pib-sink-faucet.png",
+          "drip": "/tiny/assets/pib-sink-drip.png",
+          "exit": "/tiny/assets/pib-target-door.png",
+          "ledge": "/tiny/assets/pib-sink-ledge.png",
+          "wall": "/tiny/assets/pib-floor-kitchen.png",
+          "dressing": [
+            "/tiny/assets/pib-sink-sponge.png",
+            "/tiny/assets/pib-prop-plant.png"
+          ]
         }
       },
       "starterBlocks": {
@@ -361,7 +379,16 @@
         "dripEmoji": "💧",
         "exitEmoji": "🚪",
         "assets": {
-          "robot": "/tiny/assets/tiny.png"
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "faucet": "/tiny/assets/pib-sink-faucet.png",
+          "drip": "/tiny/assets/pib-sink-drip.png",
+          "exit": "/tiny/assets/pib-target-door.png",
+          "ledge": "/tiny/assets/pib-sink-ledge.png",
+          "wall": "/tiny/assets/pib-floor-kitchen.png",
+          "dressing": [
+            "/tiny/assets/pib-sink-sponge.png",
+            "/tiny/assets/pib-prop-plant.png"
+          ]
         }
       },
       "starterBlocks": {
@@ -491,7 +518,16 @@
         "dripEmoji": "💧",
         "exitEmoji": "🚪",
         "assets": {
-          "robot": "/tiny/assets/tiny.png"
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "faucet": "/tiny/assets/pib-sink-faucet.png",
+          "drip": "/tiny/assets/pib-sink-drip.png",
+          "exit": "/tiny/assets/pib-target-door.png",
+          "ledge": "/tiny/assets/pib-sink-ledge.png",
+          "wall": "/tiny/assets/pib-floor-kitchen.png",
+          "dressing": [
+            "/tiny/assets/pib-sink-sponge.png",
+            "/tiny/assets/pib-prop-plant.png"
+          ]
         }
       }
     },
@@ -530,7 +566,16 @@
         "dripEmoji": "💧",
         "exitEmoji": "🚪",
         "assets": {
-          "robot": "/tiny/assets/tiny.png"
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "faucet": "/tiny/assets/pib-sink-faucet.png",
+          "drip": "/tiny/assets/pib-sink-drip.png",
+          "exit": "/tiny/assets/pib-target-door.png",
+          "ledge": "/tiny/assets/pib-sink-ledge.png",
+          "wall": "/tiny/assets/pib-floor-kitchen.png",
+          "dressing": [
+            "/tiny/assets/pib-sink-sponge.png",
+            "/tiny/assets/pib-prop-plant.png"
+          ]
         }
       },
       "theory": {

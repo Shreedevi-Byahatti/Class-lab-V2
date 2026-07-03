@@ -115,8 +115,10 @@ export type MazeConfig = {
    *  conditional. A naive `repeat [move]` gets caught on the first open beat.
    *  Undefined = a normal (non-stealth) maze. */
   stealth?: {
-    /** Where the guard cat sits (visual + the eye indicator anchors here). */
-    guard: { x: number; y: number; emoji?: string };
+    /** Where the guard cat sits (visual + the eye indicator anchors here).
+     *  `asset` = eyes-open sprite, `assetShut` = eyes-shut sprite (falls back
+     *  to `asset`, then the emoji). */
+    guard: { x: number; y: number; emoji?: string; asset?: string; assetShut?: string };
     /** Gaze rhythm, cycled: true = eyes open (looking), false = eyes shut
      *  (safe). e.g. [false,false,true] = looks every 3rd beat. Optional when
      *  `random` is set. */
@@ -1360,8 +1362,35 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                      *  now = caught; eyes SHUT (😴) = safe. The badge mirrors
                      *  the live gaze beat so the kid can read the rhythm. */}
                     {isGuard && (
-                      <span aria-hidden className="absolute z-20 pointer-events-none" style={{ left: "50%", top: "48%", transform: "translate(-50%,-50%)", fontSize: `calc(${cell} * 0.62)`, lineHeight: 1, filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.45))" }}>
-                        {stealth?.guard.emoji ?? "🐈"}
+                      <span
+                        aria-hidden
+                        className="absolute z-20 pointer-events-none"
+                        style={{
+                          left: "50%", top: "48%", transform: "translate(-50%,-50%)",
+                          ...(stealth?.guard.asset
+                            ? { width: `calc(${cell} * 0.92)`, height: `calc(${cell} * 0.92)` }
+                            : { fontSize: `calc(${cell} * 0.62)` }),
+                          lineHeight: 1,
+                          filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.45))",
+                        }}
+                      >
+                        {stealth?.guard.asset ? (
+                          <span
+                            className="absolute inset-0"
+                            style={{
+                              // pose swap IS the tell: eyes-open sprite while
+                              // looking, eyes-shut sprite (e.g. the curled
+                              // sleeping cat) while safe
+                              backgroundImage: `url(${gazeOpen ? stealth.guard.asset : (stealth.guard.assetShut ?? stealth.guard.asset)})`,
+                              backgroundSize: "contain",
+                              backgroundRepeat: "no-repeat",
+                              backgroundPosition: "center",
+                              imageRendering: "pixelated",
+                            }}
+                          />
+                        ) : (
+                          stealth?.guard.emoji ?? "🐈"
+                        )}
                         <span
                           className="absolute"
                           style={{

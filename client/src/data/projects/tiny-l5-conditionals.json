@@ -188,14 +188,18 @@
           "guard": {
             "x": 1,
             "y": 0,
-            "emoji": "🐱"
+            "emoji": "🐱",
+            "assetShut": "/tiny/assets/pib-prop-cat.png"
           },
           "random": true,
           "lookProbability": 0.35
         },
         "assets": {
-          "robot": "/tiny/assets/tiny.png",
-          "floor": "/tiny/assets/l2-tile.png"
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "floor": "/tiny/assets/pib-floor-wood.png",
+          "wall": "/tiny/assets/pib-wall-sofa.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "target": "/tiny/assets/pib-target-door.png"
         }
       }
     },
@@ -276,14 +280,18 @@
           "guard": {
             "x": 3,
             "y": 0,
-            "emoji": "🐱"
+            "emoji": "🐱",
+            "assetShut": "/tiny/assets/pib-prop-cat.png"
           },
           "random": true,
           "lookProbability": 0.5
         },
         "assets": {
-          "robot": "/tiny/assets/tiny.png",
-          "floor": "/tiny/assets/l2-tile.png"
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "floor": "/tiny/assets/pib-floor-wood.png",
+          "wall": "/tiny/assets/pib-wall-sofa.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "target": "/tiny/assets/pib-target-door.png"
         }
       },
       "theory": {
@@ -511,14 +519,18 @@
           "guard": {
             "x": 2,
             "y": 0,
-            "emoji": "🐱"
+            "emoji": "🐱",
+            "assetShut": "/tiny/assets/pib-prop-cat.png"
           },
           "random": true,
           "lookProbability": 0.5
         },
         "assets": {
-          "robot": "/tiny/assets/tiny.png",
-          "floor": "/tiny/assets/l2-tile.png"
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "floor": "/tiny/assets/pib-floor-wood.png",
+          "wall": "/tiny/assets/pib-wall-sofa.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "target": "/tiny/assets/pib-target-door.png"
         }
       }
     },
@@ -593,14 +605,18 @@
           "guard": {
             "x": 3,
             "y": 0,
-            "emoji": "🐱"
+            "emoji": "🐱",
+            "assetShut": "/tiny/assets/pib-prop-cat.png"
           },
           "random": true,
           "lookProbability": 0.45
         },
         "assets": {
-          "robot": "/tiny/assets/tiny.png",
-          "floor": "/tiny/assets/l2-tile.png"
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "floor": "/tiny/assets/pib-floor-wood.png",
+          "wall": "/tiny/assets/pib-wall-sofa.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "target": "/tiny/assets/pib-pib-bird.png"
         }
       },
       "theory": {
