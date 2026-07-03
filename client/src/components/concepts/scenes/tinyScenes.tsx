@@ -130,11 +130,26 @@ const TinyFrozen = () => (
   </Frame>
 );
 const ClapAnalogy = () => (
-  <Frame bg="#fff3e0">
-    <div style={{ fontSize: 58, animation: "tn-hop2 1s ease-in-out infinite" }}>👏</div>
-    <Cap color="#b4631e">"Clap once" → one clap</Cap>
-    <style>{`@keyframes tn-hop2{0%,100%{transform:scale(1)}45%{transform:scale(1.14)}}`}</style>
-  </Frame>
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-bold" style={{ background: "#eef2fb", color: "#475569" }}>✋ No screen, try it!</span>
+    <div className="text-center text-[20px] font-extrabold leading-snug">What do <span style={{ color: "#8839ef" }}>YOU</span> loop? 🔁</div>
+    <div className="flex items-end gap-6">
+      <div className="flex flex-col items-center gap-1">
+        <span style={{ fontSize: 40, display: "inline-block", animation: "ca-a 1.2s ease-in-out infinite" }}>🦶</span>
+        <span className="text-[11px] font-extrabold" style={{ color: "#64748b" }}>stomp ×3</span>
+      </div>
+      <div className="flex flex-col items-center gap-1">
+        <span style={{ fontSize: 40, display: "inline-block", animation: "ca-a 1.2s ease-in-out infinite .3s" }}>🤸</span>
+        <span className="text-[11px] font-extrabold" style={{ color: "#64748b" }}>hop ×3</span>
+      </div>
+      <div className="flex flex-col items-center gap-1">
+        <span style={{ fontSize: 40, display: "inline-block", animation: "ca-a 1.2s ease-in-out infinite .6s" }}>🪥</span>
+        <span className="text-[11px] font-extrabold" style={{ color: "#64748b" }}>brush, brush</span>
+      </div>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>You do things again and again all day. Doing the same thing over and over is a <b>loop</b>!</div>
+    <style>{`@keyframes ca-a{0%,100%{transform:translateY(0)}45%{transform:translateY(-8px)}}`}</style>
+  </div>
 );
 const CommandDefine = () => (
   <Frame>
