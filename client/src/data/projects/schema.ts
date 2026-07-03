@@ -303,7 +303,6 @@ const SinkConfig = z
     exitEmoji: z.string().optional(),
     assets: z.object({
       robot: z.string().optional(),
-      faucet: z.string().optional(),
       drip: z.string().optional(),
       clutter: z.string().optional(),
       exit: z.string().optional(),
@@ -313,6 +312,8 @@ const SinkConfig = z
       leak: z.string().optional(),
       cabinet: z.string().optional(),
       dressing: z.array(z.string()).optional(),
+      /** Décor hanging on the wall above the pipe (mirror, towel, …). */
+      wallDecor: z.array(z.string()).optional(),
     }).strict().optional(),
   })
   .strict();

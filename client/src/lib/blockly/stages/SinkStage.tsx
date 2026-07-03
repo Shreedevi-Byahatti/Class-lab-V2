@@ -30,9 +30,11 @@ export type SinkConfig = {
   exitEmoji?: string;
   /** Real-art sprites (all graceful, emoji/CSS fallbacks). */
   assets?: {
-    robot?: string; faucet?: string; drip?: string; clutter?: string; exit?: string;
+    robot?: string; drip?: string; clutter?: string; exit?: string;
     ledge?: string; wall?: string; pipe?: string; leak?: string;
     cabinet?: string; dressing?: string[];
+    /** Décor hanging on the wall above the pipe (mirror, towel, …). */
+    wallDecor?: string[];
   };
 };
 
@@ -143,8 +145,8 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [handlers]);
 
-  // The walk lane leaves a margin on the left for the faucet.
-  const LANE_L = 13;
+  // Full-width walk lane (the cracked pipe is the water source — no tap).
+  const LANE_L = 0;
   const laneW = 100 - LANE_L;
   const xPct = (x: number) => LANE_L + ((x + 0.5) / length) * laneW;
 
@@ -159,23 +161,18 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
       {A?.wall && (
         <div aria-hidden className="absolute inset-x-0 top-0" style={{ height: "56%", backgroundImage: `url(${A.wall})`, backgroundSize: "11cqmin 11cqmin", imageRendering: "pixelated", opacity: 0.9 }} />
       )}
-      {/* the leaky supply pipe on the wall — runs above the drips */}
+      {/* the leaky supply pipe — the water's SOURCE, wall-to-wall at
+       *  attached-plumbing height; a leak clamp above every drip tile */}
       {A?.pipe && drips.size > 0 && (
-        <div aria-hidden className="absolute" style={{ left: "8%", right: 0, bottom: "56%", height: "5.5cqmin", backgroundImage: `url(${A.pipe})`, backgroundSize: "auto 100%", backgroundRepeat: "repeat-x", imageRendering: "pixelated", filter: "drop-shadow(0 3px 4px rgba(0,0,0,0.22))" }} />
+        <div aria-hidden className="absolute" style={{ left: 0, right: 0, bottom: "56%", height: "5.5cqmin", backgroundImage: `url(${A.pipe})`, backgroundSize: "auto 100%", backgroundRepeat: "repeat-x", imageRendering: "pixelated", filter: "drop-shadow(0 3px 4px rgba(0,0,0,0.22))" }} />
       )}
       {A?.leak && [...drips].map((x) => (
         <div key={`leak${x}`} aria-hidden className="absolute" style={{ left: `${xPct(x)}%`, bottom: "50.5%", transform: "translateX(-50%)", width: "9cqmin", height: "11cqmin", backgroundImage: `url(${A.leak})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center top", imageRendering: "pixelated", zIndex: 1 }} />
       ))}
-      {/* vertical riser joining the faucet column (right edge of the margin
-       *  zone, where the sprite's column stands) to the pipe */}
-      {A?.pipe && A?.faucet && drips.size > 0 && (
-        <div aria-hidden className="absolute" style={{ left: `${LANE_L - 3}%`, bottom: "44%", width: "2.4cqmin", height: "13%", background: "linear-gradient(90deg,#8d949e 0%,#e8ecf1 45%,#aab2bc 100%)", borderLeft: "1.5px solid #161018", borderRight: "1.5px solid #161018" }} />
-      )}
-      {/* the tap on the counter's left end — CONSTRAINED to the margin zone
-       *  (width = LANE_L%), so it can never reach tile 0 on any lane length */}
-      <div className="absolute" style={{ left: "0%", bottom: "42%", width: `${LANE_L}%`, ...(A?.faucet ? { height: "18cqmin", backgroundImage: `url(${A.faucet})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "right bottom", imageRendering: "pixelated", filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.25))", zIndex: 1 } : { fontSize: "clamp(20px,7cqh,34px)" }) }}>
-        {A?.faucet ? null : "🚰"}
-      </div>
+      {/* wall décor above the pipe — the wall is a place, not empty tile */}
+      {(A?.wallDecor ?? []).slice(0, 2).map((img, i) => (
+        <div key={`wd${i}`} aria-hidden className="absolute" style={{ left: i === 0 ? "26%" : "60%", top: i === 0 ? "8%" : "10%", width: "10cqmin", height: "10cqmin", backgroundImage: `url(${img})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center top", imageRendering: "pixelated", filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.18))" }} />
+      ))}
 
       {/* Safe counter — how many hazards Tiny's rules handled */}
       {hazardCount > 0 && (
@@ -191,7 +188,9 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
       <div aria-hidden className="absolute inset-x-0 bottom-0" style={{ height: "20%", ...(A?.cabinet ? { backgroundImage: `url(${A.cabinet})`, backgroundSize: "13cqmin 13cqmin", imageRendering: "pixelated" } : { background: "linear-gradient(180deg,#8a5a34,#6f4526)" }) }}>
         <div className="absolute inset-x-0 top-0" style={{ height: 4, background: "rgba(40,24,12,0.5)" }} />
       </div>
-      {/* walk-lane tile grid — drip tiles wash blue, clutter tiles wash amber, exit gold */}
+      {/* walk-lane tile grid — ONLY on the wooden counter-top strip where Tiny
+       *  walks (the cabinet front below keeps its own texture, no grid over
+       *  it). Drip tiles wash blue, clutter amber, exit gold. */}
       {Array.from({ length }, (_, x) => {
         const hz = hazardAt(x);
         const isExit = x === lastX;
@@ -199,9 +198,9 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
           <div key={`tile${x}`} aria-hidden className="absolute" style={{
             // lane-aligned: same coordinate system as xPct (Tiny/drips/exit), so
             // every tile sits directly under the sprite that walks it.
-            left: `${LANE_L + (x / length) * laneW}%`, bottom: "20%", width: `${laneW / length}%`, height: "24%",
+            left: `${LANE_L + (x / length) * laneW}%`, bottom: "36%", width: `${laneW / length}%`, height: "8%",
             borderRight: x < lastX ? "1.5px dashed rgba(13,11,20,0.5)" : "none",
-            background: hz === "drip" ? "rgba(56,132,222,0.16)" : hz === "clutter" ? "rgba(240,180,40,0.16)" : isExit ? "rgba(240,180,40,0.16)" : "transparent",
+            background: hz === "drip" ? "rgba(56,132,222,0.22)" : hz === "clutter" ? "rgba(240,180,40,0.22)" : isExit ? "rgba(240,180,40,0.22)" : "transparent",
           }} />
         );
       })}
@@ -223,7 +222,7 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
       ))}
 
       {/* Exit — standing on the counter top like everything else */}
-      <div className="absolute flex items-center justify-center" style={{ left: `${xPct(lastX)}%`, bottom: "41%", transform: "translateX(-50%)", ...(A?.exit ? { width: "13cqmin", height: "13cqmin", backgroundImage: `url(${A.exit})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center bottom", imageRendering: "pixelated" } : { fontSize: "clamp(26px,9cqh,48px)" }), filter: won ? "drop-shadow(0 0 14px rgba(255,205,120,0.9))" : "drop-shadow(0 3px 6px rgba(0,0,0,0.35))" }}>
+      <div className="absolute flex items-center justify-center" style={{ left: `min(${xPct(lastX)}%, 100% - 7cqmin)`, bottom: "41%", transform: "translateX(-50%)", ...(A?.exit ? { width: "13cqmin", height: "13cqmin", backgroundImage: `url(${A.exit})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center bottom", imageRendering: "pixelated" } : { fontSize: "clamp(26px,9cqh,48px)" }), filter: won ? "drop-shadow(0 0 14px rgba(255,205,120,0.9))" : "drop-shadow(0 3px 6px rgba(0,0,0,0.35))" }}>
         {A?.exit ? null : exitEmoji}
       </div>
 
