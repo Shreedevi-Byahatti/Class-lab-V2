@@ -307,6 +307,7 @@ const SinkConfig = z
       wall: z.string().optional(),
       pipe: z.string().optional(),
       leak: z.string().optional(),
+      cabinet: z.string().optional(),
       dressing: z.array(z.string()).optional(),
     }).strict().optional(),
   })

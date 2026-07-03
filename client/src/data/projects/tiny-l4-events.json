@@ -159,7 +159,8 @@
             "/tiny/assets/pib-sink-plates.png"
           ],
           "pipe": "/tiny/assets/pib-sink-pipe.png",
-          "leak": "/tiny/assets/pib-sink-leak.png"
+          "leak": "/tiny/assets/pib-sink-leak.png",
+          "cabinet": "/tiny/assets/pib-floor-wood.png"
         }
       }
     },
@@ -208,7 +209,8 @@
             "/tiny/assets/pib-sink-plates.png"
           ],
           "pipe": "/tiny/assets/pib-sink-pipe.png",
-          "leak": "/tiny/assets/pib-sink-leak.png"
+          "leak": "/tiny/assets/pib-sink-leak.png",
+          "cabinet": "/tiny/assets/pib-floor-wood.png"
         }
       },
       "starterBlocks": {
@@ -395,7 +397,8 @@
             "/tiny/assets/pib-sink-plates.png"
           ],
           "pipe": "/tiny/assets/pib-sink-pipe.png",
-          "leak": "/tiny/assets/pib-sink-leak.png"
+          "leak": "/tiny/assets/pib-sink-leak.png",
+          "cabinet": "/tiny/assets/pib-floor-wood.png"
         }
       },
       "starterBlocks": {
@@ -536,7 +539,8 @@
             "/tiny/assets/pib-sink-plates.png"
           ],
           "pipe": "/tiny/assets/pib-sink-pipe.png",
-          "leak": "/tiny/assets/pib-sink-leak.png"
+          "leak": "/tiny/assets/pib-sink-leak.png",
+          "cabinet": "/tiny/assets/pib-floor-wood.png"
         }
       }
     },
@@ -586,7 +590,8 @@
             "/tiny/assets/pib-sink-plates.png"
           ],
           "pipe": "/tiny/assets/pib-sink-pipe.png",
-          "leak": "/tiny/assets/pib-sink-leak.png"
+          "leak": "/tiny/assets/pib-sink-leak.png",
+          "cabinet": "/tiny/assets/pib-floor-wood.png"
         }
       },
       "theory": {

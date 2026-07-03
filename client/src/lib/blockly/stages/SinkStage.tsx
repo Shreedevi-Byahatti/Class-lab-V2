@@ -35,7 +35,8 @@ export type SinkConfig = {
    *  somewhere), `dressing` (sink clutter on the counter, behind the lane). */
   assets?: {
     robot?: string; faucet?: string; drip?: string; exit?: string;
-    ledge?: string; wall?: string; pipe?: string; leak?: string; dressing?: string[];
+    ledge?: string; wall?: string; pipe?: string; leak?: string;
+    cabinet?: string; dressing?: string[];
   };
 };
 
@@ -160,14 +161,15 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
           style={{ height: "56%", backgroundImage: `url(${A.wall})`, backgroundSize: "11cqmin 11cqmin", imageRendering: "pixelated", opacity: 0.9 }}
         />
       )}
-      {/* the leaky pipe running along the top — the water's SOURCE. The faucet
-       *  sits at its left end; a leak joint sits above every drip tile, so each
-       *  falling drop visibly comes from a crack in this pipe. */}
+      {/* the leaky supply pipe on the wall — the water's SOURCE. It runs from
+       *  the faucet's column across the wall, LOW enough to read as attached
+       *  plumbing (just above Tiny's headroom); a leak clamp sits on it above
+       *  every drip tile, so each drop visibly forms at a crack. */}
       {A?.pipe && (
         <div
           aria-hidden
           className="absolute"
-          style={{ left: "9%", right: 0, top: "7%", height: "7cqmin", backgroundImage: `url(${A.pipe})`, backgroundSize: "auto 100%", backgroundRepeat: "repeat-x", imageRendering: "pixelated", filter: "drop-shadow(0 3px 4px rgba(0,0,0,0.18))" }}
+          style={{ left: "8%", right: 0, bottom: "56%", height: "5.5cqmin", backgroundImage: `url(${A.pipe})`, backgroundSize: "auto 100%", backgroundRepeat: "repeat-x", imageRendering: "pixelated", filter: "drop-shadow(0 3px 4px rgba(0,0,0,0.22))" }}
         />
       )}
       {A?.leak && [...drips].map((x) => (
@@ -175,11 +177,12 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
           key={`leak${x}`}
           aria-hidden
           className="absolute"
-          style={{ left: `${xPct(x)}%`, top: "5.5%", transform: "translateX(-50%)", width: "10cqmin", height: "10cqmin", backgroundImage: `url(${A.leak})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center top", imageRendering: "pixelated", zIndex: 1 }}
+          style={{ left: `${xPct(x)}%`, bottom: "50.5%", transform: "translateX(-50%)", width: "9cqmin", height: "11cqmin", backgroundImage: `url(${A.leak})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center top", imageRendering: "pixelated", zIndex: 1 }}
         />
       ))}
-      {/* the tap / faucet feeding the pipe */}
-      <div className="absolute" style={{ left: "3%", top: "3%", ...(A?.faucet ? { width: "16cqmin", height: "16cqmin", backgroundImage: `url(${A.faucet})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "left top", imageRendering: "pixelated", filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.25))", zIndex: 1 } : { fontSize: "clamp(20px,7cqh,34px)" }) }}>
+      {/* the tap — STANDING on the counter at the left end, feeding the pipe
+       *  (its column meets the pipe's start), not floating in the sky */}
+      <div className="absolute" style={{ left: "0.5%", bottom: "43%", ...(A?.faucet ? { width: "21cqmin", height: "21cqmin", backgroundImage: `url(${A.faucet})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "left bottom", imageRendering: "pixelated", filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.25))", zIndex: 1 } : { fontSize: "clamp(20px,7cqh,34px)" }) }}>
         {A?.faucet ? null : "🚰"}
       </div>
 
@@ -214,16 +217,23 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
             : { background: "linear-gradient(180deg,#dfeef5,#c3dde8)", borderTop: "3px solid #ffffff" }),
         }}
       />
-      {/* the sink BASIN below the rim — collected water with a shine, so the
-       *  "giant sink" is an actual sink, not a floating shelf */}
-      <div aria-hidden className="absolute inset-x-0 bottom-0" style={{ height: "20%", background: "linear-gradient(180deg,#9fcce2 0%, #7db6d6 30%, #5d9cc4 100%)" }}>
-        <div className="absolute inset-x-0 top-0" style={{ height: 3, background: "rgba(255,255,255,0.75)" }} />
-        <div className="absolute" style={{ left: "12%", top: "22%", width: "22%", height: 2, background: "rgba(255,255,255,0.5)", borderRadius: 2 }} />
-        <div className="absolute" style={{ left: "58%", top: "45%", width: "14%", height: 2, background: "rgba(255,255,255,0.4)", borderRadius: 2 }} />
+      {/* the wooden cabinet under the counter — a kitchen counter stands on
+       *  cupboards, it doesn't float over water */}
+      <div
+        aria-hidden
+        className="absolute inset-x-0 bottom-0"
+        style={{
+          height: "20%",
+          ...(A?.cabinet
+            ? { backgroundImage: `url(${A.cabinet})`, backgroundSize: "13cqmin 13cqmin", imageRendering: "pixelated" }
+            : { background: "linear-gradient(180deg,#8a5a34,#6f4526)" }),
+        }}
+      >
+        <div className="absolute inset-x-0 top-0" style={{ height: 4, background: "rgba(40,24,12,0.5)" }} />
       </div>
-      {/* Dashed tile grid on the walk lane — the sink has no maze grid, so
-       *  without this the distance (how far Tiny walks) and the drip tiles
-       *  are invisible. Drip tiles read blue; the exit tile reads gold. */}
+      {/* Tile grid on the walk lane — SAME language as the maze lessons: thin
+       *  dark dashed internal lines on contiguous cells (no gaps, no rounded
+       *  boxes). Drip tiles wash blue, the exit washes gold. */}
       {Array.from({ length }, (_, x) => {
         const isDrip = drips.has(x);
         const isExit = x === lastX;
@@ -233,11 +243,10 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
             aria-hidden
             className="absolute"
             style={{
-              left: `${xPct(x)}%`, bottom: "22%", transform: "translateX(-50%)",
-              width: `${(100 / length) * 0.84}%`, height: "20%",
-              border: `2px dashed ${isDrip ? "rgba(56,132,222,0.7)" : isExit ? "rgba(240,180,40,0.8)" : "rgba(90,120,150,0.4)"}`,
-              borderRadius: 6,
-              background: isDrip ? "rgba(56,132,222,0.12)" : isExit ? "rgba(240,180,40,0.12)" : "transparent",
+              left: `${(x * 100) / length}%`, bottom: "20%",
+              width: `${100 / length}%`, height: "24%",
+              borderRight: x < lastX ? "1.5px dashed rgba(13,11,20,0.5)" : "none",
+              background: isDrip ? "rgba(56,132,222,0.16)" : isExit ? "rgba(240,180,40,0.16)" : "transparent",
             }}
           />
         );
@@ -254,7 +263,7 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
           aria-hidden
           className="absolute"
           style={{
-            left: i === 0 ? "1.5%" : "88%",
+            left: i === 0 ? "17.5%" : "88%",
             bottom: "42%",
             width: "11cqmin", height: "11cqmin",
             backgroundImage: `url(${img})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center bottom",
@@ -263,9 +272,9 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
         />
       ))}
 
-      {/* Falling drips over drip tiles */}
+      {/* Falling drips — they form at the leak clamps and fall to the counter */}
       {[...drips].map((x) => (
-        <div key={x} className="absolute" style={{ left: `${xPct(x)}%`, top: "12%", transform: "translateX(-50%)", ...(A?.drip ? { width: "6cqmin", height: "6cqmin", backgroundImage: `url(${A.drip})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", imageRendering: "pixelated" } : { fontSize: "clamp(16px,5cqh,26px)" }), animation: "sink-drip 1.3s ease-in infinite", filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.15))" }}>
+        <div key={x} className="absolute" style={{ left: `${xPct(x)}%`, bottom: "47%", transform: "translateX(-50%)", ...(A?.drip ? { width: "5cqmin", height: "5cqmin", backgroundImage: `url(${A.drip})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", imageRendering: "pixelated" } : { fontSize: "clamp(16px,5cqh,26px)" }), animation: "sink-drip 1.3s ease-in infinite", filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.15))" }}>
           {A?.drip ? null : dripEmoji}
         </div>
       ))}
