@@ -500,16 +500,17 @@ export function AppLabPanel({
               // budget (`maxBlocks` / `requireBlockType` on stageConfig); 2★ for
               // a brute-force win. No forcing declared ⇒ 3★.
               const stars = masteryStars(workspaceRef.current, stageConfig);
-              const cfg = stageConfig as { maxBlocks?: number; requireBlockType?: unknown } | undefined;
+              const cfg = stageConfig as { maxBlocks?: number; requireBlockType?: unknown; forcingHint?: string } | undefined;
               const forced = !!cfg && (cfg.maxBlocks != null || Array.isArray(cfg.requireBlockType));
               if (forced && stars < 3) {
                 // STRICT forcing: reached the goal, but a lesson whose whole
-                // point is the loop/short path was brute-forced. Don't pass —
+                // point is the loop / if-else was brute-forced. Don't pass —
                 // the win-glow already showed, so nudge the tidy way and leave
-                // the task incomplete (no markTaskComplete / onWin). Only fires
-                // on levels that DECLARE forcing (today: L3 loops).
+                // the task incomplete (no markTaskComplete / onWin). Fires on
+                // levels that DECLARE forcing (L3 loops, L5 conditionals). The
+                // nudge is concept-specific via `forcingHint`, else the loop msg.
                 setStatus("notyet");
-                setErrorMsg("You got there! Now do it the tidy way, use a Repeat loop 🔁");
+                setErrorMsg(cfg?.forcingHint ?? "You got there! Now do it the tidy way, use a Repeat loop 🔁");
               } else {
                 const tid = project?.currentTaskId;
                 if (tid) markTaskComplete(projectId, tid);

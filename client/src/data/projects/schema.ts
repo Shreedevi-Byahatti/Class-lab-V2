@@ -93,9 +93,13 @@ const MazeConfig = z
      *  `maxBlocks`: a brute-force/stacked solution still WINS but earns only 2★;
      *  staying within budget (the loop / fewest-blocks path) earns 3★.
      *  `requireBlockType`: block types the 3★ solution must contain
-     *  (e.g. `["controls_repeat_ext"]` to force a loop). */
+     *  (e.g. `["controls_repeat_ext"]` to force a loop, or
+     *  `["controls_if","sensor_cat_looking"]` to force an if/else that senses).
+     *  `forcingHint`: the nudge shown when the goal is reached without the
+     *  required construct (defaults to the loop message when unset). */
     maxBlocks: z.number().int().positive().optional(),
     requireBlockType: z.array(z.string()).optional(),
+    forcingHint: z.string().optional(),
     /** STEALTH (L5) — a guard cat whose gaze swings. `pattern` (true=looking)
      *  cycles one beat per Tiny action; `move` while looking = caught. Winning
      *  program: `if cat looking → hold still, else → move`. When `random` is
