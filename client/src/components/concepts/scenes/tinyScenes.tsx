@@ -1067,6 +1067,51 @@ const TinyDrag: React.FC<{
 const LoopYourTurn = () => <TinyDrag container="🔁 Repeat 4" containerColor="#0FBD8C" containerDark="#0a8f6a" piece="⬆️ Move up" pieceColor="#4EA1FF" pieceDark="#2f7fd6" indent caption="Your turn! Drop ⬆️ Move up inside Repeat" />;
 // L7 · drop a Repeat INSIDE a Repeat
 const NestYourTurn = () => <TinyDrag container="🔁 Repeat 3" containerColor="#0FBD8C" containerDark="#0a8f6a" piece="🔁 Repeat 2" pieceColor="#14b8a6" pieceDark="#0d9488" indent caption="Your turn! Drop a Repeat inside the Repeat" />;
+// L7 story · a giant wall of leaves blocks the way home
+const JungleWide = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ background: "linear-gradient(160deg,#14532d,#052e16)", color: "#e2e8f0" }}>
+    <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#166534", color: "#bbf7d0" }}>🌿 The leaf jungle</span>
+    <div className="text-[30px] tracking-[0.25em] leading-tight">🍃🍃🍃🍃<br />🍃🍃🍃🍃<br />🍃🍃🍃🍃</div>
+    <div className="flex items-center gap-2"><span style={{ fontSize: 32 }}>🐭</span><span style={{ fontSize: 26 }}>🐦</span></div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#a7f3d0" }}>A giant plant blocks the way home, rows and rows and rows of leaves.</div>
+  </div>
+);
+// L7 story · climb ONE row, then across, over and over — the nested pattern
+const LeafRows = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#dcfce7", color: "#166534" }}>🌿 Row by row</span>
+    <div className="flex flex-col items-center gap-1 text-[13px] font-extrabold" style={{ color: "#166534" }}>
+      <span>⬆️ climb the row · ➡️ step across</span>
+      <span>⬆️ climb the row · ➡️ step across</span>
+      <span>⬆️ climb the row · ➡️ step across</span>
+    </div>
+    <div className="text-center text-[18px] font-extrabold">The same thing, every row</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Climb a row, step across, again and again. A loop inside a loop does it all!</div>
+  </div>
+);
+// L7 celebrate · up and over the whole leaf-wall
+const ThroughLeaves = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ background: "linear-gradient(160deg,#eafaf0,#d1f0dd)", color: "#14532d" }}>
+    <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#bbf7d0", color: "#166534" }}>🎉 Through the leaves!</span>
+    <div className="flex items-center gap-2">
+      <span style={{ fontSize: 46, display: "inline-block", animation: "tl-climb 1s ease-in-out infinite" }}>🐭</span>
+      <span style={{ fontSize: 38, display: "inline-block", animation: "tl-climb 1s ease-in-out infinite .1s" }}>🐦</span>
+      <span style={{ fontSize: 24, marginLeft: 4 }}>🌿</span>
+    </div>
+    <div className="text-center text-[18px] font-extrabold">Over the whole wall!</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#3f6212" }}>One little nested loop climbed every single row. Tiny and Pib are through!</div>
+    <style>{`@keyframes tl-climb{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}`}</style>
+  </div>
+);
+// L7 cliffhanger · the Great Stairs ahead, into L8
+const GreatStairs = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ background: "linear-gradient(160deg,#1e293b,#334155)", color: "#e2e8f0" }}>
+    <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#334155", color: "#c7d2fe" }}>🪜 The Great Stairs</span>
+    <div className="text-[26px] leading-none">🪜<br /><span style={{ marginLeft: 24 }}>🪜</span><br /><span style={{ marginLeft: 48 }}>🪜</span></div>
+    <div className="flex items-center gap-2"><span style={{ fontSize: 30 }}>🐭</span><span style={{ fontSize: 24 }}>🐦</span></div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#94a3b8" }}>Beyond the leaves, one last giant staircase home, and it will take EVERY power. Next time!</div>
+  </div>
+);
 
 // ═══ Lesson 4 · "Dodge the Drips" (events) ═══
 // The green flag is the GO signal — code tucked under it runs.
@@ -2016,6 +2061,10 @@ export const TINY_SCENES: Record<string, React.ComponentType> = {
   "crumbs": CrumbsEnergy,
   "basket-full": BasketFull,
   "leaf-jungle": LeafJungle,
+  "jungle-wide": JungleWide,
+  "leaf-rows": LeafRows,
+  "through-leaves": ThroughLeaves,
+  "great-stairs": GreatStairs,
   // Your-turn drags for lessons reusing existing concept scenes
   "tiny-loop-your-turn": LoopYourTurn,
   "tiny-nest-your-turn": NestYourTurn,

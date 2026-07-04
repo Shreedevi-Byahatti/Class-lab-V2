@@ -30,7 +30,7 @@
       "title": "The Leaf Jungle",
       "stepType": "story",
       "track": "core",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 3,
       "conceptIds": [
         "nested-loops"
       ],
@@ -42,45 +42,67 @@
         "beats": [
           {
             "type": "story",
-            "teacherNote": "A towering wall of leaves — rows and rows.",
-            "image": "/tiny/l7/jungle-wide.png",
-            "caption": "The Leaf Jungle 🍃",
-            "say": "The way home is blocked by a giant plant, rows and rows and rows of leaves, all the way up! Tiny must climb through them."
+            "scene": "jungle-wide",
+            "teacherNote": "A giant leaf-wall blocks Tiny AND Pib. Rows and rows to climb.",
+            "caption": "The Leaf Jungle 🌿",
+            "say": "Tiny and Pib reach a giant wall of leaves, rows and rows and rows of them! Climbing them one leaf at a time would take forever."
           },
           {
             "type": "story",
-            "teacherNote": "Ask: 'each row is the same — is there a clever way?'",
-            "image": "/tiny/l7/leaf-rows.png",
-            "caption": "So many rows!",
-            "say": "Every row of leaves is the same little climb. Climbing them one by one would take forever… unless!"
+            "scene": "leaf-rows",
+            "teacherNote": "The trick: the SAME little climb, done for every row.",
+            "caption": "The same thing, every row 🍃",
+            "say": "Look, every row is the same: climb up the leaves, then step across to the next row. The same little routine, over and over. There must be a tidy way!"
           }
         ]
       }
     },
     {
-      "id": "whats-a-nested-loop",
-      "title": "A loop inside a loop",
-      "stepType": "guided",
+      "id": "climb-and-across",
+      "title": "Climb and across",
+      "stepType": "unplugged",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "nested-loops"
+      ],
+      "instructions": "No screen! Stand up and climb the leaves with your body.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Climb and across",
+        "body": "A little routine, done for every row.",
+        "beats": [
+          {
+            "type": "unplugged",
+            "scene": "leaf-rows",
+            "teacherNote": "Do it together: 'climb, climb, ACROSS' (two jumps up, one step sideways). Then say 'again!' and do the whole thing three times. The little climb is the INSIDE loop, doing it for every row is the OUTSIDE loop.",
+            "caption": "Climb, climb, across, AGAIN!",
+            "say": "Let's climb with our bodies! Two jumps UP, then one step ACROSS. That is one row. Now do the WHOLE thing again, and again, for every row. A little routine you repeat, that is a loop inside a loop!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "climb-one-row",
+      "title": "Climb one row",
+      "stepType": "practice",
       "track": "core",
       "difficulty": "easy",
-      "estimatedMinutes": 12,
+      "estimatedMinutes": 4,
       "conceptIds": [
-        "nested-loops",
-        "loops"
+        "loops",
+        "nested-loops"
       ],
-      "introducesConcept": "nested-loops",
-      "facets": [
-        "loop-in-loop"
-      ],
+      "facets": [],
       "toolbox": "robot-home-loops",
-      "instructions": "🌀 Watch a loop inside a loop — then YOU try! Climb ONE row of leaves with a loop. Repeat Move up to the top of the row.",
-      "success": "Tiny climbs the row.",
-      "intendedSolution": "repeat 2 [ move up ] for one row",
-      "commonError": "Wrong count.",
-      "teacherNote": "Recall a single loop, one row. This is the INSIDE loop we'll nest.",
+      "instructions": "🍃 One row of leaves. Use a Repeat to climb it, then step across. This little climb is your building block!",
+      "success": "Tiny climbs the row with a loop and steps across.",
+      "intendedSolution": "repeat 2 [ move up ], then move right, one loop climbs the row",
+      "commonError": "Stacks Move up blocks instead of using a Repeat.",
+      "teacherNote": "A single loop climbs ONE row, this is the piece we will nest in a moment. Run it, one Repeat does the climbing.",
       "hints": [
-        "Loop Move up for the row.",
-        "Count the leaves in the row."
+        "Put Move up INSIDE a Repeat to climb the row.",
+        "Then step right onto the next row."
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -114,32 +136,6 @@
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/l2-tile.png"
         }
-      },
-      "theory": {
-        "title": "A loop inside a loop",
-        "body": "Repeat a repeat.",
-        "beats": [
-          {
-            "type": "concept",
-            "scene": "loop-inside-loop",
-            "teacherNote": "Point at the picture: the INSIDE loop climbs one row; the OUTSIDE loop repeats that whole row again and again.",
-            "caption": "Put a loop **inside** a loop!",
-            "say": "You can put a loop INSIDE another loop! The inside loop does one row of leaves. The outside loop repeats that whole row, again and again. A little loop, inside a big loop!"
-          },
-          {
-            "type": "unplugged",
-            "teacherNote": "Do it: 'jump-jump-clap' × 3. Inner = jump-jump, outer = do it 3 times.",
-            "caption": "🎮 Jump-Jump-Clap!",
-            "say": "Jump, jump, CLAP! Jump, jump, CLAP! Jump, jump, CLAP! The jump-jumps are the INSIDE loop; doing the whole thing 3 times is the OUTSIDE loop!"
-          },
-          {
-            "type": "demo",
-            "scene": "tiny-nest-your-turn",
-            "teacherNote": "Demo live first, then hand it over. Drop a Repeat INSIDE a Repeat — the inside loop climbs one row, the outside repeats the rows.",
-            "caption": "**Your turn!** Drop a 🔁 Repeat inside the Repeat.",
-            "say": "The inside loop climbs one row; the outside loop repeats it for every row! Now YOU try it on the right, put a loop inside the loop. 🌀"
-          }
-        ]
       }
     },
     {
@@ -159,10 +155,10 @@
       "success": "Tiny climbs both rows.",
       "intendedSolution": "repeat 2 [up], right, repeat 2 [up], right (stacked, no nest)",
       "commonError": "Forgets the step between rows.",
-      "teacherNote": "Feel the pain — writing the row-loop over and over. That sets up nesting next!",
+      "teacherNote": "Feel the pain, writing the row-loop over and over. That sets up nesting next!",
       "hints": [
         "Row-loop, then Move right, then row-loop again.",
-        "Ugh, so repetitive — there's a better way coming!"
+        "Ugh, so repetitive, there's a better way coming!"
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -228,7 +224,7 @@
       "stepType": "guided",
       "track": "core",
       "difficulty": "medium",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 5,
       "conceptIds": [
         "nested-loops"
       ],
@@ -238,7 +234,7 @@
       "toolbox": "robot-home-loops",
       "instructions": "🌀 Put the row-loop INSIDE another Repeat! repeat 3 [ repeat 2 [up], right ]. One nest climbs every row!",
       "success": "Tiny climbs all rows with a nested loop.",
-      "intendedSolution": "repeat 3 [ repeat 2 [up], right ] — a loop inside a loop",
+      "intendedSolution": "repeat 3 [ repeat 2 [up], right ], a loop inside a loop",
       "commonError": "Row-loop placed beside, not inside, the outer Repeat.",
       "teacherNote": "THE reveal. Drag the row-loop INSIDE a second Repeat. Do it together.",
       "hints": [
@@ -341,11 +337,32 @@
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/l2-tile.png"
         }
+      },
+      "introducesConcept": "nested-loops",
+      "theory": {
+        "title": "Put a loop inside a loop",
+        "body": "A loop inside a loop climbs every row.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "loop-inside-loop",
+            "teacherNote": "Point at the two Repeats. The INSIDE one climbs a row, the OUTSIDE one repeats it for every row.",
+            "caption": "A loop INSIDE a loop 🌀",
+            "say": "Watch! We take our row-climb loop and put it INSIDE another Repeat. The inside loop climbs one row, and the outside loop does it AGAIN for every row. A loop inside a loop!"
+          },
+          {
+            "type": "demo",
+            "scene": "tiny-nest-your-turn",
+            "teacherNote": "Demo live: drop the row-Repeat inside the outer Repeat, add a Move right. Then hand it over.",
+            "caption": "**Your turn!** Drop a Repeat inside the Repeat.",
+            "say": "Your turn! Drop the row-loop INSIDE the big Repeat, and add a step across. One nest climbs the whole wall. Try it on the right! 🌀"
+          }
+        ]
       }
     },
     {
-      "id": "compass-check",
-      "title": "Compass Check",
+      "id": "quick-check",
+      "title": "Quick Check",
       "stepType": "checkpoint",
       "track": "core",
       "estimatedMinutes": 2,
@@ -370,7 +387,7 @@
               },
               {
                 "label": "The outside loop",
-                "feedback": "No — the inside finishes each time before the outside repeats."
+                "feedback": "No, the inside finishes each time before the outside repeats."
               },
               {
                 "label": "They finish together",
@@ -394,7 +411,7 @@
               },
               {
                 "label": "2",
-                "feedback": "That's just one row — the outside repeats it 3 times."
+                "feedback": "That's just one row, the outside repeats it 3 times."
               }
             ]
           }
@@ -555,7 +572,12 @@
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/l2-tile.png"
-        }
+        },
+        "maxBlocks": 4,
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
+        "forcingHint": "You got there! Now do it the tidy way, put a loop INSIDE a loop 🔁"
       }
     },
     {
@@ -563,7 +585,7 @@
       "title": "Change the shape",
       "stepType": "practice",
       "track": "core",
-      "difficulty": "medium",
+      "difficulty": "hard",
       "estimatedMinutes": 4,
       "conceptIds": [
         "nested-loops"
@@ -668,7 +690,12 @@
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/l2-tile.png"
-        }
+        },
+        "maxBlocks": 4,
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
+        "forcingHint": "You got there! Now do it the tidy way, put a loop INSIDE a loop 🔁"
       }
     },
     {
@@ -749,9 +776,9 @@
       "success": "Tiny climbs right after fixing the inner loop.",
       "intendedSolution": "fix the inner number to 2: repeat 3 [ repeat 2 [up], right ]",
       "commonError": "Changes the outer number instead of the inner.",
-      "teacherNote": "Debug a nest. Run it — Tiny overshoots each row. The INSIDE number is too big; fix it.",
+      "teacherNote": "Debug a nest. Run it, Tiny overshoots each row. The INSIDE number is too big; fix it.",
       "hints": [
-        "Run it — Tiny climbs too high each row.",
+        "Run it, Tiny climbs too high each row.",
         "The INSIDE (row) number is too big. Make it smaller."
       ],
       "stageType": "maze",
@@ -853,185 +880,6 @@
       }
     },
     {
-      "id": "the-grand-climb",
-      "title": "The grand climb",
-      "stepType": "practice",
-      "track": "core",
-      "difficulty": "hard",
-      "estimatedMinutes": 4,
-      "conceptIds": [
-        "nested-loops",
-        "loops"
-      ],
-      "facets": [
-        "loop-in-loop",
-        "rows-cols"
-      ],
-      "toolbox": "robot-home-loops",
-      "instructions": "The tallest leaf-wall! 🍃 One nested loop climbs it ALL. Set both numbers and go.",
-      "success": "Tiny climbs the whole jungle wall.",
-      "intendedSolution": "the grand climb: repeat 4 [ repeat 2 [up], right ]",
-      "commonError": "Tries to stack instead of nest, or wrong counts.",
-      "teacherNote": "Synthesis — a big nested climb. Plan: how many rows, how tall each?",
-      "hints": [
-        "One nest does it all.",
-        "Outside = rows, inside = row height."
-      ],
-      "stageType": "maze",
-      "stageConfig": {
-        "gridSize": {
-          "cols": 5,
-          "rows": 9
-        },
-        "startPos": {
-          "x": 0,
-          "y": 8
-        },
-        "targetPos": {
-          "x": 4,
-          "y": 0
-        },
-        "obstacles": [
-          {
-            "x": 0,
-            "y": 0
-          },
-          {
-            "x": 0,
-            "y": 1
-          },
-          {
-            "x": 0,
-            "y": 2
-          },
-          {
-            "x": 0,
-            "y": 3
-          },
-          {
-            "x": 0,
-            "y": 4
-          },
-          {
-            "x": 0,
-            "y": 5
-          },
-          {
-            "x": 1,
-            "y": 0
-          },
-          {
-            "x": 1,
-            "y": 1
-          },
-          {
-            "x": 1,
-            "y": 2
-          },
-          {
-            "x": 1,
-            "y": 3
-          },
-          {
-            "x": 1,
-            "y": 7
-          },
-          {
-            "x": 1,
-            "y": 8
-          },
-          {
-            "x": 2,
-            "y": 0
-          },
-          {
-            "x": 2,
-            "y": 1
-          },
-          {
-            "x": 2,
-            "y": 5
-          },
-          {
-            "x": 2,
-            "y": 6
-          },
-          {
-            "x": 2,
-            "y": 7
-          },
-          {
-            "x": 2,
-            "y": 8
-          },
-          {
-            "x": 3,
-            "y": 3
-          },
-          {
-            "x": 3,
-            "y": 4
-          },
-          {
-            "x": 3,
-            "y": 5
-          },
-          {
-            "x": 3,
-            "y": 6
-          },
-          {
-            "x": 3,
-            "y": 7
-          },
-          {
-            "x": 3,
-            "y": 8
-          },
-          {
-            "x": 4,
-            "y": 1
-          },
-          {
-            "x": 4,
-            "y": 2
-          },
-          {
-            "x": 4,
-            "y": 3
-          },
-          {
-            "x": 4,
-            "y": 4
-          },
-          {
-            "x": 4,
-            "y": 5
-          },
-          {
-            "x": 4,
-            "y": 6
-          },
-          {
-            "x": 4,
-            "y": 7
-          },
-          {
-            "x": 4,
-            "y": 8
-          }
-        ],
-        "robotEmoji": "🐭",
-        "targetEmoji": "🍃",
-        "wallEmoji": "🍃",
-        "theme": "bookshelf",
-        "assets": {
-          "robot": "/tiny/assets/tiny.png",
-          "floor": "/tiny/assets/l2-tile.png"
-        }
-      }
-    },
-    {
       "id": "make-your-own-field",
       "title": "Grow your own field",
       "stepType": "create",
@@ -1043,11 +891,11 @@
       ],
       "facets": [],
       "toolbox": "robot-home-loops",
-      "instructions": "Your turn! ✨ Use a loop inside a loop to climb your own leaf field to the top.",
+      "instructions": "Your turn! ✨ The tallest leaf-wall of all. Use a loop INSIDE a loop to climb your own field to the top, so you and Pib break through.",
       "success": "The child climbs a field with a nested loop.",
       "intendedSolution": "(open) repeat N [ repeat M [up], right ]",
-      "commonError": "—",
-      "teacherNote": "Open create. Ask: what were your two numbers, rows and row-height?",
+      "commonError": ", ",
+      "teacherNote": "Open create + the climax. Pib climbs right behind. They pick the rows and row-height, a nest climbs it all. Ask: what is your inside number? your outside number?",
       "hints": [
         "A loop inside a loop.",
         "Pick your rows and your row height."
@@ -1151,6 +999,125 @@
       }
     },
     {
+      "id": "big-check",
+      "title": "Big Check",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "nested-loops"
+      ],
+      "instructions": "Last check, climber!",
+      "stageType": "teach",
+      "theory": {
+        "title": "Big Check",
+        "body": "Show what you know.",
+        "beats": [
+          {
+            "type": "question",
+            "teacherNote": "Vote.",
+            "caption": "A loop INSIDE a loop is for…",
+            "options": [
+              {
+                "label": "Doing a little pattern over and over",
+                "correct": true,
+                "feedback": "Yes! The inside repeats a row, the outside repeats every row."
+              },
+              {
+                "label": "Moving one step",
+                "feedback": "No, one move is just a move block."
+              },
+              {
+                "label": "Making a decision",
+                "feedback": "No, that is an if or else."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Vote. Inner sets the row height.",
+            "caption": "The INSIDE number sets…",
+            "options": [
+              {
+                "label": "How TALL each row is",
+                "correct": true,
+                "feedback": "Yes! The inside loop climbs the row."
+              },
+              {
+                "label": "How many rows",
+                "feedback": "No, that is the OUTSIDE number."
+              },
+              {
+                "label": "Nothing at all",
+                "feedback": "No, it sets the row height."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Vote. Tidy = nest, not a giant stack.",
+            "caption": "To climb 4 rows of 3 leaves, the tidy way is…",
+            "options": [
+              {
+                "label": "A loop inside a loop",
+                "correct": true,
+                "feedback": "Right! A nest does it in just a few blocks."
+              },
+              {
+                "label": "12 Move up blocks in a big stack",
+                "feedback": "No, that is a huge messy stack."
+              },
+              {
+                "label": "One Move up",
+                "feedback": "No, that climbs only one leaf."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "leaves-recap",
+      "title": "What we learned",
+      "stepType": "reflect",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "nested-loops"
+      ],
+      "instructions": "Talk about it, what is a loop inside a loop?",
+      "stageType": "teach",
+      "theory": {
+        "title": "What we learned",
+        "body": "A loop inside a loop.",
+        "beats": [
+          {
+            "type": "recap",
+            "scene": "loop-inside-loop",
+            "teacherNote": "Point at the two Repeats. Inside makes a row, outside makes all the rows.",
+            "caption": "A loop INSIDE a loop 🌀",
+            "say": "You put a loop inside a loop! The inside loop climbs one row, and the outside loop repeats it for every row."
+          },
+          {
+            "type": "recap",
+            "caption": "",
+            "teacherNote": "Read each point, these are the lesson outcomes.",
+            "say": "The inside number is the row height, the outside number is how many rows. A tiny nest climbs a giant wall!",
+            "explainer": {
+              "term": "The big ideas ⭐",
+              "text": "Everything you learned in the leaves:",
+              "points": [
+                "A **loop inside a loop** repeats a whole little pattern.",
+                "The **inside** loop climbs one row.",
+                "The **outside** loop repeats it for every row.",
+                "A few blocks climb a **giant** wall, no big stacks!"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "you-did-it",
       "title": "You did it!",
       "stepType": "celebrate",
@@ -1173,17 +1140,17 @@
           },
           {
             "type": "celebrate",
-            "teacherNote": "Cheer!",
-            "image": "/tiny/l7/through-leaves.png",
-            "caption": "Through the jungle! 🎉",
-            "say": "Row by row, Tiny climbed all the way through the leaves and out the other side!"
+            "scene": "through-leaves",
+            "teacherNote": "Cheer! One nested loop climbed the whole wall.",
+            "caption": "Through the leaves! 🎉",
+            "say": "One little loop inside a loop climbed every single row, and Tiny and Pib burst through the top of the leaf-wall!"
           },
           {
             "type": "cliffhanger",
-            "teacherNote": "Next hook.",
-            "image": "/tiny/l7/great-stairs.png",
-            "caption": "The Great Stairs",
-            "say": "Almost home now! Just one thing left, the Great Stairs, where Tiny will need EVERY trick at once. (Next time!)"
+            "scene": "great-stairs",
+            "teacherNote": "Next hook, into L8 (use every power).",
+            "caption": "The Great Stairs…",
+            "say": "But beyond the leaves stands one last giant staircase home, and it will take EVERY power Tiny has learned. Next time!"
           }
         ]
       }
