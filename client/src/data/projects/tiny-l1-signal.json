@@ -55,7 +55,7 @@
             "caption": "One **light** to follow 🏠",
             "say": "Far across the garden, one light glows in the giant house. It is the only light in the dark, so Tiny will follow it to search for Pib. Tiny cannot see the way, but Tiny can hear YOU. Give Tiny commands to reach it!",
             "teacherNote": "Point out YOU are the helper. Build the buy-in before the first activity.",
-            "imageDescription": "Across the dark garden, a cosy mouse-hole home glows warm gold inside a tree root. Pib, a small round friendly bird, waits hopefully at the lit doorway, peering out for Tiny. Warm gold light against cool blue night. Storybook pixel-art.",
+            "imageDescription": "Across the dark garden, a warm gold light glows deep inside the big dark house. Pib, a small round friendly bird, is lost somewhere inside and calls back toward Tiny's signal. Warm gold light against cool blue night. Storybook pixel-art.",
             "image": "/tiny/l1/hook-follow-light.png"
           }
         ]
@@ -194,7 +194,6 @@
         "commands",
         "sequencing"
       ],
-      "introducesConcept": "sequencing",
       "instructions": "A rock blocks the way! Go ACROSS first, THEN up to the 🍄.",
       "estimatedMinutes": 3,
       "stageType": "maze",

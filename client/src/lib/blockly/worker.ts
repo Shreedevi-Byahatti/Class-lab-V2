@@ -364,8 +364,11 @@ export class AppLabRun {
             return reply(looking);
           }
           case "wait": {
-            // Stealth (L5) — Tiny holds still for one gaze beat. No-op safe.
+            // Stealth (L5) — "tiptoe": Tiny waits out the cat's stare, then
+            // steps one tile. Halt on win — a tiptoe can be the final step,
+            // else Tiny keeps looping at the door. No-op safe on other stages.
             if (typeof stage.wait === "function") await stage.wait();
+            if (stage.isSolved?.()) { worker.postMessage({ type: "stop" }); return; }
             return reply();
           }
           case "noise": {

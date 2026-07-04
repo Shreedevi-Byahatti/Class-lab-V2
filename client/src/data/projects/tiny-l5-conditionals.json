@@ -802,9 +802,9 @@
             "caption": "Where does 'move right' go?",
             "options": [
               {
-                "label": "After the if, so he moves every step",
+                "label": "In the else, so he moves when the eyes are shut",
                 "correct": true,
-                "feedback": "Yes! Check first, then always step."
+                "feedback": "Yes! If it looks, tiptoe; else, move."
               },
               {
                 "label": "Inside the if, so he only moves when the cat looks",

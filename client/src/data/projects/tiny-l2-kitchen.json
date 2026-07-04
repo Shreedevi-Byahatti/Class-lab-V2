@@ -218,7 +218,6 @@
       "conceptIds": [
         "sequencing"
       ],
-      "introducesConcept": "sequencing",
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
@@ -337,7 +336,7 @@
         "sequencing",
         "commands"
       ],
-      "instructions": "The longest trail! Order ALL your steps to the cheese 🧀.",
+      "instructions": "The longest trail, and a bread loaf 🍞 blocks the end! Order your steps, then JUMP the bread to the cheese 🧀.",
       "estimatedMinutes": 4,
       "stageType": "maze",
       "stageConfig": {
@@ -413,6 +412,10 @@
           {
             "x": 5,
             "y": 3
+          },
+          {
+            "x": 4,
+            "y": 0
           }
         ],
         "collectibles": [
@@ -465,16 +468,16 @@
       "stepType": "practice",
       "track": "core",
       "difficulty": "hard",
-      "success": "Tiny collects every crumb and reaches the cheese.",
-      "intendedSolution": "Move right, up, right, up, right, up, right, right, following the winding crumb trail to the cheese 🧀.",
-      "commonError": "Steps out of order, so Tiny bonks the clutter.",
+      "success": "Tiny collects every crumb and jumps the bread to the cheese.",
+      "intendedSolution": "Move right, up, right, up, right, up, then JUMP over the bread loaf to land on the cheese 🧀. A jump clears the wall a single step cannot.",
+      "commonError": "Steps out of order, or tries to walk INTO the bread instead of jumping over it.",
       "teacherNote": "The mastery puzzle: a long winding path with many turns. Let them plan the whole route first.",
       "facets": [
         "plan-route"
       ],
       "hints": [
         "Follow the cheese crumbs, they show the way.",
-        "Right, up, right, up, all the way to the cheese 🧀."
+        "Right, up, right, up… then JUMP the bread 🍞 at the end to reach the cheese 🧀."
       ]
     },
     {

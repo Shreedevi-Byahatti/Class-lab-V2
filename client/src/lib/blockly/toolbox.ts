@@ -414,8 +414,8 @@ export const TOOLBOX_CLIMB_LOOPS = {
 /**
  * Sneak / Stealth toolbox — L5 "Sneak Past the Cat" (conditionals). Everything
  * earned by L5 that acts in a stealth maze: Move, Loops, and a 🚦 Decisions
- * category with the stealth sensor (`cat is looking`), `hold still`, `if…else`,
- * and `not`. This is the palette that makes `if cat looking → hold still, else
+ * category with the stealth sensor (`cat is looking`), `tiptoe`, `if…else`,
+ * and `not`. This is the palette that makes `if cat looking → tiptoe, else
  * → move` expressible — and nothing more, so the concept stays in focus.
  */
 export const TOOLBOX_ROBOT_HOME_STEALTH = {
@@ -561,8 +561,9 @@ export const TOOLBOX_ROBOT_HOME_ARTIST = {
 
 /**
  * Dodge toolbox — L4 "Dodge the Drips" (events, SinkStage). 🟢 when-flag (the
- * walk) + 👆 when-tapped (the dodge rule) + Move + 🔁 Loops + 🤸 hop-aside.
- * Makes "when tapped → hop aside" expressible — react at the right moment.
+ * walk) + 💧 when-a-drip / 🪥 when-clutter (the dodge rules) + Move + 🔁 Loops
+ * + 🤸 hop-aside / jump. Makes "when a drip → hop aside" expressible — the world
+ * fires each hazard and the rule reacts on its own (no tapping, no timing).
  */
 export const TOOLBOX_ROBOT_HOME_DODGE = {
   kind: "categoryToolbox",

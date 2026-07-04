@@ -43,7 +43,7 @@
             "type": "story",
             "teacherNote": "Last time Tiny heard a drip at the top of the stairs. Here it is, the leaky sink, and it washed Pib's crumb trail away.",
             "caption": "The dripping sink! 🚰",
-            "say": "At the top of the stairs is a giant sink, and it is a slippery obstacle course! Drips fall from a cracked pipe, and clutter is strewn across the wet counter. A little flag marks the far side, the way on. Tiny must cross.",
+            "say": "At the top of the stairs is a giant sink, and it is a slippery obstacle course! Drips fall from a cracked pipe, and clutter is strewn across the wet counter. A little flag marks the far side, the way on to find Pib. Tiny must cross.",
             "image": "/tiny/l4/sink-arrive.png"
           },
           {
@@ -120,7 +120,7 @@
             "scene": "ev-flag",
             "teacherNote": "Point: the flag is the signal; whatever is under it is the action.",
             "caption": "The green flag is a **when** 🟢",
-            "say": "Here is Tiny's first event. WHEN the green flag is clicked, Tiny walks! The flag is the 'when', the walk is what he does."
+            "say": "You've met the green flag before, it's an EVENT! WHEN the green flag is clicked, Tiny walks. The flag is the 'when', the walk is what he does."
           },
           {
             "type": "demo",
@@ -876,7 +876,7 @@
             "type": "story",
             "teacherNote": "Name it: WHEN the flag, walk. WHEN a drip, hop. Code that reacts!",
             "caption": "Across the sink! 🎉",
-            "say": "Not one splash, not one bonk! Your rules reacted to every drip and every bit of clutter, all on their own, and Tiny dashed to the flag.",
+            "say": "Not one splash, not one bonk! Your rules reacted to every drip and every bit of clutter, all on their own, and Tiny dashed to the flag, one big dash closer to Pib.",
             "image": "/tiny/l4/sink-crossed.png"
           },
           {

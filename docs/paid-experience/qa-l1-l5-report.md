@@ -68,3 +68,23 @@ L1 is the depth/scaffolding high-water mark (engine-correct end-to-end); only P3
 1. **L4 hazard→reaction pairing — NOT enforced (by design).** L4's concept is *events* (register a handler, the world fires it), already forced because an unhandled hazard splashes. Hop-vs-jump is narrative flavor; enforcing it would test memory of an arbitrary pairing, not events, and unfairly fail a 6-yo on a subtle distinction. Documented at `SinkStage.tsx` `stepOnto`. No code change.
 2. **L5 sameness — differentiated by the cat's mood, not by spatial surgery.** The tiptoe verb is hard-wired to step right, so an L-shaped hall would need risky changes to a just-stabilized mechanic. Instead the halls now ramp by gaze character: sneak-the-hall = SLEEPY cat (`lookProbability 0.35`), watch-every-step = WIDE-AWAKE peak (`0.7`). Config + copy only, forcing stays gate-based.
 3. **L5 art — recomposed the 4 CSS scenes to full-bleed and swapped the story beats to them.** Removes the 404/broken-box on the climax now; real PNG art (prompts in `l5-story-image-prompts.md`) stays a trivial future upgrade (flip `scene:`→`image:`).
+
+## 7. Advisory (P2/P3) disposition — all 53 accounted for
+
+**Fixed this pass (new work beyond the P0/P1s):**
+- L2 flat ramp → gave `long-counter` a genuine new verb: a bread-loaf wall column you must JUMP (mirrors L1's jump-over; eval-solvable in 7). L2 now has a mechanic ramp, not just a size ramp.
+- L4 dropped the Pib "why" thread → added "the way on to find Pib" (hook) + "one big dash closer to Pib" (celebrate).
+- L4 "Tiny's FIRST event" → "You've met the green flag before, it's an EVENT" (kids used the flag in L2/L3).
+- L5 big-check answer key → "move goes after the if" was wrong (that double-steps); corrected to "in the else, when the eyes are shut."
+- L5 worker never checked `isSolved()` after a tiptoe → Tiny looped at the door on a tiptoe-final win; now halts (worker.ts `wait` case).
+- toolbox.ts stale comments ("hold still"→"tiptoe", "when-tapped"→"when a drip").
+- Concept dedup: `sequencing` was `introducesConcept` in L1 and twice in L2 → now introduced once (L2).
+- L1 stale `imageDescription` (Pib "waits at the doorway") → aligned to the lost-in-the-house arc.
+- (Plus the L3/L4/L5 P2/P3s already fixed in the P0/P1 commits: three-drips, flagbell, count-crumbs, stale teacherNotes, pre-stated numbers, 45→47m, Move→walk.)
+
+**Resolved as a deliberate decision (documented, no change):**
+- L4 hazard→reaction pairing not enforced (see §6.1). L4 five-puzzles-one-shape: the sink is a straight crossing by nature; variety comes from hazard mix + facets. L4/L5 "create" not fully owned: a build-from-scratch on a fixed board is the right scope for age 6-8. L5 if/else "no stakes": moving while watched IS caught — a correct rule being always-safe is the *point* of a conditional. L1 ramp 1→5 moves: scaffolded by a live demo. L1 has no debug step: L1 is the strongest lesson; adding one bloats it. "Spine wobble": coherent under locate (L1) → journey (L2-4) → rescue (L5). "jump" reused across L1/L2/L4: reuse of a verb is a feature, not a clash. Maze "collect-every-crumb" edge: linear mazes auto-collect on the forced path. Dead toolbox *definitions* (Toy Room/Artist) left in place — deleting is risky and low-value; their stale comments are fixed. Kitchen-vs-bathroom art: copy is neutral ("the sink"); an art regen is future polish.
+
+**Positive confirmations (12, no action):** L1 engine-correct + pedagogically solid + depth high-water; L3 loop genuinely forced + strong facet variety; L4 events engine-correct; L5 forced by random gaze + deterministically fair; and cross-cutting: checkpoint answer-keys accurate, board visuals strong, zero em-dashes, the Pib spine coherent and warm.
+
+**Verification:** typecheck + build + validate + eval all green; every puzzle in L1-L5 BFS-solvable (L1 8 · L2 6 · L3 6 · L4 6 sink · L5 5).
