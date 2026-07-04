@@ -122,16 +122,21 @@ function evalLesson(id) {
   const ramp = tasks.filter((t) => t.track !== "bonus" && CODING.has(t.stepType) && t.difficulty).map((t) => t.difficulty);
   if (ramp.length && !ramp.includes("hard")) add("WARN", "no `hard` core step — is there a real challenge peak?");
 
-  // ── CONTENT-SATISFACTION BAR (L1-L5 only) ────────────────────────────────
+  // ── CONTENT-SATISFACTION BAR (all tiny lessons) ──────────────────────────
   if (BAR_LESSONS.has(id)) {
     const bardCoding = tasks.filter((t) => CODING.has(t.stepType));
+    // A lesson that INTRODUCES a new concept (L1-L7) is held to the full
+    // teaching shape (unplugged warm-up · create finish · forced concept).
+    // Apply / synthesis / capstone lessons (L8-L10, no introducesConcept) reuse
+    // prior concepts, so those concept-teaching artifacts are not required.
+    const introducesNew = tasks.some((t) => t.introducesConcept);
     // Count guards against a reskin GRIND; a lesson with genuinely distinct
     // skill-arcs (e.g. L1 = commands + signal-drawing) may run higher. The
     // `variety` check above is the real reskin detector; keep this as a loose
     // ceiling (~8) so distinct puzzles aren't punished by count alone.
     if (bardCoding.length > 8) add("WARN", `bar: ${bardCoding.length} coding puzzles (that's a lot — make sure each is a DISTINCT skill, not a reskin)`);
-    if (!tasks.some((t) => t.stepType === "unplugged")) add("WARN", "bar: no `unplugged` step (off-screen warm-up missing)");
-    if (!tasks.some((t) => t.stepType === "create")) add("WARN", "bar: no `create` step (creative finish missing)");
+    if (introducesNew && !tasks.some((t) => t.stepType === "unplugged")) add("WARN", "bar: no `unplugged` step (off-screen warm-up missing)");
+    if (introducesNew && !tasks.some((t) => t.stepType === "create")) add("WARN", "bar: no `create` step (creative finish missing)");
     const hasReflect = tasks.some((t) => t.stepType === "reflect")
       || tasks.some((t) => (t.theory?.beats ?? []).some((b) => b.type === "recap"));
     if (!hasReflect) add("WARN", "bar: no `reflect` step / recap beat (no wrap-up)");
@@ -140,10 +145,7 @@ function evalLesson(id) {
     if (checkpoints < 2) add("WARN", `bar: only ${checkpoints} checkpoint(s) (want 2 — a mid quick-check + a late big-check)`);
     const forced = bardCoding.some((t) => FORCING_FIELDS.some((f) => (t.stageConfig ?? {})[f] != null))
       || tasks.some((t) => t.stageType === "sink");
-    // Forcing only applies to a lesson that INTRODUCES a new concept. Apply /
-    // synthesis / capstone lessons (no introducesConcept) reuse already-forced
-    // mechanics and an open create is unforced by design, so they're exempt.
-    const introducesNew = tasks.some((t) => t.introducesConcept);
+    // Forcing only applies to a lesson that INTRODUCES a new concept (see above).
     if (introducesNew && !forced) add("WARN", "bar: concept NOT forced — no coding step sets crashOnWall/stealth/gateCount/maxBlocks/requireBlockType (a brute-force solution bypasses the concept)");
   }
 

@@ -1112,6 +1112,120 @@ const GreatStairs = () => (
     <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#94a3b8" }}>Beyond the leaves, one last giant staircase home, and it will take EVERY power. Next time!</div>
   </div>
 );
+// ═══ Lesson 8 · "The Great Stairs" (combine) ═══
+const PowersToolkit = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#ede9fe", color: "#6d28d9" }}>🎒 Every power you have learned</span>
+    <div className="flex flex-wrap items-center justify-center gap-2 text-[13px] font-extrabold max-w-[440px]">
+      <span className="rounded-lg px-2.5 py-1 text-white" style={{ background: "#0FBD8C" }}>🔁 loop</span>
+      <span className="rounded-lg px-2.5 py-1 text-white" style={{ background: "#FF6680" }}>🤸 dodge</span>
+      <span className="rounded-lg px-2.5 py-1 text-white" style={{ background: "#a855f7" }}>👀 sneak</span>
+      <span className="rounded-lg px-2.5 py-1 text-white" style={{ background: "#F59E0B" }}>🍞 count</span>
+      <span className="rounded-lg px-2.5 py-1 text-white" style={{ background: "#14b8a6" }}>🌀 nest</span>
+    </div>
+    <div className="text-center text-[18px] font-extrabold">Pick the RIGHT one each landing</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>The Great Stairs test every trick. Each landing, choose the power that fits!</div>
+  </div>
+);
+const AtTheDoor = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ background: "linear-gradient(160deg,#eafaf0,#d1f0dd)", color: "#14532d" }}>
+    <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#bbf7d0", color: "#166534" }}>🎉 Up the Great Stairs!</span>
+    <div className="flex items-center gap-2">
+      <span style={{ fontSize: 44, display: "inline-block", animation: "atd-b 1s ease-in-out infinite" }}>🐭</span>
+      <span style={{ fontSize: 36, display: "inline-block", animation: "atd-b 1s ease-in-out infinite .1s" }}>🐦</span>
+      <span style={{ fontSize: 32, marginLeft: 4 }}>🚪</span>
+    </div>
+    <div className="text-center text-[18px] font-extrabold">Every power, every landing!</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#3f6212" }}>Loop, dodge, sneak, count, nest, Tiny and Pib used them all and climbed the whole staircase.</div>
+    <style>{`@keyframes atd-b{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}`}</style>
+  </div>
+);
+const OneMore = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ background: "linear-gradient(160deg,#1e293b,#334155)", color: "#e2e8f0" }}>
+    <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#334155", color: "#c7d2fe" }}>🏡 Almost home</span>
+    <div className="flex items-center gap-2"><span style={{ fontSize: 30 }}>🐭</span><span style={{ fontSize: 24 }}>🐦</span><span style={{ fontSize: 18, opacity: 0.7, margin: "0 8px" }}>· · ·</span><span style={{ fontSize: 30 }}>🏡</span></div>
+    <div className="text-center text-[18px] font-extrabold">One last stretch to go</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#94a3b8" }}>Home is in sight! But the last stretch needs TWO powers at once. Next time!</div>
+  </div>
+);
+// ═══ Lesson 9 · "The Last Stretch" (synthesis) ═══
+const LastStretch = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ background: "linear-gradient(160deg,#1e293b,#0f2818)", color: "#e2e8f0" }}>
+    <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#14532d", color: "#bbf7d0" }}>🌙 The last stretch</span>
+    <div className="flex items-center gap-2"><span style={{ fontSize: 36 }}>🐭</span><span style={{ fontSize: 30 }}>🐦</span><span style={{ fontSize: 20, margin: "0 12px" }}>🌿🌿</span><span style={{ fontSize: 28 }}>🏡</span></div>
+    <div className="text-center text-[18px] font-extrabold">So close to home</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#94a3b8" }}>Just one stretch left, but each part needs TWO powers working together.</div>
+  </div>
+);
+const TwoPowers = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#e0e7ff", color: "#4338ca" }}>➕ Two powers at once</span>
+    <div className="flex items-center gap-2 text-[13px] font-extrabold">
+      <span className="rounded-lg px-2.5 py-1 text-white" style={{ background: "#0FBD8C" }}>🔁 loop</span>
+      <span className="text-[18px]">＋</span>
+      <span className="rounded-lg px-2.5 py-1 text-white" style={{ background: "#F59E0B" }}>🍞 count</span>
+    </div>
+    <div className="text-center text-[18px] font-extrabold">Snap two tricks together</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Loop AND count. Sneak AND react. Real coders combine their tools!</div>
+  </div>
+);
+const HomeInSight = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ background: "linear-gradient(160deg,#eafaf0,#d1f0dd)", color: "#14532d" }}>
+    <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#bbf7d0", color: "#166534" }}>🎉 Home in sight!</span>
+    <div className="flex items-center gap-2"><span style={{ fontSize: 44, display: "inline-block", animation: "his-b 1s ease-in-out infinite" }}>🐭</span><span style={{ fontSize: 36, display: "inline-block", animation: "his-b 1s ease-in-out infinite .1s" }}>🐦</span><span style={{ fontSize: 30, marginLeft: 4 }}>🏡</span></div>
+    <div className="text-center text-[18px] font-extrabold">Two powers, one team!</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#3f6212" }}>You combined your tools two at a time, and home is right there!</div>
+    <style>{`@keyframes his-b{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}`}</style>
+  </div>
+);
+const FrontDoor = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ background: "linear-gradient(160deg,#1e293b,#334155)", color: "#e2e8f0" }}>
+    <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#334155", color: "#c7d2fe" }}>🚪 The front door</span>
+    <div className="flex items-center gap-2"><span style={{ fontSize: 34 }}>🐭</span><span style={{ fontSize: 28 }}>🐦</span><span style={{ fontSize: 34, marginLeft: 6 }}>🚪</span></div>
+    <div className="text-center text-[18px] font-extrabold">The very last step home</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#94a3b8" }}>Tiny and Pib reach the front door. One last adventure, and it is ALL yours to build. Next time!</div>
+  </div>
+);
+// ═══ Lesson 10 · "Home at Last" (capstone) ═══
+const HomeAtLast = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ background: "linear-gradient(160deg,#fef9c3,#fde68a)", color: "#78350f" }}>
+    <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#fcd34d", color: "#78350f" }}>🏡 Home at last</span>
+    <div className="flex items-center gap-2"><span style={{ fontSize: 46 }}>🐭</span><span style={{ fontSize: 38 }}>🐦</span><span style={{ fontSize: 32, marginLeft: 4 }}>🏡</span></div>
+    <div className="text-center text-[18px] font-extrabold">Tiny and Pib made it home!</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#92400e" }}>Safe and warm at last. Now it is YOUR turn to build an adventure of your own.</div>
+  </div>
+);
+const YourAdventure = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#ede9fe", color: "#6d28d9" }}>✨ Your turn to build</span>
+    <div className="flex flex-wrap items-center justify-center gap-2 text-[12px] font-extrabold max-w-[440px]">
+      <span className="rounded-lg px-2 py-1 text-white" style={{ background: "#4EA1FF" }}>move</span>
+      <span className="rounded-lg px-2 py-1 text-white" style={{ background: "#0FBD8C" }}>🔁 loop</span>
+      <span className="rounded-lg px-2 py-1 text-white" style={{ background: "#a855f7" }}>if/else</span>
+      <span className="rounded-lg px-2 py-1 text-white" style={{ background: "#F59E0B" }}>🍞 count</span>
+      <span className="rounded-lg px-2 py-1 text-white" style={{ background: "#14b8a6" }}>🌀 nest</span>
+    </div>
+    <div className="text-center text-[18px] font-extrabold">Every block is yours now</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Use any power you like to make Tiny do something brand new. You are the coder!</div>
+  </div>
+);
+const CoderCertificate = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6" style={{ background: "linear-gradient(160deg,#fef9c3,#fde68a)", color: "#78350f" }}>
+    <span className="text-[46px]" style={{ display: "inline-block", animation: "cc-pop 1.6s ease-in-out infinite" }}>🏅</span>
+    <div className="text-center text-[20px] font-black">You're a Coder!</div>
+    <div className="flex items-center gap-2"><span style={{ fontSize: 30 }}>🐭</span><span style={{ fontSize: 26 }}>🐦</span></div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#92400e" }}>Commands, loops, events, if and else, variables, nested loops, you learned them all!</div>
+    <style>{`@keyframes cc-pop{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}`}</style>
+  </div>
+);
+const KeepCoding = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ background: "linear-gradient(160deg,#1e293b,#334155)", color: "#e2e8f0" }}>
+    <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#334155", color: "#c7d2fe" }}>🚀 Keep going</span>
+    <div className="text-[40px]">🐭🐦✨</div>
+    <div className="text-center text-[18px] font-extrabold">The adventures never stop</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#94a3b8" }}>You can build anything now. What will you and Tiny make next?</div>
+  </div>
+);
 
 // ═══ Lesson 4 · "Dodge the Drips" (events) ═══
 // The green flag is the GO signal — code tucked under it runs.
@@ -2065,6 +2179,17 @@ export const TINY_SCENES: Record<string, React.ComponentType> = {
   "leaf-rows": LeafRows,
   "through-leaves": ThroughLeaves,
   "great-stairs": GreatStairs,
+  "powers": PowersToolkit,
+  "at-the-door": AtTheDoor,
+  "one-more": OneMore,
+  "last-stretch": LastStretch,
+  "two-powers": TwoPowers,
+  "home-in-sight": HomeInSight,
+  "front-door": FrontDoor,
+  "home-at-last": HomeAtLast,
+  "your-adventure": YourAdventure,
+  "certificate": CoderCertificate,
+  "keep-coding": KeepCoding,
   // Your-turn drags for lessons reusing existing concept scenes
   "tiny-loop-your-turn": LoopYourTurn,
   "tiny-nest-your-turn": NestYourTurn,

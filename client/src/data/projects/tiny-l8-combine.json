@@ -3,7 +3,7 @@
   "title": "Lesson 8 · The Great Stairs",
   "subtitle": "Every power at once, one landing per trick, climbing the Great Stairs home.",
   "ageBand": "1-2",
-  "estimatedMinutes": 45,
+  "estimatedMinutes": 42,
   "stage": "maze",
   "toolbox": "robot-home-loops",
   "sidebarMode": "stepFocus",
@@ -31,7 +31,7 @@
       "title": "The Great Stairs",
       "stepType": "story",
       "track": "core",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 3,
       "conceptIds": [
         "loops"
       ],
@@ -43,17 +43,17 @@
         "beats": [
           {
             "type": "story",
-            "teacherNote": "Big moment — last climb, using EVERYTHING.",
-            "image": "/tiny/l8/great-stairs.png",
+            "teacherNote": "Big moment, last climb, using EVERYTHING.",
             "caption": "The Great Stairs 🪜",
-            "say": "Home is at the top of the Great Stairs! Every landing is a different challenge, and Tiny needs EVERY power learned so far."
+            "say": "Home is at the top of the Great Stairs! Every landing is a different challenge, and Tiny and Pib need EVERY power learned so far.",
+            "scene": "great-stairs"
           },
           {
             "type": "story",
             "teacherNote": "Remind them of their powers.",
-            "image": "/tiny/l8/powers.png",
             "caption": "All your powers!",
-            "say": "Loops, events, decisions, counting, nests, you've got them all. Plan each landing, then climb!"
+            "say": "Loops, events, decisions, counting, nests, you've got them all. Plan each landing, then climb!",
+            "scene": "powers"
           }
         ]
       }
@@ -64,20 +64,17 @@
       "stepType": "guided",
       "track": "core",
       "difficulty": "easy",
-      "estimatedMinutes": 10,
+      "estimatedMinutes": 7,
       "conceptIds": [
         "loops"
       ],
-      "facets": [
-        "repeat-single",
-        "set-count"
-      ],
+      "facets": [],
       "toolbox": "robot-home-loops",
-      "instructions": "Recap all your powers together, then YOU try Landing 1 on the right — loop your way up. repeat Move up, and count the steps.",
+      "instructions": "Recap all your powers together, then YOU try Landing 1 on the right, loop your way up. repeat Move up, and count the steps.",
       "success": "Tiny climbs the flight.",
       "intendedSolution": "repeat 5 [ move up ]",
       "commonError": "Wrong count.",
-      "teacherNote": "Recap each power live, then hand it over — the child builds Landing 1 (loop Move up) themselves.",
+      "teacherNote": "Recap each power live, then hand it over, the child builds Landing 1 (loop Move up) themselves.",
       "hints": [
         "Loop Move up.",
         "Count the steps."
@@ -101,9 +98,9 @@
           },
           {
             "type": "demo",
-            "teacherNote": "Recap live, then hand it over — point at Landing 1 and let the class pick the loop power, then they build it on the right.",
+            "teacherNote": "Recap live, then hand it over, point at Landing 1 and let the class pick the loop power, then they build it on the right.",
             "caption": "Watch, then you try",
-            "say": "Landing 1 is a straight climb — the RIGHT power here is a loop! Watch: repeat Move up. Now YOU try it on the right! 🪜"
+            "say": "Landing 1 is a straight climb, the RIGHT power here is a loop! Watch: repeat Move up. Now YOU try it on the right! 🪜"
           }
         ]
       },
@@ -155,8 +152,7 @@
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/l2-tile.png"
         }
-      },
-      "facets": []
+      }
     },
     {
       "id": "dodge-landing",
@@ -195,8 +191,8 @@
       "facets": []
     },
     {
-      "id": "compass-check",
-      "title": "Which power?",
+      "id": "quick-check",
+      "title": "Quick Check",
       "stepType": "checkpoint",
       "track": "core",
       "estimatedMinutes": 2,
@@ -222,11 +218,11 @@
               },
               {
                 "label": "A loop",
-                "feedback": "A loop repeats — you need to DECIDE."
+                "feedback": "A loop repeats, you need to DECIDE."
               },
               {
                 "label": "Counting",
-                "feedback": "Counting gathers — this needs a decision."
+                "feedback": "Counting gathers, this needs a decision."
               }
             ]
           },
@@ -242,7 +238,7 @@
               },
               {
                 "label": "If / else",
-                "feedback": "No decision — just gather and count."
+                "feedback": "No decision, just gather and count."
               }
             ]
           }
@@ -643,7 +639,7 @@
       "instructions": "Your turn! ✨ Climb your own landing to the door with any powers you like.",
       "success": "The child reaches the door.",
       "intendedSolution": "(open)",
-      "commonError": "—",
+      "commonError": "Uses the wrong power for the landing, or stops short of the door.",
       "teacherNote": "Open create.",
       "hints": [
         "Use any power!",
@@ -697,6 +693,88 @@
       "facets": []
     },
     {
+      "id": "big-check",
+      "title": "Big Check",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "events",
+        "conditionals",
+        "loops",
+        "variables",
+        "nested-loops"
+      ],
+      "instructions": "Last check, master climber!",
+      "stageType": "teach",
+      "theory": {
+        "title": "Big Check",
+        "body": "Pick the right power.",
+        "beats": [
+          {
+            "type": "question",
+            "teacherNote": "Vote. Drips = a reaction = an event.",
+            "caption": "A landing has a leaky pipe dripping. The right power is…",
+            "options": [
+              {
+                "label": "An event: when a drip, hop",
+                "correct": true,
+                "feedback": "Yes! Events react to things that happen."
+              },
+              {
+                "label": "A variable",
+                "feedback": "No, that counts. This needs a reaction."
+              },
+              {
+                "label": "A plain move",
+                "feedback": "No, you would walk right into the drip."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Vote. Rows and rows = nest.",
+            "caption": "A landing is rows and rows of leaves. The tidy power is…",
+            "options": [
+              {
+                "label": "A loop inside a loop",
+                "correct": true,
+                "feedback": "Yes! Nest a loop to climb every row."
+              },
+              {
+                "label": "One Move up",
+                "feedback": "No, that climbs only one leaf."
+              },
+              {
+                "label": "An if and else",
+                "feedback": "No, there is nothing to decide here."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Vote. The big idea of the whole staircase.",
+            "caption": "The BEST coders…",
+            "options": [
+              {
+                "label": "Pick the right power for each problem",
+                "correct": true,
+                "feedback": "Right! Different problems need different tools."
+              },
+              {
+                "label": "Always use the same block",
+                "feedback": "No, one tool does not fit every job."
+              },
+              {
+                "label": "Just guess",
+                "feedback": "No, they think about which power fits."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "id": "you-did-it",
       "title": "You did it!",
       "stepType": "celebrate",
@@ -720,16 +798,16 @@
           {
             "type": "celebrate",
             "teacherNote": "Cheer!",
-            "image": "/tiny/l8/at-the-door.png",
             "caption": "At the door! 🎉",
-            "say": "Tiny stands at the top, right at home's front door!"
+            "say": "Tiny and Pib stand at the top, right at home's front door!",
+            "scene": "at-the-door"
           },
           {
             "type": "cliffhanger",
             "teacherNote": "Next hook.",
-            "image": "/tiny/l8/one-more.png",
             "caption": "One last stretch…",
-            "say": "So close! Just one last tricky stretch to go. (Next time!)"
+            "say": "So close! Just one last tricky stretch to go. (Next time!)",
+            "scene": "one-more"
           }
         ]
       }
