@@ -126,7 +126,7 @@
             "type": "demo",
             "scene": "ev-your-turn",
             "teacherNote": "Demo live first, then hand it over.",
-            "caption": "**Your turn!** Snap ➡️ Move under the green flag.",
+            "caption": "**Your turn!** Snap ➡️ walk under the green flag.",
             "say": "Watch: I put Tiny's walk under the green flag and press Go, off he walks! Now YOU try it: put the walk under the flag and press ▶."
           }
         ]
@@ -243,7 +243,7 @@
         }
       },
       "theory": {
-        "title": "Add the tap rule",
+        "title": "Add a drip rule",
         "body": "Tiny walks already, give him a second rule.",
         "beats": [
           {
@@ -251,21 +251,21 @@
             "image": "/tiny/l4/leak-starts.png",
             "caption": "Drips are falling! 💧",
             "say": "The first stretch, drips! They fall from the cracked pipe onto the counter. Tiny needs a rule, when a drip, hop aside, and it will fire at every one.",
-            "teacherNote": "Set the problem before the solution: the drip is the danger, the tap-rule is the answer."
+            "teacherNote": "Set the problem before the solution: the drip is the danger, the drip-rule is the answer."
           },
           {
             "type": "concept",
             "scene": "ev-tap",
             "teacherNote": "Stress it is a SEPARATE rule from the flag.",
-            "caption": "A new event: **when tapped** 👆",
-            "say": "Here is a NEW event. WHEN you tap Tiny, he hops aside! Tap is the 'when', hop is what he does. You will use it to dodge the drips."
+            "caption": "A new rule: **when 💧 a drip → hop** 🤸",
+            "say": "Here is a NEW rule. WHEN a drip falls, Tiny hops aside! The drip is the 'when', the hop is what he does. It fires at EVERY drip, all on its own."
           },
           {
             "type": "demo",
             "scene": "ev-tap-your-turn",
-            "teacherNote": "Stress it's a SEPARATE hat, not under the flag. Drop hop aside inside 'when tapped', then tap Tiny at the drip.",
-            "caption": "**Your turn!** Drop 🤸 hop aside into a 'when tapped' rule.",
-            "say": "Tiny already walks! Now add a NEW rule on its own: when tapped, hop aside. Drop hop aside inside the when-tapped block, then tap Tiny right at the drip!"
+            "teacherNote": "Stress it's a SEPARATE hat, not under the flag. Drop hop aside inside 'when a drip'; the sink fires it at each drip.",
+            "caption": "**Your turn!** Drop 🤸 hop aside into a 'when 💧 a drip' rule.",
+            "say": "Tiny already walks! Now add a NEW rule on its own: when a drip, hop aside. Drop hop aside inside the 'when a drip' block, and it fires at every drip, no tapping!"
           }
         ]
       }
@@ -453,7 +453,7 @@
       ],
       "toolbox": "robot-home-dodge",
       "instructions": "Drips AND clutter! 💧🪥 Build BOTH rules: when 💧 → hop, when 🪥 → jump. Two events, one dash!",
-      "success": "Tiny dodges all three drips and reaches the flag.",
+      "success": "Tiny dodges the two drips and two bits of clutter and reaches the flag.",
       "intendedSolution": "Walk seeded. Add when 💧 → hop AND when 🪥 → jump. Both rules run together, each fires on its own signal.",
       "commonError": "Builds only one rule, so Tiny fails at the other hazard.",
       "teacherNote": "The peak: TWO events working together. Each 'when' waits for its own signal and fires every time.",
@@ -518,21 +518,21 @@
       },
       "theory": {
         "title": "Two rules at once",
-        "body": "The flag walks; the tap dodges.",
+        "body": "The flag walks; the rules dodge.",
         "beats": [
           {
             "type": "story",
             "image": "/tiny/l4/pipe-cracks.png",
             "caption": "Drips AND clutter! 💧🪥",
             "say": "Now BOTH dangers at once, drips AND clutter! Tiny needs both rules, one for each signal, to dash all the way across.",
-            "teacherNote": "The escalation, three drips now. Same when-tapped rule, more timing."
+            "teacherNote": "The escalation: drips AND clutter now. Two rules, each fires on its own signal."
           },
           {
             "type": "concept",
             "scene": "ev-two",
             "teacherNote": "Point at BOTH hats. Two events, working together.",
             "caption": "Two rules, each its own **when**",
-            "say": "Now TWO rules run together! WHEN the flag, Tiny walks. WHEN you tap, he hops. Each has its own 'when', and both work at the same time."
+            "say": "Now TWO rules run together! WHEN a drip, Tiny hops. WHEN clutter, he jumps. Each has its own 'when', and both work at the same time."
           }
         ]
       }
@@ -690,15 +690,15 @@
         }
       },
       "theory": {
-        "title": "Build both rules",
+        "title": "Build every rule",
         "body": "This time YOU make the whole thing.",
         "beats": [
           {
             "type": "demo",
             "scene": "ev-build-both",
-            "teacherNote": "Blank canvas. Remind them: two separate hats, each with its action inside.",
-            "caption": "**Your turn!** Build BOTH rules from scratch.",
-            "say": "This one is all yours! Build the walk under the green flag, AND a when-tapped rule with hop aside. Two rules, then cross and dodge every drip!"
+            "teacherNote": "Blank canvas. Remind them: three separate hats, each with its action inside.",
+            "caption": "**Your turn!** Build ALL the rules from scratch.",
+            "say": "This one is all yours! Build the walk under the green flag, a when 💧 a drip → hop rule, AND a when 🪥 clutter → jump rule. Three rules, then cross and dodge it all!"
           }
         ]
       }
@@ -729,9 +729,9 @@
                 "feedback": "Yes! The flag is the GO signal."
               },
               {
-                "label": "A tap",
+                "label": "A drip 💧",
                 "correct": false,
-                "feedback": "A tap makes him HOP aside, not walk."
+                "feedback": "A drip makes him HOP aside. The green flag is what starts him walking."
               },
               {
                 "label": "Nothing, he just goes",
@@ -780,7 +780,7 @@
               {
                 "label": "Only the green flag",
                 "correct": false,
-                "feedback": "Tap is an event too!"
+                "feedback": "A drip is an event too!"
               }
             ]
           },
@@ -834,7 +834,7 @@
             "type": "recap",
             "teacherNote": "Fish for real-life events: doorbell → open door, alarm → wake up, name called → say 'here'. Let two or three kids share one.",
             "caption": "Events are everywhere! 🔔",
-            "say": "Where else? When the flagbell rings, you open the flag. When your name is called, you say 'here!' Those are events too. Can you think of one?",
+            "say": "Where else? When the doorbell rings, you open the door. When your name is called, you say 'here!' Those are events too. Can you think of one?",
             "scene": "ev-everywhere"
           },
           {
@@ -874,7 +874,7 @@
         "beats": [
           {
             "type": "story",
-            "teacherNote": "Name it: WHEN the flag, walk. WHEN tapped, hop. Code that reacts!",
+            "teacherNote": "Name it: WHEN the flag, walk. WHEN a drip, hop. Code that reacts!",
             "caption": "Across the sink! 🎉",
             "say": "Not one splash, not one bonk! Your rules reacted to every drip and every bit of clutter, all on their own, and Tiny dashed to the flag.",
             "image": "/tiny/l4/sink-crossed.png"
