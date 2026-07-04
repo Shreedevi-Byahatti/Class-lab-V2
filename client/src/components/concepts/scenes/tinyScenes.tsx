@@ -1416,16 +1416,20 @@ const CatEscape = () => (
 // ═══ Lesson 6 · "Crumbs for the Road" (variables) ═══
 // a variable is a labelled box that holds a number
 const VarBox = () => (
-  <Frame bg="#f5f0ff">
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", background: "#a855f7", color: "#fff", borderRadius: 14, padding: "10px 20px", boxShadow: "0 4px 0 #7c2fce" }}>
-        <span style={{ fontSize: 12, fontWeight: 800, opacity: 0.9 }}>Crumbs</span>
-        <span style={{ fontSize: 30, fontWeight: 900 }}>0</span>
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">A box that holds a <span style={{ color: "#a855f7" }}>number</span></div>
+    <div className="flex flex-col items-center gap-2">
+      <div className="flex flex-col items-center rounded-2xl px-7 py-3 text-white" style={{ background: "#a855f7", boxShadow: "0 5px 0 #7c2fce" }}>
+        <span className="text-[12px] font-extrabold" style={{ opacity: 0.9 }}>Crumbs</span>
+        <span className="text-[40px] font-black" style={{ display: "inline-block", animation: "vb-pop 1.8s ease-in-out infinite" }}>0</span>
       </div>
-      <span style={{ fontSize: 26 }}>🐭</span>
+      <span className="text-[30px]">🐭</span>
     </div>
-    <Cap color="#7c2fce">A box that holds a number</Cap>
-  </Frame>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>
+      A variable is a box that <b style={{ color: "#a855f7" }}>remembers</b> a number. Ours starts at 0.
+    </div>
+    <style>{`@keyframes vb-pop{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}`}</style>
+  </div>
 );
 // collect a crumb → the number grows
 const VarCount = () => (
@@ -1461,9 +1465,61 @@ const VarLife = () => (
     </div>
   </div>
 );
-// L6 · drop "🍞 add 1 to Crumbs" INSIDE the loop — each crumb builds the count
-// that unlocks the home door
-const VarYourTurn = () => <TinyDrag container="🔁 Repeat" containerColor="#0FBD8C" containerDark="#0a8f6a" piece="🍞 add 1 to Crumbs" pieceColor="#a855f7" pieceDark="#7c2fce" indent caption="Your turn! Drop 🍞 add 1 inside Repeat" />;
+// L6 · snap "🍞 add 1 to Crumbs" after Move right — the guided step's first
+// build (the loop comes later, in loop-to-gather)
+const VarYourTurn = () => <TinyDrag container="➡️ Move right" containerColor="#4EA1FF" containerDark="#2b6cb0" piece="🍞 add 1 to Crumbs" pieceColor="#a855f7" pieceDark="#7c2fce" caption="Your turn! Snap 🍞 add 1 to Crumbs after Move right" />;
+// L6 story · Tiny + Pib set out across the vast garden, the home gate locked
+const GardenWide = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ background: "linear-gradient(160deg,#1e293b,#0f2818)", color: "#e2e8f0" }}>
+    <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#14532d", color: "#bbf7d0" }}>🌿 The giant garden</span>
+    <div className="flex items-end gap-1">
+      <span style={{ fontSize: 40, display: "inline-block", animation: "gw-walk 1.2s ease-in-out infinite" }}>🐭</span>
+      <span style={{ fontSize: 32, display: "inline-block", animation: "gw-walk 1.2s ease-in-out infinite .15s" }}>🐦</span>
+      <span style={{ fontSize: 20, margin: "0 14px", opacity: 0.7 }}>🌿🌿🌿</span>
+      <span style={{ fontSize: 30 }}>🏡</span><span style={{ fontSize: 18 }}>🔒</span>
+    </div>
+    <div className="text-center text-[18px] font-extrabold">The long way home</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#94a3b8" }}>Tiny and Pib are out at last, but home is far and the gate is locked tight.</div>
+    <style>{`@keyframes gw-walk{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}`}</style>
+  </div>
+);
+// L6 story · crumbs are energy — add 1 per crumb to open the gate
+const CrumbsEnergy = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#fef3c7", color: "#92400e" }}>🍞 Crumbs = energy</span>
+    <div className="flex items-center gap-2 text-[15px] font-extrabold">
+      <span className="text-[28px]">🍞</span><span style={{ color: "#94a3b8" }}>→</span>
+      <div className="flex flex-col items-center rounded-xl px-4 py-1 text-white" style={{ background: "#a855f7" }}><span className="text-[10px]">Crumbs</span><span className="text-[18px] font-black">+1</span></div>
+      <span style={{ color: "#94a3b8" }}>→</span><span className="text-[26px]">🏡</span><span className="text-[18px]">🔓</span>
+    </div>
+    <div className="text-center text-[18px] font-extrabold">Fill the box, unlock the gate</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Every crumb, add 1 to the Crumbs box. The gate opens once the box holds enough.</div>
+  </div>
+);
+// L6 celebrate · box full, gate swings open, Tiny + Pib through
+const BasketFull = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ background: "linear-gradient(160deg,#eafaf0,#d1f0dd)", color: "#14532d" }}>
+    <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#bbf7d0", color: "#166534" }}>🎉 Gate unlocked!</span>
+    <div className="flex items-center gap-2">
+      <span style={{ fontSize: 46, display: "inline-block", animation: "bf-bounce 1s ease-in-out infinite" }}>🐭</span>
+      <span style={{ fontSize: 38, display: "inline-block", animation: "bf-bounce 1s ease-in-out infinite .1s" }}>🐦</span>
+      <span style={{ fontSize: 30, marginLeft: 4 }}>🧺</span>
+    </div>
+    <div className="text-center text-[18px] font-extrabold">Basket full, gate open!</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#3f6212" }}>Tiny added enough crumbs, the box filled up, and the gate swung open. Energy for the road home!</div>
+    <style>{`@keyframes bf-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}`}</style>
+  </div>
+);
+// L6 cliffhanger · a wall of leaves, rows and rows, into L7 (nested loops)
+const LeafJungle = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ background: "linear-gradient(160deg,#14532d,#052e16)", color: "#e2e8f0" }}>
+    <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#166534", color: "#bbf7d0" }}>🌿 A wall of leaves</span>
+    <div className="text-[32px] tracking-[0.3em]">🍃🍃🍃🍃</div>
+    <div className="flex items-center gap-2"><span style={{ fontSize: 34 }}>🐭</span><span style={{ fontSize: 28 }}>🐦</span></div>
+    <div className="text-center text-[18px] font-extrabold">Rows and rows to climb</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#a7f3d0" }}>The path ahead is a thick jungle of leaves. How will Tiny get through? Next time!</div>
+  </div>
+);
 
 // ─── Lesson 1 · non-image slides that were bare text — now designed scenes ───
 // L1 story · the giant house with ONE lit window, the only light to follow.
@@ -1956,6 +2012,10 @@ export const TINY_SCENES: Record<string, React.ComponentType> = {
   "var-count": VarCount,
   "var-life": VarLife,
   "var-your-turn": VarYourTurn,
+  "garden-wide": GardenWide,
+  "crumbs": CrumbsEnergy,
+  "basket-full": BasketFull,
+  "leaf-jungle": LeafJungle,
   // Your-turn drags for lessons reusing existing concept scenes
   "tiny-loop-your-turn": LoopYourTurn,
   "tiny-nest-your-turn": NestYourTurn,

@@ -1,7 +1,7 @@
 {
   "id": "tiny-l6-variables",
   "title": "Lesson 6 · Crumbs for the Road",
-  "subtitle": "Tiny is out of the house and heading home across the giant garden. The home door is LOCKED until Tiny has enough crumb-energy — so keep COUNT with a variable, a box that remembers a number and climbs each time you add 1.",
+  "subtitle": "Tiny is out of the house and heading home across the giant garden. The home door is LOCKED until Tiny has enough crumb-energy, so keep COUNT with a variable, a box that remembers a number and climbs each time you add 1.",
   "ageBand": "1-2",
   "estimatedMinutes": 43,
   "stage": "maze",
@@ -30,7 +30,7 @@
       "title": "The Long Way Home",
       "stepType": "story",
       "track": "core",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 3,
       "conceptIds": [
         "variables"
       ],
@@ -42,17 +42,42 @@
         "beats": [
           {
             "type": "story",
-            "teacherNote": "Tiny's out! But it's a long way home.",
-            "image": "/tiny/l6/garden-wide.png",
+            "scene": "garden-wide",
+            "teacherNote": "Tiny AND Pib are out, but home is far across the garden.",
             "caption": "The Giant Garden 🌿",
-            "say": "Tiny is out of the house at last, and Pib is safe! But home is far across the giant garden, and the home door is shut tight."
+            "say": "Tiny is out of the house at last, and Pib is right beside him! But home is far across the giant garden, and the gate is locked tight."
           },
           {
             "type": "story",
-            "teacherNote": "Point at the crumbs. 'Gather them for energy — the door only opens when Tiny has enough!'",
-            "image": "/tiny/l6/crumbs.png",
+            "scene": "crumbs",
+            "teacherNote": "Point at the crumbs. Gather them for energy, the gate only opens when Tiny has enough!",
             "caption": "Crumbs = energy 🍞",
-            "say": "The door 🔒 stays LOCKED until Tiny has enough crumb-energy. Every crumb, we add 1 to our Crumbs box and keep COUNT. Fill the box, unlock the door!"
+            "say": "The gate stays LOCKED until Tiny has enough crumb-energy. Every crumb, we add 1 to our Crumbs box and keep COUNT. Fill the box, unlock the gate!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fill-the-jar",
+      "title": "Fill the jar",
+      "stepType": "unplugged",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "variables"
+      ],
+      "instructions": "No screen! Grab a jar and some beans (or just clap).",
+      "stageType": "teach",
+      "theory": {
+        "title": "Fill the jar",
+        "body": "A jar that remembers how many.",
+        "beats": [
+          {
+            "type": "unplugged",
+            "scene": "var-life",
+            "teacherNote": "Hold up an empty jar. Each time the class claps, drop in ONE bean and say the new total out loud: one, two, three. The jar REMEMBERS the count, that is a variable.",
+            "caption": "One bean per clap 🫙",
+            "say": "Here is an empty jar. Every time we clap, we drop in ONE bean and count: one, two, three! The jar remembers how many. A number you keep and add to is a VARIABLE."
           }
         ]
       }
@@ -63,7 +88,7 @@
       "stepType": "guided",
       "track": "core",
       "difficulty": "easy",
-      "estimatedMinutes": 13,
+      "estimatedMinutes": 7,
       "conceptIds": [
         "variables"
       ],
@@ -76,10 +101,10 @@
       "success": "Crumbs box reaches 1 and the door unlocks.",
       "intendedSolution": "move right, then 🍞 add 1 to Crumbs (Crumbs = 1 unlocks the door)",
       "commonError": "Walks to the door but forgets the 🍞 add-block, so the door stays locked.",
-      "teacherNote": "Demo it LIVE first — move right, snap the 🍞 add-block, point at the counter ticking 0 → 1 and the lock 🔒 → 🔓. THEN hand the same puzzle over. Make it clear: NO add-block means the door NEVER opens.",
+      "teacherNote": "Demo it LIVE first, move right, snap the 🍞 add-block, point at the counter ticking 0 → 1 and the lock 🔒 → 🔓. THEN hand the same puzzle over. Make it clear: NO add-block means the door NEVER opens.",
       "hints": [
         "Move right toward the door.",
-        "Snap 🍞 add 1 to Crumbs — the box goes 0 → 1 and the door unlocks."
+        "Snap 🍞 add 1 to Crumbs, the box goes 0 → 1 and the door unlocks."
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -128,30 +153,23 @@
           {
             "type": "concept",
             "scene": "var-box",
-            "teacherNote": "Point at the Crumbs counter — 'that box REMEMBERS the number.'",
+            "teacherNote": "Point at the Crumbs counter, 'that box REMEMBERS the number.'",
             "caption": "A box that holds a **number**",
             "say": "A variable is a box that remembers a number. Our Crumbs box starts at 0. It holds a number and remembers it for Tiny!"
           },
           {
             "type": "example",
             "scene": "var-count",
-            "teacherNote": "Every time we ADD 1, the number goes up — watch the box CHANGE.",
+            "teacherNote": "Every time we ADD 1, the number goes up, watch the box CHANGE.",
             "caption": "Add 1, the number **grows**!",
             "say": "Each time we say 'add 1 to Crumbs', the box counts up by one, 0, then 1, then 2! Watch the box CHANGE."
           },
           {
-            "type": "unplugged",
-            "scene": "var-life",
-            "teacherNote": "Count on fingers together, one more each time.",
-            "caption": "You **count** every day!",
-            "say": "Points in a game, candles on a cake, fingers on your hand, a number you keep and add to! The number in your head is a variable, it remembers and changes."
-          },
-          {
             "type": "demo",
             "scene": "var-your-turn",
-            "teacherNote": "Show dropping '🍞 add 1 to Crumbs' inside a loop, point at the counter ticking up and the lock opening. Then hand it over — demo live first.",
-            "caption": "**Your turn!** Move right, then 🍞 add 1 — watch Crumbs climb & the door unlock!",
-            "say": "Watch — Tiny moves right and we snap 🍞 add 1 to Crumbs. The box ticks 0 → 1 and the door unlocks 🔓! Now YOU try it on the right. 🔢"
+            "teacherNote": "Show dropping '🍞 add 1 to Crumbs' inside a loop, point at the counter ticking up and the lock opening. Then hand it over, demo live first.",
+            "caption": "**Your turn!** Move right, then 🍞 add 1, watch Crumbs climb & the door unlock!",
+            "say": "Watch, Tiny moves right and we snap 🍞 add 1 to Crumbs. The box ticks 0 → 1 and the door unlocks 🔓! Now YOU try it on the right. 🔢"
           }
         ]
       }
@@ -174,7 +192,7 @@
       "success": "Crumbs box reaches 3 and the door unlocks.",
       "intendedSolution": "move right + 🍞 add 1 to Crumbs three times (Crumbs = 3)",
       "commonError": "Reaches the door but adds fewer than 3, so it stays locked.",
-      "teacherNote": "The value CHANGES — up by one each add-block. Have them read the box aloud as it ticks 1, 2, 3. Walking alone leaves it at 0 — locked.",
+      "teacherNote": "The value CHANGES, up by one each add-block. Have them read the box aloud as it ticks 1, 2, 3. Walking alone leaves it at 0, locked.",
       "hints": [
         "Add 1 to Crumbs for EACH crumb you pass.",
         "You need Crumbs = 3 before the door opens."
@@ -229,8 +247,8 @@
       }
     },
     {
-      "id": "compass-check",
-      "title": "Compass Check",
+      "id": "quick-check",
+      "title": "Quick Check",
       "stepType": "checkpoint",
       "track": "core",
       "estimatedMinutes": 2,
@@ -255,31 +273,31 @@
               },
               {
                 "label": "A kind of loop",
-                "feedback": "No — a loop repeats. A variable remembers a number."
+                "feedback": "No, a loop repeats. A variable remembers a number."
               },
               {
                 "label": "A move block",
-                "feedback": "No — it's a box that holds a number."
+                "feedback": "No, it's a box that holds a number."
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Reinforce: only the 🍞 add-block changes the box — walking does nothing to it.",
+            "teacherNote": "Reinforce: only the 🍞 add-block changes the box, walking does nothing to it.",
             "caption": "The door needs Crumbs = 3. Tiny walks to the door but adds NO crumbs. The door…",
             "options": [
               {
                 "label": "Stays locked 🔒",
                 "correct": true,
-                "feedback": "Right! No add-blocks means Crumbs = 0 — the door won't open."
+                "feedback": "Right! No add-blocks means Crumbs = 0, the door won't open."
               },
               {
                 "label": "Opens anyway",
-                "feedback": "No — walking doesn't fill the box. Only 🍞 add 1 does."
+                "feedback": "No, walking doesn't fill the box. Only 🍞 add 1 does."
               },
               {
                 "label": "Adds 1 for you",
-                "feedback": "No — YOU have to add the crumbs with the block."
+                "feedback": "No, YOU have to add the crumbs with the block."
               }
             ]
           }
@@ -301,14 +319,14 @@
         "change-value"
       ],
       "toolbox": "robot-home-vars",
-      "instructions": "A long row of crumbs, and the door needs 5! 🍞 Put Move right AND 🍞 add 1 to Crumbs INSIDE a repeat 5 — the box climbs every loop until Crumbs = 5.",
+      "instructions": "A long row of crumbs, and the door needs 5! 🍞 Put Move right AND 🍞 add 1 to Crumbs INSIDE a repeat 5, the box climbs every loop until Crumbs = 5.",
       "success": "Crumbs box reaches 5 and the door unlocks.",
       "intendedSolution": "repeat 5 [ move right, 🍞 add 1 to Crumbs ] (Crumbs = 5)",
       "commonError": "Puts the add-block OUTSIDE the loop, so it only adds once and the door stays locked.",
-      "teacherNote": "Loops + variables together — ONE loop with the add-block inside makes the count climb 5 times. Run a move-only loop first: it reaches the door but Crumbs = 0, so it's locked. THAT is why the add-block matters.",
+      "teacherNote": "Loops + variables together, ONE loop with the add-block inside makes the count climb 5 times. Run a move-only loop first: it reaches the door but Crumbs = 0, so it's locked. THAT is why the add-block matters.",
       "hints": [
         "Put 🍞 add 1 to Crumbs INSIDE the repeat, next to Move right.",
-        "repeat 5 makes the box climb to 5 — that unlocks the door."
+        "repeat 5 makes the box climb to 5, that unlocks the door."
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -382,13 +400,13 @@
         "hold-a-value"
       ],
       "toolbox": "robot-home-vars",
-      "instructions": "The door needs 6 crumbs of energy — a big number! Count first, then make the Crumbs box HOLD exactly 6. Loop your Move + 🍞 add 1 the right number of times.",
+      "instructions": "The door needs 6 crumbs of energy, a big number! Count first, then make the Crumbs box HOLD exactly 6. Loop your Move + 🍞 add 1 the right number of times.",
       "success": "Crumbs box holds 6 and the door unlocks.",
       "intendedSolution": "plan the count, then repeat 6 [ move right, 🍞 add 1 to Crumbs ] so the box holds 6",
       "commonError": "Guesses the number and the box holds too few, so the door stays locked.",
       "teacherNote": "Planning + holding a value: the box must HOLD exactly the number the door needs. Ask 'how many adds do we need?' BEFORE they build. Too few = locked.",
       "hints": [
-        "The door needs 6 — how many times must you add 1?",
+        "The door needs 6, how many times must you add 1?",
         "Loop Move right + 🍞 add 1 until the box HOLDS 6."
       ],
       "stageType": "maze",
@@ -507,10 +525,10 @@
       "success": "Crumbs box reaches 4 after the fix and the door unlocks.",
       "intendedSolution": "add 🍞 add 1 to Crumbs INSIDE the loop: repeat 4 [ move right, 🍞 add 1 to Crumbs ]",
       "commonError": "Changes the Repeat number instead of adding the missing 🍞 add-block.",
-      "teacherNote": "Debug a variable bug: the program forgot to CHANGE the value. Have them RUN it first — Tiny reaches the door but Crumbs stays 0 and the door stays 🔒. Then find the missing 🍞 add-block and drop it inside the loop.",
+      "teacherNote": "Debug a variable bug: the program forgot to CHANGE the value. Have them RUN it first, Tiny reaches the door but Crumbs stays 0 and the door stays 🔒. Then find the missing 🍞 add-block and drop it inside the loop.",
       "hints": [
-        "Run it — Tiny reaches the door but Crumbs = 0. Why won't it open?",
-        "The 🍞 add 1 to Crumbs block is missing — add it INSIDE the repeat."
+        "Run it, Tiny reaches the door but Crumbs = 0. Why won't it open?",
+        "The 🍞 add 1 to Crumbs block is missing, add it INSIDE the repeat."
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -562,97 +580,6 @@
       }
     },
     {
-      "id": "bonus-big-door",
-      "title": "Bonus · The heavy door",
-      "stepType": "practice",
-      "track": "bonus",
-      "difficulty": "hard",
-      "estimatedMinutes": 3,
-      "conceptIds": [
-        "variables"
-      ],
-      "facets": [
-        "change-value"
-      ],
-      "toolbox": "robot-home-vars",
-      "instructions": "🦅 Challenge! This heavy door needs 8 crumbs of energy. Loop your Move + 🍞 add 1 to fill the box all the way to 8.",
-      "success": "Crumbs box reaches 8 and the door unlocks.",
-      "intendedSolution": "repeat 8 [ move right, 🍞 add 1 to Crumbs ] (or add-blocks totalling 8)",
-      "commonError": "Stops adding before the box holds 8.",
-      "teacherNote": "Pathfinder — a bigger gate. The count must climb to 8 with the add-block; walking alone leaves it locked.",
-      "hints": [
-        "The door needs 8 — keep adding 1 until the box holds 8."
-      ],
-      "stageType": "maze",
-      "stageConfig": {
-        "gridSize": {
-          "cols": 10,
-          "rows": 2
-        },
-        "startPos": {
-          "x": 0,
-          "y": 1
-        },
-        "targetPos": {
-          "x": 9,
-          "y": 1
-        },
-        "obstacles": [
-          {
-            "x": 0,
-            "y": 0
-          },
-          {
-            "x": 1,
-            "y": 0
-          },
-          {
-            "x": 2,
-            "y": 0
-          },
-          {
-            "x": 3,
-            "y": 0
-          },
-          {
-            "x": 4,
-            "y": 0
-          },
-          {
-            "x": 5,
-            "y": 0
-          },
-          {
-            "x": 6,
-            "y": 0
-          },
-          {
-            "x": 7,
-            "y": 0
-          },
-          {
-            "x": 8,
-            "y": 0
-          },
-          {
-            "x": 9,
-            "y": 0
-          }
-        ],
-        "gateCount": 8,
-        "varLabel": "Crumbs",
-        "counterLabel": "Crumbs",
-        "robotEmoji": "🐭",
-        "targetEmoji": "🏡",
-        "wallEmoji": "🌿",
-        "theme": "livingroom",
-        "assets": {
-          "robot": "/tiny/assets/tiny.png",
-          "floor": "/tiny/assets/l2-tile.png"
-        }
-      }
-    },
-    {
       "id": "make-your-own-gather",
       "title": "Fill your own basket",
       "stepType": "create",
@@ -666,14 +593,14 @@
         "change-value"
       ],
       "toolbox": "robot-home-vars",
-      "instructions": "Your turn! ✨ This door needs 5 crumbs. Build your own way — moves and loops — to fill the Crumbs box to 5 and reach home 🏡.",
+      "instructions": "Your turn! ✨ This gate needs 5 crumbs. Build your own way, moves and loops, to fill the Crumbs box to 5 so you and Pib reach home 🏡.",
       "success": "The child fills the Crumbs box to 5 and reaches home.",
       "intendedSolution": "(open) any program where 🍞 add 1 blocks make Crumbs reach 5",
       "commonError": "Forgets the 🍞 add-blocks, so the box stays too low and the door stays locked.",
-      "teacherNote": "Open create. The door still needs Crumbs = 5, so they MUST use the add-block. Ask: how many adds did your program make?",
+      "teacherNote": "Open create. The gate still needs Crumbs = 5, so they MUST use the add-block. Pib carries the jar while they loop. Ask: how many adds did your program make?",
       "hints": [
         "Use 🍞 add 1 to Crumbs to fill the box.",
-        "The door needs 5 — get the box there your own way!"
+        "The door needs 5, get the box there your own way!"
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -729,6 +656,132 @@
       }
     },
     {
+      "id": "big-check",
+      "title": "Big Check",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "variables"
+      ],
+      "instructions": "Last check, counter!",
+      "stageType": "teach",
+      "theory": {
+        "title": "Big Check",
+        "body": "Show what you know.",
+        "beats": [
+          {
+            "type": "question",
+            "teacherNote": "Vote.",
+            "caption": "What makes the Crumbs box go UP?",
+            "options": [
+              {
+                "label": "🍞 add 1 to Crumbs",
+                "correct": true,
+                "feedback": "Yes! Only the add-block changes the box."
+              },
+              {
+                "label": "Move right",
+                "feedback": "No, walking moves Tiny but never adds a crumb."
+              },
+              {
+                "label": "The green flag",
+                "feedback": "No, that just starts the program."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Vote. Inside the loop it fires every time.",
+            "caption": "To count 5 crumbs with a loop, where does 🍞 add 1 go?",
+            "options": [
+              {
+                "label": "INSIDE the repeat, with Move right",
+                "correct": true,
+                "feedback": "Yes! Inside the loop it adds every time."
+              },
+              {
+                "label": "After the repeat",
+                "feedback": "No, then it adds only once and the box stops short."
+              },
+              {
+                "label": "It is not needed",
+                "feedback": "No, without it the box stays at 0."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Vote. The count must reach the gate number.",
+            "caption": "The gate needs 6 but your box holds 4. The gate is…",
+            "options": [
+              {
+                "label": "Still locked 🔒",
+                "correct": true,
+                "feedback": "Right, the box must hold 6 or more to open it."
+              },
+              {
+                "label": "Open",
+                "feedback": "No, 4 is not enough. Add 2 more crumbs."
+              },
+              {
+                "label": "Broken",
+                "feedback": "No, the count is just too low. Add more crumbs."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "crumbs-count",
+      "title": "What we learned",
+      "stepType": "reflect",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "variables"
+      ],
+      "instructions": "Talk about it, what is a variable?",
+      "stageType": "teach",
+      "theory": {
+        "title": "What we learned",
+        "body": "A variable remembers a number.",
+        "beats": [
+          {
+            "type": "recap",
+            "scene": "var-box",
+            "teacherNote": "Say it together, point at the counter: the box holds a number and remembers it.",
+            "caption": "A variable REMEMBERS a number 🔢",
+            "say": "A variable is a box that remembers a number. Our Crumbs box started at 0 and remembered the count for Tiny."
+          },
+          {
+            "type": "recap",
+            "scene": "var-count",
+            "teacherNote": "Every add-block CHANGED it by one. Count up together: one, two, three.",
+            "caption": "🍞 add 1 CHANGES it",
+            "say": "Every time we said add 1, the box changed and grew by one. Move alone never touched it, only the add-block did."
+          },
+          {
+            "type": "recap",
+            "caption": "",
+            "teacherNote": "Read each point, these are the lesson outcomes.",
+            "say": "A variable holds a number, and add 1 makes it climb. Count carefully, the gate only opens at the right number!",
+            "explainer": {
+              "term": "The big ideas ⭐",
+              "text": "Everything you learned in the garden:",
+              "points": [
+                "A **variable** is a box that remembers a number.",
+                "🍞 **add 1** makes the number CHANGE and climb.",
+                "Add inside a **loop** to build a big count fast.",
+                "**Count** carefully, the gate opens at the right number!"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "you-did-it",
       "title": "You did it!",
       "stepType": "celebrate",
@@ -745,23 +798,23 @@
         "beats": [
           {
             "type": "recap",
-            "teacherNote": "Name it: 'the Crumbs box is a variable — every 🍞 add 1 CHANGED its number, and only that unlocked the door.'",
+            "teacherNote": "Name it: 'the Crumbs box is a variable, every 🍞 add 1 CHANGED its number, and only that unlocked the door.'",
             "caption": "You're a Counter! 🔢",
-            "say": "You used a VARIABLE — the Crumbs box — and made it CHANGE with 🍞 add 1 every time. The door only unlocked once the box held enough. Basket full!"
+            "say": "You used a VARIABLE, the Crumbs box, and made it CHANGE with 🍞 add 1 every time. The door only unlocked once the box held enough. Basket full!"
           },
           {
             "type": "celebrate",
-            "teacherNote": "Cheer!",
-            "image": "/tiny/l6/basket-full.png",
-            "caption": "Door unlocked! 🎉",
-            "say": "Tiny added enough crumbs, the box filled up, and the door swung open, plenty of energy for the road home!"
+            "scene": "basket-full",
+            "teacherNote": "Cheer! Tiny AND Pib made it through.",
+            "caption": "Gate unlocked! 🎉",
+            "say": "Tiny added enough crumbs, the box filled up, and the gate swung open. Plenty of energy for the road home, and Pib cheering the whole way!"
           },
           {
             "type": "cliffhanger",
-            "teacherNote": "Next hook.",
-            "image": "/tiny/l6/leaf-jungle.png",
+            "scene": "leaf-jungle",
+            "teacherNote": "Next hook, into L7 nested loops.",
             "caption": "A wall of leaves…",
-            "say": "But the path ahead is a thick jungle of leaves, rows and rows of them. How will Tiny get through? (Next time!)"
+            "say": "But the path ahead is a thick jungle of leaves, rows and rows of them. How will Tiny and Pib get through? Next time!"
           }
         ]
       }
