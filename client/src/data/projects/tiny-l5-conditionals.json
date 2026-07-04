@@ -45,14 +45,14 @@
             "teacherNote": "Big eyes, the cat is AWAKE now, and it has cornered Pib. Danger!",
             "caption": "The cat has Pib cornered! 👀",
             "say": "At the top of the stairs, Tiny finds Pib at last, but the cat is WIDE awake and has Pib backed into the corner! Its eyes blink open, then shut, on a rhythm nobody can guess.",
-            "image": "/tiny/l5/cat-guard.png"
+            "scene": "cat-guard"
           },
           {
             "type": "story",
             "teacherNote": "Ask: 'the blinks are different every time, how do we get past?'",
             "caption": "Look, then decide, every step",
             "say": "Tiny has to sneak up and free Pib. But the cat's eyes open when you least expect it! Move while it is watching and you are caught. Tiny cannot memorise the blinks, he has to LOOK and DECIDE, every single step.",
-            "image": "/tiny/l5/cat-blink.png"
+            "scene": "cat-blink"
           }
         ]
       }
@@ -227,7 +227,7 @@
         "loop-a-decision"
       ],
       "toolbox": "robot-home-stealth",
-      "instructions": "Count the tiles to the door, then Repeat that many: if the cat looks tiptoe, else move.",
+      "instructions": "The cat is SLEEPY 😴, it barely peeks. Count the tiles, then Repeat that many: if it looks tiptoe, else move.",
       "success": "Tiny sneaks the whole long hall to the door, never moving while red.",
       "intendedSolution": "repeat 6 [ if cat looking → tiptoe, else → move right ]. Repeat = 6 tiles, one tile per turn.",
       "commonError": "Sets the Repeat smaller than the tiles, so Tiny stops short.",
@@ -294,7 +294,7 @@
             "bed": "/tiny/assets/pib-prop-cushion.png"
           },
           "random": true,
-          "lookProbability": 0.5
+          "lookProbability": 0.35
         },
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
@@ -413,7 +413,7 @@
             "asset": "/tiny/assets/pib-prop-cat-awake.png"
           },
           "random": true,
-          "lookProbability": 0.55
+          "lookProbability": 0.7
         },
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
@@ -955,14 +955,14 @@
             "teacherNote": "Name it: you SENSED, then DECIDED, if/else, every step.",
             "caption": "You found Pib! 🎉",
             "say": "You taught Tiny to LOOK and DECIDE, if the cat is watching, tiptoe; else, move. Step by step, Tiny slipped right up to Pib and set them free!",
-            "image": "/tiny/l5/free-pib.png"
+            "scene": "free-pib"
           },
           {
             "type": "cliffhanger",
             "teacherNote": "Build the next hook.",
             "caption": "The long way home 🌙",
             "say": "Out the door and into the garden, together at last! But home is far and Tiny's tummy rumbles. Time to gather some crumbs for the road. Next time!",
-            "image": "/tiny/l5/cat-escape.png"
+            "scene": "cat-escape"
           }
         ]
       }

@@ -91,7 +91,13 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
       return false;
     }
     if (hz) {
-      // handled → play the registered reaction as he crosses the hazard tile
+      // handled → play the registered reaction as he crosses the hazard tile.
+      // DELIBERATELY forgiving on WHICH dodge (hop vs jump): the L4 concept is
+      // EVENTS — register a handler and the world fires it — which is forced by
+      // requiring a handler at all (an unhandled hazard fails above). The
+      // hop/jump pairing is narrative flavor, not the concept; enforcing it
+      // would test memory of an arbitrary pairing, not events, and unfairly
+      // punish a 6-year-old on a hop-vs-jump distinction. So any dodge crosses.
       setReaction(handlersRef.current[hz] === "jump" ? "jump" : "hop");
       posRef.current = nx; setPos(nx);
       setPassed((p) => p + 1);

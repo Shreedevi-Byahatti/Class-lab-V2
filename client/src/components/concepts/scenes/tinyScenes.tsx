@@ -1332,30 +1332,30 @@ const DecLife = () => (
 const DecYourTurn = () => <TinyDrag container="❓ if … else" containerColor="#ec4899" containerDark="#be2d78" piece="🐱 cat looking?" pieceColor="#a855f7" pieceDark="#7c2fce" indent caption="Your turn! Drop 🐱 cat looking? in the if…else" />;
 // L5 story · the cat is awake and has Pib cornered
 const CatGuard = () => (
-  <Frame bg="#1e293b">
-    <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: "34%", background: "#0f172a" }} />
-    <div style={{ display: "flex", alignItems: "flex-end", gap: 18 }}>
-      <span style={{ fontSize: 56, display: "inline-block", animation: "cg-breathe 3s ease-in-out infinite" }}>🐱</span>
-      <span style={{ fontSize: 30, display: "inline-block", animation: "cg-tremble 0.5s ease-in-out infinite" }}>🐦</span>
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ background: "linear-gradient(160deg,#1e293b,#0f172a)", color: "#e2e8f0" }}>
+    <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#334155", color: "#fca5a5" }}>👀 The cat is WIDE awake</span>
+    <div className="flex items-end gap-6">
+      <span style={{ fontSize: 88, display: "inline-block", animation: "cg-breathe 3s ease-in-out infinite" }}>🐱</span>
+      <span style={{ fontSize: 40, display: "inline-block", animation: "cg-tremble 0.5s ease-in-out infinite" }}>🐦</span>
     </div>
-    <div style={{ position: "absolute", top: 24, left: 70, fontSize: 20, animation: "cg-eyes 2.6s ease-in-out infinite" }}>👀</div>
-    <Cap color="#cbd5e1">The cat has Pib cornered!</Cap>
-    <style>{`@keyframes cg-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}@keyframes cg-tremble{0%,100%{transform:translateX(0)}25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}@keyframes cg-eyes{0%,45%{opacity:1}55%,92%{opacity:0.2}100%{opacity:1}}`}</style>
-  </Frame>
+    <div className="text-center text-[18px] font-extrabold">The cat has Pib cornered!</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#94a3b8" }}>Tiny must sneak past to free Pib, one careful step at a time.</div>
+    <style>{`@keyframes cg-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}@keyframes cg-tremble{0%,100%{transform:translateX(0)}25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}`}</style>
+  </div>
 );
-// L5 story · the blink rhythm changes — look every step
+// L5 story · the blink rhythm changes, look every step
 const CatBlink = () => (
-  <Frame bg="#e8ecf5">
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
-      <span style={{ fontSize: 46 }}>🐱</span>
-      <div style={{ display: "flex", gap: 10, fontSize: 12, fontWeight: 800 }}>
-        <span style={{ color: "#d20f39", display: "inline-block", animation: "cb-red 2.4s ease-in-out infinite" }}>👀 LOOK</span>
-        <span style={{ color: "#40a02b", display: "inline-block", animation: "cb-green 2.4s ease-in-out infinite" }}>😑 SHUT</span>
-      </div>
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#e0e7ff", color: "#4338ca" }}>The blinks change every time</span>
+    <span style={{ fontSize: 68 }}>🐱</span>
+    <div className="flex gap-5 text-[15px] font-extrabold">
+      <span style={{ color: "#d20f39", display: "inline-block", animation: "cb-red 2.4s ease-in-out infinite" }}>👀 LOOK</span>
+      <span style={{ color: "#40a02b", display: "inline-block", animation: "cb-green 2.4s ease-in-out infinite" }}>😑 SHUT</span>
     </div>
-    <Cap color="#475569">Blinks change, look every step!</Cap>
+    <div className="text-center text-[18px] font-extrabold">Look, then decide, every step!</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>You can't guess the rhythm, so Tiny checks the cat before every single move.</div>
     <style>{`@keyframes cb-red{0%,40%{opacity:1;transform:scale(1.12)}50%,100%{opacity:.3;transform:scale(1)}}@keyframes cb-green{0%,45%{opacity:.3;transform:scale(1)}55%,100%{opacity:1;transform:scale(1.12)}}`}</style>
-  </Frame>
+  </div>
 );
 // L5 unplugged · red light / green light
 const RedLight = () => (
@@ -1388,28 +1388,29 @@ const DecLoop = () => (
 );
 // L5 celebrate · Tiny reaches Pib at last
 const FreePib = () => (
-  <Frame bg="#eafaf0">
-    <div style={{ position: "absolute", top: 20, fontSize: 22 }}>🎉</div>
-    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-      <span style={{ fontSize: 44, display: "inline-block", animation: "fp-hug 1.2s ease-in-out infinite" }}>🐭</span>
-      <span style={{ fontSize: 38, display: "inline-block", animation: "fp-hug 1.2s ease-in-out infinite .1s" }}>🐦</span>
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ background: "linear-gradient(160deg,#eafaf0,#d1f0dd)", color: "#14532d" }}>
+    <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#bbf7d0", color: "#166534" }}>🎉 You made it!</span>
+    <div className="flex items-center gap-3">
+      <span style={{ fontSize: 76, display: "inline-block", animation: "fp-hug 1.2s ease-in-out infinite" }}>🐭</span>
+      <span style={{ fontSize: 62, display: "inline-block", animation: "fp-hug 1.2s ease-in-out infinite .1s" }}>🐦</span>
     </div>
-    <Cap color="#2f7d3a">Tiny found Pib, at last!</Cap>
+    <div className="text-center text-[18px] font-extrabold">Tiny found Pib, at last!</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#3f6212" }}>You looked, you decided, and you sneaked past the cat every step to rescue your friend.</div>
     <style>{`@keyframes fp-hug{0%,100%{transform:translateX(0)}50%{transform:translateX(4px) scale(1.06)}}`}</style>
-  </Frame>
+  </div>
 );
-// L5 cliffhanger · out to the garden together → L6
+// L5 cliffhanger · out to the garden together, into L6
 const CatEscape = () => (
-  <Frame bg="#dcf0d8">
-    <div style={{ position: "absolute", right: 24, top: 34, fontSize: 24, opacity: 0.9 }}>🌙</div>
-    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-      <span style={{ fontSize: 36, display: "inline-block", animation: "ce-walk 1.1s ease-in-out infinite" }}>🐭</span>
-      <span style={{ fontSize: 32, display: "inline-block", animation: "ce-walk 1.1s ease-in-out infinite .2s" }}>🐦</span>
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ background: "linear-gradient(160deg,#1e293b,#334155)", color: "#e2e8f0" }}>
+    <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#334155", color: "#c7d2fe" }}>🌙 Free at last</span>
+    <div className="flex items-center gap-3">
+      <span style={{ fontSize: 60, display: "inline-block", animation: "ce-walk 1.1s ease-in-out infinite" }}>🐭</span>
+      <span style={{ fontSize: 50, display: "inline-block", animation: "ce-walk 1.1s ease-in-out infinite .2s" }}>🐦</span>
     </div>
-    <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: "30%", background: "#bfe3b6" }} />
-    <Cap color="#2f7d3a">Out to the garden, together!</Cap>
+    <div className="text-center text-[18px] font-extrabold">Out to the garden, together!</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#94a3b8" }}>But home is far and Tiny's tummy is rumbling… the next adventure is only just beginning.</div>
     <style>{`@keyframes ce-walk{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}`}</style>
-  </Frame>
+  </div>
 );
 
 // ═══ Lesson 6 · "Crumbs for the Road" (variables) ═══

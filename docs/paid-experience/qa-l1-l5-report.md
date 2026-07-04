@@ -63,3 +63,8 @@ L1 is the depth/scaffolding high-water mark (engine-correct end-to-end); only P3
 - **Checkpoint keys verified by reasoning, not clicking** — exhaustive per-option audit pending.
 - **Reading level assumed, not measured** — run a readability pass on rewritten L4/L5 copy.
 - **Eval harness gap:** a green eval is necessary, not sufficient — it passed L5 while L5's concept is bypassable. Consider a forcing-declared check.
+
+## 6. Decisions on the open items (resolved 2026-07)
+1. **L4 hazard→reaction pairing — NOT enforced (by design).** L4's concept is *events* (register a handler, the world fires it), already forced because an unhandled hazard splashes. Hop-vs-jump is narrative flavor; enforcing it would test memory of an arbitrary pairing, not events, and unfairly fail a 6-yo on a subtle distinction. Documented at `SinkStage.tsx` `stepOnto`. No code change.
+2. **L5 sameness — differentiated by the cat's mood, not by spatial surgery.** The tiptoe verb is hard-wired to step right, so an L-shaped hall would need risky changes to a just-stabilized mechanic. Instead the halls now ramp by gaze character: sneak-the-hall = SLEEPY cat (`lookProbability 0.35`), watch-every-step = WIDE-AWAKE peak (`0.7`). Config + copy only, forcing stays gate-based.
+3. **L5 art — recomposed the 4 CSS scenes to full-bleed and swapped the story beats to them.** Removes the 404/broken-box on the climax now; real PNG art (prompts in `l5-story-image-prompts.md`) stays a trivial future upgrade (flip `scene:`→`image:`).
