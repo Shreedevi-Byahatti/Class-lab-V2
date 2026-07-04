@@ -231,7 +231,7 @@
           {
             "type": "demo",
             "scene": "tiny-loop-your-turn",
-            "teacherNote": "Demo it LIVE first, drag Move up inside Repeat, set 2 so it falls short, fix to 4 together. Then hand over.",
+            "teacherNote": "Demo it LIVE first, drag Move up inside Repeat, set 2 so it falls short, fix to 6 together. Then hand over.",
             "caption": "**Your turn!** Drop ⬆️ Move up inside Repeat.",
             "say": "One Repeat with Move up inside, and Tiny climbs the whole floor from ONE little loop! Now YOU try it on the right, drop Move up inside the Repeat. 🔁"
           }
@@ -259,7 +259,7 @@
       "teacherNote": "A loop in a NEW direction, sideways this time. Same idea as climbing. A stack of Move rights is too many blocks for the budget, so the loop must appear.",
       "hints": [
         "Drop Move right INSIDE the Repeat.",
-        "Count the crumbs across, set the number to 6."
+        "Count the steps to the cheese 🧀, set the number to 6."
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -502,7 +502,7 @@
       "toolbox": "robot-home-loops",
       "instructions": "Count the steps to the stairs 🪜, then set your Repeat to that EXACT number.",
       "success": "Tiny loops Move up EXACTLY to the stairs, collecting every crumb.",
-      "intendedSolution": "repeat 7 [ Move up ], count the crumbs, set the number, climb to 🪜.",
+      "intendedSolution": "repeat 7 [ Move up ], count the steps up to the stairs, set the number, climb to 🪜.",
       "commonError": "Under-counts, stops short.",
       "teacherNote": "Counting focus. Count the gaps out loud BEFORE building. A stack of moves overflows the budget, so a loop with the RIGHT number is the smart way.",
       "hints": [
@@ -629,7 +629,7 @@
             "type": "concept",
             "scene": "loops-count",
             "caption": "The **number** sets how many 🔢",
-            "say": "Count the cheese crumbs up to the stairs. That number goes in the Repeat, so Tiny climbs exactly that many and grabs every crumb.",
+            "say": "Count the steps up to the stairs. That number goes in the Repeat, so Tiny climbs exactly that many and grabs every crumb on the way.",
             "teacherNote": "Count together, out loud, pointing at each crumb."
           },
           {
@@ -709,7 +709,7 @@
               {
                 "label": "5",
                 "correct": true,
-                "feedback": "Right! Count the crumbs, that is the number."
+                "feedback": "Right! Count the steps to the goal, that is the number."
               },
               {
                 "label": "1",
