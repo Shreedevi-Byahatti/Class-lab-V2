@@ -140,9 +140,11 @@ function evalLesson(id) {
     const hasReflect = tasks.some((t) => t.stepType === "reflect")
       || tasks.some((t) => (t.theory?.beats ?? []).some((b) => b.type === "recap"));
     if (!hasReflect) add("WARN", "bar: no `reflect` step / recap beat (no wrap-up)");
-    // TWO checkpoints (quick-check mid + big-check late), the L1-L5 pattern.
+    // TWO checkpoints (quick-check mid + big-check late) for a concept lesson or
+    // a long apply lesson; a short create-dominant capstone needs just one.
     const checkpoints = tasks.filter((t) => t.stepType === "checkpoint").length;
-    if (checkpoints < 2) add("WARN", `bar: only ${checkpoints} checkpoint(s) (want 2 — a mid quick-check + a late big-check)`);
+    const wantCheckpoints = introducesNew || tasks.length >= 9 ? 2 : 1;
+    if (checkpoints < wantCheckpoints) add("WARN", `bar: only ${checkpoints} checkpoint(s) (want ${wantCheckpoints}${wantCheckpoints === 2 ? " — a mid quick-check + a late big-check" : ""})`);
     const forced = bardCoding.some((t) => FORCING_FIELDS.some((f) => (t.stageConfig ?? {})[f] != null))
       || tasks.some((t) => t.stageType === "sink");
     // Forcing only applies to a lesson that INTRODUCES a new concept (see above).

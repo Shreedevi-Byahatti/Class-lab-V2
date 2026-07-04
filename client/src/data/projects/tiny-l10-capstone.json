@@ -3,7 +3,7 @@
   "title": "Lesson 10 · Home at Last",
   "subtitle": "Tiny's home! Now YOU are the coder, design your own adventure using everything you learned.",
   "ageBand": "1-2",
-  "estimatedMinutes": 45,
+  "estimatedMinutes": 41,
   "stage": "maze",
   "toolbox": "robot-home-loops",
   "sidebarMode": "stepFocus",
@@ -43,24 +43,24 @@
         "beats": [
           {
             "type": "story",
-            "teacherNote": "The payoff — home with Pib.",
-            "image": "/tiny/l10/home.png",
+            "teacherNote": "The payoff, home with Pib.",
             "caption": "Home at Last! 🏡",
-            "say": "Tiny made it, all the way home, with Pib safe and sound! What an adventure."
+            "say": "Tiny made it, all the way home, with Pib safe and sound! What an adventure.",
+            "scene": "home-at-last"
           },
           {
             "type": "story",
             "teacherNote": "Turn it over to the child.",
-            "image": "/tiny/l10/your-turn.png",
             "caption": "Now YOU are the coder",
-            "say": "You guided Tiny the whole way. Now it's YOUR turn, make your own little adventure with everything you learned!"
+            "say": "You guided Tiny the whole way. Now it's YOUR turn, make your own little adventure with everything you learned!",
+            "scene": "your-adventure"
           }
         ]
       }
     },
     {
       "id": "recap-and-build-a-path",
-      "title": "Everything you learned — now build a path",
+      "title": "Everything you learned, now build a path",
       "stepType": "guided",
       "track": "core",
       "difficulty": "easy",
@@ -75,8 +75,8 @@
       "instructions": "Recap all your powers, then warm up: loop Tiny across to start your own adventure.",
       "success": "Tiny crosses.",
       "intendedSolution": "repeat 4 [ move right ]",
-      "commonError": "—",
-      "teacherNote": "Recap the whole toolbox live, then hand it over — the child loops Tiny across as a warm-up.",
+      "commonError": "Uses only a move where a power would help, or leaves the goal unmet.",
+      "teacherNote": "Recap the whole toolbox live, then hand it over, the child loops Tiny across as a warm-up.",
       "hints": [
         "Loop across.",
         "Any way you like."
@@ -90,7 +90,7 @@
             "teacherNote": "Recap live, then hand it over.",
             "explainer": {
               "term": "You can do all this! 🌟",
-              "text": "Look what you learned: **commands**, **order**, **loops**, **events**, **decisions**, **counting**, **nests**. You're a real coder now — start with a warm-up. Now YOU try it on the right: loop Tiny across!",
+              "text": "Look what you learned: **commands**, **order**, **loops**, **events**, **decisions**, **counting**, **nests**. You're a real coder now, start with a warm-up. Now YOU try it on the right: loop Tiny across!",
               "points": [
                 "Pick your idea",
                 "Use your powers",
@@ -255,8 +255,8 @@
       "instructions": "The big one! ✨ Design your OWN path home, gather, loop, weave, however you like. Make it yours!",
       "success": "The child builds and solves their own adventure.",
       "intendedSolution": "(open) any program that reaches home",
-      "commonError": "—",
-      "teacherNote": "THE capstone — open creation. Let them design freely; celebrate different ideas. The payoff of the whole module.",
+      "commonError": "Uses only a move where a power would help, or leaves the goal unmet.",
+      "teacherNote": "THE capstone, open creation. Let them design freely; celebrate different ideas. The payoff of the whole module.",
       "hints": [
         "Pick your idea.",
         "Use any powers.",
@@ -347,7 +347,7 @@
           },
           {
             "type": "question",
-            "teacherNote": "Celebrate — they know if/else too. Every answer is a power they earned.",
+            "teacherNote": "Celebrate, they know if/else too. Every answer is a power they earned.",
             "caption": "If / else lets you…",
             "options": [
               {
@@ -381,23 +381,23 @@
         "beats": [
           {
             "type": "recap",
-            "teacherNote": "Big recap — the whole journey.",
+            "teacherNote": "Big recap, the whole journey.",
             "caption": "You're a Coder! 🏅",
             "say": "From your very first command to your OWN adventure, you learned loops, events, decisions, counting, and nests, and helped Tiny all the way home. You're a real coder!"
           },
           {
             "type": "celebrate",
             "teacherNote": "Hand out the badge!",
-            "image": "/tiny/l10/certificate.png",
             "caption": "Coder Badge! 🏅🎉",
-            "say": "Here's your Coder Badge, you earned every bit of it. Tiny and Pib say THANK YOU!"
+            "say": "Here's your Coder Badge, you earned every bit of it. Tiny and Pib say THANK YOU!",
+            "scene": "certificate"
           },
           {
             "type": "cliffhanger",
             "teacherNote": "Leave them excited to keep making. Their coding journey continues!",
-            "image": "/tiny/l10/keep-coding.png",
             "caption": "Just the beginning… 🚀",
-            "say": "This is only the start! Keep making your OWN adventures, there are so many more waiting for you to code!"
+            "say": "This is only the start! Keep making your OWN adventures, there are so many more waiting for you to code!",
+            "scene": "keep-coding"
           }
         ]
       }

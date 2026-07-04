@@ -3,7 +3,7 @@
   "title": "Lesson 9 · The Last Stretch",
   "subtitle": "The last tricky stretch, where each part needs two powers together. Plan, then build.",
   "ageBand": "1-2",
-  "estimatedMinutes": 45,
+  "estimatedMinutes": 42,
   "stage": "maze",
   "toolbox": "robot-home-loops",
   "sidebarMode": "stepFocus",
@@ -30,7 +30,7 @@
       "title": "The Last Stretch",
       "stepType": "story",
       "track": "core",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 3,
       "conceptIds": [
         "loops"
       ],
@@ -42,17 +42,17 @@
         "beats": [
           {
             "type": "story",
-            "teacherNote": "Final tricky bit — powers TOGETHER.",
-            "image": "/tiny/l9/last-stretch.png",
-            "caption": "The Last Stretch 🏡",
-            "say": "Home is in sight! But this last stretch is tricky, each part needs TWO powers working together."
+            "scene": "last-stretch",
+            "teacherNote": "Tiny and Pib are so close, but the last stretch needs powers TOGETHER.",
+            "caption": "The Last Stretch 🌙",
+            "say": "Tiny and Pib are so close to home, just one last tricky stretch! But each part of it needs TWO powers working together."
           },
           {
             "type": "story",
-            "teacherNote": "Encourage planning.",
-            "image": "/tiny/l9/plan.png",
-            "caption": "Plan it first",
-            "say": "Look before you leap. Which two powers does each part need? Plan, then build!"
+            "scene": "two-powers",
+            "teacherNote": "The big idea of synthesis: snap two tricks together.",
+            "caption": "Two powers at once ➕",
+            "say": "Loop AND count. Sneak AND react. On this stretch, snap two tricks together, that is exactly what real coders do!"
           }
         ]
       }
@@ -63,7 +63,7 @@
       "stepType": "guided",
       "track": "core",
       "difficulty": "medium",
-      "estimatedMinutes": 10,
+      "estimatedMinutes": 8,
       "conceptIds": [
         "loops",
         "variables"
@@ -72,7 +72,7 @@
         "repeat-single"
       ],
       "toolbox": "robot-home-loops",
-      "instructions": "Plan with me first — which powers does this stretch need? Then YOU try it on the right: loop to gather the whole row of crumbs, count them all!",
+      "instructions": "Plan with me first, which powers does this stretch need? Then YOU try it on the right: loop to gather the whole row of crumbs, count them all!",
       "success": "All crumbs gathered.",
       "intendedSolution": "repeat 6 [ move right ] gathering every crumb",
       "commonError": "Repeat too small.",
@@ -89,7 +89,7 @@
             "type": "concept",
             "teacherNote": "Walk the plan live, then hand it over.",
             "caption": "Plan it, then you try 🧩",
-            "say": "Read the whole stretch: it's ONE row of crumbs. Pick your powers — a loop to walk the row, counting each crumb. Now YOU try it on the right!",
+            "say": "Read the whole stretch: it's ONE row of crumbs. Pick your powers, a loop to walk the row, counting each crumb. Now YOU try it on the right!",
             "explainer": {
               "term": "Combine powers 🧩",
               "text": "Real problems need powers TOGETHER. A **loop** that **gathers crumbs**. A **nest** that climbs rows. Read the whole problem, pick your powers, build.",
@@ -287,8 +287,8 @@
       "facets": []
     },
     {
-      "id": "compass-check",
-      "title": "Compass Check",
+      "id": "quick-check",
+      "title": "Quick Check",
       "stepType": "checkpoint",
       "track": "core",
       "estimatedMinutes": 2,
@@ -324,7 +324,7 @@
             "caption": "What should you do BEFORE building a tricky level?",
             "options": [
               {
-                "label": "Plan — pick your powers",
+                "label": "Plan, pick your powers",
                 "correct": true,
                 "feedback": "Right! Plan first."
               },
@@ -583,7 +583,7 @@
       "stepType": "practice",
       "track": "core",
       "difficulty": "hard",
-      "estimatedMinutes": 7,
+      "estimatedMinutes": 6,
       "conceptIds": [
         "conditionals",
         "loops"
@@ -686,10 +686,10 @@
         "loops"
       ],
       "toolbox": "robot-home-loops",
-      "instructions": "Your turn! ✨ Build the trickiest stretch you can and solve it your way.",
+      "instructions": "Your turn! ✨ Build the trickiest stretch you can and clear it with TWO powers, then you and Pib are almost home.",
       "success": "The child solves their own stretch.",
       "intendedSolution": "(open)",
-      "commonError": "—",
+      "commonError": "Uses only one power where the stretch needs two, or plans the wrong pair.",
       "teacherNote": "Open create.",
       "hints": [
         "Combine powers!",
@@ -759,6 +759,87 @@
       "facets": []
     },
     {
+      "id": "big-check",
+      "title": "Big Check",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "loops",
+        "variables",
+        "conditionals",
+        "nested-loops"
+      ],
+      "instructions": "Last check, master coder!",
+      "stageType": "teach",
+      "theory": {
+        "title": "Big Check",
+        "body": "Two powers together.",
+        "beats": [
+          {
+            "type": "question",
+            "teacherNote": "Vote. Zig-zag crumbs = pattern loop + count.",
+            "caption": "Crumbs on a zig-zag path. You need…",
+            "options": [
+              {
+                "label": "A loop AND counting",
+                "correct": true,
+                "feedback": "Yes! Loop the path and count each crumb, two powers together."
+              },
+              {
+                "label": "Just one Move",
+                "feedback": "No, one move will not follow the zig-zag."
+              },
+              {
+                "label": "An event",
+                "feedback": "No, nothing is dripping here."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Vote. Long guarded hall = loop + if/else.",
+            "caption": "The cat guards a long hall. You need…",
+            "options": [
+              {
+                "label": "A loop AND an if and else",
+                "correct": true,
+                "feedback": "Yes! Loop the decision to check every step."
+              },
+              {
+                "label": "Just counting",
+                "feedback": "No, counting will not dodge the cat."
+              },
+              {
+                "label": "One tiptoe",
+                "feedback": "No, one step will not cross the whole hall."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Vote. The heart of synthesis.",
+            "caption": "Combining two powers means…",
+            "options": [
+              {
+                "label": "Using both in one program",
+                "correct": true,
+                "feedback": "Right! Real coders snap their tools together."
+              },
+              {
+                "label": "Using them on different days",
+                "feedback": "No, you use both at once."
+              },
+              {
+                "label": "Picking only one",
+                "feedback": "No, the stretch needs both."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "id": "you-did-it",
       "title": "You did it!",
       "stepType": "celebrate",
@@ -782,16 +863,16 @@
           {
             "type": "celebrate",
             "teacherNote": "Cheer!",
-            "image": "/tiny/l9/home-in-sight.png",
             "caption": "Home in sight! 🎉",
-            "say": "The last stretch is behind Tiny, home is right there!"
+            "say": "Two powers at a time, and Tiny and Pib can see home right ahead!",
+            "scene": "home-in-sight"
           },
           {
             "type": "cliffhanger",
             "teacherNote": "Next hook.",
-            "image": "/tiny/l9/front-door.png",
             "caption": "The front door…",
-            "say": "One tiny hop to the door… and Tiny gets to make its OWN adventure. (Next time!)"
+            "say": "They reach the front door together, one last adventure, and it is all yours to build. Next time!",
+            "scene": "front-door"
           }
         ]
       }
