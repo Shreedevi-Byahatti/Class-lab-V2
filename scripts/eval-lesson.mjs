@@ -12,12 +12,13 @@
  * time budget ≈ 45 · teacher-note coverage · arc sanity (hook + celebrate + cliffhanger).
  * Exit 1 if any FAIL.
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PROJ = join(ROOT, "client/src/data/projects");
+const PUBLIC = join(ROOT, "client/public");
 const load = (p) => JSON.parse(readFileSync(p, "utf8"));
 
 const registry = load(join(ROOT, "client/src/data/concepts/registry.json"));
@@ -32,9 +33,11 @@ const MAZY = new Set(["maze", "scavenge"]);
 // teach-family steps (unplugged bodies, reflect/discussion) are facilitated, not
 // puzzles — they legitimately have no stage.
 const EMPTY_RAIL_OK = new Set(["story", "unplugged", "reflect", "checkpoint", "celebrate"]);
-// Lessons held to the "content-satisfaction" bar (arc shape · ≤~5 puzzles ·
-// concept forced). Scoped so L6-L10 aren't flagged before their own rebuild.
-const BAR_LESSONS = new Set(["tiny-l1-signal", "tiny-l2-kitchen", "tiny-l3-loops", "tiny-l4-events", "tiny-l5-conditionals"]);
+// Lessons held to the "content-satisfaction" bar (arc shape · concept forced ·
+// 2 checkpoints · art-dressed · Grade-1 copy). Every shipped tiny lesson is held
+// to it — L6-L10 are being brought up to the same bar as L1-L5.
+const isTiny = (id) => /^tiny-l\d+-/.test(id);
+const BAR_LESSONS = new Set(["tiny-l1-signal", "tiny-l2-kitchen", "tiny-l3-loops", "tiny-l4-events", "tiny-l5-conditionals", "tiny-l6-variables", "tiny-l7-nested", "tiny-l8-combine", "tiny-l9-synthesis", "tiny-l10-capstone"]);
 // A coding step "declares forcing" if its stageConfig sets any of these (or the
 // lesson uses the real-time tap mechanic, which is forced by construction).
 const FORCING_FIELDS = ["crashOnWall", "stealth", "gateCount", "maxBlocks", "requireBlockType"];
@@ -132,9 +135,49 @@ function evalLesson(id) {
     const hasReflect = tasks.some((t) => t.stepType === "reflect")
       || tasks.some((t) => (t.theory?.beats ?? []).some((b) => b.type === "recap"));
     if (!hasReflect) add("WARN", "bar: no `reflect` step / recap beat (no wrap-up)");
+    // TWO checkpoints (quick-check mid + big-check late), the L1-L5 pattern.
+    const checkpoints = tasks.filter((t) => t.stepType === "checkpoint").length;
+    if (checkpoints < 2) add("WARN", `bar: only ${checkpoints} checkpoint(s) (want 2 — a mid quick-check + a late big-check)`);
     const forced = bardCoding.some((t) => FORCING_FIELDS.some((f) => (t.stageConfig ?? {})[f] != null))
       || tasks.some((t) => t.stageType === "sink");
-    if (!forced) add("WARN", "bar: concept NOT forced — no coding step sets crashOnWall/stealth/gateCount/maxBlocks/requireBlockType (a brute-force solution bypasses the concept)");
+    // Forcing only applies to a lesson that INTRODUCES a new concept. Apply /
+    // synthesis / capstone lessons (no introducesConcept) reuse already-forced
+    // mechanics and an open create is unforced by design, so they're exempt.
+    const introducesNew = tasks.some((t) => t.introducesConcept);
+    if (introducesNew && !forced) add("WARN", "bar: concept NOT forced — no coding step sets crashOnWall/stealth/gateCount/maxBlocks/requireBlockType (a brute-force solution bypasses the concept)");
+  }
+
+  // ── L1-L5 REGRESSION GUARDS (the problem classes the multi-agent QA caught) ──
+  if (isTiny(id)) {
+    // kid-facing strings only (NOT author-facing teacherNote/intendedSolution).
+    const kidText = [];
+    for (const t of tasks) {
+      if (t.instructions) kidText.push(t.instructions);
+      if (t.success) kidText.push(t.success);
+      for (const h of t.hints ?? []) kidText.push(h);
+      for (const b of t.theory?.beats ?? []) {
+        if (b.say) kidText.push(b.say);
+        if (b.caption) kidText.push(b.caption);
+        for (const o of b.options ?? []) { if (o.label) kidText.push(o.label); if (o.feedback) kidText.push(o.feedback); }
+        for (const p of b.explainer?.points ?? []) kidText.push(p);
+      }
+    }
+    // 1. Em-dashes in kid copy are banned (bundled-font / house consistency rule).
+    const emd = kidText.filter((s) => s.includes("—")).length;
+    if (emd) add("FAIL", `${emd} kid-facing string(s) contain an em-dash "—" (banned — use a comma or period)`);
+    // 2. Referenced story images must exist on disk (no 404 placeholder on a shipped beat).
+    for (const t of tasks) for (const b of t.theory?.beats ?? [])
+      if (typeof b.image === "string" && b.image.startsWith("/") && !existsSync(join(PUBLIC, b.image)))
+        add("WARN", `${t.id}: image ${b.image} missing on disk (404 placeholder) — add the PNG or switch the beat to a \`scene\``);
+    // 3. Checkpoint answer-keys: exactly ONE correct option, every option has feedback
+    //    (the L1 "every option correct:true" bug + empty-feedback gaps).
+    for (const t of tasks) for (const b of t.theory?.beats ?? []) {
+      const opts = Array.isArray(b.options) ? b.options : null;
+      if (!opts || !opts.length) continue;
+      const nCorrect = opts.filter((o) => o.correct === true).length;
+      if (nCorrect !== 1) add("FAIL", `${t.id}: a question has ${nCorrect} \`correct:true\` option(s) (want exactly 1)`);
+      for (const o of opts) if (!o.feedback) add("WARN", `${t.id}: option "${(o.label ?? "").slice(0, 24)}" has no feedback`);
+    }
   }
 
   // ── CONCEPT-DEPTH: coverage + variety (catches "shallow/repetitive" lessons) ──
