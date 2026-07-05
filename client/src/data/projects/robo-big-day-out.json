@@ -121,7 +121,8 @@
             "say": "Now your turn! Drag the Move up block under the green flag. Then tap Play and watch Robo go!"
           }
         ]
-      }
+      },
+      "stepType": "practice"
     },
     {
       "id": "front-door",
@@ -181,7 +182,8 @@
             "say": "Now your turn! Stack three Move up blocks under the green flag. Then tap Play!"
           }
         ]
-      }
+      },
+      "stepType": "practice"
     },
     {
       "id": "save-whiskers",
@@ -259,7 +261,8 @@
             "say": "Now your turn! You know Move up. Grab a Move right block too, and mix them to reach Whiskers!"
           }
         ]
-      }
+      },
+      "stepType": "practice"
     },
     {
       "id": "park-pain",
@@ -315,7 +318,8 @@
             "say": "Hmm. There must be a better way! A new shelf of blocks is coming up, finish this level to unlock it!"
           }
         ]
-      }
+      },
+      "stepType": "practice"
     },
     {
       "id": "beeps-spring",
@@ -378,7 +382,8 @@
             "say": "Now your turn! Beep gave you a new shelf called Loops. Drag the repeat block, put a Move up inside, and tap Play!"
           }
         ]
-      }
+      },
+      "stepType": "practice"
     },
     {
       "id": "sparkys-cave",
@@ -517,7 +522,8 @@
             "say": "Now your turn! Drop a repeat block, put a Move up inside, and let the loop do the climbing for you!"
           }
         ]
-      }
+      },
+      "stepType": "practice"
     },
     {
       "id": "sparkys-flashlight",
@@ -671,7 +677,8 @@
           }
         ]
       },
-      "rescuesFriend": "glimmer"
+      "rescuesFriend": "glimmer",
+      "stepType": "practice"
     },
     {
       "id": "paint-rocket",
@@ -724,7 +731,8 @@
             "say": "Now your turn! Drag a paint block, type your idea, and watch your rocket come to life!"
           }
         ]
-      }
+      },
+      "stepType": "create"
     },
     {
       "id": "save-glimmer",
@@ -862,7 +870,8 @@
             "say": "Drop a `repeat`. Inside it: `if path clear right → move right` AND `if path clear up → move up`. Robo sweeps the field, grabs all 3 parts, lands at the launchpad."
           }
         ]
-      }
+      },
+      "stepType": "practice"
     },
     {
       "id": "launch",
@@ -952,7 +961,8 @@
             "say": "When the path opens, there's no time to stamp ⬆️ four times. Use `repeat 4`, one block does it all."
           }
         ]
-      }
+      },
+      "stepType": "practice"
     },
     {
       "id": "big-party",
@@ -1034,7 +1044,8 @@
         "Grab the 🎂 cake in the top-LEFT corner first, climb straight up.",
         "Then cross the top to the 🎈 balloon in the top-RIGHT corner.",
         "Now bring everyone down to 🏠 HOME in the middle. Mix your loops and `if path clear`, you've got every tool now!"
-      ]
+      ],
+      "stepType": "practice"
     },
     {
       "id": "wrap",
@@ -1069,7 +1080,8 @@
       "hints": [
         "Tap the button to save your finished game to your Portfolio.",
         "Your Portfolio keeps everything you build, show it to your family! 🌟"
-      ]
+      ],
+      "stepType": "celebrate"
     }
   ]
 }
