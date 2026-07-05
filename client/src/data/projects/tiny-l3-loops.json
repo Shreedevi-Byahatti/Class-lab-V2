@@ -1,7 +1,7 @@
 {
   "id": "tiny-l3-loops",
-  "title": "Lesson 3 · Up to the Landing",
-  "subtitle": "Loops — hide from the cat and climb to Pib",
+  "title": "Lesson 3 · Across the Living Room",
+  "subtitle": "Tiny must weave through a giant living room full of furniture, past a sleeping cat, to reach the stairs up to Pib. One little loop, repeating a whole pattern, carries Tiny through.",
   "ageBand": "1-2",
   "estimatedMinutes": 45,
   "stage": "maze",
@@ -9,16 +9,16 @@
   "sidebarMode": "stepFocus",
   "outcomes": {
     "skills": [
-      "Use a repeat loop",
-      "Count the right number",
-      "Loop a pattern",
-      "Jump a broken step"
+      "Loop a single move",
+      "Loop a PATTERN of moves",
+      "Count and set the loop number",
+      "Fix a broken loop"
     ],
     "concepts": [
       "Loops",
       "Counting",
       "Sequencing",
-      "Commands"
+      "Debugging"
     ],
     "tools": [
       "BlockLab"
@@ -26,137 +26,345 @@
   },
   "tasks": [
     {
-      "id": "long-floorboard",
-      "title": "The long floor",
-      "toolbox": "robot-home",
-      "conceptIds": [
-        "commands",
-        "sequencing"
-      ],
-      "instructions": "Sneak around the sleeping cat to the stairs. 🐾 Stack Move blocks!",
-      "hints": [
-        "Go along the bottom, then up the side, around the cat.",
-        "Stack Move right, then Move up, then Run."
-      ],
-      "stageType": "maze",
-      "stageConfig": {
-        "gridSize": {
-          "cols": 5,
-          "rows": 4
-        },
-        "startPos": {
-          "x": 0,
-          "y": 3
-        },
-        "targetPos": {
-          "x": 4,
-          "y": 0
-        },
-        "robotEmoji": "🐭",
-        "targetEmoji": "🪜",
-        "theme": "livingroom",
-        "landmark": {
-          "x": 2,
-          "y": 2,
-          "emoji": "🐈"
-        },
-        "assets": {
-          "robot": "/tiny/assets/tiny.png"
-        }
-      },
-      "theory": {
-        "title": "The long floor",
-        "body": "Tiny is inside the house, cross to the stairs.",
-        "beats": [
-          {
-            "image": "/tiny/l3/long-floorboard.png",
-            "caption": "Tiptoe past the sleeping cat! 🐾",
-            "say": "Tiny slipped inside. Pib is somewhere up high. The cat is fast asleep, tiptoe across to the stairs."
-          }
-        ]
-      },
-      "estimatedMinutes": 2
-    },
-    {
-      "id": "loop-the-rug",
-      "title": "One magic block",
-      "toolbox": "robot-home-loops",
-      "introducesConcept": "loops",
+      "id": "the-living-room",
+      "title": "The Living Room",
+      "stepType": "story",
+      "track": "core",
+      "estimatedMinutes": 4,
       "conceptIds": [
         "loops"
       ],
-      "instructions": "A long rug! 🧶 Loop across it, count the squares first.",
+      "instructions": "Watch the story.",
+      "stageType": "teach",
+      "theory": {
+        "title": "The Living Room",
+        "body": "Tiny reaches the giant living room.",
+        "beats": [
+          {
+            "type": "story",
+            "teacherNote": "Point at the staircase, 'that's how Tiny gets up to Pib.' Build the hush of the big room.",
+            "caption": "The Giant Living Room",
+            "say": "Tiny slips into the huge dark living room. Far across, a staircase climbs up toward home, and Pib’s cheese crumbs trail all the way to it, weaving through the packed furniture.",
+            "image": "/tiny/l3/hook-livingroom.png"
+          },
+          {
+            "type": "story",
+            "teacherNote": "Whisper 'don't wake the cat!' Ask: 'how do we get through all that furniture?'",
+            "caption": "Shhh… a cat! 🐱",
+            "say": "Sofas, tables, and a big CAT fast asleep! One clumsy bump and it will WAKE. Tiny must weave along the crumb trail, quiet as a mouse, all the way to the stairs.",
+            "image": "/tiny/l3/hook-cat.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "clap-loop",
+      "title": "Clap, Clap, Clap",
+      "stepType": "unplugged",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "loops"
+      ],
+      "instructions": "Stand up! We're going to clap together, no computers yet.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Clap, Clap, Clap",
+        "body": "Doing the same thing again and again is a loop.",
+        "beats": [
+          {
+            "type": "unplugged",
+            "teacherNote": "Everyone stands. Clap slowly together: clap… clap… clap. Count out loud: one, two, three. No screens yet.",
+            "caption": "Clap, clap, clap! 👏",
+            "say": "Let's all clap THREE times together. Ready? Clap… clap… clap! One, two, three. We did the SAME thing three times.",
+            "scene": "l3-clap"
+          },
+          {
+            "type": "unplugged",
+            "teacherNote": "Say it the long way, then the short way, and let them feel how much shorter it is: 'repeat clap, 3 times.'",
+            "caption": "Say it the short way",
+            "say": "Instead of saying 'clap, clap, clap', we can say it the SHORT way: 'repeat clap, 3 times!' Same claps, fewer words. That short way is called a LOOP.",
+            "scene": "l3-clap-repeat"
+          },
+          {
+            "type": "unplugged",
+            "teacherNote": "Ask the room for their own loops (brush teeth, hop, stomp). Collect two or three out loud. Now bridge: 'Tiny can loop too!'",
+            "caption": "What do YOU loop? 🔁",
+            "say": "What else do you do again and again? Stomp, stomp, stomp? Hop, hop, hop? Those are loops too! Now let's teach Tiny to loop.",
+            "scene": "clap-analogy"
+          }
+        ]
+      }
+    },
+    {
+      "id": "whats-a-loop",
+      "title": "What's a loop?",
+      "stepType": "guided",
+      "track": "core",
+      "difficulty": "easy",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "loops"
+      ],
+      "introducesConcept": "loops",
+      "facets": [
+        "repeat-single"
+      ],
+      "toolbox": "robot-home-loops",
+      "paletteGate": true,
+      "instructions": "New block: Repeat! 🔓 Use ONE loop to climb the crumbs to the stairs 🪜.",
+      "success": "Tiny crosses using a repeat loop.",
+      "intendedSolution": "repeat 6 [ Move up ], one loop climbs the whole trail to the stairs 🪜.",
+      "commonError": "Move up beside Repeat, not inside.",
+      "teacherNote": "Demo it LIVE first, drag Move up inside Repeat, set 2 on purpose so it falls short, then fix to 6 as a class. THEN hand the same puzzle over for them to build themselves. A stack of Move blocks won't fit the budget, the loop must appear.",
       "hints": [
-        "Count the squares across the rug.",
-        "Put that number in the Repeat, Move right inside."
+        "Drop Move up INSIDE the Repeat.",
+        "Set the number to 6."
       ],
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
-          "cols": 9,
-          "rows": 3
+          "cols": 3,
+          "rows": 7
+        },
+        "startPos": {
+          "x": 1,
+          "y": 6
+        },
+        "targetPos": {
+          "x": 1,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 0,
+            "y": 5
+          },
+          {
+            "x": 2,
+            "y": 5
+          }
+        ],
+        "maxBlocks": 3,
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🪜",
+        "wallEmoji": "🛋️",
+        "theme": "livingroom",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "floor": "/tiny/assets/pib-floor-wood.png",
+          "wall": "/tiny/assets/pib-wall-sofa.png",
+          "target": "/tiny/assets/pib-target-stairs.png",
+          "part": "/tiny/assets/pib-target-cheese.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+        },
+        "collectibles": [
+          {
+            "x": 1,
+            "y": 4,
+            "emoji": "🧀"
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "emoji": "🧀"
+          }
+        ],
+        "counterLabel": "Cheese"
+      },
+      "theory": {
+        "title": "What's a loop?",
+        "body": "A loop repeats, one block, or a whole pattern.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "loops-stack",
+            "teacherNote": "Land hard on the PAIN first: 'ugh, so many of the SAME block!' They just felt this clapping in the last step.",
+            "caption": "So many of the **same** block!",
+            "say": "To cross the whole floor, Tiny needs Move up, Move up, Move up, again and again. So many of the SAME block, what a lot of work!"
+          },
+          {
+            "type": "example",
+            "scene": "loops-squash",
+            "teacherNote": "The reveal: 'one Repeat block does the work of six!' Land hard on ONCE.",
+            "caption": "One **loop** does it all!",
+            "say": "But watch! One Repeat block does the work of all six. You say the move just ONCE, pop it inside Repeat, and pick a number. That's a loop!"
+          },
+          {
+            "type": "unplugged",
+            "scene": "loops-clap",
+            "teacherNote": "Call back to the clapping: 'remember? clap, clap, clap = repeat clap three times, a loop!'",
+            "caption": "You **loop** every day!",
+            "say": "Clap, clap, clap! That's just repeat clap three times, remember? You loop every day, and now Tiny can too!"
+          },
+          {
+            "type": "demo",
+            "scene": "tiny-loop-your-turn",
+            "teacherNote": "Demo it LIVE first, drag Move up inside Repeat, set 2 so it falls short, fix to 6 together. Then hand over.",
+            "caption": "**Your turn!** Drop ⬆️ Move up inside Repeat.",
+            "say": "One Repeat with Move up inside, and Tiny climbs the whole floor from ONE little loop! Now YOU try it on the right, drop Move up inside the Repeat. 🔁"
+          }
+        ]
+      }
+    },
+    {
+      "id": "loop-across",
+      "title": "Loop across the shelf",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "loops"
+      ],
+      "facets": [
+        "repeat-single"
+      ],
+      "toolbox": "robot-home-loops",
+      "instructions": "Use ONE loop to follow the crumbs across to the cheese 🧀.",
+      "success": "Tiny loops Move right across the shelf, collecting every crumb to the cheese.",
+      "intendedSolution": "repeat 6 [ Move right ], one loop crosses the whole shelf.",
+      "commonError": "Stacks Move right blocks instead of looping, or the number is too small.",
+      "teacherNote": "A loop in a NEW direction, sideways this time. Same idea as climbing. A stack of Move rights is too many blocks for the budget, so the loop must appear.",
+      "hints": [
+        "Drop Move right INSIDE the Repeat.",
+        "Count the steps to the cheese 🧀, set the number to 6."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 7,
+          "rows": 2
         },
         "startPos": {
           "x": 0,
           "y": 1
         },
         "targetPos": {
-          "x": 8,
+          "x": 6,
           "y": 1
         },
+        "obstacles": [
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 5,
+            "y": 0
+          }
+        ],
+        "maxBlocks": 3,
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
         "robotEmoji": "🐭",
-        "targetEmoji": "🪜",
+        "targetEmoji": "🧀",
         "theme": "livingroom",
         "assets": {
-          "robot": "/tiny/assets/tiny.png"
-        }
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "floor": "/tiny/assets/pib-floor-wood.png",
+          "part": "/tiny/assets/pib-target-cheese.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "target": "/tiny/assets/pib-target-stairs.png",
+          "wall": "/tiny/assets/pib-wall-sofa.png"
+        },
+        "collectibles": [
+          {
+            "x": 1,
+            "y": 1,
+            "emoji": "🧀"
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "emoji": "🧀"
+          },
+          {
+            "x": 3,
+            "y": 1,
+            "emoji": "🧀"
+          },
+          {
+            "x": 4,
+            "y": 1,
+            "emoji": "🧀"
+          },
+          {
+            "x": 5,
+            "y": 1,
+            "emoji": "🧀"
+          }
+        ],
+        "counterLabel": "Cheese"
       },
       "theory": {
-        "title": "One magic block",
-        "body": "Stacking the same block over and over is so much work. A loop does it for you.",
+        "title": "Loop across the shelf",
+        "body": "The same step, over and over.",
         "beats": [
           {
-            "scene": "loops-clap",
-            "caption": "You **loop** every day!",
-            "say": "Clap, clap, clap, that's just 'repeat clap three times'. You loop all the time!"
-          },
-          {
-            "scene": "loops-stack",
-            "caption": "So many of the **same block**!",
-            "say": "Crossing this long rug by stacking Move blocks one by one is so much work."
-          },
-          {
-            "scene": "loops-squash",
-            "caption": "One **loop** does it all!",
-            "say": "A repeat block runs the block inside it again and again, one block, many moves."
-          },
-          {
-            "explainer": {
-              "term": "Loop",
-              "text": "A **repeat** loop runs the block inside it again and again. Pick a number, and it does exactly that many. **Your turn**, loop across the rug!",
-              "points": [
-                "Put a Move block inside Repeat",
-                "Set the number to how far",
-                "One loop, less work 🔁"
-              ]
-            }
+            "type": "story",
+            "image": "/tiny/l3/loop-shelf.png",
+            "caption": "Onto the long shelf 🧀",
+            "say": "Pib’s crumbs run in a straight line along a long shelf to a big piece of cheese. It is the SAME step over and over, so use ONE loop to follow them all the way across.",
+            "teacherNote": "Point at the repeating line of crumbs, one Move, looped, does the whole shelf."
           }
         ]
-      },
-      "estimatedMinutes": 2
+      }
     },
     {
-      "id": "the-chair-legs",
-      "title": "Right, up, repeat",
-      "toolbox": "robot-home-loops",
+      "id": "weave-it",
+      "title": "Weave the furniture",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
       "conceptIds": [
-        "loops",
-        "sequencing"
+        "loops"
       ],
-      "instructions": "Up through the chair legs! 🪑 Loop the pattern: right, up, right, up.",
+      "facets": [
+        "repeat-pattern"
+      ],
+      "toolbox": "robot-home-loops",
+      "instructions": "The crumbs zig-zag: up, right, up, right! Loop that PATTERN. 🪜",
+      "success": "Tiny weaves to the toy.",
+      "intendedSolution": "repeat 5 [ Move up, Move right ], loop the up-right pattern to weave the whole trail to 🪜.",
+      "commonError": "Puts only ONE block inside the loop (forgets Move right).",
+      "teacherNote": "THE BIG IDEA of this lesson, a loop repeats a PATTERN, not just one move. A long stack of moves won't fit the budget, so the loop MUST appear. Make sure BOTH blocks go inside the Repeat.",
       "hints": [
-        "The path repeats: Move right, then Move up.",
-        "Put BOTH blocks inside one Repeat, set it to 5."
+        "Put TWO blocks inside Repeat: Move up, then Move right.",
+        "The whole pattern repeats: up, right, up, right!"
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -172,167 +380,416 @@
           "x": 5,
           "y": 0
         },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 5
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 4,
+            "y": 2
+          },
+          {
+            "x": 5,
+            "y": 1
+          }
+        ],
+        "maxBlocks": 4,
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
         "robotEmoji": "🐭",
         "targetEmoji": "🪜",
+        "wallEmoji": "🛋️",
         "theme": "livingroom",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "floor": "/tiny/assets/pib-floor-wood.png",
+          "wall": "/tiny/assets/pib-wall-sofa.png",
+          "target": "/tiny/assets/pib-target-stairs.png",
+          "part": "/tiny/assets/pib-target-cheese.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+        },
+        "collectibles": [
+          {
+            "x": 1,
+            "y": 4,
+            "emoji": "🧀"
+          },
+          {
+            "x": 2,
+            "y": 3,
+            "emoji": "🧀"
+          },
+          {
+            "x": 3,
+            "y": 2,
+            "emoji": "🧀"
+          },
+          {
+            "x": 4,
+            "y": 1,
+            "emoji": "🧀"
+          }
+        ],
+        "counterLabel": "Cheese",
+        "landmark": {
+          "x": 4,
+          "y": 4,
+          "emoji": "🐱",
+          "asset": "/tiny/assets/pib-prop-cat.png"
+        }
+      },
+      "theory": {
+        "title": "Loop a pattern",
+        "graphic": "loops",
+        "body": "A loop can repeat a whole pattern, not just one move.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "weave-pattern",
+            "caption": "A loop can repeat a **pattern** 🔁",
+            "say": "The crumb trail zig-zags: up, right, up, right. Instead of one move, put the WHOLE pattern, Move up AND Move right, inside one Repeat!",
+            "teacherNote": "Reveal the big idea: a loop body can hold more than one block."
+          },
+          {
+            "scene": "weave-your-turn",
+            "caption": "**Your turn!** Put up AND right inside Repeat.",
+            "say": "Drop Move up and Move right inside the Repeat, then set the number. One loop weaves the whole trail!",
+            "teacherNote": "Make sure both moves go INSIDE the loop, in order."
+          }
+        ]
+      }
+    },
+    {
+      "id": "count-it",
+      "title": "Count it right",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "loops",
+        "counting"
+      ],
+      "facets": [
+        "set-count"
+      ],
+      "toolbox": "robot-home-loops",
+      "instructions": "Count the steps to the stairs 🪜, then set your Repeat to that EXACT number.",
+      "success": "Tiny loops Move up EXACTLY to the stairs, collecting every crumb.",
+      "intendedSolution": "repeat 7 [ Move up ], count the steps up to the stairs, set the number, climb to 🪜.",
+      "commonError": "Under-counts, stops short.",
+      "teacherNote": "Counting focus. Count the gaps out loud BEFORE building. A stack of moves overflows the budget, so a loop with the RIGHT number is the smart way.",
+      "hints": [
+        "Count the squares from Tiny up to the stairs, that is your Repeat number.",
+        "The stairs are 7 steps up, set your Repeat to 7."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 3,
+          "rows": 8
+        },
+        "startPos": {
+          "x": 1,
+          "y": 7
+        },
+        "targetPos": {
+          "x": 1,
+          "y": 0
+        },
         "obstacles": [
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 0,
+            "y": 5
+          },
           {
             "x": 2,
             "y": 5
           },
           {
-            "x": 3,
-            "y": 5
+            "x": 0,
+            "y": 6
           },
           {
-            "x": 4,
-            "y": 5
-          },
-          {
-            "x": 5,
-            "y": 5
-          },
-          {
-            "x": 3,
-            "y": 4
-          },
-          {
-            "x": 4,
-            "y": 4
-          },
-          {
-            "x": 5,
-            "y": 4
-          },
-          {
-            "x": 4,
-            "y": 3
-          },
-          {
-            "x": 5,
-            "y": 3
-          },
-          {
-            "x": 5,
-            "y": 2
+            "x": 2,
+            "y": 6
           }
         ],
-        "wallEmoji": "🪑",
+        "maxBlocks": 3,
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🪜",
+        "wallEmoji": "📚",
+        "theme": "livingroom",
         "assets": {
-          "robot": "/tiny/assets/tiny.png"
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "floor": "/tiny/assets/pib-floor-wood.png",
+          "wall": "/tiny/assets/pib-wall-sofa.png",
+          "target": "/tiny/assets/pib-target-stairs.png",
+          "part": "/tiny/assets/pib-target-cheese.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+        },
+        "collectibles": [
+          {
+            "x": 1,
+            "y": 6,
+            "emoji": "🧀"
+          },
+          {
+            "x": 1,
+            "y": 5,
+            "emoji": "🧀"
+          },
+          {
+            "x": 1,
+            "y": 4,
+            "emoji": "🧀"
+          },
+          {
+            "x": 1,
+            "y": 3,
+            "emoji": "🧀"
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "emoji": "🧀"
+          },
+          {
+            "x": 1,
+            "y": 1,
+            "emoji": "🧀"
+          }
+        ],
+        "counterLabel": "Cheese",
+        "crashOnWall": true
+      },
+      "theory": {
+        "title": "Count the loop",
+        "graphic": "counting",
+        "body": "The number sets how many times the loop runs.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "loops-count",
+            "caption": "The **number** sets how many 🔢",
+            "say": "Count the steps up to the stairs. That number goes in the Repeat, so Tiny climbs exactly that many and grabs every crumb on the way.",
+            "teacherNote": "Count together, out loud, pointing at each crumb."
+          },
+          {
+            "scene": "count-your-turn",
+            "caption": "**Your turn!** Count, then set the number.",
+            "say": "How many crumbs? Set your Repeat to that number. Too few and Tiny stops short, too many and he bonks the wall!",
+            "teacherNote": "The number IS the lesson, let them count and set it."
+          }
+        ]
+      }
+    },
+    {
+      "id": "quick-check",
+      "title": "Quick Check",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "loops",
+        "counting"
+      ],
+      "instructions": "Two quick thinks before we fix a loop! Tap the right answer.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Quick Check",
+        "body": "A fast check before the next challenge.",
+        "beats": [
+          {
+            "type": "question",
+            "teacherNote": "Vote by hand, then tap.",
+            "caption": "What does a **Repeat** block do?",
+            "options": [
+              {
+                "label": "Does a job again and again",
+                "correct": true,
+                "feedback": "Yes! One loop, many times."
+              },
+              {
+                "label": "Does the job just once",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"Does a job again and again\"."
+              },
+              {
+                "label": "Nothing at all",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"Does a job again and again\"."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Tie back to the weave.",
+            "caption": "Can you put MORE than one block inside a Repeat?",
+            "options": [
+              {
+                "label": "Yes, a whole pattern repeats!",
+                "correct": true,
+                "feedback": "Exactly, up, right, up, right, from one loop. 🔁"
+              },
+              {
+                "label": "No, only ever one block",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"Yes, a whole pattern repeats!\"."
+              },
+              {
+                "label": "You cannot put anything inside",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"Yes, a whole pattern repeats!\"."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Count together first.",
+            "caption": "The crumb trail is **5** tall. What number goes in the Repeat?",
+            "options": [
+              {
+                "label": "5",
+                "correct": true,
+                "feedback": "Right! Count the steps to the goal, that is the number."
+              },
+              {
+                "label": "1",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"5\"."
+              },
+              {
+                "label": "Any number is fine",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"5\"."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "fix-the-plan",
+      "title": "Debug Activity",
+      "stepType": "debug",
+      "track": "core",
+      "difficulty": "hard",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "loops",
+        "debugging"
+      ],
+      "facets": [
+        "debug-loop"
+      ],
+      "toolbox": "robot-home-loops",
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "h",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "controls_repeat_ext",
+                  "id": "rep",
+                  "inputs": {
+                    "TIMES": {
+                      "shadow": {
+                        "type": "math_number",
+                        "id": "n",
+                        "fields": {
+                          "NUM": 4
+                        }
+                      }
+                    },
+                    "DO": {
+                      "block": {
+                        "type": "movement_up",
+                        "id": "up"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
         }
       },
-      "theory": {
-        "title": "Right, up, repeat",
-        "body": "A loop can repeat a whole pattern, not just one block.",
-        "beats": [
-          {
-            "scene": "loop-any-direction",
-            "caption": "A loop isn't always straight!",
-            "say": "A loop can repeat a whole pattern, not just one block, in any direction."
-          },
-          {
-            "scene": "pattern-arrows",
-            "caption": "Right, up… again and again!",
-            "say": "Put Move right and Move up together inside one Repeat, and the whole pattern runs over and over."
-          }
-        ]
-      },
-      "estimatedMinutes": 2
-    },
-    {
-      "id": "count-the-steps",
-      "title": "The first landing",
-      "toolbox": "climb-loops",
-      "conceptIds": [
-        "loops"
-      ],
-      "instructions": "Climb to the first landing. 🪟 Count the steps, set your Repeat just right.",
+      "instructions": "Tiny's loop only goes UP and bonks the sofa 🛋️! Add Move right inside the Repeat.",
+      "success": "Tiny reaches the toy after the fix.",
+      "intendedSolution": "Add Move right inside the loop: repeat 4 [ Move up, Move right ] to weave up to the stairs.",
+      "commonError": "Adds the move OUTSIDE the Repeat, or changes the number instead.",
+      "teacherNote": "Debug a PATTERN loop. Have them RUN it, watch Tiny go straight up and miss, THEN find the missing Move right. Keep the fix INSIDE the Repeat, the budget won't allow a big stack.",
       "hints": [
-        "Count the steps up to the landing.",
-        "Put that number in the Repeat, Move up inside."
-      ],
-      "stageType": "sky",
-      "estimatedMinutes": 2,
-      "stageConfig": {
-        "theme": "stairs",
-        "robotEmoji": "🐭",
-        "targetEmoji": "🪟",
-        "bgImage": "/tiny/l3/staircase-bg.png",
-        "targetFlaps": 5,
-        "robotImage": "/tiny/assets/tiny.png"
-      },
-      "theory": {
-        "title": "The first landing",
-        "body": "Far up, a tiny window glows, could that be Pib? Count the steps and loop up to the landing.",
-        "beats": [
-          {
-            "image": "/tiny/l3/first-landing.png",
-            "caption": "Up to the first landing! 🪟",
-            "say": "Far up, a tiny window glows, could that be Pib? Count the steps and loop up to the landing."
-          }
-        ]
-      }
-    },
-    {
-      "id": "broken-step",
-      "title": "Loops and jumps",
-      "toolbox": "climb-loops",
-      "conceptIds": [
-        "loops"
-      ],
-      "instructions": "A broken step! ⤴️ Loop up to it, Jump over, then loop up to the top landing.",
-      "hints": [
-        "Break it into parts: loop up, then Jump.",
-        "Repeat 3 up, Jump over, then Repeat 1 up."
-      ],
-      "stageType": "sky",
-      "estimatedMinutes": 2,
-      "stageConfig": {
-        "theme": "stairs",
-        "robotEmoji": "🐭",
-        "targetEmoji": "🪟",
-        "bgImage": "/tiny/l3/staircase-bg.png",
-        "targetFlaps": 6,
-        "gaps": [
-          4
-        ],
-        "robotImage": "/tiny/assets/tiny.png"
-      },
-      "theory": {
-        "title": "Loops and jumps",
-        "body": "A step is cracked. Loop up to it, jump over, then loop up. That brings you to Pib's room, but he's high on the bookshelf!",
-        "beats": [
-          {
-            "scene": "loop-and-jump",
-            "caption": "Mix loops and jumps!",
-            "say": "Break the climb into parts, loop up to the break, jump over it, then loop again."
-          },
-          {
-            "image": "/tiny/l3/broken-step.png",
-            "caption": "Jump the broken step! ⤴️",
-            "say": "A step is cracked. Loop up to it, jump over, then loop up. That brings you to Pib's room, but he's high on the bookshelf!"
-          }
-        ]
-      }
-    },
-    {
-      "id": "loop-inside-loop",
-      "title": "A loop inside a loop",
-      "toolbox": "robot-home-loops",
-      "conceptIds": [
-        "loops"
-      ],
-      "instructions": "Climb the bookshelf! 📚 Each step is 2 high, use a loop INSIDE a loop.",
-      "hints": [
-        "Inside loop: Repeat 2 Move up. Outside: that, then Move right.",
-        "Repeat 2 of [ Repeat 2 Move up, Move right ]."
+        "Run it, Tiny climbs up and bonks the sofa, he never goes right!",
+        "Drop Move right INSIDE the Repeat, right after Move up."
       ],
       "stageType": "maze",
-      "estimatedMinutes": 3,
       "stageConfig": {
         "gridSize": {
-          "cols": 3,
+          "cols": 5,
           "rows": 5
         },
         "startPos": {
@@ -340,28 +797,16 @@
           "y": 4
         },
         "targetPos": {
-          "x": 2,
+          "x": 4,
           "y": 0
         },
-        "robotEmoji": "🐭",
-        "targetEmoji": "🪜",
-        "theme": "bookshelf",
-        "wallEmoji": "",
         "obstacles": [
-          {
-            "x": 1,
-            "y": 3
-          },
           {
             "x": 1,
             "y": 4
           },
           {
-            "x": 2,
-            "y": 1
-          },
-          {
-            "x": 2,
+            "x": 0,
             "y": 2
           },
           {
@@ -369,157 +814,131 @@
             "y": 3
           },
           {
-            "x": 2,
-            "y": 4
-          }
-        ],
-        "signalPath": true,
-        "assets": {
-          "robot": "/tiny/assets/tiny.png"
-        }
-      },
-      "theory": {
-        "title": "A loop inside a loop",
-        "body": "You can put a loop inside a loop, the inside one climbs a step, the outside one does every step.",
-        "beats": [
-          {
-            "scene": "loop-inside-loop",
-            "caption": "Put a loop **inside** a loop!",
-            "say": "Each bookshelf step is the same, climb up, step over. Put a Repeat for the climb INSIDE a Repeat for the steps."
-          },
-          {
-            "image": "/tiny/l3/bookshelf.png",
-            "caption": "Climb the giant bookshelf! 📚",
-            "say": "Pib is high on the bookshelf. Every shelf-step is the same, so a loop inside a loop climbs them all."
-          }
-        ]
-      }
-    },
-    {
-      "id": "tall-bookshelf",
-      "title": "The tall bookshelf",
-      "toolbox": "robot-home-loops",
-      "conceptIds": [
-        "loops"
-      ],
-      "instructions": "Taller steps, each 3 high! A loop inside a loop climbs them. 🪜",
-      "hints": [
-        "Inside loop climbs 3, outside does each step.",
-        "Repeat 2 of [ Repeat 3 Move up, Move right ]."
-      ],
-      "stageType": "maze",
-      "estimatedMinutes": 3,
-      "stageConfig": {
-        "gridSize": {
-          "cols": 3,
-          "rows": 7
-        },
-        "startPos": {
-          "x": 0,
-          "y": 6
-        },
-        "targetPos": {
-          "x": 2,
-          "y": 0
-        },
-        "robotEmoji": "🐭",
-        "targetEmoji": "🪜",
-        "theme": "bookshelf",
-        "wallEmoji": "📚",
-        "obstacles": [
-          {
             "x": 1,
-            "y": 4
-          },
-          {
-            "x": 1,
-            "y": 5
-          },
-          {
-            "x": 1,
-            "y": 6
-          },
-          {
-            "x": 2,
             "y": 1
           },
           {
-            "x": 2,
+            "x": 3,
             "y": 2
           },
           {
             "x": 2,
-            "y": 3
+            "y": 0
           },
           {
-            "x": 2,
-            "y": 4
-          },
-          {
-            "x": 2,
-            "y": 5
-          },
-          {
-            "x": 2,
-            "y": 6
+            "x": 4,
+            "y": 1
           }
         ],
+        "maxBlocks": 4,
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🪜",
+        "wallEmoji": "🛋️",
+        "theme": "livingroom",
         "assets": {
-          "robot": "/tiny/assets/tiny.png"
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "floor": "/tiny/assets/pib-floor-wood.png",
+          "wall": "/tiny/assets/pib-wall-sofa.png",
+          "target": "/tiny/assets/pib-target-stairs.png",
+          "part": "/tiny/assets/pib-target-cheese.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+        },
+        "collectibles": [
+          {
+            "x": 1,
+            "y": 3,
+            "emoji": "🧀"
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "emoji": "🧀"
+          },
+          {
+            "x": 3,
+            "y": 1,
+            "emoji": "🧀"
+          }
+        ],
+        "counterLabel": "Cheese",
+        "landmark": {
+          "x": 4,
+          "y": 4,
+          "emoji": "🐱",
+          "asset": "/tiny/assets/pib-prop-cat.png"
         }
       },
       "theory": {
-        "title": "The tall bookshelf",
-        "body": "Taller steps, the inside loop saves even more blocks.",
+        "title": "Debug Activity",
         "beats": [
           {
-            "image": "/tiny/l3/bookshelf.png",
-            "caption": "Up the tall bookshelf! 📚",
-            "say": "Taller shelves now, three high each. The inside loop climbs each one, no stacking!"
+            "type": "concept",
+            "scene": "weave-your-turn",
+            "caption": "The loop only goes **up** 🛋️",
+            "say": "Tiny’s loop repeats Move up, but it is MISSING Move right, so he climbs straight into the sofa! Add Move right inside the loop to fix the weave.",
+            "teacherNote": "A bug can be a missing step inside the loop. Find it and add it."
           }
-        ]
+        ],
+        "body": "A missing step inside the loop is a bug. Find it and add it."
       }
     },
     {
-      "id": "reach-pib",
-      "title": "Up to Pib! (the big finish)",
-      "toolbox": "robot-home-loops",
+      "id": "build-stairs",
+      "title": "Build the stairs of light",
+      "whatYoullLearn": "Loop a pattern to build",
       "conceptIds": [
         "loops",
         "sequencing"
       ],
-      "instructions": "Up to Pib! 🐦 Loop inside a loop, all the way up the bookshelf.",
-      "hints": [
-        "Inside loop climbs each step, outside does all of them.",
-        "Repeat 3 of [ Repeat 2 Move up, Move right ]."
-      ],
+      "instructions": "Loop UP then RIGHT 5 times to draw the glowing staircase! 🪜✨",
+      "estimatedMinutes": 4,
       "stageType": "maze",
-      "estimatedMinutes": 3,
       "stageConfig": {
         "gridSize": {
-          "cols": 4,
-          "rows": 7
+          "cols": 6,
+          "rows": 6
         },
         "startPos": {
           "x": 0,
-          "y": 6
+          "y": 5
         },
         "targetPos": {
-          "x": 3,
-          "y": 0
+          "x": 0,
+          "y": 5
         },
         "robotEmoji": "🐭",
-        "targetEmoji": "🐦",
-        "theme": "bookshelf",
-        "wallEmoji": "📚",
-        "obstacles": [
+        "theme": "livingroom",
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
+        "trail": true,
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "floor": "/tiny/assets/pib-floor-wood.png",
+          "target": "/tiny/assets/pib-target-stairs.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+        },
+        "obstacles": [],
+        "targetEmoji": "",
+        "drawTarget": [
           {
-            "x": 1,
+            "x": 0,
             "y": 5
           },
           {
+            "x": 0,
+            "y": 4
+          },
+          {
             "x": 1,
-            "y": 6
+            "y": 4
+          },
+          {
+            "x": 1,
+            "y": 3
           },
           {
             "x": 2,
@@ -527,19 +946,7 @@
           },
           {
             "x": 2,
-            "y": 4
-          },
-          {
-            "x": 2,
-            "y": 5
-          },
-          {
-            "x": 2,
-            "y": 6
-          },
-          {
-            "x": 3,
-            "y": 1
+            "y": 2
           },
           {
             "x": 3,
@@ -547,84 +954,210 @@
           },
           {
             "x": 3,
-            "y": 3
+            "y": 1
           },
           {
-            "x": 3,
-            "y": 4
+            "x": 4,
+            "y": 1
           },
           {
-            "x": 3,
-            "y": 5
+            "x": 4,
+            "y": 0
           },
           {
-            "x": 3,
-            "y": 6
+            "x": 5,
+            "y": 0
           }
-        ],
-        "assets": {
-          "robot": "/tiny/assets/tiny.png"
-        }
+        ]
       },
       "theory": {
-        "title": "Up to Pib! (the big finish)",
-        "body": "Everything together: a loop inside a loop, all the way up to Pib.",
+        "title": "Build the light stairs",
+        "graphic": "loops",
+        "body": "Loop the up-right pattern to draw a staircase.",
         "beats": [
           {
-            "image": "/tiny/l3/pib-shelf.png",
-            "caption": "Up to Pib! 🐦",
-            "say": "The grand bookshelf, and Pib at the very top! One loop inside a loop carries you all the way up to your friend."
+            "type": "story",
+            "scene": "build-stairs-turn",
+            "caption": "Loop it to **build** the stairs ✨",
+            "say": "Tiny’s tail glows! Loop Move up and Move right to draw a glowing staircase, step by step, all the way up.",
+            "teacherNote": "A loop can BUILD, not just move. Celebrate tall staircases."
+          }
+        ]
+      },
+      "stepType": "create",
+      "track": "core",
+      "difficulty": "medium",
+      "success": "The child loops a pen move to draw at least 5 tiles of light.",
+      "intendedSolution": "repeat 5 [ Move up, Move right ]. The glowing tail traces a staircase rising to the right, matching the outline.",
+      "commonError": "Draws only up (a straight line, not a staircase), or forgets the Repeat.",
+      "teacherNote": "Creative build, the loop draws a repeating staircase pattern.",
+      "facets": [],
+      "hints": [
+        "Put Move up AND Move right inside the Repeat.",
+        "Each loop draws one more step of the staircase."
+      ]
+    },
+    {
+      "id": "big-check",
+      "title": "Big Check",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "loops",
+        "counting",
+        "sequencing",
+        "debugging"
+      ],
+      "instructions": "You learned a lot about loops! Five quick thinks, tap the right answer.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Big Check",
+        "body": "Show what you know.",
+        "beats": [
+          {
+            "type": "question",
+            "teacherNote": "Warm-up recall.",
+            "caption": "A **loop** is for…",
+            "options": [
+              {
+                "label": "Doing something again and again",
+                "correct": true,
+                "feedback": "Yes!"
+              },
+              {
+                "label": "Doing it only once",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"Doing something again and again\"."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Reinforce pattern loops.",
+            "caption": "To weave (up, right, up, right), what goes **inside** the loop?",
+            "options": [
+              {
+                "label": "Move up AND Move right",
+                "correct": true,
+                "feedback": "Right, a whole pattern!"
+              },
+              {
+                "label": "Only Move up",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"Move up AND Move right\"."
+              },
+              {
+                "label": "Only Move right",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"Move up AND Move right\"."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Counting.",
+            "caption": "There are **7** steps up to the stairs 🪜. Your Repeat should be…",
+            "options": [
+              {
+                "label": "7",
+                "correct": true,
+                "feedback": "Perfect counting!"
+              },
+              {
+                "label": "6",
+                "feedback": "Not quite! Count the STEPS up to the stairs, it is 7 (the top step has no crumb)."
+              },
+              {
+                "label": "10",
+                "feedback": "Not quite! The best answer is \"7\"."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Debugging.",
+            "caption": "Tiny’s loop only goes up and bonks the sofa. What is wrong?",
+            "options": [
+              {
+                "label": "A step is missing inside the loop",
+                "correct": true,
+                "feedback": "Yes, add it, that is debugging!"
+              },
+              {
+                "label": "The loop is too big",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"A step is missing inside the loop\"."
+              },
+              {
+                "label": "Nothing is wrong",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"A step is missing inside the loop\"."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Efficiency of loops.",
+            "caption": "Why use a loop instead of many blocks?",
+            "options": [
+              {
+                "label": "Fewer blocks for a big job",
+                "correct": true,
+                "feedback": "Exactly, loops keep it tidy."
+              },
+              {
+                "label": "It is slower",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"Fewer blocks for a big job\"."
+              },
+              {
+                "label": "No reason",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"Fewer blocks for a big job\"."
+              }
+            ]
           }
         ]
       }
     },
     {
-      "id": "did-it-stick",
-      "title": "Did it stick?",
+      "id": "loop-master",
+      "title": "What we learned",
+      "stepType": "reflect",
+      "track": "core",
+      "estimatedMinutes": 3,
       "conceptIds": [
         "loops"
       ],
-      "instructions": "Two quick thinks!",
+      "instructions": "Let's think back.",
       "stageType": "teach",
       "theory": {
-        "title": "Did it stick?",
-        "body": "Show what you know about loops.",
+        "title": "What we learned",
+        "body": "A loop repeats one move OR a whole pattern.",
         "beats": [
           {
-            "caption": "What does a **repeat 4** loop do?",
-            "options": [
-              {
-                "label": "Runs the inside blocks 4 times",
-                "correct": true,
-                "feedback": "Exactly! 🔁"
-              },
-              {
-                "label": "Runs them 1 time",
-                "feedback": "No, the number is how many times."
-              },
-              {
-                "label": "Deletes the blocks",
-                "feedback": "Nope, it repeats them!"
-              }
-            ]
+            "type": "recap",
+            "scene": "loops-squash",
+            "caption": "One **loop**, a big job 🔁",
+            "say": "You learned it! One little Repeat block does a job again and again, one move OR a whole pattern, and the number says how many times.",
+            "teacherNote": "Recap warmly; ask the class what a loop saved them."
           },
           {
-            "caption": "A staircase has lots of **same tall steps**. The tidy way?",
-            "options": [
-              {
-                "label": "Put a loop inside a loop",
-                "correct": true,
-                "feedback": "Yes! Inside loop climbs a step, outside does them all. 🔁"
-              },
-              {
-                "label": "Drag a hundred Move blocks",
-                "feedback": "That works but it's so much dragging!"
-              },
-              {
-                "label": "Only one Move up",
-                "feedback": "That's just one step, not the whole staircase."
-              }
-            ]
+            "type": "recap",
+            "caption": "",
+            "say": "You can loop one move or a pattern, count the number, and do a big job with a tiny bit of code!",
+            "teacherNote": "Read each point; these are the lesson outcomes.",
+            "explainer": {
+              "term": "The big ideas ⭐",
+              "text": "Everything you learned in the living room:",
+              "points": [
+                "A **loop** (Repeat) does a job again and again.",
+                "You can loop **one move** OR a **whole pattern** (up, right).",
+                "The **number** sets how many times, so count it!",
+                "A loop = **fewer blocks** for a big job."
+              ]
+            }
           }
         ]
       }
@@ -632,23 +1165,34 @@
     {
       "id": "you-did-it",
       "title": "You did it!",
+      "stepType": "celebrate",
+      "track": "core",
+      "estimatedMinutes": 3,
       "conceptIds": [
         "loops"
       ],
-      "instructions": "You reached Pib!",
+      "instructions": "You made it to the stairs!",
       "stageType": "teach",
       "theory": {
         "title": "You did it!",
-        "body": "You climbed all the way up and reached Pib. Reunited at last!",
+        "body": "You looped patterns across the whole room.",
         "beats": [
           {
-            "image": "/tiny/l3/reunion.png",
-            "caption": "Tiny and Pib, together again! 🐭🐦",
-            "say": "You used loops to cross the floor and climb the stairs, and reached Pib! Now, how do we get out before sunrise?"
+            "type": "story",
+            "teacherNote": "Cheer!",
+            "caption": "Up to the stairs! 🎉",
+            "say": "Tiny wove past the sofas and the sleeping cat, all the way to the staircase!",
+            "image": "/tiny/l3/finale-stairs.png"
+          },
+          {
+            "type": "cliffhanger",
+            "teacherNote": "Lower your voice for mystery.",
+            "caption": "What's that sound? 💧",
+            "say": "Up the creaky stairs Tiny climbs… drip… drip… drip… What IS that dripping sound? (Next time!)",
+            "image": "/tiny/l3/cliff-drip.png"
           }
         ]
-      },
-      "estimatedMinutes": 2
+      }
     }
   ]
 }

@@ -50,7 +50,7 @@
         "Count the steps and set the loop number",
         "Pick the shorter plan (loop, not stack)"
       ],
-      "status": "placeholder",
+      "status": "open",
       "projectId": "tiny-l3-loops"
     },
     {
