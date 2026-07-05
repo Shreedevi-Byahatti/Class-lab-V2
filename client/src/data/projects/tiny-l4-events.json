@@ -1,0 +1,906 @@
+{
+  "id": "tiny-l4-events",
+  "title": "Lesson 4 · Dodge the Drips",
+  "subtitle": "The top of the stairs is a giant sink, and it's an obstacle course! Drips fall and clutter blocks the way. Tiny can't stop, so make RULES: when a drip, hop; when clutter, jump. The sink fires each hazard, and your rules react on their own.",
+  "ageBand": "1-2",
+  "estimatedMinutes": 45,
+  "stage": "sink",
+  "toolbox": "robot-home-dodge",
+  "sidebarMode": "stepFocus",
+  "outcomes": {
+    "skills": [
+      "Start a program with the green flag",
+      "Make a 'when a drip' rule",
+      "React automatically to the world",
+      "Handle two events at once"
+    ],
+    "concepts": [
+      "Events",
+      "Sequencing",
+      "Debugging"
+    ],
+    "tools": [
+      "BlockLab"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "the-dripping-sink",
+      "title": "The Dripping Sink",
+      "stepType": "story",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "events"
+      ],
+      "instructions": "Watch the story.",
+      "stageType": "teach",
+      "theory": {
+        "title": "The Dripping Sink",
+        "body": "A cracked pipe drips over the sink.",
+        "beats": [
+          {
+            "type": "story",
+            "teacherNote": "Last time Tiny heard a drip at the top of the stairs. Here it is, the leaky sink, and it washed Pib's crumb trail away.",
+            "caption": "The dripping sink! 🚰",
+            "say": "At the top of the stairs is a giant sink, and it is a slippery obstacle course! Drips fall from a cracked pipe, and clutter is strewn across the wet counter. A little flag marks the far side, the way on to find Pib. Tiny must cross.",
+            "image": "/tiny/l4/sink-arrive.png"
+          },
+          {
+            "type": "story",
+            "teacherNote": "Ask: 'how does Tiny cross without getting splashed?'",
+            "caption": "Drips and clutter in the way! 💧🪥",
+            "say": "Step under a falling drip and, SPLASH! Bump into the clutter and, BONK! Tiny cannot stop, so he needs RULES to react to each danger on his own.",
+            "image": "/tiny/l4/sink-splash.png"
+          }
+        ]
+      }
+    },
+    {
+      "id": "clap-and-jump",
+      "title": "Clap and Jump",
+      "stepType": "unplugged",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "events"
+      ],
+      "instructions": "Stand up! When your teacher claps, JUMP.",
+      "theory": {
+        "title": "Clap and Jump",
+        "body": "A signal, then an action. That's an event.",
+        "beats": [
+          {
+            "type": "unplugged",
+            "teacherNote": "Everyone stands. 'When I CLAP, you JUMP!' Clap once, they jump. Praise the ones who WAITED for the clap.",
+            "scene": "clap-jump",
+            "caption": "Wait for the **clap**… then JUMP! 🙌",
+            "say": "Stand up tall. Here's the rule: when I clap, you JUMP. Ready? (clap!) You jumped! You didn't jump before, you WAITED for the clap."
+          },
+          {
+            "type": "unplugged",
+            "teacherNote": "Clap at random gaps, a long wait, then a quick one. Then ask: 'what was our signal? what was our action?'",
+            "caption": "A **signal** → an **action** = an event!",
+            "say": "Again! (clap!) Again! (long wait… clap!) The clap was our SIGNAL. The jump was our ACTION. When this happens, do that, that's an event!",
+            "scene": "ev-life"
+          }
+        ]
+      },
+      "stageType": "teach"
+    },
+    {
+      "id": "whats-an-event",
+      "title": "What's an event?",
+      "stepType": "guided",
+      "track": "core",
+      "difficulty": "easy",
+      "estimatedMinutes": 8,
+      "conceptIds": [
+        "events"
+      ],
+      "introducesConcept": "events",
+      "facets": [
+        "start-event"
+      ],
+      "toolbox": "robot-home-dodge",
+      "instructions": "The sink is calm. 🚰 Put ➡️ walk under the green flag 🟢, then press ▶!",
+      "theory": {
+        "title": "What's an event?",
+        "body": "Code that runs WHEN something happens.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "ev-rule",
+            "teacherNote": "Tie back to the clap. Say the shape together: WHEN this, DO that.",
+            "caption": "An event = **when this → do that**",
+            "say": "Remember the clap? When the clap happened, you jumped. That is an EVENT: when THIS happens, do THAT. Code can WAIT for a 'when', then act."
+          },
+          {
+            "type": "concept",
+            "scene": "ev-flag",
+            "teacherNote": "Point: the flag is the signal; whatever is under it is the action.",
+            "caption": "The green flag is a **when** 🟢",
+            "say": "You've met the green flag before, it's an EVENT! WHEN the green flag is clicked, Tiny walks. The flag is the 'when', the walk is what he does."
+          },
+          {
+            "type": "demo",
+            "scene": "ev-your-turn",
+            "teacherNote": "Demo live first, then hand it over.",
+            "caption": "**Your turn!** Snap ➡️ walk under the green flag.",
+            "say": "Watch: I put Tiny's walk under the green flag and press Go, off he walks! Now YOU try it: put the walk under the flag and press ▶."
+          }
+        ]
+      },
+      "success": "Tiny walks the whole counter to the flag when you press Go.",
+      "intendedSolution": "when 🟢 flag → walk. The flag is the start signal; walk is what Tiny does.",
+      "commonError": "Forgets to put walk under the flag.",
+      "teacherNote": "Just the START event here, the flag runs the walk. Keep it simple before the dodging begins.",
+      "hints": [
+        "Snap ➡️ walk under the green flag.",
+        "Press ▶ to send Tiny across."
+      ],
+      "stageType": "sink",
+      "stageConfig": {
+        "length": 6,
+        "drips": [],
+        "clutter": [],
+        "robotEmoji": "🐭",
+        "exitEmoji": "🚩",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "drip": "/tiny/assets/pib-sink-drip.png",
+          "exit": "/tiny/assets/pib-target-flag.png",
+          "ledge": "/tiny/assets/pib-sink-ledge.png",
+          "wall": "/tiny/assets/pib-floor-kitchen.png",
+          "dressing": [
+            "/tiny/assets/pib-sink-sponge.png",
+            "/tiny/assets/pib-sink-plates.png"
+          ],
+          "pipe": "/tiny/assets/pib-sink-pipe.png",
+          "leak": "/tiny/assets/pib-sink-leak.png",
+          "cabinet": "/tiny/assets/pib-floor-wood.png",
+          "clutter": "/tiny/assets/pib-sink-clutter.png",
+          "wallDecor": [
+            "/tiny/assets/pib-sink-mirror.png",
+            "/tiny/assets/pib-sink-towel.png"
+          ],
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+        }
+      }
+    },
+    {
+      "id": "tap-to-hop",
+      "title": "Hop the drips",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "events"
+      ],
+      "facets": [
+        "reactive-event"
+      ],
+      "toolbox": "robot-home-dodge",
+      "instructions": "Drips! 💧 Add a rule: when 💧 a drip → 🤸 hop aside. Press ▶, Tiny hops every drip on his own!",
+      "success": "Tiny dodges the leak and reaches the flag dry.",
+      "intendedSolution": "Walk is seeded. Add a SEPARATE rule: when 💧 a drip → hop aside. The one rule fires at BOTH drips automatically.",
+      "commonError": "Puts hop under the flag instead of in its own when-drip rule.",
+      "teacherNote": "The reactive event, and the big idea: ONE rule fires at EVERY drip. The world (sink) triggers it, not the kid, no tapping.",
+      "hints": [
+        "Drag a 'when 💧 a drip' block onto the canvas, it's its OWN rule.",
+        "Drop 🤸 hop aside inside it, then press ▶."
+      ],
+      "stageType": "sink",
+      "stageConfig": {
+        "length": 7,
+        "drips": [
+          2,
+          4
+        ],
+        "clutter": [],
+        "robotEmoji": "🐭",
+        "dripEmoji": "💧",
+        "exitEmoji": "🚩",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "drip": "/tiny/assets/pib-sink-drip.png",
+          "exit": "/tiny/assets/pib-target-flag.png",
+          "ledge": "/tiny/assets/pib-sink-ledge.png",
+          "wall": "/tiny/assets/pib-floor-kitchen.png",
+          "dressing": [
+            "/tiny/assets/pib-sink-sponge.png",
+            "/tiny/assets/pib-sink-plates.png"
+          ],
+          "pipe": "/tiny/assets/pib-sink-pipe.png",
+          "leak": "/tiny/assets/pib-sink-leak.png",
+          "cabinet": "/tiny/assets/pib-floor-wood.png",
+          "clutter": "/tiny/assets/pib-sink-clutter.png",
+          "wallDecor": [
+            "/tiny/assets/pib-sink-mirror.png",
+            "/tiny/assets/pib-sink-towel.png"
+          ],
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+        }
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "tiny_walk",
+                  "id": "w"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "theory": {
+        "title": "Add a drip rule",
+        "body": "Tiny walks already, give him a second rule.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/l4/leak-starts.png",
+            "caption": "Drips are falling! 💧",
+            "say": "The first stretch, drips! They fall from the cracked pipe onto the counter. Tiny needs a rule, when a drip, hop aside, and it will fire at every one.",
+            "teacherNote": "Set the problem before the solution: the drip is the danger, the drip-rule is the answer."
+          },
+          {
+            "type": "concept",
+            "scene": "ev-tap",
+            "teacherNote": "Stress it is a SEPARATE rule from the flag.",
+            "caption": "A new rule: **when 💧 a drip → hop** 🤸",
+            "say": "Here is a NEW rule. WHEN a drip falls, Tiny hops aside! The drip is the 'when', the hop is what he does. It fires at EVERY drip, all on its own."
+          },
+          {
+            "type": "demo",
+            "scene": "ev-tap-your-turn",
+            "teacherNote": "Stress it's a SEPARATE hat, not under the flag. Drop hop aside inside 'when a drip'; the sink fires it at each drip.",
+            "caption": "**Your turn!** Drop 🤸 hop aside into a 'when 💧 a drip' rule.",
+            "say": "Tiny already walks! Now add a NEW rule on its own: when a drip, hop aside. Drop hop aside inside the 'when a drip' block, and it fires at every drip, no tapping!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "quick-check",
+      "title": "Quick Check",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "conceptIds": [
+        "events"
+      ],
+      "instructions": "Catch your breath at the edge of the sink, three quick thinks!",
+      "stageType": "teach",
+      "theory": {
+        "title": "Quick Check",
+        "body": "Quick check.",
+        "beats": [
+          {
+            "type": "question",
+            "teacherNote": "Vote first.",
+            "caption": "When does a 'when 💧 a drip → hop' rule run?",
+            "options": [
+              {
+                "label": "Every time Tiny reaches a drip",
+                "correct": true,
+                "feedback": "Yes! The sink fires it, your rule reacts, at EVERY drip."
+              },
+              {
+                "label": "Only when you tap Tiny",
+                "correct": false,
+                "feedback": "No tapping! The drip itself triggers the rule."
+              },
+              {
+                "label": "Once, at the very start",
+                "correct": false,
+                "feedback": "That is the green flag. This one waits for a drip."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Reinforce.",
+            "caption": "Your 'when 💧 a drip' rule is EMPTY. What happens at a drip?",
+            "options": [
+              {
+                "label": "Nothing, so Tiny splashes",
+                "correct": true,
+                "feedback": "Right! An empty rule does nothing."
+              },
+              {
+                "label": "Tiny hops anyway",
+                "correct": false,
+                "feedback": "No, with nothing inside, the rule does nothing."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Point at the two hats on the canvas.",
+            "caption": "Drips AND clutter. How many rules does Tiny need?",
+            "options": [
+              {
+                "label": "Two: one 'when 💧', one 'when 🪥'",
+                "correct": true,
+                "feedback": "Yes! Each signal gets its own rule."
+              },
+              {
+                "label": "Just one big rule",
+                "correct": false,
+                "feedback": "Each 'when' is its own separate rule."
+              },
+              {
+                "label": "None, Tiny does it himself",
+                "correct": false,
+                "feedback": "Tiny only follows the rules you give!"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "jump-the-clutter",
+      "title": "Jump the clutter",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "events"
+      ],
+      "facets": [
+        "reactive-event"
+      ],
+      "toolbox": "robot-home-dodge",
+      "instructions": "Clutter in the way! 🪥 Add a rule: when 🪥 clutter → ⤴️ jump over. Tiny jumps every one!",
+      "success": "Tiny jumps the clutter and reaches the flag.",
+      "intendedSolution": "Walk seeded. Add when 🪥 clutter → jump over. A DIFFERENT signal, so it needs its own rule.",
+      "commonError": "Reuses the drip rule, clutter needs its own 'when 🪥' rule.",
+      "teacherNote": "A second kind of event. A new signal (clutter) needs its own when-rule, with a fitting action (jump).",
+      "hints": [
+        "Clutter is a different hazard, it needs its OWN 'when 🪥 clutter' rule.",
+        "Drop ⤴️ jump over inside it."
+      ],
+      "stageType": "sink",
+      "stageConfig": {
+        "length": 7,
+        "drips": [],
+        "clutter": [
+          3,
+          5
+        ],
+        "robotEmoji": "🐭",
+        "clutterEmoji": "🪥",
+        "exitEmoji": "🚩",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "drip": "/tiny/assets/pib-sink-drip.png",
+          "exit": "/tiny/assets/pib-target-flag.png",
+          "ledge": "/tiny/assets/pib-sink-ledge.png",
+          "wall": "/tiny/assets/pib-floor-kitchen.png",
+          "dressing": [
+            "/tiny/assets/pib-sink-sponge.png",
+            "/tiny/assets/pib-sink-plates.png"
+          ],
+          "pipe": "/tiny/assets/pib-sink-pipe.png",
+          "leak": "/tiny/assets/pib-sink-leak.png",
+          "cabinet": "/tiny/assets/pib-floor-wood.png",
+          "clutter": "/tiny/assets/pib-sink-clutter.png",
+          "wallDecor": [
+            "/tiny/assets/pib-sink-mirror.png",
+            "/tiny/assets/pib-sink-towel.png"
+          ],
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+        }
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "tiny_walk",
+                  "id": "w"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "theory": {
+        "title": "A second event",
+        "body": "A new signal needs its own rule.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "ev-clutter",
+            "teacherNote": "Point: clutter is a NEW signal, so it gets its own when-rule.",
+            "caption": "A new event: **when clutter** 🪥",
+            "say": "Here is a NEW event. WHEN Tiny reaches clutter, he jumps over it! A different signal needs its OWN rule."
+          }
+        ]
+      }
+    },
+    {
+      "id": "dodge-two-drips",
+      "title": "The mixed dash",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "hard",
+      "estimatedMinutes": 5,
+      "conceptIds": [
+        "events"
+      ],
+      "facets": [
+        "multiple-events",
+        "reactive-event"
+      ],
+      "toolbox": "robot-home-dodge",
+      "instructions": "Drips AND clutter! 💧🪥 Build BOTH rules: when 💧 → hop, when 🪥 → jump. Two events, one dash!",
+      "success": "Tiny dodges the two drips and two bits of clutter and reaches the flag.",
+      "intendedSolution": "Walk seeded. Add when 💧 → hop AND when 🪥 → jump. Both rules run together, each fires on its own signal.",
+      "commonError": "Builds only one rule, so Tiny fails at the other hazard.",
+      "teacherNote": "The peak: TWO events working together. Each 'when' waits for its own signal and fires every time.",
+      "hints": [
+        "You need TWO rules: one for 💧 drips, one for 🪥 clutter.",
+        "when 💧 → hop, and when 🪥 → jump."
+      ],
+      "stageType": "sink",
+      "stageConfig": {
+        "length": 8,
+        "drips": [
+          2,
+          5
+        ],
+        "clutter": [
+          3,
+          6
+        ],
+        "robotEmoji": "🐭",
+        "dripEmoji": "💧",
+        "clutterEmoji": "🪥",
+        "exitEmoji": "🚩",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "drip": "/tiny/assets/pib-sink-drip.png",
+          "exit": "/tiny/assets/pib-target-flag.png",
+          "ledge": "/tiny/assets/pib-sink-ledge.png",
+          "wall": "/tiny/assets/pib-floor-kitchen.png",
+          "dressing": [
+            "/tiny/assets/pib-sink-sponge.png",
+            "/tiny/assets/pib-sink-plates.png"
+          ],
+          "pipe": "/tiny/assets/pib-sink-pipe.png",
+          "leak": "/tiny/assets/pib-sink-leak.png",
+          "cabinet": "/tiny/assets/pib-floor-wood.png",
+          "clutter": "/tiny/assets/pib-sink-clutter.png",
+          "wallDecor": [
+            "/tiny/assets/pib-sink-mirror.png",
+            "/tiny/assets/pib-sink-towel.png"
+          ],
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+        }
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "tiny_walk",
+                  "id": "w"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "theory": {
+        "title": "Two rules at once",
+        "body": "The flag walks; the rules dodge.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/l4/pipe-cracks.png",
+            "caption": "Drips AND clutter! 💧🪥",
+            "say": "Now BOTH dangers at once, drips AND clutter! Tiny needs both rules, one for each signal, to dash all the way across.",
+            "teacherNote": "The escalation: drips AND clutter now. Two rules, each fires on its own signal."
+          },
+          {
+            "type": "concept",
+            "scene": "ev-two",
+            "teacherNote": "Point at BOTH hats. Two events, working together.",
+            "caption": "Two rules, each its own **when**",
+            "say": "Now TWO rules run together! WHEN a drip, Tiny hops. WHEN clutter, he jumps. Each has its own 'when', and both work at the same time."
+          }
+        ]
+      }
+    },
+    {
+      "id": "fix-the-rule",
+      "title": "Debug Activity",
+      "stepType": "debug",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "events",
+        "debugging"
+      ],
+      "facets": [
+        "debug-event"
+      ],
+      "toolbox": "robot-home-dodge",
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "tiny_walk",
+                  "id": "w"
+                }
+              }
+            },
+            {
+              "type": "event_when_drip",
+              "id": "d",
+              "x": 32,
+              "y": 170
+            }
+          ]
+        }
+      },
+      "instructions": "Tiny splashes at the drip! 💦 His when 💧 drip rule is EMPTY. Drop 🤸 hop aside inside it.",
+      "success": "Tiny dodges after you fill the empty rule.",
+      "intendedSolution": "Put 'hop aside' inside the empty 'when 💧 a drip' rule, so it actually does something.",
+      "commonError": "Adds hop outside the when-drip rule, or changes the walk.",
+      "teacherNote": "Debug an event. The when-drip rule is EMPTY, so it never registers, Tiny walks into the drip. Drop hop aside inside.",
+      "hints": [
+        "Run it, Tiny splashes because the drip rule is empty.",
+        "Drop 🤸 hop aside INSIDE the 'when 💧 a drip' block."
+      ],
+      "stageType": "sink",
+      "stageConfig": {
+        "length": 6,
+        "drips": [
+          3
+        ],
+        "clutter": [],
+        "robotEmoji": "🐭",
+        "dripEmoji": "💧",
+        "exitEmoji": "🚩",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "drip": "/tiny/assets/pib-sink-drip.png",
+          "exit": "/tiny/assets/pib-target-flag.png",
+          "ledge": "/tiny/assets/pib-sink-ledge.png",
+          "wall": "/tiny/assets/pib-floor-kitchen.png",
+          "dressing": [
+            "/tiny/assets/pib-sink-sponge.png",
+            "/tiny/assets/pib-sink-plates.png"
+          ],
+          "pipe": "/tiny/assets/pib-sink-pipe.png",
+          "leak": "/tiny/assets/pib-sink-leak.png",
+          "cabinet": "/tiny/assets/pib-floor-wood.png",
+          "clutter": "/tiny/assets/pib-sink-clutter.png",
+          "wallDecor": [
+            "/tiny/assets/pib-sink-mirror.png",
+            "/tiny/assets/pib-sink-towel.png"
+          ],
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+        }
+      },
+      "theory": {
+        "title": "Debug Activity",
+        "body": "A rule is empty.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/l4/stuck.png",
+            "caption": "Splash! 💦 What went wrong?",
+            "say": "Uh oh, SPLASH! Tiny walked right into a drip. One of his rules is EMPTY, so it did nothing at all. Find the empty rule and fix it!",
+            "teacherNote": "The debug hook: Tiny fails because the when-drip rule is empty. Run it, see the splash, then fill the rule."
+          }
+        ]
+      }
+    },
+    {
+      "id": "make-your-own-sink",
+      "title": "The Big Dash",
+      "stepType": "create",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "events"
+      ],
+      "facets": [
+        "multiple-events"
+      ],
+      "toolbox": "robot-home-dodge",
+      "instructions": "Your big dash! ✨ Build it ALL: when 🟢 → walk, when 💧 → hop, when 🪥 → jump. Cross the whole sink!",
+      "success": "The child builds both rules and crosses the leaky counter to the flag.",
+      "intendedSolution": "(open) Build three rules: when 🟢 → walk, when 💧 → hop, when 🪥 → jump. Each event fires on its own signal.",
+      "commonError": "Forgets a rule, so Tiny fails at that hazard.",
+      "teacherNote": "The capstone, from just the green flag. Ask: which three 'when' rules did you build?",
+      "hints": [
+        "Start with 'when 🟢 → walk'.",
+        "Then a rule for each hazard: when 💧 → hop, when 🪥 → jump."
+      ],
+      "stageType": "sink",
+      "stageConfig": {
+        "length": 8,
+        "drips": [
+          2,
+          6
+        ],
+        "clutter": [
+          4
+        ],
+        "robotEmoji": "🐭",
+        "dripEmoji": "💧",
+        "clutterEmoji": "🪥",
+        "exitEmoji": "🚩",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "drip": "/tiny/assets/pib-sink-drip.png",
+          "exit": "/tiny/assets/pib-target-flag.png",
+          "ledge": "/tiny/assets/pib-sink-ledge.png",
+          "wall": "/tiny/assets/pib-floor-kitchen.png",
+          "dressing": [
+            "/tiny/assets/pib-sink-sponge.png",
+            "/tiny/assets/pib-sink-plates.png"
+          ],
+          "pipe": "/tiny/assets/pib-sink-pipe.png",
+          "leak": "/tiny/assets/pib-sink-leak.png",
+          "cabinet": "/tiny/assets/pib-floor-wood.png",
+          "clutter": "/tiny/assets/pib-sink-clutter.png",
+          "wallDecor": [
+            "/tiny/assets/pib-sink-mirror.png",
+            "/tiny/assets/pib-sink-towel.png"
+          ],
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+        }
+      },
+      "theory": {
+        "title": "Build every rule",
+        "body": "This time YOU make the whole thing.",
+        "beats": [
+          {
+            "type": "demo",
+            "scene": "ev-build-both",
+            "teacherNote": "Blank canvas. Remind them: three separate hats, each with its action inside.",
+            "caption": "**Your turn!** Build ALL the rules from scratch.",
+            "say": "This one is all yours! Build the walk under the green flag, a when 💧 a drip → hop rule, AND a when 🪥 clutter → jump rule. Three rules, then cross and dodge it all!"
+          }
+        ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "big-check",
+      "title": "Big Check",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "conceptIds": [
+        "events"
+      ],
+      "instructions": "Last check, event maker!",
+      "stageType": "teach",
+      "theory": {
+        "title": "Big Check",
+        "body": "Show what you know.",
+        "beats": [
+          {
+            "type": "question",
+            "teacherNote": "Vote.",
+            "caption": "What starts Tiny walking?",
+            "options": [
+              {
+                "label": "The green flag 🟢",
+                "correct": true,
+                "feedback": "Yes! The flag is the GO signal."
+              },
+              {
+                "label": "A drip 💧",
+                "correct": false,
+                "feedback": "A drip makes him HOP aside. The green flag is what starts him walking."
+              },
+              {
+                "label": "Nothing, he just goes",
+                "correct": false,
+                "feedback": "Code needs a start event!"
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Vote.",
+            "caption": "To get past a drip, what goes inside 'when 💧 a drip'?",
+            "options": [
+              {
+                "label": "Hop aside 🤸",
+                "correct": true,
+                "feedback": "Right! That is the reaction."
+              },
+              {
+                "label": "Walk ➡️",
+                "correct": false,
+                "feedback": "That walks him INTO the drip!"
+              },
+              {
+                "label": "Nothing",
+                "correct": false,
+                "feedback": "An empty rule does nothing."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Vote.",
+            "caption": "An event means…",
+            "options": [
+              {
+                "label": "When THIS happens, do THAT",
+                "correct": true,
+                "feedback": "Yes! A signal, then an action."
+              },
+              {
+                "label": "Do everything at once",
+                "correct": false,
+                "feedback": "Each event waits for its own signal."
+              },
+              {
+                "label": "Only the green flag",
+                "correct": false,
+                "feedback": "A drip is an event too!"
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Vote.",
+            "caption": "Tiny splashes at the drip. What is the bug?",
+            "options": [
+              {
+                "label": "The 'when 💧' rule is empty",
+                "correct": true,
+                "feedback": "Yes! Put a reaction inside it."
+              },
+              {
+                "label": "Tiny is too slow",
+                "correct": false,
+                "feedback": "There is no timing, it is the rule."
+              },
+              {
+                "label": "The flag is locked",
+                "correct": false,
+                "feedback": "The rule is empty!"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "what-is-an-event-reflect",
+      "title": "What we learned",
+      "stepType": "reflect",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "events"
+      ],
+      "instructions": "Talk about it: what makes an event?",
+      "theory": {
+        "title": "What we learned",
+        "body": "An event = when THIS happens, do THAT.",
+        "beats": [
+          {
+            "type": "recap",
+            "teacherNote": "Say it together and count on fingers: 'When THIS happens (1)… do THAT (2).' Then ask: 'what was Tiny's signal? what was his action?'",
+            "caption": "An event = **when this happens → do that**.",
+            "say": "An event is a rule: when THIS happens, do THAT. When the flag is clicked, Tiny walks. When a drip falls, Tiny hops, all on its own. A signal, then an action!",
+            "scene": "ev-life"
+          },
+          {
+            "type": "recap",
+            "teacherNote": "Fish for real-life events: doorbell → open door, alarm → wake up, name called → say 'here'. Let two or three kids share one.",
+            "caption": "Events are everywhere! 🔔",
+            "say": "Where else? When the doorbell rings, you open the door. When your name is called, you say 'here!' Those are events too. Can you think of one?",
+            "scene": "ev-everywhere"
+          },
+          {
+            "type": "recap",
+            "caption": "",
+            "say": "An event is a rule: when this happens, do that. That is how you make things react!",
+            "teacherNote": "Read each point; these are the lesson outcomes.",
+            "explainer": {
+              "term": "The big ideas ⭐",
+              "text": "Everything you learned at the sink:",
+              "points": [
+                "An **event** runs a rule WHEN a signal happens.",
+                "🟢 When the flag is clicked → Tiny walks.",
+                "💧 When a drip → hop. 🪥 When clutter → jump.",
+                "The world fires it, and it runs EVERY time!"
+              ]
+            }
+          }
+        ]
+      },
+      "stageType": "teach"
+    },
+    {
+      "id": "you-did-it",
+      "title": "You did it!",
+      "stepType": "celebrate",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "conceptIds": [
+        "events"
+      ],
+      "instructions": "You crossed the sink!",
+      "stageType": "teach",
+      "theory": {
+        "title": "You did it!",
+        "body": "You made Tiny react to events.",
+        "beats": [
+          {
+            "type": "story",
+            "teacherNote": "Name it: WHEN the flag, walk. WHEN a drip, hop. Code that reacts!",
+            "caption": "Across the sink! 🎉",
+            "say": "Not one splash, not one bonk! Your rules reacted to every drip and every bit of clutter, all on their own, and Tiny dashed to the flag, one big dash closer to Pib.",
+            "image": "/tiny/l4/sink-crossed.png"
+          },
+          {
+            "type": "cliffhanger",
+            "teacherNote": "Build the next hook.",
+            "caption": "A shadow… 🐱",
+            "say": "Through the flag… but a big shadow slinks across the wall. The cat is awake, and watching. Next time!",
+            "image": "/tiny/l4/cat-shadow.png"
+          }
+        ]
+      }
+    }
+  ]
+}

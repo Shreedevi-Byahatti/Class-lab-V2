@@ -63,7 +63,7 @@
         "Use an event to trigger an action",
         "React at the right moment"
       ],
-      "status": "placeholder",
+      "status": "open",
       "projectId": "tiny-l4-events"
     },
     {
@@ -76,7 +76,7 @@
         "Use if / else to make a decision",
         "Pick an action based on a condition"
       ],
-      "status": "placeholder",
+      "status": "open",
       "projectId": "tiny-l5-conditionals"
     },
     {
