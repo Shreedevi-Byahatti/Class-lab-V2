@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import projectIndex from "@/data/projects/index.json";
+import codingFundamentals from "@/data/modules/coding-fundamentals.json";
 import { useStore } from "@/store";
 import { stickerStyle } from "@/lib/profile";
 import { Flame, OrbitSparkles } from "@/components/lab/LabOrnaments";
@@ -12,6 +13,19 @@ type ProjectListEntry = {
   ageBand: string;
   estimatedMinutes: number;
   thumbnail?: string;
+  concept?: string;
+};
+
+/** Kid/teacher-friendly core concept per project — surfaced as a badge so it's
+ *  clear what each lesson TEACHES, not just its story. Sourced from the module's
+ *  authored concept labels; Robo (the multi-concept flagship) gets a general tag. */
+const CONCEPT_BY_PROJECT: Record<string, string> = {
+  "robo-big-day-out": "Coding basics",
+  ...Object.fromEntries(
+    (codingFundamentals.lessons as { projectId?: string; concept?: string }[])
+      .filter((l) => l.projectId && l.concept)
+      .map((l) => [l.projectId as string, l.concept as string]),
+  ),
 };
 
 export function LandingPage() {
@@ -25,7 +39,7 @@ export function LandingPage() {
       (projectIndex as string[]).map(async (id) => {
         const m = await import(`@/data/projects/${id}.json`);
         const j = m.default as ProjectListEntry;
-        return { id, title: j.title, subtitle: j.subtitle, ageBand: j.ageBand, estimatedMinutes: j.estimatedMinutes, thumbnail: j.thumbnail };
+        return { id, title: j.title, subtitle: j.subtitle, ageBand: j.ageBand, estimatedMinutes: j.estimatedMinutes, thumbnail: j.thumbnail, concept: CONCEPT_BY_PROJECT[id] };
       }),
     ).then(setItems);
   }, []);
@@ -68,15 +82,14 @@ export function LandingPage() {
 
   return (
     <div
-      className="h-full overflow-y-auto relative"
+      className="h-full overflow-hidden relative"
       style={{ backgroundColor: "var(--ctp-base)" }}
     >
-      {/* Lab-scene backdrop — pinned to the FOOT of the page (shelf at the
-          bottom), its top edge fading into the surface. The content flows from
-          the TOP over it in its original place, so the welcome + "pick up where
-          you left off" sit on the scene; the single project tray follows right
-          after. As projects grow, the white surface simply extends downward and
-          the scene rides at the foot — nothing straddles a hard edge. */}
+      {/* Lab-scene backdrop — a FIXED layer that never scrolls. Full WIDTH at
+          natural height (w-full h-auto), pinned to the BOTTOM so the scene's
+          foot/shelf stays aligned to the bottom edge; if the art is taller than
+          the view it crops from the TOP. No fade. Only the inner content layer
+          scrolls, over the fixed scene. */}
       <video
         autoPlay
         muted
@@ -85,17 +98,7 @@ export function LandingPage() {
         poster="/home-backdrop.png"
         preload="auto"
         aria-hidden
-        className="absolute inset-x-0 bottom-0 w-full pointer-events-none"
-        style={{
-          // TOP: original gentle fade of the scene's top edge into the surface
-          // (unchanged). BOTTOM: a new fade so the scene dissolves into the white
-          // tray below instead of hard-cutting once the page grows tall enough to
-          // scroll — the transition "mixes" at the foot, not a straight edge.
-          maskImage:
-            "linear-gradient(180deg, transparent 0%, black 26%, black 82%, transparent 100%)",
-          WebkitMaskImage:
-            "linear-gradient(180deg, transparent 0%, black 26%, black 82%, transparent 100%)",
-        }}
+        className="absolute inset-x-0 bottom-0 w-full h-auto pointer-events-none"
       >
         <source src="/home-backdrop.mp4" type="video/mp4" />
       </video>
@@ -108,7 +111,10 @@ export function LandingPage() {
         <Flame size={32} />
       </div>
 
-      <div className="relative max-w-6xl mx-auto px-10 py-10">
+      {/* Scrolling content layer — the backdrop above stays fixed full-height;
+          only this layer scrolls, so the scene never moves. */}
+      <div className="absolute inset-0 overflow-y-auto">
+        <div className="relative max-w-6xl mx-auto px-10 py-10">
         {/* Welcome banner */}
         <div
           className="rounded-lg p-6 mb-8 flex items-center justify-between gap-6"
@@ -150,6 +156,7 @@ export function LandingPage() {
             <Grid items={gridItems} statusOf={statusOf} />
           </Section>
         ) : null}
+        </div>
       </div>
     </div>
   );
@@ -331,6 +338,14 @@ function ProjectCard({ project, status }: { project: ProjectListEntry; status: "
       </p>
 
       <div className="flex items-center gap-2 text-[11px]" style={{ color: "var(--ctp-overlay1)" }}>
+        {project.concept && (
+          <span
+            className="px-2 py-0.5 rounded font-bold"
+            style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-mauve)" }}
+          >
+            {`🎯 ${project.concept}`}
+          </span>
+        )}
         <Tag>Grade {project.ageBand}</Tag>
         <Tag>⏱ {project.estimatedMinutes} min</Tag>
       </div>

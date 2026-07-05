@@ -592,6 +592,17 @@ export function apiUnlockRoomProject(roomId: string, projectId: string) {
   );
 }
 
+/** Teacher sets the ACTIVE lesson for a room (what students open). Also unlocks
+ *  it one-way, so switching among already-unlocked lessons needs no re-confirm. */
+export function apiSetRoomLesson(roomId: string, projectId: string) {
+  if (DEV_ROOMS_MOCK) return Promise.resolve(devRooms.setLesson(roomId, projectId));
+  return request<{ ok: boolean; projectId: string; unlocked: string[] }>(
+    "POST",
+    `/api/rooms/${roomId}/lesson`,
+    { projectId },
+  );
+}
+
 /** Teacher marks a lesson complete (or un-completes) in a room. */
 export function apiCompleteRoomLesson(roomId: string, projectId: string) {
   if (DEV_ROOMS_MOCK) return Promise.resolve(devRooms.completeLesson(roomId, projectId));

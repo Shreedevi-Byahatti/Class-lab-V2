@@ -6,6 +6,9 @@
 import { ROBO_SLIDES, ROBO_CONCEPT_CHIPS, type RoboSlide } from "./robo-big-day-out-slides";
 import { TINY_SLIDES, TINY_CONCEPT_CHIPS } from "./tiny-l1-signal-slides";
 import { TINY_L2_SLIDES, TINY_L2_CONCEPT_CHIPS } from "./tiny-l2-kitchen-slides";
+import { TINY_L3_SLIDES, TINY_L3_CONCEPT_CHIPS } from "./tiny-l3-loops-slides";
+import { TINY_L4_SLIDES, TINY_L4_CONCEPT_CHIPS } from "./tiny-l4-events-slides";
+import { TINY_L5_SLIDES, TINY_L5_CONCEPT_CHIPS } from "./tiny-l5-conditionals-slides";
 import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverlay";
 
 export type Onboarding = {
@@ -44,10 +47,40 @@ const TINY_L2: Onboarding = {
   ctaLabel: "Let's make a plan! 🐭",
 };
 
+const TINY_L3: Onboarding = {
+  slides: TINY_L3_SLIDES,
+  chips: TINY_L3_CONCEPT_CHIPS,
+  titleEmoji: "🐭",
+  kicker: "New Lesson",
+  storyLabel: "Across the Living Room",
+  ctaLabel: "Let's make a loop! 🐭",
+};
+
+const TINY_L4: Onboarding = {
+  slides: TINY_L4_SLIDES,
+  chips: TINY_L4_CONCEPT_CHIPS,
+  titleEmoji: "🐭",
+  kicker: "New Lesson",
+  storyLabel: "Dodge the Drips",
+  ctaLabel: "Let's react fast! 🐭",
+};
+
+const TINY_L5: Onboarding = {
+  slides: TINY_L5_SLIDES,
+  chips: TINY_L5_CONCEPT_CHIPS,
+  titleEmoji: "🐭",
+  kicker: "New Lesson",
+  storyLabel: "Past the Cat",
+  ctaLabel: "Let's sneak past! 🐭",
+};
+
 /** Returns the onboarding for a project, or null if it has none. */
 export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId.startsWith("robo-big-day-out")) return ROBO; // incl. the test copy
   if (projectId === "tiny-l1-signal") return TINY;
   if (projectId === "tiny-l2-kitchen") return TINY_L2;
+  if (projectId === "tiny-l3-loops") return TINY_L3;
+  if (projectId === "tiny-l4-events") return TINY_L4;
+  if (projectId === "tiny-l5-conditionals") return TINY_L5;
   return null;
 }

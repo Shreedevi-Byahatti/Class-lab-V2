@@ -1,7 +1,7 @@
 {
   "id": "tiny-l5-conditionals",
   "title": "Lesson 5 · Past the Cat",
-  "subtitle": "The cat is awake and has Pib cornered! Its eyes open on a rhythm you can't predict, so Tiny must SENSE when it is watching and DECIDE, every step, with an if…else, to reach Pib and slip away.",
+  "subtitle": "Sense the cat and decide each step to sneak past to Pib.",
   "ageBand": "1-2",
   "estimatedMinutes": 45,
   "stage": "maze",
@@ -32,7 +32,7 @@
       "track": "core",
       "estimatedMinutes": 4,
       "conceptIds": [
-        "conditionals"
+        "decisions"
       ],
       "instructions": "Watch the story.",
       "stageType": "teach",
@@ -64,7 +64,7 @@
       "track": "core",
       "estimatedMinutes": 5,
       "conceptIds": [
-        "conditionals"
+        "decisions"
       ],
       "facets": [
         "sense",
@@ -101,9 +101,9 @@
       "difficulty": "easy",
       "estimatedMinutes": 8,
       "conceptIds": [
-        "conditionals"
+        "decisions"
       ],
-      "introducesConcept": "conditionals",
+      "introducesConcept": "decisions",
       "facets": [
         "sense",
         "if",
@@ -219,7 +219,7 @@
       "difficulty": "medium",
       "estimatedMinutes": 5,
       "conceptIds": [
-        "conditionals",
+        "decisions",
         "loops"
       ],
       "facets": [
@@ -331,7 +331,7 @@
       "difficulty": "hard",
       "estimatedMinutes": 5,
       "conceptIds": [
-        "conditionals",
+        "decisions",
         "loops"
       ],
       "facets": [
@@ -449,7 +449,7 @@
       "track": "core",
       "estimatedMinutes": 2,
       "conceptIds": [
-        "conditionals"
+        "decisions"
       ],
       "instructions": "Duck behind the sofa a moment, three quick thinks!",
       "stageType": "teach",
@@ -534,7 +534,7 @@
       "difficulty": "medium",
       "estimatedMinutes": 3,
       "conceptIds": [
-        "conditionals",
+        "decisions",
         "debugging"
       ],
       "facets": [
@@ -686,7 +686,7 @@
       "difficulty": "medium",
       "estimatedMinutes": 5,
       "conceptIds": [
-        "conditionals"
+        "decisions"
       ],
       "facets": [
         "loop-a-decision"
@@ -791,7 +791,7 @@
       "track": "core",
       "estimatedMinutes": 2,
       "conceptIds": [
-        "conditionals"
+        "decisions"
       ],
       "instructions": "Last check, decider!",
       "stageType": "teach",
@@ -897,7 +897,7 @@
       "track": "core",
       "estimatedMinutes": 3,
       "conceptIds": [
-        "conditionals"
+        "decisions"
       ],
       "instructions": "Let's remember what we did.",
       "theory": {
@@ -945,7 +945,7 @@
       "track": "core",
       "estimatedMinutes": 3,
       "conceptIds": [
-        "conditionals"
+        "decisions"
       ],
       "instructions": "You snuck past the cat!",
       "stageType": "teach",

@@ -13,6 +13,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiListRooms, type RoomRow } from "@/lib/api";
+import codingFundamentals from "@/data/modules/coding-fundamentals.json";
 import { NewRoomDialog } from "@/components/rooms/NewRoomDialog";
 import { enterRoom } from "@/lib/roomContext";
 
@@ -38,6 +39,7 @@ function prettyProject(projectId: string): string {
 
 export function RoomsListPage() {
   const [rooms, setRooms] = useState<RoomRow[] | null>(null);
+  const [tab, setTab] = useState<"rooms" | "classrooms">("rooms");
   const [creating, setCreating] = useState(false);
   const navigate = useNavigate();
 
@@ -51,12 +53,16 @@ export function RoomsListPage() {
   }
   useEffect(() => { void refresh(); }, []);
 
-  const totalKids = rooms?.reduce((s, r) => s + r.students.length, 0) ?? 0;
-  const startedKids =
-    rooms?.reduce(
-      (s, r) => s + r.students.filter((st) => st.completedCount > 0).length,
-      0,
-    ) ?? 0;
+  // Split by platform type: "paid" rooms are recurring Classrooms; everything
+  // else (demo / walk-in) stays under Rooms. The toggle picks which list shows.
+  const demoRooms = (rooms ?? []).filter((r) => r.type !== "paid");
+  const classrooms = (rooms ?? []).filter((r) => r.type === "paid");
+  const shown = tab === "classrooms" ? classrooms : demoRooms;
+  const shownKids = shown.reduce((s, r) => s + r.students.length, 0);
+  const shownStarted = shown.reduce(
+    (s, r) => s + r.students.filter((st) => st.completedCount > 0).length,
+    0,
+  );
 
   return (
     <div className="h-full overflow-y-auto" style={{ backgroundColor: "var(--ctp-base)" }}>
@@ -70,7 +76,9 @@ export function RoomsListPage() {
               Rooms
             </h1>
             <p className="text-[13px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>
-              Each room is a live class. Share the play links with your students, then hop in and teach together.
+              {tab === "classrooms"
+                ? "Classrooms are your recurring classes — long-term groups you teach a curriculum to, lesson by lesson."
+                : "Each room is a live class. Share the play links with your students, then hop in and teach together."}
             </p>
           </div>
           <button
@@ -86,14 +94,24 @@ export function RoomsListPage() {
           </button>
         </div>
 
-        {/* Stat row — Portfolio's exact pattern: 3 small mantle cards with a
-            10px uppercase label + colored dot, big number below. Only shown
-            once there's something real to count. */}
+        {/* Rooms / Classrooms toggle — segmented control; only shown once there
+            are rooms to split between. "paid" rooms are the recurring classrooms. */}
+        {rooms && rooms.length > 0 && (
+          <div
+            className="inline-flex items-center gap-1 p-1 rounded-full mb-5"
+            style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
+          >
+            <TabPill active={tab === "rooms"} onClick={() => setTab("rooms")} icon="🚀" label="Rooms" count={demoRooms.length} />
+            <TabPill active={tab === "classrooms"} onClick={() => setTab("classrooms")} icon="🏫" label="Classrooms" count={classrooms.length} />
+          </div>
+        )}
+
+        {/* Stat row — Portfolio's 3-small-card pattern, scoped to the tab. */}
         {rooms && rooms.length > 0 && (
           <div className="grid grid-cols-3 gap-3 mb-6">
-            <Stat label="Rooms"    value={rooms.length}                color="var(--ctp-green)" />
-            <Stat label="Students" value={totalKids}                   color="var(--ctp-mauve)" />
-            <Stat label="Started"  value={`${startedKids}/${totalKids}`} color="var(--ctp-yellow)" />
+            <Stat label={tab === "classrooms" ? "Classrooms" : "Rooms"} value={shown.length}                  color="var(--ctp-green)" />
+            <Stat label="Students"                                       value={shownKids}                     color="var(--ctp-mauve)" />
+            <Stat label="Started"                                        value={`${shownStarted}/${shownKids}`} color="var(--ctp-yellow)" />
           </div>
         )}
 
@@ -103,9 +121,22 @@ export function RoomsListPage() {
           </div>
         ) : rooms.length === 0 ? (
           <EmptyState onCreate={() => setCreating(true)} />
+        ) : shown.length === 0 ? (
+          tab === "classrooms" ? (
+            <ClassroomEmptyState />
+          ) : (
+            <div
+              className="text-center py-12 rounded-lg text-[13px]"
+              style={{ backgroundColor: "var(--ctp-mantle)", border: "1px dashed var(--ctp-surface0)", color: "var(--ctp-subtext0)" }}
+            >
+              No rooms yet — create one above.
+            </div>
+          )
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {rooms.map((r) => <RoomCard key={r.id} room={r} />)}
+            {shown.map((r) =>
+              tab === "classrooms" ? <ClassroomCard key={r.id} room={r} /> : <RoomCard key={r.id} room={r} />,
+            )}
           </div>
         )}
 
@@ -137,6 +168,98 @@ function Stat({ label, value, color }: { label: string; value: React.ReactNode; 
       </div>
       <div className="text-2xl font-bold mt-1 tabular-nums" style={{ color: "var(--ctp-text)" }}>
         {value}
+      </div>
+    </div>
+  );
+}
+
+/** Segmented-control pill for the Rooms / Classrooms toggle. Active = raised
+ *  base tile with mauve text; inactive = quiet subtext. */
+function TabPill({
+  active,
+  onClick,
+  icon,
+  label,
+  count,
+}: {
+  active: boolean;
+  onClick: () => void;
+  icon: string;
+  label: string;
+  count: number;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className="px-4 py-1.5 rounded-full text-[13px] font-bold transition-colors press-bounce"
+      style={{
+        backgroundColor: active ? "var(--ctp-base)" : "transparent",
+        color: active ? "var(--ctp-mauve)" : "var(--ctp-subtext0)",
+        boxShadow: active ? "0 1px 3px rgba(0,0,0,0.25)" : "none",
+      }}
+    >
+      <span aria-hidden className="mr-1">{icon}</span>
+      {`${label} · ${count}`}
+    </button>
+  );
+}
+
+/** A recurring Classroom card — same calm shell as RoomCard, but surfaces the
+ *  classroom facts: recurring + student count, the curriculum, and lesson
+ *  progress. Whole card enters the room; "View progress" opens the detail. */
+function ClassroomCard({ room }: { room: RoomRow }) {
+  const enter = () => enterRoom(room.id, `/projects/${room.projectId}`);
+  const totalLessons = (codingFundamentals as { lessons: unknown[] }).lessons.length;
+  const doneLessons = room.completedLessons ?? 0;
+  const n = room.students.length;
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={enter}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") enter(); }}
+      title="Enter this classroom"
+      className="block rounded-lg p-4 transition-colors cursor-pointer"
+      style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
+      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; }}
+      onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "var(--ctp-mantle)"; }}
+    >
+      <div className="flex items-start gap-3">
+        <div
+          className="w-10 h-10 rounded-lg shrink-0 flex items-center justify-center text-[20px]"
+          style={{ backgroundColor: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)" }}
+          aria-hidden
+        >
+          🏫
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-1.5 mb-0.5">
+            <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: "var(--ctp-mauve)" }} />
+            <span className="text-[10px] uppercase tracking-wider font-bold" style={{ color: "var(--ctp-mauve)" }}>
+              {`Recurring · ${n} ${n === 1 ? "student" : "students"}`}
+            </span>
+          </div>
+          <div className="text-[15px] font-semibold truncate" style={{ color: "var(--ctp-text)" }}>
+            {room.name}
+          </div>
+          <div className="text-[11px] mt-1 flex items-center gap-2 flex-wrap" style={{ color: "var(--ctp-overlay0)" }}>
+            <span className="truncate">{(codingFundamentals as { title: string }).title}</span>
+            <span>·</span>
+            <span>{`${doneLessons}/${totalLessons} lessons`}</span>
+            <span>·</span>
+            <Link
+              to={`/rooms/${room.id}`}
+              onClick={(e) => e.stopPropagation()}
+              className="font-semibold transition-colors"
+              style={{ color: "var(--ctp-mauve)" }}
+              onMouseEnter={(e) => { e.currentTarget.style.textDecoration = "underline"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.textDecoration = "none"; }}
+              title="Manage this classroom — lessons, students, progress"
+            >
+              View progress
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -225,6 +348,27 @@ function RoomCard({ room }: { room: RoomRow }) {
             </Link>
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** Empty state for the Classrooms tab. Unlike demo Rooms, a teacher does NOT
+ *  create classrooms — they're provisioned by the school (with students +
+ *  curriculum) and assigned. So there is no CTA here, just an explanation of
+ *  where they come from. */
+function ClassroomEmptyState() {
+  return (
+    <div
+      className="text-center py-16 rounded-lg"
+      style={{ backgroundColor: "var(--ctp-mantle)", border: "1px dashed var(--ctp-surface0)" }}
+    >
+      <div className="text-5xl mb-3">🏫</div>
+      <div className="text-[15px] font-semibold mb-1" style={{ color: "var(--ctp-text)" }}>
+        No classrooms yet
+      </div>
+      <div className="text-[13px] max-w-sm mx-auto leading-relaxed" style={{ color: "var(--ctp-subtext0)" }}>
+        Classrooms are recurring classes your school sets up and assigns to you — with the students and curriculum already in place. One shows up here as soon as you're added to it.
       </div>
     </div>
   );

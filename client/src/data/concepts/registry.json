@@ -1350,8 +1350,8 @@
       "category": "engineering",
       "level": "basic",
       "icon": "🚦",
-      "summary": "LOOK first. Then choose. IF this, THEN that.",
-      "body": "Sometimes Robo cannot just walk. He has to LOOK and **choose**.\n\nThat is a **decision**. The block asks a yes-or-no question. If yes, it runs. If no, it skips.\n\n`if path clear ⬆️ → ⬆️ Move up`\n\nPath is clear? Move. Rock in the way? Skip the move.\n\n## In Robo\nIn Step 7, Sparky gives you the 🔦 flashlight. Robo can SEE one square ahead. You use `if path clear` so he only moves when it is safe.\n\nIn Step 8, you put the decision INSIDE a loop. Now Robo checks, moves, checks, moves, all by himself. Smart code!\n\n## See it everywhere\n- 🌧️ Is it raining? → take an umbrella\n- 🔴 Is the light red? → stop\n- 🥶 Is it cold? → wear a jacket\n\nYou make these choices all day without thinking. So does code.\n\n## Watch out\nAlways have a Plan B. \"If path is clear, move up\" works, but what if it is NOT clear? Smart code knows what to do BOTH times."
+      "summary": "LOOK first, then choose. IF this, do that, ELSE do the other.",
+      "body": "Sometimes your code cannot just walk. First it has to LOOK, then **choose**.\n\nThat is a **decision**. The block asks a yes-or-no question. IF the answer is yes, it does one thing. Many decisions also have an ELSE, do the OTHER thing when the answer is no.\n\n`if path clear ⬆️ → Move up` and `if 🐈 cat looking → hold still, else → move`.\n\n## In Robo\nIn Step 7, Sparky gives you the 🔦 flashlight. Robo can SEE one square ahead, so `if path clear` only moves him when it is safe. In Step 8 the decision goes INSIDE a loop, check, move, check, move, all by himself.\n\n## In Tiny (Past the Cat)\nTiny must sneak past a guard cat. You never know when it will look, so the code CHECKS every step and decides, hold still when watched, step when it is safe.\n\n## See it everywhere\n- 🌧️ Is it raining? → umbrella, else a hat\n- 🔴 Is the light red? → stop, else go\n- 🥶 Is it cold? → wear a jacket\n\nYou make these choices all day without thinking. So does code.\n\n## Watch out\nThe check is a yes/no question. `if` runs one branch, `else` runs the other, never both at once. Smart code always has a Plan B for when the answer is no."
     },
     {
       "id": "sequencing",
@@ -1406,15 +1406,6 @@
       "icon": "🌀",
       "summary": "A loop inside another loop, repeat a repeat.",
       "body": "You know a loop repeats blocks. What if a loop repeats... a whole other loop?\n\nThat's a **nested loop**, a loop inside a loop.\n\nThe inside loop finishes all its turns. THEN the outside loop goes again. Inside finishes, outside repeats.\n\n`repeat 3 → ( repeat 4 → ⬆️ )` draws 3 rows of 4, a whole grid from two loops!\n\n## See it everywhere\n- 🥚 An egg carton: rows of cups\n- 🪟 A window: rows of panes\n- 🟫 Floor tiles: rows and columns\n\n## Watch out\nThe inside loop ALWAYS finishes before the outside loop takes its next turn. Count both numbers."
-    },
-    {
-      "id": "conditionals",
-      "title": "Conditionals",
-      "category": "engineering",
-      "level": "basic",
-      "icon": "🚦",
-      "summary": "Check something, then decide, if this, do that, else do the other.",
-      "body": "Sometimes your program has to **decide**. It checks something, then picks what to do.\n\nThat's a **conditional**: `if` this is true, do one thing, `else` do another.\n\n`if 🐈 cat is looking → 🙈 hold still, else → 🏃 move` checks the cat every step and always picks the safe move.\n\n## In the game\nTiny sneaks past the guard cat. You don't know when it will look, so your code CHECKS every step and decides, hold still when watched, step when it's safe.\n\n## See it everywhere\n- ☔ If it's raining, take an umbrella, else wear a hat.\n- 🚦 Red light stop, green light go.\n- 😴 If you're sleepy, go to bed, else keep playing.\n\n## Watch out\nThe check is a yes/no question. `if` runs one branch, `else` runs the other, never both at once."
     },
     {
       "id": "draw",

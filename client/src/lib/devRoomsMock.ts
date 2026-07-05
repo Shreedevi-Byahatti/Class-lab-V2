@@ -547,6 +547,18 @@ export const devRooms = {
     }
     return { ok: true, unlocked: clone(r?.unlocked ?? []) };
   },
+  // Set the ACTIVE lesson the whole room works on (what students open). Also
+  // unlocks it one-way — unlocking is permanent, so switching back among
+  // already-unlocked lessons is free (no re-confirm on the teacher side).
+  setLesson(roomId: string, projectId: string) {
+    const r = rooms.find((x) => x.id === roomId);
+    if (r) {
+      r.projectId = projectId;
+      r.unlocked = r.unlocked ?? [];
+      if (!r.unlocked.includes(projectId)) r.unlocked.push(projectId);
+    }
+    return { ok: true, projectId, unlocked: clone(r?.unlocked ?? []) };
+  },
 
   // Teacher marks a lesson complete in this room (toggle, for the mock).
   completeLesson(roomId: string, projectId: string) {

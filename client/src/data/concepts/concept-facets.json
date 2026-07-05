@@ -36,7 +36,7 @@
     "event-triggers-action": { "core": false, "explain": "Wire the event to what should happen." },
     "debug-event": { "core": false, "explain": "A rule that's empty or wrong, fix what it does." }
   },
-  "conditionals": {
+  "decisions": {
     "sense": { "core": true, "explain": "Ask the world a yes/no question, is the cat looking?" },
     "if": { "core": true, "explain": "IF it's true, do one thing." },
     "if-else": { "core": true, "explain": "IF true do this, ELSE do that, two choices." },

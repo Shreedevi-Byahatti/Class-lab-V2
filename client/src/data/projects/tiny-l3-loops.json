@@ -1,7 +1,7 @@
 {
   "id": "tiny-l3-loops",
   "title": "Lesson 3 · Across the Living Room",
-  "subtitle": "Tiny must weave through a giant living room full of furniture, past a sleeping cat, to reach the stairs up to Pib. One little loop, repeating a whole pattern, carries Tiny through.",
+  "subtitle": "Use a loop to cross the living room, past the sleeping cat.",
   "ageBand": "1-2",
   "estimatedMinutes": 45,
   "stage": "maze",
@@ -635,7 +635,7 @@
           {
             "scene": "count-your-turn",
             "caption": "**Your turn!** Count, then set the number.",
-            "say": "How many crumbs? Set your Repeat to that number. Too few and Tiny stops short, too many and he bonks the wall!",
+            "say": "How many steps up to the stairs? Set your Repeat to that number. Too few and Tiny stops short, too many and he bonks the wall!",
             "teacherNote": "The number IS the lesson, let them count and set it."
           }
         ]
