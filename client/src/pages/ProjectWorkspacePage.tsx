@@ -598,11 +598,16 @@ export function ProjectWorkspacePage() {
     // Gated to lessons that use teach steps so Robo (no teach steps) is
     // untouched and keeps its own no-auto-sync flow.
     if (lesson.tasks.some((x) => x.stageType === "teach")) {
-      // Every step opens on its LabConcepts slide — teaching beats OR the
-      // branded activity template ("Puzzle/Draw/Create Time" + "Let's try!").
-      // The slide's CTA then drops the kid into BlockLab.
+      // MAINTAIN the active tab across step changes (like Robo) — whether the
+      // kid is on BlockLab or LabConcepts, keep them there. The ONE exception:
+      // if they're on BlockLab but the new step has no BlockLab activity
+      // (a teach/story/quiz slide), fall to that step's LabConcepts slide.
+      // Read `prev` inside the updater so this effect need NOT depend on
+      // activeTabId (which would re-run it on every tab click and yank focus).
       browsingConceptsRef.current = false;
-      setActiveTabId(PSEUDO_TAB.concepts);
+      setActiveTabId((prev) =>
+        prev === PSEUDO_TAB.applab && !isActivityStep(t) ? PSEUDO_TAB.concepts : prev,
+      );
     }
   }, [lesson, currentTaskIdForSync, projectId]);
 
