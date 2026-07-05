@@ -600,13 +600,19 @@ export function ProjectWorkspacePage() {
     if (lesson.tasks.some((x) => x.stageType === "teach")) {
       // MAINTAIN the active tab across step changes (like Robo) — whether the
       // kid is on BlockLab or LabConcepts, keep them there. The ONE exception:
-      // if they're on BlockLab but the new step has no BlockLab activity
+      // if they're on BlockLab but the new step has no BlockLab coding activity
       // (a teach/story/quiz slide), fall to that step's LabConcepts slide.
+      // NOTE: every Tiny step carries `theory`, so isActivityStep() (which
+      // requires no theory) is FALSE for coding steps too — the right signal
+      // for "has a BlockLab puzzle" is a real coding stage: a stageType that
+      // isn't "teach" (maze/turtle/sink/…). Quiz steps have stageType "teach"
+      // + no stageConfig → correctly no activity.
       // Read `prev` inside the updater so this effect need NOT depend on
       // activeTabId (which would re-run it on every tab click and yank focus).
+      const stepHasBlockLab = !!t.stageType && t.stageType !== "teach";
       browsingConceptsRef.current = false;
       setActiveTabId((prev) =>
-        prev === PSEUDO_TAB.applab && !isActivityStep(t) ? PSEUDO_TAB.concepts : prev,
+        prev === PSEUDO_TAB.applab && !stepHasBlockLab ? PSEUDO_TAB.concepts : prev,
       );
     }
   }, [lesson, currentTaskIdForSync, projectId]);
