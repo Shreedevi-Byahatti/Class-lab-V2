@@ -5,6 +5,7 @@ import "blockly/blocks";
 import { javascriptGenerator } from "blockly/javascript";
 import "@/lib/blockly/blocks";
 import { AppLabRun, type EcosystemHandlers } from "@/lib/blockly/worker";
+import { generateRunCode } from "@/lib/blockly/runCode";
 import { StagePreview, type StagePreviewRef } from "@/lib/blockly/StagePreview";
 
 /**
@@ -64,7 +65,7 @@ export function AppPlayerPage() {
     const ws = new Blockly.Workspace();
     try {
       Blockly.serialization.workspaces.load(state.blocks as object, ws);
-      return javascriptGenerator.workspaceToCode(ws);
+      return generateRunCode(ws);
     } catch (e) {
       console.error("[player] failed to load workspace:", e);
       return null;

@@ -87,8 +87,14 @@ export function LandingPage() {
         aria-hidden
         className="absolute inset-x-0 bottom-0 w-full pointer-events-none"
         style={{
-          maskImage: "linear-gradient(180deg, transparent 0%, black 26%, black 100%)",
-          WebkitMaskImage: "linear-gradient(180deg, transparent 0%, black 26%, black 100%)",
+          // TOP: original gentle fade of the scene's top edge into the surface
+          // (unchanged). BOTTOM: a new fade so the scene dissolves into the white
+          // tray below instead of hard-cutting once the page grows tall enough to
+          // scroll — the transition "mixes" at the foot, not a straight edge.
+          maskImage:
+            "linear-gradient(180deg, transparent 0%, black 26%, black 82%, transparent 100%)",
+          WebkitMaskImage:
+            "linear-gradient(180deg, transparent 0%, black 26%, black 82%, transparent 100%)",
         }}
       >
         <source src="/home-backdrop.mp4" type="video/mp4" />

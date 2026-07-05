@@ -1,5 +1,7 @@
 // Fetch wrapper that includes the Supabase JWT on every API call.
 import { supabase } from "./supabase";
+// DEV-ONLY: in-memory rooms mock (stripped from prod builds — see devRoomsMock.ts).
+import { DEV_ROOMS_MOCK, devRooms } from "./devRoomsMock";
 
 export type LibraryAsset = {
   id: string;
@@ -233,25 +235,7 @@ export function apiDeleteKey(provider: KeyProvider) {
   return request<{ ok: true }>("DELETE", `/api/settings/keys/${provider}`);
 }
 
-// ── library ─────────────────────────────────────────────────────────────────
-export function apiListLibrary(filters: { kind?: string; source?: string; projectId?: string } = {}) {
-  const q = new URLSearchParams();
-  if (filters.kind) q.set("kind", filters.kind);
-  if (filters.source) q.set("source", filters.source);
-  if (filters.projectId) q.set("projectId", filters.projectId);
-  const qs = q.toString();
-  return request<{ assets: LibraryAsset[] }>("GET", `/api/library${qs ? `?${qs}` : ""}`);
-}
-
-export function apiDeleteAsset(assetId: string) {
-  return request<{ ok: true }>("DELETE", `/api/library/${assetId}`);
-}
-
-export function apiRenameAsset(assetId: string, filename: string) {
-  return request<{ asset: LibraryAsset }>("PATCH", `/api/library/${assetId}`, { filename });
-}
-
-// ── Report a problem ─────────────────────────────────────────────────
+// ── report a problem ─────────────────────────────────────────────────────────
 export function apiReportBug(args: {
   category: string;
   /** Specific sub-reason within the category (e.g. "typo", "layout"). */
@@ -270,6 +254,24 @@ export function apiReportBug(args: {
     return playRequest<{ ok: boolean }>("POST", "/api/play/report", args);
   }
   return request<{ ok: boolean }>("POST", "/api/report", args);
+}
+
+// ── library ─────────────────────────────────────────────────────────────────
+export function apiListLibrary(filters: { kind?: string; source?: string; projectId?: string } = {}) {
+  const q = new URLSearchParams();
+  if (filters.kind) q.set("kind", filters.kind);
+  if (filters.source) q.set("source", filters.source);
+  if (filters.projectId) q.set("projectId", filters.projectId);
+  const qs = q.toString();
+  return request<{ assets: LibraryAsset[] }>("GET", `/api/library${qs ? `?${qs}` : ""}`);
+}
+
+export function apiDeleteAsset(assetId: string) {
+  return request<{ ok: true }>("DELETE", `/api/library/${assetId}`);
+}
+
+export function apiRenameAsset(assetId: string, filename: string) {
+  return request<{ asset: LibraryAsset }>("PATCH", `/api/library/${assetId}`, { filename });
 }
 
 // ── Auth / access gate ───────────────────────────────────────────────
@@ -414,6 +416,9 @@ export type RoomStudentSummary = {
   currentTaskId: string | null;
   completedCount: number;
   lastActive: string | null;
+  /** How many whole lessons this student has finished (across the curriculum).
+   *  Optional until the backend computes it; the dev mock populates it. */
+  lessonsCompleted?: number;
 };
 
 export type RoomRow = {
@@ -422,6 +427,16 @@ export type RoomRow = {
   projectId: string;
   createdAt: string;
   students: RoomStudentSummary[];
+  /** Platform split: "demo" = self-created Robo trial (today's flow);
+   *  "paid" = backend-scheduled Tiny classroom. Optional until the
+   *  `classes.type` column lands; the dev mock populates it now. */
+  type?: "demo" | "paid";
+  /** Paid classes only — the scheduled class time, stored UTC, set by the
+   *  backend. Null/absent for walk-in demos. */
+  scheduledAt?: string | null;
+  /** Classroom rooms: how many lessons the teacher has completed in this room
+   *  (room-level progress — used to order the classroom list). */
+  completedLessons?: number;
 };
 
 export type RoomDetailStudent = {
@@ -431,6 +446,19 @@ export type RoomDetailStudent = {
   token: string;
   created_at: string;
   last_seen_at: string | null;
+  /** Per-project completion % (paid rooms) — keyed by projectId. */
+  projectPct?: Record<string, number>;
+  /** Engagement metrics for the group rail + student drill-down. */
+  metrics?: {
+    paceLessonsPerWeek: number;
+    firstTryRate: number;
+    avgAttempts: number;
+    streakWeeks: number;
+    sessionsPerWeek: number;
+    totalTimeMin: number;
+    status: "ahead" | "ontrack" | "help";
+  };
+  lessonStats?: Record<string, { timeMin: number; attempts: number; firstTry: boolean }>;
 };
 
 export type RoomDetailProgress = {
@@ -443,15 +471,38 @@ export type RoomDetailProgress = {
   updated_at: string;
 };
 
+/** One past teaching session — auto-logged when the teacher enters a room.
+ *  Captures only what was taught + who showed up (no notes, by design). */
+export type RoomSession = {
+  id: string;
+  at: string;          // UTC ISO — when the session ran
+  projectId: string;   // the lesson taught that session
+  attendeeIds: string[];
+};
+
 export type RoomDetail = {
-  room: { id: string; name: string; projectId: string; createdAt: string };
+  room: {
+    id: string;
+    name: string;
+    projectId: string;
+    createdAt: string;
+    type?: "demo" | "paid";
+    scheduledAt?: string | null;
+    /** Paid rooms: assigned module ids + teacher-unlocked project ids +
+     *  teacher-completed lesson ids. */
+    modules?: string[];
+    unlocked?: string[];
+    completed?: string[];
+  };
   students: RoomDetailStudent[];
   progress: RoomDetailProgress[];
+  sessions?: RoomSession[];
 };
 
 export type NewRoomStudent = { name: string; grade: number | null };
 
 export function apiListRooms() {
+  if (DEV_ROOMS_MOCK) return Promise.resolve(devRooms.list());
   return request<{ rooms: RoomRow[] }>("GET", "/api/rooms");
 }
 
@@ -460,6 +511,7 @@ export function apiCreateRoom(args: {
   projectId: string;
   students: NewRoomStudent[];
 }) {
+  if (DEV_ROOMS_MOCK) return Promise.resolve(devRooms.create(args));
   return request<{
     room: { id: string; name: string; projectId: string; createdAt: string };
     students: RoomDetailStudent[];
@@ -467,6 +519,7 @@ export function apiCreateRoom(args: {
 }
 
 export function apiGetRoomStudent(roomId: string, studentId: string) {
+  if (DEV_ROOMS_MOCK) return Promise.resolve(devRooms.getStudent(roomId, studentId));
   return request<{
     student: { id: string; name: string; grade: number | null };
     progress: {
@@ -485,10 +538,12 @@ export function apiGetRoomStudent(roomId: string, studentId: string) {
 }
 
 export function apiGetRoom(roomId: string) {
+  if (DEV_ROOMS_MOCK) return Promise.resolve(devRooms.get(roomId));
   return request<RoomDetail>("GET", `/api/rooms/${roomId}`);
 }
 
 export function apiAddRoomStudents(roomId: string, students: NewRoomStudent[]) {
+  if (DEV_ROOMS_MOCK) return Promise.resolve(devRooms.addStudents(roomId, students));
   return request<{ students: RoomDetailStudent[] }>(
     "POST",
     `/api/rooms/${roomId}/students`,
@@ -497,6 +552,7 @@ export function apiAddRoomStudents(roomId: string, students: NewRoomStudent[]) {
 }
 
 export function apiRegenerateRoomToken(roomId: string, studentId: string) {
+  if (DEV_ROOMS_MOCK) return Promise.resolve(devRooms.regenerate(roomId, studentId));
   return request<{ student: { id: string; name: string; token: string } }>(
     "POST",
     `/api/rooms/${roomId}/students/${studentId}/regenerate`,
@@ -504,7 +560,28 @@ export function apiRegenerateRoomToken(roomId: string, studentId: string) {
 }
 
 export function apiArchiveRoom(roomId: string) {
+  if (DEV_ROOMS_MOCK) return Promise.resolve(devRooms.archive(roomId));
   return request<{ ok: boolean }>("POST", `/api/rooms/${roomId}/archive`);
+}
+
+/** Teacher unlocks a project (one-way) for ALL students in a paid room. */
+export function apiUnlockRoomProject(roomId: string, projectId: string) {
+  if (DEV_ROOMS_MOCK) return Promise.resolve(devRooms.unlock(roomId, projectId));
+  return request<{ ok: boolean; unlocked: string[] }>(
+    "POST",
+    `/api/rooms/${roomId}/unlock`,
+    { projectId },
+  );
+}
+
+/** Teacher marks a lesson complete (or un-completes) in a room. */
+export function apiCompleteRoomLesson(roomId: string, projectId: string) {
+  if (DEV_ROOMS_MOCK) return Promise.resolve(devRooms.completeLesson(roomId, projectId));
+  return request<{ ok: boolean; completed: string[] }>(
+    "POST",
+    `/api/rooms/${roomId}/complete`,
+    { projectId },
+  );
 }
 
 export function apiGetRoomTeacherProgress(roomId: string) {

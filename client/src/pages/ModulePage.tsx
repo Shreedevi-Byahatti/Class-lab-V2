@@ -1,0 +1,195 @@
+import { Link, useParams, Navigate } from "react-router-dom";
+import codingFundamentals from "@/data/modules/coding-fundamentals.json";
+import { useStore } from "@/store";
+import { isStudentSession } from "@/lib/studentSession";
+
+/** A structured, multi-lesson course (net-new layer above projects). One module
+ *  groups N ordered lessons; each "open" lesson points at a project JSON that
+ *  renders in the normal workspace. Placeholders carry metadata only (the real
+ *  lesson content lands later). Rendered in the native Catppuccin design. */
+
+type Lesson = {
+  n: number;
+  title: string;
+  concept: string;
+  wing: string;
+  summary: string;
+  objectives: string[];
+  status: string; // "open" | "placeholder"
+  projectId?: string;
+};
+type ModuleData = {
+  id: string;
+  title: string;
+  subtitle: string;
+  ageBand: string;
+  courseTitle: string;
+  curriculumTitle: string;
+  world: string;
+  hero: string;
+  emoji: string;
+  estimatedWeeks: number;
+  lessons: Lesson[];
+};
+
+const MODULES: Record<string, ModuleData> = {
+  "coding-fundamentals": codingFundamentals as ModuleData,
+};
+
+export function ModulePage() {
+  const { moduleId } = useParams();
+  const projects = useStore((s) => s.projects);
+  const mod = moduleId ? MODULES[moduleId] : undefined;
+  if (!mod) return <Navigate to="/projects" replace />;
+  // Paid curriculum modules are teacher + admin only — students reach paid
+  // lessons via a backend-scheduled room, never by browsing the module page.
+  if (isStudentSession()) return <Navigate to="/projects" replace />;
+
+  const readyCount = mod.lessons.filter((l) => l.status === "open").length;
+  const doneCount = mod.lessons.filter(
+    (l) => l.projectId && projects[l.projectId]?.completedAt,
+  ).length;
+
+  return (
+    <div className="h-full overflow-y-auto" style={{ backgroundColor: "var(--ctp-base)" }}>
+      <div className="max-w-4xl mx-auto px-8 py-10">
+        {/* breadcrumb */}
+        <div className="text-[12px] mb-3" style={{ color: "var(--ctp-overlay1)" }}>
+          <Link to="/projects" style={{ color: "var(--ctp-subtext0)" }}>
+            Projects
+          </Link>
+          <span>{` / ${mod.curriculumTitle} / ${mod.courseTitle}`}</span>
+        </div>
+
+        {/* module header */}
+        <div
+          className="rounded-lg p-6 mb-8 flex items-start gap-4"
+          style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
+        >
+          <div
+            className="w-16 h-16 rounded-2xl grid place-items-center text-4xl shrink-0"
+            style={{ backgroundColor: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)" }}
+          >
+            {mod.emoji}
+          </div>
+          <div className="flex-1 min-w-0">
+            <div
+              className="text-[10px] uppercase tracking-wider font-bold mb-1"
+              style={{ color: "var(--ctp-mauve)" }}
+            >
+              {`Module · ${mod.lessons.length} lessons · Grade ${mod.ageBand}`}
+            </div>
+            <h1 className="text-2xl font-extrabold" style={{ color: "var(--ctp-text)" }}>
+              {mod.title}
+            </h1>
+            <p className="text-[14px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>
+              {mod.subtitle}
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
+              <Pill>{`${mod.emoji} World: ${mod.world}`}</Pill>
+              <Pill>{`✅ ${doneCount} done`}</Pill>
+              <Pill>{`▶ ${readyCount} ready`}</Pill>
+              <Pill>{`🔒 ${mod.lessons.length - readyCount} coming soon`}</Pill>
+            </div>
+          </div>
+        </div>
+
+        {/* lessons */}
+        <h2
+          className="text-[12px] font-bold uppercase tracking-wider mb-3"
+          style={{ color: "var(--ctp-subtext0)" }}
+        >
+          Lessons
+        </h2>
+        <div className="space-y-2">
+          {mod.lessons.map((l) => (
+            <LessonRow
+              key={l.n}
+              lesson={l}
+              done={!!(l.projectId && projects[l.projectId]?.completedAt)}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LessonRow({ lesson, done }: { lesson: Lesson; done: boolean }) {
+  const open = lesson.status === "open";
+  const inner = (
+    <div
+      className="flex items-start gap-4 p-4 rounded-lg transition-all"
+      style={{
+        backgroundColor: "var(--ctp-mantle)",
+        border: "1px solid var(--ctp-surface0)",
+        opacity: open ? 1 : 0.6,
+      }}
+    >
+      <div
+        className="w-10 h-10 rounded-xl grid place-items-center font-extrabold shrink-0"
+        style={{
+          backgroundColor: open ? "var(--ctp-mauve)" : "var(--ctp-surface0)",
+          color: open ? "#11111b" : "var(--ctp-overlay1)",
+        }}
+      >
+        {done ? "✓" : lesson.n}
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2">
+          <span
+            className="text-[10px] uppercase tracking-wider font-bold"
+            style={{ color: open ? "var(--ctp-mauve)" : "var(--ctp-overlay1)" }}
+          >
+            {`Lesson ${lesson.n} · ${lesson.concept}`}
+          </span>
+          {!open && (
+            <span
+              className="text-[9px] px-1.5 py-0.5 rounded font-bold uppercase"
+              style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-overlay1)" }}
+            >
+              Coming soon
+            </span>
+          )}
+        </div>
+        <div className="text-[15px] font-semibold mt-0.5" style={{ color: "var(--ctp-text)" }}>
+          {lesson.title}
+        </div>
+        <p className="text-[13px] mt-0.5 line-clamp-2" style={{ color: "var(--ctp-subtext0)" }}>
+          {lesson.summary}
+        </p>
+      </div>
+      {/* right column — wing badge + Play stacked & right-aligned so they line up */}
+      <div className="shrink-0 self-center flex flex-col items-end gap-2">
+        <span
+          className="text-[11px] px-2 py-0.5 rounded font-bold"
+          style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-yellow)" }}
+        >
+          {`${lesson.wing} 🏅`}
+        </span>
+        {open && lesson.projectId && (
+          <Link
+            to={`/projects/${lesson.projectId}`}
+            className="inline-block px-6 py-2.5 rounded-full font-extrabold text-[13px] text-center press-bounce"
+            style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b" }}
+          >
+            ▶ Play
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+
+  return <div className={open ? "" : "cursor-not-allowed"}>{inner}</div>;
+}
+
+function Pill({ children }: { children: React.ReactNode }) {
+  return (
+    <span
+      className="px-2 py-0.5 rounded font-medium"
+      style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-subtext0)" }}
+    >
+      {children}
+    </span>
+  );
+}

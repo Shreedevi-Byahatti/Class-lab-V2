@@ -35,6 +35,17 @@ export type SkyConfig = {
    *  the art's steps (geometry below). Falls back to the CSS staircase if the
    *  image is missing — so the lesson works before the art is generated. */
   bgImage?: string;
+  /** (stairs) An illustrated tread PNG tiled onto every computed step —
+   *  game-like art with robust placement (no coordinate-tuning). CSS tread if
+   *  missing. */
+  stepSprite?: string;
+  /** (stairs) A SEAMLESS back-wall tile that repeats to fill any screen height
+   *  (resolution-independent — never stretches/crops like a full-bleed bg).
+   *  Falls back to the CSS gradient wall if missing. */
+  bgTile?: string;
+  /** (stairs) A non-interactive sleeping cat beside a step (story only in L3).
+   *  `image` overrides the 🐈 emoji. */
+  cat?: { step: number; image?: string };
 };
 
 const STEP = 320;
@@ -63,7 +74,11 @@ export const SkyStage = forwardRef<MazeStageRef, { config: SkyConfig; solved?: b
 
     const [height, setHeight] = useState(0);
     const [crashed, setCrashed] = useState(false);
+    const [hop, setHop] = useState(0); // bumped on each landing to replay the juicy hop
     const [bgError, setBgError] = useState(false);
+    const [stepImgError, setStepImgError] = useState(false);
+    const stepSprite = config.stepSprite;
+    const cat = config.cat;
     const heightRef = useRef(0);
     const crashedRef = useRef(false);
     // Re-try the art when the level (and its bgImage) changes.
@@ -77,6 +92,7 @@ export const SkyStage = forwardRef<MazeStageRef, { config: SkyConfig; solved?: b
       if (crashedRef.current) return;
       heightRef.current += delta;
       setHeight(heightRef.current);
+      setHop((n) => n + 1);
       if (gaps.has(heightRef.current)) {
         crashedRef.current = true;
         setCrashed(true);
@@ -130,8 +146,11 @@ export const SkyStage = forwardRef<MazeStageRef, { config: SkyConfig; solved?: b
       // ART-BACKED render: climb ON a generated staircase image. Geometry maps
       // "step k" → a point on the art (steps ascend bottom-left → upper-right).
       // Tune SX0/SDX/SY0/SDY to the actual art once it's generated.
+      // The old coordinate-positioned art render is only used when a full
+      // staircase image is supplied WITHOUT a tread sprite. With stepSprite the
+      // newer tiled render (below) owns layout and just shows bgImage behind it.
       const art = config.bgImage;
-      if (art && !bgError) {
+      if (art && !bgError && !stepSprite) {
         const SX0 = 24, SDX = 5.0, SY0 = 12, SDY = 7.2; // % — tuned to the art
         const sx = (k: number) => SX0 + k * SDX;
         const syb = (k: number) => SY0 + k * SDY;
@@ -169,59 +188,94 @@ export const SkyStage = forwardRef<MazeStageRef, { config: SkyConfig; solved?: b
         );
       }
 
-      // SVG coords 0..100 (y DOWN). One CONNECTED staircase silhouette (reads as
-      // stairs, not floating bars); 18% top headroom keeps the cheese in frame.
-      const floorY = 90, topMargin = 18;
-      const vT = free ? Math.max(7, height || 1) : target;
-      const unit = (floorY - topMargin) / vT;   // rise per step
-      const stepW = 68 / vT;                     // tread width
-      const xL = (h: number) => 16 + (h - 1) * stepW;
-      const xR = (h: number) => 16 + h * stepW;
-      const treadY = (h: number) => floorY - h * unit;
-      const pts: Array<[number, number]> = [[16, floorY]];
-      for (let h = 1; h <= vT; h++) { pts.push([xL(h), treadY(h)]); pts.push([xR(h), treadY(h)]); }
-      pts.push([xR(vT), floorY]);
-      const poly = pts.map((p) => p.join(",")).join(" ");
-      const onStep = Math.max(1, Math.min(height, vT));
-      const atFloor = height < 1 && !crashed;
-      const mLeft = atFloor ? 10 : (xL(onStep) + xR(onStep)) / 2;
-      const mBottom = atFloor ? (100 - floorY) : (100 - treadY(onStep));
-      const capH = Math.min(2.4, unit * 0.45);
+      // Illustrated staircase — the CSS scene shown until a real `bgImage`
+      // (generated art) is dropped in. Chunky lit wood treads ascending, a
+      // juicy hopping Tiny, a live counter + height meter, Pib chirping at the
+      // top, and broken steps drawn CRACKED so the kid sees them BEFORE jumping.
+      const vT = free ? Math.max(6, height || 1) : target;
+      const LX = 14, stepW = Math.min(16, 66 / vT);   // tread left% + width%
+      const BY = 9, stepH = Math.min(13, 72 / vT);    // rise% per step
+      const cx = (h: number) => LX + (h - 0.5) * stepW; // tread centre x%
+      const cyTop = (h: number) => BY + h * stepH;      // tread top (from bottom)%
+      const onStep = Math.max(0, Math.min(height, vT));
+      const pibLine = crashed ? "Careful!"
+        : won ? "You made it! 🎉"
+        : height > 0 && height >= vT - 1 ? "So close!"
+        : height > 0 ? "Keep going!"
+        : "Up here! cheep!";
       return (
-        <div className="relative w-full h-full overflow-hidden" style={{ background: "linear-gradient(160deg, #2c3350 0%, #232a44 45%, #1a2036 100%)" }}>
-          {/* moonlit window glow behind the stairs */}
-          <div className="absolute" style={{ right: "7%", top: "7%", width: 64, height: 84, borderRadius: 8, background: "linear-gradient(180deg, rgba(150,170,220,0.30), rgba(150,170,220,0.05))", boxShadow: "0 0 50px rgba(150,170,220,0.18)" }} />
-          {/* connected staircase silhouette + tread caps + broken steps */}
-          <svg className="absolute inset-0" width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
-            <polygon points={poly} fill="#6e4a2b" stroke="#4d3320" strokeWidth={0.5} />
-            {Array.from({ length: vT }).map((_, i) => {
-              const h = i + 1;
-              if (gaps.has(h)) {
-                return <rect key={h} x={xL(h) + 0.6} y={treadY(h)} width={stepW - 1.2} height={unit * 0.8} fill="rgba(0,0,0,0.4)" stroke="#ef4444" strokeWidth={0.7} strokeDasharray="2 1.4" />;
-              }
-              return <rect key={h} x={xL(h)} y={treadY(h)} width={stepW} height={capH} fill="#c79a63" />;
-            })}
-          </svg>
-          {/* cheese on the top step */}
-          {!free && (
-            <div className="absolute" style={{ left: `${(xL(vT) + xR(vT)) / 2}%`, bottom: `${100 - treadY(vT)}%`, transform: "translateX(-50%)" }}>
-              <span style={{ fontSize: 28 }}>{goalEmoji}</span>
+        <div className="relative w-full h-full overflow-hidden" style={{ background: "radial-gradient(120% 100% at 78% 12%, #3a2f5a 0%, #241d3d 55%, #191430 100%)" }}>
+          {/* Back wall behind the tiled treads — a SEAMLESS tile that repeats to
+              fill any screen height (never stretches/crops, unlike a full-bleed
+              backdrop). Falls back to the gradient above when no tile is set. */}
+          {stepSprite && config.bgTile && !bgError && (
+            <div className="absolute inset-0" style={{ backgroundImage: `url(${config.bgTile})`, backgroundRepeat: "repeat", backgroundSize: "72px auto", opacity: 0.9 }} />
+          )}
+          {stepSprite && config.bgTile && !bgError && (
+            <img src={config.bgTile} alt="" onError={() => setBgError(true)} style={{ display: "none" }} />
+          )}
+          {/* warm window glow up top (fades in behind treads when no bg art) */}
+          <div className="absolute" style={{ right: "6%", top: "8%", width: 80, height: 98, borderRadius: 10, background: "linear-gradient(180deg, rgba(255,214,140,0.34), rgba(255,214,140,0.04))", boxShadow: "0 0 60px rgba(255,205,120,0.22)" }} />
+          {/* treads */}
+          {Array.from({ length: vT }).map((_, i) => {
+            const h = i + 1;
+            const gap = gaps.has(h);
+            const climbed = !crashed && height >= h;
+            return (
+              <div key={h} className="absolute" style={{ left: `${LX + (h - 1) * stepW}%`, bottom: `${cyTop(h)}%`, width: `${stepW}%`, height: `${Math.max(stepH * 0.6, 5)}%`, transform: "translateY(50%)" }}>
+                {gap ? (
+                  <div className="w-full h-full rounded-[6px]" style={{ background: "repeating-linear-gradient(45deg,#3a1414,#3a1414 5px,#241010 5px,#241010 10px)", border: "2px dashed #ef4444", boxShadow: "inset 0 0 8px rgba(0,0,0,0.6)" }} />
+                ) : stepSprite && !stepImgError ? (
+                  <img src={stepSprite} alt="" onError={() => setStepImgError(true)} className="w-full h-full" style={{ objectFit: "fill", filter: climbed ? "drop-shadow(0 0 12px rgba(255,205,120,0.6))" : "drop-shadow(0 3px 4px rgba(0,0,0,0.4))" }} />
+                ) : (
+                  <div className="w-full h-full rounded-[6px]" style={{ background: "linear-gradient(180deg,#b98a52 0%,#a5763f 42%,#7c5528 100%)", borderTop: "2px solid #d8ad74", boxShadow: climbed ? "0 4px 10px rgba(0,0,0,0.4), 0 0 14px rgba(255,205,120,0.5)" : "0 4px 10px rgba(0,0,0,0.4)" }} />
+                )}
+              </div>
+            );
+          })}
+          {/* Sleeping cat beside a step (story) — climb past it quietly. */}
+          {cat && (
+            <div className="absolute flex items-end" style={{ left: `${Math.max(3, cx(cat.step) - stepW * 0.85)}%`, bottom: `${cyTop(cat.step) + stepH * 0.5}%`, transform: "translate(-50%,0)" }}>
+              {cat.image ? (
+                <img src={cat.image} alt="" style={{ width: 44, height: 44, objectFit: "contain", filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.5))" }} />
+              ) : (
+                <span style={{ fontSize: 30 }}>🐈</span>
+              )}
+              <span style={{ fontSize: 13, marginLeft: -2, marginBottom: 14, animation: "cf-zzz 2.6s ease-in-out infinite" }}>💤</span>
             </div>
           )}
-          {/* Tiny on the current step */}
-          <div className="absolute" style={{ left: `${mLeft}%`, bottom: `${mBottom}%`, transform: "translateX(-50%)", transition: "left .28s ease, bottom .28s ease", animation: crashed ? "none" : "cf-step-bob 1.4s ease-in-out infinite" }}>
-            {climber(32, crashed ? "grayscale(0.6)" : "none")}
+          {/* Pib waiting at the very top, chirping */}
+          {!free && (
+            <div className="absolute flex flex-col items-center" style={{ left: `${cx(vT)}%`, bottom: `${cyTop(vT) + stepH * 0.5}%`, transform: "translate(-50%,0)" }}>
+              <div className="mb-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap animate-fab-pop" style={{ background: "rgba(255,255,255,0.92)", color: "#7a4ad0" }}>{pibLine}</div>
+              <span style={{ fontSize: 26, filter: "drop-shadow(0 0 8px rgba(255,205,120,0.7))" }}>{goalEmoji}</span>
+            </div>
+          )}
+          {/* Tiny hopping on the current step (juicy squash on each landing) */}
+          <div className="absolute" style={{ left: `${height < 1 ? 8 : cx(onStep)}%`, bottom: `${height < 1 ? BY : cyTop(onStep) + stepH * 0.5}%`, transform: "translate(-50%,0)", transition: "left .26s cubic-bezier(.4,1.4,.6,1), bottom .26s cubic-bezier(.4,1.4,.6,1)" }}>
+            <div key={hop} style={{ animation: crashed ? "none" : "cf-hop .32s ease-out" }}>
+              {climber(30, crashed ? "grayscale(0.6)" : "drop-shadow(0 3px 6px rgba(0,0,0,0.55))")}
+            </div>
           </div>
+          {/* height meter */}
+          {!free && (
+            <div className="absolute" style={{ right: 12, top: 16, bottom: 46, width: 10 }}>
+              <div className="relative w-full h-full rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.14)" }}>
+                <div className="absolute bottom-0 w-full rounded-full" style={{ height: `${Math.min(100, (height / vT) * 100)}%`, background: "linear-gradient(180deg,#ffd98a,#ff9d3c)", transition: "height .26s ease" }} />
+              </div>
+              <span className="absolute left-1/2 -translate-x-1/2" style={{ top: -18, fontSize: 13 }}>{goalEmoji}</span>
+            </div>
+          )}
           {/* live step counter */}
           <div className="absolute" style={{ left: 12, top: 12, background: "rgba(0,0,0,0.45)", borderRadius: 11, padding: "6px 12px", display: "flex", alignItems: "center", gap: 6 }}>
             <span style={{ fontSize: 14 }}>👣</span>
-            <span style={{ fontSize: 16, fontWeight: 900, color: countColor }}>Steps: {height}</span>
+            <span style={{ fontSize: 16, fontWeight: 900, color: countColor }}>Step {height}{free ? "" : ` / ${vT}`}</span>
           </div>
           <div className="absolute flex items-center gap-2" style={{ left: 12, right: 12, bottom: 12, background: "rgba(255,255,255,0.92)", borderRadius: 11, padding: "9px 12px" }}>
             <span style={{ width: 8, height: 8, borderRadius: "50%", background: statusDot }} />
             <span style={{ fontSize: 12.5, fontWeight: 800, color: statusColor }}>{status}</span>
           </div>
-          <style>{`@keyframes cf-step-bob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-3px)}}`}</style>
+          <style>{`@keyframes cf-hop{0%{transform:translateY(6px) scaleY(.82) scaleX(1.12)}45%{transform:translateY(-9px) scaleY(1.14) scaleX(.9)}100%{transform:translateY(0) scale(1)}}@keyframes cf-zzz{0%,100%{opacity:.4;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}`}</style>
         </div>
       );
     }

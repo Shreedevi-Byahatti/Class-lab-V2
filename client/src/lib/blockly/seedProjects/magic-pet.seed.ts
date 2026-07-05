@@ -146,6 +146,20 @@ export const SEED_BY_PROJECT: Record<string, unknown> = {
   // Robo's Big Day Out uses the same empty-canvas seed as Robot Home —
   // a fresh green-flag hat per level so the kid builds from scratch.
   "robo-big-day-out": ROBOT_HOME_SEED,
+  // Tiny (L1-L10) — every coding step opens on a lone green-flag hat so the
+  // child drags blocks UNDER the flag (steps with `starterBlocks` overwrite this
+  // via the starterBlocks effect). Without this, a hatless step opens blank and
+  // Reset wipes to blank; strict hat semantics then make the canvas un-winnable.
+  "tiny-l1-signal": ROBOT_HOME_SEED,
+  "tiny-l2-kitchen": ROBOT_HOME_SEED,
+  "tiny-l3-loops": ROBOT_HOME_SEED,
+  "tiny-l4-events": ROBOT_HOME_SEED,
+  "tiny-l5-conditionals": ROBOT_HOME_SEED,
+  "tiny-l6-variables": ROBOT_HOME_SEED,
+  "tiny-l7-nested": ROBOT_HOME_SEED,
+  "tiny-l8-combine": ROBOT_HOME_SEED,
+  "tiny-l9-synthesis": ROBOT_HOME_SEED,
+  "tiny-l10-capstone": ROBOT_HOME_SEED,
 };
 
 // Keep TS happy while the entry above is parked — MAGIC_PET_SEED stays

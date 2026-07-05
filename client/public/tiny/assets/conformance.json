@@ -1,0 +1,631 @@
+{
+  "generator": "pib-studio compiler/conformance.mjs",
+  "semantics": "bonk+skip (or crashOnWall), jump=+2 rightward, requireCall gate, drawTarget=trace-all, drawFree=visited>=5",
+  "fixtures": [
+    {
+      "id": "tiny-l1-signal/what-is-a-command",
+      "config": {
+        "gridSize": {
+          "cols": 3,
+          "rows": 2
+        },
+        "startPos": {
+          "x": 0,
+          "y": 0
+        },
+        "targetPos": {
+          "x": 1,
+          "y": 0
+        },
+        "obstacles": [],
+        "water": [],
+        "crashOnWall": false,
+        "requireCall": false,
+        "drawTarget": null,
+        "drawFree": false
+      },
+      "program": [
+        "right"
+      ],
+      "expect": {
+        "win": true,
+        "endPos": {
+          "x": 1,
+          "y": 0
+        },
+        "visitedCount": 2
+      }
+    },
+    {
+      "id": "tiny-l1-signal/commands-in-order",
+      "config": {
+        "gridSize": {
+          "cols": 4,
+          "rows": 4
+        },
+        "startPos": {
+          "x": 0,
+          "y": 3
+        },
+        "targetPos": {
+          "x": 3,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 2
+          }
+        ],
+        "water": [],
+        "crashOnWall": true,
+        "requireCall": false,
+        "drawTarget": null,
+        "drawFree": false
+      },
+      "program": [
+        "right",
+        "right",
+        "right",
+        "up",
+        "up",
+        "up"
+      ],
+      "expect": {
+        "win": true,
+        "endPos": {
+          "x": 3,
+          "y": 0
+        },
+        "visitedCount": 7
+      }
+    },
+    {
+      "id": "tiny-l1-signal/jump-over",
+      "config": {
+        "gridSize": {
+          "cols": 5,
+          "rows": 4
+        },
+        "startPos": {
+          "x": 0,
+          "y": 2
+        },
+        "targetPos": {
+          "x": 3,
+          "y": 2
+        },
+        "obstacles": [
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 3
+          }
+        ],
+        "water": [],
+        "crashOnWall": false,
+        "requireCall": false,
+        "drawTarget": null,
+        "drawFree": false
+      },
+      "program": [
+        "right",
+        "jump"
+      ],
+      "expect": {
+        "win": true,
+        "endPos": {
+          "x": 3,
+          "y": 2
+        },
+        "visitedCount": 3
+      }
+    },
+    {
+      "id": "tiny-l1-signal/call-for-pib",
+      "config": {
+        "gridSize": {
+          "cols": 6,
+          "rows": 4
+        },
+        "startPos": {
+          "x": 0,
+          "y": 2
+        },
+        "targetPos": {
+          "x": 2,
+          "y": 2
+        },
+        "obstacles": [],
+        "water": [],
+        "crashOnWall": false,
+        "requireCall": true,
+        "drawTarget": null,
+        "drawFree": false
+      },
+      "program": [
+        "right",
+        "right",
+        "call"
+      ],
+      "expect": {
+        "win": true,
+        "endPos": {
+          "x": 2,
+          "y": 2
+        },
+        "visitedCount": 3
+      }
+    },
+    {
+      "id": "tiny-l1-signal/big-crossing",
+      "config": {
+        "gridSize": {
+          "cols": 6,
+          "rows": 4
+        },
+        "startPos": {
+          "x": 0,
+          "y": 2
+        },
+        "targetPos": {
+          "x": 4,
+          "y": 2
+        },
+        "obstacles": [
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 3
+          }
+        ],
+        "water": [],
+        "crashOnWall": false,
+        "requireCall": true,
+        "drawTarget": null,
+        "drawFree": false
+      },
+      "program": [
+        "right",
+        "jump",
+        "call",
+        "right"
+      ],
+      "expect": {
+        "win": true,
+        "endPos": {
+          "x": 4,
+          "y": 2
+        },
+        "visitedCount": 4
+      }
+    },
+    {
+      "id": "tiny-l1-signal/draw-a-line",
+      "config": {
+        "gridSize": {
+          "cols": 5,
+          "rows": 3
+        },
+        "startPos": {
+          "x": 0,
+          "y": 1
+        },
+        "targetPos": {
+          "x": 3,
+          "y": 1
+        },
+        "obstacles": [],
+        "water": [],
+        "crashOnWall": false,
+        "requireCall": false,
+        "drawTarget": [
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 1
+          }
+        ],
+        "drawFree": false
+      },
+      "program": [
+        "right",
+        "right",
+        "right"
+      ],
+      "expect": {
+        "win": true,
+        "endPos": {
+          "x": 3,
+          "y": 1
+        },
+        "visitedCount": 4
+      }
+    },
+    {
+      "id": "tiny-l1-signal/draw-a-square",
+      "config": {
+        "gridSize": {
+          "cols": 4,
+          "rows": 4
+        },
+        "startPos": {
+          "x": 1,
+          "y": 1
+        },
+        "targetPos": {
+          "x": 1,
+          "y": 1
+        },
+        "obstacles": [],
+        "water": [],
+        "crashOnWall": false,
+        "requireCall": false,
+        "drawTarget": [
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 2
+          }
+        ],
+        "drawFree": false
+      },
+      "program": [
+        "right",
+        "right",
+        "down",
+        "down",
+        "left",
+        "left",
+        "up",
+        "up"
+      ],
+      "expect": {
+        "win": true,
+        "endPos": {
+          "x": 1,
+          "y": 2
+        },
+        "visitedCount": 8
+      }
+    },
+    {
+      "id": "tiny-l1-signal/create-signal",
+      "config": {
+        "gridSize": {
+          "cols": 6,
+          "rows": 5
+        },
+        "startPos": {
+          "x": 2,
+          "y": 2
+        },
+        "targetPos": {
+          "x": 2,
+          "y": 2
+        },
+        "obstacles": [],
+        "water": [],
+        "crashOnWall": false,
+        "requireCall": false,
+        "drawTarget": null,
+        "drawFree": true
+      },
+      "program": [
+        "right",
+        "down",
+        "right",
+        "down"
+      ],
+      "expect": {
+        "win": true,
+        "endPos": {
+          "x": 4,
+          "y": 4
+        },
+        "visitedCount": 5
+      }
+    },
+    {
+      "id": "edge-bonk-skip",
+      "note": "bonk+skip: wall move is skipped, run continues",
+      "config": {
+        "gridSize": {
+          "cols": 3,
+          "rows": 1
+        },
+        "startPos": {
+          "x": 0,
+          "y": 0
+        },
+        "targetPos": {
+          "x": 0,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 1,
+            "y": 0
+          }
+        ],
+        "water": [],
+        "crashOnWall": false,
+        "requireCall": false,
+        "drawTarget": null,
+        "drawFree": false
+      },
+      "program": [
+        "right",
+        "right"
+      ],
+      "expect": {
+        "win": true,
+        "endPos": {
+          "x": 0,
+          "y": 0
+        },
+        "visitedCount": 1
+      }
+    },
+    {
+      "id": "edge-crash",
+      "note": "crashOnWall: wall move loses immediately",
+      "config": {
+        "gridSize": {
+          "cols": 3,
+          "rows": 1
+        },
+        "startPos": {
+          "x": 0,
+          "y": 0
+        },
+        "targetPos": {
+          "x": 2,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 1,
+            "y": 0
+          }
+        ],
+        "water": [],
+        "crashOnWall": true,
+        "requireCall": false,
+        "drawTarget": null,
+        "drawFree": false
+      },
+      "program": [
+        "right",
+        "right"
+      ],
+      "expect": {
+        "win": false,
+        "endPos": {
+          "x": 0,
+          "y": 0
+        },
+        "visitedCount": 1
+      }
+    },
+    {
+      "id": "edge-jump-two",
+      "note": "jump = +2 rightward over anything",
+      "config": {
+        "gridSize": {
+          "cols": 4,
+          "rows": 1
+        },
+        "startPos": {
+          "x": 0,
+          "y": 0
+        },
+        "targetPos": {
+          "x": 2,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 1,
+            "y": 0
+          }
+        ],
+        "water": [],
+        "crashOnWall": false,
+        "requireCall": false,
+        "drawTarget": null,
+        "drawFree": false
+      },
+      "program": [
+        "jump"
+      ],
+      "expect": {
+        "win": true,
+        "endPos": {
+          "x": 2,
+          "y": 0
+        },
+        "visitedCount": 2
+      }
+    },
+    {
+      "id": "edge-call-required",
+      "note": "requireCall: reaching target without call does NOT win",
+      "config": {
+        "gridSize": {
+          "cols": 2,
+          "rows": 1
+        },
+        "startPos": {
+          "x": 0,
+          "y": 0
+        },
+        "targetPos": {
+          "x": 1,
+          "y": 0
+        },
+        "obstacles": [],
+        "water": [],
+        "crashOnWall": false,
+        "requireCall": true,
+        "drawTarget": null,
+        "drawFree": false
+      },
+      "program": [
+        "right"
+      ],
+      "expect": {
+        "win": false,
+        "endPos": {
+          "x": 1,
+          "y": 0
+        },
+        "visitedCount": 2
+      }
+    },
+    {
+      "id": "edge-drawfree-four",
+      "note": "drawFree loop covers only 4 distinct tiles -> not solved (the create-signal bug class)",
+      "config": {
+        "gridSize": {
+          "cols": 3,
+          "rows": 3
+        },
+        "startPos": {
+          "x": 0,
+          "y": 0
+        },
+        "targetPos": {
+          "x": 0,
+          "y": 0
+        },
+        "obstacles": [],
+        "water": [],
+        "crashOnWall": false,
+        "requireCall": false,
+        "drawTarget": null,
+        "drawFree": true
+      },
+      "program": [
+        "right",
+        "down",
+        "left",
+        "up"
+      ],
+      "expect": {
+        "win": false,
+        "endPos": {
+          "x": 0,
+          "y": 0
+        },
+        "visitedCount": 4
+      }
+    },
+    {
+      "id": "edge-drawfree-five",
+      "note": "drawFree 5 distinct tiles -> solved",
+      "config": {
+        "gridSize": {
+          "cols": 3,
+          "rows": 3
+        },
+        "startPos": {
+          "x": 0,
+          "y": 0
+        },
+        "targetPos": {
+          "x": 0,
+          "y": 0
+        },
+        "obstacles": [],
+        "water": [],
+        "crashOnWall": false,
+        "requireCall": false,
+        "drawTarget": null,
+        "drawFree": true
+      },
+      "program": [
+        "right",
+        "right",
+        "down",
+        "down"
+      ],
+      "expect": {
+        "win": true,
+        "endPos": {
+          "x": 2,
+          "y": 2
+        },
+        "visitedCount": 5
+      }
+    }
+  ]
+}

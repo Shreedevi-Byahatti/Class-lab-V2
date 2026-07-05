@@ -6,7 +6,7 @@
   "estimatedMinutes": 45,
   "stage": "maze",
   "sidebarMode": "stepFocus",
-  "toolbox": "robot-home",
+  "toolbox": "robot-home-moves",
   "outcomes": {
     "skills": [
       "Give the computer one exact command at a time",
@@ -25,6 +25,92 @@
   },
   "tasks": [
     {
+      "id": "story-hook",
+      "title": "Night in the giant garden",
+      "whatYoullLearn": "Meet Tiny and the mission",
+      "conceptIds": [
+        "commands"
+      ],
+      "instructions": "Meet Tiny the mouse. Night is falling. Tap Continue to start the mission.",
+      "estimatedMinutes": 3,
+      "stageType": "teach",
+      "stageConfig": {
+        "kind": "story"
+      },
+      "theory": {
+        "title": "Night in the giant garden",
+        "graphic": "commands",
+        "body": "Tiny the mouse is lost in a giant garden as night falls. Only YOU can command Tiny to safety.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/slide-1.png",
+            "caption": "This is **Tiny**, and Pib is lost! 🌙",
+            "say": "This is Tiny, a tiny little mouse, out in a giant garden at night. Tiny's best friend Pib wandered off and is LOST somewhere in the dark!",
+            "teacherNote": "Set the scene slowly. Ask: have you ever been somewhere dark? How did it feel?",
+            "imageDescription": "Tiny, a small round grey pixel-art mouse with a tiny satchel, stands alone at night in a huge dark garden. Big glowing moon, a few stars, tall grass blades looming taller than the mouse. Mood: small, brave, a little lonely. Storybook pixel-art, cool blue night palette."
+          },
+          {
+            "type": "story",
+            "caption": "One **light** to follow 🏠",
+            "say": "Far across the garden, one light glows in the giant house. It is the only light in the dark, so Tiny will follow it to search for Pib. Tiny cannot see the way, but Tiny can hear YOU. Give Tiny commands to reach it!",
+            "teacherNote": "Point out YOU are the helper. Build the buy-in before the first activity.",
+            "imageDescription": "Across the dark garden, a warm gold light glows deep inside the big dark house. Pib, a small round friendly bird, is lost somewhere inside and calls back toward Tiny's signal. Warm gold light against cool blue night. Storybook pixel-art.",
+            "image": "/tiny/l1/hook-follow-light.png"
+          }
+        ]
+      },
+      "stepType": "story",
+      "track": "core"
+    },
+    {
+      "id": "be-the-robot",
+      "title": "Be the Robot",
+      "whatYoullLearn": "A command is one exact step you say out loud",
+      "conceptIds": [
+        "commands"
+      ],
+      "instructions": "Stand up! When the teacher says a command, take ONE step. Play it a few times.",
+      "estimatedMinutes": 3,
+      "stageType": "teach",
+      "stageConfig": {
+        "kind": "unplugged",
+        "materials": [
+          "Clear floor space for kids to stand and step"
+        ]
+      },
+      "theory": {
+        "title": "Be the Robot",
+        "graphic": "commands",
+        "body": "Before we use the computer, WE will be the robots. One command means one step.",
+        "beats": [
+          {
+            "type": "unplugged",
+            "caption": "Everyone stand up and be a robot! 🤖",
+            "say": "Let's play a game. Everyone stand up. You are all little robots now. A robot only moves when it hears a command.",
+            "teacherNote": "Get every child standing with space to take one step. Energy up.",
+            "scene": "unplugged-robots"
+          },
+          {
+            "type": "unplugged",
+            "caption": "One command = **one step**.",
+            "say": "When I say 'step', you take ONE step forward. Just one! Ready? Step. Freeze. Step. Freeze. See, one command, one step.",
+            "teacherNote": "Say 'step' clearly, pause between each. Praise kids who take exactly one step, not two.",
+            "scene": "unplugged-one-step"
+          },
+          {
+            "type": "unplugged",
+            "caption": "The **order** you hear them is the order you do them.",
+            "say": "Now listen closely: step, step, turn. Do them in that order! What if I said turn, step, step? You'd end up somewhere different. The order matters!",
+            "teacherNote": "Run it twice with the order swapped so kids SEE they land in a different spot. That's the whole lesson, felt in the body.",
+            "scene": "unplugged-order"
+          }
+        ]
+      },
+      "stepType": "unplugged",
+      "track": "core"
+    },
+    {
       "id": "what-is-a-command",
       "title": "What is a command?",
       "whatYoullLearn": "A command is one exact instruction",
@@ -33,12 +119,12 @@
         "block-programming"
       ],
       "introducesConcept": "commands",
-      "instructions": "Drag ONE ➡️ Move right block under the green flag, then press ▶ Run to send Tiny to the 🍄.",
-      "estimatedMinutes": 6,
+      "instructions": "Drag one ➡️ Move right under the green flag, then press ▶!",
+      "estimatedMinutes": 4,
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
-          "cols": 2,
+          "cols": 3,
           "rows": 2
         },
         "startPos": {
@@ -54,10 +140,10 @@
         "targetEmoji": "🍄",
         "theme": "garden-night",
         "assets": {
-          "robot": "/tiny/assets/tiny.png",
-          "floor": "/tiny/assets/grass.png",
-          "floorBg": "#E3F2FD",
-          "target": "/tiny/assets/mushroom.png"
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "target": "/tiny/assets/pib-target-mushroom.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
         }
       },
       "theory": {
@@ -68,140 +154,48 @@
           {
             "scene": "cmd-what",
             "caption": "A **command** is one instruction.",
-            "say": "A command is one instruction. Tiny does exactly what you say, one thing."
+            "say": "A command is one instruction. Tiny does exactly what you say, one thing. Just like when you were the robot!",
+            "teacherNote": "Read it warmly; tie it back to the Be the Robot game."
           },
           {
             "scene": "cmd-blocks",
             "caption": "Snap **command** blocks together.",
-            "say": "These blocks are commands. Drag them and snap them together, click!, to make a program. That's called block programming."
+            "say": "These blocks are commands. Drag them and snap them together, click!, to make a program. That's called block programming.",
+            "teacherNote": "Read it warmly; check the class is following."
           },
           {
             "scene": "cmd-demo",
             "caption": "**Your turn!** Drag a Move block, then Run.",
-            "say": "Now you're the programmer! Drag a Move-right block under the flag, press Run, and watch Tiny move."
+            "say": "Now you're the programmer! Drag a Move-right block under the flag, press Run, and watch Tiny move.",
+            "teacherNote": "Read it warmly; check the class is following."
           }
         ]
       },
       "hints": [
         "From the 🏃 Move category, drag ➡️ Move right under the green flag (🚩 when run).",
         "Press the green ▶ Run button and watch Tiny step to the mushroom."
+      ],
+      "stepType": "guided",
+      "track": "core",
+      "difficulty": "easy",
+      "success": "Tiny reaches 🍄.",
+      "intendedSolution": "What is a command?: one Move right block reaches 🍄",
+      "commonError": "Stacks too many blocks and overshoots the goal.",
+      "teacherNote": "Do the first drag together on the big screen, then let them try.",
+      "facets": [
+        "give-command"
       ]
-    },
-    {
-      "id": "two-steps",
-      "title": "Two steps",
-      "whatYoullLearn": "Stack two commands",
-      "conceptIds": [
-        "commands"
-      ],
-      "instructions": "Stack TWO ➡️ Move right blocks to walk Tiny to the 🍄.",
-      "estimatedMinutes": 4,
-      "hints": [
-        "Count the squares to the 🍄, that's how many blocks.",
-        "Two Move right blocks, one under the other, then ▶ Run."
-      ],
-      "stageType": "maze",
-      "stageConfig": {
-        "gridSize": {
-          "cols": 3,
-          "rows": 3
-        },
-        "startPos": {
-          "x": 0,
-          "y": 1
-        },
-        "targetPos": {
-          "x": 2,
-          "y": 1
-        },
-        "obstacles": [],
-        "robotEmoji": "🐭",
-        "targetEmoji": "🍄",
-        "theme": "garden-night",
-        "assets": {
-          "robot": "/tiny/assets/tiny.png",
-          "floor": "/tiny/assets/grass.png",
-          "floorBg": "#E3F2FD",
-          "target": "/tiny/assets/mushroom.png"
-        }
-      },
-      "theory": {
-        "title": "Two steps",
-        "body": "Tiny finds a glowing mushroom two steps ahead. Stack two Move blocks to reach it!",
-        "beats": [
-          {
-            "image": "/tiny/step2-1.png",
-            "caption": "A glowing mushroom, 2 steps away!",
-            "say": "Tiny tiptoes into the dark garden, ooh, a glowing mushroom! It's just two little steps away."
-          },
-          {
-            "image": "/tiny/step2-2.png",
-            "caption": "Take 2 steps to reach the 🍄!",
-            "say": "Let's get Tiny there! Stack two Move blocks, one for each step, and Tiny reaches the glowing mushroom."
-          }
-        ]
-      }
-    },
-    {
-      "id": "the-long-walk",
-      "title": "The long walk",
-      "whatYoullLearn": "Longer programs",
-      "conceptIds": [
-        "commands"
-      ],
-      "instructions": "A longer walk! Add enough ➡️ Move right blocks to reach the 🍄.",
-      "estimatedMinutes": 5,
-      "hints": [
-        "How many squares away is the 🍄? Use that many blocks.",
-        "Stack four Move right blocks, then ▶ Run."
-      ],
-      "stageType": "maze",
-      "stageConfig": {
-        "gridSize": {
-          "cols": 5,
-          "rows": 3
-        },
-        "startPos": {
-          "x": 0,
-          "y": 1
-        },
-        "targetPos": {
-          "x": 4,
-          "y": 1
-        },
-        "obstacles": [],
-        "robotEmoji": "🐭",
-        "targetEmoji": "🍄",
-        "theme": "garden-night",
-        "assets": {
-          "robot": "/tiny/assets/tiny.png",
-          "floor": "/tiny/assets/grass.png",
-          "floorBg": "#E3F2FD",
-          "target": "/tiny/assets/mushroom.png"
-        }
-      },
-      "theory": {
-        "title": "The long walk",
-        "body": "It's a long way across the giant garden. Add enough Move blocks to reach the far mushroom.",
-        "beats": [
-          {
-            "image": "/tiny/step3-1.png",
-            "caption": "A long walk to the far 🍄!",
-            "say": "It's a long way across the giant garden. Count the squares to the glowing mushroom, then stack that many Move blocks to walk Tiny all the way there."
-          }
-        ]
-      }
     },
     {
       "id": "commands-in-order",
       "title": "Commands run in order",
-      "whatYoullLearn": "Order matters",
+      "whatYoullLearn": "Order matters, or Tiny crashes",
       "conceptIds": [
         "commands",
         "sequencing"
       ],
-      "instructions": "The path bends around a rock! Get Tiny across, THEN up to the mushroom 🍄. The order of your commands matters.",
-      "estimatedMinutes": 7,
+      "instructions": "A rock blocks the way! Go ACROSS first, THEN up to the 🍄.",
+      "estimatedMinutes": 3,
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
@@ -214,7 +208,7 @@
         },
         "targetPos": {
           "x": 3,
-          "y": 1
+          "y": 0
         },
         "obstacles": [
           {
@@ -234,111 +228,138 @@
         "targetEmoji": "🍄",
         "theme": "garden-night",
         "wallEmoji": "🪨",
+        "crashOnWall": true,
         "assets": {
-          "robot": "/tiny/assets/tiny.png",
-          "floor": "/tiny/assets/grass.png",
-          "wall": "/tiny/assets/stone.png",
-          "floorBg": "#E3F2FD",
-          "target": "/tiny/assets/mushroom.png"
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "target": "/tiny/assets/pib-target-mushroom.png",
+          "wall": "/tiny/assets/pib-prop-rock.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
         }
       },
       "theory": {
         "title": "Commands run in order",
         "graphic": "commands",
-        "body": "Commands run top to bottom, in order. Change the order, change where Tiny ends up.",
+        "body": "Commands run top to bottom, in order. Go the wrong way first and Tiny bonks the rock, the run ends. Change the order, change where Tiny ends up.",
         "beats": [
           {
             "scene": "cmd-order",
             "caption": "Commands run in **order**, top to bottom.",
-            "say": "Commands run in order, top to bottom. The same blocks in a different order send Tiny to a different place."
+            "say": "Commands run in order, top to bottom. If Tiny goes up first, BONK, right into the rock! Go across first, THEN up.",
+            "teacherNote": "Stress the crash: wrong order = Tiny hits the rock and you start over. Order is not optional."
           },
           {
             "scene": "cmd-order-demo",
-            "caption": "**Your turn!** Stack the commands in order.",
-            "say": "Stack your commands in order, press Run, and watch Tiny follow them one by one."
+            "caption": "**Your turn!** Across first, then up.",
+            "say": "Stack your commands in order: go across to the corner first, then up to the mushroom. Press Run and watch Tiny follow them one by one.",
+            "teacherNote": "Read it warmly; check the class is following."
           }
         ]
       },
       "hints": [
-        "Tiny can't go up yet, a rock blocks it. Go right to the corner first.",
-        "At the corner, go up. Wrong order? Rearrange your blocks and run again."
+        "Tiny can't go up yet, a rock is right above. Go RIGHT to the corner first.",
+        "At the far corner, go UP to the 🍄. Wrong order? Rearrange your blocks and run again."
       ],
-      "introducesConcept": "sequencing"
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "success": "Tiny reaches 🍄 without bonking the rock.",
+      "intendedSolution": "Commands run in order: move right to the corner, then up to reach 🍄",
+      "commonError": "Goes up first and crashes into the rock wall.",
+      "teacherNote": "Let them try independently; when Tiny crashes, ask what order would work instead.",
+      "facets": [
+        "sequence-order"
+      ]
     },
     {
-      "id": "order-again",
-      "title": "Down, then across",
-      "whatYoullLearn": "Order matters again",
+      "id": "quick-check",
+      "title": "Quiz Check",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 3,
       "conceptIds": [
+        "commands",
         "sequencing"
       ],
-      "instructions": "A rock 🪨 blocks the way right! Go DOWN first, THEN across to the 🍄. Order matters!",
-      "estimatedMinutes": 6,
-      "hints": [
-        "Tiny can't go right yet, a rock blocks it. Move down to the bottom first.",
-        "Then Move right to the 🍄. Wrong order? Rearrange and run again."
-      ],
-      "stageType": "maze",
-      "stageConfig": {
-        "gridSize": {
-          "cols": 4,
-          "rows": 4
-        },
-        "startPos": {
-          "x": 0,
-          "y": 0
-        },
-        "targetPos": {
-          "x": 2,
-          "y": 3
-        },
-        "obstacles": [
-          {
-            "x": 1,
-            "y": 0
-          },
-          {
-            "x": 2,
-            "y": 0
-          }
-        ],
-        "robotEmoji": "🐭",
-        "targetEmoji": "🍄",
-        "theme": "garden-night",
-        "wallEmoji": "🪨",
-        "assets": {
-          "robot": "/tiny/assets/tiny.png",
-          "floor": "/tiny/assets/grass.png",
-          "floorBg": "#E3F2FD",
-          "wall": "/tiny/assets/stone.png",
-          "target": "/tiny/assets/mushroom.png"
-        }
-      },
+      "instructions": "Two quick thinks before we go on! Tap the right answer.",
+      "stageType": "teach",
       "theory": {
-        "title": "Down, then across",
-        "body": "Rocks block the way right, send Tiny down first, then across to the mushroom.",
+        "title": "Quiz Check",
+        "body": "A fast check before the next challenge.",
         "beats": [
           {
-            "image": "/tiny/step5-1.png",
-            "caption": "Go down, then across to 🍄!",
-            "say": "Rocks block the way right! Send Tiny DOWN first, then across to the glowing mushroom. The order of your blocks matters!"
+            "type": "question",
+            "teacherNote": "Vote by hand first, then tap. Land on 'one command = one step'.",
+            "caption": "What is a **command**?",
+            "options": [
+              {
+                "label": "One instruction that tells Tiny to do ONE thing",
+                "correct": true,
+                "feedback": "Yes! One command = one step."
+              },
+              {
+                "label": "A big pile of all the blocks",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"One instruction that tells Tiny to do ONE thing\"."
+              },
+              {
+                "label": "A snack for Tiny",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"One instruction that tells Tiny to do ONE thing\"."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Point at a block stack; run your finger top→bottom as they answer.",
+            "caption": "Tiny does your commands in what **order**?",
+            "options": [
+              {
+                "label": "Top to bottom, one after another",
+                "correct": true,
+                "feedback": "Right! Order matters, top block first."
+              },
+              {
+                "label": "All at once",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"Top to bottom, one after another\"."
+              },
+              {
+                "label": "Bottom to top",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"Top to bottom, one after another\"."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Tie it back: same blocks, different order = different place.",
+            "caption": "You want Tiny to go RIGHT, then UP. Which block goes **first**?",
+            "options": [
+              {
+                "label": "Move right",
+                "correct": true,
+                "feedback": "Yes! First block runs first, order changes the path."
+              },
+              {
+                "label": "Move up",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"Move right\"."
+              }
+            ]
           }
         ]
       }
     },
     {
       "id": "jump-over",
-      "title": "Jump over!",
+      "title": "Jump over the wall!",
       "whatYoullLearn": "A new command: Jump",
       "conceptIds": [
         "commands"
       ],
-      "instructions": "A rocky wall 🪨 blocks the whole path! Move right to reach it, then ⤴️ Jump over it to the 🍄.",
-      "estimatedMinutes": 6,
-      "hints": [
-        "Move right once to reach the rock, then add a ⤴️ Jump over block.",
-        "Try: Move right, then Jump over."
-      ],
+      "instructions": "Move right to the wall 🪨, then ⤴️ Jump over it to the 🍄.",
+      "estimatedMinutes": 3,
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
@@ -376,112 +397,76 @@
         "theme": "garden-night",
         "wallEmoji": "🪨",
         "assets": {
-          "robot": "/tiny/assets/tiny.png",
-          "floor": "/tiny/assets/grass.png",
-          "floorBg": "#E3F2FD",
-          "wall": "/tiny/assets/stone.png",
-          "target": "/tiny/assets/mushroom.png"
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "target": "/tiny/assets/pib-target-mushroom.png",
+          "wall": "/tiny/assets/pib-prop-rock.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
         }
       },
       "theory": {
-        "title": "Jump over!",
+        "title": "Jump over the wall!",
         "graphic": "commands",
-        "body": "The Jump command leaps Tiny over a rock or twig.",
+        "body": "The Jump command leaps Tiny over a rock or twig. Move bonks into a wall, Jump leaps right over it.",
         "beats": [
+          {
+            "type": "story",
+            "teacherNote": "Set the scene for this step before they build.",
+            "image": "/tiny/step7-1.png",
+            "imageDescription": "A rocky wall looms across the path with the glowing mushroom just beyond; Tiny crouches, ready to leap. Pixel-art, garden night.",
+            "caption": "Jump the wall, reach the 🍄!",
+            "say": "A wall! Tiny will have to JUMP right over it."
+          },
           {
             "scene": "cmd-jump",
             "caption": "**Jump** leaps right over things.",
-            "say": "The Jump command leaps over things. Move bonks into a rock, Jump leaps right over it."
+            "say": "The Jump command leaps over things. Move bonks into a rock, Jump leaps right over it.",
+            "teacherNote": "Read it warmly; check the class is following."
           },
           {
             "scene": "cmd-jump-demo",
-            "caption": "**Your turn!** Move up, then Jump over.",
-            "say": "Move up to the rock, then drag a Jump over block, press Run, and watch Tiny leap."
+            "caption": "**Your turn!** Move to the wall, then Jump over.",
+            "say": "Move right to the rocky wall, then drag a Jump over block, press Run, and watch Tiny leap.",
+            "teacherNote": "Read it warmly; check the class is following."
           }
         ]
-      }
-    },
-    {
-      "id": "jump-again",
-      "title": "Jump and go",
-      "whatYoullLearn": "Combine jump with steps",
-      "conceptIds": [
-        "commands"
-      ],
-      "instructions": "The rocky wall 🪨 is back! Move to it, ⤴️ Jump over, then keep going to the 🍄.",
-      "estimatedMinutes": 6,
-      "hints": [
-        "Move right to the rock, Jump over it, then Move right again.",
-        "Try: Move right, Jump over, Move right."
-      ],
-      "stageType": "maze",
-      "stageConfig": {
-        "gridSize": {
-          "cols": 6,
-          "rows": 4
-        },
-        "startPos": {
-          "x": 0,
-          "y": 2
-        },
-        "targetPos": {
-          "x": 4,
-          "y": 2
-        },
-        "obstacles": [
-          {
-            "x": 2,
-            "y": 0
-          },
-          {
-            "x": 2,
-            "y": 1
-          },
-          {
-            "x": 2,
-            "y": 2
-          },
-          {
-            "x": 2,
-            "y": 3
-          }
-        ],
-        "robotEmoji": "🐭",
-        "targetEmoji": "🍄",
-        "theme": "garden-night",
-        "wallEmoji": "🪨",
-        "assets": {
-          "robot": "/tiny/assets/tiny.png",
-          "floor": "/tiny/assets/grass.png",
-          "floorBg": "#E3F2FD",
-          "wall": "/tiny/assets/stone.png",
-          "target": "/tiny/assets/mushroom.png"
-        }
       },
-      "theory": {
-        "title": "Jump and go",
-        "body": "The rocky wall is back, move to it, jump over, then keep going to the mushroom.",
-        "beats": [
-          {
-            "image": "/tiny/step7-1.png",
-            "caption": "Jump the wall, reach the 🍄!",
-            "say": "The rocky wall is back! Move Tiny up to it, Jump clean over, then keep going to the glowing mushroom."
-          }
-        ]
-      }
+      "hints": [
+        "Move right once to reach the rocky wall, then add a ⤴️ Jump over block.",
+        "Try: Move right, then Jump over."
+      ],
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "success": "Tiny reaches 🍄.",
+      "intendedSolution": "Jump over: move right to the wall, then jump over it to reach 🍄",
+      "commonError": "Uses Move right into the wall instead of Jump over.",
+      "teacherNote": "Let them try independently; roam and nudge with the hints.",
+      "facets": [
+        "give-command"
+      ],
+      "toolbox": "robot-home-jump"
     },
     {
       "id": "call-for-pib",
       "title": "Call for Pib",
-      "whatYoullLearn": "A new command: Call",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 3,
       "conceptIds": [
         "commands"
       ],
-      "instructions": "Walk Tiny to the clearing 🌼 AND 📣 Call for Pib, Pib will hear you, but it's too dark to see you yet!",
-      "estimatedMinutes": 5,
+      "facets": [],
+      "toolbox": "robot-home",
+      "instructions": "Walk Tiny to the flower 🌼, then 📣 Call for Pib!",
+      "success": "Tiny reaches the clearing and calls for Pib.",
+      "intendedSolution": "Move right ×2, then Call for Pib",
+      "commonError": "Forgets the Call block, so Pib never answers.",
+      "teacherNote": "Teach Call ALONE here, before the big crossing combines everything. 'Reach the flower, THEN shout for Pib!'",
       "hints": [
-        "You MUST include a 📣 Call for Pib block, try: Move right, Call for Pib, Move right.",
-        "Reach the 🌼 and Call. If Pib didn't answer, you forgot the Call block!"
+        "You MUST add a 📣 Call for Pib block.",
+        "Reach the 🌼, then Call. No answer? You forgot the Call block!"
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -497,37 +482,57 @@
           "x": 2,
           "y": 2
         },
-        "obstacles": [],
+        "obstacles": [
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 4,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 5,
+            "y": 3
+          }
+        ],
+        "requireCall": true,
         "robotEmoji": "🐭",
         "targetEmoji": "🌼",
         "theme": "garden-night",
-        "requireCall": true,
-        "pibPos": {
-          "x": 5,
-          "y": 0
-        },
         "assets": {
-          "robot": "/tiny/assets/tiny.png",
-          "floor": "/tiny/assets/grass.png",
-          "floorBg": "#E3F2FD",
-          "target": "/tiny/assets/flower.png",
-          "pib": "/tiny/assets/pib.png"
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "target": "/tiny/assets/pib-prop-flower.png",
+          "pib": "/tiny/assets/pib-pib-bird.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "wall": "/tiny/assets/pib-wall-bush.png"
+        },
+        "pibPos": {
+          "x": 4,
+          "y": 2
         }
       },
       "theory": {
         "title": "Call for Pib",
         "graphic": "commands",
-        "body": "The Call command shouts for Pib, and Pib calls back.",
+        "body": "A new command: Call. It shouts for Pib, even in the dark.",
         "beats": [
           {
             "scene": "cmd-call",
             "caption": "**Call** shouts for Pib.",
-            "say": "The Call command shouts for Pib. Get close and Call, and Pib calls back! But it's so dark, Pib still can't see where you are."
+            "say": "Here's a new command: Call! It shouts Pib's name into the dark. Reach the flower, then Call, and listen, a faint little cheep answers from far, far away!",
+            "teacherNote": "Introduce Call on its own HERE, before the big crossing combines everything."
           },
           {
             "scene": "cmd-call-demo",
-            "caption": "**Your turn!** Add a Call for Pib block.",
-            "say": "Add a Call for Pib block in your program, press Run, and listen for Pib."
+            "caption": "**Your turn!** Reach the 🌼, then Call.",
+            "say": "Move Tiny to the flower, then drag a Call for Pib block and press Run. Listen for Pib!",
+            "teacherNote": "Make sure they add the Call block after Tiny reaches the flower."
           }
         ]
       }
@@ -537,14 +542,11 @@
       "title": "The big crossing",
       "whatYoullLearn": "Combine step, jump, and call",
       "conceptIds": [
-        "commands"
+        "commands",
+        "sequencing"
       ],
-      "instructions": "The door 🚪 is close! Use everything: Move, ⤴️ Jump the hedge 🌿, 📣 Call for Pib, then Move to the door.",
-      "estimatedMinutes": 8,
-      "hints": [
-        "Move to the hedge, Jump over it, Call for Pib, then Move to the door.",
-        "You need a 📣 Call for Pib block too, try: Move right, Jump over, Call for Pib, Move right."
-      ],
+      "instructions": "Move to the hedge 🌿, Jump over it, Move to the door 🚪, then Call for Pib!",
+      "estimatedMinutes": 4,
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
@@ -587,37 +589,70 @@
           "y": 2
         },
         "assets": {
-          "robot": "/tiny/assets/tiny.png",
-          "floor": "/tiny/assets/grass.png",
-          "floorBg": "#E3F2FD",
-          "wall": "/tiny/assets/hedge.png",
-          "pib": "/tiny/assets/pib.png",
-          "target": "/tiny/assets/door.png"
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "target": "/tiny/assets/pib-target-door.png",
+          "wall": "/tiny/assets/pib-wall-bush.png",
+          "pib": "/tiny/assets/pib-pib-bird.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
         }
       },
       "theory": {
         "title": "The big crossing",
         "graphic": "commands",
-        "body": "Use step, jump, and call together to reach the door.",
+        "body": "Use step, jump, and call together, in the right order, to reach the door. The Call command shouts for Pib so Pib knows you're coming.",
         "beats": [
           {
-            "scene": "mission",
-            "caption": "Use it all, in the **right order**!",
-            "say": "This is it! Use everything you've learned, step, jump, and call, in the right order to reach the door."
+            "scene": "cmd-combine",
+            "caption": "Now use **everything**, in order.",
+            "say": "You know Move, Jump, AND Call now! This is the big one. Move all the way to the house door, then Call for Pib, everything in the right order.",
+            "teacherNote": "Synthesis step, no NEW command. The challenge is combining Move, Jump, and Call in the right order."
+          },
+          {
+            "scene": "cmd-combine-demo",
+            "caption": "**Your turn!** Move, Jump, Move, Call.",
+            "say": "Move to the hedge, Jump over it, Move to the door, then Call for Pib. Everything you learned, in the right order!",
+            "teacherNote": "Remind them the Call block is required this time, then let them try independently."
           }
         ]
-      }
+      },
+      "hints": [
+        "Move to the hedge, Jump over it, then Move to the door.",
+        "You need a 📣 Call for Pib block too. Try: Move right, Jump over, Move right, Call for Pib."
+      ],
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "hard",
+      "success": "Tiny reaches 🚪 and calls for Pib.",
+      "intendedSolution": "The big crossing: move right to the hedge, jump over it, move right to the door, then call for Pib to open it 🚪",
+      "commonError": "Forgets the Call for Pib block, so the door stays shut.",
+      "teacherNote": "Let them try independently; if the door won't open, ask if they remembered to Call.",
+      "facets": [
+        "sequence-order"
+      ],
+      "toolbox": "robot-home"
     },
     {
       "id": "draw-a-line",
       "title": "Draw a line of light",
-      "whatYoullLearn": "Commands can draw",
+      "stepType": "guided",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 2,
       "conceptIds": [
         "commands",
+        "sequencing",
         "drawing"
       ],
-      "instructions": "Start Tiny's signal! ✨ Stack ➡️ Move right blocks to draw the glowing line along the dashed path.",
-      "estimatedMinutes": 5,
+      "facets": [
+        "give-command"
+      ],
+      "toolbox": "robot-home",
+      "instructions": "Tiny's tail GLOWS! ✨ Stack ➡️ Move right to draw a line of light.",
+      "success": "The whole dashed line is drawn.",
+      "intendedSolution": "Move right ×3 (draws the 4-tile line)",
+      "commonError": "Stops short, the line isn't finished.",
+      "teacherNote": "First taste of DRAWING with moves. 'Every Move leaves a glowing trail behind Tiny!'",
       "hints": [
         "Follow the dashed outline, each Move right draws one square.",
         "Three Move right blocks draw the whole line."
@@ -636,11 +671,6 @@
           "x": 0,
           "y": 1
         },
-        "obstacles": [],
-        "robotEmoji": "🐭",
-        "targetEmoji": "",
-        "trail": true,
-        "theme": "garden-night",
         "drawTarget": [
           {
             "x": 0,
@@ -659,112 +689,64 @@
             "y": 1
           }
         ],
+        "robotEmoji": "🐭",
+        "theme": "garden-night",
         "assets": {
-          "robot": "/tiny/assets/tiny.png",
-          "floor": "/tiny/assets/grass.png",
-          "floorBg": "#E3F2FD"
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
         }
       },
       "theory": {
         "title": "Draw a line of light",
-        "graphic": "commands",
-        "body": "Tiny's tail glows, Move commands now draw a line of light.",
+        "body": "Every Move draws a glowing line.",
         "beats": [
           {
-            "scene": "cmd-draw",
-            "caption": "Every Move now **draws** a line of light.",
-            "say": "Pib heard you call, but it's too dark to see you. Good news: Tiny's tail glows. Every Move now draws a line of light. Make a signal so Pib can find you!"
+            "type": "story",
+            "teacherNote": "Set the scene: Tiny’s tail glows now, every Move draws light.",
+            "image": "/tiny/step11-1.png",
+            "imageDescription": "Tiny in the dark garden with its tail glowing gold, drawing a bright line of light along the ground as it moves. Sparkles trailing. Pixel-art, garden night.",
+            "caption": "Draw a line of light! ✨",
+            "say": "Tiny’s tail is GLOWING now, every Move draws a line of light. Trace the dashed path!"
           },
           {
+            "type": "concept",
+            "scene": "cmd-draw",
+            "teacherNote": "Point at the glowing trail, each Move paints one tile of light.",
+            "caption": "Every Move draws a **line of light** ✨",
+            "say": "Watch! Tiny's tail glows now, so every Move draws a glowing line behind him. That is how Tiny makes a signal in the dark."
+          },
+          {
+            "type": "demo",
             "scene": "cmd-draw-demo",
-            "caption": "**Your turn!** Draw along the path.",
-            "say": "Stack Move blocks along the dashed path, press Run, and watch Tiny draw the glowing line."
+            "teacherNote": "Hand it over, they stack Move right to draw the line.",
+            "caption": "**Your turn!** Stack ➡️ Move right to draw the line.",
+            "say": "Now YOU draw it, stack Move right blocks along the dashed path to draw a line of light."
           }
         ]
       },
       "introducesConcept": "drawing"
     },
     {
-      "id": "draw-an-L",
-      "title": "Draw an L",
-      "whatYoullLearn": "Draw a corner",
-      "conceptIds": [
-        "drawing"
-      ],
-      "instructions": "Add to the signal, draw an L! Trace DOWN the dashed path, then turn and draw ACROSS.",
-      "estimatedMinutes": 5,
-      "hints": [
-        "Follow the dashes: Move down, then Move right.",
-        "Two Move down, then two Move right."
-      ],
-      "stageType": "maze",
-      "stageConfig": {
-        "gridSize": {
-          "cols": 4,
-          "rows": 4
-        },
-        "startPos": {
-          "x": 1,
-          "y": 1
-        },
-        "targetPos": {
-          "x": 1,
-          "y": 1
-        },
-        "obstacles": [],
-        "robotEmoji": "🐭",
-        "targetEmoji": "",
-        "trail": true,
-        "theme": "garden-night",
-        "drawTarget": [
-          {
-            "x": 1,
-            "y": 1
-          },
-          {
-            "x": 1,
-            "y": 2
-          },
-          {
-            "x": 1,
-            "y": 3
-          },
-          {
-            "x": 2,
-            "y": 3
-          },
-          {
-            "x": 3,
-            "y": 3
-          }
-        ],
-        "assets": {
-          "robot": "/tiny/assets/tiny.png",
-          "floor": "/tiny/assets/grass.png",
-          "floorBg": "#E3F2FD"
-        }
-      },
-      "theory": {
-        "title": "Draw an L",
-        "body": "Add to Tiny's signal, trace down the glowing path, then turn and draw across to make an L.",
-        "beats": [
-          {
-            "image": "/tiny/step11-1.png",
-            "caption": "Draw a glowing L of light!",
-            "say": "Add to Tiny's signal! Trace DOWN the glowing path, then turn and draw ACROSS, that makes an L of light."
-          }
-        ]
-      }
-    },
-    {
       "id": "draw-a-square",
-      "title": "Draw a square",
-      "whatYoullLearn": "Draw a whole shape",
+      "title": "Draw a signal shape",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "hard",
+      "estimatedMinutes": 3,
       "conceptIds": [
-        "drawing"
+        "commands",
+        "sequencing"
       ],
-      "instructions": "A bright signal shape! Draw the whole square, trace all four sides back to the start.",
-      "estimatedMinutes": 6,
+      "facets": [
+        "sequence-order"
+      ],
+      "toolbox": "robot-home",
+      "instructions": "Draw a square 🌟: right, down, left, up, back to the start.",
+      "success": "The whole square is drawn.",
+      "intendedSolution": "Move right ×2, down ×2, left ×2, up ×2 (traces the square)",
+      "commonError": "A wrong turn, the square doesn't close.",
+      "teacherNote": "Turning WHILE drawing, plan the four sides first. 'Right, down, left, up, and you're back home!'",
       "hints": [
         "Go around: right, down, left, up, along the dashed square.",
         "Two of each: Move right, Move down, Move left, Move up."
@@ -783,11 +765,6 @@
           "x": 1,
           "y": 1
         },
-        "obstacles": [],
-        "robotEmoji": "🐭",
-        "targetEmoji": "",
-        "trail": true,
-        "theme": "garden-night",
         "drawTarget": [
           {
             "x": 1,
@@ -822,20 +799,32 @@
             "y": 2
           }
         ],
+        "robotEmoji": "🐭",
+        "theme": "garden-night",
         "assets": {
-          "robot": "/tiny/assets/tiny.png",
-          "floor": "/tiny/assets/grass.png",
-          "floorBg": "#E3F2FD"
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
         }
       },
       "theory": {
-        "title": "Draw a square",
-        "body": "A bright signal shape! Draw the whole square, trace all four sides back to the start.",
+        "title": "Draw a signal shape",
+        "body": "Turn at each corner to draw all four sides.",
         "beats": [
           {
+            "type": "story",
+            "teacherNote": "Set the scene for this step before they build.",
             "image": "/tiny/step12-1.png",
+            "imageDescription": "A glowing golden square outline drawn on the dark garden floor, Tiny at a corner mid-draw, tail trailing light. Pixel-art.",
             "caption": "Draw the whole glowing square! ✨",
-            "say": "Trace all four sides, right, down, left, up, to draw a bright square of light."
+            "say": "Now trace a bright square, all four sides of light!"
+          },
+          {
+            "type": "demo",
+            "scene": "cmd-draw-demo",
+            "teacherNote": "The hard part is turning at each corner, plan the four sides first.",
+            "caption": "**Your turn!** Trace all four sides.",
+            "say": "A square has FOUR sides. Draw right, then down, then left, then up, turning at each corner, all the way back to the start."
           }
         ]
       }
@@ -845,14 +834,11 @@
       "title": "Your signal for Pib",
       "whatYoullLearn": "Make your own",
       "conceptIds": [
+        "commands",
         "drawing"
       ],
-      "instructions": "Now light YOUR signal! 🌟 Use Move blocks to draw your own glowing shape, any signal at least 5 squares, so Pib can find you.",
-      "estimatedMinutes": 6,
-      "hints": [
-        "Stack any Move blocks, right, up, down, left, to draw your shape.",
-        "Draw at least 5 squares, then press Run."
-      ],
+      "instructions": "Draw YOUR own glowing signal, at least 5 squares, so Pib spots you! 🌟",
+      "estimatedMinutes": 4,
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
@@ -874,141 +860,211 @@
         "theme": "garden-night",
         "drawFree": true,
         "assets": {
-          "robot": "/tiny/assets/tiny.png",
-          "floor": "/tiny/assets/grass.png",
-          "floorBg": "#E3F2FD"
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "target": "/tiny/assets/pib-target-mushroom.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
         }
       },
       "theory": {
         "title": "Your signal for Pib",
-        "body": "Now light YOUR signal! 🌟 Use Move blocks to draw your own glowing shape, any signal at least 5 squares, so Pib can find you.",
+        "graphic": "commands",
+        "body": "Pib heard you call, but it's too dark to see you. Good news: Tiny's tail glows. Every Move now draws a line of light. Make YOUR own signal so Pib can find you!",
         "beats": [
           {
+            "type": "story",
+            "teacherNote": "Set the scene for this step before they build.",
             "image": "/tiny/step13-1.png",
-            "caption": "Light your very own signal! 🌟",
-            "say": "Now make YOUR signal, stack any Move blocks to draw a shape only you could make."
+            "imageDescription": "Tiny stands in an open moonlit clearing, tail glowing, ready to draw any shape of light. Sparkles, inviting blank space. Pixel-art.",
+            "caption": "Send up your very own signal! 🌟",
+            "say": "Your turn, send up YOUR own glowing signal for Pib to spot!"
+          },
+          {
+            "scene": "cmd-draw-demo",
+            "caption": "**Your turn!** Draw a shape only you could make.",
+            "say": "Now make YOUR signal, stack any Move blocks, right, up, down, left, to draw a shape only you could make. At least 5 squares!",
+            "teacherNote": "Open create, celebrate different shapes. Ask a few kids to share what they drew."
+          }
+        ]
+      },
+      "hints": [
+        "Stack any Move blocks, right, up, down, left, to draw your shape.",
+        "Draw at least 5 squares, then press Run."
+      ],
+      "stepType": "create",
+      "track": "core",
+      "difficulty": "hard",
+      "success": "Tiny draws a signal of at least 5 squares.",
+      "intendedSolution": "Your signal for Pib: stack Move blocks to draw any glowing shape of at least 5 squares",
+      "commonError": "Draws too few squares for a clear signal.",
+      "teacherNote": "Open create, celebrate different solutions; ask a few kids to share.",
+      "facets": []
+    },
+    {
+      "id": "big-check",
+      "title": "Quiz Check",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "commands",
+        "sequencing"
+      ],
+      "instructions": "You learned a lot! Five quick thinks, tap the right answer.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Quiz Check",
+        "body": "Show what you know.",
+        "beats": [
+          {
+            "type": "question",
+            "teacherNote": "Warm-up recall.",
+            "caption": "A **command** is…",
+            "options": [
+              {
+                "label": "One exact instruction for Tiny",
+                "correct": true,
+                "feedback": "Yes!"
+              },
+              {
+                "label": "Everything Tiny knows",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"One exact instruction for Tiny\"."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Reinforce sequencing.",
+            "caption": "What makes the **order** of blocks matter?",
+            "options": [
+              {
+                "label": "Tiny does them top-to-bottom, so a different order takes a different path",
+                "correct": true,
+                "feedback": "Exactly!"
+              },
+              {
+                "label": "It doesn't matter at all",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"Tiny does them top-to-bottom, so a different order takes a different path\"."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Recall the Jump command.",
+            "caption": "A wall blocks the way. Which block hops **over** it?",
+            "options": [
+              {
+                "label": "⤴️ Jump over",
+                "correct": true,
+                "feedback": "Yes, Jump leaps right over."
+              },
+              {
+                "label": "➡️ Move right",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"⤴️ Jump over\"."
+              },
+              {
+                "label": "📣 Call for Pib",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"⤴️ Jump over\"."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Recall the Call command.",
+            "caption": "How does Tiny **shout** for Pib?",
+            "options": [
+              {
+                "label": "📣 Call for Pib",
+                "correct": true,
+                "feedback": "Right!"
+              },
+              {
+                "label": "⤴️ Jump over",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"📣 Call for Pib\"."
+              },
+              {
+                "label": "➡️ Move right",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"📣 Call for Pib\"."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Sneak in debugging: a bonk = a bug in the order.",
+            "caption": "Tiny runs your plan and BONKS a wall. What most likely happened?",
+            "options": [
+              {
+                "label": "The commands were in the wrong ORDER",
+                "correct": true,
+                "feedback": "Yes! A different ORDER takes a different path, fix the order and try again."
+              },
+              {
+                "label": "Tiny got tired",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"The commands were in the wrong ORDER\"."
+              },
+              {
+                "label": "The garden is too dark",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"The commands were in the wrong ORDER\"."
+              }
+            ]
           }
         ]
       }
     },
     {
-      "id": "did-it-stick",
-      "title": "Quick check",
-      "whatYoullLearn": "Check: command + order",
+      "id": "wrap-up",
+      "title": "What we learned",
+      "whatYoullLearn": "Commands run in order",
       "conceptIds": [
         "commands",
-        "block-programming",
-        "sequencing",
-        "drawing"
+        "sequencing"
       ],
-      "instructions": "Tap the right answer for each question.",
-      "estimatedMinutes": 2,
+      "instructions": "Let's remember the big idea together. Tap Continue.",
+      "estimatedMinutes": 3,
       "stageType": "teach",
       "stageConfig": {
-        "kind": "checkpoint"
+        "kind": "concept"
       },
       "theory": {
-        "title": "Quick check",
+        "title": "What we learned",
         "graphic": "commands",
-        "body": "Two quick questions to check that commands and order make sense.",
+        "body": "The big idea: a command is one exact instruction, and commands run in ORDER.",
         "beats": [
           {
-            "caption": "What is a **command**?",
-            "say": "What is a command?",
-            "options": [
-              {
-                "label": "One exact instruction you give",
-                "correct": true,
-                "feedback": "Yes! One command = one exact instruction."
-              },
-              {
-                "label": "A kind of garden bug",
-                "feedback": "Not quite, a command is one exact instruction you give."
-              },
-              {
-                "label": "A color of block",
-                "feedback": "Not quite, a command is one exact instruction you give."
-              }
-            ]
+            "type": "recap",
+            "scene": "recap-command",
+            "caption": "Let us remember what we learned!",
+            "say": "Let us remember everything you learned in the garden tonight.",
+            "teacherNote": "Recap warmly; ask the class to call out the commands they used."
           },
           {
-            "caption": "Tiny went the **wrong way**. What should you change?",
-            "say": "Tiny went the wrong way. What should you change?",
-            "options": [
-              {
-                "label": "The ORDER of the commands",
-                "correct": true,
-                "feedback": "Right! The order decides where Tiny goes."
-              },
-              {
-                "label": "Tiny's color",
-                "feedback": "Hmm, color doesn't change where Tiny walks."
-              },
-              {
-                "label": "Nothing",
-                "feedback": "Try again, the order of the commands is the key."
-              }
-            ]
-          },
-          {
-            "caption": "Which command **leaps over** a rock?",
-            "say": "Which command leaps over a rock?",
-            "options": [
-              {
-                "label": "Jump over",
-                "correct": true,
-                "feedback": "Yes! Jump leaps Tiny over things."
-              },
-              {
-                "label": "Move right",
-                "feedback": "Move right just walks into the rock, try again."
-              },
-              {
-                "label": "Call for Pib",
-                "feedback": "Call shouts for Pib; it doesn't jump. Try again."
-              }
-            ]
-          },
-          {
-            "caption": "What do we call snapping command blocks together?",
-            "say": "What do we call snapping command blocks together?",
-            "options": [
-              {
-                "label": "Block programming",
-                "correct": true,
-                "feedback": "Yes! Snapping command blocks into a program is block programming."
-              },
-              {
-                "label": "Painting",
-                "feedback": "Not quite, snapping blocks to code is block programming."
-              },
-              {
-                "label": "Jumping",
-                "feedback": "Not quite, snapping blocks to code is block programming."
-              }
-            ]
-          },
-          {
-            "caption": "Who gives the computer commands?",
-            "say": "Who gives the computer commands?",
-            "options": [
-              {
-                "label": "A programmer, that's YOU!",
-                "correct": true,
-                "feedback": "Yes! You give the commands, you're a programmer!"
-              },
-              {
-                "label": "The mushroom",
-                "feedback": "Nope, YOU give the commands. You're a programmer!"
-              },
-              {
-                "label": "Nobody",
-                "feedback": "Nope, YOU give the commands. You're a programmer!"
-              }
-            ]
+            "type": "recap",
+            "caption": "",
+            "say": "You can give commands, put them in order, build a program, and even draw with code. You are a real programmer now!",
+            "teacherNote": "Read each point aloud; these are the lesson outcomes.",
+            "explainer": {
+              "term": "The big ideas ⭐",
+              "text": "Everything you learned in the garden tonight:",
+              "points": [
+                "A **command** is one exact instruction, like Move, Jump, or Call.",
+                "Commands run in **ORDER**, top to bottom.",
+                "You snap command **blocks** together to build a program.",
+                "You can **draw** a glowing signal with commands."
+              ]
+            }
           }
         ]
-      }
+      },
+      "stepType": "reflect",
+      "track": "core"
     },
     {
       "id": "you-did-it",
@@ -1020,8 +1076,8 @@
         "sequencing",
         "drawing"
       ],
-      "instructions": "You guided Tiny to Pib! Tap Continue.",
-      "estimatedMinutes": 2,
+      "instructions": "Pib answered your signal! Tap Continue.",
+      "estimatedMinutes": 3,
       "stageType": "teach",
       "stageConfig": {
         "kind": "celebrate"
@@ -1032,31 +1088,25 @@
         "body": "Your signal reached Pib. Let's celebrate, recap, and peek at what's next.",
         "beats": [
           {
+            "type": "story",
+            "teacherNote": "The payoff: the signal reaches Pib's house and a warm light answers back. Keep the journey OPEN, Tiny now knows the way, but isn't home yet. That's what next lesson is for.",
             "image": "/tiny/l1/finale-outcome.png",
-            "caption": "Your glowing signal reached Pib's home! 🌟",
-            "say": "Your signal lit up the whole dark garden, and a warm light answered from the little house. Pib is in there, and now Tiny knows the way home!"
+            "imageDescription": "Tiny stands in the moonlit garden, tail glowing, as a bright golden signal-line trails all the way across to a warm little mouse-hole house in the distance, Pib's home, its round window glowing gold in answer. Fireflies and sparkles, hopeful warm mood. Storybook pixel-art.",
+            "caption": "Pib answered your signal! 🌟",
+            "say": "You did it! You guided Tiny all the way across the dark garden and sent up a big glowing signal. It lit the whole night, and a light blinked back from a window in the giant house, it is Pib! Pib saw your signal and answered. Now Tiny knows where Pib is, inside the house!"
           },
           {
-            "explainer": {
-              "term": "What you learned",
-              "text": "You're a real programmer now! You can…",
-              "points": [
-                "Give **commands**, one clear instruction, like **Move**, **Jump**, or **Call**.",
-                "Put commands **in order** so Tiny goes the right way.",
-                "Snap commands into a **program** that runs in order.",
-                "Use commands to **draw** a glowing path, step by step."
-              ]
-            },
-            "caption": "",
-            "say": "You're a real programmer now! You can give commands, like Move, Jump, and Call. You can put them in order so Tiny goes the right way. You can snap them into a program. And you can use commands to draw a glowing path. Amazing work!"
-          },
-          {
+            "type": "cliffhanger",
+            "teacherNote": "Lower your voice for mystery; set up Lesson 2 (the kitchen).",
             "image": "/tiny/l1/finale-kitchen.png",
-            "caption": "Next time: sneak into the **house**! 🪟",
-            "say": "Follow the glowing signal through the door! Next time, Tiny sneaks into the giant house, room by room, to find the way to Pib. Stay quiet, the cat is sleeping!"
+            "imageDescription": "A giant cluttered kitchen from a tiny mouse's-eye view, a huge fork, mug, and stacked cans loom like furniture; a big door far across the tiled floor. Tiny peeks in from the doorway, curious. Mood: exciting, a little daunting. Pixel-art.",
+            "caption": "Next: sneak into the house 🪟",
+            "say": "But the house is shut tight and home is far away. Next time, Tiny sneaks inside and creeps through the giant kitchen, following the trail of crumbs Pib dropped while wandering lost. Can you guide Tiny through the dark? Next time!"
           }
         ]
-      }
+      },
+      "stepType": "celebrate",
+      "track": "core"
     }
   ],
   "thumbnail": "/tiny/slide-1.png"

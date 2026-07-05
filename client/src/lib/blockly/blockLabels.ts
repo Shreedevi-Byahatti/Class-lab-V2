@@ -14,6 +14,10 @@ export const BLOCK_LABELS: Record<string, string> = {
   // ⚡ Events
   event_when_flag_clicked:       "🟢  when green flag clicked",
   event_when_character_tapped:   "👆  when character tapped",
+  event_when_toy_tapped:         "👆  when toy tapped",
+  toy_noise:                     "🔔  make a noise",
+  event_when_tapped:             "👆  when tapped",
+  tiny_dodge:                    "🤸  hop aside",
 
   // 🎬 Looks
   looks_say_for_seconds:         '💬  say "Hello!" for 2 sec',
@@ -50,6 +54,8 @@ export const BLOCK_LABELS: Record<string, string> = {
   logic_operation:               "&   and / or",
   logic_negate:                  "!   not",
   logic_boolean:                 "✓   true / false",
+  sensor_cat_looking:            "👀  cat is looking",
+  tiny_wait:                     "🙈  hold still",
 
   // 🔁 Loops
   controls_repeat_ext:           "🔁  repeat N times",

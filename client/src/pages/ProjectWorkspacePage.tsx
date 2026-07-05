@@ -53,6 +53,10 @@ function isActivityStep(t: LessonTask): boolean {
 
 export function ProjectWorkspacePage() {
   const { projectId = "" } = useParams<{ projectId: string }>();
+  // Kids' Blockly lessons (Tiny L1-L10 + Robo): white bottom rail + rounded
+  // Notes/Console drawer. Code/Python projects keep the theme-aware chrome so
+  // their dark-mode console text stays readable.
+  const tinyDesign = /^tiny-l\d/.test(projectId) || projectId === "robo-big-day-out";
   // Paid Tiny lessons are teacher/admin-only — enforce it on the route too, not
   // just by hiding them from the project list, so a student can't deep-link to
   // /projects/tiny-* (mirrors the LandingPage filter).
@@ -93,6 +97,10 @@ export function ProjectWorkspacePage() {
   // mounted inside SproutSidebar — this ref is shared with AppLabPanel so
   // AppLabRun can still read the stage's handlers at run time.
   const mazeStageRef = useRef<MazeStageRef | null>(null);
+  // Shared tap fn — AppLabPanel points this at its run.tap so a stage embedded
+  // in the sidebar (e.g. L4 ToyRoomStage toy) can fire taps into the worker.
+  const characterTapRef = useRef<((spriteId: string) => void) | null>(null);
+  const onCharacterTap = useCallback((spriteId: string) => characterTapRef.current?.(spriteId), []);
   // Which code files are currently open as tabs. Closed by default — student
   // opens a file by clicking it in the left Files panel (or via the lesson
   // sidebar's "Open …" CTA).
@@ -479,6 +487,18 @@ export function ProjectWorkspacePage() {
   useEffect(() => {
     if (typeof window !== "undefined") localStorage.setItem("classlab-console-h-v2", String(consoleHeight));
   }, [consoleHeight]);
+  // Bottom drawer open/close. The drawer is an OVERLAY (floats over the content
+  // instead of squeezing it), so the only way to collapse it is the tab: click
+  // a tab to open it to a comfy height; click the already-open tab to close.
+  const EXPANDED_CONSOLE_H = 220;
+  const toggleBottomPanel = (tab: "notes" | "console") => {
+    if (consoleHeight > 80 && bottomTab === tab) {
+      setConsoleHeight(COLLAPSED_CONSOLE_H); // clicking the open tab collapses it
+    } else {
+      setBottomTab(tab);
+      if (consoleHeight < 80) setConsoleHeight(EXPANDED_CONSOLE_H);
+    }
+  };
 
   // First-time intro overlay — driven by project.introSeen, which is
   // PER NAMESPACE (sandbox vs each room vs each student). A teacher who
@@ -614,13 +634,17 @@ export function ProjectWorkspacePage() {
   // Tracks the task the kid just won (snapshot at win time so the splash's
   // title stays correct even while currentTaskId is being advanced).
   const [mazeWinTaskId, setMazeWinTaskId] = useState<string | null>(null);
+  // Mastery star for the current win (3 = within the forcing budget / used the
+  // required construct; 2 = a brute-force win). Shown on the splash.
+  const [wonStars, setWonStars] = useState<number>(3);
 
   const addRescuedFriend = useStore((s) => s.addRescuedFriend);
   const markTaskWon = useStore((s) => s.markTaskWon);
 
-  const handleMazeWin = useCallback(() => {
+  const handleMazeWin = useCallback((stars?: number) => {
     const tid = useStore.getState().projects[projectId]?.currentTaskId;
     if (!tid) return;
+    setWonStars(stars ?? 3);
     // Stamp the task as 'genuinely solved' — unlocks the 'I did it!' CTA
     // for this taskId so the kid can't fake completion without actually
     // running their code to a win state.
@@ -759,6 +783,7 @@ export function ProjectWorkspacePage() {
     return (
       <LabConceptsPanel
         content={labConcepts}
+        immersive={!!lesson.immersiveBeats}
         finishLabel={(() => {
           // If THIS step has its own BlockLab activity (a non-teach stage), the
           // last beat's button drops into BlockLab in the SAME step → "Let's
@@ -826,6 +851,7 @@ export function ProjectWorkspacePage() {
         externalMazeStageRef={
           lesson.sidebarMode === "stepFocus" || lesson.sidebarMode === "shell" ? mazeStageRef : undefined
         }
+        externalTapRef={characterTapRef}
       />
     ) : null;
 
@@ -848,7 +874,7 @@ export function ProjectWorkspacePage() {
           onOpenFile={openTab}
         />
       )}
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="flex-1 min-w-0 flex flex-col relative">
         <div className="flex-1 min-h-0 flex flex-col">
           <EditorTabs
             projectId={projectId}
@@ -869,65 +895,99 @@ export function ProjectWorkspacePage() {
             appLabPanel={appLabNode}
           />
         </div>
-        {/* Hide Notes/Console rail entirely on BlockLab tab — kids dropping
-         *  blocks don't need a Python stdout log or a code-notes pad, and
-         *  reclaiming the vertical space gives the Blockly workspace + stage
-         *  room to breathe. The rail comes back on every other tab. */}
+        {/* Notes/Console rail — hidden entirely on the BlockLab tab (kids
+         *  dropping blocks don't need a stdout log or notes pad, and the
+         *  reclaimed height lets the Blockly workspace breathe). On every
+         *  other tab it's an OVERLAY drawer: the tab strip stays pinned in
+         *  flow at the bottom (~28px), and the expanded body FLOATS above it
+         *  over the LabConcepts content instead of squeezing it. */}
         {activeTabId !== PSEUDO_TAB.applab && (
-          <ResizeHandle value={consoleHeight} onResize={setConsoleHeight} minPx={32} maxPx={600} />
-        )}
-        <div
-          style={{
-            height: activeTabId === PSEUDO_TAB.applab ? 0 : consoleHeight,
-            flexShrink: 0,
-            overflow: "hidden",
-          }}
-          className="flex flex-col"
-        >
-          {/* Bottom tab strip — always visible (lives inside the height-bound
-           *  container with shrink-0, so even when content collapses to 0 the
-           *  student still has the tabs to click). */}
-          <div
-            className="flex items-center shrink-0"
-            style={{
-              backgroundColor: "var(--ctp-mantle)",
-              borderTop: "1px solid var(--ctp-surface0)",
-              borderBottom: "1px solid var(--ctp-surface0)",
-              height: 28,
-            }}
-          >
-            <BottomTab
-              label="📝 Notes"
-              active={bottomTab === "notes"}
-              tint="var(--ctp-mauve)"
-              onClick={() => {
-                setBottomTab("notes");
-                if (consoleHeight < 80) setConsoleHeight(192);
-              }}
-            />
-            <BottomTab
-              label="💻 Console"
-              active={bottomTab === "console"}
-              tint="var(--ctp-green)"
-              onClick={() => {
-                setBottomTab("console");
-                if (consoleHeight < 80) setConsoleHeight(192);
-              }}
-              badge={consoleEntries.length > 0 ? consoleEntries.length : undefined}
-            />
-          </div>
-          <div className="flex-1 min-h-0 overflow-hidden">
-            {bottomTab === "notes" ? (
-              <NotesPanel
-                projectId={projectId}
-                tasks={lesson.tasks.map((t) => ({ id: t.id, title: t.title }))}
-                defaultTaskId={project?.currentTaskId}
-              />
-            ) : (
-              <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} />
+          <div className="shrink-0 relative" style={{ zIndex: 20 }}>
+            {/* Expanded body — absolute, anchored directly above the strip
+             *  (bottom-full). Out of flow, so it overlays the content rather
+             *  than shrinking it. Collapse by clicking the open tab. */}
+            {consoleHeight > 80 && (
+              <div
+                className="absolute left-0 right-0 bottom-full flex flex-col"
+                style={{
+                  height: consoleHeight,
+                  backgroundColor: tinyDesign ? "#ffffff" : "var(--panel-bg)",
+                  borderTop: tinyDesign ? "1px solid #ece9f4" : "1px solid var(--ctp-surface0)",
+                  boxShadow: tinyDesign ? "0 -12px 28px rgba(60,60,90,0.10)" : "0 -12px 28px rgba(0,0,0,0.30)",
+                }}
+              >
+                <ResizeHandle value={consoleHeight} onResize={setConsoleHeight} minPx={120} maxPx={600} />
+                {tinyDesign ? (
+                  // L1 preview: white drawer, a header row + a light rounded
+                  // content box (matches the mockup design).
+                  <div className="flex-1 min-h-0 flex flex-col px-4 pt-3 pb-4">
+                    <div className="flex justify-between items-center mb-2.5 px-0.5">
+                      <h3 className="text-[13px] font-extrabold flex items-center gap-1.5" style={{ color: "#4a4f63" }}>
+                        {bottomTab === "notes" ? "📝 My Notes" : "💻 Console"}
+                      </h3>
+                      <button
+                        onClick={() => toggleBottomPanel(bottomTab)}
+                        className="p-1 rounded-md hover:bg-slate-100 transition-colors"
+                        style={{ color: "#9aa0ad" }}
+                        title="Close" aria-label="Close panel"
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+                      </button>
+                    </div>
+                    <div className="flex-1 min-h-0 rounded-xl overflow-hidden" style={{ border: "1px solid #e9e9f0", background: "#ffffff", boxShadow: "inset 0 1px 3px rgba(0,0,0,0.04)" }}>
+                      {bottomTab === "notes" ? (
+                        <NotesPanel projectId={projectId} tasks={lesson.tasks.map((t) => ({ id: t.id, title: t.title }))} defaultTaskId={project?.currentTaskId} />
+                      ) : (
+                        <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} light />
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex-1 min-h-0 overflow-hidden">
+                    {bottomTab === "notes" ? (
+                      <NotesPanel
+                        projectId={projectId}
+                        tasks={lesson.tasks.map((t) => ({ id: t.id, title: t.title }))}
+                        defaultTaskId={project?.currentTaskId}
+                      />
+                    ) : (
+                      <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} />
+                    )}
+                  </div>
+                )}
+              </div>
             )}
+            {/* Tab strip — always in flow at the bottom. Click a tab to open the
+             *  drawer; click the already-open tab to close it. */}
+            <div
+              className="flex items-center shrink-0 gap-1.5"
+              style={{
+                backgroundColor: tinyDesign ? "#ffffff" : "var(--ctp-mantle)",
+                borderTop: tinyDesign ? "1px solid #ece9f4" : "1px solid var(--ctp-surface0)",
+                borderBottom: tinyDesign ? "1px solid #ece9f4" : "1px solid var(--ctp-surface0)",
+                height: tinyDesign ? 44 : 28,
+                paddingLeft: tinyDesign ? 12 : 0,
+                paddingRight: tinyDesign ? 12 : 0,
+              }}
+            >
+              <BottomTab
+                label="📝 Notes"
+                active={bottomTab === "notes" && consoleHeight > 80}
+                tint={tinyDesign ? "#f59e0b" : "var(--ctp-mauve)"}
+                light={tinyDesign}
+                onClick={() => toggleBottomPanel("notes")}
+              />
+              <BottomTab
+                label="💻 Console"
+                active={bottomTab === "console" && consoleHeight > 80}
+                tint={tinyDesign ? "#10b981" : "var(--ctp-green)"}
+                light={tinyDesign}
+                onClick={() => toggleBottomPanel("console")}
+                badge={consoleEntries.length > 0 ? consoleEntries.length : undefined}
+              />
+            </div>
           </div>
-        </div>
+        )}
       </div>
       {lesson.sidebarMode === "shell" ? (
         // Next-gen: horizontal tabs (EditorTabs, left) + this resizable, cohesive
@@ -965,6 +1025,7 @@ export function ProjectWorkspacePage() {
         <SproutSidebar
           lesson={lesson}
           mazeStageRef={mazeStageRef}
+          onCharacterTap={onCharacterTap}
           onReplayStory={getOnboarding(projectId) ? () => setStoryReplay(true) : undefined}
           onSelectTask={selectTask}
           onMarkDone={(taskId) => {
@@ -1144,6 +1205,7 @@ export function ProjectWorkspacePage() {
           <LevelCompleteSplash
             taskTitle={winTask.title}
             isLastLevel={isLastMazeLevel}
+            stars={wonStars}
             onNext={handleMazeNext}
             rescuedFriend={friend ? {
               name: friend.name,
@@ -1158,23 +1220,37 @@ export function ProjectWorkspacePage() {
 }
 
 function BottomTab({
-  label, active, tint, badge, onClick,
-}: { label: string; active: boolean; tint: string; badge?: number; onClick: () => void }) {
+  label, active, tint, badge, onClick, light = false,
+}: { label: string; active: boolean; tint: string; badge?: number; onClick: () => void; light?: boolean }) {
+  // `light` = the L1 design preview: a rounded, tinted pill on a white rail
+  // (colorful instead of the gray Catppuccin strip).
   return (
     <button
       onClick={onClick}
-      className="relative px-3 py-1.5 text-[11px] font-semibold transition-colors -mb-px border-b-2"
-      style={{
-        color: active ? "var(--ctp-text)" : "var(--ctp-subtext0)",
-        backgroundColor: active ? "var(--ctp-base)" : "transparent",
-        borderBottomColor: active ? tint : "transparent",
-      }}
+      className={
+        light
+          ? "relative px-3 py-1 text-[11px] font-bold rounded-full border transition-colors flex items-center gap-1"
+          : "relative px-3 py-1.5 text-[11px] font-semibold transition-colors -mb-px border-b-2"
+      }
+      style={
+        light
+          ? {
+              color: active ? tint : "#8b93a7",
+              backgroundColor: active ? `${tint}18` : "transparent",
+              borderColor: active ? `${tint}55` : "transparent",
+            }
+          : {
+              color: active ? "var(--ctp-text)" : "var(--ctp-subtext0)",
+              backgroundColor: active ? "var(--ctp-base)" : "transparent",
+              borderBottomColor: active ? tint : "transparent",
+            }
+      }
     >
       {label}
       {badge !== undefined && (
         <span
           className="ml-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-extrabold tabular-nums"
-          style={{ background: tint, color: "var(--ctp-crust)" }}
+          style={{ background: tint, color: light ? "#fff" : "var(--ctp-crust)" }}
         >
           {badge}
         </span>

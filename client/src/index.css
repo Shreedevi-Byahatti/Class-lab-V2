@@ -44,6 +44,9 @@
   --snap-yellow:  #FFFC00;
   --snap-pink:    #FF2D87;
   --snap-flame:   #FF6B35;
+  /* Bottom-drawer panels (Notes/Console). Base in dark themes; pure white in
+   * light (Latte's #eff1f5 base reads as a gray wash for a writing surface). */
+  --panel-bg:     var(--ctp-base);
 }
 
 /* Vibe mode: full Snap-style remix — deeper near-black base, purple-tinted
@@ -97,6 +100,7 @@ html[data-theme="light"] {
   --snap-yellow:  #f5c518;
   --snap-pink:    #FF2D87;
   --snap-flame:   #FF6B35;
+  --panel-bg:     #ffffff;
 }
 
 @layer base {
@@ -335,6 +339,7 @@ input[type="checkbox"], input[type="radio"] {
 
 @keyframes scale-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
 @keyframes fade-in  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sink-drip { 0% { transform: translate(-50%, -6px); opacity: 0.35; } 55% { opacity: 1; } 100% { transform: translate(-50%, 16px); opacity: 0.15; } }
 @keyframes slide-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes slide-in-right { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
 

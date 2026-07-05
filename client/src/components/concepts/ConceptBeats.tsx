@@ -40,11 +40,15 @@ export function ConceptBeatsPlayer({
   projectId,
   taskId,
   fill = false,
+  immersive = false,
   className = "",
   onFinish,
   finishLabel = "Let's try! →",
 }: {
   beats: LessonTheoryBeat[];
+  /** Immersive layout: the board fills the panel and the caption + dots +
+   *  Next button overlay the bottom over a scrim (more room for content). */
+  immersive?: boolean;
   /** Lesson + task ids — used to tag persisted quiz-answer telemetry. */
   projectId?: string;
   taskId?: string;
@@ -132,16 +136,9 @@ export function ConceptBeatsPlayer({
   }, [safeIdx, beat]);
   useEffect(() => () => clearCurrentBeat(), []);
 
-  // Image-beat steps are a story storyboard (like the onboarding): they
-  // auto-advance once, pause while the child/teacher hovers the picture, and
-  // STOP on the last slide (no loop). A small Replay CTA restarts it.
-  const isStory = !!beat?.image;
-  const [paused, setPaused] = useState(false);
-  useEffect(() => {
-    if (!isStory || isLast || paused || gated) return;
-    const t = setTimeout(() => setIdx((i) => Math.min(i + 1, beats.length - 1)), 4600);
-    return () => clearTimeout(t);
-  }, [safeIdx, isStory, isLast, paused, gated, beats.length]);
+  // Pacing is entirely tap-driven — the child/teacher advances each beat with
+  // the Next button (or a dot). No auto-advance timer: beats never move on
+  // their own, so nobody loses a slide before they're ready to read/watch it.
 
   // Narrate on every beat change. Cancel any prior speech first so a fast
   // tapper never hears two narrations stacked.
@@ -156,21 +153,25 @@ export function ConceptBeatsPlayer({
   if (!beat) return null;
   const Scene = beat.scene ? SCENES[beat.scene] : undefined;
 
+  // ── IMMERSIVE (opt-in, per project): the "board" was only a container — drop
+  //    its card chrome + size caps so the beat CONTENT (scenes / images) lands
+  //    directly on the LabConcepts canvas and grows to fill it. The title, ‹ ›
+  //    nav and the bottom dots+Next stay exactly where they are. Classic layout
+  //    is unchanged when immersive is off.
   return (
     <div
       className={`select-none ${fill ? "flex flex-col items-center" : ""} ${className}`}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
     >
       {/* Stage — key on idx so the scene unmounts/remounts and its CSS
-       *  animations restart from zero every time the beat opens.
-       *  Capped to a sensible card-like footprint so scenes don't end up
-       *  as tiny compositions floating in a huge whitespace canvas on
-       *  tall panels (scenes were designed at ~260-380px tall). */}
+       *  animations restart from zero every time the beat opens. Classic mode
+       *  caps it to a card-like footprint; immersive fills the canvas. */}
       <div
         key={safeIdx}
-        className={`relative rounded-2xl border overflow-hidden w-full ${fill ? "flex-1 min-h-0" : ""}`}
-        style={{
+        className={`relative overflow-hidden w-full ${immersive ? "" : "rounded-2xl border"} ${fill ? "flex-1 min-h-0" : ""}`}
+        style={immersive ? {
+          background: "transparent",
+          minHeight: 260,
+        } : {
           background: "#F8FAFC",
           borderColor: "#E2E8F0",
           boxShadow:
@@ -180,16 +181,30 @@ export function ConceptBeatsPlayer({
           maxWidth: 820,
         }}
       >
-        <div
-          aria-hidden
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, rgba(100,116,139,0.08) 1px, transparent 1px)," +
-              "linear-gradient(to bottom, rgba(100,116,139,0.08) 1px, transparent 1px)",
-            backgroundSize: "24px 24px",
-          }}
-        />
+        {!immersive && (
+          <div
+            aria-hidden
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              backgroundImage:
+                "linear-gradient(to right, rgba(100,116,139,0.08) 1px, transparent 1px)," +
+                "linear-gradient(to bottom, rgba(100,116,139,0.08) 1px, transparent 1px)",
+              backgroundSize: "24px 24px",
+            }}
+          />
+        )}
+        {/* Subtle "tap an answer" nudge, top-centre, only while a question is
+         *  still unanswered — quiet by design (the answers below are the focus). */}
+        {isQuestion && gated && (
+          <div className="absolute top-2 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+            <span
+              className="text-[11px] font-bold px-2.5 py-0.5 rounded-full"
+              style={{ background: "rgba(148,163,184,0.14)", color: "var(--ctp-subtext0)", letterSpacing: "0.02em" }}
+            >
+              tap an answer
+            </span>
+          </div>
+        )}
         <div className="relative z-10 h-full">
           {isInteraction ? (
             <InteractionPanel kind={beat.interaction as string} onDone={() => setSolved(true)} />
@@ -220,7 +235,7 @@ export function ConceptBeatsPlayer({
        *  so a wrapping caption can never resize the canvas above it. Hidden
        *  when the slide owns its own text (a rich self-contained scene with
        *  caption: "" ), so there's no thin duplicate line under the slide. */}
-      {beat.caption && !beat.image && !beat.explainer && !isQuestion ? (
+      {beat.caption && !beat.scene && !beat.image && !beat.explainer && !isQuestion ? (
       <div className="mt-3 h-10 shrink-0 flex items-center justify-center gap-2.5 px-2">
         <p
           className="text-center font-extrabold leading-snug"
@@ -258,30 +273,64 @@ export function ConceptBeatsPlayer({
        *  "Let's try!" and hands the kid over to BlockLab via onFinish.
        *  Dots hidden for a single-slide step (nothing to page through). */}
       <div className="mt-2 h-14 shrink-0 flex items-center justify-center gap-4">
-        {beats.length > 1 && (
-        <div className="flex items-center gap-2">
-          {beats.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              aria-label={`Part ${i + 1}`}
-              onClick={() => setIdx(i)}
-              className="rounded-full transition-all press-bounce"
-              style={{
-                width: i === safeIdx ? 22 : 9,
-                height: 9,
-                background: i === safeIdx
-                  ? "linear-gradient(90deg, var(--snap-pink), var(--snap-yellow))"
-                  : i < safeIdx ? "var(--ctp-overlay1)" : "var(--ctp-surface1)",
-              }}
-            />
-          ))}
-        </div>
-        )}
+        {beats.length > 1 && (isQuestion ? (
+          /* QUESTION pagination — numbered, tappable pills (a real tap target,
+           *  not a 9px dot) with an answered ✓ state, so jumping between
+           *  questions is easy and legible for a 6-year-old. */
+          <div className="flex items-center gap-1.5">
+            {beats.map((_, i) => {
+              const ans = getQuizAnswer(quizKey(projectId, taskId, i));
+              const done = !!ans && (ans.correct || ans.revealed);
+              const cur = i === safeIdx;
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  aria-label={`Question ${i + 1}${done ? " (answered)" : ""}`}
+                  onClick={() => setIdx(i)}
+                  className="rounded-full flex items-center justify-center font-extrabold press-bounce transition-all"
+                  style={{
+                    width: 28, height: 28, fontSize: 12,
+                    background: cur
+                      ? "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))"
+                      : done ? "var(--ctp-green)" : "var(--ctp-surface1)",
+                    color: cur || done ? "#11111b" : "var(--ctp-subtext0)",
+                    boxShadow: cur ? "0 3px 10px rgba(255,45,135,0.35)" : "none",
+                  }}
+                >
+                  {done && !cur ? "✓" : i + 1}
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="flex items-center gap-2">
+            {beats.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={`Part ${i + 1}`}
+                onClick={() => setIdx(i)}
+                className="rounded-full transition-all press-bounce"
+                style={{
+                  width: i === safeIdx ? 22 : 9,
+                  height: 9,
+                  background: i === safeIdx
+                    ? "linear-gradient(90deg, var(--snap-pink), var(--snap-yellow))"
+                    : i < safeIdx ? "var(--ctp-overlay1)" : "var(--ctp-surface1)",
+                }}
+              />
+            ))}
+          </div>
+        ))}
         {gated ? (
-          <span className="font-bold text-[13px]" style={{ color: "var(--ctp-subtext0)" }}>
-            {isQuestion ? "Tap your answer ↑" : "Give it a try ↑"}
-          </span>
+          /* Questions: the top-centre "tap an answer" nudge covers this, so keep
+           *  the bottom band clean. Hands-on beats still show their hint. */
+          isQuestion ? null : (
+            <span className="font-bold text-[13px]" style={{ color: "var(--ctp-subtext0)" }}>
+              Give it a try ↑
+            </span>
+          )
         ) : !isLast ? (
           <button
             type="button"
@@ -293,7 +342,7 @@ export function ConceptBeatsPlayer({
               boxShadow: "0 6px 18px rgba(255,45,135,0.4)",
             }}
           >
-            Next →
+            {isQuestion ? "Next question →" : "Next →"}
           </button>
         ) : onFinish ? (
           <button
@@ -479,13 +528,25 @@ function ImageSlide({ src, caption }: { src: string; caption?: string }) {
   return (
     <div className="absolute inset-0 overflow-hidden rounded-2xl">
       {broken ? (
-        <div className="absolute inset-0 grid place-items-center" style={{ background: "linear-gradient(160deg,#1e2748,#3a2a6e)" }}>
-          <span style={{ fontSize: 88 }} aria-hidden>🖼️</span>
+        /* No art yet → a clean, FULL-BLEED slide showing the beat's text (same
+         *  full-bleed treatment as the L1 unplugged beats — no floating card /
+         *  dashed box), so a story beat reads as an intentional "art goes here"
+         *  slide instead of a random bordered box. */
+        <div
+          className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-10 text-center"
+          style={{ background: "linear-gradient(160deg,#f4f7fc,#e7edf8)" }}
+        >
+          <div style={{ fontSize: 50, opacity: 0.5 }} aria-hidden>🖼️</div>
+          {caption && (
+            <div style={{ fontSize: 22, fontWeight: 800, color: "#334155", lineHeight: 1.3, maxWidth: 460 }}>
+              {renderCaption(caption)}
+            </div>
+          )}
         </div>
       ) : (
         <img src={src} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} onError={() => setBroken(true)} />
       )}
-      {caption && (
+      {caption && !broken && (
         <div className="absolute left-1/2 -translate-x-1/2 bottom-3 max-w-[98%] px-4 py-2 rounded-xl backdrop-blur-md text-center" style={{ background: "rgba(8,8,18,0.66)", color: "white", boxShadow: "0 8px 22px rgba(0,0,0,0.5)" }}>
           <div className="text-[15px] sm:text-[16px] font-extrabold leading-tight whitespace-nowrap">{renderCaption(caption)}</div>
         </div>
