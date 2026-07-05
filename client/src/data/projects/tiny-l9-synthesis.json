@@ -71,15 +71,15 @@
       "facets": [
         "repeat-single"
       ],
-      "toolbox": "robot-home-loops",
-      "instructions": "Plan with me first, which powers does this stretch need? Then YOU try it on the right: loop to gather the whole row of crumbs, count them all!",
-      "success": "All crumbs gathered.",
-      "intendedSolution": "repeat 6 [ move right ] gathering every crumb",
-      "commonError": "Repeat too small.",
+      "toolbox": "robot-home-vars",
+      "instructions": "Two powers! Loop AND count. Put Move right AND 🍞 add 1 to Crumbs INSIDE a Repeat, until Crumbs = 5 and home unlocks.",
+      "success": "Crumbs box reaches 5 and home unlocks.",
+      "intendedSolution": "repeat 5 [ move right, 🍞 add 1 to Crumbs ] (Crumbs = 5 unlocks home)",
+      "commonError": "Loops the move but forgets 🍞 add 1, so the count stays 0 and home stays locked.",
       "teacherNote": "Loops + variables. Walk the plan live, then hand it over.",
       "hints": [
-        "One loop gathers the row.",
-        "Watch the count."
+        "Put Move right AND 🍞 add 1 to Crumbs INSIDE the Repeat.",
+        "Repeat 5 makes the box climb to 5, that opens home."
       ],
       "theory": {
         "title": "Plan, then loop and gather",
@@ -105,7 +105,7 @@
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
-          "cols": 7,
+          "cols": 6,
           "rows": 2
         },
         "startPos": {
@@ -113,7 +113,7 @@
           "y": 1
         },
         "targetPos": {
-          "x": 6,
+          "x": 5,
           "y": 1
         },
         "obstacles": [
@@ -139,10 +139,6 @@
           },
           {
             "x": 5,
-            "y": 0
-          },
-          {
-            "x": 6,
             "y": 0
           }
         ],
@@ -181,7 +177,14 @@
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/l2-tile.png"
-        }
+        },
+        "gateCount": 5,
+        "varLabel": "Crumbs",
+        "maxBlocks": 3,
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
+        "forcingHint": "You got there! Now do it the tidy way, use a Repeat loop 🔁"
       }
     },
     {
@@ -192,8 +195,7 @@
       "difficulty": "hard",
       "estimatedMinutes": 6,
       "conceptIds": [
-        "loops",
-        "variables"
+        "loops"
       ],
       "toolbox": "robot-home-loops",
       "instructions": "Crumbs on a zig-zag! Loop the up-right PATTERN to weave and gather.",
@@ -282,7 +284,12 @@
             "emoji": "🍞"
           }
         ],
-        "counterLabel": "Crumbs"
+        "counterLabel": "Crumbs",
+        "maxBlocks": 4,
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
+        "forcingHint": "You got there! Now do it the tidy way, use a Repeat loop 🔁"
       },
       "facets": []
     },
@@ -573,7 +580,12 @@
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/l2-tile.png"
-        }
+        },
+        "maxBlocks": 4,
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
+        "forcingHint": "You got there! Now do it the tidy way, put a loop INSIDE a loop 🔁"
       },
       "facets": []
     },
@@ -591,7 +603,7 @@
       "toolbox": "robot-home-stealth",
       "instructions": "The cat's back! Loop your if…else to sneak the whole last hall home.",
       "success": "Tiny sneaks the final hall.",
-      "intendedSolution": "repeat 12 [ if cat looking → hold, else → move ]",
+      "intendedSolution": "repeat 12 [ if cat looking → tiptoe, else → move ]",
       "commonError": "Repeat too small.",
       "teacherNote": "Conditionals + loops.",
       "hints": [
@@ -660,18 +672,18 @@
             "y": 0,
             "emoji": "🐱"
           },
-          "pattern": [
-            false,
-            false,
-            true,
-            false,
-            true
-          ]
+          "random": true,
+          "lookProbability": 0.5
         },
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/l2-tile.png"
-        }
+        },
+        "requireBlockType": [
+          "controls_if",
+          "sensor_cat_looking"
+        ],
+        "forcingHint": "You got there! Now do it the SAFE way: use an if/else that senses the cat 👀"
       },
       "facets": []
     },

@@ -151,7 +151,12 @@
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/l2-tile.png"
-        }
+        },
+        "maxBlocks": 3,
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
+        "forcingHint": "You got there! Now do it the tidy way, use a Repeat loop 🔁"
       }
     },
     {
@@ -276,7 +281,7 @@
       "toolbox": "robot-home-stealth",
       "instructions": "Landing 3! A cat guards it. Loop your if…else to sneak past.",
       "success": "Tiny sneaks to the next landing.",
-      "intendedSolution": "repeat 8 [ if cat looking → hold, else → move ]",
+      "intendedSolution": "repeat 8 [ if cat looking → tiptoe, else → move ]",
       "commonError": "Moves while watched.",
       "teacherNote": "Conditionals power!",
       "hints": [
@@ -355,9 +360,7 @@
       "track": "core",
       "difficulty": "medium",
       "estimatedMinutes": 4,
-      "conceptIds": [
-        "variables"
-      ],
+      "conceptIds": [],
       "toolbox": "robot-home-loops",
       "instructions": "Landing 4! Gather every crumb, watch the count climb.",
       "success": "All crumbs gathered.",
@@ -438,7 +441,12 @@
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/l2-tile.png"
-        }
+        },
+        "maxBlocks": 3,
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
+        "forcingHint": "You got there! Now do it the tidy way, use a Repeat loop 🔁"
       },
       "facets": []
     },
@@ -557,7 +565,12 @@
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/l2-tile.png"
-        }
+        },
+        "maxBlocks": 4,
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
+        "forcingHint": "You got there! Now do it the tidy way, put a loop INSIDE a loop 🔁"
       },
       "facets": []
     },
@@ -641,7 +654,12 @@
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/l2-tile.png"
-        }
+        },
+        "maxBlocks": 4,
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
+        "forcingHint": "You got there! Now do it the tidy way, use a Repeat loop 🔁"
       },
       "facets": []
     },

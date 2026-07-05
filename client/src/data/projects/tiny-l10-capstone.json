@@ -1,7 +1,7 @@
 {
   "id": "tiny-l10-capstone",
   "title": "Lesson 10 · Home at Last",
-  "subtitle": "Tiny's home! Now YOU are the coder, design your own adventure using everything you learned.",
+  "subtitle": "Tiny's home! Now YOU are the coder, design your own adventure using your moves and loops.",
   "ageBand": "1-2",
   "estimatedMinutes": 41,
   "stage": "maze",
@@ -16,9 +16,6 @@
     ],
     "concepts": [
       "Loops",
-      "Events",
-      "Conditionals",
-      "Variables",
       "Nested Loops"
     ],
     "tools": [
@@ -143,7 +140,12 @@
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/l2-tile.png"
-        }
+        },
+        "maxBlocks": 3,
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
+        "forcingHint": "You got there! Now do it the tidy way, use a Repeat loop 🔁"
       }
     },
     {
@@ -154,7 +156,6 @@
       "difficulty": "medium",
       "estimatedMinutes": 6,
       "conceptIds": [
-        "variables",
         "loops"
       ],
       "toolbox": "robot-home-loops",
@@ -237,7 +238,12 @@
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/l2-tile.png"
-        }
+        },
+        "maxBlocks": 3,
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
+        "forcingHint": "You got there! Now do it the tidy way, use a Repeat loop 🔁"
       },
       "facets": []
     },
@@ -259,7 +265,7 @@
       "teacherNote": "THE capstone, open creation. Let them design freely; celebrate different ideas. The payoff of the whole module.",
       "hints": [
         "Pick your idea.",
-        "Use any powers.",
+        "Use your loops.",
         "Make it yours!"
       ],
       "stageType": "maze",

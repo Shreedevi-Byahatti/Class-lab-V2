@@ -928,6 +928,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         tickRef.current = 0;
         crashedRef.current = false;
         gazeBeatRef.current = 0;
+        rollGaze(); // re-roll the random gaze each run (no memorised rhythm survives)
         setGazeOpen(gazeAt(0));
         calledRef.current = false;
         setCollected(new Set());
