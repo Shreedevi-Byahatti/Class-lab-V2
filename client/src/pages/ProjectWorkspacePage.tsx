@@ -196,8 +196,15 @@ export function ProjectWorkspacePage() {
         const usesBlockLab = !!l.stage || l.tasks.some((t) => t.cta?.action === "applab");
         const ps = useStore.getState().projects[projectId];
         const fresh = !ps || ps.completedTaskIds.length === 0;
-        if (k2 && usesBlockLab && fresh) {
-          setActiveTabId(PSEUDO_TAB.applab);
+        // Land K-2 kids on a lesson panel on mount so they never sit on the
+        // LabChat default (they can't discover the tab strip). Fresh → BlockLab;
+        // a returning student (reload mid-lesson) → BlockLab if their current
+        // step has a coding activity, else its LabConcepts slide. Mount-only —
+        // the step-change effect below then MAINTAINS the tab during play.
+        if (k2 && usesBlockLab) {
+          const cur = l.tasks.find((t) => t.id === ps?.currentTaskId);
+          const stepHasBlockLab = !!cur?.stageType && cur.stageType !== "teach";
+          setActiveTabId(fresh || stepHasBlockLab ? PSEUDO_TAB.applab : PSEUDO_TAB.concepts);
         }
       } catch (e) {
         console.error("failed to load lesson:", e);
