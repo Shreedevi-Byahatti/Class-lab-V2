@@ -864,9 +864,11 @@ export function ProjectWorkspacePage() {
         starterBlocks={
           lesson.tasks.find((t) => t.id === project?.currentTaskId)?.starterBlocks
         }
-        // Teach lessons (Tiny) retain each step's OWN canvas + never go blank;
-        // Robo (no teach steps) keeps the legacy single shared workspace.
-        perTaskRetain={lesson.tasks.some((t) => t.stageType === "teach")}
+        // Per-task retention is the DEFAULT for every BlockLab lesson: each step
+        // (puzzle) keeps its OWN canvas and never goes blank — Tiny AND Robo,
+        // whose steps are independent mazes. A lesson that genuinely wants one
+        // shared/cumulative program can opt out with `sharedWorkspace: true`.
+        perTaskRetain={(lesson as { sharedWorkspace?: boolean }).sharedWorkspace !== true}
         onWin={handleMazeWin}
         embeddedStage={lesson.sidebarMode === "stepFocus" || lesson.sidebarMode === "shell"}
         externalMazeStageRef={
