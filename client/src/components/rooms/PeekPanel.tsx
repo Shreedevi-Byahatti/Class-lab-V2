@@ -27,7 +27,33 @@ type PeekData = {
     extra?: Record<string, unknown> | null;
     updated_at: string;
   } | null;
+  quizEvents?: QuizEventPayload[];
 };
+
+type QuizEventPayload = {
+  payload: {
+    taskId?: string | null;
+    beatIndex?: number;
+    question?: string;
+    optionLabel?: string;
+    correct?: boolean;
+    correctLabel?: string;
+    attempt?: number;
+    revealed?: boolean;
+  };
+  created_at: string;
+};
+
+type TaskTiming = { startedAt?: number; completedAt?: number | null; elapsedMs?: number };
+
+function fmtDuration(ms: number | undefined): string {
+  if (!ms || ms < 1000) return ms ? "<1s" : "—";
+  const s = Math.round(ms / 1000);
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return rem ? `${m}m ${rem}s` : `${m}m`;
+}
 
 export function PeekPanel({
   roomId,
@@ -42,6 +68,7 @@ export function PeekPanel({
   const [error, setError] = useState<string | null>(null);
   const [taskTitles, setTaskTitles] = useState<Record<string, string>>({});
   const [taskOrder, setTaskOrder] = useState<string[]>([]);
+  const [quizTaskIds, setQuizTaskIds] = useState<Set<string>>(new Set());
   // null = follow the student's live step; a taskId = teacher pinned a step.
   const [pinnedTaskId, setPinnedTaskId] = useState<string | null>(null);
 
@@ -69,9 +96,12 @@ export function PeekPanel({
     const projectId = data?.progress?.project_id;
     if (!projectId) return;
     void import(`@/data/projects/${projectId}.json`).then((m) => {
-      const tasks = (m.default as { tasks: { id: string; title: string }[] }).tasks ?? [];
+      const tasks = (m.default as { tasks: { id: string; title: string; stepType?: string; stageConfig?: { kind?: string } }[] }).tasks ?? [];
       setTaskOrder(tasks.map((t) => t.id));
       setTaskTitles(Object.fromEntries(tasks.map((t) => [t.id, t.title])));
+      setQuizTaskIds(new Set(
+        tasks.filter((t) => t.stepType === "checkpoint" || t.stageConfig?.kind === "checkpoint").map((t) => t.id),
+      ));
     }).catch(() => {});
   }, [data?.progress?.project_id]);
 
@@ -91,6 +121,23 @@ export function PeekPanel({
   // output live during class without leaving to the room-detail page.
   // Updates live: the realtime row update carries `extra` too.
   const aiImages = extractAiImages(progress?.extra, progress?.project_id ?? "");
+
+  // Per-step time taken (from the student's taskTimings, carried in `extra`).
+  const timings = (progress?.extra as { taskTimings?: Record<string, TaskTiming> } | null)?.taskTimings ?? {};
+
+  // Checkpoint review: the child's FINAL answer per question on the selected
+  // step (events are ordered ascending, so the last write per beat wins).
+  const isQuizStep = !!selectedTaskId && quizTaskIds.has(selectedTaskId);
+  const quizForStep = (() => {
+    if (!selectedTaskId) return [] as ({ beatIndex: number } & QuizEventPayload["payload"])[];
+    const byBeat = new Map<number, QuizEventPayload["payload"]>();
+    for (const e of data?.quizEvents ?? []) {
+      if (e.payload?.taskId !== selectedTaskId) continue;
+      const b = e.payload?.beatIndex;
+      if (typeof b === "number") byBeat.set(b, e.payload);
+    }
+    return [...byBeat.entries()].sort((a, b) => a[0] - b[0]).map(([beatIndex, p]) => ({ beatIndex, ...p }));
+  })();
 
   return (
     <div
@@ -201,6 +248,11 @@ export function PeekPanel({
                   >
                     {taskTitles[id] ?? id}
                   </span>
+                  {timings[id]?.elapsedMs ? (
+                    <span className="text-[9px] tabular-nums shrink-0" style={{ color: "var(--ctp-overlay0)" }}>
+                      {fmtDuration(timings[id]?.elapsedMs)}
+                    </span>
+                  ) : null}
                   {isLive && (
                     <span
                       className="w-2 h-2 rounded-full shrink-0"
@@ -231,6 +283,11 @@ export function PeekPanel({
               <span className="text-[12px] font-bold truncate" style={{ color: "var(--ctp-text)" }}>
                 {selectedTaskId ? taskTitles[selectedTaskId] ?? selectedTaskId : "—"}
               </span>
+              {selectedTaskId && timings[selectedTaskId]?.elapsedMs ? (
+                <span className="text-[11px] tabular-nums shrink-0" style={{ color: "var(--ctp-subtext0)" }}>
+                  ⏱ {fmtDuration(timings[selectedTaskId]?.elapsedMs)}
+                </span>
+              ) : null}
               {!isLiveView && (
                 <button
                   className="ml-auto text-[11px] font-bold shrink-0"
@@ -241,15 +298,21 @@ export function PeekPanel({
                 </button>
               )}
             </div>
-            <ReadOnlyBlocklyMirror
-              blocksJson={mirrorBlocks}
-              height={520}
-            />
-            {!isLiveView && mirrorBlocks == null && (
-              <div className="text-[11px] mt-2" style={{ color: "var(--ctp-overlay0)" }}>
-                No snapshot for this step — the student hasn't worked on it yet
-                (snapshots are kept from this point forward).
-              </div>
+            {isQuizStep ? (
+              <QuizReview answers={quizForStep} />
+            ) : (
+              <>
+                <ReadOnlyBlocklyMirror
+                  blocksJson={mirrorBlocks}
+                  height={520}
+                />
+                {!isLiveView && mirrorBlocks == null && (
+                  <div className="text-[11px] mt-2" style={{ color: "var(--ctp-overlay0)" }}>
+                    No snapshot for this step — the student hasn't worked on it yet
+                    (snapshots are kept from this point forward).
+                  </div>
+                )}
+              </>
             )}
             {aiImages.length > 0 && (
               <div
@@ -294,4 +357,57 @@ function labelForTask(titles: Record<string, string>, order: string[], id: strin
   const idx = order.indexOf(id);
   const title = titles[id] ?? id;
   return idx >= 0 ? `Step ${idx + 1}: ${title}` : title;
+}
+
+/** Per-student checkpoint review — the child's final answer to each question:
+ *  what they picked (✓/✗), the correct answer when wrong, and how they got
+ *  there (first try / retry / revealed). */
+function QuizReview({ answers }: { answers: ({ beatIndex: number } & QuizEventPayload["payload"])[] }) {
+  if (answers.length === 0) {
+    return (
+      <div className="text-[12px] italic mt-2" style={{ color: "var(--ctp-overlay0)" }}>
+        No answers yet — the student hasn't taken this Quiz Check.
+      </div>
+    );
+  }
+  const right = answers.filter((a) => a.correct).length;
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--ctp-subtext0)" }}>
+        Quiz Check · {right}/{answers.length} correct
+      </div>
+      {answers.map((a) => (
+        <div
+          key={a.beatIndex}
+          className="rounded-lg p-2.5"
+          style={{
+            background: "var(--ctp-mantle)",
+            border: `1px solid ${a.correct ? "rgba(166,227,161,0.45)" : "rgba(243,139,168,0.45)"}`,
+          }}
+        >
+          <div className="text-[12px] font-semibold mb-1" style={{ color: "var(--ctp-text)" }}>
+            {a.question || `Question ${a.beatIndex + 1}`}
+          </div>
+          <div className="flex items-center gap-1.5 text-[12px]">
+            <span aria-hidden>{a.correct ? "✅" : "❌"}</span>
+            <span style={{ color: a.correct ? "var(--ctp-green)" : "var(--ctp-red)" }}>
+              {a.optionLabel || "—"}
+            </span>
+          </div>
+          {!a.correct && a.correctLabel ? (
+            <div className="text-[11px] mt-0.5" style={{ color: "var(--ctp-subtext0)" }}>
+              Correct answer: {a.correctLabel}
+            </div>
+          ) : null}
+          <div className="text-[10px] mt-1" style={{ color: "var(--ctp-overlay0)" }}>
+            {a.revealed
+              ? "Answer was revealed"
+              : a.attempt && a.attempt > 1
+                ? `Got it on try ${a.attempt}`
+                : "First try"}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
 }

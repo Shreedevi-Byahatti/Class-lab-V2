@@ -534,6 +534,24 @@ export function apiGetRoomStudent(roomId: string, studentId: string) {
       extra: Record<string, unknown> | null;
       updated_at: string;
     } | null;
+    /** Checkpoint quiz answers for the teacher review (per-student). Optional
+     *  so the dev rooms mock (no events) still satisfies the shape. */
+    quizEvents?: {
+      payload: {
+        projectId?: string | null;
+        taskId?: string | null;
+        beatIndex?: number;
+        question?: string;
+        optionIndex?: number;
+        optionLabel?: string;
+        correct?: boolean;
+        correctIndex?: number;
+        correctLabel?: string;
+        attempt?: number;
+        revealed?: boolean;
+      };
+      created_at: string;
+    }[];
   }>("GET", `/api/rooms/${roomId}/students/${studentId}`);
 }
 
