@@ -87,7 +87,11 @@ for (const [path, mod] of Object.entries(PROJECT_MODULES)) {
   for (const task of proj.tasks ?? []) {
     for (const cid of task.conceptIds ?? []) {
       CONCEPTS_IN_SYSTEM.add(cid);
-      (TEACHING_TASKS_BY_CONCEPT[cid] ??= new Set()).add(task.id);
+      // Qualify by project so identically-named tasks in different lessons
+      // (e.g. both Tiny L1 and L2 have `quick-check`/`big-check`/`you-did-it`)
+      // don't collide — a bare id would leak L2's mastery credit to an L1-only
+      // kid and undercount denominators.
+      (TEACHING_TASKS_BY_CONCEPT[cid] ??= new Set()).add(`${projectId}::${task.id}`);
     }
   }
 }
@@ -112,14 +116,17 @@ export function isConceptInSystem(id: string): boolean {
 
 // ── Completed-task set, derived from the store's projects slice ──────────
 
-/** Flatten every project's completedTaskIds into one Set. Compute once per
- *  render (useMemo on `state.projects`) and pass it to the helpers below. */
+/** Flatten every project's completedTaskIds into one Set, qualified by
+ *  projectId (`${projectId}::${taskId}`) to match TEACHING_TASKS_BY_CONCEPT —
+ *  so a completed task only credits the concept in ITS OWN lesson, never a
+ *  same-named task in another. Compute once per render (useMemo on
+ *  `state.projects`) and pass it to the helpers below. */
 export function completedTaskIdSet(
   projects: Record<string, { completedTaskIds?: string[] }>,
 ): Set<string> {
   const s = new Set<string>();
-  for (const p of Object.values(projects)) {
-    for (const tid of p.completedTaskIds ?? []) s.add(tid);
+  for (const [projectId, p] of Object.entries(projects)) {
+    for (const tid of p.completedTaskIds ?? []) s.add(`${projectId}::${tid}`);
   }
   return s;
 }

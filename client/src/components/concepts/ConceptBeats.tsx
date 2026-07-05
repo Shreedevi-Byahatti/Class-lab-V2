@@ -576,7 +576,7 @@ export function InteractionPanel({ onDone }: { kind: string; onDone: () => void 
   return (
     <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6">
       <div className="text-center text-[15px] font-extrabold" style={{ color: "#1e293b" }}>
-        Your turn — tap <span style={{ color: "#4EA1FF" }}>step</span> to walk Tiny to the 🍄
+        Your turn: tap <span style={{ color: "#4EA1FF" }}>step</span> to walk Tiny to the 🍄
       </div>
       <div className="flex gap-1.5">
         {Array.from({ length: COLS }).map((_, i) => (

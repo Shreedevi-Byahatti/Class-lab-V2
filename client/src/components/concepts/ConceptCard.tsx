@@ -59,7 +59,7 @@ export function ConceptCard({
       onMouseLeave={(e) => {
         if (!isNew && !isMastered) e.currentTarget.style.borderColor = "var(--ctp-surface0)";
       }}
-      aria-label={`${concept.title} — ${status}${isInProgress || isMastered ? `, ${completed} of ${total}` : ""}`}
+      aria-label={`${concept.title}, ${status}${isInProgress || isMastered ? `, ${completed} of ${total}` : ""}`}
     >
       {/* Top-right indicator: NEW pulse (no progress yet) OR progress ring */}
       {isNew && (
@@ -115,7 +115,7 @@ export function ConceptCard({
         style={{ color: isLocked ? "var(--ctp-overlay0)" : "var(--ctp-subtext1)" }}
       >
         {isLocked
-          ? "Coming soon — a future project will teach this."
+          ? "Coming soon. A future project will teach this."
           : renderInline(concept.summary)}
       </div>
     </button>
@@ -145,7 +145,7 @@ function ProgressRing({
       style={{
         background: `conic-gradient(${fillColor} ${deg}deg, ${trackColor} ${deg}deg 360deg)`,
       }}
-      title={`${completed} of ${total} tasks done${tone === "gold" ? " — mastered" : ""}`}
+      title={`${completed} of ${total} tasks done${tone === "gold" ? ", mastered" : ""}`}
       aria-hidden
     >
       <span

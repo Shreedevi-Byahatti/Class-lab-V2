@@ -59,7 +59,7 @@ export function ConceptsPage() {
             Concepts
           </h1>
           <p className="text-[13px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>
-            Every idea your projects teach — readable any time. Locked tiles are coming soon in future projects.
+            Every idea your projects teach, readable any time. Locked tiles are coming soon in future projects.
           </p>
           {/* Mastery dashboard: a kid's at-a-glance scorecard across the
               whole concept catalog. NEW (pink) = haven't started yet,
