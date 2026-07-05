@@ -201,6 +201,39 @@ export const TOOLBOX_ROBOT_HOME = {
 };
 
 /**
+ * L1 progressive-disclosure palettes. Jump (⤴️) and Call (📣) are "new command"
+ * reveals in L1, so the early steps must NOT expose them: MOVES = Start + the 4
+ * arrows only; JUMP = + ⤴️ Jump. call-for-pib and big-crossing use the full
+ * TOOLBOX_ROBOT_HOME (which adds Call). Keep TOOLBOX_ROBOT_HOME untouched — 5
+ * other lessons depend on it.
+ */
+export const TOOLBOX_ROBOT_HOME_MOVES = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    { kind: "category", name: "🏃 Move", colour: "#4EA1FF", contents: [
+      { kind: "block", type: "movement_up" },
+      { kind: "block", type: "movement_right" },
+      { kind: "block", type: "movement_down" },
+      { kind: "block", type: "movement_left" },
+    ] },
+  ],
+};
+export const TOOLBOX_ROBOT_HOME_JUMP = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    { kind: "category", name: "🏃 Move", colour: "#4EA1FF", contents: [
+      { kind: "block", type: "movement_up" },
+      { kind: "block", type: "movement_right" },
+      { kind: "block", type: "movement_down" },
+      { kind: "block", type: "movement_left" },
+      { kind: "block", type: "movement_jump" },
+    ] },
+  ],
+};
+
+/**
  * Robo's Big Day Out toolbox — Robot Home's Start + Move primitives PLUS
  * a 🔁 Loops category (Blockly's stdlib `controls_repeat_ext`). The loops
  * category unlocks the canonical CS aha moment ("I typed 6 blocks; this
@@ -601,6 +634,8 @@ export function isRoboProject(projectId: string): boolean {
  *  here. Add a key, reference it from the lesson; no code change per project. */
 const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> = {
   "robot-home": TOOLBOX_ROBOT_HOME,
+  "robot-home-moves": TOOLBOX_ROBOT_HOME_MOVES,
+  "robot-home-jump": TOOLBOX_ROBOT_HOME_JUMP,
   "robot-home-loops": TOOLBOX_ROBOT_HOME_LOOPS,
   "robot-home-vars": TOOLBOX_ROBOT_HOME_VARS,
   "robot-home-stealth": TOOLBOX_ROBOT_HOME_STEALTH,

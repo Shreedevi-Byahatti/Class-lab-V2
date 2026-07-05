@@ -649,7 +649,7 @@
       "success": "The child builds both rules and crosses the leaky counter to the flag.",
       "intendedSolution": "(open) Build three rules: when 🟢 → walk, when 💧 → hop, when 🪥 → jump. Each event fires on its own signal.",
       "commonError": "Forgets a rule, so Tiny fails at that hazard.",
-      "teacherNote": "The capstone, from a blank canvas. Ask: which three 'when' rules did you build?",
+      "teacherNote": "The capstone, from just the green flag. Ask: which three 'when' rules did you build?",
       "hints": [
         "Start with 'when 🟢 → walk'.",
         "Then a rule for each hazard: when 💧 → hop, when 🪥 → jump."
@@ -701,6 +701,19 @@
             "say": "This one is all yours! Build the walk under the green flag, a when 💧 a drip → hop rule, AND a when 🪥 clutter → jump rule. Three rules, then cross and dodge it all!"
           }
         ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
       }
     },
     {

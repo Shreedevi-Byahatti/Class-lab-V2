@@ -1950,11 +1950,12 @@ const CrossTrail = () => (
       {[0, 1, 2, 3].map((r) => (
         <div key={r} className="flex gap-1">
           {[0, 1, 2, 3, 4, 5].map((c) => {
-            const path = [[0, 3], [1, 3], [1, 2], [2, 2], [2, 1], [3, 1], [3, 0], [4, 0], [5, 0]].some(([px, py]) => px === c && py === r);
+            const path = [[0, 3], [1, 3], [1, 2], [2, 2], [2, 1], [3, 1], [3, 0], [5, 0]].some(([px, py]) => px === c && py === r);
             const cheese = [[2, 2], [3, 1]].some(([px, py]) => px === c && py === r);
             // the maze's actual bread walls (stageConfig.obstacles) — drawn so
-            // this diagram visibly IS the board the child plays next
-            const bread = [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [2, 0], [2, 3], [3, 2], [3, 3], [4, 1], [4, 2], [4, 3], [5, 1], [5, 2], [5, 3]].some(([px, py]) => px === c && py === r);
+            // this diagram visibly IS the board the child plays next. (4,0) is the
+            // loaf you JUMP over at the end, so it's a wall here, not path.
+            const bread = [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [2, 0], [2, 3], [3, 2], [3, 3], [4, 0], [4, 1], [4, 2], [4, 3], [5, 1], [5, 2], [5, 3]].some(([px, py]) => px === c && py === r);
             const isMouse = r === 3 && c === 0, isGoal = r === 0 && c === 5;
             return (<div key={c} className="grid place-items-center rounded" style={{ width: 22, height: 22, background: path ? "#fef9c3" : bread ? "#f6e3c5" : "#e5e0d4", border: "1px solid #e2e8f0" }}>{isMouse ? <span style={{ fontSize: 13, display: "inline-block", animation: "ct-bob 1.8s ease-in-out infinite" }}>🐭</span> : isGoal ? <span style={{ fontSize: 13, display: "inline-block", animation: "ct-pulse 1.6s ease-in-out infinite" }}>🧀</span> : cheese ? <span style={{ fontSize: 11, display: "inline-block", animation: "ct-pulse 1.6s ease-in-out .6s infinite" }}>🧀</span> : bread ? <span style={{ fontSize: 11 }} aria-hidden>🍞</span> : null}</div>);
           })}
@@ -1970,10 +1971,10 @@ const CrossYourTurn = () => (
     <div className="text-center text-[18px] font-extrabold"><span style={{ color: "#8839ef" }}>Your turn!</span> Follow the crumbs, step by step</div>
     <div className="flex items-center gap-1 flex-wrap justify-center">
       <span style={{ fontSize: 24, display: "inline-block", animation: "cyt-hop 3.6s ease-in-out infinite" }}>🐭</span>
-      {["➡️", "⬆️", "➡️", "⬆️", "➡️", "⬆️", "➡️", "➡️"].map((a, i) => (<span key={i} className="rounded px-2 py-1 text-white font-extrabold text-[11px]" style={{ background: "#4EA1FF", display: "inline-block", animation: `cyt-lit 3.6s ease-in-out ${0.25 + i * 0.22}s infinite` }}>{a}</span>))}
+      {["➡️", "⬆️", "➡️", "⬆️", "➡️", "⬆️", "⤴️"].map((a, i) => (<span key={i} className="rounded px-2 py-1 text-white font-extrabold text-[11px]" style={{ background: a === "⤴️" ? "#9b6bff" : "#4EA1FF", display: "inline-block", animation: `cyt-lit 3.6s ease-in-out ${0.25 + i * 0.22}s infinite` }}>{a}</span>))}
       <span style={{ fontSize: 22, display: "inline-block", animation: "cyt-pop 3.6s ease-in-out infinite" }}>🧀</span>
     </div>
-    <div className="text-center text-[13px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Right, up, right, up, all the way to the cheese. Put every step in the <b>right order</b>!</div>
+    <div className="text-center text-[13px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Right, up, right, up, then <b style={{ color: "#9b6bff" }}>jump</b> the bread to the cheese. Every step in the <b>right order</b>!</div>
     <style>{`
       @keyframes cyt-hop{0%,100%{transform:translateY(0)}6%{transform:translateY(-6px)}12%{transform:translateY(0)}}
       @keyframes cyt-lit{0%,100%{filter:brightness(1);transform:scale(1)}8%{filter:brightness(1.4);transform:scale(1.12)}20%{filter:brightness(1);transform:scale(1)}}

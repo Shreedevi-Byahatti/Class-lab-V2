@@ -6,7 +6,7 @@
   "estimatedMinutes": 45,
   "stage": "maze",
   "sidebarMode": "stepFocus",
-  "toolbox": "robot-home",
+  "toolbox": "robot-home-moves",
   "outcomes": {
     "skills": [
       "Give the computer one exact command at a time",
@@ -444,7 +444,8 @@
       "teacherNote": "Let them try independently; roam and nudge with the hints.",
       "facets": [
         "give-command"
-      ]
+      ],
+      "toolbox": "robot-home-jump"
     },
     {
       "id": "call-for-pib",
@@ -628,7 +629,8 @@
       "teacherNote": "Let them try independently; if the door won't open, ask if they remembered to Call.",
       "facets": [
         "sequence-order"
-      ]
+      ],
+      "toolbox": "robot-home"
     },
     {
       "id": "draw-a-line",
