@@ -1038,10 +1038,10 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
             width: dressed ? "100%" : "min(100cqw, 100cqh)",
             height: dressed ? "100%" : "auto",
             containerType: "size",
-            // On art (seamless) boards the green solve-ring fights the
-            // illustration and is redundant with the "✓ Solved" badge — so
-            // only emoji/themed boards (e.g. Robo) get the ring.
-            boxShadow: solved && !seamless ? "0 0 0 4px rgba(34,197,94,0.55)" : "none",
+            // No green solve-ring: it boxed the board inconsistently (only on
+            // non-seamless emoji boards) and duplicates the "✓ Solved" badge,
+            // which is now the single solved indicator.
+            boxShadow: "none",
             // Reserve a top strip for the centered Parts tracker (lesson-
             // dependent — only when this level has collectibles), so the pill
             // sits above the grid with a clear gap instead of over the cells.

@@ -89,7 +89,7 @@ export function SproutSidebar({
     guided: { emoji: "💡", label: "Learn it", color: "#eab308" },
     practice: { emoji: "🧩", label: "Puzzle", color: "#22c55e" },
     debug: { emoji: "🔧", label: "Debug", color: "#ef4444" },
-    checkpoint: { emoji: "❓", label: "Quiz check", color: "#ec4899" },
+    checkpoint: { emoji: "❓", label: "Quiz", color: "#ec4899" },
     create: { emoji: "✨", label: "Make your own", color: "#8b5cf6" },
     reflect: { emoji: "💭", label: "Summary", color: "#0ea5e9" },
     celebrate: { emoji: "🎉", label: "Celebrate", color: "#3b82f6" },

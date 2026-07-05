@@ -482,7 +482,7 @@
     },
     {
       "id": "quick-check",
-      "title": "Quick Check",
+      "title": "Quiz Check",
       "stepType": "checkpoint",
       "track": "core",
       "estimatedMinutes": 3,
@@ -492,7 +492,7 @@
       "instructions": "Two quick thinks before we fix some plans! Tap the right answer.",
       "stageType": "teach",
       "theory": {
-        "title": "Quick Check",
+        "title": "Quiz Check",
         "body": "A fast check before the next challenge.",
         "beats": [
           {
@@ -937,7 +937,7 @@
     },
     {
       "id": "big-check",
-      "title": "Big Check",
+      "title": "Quiz Check",
       "stepType": "checkpoint",
       "track": "core",
       "estimatedMinutes": 4,
@@ -948,7 +948,7 @@
       "instructions": "You learned a lot in the kitchen! Five quick thinks, tap the right answer.",
       "stageType": "teach",
       "theory": {
-        "title": "Big Check",
+        "title": "Quiz Check",
         "body": "Show what you know.",
         "beats": [
           {
