@@ -100,10 +100,15 @@ function masteryStars(
   const maxBlocks = typeof cfg?.maxBlocks === "number" ? cfg.maxBlocks : undefined;
   const require = Array.isArray(cfg?.requireBlockType) ? (cfg.requireBlockType as string[]) : [];
   if (maxBlocks == null && require.length === 0) return 3;
-  const blocks = ws?.getAllBlocks(false) ?? [];
-  const meaningful = blocks.filter((b) => !b.isShadow() && !HAT_TYPES.has(b.type));
+  // Count only blocks that are part of the RUN program — i.e. descendants of a
+  // hat (green flag / when-drip / …). A stray or disconnected block on the
+  // canvas neither counts toward the budget nor satisfies a `requireBlockType`,
+  // so the forcing gate can't be gamed by a loose block that never runs.
+  const hats = (ws?.getTopBlocks(false) ?? []).filter((b) => HAT_TYPES.has(b.type));
+  const inProgram = hats.flatMap((h) => h.getDescendants(false));
+  const meaningful = inProgram.filter((b) => !b.isShadow() && !HAT_TYPES.has(b.type));
   const withinBudget = maxBlocks == null || meaningful.length <= maxBlocks;
-  const hasRequired = require.every((t) => blocks.some((b) => b.type === t));
+  const hasRequired = require.every((t) => inProgram.some((b) => b.type === t));
   return withinBudget && hasRequired ? 3 : 2;
 }
 
@@ -529,7 +534,7 @@ export function AppLabPanel({
               // levels — the kid saw nothing and the "I did it" button stayed
               // locked. Give a kind, recoverable nudge.
               setStatus("notyet");
-              setErrorMsg("Not there yet, tap Reset and try again!");
+              setErrorMsg("Not there yet, press ▶ to try again!");
             }
           }
         }
@@ -559,17 +564,20 @@ export function AppLabPanel({
     const ws = workspaceRef.current;
     if (ws) {
       ws.clear();
-      const seed = SEED_BY_PROJECT[projectId];
-      if (seed) {
+      // Restore the task's OWN starting state: a debug task's seeded broken
+      // program (starterBlocks), else the project seed (a lone green-flag hat).
+      // Without the starterBlocks fallback, Reset on a Tiny task wiped to blank.
+      const restore = starterBlocks ?? SEED_BY_PROJECT[projectId];
+      if (restore) {
         try {
-          Blockly.serialization.workspaces.load(seed as object, ws);
+          Blockly.serialization.workspaces.load(restore as object, ws);
         } catch (e) {
-          console.warn("[applab] reset: failed to reload seed", e);
+          console.warn("[applab] reset: failed to reload starter/seed", e);
         }
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [projectId, stageType]);
+  }, [projectId, stageType, starterBlocks]);
 
   /* ── Tap forward → Worker ─────────────────────────────────────────────── */
   const onCharacterTap = useCallback((spriteId: string) => {
