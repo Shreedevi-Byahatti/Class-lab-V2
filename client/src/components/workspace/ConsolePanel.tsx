@@ -18,11 +18,13 @@ const KIND_META: Record<ConsoleEntry["kind"], { color: string; label: string; ba
   traceback: { color: "var(--ctp-red)",      label: "traceback", bar: "var(--ctp-red)" },
 };
 
-export function ConsolePanel({ entries, onClear }: { entries: ConsoleEntry[]; onClear: () => void }) {
+export function ConsolePanel({ entries, onClear, light = false }: { entries: ConsoleEntry[]; onClear: () => void; light?: boolean }) {
+  // `light` = L1 design preview: transparent so the parent's light rounded box
+  // shows through (instead of the gray --panel-bg).
   return (
     <div
       className="relative h-full"
-      style={{ backgroundColor: "var(--ctp-base)" }}
+      style={{ backgroundColor: light ? "transparent" : "var(--panel-bg)" }}
     >
       {/* Floating Clear, inside the scroll area top-right */}
       {entries.length > 0 && (

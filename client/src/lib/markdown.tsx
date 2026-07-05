@@ -40,6 +40,9 @@ type Block =
   | { kind: "para"; lines: string[] };
 
 function tokenize(body: string): Block[] {
+  // Guard: 182/214 concepts have no body; an alwaysOpen/in-workspace render of
+  // a bodyless concept would otherwise crash on `.split`.
+  if (!body) return [];
   const blocks: Block[] = [];
   const lines = body.split("\n");
   let buf: string[] = []; // current paragraph buffer

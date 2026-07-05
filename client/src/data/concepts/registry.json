@@ -1369,7 +1369,16 @@
       "level": "basic",
       "icon": "🔁",
       "summary": "Do the same thing many times, with one block.",
-      "body": "What if you want Robo to move up 10 squares? Do you stack 10 blocks? No. You use a **loop**.\n\nA loop says \"do this, N times.\"\n\n`repeat 5 times → ⬆️ Move up` moves Robo 5 squares. One block does the work of five.\n\n## In Robo\nIn Step 5, Beep gives you the `🔁 repeat` block. You stop stacking and start looping. In Step 6 you loop up, then loop across, two loops to climb the cave. In Step 10 you loop your rocket all the way home!\n\n## See it everywhere\n- 🪥 brush brush brush brush brush\n- 👏 clap clap clap\n- 🦘 hop hop hop hop\n\nAnything you do over and over is a loop.\n\n## Watch out\nCount carefully! `repeat 4` and you stop short. `repeat 6` and you bonk. Count the squares, then put that number in the loop."
+      "body": "What if you want Robo to move up 10 squares? Do you stack 10 blocks? No. You use a **loop**.\n\nA loop says \"do this, N times.\"\n\n`repeat 5 times → ⬆️ Move up` moves Robo 5 squares. One block does the work of five.\n\n## In Robo\nIn Step 5, Beep gives you the `🔁 repeat` block. You stop stacking and start looping. In Step 6 you loop up, then loop across, two loops to climb the cave. In Step 10 you loop your rocket all the way home!\n\n## See it everywhere\n- 🪥 brush brush brush brush brush\n- 👏 clap clap clap\n- 🦘 hop hop hop hop\n\nAnything you do over and over is a loop.\n\n## Watch out\nCount carefully! `repeat 4` and you stop short. `repeat 6` and you bonk. Count the squares, then put that number in the loop.\n\n## The parts of a loop 🔁\n- **Repeat one thing**: put ONE block inside; it runs many times.\n- **Repeat a pattern**: put SEVERAL blocks inside, like `repeat [up, right]`; the whole little pattern repeats. That's the real power!\n- **Set the count**: pick the right number. Count first!\n- **Fix a loop**: number too small, or the wrong blocks inside? Find it and fix it.\n- **Fewer blocks**: one loop beats a big stack."
+    },
+    {
+      "id": "counting",
+      "title": "Counting",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🔢",
+      "summary": "Count how many, so your loop or your steps use exactly the right number.",
+      "body": "Code needs the **exact** number. Not 'about 5', exactly **5**.\n\nBefore you set a loop or stack your steps, **count**: how many squares to the door? How many stairs to climb?\n\n`repeat 5` when you needed 6 stops you one short. `repeat 6` when you needed 5 bonks you into the wall. The number has to be just right.\n\n## In the game\nCount the tiles across the rug, then set your Repeat to that number. Land exactly at the edge, not in the sofa!\n\n## See it everywhere\n- 🎂 5 candles for 5 years\n- 🪜 count the steps before you climb\n- 🍪 3 cookies, one each\n\n## Watch out\nCount the **gaps** you move, not the tiles you stand on, that's how you skip the off-by-one wobble."
     },
     {
       "id": "commands",
@@ -1397,6 +1406,15 @@
       "icon": "🌀",
       "summary": "A loop inside another loop, repeat a repeat.",
       "body": "You know a loop repeats blocks. What if a loop repeats... a whole other loop?\n\nThat's a **nested loop**, a loop inside a loop.\n\nThe inside loop finishes all its turns. THEN the outside loop goes again. Inside finishes, outside repeats.\n\n`repeat 3 → ( repeat 4 → ⬆️ )` draws 3 rows of 4, a whole grid from two loops!\n\n## See it everywhere\n- 🥚 An egg carton: rows of cups\n- 🪟 A window: rows of panes\n- 🟫 Floor tiles: rows and columns\n\n## Watch out\nThe inside loop ALWAYS finishes before the outside loop takes its next turn. Count both numbers."
+    },
+    {
+      "id": "conditionals",
+      "title": "Conditionals",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🚦",
+      "summary": "Check something, then decide, if this, do that, else do the other.",
+      "body": "Sometimes your program has to **decide**. It checks something, then picks what to do.\n\nThat's a **conditional**: `if` this is true, do one thing, `else` do another.\n\n`if 🐈 cat is looking → 🙈 hold still, else → 🏃 move` checks the cat every step and always picks the safe move.\n\n## In the game\nTiny sneaks past the guard cat. You don't know when it will look, so your code CHECKS every step and decides, hold still when watched, step when it's safe.\n\n## See it everywhere\n- ☔ If it's raining, take an umbrella, else wear a hat.\n- 🚦 Red light stop, green light go.\n- 😴 If you're sleepy, go to bed, else keep playing.\n\n## Watch out\nThe check is a yes/no question. `if` runs one branch, `else` runs the other, never both at once."
     },
     {
       "id": "draw",

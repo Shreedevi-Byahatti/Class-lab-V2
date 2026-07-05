@@ -127,7 +127,7 @@ export type LessonTask = {
    *  unset, the lesson-level `stage` is used. Lets a single project mix
    *  stage flavors step-by-step (e.g. Robo uses "scavenge" for path-walking
    *  steps and "workshop"/"cockpit" for build/flight steps). */
-  stageType?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "sky";
+  stageType?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "sky" | "toyroom" | "turtle" | "sink";
   /** Optional per-task palette override (a named toolbox). Falls back to the
    *  project-level `toolbox`. Lets a mixed lesson swap palettes per step. */
   toolbox?: string;
@@ -205,6 +205,9 @@ export type LessonProject = {
    *  reuses the same real panels, gated so "stepFocus" projects (Robo) are
    *  untouched. Mounts WorkspaceShell. */
   sidebarMode?: "stepList" | "stepFocus" | "shell";
+  /** Immersive beats: LabConcepts board fills the panel with title + caption +
+   *  navigation overlaid (opt-in; unset = classic card layout). */
+  immersiveBeats?: boolean;
   /** Collectible cast for rescue-arc projects. SproutSidebar renders a
    *  Crew strip showing each slot (silhouette when not yet rescued, full
    *  emoji + name when collected). Tasks reference these via

@@ -306,7 +306,19 @@ router.get("/:id/students/:studentId", async (req, res) => {
     .select("project_id, current_task_id, completed_task_ids, total_elapsed_ms, blocks_json, blocks_by_task, extra, updated_at")
     .eq("student_id", student.id)
     .maybeSingle();
-  res.json({ student, progress: progress ?? null });
+
+  // Quiz-answer history for the teacher checkpoint review. Cheap, one student
+  // at a time; the (student_id, created_at desc) index covers it. No new
+  // table/migration — student_events + the quiz_answer type already exist.
+  const { data: quizEvents } = await supabaseAdmin
+    .from("student_events")
+    .select("payload, created_at")
+    .eq("student_id", student.id)
+    .eq("type", "quiz_answer")
+    .order("created_at", { ascending: true })
+    .limit(300);
+
+  res.json({ student, progress: progress ?? null, quizEvents: quizEvents ?? [] });
 });
 
 // ── Teacher-in-room progress (separate from sandbox /api/state) ──────

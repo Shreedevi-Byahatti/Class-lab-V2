@@ -30,6 +30,9 @@ export function RoomAvatarStrip() {
 
   // ── Roster (the "all members always shown" baseline) ──
   const [roster, setRoster] = useState<Member[] | null>(null);
+  // The room's actual project (for the teacher's self-progress lookup) — was
+  // hardcoded to robo, which showed wrong progress in a Tiny/paid room.
+  const [roomProjectId, setRoomProjectId] = useState<string | null>(null);
   useEffect(() => {
     if (!roomId) { setRoster(null); return; }
     if (isStudent) {
@@ -42,6 +45,7 @@ export function RoomAvatarStrip() {
     } else {
       void apiGetRoom(roomId)
         .then((r) => {
+          setRoomProjectId(r.room.projectId);
           setRoster([
             ...(teacherUserId
               ? [{ kind: "teacher" as const, id: teacherUserId, name: teacherName || "Teacher" }]
@@ -63,7 +67,7 @@ export function RoomAvatarStrip() {
   }, [isStudent, studentInfo, teacherUserId, teacherName]);
 
   const projects = useStore((s) => s.projects);
-  const myProject = isStudent ? studentInfo?.projectId : "robo-big-day-out";
+  const myProject = isStudent ? studentInfo?.projectId : roomProjectId;
   const myProgress = myProject ? projects[myProject] : undefined;
   const currentTaskId = myProgress?.currentTaskId ?? null;
   const completedCount = myProgress?.completedTaskIds.length ?? 0;

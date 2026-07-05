@@ -31,6 +31,7 @@ export type LabConceptsContent =
 
 export function LabConceptsPanel({
   content,
+  immersive = false,
   onPrev,
   onNext,
   position,
@@ -40,6 +41,8 @@ export function LabConceptsPanel({
   finishLabel,
 }: {
   content: LabConceptsContent;
+  /** Immersive layout: full-bleed board with the title + step-nav overlaid. */
+  immersive?: boolean;
   /** When provided, replaces the Close button with [<] / [>] arrows that
    *  jump between consecutive theory/quiz tasks in the lesson. */
   onPrev?: () => void;
@@ -61,7 +64,7 @@ export function LabConceptsPanel({
     return <EmptyState />;
   }
   if (content.kind === "theory") {
-    return <TheoryBody {...content} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} finishLabel={finishLabel} />;
+    return <TheoryBody {...content} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} finishLabel={finishLabel} immersive={immersive} />;
   }
   if (content.kind === "quiz") {
     return <QuizBody {...content} onPrev={onPrev} onNext={onNext} position={position} />;
@@ -384,9 +387,12 @@ function TheoryBody({
   onPlayVideo,
   onLetsTry,
   finishLabel,
+  immersive,
 }: {
   theory: LessonTaskTheory;
   conceptIds?: string[];
+  /** Immersive layout: full-bleed board with overlaid title/caption/nav. */
+  immersive?: boolean;
   /** Concept id this slide INTRODUCES (vs. merely references). Drives the
    *  NEW pip on the beats-mode medallion. */
   introducesConcept?: string;
@@ -432,7 +438,9 @@ function TheoryBody({
     return (
       <div className="flex-1 min-h-0 flex flex-col" style={{ background: "var(--ctp-base)" }}>
         <div className="h-1 shrink-0" style={{ background: "linear-gradient(90deg, var(--ctp-mauve), var(--snap-pink), var(--snap-yellow))" }} />
-        <div className="flex-1 min-h-0 w-full max-w-[820px] mx-auto px-6 py-4 flex flex-col">
+        {/* Immersive drops the 820px cap so the beat content uses the full
+         *  canvas width; title / nav / dots keep their classic positions. */}
+        <div className={`flex-1 min-h-0 w-full ${immersive ? "" : "max-w-[820px]"} mx-auto px-6 py-4 flex flex-col`}>
           <div className="shrink-0 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               {primaryConcept && (
@@ -446,7 +454,7 @@ function TheoryBody({
             </div>
             <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
           </div>
-          <ConceptBeatsPlayer beats={theory.beats} projectId={projectId} taskId={taskId} fill className="flex-1 min-h-0 mt-3" onFinish={onLetsTry} finishLabel={finishLabel} />
+          <ConceptBeatsPlayer immersive={immersive} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="flex-1 min-h-0 mt-3" onFinish={onLetsTry} finishLabel={finishLabel} />
         </div>
         {openConceptId && (() => {
           const c = getConcept(openConceptId);

@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { AuthGate } from "./components/auth/AuthGate";
 import { TopNav } from "./components/TopNav";
 import { LandingPage } from "./pages/LandingPage";
+import { ModulePage } from "./pages/ModulePage";
 import { ProjectWorkspacePage } from "./pages/ProjectWorkspacePage";
 import { LibraryPage } from "./pages/LibraryPage";
 import { PortfolioPage } from "./pages/PortfolioPage";
@@ -86,6 +87,7 @@ export default function App() {
                     element={<Navigate to={isStudentSession() ? "/projects" : "/rooms"} replace />}
                   />
                   <Route path="/projects" element={<LandingPage />} />
+                  <Route path="/modules/:moduleId" element={<ModulePage />} />
                   <Route path="/rooms" element={<RoomsListPage />} />
                   <Route path="/projects/:projectId" element={<ProjectWorkspacePage />} />
                   <Route path="/library" element={<LibraryPage />} />

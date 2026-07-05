@@ -18,12 +18,16 @@ import { MazeStage, type MazeStageRef, type MazeConfig } from "@/lib/blockly/sta
 import { ScavengeStage, type ScavengeConfig } from "@/lib/blockly/stages/ScavengeStage";
 import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";
 import { CockpitStage, type CockpitConfig } from "@/lib/blockly/stages/CockpitStage";
+import { ToyRoomStage, type ToyRoomConfig } from "@/lib/blockly/stages/ToyRoomStage";
+import { TurtleStage, type TurtleConfig } from "@/lib/blockly/stages/TurtleStage";
+import { SinkStage, type SinkConfig } from "@/lib/blockly/stages/SinkStage";
 import { type StageType, isPathStage, hasGetResult } from "@/lib/blockly/stages/registry";
 import { refreshAssetPicker } from "@/lib/blockly/blocks";
 import { AppLabRun, warmRuntimeWorker, type EcosystemHandlers } from "@/lib/blockly/worker";
 import { StagePreview, type StagePreviewRef } from "@/lib/blockly/StagePreview";
 import { SEED_BY_PROJECT } from "@/lib/blockly/seedProjects/magic-pet.seed";
 import { ResizeHandle } from "@/components/shared/ResizeHandle";
+import { generateRunCode } from "@/lib/blockly/runCode";
 
 /**
  * Custom Blockly theme that matches ClassLab's identity. Mocha dark base +
@@ -81,6 +85,47 @@ function ToolbarTip({ children }: { children: React.ReactNode }) {
   );
 }
 
+const HAT_TYPES = new Set([
+  "event_when_flag_clicked", "event_when_tapped",
+  "event_when_character_tapped", "event_when_toy_tapped",
+]);
+/** No-empty-canvas guard: a kid's workspace must always hold at least the
+ *  green-flag hat. If a load (or a delete-everything) left the canvas with no
+ *  hat block, drop a fresh `event_when_flag_clicked` in. */
+function ensureHat(ws: Blockly.WorkspaceSvg) {
+  try {
+    if (ws.getTopBlocks(false).some((b) => HAT_TYPES.has(b.type))) return;
+    const hat = ws.newBlock("event_when_flag_clicked");
+    hat.initSvg();
+    hat.render();
+    hat.moveBy(24, 24);
+  } catch {
+    /* a missing block def shouldn't ever crash the editor */
+  }
+}
+/** Mastery star for a winning run. 3★ = within `maxBlocks` AND contains every
+ *  `requireBlockType` (the loop / fewest-blocks path); 2★ = a brute-force win.
+ *  No forcing declared on stageConfig ⇒ 3★. Counts the child's MEANINGFUL
+ *  blocks (non-shadow, non-hat), so a stack of 8 moves = 8, a loop = 2. */
+function masteryStars(
+  ws: Blockly.WorkspaceSvg | null,
+  cfg?: Record<string, unknown>,
+): number {
+  const maxBlocks = typeof cfg?.maxBlocks === "number" ? cfg.maxBlocks : undefined;
+  const require = Array.isArray(cfg?.requireBlockType) ? (cfg.requireBlockType as string[]) : [];
+  if (maxBlocks == null && require.length === 0) return 3;
+  // Count only blocks that are part of the RUN program — i.e. descendants of a
+  // hat (green flag / when-drip / …). A stray or disconnected block on the
+  // canvas neither counts toward the budget nor satisfies a `requireBlockType`,
+  // so the forcing gate can't be gamed by a loose block that never runs.
+  const hats = (ws?.getTopBlocks(false) ?? []).filter((b) => HAT_TYPES.has(b.type));
+  const inProgram = hats.flatMap((h) => h.getDescendants(false));
+  const meaningful = inProgram.filter((b) => !b.isShadow() && !HAT_TYPES.has(b.type));
+  const withinBudget = maxBlocks == null || meaningful.length <= maxBlocks;
+  const hasRequired = require.every((t) => inProgram.some((b) => b.type === t));
+  return withinBudget && hasRequired ? 3 : 2;
+}
+
 export function AppLabPanel({
   projectId,
   stageType = "sprite",
@@ -90,10 +135,18 @@ export function AppLabPanel({
   workspaceRefOut,
   embeddedStage = false,
   externalMazeStageRef,
+  externalTapRef,
   toolboxName,
   hints,
+  perTaskRetain = false,
 }: {
   projectId: string;
+  /** Per-task retention (teach lessons). When true, each step keeps its OWN
+   *  workspace: entering a step loads that step's saved blocks → its debug
+   *  starter (if any, until solved) → the seed green-flag hat, and never a
+   *  blank canvas. When false (Robo etc.), the legacy single shared workspace
+   *  is used unchanged. */
+  perTaskRetain?: boolean;
   /** Optional pre-loaded program for the CURRENT task (a Blockly workspace-save
    *  JSON) — e.g. a broken plan to debug. Loaded when the child arrives at the
    *  task and hasn't solved it. Undefined for every task without it (a no-op). */
@@ -111,8 +164,10 @@ export function AppLabPanel({
    *  Shape is opaque to AppLabPanel; the active Stage component reads it. */
   stageConfig?: Record<string, unknown>;
   /** Fired AFTER the active maze task is marked complete on a successful
-   *  run. The parent owns the celebration UI + auto-advance flow. */
-  onWin?: () => void;
+   *  run. `stars` is 3 for a mastery solution (within `maxBlocks` + using any
+   *  `requireBlockType`) or 2 for a brute-force win — the parent shows it on the
+   *  celebration splash. Undefined ⇒ no forcing declared (treated as 3). */
+  onWin?: (stars?: number) => void;
   /** Optional out-ref so a parent (e.g. ProjectWorkspacePage) can read the
    *  Blockly workspace and drive it from elsewhere — currently used by the
    *  AppLabSidebarToolbox so toolbox-category clicks in the left sidebar
@@ -127,6 +182,11 @@ export function AppLabPanel({
    *  (SproutSidebar). This ref is shared with the parent so AppLabRun can
    *  still read the stage's handlers + getResult at run time. */
   externalMazeStageRef?: React.MutableRefObject<MazeStageRef | null>;
+  /** When the stage is embedded in the parent (SproutSidebar), tap events on
+   *  a tappable stage (e.g. the L4 ToyRoomStage toy) must still reach this
+   *  panel's AppLabRun. The parent shares this ref; we point it at our
+   *  onCharacterTap so the embedded stage can fire taps into the worker. */
+  externalTapRef?: React.MutableRefObject<((spriteId: string) => void) | null>;
 }) {
   const project = useStore((s) => s.projects[projectId]);
   const assets = useStore((s) => s.assets);
@@ -152,7 +212,7 @@ export function AppLabPanel({
     return hasGetResult(stageType) ? mazeStageRef.current : spriteStageRef.current;
   }
 
-  const [status, setStatus] = useState<"idle" | "running" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "running" | "error" | "notyet">("idle");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [shareFlash, setShareFlash] = useState<string | null>(null);
   // Workshop-stage pre-Play validation. When the active task lists
@@ -261,13 +321,18 @@ export function AppLabPanel({
     // Load any saved blocks for this project. If nothing's saved, fall back
     // to the lesson's seed workspace (a pre-wired template the kid can run
     // right away — pedagogy: play first, modify second).
-    const saved = appLabState?.blocks;
-    const seed = saved ?? SEED_BY_PROJECT[projectId];
-    if (seed) {
-      try {
-        Blockly.serialization.workspaces.load(seed as object, ws);
-      } catch (e) {
-        console.warn("[AppLab] failed to restore blocks:", e);
+    // In per-task retention mode the per-task load effect owns the canvas (it
+    // loads this step's own blocks → debug starter → seed on every step, mount
+    // included), so skip the legacy shared load here to avoid a double-load.
+    if (!perTaskRetain) {
+      const saved = appLabState?.blocks;
+      const seed = saved ?? SEED_BY_PROJECT[projectId];
+      if (seed) {
+        try {
+          Blockly.serialization.workspaces.load(seed as object, ws);
+        } catch (e) {
+          console.warn("[AppLab] failed to restore blocks:", e);
+        }
       }
     }
 
@@ -291,7 +356,12 @@ export function AppLabPanel({
     // Persist on every change (debounced via the existing project-state save).
     const handler = () => {
       const json = Blockly.serialization.workspaces.save(ws);
-      setAppLabBlocks(projectId, json);
+      // Per-task retention: stamp the CURRENT step (read fresh from the store,
+      // not the mount-time closure) so each level keeps its own blocks and the
+      // backend blocks_by_task snapshot stays clean. Legacy projects (Robo)
+      // keep saving one shared buffer.
+      const tid = perTaskRetain ? useStore.getState().projects[projectId]?.currentTaskId : undefined;
+      setAppLabBlocks(projectId, json, tid);
     };
     ws.addChangeListener(handler);
 
@@ -432,7 +502,9 @@ export function AppLabPanel({
     runRef.current?.stop();
     stage.reset();
     stage.handlers.resetScore?.();
-    const code = javascriptGenerator.workspaceToCode(workspaceRef.current);
+    // Hat semantics: the flag is required (only the flag/tap stacks run, loose
+    // blocks are ignored) — EXCEPT Robo, whose live programs may predate it.
+    const code = generateRunCode(workspaceRef.current, { strict: !isRoboProject(projectId) });
     setErrorMsg(null);
     const ecosystem: EcosystemHandlers = {
       useAsset: async (filename) => {
@@ -460,21 +532,40 @@ export function AppLabPanel({
           if (hasGetResult(stageType)) {
             const result = mazeStageRef.current?.getResult();
             if (result === "win") {
-              const tid = project?.currentTaskId;
-              if (tid) markTaskComplete(projectId, tid);
-              if (stageType === "workshop") {
-                // Workshop / AI flow: don't auto-pop the celebration splash.
-                // The kid should get a moment with their painted rocket
-                // before the splash takes over. We DO call onWin here so the
-                // parent can mark the task "won" (CTA enables) + record the
-                // rescued friend, but the parent suppresses the actual splash
-                // and waits for the kid to tap the bottom CTA themselves.
-                onWin?.();
+              // MASTERY STAR — 3★ if the solution respects the lesson's forcing
+              // budget (`maxBlocks` / `requireBlockType` on stageConfig); 2★ for
+              // a brute-force win. No forcing declared ⇒ 3★.
+              const stars = masteryStars(workspaceRef.current, stageConfig);
+              const cfg = stageConfig as { maxBlocks?: number; requireBlockType?: unknown; forcingHint?: string } | undefined;
+              const forced = !!cfg && (cfg.maxBlocks != null || Array.isArray(cfg.requireBlockType));
+              if (forced && stars < 3) {
+                // STRICT forcing: reached the goal, but a lesson whose whole
+                // point is the loop / if-else was brute-forced. Don't pass —
+                // the win-glow already showed, so nudge the tidy way and leave
+                // the task incomplete (no markTaskComplete / onWin). Fires on
+                // levels that DECLARE forcing (L3 loops, L5 conditionals). The
+                // nudge is concept-specific via `forcingHint`, else the loop msg.
+                setStatus("notyet");
+                setErrorMsg(cfg?.forcingHint ?? "You got there! Now do it the tidy way, use a Repeat loop 🔁");
               } else {
-                // Maze / movement: small delay so the kid sees the win-glow
-                // on the stage before the splash takes over.
-                setTimeout(() => onWin?.(), 450);
+                const tid = project?.currentTaskId;
+                if (tid) markTaskComplete(projectId, tid);
+                if (stageType === "workshop") {
+                  // Workshop / AI flow: don't auto-pop the celebration splash.
+                  onWin?.(stars);
+                } else {
+                  // Maze / movement: small delay so the kid sees the win-glow
+                  // on the stage before the splash takes over.
+                  setTimeout(() => onWin?.(stars), 450);
+                }
               }
+            } else {
+              // Non-win finish (fell short, forgot a block, under-counted,
+              // stopped early in the sink). Previously SILENT on non-crash
+              // levels — the kid saw nothing and the "I did it" button stayed
+              // locked. Give a kind, recoverable nudge.
+              setStatus("notyet");
+              setErrorMsg("Not there yet, press ▶ to try again!");
             }
           }
         }
@@ -504,22 +595,32 @@ export function AppLabPanel({
     const ws = workspaceRef.current;
     if (ws) {
       ws.clear();
-      const seed = SEED_BY_PROJECT[projectId];
-      if (seed) {
+      // Restore the task's OWN starting state: a debug task's seeded broken
+      // program (starterBlocks), else the project seed (a lone green-flag hat).
+      // Without the starterBlocks fallback, Reset on a Tiny task wiped to blank.
+      const restore = starterBlocks ?? SEED_BY_PROJECT[projectId];
+      if (restore) {
         try {
-          Blockly.serialization.workspaces.load(seed as object, ws);
+          Blockly.serialization.workspaces.load(restore as object, ws);
         } catch (e) {
-          console.warn("[applab] reset: failed to reload seed", e);
+          console.warn("[applab] reset: failed to reload starter/seed", e);
         }
       }
+      ensureHat(ws); // never leave the canvas blank after a Reset
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [projectId, stageType]);
+  }, [projectId, stageType, starterBlocks]);
 
   /* ── Tap forward → Worker ─────────────────────────────────────────────── */
   const onCharacterTap = useCallback((spriteId: string) => {
     runRef.current?.tap(spriteId);
   }, []);
+  // Share the tap fn with the parent so a stage embedded in SproutSidebar
+  // (e.g. the L4 ToyRoomStage toy) can route taps into this panel's run.
+  useEffect(() => {
+    if (externalTapRef) externalTapRef.current = onCharacterTap;
+    return () => { if (externalTapRef) externalTapRef.current = null; };
+  }, [externalTapRef, onCharacterTap]);
 
   /* ── Per-step palette LOCKING (Robo only) ─────────────────────────────
    *  All categories are always in the toolbox (the kid sees what's
@@ -598,16 +699,51 @@ export function AppLabPanel({
     return () => window.clearTimeout(t);
   }, [currentTaskId]);
 
-  /* ── Per-task STARTER program (e.g. a broken plan to debug) ────────────
-   *  When the child ARRIVES at a task that ships a `starterBlocks` program
-   *  and hasn't solved it yet, load that program into BlockLab so they fix
-   *  THE GIVEN code instead of building from scratch. Reloads on re-entry
-   *  until the task is completed. Fully guarded: tasks without starterBlocks
-   *  (every production lesson today) take this path as a no-op. */
+  /* ── Per-task workspace load ───────────────────────────────────────────
+   *  perTaskRetain (teach lessons): entering a step loads THAT step's own
+   *  canvas — its saved blocks → its debug starter (until solved) → the seed
+   *  green-flag hat — and never a blank canvas. Each step keeps its own work,
+   *  and `blocks` (mirrored to the server) always reflects the current step,
+   *  so the teacher's per-level review (blocks_by_task) stays clean.
+   *  Legacy (Robo etc.): the original behaviour — load a `starterBlocks`
+   *  debug program on arrival until solved; a no-op for tasks without one. */
   useEffect(() => {
     const ws = workspaceRef.current;
-    if (!ws || !starterBlocks) return;
-    if (currentTaskId && completedTaskIds?.includes(currentTaskId)) return;
+    if (!ws) return;
+    const isDone = !!(currentTaskId && completedTaskIds?.includes(currentTaskId));
+
+    if (perTaskRetain) {
+      if (!currentTaskId) return;
+      // Read the saved map FRESH (not via a hook dep) so this effect doesn't
+      // re-fire — and reload the canvas — on every keystroke-save.
+      const st = useStore.getState().projects[projectId]?.appLabProjects?.[projectId];
+      const map = st?.blocksByTask;
+      const savedForTask =
+        map?.[currentTaskId]
+        // One-time migration: pre-per-task builds saved a single shared blob;
+        // adopt it for the current step until the per-task map fills in.
+        ?? (map == null || Object.keys(map).length === 0 ? st?.blocks : undefined);
+      // A debug step ALWAYS shows its broken program until solved (a clean
+      // slate to fix; Reset also restores it). Every other case retains the
+      // step's own saved work, else opens on the seed green-flag hat.
+      const restore =
+        starterBlocks && !isDone
+          ? starterBlocks
+          : (savedForTask ?? SEED_BY_PROJECT[projectId]);
+      const t = window.setTimeout(() => {
+        try {
+          ws.clear();
+          if (restore) Blockly.serialization.workspaces.load(restore as object, ws);
+          ensureHat(ws);
+        } catch (e) {
+          console.warn("[applab] per-task load failed:", e);
+        }
+      }, 40);
+      return () => window.clearTimeout(t);
+    }
+
+    // Legacy: debug-starter only.
+    if (!starterBlocks || isDone) return;
     const t = window.setTimeout(() => {
       try {
         ws.clear();
@@ -617,7 +753,7 @@ export function AppLabPanel({
       }
     }, 40);
     return () => window.clearTimeout(t);
-  }, [currentTaskId, starterBlocks, completedTaskIds]);
+  }, [currentTaskId, starterBlocks, completedTaskIds, perTaskRetain, projectId]);
 
   /* ── Pet picker (first-open of magic-pet) ─────────────────────────────── */
   function pickPet(petSrc: string) {
@@ -777,14 +913,16 @@ export function AppLabPanel({
           {/* Flash toast — share-link feedback OR error message. Bottom-
            *  center of the canvas so it never collides with the action
            *  cluster (now top-right). Slides in, auto-dismisses. */}
-          {(shareFlash || (status === "error" && errorMsg)) && (
+          {(shareFlash || ((status === "error" || status === "notyet") && errorMsg)) && (
             <div
               className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 px-3.5 py-1.5 rounded-full text-[12px] font-bold max-w-[80%] truncate pointer-events-none animate-fade-in"
               style={{
                 background: status === "error"
                   ? "linear-gradient(135deg, #E71D36, #FF6680)"
+                  : status === "notyet"
+                  ? "linear-gradient(135deg, #FF9F43, #FFC048)"
                   : "linear-gradient(135deg, var(--ctp-mauve), var(--snap-pink))",
-                color: "white",
+                color: status === "notyet" ? "#5a3d00" : "white",
                 boxShadow: "0 8px 18px rgba(0,0,0,0.4)",
               }}
             >
@@ -912,6 +1050,23 @@ export function AppLabPanel({
                     targetPos: { x: 0, y: 0 },
                     obstacles: [],
                   }) as MazeConfig}
+                />
+              ) : stageType === "toyroom" ? (
+                <ToyRoomStage
+                  ref={mazeStageRef}
+                  config={(stageConfig ?? { length: 5 }) as ToyRoomConfig}
+                  onToyTap={onCharacterTap}
+                />
+              ) : stageType === "turtle" ? (
+                <TurtleStage
+                  ref={mazeStageRef}
+                  config={(stageConfig ?? { free: true }) as TurtleConfig}
+                />
+              ) : stageType === "sink" ? (
+                <SinkStage
+                  ref={mazeStageRef}
+                  config={(stageConfig ?? { length: 6, drips: [3] }) as SinkConfig}
+                  onToyTap={onCharacterTap}
                 />
               ) : (
                 <StagePreview ref={spriteStageRef} petUrl={petUrl} onCharacterTap={onCharacterTap} />

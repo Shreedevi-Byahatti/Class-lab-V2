@@ -52,14 +52,17 @@ export function NotesPanel({
     setDraft("");
   }
 
+  // Kids' Blockly lessons (Tiny + Robo): transparent so the parent's light
+  // rounded box shows through.
+  const l1 = /^tiny-l\d/.test(projectId) || projectId === "robo-big-day-out";
   return (
-    <div className="h-full relative" style={{ background: "var(--ctp-base)" }}>
+    <div className="h-full relative" style={{ background: l1 ? "transparent" : "var(--panel-bg)" }}>
       <textarea
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
         placeholder={`Jot down what you tried, what worked, what didn't.\n\nUse the LabBoard tab → 📸 Snap to drop sketches in here.`}
         className="w-full h-full resize-none outline-none bg-transparent text-[13px] leading-relaxed pl-3 pr-3 pt-9 pb-3 font-mono"
-        style={{ color: "var(--ctp-text)" }}
+        style={{ color: l1 ? "#4a4f63" : "var(--ctp-text)" }}
       />
 
       {/* Floating step selector + clear, inside the content area */}

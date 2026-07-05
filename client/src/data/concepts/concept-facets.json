@@ -1,0 +1,57 @@
+{
+  "_doc": "Sub-skills (facets) per concept, each with a kid-facing explanation. `core:true` = a lesson that INTRODUCES this concept must teach it (eval fails otherwise). Used by scripts/eval-lesson.mjs (coverage + variety) and mirrored into the concept `body` (registry.json) so each facet is explained on the right-side concept panel.",
+  "loops": {
+    "repeat-single": { "core": true, "explain": "Put ONE block inside a Repeat to do it many times, repeat 5, Move up." },
+    "repeat-pattern": { "core": true, "explain": "Put SEVERAL blocks inside, repeat 4 [Move up, Move right], and the whole little pattern repeats. This is the real power of loops!" },
+    "set-count": { "core": true, "explain": "Pick the right number, how many times? Count first, then set it. repeat 6, not repeat 4." },
+    "debug-loop": { "core": false, "explain": "A loop can be wrong, the number too small, or the wrong blocks inside. Read it, find it, fix it." },
+    "efficiency": { "core": false, "explain": "One loop beats a big stack of blocks. Fewer blocks, same job, the smart way." }
+  },
+  "commands": {
+    "give-command": { "core": true, "explain": "One block = one exact instruction the computer obeys." },
+    "sequence-order": { "core": true, "explain": "Commands run top to bottom, in order." },
+    "verbs": { "core": false, "explain": "Different commands do different things, move, jump, call." }
+  },
+  "sequencing": {
+    "order-matters": { "core": true, "explain": "Same blocks, different order = a different result." },
+    "plan-route": { "core": true, "explain": "Look at the whole map first, then plan the steps around the obstacles." },
+    "efficiency": { "core": false, "explain": "The shorter plan that still works is the better one." },
+    "debug": { "core": false, "explain": "Find the wrong step and fix it." }
+  },
+  "debugging": {
+    "find-bug": { "core": true, "explain": "Spot which block is wrong." },
+    "predict": { "core": false, "explain": "Guess what the code will do BEFORE you run it." },
+    "fix-bug": { "core": true, "explain": "Change the wrong block and run it again to check." }
+  },
+  "counting": {
+    "count-exact": { "core": true, "explain": "Count the exact number so your loop or steps land just right." }
+  },
+  "efficiency": {
+    "fewest-blocks": { "core": true, "explain": "Reach the goal with the fewest blocks, usually a loop." }
+  },
+  "events": {
+    "start-event": { "core": true, "explain": "Your program starts WHEN the green flag is clicked." },
+    "reactive-event": { "core": true, "explain": "Code that runs WHEN something happens, when tapped, when it drips." },
+    "multiple-events": { "core": true, "explain": "Many rules at once, each thing has its own 'when'." },
+    "event-triggers-action": { "core": false, "explain": "Wire the event to what should happen." },
+    "debug-event": { "core": false, "explain": "A rule that's empty or wrong, fix what it does." }
+  },
+  "conditionals": {
+    "sense": { "core": true, "explain": "Ask the world a yes/no question, is the cat looking?" },
+    "if": { "core": true, "explain": "IF it's true, do one thing." },
+    "if-else": { "core": true, "explain": "IF true do this, ELSE do that, two choices." },
+    "loop-a-decision": { "core": false, "explain": "Check and decide again on every step (a loop of if/else)." },
+    "debug-conditional": { "core": false, "explain": "Branches swapped or the wrong test, fix it." }
+  },
+  "variables": {
+    "hold-a-value": { "core": true, "explain": "A box that remembers a number." },
+    "change-value": { "core": true, "explain": "Add 1 (or more), watch the number climb." },
+    "use-in-decision": { "core": false, "explain": "Use the number to decide, if berries = 5, open the gate." },
+    "debug-variable": { "core": false, "explain": "Starts wrong or forgets to change, fix it." }
+  },
+  "nested-loops": {
+    "loop-in-loop": { "core": true, "explain": "A loop INSIDE another loop, repeat a repeat." },
+    "rows-cols": { "core": true, "explain": "Inner loop makes a row, outer loop makes all the rows." },
+    "inner-finishes-first": { "core": false, "explain": "The inside loop finishes fully before the outside takes its next turn." }
+  }
+}

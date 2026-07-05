@@ -89,6 +89,169 @@ javascriptGenerator.forBlock["event_when_character_tapped"] = function () {
   return "";
 };
 
+// L4 EVENTS — a real, wired tap hat. Unlike the legacy `_character_tapped`
+// (a no-op next-stack hat kept for the Magic Pet toolbox), this is a C-shape
+// whose body is captured and registered against the runtime's onTap: tapping
+// the toy on the ToyRoomStage fires it. `registerTap` is injected into the
+// kid-code scope by worker-runtime. This is the block that makes "when the
+// toy is tapped, DO something" actually happen — the whole point of L4.
+Blockly.Blocks["event_when_toy_tapped"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("👆  when toy tapped");
+    this.appendStatementInput("DO");
+    this.setColour(COLOR.events);
+    this.setTooltip("Runs the blocks inside whenever you tap the toy on the stage.");
+  },
+};
+javascriptGenerator.forBlock["event_when_toy_tapped"] = function (block) {
+  const body = javascriptGenerator.statementToCode(block, "DO");
+  // Register the body as the tap handler instead of running it inline.
+  return "registerTap(async () => {\n" + body + "});\n";
+};
+
+// L4 EVENTS — the action a toy makes when tapped: a noise that lures the cat.
+Blockly.Blocks["toy_noise"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("🔔  make a noise");
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour(COLOR.sound);
+    this.setTooltip("The toy makes a noise — the cat runs over to look!");
+  },
+};
+javascriptGenerator.forBlock["toy_noise"] = function () {
+  return "await rt.noise();\n";
+};
+
+// L4 EVENTS — "Dodge the Drips". A generic tap hat (tap TINY to react) + the
+// dodge action. Same registerTap plumbing as the toy-tap hat.
+Blockly.Blocks["event_when_tapped"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("👆  when tapped");
+    this.appendStatementInput("DO");
+    this.setColour(COLOR.events);
+    this.setTooltip("Runs the blocks inside whenever you tap Tiny on the stage.");
+  },
+};
+javascriptGenerator.forBlock["event_when_tapped"] = function (block) {
+  const body = javascriptGenerator.statementToCode(block, "DO");
+  return "registerTap(async () => {\n" + body + "});\n";
+};
+
+// The dodge action — Tiny hops aside for a moment, safe from a falling drip.
+Blockly.Blocks["tiny_dodge"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("🤸  hop aside");
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour(COLOR.looks);
+    this.setTooltip("Tiny hops aside — dodging a drip if one is falling right now!");
+  },
+};
+javascriptGenerator.forBlock["tiny_dodge"] = function () {
+  return "await rt.dodge();\n";
+};
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * L4 EVENTS v2 — "The Sink-Top Dash" (world-triggered)
+ * The WORLD fires the events, not the kid: Tiny auto-walks, and when he reaches a
+ * hazard the stage looks up the rule the kid REGISTERED for it and plays that
+ * reaction. No tapping, no timing. Each `when <hazard>` hat compiles to a
+ * `registerHazard(type, action)` that runs once up-front (the flag/walk hat is
+ * compiled LAST by runCode), so the stage knows which hazards are handled + how
+ * before the walk starts.
+ * ─────────────────────────────────────────────────────────────────────────── */
+
+// Tiny's walk across the counter — one action under the green flag.
+Blockly.Blocks["tiny_walk"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("➡️  walk");
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour("#4EA1FF");
+    this.setTooltip("Tiny walks across the sink to the door, reacting to hazards on the way.");
+  },
+};
+javascriptGenerator.forBlock["tiny_walk"] = function () {
+  return "await rt.walk();\n";
+};
+
+// The two reactions. They are MARKERS: the hazard hat reads which one sits inside
+// it (to register the reaction), so their own generated code is empty.
+Blockly.Blocks["tiny_hop"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("🤸  hop aside");
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour(COLOR.looks);
+    this.setTooltip("Tiny hops aside, over a falling drip.");
+  },
+};
+javascriptGenerator.forBlock["tiny_hop"] = function () { return ""; };
+
+Blockly.Blocks["tiny_jump"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("⤴️  jump over");
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour(COLOR.looks);
+    this.setTooltip("Tiny jumps over, clearing clutter in the path.");
+  },
+};
+javascriptGenerator.forBlock["tiny_jump"] = function () { return ""; };
+
+// Read which reaction sits inside a hazard hat (empty rule → unregistered → fail).
+function hazardAction(block: Blockly.Block): "hop" | "jump" | null {
+  const inner = block.getInputTargetBlock("DO");
+  if (!inner) return null;
+  return inner.type === "tiny_jump" ? "jump" : "hop";
+}
+
+// when 💧 a drip → <reaction>
+Blockly.Blocks["event_when_drip"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("💧  when a drip");
+    this.appendStatementInput("DO");
+    this.setColour(COLOR.events);
+    this.setTooltip("When Tiny reaches a falling drip, do this — every drip, on its own.");
+  },
+};
+javascriptGenerator.forBlock["event_when_drip"] = function (block) {
+  const a = hazardAction(block);
+  return a ? `await rt.registerHazard("drip", "${a}");\n` : "";
+};
+
+// when 🪥 clutter → <reaction>
+Blockly.Blocks["event_when_clutter"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("🪥  when clutter");
+    this.appendStatementInput("DO");
+    this.setColour(COLOR.events);
+    this.setTooltip("When Tiny reaches clutter in the path, do this — every time.");
+  },
+};
+javascriptGenerator.forBlock["event_when_clutter"] = function (block) {
+  const a = hazardAction(block);
+  return a ? `await rt.registerHazard("clutter", "${a}");\n` : "";
+};
+
+// L6 VARIABLES — "Crumbs for the Road". A child-authored counter: each block
+// adds 1 to the Crumbs value the stage tracks. The home door only opens once
+// the value reaches the level's gateCount, so the child MUST place these — the
+// variable's value is load-bearing, not decorative.
+Blockly.Blocks["var_change_crumbs"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("🍞  add 1 to Crumbs");
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour("#a855f7");
+    this.setTooltip("Add one to your Crumbs count. The door home opens when you have enough!");
+  },
+};
+javascriptGenerator.forBlock["var_change_crumbs"] = function () {
+  return "await rt.changeVar(1);\n";
+};
+
 /* ─────────────────────────────────────────────────────────────────────────────
  * LOOKS
  * ─────────────────────────────────────────────────────────────────────────── */

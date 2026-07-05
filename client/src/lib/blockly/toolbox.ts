@@ -201,6 +201,39 @@ export const TOOLBOX_ROBOT_HOME = {
 };
 
 /**
+ * L1 progressive-disclosure palettes. Jump (⤴️) and Call (📣) are "new command"
+ * reveals in L1, so the early steps must NOT expose them: MOVES = Start + the 4
+ * arrows only; JUMP = + ⤴️ Jump. call-for-pib and big-crossing use the full
+ * TOOLBOX_ROBOT_HOME (which adds Call). Keep TOOLBOX_ROBOT_HOME untouched — 5
+ * other lessons depend on it.
+ */
+export const TOOLBOX_ROBOT_HOME_MOVES = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    { kind: "category", name: "🏃 Move", colour: "#4EA1FF", contents: [
+      { kind: "block", type: "movement_up" },
+      { kind: "block", type: "movement_right" },
+      { kind: "block", type: "movement_down" },
+      { kind: "block", type: "movement_left" },
+    ] },
+  ],
+};
+export const TOOLBOX_ROBOT_HOME_JUMP = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    { kind: "category", name: "🏃 Move", colour: "#4EA1FF", contents: [
+      { kind: "block", type: "movement_up" },
+      { kind: "block", type: "movement_right" },
+      { kind: "block", type: "movement_down" },
+      { kind: "block", type: "movement_left" },
+      { kind: "block", type: "movement_jump" },
+    ] },
+  ],
+};
+
+/**
  * Robo's Big Day Out toolbox — Robot Home's Start + Move primitives PLUS
  * a 🔁 Loops category (Blockly's stdlib `controls_repeat_ext`). The loops
  * category unlocks the canonical CS aha moment ("I typed 6 blocks; this
@@ -325,6 +358,53 @@ export const TOOLBOX_ROBOT_HOME_LOOPS = {
 };
 
 /**
+ * Variables toolbox (L6 "Crumbs for the Road") — Start / Move / Loops PLUS a
+ * Variables category with the `🍞 add 1 to Crumbs` counter block. The child
+ * builds the count that unlocks the home door (gateCount), so the variable is
+ * actually authored, not decorative.
+ */
+export const TOOLBOX_ROBOT_HOME_VARS = {
+  kind: "categoryToolbox",
+  contents: [
+    {
+      kind: "category",
+      name: "⚡ Start",
+      colour: "#FFAB19",
+      contents: [{ kind: "block", type: "event_when_flag_clicked" }],
+    },
+    {
+      kind: "category",
+      name: "🏃 Move",
+      colour: "#4EA1FF",
+      contents: [
+        { kind: "block", type: "movement_up" },
+        { kind: "block", type: "movement_right" },
+        { kind: "block", type: "movement_down" },
+        { kind: "block", type: "movement_left" },
+      ],
+    },
+    {
+      kind: "category",
+      name: "🔁 Loops",
+      colour: "#0FBD8C",
+      contents: [
+        {
+          kind: "block",
+          type: "controls_repeat_ext",
+          inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 5 } } } },
+        },
+      ],
+    },
+    {
+      kind: "category",
+      name: "🍞 Crumbs",
+      colour: "#a855f7",
+      contents: [{ kind: "block", type: "var_change_crumbs" }],
+    },
+  ],
+};
+
+/**
  * Climb toolbox — for the SkyStage cliff climb, with the blocks a student has
  * EARNED by Lesson 3 that apply to a vertical climb: ⬆️ Move up, ⤴️ Jump over
  * (learned in L1 — now used to clear ledge GAPS), and 🔁 Loops. Horizontal
@@ -364,6 +444,183 @@ export const TOOLBOX_CLIMB_LOOPS = {
   ],
 };
 
+/**
+ * Sneak / Stealth toolbox — L5 "Sneak Past the Cat" (conditionals). Everything
+ * earned by L5 that acts in a stealth maze: Move, Loops, and a 🚦 Decisions
+ * category with the stealth sensor (`cat is looking`), `tiptoe`, `if…else`,
+ * and `not`. This is the palette that makes `if cat looking → tiptoe, else
+ * → move` expressible — and nothing more, so the concept stays in focus.
+ */
+export const TOOLBOX_ROBOT_HOME_STEALTH = {
+  kind: "categoryToolbox",
+  contents: [
+    {
+      kind: "category",
+      name: "⚡ Start",
+      colour: "#FFAB19",
+      contents: [{ kind: "block", type: "event_when_flag_clicked" }],
+    },
+    {
+      kind: "category",
+      name: "🏃 Move",
+      colour: "#4EA1FF",
+      contents: [
+        { kind: "block", type: "movement_up" },
+        { kind: "block", type: "movement_right" },
+        { kind: "block", type: "movement_down" },
+        { kind: "block", type: "movement_left" },
+        { kind: "block", type: "tiny_wait" },
+      ],
+    },
+    {
+      kind: "category",
+      name: "🔁 Loops",
+      colour: "#0FBD8C",
+      contents: [
+        {
+          kind: "block",
+          type: "controls_repeat_ext",
+          inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 12 } } } },
+        },
+      ],
+    },
+    {
+      kind: "category",
+      name: "🚦 Decisions",
+      colour: "#FF6680",
+      contents: [
+        { kind: "block", type: "sensor_cat_looking" },
+        // if/else pre-attached (`hasElse`): the solution is `if cat looking →
+        // tiptoe, else → move right`. BOTH branches advance one tile (tiptoe
+        // waits out the stare then steps), so the Repeat count = the tile
+        // distance. Kids drag a ready "if … do … else …".
+        { kind: "block", type: "controls_if", extraState: { hasElse: true } },
+      ],
+    },
+  ],
+};
+
+/**
+ * Toy Room / Events toolbox — L4 "The Toy Room" (events). Two hats: 🟢 when
+ * green flag (Tiny's walk) and 👆 when toy tapped (the reactive rule), plus
+ * Move, 🔁 Loops, and the 🔔 make-a-noise action. This is the palette that
+ * makes "when the toy is tapped, make a noise" expressible — the wiring that
+ * distracts the cat.
+ */
+export const TOOLBOX_ROBOT_HOME_EVENTS = {
+  kind: "categoryToolbox",
+  contents: [
+    {
+      kind: "category",
+      name: "⚡ Start",
+      colour: "#FFAB19",
+      contents: [{ kind: "block", type: "event_when_flag_clicked" }],
+    },
+    {
+      kind: "category",
+      name: "👆 When Tapped",
+      colour: "#FFAB19",
+      contents: [{ kind: "block", type: "event_when_toy_tapped" }],
+    },
+    {
+      kind: "category",
+      name: "🏃 Move",
+      colour: "#4EA1FF",
+      contents: [
+        { kind: "block", type: "movement_up" },
+        { kind: "block", type: "movement_right" },
+        { kind: "block", type: "movement_down" },
+        { kind: "block", type: "movement_left" },
+      ],
+    },
+    {
+      kind: "category",
+      name: "🔔 Toy",
+      colour: "#CF63CF",
+      contents: [{ kind: "block", type: "toy_noise" }],
+    },
+    {
+      kind: "category",
+      name: "🔁 Loops",
+      colour: "#0FBD8C",
+      contents: [
+        {
+          kind: "block",
+          type: "controls_repeat_ext",
+          inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 6 } } } },
+        },
+      ],
+    },
+  ],
+};
+
+/**
+ * Artist toolbox — L3 "draw with a loop" (TurtleStage). Start + the two pen
+ * blocks (✏️ draw forward, ↪️ turn) + 🔁 Loops. `repeat 4 [draw forward, turn
+ * a corner]` draws a square; `repeat 8 [draw forward, turn a little]` a sun.
+ */
+export const TOOLBOX_ROBOT_HOME_ARTIST = {
+  kind: "categoryToolbox",
+  contents: [
+    {
+      kind: "category",
+      name: "⚡ Start",
+      colour: "#FFAB19",
+      contents: [{ kind: "block", type: "event_when_flag_clicked" }],
+    },
+    {
+      kind: "category",
+      name: "✏️ Draw",
+      colour: "#9B6DFF",
+      contents: [
+        { kind: "block", type: "pen_forward" },
+        { kind: "block", type: "pen_turn" },
+      ],
+    },
+    {
+      kind: "category",
+      name: "🔁 Loops",
+      colour: "#0FBD8C",
+      contents: [
+        {
+          kind: "block",
+          type: "controls_repeat_ext",
+          inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 4 } } } },
+        },
+      ],
+    },
+  ],
+};
+
+/**
+ * Dodge toolbox — L4 "Dodge the Drips" (events, SinkStage). 🟢 when-flag (the
+ * walk) + 💧 when-a-drip / 🪥 when-clutter (the dodge rules) + Move + 🔁 Loops
+ * + 🤸 hop-aside / jump. Makes "when a drip → hop aside" expressible — the world
+ * fires each hazard and the rule reacts on its own (no tapping, no timing).
+ */
+export const TOOLBOX_ROBOT_HOME_DODGE = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    { kind: "category", name: "🏃 Move", colour: "#4EA1FF", contents: [{ kind: "block", type: "tiny_walk" }] },
+    {
+      // World-triggered event hats — the sink fires these; the kid's rule reacts.
+      kind: "category", name: "💥 Events", colour: "#FFAB19",
+      contents: [
+        { kind: "block", type: "event_when_drip" },
+        { kind: "block", type: "event_when_clutter" },
+      ],
+    },
+    {
+      kind: "category", name: "🤸 Do", colour: "#9966FF",
+      contents: [
+        { kind: "block", type: "tiny_hop" },
+        { kind: "block", type: "tiny_jump" },
+      ],
+    },
+  ],
+};
+
 /** True for any variant of the Robo's Big Day Out project (v1, v2, …).
  *  All Robo-specific behavior — toolbox, seed, category locking, the
  *  story onboarding overlay — keys off this so experiment clones behave
@@ -377,7 +634,14 @@ export function isRoboProject(projectId: string): boolean {
  *  here. Add a key, reference it from the lesson; no code change per project. */
 const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> = {
   "robot-home": TOOLBOX_ROBOT_HOME,
+  "robot-home-moves": TOOLBOX_ROBOT_HOME_MOVES,
+  "robot-home-jump": TOOLBOX_ROBOT_HOME_JUMP,
   "robot-home-loops": TOOLBOX_ROBOT_HOME_LOOPS,
+  "robot-home-vars": TOOLBOX_ROBOT_HOME_VARS,
+  "robot-home-stealth": TOOLBOX_ROBOT_HOME_STEALTH,
+  "robot-home-events": TOOLBOX_ROBOT_HOME_EVENTS,
+  "robot-home-dodge": TOOLBOX_ROBOT_HOME_DODGE,
+  "robot-home-artist": TOOLBOX_ROBOT_HOME_ARTIST,
   "climb-loops": TOOLBOX_CLIMB_LOOPS,
   "robo-big-day-out": TOOLBOX_ROBO_BIG_DAY_OUT,
   "generic": TOOLBOX,
