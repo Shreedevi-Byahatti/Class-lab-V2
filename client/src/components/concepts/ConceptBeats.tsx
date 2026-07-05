@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import * as voice from "@/lib/voice";
 import { setCurrentBeat, clearCurrentBeat } from "@/lib/reportContext";
 import { useStore } from "@/store";
@@ -419,6 +419,25 @@ function QuestionPanel({
   const [revealed, setRevealed] = useState(!!saved?.revealed);
 
   const opts = beat.options ?? [];
+  // Deterministic per-question display order so the correct answer isn't always
+  // first — every checkpoint key is authored at index 0, so without this a kid
+  // taps the top option and passes every Quiz Check. Seeded by the question
+  // text → STABLE across revisits, so `saved.picked` (an ORIGINAL index) stays
+  // valid. Correctness is keyed off opts[i].correct (not position), so only the
+  // display order changes; pick/chosen/reveal all keep the original index.
+  const order = useMemo(() => {
+    const n = opts.length;
+    const arr = Array.from({ length: n }, (_, i) => i);
+    const q = beat.caption ?? String(beatIndex);
+    let seed = 2166136261;
+    for (let k = 0; k < q.length; k++) seed = Math.imul(seed ^ q.charCodeAt(k), 16777619) >>> 0;
+    for (let i = n - 1; i > 0; i--) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const j = seed % (i + 1);
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }, [beat.caption, beatIndex, opts.length]);
   const chosenOpt = chosen != null ? opts[chosen] : null;
   const gotItRight = !!chosenOpt?.correct;
   const locked = gotItRight || revealed;
@@ -455,7 +474,10 @@ function QuestionPanel({
         </p>
       ) : null}
       <div className={twoCol ? "grid grid-cols-2 gap-2.5 w-full max-w-md" : "flex flex-col gap-2.5 w-full max-w-sm"}>
-        {opts.map((o, i) => {
+        {order.map((i) => {
+          // Rendered in shuffled `order`, but `i` is the ORIGINAL option index
+          // so pick/chosen/reveal/correct logic is unchanged.
+          const o = opts[i];
           // After the retry is spent, highlight the correct answer even if the
           // child never tapped it — so they see what the answer was.
           const showState = chosen === i || (revealed && o.correct);
