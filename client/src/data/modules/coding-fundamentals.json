@@ -50,7 +50,7 @@
         "Count the steps and set the loop number",
         "Pick the shorter plan (loop, not stack)"
       ],
-      "status": "open",
+      "status": "placeholder",
       "projectId": "tiny-l3-loops"
     },
     {
@@ -63,7 +63,7 @@
         "Use an event to trigger an action",
         "React at the right moment"
       ],
-      "status": "open",
+      "status": "placeholder",
       "projectId": "tiny-l4-events"
     },
     {
@@ -76,7 +76,7 @@
         "Use if / else to make a decision",
         "Pick an action based on a condition"
       ],
-      "status": "open",
+      "status": "placeholder",
       "projectId": "tiny-l5-conditionals"
     },
     {
@@ -89,7 +89,7 @@
         "Create a count variable",
         "Change and show a value as it updates"
       ],
-      "status": "open",
+      "status": "placeholder",
       "projectId": "tiny-l6-variables"
     },
     {
@@ -102,7 +102,7 @@
         "Nest one loop inside another",
         "Make a repeating pattern"
       ],
-      "status": "open",
+      "status": "placeholder",
       "projectId": "tiny-l7-nested"
     },
     {
@@ -115,7 +115,7 @@
         "Combine several concepts in one project",
         "Plan before you build"
       ],
-      "status": "open",
+      "status": "placeholder",
       "projectId": "tiny-l8-combine"
     },
     {
@@ -128,7 +128,7 @@
         "Use the right concept for each part",
         "Solve a multi-step challenge"
       ],
-      "status": "open",
+      "status": "placeholder",
       "projectId": "tiny-l9-synthesis"
     },
     {
@@ -141,7 +141,7 @@
         "Design an original program",
         "Use all the module's concepts together"
       ],
-      "status": "open",
+      "status": "placeholder",
       "projectId": "tiny-l10-capstone"
     }
   ]
