@@ -1,10 +1,9 @@
-import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import { useEffect } from "react";
 import { AuthGate } from "./components/auth/AuthGate";
 import { TopNav } from "./components/TopNav";
 import { LandingPage } from "./pages/LandingPage";
 import { ModulePage } from "./pages/ModulePage";
-import { StageHeroLessonPage } from "./pages/StageHeroLessonPage";
 import { ProjectWorkspacePage } from "./pages/ProjectWorkspacePage";
 import { LibraryPage } from "./pages/LibraryPage";
 import { PortfolioPage } from "./pages/PortfolioPage";
@@ -20,14 +19,6 @@ import { useStore } from "./store";
 import { OnboardingModal } from "./components/profile/OnboardingModal";
 import { Toaster } from "./components/profile/Toaster";
 import { ProjectCompletionCelebration } from "./components/profile/ProjectCompletionCelebration";
-
-/** TopNav, hidden on the full-screen K-2 lesson route so the game gets the
- *  whole screen (no gems/XP/level scoreboard during a focused puzzle). */
-function ChromeTopNav() {
-  const location = useLocation();
-  if (location.pathname.startsWith("/lesson/")) return null;
-  return <TopNav />;
-}
 
 export default function App() {
   const setPyodideReady = useStore((s) => s.setPyodideReady);
@@ -85,7 +76,7 @@ export default function App() {
         element={
           <AuthGate>
             <div className="h-full flex flex-col">
-              <ChromeTopNav />
+              <TopNav />
               <main className="flex-1 min-h-0 overflow-hidden">
                 <Routes>
                   {/* Default landing: teachers go to Rooms (their main job),
@@ -97,7 +88,6 @@ export default function App() {
                   />
                   <Route path="/projects" element={<LandingPage />} />
                   <Route path="/modules/:moduleId" element={<ModulePage />} />
-                  <Route path="/lesson/:projectId" element={<StageHeroLessonPage />} />
                   <Route path="/rooms" element={<RoomsListPage />} />
                   <Route path="/projects/:projectId" element={<ProjectWorkspacePage />} />
                   <Route path="/library" element={<LibraryPage />} />
