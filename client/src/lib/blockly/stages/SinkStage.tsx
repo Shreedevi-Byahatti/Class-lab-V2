@@ -260,7 +260,7 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
       {failed && (
         <div className="absolute inset-0 z-40 flex items-center justify-center animate-fade-in" style={{ background: failed === "drip" ? "rgba(56,132,222,0.22)" : "rgba(240,180,40,0.20)" }}>
           <div className="px-4 py-2 rounded-full font-extrabold" style={{ background: "rgba(255,255,255,0.94)", color: "#2f6fb3" }}>
-            {failed === "drip" ? "Splash! 💦" : "Bonk! 🪥"} Tap Reset and try again
+            {failed === "drip" ? "Splash! 💦" : "Bonk! 🪥"} Press ▶ to try again
           </div>
         </div>
       )}
