@@ -72,14 +72,14 @@
         "repeat-single"
       ],
       "toolbox": "robot-home-loops",
-      "instructions": "Recap all your powers, then warm up: loop Tiny across to start your own adventure.",
+      "instructions": "Recap all your powers, then warm up: loop Tiny UP the steps to start your own adventure.",
       "success": "Tiny crosses.",
-      "intendedSolution": "repeat 4 [ move right ]",
+      "intendedSolution": "repeat 4 [ move up ]",
       "commonError": "Uses only a move where a power would help, or leaves the goal unmet.",
       "teacherNote": "Recap the whole toolbox live, then hand it over, the child loops Tiny across as a warm-up.",
       "hints": [
-        "Loop across.",
-        "Any way you like."
+        "Loop UP the steps.",
+        "Put Move up INSIDE a Repeat."
       ],
       "theory": {
         "title": "Everything you learned",

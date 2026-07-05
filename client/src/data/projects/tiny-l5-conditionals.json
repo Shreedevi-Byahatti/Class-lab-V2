@@ -658,8 +658,11 @@
             "asset": "/tiny/assets/pib-prop-cat-awake.png",
             "bed": "/tiny/assets/pib-prop-cushion.png"
           },
-          "random": true,
-          "lookProbability": 0.5
+          "pattern": [
+            true,
+            false,
+            false
+          ]
         },
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",

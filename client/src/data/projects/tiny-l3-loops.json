@@ -1057,22 +1057,20 @@
           {
             "type": "question",
             "teacherNote": "Counting.",
-            "caption": "There are **6** crumbs to climb. Your Repeat should be…",
+            "caption": "There are **7** steps up to the stairs 🪜. Your Repeat should be…",
             "options": [
               {
-                "label": "6",
+                "label": "7",
                 "correct": true,
                 "feedback": "Perfect counting!"
               },
               {
-                "label": "3",
-                "correct": false,
-                "feedback": "Not quite! The best answer is \"6\"."
+                "label": "6",
+                "feedback": "Not quite! Count the STEPS up to the stairs, it is 7 (the top step has no crumb)."
               },
               {
                 "label": "10",
-                "correct": false,
-                "feedback": "Not quite! The best answer is \"6\"."
+                "feedback": "Not quite! The best answer is \"7\"."
               }
             ]
           },

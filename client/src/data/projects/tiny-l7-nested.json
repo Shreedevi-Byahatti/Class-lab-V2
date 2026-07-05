@@ -876,7 +876,8 @@
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/l2-tile.png"
-        }
+        },
+        "crashOnWall": true
       }
     },
     {

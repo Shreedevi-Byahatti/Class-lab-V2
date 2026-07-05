@@ -2072,12 +2072,12 @@ const WeaveYourTurn = () => (
 );
 const CountYourTurn = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
-    <div className="text-center text-[18px] font-extrabold"><span style={{ color: "#8839ef" }}>Your turn!</span> Count the crumbs, set the number</div>
+    <div className="text-center text-[18px] font-extrabold"><span style={{ color: "#8839ef" }}>Your turn!</span> Count the steps up, set the number</div>
     <div className="flex items-center gap-6">
-      <div className="flex flex-col items-center gap-0.5" style={{ fontSize: 16 }}>{[6, 5, 4, 3, 2, 1].map((n) => (<span key={n} style={{ display: "inline-block", animation: `cyt-pop 3s ease-in-out ${(6 - n) * 0.25}s infinite` }}>🧀</span>))}</div>
-      <div className="rounded-lg px-3 py-2 text-white font-extrabold text-[13px]" style={{ background: "#0FBD8C" }}>🔁 repeat <span style={{ background: "#fff", color: "#0FBD8C", borderRadius: 6, padding: "0 6px" }}>6</span><div className="mt-1 rounded px-2 py-0.5 text-white text-[11px]" style={{ background: "#4EA1FF" }}>⬆️ Move up</div></div>
+      <div className="flex flex-col items-center gap-0.5" style={{ fontSize: 15 }}><span>🪜</span>{[7, 6, 5, 4, 3, 2, 1].map((n) => (<span key={n} style={{ display: "inline-block", animation: `cyt-pop 3s ease-in-out ${(7 - n) * 0.2}s infinite` }}>⬆️</span>))}</div>
+      <div className="rounded-lg px-3 py-2 text-white font-extrabold text-[13px]" style={{ background: "#0FBD8C" }}>🔁 repeat <span style={{ background: "#fff", color: "#0FBD8C", borderRadius: 6, padding: "0 6px" }}>7</span><div className="mt-1 rounded px-2 py-0.5 text-white text-[11px]" style={{ background: "#4EA1FF" }}>⬆️ Move up</div></div>
     </div>
-    <div className="text-center text-[13px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Count every crumb (6!), put that number in Repeat, and Tiny climbs to 🪜 exactly.</div>
+    <div className="text-center text-[13px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Count every step up to the stairs (7!), put that number in Repeat, and Tiny climbs to 🪜 exactly.</div>
     <style>{`@keyframes cyt-pop{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.25);filter:brightness(1.2)}}`}</style>
   </div>
 );

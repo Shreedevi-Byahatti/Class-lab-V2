@@ -88,7 +88,7 @@
             "teacherNote": "Read each power and its job.",
             "explainer": {
               "term": "Pick the right power 🧰",
-              "text": "Each landing needs the RIGHT power. **Loop** to repeat. **When-tapped** to react. **If/else** to decide. **Count** to gather. **Nest** for rows and rows.",
+              "text": "Each landing needs the RIGHT power. **Loop** to repeat. **When a drip** to react. **If/else** to decide. **Count** to gather. **Nest** for rows and rows.",
               "points": [
                 "Look at the landing",
                 "Which power fits?",
@@ -165,14 +165,14 @@
         "events"
       ],
       "toolbox": "robot-home-dodge",
-      "instructions": "Landing 2! A leaky pipe. Wire when tapped → hop aside, and tap to dodge!",
-      "success": "Tiny dodges to the next landing.",
-      "intendedSolution": "when tapped → hop; tap at the drip",
-      "commonError": "Empty rule.",
-      "teacherNote": "Events power!",
+      "instructions": "Landing 2, a leaky pipe! 💧 Tiny already walks. Add a rule: when 💧 a drip → 🤸 hop aside. Press ▶, he hops it on his own!",
+      "success": "Tiny hops the drip and reaches the next landing.",
+      "intendedSolution": "Walk is seeded. Add a rule: when 💧 a drip → hop aside. The sink fires it at the drip, no tapping.",
+      "commonError": "Leaves the drip rule empty, so Tiny splashes.",
+      "teacherNote": "Events power, the world (the sink) fires the rule at the drip, no tapping.",
       "hints": [
-        "Wire when-tapped → hop.",
-        "Tap at the drip."
+        "Drag a 'when 💧 a drip' block, drop 🤸 hop aside inside it.",
+        "Press ▶, Tiny hops the drip on his own."
       ],
       "stageType": "sink",
       "stageConfig": {
@@ -180,7 +180,6 @@
         "drips": [
           3
         ],
-        "dodgeWindowMs": 900,
         "robotEmoji": "🐭",
         "dripEmoji": "💧",
         "exitEmoji": "🚪",
@@ -188,7 +187,26 @@
           "robot": "/tiny/assets/tiny.png"
         }
       },
-      "facets": []
+      "facets": [],
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "tiny_walk",
+                  "id": "w"
+                }
+              }
+            }
+          ]
+        }
+      }
     },
     {
       "id": "quick-check",
@@ -315,16 +333,18 @@
             "y": 0,
             "emoji": "🐱"
           },
-          "pattern": [
-            false,
-            false,
-            true
-          ]
+          "random": true,
+          "lookProbability": 0.5
         },
         "assets": {
           "robot": "/tiny/assets/tiny.png",
           "floor": "/tiny/assets/l2-tile.png"
-        }
+        },
+        "requireBlockType": [
+          "controls_if",
+          "sensor_cat_looking"
+        ],
+        "forcingHint": "You got there! Now do it the SAFE way: use an if/else that senses the cat 👀"
       },
       "facets": []
     },
