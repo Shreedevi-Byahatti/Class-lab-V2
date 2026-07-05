@@ -52,6 +52,12 @@ type MockStudent = {
   };
   /** Per-lesson stats for the drill-down table, keyed by projectId. */
   lessonStats?: Record<string, { timeMin: number; attempts: number; firstTry: boolean }>;
+  /** Rich peek-panel review data (dev preview): per-step block snapshots,
+   *  per-step time, and Quiz Check answers — so the teacher view for a
+   *  quiz lesson is visible locally without any prod data. */
+  blocks_by_task?: Record<string, unknown>;
+  task_timings?: Record<string, { startedAt?: number; completedAt?: number | null; elapsedMs?: number }>;
+  quiz_events?: { payload: Record<string, unknown>; created_at: string }[];
 };
 
 type MockSession = { id: string; at: string; projectId: string; attendeeIds: string[] };
@@ -118,6 +124,85 @@ function mkStudent(
   };
 }
 
+// ── Quiz-review demo (Lesson 1) ─────────────────────────────────────────
+// A dev-only group mapped to tiny-l1-signal with students who have per-step
+// time, per-step block snapshots, and Quiz Check answers — so the teacher
+// peek panel's quiz review + timings render locally without any prod data.
+type MoveOpcode = "movement_up" | "movement_down" | "movement_left" | "movement_right" | "movement_jump" | "tiny_call";
+function flagProgram(moves: MoveOpcode[]): unknown {
+  let next: { block: Record<string, unknown> } | undefined;
+  for (let i = moves.length - 1; i >= 0; i--) {
+    next = { block: { type: moves[i], ...(next ? { next } : {}) } };
+  }
+  return { blocks: { languageVersion: 0, blocks: [{ type: "event_when_flag_clicked", x: 24, y: 24, ...(next ? { next } : {}) }] } };
+}
+function qEvt(taskId: string, beatIndex: number, question: string, optionLabel: string, correct: boolean, correctLabel: string, attempt: number, revealed: boolean, minsAgo: number) {
+  return {
+    payload: { projectId: "tiny-l1-signal", taskId, beatIndex, question, optionLabel, correct, correctIndex: 0, correctLabel, attempt, revealed },
+    created_at: ago(minsAgo),
+  };
+}
+const aria = mkStudent("Aria", 1, {
+  last_seen_at: ago(2),
+  current_task_id: "wrap-up",
+  completed_task_ids: [
+    "story-hook", "be-the-robot", "what-is-a-command", "commands-in-order", "quick-check",
+    "jump-over", "call-for-pib", "big-crossing", "draw-a-line", "draw-a-square", "create-signal", "big-check",
+  ],
+  total_elapsed_ms: 24 * 60_000,
+  lessons_done: 0,
+  task_timings: {
+    "what-is-a-command": { elapsedMs: 95_000 },
+    "commands-in-order": { elapsedMs: 168_000 },
+    "quick-check": { elapsedMs: 74_000 },
+    "jump-over": { elapsedMs: 132_000 },
+    "call-for-pib": { elapsedMs: 61_000 },
+    "big-crossing": { elapsedMs: 121_000 },
+    "draw-a-line": { elapsedMs: 58_000 },
+    "draw-a-square": { elapsedMs: 141_000 },
+    "create-signal": { elapsedMs: 96_000 },
+    "big-check": { elapsedMs: 88_000 },
+  },
+  blocks_by_task: {
+    "what-is-a-command": flagProgram(["movement_right"]),
+    "commands-in-order": flagProgram(["movement_right", "movement_right", "movement_up"]),
+    "jump-over": flagProgram(["movement_right", "movement_jump", "movement_right"]),
+    "call-for-pib": flagProgram(["movement_up", "tiny_call"]),
+    "big-crossing": flagProgram(["movement_right", "movement_right", "tiny_call", "movement_up"]),
+  },
+  quiz_events: [
+    qEvt("quick-check", 0, "What is a command?", "One instruction that tells Tiny to do ONE thing", true, "One instruction that tells Tiny to do ONE thing", 1, false, 46),
+    qEvt("quick-check", 1, "Tiny does your commands in what order?", "Top to bottom, one after another", true, "Top to bottom, one after another", 2, false, 45),
+    qEvt("quick-check", 2, "You want Tiny to go RIGHT, then UP. Which block goes first?", "Move right", true, "Move right", 1, false, 44),
+    qEvt("big-check", 0, "A command is…", "One exact instruction for Tiny", true, "One exact instruction for Tiny", 1, false, 8),
+    qEvt("big-check", 1, "What makes the order of blocks matter?", "Tiny does them top-to-bottom, so a different order takes a different path", true, "Tiny does them top-to-bottom, so a different order takes a different path", 1, false, 8),
+    qEvt("big-check", 2, "A wall blocks the way. Which block hops over it?", "➡️ Move right", false, "⤴️ Jump over", 2, true, 7),
+    qEvt("big-check", 3, "How does Tiny shout for Pib?", "📣 Call for Pib", true, "📣 Call for Pib", 1, false, 7),
+    qEvt("big-check", 4, "Tiny runs your plan and BONKS a wall. What most likely happened?", "The commands were in the wrong ORDER", true, "The commands were in the wrong ORDER", 1, false, 6),
+  ],
+});
+const rohan = mkStudent("Rohan", 2, {
+  last_seen_at: ago(9),
+  current_task_id: "jump-over",
+  completed_task_ids: ["story-hook", "be-the-robot", "what-is-a-command", "commands-in-order", "quick-check"],
+  total_elapsed_ms: 12 * 60_000,
+  task_timings: {
+    "what-is-a-command": { elapsedMs: 140_000 },
+    "commands-in-order": { elapsedMs: 210_000 },
+    "quick-check": { elapsedMs: 165_000 },
+    "jump-over": { elapsedMs: 39_000 },
+  },
+  blocks_by_task: {
+    "what-is-a-command": flagProgram(["movement_right"]),
+    "commands-in-order": flagProgram(["movement_up", "movement_right"]),
+  },
+  quiz_events: [
+    qEvt("quick-check", 0, "What is a command?", "A big pile of all the blocks", false, "One instruction that tells Tiny to do ONE thing", 2, true, 30),
+    qEvt("quick-check", 1, "Tiny does your commands in what order?", "Top to bottom, one after another", true, "Top to bottom, one after another", 2, false, 29),
+    qEvt("quick-check", 2, "You want Tiny to go RIGHT, then UP. Which block goes first?", "Move right", true, "Move right", 1, false, 28),
+  ],
+});
+
 // ── Seed data ───────────────────────────────────────────────────────────
 // Two worlds: DEMOS (self-created Robo trials, walk-in, no schedule) and
 // PAID CLASSES (backend-scheduled Tiny classrooms, each possibly on a
@@ -163,6 +248,17 @@ const aanya = mkStudent("Aanya", 2, { last_seen_at: ago(3), current_task_id: "sa
 const vihaan = mkStudent("Vihaan", 1, { last_seen_at: ago(11), current_task_id: "front-door", completed_task_ids: ["wake-up"], total_elapsed_ms: 6 * 60_000 });
 
 const rooms: MockRoom[] = [
+  // ── Quiz-review demo group (dev preview of the teacher peek panel) ──
+  {
+    id: "room-quiz-demo",
+    name: "Quiz Demo · Lesson 1",
+    type: "demo",
+    projectId: "tiny-l1-signal",
+    scheduledAt: null,
+    createdAt: ago(60 * 24 * 3),
+    students: [aria, rohan],
+    sessions: [ses(1, "tiny-l1-signal", [aria.id, rohan.id])],
+  },
   // ── Paid classes (scheduled, Tiny, varied lessons + times + history) ──
   {
     id: uid("room"),
@@ -396,11 +492,13 @@ export const devRooms = {
             current_task_id: s.current_task_id,
             completed_task_ids: s.completed_task_ids,
             total_elapsed_ms: s.total_elapsed_ms,
-            blocks_json: null,
-            extra: null,
+            blocks_json: s.current_task_id ? (s.blocks_by_task?.[s.current_task_id] ?? null) : null,
+            blocks_by_task: s.blocks_by_task ?? null,
+            extra: s.task_timings ? { taskTimings: s.task_timings } : null,
             updated_at: s.last_seen_at ?? s.created_at,
           }
         : null,
+      quizEvents: s?.quiz_events ?? [],
     });
   },
 
