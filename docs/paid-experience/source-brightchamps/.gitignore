@@ -1,9 +1,0 @@
-# Keep the raw BrightChamps source material LOCAL-ONLY.
-# These are large (~31MB) proprietary session decks + the export CSV —
-# we don't commit them (repo bloat + licensing). The README is the tracked index.
-*.pdf
-*.csv
-*.pptx
-*.ppt
-*.jpg
-*.png

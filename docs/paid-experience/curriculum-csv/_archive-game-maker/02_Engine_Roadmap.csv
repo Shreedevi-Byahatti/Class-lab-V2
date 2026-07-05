@@ -1,7 +1,0 @@
-Phase,Lessons,Capability needed,Status
-A,L1–L2,"tile stage, turn-based move + goal",EXISTS
-B,L3–L4,"+ Step-run mode, + loops/collectibles",small adds
-C,L5,+ level authoring + save/share (Cabinet 1),small
-D,L6–L9,input/events + collision + rules + score (the game canvas),THE MILESTONE BUILD — before L6
-E,L10,nested-loop tile layout,small
-F,L11–L12,create template + play-others / share surface,medium
