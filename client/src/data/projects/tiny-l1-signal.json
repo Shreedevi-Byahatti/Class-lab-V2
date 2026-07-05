@@ -65,7 +65,7 @@
     },
     {
       "id": "be-the-robot",
-      "title": "Unplugged Activity",
+      "title": "Be the Robot",
       "whatYoullLearn": "A command is one exact step you say out loud",
       "conceptIds": [
         "commands"
@@ -80,7 +80,7 @@
         ]
       },
       "theory": {
-        "title": "Unplugged Activity",
+        "title": "Be the Robot",
         "graphic": "commands",
         "body": "Before we use the computer, WE will be the robots. One command means one step.",
         "beats": [

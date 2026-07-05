@@ -59,7 +59,7 @@
     },
     {
       "id": "trace-first",
-      "title": "Unplugged Activity",
+      "title": "Trace the Trail",
       "instructions": "Before Tiny moves, trace Pib’s cheese-crumb trail with your finger. No screen needed!",
       "stageType": "teach",
       "conceptIds": [
@@ -72,7 +72,7 @@
         ]
       },
       "theory": {
-        "title": "Unplugged Activity",
+        "title": "Trace the Trail",
         "body": "Good coders plan before they move. Trace the path with your finger first, then move for real.",
         "beats": [
           {
