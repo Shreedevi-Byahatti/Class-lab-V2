@@ -82,8 +82,13 @@ export function ConceptBeatsPlayer({
     attempt: number,
     revealed: boolean,
   ) => {
-    const opt = beats[beatIndex]?.options?.[optionIndex];
+    const opts = beats[beatIndex]?.options ?? [];
+    const opt = opts[optionIndex];
+    const correctIndex = opts.findIndex((o) => o?.correct);
     if (isStudentSession()) {
+      // Full, self-describing record of the submission so the teacher review
+      // has everything: which question, what the child picked, what the right
+      // answer was, correct/incorrect, which try, and whether it was revealed.
       void apiPlayEvent("quiz_answer", {
         projectId: projectId ?? null,
         taskId: taskId ?? null,
@@ -92,7 +97,10 @@ export function ConceptBeatsPlayer({
         optionIndex,
         optionLabel: opt?.label ?? "",
         correct,
+        correctIndex,
+        correctLabel: correctIndex >= 0 ? (opts[correctIndex]?.label ?? "") : "",
         attempt,
+        revealed,
       }).catch(() => {});
     }
     const key = quizKey(projectId, taskId, beatIndex);
