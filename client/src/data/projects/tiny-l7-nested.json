@@ -372,7 +372,7 @@
       "instructions": "Two quick thinks!",
       "stageType": "teach",
       "theory": {
-        "title": "Compass Check",
+        "title": "Quick Check",
         "body": "Quick check.",
         "beats": [
           {
@@ -700,7 +700,7 @@
     },
     {
       "id": "fix-the-nest",
-      "title": "Fix the nest",
+      "title": "Debug Activity",
       "stepType": "debug",
       "track": "core",
       "difficulty": "medium",

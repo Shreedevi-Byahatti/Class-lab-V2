@@ -91,8 +91,8 @@ export function SproutSidebar({
     debug: { emoji: "🔧", label: "Debug", color: "#ef4444" },
     checkpoint: { emoji: "❓", label: "Quiz check", color: "#ec4899" },
     create: { emoji: "✨", label: "Make your own", color: "#8b5cf6" },
-    reflect: { emoji: "💭", label: "What we learned", color: "#eab308" },
-    celebrate: { emoji: "🎉", label: "You did it!", color: "#3b82f6" },
+    reflect: { emoji: "💭", label: "Summary", color: "#0ea5e9" },
+    celebrate: { emoji: "🎉", label: "Celebrate", color: "#3b82f6" },
     teach: { emoji: "💡", label: "Learn", color: "#eab308" },
   };
   // ONE shared list — used on a theory step (fills the rail) AND inside the dots
