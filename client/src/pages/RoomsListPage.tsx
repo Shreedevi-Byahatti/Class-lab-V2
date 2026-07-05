@@ -39,7 +39,12 @@ function fmtCreated(iso: string): string {
 
 export function RoomsListPage() {
   const [all, setAll] = useState<RoomRow[] | null>(null);
-  const [tab, setTab] = useState<Tab>("paid");
+  // Default to the tab teachers' rooms actually live in. The backend does not
+  // yet set room.type, so every room is untyped → it shows under "demo"; the
+  // "paid" tab would filter to [] and strand the teacher on an empty
+  // "No classrooms yet" screen with Create hidden. Revisit when paid classes
+  // (classes.type) ship.
+  const [tab, setTab] = useState<Tab>("demo");
   const [query, setQuery] = useState("");
   const [creating, setCreating] = useState(false);
   const navigate = useNavigate();

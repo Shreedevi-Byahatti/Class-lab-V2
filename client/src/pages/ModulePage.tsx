@@ -156,7 +156,9 @@ function LessonRow({ lesson, done }: { lesson: Lesson; done: boolean }) {
           {lesson.title}
         </div>
         <p className="text-[13px] mt-0.5 line-clamp-2" style={{ color: "var(--ctp-subtext0)" }}>
-          {lesson.summary}
+          {/* Strip the author "PLACEHOLDER," draft marker so a child never sees
+              it on the post-lesson module screen (mirrors RoomDetailPage). */}
+          {lesson.summary?.replace(/^PLACEHOLDER\s*,?\s*/, "")}
         </p>
       </div>
       {/* right column — wing badge + Play stacked & right-aligned so they line up */}
