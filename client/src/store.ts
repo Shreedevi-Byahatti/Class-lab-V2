@@ -144,6 +144,12 @@ export type ProjectStateLocal = {
     string,
     {
       blocks?: unknown;
+      /** Per-task workspace snapshots (teach lessons / per-task retention).
+       *  `blocks` mirrors the CURRENT task's workspace (so the play-progress
+       *  save + backend blocks_by_task snapshot stay clean per level); this
+       *  map remembers every task's own blocks so switching steps restores
+       *  the right canvas instead of one shared blob. */
+      blocksByTask?: Record<string, unknown>;
       petSpriteUrl?: string;
       /** Rescue-style projects (Robo's Big Day Out) accumulate friend ids
        *  here. Persists across sessions so the kid's Crew never resets. */
@@ -287,7 +293,7 @@ export type StoreState = {
   /** Per-task notes (debounce externally if needed). */
   setNotes(projectId: string, taskId: string, notes: string): void;
   /** Replace the saved Blockly workspace JSON for this project's App Lab. */
-  setAppLabBlocks(projectId: string, blocks: unknown): void;
+  setAppLabBlocks(projectId: string, blocks: unknown, taskId?: string): void;
   /** Record the kid's pet pick for this project's App Lab (URL to the sprite PNG). */
   setAppLabPet(projectId: string, petSpriteUrl: string): void;
   /** Persist a workshop slot fill (AI image URL or fallback) so the
@@ -904,10 +910,16 @@ export const useStore = create<StoreState>()(
           };
         }),
 
-      setAppLabBlocks: (projectId, blocks) =>
+      setAppLabBlocks: (projectId, blocks, taskId) =>
         set((s) => {
           const p = s.projects[projectId] ?? newProject(projectId);
           const prev = p.appLabProjects?.[projectId] ?? { lastSaved: 0 };
+          // When a taskId is given (per-task retention), also stamp this task's
+          // own snapshot. `blocks` still mirrors the current task so the
+          // server payload + blocks_by_task stay clean per level.
+          const blocksByTask = taskId
+            ? { ...(prev.blocksByTask ?? {}), [taskId]: blocks }
+            : prev.blocksByTask;
           return {
             projects: {
               ...s.projects,
@@ -915,7 +927,7 @@ export const useStore = create<StoreState>()(
                 ...p,
                 appLabProjects: {
                   ...(p.appLabProjects ?? {}),
-                  [projectId]: { ...prev, blocks, lastSaved: Date.now() },
+                  [projectId]: { ...prev, blocks, blocksByTask, lastSaved: Date.now() },
                 },
               },
             },

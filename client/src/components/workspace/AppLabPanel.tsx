@@ -89,6 +89,20 @@ const HAT_TYPES = new Set([
   "event_when_flag_clicked", "event_when_tapped",
   "event_when_character_tapped", "event_when_toy_tapped",
 ]);
+/** No-empty-canvas guard: a kid's workspace must always hold at least the
+ *  green-flag hat. If a load (or a delete-everything) left the canvas with no
+ *  hat block, drop a fresh `event_when_flag_clicked` in. */
+function ensureHat(ws: Blockly.WorkspaceSvg) {
+  try {
+    if (ws.getTopBlocks(false).some((b) => HAT_TYPES.has(b.type))) return;
+    const hat = ws.newBlock("event_when_flag_clicked");
+    hat.initSvg();
+    hat.render();
+    hat.moveBy(24, 24);
+  } catch {
+    /* a missing block def shouldn't ever crash the editor */
+  }
+}
 /** Mastery star for a winning run. 3★ = within `maxBlocks` AND contains every
  *  `requireBlockType` (the loop / fewest-blocks path); 2★ = a brute-force win.
  *  No forcing declared on stageConfig ⇒ 3★. Counts the child's MEANINGFUL
@@ -124,8 +138,15 @@ export function AppLabPanel({
   externalTapRef,
   toolboxName,
   hints,
+  perTaskRetain = false,
 }: {
   projectId: string;
+  /** Per-task retention (teach lessons). When true, each step keeps its OWN
+   *  workspace: entering a step loads that step's saved blocks → its debug
+   *  starter (if any, until solved) → the seed green-flag hat, and never a
+   *  blank canvas. When false (Robo etc.), the legacy single shared workspace
+   *  is used unchanged. */
+  perTaskRetain?: boolean;
   /** Optional pre-loaded program for the CURRENT task (a Blockly workspace-save
    *  JSON) — e.g. a broken plan to debug. Loaded when the child arrives at the
    *  task and hasn't solved it. Undefined for every task without it (a no-op). */
@@ -300,13 +321,18 @@ export function AppLabPanel({
     // Load any saved blocks for this project. If nothing's saved, fall back
     // to the lesson's seed workspace (a pre-wired template the kid can run
     // right away — pedagogy: play first, modify second).
-    const saved = appLabState?.blocks;
-    const seed = saved ?? SEED_BY_PROJECT[projectId];
-    if (seed) {
-      try {
-        Blockly.serialization.workspaces.load(seed as object, ws);
-      } catch (e) {
-        console.warn("[AppLab] failed to restore blocks:", e);
+    // In per-task retention mode the per-task load effect owns the canvas (it
+    // loads this step's own blocks → debug starter → seed on every step, mount
+    // included), so skip the legacy shared load here to avoid a double-load.
+    if (!perTaskRetain) {
+      const saved = appLabState?.blocks;
+      const seed = saved ?? SEED_BY_PROJECT[projectId];
+      if (seed) {
+        try {
+          Blockly.serialization.workspaces.load(seed as object, ws);
+        } catch (e) {
+          console.warn("[AppLab] failed to restore blocks:", e);
+        }
       }
     }
 
@@ -330,7 +356,12 @@ export function AppLabPanel({
     // Persist on every change (debounced via the existing project-state save).
     const handler = () => {
       const json = Blockly.serialization.workspaces.save(ws);
-      setAppLabBlocks(projectId, json);
+      // Per-task retention: stamp the CURRENT step (read fresh from the store,
+      // not the mount-time closure) so each level keeps its own blocks and the
+      // backend blocks_by_task snapshot stays clean. Legacy projects (Robo)
+      // keep saving one shared buffer.
+      const tid = perTaskRetain ? useStore.getState().projects[projectId]?.currentTaskId : undefined;
+      setAppLabBlocks(projectId, json, tid);
     };
     ws.addChangeListener(handler);
 
@@ -575,6 +606,7 @@ export function AppLabPanel({
           console.warn("[applab] reset: failed to reload starter/seed", e);
         }
       }
+      ensureHat(ws); // never leave the canvas blank after a Reset
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId, stageType, starterBlocks]);
@@ -667,16 +699,51 @@ export function AppLabPanel({
     return () => window.clearTimeout(t);
   }, [currentTaskId]);
 
-  /* ── Per-task STARTER program (e.g. a broken plan to debug) ────────────
-   *  When the child ARRIVES at a task that ships a `starterBlocks` program
-   *  and hasn't solved it yet, load that program into BlockLab so they fix
-   *  THE GIVEN code instead of building from scratch. Reloads on re-entry
-   *  until the task is completed. Fully guarded: tasks without starterBlocks
-   *  (every production lesson today) take this path as a no-op. */
+  /* ── Per-task workspace load ───────────────────────────────────────────
+   *  perTaskRetain (teach lessons): entering a step loads THAT step's own
+   *  canvas — its saved blocks → its debug starter (until solved) → the seed
+   *  green-flag hat — and never a blank canvas. Each step keeps its own work,
+   *  and `blocks` (mirrored to the server) always reflects the current step,
+   *  so the teacher's per-level review (blocks_by_task) stays clean.
+   *  Legacy (Robo etc.): the original behaviour — load a `starterBlocks`
+   *  debug program on arrival until solved; a no-op for tasks without one. */
   useEffect(() => {
     const ws = workspaceRef.current;
-    if (!ws || !starterBlocks) return;
-    if (currentTaskId && completedTaskIds?.includes(currentTaskId)) return;
+    if (!ws) return;
+    const isDone = !!(currentTaskId && completedTaskIds?.includes(currentTaskId));
+
+    if (perTaskRetain) {
+      if (!currentTaskId) return;
+      // Read the saved map FRESH (not via a hook dep) so this effect doesn't
+      // re-fire — and reload the canvas — on every keystroke-save.
+      const st = useStore.getState().projects[projectId]?.appLabProjects?.[projectId];
+      const map = st?.blocksByTask;
+      const savedForTask =
+        map?.[currentTaskId]
+        // One-time migration: pre-per-task builds saved a single shared blob;
+        // adopt it for the current step until the per-task map fills in.
+        ?? (map == null || Object.keys(map).length === 0 ? st?.blocks : undefined);
+      // A debug step ALWAYS shows its broken program until solved (a clean
+      // slate to fix; Reset also restores it). Every other case retains the
+      // step's own saved work, else opens on the seed green-flag hat.
+      const restore =
+        starterBlocks && !isDone
+          ? starterBlocks
+          : (savedForTask ?? SEED_BY_PROJECT[projectId]);
+      const t = window.setTimeout(() => {
+        try {
+          ws.clear();
+          if (restore) Blockly.serialization.workspaces.load(restore as object, ws);
+          ensureHat(ws);
+        } catch (e) {
+          console.warn("[applab] per-task load failed:", e);
+        }
+      }, 40);
+      return () => window.clearTimeout(t);
+    }
+
+    // Legacy: debug-starter only.
+    if (!starterBlocks || isDone) return;
     const t = window.setTimeout(() => {
       try {
         ws.clear();
@@ -686,7 +753,7 @@ export function AppLabPanel({
       }
     }, 40);
     return () => window.clearTimeout(t);
-  }, [currentTaskId, starterBlocks, completedTaskIds]);
+  }, [currentTaskId, starterBlocks, completedTaskIds, perTaskRetain, projectId]);
 
   /* ── Pet picker (first-open of magic-pet) ─────────────────────────────── */
   function pickPet(petSrc: string) {
