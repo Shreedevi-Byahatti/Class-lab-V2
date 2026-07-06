@@ -197,7 +197,7 @@
       "toolbox": "robot-home-dodge",
       "instructions": "Drips! 💧 Tiny's moves are set. Add a rule: when 💧 a drip → 🤸 hop aside. Press ▶, Tiny hops every drip on his own!",
       "success": "Tiny dodges the leak and reaches the flag dry.",
-      "intendedSolution": "Walk is seeded. Add a SEPARATE rule: when 💧 a drip → hop aside. The one rule fires at BOTH drips automatically.",
+      "intendedSolution": "The moves are seeded. Add a SEPARATE rule: when 💧 a drip → hop aside. The one rule fires at BOTH drips automatically.",
       "commonError": "Puts hop under the flag instead of in its own when-drip rule.",
       "teacherNote": "The reactive event, and the big idea: ONE rule fires at EVERY drip. The world (sink) triggers it, not the kid, no tapping.",
       "hints": [
@@ -408,7 +408,7 @@
       "toolbox": "robot-home-dodge",
       "instructions": "Clutter in the way! 🪥 Tiny's moves are set. Add a rule: when 🪥 clutter → ⤴️ jump over. Tiny jumps every one!",
       "success": "Tiny jumps the clutter and reaches the flag.",
-      "intendedSolution": "Walk seeded. Add when 🪥 clutter → jump over. A DIFFERENT signal, so it needs its own rule.",
+      "intendedSolution": "The moves are seeded. Add when 🪥 clutter → jump over. A DIFFERENT signal, so it needs its own rule.",
       "commonError": "Reuses the drip rule, clutter needs its own 'when 🪥' rule.",
       "teacherNote": "A second kind of event. A new signal (clutter) needs its own when-rule, with a fitting action (jump).",
       "hints": [
@@ -527,7 +527,7 @@
       "toolbox": "robot-home-dodge",
       "instructions": "Drips AND clutter! 💧🪥 Tiny's moves are set. Build BOTH rules: when 💧 → hop, when 🪥 → jump. Two events, one dash!",
       "success": "Tiny dodges the two drips and two bits of clutter and reaches the flag.",
-      "intendedSolution": "Walk seeded. Add when 💧 → hop AND when 🪥 → jump. Both rules run together, each fires on its own signal.",
+      "intendedSolution": "The moves are seeded. Add when 💧 → hop AND when 🪥 → jump. Both rules run together, each fires on its own signal.",
       "commonError": "Builds only one rule, so Tiny fails at the other hazard.",
       "teacherNote": "The peak: TWO events working together. Each 'when' waits for its own signal and fires every time.",
       "hints": [
@@ -780,7 +780,7 @@
       "toolbox": "robot-home-dodge",
       "instructions": "Your big dash! ✨ Tiny's moves are set. Build BOTH rules: when 💧 → hop, when 🪥 → jump. Cross the whole sink!",
       "success": "The child builds both rules and crosses the leaky counter to the flag.",
-      "intendedSolution": "(open) Build three rules: when 💧 → hop, when 🪥 → jump. Each event fires on its own signal.",
+      "intendedSolution": "(open) Build both rules: when 💧 → hop, when 🪥 → jump. Each event fires on its own signal.",
       "commonError": "Forgets a rule, so Tiny fails at that hazard.",
       "teacherNote": "The capstone, from just the green flag. Ask: which three 'when' rules did you build?",
       "hints": [
@@ -939,7 +939,7 @@
                 "feedback": "Right! That is the reaction."
               },
               {
-                "label": "Walk ➡️",
+                "label": "Move ➡️",
                 "correct": false,
                 "feedback": "That walks him INTO the drip!"
               },

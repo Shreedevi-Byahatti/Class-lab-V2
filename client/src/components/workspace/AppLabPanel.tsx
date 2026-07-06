@@ -699,6 +699,17 @@ export function AppLabPanel({
     return () => window.clearTimeout(t);
   }, [currentTaskId]);
 
+  /* ── Stage state reset on step change ─────────────────────────────────────
+   *  stage.reset() otherwise only runs on Run/Reset, so ENTERING a new step
+   *  left the PREVIOUS puzzle's stage state on screen — stale "Safe 4/1"
+   *  counters and even its "you won" overlay — until the kid pressed Run.
+   *  Zero the stage's own position/score/win state on every step change so a
+   *  fresh puzzle always opens clean. */
+  useEffect(() => {
+    activeStageRef()?.reset();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentTaskId]);
+
   /* ── Per-task workspace load ───────────────────────────────────────────
    *  perTaskRetain (teach lessons): entering a step loads THAT step's own
    *  canvas — its saved blocks → its debug starter (until solved) → the seed
