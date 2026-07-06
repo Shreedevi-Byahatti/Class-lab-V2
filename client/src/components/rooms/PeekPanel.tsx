@@ -9,7 +9,7 @@
 // teacher can review how any step was solved — or where it went wrong.
 import { useEffect, useState } from "react";
 import { apiGetRoomStudent } from "@/lib/api";
-import { subscribeStudentProgress } from "@/lib/realtime/roomPresence";
+import { subscribeStudentProgress, subscribeStudentQuizEvents } from "@/lib/realtime/roomPresence";
 import { extractAiImages } from "@/lib/studentArtifacts";
 import { ReadOnlyBlocklyMirror } from "./ReadOnlyBlocklyMirror";
 
@@ -86,6 +86,19 @@ export function PeekPanel({
     const unsub = subscribeStudentProgress(studentId, (row) => {
       setData((prev) => prev
         ? { ...prev, progress: { ...(prev.progress ?? { project_id: "" }), ...row } as PeekData["progress"] }
+        : prev);
+    });
+    return unsub;
+  }, [studentId]);
+
+  // Live quiz answers — the initial fetch is a snapshot, so without this the
+  // checkpoint review would freeze at panel-open time. Append each new
+  // quiz_answer as the child submits (matches the {payload} shape from the
+  // /rooms/:id/students/:id fetch).
+  useEffect(() => {
+    const unsub = subscribeStudentQuizEvents(studentId, (answerPayload) => {
+      setData((prev) => prev
+        ? { ...prev, quizEvents: [...(prev.quizEvents ?? []), { payload: answerPayload } as QuizEventPayload] }
         : prev);
     });
     return unsub;
