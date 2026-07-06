@@ -196,3 +196,26 @@ unlock, onboarding) into the project JSON.
 When a decision changes the contract / data model / "what gets built and how," write it
 down (an ADR-style note in `docs/`) before coding. Changing source is normal engineering →
 PR + gate.
+
+---
+
+## 9. Session close-out ritual (keep the next session accurate)
+
+**Read `STATE.md` at the START of every session** — it's the live status (what's in prod,
+which migrations were hand-applied, open PRs, the branch map). CLAUDE.md is the *rules*;
+`STATE.md` is the *situation*.
+
+**Before ending a work session, update it** — this is the mechanism that keeps every future
+session (and every memory refresh) grounded in current truth:
+
+1. **`STATE.md`** — reconcile against reality:
+   - `gh pr list` → refresh Open PRs (and drop merged ones).
+   - Any **migration hand-applied to prod this session** → add it to the migrations table + date it. *This is the one fact git can never tell you* — deploy = merge, but SQL is applied by hand.
+   - `git branch -a` → update the branch map (new / merged / deleted / diverged).
+   - Move finished items out of *Next-up*; add newly-parked work.
+2. **Memory** (`~/.claude/.../memory/`) — write new durable facts (decisions, gotchas, corrected findings); delete memories proven wrong; update `MEMORY.md`. *Memory is point-in-time — re-verify file:line claims against code before asserting.*
+3. **Leave the tree honest** — list open PRs, state gate status truthfully (never claim green on a failing tree), flag anything known-broken.
+
+There is no staging and migrations are hand-applied, so `STATE.md`'s migrations table + PR
+list ARE the operational memory. If it isn't written here, the next session re-learns it the
+hard way. (This ritual exists because we did.) The `session-handoff` skill runs this checklist.
