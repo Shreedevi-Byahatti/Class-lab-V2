@@ -43,7 +43,7 @@
           {
             "type": "story",
             "teacherNote": "Point at the staircase, 'Tiny is sure that's the way up to Pib.' (He'll soon find Pib was down here all along.) Build the hush of the big room.",
-            "caption": "The Giant Living Room",
+            "caption": "So big and dark, this giant room!",
             "say": "Tiny slips into the huge dark living room. Far across, a staircase climbs up toward home, and Pib’s cheese crumbs trail all the way to it, weaving through the packed furniture.",
             "image": "/tiny/l3/hook-livingroom.png"
           },
@@ -82,7 +82,7 @@
           {
             "type": "unplugged",
             "teacherNote": "Say it the long way, then the short way, and let them feel how much shorter it is: 'repeat clap, 3 times.'",
-            "caption": "Say it the short way",
+            "caption": "Say it the **short** way! 🔁",
             "say": "Instead of saying 'clap, clap, clap', we can say it the SHORT way: 'repeat clap, 3 times!' Same claps, fewer words. That short way is called a LOOP.",
             "scene": "l3-clap-repeat"
           },
@@ -336,7 +336,7 @@
           {
             "type": "story",
             "image": "/tiny/l3/loop-shelf.png",
-            "caption": "Onto the long shelf 🧀",
+            "caption": "Up onto the long, high shelf! 🧀",
             "say": "Pib’s crumbs run in a straight line along a long shelf to a big piece of cheese. It is the SAME step over and over, so use ONE loop to follow them all the way across.",
             "teacherNote": "Point at the repeating line of crumbs, one Move, looped, does the whole shelf."
           }
@@ -628,7 +628,7 @@
           {
             "type": "concept",
             "scene": "loops-count",
-            "caption": "The **number** sets how many 🔢",
+            "caption": "The **number** is how many times! 🔢",
             "say": "Count the steps up to the stairs. That number goes in the Repeat, so Tiny climbs exactly that many and grabs every crumb on the way.",
             "teacherNote": "Count together, out loud, pointing at each crumb."
           },

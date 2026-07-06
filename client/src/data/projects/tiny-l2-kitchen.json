@@ -39,7 +39,7 @@
         "beats": [
           {
             "type": "story",
-            "caption": "Tiny sneaks into the house 🏠",
+            "caption": "Tiny slips into the giant, dark house! 🏠",
             "say": "Following Pib’s trail, Tiny reached the giant house and slipped through a gap under the door. Inside it is dark and ENORMOUS! Pib is somewhere in here. Tiny creeps in on quiet paws to find them.",
             "teacherNote": "Read it warmly; set the scene. This is just story, no coding yet.",
             "image": "/tiny/l2/hook-sneak-in.png"
@@ -165,7 +165,7 @@
         "beats": [
           {
             "scene": "plan-what",
-            "caption": "Put the steps in the **right order**.",
+            "caption": "Every step in the **right order**!",
             "say": "To cross the kitchen, Tiny puts the steps in the right order, one after another, just like your finger traced.",
             "teacherNote": "Read it warmly; check the class is following."
           },
@@ -453,7 +453,7 @@
           {
             "type": "story",
             "scene": "cross-trail",
-            "caption": "The longest crumb trail yet 🧀",
+            "caption": "The longest crumb trail yet! 🧀",
             "say": "This is the long counter! Pib’s cheese crumbs wind all the way up and across it. It is the longest trail yet, with lots of turns.",
             "teacherNote": "Set up the mastery challenge, the biggest crossing so far."
           },
