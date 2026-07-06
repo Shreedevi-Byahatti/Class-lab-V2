@@ -44,7 +44,7 @@
             "type": "story",
             "teacherNote": "The cat is DOZING on its cushion, not hunting. Its eyes flutter open, then shut. Pib is stuck under the rug, right behind it. Danger, but quiet danger.",
             "caption": "A cat, right in the way! 👀",
-            "say": "Back in the living room, Tiny spots Pib at last — stuck under a big rug across the floor. But a giant cat is dozing right in the way! Its eyes flutter open, then shut, on a rhythm nobody can guess.",
+            "say": "Back in the living room, Tiny spots Pib at last, stuck under a big rug across the floor. But a giant cat is dozing right in the way! Its eyes flutter open, then shut, on a rhythm nobody can guess.",
             "image": "/tiny/l5/cat-guard.png"
           },
           {
@@ -110,7 +110,7 @@
         "if-else"
       ],
       "toolbox": "robot-home-stealth",
-      "instructions": "Each step: if the cat looks 👀 🐾 tiptoe, else ➡️ move. Repeat 2 to reach the door!",
+      "instructions": "Each step: if the cat looks 👀 🐾 tiptoe, else ➡️ move. Repeat 2 to reach Pib!",
       "theory": {
         "title": "What's a decision?",
         "body": "if this, do one thing, else do another.",
@@ -145,13 +145,13 @@
           }
         ]
       },
-      "success": "Tiny loops his if/else down the short hall to the door, tiptoeing whenever the cat looks.",
-      "intendedSolution": "repeat 2 [ if cat looking → tiptoe, else → move right ]. Each turn is one tile, so Repeat = the tiles to the door (2). Tiptoe waits out the stare then sneaks a step; move walks when it's clear.",
+      "success": "Tiny loops his if/else down the short hall to Pib, tiptoeing whenever the cat looks.",
+      "intendedSolution": "repeat 2 [ if cat looking → tiptoe, else → move right ]. Each turn is one tile, so Repeat = the tiles to Pib (2). Tiptoe waits out the stare then sneaks a step; move walks when it's clear.",
       "commonError": "Moves when the cat is looking (caught), or sets the Repeat to the wrong number.",
-      "teacherNote": "First decision. The gaze is RANDOM, so a plain 'move' loses whenever the eyes are open: the sensor + if/else is what wins. Tiptoe advances one tile (it waits out the stare, then steps), so Repeat = the exact tiles to the door (2). The gate blocks a tiptoe-only stack, so they must add the if/else.",
+      "teacherNote": "First decision. The gaze is RANDOM, so a plain 'move' loses whenever the eyes are open: the sensor + if/else is what wins. Tiptoe advances one tile (it waits out the stare, then steps), so Repeat = the exact tiles to Pib (2). The gate blocks a tiptoe-only stack, so they must add the if/else.",
       "hints": [
         "Grab 'if cat looking' from Decisions: 🐾 tiptoe in the IF, ➡️ move right in the ELSE.",
-        "Wrap it in a Repeat and set the number to the tiles to the door (2)."
+        "Wrap it in a Repeat and set the number to the tiles to Pib (2)."
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -182,7 +182,7 @@
           }
         ],
         "robotEmoji": "🐭",
-        "targetEmoji": "🚪",
+        "targetEmoji": "🐦",
         "wallEmoji": "",
         "theme": "livingroom-night",
         "stealth": {
@@ -202,7 +202,7 @@
           "floor": "/tiny/assets/pib-floor-wood.png",
           "wall": "/tiny/assets/pib-wall-sofa.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
-          "target": "/tiny/assets/pib-target-door.png"
+          "target": "/tiny/assets/pib-pib-bird.png"
         },
         "requireBlockType": [
           "controls_if",
@@ -228,12 +228,12 @@
       ],
       "toolbox": "robot-home-stealth",
       "instructions": "The cat is SLEEPY 😴, it barely peeks. Count the tiles, then Repeat that many: if it looks tiptoe, else move.",
-      "success": "Tiny sneaks the whole long hall to the door, never moving while red.",
+      "success": "Tiny sneaks the whole long hall to Pib, never moving while red.",
       "intendedSolution": "repeat 6 [ if cat looking → tiptoe, else → move right ]. Repeat = 6 tiles, one tile per turn.",
       "commonError": "Sets the Repeat smaller than the tiles, so Tiny stops short.",
-      "teacherNote": "The payoff step: one if/else inside a Repeat checks every single step down a long, fast-blinking hall. Tiptoe advances one tile per turn (waits out the stare, then steps), so the Repeat count is the EXACT number of tiles to the door. No memorised rhythm survives, only sense-and-decide-every-step wins.",
+      "teacherNote": "The payoff step: one if/else inside a Repeat checks every single step down a long, fast-blinking hall. Tiptoe advances one tile per turn (waits out the stare, then steps), so the Repeat count is the EXACT number of tiles to Pib. No memorised rhythm survives, only sense-and-decide-every-step wins.",
       "hints": [
-        "Count the floor tiles to the door and set Repeat to that number.",
+        "Count the floor tiles to Pib and set Repeat to that number.",
         "Inside the Repeat: if cat looking → tiptoe, else → move right."
       ],
       "stageType": "maze",
@@ -281,7 +281,7 @@
           }
         ],
         "robotEmoji": "🐭",
-        "targetEmoji": "🚪",
+        "targetEmoji": "🐦",
         "wallEmoji": "",
         "theme": "livingroom-night",
         "stealth": {
@@ -301,7 +301,7 @@
           "floor": "/tiny/assets/pib-floor-wood.png",
           "wall": "/tiny/assets/pib-wall-sofa.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
-          "target": "/tiny/assets/pib-target-door.png"
+          "target": "/tiny/assets/pib-pib-bird.png"
         },
         "requireBlockType": [
           "controls_if",
@@ -318,7 +318,7 @@
             "scene": "dec-loop",
             "teacherNote": "Stress: one if/else inside a Repeat checks every step.",
             "caption": "**Loop** it for every tile 🔁",
-            "say": "This hall is long! Put your check inside a Repeat and set it to the number of tiles, so Tiny checks and steps EVERY tile, all the way to the door."
+            "say": "This hall is long! Put your check inside a Repeat and set it to the number of tiles, so Tiny checks and steps EVERY tile, all the way to Pib."
           }
         ]
       }
@@ -345,7 +345,7 @@
       "commonError": "Repeat too small for the long hall.",
       "teacherNote": "The challenge peak, a long hall with a jumpy cat. The rule is identical to the shorter hall, only the tile count (and the Repeat) grows, which is the whole point: one rule scales to any length.",
       "hints": [
-        "Count ALL the tiles to the door, it is a long one (8)!",
+        "Count ALL the tiles to Pib, it is a long one (8)!",
         "if cat looking → tiptoe, else → move right, inside the Repeat."
       ],
       "stageType": "maze",
@@ -401,16 +401,17 @@
           }
         ],
         "robotEmoji": "🐭",
-        "targetEmoji": "🚪",
+        "targetEmoji": "🐦",
         "wallEmoji": "",
-        "theme": "livingroom",
+        "theme": "livingroom-night",
         "stealth": {
           "guard": {
             "x": 4,
             "y": 0,
             "emoji": "🐱",
             "assetShut": "/tiny/assets/pib-prop-cat.png",
-            "asset": "/tiny/assets/pib-prop-cat-awake.png"
+            "asset": "/tiny/assets/pib-prop-cat-awake.png",
+            "bed": "/tiny/assets/pib-prop-cushion.png"
           },
           "random": true,
           "lookProbability": 0.7
@@ -420,7 +421,7 @@
           "floor": "/tiny/assets/pib-floor-wood.png",
           "wall": "/tiny/assets/pib-wall-sofa.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
-          "target": "/tiny/assets/pib-target-door.png"
+          "target": "/tiny/assets/pib-pib-bird.png"
         },
         "requireBlockType": [
           "controls_if",
@@ -601,7 +602,7 @@
         }
       },
       "instructions": "The rule is BACKWARDS, Tiny MOVES when the cat looks and gets caught! 🙀 SWAP the two branches.",
-      "success": "Tiny sneaks safely all the way to the door after the swap.",
+      "success": "Tiny sneaks safely all the way to Pib after the swap.",
       "intendedSolution": "Swap the branches to: if cat looking → tiptoe, else → move right (keep the repeat 4).",
       "commonError": "Changes the sensor instead of swapping the branches, or deletes the loop.",
       "teacherNote": "Debug a decision. The starter has a BACKWARDS if/else in a repeat 4, it moves right into the cat's stare and loses. Run it, watch him get caught, THEN swap the branches. Keep the loop.",
@@ -646,7 +647,7 @@
           }
         ],
         "robotEmoji": "🐭",
-        "targetEmoji": "🚪",
+        "targetEmoji": "🐦",
         "wallEmoji": "",
         "theme": "livingroom-night",
         "stealth": {
@@ -669,7 +670,7 @@
           "floor": "/tiny/assets/pib-floor-wood.png",
           "wall": "/tiny/assets/pib-wall-sofa.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
-          "target": "/tiny/assets/pib-target-door.png"
+          "target": "/tiny/assets/pib-pib-bird.png"
         },
         "requireBlockType": [
           "controls_if",
@@ -881,7 +882,7 @@
                 "feedback": "It is the rule, not the speed."
               },
               {
-                "label": "The door is locked",
+                "label": "The cat is too fast",
                 "correct": false,
                 "feedback": "The rule is backwards!"
               }

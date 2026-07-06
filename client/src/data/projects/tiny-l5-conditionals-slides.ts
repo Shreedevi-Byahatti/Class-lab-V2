@@ -12,7 +12,7 @@ export const TINY_L5_SLIDES: RoboSlide[] = [
     image: "/tiny/l5/onb-1.png",
     caption: "There's Pib, across the room!",
     narration:
-      "Back in the giant living room, Tiny spots Pib at last — stuck under a big rug across the floor!",
+      "Back in the giant living room, Tiny spots Pib at last, stuck under a big rug across the floor!",
     emoji: "🐭",
     bg: "linear-gradient(180deg, #0a0a2e 0%, #1a2044 45%, #3a2a6e 110%)",
   },

@@ -41,9 +41,9 @@
         "beats": [
           {
             "type": "story",
-            "teacherNote": "Last time Tiny heard a drip by the stairs. Here it is — a leaky sink in a little washroom off the living room. Its water washed Pib's crumb trail out, so Tiny goes in to look.",
+            "teacherNote": "Last time Tiny heard a drip by the stairs. Here it is, a leaky sink in a little washroom off the living room. Its water washed Pib's crumb trail out, so Tiny goes in to look.",
             "caption": "The dripping sink! 🚰",
-            "say": "That dripping is coming from a little washroom right off the living room! Inside is a giant sink — a slippery obstacle course. Drips fall from a cracked pipe, and clutter is strewn across the wet counter. Tiny climbs up to cross to the high edge on the far side.",
+            "say": "That dripping is coming from a little washroom right off the living room! Inside is a giant sink, a slippery obstacle course. Drips fall from a cracked pipe, and clutter is strewn across the wet counter. Tiny climbs up to cross to the high edge on the far side.",
             "image": "/tiny/l4/sink-arrive.png"
           },
           {
