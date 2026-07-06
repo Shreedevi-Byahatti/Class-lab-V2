@@ -205,7 +205,20 @@
       "facets": [
         "order-matters"
       ],
-      "estimatedMinutes": 4
+      "estimatedMinutes": 4,
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
     },
     {
       "id": "order-the-path",
@@ -326,7 +339,20 @@
         "order-matters",
         "plan-route"
       ],
-      "estimatedMinutes": 4
+      "estimatedMinutes": 4,
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
     },
     {
       "id": "long-counter",
@@ -478,7 +504,20 @@
       "hints": [
         "Follow the cheese crumbs, they show the way.",
         "Right, up, right, up… then JUMP the bread 🍞 at the end to reach the cheese 🧀."
-      ]
+      ],
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
     },
     {
       "id": "quick-check",
@@ -933,7 +972,20 @@
       "facets": [
         "plan-route"
       ],
-      "estimatedMinutes": 4
+      "estimatedMinutes": 4,
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
     },
     {
       "id": "big-check",

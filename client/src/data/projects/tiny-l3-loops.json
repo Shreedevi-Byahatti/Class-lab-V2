@@ -236,6 +236,19 @@
             "say": "One Repeat with Move up inside, and Tiny crosses the whole floor from ONE little loop! Now YOU try it on the right, drop Move up inside the Repeat. 🔁"
           }
         ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
       }
     },
     {
@@ -341,6 +354,19 @@
             "teacherNote": "Point at the repeating line of crumbs, one Move, looped, does the whole shelf."
           }
         ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
       }
     },
     {
@@ -483,6 +509,19 @@
             "teacherNote": "Make sure both moves go INSIDE the loop, in order."
           }
         ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
       }
     },
     {
@@ -639,6 +678,19 @@
             "teacherNote": "The number IS the lesson, let them count and set it."
           }
         ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
       }
     },
     {
@@ -995,7 +1047,20 @@
       "hints": [
         "Put Move up AND Move right inside the Repeat.",
         "Each loop draws one more step of the path."
-      ]
+      ],
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
     },
     {
       "id": "big-check",

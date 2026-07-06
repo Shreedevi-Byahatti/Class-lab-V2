@@ -209,6 +209,19 @@
           "sensor_cat_looking"
         ],
         "forcingHint": "You got there! Now do it the SAFE way: use an if/else that senses the cat 👀"
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
       }
     },
     {
@@ -321,6 +334,19 @@
             "say": "This hall is long! Put your check inside a Repeat and set it to the number of tiles, so Tiny checks and steps EVERY tile, all the way to Pib."
           }
         ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
       }
     },
     {
@@ -441,6 +467,19 @@
             "say": "This hall is the longest yet! But the rule is the SAME: check, tiptoe, then move. Just count more tiles and Repeat more times."
           }
         ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
       }
     },
     {
@@ -783,6 +822,19 @@
             "say": "This one is all yours! Count the tiles to Pib, Repeat that many, and each step: if the cat looks, tiptoe, else move. Sneak all the way to Pib!"
           }
         ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
       }
     },
     {
