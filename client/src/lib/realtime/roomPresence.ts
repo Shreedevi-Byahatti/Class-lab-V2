@@ -128,3 +128,31 @@ export function subscribeStudentProgress(
     .subscribe();
   return () => { void supabase.removeChannel(ch); };
 }
+
+/** Live quiz-answer events for the peek panel. student_events is append-only,
+ *  so we subscribe to INSERTs (the table is already in the supabase_realtime
+ *  publication — 001_classroom.sql). Each new `quiz_answer` row's payload is
+ *  handed to `onAnswer` so the teacher's checkpoint review updates as the child
+ *  submits, instead of freezing at the snapshot taken when the panel opened. */
+export function subscribeStudentQuizEvents(
+  studentId: string,
+  onAnswer: (answerPayload: Record<string, unknown>) => void,
+): () => void {
+  const ch = supabase
+    .channel(`stu-events:${studentId}`)
+    .on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "student_events",
+        filter: `student_id=eq.${studentId}`,
+      },
+      (payload) => {
+        const row = payload.new as { type?: string; payload?: Record<string, unknown> } | null;
+        if (row?.type === "quiz_answer" && row.payload) onAnswer(row.payload);
+      },
+    )
+    .subscribe();
+  return () => { void supabase.removeChannel(ch); };
+}
