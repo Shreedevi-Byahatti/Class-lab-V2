@@ -5,9 +5,9 @@
  *
  * Narration is drawn 1:1 from the real lesson beats (tiny-l3-loops.json):
  * Tiny follows Pib's cheese-crumb trail through a giant, furniture-packed living
- * room, weaving PAST A SLEEPING CAT, all the way to the staircase up toward home
+ * room, weaving PAST A SLEEPING CAT, all the way across to a little door
  * — and one loop, repeating a whole up/right pattern, carries him through and
- * even builds the "stairs of light."
+ * even draws a "path of light."
  *
  * Images: drop the 5 frames into `client/public/tiny/l3/slide-1.png … slide-5.png`.
  * Until they land, the overlay falls back to the emoji + gradient on each slide.
@@ -20,7 +20,7 @@ export const TINY_L3_SLIDES: RoboSlide[] = [
     image: "/tiny/l3/slide-1.png",
     caption: "The giant living room!",
     narration:
-      "Tiny slips into a huge, dark living room, packed with giant furniture. Far across, a staircase climbs up toward home.",
+      "Tiny slips into a huge, dark living room, packed with giant furniture. Far across sits a little door.",
     emoji: "🛋️",
     bg: "linear-gradient(180deg, #0f1830 0%, #1e2748 55%, #2a2140 100%)",
   },
@@ -28,7 +28,7 @@ export const TINY_L3_SLIDES: RoboSlide[] = [
     image: "/tiny/l3/slide-2.png",
     caption: "Follow Pib's crumbs!",
     narration:
-      "Pib's cheese crumbs trail all the way across, weaving between the sofas and tables, pointing the way to the stairs.",
+      "Pib's cheese crumbs trail all the way across, weaving between the sofas and tables, pointing the way to the door.",
     emoji: "🧀",
     bg: "linear-gradient(180deg, #0e1730 0%, #1e2748 45%, #6b4a2a 120%)",
   },
@@ -52,7 +52,7 @@ export const TINY_L3_SLIDES: RoboSlide[] = [
     image: "/tiny/l3/slide-5.png",
     caption: "One loop does it all!",
     narration:
-      "A loop repeats a move OR a whole pattern, so one little loop weaves Tiny along the whole crumb trail, through the furniture, all the way to the stairs. Let's loop!",
+      "A loop repeats a move OR a whole pattern, so one little loop weaves Tiny along the whole crumb trail, through the furniture, all the way across to the door. Let's loop!",
     emoji: "🔁",
     bg: "linear-gradient(180deg, #1a2240 0%, #3a2e5a 45%, #f59e0b 135%)",
   },
