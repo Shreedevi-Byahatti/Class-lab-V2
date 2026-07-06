@@ -640,7 +640,7 @@
           ]
         }
       },
-      "instructions": "The rule is BACKWARDS, Tiny MOVES when the cat looks and gets caught! 🙀 SWAP the two branches.",
+      "instructions": "Press ▶ and watch, the cat catches Tiny 🙀! Find the bug and fix it.",
       "success": "Tiny sneaks safely all the way to Pib after the swap.",
       "intendedSolution": "Swap the branches to: if cat looking → tiptoe, else → move right (keep the repeat 4).",
       "commonError": "Changes the sensor instead of swapping the branches, or deletes the loop.",

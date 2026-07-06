@@ -704,13 +704,13 @@
             {
               "type": "event_when_drip",
               "id": "d",
-              "x": 32,
-              "y": 200
+              "x": 380,
+              "y": 40
             }
           ]
         }
       },
-      "instructions": "Tiny splashes at the drip! 💦 His when 💧 drip rule is EMPTY. Drop 🤸 hop aside inside it, then press ▶.",
+      "instructions": "Press ▶ and watch, Tiny splashes at the drip 💦! Find the bug and fix it.",
       "success": "Tiny dodges after you fill the empty rule.",
       "intendedSolution": "Put 'hop aside' inside the empty 'when 💧 a drip' rule, so it actually does something.",
       "commonError": "Adds hop outside the when-drip rule, or changes the walk.",

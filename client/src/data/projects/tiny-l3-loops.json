@@ -829,7 +829,7 @@
           ]
         }
       },
-      "instructions": "Tiny's loop only goes UP and bonks the sofa 🛋️ right by the cat! Add Move right inside the Repeat.",
+      "instructions": "Press ▶ and watch, Tiny bonks the sofa 🛋️ by the cat! Find the bug and fix it.",
       "success": "Tiny reaches the toy after the fix.",
       "intendedSolution": "Add Move right inside the loop: repeat 4 [ Move up, Move right ] to weave across to the door.",
       "commonError": "Adds the move OUTSIDE the Repeat, or changes the number instead.",

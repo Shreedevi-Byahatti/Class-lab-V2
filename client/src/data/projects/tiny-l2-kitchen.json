@@ -601,7 +601,7 @@
     {
       "id": "broken-plan",
       "title": "Debug Activity",
-      "instructions": "The last step hits the cereal 🥣! Fix it to reach the cheese 🧀.",
+      "instructions": "Press ▶ and watch, Tiny bonks and misses the cheese 🧀! Find the bug and fix it.",
       "stageType": "maze",
       "conceptIds": [
         "debugging",
@@ -760,7 +760,7 @@
     {
       "id": "fix-again",
       "title": "Debug Activity",
-      "instructions": "Tiny stops too soon! Add the missing step to the cheese 🧀.",
+      "instructions": "Press ▶ and watch, Tiny stops short of the cheese 🧀! Find the bug and fix it.",
       "stageType": "maze",
       "conceptIds": [
         "debugging",
