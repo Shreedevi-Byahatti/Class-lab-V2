@@ -45,14 +45,14 @@
             "teacherNote": "Big eyes, the cat is AWAKE now, and it has cornered Pib. Danger!",
             "caption": "The cat has Pib cornered! 👀",
             "say": "At the top of the stairs, Tiny finds Pib at last, but the cat is WIDE awake and has Pib backed into the corner! Its eyes blink open, then shut, on a rhythm nobody can guess.",
-            "scene": "cat-guard"
+            "image": "/tiny/l5/cat-guard.png"
           },
           {
             "type": "story",
             "teacherNote": "Ask: 'the blinks are different every time, how do we get past?'",
             "caption": "Look, then decide, every step",
             "say": "Tiny has to sneak up and free Pib. But the cat's eyes open when you least expect it! Move while it is watching and you are caught. Tiny cannot memorise the blinks, he has to LOOK and DECIDE, every single step.",
-            "scene": "cat-blink"
+            "image": "/tiny/l5/cat-blink.png"
           }
         ]
       }
@@ -958,14 +958,14 @@
             "teacherNote": "Name it: you SENSED, then DECIDED, if/else, every step.",
             "caption": "You found Pib! 🎉",
             "say": "You taught Tiny to LOOK and DECIDE, if the cat is watching, tiptoe; else, move. Step by step, Tiny slipped right up to Pib and set them free!",
-            "scene": "free-pib"
+            "image": "/tiny/l5/free-pib.png"
           },
           {
             "type": "cliffhanger",
             "teacherNote": "Build the next hook.",
             "caption": "The long way home 🌙",
             "say": "Out the door and into the garden, together at last! But home is far and Tiny's tummy rumbles. Time to gather some crumbs for the road. Next time!",
-            "scene": "cat-escape"
+            "image": "/tiny/l5/cat-escape.png"
           }
         ]
       }
