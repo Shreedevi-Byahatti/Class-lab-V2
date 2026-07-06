@@ -36,9 +36,11 @@ function mintStudentTokenRow(): { plaintext: string; row: Record<string, unknown
 }
 
 async function ownedRoom(roomId: string, teacherId: string) {
+  // type/unlocked_projects/module_id require migration 012 (A) — additive with
+  // demo defaults, so this is safe once A is applied. See docs/paid-experience/adr-001.
   const { data } = await supabaseAdmin
     .from("classes")
-    .select("id, name, kind, project_id, created_at, archived_at")
+    .select("id, name, kind, project_id, created_at, archived_at, type, unlocked_projects, module_id")
     .eq("id", roomId)
     .eq("teacher_id", teacherId)
     .maybeSingle();
@@ -51,7 +53,7 @@ async function ownedRoom(roomId: string, teacherId: string) {
 router.get("/", async (req, res) => {
   const { data: rooms, error } = await supabaseAdmin
     .from("classes")
-    .select("id, name, project_id, created_at, archived_at, students ( id, name, grade )")
+    .select("id, name, project_id, created_at, archived_at, type, unlocked_projects, students ( id, name, grade )")
     .eq("teacher_id", req.userId!)
     .is("archived_at", null)
     .order("created_at", { ascending: false });
@@ -63,12 +65,15 @@ router.get("/", async (req, res) => {
   const { data: progress } = allStudentIds.length
     ? await supabaseAdmin
         .from("student_progress")
-        .select("student_id, current_task_id, completed_task_ids, total_elapsed_ms, updated_at")
+        .select("student_id, project_id, current_task_id, completed_task_ids, total_elapsed_ms, updated_at")
         .in("student_id", allStudentIds)
     : { data: [] as never[] };
 
-  const byStudent = new Map(
-    (progress ?? []).map((p) => [p.student_id, p]),
+  // Per-lesson rows (012 Phase C): a student can have one row per lesson, so key
+  // by (student, canonical lesson) and pick each room's ACTIVE lesson below.
+  // Pre-Phase-C (single row) this resolves identically.
+  const byStudentProject = new Map(
+    (progress ?? []).map((p) => [`${p.student_id}:${canonicalProjectId(p.project_id)}`, p]),
   );
 
   res.json({
@@ -77,8 +82,15 @@ router.get("/", async (req, res) => {
       name: r.name,
       projectId: canonicalProjectId(r.project_id),
       createdAt: r.created_at,
+      // Classroom fields (demo rooms: type='demo', empty unlocked). The DB stores
+      // the room type as 'classroom'; the client contract surfaces it as 'paid'.
+      // completedLessons = lessons the teacher has reached (unlocked) so far.
+      type: (r as { type?: string }).type === "classroom" ? "paid" : "demo",
+      completedLessons: Array.isArray((r as { unlocked_projects?: string[] }).unlocked_projects)
+        ? (r as { unlocked_projects: string[] }).unlocked_projects.length
+        : 0,
       students: (Array.isArray(r.students) ? r.students : []).map((s) => {
-        const p = byStudent.get(s.id);
+        const p = byStudentProject.get(`${s.id}:${canonicalProjectId(r.project_id)}`);
         return {
           id: s.id,
           name: s.name,
@@ -99,6 +111,10 @@ router.get("/", async (req, res) => {
 const CreateRoomBody = z.object({
   name: z.string().min(1).max(120),
   projectId: z.string().min(1).max(120),
+  // Optional classroom provisioning. Teacher UI only creates demos (omits
+  // these); an admin/backend can create a classroom by passing type+moduleId.
+  type: z.enum(["demo", "classroom"]).optional(),
+  moduleId: z.string().min(1).max(120).optional(),
   students: z
     .array(
       z.object({
@@ -112,6 +128,11 @@ const CreateRoomBody = z.object({
 
 router.post("/", async (req, res) => {
   const body = CreateRoomBody.parse(req.body);
+  const roomType = body.type ?? "demo";
+  // Invariant: a classroom's ACTIVE lesson is always unlocked, so a paid student
+  // is never served a locked lesson (BUG 1). Lesson 1 (= the initial project_id)
+  // is unlocked on creation; later lessons stay locked until the teacher picks
+  // them (POST /:id/lesson, which sets active + unlocks together).
   const { data: room, error: rErr } = await supabaseAdmin
     .from("classes")
     .insert({
@@ -119,6 +140,9 @@ router.post("/", async (req, res) => {
       name: body.name,
       kind: "group",
       project_id: body.projectId,
+      type: roomType,
+      module_id: body.moduleId ?? null,
+      unlocked_projects: roomType === "classroom" ? [body.projectId] : [],
     })
     .select("id, name, project_id, created_at")
     .single();
@@ -127,10 +151,12 @@ router.post("/", async (req, res) => {
   // Mint plaintext + hash up-front so the response can echo the plaintext
   // back (it's what we put in the share URL) while the DB only stores hash.
   const minted = body.students.map(() => mintStudentTokenRow());
+  const studentType = roomType === "classroom" ? "paid" : "demo";
   const rows = body.students.map((s, i) => ({
     class_id: room.id,
     name: s.name.trim(),
     grade: s.grade ?? null,
+    type: studentType,
     ...minted[i].row,
   }));
   const { data: students, error: sErr } = await supabaseAdmin
@@ -184,6 +210,9 @@ router.get("/:id", async (req, res) => {
         .from("student_progress")
         .select("student_id, project_id, current_task_id, completed_task_ids, total_elapsed_ms, blocks_json, updated_at")
         .in("student_id", ids)
+        // Per-lesson rows (012 Phase C): show each student on the room's ACTIVE
+        // lesson — one row/student, matching the client's by-student map.
+        .eq("project_id", canonicalProjectId(room.project_id))
     : { data: [] as never[] };
 
   res.json({
@@ -192,6 +221,14 @@ router.get("/:id", async (req, res) => {
       name: room.name,
       projectId: canonicalProjectId(room.project_id),
       createdAt: room.created_at,
+      type: (room as { type?: string }).type === "classroom" ? "paid" : "demo",
+      unlocked: Array.isArray((room as { unlocked_projects?: string[] }).unlocked_projects)
+        ? (room as { unlocked_projects: string[] }).unlocked_projects
+        : [],
+      modules: (room as { module_id?: string }).module_id
+        ? [(room as { module_id: string }).module_id]
+        : [],
+      completed: [],
     },
     students: students ?? [],
     progress: progress ?? [],
@@ -216,11 +253,15 @@ router.post("/:id/students", async (req, res) => {
   if (!room) return res.status(404).json({ error: "room not found" });
 
   const { students } = AddStudentsBody.parse(req.body);
+  // Inherit the room's type so a student added to a classroom is 'paid' (else
+  // they'd default to 'demo' and bypass the per-lesson lock).
+  const studentType = (room as { type?: string }).type === "classroom" ? "paid" : "demo";
   const minted = students.map(() => mintStudentTokenRow());
   const rows = students.map((s, i) => ({
     class_id: room.id,
     name: s.name.trim(),
     grade: s.grade ?? null,
+    type: studentType,
     ...minted[i].row,
   }));
   const { data, error } = await supabaseAdmin
@@ -282,6 +323,65 @@ router.post("/:id/archive", async (req, res) => {
   res.json({ ok: true });
 });
 
+// ── POST /api/rooms/:id/lesson { projectId } ─────────────────────────
+// Set the ACTIVE lesson (what every student in the room opens) AND unlock it
+// one-way. Classroom flow; unlocking is permanent.
+const SetLessonBody = z.object({ projectId: z.string().min(1).max(120) });
+
+function currentUnlocked(room: unknown): string[] {
+  const u = (room as { unlocked_projects?: string[] }).unlocked_projects;
+  return Array.isArray(u) ? u : [];
+}
+
+router.post("/:id/lesson", async (req, res) => {
+  const room = await ownedRoom(req.params.id, req.userId!);
+  if (!room) return res.status(404).json({ error: "room not found" });
+  const { projectId } = SetLessonBody.parse(req.body);
+
+  const cur = currentUnlocked(room);
+  const unlocked = cur.includes(projectId) ? cur : [...cur, projectId];
+  const { error } = await supabaseAdmin
+    .from("classes")
+    .update({ project_id: projectId, unlocked_projects: unlocked })
+    .eq("id", room.id)
+    .eq("teacher_id", req.userId!);
+  if (error) return res.status(500).json({ error: error.message });
+  audit({
+    actorUserId: req.userId!,
+    action: "rooms.lesson.set",
+    resourceType: "classes",
+    resourceId: room.id,
+    after: { projectId, unlockedCount: unlocked.length },
+  });
+  res.json({ ok: true, projectId, unlocked });
+});
+
+// ── POST /api/rooms/:id/unlock { projectId } ─────────────────────────
+// Unlock a lesson one-way WITHOUT changing the active one.
+router.post("/:id/unlock", async (req, res) => {
+  const room = await ownedRoom(req.params.id, req.userId!);
+  if (!room) return res.status(404).json({ error: "room not found" });
+  const { projectId } = SetLessonBody.parse(req.body);
+
+  const cur = currentUnlocked(room);
+  if (cur.includes(projectId)) return res.json({ ok: true, unlocked: cur });
+  const unlocked = [...cur, projectId];
+  const { error } = await supabaseAdmin
+    .from("classes")
+    .update({ unlocked_projects: unlocked })
+    .eq("id", room.id)
+    .eq("teacher_id", req.userId!);
+  if (error) return res.status(500).json({ error: error.message });
+  audit({
+    actorUserId: req.userId!,
+    action: "rooms.lesson.unlock",
+    resourceType: "classes",
+    resourceId: room.id,
+    after: { projectId, unlockedCount: unlocked.length },
+  });
+  res.json({ ok: true, unlocked });
+});
+
 // ── GET /api/rooms/:id/students/:studentId — focused progress for the
 // teacher peek panel; same shape used by the room detail page. ───────
 router.get("/:id/students/:studentId", async (req, res) => {
@@ -305,6 +405,8 @@ router.get("/:id/students/:studentId", async (req, res) => {
     .from("student_progress")
     .select("project_id, current_task_id, completed_task_ids, total_elapsed_ms, blocks_json, blocks_by_task, extra, updated_at")
     .eq("student_id", student.id)
+    // Per-lesson rows (012 Phase C): peek the room's ACTIVE lesson for this student.
+    .eq("project_id", canonicalProjectId(room.project_id))
     .maybeSingle();
 
   // Quiz-answer history for the teacher checkpoint review. Cheap, one student

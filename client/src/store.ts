@@ -1266,7 +1266,7 @@ export const useStore = create<StoreState>()(
         }
         if (isStudentSession()) {
           try {
-            const { progress } = await apiPlayProgressGet();
+            const { progress } = await apiPlayProgressGet(projectId);
             const serverState = (progress?.extra ?? null) as Partial<ProjectStateLocal> | null;
             if (serverState && progress?.project_id === projectId) {
               set((s) => {

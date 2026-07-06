@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/store";
 import { supabase } from "@/lib/supabase";
-import { clearStudentSession } from "@/lib/studentSession";
+import { clearStudentSession, isStudentSession } from "@/lib/studentSession";
 import {
   AVATARS,
   BADGES,
@@ -224,30 +224,37 @@ export function ProfileWidget({ onOpenSettings }: { onOpenSettings?: () => void 
                 Settings
               </button>
             )}
-            <button
-              onClick={async () => {
-                // A plain signOut() left the teacher "logged in": it didn't
-                // clear the device bypass flag (so AuthGate kept treating
-                // them as authed), wasn't awaited, and never redirected. Do
-                // the full teardown, then hard-navigate to the login screen
-                // so AuthGate re-resolves from a clean slate.
-                try {
-                  window.localStorage.removeItem("classlab_bypass");
-                  window.localStorage.setItem("classlab_dev_bypass_off", "1");
-                  clearStudentSession();
-                  await supabase.auth.signOut();
-                } catch {
-                  /* ignore — we redirect regardless */
-                }
-                window.location.href = "/auth/welcome";
-              }}
-              className="w-full text-left px-3 py-2 rounded text-[13px] font-medium transition-colors"
-              style={{ color: "var(--ctp-red)" }}
-              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "rgba(243,139,168,0.12)"; }}
-              onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent"; }}
-            >
-              Sign out
-            </button>
+            {/* Sign out is TEACHER-ONLY. A real student has no login to return
+                to, so showing it would strand them on /auth/welcome with no way
+                back. Their permanent play link IS their session; "Start
+                onboarding" above still lets them re-pick an avatar. A teacher
+                previewing a student link uses "Exit student view" in the nav. */}
+            {!isStudentSession() && (
+              <button
+                onClick={async () => {
+                  // A plain signOut() left the teacher "logged in": it didn't
+                  // clear the device bypass flag (so AuthGate kept treating
+                  // them as authed), wasn't awaited, and never redirected. Do
+                  // the full teardown, then hard-navigate to the login screen
+                  // so AuthGate re-resolves from a clean slate.
+                  try {
+                    window.localStorage.removeItem("classlab_bypass");
+                    window.localStorage.setItem("classlab_dev_bypass_off", "1");
+                    clearStudentSession();
+                    await supabase.auth.signOut();
+                  } catch {
+                    /* ignore — we redirect regardless */
+                  }
+                  window.location.href = "/auth/welcome";
+                }}
+                className="w-full text-left px-3 py-2 rounded text-[13px] font-medium transition-colors"
+                style={{ color: "var(--ctp-red)" }}
+                onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "rgba(243,139,168,0.12)"; }}
+                onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent"; }}
+              >
+                Sign out
+              </button>
+            )}
           </div>
         </div>
       )}

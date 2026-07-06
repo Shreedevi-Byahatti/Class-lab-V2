@@ -391,12 +391,19 @@ export function apiPlayHello(token: string) {
     teacher: { id: string; name: string } | null;
     members: { id: string; name: string; grade: number | null }[];
     projectId: string;
+    /** "demo" | "paid". Paid = a classroom student; the projects grid then
+     *  locks any lesson not in `unlocked`. */
+    studentType: "demo" | "paid";
+    unlocked: string[];
     progress: PlayProgress;
   }>("POST", "/api/play/hello", { token });
 }
 
-export function apiPlayProgressGet() {
-  return playRequest<{ progress: PlayProgress }>("GET", "/api/play/progress");
+export function apiPlayProgressGet(projectId?: string) {
+  // Address the specific lesson (per-lesson rows, 012 Phase C). Omitting it
+  // falls back server-side to the student's active lesson.
+  const q = projectId ? `?projectId=${encodeURIComponent(projectId)}` : "";
+  return playRequest<{ progress: PlayProgress }>("GET", `/api/play/progress${q}`);
 }
 
 export function apiPlayProgressPut(projectId: string, state: Record<string, unknown>) {
@@ -588,6 +595,17 @@ export function apiUnlockRoomProject(roomId: string, projectId: string) {
   return request<{ ok: boolean; unlocked: string[] }>(
     "POST",
     `/api/rooms/${roomId}/unlock`,
+    { projectId },
+  );
+}
+
+/** Teacher sets the ACTIVE lesson for a room (what students open). Also unlocks
+ *  it one-way, so switching among already-unlocked lessons needs no re-confirm. */
+export function apiSetRoomLesson(roomId: string, projectId: string) {
+  if (DEV_ROOMS_MOCK) return Promise.resolve(devRooms.setLesson(roomId, projectId));
+  return request<{ ok: boolean; projectId: string; unlocked: string[] }>(
+    "POST",
+    `/api/rooms/${roomId}/lesson`,
     { projectId },
   );
 }

@@ -11,6 +11,11 @@ export type StudentInfo = {
   roomName?: string;
   teacher?: { id: string; name: string } | null;
   members?: { id: string; name: string; grade: number | null }[];
+  /** Classroom lock state for the projects grid. "paid" students see only their
+   *  curriculum (no robo) and only `unlocked` lessons are playable; the rest are
+   *  locked. Demo students: type 'demo', unlocked unused. */
+  type?: "demo" | "paid";
+  unlocked?: string[];
 };
 
 const TOKEN_KEY = "classlab_student_token";
