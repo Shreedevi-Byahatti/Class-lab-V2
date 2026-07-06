@@ -18,9 +18,30 @@ const Frame: React.FC<{ children: React.ReactNode; bg?: string }> = ({ children,
     {children}
   </div>
 );
-const Cap: React.FC<{ children: React.ReactNode; color?: string }> = ({ children, color = "#5b6b56" }) => (
-  <div style={{ position: "absolute", bottom: 14, fontSize: 13, fontWeight: 800, color }}>{children}</div>
-);
+/** The current beat's JSON caption, provided by ConceptBeats. Scenes hardcode a
+ *  fallback <Cap>, but the AUTHORED per-step caption should win (that's the
+ *  file-header intent: "Caption/say come from the lesson JSON"). Without this,
+ *  a scene reused across steps (e.g. dec-loop) shows identical text on each. */
+export const BeatCaptionContext = React.createContext<string | undefined>(undefined);
+
+/** Render **bold** signal words (mauve) inside a scene caption. */
+function renderCap(text: string): React.ReactNode {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((seg, i) =>
+    seg.startsWith("**") && seg.endsWith("**")
+      ? <b key={i} style={{ color: "#8839ef" }}>{seg.slice(2, -2)}</b>
+      : <React.Fragment key={i}>{seg}</React.Fragment>,
+  );
+}
+
+const Cap: React.FC<{ children: React.ReactNode; color?: string }> = ({ children, color = "#5b6b56" }) => {
+  const beatCap = React.useContext(BeatCaptionContext);
+  const useCap = beatCap != null && beatCap.trim().length > 0;
+  return (
+    <div style={{ position: "absolute", bottom: 14, left: 0, right: 0, padding: "0 16px", textAlign: "center", fontSize: 13, fontWeight: 800, color, lineHeight: 1.3 }}>
+      {useCap ? renderCap(beatCap) : children}
+    </div>
+  );
+};
 
 // 1 · the empty nest
 const EmptyNest = () => (

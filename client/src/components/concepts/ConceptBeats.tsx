@@ -9,7 +9,7 @@ import { quizKey, getQuizAnswer, saveQuizAnswer, type QuizAnswer } from "@/lib/q
 import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
 import { COMMANDS_SCENES } from "./scenes/commandsScenes";
 import { GAME_MAKER_SCENES } from "./scenes/gameMakerScenes";
-import { TINY_SCENES } from "./scenes/tinyScenes";
+import { TINY_SCENES, BeatCaptionContext } from "./scenes/tinyScenes";
 
 /**
  * ConceptBeats — the K-2 "picture story" player for LabConcepts slides.
@@ -228,7 +228,11 @@ export function ConceptBeatsPlayer({
             <ImageSlide src={beat.image} caption={beat.caption} />
           ) : beat.explainer ? (
             <ExplainerSlide {...beat.explainer} />
-          ) : Scene ? <Scene /> : (
+          ) : Scene ? (
+            <BeatCaptionContext.Provider value={beat.caption}>
+              <Scene />
+            </BeatCaptionContext.Provider>
+          ) : (
             /* Beat with a not-yet-animated scene id → on-brand placeholder
              *  (Spark floating). The caption + narration below still teach. */
             <div className="h-full w-full grid place-items-center">
