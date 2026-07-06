@@ -42,7 +42,7 @@
         "beats": [
           {
             "type": "story",
-            "teacherNote": "Point at the staircase, 'that's how Tiny gets up to Pib.' Build the hush of the big room.",
+            "teacherNote": "Point at the staircase, 'Tiny is sure that's the way up to Pib.' (He'll soon find Pib was down here all along.) Build the hush of the big room.",
             "caption": "The Giant Living Room",
             "say": "Tiny slips into the huge dark living room. Far across, a staircase climbs up toward home, and Pib’s cheese crumbs trail all the way to it, weaving through the packed furniture.",
             "image": "/tiny/l3/hook-livingroom.png"
@@ -1188,7 +1188,7 @@
             "type": "cliffhanger",
             "teacherNote": "Lower your voice for mystery.",
             "caption": "What's that sound? 💧",
-            "say": "Up the creaky stairs Tiny climbs… drip… drip… drip… What IS that dripping sound? (Next time!)",
+            "say": "Tiny reaches the foot of the stairs, sure Pib is up there… but wait — drip… drip… drip… from a little door right beside him. What IS that sound? (Next time!)",
             "image": "/tiny/l3/cliff-drip.png"
           }
         ]

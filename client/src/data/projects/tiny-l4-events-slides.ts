@@ -12,7 +12,7 @@ export const TINY_L4_SLIDES: RoboSlide[] = [
     image: "/tiny/l4/onb-1.png",
     caption: "Tiny finds a giant sink.",
     narration:
-      "Tiny follows Pib's trail into a big dark bathroom. Way up high is a giant sink, and it is dripping!",
+      "That dripping led Tiny into a little washroom, right off the living room. Way up high is a giant sink, and it won't stop dripping!",
     emoji: "🚰",
     bg: "linear-gradient(180deg, #0c1226 0%, #1b2444 45%, #2f4a6e 110%)",
   },

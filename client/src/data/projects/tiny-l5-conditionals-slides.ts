@@ -10,17 +10,17 @@ import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverla
 export const TINY_L5_SLIDES: RoboSlide[] = [
   {
     image: "/tiny/l5/onb-1.png",
-    caption: "Tiny reaches the top floor.",
+    caption: "There's Pib, across the room!",
     narration:
-      "Tiny climbs all the way to the top of the house. Pib must be up here somewhere in the dark!",
+      "Back in the giant living room, Tiny spots Pib at last — stuck under a big rug across the floor!",
     emoji: "🐭",
     bg: "linear-gradient(180deg, #0a0a2e 0%, #1a2044 45%, #3a2a6e 110%)",
   },
   {
     image: "/tiny/l5/onb-2.png",
-    caption: "The cat is awake!",
+    caption: "A cat in the way!",
     narration:
-      "Uh oh! The big ginger cat is WIDE awake, and it has cornered little Pib. Tiny has to sneak past to save his friend.",
+      "Uh oh! A big cat is dozing right between Tiny and Pib. One wrong step and it wakes, and they are both caught. Tiny has to sneak past to save his friend.",
     emoji: "🐱",
     bg: "linear-gradient(180deg, #10102e 0%, #1e2748 45%, #4a3a5e 110%)",
   },
@@ -36,7 +36,7 @@ export const TINY_L5_SLIDES: RoboSlide[] = [
     image: "/tiny/l5/onb-4.png",
     caption: "Look, then decide. Let's go!",
     narration:
-      "If the cat is looking, freeze. If not, tiptoe! You are the coder. Ready to help Tiny sneak past and rescue Pib? Let's go!",
+      "If the cat's eyes are peeking, wait, then tiptoe a step. If its eyes are shut, move! You are the coder. Ready to help Tiny sneak past and rescue Pib? Let's go!",
     emoji: "✨",
     bg: "linear-gradient(180deg, #1a1140 0%, #3a2a6e 45%, #f59e0b 130%)",
   },

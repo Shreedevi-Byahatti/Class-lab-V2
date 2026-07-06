@@ -1,7 +1,7 @@
 {
   "id": "tiny-l5-conditionals",
   "title": "Lesson 5 · Past the Cat",
-  "subtitle": "The cat is awake and has Pib cornered! Its eyes open on a rhythm you can't predict, so Tiny must SENSE when it is watching and DECIDE, every step, with an if…else, to reach Pib and slip away.",
+  "subtitle": "A dozing cat lies right between Tiny and Pib, its eyes fluttering open on a rhythm you can't predict. Tiny must SENSE when it is peeking and DECIDE, every step, with an if…else, to sneak past and free Pib.",
   "ageBand": "1-2",
   "estimatedMinutes": 45,
   "stage": "maze",
@@ -42,9 +42,9 @@
         "beats": [
           {
             "type": "story",
-            "teacherNote": "Big eyes, the cat is AWAKE now, and it has cornered Pib. Danger!",
-            "caption": "The cat has Pib cornered! 👀",
-            "say": "At the top of the stairs, Tiny finds Pib at last, but the cat is WIDE awake and has Pib backed into the corner! Its eyes blink open, then shut, on a rhythm nobody can guess.",
+            "teacherNote": "The cat is DOZING on its cushion, not hunting. Its eyes flutter open, then shut. Pib is stuck under the rug, right behind it. Danger, but quiet danger.",
+            "caption": "A cat, right in the way! 👀",
+            "say": "Back in the living room, Tiny spots Pib at last — stuck under a big rug across the floor. But a giant cat is dozing right in the way! Its eyes flutter open, then shut, on a rhythm nobody can guess.",
             "image": "/tiny/l5/cat-guard.png"
           },
           {
