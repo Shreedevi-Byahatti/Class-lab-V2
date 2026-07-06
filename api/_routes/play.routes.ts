@@ -5,6 +5,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { supabaseAdmin } from "../_utils/supabase.js";
 import { requireStudent, resolveStudentToken, touchLastSeen } from "../_utils/playAuth.js";
+import { canonicalProjectId } from "../_utils/projectAlias.js";
 import { buildBugReportRow, persistBugReport } from "../_utils/bugReport.js";
 import { generateImage, downloadAndStoreImage } from "../_generation/imageGenerator.js";
 import { chat } from "../_generation/aiAssist.js";
@@ -56,6 +57,7 @@ router.post("/hello", async (req, res) => {
     .from("student_progress")
     .select("project_id, current_task_id, completed_task_ids, total_elapsed_ms, extra, updated_at")
     .eq("student_id", student.id)
+    .eq("project_id", canonicalProjectId(student.projectId))
     .maybeSingle();
 
   // Roster for the in-workspace avatar strip — names only (NEVER tokens)
@@ -91,16 +93,28 @@ router.post("/hello", async (req, res) => {
       : null,
     members: (roomRoster ?? []).map((s) => ({ id: s.id, name: s.name, grade: s.grade ?? null })),
     projectId: student.projectId,
+    // Classroom lock state for the projects page: a paid student sees the whole
+    // curriculum but only `unlocked` lessons are playable. Demo students: type
+    // 'demo', empty unlocked (their single project is always open).
+    studentType: student.type,
+    unlocked: student.unlockedProjects,
     progress: progress ?? null,
   });
 });
 
 // ── GET /api/play/progress ────────────────────────────────────────────
 router.get("/progress", requireStudent, async (req, res) => {
+  // Per-lesson rows (012 Phase C): return the row for the lesson the client is
+  // loading (?projectId=), falling back to the student's active lesson.
+  const wantId =
+    typeof req.query.projectId === "string" && req.query.projectId
+      ? req.query.projectId
+      : req.student!.projectId;
   const { data } = await supabaseAdmin
     .from("student_progress")
     .select("project_id, current_task_id, completed_task_ids, total_elapsed_ms, extra, updated_at")
     .eq("student_id", req.student!.id)
+    .eq("project_id", canonicalProjectId(wantId))
     .maybeSingle();
   res.json({ progress: data ?? null });
 });
@@ -117,6 +131,11 @@ const ProgressBody = z.object({
 
 router.put("/progress", requireStudent, async (req, res) => {
   const { projectId, state } = ProgressBody.parse(req.body);
+  // Paid-classroom access: a paid student may only save progress for a lesson
+  // the teacher has UNLOCKED. Demo students are unrestricted (single project).
+  if (req.student!.type === "paid" && !req.student!.unlockedProjects.includes(projectId)) {
+    return res.status(403).json({ error: "lesson_locked" });
+  }
   const s = state as {
     currentTaskId?: string;
     completedTaskIds?: string[];
@@ -144,6 +163,7 @@ router.put("/progress", requireStudent, async (req, res) => {
       .from("student_progress")
       .select("blocks_by_task")
       .eq("student_id", req.student!.id)
+      .eq("project_id", canonicalProjectId(projectId))
       .maybeSingle();
     // If the SELECT failed (transient DB blip), DO NOT write blocks_by_task —
     // otherwise we'd overwrite every prior task's snapshot with just the
@@ -173,6 +193,7 @@ router.put("/progress", requireStudent, async (req, res) => {
       .from("student_progress")
       .select("completed_at")
       .eq("student_id", req.student!.id)
+      .eq("project_id", canonicalProjectId(projectId))
       .maybeSingle();
     if (cErr) {
       console.warn("[play] completed_at read failed, skipping stamp:", cErr.message);
@@ -185,7 +206,7 @@ router.put("/progress", requireStudent, async (req, res) => {
 
   const { error } = await supabaseAdmin.from("student_progress").upsert({
     student_id: req.student!.id,
-    project_id: projectId,
+    project_id: canonicalProjectId(projectId),
     current_task_id: currentTaskId,
     completed_task_ids: Array.isArray(s.completedTaskIds) ? s.completedTaskIds : [],
     total_elapsed_ms: typeof s.totalElapsedMs === "number" ? Math.round(s.totalElapsedMs) : 0,
@@ -203,7 +224,7 @@ router.put("/progress", requireStudent, async (req, res) => {
     actorUserId: null,
     action: "play.progress.upsert",
     resourceType: "student_progress",
-    resourceId: `${req.student!.id}:${projectId}`,
+    resourceId: `${req.student!.id}:${canonicalProjectId(projectId)}`,
     after: {
       currentTaskId,
       completedCount: Array.isArray(s.completedTaskIds) ? s.completedTaskIds.length : 0,

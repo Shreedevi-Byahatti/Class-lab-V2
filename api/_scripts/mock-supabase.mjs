@@ -24,7 +24,7 @@ const PKS = {
   teacher_invites: ["email"],
   classes: ["id"],
   students: ["id"],
-  student_progress: ["student_id"],
+  student_progress: ["student_id", "project_id"],
   student_events: ["id"],
   room_teacher_progress: ["room_id", "teacher_id"],
   project_states: ["id"],

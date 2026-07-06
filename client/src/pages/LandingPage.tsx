@@ -1,6 +1,7 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import projectIndex from "@/data/projects/index.json";
+import codingFundamentals from "@/data/modules/coding-fundamentals.json";
 import { useStore } from "@/store";
 import { stickerStyle } from "@/lib/profile";
 import { Flame, OrbitSparkles } from "@/components/lab/LabOrnaments";
@@ -12,6 +13,19 @@ type ProjectListEntry = {
   ageBand: string;
   estimatedMinutes: number;
   thumbnail?: string;
+  concept?: string;
+};
+
+/** Kid/teacher-friendly core concept per project — surfaced as a badge so it's
+ *  clear what each lesson TEACHES, not just its story. Sourced from the module's
+ *  authored concept labels; Robo (the multi-concept flagship) gets a general tag. */
+const CONCEPT_BY_PROJECT: Record<string, string> = {
+  "robo-big-day-out": "Coding basics",
+  ...Object.fromEntries(
+    (codingFundamentals.lessons as { projectId?: string; concept?: string }[])
+      .filter((l) => l.projectId && l.concept)
+      .map((l) => [l.projectId as string, l.concept as string]),
+  ),
 };
 
 export function LandingPage() {
@@ -25,19 +39,57 @@ export function LandingPage() {
       (projectIndex as string[]).map(async (id) => {
         const m = await import(`@/data/projects/${id}.json`);
         const j = m.default as ProjectListEntry;
-        return { id, title: j.title, subtitle: j.subtitle, ageBand: j.ageBand, estimatedMinutes: j.estimatedMinutes, thumbnail: j.thumbnail };
+        return { id, title: j.title, subtitle: j.subtitle, ageBand: j.ageBand, estimatedMinutes: j.estimatedMinutes, thumbnail: j.thumbnail, concept: CONCEPT_BY_PROJECT[id] };
       }),
     ).then(setItems);
   }, []);
 
-  // Paid Tiny lessons (tiny-*) are teacher + admin only — students reach them
-  // via a backend-scheduled room, never by browsing here. (coding-fundamentals*
-  // are stray ids kept out of the flat list.)
-  const flat = items.filter(
-    (p) =>
-      !p.id.startsWith("coding-fundamentals") &&
-      !(p.id.startsWith("tiny-") && isStudentSession()),
+  // Students see only THEIR OWN type's projects; teachers/admins see all.
+  //   • demo student  → demo project(s) only (non-tiny, e.g. robo) — always open
+  //   • paid student  → their paid curriculum (tiny-*), with lock state
+  //   • teacher/admin → everything
+  // (coding-fundamentals* are stray ids, never listed.)
+  // Reactive student session: a mid-class unlock (teacher unlocks a lesson while
+  // the kid's tab is open) only reaches the client via /hello, which is
+  // otherwise called once at link-open. Re-hello on landing so a reload / re-nav
+  // to the grid refreshes the persisted `unlocked[]` + `type`. On failure we
+  // keep the last-known session (already seeded into state) — no flicker/lockout.
+  const [student, setStudent] = useState<StudentInfo | null>(() =>
+    isStudentSession() ? getStudentInfo() : null,
   );
+  useEffect(() => {
+    const token = getStudentToken();
+    if (!token) return;
+    apiPlayHello(token)
+      .then((r) => {
+        const info: StudentInfo = {
+          id: r.student.id,
+          name: r.student.name,
+          classId: r.classId,
+          projectId: r.projectId,
+          roomName: r.roomName,
+          teacher: r.teacher,
+          members: r.members,
+          type: r.studentType,
+          unlocked: r.unlocked,
+        };
+        setStudentSession(token, info);
+        setStudent(info);
+      })
+      .catch(() => {
+        /* offline / transient — keep the last-known session */
+      });
+  }, []);
+  const isPaidStudent = student?.type === "paid";
+  const unlockedSet = new Set(student?.unlocked ?? []);
+  const flat = items.filter((p) => {
+    if (p.id.startsWith("coding-fundamentals")) return false;
+    if (!student) return true; // teacher / admin
+    return isPaidStudent ? p.id.startsWith("tiny-") : !p.id.startsWith("tiny-");
+  });
+  // Only a PAID student has locks (demo rooms have no module mapping, so the
+  // demo project is always unlocked). A not-yet-unlocked lesson is locked.
+  const isLocked = (id: string) => isPaidStudent && !unlockedSet.has(id);
 
   // Split by ACTUAL progress (not merely "has an entry"): a freshly Refreshed
   // project keeps a clean entry — zero completed/won tasks — and should read as
@@ -68,15 +120,14 @@ export function LandingPage() {
 
   return (
     <div
-      className="h-full overflow-y-auto relative"
+      className="h-full overflow-hidden relative"
       style={{ backgroundColor: "var(--ctp-base)" }}
     >
-      {/* Lab-scene backdrop — pinned to the FOOT of the page (shelf at the
-          bottom), its top edge fading into the surface. The content flows from
-          the TOP over it in its original place, so the welcome + "pick up where
-          you left off" sit on the scene; the single project tray follows right
-          after. As projects grow, the white surface simply extends downward and
-          the scene rides at the foot — nothing straddles a hard edge. */}
+      {/* Lab-scene backdrop — a FIXED layer that never scrolls. Full WIDTH at
+          natural height (w-full h-auto), pinned to the BOTTOM so the scene's
+          foot/shelf stays aligned to the bottom edge; if the art is taller than
+          the view it crops from the TOP. No fade. Only the inner content layer
+          scrolls, over the fixed scene. */}
       <video
         autoPlay
         muted
@@ -85,17 +136,7 @@ export function LandingPage() {
         poster="/home-backdrop.png"
         preload="auto"
         aria-hidden
-        className="absolute inset-x-0 bottom-0 w-full pointer-events-none"
-        style={{
-          // TOP: original gentle fade of the scene's top edge into the surface
-          // (unchanged). BOTTOM: a new fade so the scene dissolves into the white
-          // tray below instead of hard-cutting once the page grows tall enough to
-          // scroll — the transition "mixes" at the foot, not a straight edge.
-          maskImage:
-            "linear-gradient(180deg, transparent 0%, black 26%, black 82%, transparent 100%)",
-          WebkitMaskImage:
-            "linear-gradient(180deg, transparent 0%, black 26%, black 82%, transparent 100%)",
-        }}
+        className="absolute inset-x-0 bottom-0 w-full h-auto pointer-events-none"
       >
         <source src="/home-backdrop.mp4" type="video/mp4" />
       </video>
@@ -108,7 +149,10 @@ export function LandingPage() {
         <Flame size={32} />
       </div>
 
-      <div className="relative max-w-6xl mx-auto px-10 py-10">
+      {/* Scrolling content layer — the backdrop above stays fixed full-height;
+          only this layer scrolls, so the scene never moves. */}
+      <div className="absolute inset-0 overflow-y-auto">
+        <div className="relative max-w-6xl mx-auto px-10 py-10">
         {/* Welcome banner */}
         <div
           className="rounded-lg p-6 mb-8 flex items-center justify-between gap-6"
@@ -147,9 +191,10 @@ export function LandingPage() {
           // Only render the tray when there's something OTHER than the featured
           // "continue" project — otherwise it's a bare heading over an empty grid.
           <Section title="All projects" subtitle="Jump back in, or start something new">
-            <Grid items={gridItems} statusOf={statusOf} />
+            <Grid items={gridItems} statusOf={statusOf} isLocked={isLocked} />
           </Section>
         ) : null}
+        </div>
       </div>
     </div>
   );
@@ -250,45 +295,44 @@ function Section({ title, subtitle, children }: { title: string; subtitle?: stri
   );
 }
 
-function Grid({ items, statusOf }: { items: ProjectListEntry[]; statusOf: (id: string) => "new" | "in-progress" | "done" }) {
+function Grid({
+  items,
+  statusOf,
+  isLocked,
+}: {
+  items: ProjectListEntry[];
+  statusOf: (id: string) => "new" | "in-progress" | "done";
+  isLocked?: (id: string) => boolean;
+}) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
       {items.map((p) => (
-        <ProjectCard key={p.id} project={p} status={statusOf(p.id)} />
+        <ProjectCard key={p.id} project={p} status={statusOf(p.id)} locked={isLocked?.(p.id)} />
       ))}
     </div>
   );
 }
 
-function ProjectCard({ project, status }: { project: ProjectListEntry; status: "new" | "in-progress" | "done" }) {
-  const navigate = useNavigate();
+function ProjectCard({
+  project,
+  status,
+  locked,
+}: {
+  project: ProjectListEntry;
+  status: "new" | "in-progress" | "done";
+  locked?: boolean;
+}) {
   const statusMeta = {
     new:           { label: "Not started", color: "var(--ctp-overlay1)" },
     "in-progress": { label: "In Progress", color: "var(--ctp-yellow)" },
     done:          { label: "Completed",   color: "var(--ctp-green)" },
   }[status];
 
-  return (
-    <Link
-      to={`/projects/${project.id}`}
-      onClick={(e) => projectClickClearsRoom(e, `/projects/${project.id}`)}
-      className="group relative block rounded-lg p-4 transition-all"
-      style={{
-        backgroundColor: "var(--ctp-mantle)",
-        border: "1px solid var(--ctp-surface0)",
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.backgroundColor = "var(--ctp-surface0)";
-        e.currentTarget.style.borderColor = "var(--ctp-surface1)";
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.backgroundColor = "var(--ctp-mantle)";
-        e.currentTarget.style.borderColor = "var(--ctp-surface0)";
-      }}
-    >
-      {/* First-time projects wear a bright NEW sticker so a fresh project on
-       *  the shelf is unmistakable. Shows only while unattempted. */}
-      {status === "new" && (
+  const body = (
+    <>
+      {/* First-time projects wear a bright NEW sticker; locked ones a 🔒 badge.
+       *  (A locked lesson can't also be "new" to the same student.) */}
+      {status === "new" && !locked && (
         <span
           className="absolute -top-2 -right-2 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide shadow-lg z-10"
           style={{
@@ -298,6 +342,14 @@ function ProjectCard({ project, status }: { project: ProjectListEntry; status: "
           }}
         >
           ✨ New
+        </span>
+      )}
+      {locked && (
+        <span
+          className="absolute -top-2 -right-2 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide z-10"
+          style={{ backgroundColor: "var(--ctp-surface1)", color: "var(--ctp-subtext0)", border: "1px solid var(--ctp-surface0)" }}
+        >
+          🔒 Locked
         </span>
       )}
 
@@ -330,10 +382,69 @@ function ProjectCard({ project, status }: { project: ProjectListEntry; status: "
         {project.subtitle}
       </p>
 
+      {locked && (
+        <div
+          className="text-[12px] font-semibold mb-3 flex items-center gap-1.5"
+          style={{ color: "var(--ctp-mauve)" }}
+        >
+          <span aria-hidden>🔒</span> Your teacher will unlock this in class
+        </div>
+      )}
+
       <div className="flex items-center gap-2 text-[11px]" style={{ color: "var(--ctp-overlay1)" }}>
+        {project.concept && (
+          <span
+            className="px-2 py-0.5 rounded font-bold"
+            style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-mauve)" }}
+          >
+            {`🎯 ${project.concept}`}
+          </span>
+        )}
         <Tag>Grade {project.ageBand}</Tag>
         <Tag>⏱ {project.estimatedMinutes} min</Tag>
       </div>
+    </>
+  );
+
+  // Locked (a paid student's not-yet-unlocked lesson): shown, dimmed, not
+  // clickable. The play-access rule enforces it server-side too.
+  if (locked) {
+    return (
+      <div
+        className="relative block rounded-lg p-4"
+        style={{
+          backgroundColor: "var(--ctp-mantle)",
+          border: "1px solid var(--ctp-surface0)",
+          opacity: 0.6,
+          cursor: "not-allowed",
+        }}
+        title="Your teacher hasn't unlocked this lesson yet"
+        aria-disabled="true"
+      >
+        {body}
+      </div>
+    );
+  }
+
+  return (
+    <Link
+      to={`/projects/${project.id}`}
+      onClick={(e) => projectClickClearsRoom(e, `/projects/${project.id}`)}
+      className="group relative block rounded-lg p-4 transition-all"
+      style={{
+        backgroundColor: "var(--ctp-mantle)",
+        border: "1px solid var(--ctp-surface0)",
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.backgroundColor = "var(--ctp-surface0)";
+        e.currentTarget.style.borderColor = "var(--ctp-surface1)";
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.backgroundColor = "var(--ctp-mantle)";
+        e.currentTarget.style.borderColor = "var(--ctp-surface0)";
+      }}
+    >
+      {body}
     </Link>
   );
 }
@@ -354,8 +465,9 @@ function Tag({ children }: { children: React.ReactNode }) {
  * holds a roster, and tracks per-student progress. Students never see
  * this section — they're not authenticated and the API call 401s. */
 
-import { isStudentSession } from "@/lib/studentSession";
+import { isStudentSession, getStudentInfo, getStudentToken, setStudentSession, type StudentInfo } from "@/lib/studentSession";
 import { getRoomContext, leaveRoom } from "@/lib/roomContext";
+import { apiPlayHello } from "@/lib/api";
 
 /** Clicking a project from the home page means "open my sandbox version"
  *  even if I was previously inside a room. If room context is still set

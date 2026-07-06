@@ -28,7 +28,7 @@ import { NewCodeFileModal } from "@/components/tools/NewCodeFileModal";
 import { UploadModal } from "@/components/tools/UploadModal";
 import { runPython, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
 import { apiListLibrary, apiSaveOutput } from "@/lib/api";
-import { isStudentSession } from "@/lib/studentSession";
+import { isStudentSession, getStudentInfo } from "@/lib/studentSession";
 import { isK2AgeBand } from "@/lib/gradeMode";
 import { isRoboProject } from "@/lib/blockly/toolbox";
 import projectIndex from "@/data/projects/index.json";
@@ -57,11 +57,22 @@ export function ProjectWorkspacePage() {
   // Notes/Console drawer. Code/Python projects keep the theme-aware chrome so
   // their dark-mode console text stays readable.
   const tinyDesign = /^tiny-l\d/.test(projectId) || projectId === "robo-big-day-out";
-  // Paid Tiny lessons are teacher/admin-only — enforce it on the route too, not
-  // just by hiding them from the project list, so a student can't deep-link to
-  // /projects/tiny-* (mirrors the LandingPage filter).
+  // Route-level gate for Tiny lessons (mirrors the LandingPage grid + the
+  // server's PUT /progress 403 and AI-endpoint checks):
+  //   • DEMO student  → never allowed into tiny-* at all.
+  //   • PAID student  → only lessons the teacher has UNLOCKED. A locked or
+  //     deep-linked lesson falls through to the "unavailable" screen, so the
+  //     workspace (and its AI blocks) never renders for a locked lesson.
+  const routeStudent = isStudentSession() ? getStudentInfo() : null;
+  const routeIsPaid = routeStudent?.type === "paid";
   const projectVisible =
-    VISIBLE_PROJECT_IDS.has(projectId) && !(isStudentSession() && projectId.startsWith("tiny-"));
+    VISIBLE_PROJECT_IDS.has(projectId) &&
+    !(isStudentSession() && projectId.startsWith("tiny-") && !routeIsPaid) &&
+    !(
+      routeIsPaid &&
+      projectId.startsWith("tiny-") &&
+      !(routeStudent?.unlocked ?? []).includes(projectId)
+    );
   const [lesson, setLesson] = useState<LessonProject | null>(null);
 
   const navigate = useNavigate();

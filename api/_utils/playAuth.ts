@@ -17,6 +17,15 @@ export type StudentCtx = {
   classId: string;
   teacherId: string;
   projectId: string;
+  /** demo | paid — equals the room's type (no mixing). Drives the paid-only
+   *  access rule: a paid student may only reach its classroom's unlocked
+   *  lessons. Defaults to "demo" until migration B lands (column absent). */
+  type: "demo" | "paid";
+  /** The room type this student belongs to. */
+  classType: "demo" | "classroom";
+  /** Lessons the teacher has unlocked (one-way) for a paid classroom. Empty
+   *  for demo rooms (which have exactly one project). */
+  unlockedProjects: string[];
 };
 
 declare global {
@@ -31,7 +40,10 @@ declare global {
 /** Resolve a play token to its student (+ class) or null. */
 export async function resolveStudentToken(token: string): Promise<StudentCtx | null> {
   if (!token || token.length < 16) return null;
-  const select = "id, name, class_id, deleted_at, token_expires_at, classes ( teacher_id, project_id, archived_at )";
+  // NOTE: students.type + classes.type/unlocked_projects require migration
+  // 012 (A+B) to be applied first — see the PR/ADR. Additive columns with
+  // demo defaults, so pre-migration rows read as demo.
+  const select = "id, name, type, class_id, deleted_at, token_expires_at, classes ( teacher_id, project_id, archived_at, type, unlocked_projects )";
 
   // (1) Preferred path: lookup by sha256(token).
   const tokenHash = hashToken(token);
@@ -60,7 +72,7 @@ export async function resolveStudentToken(token: string): Promise<StudentCtx | n
   if (expiresAt && new Date(expiresAt).getTime() < Date.now()) return null;
 
   const cls = (Array.isArray(data.classes) ? data.classes[0] : data.classes) as
-    | { teacher_id: string; project_id: string; archived_at: string | null }
+    | { teacher_id: string; project_id: string; archived_at: string | null; type?: string; unlocked_projects?: string[] }
     | null;
   if (!cls || cls.archived_at) return null;
   return {
@@ -69,6 +81,9 @@ export async function resolveStudentToken(token: string): Promise<StudentCtx | n
     classId: data.class_id,
     teacherId: cls.teacher_id,
     projectId: cls.project_id,
+    type: (data as { type?: string }).type === "paid" ? "paid" : "demo",
+    classType: cls.type === "classroom" ? "classroom" : "demo",
+    unlockedProjects: Array.isArray(cls.unlocked_projects) ? cls.unlocked_projects : [],
   };
 }
 
