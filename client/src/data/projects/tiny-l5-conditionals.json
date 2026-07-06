@@ -1,7 +1,7 @@
 {
   "id": "tiny-l5-conditionals",
   "title": "Lesson 5 · Past the Cat",
-  "subtitle": "A dozing cat lies right between Tiny and Pib, its eyes fluttering open on a rhythm you can't predict. Tiny must SENSE when it is peeking and DECIDE, every step, with an if…else, to sneak past and free Pib.",
+  "subtitle": "Use if and else to sneak past the dozing cat and free Pib.",
   "ageBand": "1-2",
   "estimatedMinutes": 45,
   "stage": "maze",
