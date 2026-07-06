@@ -718,18 +718,17 @@ export function AppLabPanel({
       // re-fire — and reload the canvas — on every keystroke-save.
       const st = useStore.getState().projects[projectId]?.appLabProjects?.[projectId];
       const map = st?.blocksByTask;
-      const savedForTask =
-        map?.[currentTaskId]
-        // One-time migration: pre-per-task builds saved a single shared blob;
-        // adopt it for the current step until the per-task map fills in.
-        ?? (map == null || Object.keys(map).length === 0 ? st?.blocks : undefined);
-      // A debug step ALWAYS shows its broken program until solved (a clean
-      // slate to fix; Reset also restores it). Every other case retains the
-      // step's own saved work, else opens on the seed green-flag hat.
+      // THIS step's own saved work ONLY. Never fall back to the shared `blocks`
+      // blob — it mirrors whatever step was last touched, so using it here leaks
+      // one puzzle's program into another (blocks "retained" across puzzles).
+      const savedForTask = map?.[currentTaskId];
+      // A debug step ALWAYS shows its broken program until solved (a clean slate
+      // to fix; Reset also restores it). Otherwise: retain THIS step's own saved
+      // work, else open on THIS step's own starter/seed — never another step's.
       const restore =
         starterBlocks && !isDone
           ? starterBlocks
-          : (savedForTask ?? SEED_BY_PROJECT[projectId]);
+          : (savedForTask ?? starterBlocks ?? SEED_BY_PROJECT[projectId]);
       const t = window.setTimeout(() => {
         try {
           ws.clear();
