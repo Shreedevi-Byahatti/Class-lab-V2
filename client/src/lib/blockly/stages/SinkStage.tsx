@@ -64,6 +64,7 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
   const posRef = useRef(0);
   const wonRef = useRef(false);
   const failedRef = useRef(false);
+  const passedRef = useRef(0); // hazards handled so far — a strict win needs ALL of them
   // Rules the kid registered this run: { drip?: "hop"|"jump", clutter?: ... }
   const handlersRef = useRef<Record<string, string>>({});
 
@@ -100,14 +101,17 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
       // punish a 6-year-old on a hop-vs-jump distinction. So any dodge crosses.
       setReaction(handlersRef.current[hz] === "jump" ? "jump" : "hop");
       posRef.current = nx; setPos(nx);
-      setPassed((p) => p + 1);
+      passedRef.current += 1; setPassed((p) => p + 1);
       await sleep(STEP_MS);
       setReaction(null);
     } else {
       posRef.current = nx; setPos(nx);
       await sleep(STEP_MS);
     }
-    if (nx === lastX && !failedRef.current) { wonRef.current = true; setWon(true); }
+    // STRICT win: reach the door AND handle EVERY hazard on the way — no more
+    // "Safe 0/2" passes. With one-tile moves the kid must also stack enough of
+    // them to arrive, so the block count has to match the distance to the door.
+    if (nx === lastX && !failedRef.current && passedRef.current === hazardCount) { wonRef.current = true; setWon(true); }
     return true;
   };
 
@@ -152,6 +156,7 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
     handlers,
     reset() {
       posRef.current = 0; wonRef.current = false; failedRef.current = false;
+      passedRef.current = 0;
       handlersRef.current = {};
       setPos(0); setWon(false); setFailed(null); setReaction(null); setPassed(0); setFlash("none"); setMoving(false);
     },

@@ -103,7 +103,7 @@
         "start-event"
       ],
       "toolbox": "robot-home-dodge",
-      "instructions": "The sink is calm. 🚰 Put ➡️ walk under the green flag 🟢, then press ▶!",
+      "instructions": "The sink is calm. 🚰 Stack ➡️ move blocks under the green flag 🟢 to reach the flag 🚩, then press ▶!",
       "theory": {
         "title": "What's an event?",
         "body": "Code that runs WHEN something happens.",
@@ -126,17 +126,17 @@
             "type": "demo",
             "scene": "ev-your-turn",
             "teacherNote": "Demo live first, then hand it over.",
-            "caption": "**Your turn!** Snap ➡️ walk under the green flag.",
-            "say": "Watch: I put Tiny's walk under the green flag and press Go, off he walks! Now YOU try it: put the walk under the flag and press ▶."
+            "caption": "**Your turn!** Stack ➡️ move blocks to the flag 🚩.",
+            "say": "Watch: I stack move blocks under the green flag and press Go, off he walks! Now YOU try it: stack ➡️ move blocks all the way to the flag 🚩 and press ▶."
           }
         ]
       },
       "success": "Tiny walks the whole counter to the flag when you press Go.",
-      "intendedSolution": "when 🟢 flag → walk. The flag is the start signal; walk is what Tiny does.",
-      "commonError": "Forgets to put walk under the flag.",
-      "teacherNote": "Just the START event here, the flag runs the walk. Keep it simple before the dodging begins.",
+      "intendedSolution": "when 🟢 flag → move ×5. The flag is the start signal; the moves carry Tiny to the flag.",
+      "commonError": "Forgets to stack enough move blocks to reach the flag.",
+      "teacherNote": "Just the START event here, the flag runs the moves. Keep it simple before the dodging begins.",
       "hints": [
-        "Snap ➡️ walk under the green flag.",
+        "Stack ➡️ move blocks under the green flag, one for each tile.",
         "Press ▶ to send Tiny across."
       ],
       "stageType": "sink",
@@ -166,6 +166,19 @@
           ],
           "robotSheet": "/tiny/assets/char/mouse-sheet.png"
         }
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
       }
     },
     {
@@ -182,7 +195,7 @@
         "reactive-event"
       ],
       "toolbox": "robot-home-dodge",
-      "instructions": "Drips! 💧 Add a rule: when 💧 a drip → 🤸 hop aside. Press ▶, Tiny hops every drip on his own!",
+      "instructions": "Drips! 💧 Tiny's moves are set. Add a rule: when 💧 a drip → 🤸 hop aside. Press ▶, Tiny hops every drip on his own!",
       "success": "Tiny dodges the leak and reaches the flag dry.",
       "intendedSolution": "Walk is seeded. Add a SEPARATE rule: when 💧 a drip → hop aside. The one rule fires at BOTH drips automatically.",
       "commonError": "Puts hop under the flag instead of in its own when-drip rule.",
@@ -234,8 +247,38 @@
               "y": 32,
               "next": {
                 "block": {
-                  "type": "tiny_walk",
-                  "id": "w"
+                  "type": "tiny_step",
+                  "id": "m1",
+                  "next": {
+                    "block": {
+                      "type": "tiny_step",
+                      "id": "m2",
+                      "next": {
+                        "block": {
+                          "type": "tiny_step",
+                          "id": "m3",
+                          "next": {
+                            "block": {
+                              "type": "tiny_step",
+                              "id": "m4",
+                              "next": {
+                                "block": {
+                                  "type": "tiny_step",
+                                  "id": "m5",
+                                  "next": {
+                                    "block": {
+                                      "type": "tiny_step",
+                                      "id": "m6"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -363,7 +406,7 @@
         "reactive-event"
       ],
       "toolbox": "robot-home-dodge",
-      "instructions": "Clutter in the way! 🪥 Add a rule: when 🪥 clutter → ⤴️ jump over. Tiny jumps every one!",
+      "instructions": "Clutter in the way! 🪥 Tiny's moves are set. Add a rule: when 🪥 clutter → ⤴️ jump over. Tiny jumps every one!",
       "success": "Tiny jumps the clutter and reaches the flag.",
       "intendedSolution": "Walk seeded. Add when 🪥 clutter → jump over. A DIFFERENT signal, so it needs its own rule.",
       "commonError": "Reuses the drip rule, clutter needs its own 'when 🪥' rule.",
@@ -415,8 +458,38 @@
               "y": 32,
               "next": {
                 "block": {
-                  "type": "tiny_walk",
-                  "id": "w"
+                  "type": "tiny_step",
+                  "id": "m1",
+                  "next": {
+                    "block": {
+                      "type": "tiny_step",
+                      "id": "m2",
+                      "next": {
+                        "block": {
+                          "type": "tiny_step",
+                          "id": "m3",
+                          "next": {
+                            "block": {
+                              "type": "tiny_step",
+                              "id": "m4",
+                              "next": {
+                                "block": {
+                                  "type": "tiny_step",
+                                  "id": "m5",
+                                  "next": {
+                                    "block": {
+                                      "type": "tiny_step",
+                                      "id": "m6"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -452,7 +525,7 @@
         "reactive-event"
       ],
       "toolbox": "robot-home-dodge",
-      "instructions": "Drips AND clutter! 💧🪥 Build BOTH rules: when 💧 → hop, when 🪥 → jump. Two events, one dash!",
+      "instructions": "Drips AND clutter! 💧🪥 Tiny's moves are set. Build BOTH rules: when 💧 → hop, when 🪥 → jump. Two events, one dash!",
       "success": "Tiny dodges the two drips and two bits of clutter and reaches the flag.",
       "intendedSolution": "Walk seeded. Add when 💧 → hop AND when 🪥 → jump. Both rules run together, each fires on its own signal.",
       "commonError": "Builds only one rule, so Tiny fails at the other hazard.",
@@ -508,8 +581,44 @@
               "y": 32,
               "next": {
                 "block": {
-                  "type": "tiny_walk",
-                  "id": "w"
+                  "type": "tiny_step",
+                  "id": "m1",
+                  "next": {
+                    "block": {
+                      "type": "tiny_step",
+                      "id": "m2",
+                      "next": {
+                        "block": {
+                          "type": "tiny_step",
+                          "id": "m3",
+                          "next": {
+                            "block": {
+                              "type": "tiny_step",
+                              "id": "m4",
+                              "next": {
+                                "block": {
+                                  "type": "tiny_step",
+                                  "id": "m5",
+                                  "next": {
+                                    "block": {
+                                      "type": "tiny_step",
+                                      "id": "m6",
+                                      "next": {
+                                        "block": {
+                                          "type": "tiny_step",
+                                          "id": "m7"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -563,8 +672,32 @@
               "y": 32,
               "next": {
                 "block": {
-                  "type": "tiny_walk",
-                  "id": "w"
+                  "type": "tiny_step",
+                  "id": "m1",
+                  "next": {
+                    "block": {
+                      "type": "tiny_step",
+                      "id": "m2",
+                      "next": {
+                        "block": {
+                          "type": "tiny_step",
+                          "id": "m3",
+                          "next": {
+                            "block": {
+                              "type": "tiny_step",
+                              "id": "m4",
+                              "next": {
+                                "block": {
+                                  "type": "tiny_step",
+                                  "id": "m5"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -572,12 +705,12 @@
               "type": "event_when_drip",
               "id": "d",
               "x": 32,
-              "y": 170
+              "y": 200
             }
           ]
         }
       },
-      "instructions": "Tiny splashes at the drip! 💦 His when 💧 drip rule is EMPTY. Drop 🤸 hop aside inside it.",
+      "instructions": "Tiny splashes at the drip! 💦 His when 💧 drip rule is EMPTY. Drop 🤸 hop aside inside it, then press ▶.",
       "success": "Tiny dodges after you fill the empty rule.",
       "intendedSolution": "Put 'hop aside' inside the empty 'when 💧 a drip' rule, so it actually does something.",
       "commonError": "Adds hop outside the when-drip rule, or changes the walk.",
@@ -645,9 +778,9 @@
         "multiple-events"
       ],
       "toolbox": "robot-home-dodge",
-      "instructions": "Your big dash! ✨ Build it ALL: when 🟢 → walk, when 💧 → hop, when 🪥 → jump. Cross the whole sink!",
+      "instructions": "Your big dash! ✨ Tiny's moves are set. Build BOTH rules: when 💧 → hop, when 🪥 → jump. Cross the whole sink!",
       "success": "The child builds both rules and crosses the leaky counter to the flag.",
-      "intendedSolution": "(open) Build three rules: when 🟢 → walk, when 💧 → hop, when 🪥 → jump. Each event fires on its own signal.",
+      "intendedSolution": "(open) Build three rules: when 💧 → hop, when 🪥 → jump. Each event fires on its own signal.",
       "commonError": "Forgets a rule, so Tiny fails at that hazard.",
       "teacherNote": "The capstone, from just the green flag. Ask: which three 'when' rules did you build?",
       "hints": [
@@ -698,7 +831,7 @@
             "scene": "ev-build-both",
             "teacherNote": "Blank canvas. Remind them: three separate hats, each with its action inside.",
             "caption": "**Your turn!** Build ALL the rules from scratch.",
-            "say": "This one is all yours! Build the walk under the green flag, a when 💧 a drip → hop rule, AND a when 🪥 clutter → jump rule. Three rules, then cross and dodge it all!"
+            "say": "This one is all yours! Tiny's moves are set. Build a when 💧 a drip → hop rule, AND a when 🪥 clutter → jump rule, then cross and dodge it all!"
           }
         ]
       },
@@ -710,7 +843,49 @@
               "type": "event_when_flag_clicked",
               "id": "f",
               "x": 32,
-              "y": 32
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "tiny_step",
+                  "id": "m1",
+                  "next": {
+                    "block": {
+                      "type": "tiny_step",
+                      "id": "m2",
+                      "next": {
+                        "block": {
+                          "type": "tiny_step",
+                          "id": "m3",
+                          "next": {
+                            "block": {
+                              "type": "tiny_step",
+                              "id": "m4",
+                              "next": {
+                                "block": {
+                                  "type": "tiny_step",
+                                  "id": "m5",
+                                  "next": {
+                                    "block": {
+                                      "type": "tiny_step",
+                                      "id": "m6",
+                                      "next": {
+                                        "block": {
+                                          "type": "tiny_step",
+                                          "id": "m7"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
             }
           ]
         }

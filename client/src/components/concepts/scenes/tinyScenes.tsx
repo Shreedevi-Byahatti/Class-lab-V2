@@ -1305,7 +1305,7 @@ const EvLife = () => (
   </div>
 );
 // L4 · snap Move UNDER the green-flag hat (events introduced here)
-const EvYourTurn = () => <TinyDrag container="when 🟢 clicked" containerColor="#ff9f43" containerDark="#e07f1e" piece="➡️ walk" pieceColor="#4EA1FF" pieceDark="#2f7fd6" caption="Your turn! Snap ➡️ walk under the flag" />;
+const EvYourTurn = () => <TinyDrag container="when 🟢 clicked" containerColor="#ff9f43" containerDark="#e07f1e" piece="➡️ move" pieceColor="#4EA1FF" pieceDark="#2f7fd6" caption="Your turn! Stack ➡️ move blocks to the flag" />;
 // L4 · attach a SEPARATE 'when tapped' rule — drop hop aside under the tap hat
 const EvTapYourTurn = () => <TinyDrag container="💧 when a drip" containerColor="#ff9f43" containerDark="#e07f1e" piece="🤸 hop aside" pieceColor="#06b6d4" pieceDark="#0891b2" caption="Your turn! Drop 🤸 hop aside in when 💧 a drip" />;
 // L4 · the mental model — an event = WHEN this happens → DO that
@@ -1427,7 +1427,7 @@ const EvBuildBoth = () => (
     <div className="flex items-start gap-5">
       <div className="flex flex-col gap-1 items-start">
         <span style={{ background: "#ff9f43", color: "#fff", fontWeight: 800, padding: "5px 10px", borderRadius: 9, fontSize: 11 }}>when 🟢</span>
-        <span style={{ background: "#4EA1FF", color: "#fff", fontWeight: 800, padding: "4px 10px", borderRadius: 8, fontSize: 11, marginLeft: 10 }}>➡️ walk</span>
+        <span style={{ background: "#4EA1FF", color: "#fff", fontWeight: 800, padding: "4px 10px", borderRadius: 8, fontSize: 11, marginLeft: 10 }}>➡️ move</span>
       </div>
       <div className="flex flex-col gap-1 items-start">
         <span style={{ background: "#ff9f43", color: "#fff", fontWeight: 800, padding: "5px 10px", borderRadius: 9, fontSize: 11 }}>💧 drip</span>

@@ -602,7 +602,7 @@ export const TOOLBOX_ROBOT_HOME_DODGE = {
   kind: "categoryToolbox",
   contents: [
     { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
-    { kind: "category", name: "🏃 Move", colour: "#4EA1FF", contents: [{ kind: "block", type: "tiny_walk" }] },
+    { kind: "category", name: "🏃 Move", colour: "#4EA1FF", contents: [{ kind: "block", type: "tiny_step" }] },
     {
       // World-triggered event hats — the sink fires these; the kid's rule reacts.
       kind: "category", name: "💥 Events", colour: "#FFAB19",
