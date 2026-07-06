@@ -129,7 +129,11 @@ export function RoomDetailPage() {
             {data.room.type === "paid" && (
               <LessonSelector room={data.room} onChanged={() => void refresh()} />
             )}
-            <DeleteRoomButton roomId={data.room.id} onDeleted={() => navigate("/rooms")} />
+            {/* Demo rooms only — a paid classroom is school-provisioned, so the
+                teacher can't delete it (mirrors the hidden add-student form). */}
+            {data.room.type !== "paid" && (
+              <DeleteRoomButton roomId={data.room.id} onDeleted={() => navigate("/rooms")} />
+            )}
             <button
               onClick={() => enterRoom(data.room.id, `/projects/${data.room.projectId}`)}
               className="px-5 py-2.5 rounded-full font-extrabold text-[14px] press-bounce"

@@ -101,7 +101,7 @@ export function RoomsListPage() {
             className="inline-flex items-center gap-1 p-1 rounded-full mb-5"
             style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
           >
-            <TabPill active={tab === "rooms"} onClick={() => setTab("rooms")} icon="🚀" label="Rooms" count={demoRooms.length} />
+            <TabPill active={tab === "rooms"} onClick={() => setTab("rooms")} icon="🚀" label="Demo Room" count={demoRooms.length} />
             <TabPill active={tab === "classrooms"} onClick={() => setTab("classrooms")} icon="🏫" label="Classrooms" count={classrooms.length} />
           </div>
         )}
@@ -109,7 +109,7 @@ export function RoomsListPage() {
         {/* Stat row — Portfolio's 3-small-card pattern, scoped to the tab. */}
         {rooms && rooms.length > 0 && (
           <div className="grid grid-cols-3 gap-3 mb-6">
-            <Stat label={tab === "classrooms" ? "Classrooms" : "Rooms"} value={shown.length}                  color="var(--ctp-green)" />
+            <Stat label={tab === "classrooms" ? "Classrooms" : "Demo Room"} value={shown.length}                  color="var(--ctp-green)" />
             <Stat label="Students"                                       value={shownKids}                     color="var(--ctp-mauve)" />
             <Stat label="Started"                                        value={`${shownStarted}/${shownKids}`} color="var(--ctp-yellow)" />
           </div>
