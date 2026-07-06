@@ -702,6 +702,12 @@ export function ProjectWorkspacePage() {
       stopTimer(projectId, mazeWinTaskId);
       setCurrentTask(projectId, nextTask.id);
       startTimer(projectId, nextTask.id);
+      // Land back on the LabConcept after finishing a puzzle — in EVERY project.
+      // Completing an activity returns to the next step's concept (its teaching);
+      // its "Let's try! →" then re-enters BlockLab — never straight puzzle→puzzle.
+      // This is a view switch only: the kid keeps their winning program (no board
+      // reset), so it's still there when they re-enter BlockLab.
+      setActiveTabId(PSEUDO_TAB.concepts);
       // No board reset between levels: the kid keeps their winning program
       // and edits it for the next maze. AppLabPanel's currentTaskId effect
       // re-aligns the scroll to top-left so the green-flag stack is always
