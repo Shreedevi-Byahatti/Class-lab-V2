@@ -110,7 +110,7 @@
         "if-else"
       ],
       "toolbox": "robot-home-stealth",
-      "instructions": "Sneak toward Pib 🐦! Wrap 🔁 keep going around: if 👀 the cat looks → 🙈 hold still, else → ➡️ move.",
+      "instructions": "Sneak toward Pib 🐦! INSIDE the 🔁 keep going loop, build: if 👀 the cat looks → 🙈 hold still, else → ➡️ move.",
       "theory": {
         "title": "What's a decision?",
         "body": "if this, do one thing, else do another.",
@@ -150,8 +150,8 @@
       "commonError": "Moves when the cat is looking (caught), or sets the Repeat to the wrong number.",
       "teacherNote": "First decision. The gaze is RANDOM, so a plain 'move' loses whenever the eyes are open: the sensor + if/else is what wins. Hold still advances one tile (it waits out the stare, then steps), so Repeat = the exact tiles to Pib (2). The gate blocks a hold still-only stack, so they must add the if/else.",
       "hints": [
-        "Drop 🔁 keep going under the green flag.",
-        "Inside it: ❓ if 👀 cat is looking → 🙈 hold still, else → ➡️ move."
+        "Drop your blocks INSIDE the 🔁 keep going loop (it is already there).",
+        "if 👀 cat is looking → 🙈 hold still, else → ➡️ move."
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -205,7 +205,13 @@
               "type": "event_when_flag_clicked",
               "id": "f",
               "x": 32,
-              "y": 32
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "tiny_keep_going",
+                  "id": "kg"
+                }
+              }
             }
           ]
         }
