@@ -783,7 +783,9 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         }
         // CREAKY BOARD: stepping onto a squeaky tile wakes the cat = caught.
         // (The kid must `hop` over it instead — `if board creaky → hop`.)
-        if (stealth && creaky.has(nx)) {
+        // Row-aware so the catch tiles always match the rendered crack art
+        // (`isCreaky` is start-row only) — no invisible hazard off that row.
+        if (stealth && creaky.has(nx) && ny === startPos.y) {
           crashedRef.current = true;
           setCrashed(true);
           setFlash("bonk");

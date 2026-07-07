@@ -1,7 +1,7 @@
 {
   "id": "tiny-l5-conditionals",
   "title": "Lesson 5 · Past the Cat",
-  "subtitle": "Use if and else to sneak past the dozing cat and free Pib.",
+  "subtitle": "Use if and else to sneak past the sleepy cat and free Pib.",
   "ageBand": "1-2",
   "estimatedMinutes": 45,
   "stage": "maze",
@@ -44,7 +44,7 @@
             "type": "story",
             "teacherNote": "The cat is DOZING on its cushion, not hunting. Its eyes flutter open, then shut. Pib is stuck under the rug, right behind it. Danger, but quiet danger.",
             "caption": "A giant cat, right in Tiny's way! 👀",
-            "say": "Back in the living room, Tiny spots Pib at last, stuck under a big rug across the floor. But a giant cat is dozing right in the way! Its eyes blink open, then shut, in a way nobody can guess.",
+            "say": "Back in the living room, Tiny spots Pib at last, stuck under a big rug across the floor. But a giant cat is fast asleep right in the way! Its eyes blink open, then shut, in a way nobody can guess.",
             "image": "/tiny/l5/cat-guard.png"
           },
           {
@@ -101,7 +101,8 @@
       "difficulty": "easy",
       "estimatedMinutes": 5,
       "conceptIds": [
-        "conditionals"
+        "conditionals",
+        "loops"
       ],
       "introducesConcept": "conditionals",
       "facets": [
@@ -139,7 +140,7 @@
           {
             "type": "demo",
             "scene": "dec-your-turn",
-            "teacherNote": "Demo live first, then hand it over. Point out: the blinks change EVERY run, so only checking works, and a repeat keeps checking every step.",
+            "teacherNote": "Demo live first, then hand it over. Point out: the blinks change EVERY run, so only checking works, and keep going keeps checking every step.",
             "caption": "**Your turn!** Check, hold still, then move.",
             "say": "Watch: IF the cat's looking, Tiny holds still and freezes in place; ELSE he moves. Put it in 🔁 keep going so he checks EVERY step, however the cat blinks. Now YOU try it on the right!"
           }
@@ -330,11 +331,11 @@
         "loops"
       ],
       "facets": [
-        "if",
+        "if-else",
         "loop-a-decision"
       ],
       "toolbox": "robot-home-weave",
-      "instructions": "Pib is up in the corner, past the furniture! 🐦 keep going: if 👀 the cat looks → 🙈 hold still, else → ➡️ move right, ⬆️ move up.",
+      "instructions": "Pib is up in the corner, past the furniture! 🔁 keep going: if 👀 the cat looks → 🙈 hold still, else → ➡️ move right, ⬆️ move up.",
       "success": "Tiny weaves up and around to Pib.",
       "intendedSolution": "keep going [ if 👀 cat looking → 🙈 hold still, else → ➡️ move right, ⬆️ move up ]. Weave up and across, freezing when watched.",
       "commonError": "Only moves right (never up), or moves while the cat is looking.",
@@ -452,11 +453,11 @@
         "loop-a-decision"
       ],
       "toolbox": "robot-home-weave",
-      "instructions": "So much clutter! 🐦 keep going: if 👀 the cat looks → 🙈 hold still, else → ➡️ move right, ⬆️ move up. Weave the long way to Pib.",
+      "instructions": "So much stuff! 🔁 keep going: if 👀 the cat looks → 🙈 hold still, else → ➡️ move right, ⬆️ move up. Weave the long way to Pib.",
       "success": "Tiny weaves the long way around to Pib.",
-      "intendedSolution": "keep going [ if 👀 cat looking → 🙈 hold still, else → ➡️ move right, ⬆️ move up ]. Same weave, a longer, twistier path.",
+      "intendedSolution": "keep going [ if 👀 cat looking → 🙈 hold still, else → ➡️ move right, ⬆️ move up ]. Same weave, a path with more turns.",
       "commonError": "Only moves right (never up), or moves while the cat is looking.",
-      "teacherNote": "More weave practice: a longer staircase carved through the clutter. The furniture makes the path obvious (right, up, right, up). Same rule as before, just more steps to the corner.",
+      "teacherNote": "More weave practice: a longer staircase carved through the furniture. The furniture makes the path obvious (right, up, right, up). Same rule as before, just more steps to the corner.",
       "hints": [
         "Inside 🔁 keep going: if 👀 cat is looking → 🙈 hold still.",
         "else → ➡️ move right, then ⬆️ move up. Follow the open path."
@@ -574,7 +575,7 @@
             "scene": "dec-loop",
             "teacherNote": "Same weave, more steps. Stress that keep going runs it however long the path is.",
             "caption": "Same rule, keep going 🔁",
-            "say": "This path is longer and twistier! But the rule is the SAME: if the eyes look, hold still; else, move right and up. Keep going runs it all the way to Pib."
+            "say": "This path is longer, with more turns! But the rule is the SAME: if the eyes look, hold still; else, move right and up. Keep going runs it all the way to Pib."
           }
         ]
       }
@@ -793,13 +794,14 @@
       "difficulty": "hard",
       "estimatedMinutes": 5,
       "conceptIds": [
-        "conditionals"
+        "conditionals",
+        "loops"
       ],
       "facets": [
         "loop-a-decision"
       ],
       "toolbox": "robot-home-weave",
-      "instructions": "The big rescue! 🐦 Pib is across the whole cluttered room. Build it all: keep going, if 👀 looks → 🙈 hold still, else → ➡️ move right, ⬆️ move up. Free Pib!",
+      "instructions": "The big rescue! 🐦 Pib is across the whole room, full of stuff. Build it all: keep going, if 👀 looks → 🙈 hold still, else → ➡️ move right, ⬆️ move up. Free Pib!",
       "success": "You freed Pib! Tiny and Pib race for the door.",
       "intendedSolution": "(open) keep going [ if 👀 cat looking → 🙈 hold still, else → ➡️ move right, ⬆️ move up ]. The full weave, built from scratch.",
       "commonError": "Forgets to move up, or moves without the sensor check.",
@@ -937,7 +939,7 @@
             "scene": "dec-your-turn",
             "teacherNote": "Open build and the rescue. They wire the full weave: keep going, if looking hold still, else move right and up, all the way to the corner.",
             "caption": "**Your turn!** Weave up to Pib 🐦 and free him!",
-            "say": "This is the big one! The room is packed and Pib is in the far corner. Keep going, and each step: if the cat looks, hold still; else, move right and up. Weave all the way and free Pib!"
+            "say": "This is the big one! The room is full of stuff and Pib is in the far corner. Keep going, and each step: if the cat looks, hold still; else, move right and up. Weave all the way and free Pib!"
           }
         ]
       },
@@ -1084,7 +1086,7 @@
           },
           {
             "type": "recap",
-            "teacherNote": "Connect back to the loop: ask 'why did we put it in a repeat?' (so it checks EVERY step). Then ask for a real-life 'if…else', if it rains, umbrella; else, sunhat.",
+            "teacherNote": "Connect back to the loop: ask 'why did we put it in the keep going loop?' (so it checks EVERY step). Then ask for a real-life 'if…else', if it rains, umbrella; else, sunhat.",
             "caption": "Check **every** step. 🔁",
             "say": "And we put it in 🔁 keep going, so Tiny checks every single step, because the cat blinks a new way every time. IF it's cold, wear a coat! You decide all day long.",
             "scene": "dec-loop"
@@ -1101,7 +1103,7 @@
                 "First **sense**, ask a yes-or-no question (is the cat looking?).",
                 "Then **decide** with **if…else**, two paths, pick the safe one.",
                 "IF looking → **hold still** (freeze, stay put). ELSE → **move**.",
-                "**Keep going**, so Tiny checks and steps every single tile!"
+                "**Keep going**, so Tiny checks every single step!"
               ]
             }
           }
