@@ -447,9 +447,9 @@ export const TOOLBOX_CLIMB_LOOPS = {
 /**
  * Sneak / Stealth toolbox — L5 "Sneak Past the Cat" (conditionals). Everything
  * earned by L5 that acts in a stealth maze: Move, Loops, and a 🚦 Decisions
- * category with the stealth sensor (`cat is looking`), `tiptoe`, `if…else`,
- * and `not`. This is the palette that makes `if cat looking → tiptoe, else
- * → move` expressible — and nothing more, so the concept stays in focus.
+ * category with the stealth sensor (`cat is looking`), `hold still`, `if…else`.
+ * This is the palette that makes `if cat looking → hold still, else → move`
+ * expressible, and nothing more, so the concept stays in focus.
  */
 export const TOOLBOX_ROBOT_HOME_STEALTH = {
   kind: "categoryToolbox",
@@ -465,24 +465,18 @@ export const TOOLBOX_ROBOT_HOME_STEALTH = {
       name: "🏃 Move",
       colour: "#4EA1FF",
       contents: [
-        { kind: "block", type: "movement_up" },
         { kind: "block", type: "movement_right" },
-        { kind: "block", type: "movement_down" },
-        { kind: "block", type: "movement_left" },
-        { kind: "block", type: "tiny_wait" },
+        { kind: "block", type: "tiny_wait" },     // 🙈 hold still (freeze, no advance)
+        { kind: "block", type: "movement_jump" },  // ⤴️ jump over a creaky board
       ],
     },
     {
       kind: "category",
       name: "🔁 Loops",
       colour: "#0FBD8C",
-      contents: [
-        {
-          kind: "block",
-          type: "controls_repeat_ext",
-          inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 12 } } } },
-        },
-      ],
+      // `keep going` (not repeat-N): the random cat can't be pre-counted, so the
+      // kid loops the decision until Tiny reaches Pib (the stage halts on arrival).
+      contents: [{ kind: "block", type: "tiny_keep_going" }],
     },
     {
       kind: "category",
@@ -490,10 +484,53 @@ export const TOOLBOX_ROBOT_HOME_STEALTH = {
       colour: "#FF6680",
       contents: [
         { kind: "block", type: "sensor_cat_looking" },
-        // if/else pre-attached (`hasElse`): the solution is `if cat looking →
-        // tiptoe, else → move right`. BOTH branches advance one tile (tiptoe
-        // waits out the stare then steps), so the Repeat count = the tile
-        // distance. Kids drag a ready "if … do … else …".
+        { kind: "block", type: "sensor_board_creaky" },
+        // if/else pre-attached (`hasElse`): `if cat looking → hold still, else →
+        // move` (freeze does NOT advance, so the decision is genuinely required).
+        { kind: "block", type: "controls_if", extraState: { hasElse: true } },
+      ],
+    },
+  ],
+};
+
+/**
+ * Sneak WEAVE toolbox — the L5 finale ("Free Pib!") and its warm-up. Same
+ * stealth palette, but Move gains ⬆️ move up so the sneak becomes a 2-D
+ * staircase: `keep going [ if cat looking → hold still, else → move right, move
+ * up ]`. No creaky board / jump here — the hazard is purely the watching cat,
+ * and the child combines L3's up+right weave with L5's if/else.
+ */
+export const TOOLBOX_ROBOT_HOME_WEAVE = {
+  kind: "categoryToolbox",
+  contents: [
+    {
+      kind: "category",
+      name: "⚡ Start",
+      colour: "#FFAB19",
+      contents: [{ kind: "block", type: "event_when_flag_clicked" }],
+    },
+    {
+      kind: "category",
+      name: "🏃 Move",
+      colour: "#4EA1FF",
+      contents: [
+        { kind: "block", type: "movement_right" },
+        { kind: "block", type: "movement_up" },     // ⬆️ climb the staircase
+        { kind: "block", type: "tiny_wait" },        // 🙈 hold still (freeze, no advance)
+      ],
+    },
+    {
+      kind: "category",
+      name: "🔁 Loops",
+      colour: "#0FBD8C",
+      contents: [{ kind: "block", type: "tiny_keep_going" }],
+    },
+    {
+      kind: "category",
+      name: "🚦 Decisions",
+      colour: "#FF6680",
+      contents: [
+        { kind: "block", type: "sensor_cat_looking" },
         { kind: "block", type: "controls_if", extraState: { hasElse: true } },
       ],
     },
@@ -639,6 +676,7 @@ const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> =
   "robot-home-loops": TOOLBOX_ROBOT_HOME_LOOPS,
   "robot-home-vars": TOOLBOX_ROBOT_HOME_VARS,
   "robot-home-stealth": TOOLBOX_ROBOT_HOME_STEALTH,
+  "robot-home-weave": TOOLBOX_ROBOT_HOME_WEAVE,
   "robot-home-events": TOOLBOX_ROBOT_HOME_EVENTS,
   "robot-home-dodge": TOOLBOX_ROBOT_HOME_DODGE,
   "robot-home-artist": TOOLBOX_ROBOT_HOME_ARTIST,

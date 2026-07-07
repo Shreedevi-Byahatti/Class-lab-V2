@@ -55,6 +55,9 @@ export type StageHandlers = {
   /** Stealth sensor (L5) — true while the guard cat's gaze is on Tiny.
    *  Moving while true = caught. Stages without it return false. */
   catLooking?(): Promise<boolean>;
+  /** Stealth sensor (L5) — true if the board ahead creaks (stepping on it wakes
+   *  the cat; hop over it instead). Stages without it return false. */
+  boardCreaky?(): Promise<boolean>;
   /** Stealth verb (L5) — Tiny holds still for one gaze beat (advances the
    *  gaze so a stealth level never deadlocks). No-ops safely. */
   wait?(): Promise<void>;
@@ -362,6 +365,14 @@ export class AppLabRun {
               ? await stage.catLooking()
               : false;
             return reply(looking);
+          }
+          case "boardCreaky": {
+            // Stealth sensor (L5) — true if the board ahead creaks. Stages
+            // without it return false (never creaky) → the ELSE branch runs.
+            const cr = typeof stage.boardCreaky === "function"
+              ? await stage.boardCreaky()
+              : false;
+            return reply(cr);
           }
           case "wait": {
             // Stealth (L5) — "tiptoe": Tiny waits out the cat's stare, then

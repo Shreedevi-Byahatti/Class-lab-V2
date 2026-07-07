@@ -1469,29 +1469,60 @@ const CatShadow = () => (
 // ═══ Lesson 5 · "Past the Cat" (conditionals) ═══
 // look first — is the cat watching?
 const DecLook = () => (
-  <Frame bg="#f3eaff">
-    <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-      <span style={{ fontSize: 44 }}>🐭</span>
-      <span style={{ fontSize: 22, animation: "tn-look 1.3s ease-in-out infinite" }}>👀</span>
-      <span style={{ fontSize: 48 }}>🐱</span>
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">First, <span style={{ color: "#7c3aed" }}>sense</span>: is the cat looking?</div>
+    <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+      <span style={{ fontSize: 60 }}>🐭</span>
+      <span style={{ fontSize: 30, animation: "tn-look 1.3s ease-in-out infinite" }}>👀</span>
+      <span style={{ fontSize: 66 }}>🐱</span>
+      <span style={{ fontSize: 34 }}>❓</span>
     </div>
-    <div style={{ position: "absolute", top: 22, fontSize: 24 }}>❓</div>
-    <Cap color="#7c3aed">Is the cat looking?</Cap>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Tiny asks a yes-or-no question before he moves: is the cat looking?</div>
     <style>{`@keyframes tn-look{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}`}</style>
-  </Frame>
+  </div>
 );
-// if looking → tiptoe, else → move
+// if looking → hold still, else → move
 const DecIfElse = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6" style={{ color: "#1e293b" }}>
     <div className="text-center text-[18px] font-extrabold">Ask, then <span style={{ color: "#ec4899" }}>decide</span>!</div>
     <div className="flex flex-col gap-1.5 rounded-xl px-3 py-2.5" style={{ background: "#fce7f3", border: "2px solid #ec4899" }}>
       <span className="rounded px-3 py-1 text-white font-extrabold text-[12px] self-start" style={{ background: "#ec4899" }}>❓ IF cat looking</span>
-      <span className="ml-3 rounded px-3 py-0.5 text-white font-bold text-[11px] self-start" style={{ background: "#f59e0b" }}>🐾 Tiptoe</span>
+      <span className="ml-3 rounded px-3 py-0.5 text-white font-bold text-[11px] self-start" style={{ background: "#f59e0b" }}>🙈 Hold still</span>
       <span className="rounded px-3 py-1 text-white font-extrabold text-[12px] self-start" style={{ background: "#ec4899" }}>ELSE</span>
       <span className="ml-3 rounded px-3 py-0.5 text-white font-bold text-[11px] self-start" style={{ background: "#4EA1FF" }}>➡️ Move right</span>
     </div>
     <div className="text-center text-[14px] font-semibold max-w-[450px]" style={{ color: "#475569" }}>
-      IF the cat looks, tiptoe (wait, then sneak a step). ELSE, move on!
+      IF the cat looks, hold still (freeze, stay put). ELSE, move on!
+    </div>
+  </div>
+);
+// L5 · the creaky-board decision — if the board squeaks, hop it; else step
+const DecCreaky = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">Listen for the <span style={{ color: "#ec4899" }}>creak</span>!</div>
+    <div className="flex flex-col gap-1.5 rounded-xl px-3 py-2.5" style={{ background: "#fce7f3", border: "2px solid #ec4899" }}>
+      <span className="rounded px-3 py-1 text-white font-extrabold text-[12px] self-start" style={{ background: "#ec4899" }}>❓ IF 🎵 board creaky</span>
+      <span className="ml-3 rounded px-3 py-0.5 text-white font-bold text-[11px] self-start" style={{ background: "#9b6bff" }}>⤴️ Jump over</span>
+      <span className="rounded px-3 py-1 text-white font-extrabold text-[12px] self-start" style={{ background: "#ec4899" }}>ELSE</span>
+      <span className="ml-3 rounded px-3 py-0.5 text-white font-bold text-[11px] self-start" style={{ background: "#4EA1FF" }}>➡️ Move</span>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[450px]" style={{ color: "#475569" }}>
+      IF the board squeaks, hop over it. ELSE, step forward!
+    </div>
+  </div>
+);
+// L5 · the weave decision — safe step goes right, then up (2-D staircase)
+const DecWeave = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">Sneak up <span style={{ color: "#ec4899" }}>and</span> across ↗️</div>
+    <div className="flex flex-col gap-1.5 rounded-xl px-3 py-2.5" style={{ background: "#eef2ff", border: "2px solid #6366f1" }}>
+      <span className="rounded px-3 py-1 text-white font-extrabold text-[12px] self-start" style={{ background: "#ec4899" }}>❓ IF 👀 cat looking</span>
+      <span className="ml-3 rounded px-3 py-0.5 text-white font-bold text-[11px] self-start" style={{ background: "#f59e0b" }}>🙈 Hold still</span>
+      <span className="rounded px-3 py-1 text-white font-extrabold text-[12px] self-start" style={{ background: "#ec4899" }}>ELSE</span>
+      <span className="ml-3 rounded px-3 py-0.5 text-white font-bold text-[11px] self-start" style={{ background: "#4EA1FF" }}>➡️ Move right, then ⬆️ up</span>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[450px]" style={{ color: "#475569" }}>
+      Pib is in the corner, so each safe step goes right, then up!
     </div>
   </div>
 );
@@ -1509,7 +1540,7 @@ const DecLife = () => (
   </div>
 );
 // L5 · drop the "cat looking?" sensor INTO the if…else block
-const DecYourTurn = () => <TinyDrag container="❓ if … else" containerColor="#ec4899" containerDark="#be2d78" piece="🐱 cat looking?" pieceColor="#a855f7" pieceDark="#7c2fce" indent caption="Your turn! Drop 🐱 cat looking? in the if…else" />;
+const DecYourTurn = () => <TinyDrag container="❓ if … else" containerColor="#ec4899" containerDark="#be2d78" piece="👀 cat is looking" pieceColor="#a855f7" pieceDark="#7c2fce" indent caption="Your turn! Drop 👀 cat is looking in the if…else" />;
 // L5 story · the cat is awake and has Pib cornered
 const CatGuard = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ background: "linear-gradient(160deg,#1e293b,#0f172a)", color: "#e2e8f0" }}>
@@ -1539,32 +1570,34 @@ const CatBlink = () => (
 );
 // L5 unplugged · red light / green light
 const RedLight = () => (
-  <Frame bg="#fff3e0">
-    <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
-        <span style={{ fontSize: 34, display: "inline-block", animation: "rl-red 2.2s ease-in-out infinite" }}>🔴</span>
-        <span style={{ fontSize: 10, fontWeight: 800, color: "#d20f39" }}>FREEZE</span>
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">Look first, then <span style={{ color: "#40a02b" }}>go</span> or <span style={{ color: "#d20f39" }}>freeze</span>!</div>
+    <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
+        <span style={{ fontSize: 46, display: "inline-block", animation: "rl-red 2.2s ease-in-out infinite" }}>🔴</span>
+        <span style={{ fontSize: 12, fontWeight: 800, color: "#d20f39" }}>FREEZE</span>
       </div>
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
-        <span style={{ fontSize: 34, display: "inline-block", animation: "rl-green 2.2s ease-in-out infinite" }}>🟢</span>
-        <span style={{ fontSize: 10, fontWeight: 800, color: "#40a02b" }}>GO</span>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
+        <span style={{ fontSize: 46, display: "inline-block", animation: "rl-green 2.2s ease-in-out infinite" }}>🟢</span>
+        <span style={{ fontSize: 12, fontWeight: 800, color: "#40a02b" }}>GO</span>
       </div>
-      <span style={{ fontSize: 36, display: "inline-block", animation: "rl-kid 2.2s ease-in-out infinite" }}>🧍</span>
+      <span style={{ fontSize: 52, display: "inline-block", animation: "rl-kid 2.2s ease-in-out infinite" }}>🧍</span>
     </div>
-    <Cap color="#b4631e">Red freeze, green go, LOOK first!</Cap>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Red means freeze, green means go. LOOK first, then decide!</div>
     <style>{`@keyframes rl-red{0%,45%{opacity:1;transform:scale(1.12)}55%,100%{opacity:.25;transform:scale(1)}}@keyframes rl-green{0%,45%{opacity:.25;transform:scale(1)}55%,100%{opacity:1;transform:scale(1.12)}}@keyframes rl-kid{0%,45%{transform:translateX(0)}55%,100%{transform:translateX(10px)}}`}</style>
-  </Frame>
+  </div>
 );
 // L5 · loop the decision — if/else inside a repeat, checks every step
 const DecLoop = () => (
-  <Frame bg="#eef2ff">
-    <div>
-      <div style={{ background: "#0FBD8C", color: "#fff", fontWeight: 800, padding: "6px 12px", borderRadius: 9, fontSize: 12 }}>🔁 Repeat</div>
-      <div style={{ marginLeft: 16, marginTop: 5, background: "#8839ef", color: "#fff", fontWeight: 800, padding: "5px 10px", borderRadius: 8, fontSize: 10, display: "inline-block", animation: "dl-pulse 1.6s ease-in-out infinite" }}>❓ if 🐱 looks → tiptoe · else → move</div>
+  <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">Loop the <span style={{ color: "#4f46e5" }}>decision</span>, every step</div>
+    <div className="flex flex-col gap-1.5 rounded-xl px-3 py-2.5" style={{ background: "#eef2ff", border: "2px solid #6366f1" }}>
+      <span className="rounded px-3 py-1 text-white font-extrabold text-[12px] self-start" style={{ background: "#0FBD8C" }}>🔁 keep going</span>
+      <span className="ml-3 rounded px-3 py-1 text-white font-bold text-[11px] self-start" style={{ background: "#8839ef", display: "inline-block", animation: "dl-pulse 1.6s ease-in-out infinite" }}>❓ if 🐱 looks → hold still · else → move</span>
     </div>
-    <Cap color="#4f46e5">Loop the decision, check every step</Cap>
+    <div className="text-center text-[14px] font-semibold max-w-[450px]" style={{ color: "#475569" }}>Keep going, so Tiny checks and acts every single step.</div>
     <style>{`@keyframes dl-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}`}</style>
-  </Frame>
+  </div>
 );
 // L5 celebrate · Tiny reaches Pib at last
 const FreePib = () => (
@@ -2186,6 +2219,8 @@ export const TINY_SCENES: Record<string, React.ComponentType> = {
   "cat-blink": CatBlink,
   "redlight": RedLight,
   "dec-loop": DecLoop,
+  "dec-creaky": DecCreaky,
+  "dec-weave": DecWeave,
   "free-pib": FreePib,
   "cat-escape": CatEscape,
   // Lesson 6 · "Crumbs for the Road" (variables)
