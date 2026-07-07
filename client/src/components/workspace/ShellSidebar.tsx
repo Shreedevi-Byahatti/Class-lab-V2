@@ -129,7 +129,7 @@ export function ShellSidebar({
         {/* ── nav + I-did-it (same gating as SproutSidebar) ── */}
         {currentTask && (
           <div className="px-3 py-3 flex items-center gap-2 shrink-0" style={{ borderTop: "1px solid var(--ctp-crust)", background: "var(--ctp-mantle)" }}>
-            <button onClick={() => prevTask && onSelectTask(prevTask.id)} disabled={!prevTask} className="w-11 h-11 rounded-full flex items-center justify-center font-extrabold text-[18px] press-bounce disabled:opacity-30 disabled:cursor-not-allowed" style={{ background: "var(--ctp-surface1)", color: "var(--ctp-text)" }} aria-label="Previous step">←</button>
+            <button onClick={() => prevTask && onSelectTask(prevTask.id)} disabled={!prevTask} className="w-11 h-11 rounded-full flex items-center justify-center font-extrabold text-[18px] press-bounce disabled:opacity-30 disabled:cursor-not-allowed" style={{ background: "linear-gradient(135deg, var(--ctp-surface1), var(--ctp-surface0))", color: "var(--ctp-text)" }} aria-label="Previous step">←</button>
             {currentTask.cta ? (
               <button onClick={() => onCtaAction(currentTask.cta!.action, currentTask)} className="flex-1 py-3 rounded-full font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2" style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b" }}>
                 <span aria-hidden>✨</span><span>{currentTask.cta.label} →</span>
@@ -142,12 +142,12 @@ export function ShellSidebar({
               const requiresWin = !!currentTask.stageType;
               const enabled = !requiresWin || won.has(currentTask.id);
               return (
-                <button onClick={() => enabled && onMarkDone(currentTask.id)} disabled={!enabled} title={enabled ? undefined : "Run your program and reach the goal first."} className="flex-1 py-3 rounded-full font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2" style={enabled ? { background: "linear-gradient(135deg, var(--ctp-green), var(--snap-yellow))", color: "#11111b" } : { background: "var(--ctp-surface0)", color: "var(--ctp-subtext0)", cursor: "not-allowed" }}>
+                <button onClick={() => enabled && onMarkDone(currentTask.id)} disabled={!enabled} title={enabled ? undefined : "Run your program and reach the goal first."} className="flex-1 py-3 rounded-full font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2" style={enabled ? { background: "linear-gradient(135deg, var(--ctp-green), var(--snap-yellow))", color: "#11111b" } : { background: "linear-gradient(135deg, var(--ctp-surface1), var(--ctp-surface0))", color: "var(--ctp-subtext0)", cursor: "not-allowed" }}>
                   {enabled ? <CheckCircle /> : <span aria-hidden>🔒</span>}<span>{enabled ? "I did it!" : "Run your program first"}</span>
                 </button>
               );
             })()}
-            <button onClick={() => nextTask && onSelectTask(nextTask.id)} disabled={!nextTask} className="w-11 h-11 rounded-full flex items-center justify-center font-extrabold text-[18px] press-bounce disabled:opacity-30 disabled:cursor-not-allowed" style={{ background: "var(--ctp-surface1)", color: "var(--ctp-text)" }} aria-label="Next step">→</button>
+            <button onClick={() => nextTask && onSelectTask(nextTask.id)} disabled={!nextTask} className="w-11 h-11 rounded-full flex items-center justify-center font-extrabold text-[18px] press-bounce disabled:opacity-30 disabled:cursor-not-allowed" style={{ background: "linear-gradient(135deg, var(--ctp-surface1), var(--ctp-surface0))", color: "var(--ctp-text)" }} aria-label="Next step">→</button>
           </div>
         )}
       </aside>
