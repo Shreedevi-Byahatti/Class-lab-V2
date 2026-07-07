@@ -132,6 +132,11 @@ export type MazeConfig = {
     random?: boolean;
     /** Chance each beat's gaze is "looking" when `random`. Default 0.5. */
     lookProbability?: number;
+    /** CREAKY BOARDS — x-positions on the crossing row whose floorboard squeaks.
+     *  Stepping ONTO one wakes the cat (caught); `jump` hops over it (lands 2
+     *  tiles on). The `board is creaky` sensor reports whether the tile AHEAD
+     *  creaks, so the kid branches `if creaky → hop, else → move`. */
+    creakyX?: number[];
   };
   /** VARIABLE (L6) — when set, the home door stays LOCKED until the child's
    *  Crumbs counter (driven by the `🍞 add 1` block → changeVar) reaches this.
@@ -533,6 +538,9 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
 
     // ── Stealth (L5) ──────────────────────────────────────────────────
     const stealth = config.stealth;
+    // Creaky floorboards: stepping ONTO one wakes the cat (caught); `jump` hops
+    // over. The `board is creaky` sensor peeks at the tile ahead.
+    const creaky = useMemo(() => new Set(stealth?.creakyX ?? []), [stealth]);
     // Current gaze beat + a boolean mirror for the eye indicator. The beat
     // advances on each Tiny action (move / hold still); the sensor reads it.
     const gazeBeatRef = useRef(0);
@@ -757,6 +765,15 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
           setFlash("none");
           return;
         }
+        // CREAKY BOARD: stepping onto a squeaky tile wakes the cat = caught.
+        // (The kid must `hop` over it instead — `if board creaky → hop`.)
+        if (stealth && creaky.has(nx)) {
+          crashedRef.current = true;
+          setCrashed(true);
+          setFlash("bonk");
+          await sleep(STEP_MS);
+          return;
+        }
         posRef.current = { x: nx, y: ny };
         visitedRef.current.add(`${nx},${ny}`);
         setPos({ x: nx, y: ny });
@@ -841,40 +858,21 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         setGazeOpen(looking);
         return looking;
       },
-      // Stealth verb (L5) — Tiny HOLDS STILL and waits out the cat's stare:
-      // advance the gaze until the eyes are shut, so the `move right` that
-      // follows lands safely. This makes ONE loop turn = ONE tile, so the
-      // Repeat count = the visible distance (e.g. repeat 6 for a 6-tile hall),
-      // instead of a hold silently burning a turn (which made 6 tiles need
-      // ~16 repeats — the count trap). Capped so a permanent stare can't
-      // deadlock.
+      // Stealth sensor (L5) — does the tile AHEAD creak? Lets the kid branch
+      // `if board creaky → hop, else → move`. Reads without moving.
+      boardCreaky: async () => {
+        if (!stealth) return false;
+        return creaky.has(posRef.current.x + 1);
+      },
+      // Stealth verb (L5) — HOLD STILL: Tiny freezes for one beat and does NOT
+      // move. A still mouse is always safe, but makes no progress — so to reach
+      // Pib he MUST `move` on the safe beats, and to survive a stare he MUST
+      // hold still. That is what forces a real `if cat looking → hold still,
+      // else → move`: all-move gets caught, all-hold never arrives. Pairs with
+      // the `keep going` loop (a fixed count can't map to a random gaze).
       wait: async () => {
         if (crashedRef.current) return;
         if (stealth) {
-          // TIPTOE: first wait out the cat's stare (freeze while the eyes are
-          // open)...
-          let guard = 0;
-          while (gazeAt(gazeBeatRef.current) && guard < 24) {
-            gazeBeatRef.current += 1;
-            guard += 1;
-          }
-          // ...then take ONE quiet step forward (rightward, the crossing
-          // direction). Because the ELSE branch (`move`) also advances one tile,
-          // every loop turn = exactly one tile, so the Repeat count = the tile
-          // distance (repeat 6 crosses a 6-tile hall). The freeze is still here,
-          // as the wait; a plain `move` while the cat looks is still caught, so
-          // the if/else is still needed.
-          const cur = posRef.current;
-          const nx = cur.x + 1, ny = cur.y;
-          if (isInBounds(nx, ny) && !isWall(nx, ny)) {
-            posRef.current = { x: nx, y: ny };
-            visitedRef.current.add(`${nx},${ny}`);
-            setPos({ x: nx, y: ny });
-            if (nx === targetRef.current.x && ny === targetRef.current.y) {
-              atTargetRef.current = true;
-              if (calledRef.current) setPibCall(true);
-            }
-          }
           gazeBeatRef.current += 1;
           setGazeOpen(gazeAt(gazeBeatRef.current));
         }

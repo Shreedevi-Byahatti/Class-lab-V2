@@ -71,6 +71,9 @@ const rt = {
   // this is true = caught. `wait` freezes Tiny for one gaze beat (safe).
   catLooking: () => rpc<boolean>("catLooking"),
   wait: () => rpc("wait"),
+  // Stealth (L5) — does the next board ahead creak? Stepping on it wakes the
+  // cat = caught; `jump` hops over it safely.
+  boardCreaky: () => rpc<boolean>("boardCreaky"),
   // Events (L4) — the toy makes a noise; the ToyRoomStage cat dashes to it,
   // clearing Tiny's path. Fired from inside a `when toy tapped` handler.
   noise: () => rpc("noise"),

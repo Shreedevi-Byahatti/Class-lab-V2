@@ -128,15 +128,48 @@ javascriptGenerator.forBlock["sensor_cat_looking"] = function () {
 
 Blockly.Blocks["tiny_wait"] = {
   init(this: Blockly.Block) {
-    this.appendDummyInput().appendField("🐾  tiptoe");
+    this.appendDummyInput().appendField("🙈  hold still");
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setColour(COLOR_MOVE);
-    this.setTooltip("Wait for the cat to blink, then sneak one quiet step. Safe while it's watching.");
+    this.setTooltip("Freeze — stay right where you are, safe while the cat watches. You won't move, so MOVE on the safe steps!");
   },
 };
 javascriptGenerator.forBlock["tiny_wait"] = function () {
   return `await rt.wait();\n`;
+};
+
+// 🎵 board is creaky? — true if the next tile ahead squeaks. Step on it and the
+// cat wakes (caught); the answer lets the kid branch `if creaky → hop, else → move`.
+Blockly.Blocks["sensor_board_creaky"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("🎵  board is creaky");
+    this.setOutput(true, "Boolean");
+    this.setColour(COLOR_DECISIONS);
+    this.setTooltip("True if the next board creaks. Step on it and the cat wakes — hop over it!");
+  },
+};
+javascriptGenerator.forBlock["sensor_board_creaky"] = function () {
+  return [`(await rt.boardCreaky())`, 1 /* Order.ATOMIC */];
+};
+
+// 🔁 keep going — loop the decision until Tiny reaches Pib. The random cat means
+// you can't pre-count turns, so instead of "repeat N" the kid says "keep going"
+// and Tiny stops the instant he arrives. Bounded (the worker halts on the goal;
+// a program that never advances safely ends instead of looping forever).
+Blockly.Blocks["tiny_keep_going"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("🔁  keep going");
+    this.appendStatementInput("DO");
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour("#0FBD8C");
+    this.setTooltip("Keep doing this, checking every step, until Tiny reaches Pib.");
+  },
+};
+javascriptGenerator.forBlock["tiny_keep_going"] = function (block) {
+  const body = javascriptGenerator.statementToCode(block, "DO");
+  return "for (let __kg = 0; __kg < 50; __kg++) {\n" + body + "}\n";
 };
 
 /* ─────────────────────────────────────────────────────────────────────────
