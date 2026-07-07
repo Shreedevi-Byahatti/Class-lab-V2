@@ -119,6 +119,9 @@ const MazeConfig = z
         pattern: z.array(z.boolean()).min(1).optional(),
         random: z.boolean().optional(),
         lookProbability: z.number().min(0).max(1).optional(),
+        /** Creaky floorboards — x-positions on the crossing row that squeak.
+         *  Stepping onto one wakes the cat (caught); `jump` hops over it. */
+        creakyX: z.array(z.number()).optional(),
       })
       .strict()
       .optional(),

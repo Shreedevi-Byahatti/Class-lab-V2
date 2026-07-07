@@ -465,24 +465,18 @@ export const TOOLBOX_ROBOT_HOME_STEALTH = {
       name: "🏃 Move",
       colour: "#4EA1FF",
       contents: [
-        { kind: "block", type: "movement_up" },
         { kind: "block", type: "movement_right" },
-        { kind: "block", type: "movement_down" },
-        { kind: "block", type: "movement_left" },
-        { kind: "block", type: "tiny_wait" },
+        { kind: "block", type: "tiny_wait" },     // 🙈 hold still (freeze, no advance)
+        { kind: "block", type: "movement_jump" },  // ⤴️ jump over a creaky board
       ],
     },
     {
       kind: "category",
       name: "🔁 Loops",
       colour: "#0FBD8C",
-      contents: [
-        {
-          kind: "block",
-          type: "controls_repeat_ext",
-          inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 12 } } } },
-        },
-      ],
+      // `keep going` (not repeat-N): the random cat can't be pre-counted, so the
+      // kid loops the decision until Tiny reaches Pib (the stage halts on arrival).
+      contents: [{ kind: "block", type: "tiny_keep_going" }],
     },
     {
       kind: "category",
@@ -490,10 +484,9 @@ export const TOOLBOX_ROBOT_HOME_STEALTH = {
       colour: "#FF6680",
       contents: [
         { kind: "block", type: "sensor_cat_looking" },
-        // if/else pre-attached (`hasElse`): the solution is `if cat looking →
-        // tiptoe, else → move right`. BOTH branches advance one tile (tiptoe
-        // waits out the stare then steps), so the Repeat count = the tile
-        // distance. Kids drag a ready "if … do … else …".
+        { kind: "block", type: "sensor_board_creaky" },
+        // if/else pre-attached (`hasElse`): `if cat looking → hold still, else →
+        // move` (freeze does NOT advance, so the decision is genuinely required).
         { kind: "block", type: "controls_if", extraState: { hasElse: true } },
       ],
     },

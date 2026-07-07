@@ -1480,18 +1480,18 @@ const DecLook = () => (
     <style>{`@keyframes tn-look{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}`}</style>
   </Frame>
 );
-// if looking → tiptoe, else → move
+// if looking → hold still, else → move
 const DecIfElse = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6" style={{ color: "#1e293b" }}>
     <div className="text-center text-[18px] font-extrabold">Ask, then <span style={{ color: "#ec4899" }}>decide</span>!</div>
     <div className="flex flex-col gap-1.5 rounded-xl px-3 py-2.5" style={{ background: "#fce7f3", border: "2px solid #ec4899" }}>
       <span className="rounded px-3 py-1 text-white font-extrabold text-[12px] self-start" style={{ background: "#ec4899" }}>❓ IF cat looking</span>
-      <span className="ml-3 rounded px-3 py-0.5 text-white font-bold text-[11px] self-start" style={{ background: "#f59e0b" }}>🐾 Tiptoe</span>
+      <span className="ml-3 rounded px-3 py-0.5 text-white font-bold text-[11px] self-start" style={{ background: "#f59e0b" }}>🐾 Hold still</span>
       <span className="rounded px-3 py-1 text-white font-extrabold text-[12px] self-start" style={{ background: "#ec4899" }}>ELSE</span>
       <span className="ml-3 rounded px-3 py-0.5 text-white font-bold text-[11px] self-start" style={{ background: "#4EA1FF" }}>➡️ Move right</span>
     </div>
     <div className="text-center text-[14px] font-semibold max-w-[450px]" style={{ color: "#475569" }}>
-      IF the cat looks, tiptoe (wait, then sneak a step). ELSE, move on!
+      IF the cat looks, hold still (freeze, stay put). ELSE, move on!
     </div>
   </div>
 );
@@ -1560,7 +1560,7 @@ const DecLoop = () => (
   <Frame bg="#eef2ff">
     <div>
       <div style={{ background: "#0FBD8C", color: "#fff", fontWeight: 800, padding: "6px 12px", borderRadius: 9, fontSize: 12 }}>🔁 Repeat</div>
-      <div style={{ marginLeft: 16, marginTop: 5, background: "#8839ef", color: "#fff", fontWeight: 800, padding: "5px 10px", borderRadius: 8, fontSize: 10, display: "inline-block", animation: "dl-pulse 1.6s ease-in-out infinite" }}>❓ if 🐱 looks → tiptoe · else → move</div>
+      <div style={{ marginLeft: 16, marginTop: 5, background: "#8839ef", color: "#fff", fontWeight: 800, padding: "5px 10px", borderRadius: 8, fontSize: 10, display: "inline-block", animation: "dl-pulse 1.6s ease-in-out infinite" }}>❓ if 🐱 looks → hold still · else → move</div>
     </div>
     <Cap color="#4f46e5">Loop the decision, check every step</Cap>
     <style>{`@keyframes dl-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}`}</style>
