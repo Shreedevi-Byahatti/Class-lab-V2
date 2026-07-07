@@ -137,6 +137,14 @@ export type MazeConfig = {
      *  tiles on). The `board is creaky` sensor reports whether the tile AHEAD
      *  creaks, so the kid branches `if creaky → hop, else → move`. */
     creakyX?: number[];
+    /** WEAVE STEP (the L5 finale) — a 2-D staircase where one safe "step" is
+     *  TWO moves (`move right`, `move up`). With this on, the gaze is sampled
+     *  ONCE per turn (at the `cat looking` sensor) and BOTH moves in the else
+     *  branch read that same sample — so a correct `if looking → hold, else →
+     *  {right, up}` is always fair (the cat can't catch you mid-weave). The
+     *  turn-gaze starts "looking", so a move before sensing (all-move, no if)
+     *  is caught. Off = the default per-move gaze (straight halls). */
+    weaveStep?: boolean;
   };
   /** VARIABLE (L6) — when set, the home door stays LOCKED until the child's
    *  Crumbs counter (driven by the `🍞 add 1` block → changeVar) reaches this.
@@ -545,6 +553,10 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
     // advances on each Tiny action (move / hold still); the sensor reads it.
     const gazeBeatRef = useRef(0);
     const [gazeOpen, setGazeOpen] = useState(false);
+    // WEAVE STEP: the gaze sampled at THIS turn's `cat looking` sensor. Both
+    // moves in a staircase step read it, so a 2-move else is fair. Starts
+    // "looking" so a move before any sense (all-move, no if) is caught.
+    const turnGazeRef = useRef(true);
     // A gaze schedule rolled FRESH each run when `stealth.random` — so a
     // hardcoded move/hold sequence can't survive; only the `cat looking` sensor
     // does. Otherwise the static `pattern` is used (deterministic, legacy).
@@ -680,6 +692,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
       tickRef.current = 0;
       crashedRef.current = false;
       gazeBeatRef.current = 0;
+      turnGazeRef.current = true;
       rollGaze();
       setGazeOpen(gazeAt(0));
       varRef.current = 0;
@@ -736,7 +749,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         // gaze beat is sampled HERE (same beat the `cat is looking` sensor
         // just reported, since neither the sensor nor `if` advances it), so
         // a correct `if cat looking → hold still, else → move` is always safe.
-        if (stealth && gazeAt(gazeBeatRef.current)) {
+        if (stealth && (stealth.weaveStep ? turnGazeRef.current : gazeAt(gazeBeatRef.current))) {
           crashedRef.current = true;
           setCrashed(true);
           setFlash("bonk");
@@ -811,8 +824,10 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
           // Reached the goal AND already called → Pib answers now.
           if (calledRef.current) setPibCall(true);
         }
-        // STEALTH: a completed step consumes one gaze beat.
-        if (stealth) {
+        // STEALTH: a completed step consumes one gaze beat — EXCEPT in weave
+        // mode, where the `cat looking` sensor advances the beat once per turn
+        // (so both moves in a staircase step share one gaze sample).
+        if (stealth && !stealth.weaveStep) {
           gazeBeatRef.current += 1;
           setGazeOpen(gazeAt(gazeBeatRef.current));
         }
@@ -854,6 +869,16 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
       // it, so the following `move`/`hold still` acts on the same beat.
       catLooking: async () => {
         if (!stealth) return false;
+        // WEAVE: sample the gaze for the WHOLE turn, then advance the beat so
+        // the next loop pass reads a fresh blink. Both moves in the else read
+        // this one `turnGaze`, so a two-move staircase step is always fair.
+        if (stealth.weaveStep) {
+          const g = gazeAt(gazeBeatRef.current);
+          turnGazeRef.current = g;
+          gazeBeatRef.current += 1;
+          setGazeOpen(g);
+          return g;
+        }
         const looking = gazeAt(gazeBeatRef.current);
         setGazeOpen(looking);
         return looking;
@@ -872,7 +897,9 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
       // the `keep going` loop (a fixed count can't map to a random gaze).
       wait: async () => {
         if (crashedRef.current) return;
-        if (stealth) {
+        // Hold still consumes a gaze beat — except in weave mode, where the
+        // sensor already advanced it for this turn (see catLooking).
+        if (stealth && !stealth.weaveStep) {
           gazeBeatRef.current += 1;
           setGazeOpen(gazeAt(gazeBeatRef.current));
         }
@@ -926,6 +953,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         tickRef.current = 0;
         crashedRef.current = false;
         gazeBeatRef.current = 0;
+        turnGazeRef.current = true;
         rollGaze(); // re-roll the random gaze each run (no memorised rhythm survives)
         setGazeOpen(gazeAt(0));
         calledRef.current = false;
@@ -1243,6 +1271,10 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                 const isPib = !!config.pibPos && config.pibPos.x === x && config.pibPos.y === y && !isRobot;
                 const isLandmark = !!config.landmark && config.landmark.x === x && config.landmark.y === y;
                 const isGuard = !!stealth && stealth.guard.x === x && stealth.guard.y === y && !isRobot;
+                // A squeaky floorboard on the crossing row — step on it and the
+                // cat wakes, so the kid must `if board creaky → jump over`. Drawn
+                // as a worn, cracked board + a 🎵 cue so it's visibly hop-able.
+                const isCreaky = !!stealth && creaky.has(x) && y === startPos.y;
                 const part = collectibles.find((c) => c.x === x && c.y === y);
                 const partGot = part ? collected.has(`${x},${y}`) : false;
                 // A moving asteroid currently parked on this cell.
@@ -1360,6 +1392,51 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                             animation: "maze-part-pulse 1.8s ease-in-out infinite",
                           }}
                         />
+                      </span>
+                    )}
+                    {/* CREAKY BOARD (L5) — a worn, cracked plank with a pulsing
+                     *  🎵 so a 6-yo can SEE which board squeaks and hop it. The
+                     *  wash + inset border make it read as different from safe
+                     *  floor even before the crack lines. */}
+                    {isCreaky && !dark && (
+                      <span aria-hidden className="absolute inset-0 pointer-events-none">
+                        <span
+                          className="absolute inset-0"
+                          style={{
+                            background:
+                              "radial-gradient(circle at 50% 45%, rgba(60,35,15,0.30), rgba(60,35,15,0.06) 70%)",
+                            boxShadow: "inset 0 0 0 2px rgba(60,35,15,0.32)",
+                          }}
+                        />
+                        <svg
+                          viewBox="0 0 100 100"
+                          preserveAspectRatio="none"
+                          style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
+                        >
+                          <polyline
+                            points="50,-2 43,22 57,44 45,66 54,86 49,102"
+                            fill="none"
+                            stroke="rgba(35,20,8,0.6)"
+                            strokeWidth="5"
+                            strokeLinejoin="round"
+                            strokeLinecap="round"
+                          />
+                          <polyline points="57,44 72,38" fill="none" stroke="rgba(35,20,8,0.5)" strokeWidth="3" strokeLinecap="round" />
+                          <polyline points="45,66 30,72" fill="none" stroke="rgba(35,20,8,0.5)" strokeWidth="3" strokeLinecap="round" />
+                        </svg>
+                        <span
+                          style={{
+                            position: "absolute",
+                            top: "3%",
+                            right: "5%",
+                            fontSize: `calc(${cell} * 0.30)`,
+                            lineHeight: 1,
+                            filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.55))",
+                            animation: "maze-part-pulse 1.6s ease-in-out infinite",
+                          }}
+                        >
+                          🎵
+                        </span>
                       </span>
                     )}
                     {wall && !dark && wallEmoji && !assets?.wall && (

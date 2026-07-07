@@ -38,20 +38,20 @@
       "stageType": "teach",
       "theory": {
         "title": "The Cat's Room",
-        "body": "The cat is awake now.",
+        "body": "A giant cat is dozing in Tiny's way.",
         "beats": [
           {
             "type": "story",
             "teacherNote": "The cat is DOZING on its cushion, not hunting. Its eyes flutter open, then shut. Pib is stuck under the rug, right behind it. Danger, but quiet danger.",
             "caption": "A giant cat, right in Tiny's way! 👀",
-            "say": "Back in the living room, Tiny spots Pib at last, stuck under a big rug across the floor. But a giant cat is dozing right in the way! Its eyes flutter open, then shut, on a rhythm nobody can guess.",
+            "say": "Back in the living room, Tiny spots Pib at last, stuck under a big rug across the floor. But a giant cat is dozing right in the way! Its eyes blink open, then shut, in a way nobody can guess.",
             "image": "/tiny/l5/cat-guard.png"
           },
           {
             "type": "story",
             "teacherNote": "Ask: 'the blinks are different every time, how do we get past?'",
             "caption": "The cat's eyes could open any second!",
-            "say": "Tiny has to sneak up and free Pib. But the cat's eyes open when you least expect it! Move while it is watching and you are caught. Tiny cannot memorise the blinks, he has to LOOK and DECIDE, every single step.",
+            "say": "Tiny has to sneak up and free Pib. But the cat's eyes open when you least expect it! Move while it is watching and you are caught. Tiny cannot remember the blinks, he has to LOOK and DECIDE, every single step.",
             "image": "/tiny/l5/cat-blink.png"
           }
         ]
@@ -147,8 +147,8 @@
       },
       "success": "Tiny takes his first safe steps toward Pib.",
       "intendedSolution": "keep going [ if 👀 cat looking → 🙈 hold still, else → ➡️ move ]. Freeze when watched (no step); move when the eyes are shut.",
-      "commonError": "Moves when the cat is looking (caught), or sets the Repeat to the wrong number.",
-      "teacherNote": "First decision. The gaze is RANDOM, so a plain 'move' loses whenever the eyes are open: the sensor + if/else is what wins. Hold still advances one tile (it waits out the stare, then steps), so Repeat = the exact tiles to Pib (2). The gate blocks a hold still-only stack, so they must add the if/else.",
+      "commonError": "Moves when the cat is looking (caught), or forgets the keep going loop.",
+      "teacherNote": "First decision. Hold still FREEZES (no step), so Tiny must move on the safe beats. The gaze is RANDOM, so a plain move loses whenever the eyes are open; the sensor plus if/else is what wins. The loop keeps him checking every step.",
       "hints": [
         "Drop your blocks INSIDE the 🔁 keep going loop (it is already there).",
         "if 👀 cat is looking → 🙈 hold still, else → ➡️ move."
@@ -236,8 +236,8 @@
       "instructions": "The floor squeaks! 🎵 Step on a creaky board and the cat wakes. 🔁 keep going: if 🎵 the board creaks → ⤴️ jump over, else → ➡️ move.",
       "success": "Tiny hops the creaky boards without a squeak.",
       "intendedSolution": "keep going [ if 🎵 board creaky → ⤴️ jump over, else → ➡️ move ]. Hop over the squeaky boards; step on the safe ones.",
-      "commonError": "Sets the Repeat smaller than the tiles, so Tiny stops short.",
-      "teacherNote": "The payoff step: one if/else inside a Repeat checks every single step down a long, fast-blinking hall. Hold still advances one tile per turn (waits out the stare, then steps), so the Repeat count is the EXACT number of tiles to Pib. No memorised rhythm survives, only sense-and-decide-every-step wins.",
+      "commonError": "Steps on a creaky board instead of hopping it, or forgets the loop.",
+      "teacherNote": "Creaky boards. The cat is ASLEEP here (no blinking); the hazard is the FLOOR. The sensor peeks at the board ahead: if it creaks, jump over; else, move. One if/else, looped down the hall, checks every board.",
       "hints": [
         "Use ❓ if 🎵 board is creaky → ⤴️ jump over, else → ➡️ move.",
         "Wrap it in 🔁 keep going so Tiny checks every board."
@@ -298,9 +298,9 @@
           {
             "type": "concept",
             "scene": "dec-loop",
-            "teacherNote": "Stress: one if/else inside a Repeat checks every step.",
-            "caption": "**Loop** it for every tile 🔁",
-            "say": "This hall is long! Put your check inside 🔁 keep going and set it to the number of tiles, so Tiny checks and steps EVERY tile, all the way to Pib."
+            "teacherNote": "Stress: one if/else, looped, checks every board down the hall.",
+            "caption": "Check **every** board 🔁",
+            "say": "This hall is long! Put your check inside 🔁 keep going, so Tiny checks every board, hops the squeaky ones, and reaches Pib."
           }
         ]
       },
@@ -320,10 +320,10 @@
     },
     {
       "id": "watch-every-step",
-      "title": "The Long Sneak",
+      "title": "Across the Room",
       "stepType": "practice",
       "track": "core",
-      "difficulty": "hard",
+      "difficulty": "medium",
       "estimatedMinutes": 5,
       "conceptIds": [
         "conditionals",
@@ -333,29 +333,29 @@
         "if",
         "loop-a-decision"
       ],
-      "toolbox": "robot-home-stealth",
-      "instructions": "A long, dark stretch, and the cat is jumpy! 🔁 keep going: if 👀 looks → 🙈 hold still, else → ➡️ move, all the way to Pib.",
-      "success": "Tiny sneaks the whole long floor to Pib.",
-      "intendedSolution": "keep going [ if 👀 cat looking → 🙈 hold still, else → ➡️ move ]. Same rule, longer hall, jumpier cat.",
-      "commonError": "Repeat too small for the long hall.",
-      "teacherNote": "The challenge peak, a long hall with a jumpy cat. The rule is identical to the shorter hall, only the tile count (and the Repeat) grows, which is the whole point: one rule scales to any length.",
+      "toolbox": "robot-home-weave",
+      "instructions": "Pib is up in the corner! 🐦 keep going, and if 👀 the cat looks → 🙈 hold still, else → ➡️ move right, ⬆️ move up.",
+      "success": "Tiny cuts up and across the room toward Pib.",
+      "intendedSolution": "keep going [ if 👀 cat looking → 🙈 hold still, else → ➡️ move right, ⬆️ move up ]. Weave up and across, freezing when watched.",
+      "commonError": "Only moves right (never up), or moves while the cat is looking.",
+      "teacherNote": "First 2-D sneak. Pib is in the far corner, so one safe step is now TWO moves: right then up. The gaze is checked once per step (at the sensor), so both moves are safe when the eyes are shut. Move-only never reaches the corner; only if/else plus the right+up step does.",
       "hints": [
-        "Same rule as before: if 👀 looks → 🙈 hold still, else → ➡️ move.",
-        "🔁 keep going runs it until Tiny reaches Pib."
+        "Inside 🔁 keep going: if 👀 cat is looking → 🙈 hold still.",
+        "else → ➡️ move right, then ⬆️ move up (one stair-step)."
       ],
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
-          "cols": 8,
-          "rows": 2
+          "cols": 3,
+          "rows": 3
         },
         "startPos": {
           "x": 0,
-          "y": 1
+          "y": 2
         },
         "targetPos": {
-          "x": 7,
-          "y": 1
+          "x": 2,
+          "y": 0
         },
         "obstacles": [],
         "robotEmoji": "🐭",
@@ -364,7 +364,7 @@
         "theme": "livingroom",
         "stealth": {
           "guard": {
-            "x": 4,
+            "x": 0,
             "y": 0,
             "emoji": "🐱",
             "asset": "/tiny/assets/pib-prop-cat-awake.png",
@@ -372,13 +372,14 @@
             "bed": "/tiny/assets/pib-prop-cushion.png"
           },
           "random": true,
-          "lookProbability": 0.6
+          "lookProbability": 0.4,
+          "weaveStep": true
         },
         "requireBlockType": [
           "controls_if",
           "sensor_cat_looking"
         ],
-        "forcingHint": "You got there! Now do it the SAFE way: keep going + an if/else that checks the cat 👀 (or the creaky board 🎵).",
+        "forcingHint": "You got there! Now do it the SAFE way: keep going + an if/else that checks the cat 👀, and move right and up only when the eyes are shut.",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "floor": "/tiny/assets/pib-floor-wood.png",
@@ -388,15 +389,15 @@
         }
       },
       "theory": {
-        "title": "One rule, any length",
-        "body": "Longer hall, same rule, keep going.",
+        "title": "Up and across",
+        "body": "Now the safe step goes right AND up.",
         "beats": [
           {
             "type": "concept",
             "scene": "dec-loop",
-            "teacherNote": "Stress: same rule, just more tiles, so a bigger Repeat.",
-            "caption": "Same rule, keep going 🔁",
-            "say": "This hall is the longest yet! But the rule is the SAME: check, hold still, then move. Keep going runs it however long the hall is."
+            "teacherNote": "New shape: Pib is in the corner, so one safe step is TWO moves, right then up. Same decision, just a longer step.",
+            "caption": "Sneak up **and** across ↗️",
+            "say": "Pib is not straight ahead, he is up in the corner! So when the eyes are shut, Tiny takes a stair-step: move right, then move up. Still look and decide every time!"
           }
         ]
       },
@@ -408,7 +409,13 @@
               "type": "event_when_flag_clicked",
               "id": "f",
               "x": 32,
-              "y": 32
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "tiny_keep_going",
+                  "id": "kg"
+                }
+              }
             }
           ]
         }
@@ -459,7 +466,7 @@
               {
                 "label": "Hold still, freeze and stay put",
                 "correct": true,
-                "feedback": "Right! Hold still past while the eyes are open."
+                "feedback": "Right! Hold still while the eyes are open."
               },
               {
                 "label": "Move, walk straight on",
@@ -476,7 +483,7 @@
           {
             "type": "question",
             "teacherNote": "Vote.",
-            "caption": "Why put your check inside a Repeat?",
+            "caption": "Why put your check inside 🔁 keep going?",
             "options": [
               {
                 "label": "So it checks EVERY step",
@@ -567,7 +574,7 @@
       "success": "Fixed! Tiny freezes when watched and moves when it's clear.",
       "intendedSolution": "Swap the branches: if 👀 cat looking → 🙈 hold still, else → ➡️ move. (It was moving WHEN the cat looked.)",
       "commonError": "Changes the sensor instead of swapping the branches, or deletes the loop.",
-      "teacherNote": "Debug a decision. The starter has a BACKWARDS if/else in a repeat 4, it moves right into the cat's stare and loses. Run it, watch him get caught, THEN swap the branches. Keep the loop.",
+      "teacherNote": "Debug a decision. The starter has a BACKWARDS if/else in a keep going loop, it moves right into the cat's stare and loses. Run it, watch him get caught, THEN swap the branches. Keep the loop.",
       "hints": [
         "Run it, Tiny MOVES right when the cat is watching, that's backwards!",
         "Swap them: 🙈 hold still when 👀 looks, ➡️ move when the eyes are shut."
@@ -625,7 +632,7 @@
       "title": "Free Pib!",
       "stepType": "create",
       "track": "core",
-      "difficulty": "medium",
+      "difficulty": "hard",
       "estimatedMinutes": 5,
       "conceptIds": [
         "conditionals"
@@ -633,29 +640,29 @@
       "facets": [
         "loop-a-decision"
       ],
-      "toolbox": "robot-home-stealth",
-      "instructions": "Your big rescue! 🐦 Build the sneak yourself: 🔁 keep going, if 👀 looks → 🙈 hold still, else → ➡️ move. Reach Pib and free him!",
+      "toolbox": "robot-home-weave",
+      "instructions": "The big rescue! 🐦 Pib is in the far corner. Build it all: keep going, if 👀 looks → 🙈 hold still, else → ➡️ move right, ⬆️ move up. Free Pib!",
       "success": "You freed Pib! Tiny and Pib race for the door.",
-      "intendedSolution": "(open) keep going [ if 👀 cat looking → 🙈 hold still, else → ➡️ move ]. The full sneak, built from scratch.",
-      "commonError": "Repeat too small, or moving without the sensor check.",
-      "teacherNote": "Open create, and the rescue moment. The gaze is random, so the child's own program must genuinely sense-and-decide, no hand-timed sequence works. Ask: whose sneak reached Pib smoothest?",
+      "intendedSolution": "(open) keep going [ if 👀 cat looking → 🙈 hold still, else → ➡️ move right, ⬆️ move up ]. The full weave, built from scratch.",
+      "commonError": "Forgets to move up, or moves without the sensor check.",
+      "teacherNote": "The rescue and the capstone. A full staircase weave: the child combines the loop, the if/else, and right+up movement, all from scratch. The gaze is random, so only a genuine sense-and-decide reaches the far corner.",
       "hints": [
         "Green flag → 🔁 keep going.",
-        "Inside: if 👀 cat is looking → 🙈 hold still, else → ➡️ move."
+        "Inside: if 👀 cat is looking → 🙈 hold still, else → ➡️ move right, ⬆️ move up."
       ],
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
-          "cols": 6,
-          "rows": 2
+          "cols": 4,
+          "rows": 4
         },
         "startPos": {
           "x": 0,
-          "y": 1
+          "y": 3
         },
         "targetPos": {
-          "x": 5,
-          "y": 1
+          "x": 3,
+          "y": 0
         },
         "obstacles": [],
         "robotEmoji": "🐭",
@@ -664,7 +671,7 @@
         "theme": "livingroom",
         "stealth": {
           "guard": {
-            "x": 3,
+            "x": 1,
             "y": 0,
             "emoji": "🐱",
             "asset": "/tiny/assets/pib-prop-cat-awake.png",
@@ -672,13 +679,14 @@
             "bed": "/tiny/assets/pib-prop-cushion.png"
           },
           "random": true,
-          "lookProbability": 0.5
+          "lookProbability": 0.5,
+          "weaveStep": true
         },
         "requireBlockType": [
           "controls_if",
           "sensor_cat_looking"
         ],
-        "forcingHint": "You got there! Now do it the SAFE way: keep going + an if/else that checks the cat 👀 (or the creaky board 🎵).",
+        "forcingHint": "You got there! Now do it the SAFE way: keep going + an if/else that checks the cat 👀, and move right and up only when the eyes are shut.",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "floor": "/tiny/assets/pib-floor-wood.png",
@@ -688,15 +696,15 @@
         }
       },
       "theory": {
-        "title": "Sneak to Pib",
-        "body": "This one is all yours.",
+        "title": "Free Pib!",
+        "body": "The whole rescue, your way.",
         "beats": [
           {
             "type": "demo",
             "scene": "dec-your-turn",
-            "teacherNote": "Open build. They wire their own if…else and sneak to Pib.",
-            "caption": "**Your turn!** Sneak all the way to Pib 🐦.",
-            "say": "This one is all yours! Keep going, and each step: if the cat looks, hold still, else move. Sneak all the way to Pib!"
+            "teacherNote": "Open build and the rescue. They wire the full weave: keep going, if looking hold still, else move right and up, all the way to the corner.",
+            "caption": "**Your turn!** Weave up to Pib 🐦 and free him!",
+            "say": "This is the big one! Keep going, and each step: if the cat looks, hold still; else, move right and up. Weave all the way to the corner and free Pib!"
           }
         ]
       },
@@ -776,7 +784,7 @@
           {
             "type": "question",
             "teacherNote": "Vote.",
-            "caption": "Can Tiny memorise the blinks?",
+            "caption": "Can Tiny remember the blinks?",
             "options": [
               {
                 "label": "No, they change, so LOOK every step",
@@ -845,7 +853,7 @@
             "type": "recap",
             "teacherNote": "Connect back to the loop: ask 'why did we put it in a repeat?' (so it checks EVERY step). Then ask for a real-life 'if…else', if it rains, umbrella; else, sunhat.",
             "caption": "Check **every** step. 🔁",
-            "say": "And we put it in a Repeat, so Tiny checks every single step, because the cat blinks a new way every time. IF it's cold, wear a coat! You decide all day long.",
+            "say": "And we put it in 🔁 keep going, so Tiny checks every single step, because the cat blinks a new way every time. IF it's cold, wear a coat! You decide all day long.",
             "scene": "dec-loop"
           },
           {
@@ -859,8 +867,8 @@
               "points": [
                 "First **sense**, ask a yes-or-no question (is the cat looking?).",
                 "Then **decide** with **if…else**, two paths, pick the safe one.",
-                "IF looking → **hold still** (wait, then sneak). ELSE → **move**.",
-                "**Loop** it, and Repeat = the tiles, one per step!"
+                "IF looking → **hold still** (freeze, stay put). ELSE → **move**.",
+                "**Keep going**, so Tiny checks and steps every single tile!"
               ]
             }
           }

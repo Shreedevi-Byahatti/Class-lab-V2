@@ -122,6 +122,10 @@ const MazeConfig = z
         /** Creaky floorboards — x-positions on the crossing row that squeak.
          *  Stepping onto one wakes the cat (caught); `jump` hops over it. */
         creakyX: z.array(z.number()).optional(),
+        /** Weave step (the L5 finale) — a 2-D staircase where one safe step is
+         *  two moves (right + up), with the gaze sampled once per turn so the
+         *  two-move else stays fair. */
+        weaveStep: z.boolean().optional(),
       })
       .strict()
       .optional(),

@@ -494,6 +494,50 @@ export const TOOLBOX_ROBOT_HOME_STEALTH = {
 };
 
 /**
+ * Sneak WEAVE toolbox — the L5 finale ("Free Pib!") and its warm-up. Same
+ * stealth palette, but Move gains ⬆️ move up so the sneak becomes a 2-D
+ * staircase: `keep going [ if cat looking → hold still, else → move right, move
+ * up ]`. No creaky board / jump here — the hazard is purely the watching cat,
+ * and the child combines L3's up+right weave with L5's if/else.
+ */
+export const TOOLBOX_ROBOT_HOME_WEAVE = {
+  kind: "categoryToolbox",
+  contents: [
+    {
+      kind: "category",
+      name: "⚡ Start",
+      colour: "#FFAB19",
+      contents: [{ kind: "block", type: "event_when_flag_clicked" }],
+    },
+    {
+      kind: "category",
+      name: "🏃 Move",
+      colour: "#4EA1FF",
+      contents: [
+        { kind: "block", type: "movement_right" },
+        { kind: "block", type: "movement_up" },     // ⬆️ climb the staircase
+        { kind: "block", type: "tiny_wait" },        // 🙈 hold still (freeze, no advance)
+      ],
+    },
+    {
+      kind: "category",
+      name: "🔁 Loops",
+      colour: "#0FBD8C",
+      contents: [{ kind: "block", type: "tiny_keep_going" }],
+    },
+    {
+      kind: "category",
+      name: "🚦 Decisions",
+      colour: "#FF6680",
+      contents: [
+        { kind: "block", type: "sensor_cat_looking" },
+        { kind: "block", type: "controls_if", extraState: { hasElse: true } },
+      ],
+    },
+  ],
+};
+
+/**
  * Toy Room / Events toolbox — L4 "The Toy Room" (events). Two hats: 🟢 when
  * green flag (Tiny's walk) and 👆 when toy tapped (the reactive rule), plus
  * Move, 🔁 Loops, and the 🔔 make-a-noise action. This is the palette that
@@ -632,6 +676,7 @@ const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> =
   "robot-home-loops": TOOLBOX_ROBOT_HOME_LOOPS,
   "robot-home-vars": TOOLBOX_ROBOT_HOME_VARS,
   "robot-home-stealth": TOOLBOX_ROBOT_HOME_STEALTH,
+  "robot-home-weave": TOOLBOX_ROBOT_HOME_WEAVE,
   "robot-home-events": TOOLBOX_ROBOT_HOME_EVENTS,
   "robot-home-dodge": TOOLBOX_ROBOT_HOME_DODGE,
   "robot-home-artist": TOOLBOX_ROBOT_HOME_ARTIST,
