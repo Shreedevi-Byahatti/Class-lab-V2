@@ -108,10 +108,10 @@ javascriptGenerator.forBlock["sensor_path_clear"] = function (block) {
 /* ─────────────────────────────────────────────────────────────────────────
  * 🐈 STEALTH — the L5 "sneak past the cat" primitives. `sensor_cat_looking`
  * asks the stage "is the guard cat looking right now?" (true/false) so the
- * kid can branch: `if cat looking → tiptoe, else → move`. `tiny_wait` (the
- * "tiptoe" action) waits out the stare (freezes while the eyes are open) and
- * THEN takes one quiet step — so both if/else branches advance one tile and the
- * Repeat count equals the tile distance.
+ * kid can branch: `if cat looking → hold still, else → move`. `tiny_wait` (the
+ * "hold still" action) FREEZES for one beat and does not move, so the child
+ * must `move` on the safe beats; the `keep going` loop repeats the check every
+ * step (a fixed count can't map to the random gaze).
  * ───────────────────────────────────────────────────────────────────── */
 
 Blockly.Blocks["sensor_cat_looking"] = {

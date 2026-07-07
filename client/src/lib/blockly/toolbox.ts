@@ -447,9 +447,9 @@ export const TOOLBOX_CLIMB_LOOPS = {
 /**
  * Sneak / Stealth toolbox — L5 "Sneak Past the Cat" (conditionals). Everything
  * earned by L5 that acts in a stealth maze: Move, Loops, and a 🚦 Decisions
- * category with the stealth sensor (`cat is looking`), `tiptoe`, `if…else`,
- * and `not`. This is the palette that makes `if cat looking → tiptoe, else
- * → move` expressible — and nothing more, so the concept stays in focus.
+ * category with the stealth sensor (`cat is looking`), `hold still`, `if…else`.
+ * This is the palette that makes `if cat looking → hold still, else → move`
+ * expressible, and nothing more, so the concept stays in focus.
  */
 export const TOOLBOX_ROBOT_HOME_STEALTH = {
   kind: "categoryToolbox",

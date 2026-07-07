@@ -1487,7 +1487,7 @@ const DecIfElse = () => (
     <div className="text-center text-[18px] font-extrabold">Ask, then <span style={{ color: "#ec4899" }}>decide</span>!</div>
     <div className="flex flex-col gap-1.5 rounded-xl px-3 py-2.5" style={{ background: "#fce7f3", border: "2px solid #ec4899" }}>
       <span className="rounded px-3 py-1 text-white font-extrabold text-[12px] self-start" style={{ background: "#ec4899" }}>❓ IF cat looking</span>
-      <span className="ml-3 rounded px-3 py-0.5 text-white font-bold text-[11px] self-start" style={{ background: "#f59e0b" }}>🐾 Hold still</span>
+      <span className="ml-3 rounded px-3 py-0.5 text-white font-bold text-[11px] self-start" style={{ background: "#f59e0b" }}>🙈 Hold still</span>
       <span className="rounded px-3 py-1 text-white font-extrabold text-[12px] self-start" style={{ background: "#ec4899" }}>ELSE</span>
       <span className="ml-3 rounded px-3 py-0.5 text-white font-bold text-[11px] self-start" style={{ background: "#4EA1FF" }}>➡️ Move right</span>
     </div>
@@ -1540,7 +1540,7 @@ const DecLife = () => (
   </div>
 );
 // L5 · drop the "cat looking?" sensor INTO the if…else block
-const DecYourTurn = () => <TinyDrag container="❓ if … else" containerColor="#ec4899" containerDark="#be2d78" piece="🐱 cat looking?" pieceColor="#a855f7" pieceDark="#7c2fce" indent caption="Your turn! Drop 🐱 cat looking? in the if…else" />;
+const DecYourTurn = () => <TinyDrag container="❓ if … else" containerColor="#ec4899" containerDark="#be2d78" piece="👀 cat is looking" pieceColor="#a855f7" pieceDark="#7c2fce" indent caption="Your turn! Drop 👀 cat is looking in the if…else" />;
 // L5 story · the cat is awake and has Pib cornered
 const CatGuard = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ background: "linear-gradient(160deg,#1e293b,#0f172a)", color: "#e2e8f0" }}>
