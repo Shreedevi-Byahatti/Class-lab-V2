@@ -157,7 +157,7 @@
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
-          "cols": 4,
+          "cols": 5,
           "rows": 2
         },
         "startPos": {
@@ -165,7 +165,7 @@
           "y": 1
         },
         "targetPos": {
-          "x": 3,
+          "x": 4,
           "y": 1
         },
         "obstacles": [],
@@ -175,7 +175,7 @@
         "theme": "livingroom",
         "stealth": {
           "guard": {
-            "x": 1,
+            "x": 2,
             "y": 0,
             "emoji": "🐱",
             "asset": "/tiny/assets/pib-prop-cat-awake.png",
@@ -183,7 +183,7 @@
             "bed": "/tiny/assets/pib-prop-cushion.png"
           },
           "random": true,
-          "lookProbability": 0.3
+          "lookProbability": 0.7
         },
         "requireBlockType": [
           "controls_if",
