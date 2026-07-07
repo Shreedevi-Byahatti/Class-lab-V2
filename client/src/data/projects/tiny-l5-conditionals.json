@@ -369,17 +369,20 @@
           {
             "x": 0,
             "y": 0,
-            "emoji": "🛋️"
+            "emoji": "🛋️",
+            "asset": "/tiny/assets/pib-prop-couch.png"
           },
           {
             "x": 0,
             "y": 1,
-            "emoji": "🪴"
+            "emoji": "🪴",
+            "asset": "/tiny/assets/pib-prop-plant.png"
           },
           {
             "x": 2,
             "y": 2,
-            "emoji": "📦"
+            "emoji": "📦",
+            "asset": "/tiny/assets/pib-wall-box.png"
           }
         ],
         "robotEmoji": "🐭",
@@ -494,42 +497,50 @@
           {
             "x": 0,
             "y": 0,
-            "emoji": "🛋️"
+            "emoji": "🛋️",
+            "asset": "/tiny/assets/pib-prop-couch.png"
           },
           {
             "x": 1,
             "y": 0,
-            "emoji": "🪴"
+            "emoji": "🪴",
+            "asset": "/tiny/assets/pib-prop-plant.png"
           },
           {
             "x": 0,
             "y": 1,
-            "emoji": "📦"
+            "emoji": "📦",
+            "asset": "/tiny/assets/pib-wall-box.png"
           },
           {
             "x": 1,
             "y": 1,
-            "emoji": "🪑"
+            "emoji": "🪑",
+            "asset": "/tiny/assets/pib-prop-table.png"
           },
           {
             "x": 0,
             "y": 2,
-            "emoji": "🧺"
+            "emoji": "🧺",
+            "asset": "/tiny/assets/pib-wall-shelf.png"
           },
           {
             "x": 3,
             "y": 2,
-            "emoji": "📚"
+            "emoji": "📚",
+            "asset": "/tiny/assets/pib-prop-tv.png"
           },
           {
             "x": 2,
             "y": 3,
-            "emoji": "🧸"
+            "emoji": "🧸",
+            "asset": "/tiny/assets/pib-prop-lamp.png"
           },
           {
             "x": 3,
             "y": 3,
-            "emoji": "🖼️"
+            "emoji": "🖼️",
+            "asset": "/tiny/assets/pib-wall-sofa.png"
           }
         ],
         "robotEmoji": "🐭",
@@ -855,77 +866,92 @@
           {
             "x": 0,
             "y": 0,
-            "emoji": "🛋️"
+            "emoji": "🛋️",
+            "asset": "/tiny/assets/pib-prop-couch.png"
           },
           {
             "x": 1,
             "y": 0,
-            "emoji": "🪴"
+            "emoji": "🪴",
+            "asset": "/tiny/assets/pib-prop-plant.png"
           },
           {
             "x": 2,
             "y": 0,
-            "emoji": "📦"
+            "emoji": "📦",
+            "asset": "/tiny/assets/pib-wall-box.png"
           },
           {
             "x": 0,
             "y": 1,
-            "emoji": "🪑"
+            "emoji": "🪑",
+            "asset": "/tiny/assets/pib-prop-table.png"
           },
           {
             "x": 1,
             "y": 1,
-            "emoji": "🧺"
+            "emoji": "🧺",
+            "asset": "/tiny/assets/pib-wall-shelf.png"
           },
           {
             "x": 2,
             "y": 1,
-            "emoji": "📚"
+            "emoji": "📚",
+            "asset": "/tiny/assets/pib-prop-tv.png"
           },
           {
             "x": 0,
             "y": 2,
-            "emoji": "🧸"
+            "emoji": "🧸",
+            "asset": "/tiny/assets/pib-prop-lamp.png"
           },
           {
             "x": 1,
             "y": 2,
-            "emoji": "🖼️"
+            "emoji": "🖼️",
+            "asset": "/tiny/assets/pib-wall-sofa.png"
           },
           {
             "x": 4,
             "y": 2,
-            "emoji": "🎸"
+            "emoji": "🎸",
+            "asset": "/tiny/assets/pib-prop-couch.png"
           },
           {
             "x": 0,
             "y": 3,
-            "emoji": "⚽"
+            "emoji": "⚽",
+            "asset": "/tiny/assets/pib-prop-plant.png"
           },
           {
             "x": 3,
             "y": 3,
-            "emoji": "🪆"
+            "emoji": "🪆",
+            "asset": "/tiny/assets/pib-wall-box.png"
           },
           {
             "x": 4,
             "y": 3,
-            "emoji": "🕯️"
+            "emoji": "🕯️",
+            "asset": "/tiny/assets/pib-prop-table.png"
           },
           {
             "x": 2,
             "y": 4,
-            "emoji": "🪁"
+            "emoji": "🪁",
+            "asset": "/tiny/assets/pib-wall-shelf.png"
           },
           {
             "x": 3,
             "y": 4,
-            "emoji": "🧶"
+            "emoji": "🧶",
+            "asset": "/tiny/assets/pib-prop-tv.png"
           },
           {
             "x": 4,
             "y": 4,
-            "emoji": "🛋️"
+            "emoji": "🛋️",
+            "asset": "/tiny/assets/pib-prop-lamp.png"
           }
         ],
         "robotEmoji": "🐭",

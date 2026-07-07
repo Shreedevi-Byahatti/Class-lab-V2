@@ -60,10 +60,10 @@ export type MazeConfig = {
   /** The home tile the robot must reach. */
   targetPos: { x: number; y: number };
   /** Wall tiles the robot cannot step on. */
-  /** Wall/hurdle cells. An optional per-obstacle `emoji` lets one board mix
-   *  furniture (🛋️ 🪴 📦 …) so a carved path reads clearly; falls back to the
-   *  board-wide `wallEmoji`. */
-  obstacles?: { x: number; y: number; emoji?: string }[];
+  /** Wall/hurdle cells. Optional per-obstacle `asset` (a pib-* sprite) or
+   *  `emoji` lets one board mix real furniture so a carved path reads clearly;
+   *  each falls back to the board-wide `assets.wall` / `wallEmoji`. */
+  obstacles?: { x: number; y: number; emoji?: string; asset?: string }[];
   /** Collectible parts scattered on the grid. The robot must pass OVER
    *  every one (and reach the target) to win. This is the spaceship-parts
    *  mechanic: each level the kid plans a path that picks up the scattered
@@ -1265,11 +1265,12 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                 const x = i % gridSize.cols;
                 const y = Math.floor(i / gridSize.cols);
                 const wall = isWall(x, y);
-                // Per-obstacle furniture emoji (🛋️ 🪴 📦 …) when the board mixes
-                // hurdles to carve a path; else the board-wide wallEmoji.
-                const wallEmojiHere = wall
-                  ? obstacles.find((o) => o.x === x && o.y === y)?.emoji ?? wallEmoji
-                  : wallEmoji;
+                // Per-obstacle furniture when the board mixes hurdles to carve a
+                // path: a real sprite (`asset`) wins, else the board-wide wall
+                // sprite; the emoji is the last-resort glyph fallback.
+                const obstacleHere = wall ? obstacles.find((o) => o.x === x && o.y === y) : undefined;
+                const wallAssetHere = obstacleHere?.asset ?? (wall ? assets?.wall : undefined);
+                const wallEmojiHere = obstacleHere?.emoji ?? wallEmoji;
                 // Draw puzzles have no "goal tile" — the shape IS the goal.
                 const isTarget =
                   !drawing && x === targetPos.x && y === targetPos.y;
@@ -1311,7 +1312,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                 // trail/draw-target, AND walls — so the drawn line and the wall
                 // clutter both just overlay the floor (see the layers below).
                 const floorImg = !dark && !dressed && assets?.floor;
-                const wallSprite = !dark && wall && assets?.wall; // clutter sits ON the floor
+                const wallSprite = !dark && wall && wallAssetHere; // clutter sits ON the floor
                 const wallOnlyBg = !!(wallSprite && !assets?.floor); // no floor art → wall fills cell
                 const anyImg = !!(floorImg || wallOnlyBg);
                 return (
@@ -1327,7 +1328,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                       // the subtle dot pattern so the grid reads as a board.
                       backgroundImage:
                         floorImg ? `url(${assets!.floor})`
-                        : wallOnlyBg ? `url(${assets!.wall})`
+                        : wallOnlyBg ? `url(${wallAssetHere})`
                         : (dressed && !drawing) || dark || wall ? "none" : TH.cellDots,
                       backgroundSize: anyImg ? "100% 100%" : "8px 8px",
                       backgroundRepeat: anyImg ? "no-repeat" : "repeat",
@@ -1449,7 +1450,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                         </span>
                       </span>
                     )}
-                    {wall && !dark && wallEmojiHere && !assets?.wall && (
+                    {wall && !dark && wallEmojiHere && !wallAssetHere && (
                       <span
                         aria-hidden
                         // In space, the asteroid obstacles SPIN + bob so the
@@ -1597,7 +1598,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                       <div
                         aria-hidden
                         className="absolute"
-                        style={{ inset: "6%", backgroundImage: `url(${assets.wall})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", imageRendering: "pixelated", filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.35))" }}
+                        style={{ inset: "6%", backgroundImage: `url(${wallAssetHere})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", imageRendering: "pixelated", filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.35))" }}
                       />
                     )}
                     {isPib && (
