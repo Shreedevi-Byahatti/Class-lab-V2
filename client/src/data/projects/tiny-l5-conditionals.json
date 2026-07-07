@@ -297,11 +297,18 @@
         "body": "Stacking is a lot, loop it!",
         "beats": [
           {
+            "type": "story",
+            "image": "/tiny/l5/creaky-boards.png",
+            "caption": "Squeaky floorboards ahead! 🎵",
+            "say": "This stretch of floor is old and creaky. Step on a squeaky board and the cat wakes up! Tiny needs a rule: if a board creaks, hop over it.",
+            "teacherNote": "Set the problem: the creaky boards are the danger, the jump is the answer."
+          },
+          {
             "type": "concept",
-            "scene": "dec-loop",
-            "teacherNote": "Stress: one if/else, looped, checks every board down the hall.",
-            "caption": "Check **every** board 🔁",
-            "say": "This hall is long! Put your check inside 🔁 keep going, so Tiny checks every board, hops the squeaky ones, and reaches Pib."
+            "scene": "dec-creaky",
+            "teacherNote": "The sensor peeks at the board AHEAD: if it creaks, jump over it; else, move. One if/else, looped down the hall.",
+            "caption": "if 🎵 creaky → ⤴️ jump, else → ➡️ move",
+            "say": "Here is the rule: IF the board ahead is creaky, jump over it. ELSE, just step forward. Check every board!"
           }
         ]
       },
@@ -409,11 +416,18 @@
         "body": "Now the safe step goes right AND up.",
         "beats": [
           {
+            "type": "story",
+            "image": "/tiny/l5/cross-room.png",
+            "caption": "The whole room to cross! 🐦",
+            "say": "Pib is all the way across the room, up in the corner! Furniture is everywhere, leaving one winding path. Tiny has to sneak up AND across, past the sleepy cat.",
+            "teacherNote": "Set the scene: a 2-D room, Pib in the far corner, the weave path ahead."
+          },
+          {
             "type": "concept",
-            "scene": "dec-loop",
-            "teacherNote": "New shape: Pib is in the corner, so one safe step is TWO moves, right then up. Same decision, just a longer step.",
-            "caption": "Sneak up **and** across ↗️",
-            "say": "Pib is up in the corner, and furniture is everywhere! Follow the open path: when the eyes are shut, move right, then move up. Still look and decide every time!"
+            "scene": "dec-weave",
+            "teacherNote": "The safe step is now TWO moves, right then up. Check the cat first, hold if it looks.",
+            "caption": "Each safe step: ➡️ right, then ⬆️ up",
+            "say": "Now the safe step is TWO moves: move right, then move up. Still check the cat first: if it looks, hold still; else, take your stair-step."
           }
         ]
       },
@@ -572,10 +586,10 @@
         "beats": [
           {
             "type": "concept",
-            "scene": "dec-loop",
-            "teacherNote": "Same weave, more steps. Stress that keep going runs it however long the path is.",
-            "caption": "Same rule, keep going 🔁",
-            "say": "This path is longer, with more turns! But the rule is the SAME: if the eyes look, hold still; else, move right and up. Keep going runs it all the way to Pib."
+            "scene": "dec-weave",
+            "teacherNote": "Same weave, a longer path. Keep going runs it however long the path is.",
+            "caption": "Same rule, the long way 🔁",
+            "say": "This path is longer, with more turns! Same rule as before: if the cat looks, hold still; else, move right and up. Keep going all the way to Pib."
           }
         ]
       }
@@ -784,6 +798,19 @@
           "target": "/tiny/assets/pib-pib-bird.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png"
         }
+      },
+      "theory": {
+        "title": "Caught!",
+        "body": "Something in the plan is backwards.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/l5/caught.png",
+            "caption": "Caught! Can you find the bug? 🙀",
+            "say": "Uh oh! Watch closely, Tiny keeps getting caught by the cat. Something in his plan is backwards. Run it, see what goes wrong, and fix the rule so he sneaks safely.",
+            "teacherNote": "The starter has a BACKWARDS if/else in a keep going loop, it moves right into the cat's stare and loses. Run it, watch him get caught, THEN swap the branches: hold still when looking, move when shut. Keep the loop."
+          }
+        ]
       }
     },
     {
