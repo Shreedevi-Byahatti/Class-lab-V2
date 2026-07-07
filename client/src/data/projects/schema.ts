@@ -69,7 +69,7 @@ const MazeConfig = z
     gridSize: GridSize,
     startPos: Cell,
     targetPos: Cell,
-    obstacles: z.array(Cell).optional(),
+    obstacles: z.array(Cell.extend({ emoji: z.string().optional() }).strict()).optional(),
     collectibles: z
       .array(Cell.extend({ emoji: z.string().optional() }).strict())
       .optional(),

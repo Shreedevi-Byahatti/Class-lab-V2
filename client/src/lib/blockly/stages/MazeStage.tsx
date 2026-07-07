@@ -60,7 +60,10 @@ export type MazeConfig = {
   /** The home tile the robot must reach. */
   targetPos: { x: number; y: number };
   /** Wall tiles the robot cannot step on. */
-  obstacles?: { x: number; y: number }[];
+  /** Wall/hurdle cells. An optional per-obstacle `emoji` lets one board mix
+   *  furniture (🛋️ 🪴 📦 …) so a carved path reads clearly; falls back to the
+   *  board-wide `wallEmoji`. */
+  obstacles?: { x: number; y: number; emoji?: string }[];
   /** Collectible parts scattered on the grid. The robot must pass OVER
    *  every one (and reach the target) to win. This is the spaceship-parts
    *  mechanic: each level the kid plans a path that picks up the scattered
@@ -1260,6 +1263,11 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                 const x = i % gridSize.cols;
                 const y = Math.floor(i / gridSize.cols);
                 const wall = isWall(x, y);
+                // Per-obstacle furniture emoji (🛋️ 🪴 📦 …) when the board mixes
+                // hurdles to carve a path; else the board-wide wallEmoji.
+                const wallEmojiHere = wall
+                  ? obstacles.find((o) => o.x === x && o.y === y)?.emoji ?? wallEmoji
+                  : wallEmoji;
                 // Draw puzzles have no "goal tile" — the shape IS the goal.
                 const isTarget =
                   !drawing && x === targetPos.x && y === targetPos.y;
@@ -1439,7 +1447,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                         </span>
                       </span>
                     )}
-                    {wall && !dark && wallEmoji && !assets?.wall && (
+                    {wall && !dark && wallEmojiHere && !assets?.wall && (
                       <span
                         aria-hidden
                         // In space, the asteroid obstacles SPIN + bob so the
@@ -1456,7 +1464,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                             "drop-shadow(0 2px 4px rgba(0,0,0,0.4))",
                         }}
                       >
-                        {wallEmoji}
+                        {wallEmojiHere}
                       </span>
                     )}
                     {/* Moving asteroid currently on this cell — spins, and a

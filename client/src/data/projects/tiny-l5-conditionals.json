@@ -99,7 +99,7 @@
       "stepType": "guided",
       "track": "core",
       "difficulty": "easy",
-      "estimatedMinutes": 8,
+      "estimatedMinutes": 5,
       "conceptIds": [
         "conditionals"
       ],
@@ -324,7 +324,7 @@
       "stepType": "practice",
       "track": "core",
       "difficulty": "medium",
-      "estimatedMinutes": 5,
+      "estimatedMinutes": 4,
       "conceptIds": [
         "conditionals",
         "loops"
@@ -334,11 +334,11 @@
         "loop-a-decision"
       ],
       "toolbox": "robot-home-weave",
-      "instructions": "Pib is up in the corner! 🐦 keep going, and if 👀 the cat looks → 🙈 hold still, else → ➡️ move right, ⬆️ move up.",
-      "success": "Tiny cuts up and across the room toward Pib.",
+      "instructions": "Pib is up in the corner, past the furniture! 🐦 keep going: if 👀 the cat looks → 🙈 hold still, else → ➡️ move right, ⬆️ move up.",
+      "success": "Tiny weaves up and around to Pib.",
       "intendedSolution": "keep going [ if 👀 cat looking → 🙈 hold still, else → ➡️ move right, ⬆️ move up ]. Weave up and across, freezing when watched.",
       "commonError": "Only moves right (never up), or moves while the cat is looking.",
-      "teacherNote": "First 2-D sneak. Pib is in the far corner, so one safe step is now TWO moves: right then up. The gaze is checked once per step (at the sensor), so both moves are safe when the eyes are shut. Move-only never reaches the corner; only if/else plus the right+up step does.",
+      "teacherNote": "First 2-D sneak. The furniture carves ONE open path: right, up, right, up. One safe step is now TWO moves. The gaze is checked once per step, so both moves are safe when the eyes are shut. Move-only gets caught; only if/else plus right+up reaches the corner.",
       "hints": [
         "Inside 🔁 keep going: if 👀 cat is looking → 🙈 hold still.",
         "else → ➡️ move right, then ⬆️ move up (one stair-step)."
@@ -357,14 +357,30 @@
           "x": 2,
           "y": 0
         },
-        "obstacles": [],
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0,
+            "emoji": "🛋️"
+          },
+          {
+            "x": 0,
+            "y": 1,
+            "emoji": "🪴"
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "emoji": "📦"
+          }
+        ],
         "robotEmoji": "🐭",
         "targetEmoji": "🐦",
-        "wallEmoji": "🛋️",
+        "wallEmoji": "📦",
         "theme": "livingroom",
         "stealth": {
           "guard": {
-            "x": 0,
+            "x": 1,
             "y": 0,
             "emoji": "🐱",
             "asset": "/tiny/assets/pib-prop-cat-awake.png",
@@ -379,11 +395,10 @@
           "controls_if",
           "sensor_cat_looking"
         ],
-        "forcingHint": "You got there! Now do it the SAFE way: keep going + an if/else that checks the cat 👀, and move right and up only when the eyes are shut.",
+        "forcingHint": "You got there! Now do it the SAFE way: keep going + an if/else that checks the cat 👀, moving right and up only when the eyes are shut.",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "floor": "/tiny/assets/pib-floor-wood.png",
-          "wall": "/tiny/assets/pib-wall-sofa.png",
           "target": "/tiny/assets/pib-pib-bird.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png"
         }
@@ -397,7 +412,7 @@
             "scene": "dec-loop",
             "teacherNote": "New shape: Pib is in the corner, so one safe step is TWO moves, right then up. Same decision, just a longer step.",
             "caption": "Sneak up **and** across ↗️",
-            "say": "Pib is not straight ahead, he is up in the corner! So when the eyes are shut, Tiny takes a stair-step: move right, then move up. Still look and decide every time!"
+            "say": "Pib is up in the corner, and furniture is everywhere! Follow the open path: when the eyes are shut, move right, then move up. Still look and decide every time!"
           }
         ]
       },
@@ -419,6 +434,149 @@
             }
           ]
         }
+      }
+    },
+    {
+      "id": "the-long-way-round",
+      "title": "The Long Way Round",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "conditionals",
+        "loops"
+      ],
+      "facets": [
+        "if-else",
+        "loop-a-decision"
+      ],
+      "toolbox": "robot-home-weave",
+      "instructions": "So much clutter! 🐦 keep going: if 👀 the cat looks → 🙈 hold still, else → ➡️ move right, ⬆️ move up. Weave the long way to Pib.",
+      "success": "Tiny weaves the long way around to Pib.",
+      "intendedSolution": "keep going [ if 👀 cat looking → 🙈 hold still, else → ➡️ move right, ⬆️ move up ]. Same weave, a longer, twistier path.",
+      "commonError": "Only moves right (never up), or moves while the cat is looking.",
+      "teacherNote": "More weave practice: a longer staircase carved through the clutter. The furniture makes the path obvious (right, up, right, up). Same rule as before, just more steps to the corner.",
+      "hints": [
+        "Inside 🔁 keep going: if 👀 cat is looking → 🙈 hold still.",
+        "else → ➡️ move right, then ⬆️ move up. Follow the open path."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 4,
+          "rows": 4
+        },
+        "startPos": {
+          "x": 0,
+          "y": 3
+        },
+        "targetPos": {
+          "x": 3,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0,
+            "emoji": "🛋️"
+          },
+          {
+            "x": 1,
+            "y": 0,
+            "emoji": "🪴"
+          },
+          {
+            "x": 0,
+            "y": 1,
+            "emoji": "📦"
+          },
+          {
+            "x": 1,
+            "y": 1,
+            "emoji": "🪑"
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "emoji": "🧺"
+          },
+          {
+            "x": 3,
+            "y": 2,
+            "emoji": "📚"
+          },
+          {
+            "x": 2,
+            "y": 3,
+            "emoji": "🧸"
+          },
+          {
+            "x": 3,
+            "y": 3,
+            "emoji": "🖼️"
+          }
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🐦",
+        "wallEmoji": "📦",
+        "theme": "livingroom",
+        "stealth": {
+          "guard": {
+            "x": 2,
+            "y": 0,
+            "emoji": "🐱",
+            "asset": "/tiny/assets/pib-prop-cat-awake.png",
+            "assetShut": "/tiny/assets/pib-prop-cat.png",
+            "bed": "/tiny/assets/pib-prop-cushion.png"
+          },
+          "random": true,
+          "lookProbability": 0.5,
+          "weaveStep": true
+        },
+        "requireBlockType": [
+          "controls_if",
+          "sensor_cat_looking"
+        ],
+        "forcingHint": "You got there! Now do it the SAFE way: keep going + an if/else that checks the cat 👀, moving right and up only when the eyes are shut.",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "floor": "/tiny/assets/pib-floor-wood.png",
+          "target": "/tiny/assets/pib-pib-bird.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+        }
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "tiny_keep_going",
+                  "id": "kg"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "theory": {
+        "title": "The same weave, longer",
+        "body": "One rule, however long the path.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "dec-loop",
+            "teacherNote": "Same weave, more steps. Stress that keep going runs it however long the path is.",
+            "caption": "Same rule, keep going 🔁",
+            "say": "This path is longer and twistier! But the rule is the SAME: if the eyes look, hold still; else, move right and up. Keep going runs it all the way to Pib."
+          }
+        ]
       }
     },
     {
@@ -641,11 +799,11 @@
         "loop-a-decision"
       ],
       "toolbox": "robot-home-weave",
-      "instructions": "The big rescue! 🐦 Pib is in the far corner. Build it all: keep going, if 👀 looks → 🙈 hold still, else → ➡️ move right, ⬆️ move up. Free Pib!",
+      "instructions": "The big rescue! 🐦 Pib is across the whole cluttered room. Build it all: keep going, if 👀 looks → 🙈 hold still, else → ➡️ move right, ⬆️ move up. Free Pib!",
       "success": "You freed Pib! Tiny and Pib race for the door.",
       "intendedSolution": "(open) keep going [ if 👀 cat looking → 🙈 hold still, else → ➡️ move right, ⬆️ move up ]. The full weave, built from scratch.",
       "commonError": "Forgets to move up, or moves without the sensor check.",
-      "teacherNote": "The rescue and the capstone. A full staircase weave: the child combines the loop, the if/else, and right+up movement, all from scratch. The gaze is random, so only a genuine sense-and-decide reaches the far corner.",
+      "teacherNote": "The rescue and the capstone. The biggest weave: a long staircase carved through a packed room. The child builds the whole thing (loop, if/else, right+up) from scratch. Random gaze, so only genuine sense-and-decide reaches the far corner.",
       "hints": [
         "Green flag → 🔁 keep going.",
         "Inside: if 👀 cat is looking → 🙈 hold still, else → ➡️ move right, ⬆️ move up."
@@ -653,25 +811,101 @@
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
-          "cols": 4,
-          "rows": 4
+          "cols": 5,
+          "rows": 5
         },
         "startPos": {
           "x": 0,
-          "y": 3
+          "y": 4
         },
         "targetPos": {
-          "x": 3,
+          "x": 4,
           "y": 0
         },
-        "obstacles": [],
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0,
+            "emoji": "🛋️"
+          },
+          {
+            "x": 1,
+            "y": 0,
+            "emoji": "🪴"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "📦"
+          },
+          {
+            "x": 0,
+            "y": 1,
+            "emoji": "🪑"
+          },
+          {
+            "x": 1,
+            "y": 1,
+            "emoji": "🧺"
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "emoji": "📚"
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "emoji": "🧸"
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "emoji": "🖼️"
+          },
+          {
+            "x": 4,
+            "y": 2,
+            "emoji": "🎸"
+          },
+          {
+            "x": 0,
+            "y": 3,
+            "emoji": "⚽"
+          },
+          {
+            "x": 3,
+            "y": 3,
+            "emoji": "🪆"
+          },
+          {
+            "x": 4,
+            "y": 3,
+            "emoji": "🕯️"
+          },
+          {
+            "x": 2,
+            "y": 4,
+            "emoji": "🪁"
+          },
+          {
+            "x": 3,
+            "y": 4,
+            "emoji": "🧶"
+          },
+          {
+            "x": 4,
+            "y": 4,
+            "emoji": "🛋️"
+          }
+        ],
         "robotEmoji": "🐭",
         "targetEmoji": "🐦",
-        "wallEmoji": "🛋️",
+        "wallEmoji": "📦",
         "theme": "livingroom",
         "stealth": {
           "guard": {
-            "x": 1,
+            "x": 3,
             "y": 0,
             "emoji": "🐱",
             "asset": "/tiny/assets/pib-prop-cat-awake.png",
@@ -679,18 +913,17 @@
             "bed": "/tiny/assets/pib-prop-cushion.png"
           },
           "random": true,
-          "lookProbability": 0.5,
+          "lookProbability": 0.55,
           "weaveStep": true
         },
         "requireBlockType": [
           "controls_if",
           "sensor_cat_looking"
         ],
-        "forcingHint": "You got there! Now do it the SAFE way: keep going + an if/else that checks the cat 👀, and move right and up only when the eyes are shut.",
+        "forcingHint": "You got there! Now do it the SAFE way: keep going + an if/else that checks the cat 👀, moving right and up only when the eyes are shut.",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "floor": "/tiny/assets/pib-floor-wood.png",
-          "wall": "/tiny/assets/pib-wall-sofa.png",
           "target": "/tiny/assets/pib-pib-bird.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png"
         }
@@ -704,7 +937,7 @@
             "scene": "dec-your-turn",
             "teacherNote": "Open build and the rescue. They wire the full weave: keep going, if looking hold still, else move right and up, all the way to the corner.",
             "caption": "**Your turn!** Weave up to Pib 🐦 and free him!",
-            "say": "This is the big one! Keep going, and each step: if the cat looks, hold still; else, move right and up. Weave all the way to the corner and free Pib!"
+            "say": "This is the big one! The room is packed and Pib is in the far corner. Keep going, and each step: if the cat looks, hold still; else, move right and up. Weave all the way and free Pib!"
           }
         ]
       },
