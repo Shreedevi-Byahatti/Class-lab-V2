@@ -52,7 +52,7 @@
           },
           {
             "type": "story",
-            "caption": "One **light** to follow 🏠",
+            "caption": "One faraway **light** shows the way home. 🏠",
             "say": "Far across the garden, one light glows in the giant house. It is the only light in the dark, so Tiny will follow it to search for Pib. Tiny cannot see the way, but Tiny can hear YOU. Give Tiny commands to reach it!",
             "teacherNote": "Point out YOU are the helper. Build the buy-in before the first activity.",
             "imageDescription": "Across the dark garden, a warm gold light glows deep inside the big dark house. Pib, a small round friendly bird, is lost somewhere inside and calls back toward Tiny's signal. Warm gold light against cool blue night. Storybook pixel-art.",
@@ -100,7 +100,7 @@
           },
           {
             "type": "unplugged",
-            "caption": "The **order** you hear them is the order you do them.",
+            "caption": "Do them in the **order** you hear them.",
             "say": "Now listen closely: step, step, turn. Do them in that order! What if I said turn, step, step? You'd end up somewhere different. The order matters!",
             "teacherNote": "Run it twice with the order swapped so kids SEE they land in a different spot. That's the whole lesson, felt in the body.",
             "scene": "unplugged-order"
@@ -153,7 +153,7 @@
         "beats": [
           {
             "scene": "cmd-what",
-            "caption": "A **command** is one instruction.",
+            "caption": "A **command** tells Tiny one thing to do.",
             "say": "A command is one instruction. Tiny does exactly what you say, one thing. Just like when you were the robot!",
             "teacherNote": "Read it warmly; tie it back to the Be the Robot game."
           },
@@ -184,7 +184,20 @@
       "teacherNote": "Do the first drag together on the big screen, then let them try.",
       "facets": [
         "give-command"
-      ]
+      ],
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
     },
     {
       "id": "commands-in-order",
@@ -269,7 +282,20 @@
       "teacherNote": "Let them try independently; when Tiny crashes, ask what order would work instead.",
       "facets": [
         "sequence-order"
-      ]
+      ],
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
     },
     {
       "id": "quick-check",
@@ -414,7 +440,7 @@
             "teacherNote": "Set the scene for this step before they build.",
             "image": "/tiny/step7-1.png",
             "imageDescription": "A rocky wall looms across the path with the glowing mushroom just beyond; Tiny crouches, ready to leap. Pixel-art, garden night.",
-            "caption": "Jump the wall, reach the 🍄!",
+            "caption": "A wall! Tiny must **jump** right over it.",
             "say": "A wall! Tiny will have to JUMP right over it."
           },
           {
@@ -445,7 +471,20 @@
       "facets": [
         "give-command"
       ],
-      "toolbox": "robot-home-jump"
+      "toolbox": "robot-home-jump",
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
     },
     {
       "id": "call-for-pib",
@@ -535,6 +574,19 @@
             "teacherNote": "Make sure they add the Call block after Tiny reaches the flower."
           }
         ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
       }
     },
     {
@@ -630,7 +682,20 @@
       "facets": [
         "sequence-order"
       ],
-      "toolbox": "robot-home"
+      "toolbox": "robot-home",
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
     },
     {
       "id": "draw-a-line",
@@ -706,7 +771,7 @@
             "teacherNote": "Set the scene: Tiny’s tail glows now, every Move draws light.",
             "image": "/tiny/step11-1.png",
             "imageDescription": "Tiny in the dark garden with its tail glowing gold, drawing a bright line of light along the ground as it moves. Sparkles trailing. Pixel-art, garden night.",
-            "caption": "Draw a line of light! ✨",
+            "caption": "Tiny’s tail **glows** and draws light! ✨",
             "say": "Tiny’s tail is GLOWING now, every Move draws a line of light. Trace the dashed path!"
           },
           {
@@ -725,7 +790,20 @@
           }
         ]
       },
-      "introducesConcept": "drawing"
+      "introducesConcept": "drawing",
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
     },
     {
       "id": "draw-a-square",
@@ -816,7 +894,7 @@
             "teacherNote": "Set the scene for this step before they build.",
             "image": "/tiny/step12-1.png",
             "imageDescription": "A glowing golden square outline drawn on the dark garden floor, Tiny at a corner mid-draw, tail trailing light. Pixel-art.",
-            "caption": "Draw the whole glowing square! ✨",
+            "caption": "Draw a **square** of light for Pib! ✨",
             "say": "Now trace a bright square, all four sides of light!"
           },
           {
@@ -827,6 +905,19 @@
             "say": "A square has FOUR sides. Draw right, then down, then left, then up, turning at each corner, all the way back to the start."
           }
         ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
       }
     },
     {
@@ -876,7 +967,7 @@
             "teacherNote": "Set the scene for this step before they build.",
             "image": "/tiny/step13-1.png",
             "imageDescription": "Tiny stands in an open moonlit clearing, tail glowing, ready to draw any shape of light. Sparkles, inviting blank space. Pixel-art.",
-            "caption": "Send up your very own signal! 🌟",
+            "caption": "Send up **your own** signal for Pib! 🌟",
             "say": "Your turn, send up YOUR own glowing signal for Pib to spot!"
           },
           {
@@ -898,7 +989,20 @@
       "intendedSolution": "Your signal for Pib: stack Move blocks to draw any glowing shape of at least 5 squares",
       "commonError": "Draws too few squares for a clear signal.",
       "teacherNote": "Open create, celebrate different solutions; ask a few kids to share.",
-      "facets": []
+      "facets": [],
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
     },
     {
       "id": "big-check",
@@ -1041,7 +1145,7 @@
           {
             "type": "recap",
             "scene": "recap-command",
-            "caption": "Let us remember what we learned!",
+            "caption": "Look what you taught Tiny! 🌟",
             "say": "Let us remember everything you learned in the garden tonight.",
             "teacherNote": "Recap warmly; ask the class to call out the commands they used."
           },

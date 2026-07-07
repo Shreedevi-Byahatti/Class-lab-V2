@@ -18,9 +18,30 @@ const Frame: React.FC<{ children: React.ReactNode; bg?: string }> = ({ children,
     {children}
   </div>
 );
-const Cap: React.FC<{ children: React.ReactNode; color?: string }> = ({ children, color = "#5b6b56" }) => (
-  <div style={{ position: "absolute", bottom: 14, fontSize: 13, fontWeight: 800, color }}>{children}</div>
-);
+/** The current beat's JSON caption, provided by ConceptBeats. Scenes hardcode a
+ *  fallback <Cap>, but the AUTHORED per-step caption should win (that's the
+ *  file-header intent: "Caption/say come from the lesson JSON"). Without this,
+ *  a scene reused across steps (e.g. dec-loop) shows identical text on each. */
+export const BeatCaptionContext = React.createContext<string | undefined>(undefined);
+
+/** Render **bold** signal words (mauve) inside a scene caption. */
+function renderCap(text: string): React.ReactNode {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((seg, i) =>
+    seg.startsWith("**") && seg.endsWith("**")
+      ? <b key={i} style={{ color: "#8839ef" }}>{seg.slice(2, -2)}</b>
+      : <React.Fragment key={i}>{seg}</React.Fragment>,
+  );
+}
+
+const Cap: React.FC<{ children: React.ReactNode; color?: string }> = ({ children, color = "#5b6b56" }) => {
+  const beatCap = React.useContext(BeatCaptionContext);
+  const useCap = beatCap != null && beatCap.trim().length > 0;
+  return (
+    <div style={{ position: "absolute", bottom: 14, left: 0, right: 0, padding: "0 16px", textAlign: "center", fontSize: 13, fontWeight: 800, color, lineHeight: 1.3 }}>
+      {useCap ? renderCap(beatCap) : children}
+    </div>
+  );
+};
 
 // 1 · the empty nest
 const EmptyNest = () => (
@@ -1284,7 +1305,7 @@ const EvLife = () => (
   </div>
 );
 // L4 · snap Move UNDER the green-flag hat (events introduced here)
-const EvYourTurn = () => <TinyDrag container="when 🟢 clicked" containerColor="#ff9f43" containerDark="#e07f1e" piece="➡️ walk" pieceColor="#4EA1FF" pieceDark="#2f7fd6" caption="Your turn! Snap ➡️ walk under the flag" />;
+const EvYourTurn = () => <TinyDrag container="when 🟢 clicked" containerColor="#ff9f43" containerDark="#e07f1e" piece="➡️ move" pieceColor="#4EA1FF" pieceDark="#2f7fd6" caption="Your turn! Stack ➡️ move blocks to the flag" />;
 // L4 · attach a SEPARATE 'when tapped' rule — drop hop aside under the tap hat
 const EvTapYourTurn = () => <TinyDrag container="💧 when a drip" containerColor="#ff9f43" containerDark="#e07f1e" piece="🤸 hop aside" pieceColor="#06b6d4" pieceDark="#0891b2" caption="Your turn! Drop 🤸 hop aside in when 💧 a drip" />;
 // L4 · the mental model — an event = WHEN this happens → DO that
@@ -1406,7 +1427,7 @@ const EvBuildBoth = () => (
     <div className="flex items-start gap-5">
       <div className="flex flex-col gap-1 items-start">
         <span style={{ background: "#ff9f43", color: "#fff", fontWeight: 800, padding: "5px 10px", borderRadius: 9, fontSize: 11 }}>when 🟢</span>
-        <span style={{ background: "#4EA1FF", color: "#fff", fontWeight: 800, padding: "4px 10px", borderRadius: 8, fontSize: 11, marginLeft: 10 }}>➡️ walk</span>
+        <span style={{ background: "#4EA1FF", color: "#fff", fontWeight: 800, padding: "4px 10px", borderRadius: 8, fontSize: 11, marginLeft: 10 }}>➡️ move</span>
       </div>
       <div className="flex flex-col gap-1 items-start">
         <span style={{ background: "#ff9f43", color: "#fff", fontWeight: 800, padding: "5px 10px", borderRadius: 9, fontSize: 11 }}>💧 drip</span>

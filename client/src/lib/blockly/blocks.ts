@@ -176,6 +176,23 @@ javascriptGenerator.forBlock["tiny_walk"] = function () {
   return "await rt.walk();\n";
 };
 
+// One step across the counter. The kid stacks ONE per tile under the green flag,
+// so the block count must match the distance to the door (a 6-tile lane needs 6
+// moves). Reuses the same coordinate model as the maze `move` — each step reacts
+// to whatever hazard sits on the tile it lands on, via the registered rule.
+Blockly.Blocks["tiny_step"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("➡️  move");
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour("#4EA1FF");
+    this.setTooltip("Tiny takes ONE step toward the door. Stack one for every tile to reach it.");
+  },
+};
+javascriptGenerator.forBlock["tiny_step"] = function () {
+  return 'await rt.move("right");\n';
+};
+
 // The two reactions. They are MARKERS: the hazard hat reads which one sits inside
 // it (to register the reaction), so their own generated code is empty.
 Blockly.Blocks["tiny_hop"] = {

@@ -10,6 +10,19 @@ THIS story — not a fresh "get to the door."
 > (L1–L3, reunion at L3) → ESCAPE HOME together (L4–L10). The **cat** enters at
 > L3 (asleep) and becomes a recurring hunter, fully faced at L5.
 
+> **v3 revision (2026-07-06, approved by Suneet — SUPERSEDES the L3–L5 rows below).**
+> A continuity audit found the shipped L3–L5 broke geography: the cat "teleported"
+> upstairs, Pib's location was never explained, and a sink sat "at the top of the
+> stairs." Corrected spine — everyone stays on the **GROUND FLOOR**, reunion moves to L5:
+> - **L3** — Tiny weaves past the sleeping cat to the **FOOT of the stairs**, *sure* Pib is
+>   up there. A drip sounds from a little door beside the stairs. No climb, no reunion yet.
+> - **L4** — a **washroom off the living room** with the dripping sink (**events**). From the
+>   high sink edge Tiny looks back out the door and SEES Pib — stuck under a rug in the
+>   living room, behind the **dozing** cat. The reveal (Pib was down here all along).
+> - **L5** — back in the **living room**: the dozing cat stirs (eyes flutter on a rhythm);
+>   Tiny SNEAKS past with if/else, frees Pib from under the rug, and they slip out to the
+>   garden. **Reunion is HERE, at L5**, not L3. The cat never leaves the ground floor.
+
 ---
 
 ## The spine (one sentence)
@@ -37,14 +50,14 @@ Each lesson = **one place, one distinct GOAL VERB, one feeling.** Never "reach h
 |---|------|------------------|---------|-----------|-------------|--------|
 | 1 | Giant Garden | **SIGNAL** — light a signal; spot Pib's answer from a far house window | lonely → relief | Pib signals back from a high window | **commands** (+draw) | — |
 | 2 | Kitchen | **GET IN** — climb the kitchen window, cross the cluttered floor deeper into the house | brave, determined | Pib's signal pulses above; cat first glimpsed | **sequencing** (+debug) | commands, jump |
-| 3 | Living room → **stairs** | **REACH PIB** — hide from the sleeping cat, climb one floor to his window | effort → triumph + **reunion** | cat asleep at the stair-foot; Pib in your arms at last | **loops** | commands, sequencing, jump |
+| 3 | Living room → **stair-foot** | **WEAVE** — loop past the sleeping cat to the foot of the stairs (Tiny *believes* Pib is upstairs) | brave, hopeful | cat asleep in the room; a drip sounds from a door beside the stairs | **loops** | commands, sequencing, jump |  *(v3: no climb, no reunion here)*
 
 ## ACT II — ESCAPE HOME together (L4–L10)
 Now they must get out and home before sunrise, the cat awake.
 | L | Place | Goal | Feeling | New concept | Reuses |
 |---|------|------|---------|-------------|--------|
-| 4 | Toy / bedroom | **REACT** — set off wind-up toys to distract the waking house | jittery, playful | **events** | loops, seq |
-| 5 | The landing | **SNEAK** past the patrolling cat | real fear, held breath | **conditionals** | events, loops |
+| 4 | Washroom (off the living room) | **REACT** — dodge drips + clutter across the dripping sink; from the high edge, SEE Pib under a rug behind the dozing cat | jittery → the reveal | **events** | loops, seq |  *(v3: washroom sink, not a toy room)*
+| 5 | Living room | **SNEAK** past the dozing cat (eyes flutter on a rhythm) to free Pib from under the rug → out to the garden. **Reunion.** | held breath → triumph + reunion | **conditionals** | events, loops |  *(v3: living room, reunion here)*
 | 6 | Upstairs pantry | **GATHER** just enough crumbs (lure the cat / pay the way) | cosy, careful | **variables / count** | conditionals |
 | 7 | Windowsill plants | **WEAVE** row by row through the leaves | wonder, rhythm | **nested loops** | loops, variables |
 | 8 | Clockwork vent | **COMBINE** — name one tricky move, reuse it | clever, rising | **functions** | everything |
