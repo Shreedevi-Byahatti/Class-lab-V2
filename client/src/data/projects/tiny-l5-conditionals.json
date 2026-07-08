@@ -1094,7 +1094,7 @@
           {
             "type": "question",
             "teacherNote": "Vote.",
-            "caption": "Tiny keeps getting caught moving while red. The bug?",
+            "caption": "Tiny keeps getting caught moving while the cat is looking. The bug?",
             "options": [
               {
                 "label": "The rule is backwards, swap the branches",

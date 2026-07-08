@@ -830,13 +830,13 @@
       },
       "theory": {
         "title": "Debug Activity",
-        "body": "Tiny stopped before the cheese! 🧀 Find the missing step and add it to reach the cheese.",
+        "body": "Tiny stopped one step short of the cheese! 🧀 A missing step is a bug. Find it and add it.",
         "beats": [
           {
             "image": "/tiny/l2/step8-1.png",
-            "caption": "Uh oh! Tiny's steps stopped too soon.",
-            "say": "So close to the far side of the kitchen! But Tiny’s steps stopped one square short of the door. Find the missing step and add it, then Tiny is across.",
-            "teacherNote": "Read it warmly; check the class is following."
+            "caption": "Uh oh! Tiny stopped short of the cheese 🧀.",
+            "say": "So close! Tiny walked most of the way, then stopped one square short of the cheese. That missing step is the bug 🐛. Find where the steps run out, add one more Move, and Tiny reaches the cheese.",
+            "teacherNote": "Name it: a bug is a small mistake in the steps; debugging is finding it and fixing it. Read warmly; check the class is following."
           }
         ]
       },
