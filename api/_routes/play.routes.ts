@@ -102,6 +102,16 @@ router.post("/hello", async (req, res) => {
   });
 });
 
+// ── POST /api/play/ping ───────────────────────────────────────────────
+// Liveness heartbeat. `requireStudent` already stamps students.last_seen_at,
+// so this route just needs to authenticate and return. The client fires it on
+// a ~15s interval so the teacher's live view shows a working student as active
+// even when the realtime WebSocket drops (Safari/mobile suspend it) — HTTP
+// survives tab-suspension far better than a socket. No body, no spend, no work.
+router.post("/ping", requireStudent, (_req, res) => {
+  res.status(204).end();
+});
+
 // ── GET /api/play/progress ────────────────────────────────────────────
 router.get("/progress", requireStudent, async (req, res) => {
   // Per-lesson rows (012 Phase C): return the row for the lesson the client is
