@@ -14,6 +14,7 @@ import { PlayPage } from "./pages/PlayPage";
 import { RoomDetailPage } from "./pages/RoomDetailPage";
 import { RoomsListPage } from "./pages/RoomsListPage";
 import { isStudentSession } from "./lib/studentSession";
+import { apiPlayPing } from "./lib/api";
 import { getPyodide } from "./lib/pyodide";
 import { useStore } from "./store";
 import { OnboardingModal } from "./components/profile/OnboardingModal";
@@ -57,6 +58,23 @@ export default function App() {
   // (lifetime), teacher/admin gets 600/day (auto-resets daily). Runs on mount;
   // session changes (play-link login / exit) reload the app, re-running this.
   useEffect(() => { syncRoleCredits(); }, [syncRoleCredits]);
+
+  // Student liveness heartbeat — pings /api/play/ping every ~15s while a
+  // student session is active + the tab is visible, keeping students.last_seen_at
+  // fresh. The teacher's live view derives "active" from last_seen_at, so a
+  // working student stays visible even when the realtime WebSocket drops (Safari/
+  // mobile suspend sockets in background tabs; HTTP survives that far better).
+  // Checks the session per-tick so it also covers a play-link login mid-session.
+  useEffect(() => {
+    const ping = () => {
+      if (isStudentSession() && !document.hidden) void apiPlayPing().catch(() => {});
+    };
+    ping();
+    const id = window.setInterval(ping, 15000);
+    const onVis = () => { if (!document.hidden) ping(); };
+    document.addEventListener("visibilitychange", onVis);
+    return () => { window.clearInterval(id); document.removeEventListener("visibilitychange", onVis); };
+  }, []);
 
   return (
     <Routes>

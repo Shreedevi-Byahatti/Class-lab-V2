@@ -40,12 +40,24 @@ export function RoomDetailPage() {
     try {
       const r = await apiGetRoom(roomId);
       setData(r);
-      if (r.students.length > 0 && !selectedId) setSelectedId(r.students[0].id);
+      // Only auto-select on first load; a functional update reads the CURRENT
+      // selection so polling never overrides the teacher's chosen student.
+      setSelectedId((cur) => cur ?? (r.students[0]?.id ?? null));
     } catch (e: any) {
       setError(e?.message ?? "Failed to load room");
     }
   }
-  useEffect(() => { void refresh(); }, [roomId]);
+  // Auto-refresh: poll the durable roster (last_seen_at + progress) every ~9s so
+  // the view is actually live (it was a one-shot fetch despite the "Auto-
+  // refreshing" label). Paused when the teacher's tab is hidden.
+  useEffect(() => {
+    void refresh();
+    const id = window.setInterval(() => { if (!document.hidden) void refresh(); }, 9000);
+    const onVis = () => { if (!document.hidden) void refresh(); };
+    document.addEventListener("visibilitychange", onVis);
+    return () => { window.clearInterval(id); document.removeEventListener("visibilitychange", onVis); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roomId]);
 
   // Pull the project's task list for nice "Step 6: Sparky's Cave" labels.
   useEffect(() => {
@@ -314,6 +326,10 @@ function StudentRow({
   const total = taskOrder.length || 12;
   const minutes = progress ? Math.round(progress.total_elapsed_ms / 60000) : 0;
   const lastSeen = student.last_seen_at ? humanAge(new Date(student.last_seen_at)) : null;
+  // "active now" = a very recent last_seen_at. The ~15s student heartbeat keeps
+  // this fresh for a working student even if their realtime socket dropped, so
+  // this is the reliable liveness signal (not the fragile WebSocket presence).
+  const activeNow = !!student.last_seen_at && Date.now() - new Date(student.last_seen_at).getTime() < 35_000;
   const [copied, setCopied] = useState(false);
   const playUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/play/${student.token}`;
 
@@ -366,9 +382,20 @@ function StudentRow({
         >
           {status.label}
         </span>
-        {lastSeen && (
-          <span className="text-[10px] ml-auto" style={{ color: "var(--ctp-overlay0)" }}>
-            {lastSeen}
+        {(activeNow || lastSeen) && (
+          <span className="ml-auto flex items-center gap-1">
+            {activeNow && (
+              <span
+                className="w-1.5 h-1.5 rounded-full"
+                style={{ backgroundColor: "var(--ctp-green)", boxShadow: "0 0 0 2px rgba(166,227,161,0.35)" }}
+              />
+            )}
+            <span
+              className="text-[10px]"
+              style={{ color: activeNow ? "var(--ctp-green)" : "var(--ctp-overlay0)", fontWeight: activeNow ? 700 : 400 }}
+            >
+              {activeNow ? "active now" : lastSeen}
+            </span>
           </span>
         )}
       </div>

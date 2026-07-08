@@ -410,6 +410,13 @@ export function apiPlayProgressPut(projectId: string, state: Record<string, unkn
   return playRequest<{ ok: boolean }>("PUT", "/api/play/progress", { projectId, state });
 }
 
+/** Liveness heartbeat — stamps students.last_seen_at (via requireStudent) so the
+ *  teacher's live view shows a working student as active even if the realtime
+ *  socket drops. Returns 204 (no body). */
+export function apiPlayPing() {
+  return playRequest<null>("POST", "/api/play/ping");
+}
+
 export function apiPlayEvent(type: string, payload?: Record<string, unknown>) {
   return playRequest<{ ok: boolean }>("POST", "/api/play/event", { type, payload });
 }

@@ -17,6 +17,9 @@ type Member = {
   /** From the roster — null until presence updates. */
   currentTaskId?: string | null;
   completedCount?: number;
+  /** Durable last-activity (teacher roster only) — the online-dot fallback when
+   *  the realtime socket has dropped. */
+  lastSeenAt?: string | null;
 };
 
 export function RoomAvatarStrip() {
@@ -42,19 +45,28 @@ export function RoomAvatarStrip() {
         ...(teacher ? [{ kind: "teacher" as const, id: teacher.id, name: teacher.name }] : []),
         ...members.map((m) => ({ kind: "student" as const, id: m.id, name: m.name })),
       ]);
-    } else {
+      return;
+    }
+    // Teacher: load + poll every 15s so `last_seen_at` stays fresh — the online
+    // dot falls back to it when a student's realtime socket has dropped.
+    let stop = false;
+    const load = () => {
       void apiGetRoom(roomId)
         .then((r) => {
+          if (stop) return;
           setRoomProjectId(r.room.projectId);
           setRoster([
             ...(teacherUserId
               ? [{ kind: "teacher" as const, id: teacherUserId, name: teacherName || "Teacher" }]
               : []),
-            ...r.students.map((s) => ({ kind: "student" as const, id: s.id, name: s.name })),
+            ...r.students.map((s) => ({ kind: "student" as const, id: s.id, name: s.name, lastSeenAt: s.last_seen_at })),
           ]);
         })
-        .catch(() => setRoster([]));
-    }
+        .catch(() => { if (!stop) setRoster([]); });
+    };
+    load();
+    const id = window.setInterval(() => { if (!document.hidden) load(); }, 15000);
+    return () => { stop = true; window.clearInterval(id); };
   }, [roomId, isStudent, teacherUserId, teacherName, studentInfo]);
 
   // ── Local store reads → what to broadcast for self ──
@@ -88,7 +100,9 @@ export function RoomAvatarStrip() {
       ...m,
       currentTaskId: p?.currentTaskId ?? m.currentTaskId ?? null,
       completedCount: p?.completedCount ?? m.completedCount ?? 0,
-      online: !!p,
+      // Presence is the instant signal; last_seen_at (kept fresh by the ~15s
+      // heartbeat) is the reliable fallback when the socket has dropped.
+      online: !!p || (!!m.lastSeenAt && Date.now() - new Date(m.lastSeenAt).getTime() < 35_000),
     };
   });
 
