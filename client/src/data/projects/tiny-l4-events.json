@@ -370,10 +370,10 @@
           {
             "type": "question",
             "teacherNote": "Point at the two hats on the canvas.",
-            "caption": "Drips AND clutter. How many rules does Tiny need?",
+            "caption": "For TWO different ‘when’ signals, how many rules does Tiny need?",
             "options": [
               {
-                "label": "Two: one 'when 💧', one 'when 🪥'",
+                "label": "Two, one rule for each signal",
                 "correct": true,
                 "feedback": "Yes! Each signal gets its own rule."
               },
