@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 import { playLaunchSfx, playAsteroidWhoosh } from "@/lib/sfx";
@@ -134,17 +134,44 @@ export const CockpitStage = forwardRef<
 
   const laneTop = rocketLane === "high" ? "30%" : rocketLane === "low" ? "70%" : "50%";
 
+  // Cross-browser frame sizing: largest 16/11 rectangle that fits the panel.
+  // The cq form collapses to 0 on Safari/Firefox (size containment needs a
+  // definite height); measure the content box in JS px. Mirror of the
+  // WorkshopStage fix. (Not used by any live lesson yet — untested, mechanical.)
+  const outerRef = useRef<HTMLDivElement | null>(null);
+  const [frameW, setFrameW] = useState(0);
+  useLayoutEffect(() => {
+    const el = outerRef.current;
+    if (!el) return;
+    let raf = 0, tries = 0;
+    const measure = (): boolean => {
+      const cs = getComputedStyle(el);
+      const W = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const H = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      const w = Math.min(W, (H * 16) / 11);
+      if (w > 0) { setFrameW(w); return true; }
+      return false;
+    };
+    const tick = () => { if (!measure() && tries++ < 180) raf = requestAnimationFrame(tick); };
+    tick();
+    const ro = new ResizeObserver(() => measure());
+    ro.observe(el);
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+  }, []);
+
   return (
     <div
+      ref={outerRef}
       className="h-full w-full flex items-center justify-center p-3 overflow-hidden"
       style={{ background: "var(--ctp-crust)", containerType: "size" }}
     >
       <div
         className="relative rounded-3xl overflow-hidden border-4 border-white shadow-2xl"
         style={{
-          // Container-query sizing — same pattern as MazeStage / ScavengeStage.
+          // Largest 16/11 rectangle that fits — measured in JS px (frameW); the
+          // cq form is only a pre-measure fallback (collapses to 0 on Safari/FF).
           aspectRatio: "16 / 11",
-          width: "min(100cqw, calc(100cqh * 16 / 11))",
+          width: frameW > 0 ? `${frameW}px` : "min(100cqw, calc(100cqh * 16 / 11))",
           height: "auto",
           background:
             "radial-gradient(ellipse at 70% 50%, rgba(124,58,237,0.35) 0%, transparent 60%), " +

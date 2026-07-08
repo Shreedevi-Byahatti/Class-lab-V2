@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 import { playPaintSfx } from "@/lib/sfx";
@@ -270,8 +270,36 @@ export const WorkshopStage = forwardRef<
     [initialFills, required],
   );
 
+  // ── Cross-browser square sizing ─────────────────────────────────────────
+  // The frame is the largest square that fits the panel. It used to be
+  // width: min(100cqw,100cqh) on a container-type:size box — which collapses to
+  // 0 on Safari/Firefox (size containment needs a definite height). Measure the
+  // content box in JS px and take min(W,H); rAF-retry + ResizeObserver so it
+  // can't stay 0 on first paint (same pattern as MazeStage).
+  const outerRef = useRef<HTMLDivElement | null>(null);
+  const [squarePx, setSquarePx] = useState(0);
+  useLayoutEffect(() => {
+    const el = outerRef.current;
+    if (!el) return;
+    let raf = 0, tries = 0;
+    const measure = (): boolean => {
+      const cs = getComputedStyle(el);
+      const W = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const H = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      const S = Math.min(W, H);
+      if (S > 0) { setSquarePx(S); return true; }
+      return false;
+    };
+    const tick = () => { if (!measure() && tries++ < 180) raf = requestAnimationFrame(tick); };
+    tick();
+    const ro = new ResizeObserver(() => measure());
+    ro.observe(el);
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+  }, []);
+
   return (
     <div
+      ref={outerRef}
       className="h-full w-full flex items-center justify-center p-3 overflow-hidden"
       style={{ background: "var(--ctp-crust)", containerType: "size" }}
     >
@@ -279,9 +307,13 @@ export const WorkshopStage = forwardRef<
         className="relative rounded-3xl overflow-hidden border-4 border-white shadow-2xl"
         style={{
           // Fill the box — square frame like the maze, so the rocket gets
-          // the whole viewport instead of a cramped portrait sliver.
+          // the whole viewport instead of a cramped portrait sliver. The square
+          // side is measured in JS px (squarePx); the min(100cqw,100cqh) is only
+          // a pre-measure fallback, because that cq form collapses to 0 on
+          // Safari/Firefox (size containment needs a definite height) — the same
+          // blank-stage bug the maze had.
           aspectRatio: "1 / 1",
-          width: "min(100cqw, 100cqh)",
+          width: squarePx > 0 ? `${squarePx}px` : "min(100cqw, 100cqh)",
           height: "auto",
           background: scene.bg,
           boxShadow: solved

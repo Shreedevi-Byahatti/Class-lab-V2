@@ -1,4 +1,4 @@
-import { forwardRef, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { forwardRef, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 
@@ -204,8 +204,34 @@ export const TurtleStage = forwardRef<MazeStageRef, Props>(function TurtleStage(
     { left: "13%", top: "10%", size: "10cqmin" },  // top-left
   ];
 
+  // Cross-browser sizing: sprites use cqmin/cqh on a container-type:size root,
+  // which collapse to 0 on Safari/Firefox (size containment needs a definite
+  // height). Pin a measured px height so they resolve everywhere. Mirror of the
+  // verified SinkStage fix. (Not used by any live lesson yet — untested,
+  // mechanical.)
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const [boxH, setBoxH] = useState(0);
+  useLayoutEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const parent = el.parentElement;
+    let raf = 0, tries = 0;
+    const measure = (): boolean => {
+      const selfH = el.getBoundingClientRect().height;
+      const h = selfH > 0 ? selfH : (parent?.getBoundingClientRect().height ?? 0);
+      if (h > 0) { setBoxH(h); return true; }
+      return false;
+    };
+    const tick = () => { if (!measure() && tries++ < 180) raf = requestAnimationFrame(tick); };
+    tick();
+    const ro = new ResizeObserver(() => measure());
+    if (parent) ro.observe(parent);
+    ro.observe(el);
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+  }, []);
+
   return (
-    <div className="relative w-full h-full overflow-hidden rounded-[18px]" style={{ background: bg, containerType: "size" }}>
+    <div ref={rootRef} className="relative w-full h-full overflow-hidden rounded-[18px]" style={{ background: bg, containerType: "size", height: boxH > 0 ? `${boxH}px` : undefined }}>
       {/* faint floorboards — the dark room is still a ROOM */}
       <div className="absolute inset-0" style={{ backgroundImage: "repeating-linear-gradient(90deg, rgba(255,255,255,0.030) 0 1px, transparent 1px 12.5%)" }} />
       {/* faint sparkles for the dark room */}

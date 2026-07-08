@@ -1,4 +1,4 @@
-import { forwardRef, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { forwardRef, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 
@@ -170,13 +170,41 @@ export const ToyRoomStage = forwardRef<MazeStageRef, Props>(function ToyRoomStag
     onToyTap?.("TOY");
   };
 
+  // Cross-browser sizing: this scene's sprites use container-query units (cqh)
+  // on a container-type:size root, which collapse to 0 on Safari/Firefox (size
+  // containment needs a definite height). Pin a measured px height so they
+  // resolve everywhere. Mirror of the verified SinkStage fix. (This stage is
+  // not used by any live lesson yet — fix is untested in-browser, mechanical.)
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const [boxH, setBoxH] = useState(0);
+  useLayoutEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const parent = el.parentElement;
+    let raf = 0, tries = 0;
+    const measure = (): boolean => {
+      const selfH = el.getBoundingClientRect().height;
+      const h = selfH > 0 ? selfH : (parent?.getBoundingClientRect().height ?? 0);
+      if (h > 0) { setBoxH(h); return true; }
+      return false;
+    };
+    const tick = () => { if (!measure() && tries++ < 180) raf = requestAnimationFrame(tick); };
+    tick();
+    const ro = new ResizeObserver(() => measure());
+    if (parent) ro.observe(parent);
+    ro.observe(el);
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+  }, []);
+
   return (
     <div
+      ref={rootRef}
       className="relative w-full h-full overflow-hidden rounded-[18px]"
       style={{
         background:
           "linear-gradient(180deg,#3a2f5a 0%,#2c2448 46%,#241d3d 100%)",
         containerType: "size",
+        height: boxH > 0 ? `${boxH}px` : undefined,
       }}
     >
       {/* warm lamp glow up top */}
