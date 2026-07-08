@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import type { StageHandlers } from "../worker";
 import SceneBackdrop from "./SceneBackdrop";
@@ -514,17 +514,49 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
     // the optional `solvedTheme` reveal can react to an in-run win.)
     const baseTheme: ThemeName = (config.theme as ThemeName) ?? "garden";
 
-    // FIXED-SIZE STAGE: the white frame is always the same square box
-    // regardless of grid dimensions. Only the cell density inside changes
-    // — a 4x4 shows big cells, a 6x5 shows smaller cells, but the box (and
-    // therefore the whole sidebar's stage height) never moves. `--cell` is
-    // the square cell edge: the largest that fits BOTH the columns and rows
-    // inside the frame. 92 (not 100) leaves room for gaps + padding slack.
-    // Dressed boards fill the SceneBackdrop playfield exactly (100/cols), so
-    // cells stay square + edge-to-edge; plain boards keep the 92% inset box.
-    const cell = dressed
-      ? `min(${(100 / gridSize.cols).toFixed(2)}cqw, ${(100 / gridSize.rows).toFixed(2)}cqh)`
-      : `min(${(92 / gridSize.cols).toFixed(2)}cqw, ${(92 / gridSize.rows).toFixed(2)}cqh)`;
+    // ── Cross-browser cell sizing (measured in JS px, not container queries) ──
+    // The cell edge USED to be a CSS container-query value (min(Xcqw, Ycqh)) off
+    // a `container-type: size` container. That collapses to 0 — blanking the
+    // whole maze — when the flex ancestor's height is indefinite (Safari /
+    // Firefox) or on browsers without container-query support. A ResizeObserver
+    // reads the real box and can never collapse. Non-dressed: `squarePx` is the
+    // largest square that fits the wrapper; cell = 0.92·S/max(cols,rows) (same
+    // formula as before). Dressed: SceneBackdrop owns the playfield, so measure
+    // the frame → cell = min(frameW/cols, frameH/rows).
+    const wrapRef = useRef<HTMLDivElement | null>(null);
+    const frameRef = useRef<HTMLDivElement | null>(null);
+    const [cellPx, setCellPx] = useState(0);
+    const [squarePx, setSquarePx] = useState(0);
+    useLayoutEffect(() => {
+      const cols = gridSize.cols, rows = gridSize.rows;
+      const recompute = () => {
+        if (dressed) {
+          const f = frameRef.current;
+          if (!f) return;
+          const r = f.getBoundingClientRect();
+          const c = Math.min(r.width / cols, r.height / rows);
+          if (c > 0) setCellPx(c);
+        } else {
+          const w = wrapRef.current;
+          if (!w) return;
+          const cs = getComputedStyle(w);
+          const W = w.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+          const H = w.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+          const S = Math.min(W, H);
+          if (S > 0) { setSquarePx(S); setCellPx((0.92 * S) / Math.max(cols, rows)); }
+        }
+      };
+      recompute();
+      const ro = new ResizeObserver(recompute);
+      if (wrapRef.current) ro.observe(wrapRef.current);
+      if (frameRef.current) ro.observe(frameRef.current);
+      return () => ro.disconnect();
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [dressed, gridSize.cols, gridSize.rows]);
+    // Cell edge as a px string, driving the grid template + every glyph/badge
+    // size via calc(). Starts "0px" pre-measure; useLayoutEffect sets it before
+    // paint, so there is no flash of a collapsed grid.
+    const cell = `${cellPx}px`;
     // Glyphs are a fraction of the cell — clean and proportional at any
     // density. Target/part slightly bigger than the robot so goals pop.
     const robotGlyph = `calc(${cell} * 0.6)`;
@@ -1040,6 +1072,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
 
     return (
       <div
+        ref={wrapRef}
         className="h-full w-full flex items-center justify-center p-3 overflow-hidden"
         style={{
           // In seamless mode, match the surround to the ground colour so the
@@ -1048,27 +1081,26 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
           // so the scene bleeds to the panel edges.
           background: dressed ? "transparent" : seamless ? floorBgColor : TH.wrapperBg,
           padding: dressed ? 0 : undefined,
-          // Container queries — lets the frame below compute its size
-          // against the actual available space (cqw / cqh), not its
-          // intrinsic content. Fixes the "tiny 150px maze in a huge
-          // sidebar" bug: aspect-ratio alone gives a div with no size.
-          containerType: "size",
+          // (No container-type: the frame below is sized in px from a
+          // ResizeObserver — see cellPx/squarePx — so it can't collapse.)
         }}
       >
-        {/* The maze frame. Plain boards: a fixed 1/1 square that fills the
-         *  panel. Dressed boards: fill the SceneBackdrop playfield (100%×100%)
-         *  so cells align to the gold frame + surround. containerType:size makes
-         *  it the reference for the cells' `--cell` sizing below. */}
+        {/* The maze frame. Plain boards: a px square (largest that fits the
+         *  panel, from the ResizeObserver above). Dressed boards: fill the
+         *  SceneBackdrop playfield (100%×100%) so cells align to the gold
+         *  frame + surround. The `cellPx` measure drives the grid below. */}
         <MaybeScene dressed={dressed} cols={gridSize.cols} rows={gridSize.rows} theme={baseTheme}>
         <div
+          ref={frameRef}
           className="relative flex items-center justify-center"
           style={{
             background: "transparent",
             border: "none",
+            // Non-dressed: an explicit px square (largest that fits the wrapper,
+            // measured in JS). Dressed: fill the SceneBackdrop playfield.
             aspectRatio: dressed ? undefined : "1 / 1",
-            width: dressed ? "100%" : "min(100cqw, 100cqh)",
-            height: dressed ? "100%" : "auto",
-            containerType: "size",
+            width: dressed ? "100%" : `${squarePx}px`,
+            height: dressed ? "100%" : `${squarePx}px`,
             // No green solve-ring: it boxed the board inconsistently (only on
             // non-seamless emoji boards) and duplicates the "✓ Solved" badge,
             // which is now the single solved indicator.
