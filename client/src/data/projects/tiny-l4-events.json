@@ -103,7 +103,7 @@
         "start-event"
       ],
       "toolbox": "robot-home-dodge",
-      "instructions": "The sink is calm. 🚰 Stack ➡️ move blocks under the green flag 🟢 to reach the flag 🚩, then press ▶!",
+      "instructions": "The sink is calm 🚰. Stack ➡️ move blocks under the green flag 🟢 to reach the flag 🚩, then press ▶!",
       "theory": {
         "title": "What's an event?",
         "body": "Code that runs WHEN something happens.",
