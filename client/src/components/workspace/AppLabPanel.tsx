@@ -206,6 +206,14 @@ export function AppLabPanel({
   const localMazeStageRef = useRef<MazeStageRef | null>(null);
   const mazeStageRef = externalMazeStageRef ?? localMazeStageRef;
   const runRef = useRef<AppLabRun | null>(null);
+  // The task whose blocks are CURRENTLY on the canvas — set by the per-task
+  // load effect right before it swaps the canvas. The autosave stamps
+  // blocksByTask under THIS, not the live currentTaskId: during a step switch
+  // currentTaskId flips to the new step a few ms before the canvas is swapped,
+  // so a stray Blockly event (e.g. the view-reset auto-scroll) in that window
+  // would otherwise write the OLD step's blocks under the NEW step's key — the
+  // "new step opens with the previous step's blocks / won't reset" bug.
+  const loadedTaskRef = useRef<string | undefined>(undefined);
   function activeStageRef(): StagePreviewRef | MazeStageRef | null {
     // All non-sprite stages route their ref through mazeStageRef (the name
     // is historical — it's really the path/build/cockpit stage slot).
@@ -354,13 +362,20 @@ export function AppLabPanel({
     }
 
     // Persist on every change (debounced via the existing project-state save).
-    const handler = () => {
+    const handler = (event?: Blockly.Events.Abstract) => {
+      // Ignore pure UI events (viewport scroll, block select, click, drag
+      // highlight): they don't change the program, and — critically — the
+      // view-reset auto-scroll fires one on every step change while the canvas
+      // still holds the PREVIOUS step's blocks, which would otherwise persist
+      // them under the new step.
+      if (event?.isUiEvent) return;
       const json = Blockly.serialization.workspaces.save(ws);
-      // Per-task retention: stamp the CURRENT step (read fresh from the store,
-      // not the mount-time closure) so each level keeps its own blocks and the
-      // backend blocks_by_task snapshot stays clean. Legacy projects (Robo)
-      // keep saving one shared buffer.
-      const tid = perTaskRetain ? useStore.getState().projects[projectId]?.currentTaskId : undefined;
+      // Per-task retention: stamp the step whose blocks are ACTUALLY on the
+      // canvas (loadedTaskRef), NOT the live currentTaskId — the two differ for
+      // a few ms during a step switch, and using the live id leaks the old
+      // step's blocks into the new step's snapshot. Legacy projects (Robo) that
+      // opt out of retention keep saving one shared buffer.
+      const tid = perTaskRetain ? loadedTaskRef.current : undefined;
       setAppLabBlocks(projectId, json, tid);
     };
     ws.addChangeListener(handler);
@@ -742,6 +757,10 @@ export function AppLabPanel({
           : (savedForTask ?? starterBlocks ?? SEED_BY_PROJECT[projectId]);
       const t = window.setTimeout(() => {
         try {
+          // Mark the canvas as now belonging to THIS step BEFORE we swap it, so
+          // the clear/load's own change events (and every edit after) stamp
+          // blocksByTask under this step, not the one we just left.
+          loadedTaskRef.current = currentTaskId;
           ws.clear();
           if (restore) Blockly.serialization.workspaces.load(restore as object, ws);
           ensureHat(ws);
