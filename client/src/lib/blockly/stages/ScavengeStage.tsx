@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { MazeStageRef } from "./MazeStage";
 
 /**
@@ -220,8 +220,36 @@ export const ScavengeStage = forwardRef<
   // / rows), capped so giant single-tile scenes don't get a moon-sized robot.
   const spriteSize = `min(${Math.min(70 / gridSize.cols, 70 / gridSize.rows)}vh, 56px)`;
 
+  // Cross-browser frame sizing: the largest (cols/rows)-aspect rectangle that
+  // fits the panel. The cq form (min(100cqw, 100cqh*AR)) collapses to 0 on
+  // Safari/Firefox (size containment needs a definite height); measure the
+  // content box in JS px instead. Mirror of the WorkshopStage fix. (Not used by
+  // any live lesson yet — untested, mechanical.)
+  const arC = Math.max(gridSize.cols, 3), arR = Math.max(gridSize.rows, 2);
+  const outerRef = useRef<HTMLDivElement | null>(null);
+  const [frameW, setFrameW] = useState(0);
+  useLayoutEffect(() => {
+    const el = outerRef.current;
+    if (!el) return;
+    let raf = 0, tries = 0;
+    const measure = (): boolean => {
+      const cs = getComputedStyle(el);
+      const W = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const H = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      const w = Math.min(W, (H * arC) / arR);
+      if (w > 0) { setFrameW(w); return true; }
+      return false;
+    };
+    const tick = () => { if (!measure() && tries++ < 180) raf = requestAnimationFrame(tick); };
+    tick();
+    const ro = new ResizeObserver(() => measure());
+    ro.observe(el);
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+  }, [arC, arR]);
+
   return (
     <div
+      ref={outerRef}
       className="h-full w-full flex items-center justify-center p-3 overflow-hidden"
       style={{ background: "var(--ctp-crust)", containerType: "size" }}
     >
@@ -229,9 +257,10 @@ export const ScavengeStage = forwardRef<
         className="relative rounded-3xl overflow-hidden border-4 border-white shadow-2xl"
         style={{
           // Largest rectangle of (cols/rows) aspect that fits the parent —
-          // same container-query pattern as MazeStage.
-          aspectRatio: `${Math.max(gridSize.cols, 3)} / ${Math.max(gridSize.rows, 2)}`,
-          width: `min(100cqw, calc(100cqh * ${Math.max(gridSize.cols, 3)} / ${Math.max(gridSize.rows, 2)}))`,
+          // measured in JS px (frameW); the cq form is only a pre-measure
+          // fallback (it collapses to 0 on Safari/Firefox).
+          aspectRatio: `${arC} / ${arR}`,
+          width: frameW > 0 ? `${frameW}px` : `min(100cqw, calc(100cqh * ${arC} / ${arR}))`,
           height: "auto",
           background: scene.sky,
           boxShadow: solved

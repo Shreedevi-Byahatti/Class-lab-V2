@@ -1,4 +1,4 @@
-import { forwardRef, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { forwardRef, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 
@@ -164,6 +164,37 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [handlers]);
 
+  // ── Cross-browser sizing ────────────────────────────────────────────────
+  // This scene sizes every sprite off container-query units (cqmin/cqh) on a
+  // `container-type: size` root. Size containment needs a DEFINITE height; the
+  // root is h-full inside a flex ancestor whose height is indefinite, so on
+  // Safari/Firefox the cq units resolve to 0 → every sprite collapses → blank
+  // sink. Fix: measure a real pixel height (JS) and pin it on the root, which
+  // makes the cq units resolve everywhere. We measure the PARENT — with size
+  // containment the root's OWN box can collapse to 0 on Safari, but the parent
+  // isn't contained, so it keeps a real height. Same rAF-retry + ResizeObserver
+  // pattern as MazeStage so it can never stay 0 on first paint.
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const [boxH, setBoxH] = useState(0);
+  useLayoutEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const parent = el.parentElement;
+    let raf = 0, tries = 0;
+    const measure = (): boolean => {
+      const selfH = el.getBoundingClientRect().height;
+      const h = selfH > 0 ? selfH : (parent?.getBoundingClientRect().height ?? 0);
+      if (h > 0) { setBoxH(h); return true; }
+      return false;
+    };
+    const tick = () => { if (!measure() && tries++ < 180) raf = requestAnimationFrame(tick); };
+    tick();
+    const ro = new ResizeObserver(() => measure());
+    if (parent) ro.observe(parent);
+    ro.observe(el);
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+  }, []);
+
   // Full-width walk lane (the cracked pipe is the water source — no tap).
   const LANE_L = 0;
   const laneW = 100 - LANE_L;
@@ -172,7 +203,7 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
   const A = config.assets;
 
   return (
-    <div className="relative w-full h-full overflow-hidden" style={{ background: "linear-gradient(180deg,#bfe3f2 0%,#a7d4ea 50%,#8fc3dd 100%)", containerType: "size" }}>
+    <div ref={rootRef} className="relative w-full h-full overflow-hidden" style={{ background: "linear-gradient(180deg,#bfe3f2 0%,#a7d4ea 50%,#8fc3dd 100%)", containerType: "size", height: boxH > 0 ? `${boxH}px` : undefined }}>
       {/* kitchen-wall backdrop above the counter */}
       {A?.wall && (
         <div aria-hidden className="absolute inset-x-0 top-0" style={{ height: "56%", backgroundImage: `url(${A.wall})`, backgroundSize: "11cqmin 11cqmin", imageRendering: "pixelated", opacity: 0.9 }} />
