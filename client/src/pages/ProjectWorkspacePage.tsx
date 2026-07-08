@@ -199,23 +199,16 @@ export function ProjectWorkspacePage() {
           setCurrentTask(projectId, l.tasks[0].id);
           startTimer(projectId, l.tasks[0].id);
         }
-        // K-2 routing: land the student directly in BlockLab when the lesson
-        // is block-based, so they don't have to discover the tab strip. We
-        // only do this on first arrival (no completed tasks) — returning
-        // students get whatever tab they had open last.
+        // K-2 routing: land the student on the step's LabConcepts slide
+        // (story/concept) on mount so they read the beat before coding, then
+        // tab to BlockLab — never the LabChat default (they can't discover the
+        // tab strip). (Was: fresh / coding steps opened straight on BlockLab,
+        // so a story step showed the empty canvas instead of the story —
+        // reported bug.)
         const k2 = isK2AgeBand(l.ageBand);
         const usesBlockLab = !!l.stage || l.tasks.some((t) => t.cta?.action === "applab");
-        const ps = useStore.getState().projects[projectId];
-        const fresh = !ps || ps.completedTaskIds.length === 0;
-        // Land K-2 kids on a lesson panel on mount so they never sit on the
-        // LabChat default (they can't discover the tab strip). Fresh → BlockLab;
-        // a returning student (reload mid-lesson) → BlockLab if their current
-        // step has a coding activity, else its LabConcepts slide. Mount-only —
-        // the step-change effect below then MAINTAINS the tab during play.
         if (k2 && usesBlockLab) {
-          const cur = l.tasks.find((t) => t.id === ps?.currentTaskId);
-          const stepHasBlockLab = !!cur?.stageType && cur.stageType !== "teach";
-          setActiveTabId(fresh || stepHasBlockLab ? PSEUDO_TAB.applab : PSEUDO_TAB.concepts);
+          setActiveTabId(PSEUDO_TAB.concepts);
         }
       } catch (e) {
         console.error("failed to load lesson:", e);
@@ -609,29 +602,21 @@ export function ProjectWorkspacePage() {
         taskId: t.id,
       };
     });
-    // A step that has teaching BEATS plays them first in the center
-    // (LabConcepts); its last beat's "Let's try!" then switches to BlockLab —
-    // teaching and activity live in ONE step (the Robo model). A step with no
-    // beats goes straight to BlockLab.
+    // Every Tiny step plays its LabConcepts beats first in the center; the
+    // last beat's "Let's try!" then switches to BlockLab — teaching and
+    // activity live in ONE step (the Robo model).
     // Gated to lessons that use teach steps so Robo (no teach steps) is
     // untouched and keeps its own no-auto-sync flow.
     if (lesson.tasks.some((x) => x.stageType === "teach")) {
-      // MAINTAIN the active tab across step changes (like Robo) — whether the
-      // kid is on BlockLab or LabConcepts, keep them there. The ONE exception:
-      // if they're on BlockLab but the new step has no BlockLab coding activity
-      // (a teach/story/quiz slide), fall to that step's LabConcepts slide.
-      // NOTE: every Tiny step carries `theory`, so isActivityStep() (which
-      // requires no theory) is FALSE for coding steps too — the right signal
-      // for "has a BlockLab puzzle" is a real coding stage: a stageType that
-      // isn't "teach" (maze/turtle/sink/…). Quiz steps have stageType "teach"
-      // + no stageConfig → correctly no activity.
-      // Read `prev` inside the updater so this effect need NOT depend on
-      // activeTabId (which would re-run it on every tab click and yank focus).
-      const stepHasBlockLab = !!t.stageType && t.stageType !== "teach";
+      // Entering a new step → land on its LabConcepts slide first (story/
+      // concept), so the child reads the beat before coding; the beat's
+      // "Let's try!" then hands off to BlockLab. Teachers reported that on step
+      // complete the page opened BlockLab (empty canvas) instead of the next
+      // step's concept — this makes every step concept-first. This effect fires
+      // only on step change (deps below), NOT on tab clicks, so it never yanks
+      // the kid off BlockLab mid-step.
       browsingConceptsRef.current = false;
-      setActiveTabId((prev) =>
-        prev === PSEUDO_TAB.applab && !stepHasBlockLab ? PSEUDO_TAB.concepts : prev,
-      );
+      setActiveTabId(PSEUDO_TAB.concepts);
     }
   }, [lesson, currentTaskIdForSync, projectId]);
 
