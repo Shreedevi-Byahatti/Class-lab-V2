@@ -216,6 +216,9 @@ router.put("/progress", requireStudent, async (req, res) => {
 
   const { error } = await supabaseAdmin.from("student_progress").upsert({
     student_id: req.student!.id,
+    // room_id (= the student's class) lets the teacher subscribe to the whole
+    // room in ONE realtime channel (migration 013). Requires 013 applied first.
+    room_id: req.student!.classId,
     project_id: canonicalProjectId(projectId),
     current_task_id: currentTaskId,
     completed_task_ids: Array.isArray(s.completedTaskIds) ? s.completedTaskIds : [],
