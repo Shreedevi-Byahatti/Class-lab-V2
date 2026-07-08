@@ -129,6 +129,41 @@ export function subscribeStudentProgress(
   return () => { void supabase.removeChannel(ch); };
 }
 
+/** Live room-wide progress — ONE channel for the whole room, filtered by
+ *  student_progress.room_id (migration 013). Replaces N per-student
+ *  subscriptions: O(1) in class size, so the teacher's live view scales the
+ *  same at 2, 5, or 20+ students. Fires `onChange` per changed student. RLS is
+ *  unchanged (teachers still only see their own students). */
+export function subscribeRoomProgress(
+  roomId: string,
+  onChange: (row: {
+    student_id: string;
+    current_task_id: string | null;
+    completed_task_ids: string[];
+    total_elapsed_ms: number;
+    project_id: string;
+    updated_at: string;
+  }) => void,
+): () => void {
+  const ch = supabase
+    .channel(`room-progress:${roomId}`)
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "student_progress",
+        filter: `room_id=eq.${roomId}`,
+      },
+      (payload) => {
+        const row = (payload.new ?? payload.old) as Parameters<typeof onChange>[0] | null;
+        if (row) onChange(row);
+      },
+    )
+    .subscribe();
+  return () => { void supabase.removeChannel(ch); };
+}
+
 /** Live quiz-answer events for the peek panel. student_events is append-only,
  *  so we subscribe to INSERTs (the table is already in the supabase_realtime
  *  publication — 001_classroom.sql). Each new `quiz_answer` row's payload is

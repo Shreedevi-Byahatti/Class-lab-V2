@@ -21,6 +21,7 @@ import { GRADE_OPTIONS, gradeLabel } from "@/lib/grade";
 import { buildPlayLinkShare } from "@/lib/playLink";
 import { extractAiImages, type StudentAiImage } from "@/lib/studentArtifacts";
 import { ReadOnlyBlocklyMirror } from "@/components/rooms/ReadOnlyBlocklyMirror";
+import { subscribeRoomProgress } from "@/lib/realtime/roomPresence";
 
 export function RoomDetailPage() {
   const { roomId = "" } = useParams<{ roomId: string }>();
@@ -57,6 +58,24 @@ export function RoomDetailPage() {
     document.addEventListener("visibilitychange", onVis);
     return () => { window.clearInterval(id); document.removeEventListener("visibilitychange", onVis); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roomId]);
+
+  // Live progress — ONE room-scoped realtime channel (migration 013) merges
+  // each student's latest progress instantly, on top of the ~9s poll floor. One
+  // channel for the whole room, so it costs the same at 2 or 20 students.
+  useEffect(() => {
+    if (!roomId) return;
+    const unsub = subscribeRoomProgress(roomId, (row) => {
+      setData((prev) => {
+        if (!prev || row.project_id !== prev.room.projectId) return prev;
+        const exists = prev.progress.some((p) => p.student_id === row.student_id);
+        const progress = exists
+          ? prev.progress.map((p) => (p.student_id === row.student_id ? ({ ...p, ...row } as RoomDetailProgress) : p))
+          : [...prev.progress, row as unknown as RoomDetailProgress];
+        return { ...prev, progress };
+      });
+    });
+    return unsub;
   }, [roomId]);
 
   // Pull the project's task list for nice "Step 6: Sparky's Cave" labels.
