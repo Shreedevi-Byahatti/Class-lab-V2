@@ -529,28 +529,41 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
     const [squarePx, setSquarePx] = useState(0);
     useLayoutEffect(() => {
       const cols = gridSize.cols, rows = gridSize.rows;
-      const recompute = () => {
+      // Returns the measured size (>0) or 0 if the box isn't laid out yet.
+      const measure = (): number => {
         if (dressed) {
           const f = frameRef.current;
-          if (!f) return;
+          if (!f) return 0;
           const r = f.getBoundingClientRect();
           const c = Math.min(r.width / cols, r.height / rows);
-          if (c > 0) setCellPx(c);
-        } else {
-          const w = wrapRef.current;
-          if (!w) return;
-          const cs = getComputedStyle(w);
-          const W = w.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-          const H = w.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-          const S = Math.min(W, H);
-          if (S > 0) { setSquarePx(S); setCellPx((0.92 * S) / Math.max(cols, rows)); }
+          if (c > 0) { setCellPx(c); return c; }
+          return 0;
         }
+        const w = wrapRef.current;
+        if (!w) return 0;
+        const cs = getComputedStyle(w);
+        const W = w.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        const H = w.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+        const S = Math.min(W, H);
+        if (S > 0) { setSquarePx(S); setCellPx((0.92 * S) / Math.max(cols, rows)); return S; }
+        return 0;
       };
-      recompute();
-      const ro = new ResizeObserver(recompute);
+      // First-paint retry: on a step (re)mount the playfield can measure 0 for
+      // the first frame(s) — the dressed frame fills SceneBackdrop, which sizes
+      // on its OWN async ResizeObserver, so this layout-effect can run before
+      // the box has a size. Without a retry, `cellPx` stays 0 and the actor
+      // grid (repeat(N, 0px)) collapses, so the robot / obstacles / collectibles
+      // stay INVISIBLE until an unrelated resize or a remount (navigate away +
+      // back) re-measures — the reported "content missing until I go forward
+      // and come back" bug. Keep re-measuring on animation frames until the box
+      // has a real size (capped), then let the ResizeObserver own resizes.
+      let raf = 0, tries = 0;
+      const tick = () => { if (measure() === 0 && tries++ < 180) raf = requestAnimationFrame(tick); };
+      tick();
+      const ro = new ResizeObserver(() => measure());
       if (wrapRef.current) ro.observe(wrapRef.current);
       if (frameRef.current) ro.observe(frameRef.current);
-      return () => ro.disconnect();
+      return () => { cancelAnimationFrame(raf); ro.disconnect(); };
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [dressed, gridSize.cols, gridSize.rows]);
     // Cell edge as a px string, driving the grid template + every glyph/badge
