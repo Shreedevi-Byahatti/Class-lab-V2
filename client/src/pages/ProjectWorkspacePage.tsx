@@ -853,7 +853,7 @@ export function ProjectWorkspacePage() {
             const idx = lesson.tasks.findIndex((x) => x.id === t.id);
             const nextT = lesson.tasks[idx + 1];
             if (nextT) selectTask(nextT.id);
-            else { markProjectComplete(projectId); navigate("/modules/coding-fundamentals"); } // last step → lesson complete
+            else { markProjectComplete(projectId); navigate("/projects"); } // last step → lesson complete → back to Projects (never the module page)
           } else {
             setActiveTabId(PSEUDO_TAB.applab);
           }
