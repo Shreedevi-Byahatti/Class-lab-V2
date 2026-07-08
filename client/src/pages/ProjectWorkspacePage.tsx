@@ -199,16 +199,21 @@ export function ProjectWorkspacePage() {
           setCurrentTask(projectId, l.tasks[0].id);
           startTimer(projectId, l.tasks[0].id);
         }
-        // K-2 routing: land the student on the step's LabConcepts slide
-        // (story/concept) on mount so they read the beat before coding, then
-        // tab to BlockLab — never the LabChat default (they can't discover the
-        // tab strip). (Was: fresh / coding steps opened straight on BlockLab,
-        // so a story step showed the empty canvas instead of the story —
-        // reported bug.)
+        // K-2 routing on mount: never sit on the LabChat default (kids can't
+        // discover the tab strip). Land on the current step's OWN panel —
+        // BlockLab if it's a coding step, else its LabConcepts story/concept
+        // slide. A FRESH arrival's first tab is decided by the intro overlay's
+        // "Let's start" (onLetsStart, also step-aware); this governs RETURNING
+        // students (reload mid-lesson). For Tiny (has teach steps) the
+        // step-change effect below then makes every step-entry concept-first;
+        // Robo (no teach steps) is NOT touched by that effect, so this mount
+        // must keep Robo on BlockLab — hence step-aware, not always-concepts.
         const k2 = isK2AgeBand(l.ageBand);
         const usesBlockLab = !!l.stage || l.tasks.some((t) => t.cta?.action === "applab");
         if (k2 && usesBlockLab) {
-          setActiveTabId(PSEUDO_TAB.concepts);
+          const cur = l.tasks.find((t) => t.id === useStore.getState().projects[projectId]?.currentTaskId);
+          const stepHasBlockLab = !!cur?.stageType && cur.stageType !== "teach";
+          setActiveTabId(stepHasBlockLab ? PSEUDO_TAB.applab : PSEUDO_TAB.concepts);
         }
       } catch (e) {
         console.error("failed to load lesson:", e);
@@ -1135,9 +1140,17 @@ export function ProjectWorkspacePage() {
               markIntroSeen(projectId);
             }}
             onLetsStart={() => {
-              if (lesson.tasks.some((t) => t.cta?.action === "applab") || lesson.stage) {
-                setActiveTabId(PSEUDO_TAB.applab);
-              }
+              // Land where the FIRST step wants: a story/teach step (no BlockLab
+              // puzzle) opens on its LabConcepts story; a coding step opens on
+              // BlockLab. (Was: always BlockLab, so a story first-step — e.g. L4
+              // "The Dripping Sink" — opened the empty canvas instead of the
+              // story. This fires AFTER the mount tab-routing, so it, not the
+              // mount, decides the first tab. Report 8cb889f4.)
+              const usesBlockLab = lesson.tasks.some((t) => t.cta?.action === "applab") || !!lesson.stage;
+              if (!usesBlockLab) return;
+              const cur = lesson.tasks.find((t) => t.id === project?.currentTaskId);
+              const stepHasBlockLab = !!cur?.stageType && cur.stageType !== "teach";
+              setActiveTabId(stepHasBlockLab ? PSEUDO_TAB.applab : PSEUDO_TAB.concepts);
             }}
           />
         );
