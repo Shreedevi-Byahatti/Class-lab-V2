@@ -287,6 +287,142 @@ function wedgePath(i: number, n: number, gap = 0.045) {
 }
 const midAngle = (i: number, n: number) => START + (i + 0.5) * (TAU / n);
 
+/* ── The game-stage shell (Cuemath-style, better): warm card + top station
+ *  tracker lights + order ticket + a green confirm button. Every scene renders
+ *  inside it, so the whole pipeline shares one polished look. ── */
+type StationKey = "assemble" | "bake" | "slice" | "serve";
+const STATIONS: Record<StationKey, { label: string; icon: string }> = {
+  assemble: { label: "Top", icon: "🧀" },
+  bake: { label: "Bake", icon: "🔥" },
+  slice: { label: "Slice", icon: "✂️" },
+  serve: { label: "Serve", icon: "🍽️" },
+};
+
+function StationTracker({ stations, activeIndex, doneCount }: { stations: StationKey[]; activeIndex: number; doneCount: number }) {
+  return (
+    <div className="flex items-center gap-1">
+      {stations.map((key, i) => {
+        const s = STATIONS[key];
+        const done = i < doneCount;
+        const active = i === activeIndex;
+        return (
+          <div key={key} className="flex items-center gap-1">
+            {i > 0 && <div style={{ width: 18, height: 3, borderRadius: 2, background: i <= doneCount ? "#7CFC98" : "rgba(255,255,255,0.18)" }} />}
+            <div className="flex flex-col items-center" style={{ gap: 2 }}>
+              <div
+                className="flex items-center justify-center"
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: 999,
+                  fontSize: 16,
+                  background: active ? "#ffd98a" : done ? "#2f7a4a" : "rgba(255,255,255,0.1)",
+                  color: done ? "#fff" : "#3a1e0e",
+                  boxShadow: active ? "0 0 0 3px rgba(255,217,138,0.35)" : "none",
+                  transition: "all 0.25s",
+                }}
+              >
+                {done ? "✓" : s.icon}
+              </div>
+              <div className="text-[9px] font-extrabold uppercase tracking-wide" style={{ color: active ? "#ffd98a" : done ? "#7CFC98" : "#9a8168" }}>{s.label}</div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function Confetti() {
+  return (
+    <div aria-hidden className="absolute inset-0 pointer-events-none overflow-hidden">
+      {Array.from({ length: 16 }).map((_, i) => (
+        <div key={i} className="absolute" style={{ left: `${6 + i * 5.6}%`, top: "34%", width: 9, height: 9, borderRadius: i % 2 ? 999 : 2, background: ["#ff5252", "#ffd54a", "#7CFC98", "#54a0ff", "#ff8c42"][i % 5], animation: `pz-confetti 1.15s ease-out ${(i % 5) * 0.05}s forwards` }} />
+      ))}
+      <style>{`@keyframes pz-confetti { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(260px) rotate(320deg); opacity: 0; } }`}</style>
+    </div>
+  );
+}
+
+/** Clean, minimal INSIDE-Nonna's-kitchen backdrop — a warm honey-wood wall, a
+ *  soft overhead light + oven glow, and a wood counter along the bottom the pizza
+ *  rests on. Matches the building's kitchen palette so the rail (zoomed kitchen)
+ *  and this board read as one place. Deliberately low-contrast so the game pops. */
+function KitchenBackdrop() {
+  return (
+    <div aria-hidden className="absolute inset-0 z-0">
+      {/* honey-wood back wall */}
+      <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, #6f4728 0%, #7c5030 52%, #5f3c22 100%)" }} />
+      {/* faint vertical plank seams */}
+      <div className="absolute inset-0" style={{ backgroundImage: "repeating-linear-gradient(90deg, rgba(0,0,0,0.07) 0 2px, transparent 2px 72px)", opacity: 0.6 }} />
+      {/* soft overhead light */}
+      <div className="absolute inset-0" style={{ background: "radial-gradient(120% 65% at 50% -8%, rgba(255,224,160,0.22), transparent 60%)" }} />
+      {/* warm oven glow, upper-right */}
+      <div className="absolute" style={{ right: "-8%", top: "8%", width: "44%", height: "44%", background: "radial-gradient(circle, rgba(255,140,50,0.16), transparent 70%)", filter: "blur(22px)" }} />
+      {/* wood counter along the bottom */}
+      <div className="absolute left-0 right-0 bottom-0" style={{ height: "24%", background: "linear-gradient(180deg, #915f33, #6f4526)" }} />
+      <div className="absolute left-0 right-0" style={{ bottom: "24%", height: 3, background: "rgba(255,222,165,0.28)" }} />
+      <div className="absolute left-0 right-0" style={{ bottom: "calc(24% - 6px)", height: 6, background: "rgba(0,0,0,0.18)" }} />
+    </div>
+  );
+}
+
+function StageShell({
+  stations,
+  activeIndex,
+  doneCount,
+  orderText,
+  children,
+  readout,
+  confirmLabel,
+  confirmReady,
+  onConfirm,
+  celebrating,
+}: {
+  stations: StationKey[];
+  activeIndex: number;
+  doneCount: number;
+  orderText?: string;
+  children: React.ReactNode;
+  readout: React.ReactNode;
+  confirmLabel?: string;
+  confirmReady?: boolean;
+  onConfirm?: () => void;
+  celebrating?: boolean;
+}) {
+  return (
+    <div className="relative w-full h-full overflow-hidden">
+      <KitchenBackdrop />
+      <div className="relative z-10 w-full h-full flex flex-col items-center px-3 pt-2 pb-3 gap-2">
+        <div className="shrink-0">
+          <StationTracker stations={stations} activeIndex={activeIndex} doneCount={doneCount} />
+        </div>
+        {orderText && (
+          <div className="shrink-0 px-4 py-2 rounded-2xl text-[15px] font-extrabold text-center max-w-md" style={{ background: "#fff7e6", color: "#7a3b12", boxShadow: "0 6px 18px rgba(0,0,0,0.35)" }}>
+            🧾 {orderText}
+          </div>
+        )}
+        <div className="flex-1 min-h-0 w-full flex items-center justify-center">{children}</div>
+        <div className="shrink-0 w-full flex flex-col items-center gap-2">
+          <div className="text-center min-h-[42px] flex items-center justify-center px-2">{readout}</div>
+          {onConfirm && (
+            <button
+              type="button"
+              onClick={() => confirmReady && onConfirm()}
+              disabled={!confirmReady}
+              className="px-7 py-2.5 rounded-full font-extrabold text-[15px] press-bounce transition-all inline-flex items-center gap-2"
+              style={confirmReady ? { background: "#3ec46d", color: "#fff", boxShadow: "0 4px 0 #2c9350" } : { background: "#4a3524", color: "#8a7358", cursor: "not-allowed" }}
+            >
+              {confirmLabel}
+            </button>
+          )}
+        </div>
+      </div>
+      {celebrating && <Confetti />}
+    </div>
+  );
+}
+
 /* ── Slicing: the CUT-LINE board (the big centre activity) ───────────────────
  *  Drag across the pizza to make a fair cut. The game keeps every cut EQUAL
  *  (evenly-spaced), so the child always builds N EQUAL parts — the anti-SliceBot.
@@ -309,10 +445,6 @@ function SlicingScene({
   const [preview, setPreview] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(null);
   const [flash, setFlash] = useState(0); // bump to replay the cut flash
   const svgRef = useRef<SVGSVGElement | null>(null);
-
-  useEffect(() => {
-    if (slices === target && !won) onSolved();
-  }, [slices, target, won, onSolved]);
 
   const toLocal = (e: React.PointerEvent) => {
     const svg = svgRef.current;
@@ -357,29 +489,45 @@ function SlicingScene({
     }));
   };
   const wedgeCount = Math.max(1, slices);
-  const fanned = won || slices === target;
+  const isCorrect = slices === target;
+  const showCut = isCorrect || won; // hide guides + show 1/N labels once correct
 
   return (
-    <div className="relative w-full h-full flex flex-col items-center py-3 px-3 gap-2 overflow-hidden" style={{ background: "radial-gradient(120% 100% at 50% 0%, #3a2417, #1c0d06)" }}>
-      {/* order ticket */}
-      <div className="flex flex-col items-center gap-1.5 shrink-0">
-        {config.orderText && (
-          <div className="px-4 py-2 rounded-2xl text-[15px] font-extrabold text-center max-w-md" style={{ background: "#fff7e6", color: "#7a3b12", boxShadow: "0 6px 18px rgba(0,0,0,0.35)" }}>
-            🧾 {config.orderText}
+    <StageShell
+      stations={["slice"]}
+      activeIndex={0}
+      doneCount={won ? 1 : 0}
+      orderText={config.orderText}
+      confirmLabel="Serve it! ✓"
+      confirmReady={isCorrect && !won}
+      onConfirm={won ? undefined : onSolved}
+      celebrating={won}
+      readout={
+        won ? (
+          <div className="text-[19px] font-extrabold leading-snug">
+            <span style={{ color: "#7CFC98" }}>🎉 Fair share!</span>{" "}
+            <span style={{ color: "#fff" }}>{target} equal parts — each is </span>
+            <span style={{ color: "#ffd98a" }}>1/{target} ({fractionWord(target)})</span>
           </div>
-        )}
-        <div className="text-[13px] font-bold" style={{ color: "#ffd98a" }}>
-          Cut it into <b style={{ color: "#fff" }}>{target}</b> equal parts
-        </div>
-      </div>
-
-      {/* the pizza — fills the middle row so the readout below never clips */}
-      <div className="flex-1 min-h-0 w-full flex items-center justify-center">
+        ) : isCorrect ? (
+          <div className="text-[16px] font-extrabold" style={{ color: "#ffe9c7" }}>
+            ✅ {target} equal parts! Press <span style={{ color: "#7CFC98" }}>Serve</span> to give each a fair share.
+          </div>
+        ) : slices === 0 ? (
+          <div className="text-[15px] font-bold" style={{ color: "#ffd98a" }}>Drag across the pizza to cut it into {target} equal parts ✂️</div>
+        ) : (
+          <div className="text-[17px] font-extrabold" style={{ color: "#ffe9c7" }}>
+            {slices} equal parts · each is <span style={{ color: "#ffd98a" }}>1/{slices}</span>
+            <div className="text-[12px] font-bold mt-0.5" style={{ color: "#c9a888" }}>{target - slices} more to go</div>
+          </div>
+        )
+      }
+    >
       <svg
         ref={svgRef}
         viewBox="0 0 400 400"
         className="w-auto touch-none select-none cursor-crosshair"
-        style={{ maxHeight: "100%", maxWidth: "100%", filter: fanned ? "drop-shadow(0 0 16px rgba(255,210,120,0.5))" : "none" }}
+        style={{ maxHeight: "100%", maxWidth: "100%", filter: won ? "drop-shadow(0 0 16px rgba(255,210,120,0.55))" : "none" }}
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
@@ -387,18 +535,12 @@ function SlicingScene({
         <defs>
           <radialGradient id="cheese" cx="45%" cy="40%"><stop offset="0%" stopColor="#ffe7a0" /><stop offset="100%" stopColor="#eab54a" /></radialGradient>
         </defs>
-
-        {/* faint GUIDE lines previewing the target equal parts */}
-        {!fanned && Array.from({ length: target }).map((_, i) => {
+        {!showCut && Array.from({ length: target }).map((_, i) => {
           const a = START + i * (TAU / target);
           return <line key={`g${i}`} x1={CX} y1={CY} x2={(CX + (R + 6) * Math.cos(a)).toFixed(1)} y2={(CY + (R + 6) * Math.sin(a)).toFixed(1)} stroke="#ffffff" strokeWidth="2" strokeDasharray="4 7" opacity="0.28" strokeLinecap="round" />;
         })}
-
-        {/* crust ring */}
         <circle cx={CX} cy={CY} r={R + 13} fill="#c9772f" />
         <circle cx={CX} cy={CY} r={R + 6} fill="#e6a24b" />
-
-        {/* cheese: whole when uncut, else equal wedges that fan apart on solve */}
         {slices === 0 ? (
           <g>
             <circle cx={CX} cy={CY} r={R} fill="url(#cheese)" />
@@ -409,7 +551,7 @@ function SlicingScene({
         ) : (
           Array.from({ length: wedgeCount }).map((_, i) => {
             const m = midAngle(i, wedgeCount);
-            const off = fanned ? 12 : 0;
+            const off = won ? 12 : 0;
             const dx = Math.cos(m) * off;
             const dy = Math.sin(m) * off;
             return (
@@ -418,7 +560,7 @@ function SlicingScene({
                 {pep(i, wedgeCount).map((c, k) => (
                   <circle key={k} cx={c.x.toFixed(1)} cy={c.y.toFixed(1)} r="13" fill="#c0392b" stroke="#8e2a20" strokeWidth="2" />
                 ))}
-                {fanned && (
+                {showCut && (
                   <text x={(CX + R * 0.62 * Math.cos(m)).toFixed(1)} y={(CY + R * 0.62 * Math.sin(m)).toFixed(1)} textAnchor="middle" dominantBaseline="central" fontWeight="900" fontSize="26" fill="#5a2d0c" style={{ paintOrder: "stroke", stroke: "#fff7e6", strokeWidth: 4 }}>
                     1/{target}
                   </text>
@@ -427,48 +569,13 @@ function SlicingScene({
             );
           })
         )}
-
-        {/* live drag preview */}
         {preview && (
           <line x1={preview.x1} y1={preview.y1} x2={preview.x2} y2={preview.y2} stroke="#fff" strokeWidth="4" strokeDasharray="9 7" strokeLinecap="round" opacity="0.95" />
         )}
-        {/* cut flash (opacity-only ring — reliable cross-browser) */}
         {flash > 0 && <circle key={flash} cx={CX} cy={CY} r={R + 8} fill="none" stroke="#fff" strokeWidth="6" style={{ animation: "pz-cutflash 0.45s ease-out forwards" }} />}
       </svg>
-      </div>
-
-      {/* readout / coach line */}
-      <div className="text-center shrink-0 min-h-[52px] flex flex-col justify-center">
-        {slices === 0 ? (
-          <div className="text-[15px] font-bold" style={{ color: "#ffd98a" }}>Drag across the pizza to cut it fair ✂️</div>
-        ) : won ? (
-          <div className="text-[19px] font-extrabold leading-snug">
-            <span style={{ color: "#7CFC98" }}>🎉 Fair share!</span>{" "}
-            <span style={{ color: "#fff" }}>{target} equal parts — each is </span>
-            <span style={{ color: "#ffd98a" }}>1/{target} ({fractionWord(target)})</span>
-          </div>
-        ) : (
-          <div className="text-[17px] font-extrabold" style={{ color: "#ffe9c7" }}>
-            {slices} equal {slices === 1 ? "part" : "parts"} · each is <span style={{ color: "#ffd98a" }}>1/{slices}</span>
-            <div className="text-[12px] font-bold mt-0.5" style={{ color: "#c9a888" }}>{target - slices} more to go</div>
-          </div>
-        )}
-      </div>
-
-      {/* confetti on solve */}
-      {won && (
-        <div aria-hidden className="absolute inset-0 pointer-events-none overflow-hidden">
-          {Array.from({ length: 14 }).map((_, i) => (
-            <div key={i} className="absolute" style={{ left: `${8 + i * 6.2}%`, top: "38%", width: 9, height: 9, borderRadius: i % 2 ? 999 : 2, background: ["#ff5252", "#ffd54a", "#7CFC98", "#54a0ff", "#ff8c42"][i % 5], animation: `pz-confetti 1.1s ease-out ${(i % 5) * 0.06}s forwards` }} />
-          ))}
-        </div>
-      )}
-
-      <style>{`
-        @keyframes pz-cutflash { 0% { opacity: 0.85; } 100% { opacity: 0; } }
-        @keyframes pz-confetti { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(240px) rotate(320deg); opacity: 0; } }
-      `}</style>
-    </div>
+      <style>{`@keyframes pz-cutflash { 0% { opacity: 0.85; } 100% { opacity: 0; } }`}</style>
+    </StageShell>
   );
 }
 
@@ -515,10 +622,7 @@ function AssembleScene({
 
   const [filled, setFilled] = useState<boolean[]>(() => Array(N).fill(false));
   const count = filled.filter(Boolean).length;
-
-  useEffect(() => {
-    if (count === target && !won) onSolved();
-  }, [count, target, won, onSolved]);
+  const isCorrect = count === target;
 
   const toggle = (i: number) => {
     if (won) return;
@@ -549,51 +653,17 @@ function AssembleScene({
   }, [N]);
 
   return (
-    <div className="relative w-full h-full flex flex-col items-center py-3 px-3 gap-2 overflow-hidden" style={{ background: "radial-gradient(120% 100% at 50% 0%, #3a2417, #1c0d06)" }}>
-      <div className="flex flex-col items-center gap-1.5 shrink-0">
-        {config.orderText && (
-          <div className="px-4 py-2 rounded-2xl text-[15px] font-extrabold text-center max-w-md" style={{ background: "#fff7e6", color: "#7a3b12", boxShadow: "0 6px 18px rgba(0,0,0,0.35)" }}>
-            🧾 {config.orderText}
-          </div>
-        )}
-        <div className="text-[13px] font-bold" style={{ color: "#ffd98a" }}>
-          Put <b style={{ color: "#fff" }}>{fracLabel}</b> {topping} on the pizza
-        </div>
-      </div>
-
-      <div className="flex-1 min-h-0 w-full flex items-center justify-center">
-        <svg viewBox="0 0 400 400" className="w-auto touch-none select-none" style={{ maxHeight: "100%", maxWidth: "100%", filter: won ? "drop-shadow(0 0 16px rgba(255,210,120,0.5))" : "none" }}>
-          <defs>
-            <radialGradient id="cheese2" cx="45%" cy="40%"><stop offset="0%" stopColor="#ffe7a0" /><stop offset="100%" stopColor="#eab54a" /></radialGradient>
-          </defs>
-          <circle cx={CX} cy={CY} r={R + 13} fill="#c9772f" />
-          <circle cx={CX} cy={CY} r={R + 6} fill="#e6a24b" />
-          <circle cx={CX} cy={CY} r={R} fill="url(#cheese2)" />
-          {spots.map((s, i) =>
-            filled[i] ? (
-              <g key={i} onPointerDown={() => toggle(i)} style={{ cursor: "pointer" }}>
-                <ToppingMark x={s.x} y={s.y} kind={topping} />
-              </g>
-            ) : (
-              <circle
-                key={i}
-                cx={s.x}
-                cy={s.y}
-                r="16"
-                fill="rgba(0,0,0,0.06)"
-                stroke="#b98a3c"
-                strokeWidth="2.5"
-                strokeDasharray="5 5"
-                onPointerDown={() => toggle(i)}
-                style={{ cursor: "pointer" }}
-              />
-            ),
-          )}
-        </svg>
-      </div>
-
-      <div className="text-center shrink-0 min-h-[52px] flex flex-col justify-center">
-        {won ? (
+    <StageShell
+      stations={["assemble"]}
+      activeIndex={0}
+      doneCount={won ? 1 : 0}
+      orderText={config.orderText}
+      confirmLabel="Send to the oven! ✓"
+      confirmReady={isCorrect && !won}
+      onConfirm={won ? undefined : onSolved}
+      celebrating={won}
+      readout={
+        won ? (
           <div className="text-[19px] font-extrabold leading-snug">
             <span style={{ color: "#7CFC98" }}>🎉 Perfect!</span>{" "}
             <span style={{ color: "#fff" }}>{target} of {N} spots — that's </span>
@@ -604,23 +674,34 @@ function AssembleScene({
         ) : (
           <div className="text-[17px] font-extrabold" style={{ color: "#ffe9c7" }}>
             {count} of {N} · that's <span style={{ color: "#ffd98a" }}>{count}/{N}</span>
-            <div className="text-[12px] font-bold mt-0.5" style={{ color: count > target ? "#ff9b7a" : "#c9a888" }}>
+            <div className="text-[12px] font-bold mt-0.5" style={{ color: count > target ? "#ff9b7a" : isCorrect ? "#7CFC98" : "#c9a888" }}>
               {count > target
                 ? `Too many — ${num}/${den} of ${N} is ${target}`
-                : `${num}/${den} of ${N} = ${target} (split ${N} into ${den}, take ${num})`}
+                : isCorrect
+                  ? `That's ${num}/${den} of ${N}! Send it to bake.`
+                  : `${num}/${den} of ${N} = ${target} (split ${N} into ${den}, take ${num})`}
             </div>
           </div>
+        )
+      }
+    >
+      <svg viewBox="0 0 400 400" className="w-auto touch-none select-none" style={{ maxHeight: "100%", maxWidth: "100%", filter: won ? "drop-shadow(0 0 16px rgba(255,210,120,0.55))" : "none" }}>
+        <defs>
+          <radialGradient id="cheese2" cx="45%" cy="40%"><stop offset="0%" stopColor="#ffe7a0" /><stop offset="100%" stopColor="#eab54a" /></radialGradient>
+        </defs>
+        <circle cx={CX} cy={CY} r={R + 13} fill="#c9772f" />
+        <circle cx={CX} cy={CY} r={R + 6} fill="#e6a24b" />
+        <circle cx={CX} cy={CY} r={R} fill="url(#cheese2)" />
+        {spots.map((s, i) =>
+          filled[i] ? (
+            <g key={i} onPointerDown={() => toggle(i)} style={{ cursor: "pointer" }}>
+              <ToppingMark x={s.x} y={s.y} kind={topping} />
+            </g>
+          ) : (
+            <circle key={i} cx={s.x} cy={s.y} r="16" fill="rgba(0,0,0,0.06)" stroke="#b98a3c" strokeWidth="2.5" strokeDasharray="5 5" onPointerDown={() => toggle(i)} style={{ cursor: "pointer" }} />
+          ),
         )}
-      </div>
-
-      {won && (
-        <div aria-hidden className="absolute inset-0 pointer-events-none overflow-hidden">
-          {Array.from({ length: 14 }).map((_, i) => (
-            <div key={i} className="absolute" style={{ left: `${8 + i * 6.2}%`, top: "38%", width: 9, height: 9, borderRadius: i % 2 ? 999 : 2, background: ["#ff5252", "#ffd54a", "#7CFC98", "#54a0ff", "#ff8c42"][i % 5], animation: `pz-confetti 1.1s ease-out ${(i % 5) * 0.06}s forwards` }} />
-          ))}
-        </div>
-      )}
-      <style>{`@keyframes pz-confetti { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(240px) rotate(320deg); opacity: 0; } }`}</style>
-    </div>
+      </svg>
+    </StageShell>
   );
 }
