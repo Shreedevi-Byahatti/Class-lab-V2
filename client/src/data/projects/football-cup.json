@@ -74,6 +74,46 @@
       }
     },
     {
+      "id": "learn-variable",
+      "title": "What's a variable?",
+      "stepType": "teach",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "conceptIds": [
+        "variables"
+      ],
+      "introducesConcept": "variables",
+      "instructions": "Learn it, then play it.",
+      "theory": {
+        "title": "What's a variable?",
+        "body": "Variable ⚽",
+        "beats": [
+          {
+            "type": "concept",
+            "caption": "Meet your **scoreboard** ⚽",
+            "say": "Before you can score, meet the scoreboard. It starts at 0 — and it only moves when YOUR code tells it to.",
+            "image": "/tiny/football/scoreboard-zero.png",
+            "imageDescription": "Before you can score, meet the scoreboard. It starts at 0 — and it only moves when YOUR code tells it to.",
+            "teacherNote": "Show the picture, say the hook, then read the card."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Variable ⚽",
+              "text": "A **variable** is a number the game remembers. You **set** the score to 0 at kickoff, then **change** it by 1 for every goal.",
+              "points": [
+                "Set score to 0 to start",
+                "Change score by 1 per goal",
+                "The scoreboard shows it live"
+              ]
+            },
+            "teacherNote": "Read the card aloud; point at each **bold** word — this is exactly what the next puzzle needs."
+          }
+        ]
+      }
+    },
+    {
       "id": "first-goal",
       "title": "GOOOAL — make the board move",
       "stepType": "practice",
@@ -254,6 +294,46 @@
             }
           ]
         }
+      }
+    },
+    {
+      "id": "learn-if",
+      "title": "What's an if rule?",
+      "stepType": "teach",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "conceptIds": [
+        "conditionals"
+      ],
+      "introducesConcept": "conditionals",
+      "instructions": "Learn it, then play it.",
+      "theory": {
+        "title": "What's an if rule?",
+        "body": "If rule 🧩",
+        "beats": [
+          {
+            "type": "concept",
+            "caption": "The gaffer's **secret** winning call",
+            "say": "The coach leans in with a secret: don't just score — tell the game exactly WHEN to call it a win.",
+            "image": "/tiny/football/gaffer-call.png",
+            "imageDescription": "The coach leans in with a secret: don't just score — tell the game exactly WHEN to call it a win.",
+            "teacherNote": "Show the picture, say the hook, then read the card."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "If rule 🧩",
+              "text": "An **if** rule checks a question first and only acts when the answer is **yes**: **when** the score reaches the target, **then** win the match.",
+              "points": [
+                "If checks a question",
+                "It acts only when true",
+                "Score = target → win!"
+              ]
+            },
+            "teacherNote": "Read the card aloud; point at each **bold** word — this is exactly what the next puzzle needs."
+          }
+        ]
       }
     },
     {
@@ -548,6 +628,46 @@
             "teacherNote": "Bridge to the finale: they've mastered variables + conditionals; the last coding step has them compose the operator rule themselves.",
             "caption": "**Variables** and rules — you've got them!",
             "say": "Three for three! You know the score is a variable, that goals add one at a time, and that an if-rule reads the gaffer's call to decide the win. Now — your own signature move."
+          }
+        ]
+      }
+    },
+    {
+      "id": "learn-operator",
+      "title": "What's an operator?",
+      "stepType": "teach",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "conceptIds": [
+        "operators"
+      ],
+      "introducesConcept": "operators",
+      "instructions": "Learn it, then play it.",
+      "theory": {
+        "title": "What's an operator?",
+        "body": "Operator ⚙️",
+        "beats": [
+          {
+            "type": "concept",
+            "caption": "Your **signature** move ⚙️",
+            "say": "Time for your signature move — a smart rule that compares two numbers to trigger a bonus.",
+            "image": "/tiny/football/signature-move.png",
+            "imageDescription": "Time for your signature move — a smart rule that compares two numbers to trigger a bonus.",
+            "teacherNote": "Show the picture, say the hook, then read the card."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Operator ⚙️",
+              "text": "An **operator** compares numbers. **Is the score at least the goal?** The **≥** operator answers **true** or **false**, and your rule decides what happens.",
+              "points": [
+                "Operators compare numbers",
+                "≥ means 'at least'",
+                "The answer is true or false"
+              ]
+            },
+            "teacherNote": "Read the card aloud; point at each **bold** word — this is exactly what the next puzzle needs."
           }
         ]
       }
