@@ -67,9 +67,10 @@ type FloorKey = keyof typeof FLOORS;
 /** feet Y for a floor, as a `bottom` % of the image rect */
 const bottomPct = (f: FloorKey) => (1 - FLOORS[f]) * 100;
 
-function Sprite({ k, row, col, flip, width }: { k: string; row: number; col: number; flip: boolean; width: number }) {
+function Sprite({ k, row, col, flip, height }: { k: string; row: number; col: number; flip: boolean; height: number }) {
   const s = SHEETS[k];
-  const h = (width * s.cellH) / s.cellW;
+  const width = (height * s.cellW) / s.cellH;
+  const h = height;
   return (
     <div
       aria-hidden
@@ -93,7 +94,7 @@ type Agent = {
   sheet: string;
   kind: Kind;
   floor: FloorKey;
-  widthPct: number; // sprite width as % of the image width
+  heightPct: number; // sprite height as % of the image HEIGHT (scales to the scene)
   x: number; // centre x, % of image width
   dir: Dir;
   state: "idle" | "walk";
@@ -110,11 +111,11 @@ const TOSS_CYCLE = [0, 1, 2, 1];
 
 function makeAgents(): Agent[] {
   return [
-    { id: "nonna", sheet: "nonna", kind: "toss", floor: "kitchen", widthPct: 15, x: 30, dir: "down", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: 0.42, timer: 0 },
-    { id: "chefkid", sheet: "chefkid", kind: "patrol", floor: "kitchen", widthPct: 12, x: 46, dir: "right", state: "walk", speed: 7, min: 44, max: 62, frame: 0, frameT: FRAME_DT, timer: 0 },
-    { id: "town1", sheet: "townsperson", kind: "cross", floor: "pavement", widthPct: 10, x: -10, dir: "right", state: "walk", speed: 6, min: -15, max: 115, frame: 0, frameT: FRAME_DT, timer: 0 },
-    { id: "town2", sheet: "townsperson", kind: "cross", floor: "pavement", widthPct: 9, x: 112, dir: "left", state: "walk", speed: 5, min: -15, max: 115, frame: 0, frameT: FRAME_DT, timer: 3 },
-    { id: "slicebot", sheet: "slicebot", kind: "roll", floor: "street", widthPct: 12, x: 120, dir: "left", state: "idle", speed: 9, min: -16, max: 118, frame: 0, frameT: FRAME_DT, timer: 4 },
+    { id: "nonna", sheet: "nonna", kind: "toss", floor: "kitchen", heightPct: 15, x: 34, dir: "down", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: 0.42, timer: 0 },
+    { id: "chefkid", sheet: "chefkid", kind: "patrol", floor: "kitchen", heightPct: 13, x: 50, dir: "right", state: "walk", speed: 7, min: 48, max: 64, frame: 0, frameT: FRAME_DT, timer: 0 },
+    { id: "town1", sheet: "townsperson", kind: "cross", floor: "pavement", heightPct: 15, x: -10, dir: "right", state: "walk", speed: 6, min: -15, max: 115, frame: 0, frameT: FRAME_DT, timer: 0 },
+    { id: "town2", sheet: "townsperson", kind: "cross", floor: "pavement", heightPct: 14, x: 112, dir: "left", state: "walk", speed: 5, min: -15, max: 115, frame: 0, frameT: FRAME_DT, timer: 3 },
+    { id: "slicebot", sheet: "slicebot", kind: "roll", floor: "street", heightPct: 9, x: 120, dir: "left", state: "idle", speed: 9, min: -16, max: 118, frame: 0, frameT: FRAME_DT, timer: 4 },
   ];
 }
 
@@ -183,7 +184,7 @@ function frameOf(a: Agent): { row: number; col: number; flip: boolean } {
 /** The animated character layer. Rendered INSIDE the pinned image rect, so `%`
  *  positions are building-image fractions; feet sit on FLOORS. `rectW` is the
  *  displayed image width in px (drives sprite size so it scales with the scene). */
-export function SceneAgents({ rectW, paused, debug = false }: { rectW: number; paused: boolean; debug?: boolean }) {
+export function SceneAgents({ rectH, paused, debug = false }: { rectH: number; paused: boolean; debug?: boolean }) {
   const agentsRef = useRef<Agent[]>(makeAgents());
   const [, setTick] = useState(0);
 
@@ -202,7 +203,7 @@ export function SceneAgents({ rectW, paused, debug = false }: { rectW: number; p
     return () => cancelAnimationFrame(raf);
   }, [paused]);
 
-  if (rectW === 0) return null;
+  if (rectH === 0) return null;
   // depth: characters on higher floors (smaller floorTop) render first (further back)
   const ordered = [...agentsRef.current].sort((p, q) => FLOORS[p.floor] - FLOORS[q.floor]);
 
@@ -212,7 +213,7 @@ export function SceneAgents({ rectW, paused, debug = false }: { rectW: number; p
         const { row, col, flip } = frameOf(a);
         return (
           <div key={a.id} className="absolute" style={{ left: `${a.x}%`, bottom: `${bottomPct(a.floor)}%` }}>
-            <Sprite k={a.sheet} row={row} col={col} flip={flip} width={(rectW * a.widthPct) / 100} />
+            <Sprite k={a.sheet} row={row} col={col} flip={flip} height={(rectH * a.heightPct) / 100} />
           </div>
         );
       })}

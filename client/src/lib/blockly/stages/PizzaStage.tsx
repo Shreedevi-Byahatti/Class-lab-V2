@@ -230,20 +230,20 @@ function AmbientScene({ paused = false }: { paused?: boolean }) {
           }}
         />
 
-        {/* DINER served in the lit storefront window — feet on the storefront
-            floor (0.90 from top → bottom 10%). */}
+        {/* DINER served at a table — sized by HEIGHT (like the cast) and feet on
+            the storefront floor (0.90 from top → bottom 10%). */}
         <img
           src="/tiny/pizzafolk/diner.png"
           alt=""
           draggable={false}
           className="absolute"
-          style={{ left: "50%", bottom: "10%", width: "26%", transform: "translateX(-50%)", transformOrigin: "bottom center" }}
+          style={{ left: "50%", bottom: "10%", height: "15%", width: "auto", transform: "translateX(-50%)", transformOrigin: "bottom center" }}
         />
 
         {/* ── the LIVING cast (scene engine): Nonna tosses at the counter, Chef-Kid
             patrols the kitchen, townsfolk cross the pavement, SliceBot rolls past —
             all grounded on floor baselines + depth-sorted. Frozen when paused. ── */}
-        <SceneAgents rectW={rect.w} paused={paused} debug={PIZZA_DEBUG} />
+        <SceneAgents rectH={rect.h} paused={paused} debug={PIZZA_DEBUG} />
 
         {/* smoke puffs rising & fading from the chimney (top, right-of-centre) */}
         {[0, 1, 2].map((i) => (
