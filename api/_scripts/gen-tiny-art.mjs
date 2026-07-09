@@ -36,6 +36,10 @@ const PIZZERIA = "Setting: Nonna's cozy little corner pizzeria, warm and golden 
 // "pizza shop" world, matching a side-scroller idle/tycoon pizza game.
 const STYLE_GAME = "Flat 2D vector cartoon mobile-game art, in the clean bright style of a cheerful side-scroller idle tycoon game (like a pizza-shop management game). BOLD clean dark outlines, flat saturated colours, simple crisp shapes, soft cel shading, NO photorealism, NO 3D render, NO heavy realistic lighting — a flat vibrant 2D game asset. A bright sunny cartoon city: clean blue sky with a few round fluffy white clouds, simple flat cartoon city buildings and round bushy trees in the background, a brown soil/ground strip along the very bottom. Cheerful, colourful, tidy, professional game art. NO text, NO words, NO letters, NO numbers, NO logos, NO watermark, NO UI, NO buttons.";
 
+// Isolated CHARACTER SPRITES in the same flat game style, on a pure chroma-green
+// field so they can be keyed to transparent PNGs and layered over the building.
+const STYLE_SPRITE = "A single flat 2D vector cartoon mobile-game CHARACTER SPRITE, in the clean bright style of a cheerful side-scroller idle tycoon pizza game. BOLD clean dark outlines, flat saturated colours, simple crisp shapes, soft cel shading, NO photorealism, NO 3D, NO realistic lighting. Exactly ONE subject, centred, shown COMPLETE head-to-toe and filling most of the frame. The ENTIRE background is one perfectly SOLID FLAT pure chroma green (#00FF00) — nothing else at all: no scenery, no city, no ground, no ground-line, no cast shadow, no props beyond the subject, no second character. Just the clean isolated subject on flat green, ready to be cut out. NO text, NO words, NO numbers, NO logos, NO watermark.";
+
 const F = {
   l4: {
     "sink-arrive": [TINY, BATH, "Scene: a dramatic wide establishing shot. Tiny is a tiny brave figure lit only by his own golden tail-glow, far down on the vast shadowy bathroom floor, utterly DWARFED by the enormous vanity and sink looming above him in the gloom. High overhead a single fat water bead trembles on the tall chrome faucet, catching a glint of moonlight. He tilts his head all the way up, small and determined. One warm candle glow off to the side, cold moonlight from the window, deep near-black shadows. Mood: an epic adventure begins in a giant, moody, mysterious world."],
@@ -98,9 +102,18 @@ const F = {
     "town-saved": [NONNA + " " + CHEF_KID + " " + SLICEBOT, PIZZERIA, "Scene: a triumphant, packed pizzeria bathed in warm golden light, a long happy queue of townsfolk stretching out the door, Nonna wrapping the kid chef in a joyful proud hug at the center. Across the street, SliceBot's cold blue shop sits dark and empty, the little robot slumped and abandoned. Warm victory versus cold defeat. Mood: the town is won back, one fair slice at a time."],
     "fraction-cup": [CHEF_KID, PIZZERIA, "Scene: a shiny promotional poster in the sunny pizzeria window shows a gleaming golden trophy teasing a big upcoming tournament, while the kid chef stands looking up at it with a determined, excited grin, cutter tucked in the apron, fists ready. Warm hopeful light. Mood: a whole new season of tricky orders is coming."],
   },
-  // Flat-vector ambient WORLD scenes (right-rail, when NOT a puzzle). STYLE_GAME.
+  // Flat-vector ambient WORLD backdrop (right-rail stage). STYLE_GAME. EMPTY —
+  // characters are separate sprites (pizzafolk) layered on top like a real game.
   pizzaworld: {
-    "shop": ["", "", "A tall multi-storey CARTOON PIZZA SHOP building seen from the side (a clean side-scroller cross-section view), centred and filling the frame vertically, BUSTLING WITH LIFE. GROUND floor: a cheerful pizza-shop STOREFRONT with a red-and-white striped awning, a big round pizza emblem sign over the door, a warm-lit arched window with a happy little rounded customer being served inside, little potted green bushes out front, on a low red-brick base with brick pillars. In FRONT on the pavement, two or three happy little rounded cartoon townsfolk stroll and chat, and a small correctly-scaled delivery SCOOTER (about as tall as the door, NOT oversized) is parked out front with a pizza box on the back. UPPER floor: an open cross-section KITCHEN with warm honey-wood panelling where a cheerful little cartoon CHEF in a white hat tosses and spreads a pizza at the prep counter while a helper carries a fresh pizza — a metal range hood, hanging pots and pans, wall shelves, a glowing brick pizza oven, and a tall dark chimney flue with a small elevator shaft up the left side. Roof: a dark-brown cornice with a peaked crest, and thin white SMOKE curling up from the chimney top. Behind it a sunny flat cartoon city skyline of simple pastel buildings, round bushy trees and fluffy clouds; a pavement and brown soil ground strip along the very bottom. Bright, clean, warm, LIVELY and welcoming — a busy little pizza empire full of people. Tall vertical composition. No signage text, no numbers."],
+    "building": ["", "", "A tall multi-storey CARTOON PIZZA SHOP building seen from the side (a clean side-scroller cross-section view), centred and filling the frame vertically. GROUND floor: a cheerful pizza-shop STOREFRONT with a red-and-white striped awning, a big round pizza emblem sign over the door, a warm-lit arched window, little potted green bushes out front, on a low red-brick base with brick pillars. UPPER floor: an open cross-section KITCHEN with warm honey-wood panelling — a chef's steel prep counter on the left, a metal range hood, hanging pots and pans, wall shelves, a glowing brick pizza oven on the right, and a tall dark chimney flue with a small elevator shaft up the left side. Roof: a dark-brown cornice with a little peaked crest on top. Behind it a sunny flat cartoon city skyline of simple pastel buildings, round bushy trees and a few fluffy clouds; a grey pavement strip and brown soil ground along the very bottom. Bright, clean, welcoming — a lively little pizza empire. Tall vertical composition. COMPLETELY EMPTY: absolutely NO people, NO characters, no chef, no customers, no figures anywhere — just the empty building and its fixtures, ready for game sprites to be placed on top. No signage text, no numbers."],
+  },
+  // Isolated transparent-ready CHARACTER SPRITES (green-screen). STYLE_SPRITE.
+  pizzafolk: {
+    "chef": ["", "", "A cheerful chubby rounded cartoon PIZZA CHEF with a big head and big happy eyes, wearing a tall white chef's hat and a white apron over a red shirt, standing facing the viewer three-quarter, holding up and tossing a round flat disc of pale pizza dough in both hands above the counter level. Full body, both feet visible, warm friendly smile."],
+    "helper": ["", "", "A cheerful rounded cartoon pizza HELPER — a young kid in a green shirt and a little red cap — walking briskly to the RIGHT shown in side profile, mid-stride with legs apart, carrying a fresh round finished pizza held flat on both hands out in front of him, big happy smile. Full body."],
+    "diner": ["", "", "A cozy little vignette: a happy rounded cartoon CUSTOMER sitting on a stool at a tiny round bistro table with a pizza on it, and a friendly rounded cartoon WAITER in a white apron standing beside the table leaning in to serve a pizza on a tray. Both chunky and cheerful with big eyes. Compact grouping, full bodies."],
+    "stroller": ["", "", "A cheerful rounded cartoon TOWNSPERSON with a big head, casual bright clothes and a shoulder bag, WALKING to the RIGHT shown in clean side profile, mid-stride with one leg forward and arms gently swinging, friendly smile. Full body, both legs clearly visible."],
+    "scooter": ["", "", "A small cute cartoon red delivery SCOOTER (rounded Vespa-style moped) seen from the SIDE facing right, with a square insulated PIZZA delivery box mounted on the back rack, on two round black wheels. No rider. Clean, compact, chunky and friendly."],
   },
 };
 
@@ -110,12 +123,14 @@ if (!spec) { console.error("unknown", group, key); process.exit(1); }
 const [chars, envBlk, scene] = spec;
 const dir = group.replace("onb", "");
 
-const activeStyle = group === "football" ? STYLE_FB : group === "pizza" ? STYLE_PIZZA : group === "pizzaworld" ? STYLE_GAME : STYLE;
-// pizzaworld ambient scenes fill a TALL right-rail, so generate portrait; and
-// they carry no caption, so skip the caption-safe band.
-const prompt = `${activeStyle}\n\n${chars}\n\n${envBlk}\n\n${scene}${group === "pizzaworld" ? "" : " " + SAFE}`;
+const activeStyle = group === "football" ? STYLE_FB : group === "pizza" ? STYLE_PIZZA : group === "pizzaworld" ? STYLE_GAME : group === "pizzafolk" ? STYLE_SPRITE : STYLE;
+// pizzaworld backdrops fill a TALL right-rail (portrait); pizzafolk sprites are
+// square green-screen cut-outs. Neither carries a caption, so skip the SAFE band.
+const noCaption = group === "pizzaworld" || group === "pizzafolk";
+const prompt = `${activeStyle}\n\n${chars}\n\n${envBlk}\n\n${scene}${noCaption ? "" : " " + SAFE}`;
 const endpoint = refUrl ? "fal-ai/nano-banana-2/edit" : "fal-ai/nano-banana-2";
-const input = { prompt, num_images: 1, output_format: "png", aspect_ratio: group === "pizzaworld" ? "3:4" : "16:9" };
+const aspect = group === "pizzaworld" ? "3:4" : group === "pizzafolk" ? "1:1" : "16:9";
+const input = { prompt, num_images: 1, output_format: "png", aspect_ratio: aspect };
 if (refUrl) input.image_urls = [refUrl];
 
 console.log(`[gen] ${dir}/${key} via ${endpoint}${refUrl ? " (ref)" : ""} ...`);

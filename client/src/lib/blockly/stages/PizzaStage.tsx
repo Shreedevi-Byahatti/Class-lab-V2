@@ -82,28 +82,33 @@ export const PizzaStage = forwardRef<MazeStageRef, { config: PizzaConfig; onWin?
   },
 );
 
-/* ── Ambient: the COMPLETE pizza-shop world, alive ───────────────────────────
- *  The flat-vector pizza-shop building (generated art — a chef tossing dough, a
- *  helper running a pizza to the oven, customers, a parked scooter, strollers on
- *  the pavement) fills the rail on every non-puzzle step, with subtle idle life
- *  layered on top — drifting clouds, the oven's warm glow flickering, and smoke
- *  rising from the chimney. Not a static photo: it breathes like the idle-game
- *  reference. */
-function AmbientScene() {
+/* ── Ambient: the pizza-shop as a LIVE GAME STAGE ────────────────────────────
+ *  The EMPTY building (building.png) is the static backdrop/stage. Every
+ *  character is a separate transparent sprite (pizzafolk/*.png) positioned over
+ *  a landmark and looping its own motion FOREVER — a real idle-game scene:
+ *    • chef      — tosses dough at the counter (bob + toss)
+ *    • helper    — carries a pizza across the kitchen to the oven, and back
+ *    • diner     — a customer being served in the lit storefront window
+ *    • strollers — two townsfolk walk the pavement at different speeds
+ *    • scooter   — the delivery Vespa drives past on the street
+ *  Plus ambient FX: drifting clouds, oven-glow flicker, chimney smoke.
+ *  `paused` freezes every animation (during an activity / on demand). */
+function AmbientScene({ paused = false }: { paused?: boolean }) {
+  const play = paused ? "paused" : "running";
   return (
-    <div className="relative w-full h-full overflow-hidden" style={{ background: "#bfe6ff" }}>
-      {/* the complete shop, filling the rail — gently breathing */}
+    <div className="relative w-full h-full overflow-hidden" style={{ background: "#bfe6ff" }} data-pizza-stage>
+      {/* the EMPTY building — the stage */}
       <img
-        src="/tiny/pizzaworld/shop.png"
+        src="/tiny/pizzaworld/building.png"
         alt=""
         draggable={false}
         className="absolute inset-0 w-full h-full object-cover"
-        style={{ animation: "pz-breathe 10s ease-in-out infinite" }}
       />
+
       {/* drifting clouds across the top sky */}
       {[{ t: 8, d: 34 }, { t: 17, d: 46 }].map((c, i) => (
         <div
-          key={i}
+          key={`cloud-${i}`}
           aria-hidden
           className="absolute rounded-full"
           style={{
@@ -113,24 +118,82 @@ function AmbientScene() {
             background: "rgba(255,255,255,0.9)",
             filter: "blur(1px)",
             animation: `pz-cloud ${c.d}s linear ${i * 9}s infinite`,
+            animationPlayState: play,
           }}
         />
       ))}
-      {/* warm oven-glow flicker (over the brick oven, upper-right of the kitchen) */}
+
+      {/* warm oven-glow flicker (over the brick oven, right of the kitchen) */}
       <div
         aria-hidden
         className="absolute"
         style={{
           left: "62%",
-          top: "44%",
-          width: "18%",
-          height: "14%",
+          top: "50%",
+          width: "16%",
+          height: "12%",
           borderRadius: "50%",
-          background: "radial-gradient(circle, rgba(255,140,40,0.55), transparent 70%)",
+          background: "radial-gradient(circle, rgba(255,140,40,0.6), transparent 70%)",
           filter: "blur(6px)",
           animation: "pz-glow 1.1s ease-in-out infinite",
+          animationPlayState: play,
         }}
       />
+
+      {/* ── character sprites, each looping its own motion ── */}
+
+      {/* CHEF tossing dough at the counter (upper-left of the kitchen) */}
+      <img
+        src="/tiny/pizzafolk/chef.png"
+        alt=""
+        draggable={false}
+        className="absolute"
+        style={{ left: "20%", top: "43%", width: "20%", transformOrigin: "bottom center", animation: "pz-toss 2.4s ease-in-out infinite", animationPlayState: play }}
+      />
+
+      {/* HELPER carries a pizza across the kitchen to the oven, and back */}
+      <img
+        src="/tiny/pizzafolk/helper.png"
+        alt=""
+        draggable={false}
+        className="absolute"
+        style={{ top: "47%", width: "15%", animation: "pz-helper 6s ease-in-out infinite", animationPlayState: play }}
+      />
+
+      {/* DINER being served in the lit storefront window */}
+      <img
+        src="/tiny/pizzafolk/diner.png"
+        alt=""
+        draggable={false}
+        className="absolute"
+        style={{ left: "44%", top: "76%", width: "26%", transformOrigin: "bottom center", animation: "pz-bob 3.6s ease-in-out infinite", animationPlayState: play }}
+      />
+
+      {/* TWO STROLLERS walking the pavement (different speeds) */}
+      <img
+        src="/tiny/pizzafolk/stroller.png"
+        alt=""
+        draggable={false}
+        className="absolute"
+        style={{ bottom: "4%", width: "12%", animation: "pz-walk 13s linear infinite", animationPlayState: play }}
+      />
+      <img
+        src="/tiny/pizzafolk/stroller.png"
+        alt=""
+        draggable={false}
+        className="absolute"
+        style={{ bottom: "4%", width: "10%", transform: "scaleX(-1)", animation: "pz-walk-rev 17s linear infinite", animationPlayState: play }}
+      />
+
+      {/* delivery SCOOTER drives past on the street */}
+      <img
+        src="/tiny/pizzafolk/scooter.png"
+        alt=""
+        draggable={false}
+        className="absolute"
+        style={{ bottom: "2%", width: "14%", animation: "pz-drive 9s linear infinite", animationPlayState: play }}
+      />
+
       {/* smoke puffs rising & fading from the chimney (top, right-of-centre) */}
       {[0, 1, 2].map((i) => (
         <div
@@ -138,21 +201,36 @@ function AmbientScene() {
           aria-hidden
           className="absolute rounded-full"
           style={{
-            left: "71%",
-            top: "10%",
+            left: "80%",
+            top: "13%",
             width: 13,
             height: 13,
             background: "rgba(215,215,215,0.7)",
             filter: "blur(2px)",
             animation: `pz-smoke 3.3s ease-out ${i * 1.1}s infinite`,
+            animationPlayState: play,
           }}
         />
       ))}
+
       <style>{`
-        @keyframes pz-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.02); } }
         @keyframes pz-cloud { 0% { left: -20%; opacity: 0; } 12% { opacity: 0.9; } 88% { opacity: 0.9; } 100% { left: 118%; opacity: 0; } }
         @keyframes pz-glow { 0%,100% { opacity: 0.45; } 50% { opacity: 1; } }
-        @keyframes pz-smoke { 0% { transform: translateY(0) scale(0.6); opacity: 0; } 20% { opacity: 0.7; } 100% { transform: translateY(-48px) scale(1.6); opacity: 0; } }
+        @keyframes pz-smoke { 0% { transform: translateY(0) scale(0.6); opacity: 0; } 20% { opacity: 0.7; } 100% { transform: translateY(-46px) scale(1.6); opacity: 0; } }
+        @keyframes pz-toss { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-4px) rotate(-3deg); } }
+        @keyframes pz-bob  { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+        /* helper shuttles from the counter (left:34%) to the oven (left:56%) and back, with a walk-bob */
+        @keyframes pz-helper {
+          0%   { left: 34%; transform: translateY(0) scaleX(1); }
+          8%   { transform: translateY(-2px) scaleX(1); }
+          42%  { left: 56%; transform: translateY(0) scaleX(1); }
+          50%  { left: 56%; transform: translateY(0) scaleX(-1); }
+          92%  { left: 34%; transform: translateY(-2px) scaleX(-1); }
+          100% { left: 34%; transform: translateY(0) scaleX(1); }
+        }
+        @keyframes pz-walk     { 0% { left: -14%; } 100% { left: 108%; } }
+        @keyframes pz-walk-rev { 0% { left: 108%; } 100% { left: -12%; } }
+        @keyframes pz-drive    { 0% { left: -16%; } 55%,100% { left: 112%; } }
       `}</style>
     </div>
   );
