@@ -83,10 +83,12 @@ export const PizzaStage = forwardRef<MazeStageRef, { config: PizzaConfig; onWin?
 );
 
 /* ── Ambient: the COMPLETE pizza-shop world, alive ───────────────────────────
- *  The flat-vector pizza-shop building (generated art) fills the rail on every
- *  non-puzzle step, with subtle idle life layered on top — drifting clouds, the
- *  oven's warm glow flickering, and a delivery scooter zipping along the street.
- *  Not a static photo: it breathes and moves like the idle-game reference. */
+ *  The flat-vector pizza-shop building (generated art — a chef tossing dough, a
+ *  helper running a pizza to the oven, customers, a parked scooter, strollers on
+ *  the pavement) fills the rail on every non-puzzle step, with subtle idle life
+ *  layered on top — drifting clouds, the oven's warm glow flickering, and smoke
+ *  rising from the chimney. Not a static photo: it breathes like the idle-game
+ *  reference. */
 function AmbientScene() {
   return (
     <div className="relative w-full h-full overflow-hidden" style={{ background: "#bfe6ff" }}>
@@ -114,38 +116,43 @@ function AmbientScene() {
           }}
         />
       ))}
-      {/* warm oven-glow flicker (over the brick oven, mid-right) */}
+      {/* warm oven-glow flicker (over the brick oven, upper-right of the kitchen) */}
       <div
         aria-hidden
         className="absolute"
         style={{
-          left: "56%",
-          top: "46%",
-          width: "22%",
-          height: "16%",
+          left: "62%",
+          top: "44%",
+          width: "18%",
+          height: "14%",
           borderRadius: "50%",
-          background: "radial-gradient(circle, rgba(255,150,50,0.5), transparent 70%)",
+          background: "radial-gradient(circle, rgba(255,140,40,0.55), transparent 70%)",
           filter: "blur(6px)",
-          animation: "pz-glow 1s ease-in-out infinite",
+          animation: "pz-glow 1.1s ease-in-out infinite",
         }}
       />
-      {/* delivery scooter zips along the street */}
-      <div aria-hidden className="absolute" style={{ bottom: "3%", animation: "pz-scoot 8s linear infinite" }}>
-        <svg width="46" height="26" viewBox="0 0 46 26">
-          <rect x="0" y="6" width="11" height="12" rx="2" fill="#c98f4d" stroke="#8a5a2a" strokeWidth="1.5" />
-          <rect x="3" y="12" width="30" height="9" rx="4" fill="#e2493a" />
-          <rect x="25" y="2" width="9" height="14" rx="3" fill="#8a2f26" />
-          <circle cx="11" cy="22" r="4.5" fill="#333" />
-          <circle cx="31" cy="22" r="4.5" fill="#333" />
-          <circle cx="11" cy="22" r="1.8" fill="#aaa" />
-          <circle cx="31" cy="22" r="1.8" fill="#aaa" />
-        </svg>
-      </div>
+      {/* smoke puffs rising & fading from the chimney (top, right-of-centre) */}
+      {[0, 1, 2].map((i) => (
+        <div
+          key={`smoke-${i}`}
+          aria-hidden
+          className="absolute rounded-full"
+          style={{
+            left: "71%",
+            top: "10%",
+            width: 13,
+            height: 13,
+            background: "rgba(215,215,215,0.7)",
+            filter: "blur(2px)",
+            animation: `pz-smoke 3.3s ease-out ${i * 1.1}s infinite`,
+          }}
+        />
+      ))}
       <style>{`
         @keyframes pz-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.02); } }
         @keyframes pz-cloud { 0% { left: -20%; opacity: 0; } 12% { opacity: 0.9; } 88% { opacity: 0.9; } 100% { left: 118%; opacity: 0; } }
-        @keyframes pz-glow { 0%,100% { opacity: 0.5; } 50% { opacity: 1; } }
-        @keyframes pz-scoot { 0% { left: -70px; } 60%,100% { left: 112%; } }
+        @keyframes pz-glow { 0%,100% { opacity: 0.45; } 50% { opacity: 1; } }
+        @keyframes pz-smoke { 0% { transform: translateY(0) scale(0.6); opacity: 0; } 20% { opacity: 0.7; } 100% { transform: translateY(-48px) scale(1.6); opacity: 0; } }
       `}</style>
     </div>
   );
