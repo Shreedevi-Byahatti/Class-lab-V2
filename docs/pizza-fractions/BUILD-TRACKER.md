@@ -12,10 +12,11 @@
 | Milestone | What | Status | Reviews passed | Screenshot? |
 |---|---|---|---|---|
 | **M0** | Design + production plan + tracker finalized & signed off | ✅ | — | — |
-| **M1** | Content-design foundation: Recipe-Card renderer + fraction-diagram kit (EqualPartsPizza · FractionBar · CompareRow) | ⏳ built — **awaiting your screenshot** | self ✅ Math; pending Design | 👉 **now** |
-| **M2** | Fraction bar wired into Slice; **Compare** station ("which is bigger?") | ☐ | ☐ Math ☐ Game ☐ Design | ☐ |
-| **M3** | **SliceBot fix-it** + **Serve** stations | ☐ | ☐ Math ☐ Game | ☐ |
-| **M4** | Lesson rewrite: full 16-step arc, all copy, concept cards, **2 quizzes** (3-mid, 5-end) | ☐ | ☐ Content ☐ Math ☐ Game | ✅ yes |
+| ~~M1~~ | ~~Recipe-Card theme~~ **DROPPED** (read poorly) — keep current style; theming deferred. Coded fraction-diagram kit **kept** for activity boards. | ✅ reverted | — | — |
+| **TEACHING FOCUS** ↓ | Per feedback: focus on the **teaching** (content · sequence · quizzes · activities) in the **current style**; defer all visual theming + backdrop. | — | — | — |
+| **T1** (was M4) | **Lesson content + sequence + 2 quizzes** — re-sequence to the slice-first arc, write the concept copy + the mid-quiz (3) + end-quiz (5), all in the **current style**. *(the teaching core)* | ☐ **next** | ☐ Content ☐ Math | ☐ |
+| **T2** (was M2) | **Compare** station ("which is bigger?") + a simple magnitude cue on Slice | ☐ | ☐ Math ☐ Game | ☐ |
+| **T3** (was M3) | **SliceBot fix-it** (equal-parts) + **Serve** stations | ☐ | ☐ Math ☐ Game | ☐ |
 | **M5** | Sequence engine + **cook-off** chained order (top→slice→serve) + rail reactions | ☐ | ☐ Game ☐ Design | ✅ yes |
 | **M6** | Art: ~12 story images (consistency pipeline) + sprite reactions + wire diagrams | ☐ | ☐ Consistency ☐ Design | ✅ yes |
 | **M7** | Concept registry (math/3.NF) + full review panel + polish | ☐ | ☐ ALL | ☐ |
