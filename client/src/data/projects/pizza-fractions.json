@@ -1,0 +1,52 @@
+{
+  "id": "pizza-fractions",
+  "title": "Fraction Pizzeria",
+  "subtitle": "Slice, top and serve — master fractions in the busiest pizzeria in town.",
+  "ageBand": "4-5",
+  "estimatedMinutes": 30,
+  "stage": "teach",
+  "sidebarMode": "stepFocus",
+  "outcomes": {
+    "skills": [
+      "Cut a whole into equal parts",
+      "Name a fraction (halves, thirds, quarters)",
+      "Top a pizza by a fraction"
+    ],
+    "concepts": [
+      "Fractions",
+      "Equal parts"
+    ],
+    "tools": [
+      "Fraction Pizzeria"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "grand-opening",
+      "title": "Grand Opening!",
+      "stepType": "story",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Welcome to the pizzeria!",
+      "theory": {
+        "title": "Grand Opening!",
+        "body": "You're the new chef at the Fraction Pizzeria.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "Welcome to the **Fraction Pizzeria**! 🍕",
+            "say": "The ovens are hot, the crowd is hungry, and the old chef just retired. Today, YOU run the busiest pizzeria in town — and every order is about to teach you something delicious.",
+            "teacherNote": "Set the scene with energy — this is a game and the kid is the star chef. Point at the pizzeria. (Entry point — art + the interactive pizza game come next as we detail.)"
+          },
+          {
+            "type": "story",
+            "caption": "Every pizza is cut into **equal** slices.",
+            "say": "Here is the secret of a great pizza chef: every pizza gets cut into EQUAL slices, so everyone gets a fair share. Cut it into 2 and each slice is one HALF. That is a fraction — and it is how we fill every order.",
+            "teacherNote": "The hook: equal slices = fractions. Keep it concrete — a fair share. This entry beat sets up the slicing game to come."
+          }
+        ]
+      }
+    }
+  ]
+}
