@@ -108,6 +108,38 @@ the whole Fractions module (like MazeStage powers all maze lessons).
 - Story threads it: Counter = SliceBot's customers defecting; Dining = town falling back in love;
   Festival = the showdown. Shop visibly glows back to life; SliceBot taunts escalate.
 
+## Demo-class STRUCTURE — 7 phases (user template, ~45-60 min) — LOCKED
+The lesson follows this inquiry arc; each phase maps to a Pizzeria moment + scene:
+
+| Phase (time) | Pizzeria moment | Student action | Fraction | Scene(s) |
+|---|---|---|---|---|
+| 1 · Mission Hook (3-5) | Nonna's rescue + SliceBot; "share 1 pizza among 4 fairly?" | predict the split, pick a strategy | intuition | teach/story |
+| 2 · Concept Mini-Demo (5-8) | Nonna demos ONE cut → 2 equal halves = 1/2 (visual, no formula) | manipulate one guided example | equal parts / 1/2 | Slicing (guided) |
+| 3 · Build Challenge (15-20) | the RUSH — fulfill orders end-to-end | construct/drag/slice/serve | quarters, numerator, serving | Counter→Top→Slice→Dining |
+| 4 · Misconception Check (5-8) | SliceBot's CROOKED "fourths" (unequal) | spot + fix the unequal cut, explain why | equal parts = the definition | Slicing (fix-it) |
+| 5 · Upgrade Challenge (8-12) | 2nd constraint: bigger crowd / equivalence (sixths served as thirds) / timed cook-off | adapt the solution | equivalence / scale / rate | Dining / Festival |
+| 6 · Student Showcase (5) | "present your signature pizza to the town" | explain the math choice | reasoning | teach/showcase |
+| 7 · Parent Output (2) | Grand Review card + SAVE the pizzeria artifact | save the artifact | visible outcome | teach/celebrate |
+
+Design notes: phase-4 misconception = the classic "4 pieces ≠ fourths unless equal" trap, staged
+as SliceBot's crooked pizza. Phase-5 upgrade = equivalence/scale. Phases 1/2/6/7 are teach/story
+beats; phases 3/4/5 are the interactive `pizza` scenes.
+
+## Two fraction MODELS (richer than any single reference)
+- **Fraction of a WHOLE** → the **Slicing Board** (cut into N equal parts; each is 1/N; area/continuous).
+- **Fraction of a COLLECTION/SET** → the **Topping Station** (N topping spots; place M → M/N; discrete).
+  This is exactly Cuemath's proven mechanic ("1/2 of 8 spots = 4 mushrooms") — we use it in-world.
+Teaching both is a real pedagogical edge (a fraction means part-of-a-whole AND part-of-a-set).
+
+## Competitor bar — Cuemath "Pizza Party" (find fraction of a collection)
+- Their game: clean drag-and-drop, order ticket → place the fraction of topping spots, 6 rounds,
+  ~5 min, satisfying pop on correct. Polished but minimal — "core mechanics over visual complexity",
+  no story, flat art.
+- **How we beat it:** (1) BOTH fraction models (whole via slicing + set via toppings), (2) a
+  story-driven world (Nonna/SliceBot/characters/scenes/rush/cook-off), (3) cinematic art + juice
+  (fal.ai pipeline) vs flat, (4) the 7-phase inquiry vs flat rounds, (5) an AI moment (SliceBot).
+  Match their polish + tactile clarity; exceed on story, models, art, and inquiry depth.
+
 ## Still open (next detailing round)
 1. **Creation vs slicing** — full cooking loop (dough/sauce/bake) for immersion, or keep it
    **slice-and-top** so the math stays front-and-center? (Lean slice-and-top for the demo.)
