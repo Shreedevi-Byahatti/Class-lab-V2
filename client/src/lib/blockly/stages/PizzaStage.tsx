@@ -358,7 +358,7 @@ function SlicingScene({
   const fanned = won || slices === target;
 
   return (
-    <div className="relative w-full h-full flex flex-col items-center justify-between py-4 px-3" style={{ background: "radial-gradient(120% 100% at 50% 0%, #3a2417, #1c0d06)" }}>
+    <div className="relative w-full h-full flex flex-col items-center py-3 px-3 gap-2 overflow-hidden" style={{ background: "radial-gradient(120% 100% at 50% 0%, #3a2417, #1c0d06)" }}>
       {/* order ticket */}
       <div className="flex flex-col items-center gap-1.5 shrink-0">
         {config.orderText && (
@@ -371,12 +371,13 @@ function SlicingScene({
         </div>
       </div>
 
-      {/* the pizza */}
+      {/* the pizza — fills the middle row so the readout below never clips */}
+      <div className="flex-1 min-h-0 w-full flex items-center justify-center">
       <svg
         ref={svgRef}
         viewBox="0 0 400 400"
         className="w-auto touch-none select-none cursor-crosshair"
-        style={{ maxHeight: "62%", flex: "0 1 auto", filter: fanned ? "drop-shadow(0 0 16px rgba(255,210,120,0.5))" : "none" }}
+        style={{ maxHeight: "100%", maxWidth: "100%", filter: fanned ? "drop-shadow(0 0 16px rgba(255,210,120,0.5))" : "none" }}
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
@@ -432,6 +433,7 @@ function SlicingScene({
         {/* cut flash (opacity-only ring — reliable cross-browser) */}
         {flash > 0 && <circle key={flash} cx={CX} cy={CY} r={R + 8} fill="none" stroke="#fff" strokeWidth="6" style={{ animation: "pz-cutflash 0.45s ease-out forwards" }} />}
       </svg>
+      </div>
 
       {/* readout / coach line */}
       <div className="text-center shrink-0 min-h-[52px] flex flex-col justify-center">

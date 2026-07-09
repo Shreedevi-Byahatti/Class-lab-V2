@@ -864,7 +864,7 @@ export function ProjectWorkspacePage() {
   // left, and "Let's try!" on a puzzle step brings the child in here).
   const isMathPuzzle = mathBoardTask?.stageType === "pizza" && !!mathBoardTask?.stageConfig;
   const mathBoardNode = isMathStage ? (
-    <div className="w-full h-full" style={{ background: "#2a1a12" }}>
+    <div className="flex-1 min-h-0 w-full" style={{ background: "#2a1a12" }}>
       {isMathPuzzle ? (
         <PizzaStage
           key={mathBoardTask?.id ?? "pizza-board"}
