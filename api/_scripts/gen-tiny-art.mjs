@@ -40,6 +40,10 @@ const STYLE_GAME = "Flat 2D vector cartoon mobile-game art, in the clean bright 
 // field so they can be keyed to transparent PNGs and layered over the building.
 const STYLE_SPRITE = "A single flat 2D vector cartoon mobile-game CHARACTER SPRITE, in the clean bright style of a cheerful side-scroller idle tycoon pizza game. BOLD clean dark outlines, flat saturated colours, simple crisp shapes, soft cel shading, NO photorealism, NO 3D, NO realistic lighting. Exactly ONE subject, centred, shown COMPLETE head-to-toe and filling most of the frame. The ENTIRE background is one perfectly SOLID FLAT pure chroma green (#00FF00) — nothing else at all: no scenery, no city, no ground, no ground-line, no cast shadow, no props beyond the subject, no second character. Just the clean isolated subject on flat green, ready to be cut out. NO text, NO words, NO numbers, NO logos, NO watermark.";
 
+// A multi-pose SPRITE SHEET in one image (poses stay consistent WITHIN one gen),
+// on flat green with clear gaps, so it can be keyed + split by empty columns/rows.
+const STYLE_SHEET = "A clean 2D game CHARACTER SPRITE SHEET: the SAME single cartoon character drawn several times in a neat, evenly-spaced GRID on one perfectly flat pure chroma green (#00FF00) background, with a clear wide green gap between every pose so no two poses touch or overlap. Flat 2D vector cartoon mobile-game style — BOLD clean dark outlines, flat saturated colours, soft cel shading, NO 3D, NO realistic lighting, NO cast shadows. CRITICAL: every cell is the IDENTICAL character — same face, same hair/hat, same clothes, same colours, same chunky proportions, same size — only the body pose and facing direction change between cells. Each pose is a full body, standing upright, feet visible, same scale. Nothing else on the green: no scenery, no ground line, no shadows, no grid lines, no text, no numbers, no labels.";
+
 const F = {
   l4: {
     "sink-arrive": [TINY, BATH, "Scene: a dramatic wide establishing shot. Tiny is a tiny brave figure lit only by his own golden tail-glow, far down on the vast shadowy bathroom floor, utterly DWARFED by the enormous vanity and sink looming above him in the gloom. High overhead a single fat water bead trembles on the tall chrome faucet, catching a glint of moonlight. He tilts his head all the way up, small and determined. One warm candle glow off to the side, cold moonlight from the window, deep near-black shadows. Mood: an epic adventure begins in a giant, moody, mysterious world."],
@@ -115,6 +119,11 @@ const F = {
     "stroller": ["", "", "A cheerful rounded cartoon TOWNSPERSON with a big head, casual bright clothes and a shoulder bag, WALKING to the RIGHT shown in clean side profile, mid-stride with one leg forward and arms gently swinging, friendly smile. Full body, both legs clearly visible."],
     "scooter": ["", "", "A small cute cartoon red delivery SCOOTER (rounded Vespa-style moped) seen from the SIDE facing right, with a square insulated PIZZA delivery box mounted on the back rack, on two round black wheels. No rider. Clean, compact, chunky and friendly."],
   },
+  // 4-directional walk-cycle SPRITE SHEETS (one image = consistent). STYLE_SHEET.
+  // Recast to the STORY cast (bibles at top) so the rail matches the slides.
+  pizzasheet: {
+    "chefkid": [CHEF_KID, "", "Lay the character out in a 3-row by 3-column grid, evenly spaced with clear green gaps between every cell. Row 1 (FRONT, facing the viewer): cell 1 standing idle with arms relaxed; cell 2 walking, LEFT foot forward; cell 3 walking, RIGHT foot forward. Row 2 (BACK, seen from behind — back of the hat and the apron ties): cell 1 idle; cell 2 walking left foot forward; cell 3 walking right foot forward. Row 3 (SIDE profile, facing RIGHT): cell 1 idle; cell 2 mid-stride legs apart; cell 3 mid-stride opposite legs. He is the IDENTICAL kid chef in all 9 cells — same too-big white hat, same red-and-white checkered apron, same face and colours — only the pose and facing change."],
+  },
 };
 
 const group = process.argv[2], key = process.argv[3], refUrl = process.argv[4];
@@ -123,13 +132,13 @@ if (!spec) { console.error("unknown", group, key); process.exit(1); }
 const [chars, envBlk, scene] = spec;
 const dir = group.replace("onb", "");
 
-const activeStyle = group === "football" ? STYLE_FB : group === "pizza" ? STYLE_PIZZA : group === "pizzaworld" ? STYLE_GAME : group === "pizzafolk" ? STYLE_SPRITE : STYLE;
-// pizzaworld backdrops fill a TALL right-rail (portrait); pizzafolk sprites are
-// square green-screen cut-outs. Neither carries a caption, so skip the SAFE band.
-const noCaption = group === "pizzaworld" || group === "pizzafolk";
+const activeStyle = group === "football" ? STYLE_FB : group === "pizza" ? STYLE_PIZZA : group === "pizzaworld" ? STYLE_GAME : group === "pizzafolk" ? STYLE_SPRITE : group === "pizzasheet" ? STYLE_SHEET : STYLE;
+// pizzaworld backdrops fill a TALL right-rail (portrait); pizzafolk sprites +
+// pizzasheet sheets are green-screen cut-outs. None carry a caption → skip SAFE.
+const noCaption = group === "pizzaworld" || group === "pizzafolk" || group === "pizzasheet";
 const prompt = `${activeStyle}\n\n${chars}\n\n${envBlk}\n\n${scene}${noCaption ? "" : " " + SAFE}`;
 const endpoint = refUrl ? "fal-ai/nano-banana-2/edit" : "fal-ai/nano-banana-2";
-const aspect = group === "pizzaworld" ? "3:4" : group === "pizzafolk" ? "1:1" : "16:9";
+const aspect = group === "pizzaworld" ? "3:4" : group === "pizzafolk" || group === "pizzasheet" ? "1:1" : "16:9";
 const input = { prompt, num_images: 1, output_format: "png", aspect_ratio: aspect };
 if (refUrl) input.image_urls = [refUrl];
 
