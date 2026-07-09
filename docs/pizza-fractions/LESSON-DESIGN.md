@@ -187,14 +187,24 @@ until they've tried. — Shute.
 
 ---
 
-## 9. Open questions for you (let's settle these, then I finalize)
+## 9. Decisions (LOCKED with the user)
 
-1. **The reorder — OK?** Research says **slice (whole) first, toppings (set) later**, even though the game's
-   making-order is assemble→slice. Agree we teach slice-first and bring toppings in after? (I recommend yes.)
-2. **The fraction strip / number line** — add it as a co-present model (recommended by the strongest evidence)?
-   It's a real addition but high-leverage. In or out for the demo?
-3. **Grade target** — lock **Grade 3–4 intro** (denominators 2, 3, 4, taste of 6/8; unit fractions first;
-   *informal* set)? Or push toward 4 (more set/equivalence)?
-4. **Demo length** — ~12 steps as above (fuller), or a tighter ~8-step demo (hook → slice halves → slice
-   fourths → compare → toppings → SliceBot fix-it → showcase → celebrate)?
-5. **SliceBot intensity** — active per-order rival (more stakes) vs occasional boss (calmer for younger kids)?
+1. **Teaching order = SLICE-first, TOPPINGS-later.** ✅ Isolate slicing (partition a whole → unit fractions)
+   early; bring toppings (set) in after equal-parts is secure; chain the full assemble→slice→serve order only
+   in later showcase/cook-off steps. (Game making-order stays; *teaching* order is slice-first.)
+2. **Add the fraction strip / number line.** ✅ A co-present linear model on slice / compare / equivalence.
+3. **Grade 3–4 intro.** ✅ Denominators 2, 3, 4 (taste of 6/8); unit fractions first; set is *informal*.
+4. **Fuller ~12-step demo.** ✅ The complete arc in §4.
+5. **SliceBot = occasional boss.** ✅ Appears at the intro, the misconception fix-it, and the cook-off climax —
+   not every order. Keeps pressure low for 8–10s and the focus on the math.
+
+## 10. Build sequence (once the design is signed off)
+
+1. **Fraction strip / number line** sub-component (co-present with the pizza; the highest-leverage add).
+2. **Re-sequence `pizza-fractions.json`** to the §4 arc (slice-first; recast story copy to the "fill every
+   order right" + SliceBot-as-misconception spine).
+3. **New stations:** Compare ("which is bigger?"), SliceBot fix-it (spot + re-cut unequal), Serve/distribute.
+4. **Naming polish** on Slice (the amount ↔ word ↔ symbol triple) + the strip everywhere.
+5. **Sequence engine + shared PizzaModel** → the cook-off full order (top → slice → serve) + rail reactions.
+6. **Register fraction concepts** (a `math` category) so outcomes link to 3.NF.
+   Commit LOCAL after each; screenshot review at 1, 3, and 5.
