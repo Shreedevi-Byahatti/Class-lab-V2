@@ -63,6 +63,8 @@
 ---
 
 ## Change log (newest first)
+- **T2: Compare station** — "which slice is bigger?" (¼ vs ⅛), pizza + bar together; tap-the-bigger + confirm,
+  corrective "more cuts = smaller pieces". New step (SliceBot's 1/8>1/4 brag → teach → compare). 14 tasks, green.
 - **T1 (part 1): quizzes added** — MID-QUIZ (3 Q) after the slicing puzzles + END-QUIZ (5 Q) before the finale,
   in the current MCQ style, per-option teaching feedback. validate (13 tasks) + build green. **→ reload & check the quizzes.**
 - Recipe-card theme dropped (read poorly) → reverted to current style; teaching-first.
