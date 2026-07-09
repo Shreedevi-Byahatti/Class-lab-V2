@@ -206,6 +206,50 @@
       }
     },
     {
+      "id": "quick-check",
+      "title": "Nonna's quick check",
+      "stepType": "checkpoint",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Answer Nonna's three questions.",
+      "theory": {
+        "title": "Nonna's quick check",
+        "body": "Show Nonna what you know about fair shares!",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "SliceBot cut a pizza into 4 pieces — but they are all **different sizes**. Are they fourths?",
+            "say": "SliceBot cut a pizza into four pieces, but they are all different sizes. Are those really fourths?",
+            "options": [
+              { "label": "Yes, there are 4 pieces", "feedback": "Not quite — just having 4 pieces isn't enough. Fourths must be EQUAL parts, all the same size." },
+              { "label": "No — the parts aren't equal", "correct": true, "feedback": "Exactly! Fourths must be EQUAL parts. Different sizes are NOT fair." }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "A pizza is cut into **2 equal** parts. What is **one** part?",
+            "say": "A pizza is cut into two equal parts. What is one part?",
+            "options": [
+              { "label": "1/2 (one half)", "correct": true, "feedback": "Yes! One of two equal parts is one half — 1/2." },
+              { "label": "2", "feedback": "That's how MANY pieces. One piece is 1/2 — one half." },
+              { "label": "1/4", "feedback": "1/4 is one of FOUR parts. This pizza has two parts, so each is 1/2." }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "A pizza is cut into **4 equal** parts. What is **one** part?",
+            "say": "A pizza is cut into four equal parts. What is one part?",
+            "options": [
+              { "label": "1/4 (one fourth)", "correct": true, "feedback": "Right! One of four equal parts is one fourth — 1/4." },
+              { "label": "4", "feedback": "That's how MANY pieces. One piece is 1/4." },
+              { "label": "1/2", "feedback": "1/2 is one of TWO parts. Four parts → each is 1/4." }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "id": "half-pepperoni",
       "title": "Half pepperoni!",
       "stepType": "practice",
@@ -382,6 +426,70 @@
             "imageDescription": "The proud kid chef presenting a beautiful custom pizza on a stand to a cheering little crowd, Nonna beaming in the background.",
             "image": "/tiny/pizza/signature-pizza.png",
             "teacherNote": "PHASE 6 — Student Showcase. The student EXPLAINS their design/math choice (1-2 present). BUILD NOTE: free-design pizza scene + a 'present' moment."
+          }
+        ]
+      }
+    },
+    {
+      "id": "the-fraction-cup-test",
+      "title": "The Fraction Cup test",
+      "stepType": "checkpoint",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "instructions": "Five questions to earn your Fraction Cup!",
+      "theory": {
+        "title": "The Fraction Cup test",
+        "body": "Show everything you learned — five questions!",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "SliceBot serves 4 pieces of **different sizes** and calls them fourths. Is that a fair fourth?",
+            "say": "SliceBot serves four pieces of different sizes and calls them fourths. Is that fair?",
+            "options": [
+              { "label": "No — fourths must be equal", "correct": true, "feedback": "Yes! Fourths must be EQUAL parts, all the same size." },
+              { "label": "Yes — there are 4 pieces", "feedback": "Not fair — the pieces must be EQUAL to be fourths." }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "A pizza is cut into **3 equal** parts. Each part is ___",
+            "say": "A pizza is cut into three equal parts. Each part is what?",
+            "options": [
+              { "label": "1/3 (one third)", "correct": true, "feedback": "Right! One of three equal parts is one third — 1/3." },
+              { "label": "3", "feedback": "That's how MANY pieces. Each piece is 1/3." },
+              { "label": "1/2", "feedback": "1/2 is one of two. Three parts → each is 1/3." }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "You ate **3 of the 4** equal slices. How much did you eat?",
+            "say": "You ate three of the four equal slices. How much did you eat?",
+            "options": [
+              { "label": "3/4 (three fourths)", "correct": true, "feedback": "Yes! 3 of the 4 fourths is 3/4 — three fourths." },
+              { "label": "1/4", "feedback": "1/4 is just ONE slice. You ate THREE → 3/4." },
+              { "label": "3/3", "feedback": "There are 4 slices in all, and you ate 3 → 3/4." }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "There are **8** mushrooms. **Half** of them go on the pizza. How many mushrooms?",
+            "say": "There are eight mushrooms. Half of them go on the pizza. How many?",
+            "options": [
+              { "label": "4", "correct": true, "feedback": "Right! Half of 8: split 8 into 2 equal groups → 4." },
+              { "label": "8", "feedback": "That's ALL of them. Half means split 8 into 2 → 4." },
+              { "label": "2", "feedback": "Half of 8 is 4 — split 8 into 2 equal groups and take one group." }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "Which slice is **bigger** — **1/4** or **1/8**?",
+            "say": "Which is bigger, one fourth or one eighth?",
+            "options": [
+              { "label": "1/4", "correct": true, "feedback": "Yes! More cuts make SMALLER pieces, so 1/4 is bigger than 1/8." },
+              { "label": "1/8", "feedback": "Careful — more cuts = smaller pieces. 1/4 is bigger than 1/8." },
+              { "label": "They're equal", "feedback": "Not equal — fewer cuts make bigger pieces, so 1/4 is bigger." }
+            ]
           }
         ]
       }
