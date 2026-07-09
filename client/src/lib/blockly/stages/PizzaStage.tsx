@@ -260,10 +260,37 @@ function AmbientScene({ paused = false }: { paused?: boolean }) {
   );
 }
 
-/* ── Slicing: the cut-line board ────────────────────────────────────────────
- *  Drag across the pizza to add a fair cut. The game keeps every cut EQUAL
- *  (evenly-spaced diameters), so N cuts → 2N equal slices, each 1/(2N). Reach
- *  the order's target slice count to serve. Fair-by-design = the anti-SliceBot. */
+const FRACTION_WORD: Record<number, string> = { 2: "one half", 3: "one third", 4: "one quarter", 6: "one sixth", 8: "one eighth" };
+const fractionWord = (n: number) => FRACTION_WORD[n] ?? `one ${n}th`;
+
+const CX = 200;
+const CY = 200;
+const R = 150; // pizza radius in the 400x400 viewBox
+const TAU = Math.PI * 2;
+const START = -Math.PI / 2; // wedge 0 starts at the top
+
+/** SVG path for equal wedge i of n, with a small angular gap so the equal
+ *  parts read as separate slices. */
+function wedgePath(i: number, n: number, gap = 0.045) {
+  if (n <= 1) return "";
+  const step = TAU / n;
+  const a0 = START + i * step + gap / 2;
+  const a1 = START + (i + 1) * step - gap / 2;
+  const x0 = CX + R * Math.cos(a0);
+  const y0 = CY + R * Math.sin(a0);
+  const x1 = CX + R * Math.cos(a1);
+  const y1 = CY + R * Math.sin(a1);
+  const large = step > Math.PI ? 1 : 0;
+  return `M ${CX} ${CY} L ${x0.toFixed(1)} ${y0.toFixed(1)} A ${R} ${R} 0 ${large} 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z`;
+}
+const midAngle = (i: number, n: number) => START + (i + 0.5) * (TAU / n);
+
+/* ── Slicing: the CUT-LINE board (the big centre activity) ───────────────────
+ *  Drag across the pizza to make a fair cut. The game keeps every cut EQUAL
+ *  (evenly-spaced), so the child always builds N EQUAL parts — the anti-SliceBot.
+ *  Faint guides preview the goal; each drag lights the next cut; on the target
+ *  the slices fan apart and each is labelled 1/N. Teaches: N equal parts →
+ *  each is 1/N ("one half"), the fraction ↔ word ↔ quantity link. */
 function SlicingScene({
   config,
   won,
@@ -278,11 +305,8 @@ function SlicingScene({
   const slices = cuts * 2;
   const dragRef = useRef<{ x: number; y: number } | null>(null);
   const [preview, setPreview] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(null);
+  const [flash, setFlash] = useState(0); // bump to replay the cut flash
   const svgRef = useRef<SVGSVGElement | null>(null);
-
-  const R = 150; // pizza radius in the 400x400 viewBox
-  const CX = 200;
-  const CY = 200;
 
   useEffect(() => {
     if (slices === target && !won) onSolved();
@@ -310,87 +334,136 @@ function SlicingScene({
   };
   const onUp = () => {
     if (!dragRef.current) return;
-    const startedInside = true;
     dragRef.current = null;
     const p = preview;
     setPreview(null);
-    if (!p || !startedInside) return;
+    if (!p) return;
     const dist = Math.hypot(p.x2 - p.x1, p.y2 - p.y1);
-    if (dist > 40 && slices < target) setCuts((c) => c + 1); // a real cut across → one fair diameter
+    if (dist > 40 && slices < target) {
+      setCuts((c) => c + 1); // a real cut across → one fair diameter (2 slices)
+      setFlash((f) => f + 1);
+    }
   };
 
-  // Evenly-spaced diameters → equal wedges. k cuts → angles i*180/k.
-  const diameters = useMemo(() => {
-    const lines: { x1: number; y1: number; x2: number; y2: number }[] = [];
-    for (let i = 0; i < cuts; i++) {
-      const a = (Math.PI * i) / cuts;
-      lines.push({
-        x1: CX + Math.cos(a) * R,
-        y1: CY + Math.sin(a) * R,
-        x2: CX - Math.cos(a) * R,
-        y2: CY - Math.sin(a) * R,
-      });
-    }
-    return lines;
-  }, [cuts]);
+  // Pepperoni per wedge (deterministic, index-based — no RNG).
+  const pep = (i: number, n: number) => {
+    const m = midAngle(i, n);
+    const rr = n <= 2 ? [0.42, 0.68] : [0.55];
+    return rr.map((f, k) => ({
+      x: CX + R * f * Math.cos(m + (k === 0 ? -0.18 : 0.2)),
+      y: CY + R * f * Math.sin(m + (k === 0 ? -0.18 : 0.2)),
+    }));
+  };
+  const wedgeCount = Math.max(1, slices);
+  const fanned = won || slices === target;
 
   return (
-    <div
-      className="relative w-full h-full flex flex-col items-center justify-center gap-2 p-3"
-      style={{ background: "linear-gradient(160deg,#3a2417,#241009)" }}
-    >
-      {config.orderText && (
-        <div
-          className="px-3 py-1.5 rounded-xl text-[13px] font-extrabold text-center"
-          style={{ background: "rgba(255,255,255,0.92)", color: "#7a3b12", boxShadow: "0 4px 14px rgba(0,0,0,0.3)" }}
-        >
-          🧾 {config.orderText}
+    <div className="relative w-full h-full flex flex-col items-center justify-between py-4 px-3" style={{ background: "radial-gradient(120% 100% at 50% 0%, #3a2417, #1c0d06)" }}>
+      {/* order ticket */}
+      <div className="flex flex-col items-center gap-1.5 shrink-0">
+        {config.orderText && (
+          <div className="px-4 py-2 rounded-2xl text-[15px] font-extrabold text-center max-w-md" style={{ background: "#fff7e6", color: "#7a3b12", boxShadow: "0 6px 18px rgba(0,0,0,0.35)" }}>
+            🧾 {config.orderText}
+          </div>
+        )}
+        <div className="text-[13px] font-bold" style={{ color: "#ffd98a" }}>
+          Cut it into <b style={{ color: "#fff" }}>{target}</b> equal parts
         </div>
-      )}
+      </div>
+
+      {/* the pizza */}
       <svg
         ref={svgRef}
         viewBox="0 0 400 400"
-        className="max-h-[70%] w-auto touch-none select-none cursor-crosshair"
+        className="w-auto touch-none select-none cursor-crosshair"
+        style={{ maxHeight: "62%", flex: "0 1 auto", filter: fanned ? "drop-shadow(0 0 16px rgba(255,210,120,0.5))" : "none" }}
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
       >
         <defs>
-          <radialGradient id="cheese"><stop offset="0%" stopColor="#ffe08a" /><stop offset="100%" stopColor="#e8a83c" /></radialGradient>
+          <radialGradient id="cheese" cx="45%" cy="40%"><stop offset="0%" stopColor="#ffe7a0" /><stop offset="100%" stopColor="#eab54a" /></radialGradient>
         </defs>
-        <circle cx={CX} cy={CY} r={R + 12} fill="#d98a3d" />
-        <circle cx={CX} cy={CY} r={R} fill="#f2c14e" />
-        <circle cx={CX} cy={CY} r={R} fill="url(#cheese)" opacity="0.5" />
-        {[[150, 150], [250, 150], [180, 250], [255, 240], [130, 210]].map(([x, y], i) => (
-          <circle key={i} cx={x} cy={y} r="16" fill="#c0392b" stroke="#8e2a20" strokeWidth="2" />
-        ))}
-        {diameters.map((l, i) => (
-          <line key={i} x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} stroke="#3a1e0e" strokeWidth="4" strokeLinecap="round" />
-        ))}
-        {preview && (
-          <line
-            x1={preview.x1}
-            y1={preview.y1}
-            x2={preview.x2}
-            y2={preview.y2}
-            stroke="#fff"
-            strokeWidth="3"
-            strokeDasharray="8 6"
-            strokeLinecap="round"
-            opacity="0.9"
-          />
-        )}
-      </svg>
-      <div className="text-center">
+
+        {/* faint GUIDE lines previewing the target equal parts */}
+        {!fanned && Array.from({ length: target }).map((_, i) => {
+          const a = START + i * (TAU / target);
+          return <line key={`g${i}`} x1={CX} y1={CY} x2={(CX + (R + 6) * Math.cos(a)).toFixed(1)} y2={(CY + (R + 6) * Math.sin(a)).toFixed(1)} stroke="#ffffff" strokeWidth="2" strokeDasharray="4 7" opacity="0.28" strokeLinecap="round" />;
+        })}
+
+        {/* crust ring */}
+        <circle cx={CX} cy={CY} r={R + 13} fill="#c9772f" />
+        <circle cx={CX} cy={CY} r={R + 6} fill="#e6a24b" />
+
+        {/* cheese: whole when uncut, else equal wedges that fan apart on solve */}
         {slices === 0 ? (
-          <div className="text-[13px] font-bold" style={{ color: "#ffd98a" }}>Drag across the pizza to cut a fair slice ✂️</div>
+          <g>
+            <circle cx={CX} cy={CY} r={R} fill="url(#cheese)" />
+            {[[150, 150], [250, 150], [180, 250], [255, 240], [130, 210]].map(([x, y], i) => (
+              <circle key={i} cx={x} cy={y} r="15" fill="#c0392b" stroke="#8e2a20" strokeWidth="2" />
+            ))}
+          </g>
         ) : (
-          <div className="text-[15px] font-extrabold" style={{ color: won ? "#7CFC98" : "#ffe9c7" }}>
-            {won ? "🎉 Fair slices — perfect!" : `${slices} equal slices · each is 1/${slices}`}
+          Array.from({ length: wedgeCount }).map((_, i) => {
+            const m = midAngle(i, wedgeCount);
+            const off = fanned ? 12 : 0;
+            const dx = Math.cos(m) * off;
+            const dy = Math.sin(m) * off;
+            return (
+              <g key={`w${i}`} style={{ transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`, transition: "transform 0.45s cubic-bezier(.34,1.56,.64,1)" }}>
+                <path d={wedgePath(i, wedgeCount)} fill="url(#cheese)" stroke="#c9772f" strokeWidth="3" strokeLinejoin="round" />
+                {pep(i, wedgeCount).map((c, k) => (
+                  <circle key={k} cx={c.x.toFixed(1)} cy={c.y.toFixed(1)} r="13" fill="#c0392b" stroke="#8e2a20" strokeWidth="2" />
+                ))}
+                {fanned && (
+                  <text x={(CX + R * 0.62 * Math.cos(m)).toFixed(1)} y={(CY + R * 0.62 * Math.sin(m)).toFixed(1)} textAnchor="middle" dominantBaseline="central" fontWeight="900" fontSize="26" fill="#5a2d0c" style={{ paintOrder: "stroke", stroke: "#fff7e6", strokeWidth: 4 }}>
+                    1/{target}
+                  </text>
+                )}
+              </g>
+            );
+          })
+        )}
+
+        {/* live drag preview */}
+        {preview && (
+          <line x1={preview.x1} y1={preview.y1} x2={preview.x2} y2={preview.y2} stroke="#fff" strokeWidth="4" strokeDasharray="9 7" strokeLinecap="round" opacity="0.95" />
+        )}
+        {/* cut flash (opacity-only ring — reliable cross-browser) */}
+        {flash > 0 && <circle key={flash} cx={CX} cy={CY} r={R + 8} fill="none" stroke="#fff" strokeWidth="6" style={{ animation: "pz-cutflash 0.45s ease-out forwards" }} />}
+      </svg>
+
+      {/* readout / coach line */}
+      <div className="text-center shrink-0 min-h-[52px] flex flex-col justify-center">
+        {slices === 0 ? (
+          <div className="text-[15px] font-bold" style={{ color: "#ffd98a" }}>Drag across the pizza to cut it fair ✂️</div>
+        ) : won ? (
+          <div className="text-[19px] font-extrabold leading-snug">
+            <span style={{ color: "#7CFC98" }}>🎉 Fair share!</span>{" "}
+            <span style={{ color: "#fff" }}>{target} equal parts — each is </span>
+            <span style={{ color: "#ffd98a" }}>1/{target} ({fractionWord(target)})</span>
+          </div>
+        ) : (
+          <div className="text-[17px] font-extrabold" style={{ color: "#ffe9c7" }}>
+            {slices} equal {slices === 1 ? "part" : "parts"} · each is <span style={{ color: "#ffd98a" }}>1/{slices}</span>
+            <div className="text-[12px] font-bold mt-0.5" style={{ color: "#c9a888" }}>{target - slices} more to go</div>
           </div>
         )}
-        <div className="text-[12px] mt-0.5" style={{ color: "#c9a888" }}>Order: {target} equal slices</div>
       </div>
+
+      {/* confetti on solve */}
+      {won && (
+        <div aria-hidden className="absolute inset-0 pointer-events-none overflow-hidden">
+          {Array.from({ length: 14 }).map((_, i) => (
+            <div key={i} className="absolute" style={{ left: `${8 + i * 6.2}%`, top: "38%", width: 9, height: 9, borderRadius: i % 2 ? 999 : 2, background: ["#ff5252", "#ffd54a", "#7CFC98", "#54a0ff", "#ff8c42"][i % 5], animation: `pz-confetti 1.1s ease-out ${(i % 5) * 0.06}s forwards` }} />
+          ))}
+        </div>
+      )}
+
+      <style>{`
+        @keyframes pz-cutflash { 0% { opacity: 0.85; } 100% { opacity: 0; } }
+        @keyframes pz-confetti { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(240px) rotate(320deg); opacity: 0; } }
+      `}</style>
     </div>
   );
 }
