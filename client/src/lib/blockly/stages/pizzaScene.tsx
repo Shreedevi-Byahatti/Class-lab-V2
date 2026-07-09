@@ -110,8 +110,8 @@ const TOSS_CYCLE = [0, 1, 2, 1];
 
 function makeAgents(): Agent[] {
   return [
-    { id: "nonna", sheet: "nonna", kind: "toss", floor: "kitchen", widthPct: 15, x: 20, dir: "down", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: 0.42, timer: 0 },
-    { id: "chefkid", sheet: "chefkid", kind: "patrol", floor: "kitchen", widthPct: 12, x: 44, dir: "right", state: "walk", speed: 7, min: 40, max: 62, frame: 0, frameT: FRAME_DT, timer: 0 },
+    { id: "nonna", sheet: "nonna", kind: "toss", floor: "kitchen", widthPct: 15, x: 30, dir: "down", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: 0.42, timer: 0 },
+    { id: "chefkid", sheet: "chefkid", kind: "patrol", floor: "kitchen", widthPct: 12, x: 46, dir: "right", state: "walk", speed: 7, min: 44, max: 62, frame: 0, frameT: FRAME_DT, timer: 0 },
     { id: "town1", sheet: "townsperson", kind: "cross", floor: "pavement", widthPct: 10, x: -10, dir: "right", state: "walk", speed: 6, min: -15, max: 115, frame: 0, frameT: FRAME_DT, timer: 0 },
     { id: "town2", sheet: "townsperson", kind: "cross", floor: "pavement", widthPct: 9, x: 112, dir: "left", state: "walk", speed: 5, min: -15, max: 115, frame: 0, frameT: FRAME_DT, timer: 3 },
     { id: "slicebot", sheet: "slicebot", kind: "roll", floor: "street", widthPct: 12, x: 120, dir: "left", state: "idle", speed: 9, min: -16, max: 118, frame: 0, frameT: FRAME_DT, timer: 4 },
