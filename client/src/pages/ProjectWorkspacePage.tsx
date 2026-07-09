@@ -10,6 +10,7 @@ import { LessonSidebar, LessonProject, LessonTask } from "@/components/workspace
 import { SproutSidebar } from "@/components/workspace/SproutSidebar";
 import { ShellSidebar } from "@/components/workspace/ShellSidebar";
 import type { MazeStageRef } from "@/lib/blockly/stages/MazeStage";
+import { PizzaStage, type PizzaConfig } from "@/lib/blockly/stages/PizzaStage";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
 import { RoboOnboardingOverlay } from "@/components/workspace/RoboOnboardingOverlay";
 import { getOnboarding } from "@/data/projects/onboarding";
@@ -851,8 +852,27 @@ export function ProjectWorkspacePage() {
       />
     );
   })();
-  const appLabNode =
-    (lesson.stage || lesson.tasks.some((t) => t.cta?.action === "applab")) ? (
+  // MATH stages (e.g. "pizza") have no BlockLab, so the big CENTRE board hosts
+  // the INTERACTIVE activity itself (drag to cut / drag toppings). It reuses the
+  // App-Lab pseudo-tab slot: on a teach step the centre shows the beats, then
+  // "Let's try!" flips the centre to this board — while the RIGHT rail runs the
+  // story scene. The win-bearing mazeStageRef lives HERE (not in the rail).
+  const isMathStage = lesson.stage === "pizza";
+  const mathBoardTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
+  const mathBoardNode = isMathStage ? (
+    <div className="w-full h-full" style={{ background: "#2a1a12" }}>
+      <PizzaStage
+        key={mathBoardTask?.id ?? "pizza-board"}
+        ref={mazeStageRef}
+        config={(mathBoardTask?.stageConfig as unknown as PizzaConfig) ?? { scene: "slicing", slices: 2 }}
+        onWin={handleMazeWin}
+      />
+    </div>
+  ) : null;
+
+  const appLabNode = isMathStage
+    ? mathBoardNode
+    : (lesson.stage || lesson.tasks.some((t) => t.cta?.action === "applab")) ? (
       <AppLabPanel
         projectId={projectId}
         toolboxName={
@@ -923,6 +943,7 @@ export function ProjectWorkspacePage() {
             whiteboardPanel={whiteboardNode}
             conceptsPanel={conceptsNode}
             appLabPanel={appLabNode}
+            appLabTab={isMathStage ? { label: "🍕 Kitchen", text: "Kitchen", tint: "#e8853a" } : undefined}
           />
         </div>
         {/* Notes/Console rail — hidden entirely on the BlockLab tab (kids

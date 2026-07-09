@@ -405,7 +405,8 @@ export function SproutSidebar({
             // the stage IS the game surface here, not BlockLab. The teach beats
             // still play BIG in the center; this just keeps the world alive.
             if (lesson.stage === "pizza") {
-              return <PizzaStage ref={mazeStageRef} config={{ scene: "ambient" }} />;
+              // rail = story scene only; the centre board owns mazeStageRef.
+              return <PizzaStage config={{ scene: "ambient" }} />;
             }
             // Other lessons: no game on a teach step — the beats play BIG in the
             // center panel. Fill the rail with the whole-lesson list.
@@ -501,17 +502,11 @@ export function SproutSidebar({
             );
           }
           if (activeStageType === "pizza") {
-            // Fraction Pizzeria (G4-5) — the child works IN the stage itself
-            // (drag the cut-line to slice, drag toppings, serve). Scene +
-            // fraction target come from stageConfig; key per task so each order
-            // mounts fresh.
-            return (
-              <PizzaStage
-                key={currentTask.id}
-                ref={mazeStageRef}
-                config={currentTask.stageConfig as unknown as PizzaConfig}
-              />
-            );
+            // Fraction Pizzeria (G4-5): the INTERACTIVE board (cut / top / serve)
+            // now lives on the big CENTRE stage (ProjectWorkspacePage) where the
+            // win-bearing mazeStageRef is wired. The rail runs the living STORY
+            // scene alongside it — so no ref here (the centre board owns it).
+            return <PizzaStage key={`story-${currentTask.id}`} config={{ scene: "ambient" }} />;
           }
           if (activeStageType === "maze") {
             // SPIKE: the test copy renders the pixel-world maze so it can be
