@@ -380,7 +380,7 @@ const PizzaConfig = z
   .object({
     /** Which playable area. Default "ambient" (no interaction — the world is
      *  alive while the child reads the story on the left). */
-    scene: z.enum(["ambient", "slicing", "topping", "serving"]).optional(),
+    scene: z.enum(["ambient", "slicing", "topping", "serving", "compare"]).optional(),
     /** Slicing scene — cut the pizza into this many EQUAL parts (the whole). */
     slices: z.number().int().positive().optional(),
     /** Topping scene — a set of `spots`; cover `topNumerator/topDenominator`
@@ -391,6 +391,9 @@ const PizzaConfig = z
     topping: z.string().optional(),
     /** Serving scene — share the (pre-sliced) pizza among this many guests. */
     serveGuests: z.number().int().positive().optional(),
+    /** Compare scene — pick the BIGGER of two fractions (unit fractions if m omitted). */
+    compareA: z.object({ n: z.number().int().positive(), m: z.number().int().positive().optional() }).optional(),
+    compareB: z.object({ n: z.number().int().positive(), m: z.number().int().positive().optional() }).optional(),
     /** Story order line shown in the scene (the fair-share reason). */
     orderText: z.string().optional(),
     /** Nudge shown when the child gets it wrong (e.g. unequal parts). */

@@ -2,6 +2,7 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffec
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 import { SceneAgents } from "./pizzaScene";
+import { EqualPartsPizza, FractionBar } from "@/lib/fractions/FractionDiagrams";
 
 /**
  * PizzaStage — the "Fraction Pizzeria" (G4-5). A SCENE ROUTER: the same right-
@@ -17,13 +18,16 @@ import { SceneAgents } from "./pizzaScene";
  *  (topping / serving scenes land next.)
  */
 export type PizzaConfig = {
-  scene?: "ambient" | "slicing" | "topping" | "serving";
+  scene?: "ambient" | "slicing" | "topping" | "serving" | "compare";
   slices?: number;
   spots?: number;
   topNumerator?: number;
   topDenominator?: number;
   topping?: string;
   serveGuests?: number;
+  /** Compare scene: the two fractions to pick the bigger of (unit fractions if m omitted). */
+  compareA?: { n: number; m?: number };
+  compareB?: { n: number; m?: number };
   orderText?: string;
   forcingHint?: string;
 };
@@ -77,6 +81,8 @@ export const PizzaStage = forwardRef<MazeStageRef, { config: PizzaConfig; onWin?
           <SlicingScene key={resetKey} config={config} won={won} onSolved={solve} />
         ) : scene === "topping" ? (
           <AssembleScene key={resetKey} config={config} won={won} onSolved={solve} />
+        ) : scene === "compare" ? (
+          <CompareScene key={resetKey} config={config} won={won} onSolved={solve} />
         ) : (
           <AmbientScene />
         )}
@@ -290,12 +296,13 @@ const midAngle = (i: number, n: number) => START + (i + 0.5) * (TAU / n);
 /* ── The game-stage shell (Cuemath-style, better): warm card + top station
  *  tracker lights + order ticket + a green confirm button. Every scene renders
  *  inside it, so the whole pipeline shares one polished look. ── */
-type StationKey = "assemble" | "bake" | "slice" | "serve";
+type StationKey = "assemble" | "bake" | "slice" | "serve" | "compare";
 const STATIONS: Record<StationKey, { label: string; icon: string }> = {
   assemble: { label: "Top", icon: "🧀" },
   bake: { label: "Bake", icon: "🔥" },
   slice: { label: "Slice", icon: "✂️" },
   serve: { label: "Serve", icon: "🍽️" },
+  compare: { label: "Compare", icon: "⚖️" },
 };
 
 function StationTracker({ stations, activeIndex, doneCount }: { stations: StationKey[]; activeIndex: number; doneCount: number }) {
@@ -757,6 +764,75 @@ function AssembleScene({
         </div>
       </div>
       <style>{`@keyframes pz-pop { 0% { transform: scale(0); } 100% { transform: scale(1); } }`}</style>
+    </StageShell>
+  );
+}
+
+/* ── Compare: "which slice is bigger?" — kills the bigger-denominator myth ────
+ *  Two fractions shown as a pizza wedge AND a bar; the child taps the bigger and
+ *  confirms. Correct → "fewer cuts = bigger pieces". The number-line/area pairing
+ *  is exactly what the research (Siegler) says builds fraction magnitude. */
+function CompareScene({ config, won, onSolved }: { config: PizzaConfig; won: boolean; onSolved: () => void }) {
+  const A = config.compareA ?? { n: 4, m: 1 };
+  const B = config.compareB ?? { n: 8, m: 1 };
+  const mA = A.m ?? 1;
+  const mB = B.m ?? 1;
+  const bigger: "A" | "B" = mA / A.n >= mB / B.n ? "A" : "B";
+  const [picked, setPicked] = useState<"A" | "B" | null>(null);
+  const [tries, setTries] = useState(0);
+  const wrong = tries > 0 && picked !== bigger;
+  const label = (n: number, m: number) => (m === 1 ? `1/${n}` : `${m}/${n}`);
+
+  const confirm = () => {
+    if (picked === bigger) onSolved();
+    else setTries((t) => t + 1);
+  };
+
+  const Option = ({ k, n, m }: { k: "A" | "B"; n: number; m: number }) => {
+    const sel = picked === k;
+    return (
+      <button
+        type="button"
+        onClick={() => !won && setPicked(k)}
+        disabled={won}
+        className="flex flex-col items-center gap-2 rounded-2xl p-3 press-bounce transition-all"
+        style={{ background: sel ? "rgba(255,217,138,0.16)" : "rgba(0,0,0,0.14)", boxShadow: sel ? "0 0 0 3px #ffd98a" : "0 0 0 2px rgba(255,255,255,0.12)", cursor: won ? "default" : "pointer" }}
+      >
+        <EqualPartsPizza n={n} shaded={m} size={116} />
+        <div style={{ fontSize: 24, fontWeight: 900, color: "#ffd98a" }}>{label(n, m)}</div>
+        <FractionBar n={n} m={m} width={140} showEnds={false} showLabel={false} />
+      </button>
+    );
+  };
+
+  return (
+    <StageShell
+      stations={["compare"]}
+      activeIndex={0}
+      doneCount={won ? 1 : 0}
+      orderText={config.orderText}
+      confirmLabel="This one's bigger!"
+      confirmReady={picked !== null && !won}
+      onConfirm={won ? undefined : confirm}
+      celebrating={won}
+      readout={
+        won ? (
+          <div className="text-[16px] font-extrabold" style={{ color: "#3a2417" }}>
+            <span style={{ color: "#16a34a" }}>🎉 Right!</span>{" "}
+            <span style={{ color: "#c2681a" }}>{label(bigger === "A" ? A.n : B.n, bigger === "A" ? mA : mB)}</span> is bigger — <b>fewer cuts = bigger pieces.</b>
+          </div>
+        ) : wrong ? (
+          <div className="text-[15px] font-extrabold" style={{ color: "#c0392b" }}>More cuts make <b>smaller</b> pieces — look at the bars again!</div>
+        ) : (
+          <div className="text-[14px] font-bold" style={{ color: "#7a3b12" }}>Tap the <b>bigger</b> slice, then press the button.</div>
+        )
+      }
+    >
+      <div className="w-full h-full flex items-center justify-center gap-5">
+        <Option k="A" n={A.n} m={mA} />
+        <div style={{ fontSize: 26, fontWeight: 900, color: "#ffe0b0" }}>or</div>
+        <Option k="B" n={B.n} m={mB} />
+      </div>
     </StageShell>
   );
 }

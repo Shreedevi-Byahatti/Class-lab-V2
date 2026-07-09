@@ -206,6 +206,48 @@
       }
     },
     {
+      "id": "slicebot-bigger",
+      "title": "Which slice is bigger?",
+      "stepType": "guided",
+      "stageType": "pizza",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "SliceBot says 1/8 is bigger than 1/4. Prove him wrong — tap the BIGGER slice.",
+      "theory": {
+        "title": "SliceBot's big brag",
+        "body": "SliceBot thinks more cuts means bigger pieces. Is he right?",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "SliceBot: \"My 1/8 beats your 1/4 — **8 is bigger than 4!**\" 🤖",
+            "say": "SliceBot rolls up bragging: 'My one-eighth is bigger than your one-fourth, because eight is bigger than four!' Is he right? Let's find out.",
+            "imageDescription": "The blue robot SliceBot proudly holding a pizza cut into 8 tiny slices next to Nonna's pizza cut into 4, a confused customer looking between them.",
+            "image": "/tiny/pizza/slicebot-crooked.png",
+            "teacherNote": "PHASE 4 — Misconception. The classic whole-number-bias trap: bigger denominator does NOT mean bigger fraction."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "More cuts = smaller pieces 🍕",
+              "text": "When you cut a pizza into **more** pieces, each piece gets **smaller**. So **1/4 is BIGGER than 1/8** — even though 8 is bigger than 4! Cut it fewer times and each slice is bigger.",
+              "points": [
+                "1/4 = pizza cut into 4 → bigger slices",
+                "1/8 = pizza cut into 8 → smaller slices",
+                "Fewer cuts → BIGGER pieces"
+              ]
+            },
+            "teacherNote": "PHASE 4 — the corrective idea, then 'Let's try!' → the compare board."
+          }
+        ]
+      },
+      "stageConfig": {
+        "scene": "compare",
+        "compareA": { "n": 4, "m": 1 },
+        "compareB": { "n": 8, "m": 1 },
+        "orderText": "SliceBot says 1/8 beats 1/4. Which slice is really bigger?"
+      }
+    },
+    {
       "id": "quick-check",
       "title": "Nonna's quick check",
       "stepType": "checkpoint",
