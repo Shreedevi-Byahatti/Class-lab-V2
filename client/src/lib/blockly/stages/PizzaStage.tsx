@@ -124,25 +124,20 @@ function useCoverRect<T extends HTMLElement>(ref: React.RefObject<T | null>, asp
   return rect;
 }
 
-/** Temporary calibration flag — draws floor guide lines + feet dots so exact
- *  floor fractions can be read off one screenshot. Set false to ship. */
-const PIZZA_DEBUG = true;
+/** Calibration flag — draws floor guide lines + feet dots. Off for the clean scene. */
+const PIZZA_DEBUG = false;
 
 /* ── Ambient: the pizza-shop as a LIVE GAME STAGE ────────────────────────────
- *  The EMPTY building (building.png) is the static backdrop, pinned to a centred
- *  3:4 rect so it maps 1:1 (no object-cover crop that flips on resize) and every
- *  character can be GROUNDED — feet on a floor baseline, never floating. Each
- *  character is a transparent sprite (pizzafolk/*.png) over a landmark, looping
- *  its own motion:
- *    • chef      — tosses dough at the counter
- *    • helper    — carries a pizza across the kitchen to the oven, and back
- *    • diner     — a customer served in the lit storefront window
- *    • strollers — two townsfolk walk the pavement at different speeds
- *    • scooter   — the delivery Vespa drives past on the street
- *  Plus ambient FX: drifting clouds, oven-glow flicker, chimney smoke.
- *  NOTE: this is the interim "grounded" pass — the behaviour engine (walk-to-work
- *  routes + 4-directional sprite sheets) lands next; baselines here are calibrated
- *  from a screenshot. `paused` freezes every animation. */
+ *  The EMPTY building (building.png) is the static backdrop, pinned to a COVER
+ *  rect (fills the rail, bottom-biased so the ground stays glued and only the
+ *  sky clips). The living cast is driven by the scene engine (`pizzaScene.tsx`),
+ *  each grounded on a painted FLOOR line so nothing floats at any size:
+ *    • Nonna     — tosses dough at the counter (kitchen)
+ *    • Chef-Kid  — patrols the kitchen floor (4-directional walk)
+ *    • townsfolk — two walk the pavement at different speeds
+ *    • SliceBot  — the rival robot rolls past on the street
+ *  Plus the "Nonna's Pizza" sign and ambient FX (clouds, oven-glow, chimney
+ *  smoke). `paused` freezes every animation. */
 function AmbientScene({ paused = false }: { paused?: boolean }) {
   const play = paused ? "paused" : "running";
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -228,16 +223,6 @@ function AmbientScene({ paused = false }: { paused?: boolean }) {
             animation: "pz-glow 1.1s ease-in-out infinite",
             animationPlayState: play,
           }}
-        />
-
-        {/* DINER served at a table — sized by HEIGHT (like the cast) and feet on
-            the storefront floor (0.90 from top → bottom 10%). */}
-        <img
-          src="/tiny/pizzafolk/diner.png"
-          alt=""
-          draggable={false}
-          className="absolute"
-          style={{ left: "50%", bottom: "10%", height: "15%", width: "auto", transform: "translateX(-50%)", transformOrigin: "bottom center" }}
         />
 
         {/* ── the LIVING cast (scene engine): Nonna tosses at the counter, Chef-Kid
