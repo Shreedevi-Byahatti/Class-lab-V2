@@ -1,6 +1,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
+import { SceneAgents } from "./pizzaScene";
 
 /**
  * PizzaStage — the "Fraction Pizzeria" (G4-5). A SCENE ROUTER: the same right-
@@ -222,27 +223,7 @@ function AmbientScene({ paused = false }: { paused?: boolean }) {
           }}
         />
 
-        {/* ── character sprites — GROUNDED by their bottom edge (feet on a floor) ── */}
-
-        {/* CHEF tossing dough, standing at the counter (kitchen floor) */}
-        <img
-          src="/tiny/pizzafolk/chef.png"
-          alt=""
-          draggable={false}
-          className="absolute"
-          style={{ left: "20%", bottom: "40%", width: "18%", transformOrigin: "bottom center", animation: "pz-toss 2.4s ease-in-out infinite", animationPlayState: play }}
-        />
-
-        {/* HELPER carries a pizza across the kitchen floor to the oven, and back */}
-        <img
-          src="/tiny/pizzafolk/helper.png"
-          alt=""
-          draggable={false}
-          className="absolute"
-          style={{ bottom: "38%", width: "14%", transformOrigin: "bottom center", animation: "pz-helper 6s ease-in-out infinite", animationPlayState: play }}
-        />
-
-        {/* DINER served in the lit storefront window (dining floor) */}
+        {/* DINER served in the lit storefront window (static seated customer) */}
         <img
           src="/tiny/pizzafolk/diner.png"
           alt=""
@@ -251,30 +232,10 @@ function AmbientScene({ paused = false }: { paused?: boolean }) {
           style={{ left: "44%", bottom: "11%", width: "24%", transformOrigin: "bottom center", animation: "pz-bob 3.6s ease-in-out infinite", animationPlayState: play }}
         />
 
-        {/* TWO STROLLERS walking the pavement (feet on the pavement, different speeds) */}
-        <img
-          src="/tiny/pizzafolk/stroller.png"
-          alt=""
-          draggable={false}
-          className="absolute"
-          style={{ bottom: "5%", width: "12%", transformOrigin: "bottom center", animation: "pz-walk 13s linear infinite", animationPlayState: play }}
-        />
-        <img
-          src="/tiny/pizzafolk/stroller.png"
-          alt=""
-          draggable={false}
-          className="absolute"
-          style={{ bottom: "5%", width: "10%", transform: "scaleX(-1)", transformOrigin: "bottom center", animation: "pz-walk-rev 17s linear infinite", animationPlayState: play }}
-        />
-
-        {/* delivery SCOOTER drives past on the street (below the pavement) */}
-        <img
-          src="/tiny/pizzafolk/scooter.png"
-          alt=""
-          draggable={false}
-          className="absolute"
-          style={{ bottom: "2%", width: "14%", transformOrigin: "bottom center", animation: "pz-drive 9s linear infinite", animationPlayState: play }}
-        />
+        {/* ── the LIVING cast (scene engine): Nonna tosses at the counter, Chef-Kid
+            patrols the kitchen, townsfolk cross the pavement, SliceBot rolls past —
+            all grounded on floor baselines + depth-sorted. Frozen when paused. ── */}
+        <SceneAgents stageW={rect.w} stageH={rect.h} paused={paused} />
 
         {/* smoke puffs rising & fading from the chimney (top, right-of-centre) */}
         {[0, 1, 2].map((i) => (
@@ -300,20 +261,7 @@ function AmbientScene({ paused = false }: { paused?: boolean }) {
         @keyframes pz-cloud { 0% { left: -20%; opacity: 0; } 12% { opacity: 0.9; } 88% { opacity: 0.9; } 100% { left: 118%; opacity: 0; } }
         @keyframes pz-glow { 0%,100% { opacity: 0.45; } 50% { opacity: 1; } }
         @keyframes pz-smoke { 0% { transform: translateY(0) scale(0.6); opacity: 0; } 20% { opacity: 0.7; } 100% { transform: translateY(-46px) scale(1.6); opacity: 0; } }
-        @keyframes pz-toss { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-4px) rotate(-3deg); } }
         @keyframes pz-bob  { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-        /* helper shuttles from the counter (left:34%) to the oven (left:56%) and back, with a walk-bob */
-        @keyframes pz-helper {
-          0%   { left: 34%; transform: translateY(0) scaleX(1); }
-          8%   { transform: translateY(-2px) scaleX(1); }
-          42%  { left: 56%; transform: translateY(0) scaleX(1); }
-          50%  { left: 56%; transform: translateY(0) scaleX(-1); }
-          92%  { left: 34%; transform: translateY(-2px) scaleX(-1); }
-          100% { left: 34%; transform: translateY(0) scaleX(1); }
-        }
-        @keyframes pz-walk     { 0% { left: -14%; } 100% { left: 108%; } }
-        @keyframes pz-walk-rev { 0% { left: 108%; } 100% { left: -12%; } }
-        @keyframes pz-drive    { 0% { left: -16%; } 55%,100% { left: 112%; } }
       `}</style>
     </div>
   );
