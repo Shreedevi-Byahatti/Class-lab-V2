@@ -122,20 +122,16 @@
           },
           {
             "type": "concept",
-            "recipe": {
-              "secretNo": 1,
-              "title": "One Half",
-              "text": "Cut a whole into TWO equal parts. Each part is one half. The parts must be the same size — that is the whole secret.",
+            "explainer": {
+              "term": "Equal parts = a fraction 🍕",
+              "text": "A **fraction** is EQUAL parts of one whole. Cut a pizza into 2 equal parts and each part is **one half (1/2)**. The parts must be the **same size** — that is the whole secret.",
               "points": [
                 "Cut into equal parts — same size",
                 "2 equal parts → each is 1/2",
                 "Unequal pieces are NOT halves"
-              ],
-              "word": "one half",
-              "symbol": "1/2",
-              "diagram": { "kind": "pizza", "n": 2, "shaded": 1 }
+              ]
             },
-            "teacherNote": "PHASE 2 — Nonna's Recipe Card (themed concept: coded exact diagram + the triple)."
+            "teacherNote": "PHASE 2 — the readable learning card (current style)."
           }
         ]
       }
