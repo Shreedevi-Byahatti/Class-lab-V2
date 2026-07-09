@@ -367,11 +367,22 @@ function KitchenBackdrop() {
   );
 }
 
+/** The stacked fraction chip (num over den with a bar) for the dashboard. */
+function FractionChip({ num, den }: { num: number; den: number }) {
+  return (
+    <div className="flex flex-col items-center justify-center font-extrabold shrink-0 rounded-xl px-3 py-1.5 text-[22px]" style={{ background: "#f1e7d0", border: "2px solid #e2d4b0", color: "#3a2417", lineHeight: 1 }}>
+      <span className="px-1.5" style={{ borderBottom: "3px solid #ea7a2a", paddingBottom: 3 }}>{num}</span>
+      <span className="px-1.5 pt-1">{den}</span>
+    </div>
+  );
+}
+
 function StageShell({
   stations,
   activeIndex,
   doneCount,
   orderText,
+  fraction,
   children,
   readout,
   confirmLabel,
@@ -383,6 +394,7 @@ function StageShell({
   activeIndex: number;
   doneCount: number;
   orderText?: string;
+  fraction?: { num: number; den: number };
   children: React.ReactNode;
   readout: React.ReactNode;
   confirmLabel?: string;
@@ -403,19 +415,26 @@ function StageShell({
           </div>
         )}
         <div className="flex-1 min-h-0 w-full flex items-center justify-center">{children}</div>
-        <div className="shrink-0 w-full flex flex-col items-center gap-2">
-          <div className="text-center min-h-[42px] flex items-center justify-center px-2">{readout}</div>
-          {onConfirm && (
-            <button
-              type="button"
-              onClick={() => confirmReady && onConfirm()}
-              disabled={!confirmReady}
-              className="px-7 py-2.5 rounded-full font-extrabold text-[15px] press-bounce transition-all inline-flex items-center gap-2"
-              style={confirmReady ? { background: "#3ec46d", color: "#fff", boxShadow: "0 4px 0 #2c9350" } : { background: "#4a3524", color: "#8a7358", cursor: "not-allowed" }}
-            >
-              {confirmLabel}
-            </button>
-          )}
+        {/* footer dashboard card (mockup-style): fraction chip · instruction · confirm */}
+        <div className="shrink-0 w-full flex justify-center">
+          <div
+            className="w-full max-w-2xl flex items-center gap-3 rounded-2xl px-4 py-2.5"
+            style={{ background: "#fff7e6", border: "2px solid rgba(255,255,255,0.75)", boxShadow: "0 5px 0 rgba(0,0,0,0.18), 0 10px 22px rgba(0,0,0,0.28)" }}
+          >
+            {fraction && <FractionChip num={fraction.num} den={fraction.den} />}
+            <div className="flex-1 min-w-0 text-center" style={{ color: "#3a2417" }}>{readout}</div>
+            {onConfirm && (
+              <button
+                type="button"
+                onClick={() => confirmReady && onConfirm()}
+                disabled={!confirmReady}
+                className="shrink-0 px-5 py-2.5 rounded-xl font-extrabold text-[15px] uppercase tracking-wide press-bounce transition-all inline-flex items-center gap-2"
+                style={confirmReady ? { background: "#22C55E", color: "#fff", border: "2px solid #fff", boxShadow: "0 5px 0 #16A34A" } : { background: "#e2d4b0", color: "#a99a78", cursor: "not-allowed", border: "2px solid #f1e7d0" }}
+              >
+                {confirmLabel}
+              </button>
+            )}
+          </div>
         </div>
       </div>
       {celebrating && <Confetti />}
@@ -498,27 +517,27 @@ function SlicingScene({
       activeIndex={0}
       doneCount={won ? 1 : 0}
       orderText={config.orderText}
-      confirmLabel="Serve it! ✓"
+      fraction={{ num: 1, den: target }}
+      confirmLabel="Serve it!"
       confirmReady={isCorrect && !won}
       onConfirm={won ? undefined : onSolved}
       celebrating={won}
       readout={
         won ? (
-          <div className="text-[19px] font-extrabold leading-snug">
-            <span style={{ color: "#7CFC98" }}>🎉 Fair share!</span>{" "}
-            <span style={{ color: "#fff" }}>{target} equal parts — each is </span>
-            <span style={{ color: "#ffd98a" }}>1/{target} ({fractionWord(target)})</span>
+          <div className="text-[17px] font-extrabold leading-snug" style={{ color: "#3a2417" }}>
+            <span style={{ color: "#16a34a" }}>🎉 Fair share!</span>{" "}
+            {target} equal parts — each is <span style={{ color: "#c2681a" }}>1/{target} ({fractionWord(target)})</span>
           </div>
         ) : isCorrect ? (
-          <div className="text-[16px] font-extrabold" style={{ color: "#ffe9c7" }}>
-            ✅ {target} equal parts! Press <span style={{ color: "#7CFC98" }}>Serve</span> to give each a fair share.
+          <div className="text-[15px] font-extrabold" style={{ color: "#3a2417" }}>
+            ✅ {target} equal parts! Press <span style={{ color: "#16a34a" }}>Serve</span> to give each a fair share.
           </div>
         ) : slices === 0 ? (
-          <div className="text-[15px] font-bold" style={{ color: "#ffd98a" }}>Drag across the pizza to cut it into {target} equal parts ✂️</div>
+          <div className="text-[14px] font-bold" style={{ color: "#7a3b12" }}>Drag across the pizza to cut it into <b>{target}</b> equal parts ✂️</div>
         ) : (
-          <div className="text-[17px] font-extrabold" style={{ color: "#ffe9c7" }}>
-            {slices} equal parts · each is <span style={{ color: "#ffd98a" }}>1/{slices}</span>
-            <div className="text-[12px] font-bold mt-0.5" style={{ color: "#c9a888" }}>{target - slices} more to go</div>
+          <div className="text-[16px] font-extrabold" style={{ color: "#3a2417" }}>
+            {slices} equal parts · each is <span style={{ color: "#c2681a" }}>1/{slices}</span>
+            <div className="text-[12px] font-bold mt-0.5" style={{ color: "#a06a3a" }}>{target - slices} more to go</div>
           </div>
         )
       }
@@ -620,22 +639,26 @@ function AssembleScene({
   const target = Math.max(0, Math.min(N, Math.round((N * num) / den)));
   const fracLabel = num === 1 ? fractionWord(den) : `${num}/${den}`;
 
-  const [filled, setFilled] = useState<boolean[]>(() => Array(N).fill(false));
-  const count = filled.filter(Boolean).length;
+  // which SUPPLY items have been moved onto the pizza (the collection is the supply of N)
+  const [placed, setPlaced] = useState<boolean[]>(() => Array(N).fill(false));
+  const count = placed.filter(Boolean).length;
   const isCorrect = count === target;
 
   const toggle = (i: number) => {
     if (won) return;
-    setFilled((f) => f.map((v, k) => (k === i ? !v : v)));
+    setPlaced((p) => p.map((v, k) => (k === i ? !v : v)));
   };
 
-  // spot positions: one ring for N<=8, two rings otherwise
-  const spots = useMemo(() => {
+  const cols = N <= 4 ? N : N <= 6 ? 3 : 4;
+  const rows = Math.ceil(N / cols);
+
+  // ring positions on the PIZZA — the first `count` fill in order as toppings land
+  const ring = useMemo(() => {
     const pts: { x: number; y: number }[] = [];
     if (N <= 8) {
       for (let i = 0; i < N; i++) {
         const a = START + (i * TAU) / N;
-        pts.push({ x: CX + R * 0.6 * Math.cos(a), y: CY + R * 0.6 * Math.sin(a) });
+        pts.push({ x: CX + R * 0.58 * Math.cos(a), y: CY + R * 0.58 * Math.sin(a) });
       }
     } else {
       const inner = Math.ceil(N / 3);
@@ -658,50 +681,82 @@ function AssembleScene({
       activeIndex={0}
       doneCount={won ? 1 : 0}
       orderText={config.orderText}
-      confirmLabel="Send to the oven! ✓"
+      fraction={{ num, den }}
+      confirmLabel="Confirm"
       confirmReady={isCorrect && !won}
       onConfirm={won ? undefined : onSolved}
       celebrating={won}
       readout={
         won ? (
-          <div className="text-[19px] font-extrabold leading-snug">
-            <span style={{ color: "#7CFC98" }}>🎉 Perfect!</span>{" "}
-            <span style={{ color: "#fff" }}>{target} of {N} spots — that's </span>
-            <span style={{ color: "#ffd98a" }}>{num}/{den} ({fracLabel})</span>
+          <div className="text-[17px] font-extrabold leading-snug" style={{ color: "#3a2417" }}>
+            <span style={{ color: "#16a34a" }}>🎉 Perfect!</span> {target} of {N} — that's <span style={{ color: "#c2681a" }}>{num}/{den} ({fracLabel})</span>
           </div>
         ) : count === 0 ? (
-          <div className="text-[15px] font-bold" style={{ color: "#ffd98a" }}>Tap the spots to add {topping} 🍕</div>
+          <div className="text-[14px] font-bold" style={{ color: "#7a3b12" }}>
+            Tap to add <b>{fracLabel}</b> of the {topping} — <b>{num}/{den} of {N} = {target}</b>
+          </div>
         ) : (
-          <div className="text-[17px] font-extrabold" style={{ color: "#ffe9c7" }}>
-            {count} of {N} · that's <span style={{ color: "#ffd98a" }}>{count}/{N}</span>
-            <div className="text-[12px] font-bold mt-0.5" style={{ color: count > target ? "#ff9b7a" : isCorrect ? "#7CFC98" : "#c9a888" }}>
+          <div className="text-[16px] font-extrabold" style={{ color: "#3a2417" }}>
+            {count} of {N} added · that's <span style={{ color: "#c2681a" }}>{count}/{N}</span>
+            <div className="text-[12px] font-bold mt-0.5" style={{ color: count > target ? "#c0392b" : isCorrect ? "#16a34a" : "#a06a3a" }}>
               {count > target
                 ? `Too many — ${num}/${den} of ${N} is ${target}`
                 : isCorrect
-                  ? `That's ${num}/${den} of ${N}! Send it to bake.`
+                  ? `That's ${num}/${den} of ${N}! Press Confirm.`
                   : `${num}/${den} of ${N} = ${target} (split ${N} into ${den}, take ${num})`}
             </div>
           </div>
         )
       }
     >
-      <svg viewBox="0 0 400 400" className="w-auto touch-none select-none" style={{ maxHeight: "100%", maxWidth: "100%", filter: won ? "drop-shadow(0 0 16px rgba(255,210,120,0.55))" : "none" }}>
-        <defs>
-          <radialGradient id="cheese2" cx="45%" cy="40%"><stop offset="0%" stopColor="#ffe7a0" /><stop offset="100%" stopColor="#eab54a" /></radialGradient>
-        </defs>
-        <circle cx={CX} cy={CY} r={R + 13} fill="#c9772f" />
-        <circle cx={CX} cy={CY} r={R + 6} fill="#e6a24b" />
-        <circle cx={CX} cy={CY} r={R} fill="url(#cheese2)" />
-        {spots.map((s, i) =>
-          filled[i] ? (
-            <g key={i} onPointerDown={() => toggle(i)} style={{ cursor: "pointer" }}>
-              <ToppingMark x={s.x} y={s.y} kind={topping} />
-            </g>
-          ) : (
-            <circle key={i} cx={s.x} cy={s.y} r="16" fill="rgba(0,0,0,0.06)" stroke="#b98a3c" strokeWidth="2.5" strokeDasharray="5 5" onPointerDown={() => toggle(i)} style={{ cursor: "pointer" }} />
-          ),
-        )}
-      </svg>
+      <div className="w-full h-full flex items-stretch justify-center gap-3 md:gap-6 overflow-hidden">
+        {/* SUPPLY crate — the collection of N toppings */}
+        <div className="flex-1 min-w-0 h-full flex flex-col items-center justify-center gap-1.5">
+          <div className="flex items-center justify-between w-full max-w-[94%] px-1 text-[11px] font-extrabold uppercase tracking-wide" style={{ color: "#ffe0b0" }}>
+            <span>Supply</span>
+            <span className="px-2 py-0.5 rounded-md" style={{ background: "rgba(0,0,0,0.28)", color: "#ffd9a8" }}>{N - count} left</span>
+          </div>
+          <div
+            className="grid gap-2 rounded-2xl p-3"
+            style={{ gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))`, gridAutoRows: "1fr", aspectRatio: `${cols} / ${rows}`, maxHeight: "calc(100% - 26px)", maxWidth: "100%", background: "#38220f", border: "2px solid #4e341b", boxShadow: "inset 0 8px 16px rgba(0,0,0,0.45)" }}
+          >
+            {Array.from({ length: N }).map((_, i) => (
+              <button key={i} type="button" onClick={() => toggle(i)} className="relative flex items-center justify-center press-bounce" style={{ cursor: won ? "default" : "pointer" }}>
+                <svg viewBox="0 0 30 30" className="w-full h-full" style={{ opacity: placed[i] ? 0.22 : 1, transition: "opacity 0.15s" }}>
+                  {placed[i] ? (
+                    <circle cx="15" cy="15" r="12" fill="none" stroke="#8a6a3a" strokeWidth="2" strokeDasharray="3 3" />
+                  ) : (
+                    <ToppingMark x={15} y={15} kind={topping} />
+                  )}
+                </svg>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* target PIZZA — where the chosen toppings land */}
+        <div className="flex-1 min-w-0 h-full flex flex-col items-center justify-center gap-1.5">
+          <div className="flex items-center justify-between w-full max-w-[94%] px-1 text-[11px] font-extrabold uppercase tracking-wide" style={{ color: "#ffe0b0" }}>
+            <span>Order</span>
+            <span className="px-2 py-0.5 rounded-md" style={{ background: "rgba(0,0,0,0.28)", color: "#ffd9a8" }}>{count} added</span>
+          </div>
+          <svg viewBox="0 0 400 400" className="w-auto" style={{ maxHeight: "calc(100% - 26px)", maxWidth: "100%", filter: won ? "drop-shadow(0 0 16px rgba(255,210,120,0.55))" : "none" }}>
+            <defs>
+              <radialGradient id="cheese2" cx="45%" cy="40%"><stop offset="0%" stopColor="#ffe7a0" /><stop offset="100%" stopColor="#eab54a" /></radialGradient>
+            </defs>
+            <circle cx={CX} cy={CY} r={R + 13} fill="#c9772f" />
+            <circle cx={CX} cy={CY} r={R + 6} fill="#e6a24b" />
+            <circle cx={CX} cy={CY} r={R} fill="url(#cheese2)" />
+            {count === 0 && <circle cx={CX} cy={CY} r={R * 0.8} fill="none" stroke="#b45309" strokeWidth="2.5" strokeDasharray="6 6" opacity="0.3" />}
+            {ring.slice(0, count).map((p, k) => (
+              <g key={k} style={{ transformBox: "fill-box", transformOrigin: "center", animation: "pz-pop 0.28s cubic-bezier(.34,1.56,.64,1)" }}>
+                <ToppingMark x={p.x} y={p.y} kind={topping} />
+              </g>
+            ))}
+          </svg>
+        </div>
+      </div>
+      <style>{`@keyframes pz-pop { 0% { transform: scale(0); } 100% { transform: scale(1); } }`}</style>
     </StageShell>
   );
 }
