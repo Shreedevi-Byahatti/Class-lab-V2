@@ -44,14 +44,18 @@
           {
             "type": "story",
             "teacherNote": "Set the stakes: it's the Cup, the crowd is roaring, and the striker is YOU. The scoreboard is the star of this lesson — point at it.",
-            "caption": "Cup Season — you're the striker! ⚽",
-            "say": "The whistle blows. You are the Comets' new striker, alone in front of the goal, the crowd roaring. But there's a catch: the scoreboard only moves when YOUR code tells it to."
+            "caption": "Cup Season — you're the **striker**! ⚽",
+            "say": "The whistle blows. You are the Comets' new striker, alone in front of the goal, the crowd roaring your name. But here's the catch: the scoreboard only moves when YOUR code tells it to.",
+            "imageDescription": "A triumphant wide establishing shot: the young Comets rookie striker jogs out of the players' tunnel onto a dazzling emerald pitch, arms slightly wide, gazing up in wonder at packed glowing stands roaring all around, confetti drifting, floodlights flaring, a huge scoreboard glowing high in the background.",
+            "image": "/tiny/football/stadium-debut.png"
           },
           {
             "type": "concept",
-            "teacherNote": "Introduce the score as a VARIABLE — a number the game remembers and you can change.",
-            "caption": "The score is a number the game remembers.",
-            "say": "A score is a VARIABLE: a number the game remembers. You set it to 0 at kickoff, and every goal you CHANGE it by one. Your job is to code those rules."
+            "teacherNote": "Introduce the score as a VARIABLE — a number the game remembers and you can change. Point at the scoreboard: it starts at 0, and only your code makes it climb.",
+            "caption": "The **score** is a number the game remembers.",
+            "say": "A score is a VARIABLE: a number the game remembers. You set it to 0 at kickoff, and every goal you CHANGE it by one. Your whole job this Cup is to code those rules.",
+            "imageDescription": "A hero shot of a giant glowing stadium scoreboard fresh at the start of the match, the little Comets striker standing on the bright pitch below it, pointing up at it with a grin, packed colourful stands behind, dramatic evening floodlights.",
+            "image": "/tiny/football/scoreboard-zero.png"
           }
         ]
       }
@@ -81,6 +85,20 @@
         "Add ⚽ change score by 1 for each goal — you need 3.",
         "Faster: drop one ⚽ change score by 1 inside a 🔁 repeat 3."
       ],
+      "theory": {
+        "title": "What's a variable?",
+        "body": "The score is a number your game remembers — you set it, then you change it.",
+        "beats": [
+          {
+            "type": "concept",
+            "teacherNote": "The headline concept of the whole project. Point at the scoreboard: SET it to 0 once at kickoff, then CHANGE it by 1 for each goal. 'Change by 1' adds to what's already there — it never replaces it. That difference is exactly what the puzzle forces.",
+            "caption": "A **variable** is a number the game remembers.",
+            "say": "The scoreboard is a VARIABLE — a number your game keeps in its memory. At kickoff you set it to 0. Then every time you score, you change it by 1, and the board climbs one goal at a time.",
+            "imageDescription": "A dynamic action beat: the Comets rookie striker leaps into a powerful kick and smashes the ball into the top corner of the white net, ball frozen mid-flight, the crowd exploding behind, the giant stadium scoreboard glowing brighter as the first goal lands. Vivid green pitch, confetti, motion streaks.",
+            "image": "/tiny/football/first-goal.png"
+          }
+        ]
+      },
       "stageType": "pitch",
       "stageConfig": {
         "scoreTarget": 3,
@@ -122,13 +140,15 @@
           {
             "type": "celebrate",
             "teacherNote": "Big energy here — this is a trophy moment, not a lesson. Point at the scoreboard: THEY made it move. Say the child's name if you have it.",
-            "caption": "🥉 Bronze unlocked — the crowd goes wild!",
-            "say": "Listen to that crowd! You just built a scoring game and the board obeys YOUR code. That's your first Cup trophy — Bronze. Rookie no more."
+            "caption": "🥉 **Bronze** unlocked — the crowd goes wild!",
+            "say": "Listen to that crowd! You just built a scoring game and the board obeys YOUR code. That's your first Cup trophy — Bronze. Rookie no more.",
+            "imageDescription": "A joyful celebration: the little Comets striker beams and lifts a shiny bronze trophy high over their head at the center of the pitch, warm bronze confetti raining down, the packed stands a blur of cheering colour, triumphant floodlights.",
+            "image": "/tiny/football/bronze-trophy.png"
           },
           {
             "type": "recap",
             "teacherNote": "Name the concept out loud so it sticks: the score is a VARIABLE they set once and change each goal.",
-            "caption": "You coded a variable — the score.",
+            "caption": "You coded a **variable** — the score.",
             "say": "The trick you just learned has a name: a VARIABLE. Set it to 0, change it by 1 each goal. Coders use variables in every game there is."
           }
         ]
@@ -160,6 +180,20 @@
         "You need FIVE goals — five ⚽ change score by 1 blocks.",
         "Tidy it: put one ⚽ change score by 1 inside a 🔁 repeat 5."
       ],
+      "theory": {
+        "title": "Goals add up",
+        "body": "Each goal changes the score by 1 — and a repeat block scores again and again.",
+        "beats": [
+          {
+            "type": "concept",
+            "teacherNote": "Two ideas at once: accumulation (each 'change by 1' piles onto the last, so five of them make five) and the bounded loop as the tidy tool (repeat 5 runs one change-score five times). Same variable as Bronze, just more goals — the loop is the clean way to do it.",
+            "caption": "**Repeat** scores the same goal again and again.",
+            "say": "Five goals is a LOT of blocks! Here's the trick: change score by 1 adds to what's already there, so goals pile up. Drop one change-score inside a repeat 5 and a single block scores five real goals.",
+            "imageDescription": "An electric scoring-streak beat: the Comets striker fist-pumps mid-stride, on fire, while three glowing footballs streak one after another into the net behind, motion trails blazing, the scoreboard climbing, the whole crowd on its feet.",
+            "image": "/tiny/football/hat-trick.png"
+          }
+        ]
+      },
       "stageType": "pitch",
       "stageConfig": {
         "scoreTarget": 5,
@@ -210,6 +244,28 @@
         "Score goal by goal inside a 🔁 repeat 8, so you can reach whatever the gaffer wants.",
         "Guard the win: 🧩 if (⚽ score ≥ ⚽ goals to win) → 🏆 win the match, INSIDE the loop."
       ],
+      "theory": {
+        "title": "An if rule wins the match",
+        "body": "The gaffer's winning goal is hidden — read it, and win the moment you match it.",
+        "beats": [
+          {
+            "type": "story",
+            "teacherNote": "Set up the twist that motivates the conditional: the winning number is HIDDEN (the board shows ⚽/?) and changes every match. A fixed number can't work — the kid must READ the gaffer's call, not guess it.",
+            "caption": "The gaffer calls a **secret** winning goal.",
+            "say": "The gaffer leans in and calls the number to win — but he keeps it secret, and it changes every match! The board just shows ⚽/?. You can't guess it, so you'll have to read it and react.",
+            "imageDescription": "The friendly Comets coach on the sideline cups a hand to their mouth and calls out a secret number; a big glowing question-mark hovers over the stadium scoreboard behind, while the striker on the pitch turns to read the call.",
+            "image": "/tiny/football/gaffer-call.png"
+          },
+          {
+            "type": "concept",
+            "teacherNote": "Teach IF as a yes/no gate: 'IF the score reaches the target, THEN win.' The if only fires the win when the answer is yes — even when nobody knows the number up front. Guard it INSIDE the loop so it re-checks after every goal.",
+            "caption": "An **if** rule: when score matches, win.",
+            "say": "A CONDITIONAL is an IF rule: IF the score reaches the gaffer's goal, THEN win the match. It asks a yes-or-no question after each goal and only blows the whistle the instant the answer is YES.",
+            "imageDescription": "A playful concept beat: a big glowing diamond-shaped IF checkpoint floats over the bright pitch — one glowing arrow path leads to a golden winner's trophy, the other loops back to keep playing. The Comets striker stands at the fork deciding, a question-mark scoreboard glowing behind.",
+            "image": "/tiny/football/if-rule.png"
+          }
+        ]
+      },
       "stageType": "pitch",
       "stageConfig": {
         "scoreTarget": 7,
@@ -263,6 +319,20 @@
         "Score goal by goal inside a 🔁 repeat 8, then guard the win with 🧩 if (⚽ score ≥ ⚽ goals to win).",
         "Don't worry about the clock — the stage runs it. You just code the win rule."
       ],
+      "theory": {
+        "title": "Same rule, ticking clock",
+        "body": "The countdown is the stadium's job — you re-use your if rule to win in time.",
+        "beats": [
+          {
+            "type": "concept",
+            "teacherNote": "Reinforce, don't re-teach: this is the SAME hidden-target if rule from last match. The countdown clock is pure stage flavor (the stage runs it on its own) — the kid does NOT code a timer. Just read ⚽ goals to win and guard the win with an if, same as before.",
+            "caption": "Your **if** rule still decides the win.",
+            "say": "The clock is ticking on the big screen — but that's the stadium's job, not yours. Use the same if rule as before: read the hidden goal, and win the instant your score matches it. Beat the whistle!",
+            "imageDescription": "A tense race-the-clock beat: a giant glowing countdown clock ticks down on the stadium big screen while the Comets striker sprints with the ball toward goal, floodlights blazing, the packed stands roaring, motion streaks behind.",
+            "image": "/tiny/football/beat-clock.png"
+          }
+        ]
+      },
       "stageType": "pitch",
       "stageConfig": {
         "scoreTarget": 7,
@@ -309,13 +379,15 @@
           {
             "type": "celebrate",
             "teacherNote": "Second trophy moment. Emphasise the leap: they went from 'score a number' to 'code a RULE that makes a decision'. That's real programming.",
-            "caption": "🥈 Silver unlocked — you called the win!",
-            "say": "Full time — and YOU blew the whistle! Your if-rule watched the score and decided the exact moment to win. That's Silver. You're a match-winner now."
+            "caption": "🥈 **Silver** unlocked — you called the win!",
+            "say": "Full time — and YOU blew the whistle! Your if-rule watched the score and decided the exact moment to win. That's Silver. You're a match-winner now.",
+            "imageDescription": "A jubilant full-time moment: the Comets striker lifts a gleaming silver trophy with both hands as teammates rush in around them, silver confetti bursting over a packed roaring stadium, cinematic warm floodlight.",
+            "image": "/tiny/football/silver-trophy.png"
           },
           {
             "type": "recap",
             "teacherNote": "Name it: a CONDITIONAL (if … then). Point out the shape: check a question, then act only when it's true.",
-            "caption": "You coded a conditional — an if rule.",
+            "caption": "You coded a **conditional** — an if rule.",
             "say": "That winning rule is a CONDITIONAL: 'IF the score matches the gaffer's call, THEN win.' It checks a yes/no question and only acts when the answer is yes — even when you don't know the number up front. Powerful."
           }
         ]
@@ -399,7 +471,7 @@
           {
             "type": "recap",
             "teacherNote": "Bridge to the finale: they've mastered variables + conditionals; the last coding step has them compose the operator rule themselves.",
-            "caption": "Variables and rules — you've got them!",
+            "caption": "**Variables** and rules — you've got them!",
             "say": "Three for three! You know the score is a variable, that goals add one at a time, and that an if-rule reads the gaffer's call to decide the win. Now — your own signature move."
           }
         ]
@@ -432,6 +504,20 @@
         "Score goal by goal inside a 🔁 repeat 9 so you can reach any target.",
         "Build the finish yourself: 🧩 if (⚽ score ≥ ⚽ goals to win) → 🏆 win the match."
       ],
+      "theory": {
+        "title": "Build your own compare",
+        "body": "An operator compares two numbers — that yes/no is your signature finish.",
+        "beats": [
+          {
+            "type": "concept",
+            "teacherNote": "Name the OPERATOR: the compare ≥ (greater-than-or-equal). It takes two numbers — ⚽ score and ⚽ goals to win — and answers yes or no. This time the kid COMPOSES the compare themselves; that's the 'signature move'. Bigger, hidden target than before.",
+            "caption": "An **operator** compares: is score ≥ the goal?",
+            "say": "An OPERATOR compares two numbers and answers yes or no. Your signature move: is score ≥ the gaffer's goal? Snap ⚽ score and ⚽ goals to win into the compare, and it fires the win on the exact goal.",
+            "imageDescription": "A dazzling celebration: the Comets striker pulls off a flashy signature knee-slide with arms flung wide after scoring, a glowing greater-than-or-equal compare symbol sparkling in the air, the scoreboard glowing, the crowd dazzled.",
+            "image": "/tiny/football/signature-move.png"
+          }
+        ]
+      },
       "stageType": "pitch",
       "stageConfig": {
         "scoreTarget": 8,
@@ -485,6 +571,20 @@
         "Stack it: four ⚽ change score by 1 blocks in a row.",
         "Or loop it: one ⚽ change score by 1 inside a 🔁 repeat 4."
       ],
+      "theory": {
+        "title": "Score your own way",
+        "body": "Four real goals — stack them or loop them. The shape is your call.",
+        "beats": [
+          {
+            "type": "concept",
+            "teacherNote": "A CREATE step: the child picks the SHAPE of a working answer — four stacked change-score blocks OR one inside a repeat 4. Both are real goal-by-goal scoring, using the variable they've owned since Bronze. Remind them a 'set score to 4' jump isn't real goals.",
+            "caption": "**Your call** — stack the goals or loop them.",
+            "say": "The crowd wants a show, so score it YOUR way! Reach four goals by changing the score one at a time — stack four blocks in a row, or loop one inside a repeat 4. Same four real goals, your style.",
+            "imageDescription": "A showtime beat: the Comets striker dribbles with flair and throws both arms up to pump the roaring crowd, several footballs and sparkles bouncing playfully around them on the bright pitch, festive confetti, big grins in the stands.",
+            "image": "/tiny/football/make-it-yours.png"
+          }
+        ]
+      },
       "stageType": "pitch",
       "stageConfig": {
         "scoreTarget": 4,
@@ -528,19 +628,23 @@
           {
             "type": "celebrate",
             "teacherNote": "The payoff. Recap the whole arc as ONE achievement: they coded a game's brain — score, win rule, bonus. Say it's theirs.",
-            "caption": "The Comets reach the Semifinal — because of you!",
-            "say": "The Comets are in the SEMIFINAL — and every goal was your code. A scoreboard that remembers, a rule that wins, a signature move all your own. You built the brain of a real game."
+            "caption": "The Comets reach the **Semifinal** — because of you!",
+            "say": "The Comets are in the SEMIFINAL — and every goal was your code. A scoreboard that remembers, a rule that wins, a signature move all your own. You built the brain of a real game.",
+            "imageDescription": "A huge team celebration: the whole Comets team piles together at the center of the pitch, the rookie striker and the beaming coach at the heart of it, a glowing SEMIFINAL banner strung high, fireworks bursting over the packed floodlit stands.",
+            "image": "/tiny/football/semifinal.png"
           },
           {
             "type": "cliffhanger",
             "teacherNote": "The conversion close — do NOT undersell it. The Cup isn't finished; a whole season of new rules, opponents, and moves waits at home. Leave them wanting the next match.",
-            "caption": "The Final is next — a whole season awaits.",
-            "say": "But the Cup isn't won yet. The Final, a rival striker, new rules to invent — a whole season is waiting. Finish it at home, coach. The Comets are counting on you."
+            "caption": "The **Final** is next — a whole season awaits.",
+            "say": "But the Cup isn't won yet. The Final, a rival striker, new rules to invent — a whole season is waiting. Finish it at home, coach. The Comets are counting on you.",
+            "imageDescription": "A cinematic cliffhanger at dusk: the Comets striker walks off the glowing pitch, pausing to look toward a distant, radiant golden trophy far away under stadium lights, a long path stretching ahead beneath a hopeful dusky sky.",
+            "image": "/tiny/football/the-final.png"
           },
           {
             "type": "recap",
             "teacherNote": "Land the three concept names one last time so a parent overhearing knows exactly what was learned today.",
-            "caption": "Variables, conditionals, operators — you coded them all.",
+            "caption": "**Variables**, **conditionals**, **operators** — you coded them all.",
             "say": "Today you learned three tools real coders use every day: VARIABLES that remember, CONDITIONALS that decide, and OPERATORS that compare. You didn't just play a game — you coded one."
           }
         ]
