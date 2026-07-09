@@ -93,6 +93,10 @@ const rt = {
   // Variables (L6) — add to the child-authored Crumbs counter the stage
   // tracks. The home door opens only when the value reaches gateCount.
   changeVar: (n: number) => rpc("changeVar", { n }),
+  // Football (PitchStage) — the ⚽ score verbs. `setScore` sets the scoreboard
+  // to an absolute value; `changeScore` adds to it (the G3-5 variable concept).
+  setScore: (n: number) => rpc("setScore", { n }),
+  changeScore: (n: number) => rpc("changeScore", { n }),
   // WorkshopStage — record the kid's description for one rocket part
   // (nose / body / fins). The worker BUFFERS these and, when the program
   // finishes, stitches all three into ONE prompt → ONE AI image → ONE credit.

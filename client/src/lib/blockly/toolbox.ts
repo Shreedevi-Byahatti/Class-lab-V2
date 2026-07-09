@@ -658,6 +658,55 @@ export const TOOLBOX_ROBOT_HOME_DODGE = {
   ],
 };
 
+/**
+ * Football toolbox 1 — the G3-5 "pitch" stage, Bronze slice. ⚡ Start (the
+ * green-flag hat) + ⚽ Score (the two football verbs, each with a math_number
+ * shadow) + 🔁 Loops (bounded `controls_repeat_ext` — the loop is how a kid
+ * scores three goals with one rule, exactly the Tiny-L3 loops reveal). No AI /
+ * math / variables categories yet: the palette gates the slice to Events +
+ * the score VARIABLE + Loops.
+ */
+export const TOOLBOX_FOOTBALL_1 = {
+  kind: "categoryToolbox",
+  contents: [
+    {
+      kind: "category",
+      name: "⚡ Start",
+      colour: "#FFAB19",
+      contents: [{ kind: "block", type: "event_when_flag_clicked" }],
+    },
+    {
+      kind: "category",
+      name: "⚽ Score",
+      colour: "#f59f00",
+      contents: [
+        {
+          kind: "block",
+          type: "football_set_score",
+          inputs: { NUM: { shadow: { type: "math_number", fields: { NUM: 0 } } } },
+        },
+        {
+          kind: "block",
+          type: "football_change_score",
+          inputs: { NUM: { shadow: { type: "math_number", fields: { NUM: 1 } } } },
+        },
+      ],
+    },
+    {
+      kind: "category",
+      name: "🔁 Loops",
+      colour: "#0FBD8C",
+      contents: [
+        {
+          kind: "block",
+          type: "controls_repeat_ext",
+          inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 3 } } } },
+        },
+      ],
+    },
+  ],
+};
+
 /** True for any variant of the Robo's Big Day Out project (v1, v2, …).
  *  All Robo-specific behavior — toolbox, seed, category locking, the
  *  story onboarding overlay — keys off this so experiment clones behave
@@ -682,6 +731,7 @@ const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> =
   "robot-home-artist": TOOLBOX_ROBOT_HOME_ARTIST,
   "climb-loops": TOOLBOX_CLIMB_LOOPS,
   "robo-big-day-out": TOOLBOX_ROBO_BIG_DAY_OUT,
+  "football-1": TOOLBOX_FOOTBALL_1,
   "generic": TOOLBOX,
 };
 

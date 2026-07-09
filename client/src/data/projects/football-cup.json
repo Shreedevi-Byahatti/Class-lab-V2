@@ -1,0 +1,103 @@
+{
+  "id": "football-cup",
+  "title": "Football Score Challenge",
+  "subtitle": "Cup Season kicks off — code the rules that make your goals count.",
+  "ageBand": "3-5",
+  "estimatedMinutes": 45,
+  "stage": "pitch",
+  "toolbox": "football-1",
+  "sidebarMode": "stepFocus",
+  "outcomes": {
+    "skills": [
+      "Start a game with the green flag",
+      "Set and change a score variable",
+      "Make the scoreboard react to your code"
+    ],
+    "concepts": [
+      "Variables",
+      "Events"
+    ],
+    "tools": [
+      "BlockLab"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "kickoff",
+      "title": "Kickoff at the Cup",
+      "stepType": "story",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "variables"
+      ],
+      "instructions": "Watch the story.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Kickoff at the Cup",
+        "body": "The underdog Comets need a hero — that's you.",
+        "beats": [
+          {
+            "type": "story",
+            "teacherNote": "Set the stakes: it's the Cup, the crowd is roaring, and the striker is YOU. The scoreboard is the star of this lesson — point at it.",
+            "caption": "Cup Season — you're the striker! ⚽",
+            "say": "The whistle blows. You are the Comets' new striker, alone in front of the goal, the crowd roaring. But there's a catch: the scoreboard only moves when YOUR code tells it to."
+          },
+          {
+            "type": "concept",
+            "teacherNote": "Introduce the score as a VARIABLE — a number the game remembers and you can change.",
+            "caption": "The score is a number the game remembers.",
+            "say": "A score is a VARIABLE: a number the game remembers. You set it to 0 at kickoff, and every goal you CHANGE it by one. Your job is to code those rules."
+          }
+        ]
+      }
+    },
+    {
+      "id": "first-goal",
+      "title": "GOOOAL — make the board move",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "easy",
+      "estimatedMinutes": 6,
+      "conceptIds": [
+        "variables"
+      ],
+      "facets": [
+        "change-variable"
+      ],
+      "introducesConcept": "variables",
+      "toolbox": "football-1",
+      "instructions": "Score 3 goals! Start at ⚡, set the score to 0, then use ⚽ change score by 1 to score. Reach 3 to win. Press ▶.",
+      "success": "The scoreboard climbs to 3 and the match is won.",
+      "intendedSolution": "when 🟢 flag → ⚽ set score to 0, then ⚽ change score by 1 three times (or a 🔁 repeat 3 around one change-score). The score variable accumulates to the target.",
+      "commonError": "Uses only ⚽ set score to 3 — the board hits the number but skips the accumulation the goal-scoring rule teaches.",
+      "teacherNote": "Forcing (airtight): the win requires the ⚽ change score block (requireBlockType, static) AND — enforced at runtime in pitchSim.forcingSatisfied(), which PitchStage.getResult() consults — the score must accumulate to the target GOAL BY GOAL: change score must run at least 3 times and contribute the full 3. So ⚽ set score to 3 (with or without a decorative change score by 0), and a single ⚽ change score by 3, both fall short and get the forcingHint instead of completing. Score-by-1 ×3, or one change-score inside a 🔁 repeat 3, is the 3-star path.",
+      "hints": [
+        "Kick off with ⚽ set score to 0 under the green flag.",
+        "Add ⚽ change score by 1 for each goal — you need 3.",
+        "Faster: drop one ⚽ change score by 1 inside a 🔁 repeat 3."
+      ],
+      "stageType": "pitch",
+      "stageConfig": {
+        "scoreTarget": 3,
+        "requireBlockType": [
+          "football_change_score"
+        ],
+        "forcingHint": "The board hit 3, but a striker scores goal by goal! Use ⚽ change score by 1 to add each goal (try it inside a 🔁 repeat 3)."
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flag",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

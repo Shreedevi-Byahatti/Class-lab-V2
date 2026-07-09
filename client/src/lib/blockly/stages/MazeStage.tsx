@@ -451,7 +451,16 @@ const THEMES: Record<ThemeName, ThemeStyle> = {
   },
 };
 
-export type MazeResult = "win" | "lose" | "running";
+/** Result of a finished run, read by AppLabPanel to decide completion.
+ *  • "win"      — solved (mark complete, celebrate).
+ *  • "lose"     — failed a fail-state (crashed / got caught) → try again.
+ *  • "running"  — didn't reach the goal yet → try again.
+ *  • "unforced" — reached the target NUMBER but skipped the concept the step
+ *    forces (e.g. the football pitch: hit the score target with `set score`
+ *    instead of scoring goal-by-goal). AppLabPanel shows the step's
+ *    `forcingHint` and leaves the task incomplete — distinct from "running"
+ *    so the nudge can be concept-specific instead of a bland "try again". */
+export type MazeResult = "win" | "lose" | "running" | "unforced";
 
 export type MazeStageRef = {
   /** Stage handlers passed to AppLabRun. MazeStage only implements `move`;

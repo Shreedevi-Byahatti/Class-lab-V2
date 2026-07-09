@@ -14,6 +14,7 @@ import "@/lib/blockly/blocks"; // registers custom blocks + JS generators
 import { toolboxForProject, roboLockedCategoryLabels, isRoboProject } from "@/lib/blockly/toolbox";
 import "@/lib/blockly/blocks-movement"; // registers movement_up/down/left/right + JS generators
 import "@/lib/blockly/blocks-workshop"; // registers workshop_paint_part + JS generator
+import "@/lib/blockly/blocks-football"; // registers football_set_score/football_change_score + JS generators
 import { MazeStage, type MazeStageRef, type MazeConfig } from "@/lib/blockly/stages/MazeStage";
 import { ScavengeStage, type ScavengeConfig } from "@/lib/blockly/stages/ScavengeStage";
 import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";
@@ -21,6 +22,8 @@ import { CockpitStage, type CockpitConfig } from "@/lib/blockly/stages/CockpitSt
 import { ToyRoomStage, type ToyRoomConfig } from "@/lib/blockly/stages/ToyRoomStage";
 import { TurtleStage, type TurtleConfig } from "@/lib/blockly/stages/TurtleStage";
 import { SinkStage, type SinkConfig } from "@/lib/blockly/stages/SinkStage";
+import { PitchStage } from "@/lib/blockly/stages/PitchStage";
+import { type PitchConfig } from "@/lib/blockly/stages/pitchSim";
 import { type StageType, isPathStage, hasGetResult } from "@/lib/blockly/stages/registry";
 import { refreshAssetPicker } from "@/lib/blockly/blocks";
 import { AppLabRun, warmRuntimeWorker, type EcosystemHandlers } from "@/lib/blockly/worker";
@@ -574,6 +577,18 @@ export function AppLabPanel({
                   setTimeout(() => onWin?.(stars), 450);
                 }
               }
+            } else if (result === "unforced") {
+              // Reached the target NUMBER but skipped the concept the step
+              // forces at runtime (e.g. the football pitch: hit the score
+              // target via `set score to 3` or one big `change score by 3`
+              // instead of scoring goal-by-goal). The win-glow never showed
+              // (getResult withheld "win"); nudge with the step's concept-
+              // specific forcingHint and leave the task incomplete so the kid
+              // does it the taught way. Distinct from the bland "try again"
+              // below, which is for genuinely falling short of the target.
+              const cfg = stageConfig as { forcingHint?: string } | undefined;
+              setStatus("notyet");
+              setErrorMsg(cfg?.forcingHint ?? "You got there! Now do it the tidy way 🔁");
             } else {
               // Non-win finish (fell short, forgot a block, under-counted,
               // stopped early in the sink). Previously SILENT on non-crash
@@ -1096,6 +1111,11 @@ export function AppLabPanel({
                   ref={mazeStageRef}
                   config={(stageConfig ?? { length: 6, drips: [3] }) as SinkConfig}
                   onToyTap={onCharacterTap}
+                />
+              ) : stageType === "pitch" ? (
+                <PitchStage
+                  ref={mazeStageRef}
+                  config={(stageConfig ?? { scoreTarget: 3 }) as PitchConfig}
                 />
               ) : (
                 <StagePreview ref={spriteStageRef} petUrl={petUrl} onCharacterTap={onCharacterTap} />

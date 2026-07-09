@@ -41,9 +41,15 @@ can't build a real game without them.
 - **Concept-forcing stays non-negotiable:** every *build* step must force its concept
   (can't pass step 4 without a `change score` block) and be proven with a headless sim
   before it ships — same discipline as the maze-generator skill.
-- **Sport skin:** DECISION PENDING — soccer (goals; globally universal, huge in US youth)
-  vs American football (touchdowns +6/+7; richer scoring math, US-boy magnet). Default
-  assumption below: **soccer**, but the engine + content are skin-agnostic where possible.
+- **DECIDED (2026-07-09): Option 1 — turn-based `pitch` stage** (kid codes the rules; stage
+  runs movement/physics/opponents/clock). Option 2 (concurrent scheduler) deferred to a later
+  platform phase. See §7.1.
+- **Sport skin:** default **soccer** (goals/score → variable lesson; global + huge US youth).
+  Reversible before P1 art/content. Engine kept skin-agnostic where possible.
+
+## Build status
+- **P0 — engine spine** (thin vertical slice: a `pitch` stage where `when 🟢`/`change score`
+  ticks a live scoreboard, wired end-to-end): **IN PROGRESS.**
 
 ## 3. Story bible
 

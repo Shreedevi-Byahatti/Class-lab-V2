@@ -76,6 +76,12 @@ export type StageHandlers = {
   /** Variables verb (L6, MazeStage) — add `n` to the child-authored Crumbs
    *  counter; the home door opens once it reaches gateCount. No-op safe. */
   changeVar?(n: number): Promise<void>;
+  /** Football verb (PitchStage) — set the score to an absolute value (the
+   *  "⚽ set score to N" block). Drives the live scoreboard + win. No-op safe. */
+  setScore?(n: number): Promise<void>;
+  /** Football verb (PitchStage) — add `n` to the score (the "⚽ change score by
+   *  N" block). This is the VARIABLE/accumulation concept for G3-5. No-op safe. */
+  changeScore?(n: number): Promise<void>;
   /** Artist verbs (L3, TurtleStage) — `forward` draws a line one step in the
    *  brush's heading; `turn` rotates the brush by `deg` degrees. No-op safe. */
   forward?(): Promise<void>;
@@ -408,6 +414,19 @@ export class AppLabRun {
           case "changeVar": {
             // Variables (L6) — MazeStage: add to the Crumbs counter. No-op safe.
             if (typeof stage.changeVar === "function") await stage.changeVar(Number(msg.n ?? 1));
+            return reply();
+          }
+          case "setScore": {
+            // Football (PitchStage) — set the scoreboard to N. Halt on win so a
+            // program that scores past the target doesn't grind on. No-op safe.
+            if (typeof stage.setScore === "function") await stage.setScore(Number(msg.n ?? 0));
+            if (stage.isSolved?.()) { worker.postMessage({ type: "stop" }); return; }
+            return reply();
+          }
+          case "changeScore": {
+            // Football (PitchStage) — add N to the scoreboard. Halt on win.
+            if (typeof stage.changeScore === "function") await stage.changeScore(Number(msg.n ?? 1));
+            if (stage.isSolved?.()) { worker.postMessage({ type: "stop" }); return; }
             return reply();
           }
           case "forward": {

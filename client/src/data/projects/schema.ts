@@ -57,7 +57,7 @@ const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "deca
 /** Scavenge scenes — keep in sync with `ScavengeScene` in ScavengeStage.tsx. */
 const ScavengeScene = z.enum(["meadow", "cave", "forest", "rocky", "night"]);
 
-export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink"] as const;
+export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pitch"] as const;
 export const StageType = z.enum(STAGE_TYPES);
 
 // ---------------------------------------------------------------------------
@@ -331,6 +331,31 @@ const SinkConfig = z
   })
   .strict();
 
+/** PitchStage (G3-5 Football "pitch" stage) — the kid codes the scoring RULES;
+ *  the stage runs the game. `scoreTarget` is the goals needed to win (the sim
+ *  reports `won` once score >= scoreTarget). Optional `timerSeconds` reserves a
+ *  match-clock field for later Silver/Gold tiers (unused in the Bronze slice).
+ *  Kept in lockstep with `PitchConfig` in lib/blockly/stages/pitchSim.ts. */
+const PitchConfig = z
+  .object({
+    scoreTarget: z.number().int().positive(),
+    timerSeconds: z.number().int().positive().optional(),
+    /** FORCING (concept mastery) — read on the run path by AppLabPanel AND
+     *  enforced at runtime by pitchSim/PitchStage.getResult(). Same field set as
+     *  MazeConfig/TurtleConfig so the authoring grain matches.
+     *  `requireBlockType`: block types the solution must contain
+     *  (e.g. ["football_change_score"] so the score VARIABLE, not a bare
+     *  set-score, does the work). `forcingHint`: the nudge shown when the board
+     *  reaches the target the wrong way (a `set score to N` shortcut / one big
+     *  `change score`). `maxBlocks`: optional tidy-solution budget (2★ if
+     *  exceeded). NOTE: the pitch's real accumulation gate lives in
+     *  pitchSim.forcingSatisfied() — these are the static twin + the hint. */
+    maxBlocks: z.number().int().positive().optional(),
+    requireBlockType: z.array(z.string()).optional(),
+    forcingHint: z.string().optional(),
+  })
+  .strict();
+
 /** stageType → the schema its stageConfig must satisfy. */
 const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> = {
   maze: MazeConfig,
@@ -343,6 +368,7 @@ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> =
   toyroom: ToyRoomConfig,
   turtle: TurtleConfig,
   sink: SinkConfig,
+  pitch: PitchConfig,
 };
 
 // ---------------------------------------------------------------------------

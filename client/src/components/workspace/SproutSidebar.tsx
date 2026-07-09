@@ -9,6 +9,8 @@ import { ToyRoomStage, type ToyRoomConfig } from "@/lib/blockly/stages/ToyRoomSt
 import { TurtleStage, type TurtleConfig } from "@/lib/blockly/stages/TurtleStage";
 import { SinkStage, type SinkConfig } from "@/lib/blockly/stages/SinkStage";
 import { PixelMazeStage } from "@/lib/blockly/stages/PixelMazeStage";
+import { PitchStage } from "@/lib/blockly/stages/PitchStage";
+import type { PitchConfig } from "@/lib/blockly/stages/pitchSim";
 import type { LessonProject, LessonTask } from "./LessonSidebar";
 
 /**
@@ -376,7 +378,7 @@ export function SproutSidebar({
       {/* ── Stage — full-bleed game viewport (sky / maze / teach prompt).
        *  Step title + instruction sit ABOVE; dock below. ── */}
       <div
-        className={`relative flex-1 min-h-0 ${["sky", "maze", "toyroom", "turtle", "sink"].includes((currentTask?.stageType ?? lesson.stage) ?? "") ? "" : "flex items-center justify-center p-4"}`}
+        className={`relative flex-1 min-h-0 ${["sky", "maze", "toyroom", "turtle", "sink", "pitch"].includes((currentTask?.stageType ?? lesson.stage) ?? "") ? "" : "flex items-center justify-center p-4"}`}
         style={{ background: "#ffffff" }}
       >
         {(() => {
@@ -466,6 +468,21 @@ export function SproutSidebar({
                 ref={mazeStageRef}
                 config={currentTask.stageConfig as unknown as CockpitConfig}
                 solved={isDone}
+              />
+            );
+          }
+          if (activeStageType === "pitch") {
+            // Football (G3-5) — the kid codes the RULES; PitchStage owns the
+            // game (scoreboard + goal juice + the win). Shares MazeStageRef, so
+            // the parent's mazeStageRef wires its handlers/getResult like any
+            // other stage. This branch is REQUIRED here: football-cup.json runs
+            // in stepFocus/SproutSidebar (embeddedStage), NOT AppLabPanel's
+            // stage column — without it a pitch task falls through to the
+            // finale card and the game never mounts.
+            return (
+              <PitchStage
+                ref={mazeStageRef}
+                config={currentTask.stageConfig as unknown as PitchConfig}
               />
             );
           }

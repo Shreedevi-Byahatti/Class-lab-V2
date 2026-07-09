@@ -20,7 +20,7 @@
 
 import type { StageHandlers } from "../worker";
 
-export type StageType = "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "sky" | "toyroom" | "turtle" | "sink";
+export type StageType = "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "sky" | "toyroom" | "turtle" | "sink" | "pitch";
 
 /** What every stage must expose imperatively. `getResult` is optional and
  *  only meaningful for stages with explicit win conditions (maze, scavenge,
@@ -29,7 +29,7 @@ export type StageType = "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" 
 export type StageRef = {
   handlers: StageHandlers;
   reset(): void;
-  getResult?(): "win" | "lose" | "running";
+  getResult?(): "win" | "lose" | "running" | "unforced";
 };
 
 export const KNOWN_STAGES: StageType[] = [
@@ -43,6 +43,7 @@ export const KNOWN_STAGES: StageType[] = [
   "toyroom",
   "turtle",
   "sink",
+  "pitch",
 ];
 
 export function isStageType(s: unknown): s is StageType {
@@ -61,5 +62,5 @@ export function isPathStage(s: StageType | undefined): boolean {
  *  stages — anything but the legacy "sprite" stage which uses implicit
  *  run-success completion. */
 export function hasGetResult(s: StageType | undefined): boolean {
-  return s === "maze" || s === "scavenge" || s === "workshop" || s === "cockpit" || s === "sky" || s === "toyroom" || s === "turtle" || s === "sink";
+  return s === "maze" || s === "scavenge" || s === "workshop" || s === "cockpit" || s === "sky" || s === "toyroom" || s === "turtle" || s === "sink" || s === "pitch";
 }
