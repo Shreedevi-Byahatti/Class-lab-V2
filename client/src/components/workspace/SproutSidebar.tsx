@@ -11,6 +11,7 @@ import { SinkStage, type SinkConfig } from "@/lib/blockly/stages/SinkStage";
 import { PixelMazeStage } from "@/lib/blockly/stages/PixelMazeStage";
 import { PitchStage } from "@/lib/blockly/stages/PitchStage";
 import type { PitchConfig } from "@/lib/blockly/stages/pitchSim";
+import { PizzaStage, type PizzaConfig } from "@/lib/blockly/stages/PizzaStage";
 import type { LessonProject, LessonTask } from "./LessonSidebar";
 
 /**
@@ -399,8 +400,15 @@ export function SproutSidebar({
           // play their beats BIG in the center (LabConcepts, driven by the
           // parent). The rail just points there + "I did it!" — no duplicate.
           if (activeStageType === "teach") {
-            // No game on a teach step — the beats play BIG in the center panel.
-            // Fill the rail with the whole-lesson list (tap a step to navigate).
+            // Fraction Pizzeria: keep the living pizzeria RUNNING in the rail even
+            // on a story/teach step (ambient scene) so the world is never static —
+            // the stage IS the game surface here, not BlockLab. The teach beats
+            // still play BIG in the center; this just keeps the world alive.
+            if (lesson.stage === "pizza") {
+              return <PizzaStage ref={mazeStageRef} config={{ scene: "ambient" }} />;
+            }
+            // Other lessons: no game on a teach step — the beats play BIG in the
+            // center panel. Fill the rail with the whole-lesson list.
             return (
               <div className="w-full h-full overflow-y-auto p-3 space-y-2.5 thin-scroll" style={{ background: "#fff" }}>
                 {tocItems()}
@@ -489,6 +497,19 @@ export function SproutSidebar({
                 key={currentTask.id}
                 ref={mazeStageRef}
                 config={currentTask.stageConfig as unknown as PitchConfig}
+              />
+            );
+          }
+          if (activeStageType === "pizza") {
+            // Fraction Pizzeria (G4-5) — the child works IN the stage itself
+            // (drag the cut-line to slice, drag toppings, serve). Scene +
+            // fraction target come from stageConfig; key per task so each order
+            // mounts fresh.
+            return (
+              <PizzaStage
+                key={currentTask.id}
+                ref={mazeStageRef}
+                config={currentTask.stageConfig as unknown as PizzaConfig}
               />
             );
           }

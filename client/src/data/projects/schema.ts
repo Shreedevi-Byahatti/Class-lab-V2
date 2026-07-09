@@ -57,7 +57,7 @@ const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "deca
 /** Scavenge scenes — keep in sync with `ScavengeScene` in ScavengeStage.tsx. */
 const ScavengeScene = z.enum(["meadow", "cave", "forest", "rocky", "night"]);
 
-export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pitch"] as const;
+export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pitch", "pizza"] as const;
 export const StageType = z.enum(STAGE_TYPES);
 
 // ---------------------------------------------------------------------------
@@ -371,6 +371,33 @@ const PitchConfig = z
   })
   .strict();
 
+/** The "pizza" stage (Fraction Pizzeria, G4-5). A SCENE ROUTER: the same rail
+ *  stage transforms per activity. `scene` picks the playable area — "ambient"
+ *  (a living pizzeria that just runs on teach/story steps) or an interactive
+ *  scene (slicing / topping / serving) the child works in. The interactive
+ *  scenes carry their own fraction target + report getResult/onWin. */
+const PizzaConfig = z
+  .object({
+    /** Which playable area. Default "ambient" (no interaction — the world is
+     *  alive while the child reads the story on the left). */
+    scene: z.enum(["ambient", "slicing", "topping", "serving"]).optional(),
+    /** Slicing scene — cut the pizza into this many EQUAL parts (the whole). */
+    slices: z.number().int().positive().optional(),
+    /** Topping scene — a set of `spots`; cover `topNumerator/topDenominator`
+     *  of them (fraction of a COLLECTION). `topping` = the emoji/name. */
+    spots: z.number().int().positive().optional(),
+    topNumerator: z.number().int().nonnegative().optional(),
+    topDenominator: z.number().int().positive().optional(),
+    topping: z.string().optional(),
+    /** Serving scene — share the (pre-sliced) pizza among this many guests. */
+    serveGuests: z.number().int().positive().optional(),
+    /** Story order line shown in the scene (the fair-share reason). */
+    orderText: z.string().optional(),
+    /** Nudge shown when the child gets it wrong (e.g. unequal parts). */
+    forcingHint: z.string().optional(),
+  })
+  .strict();
+
 /** stageType → the schema its stageConfig must satisfy. */
 const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> = {
   maze: MazeConfig,
@@ -384,6 +411,7 @@ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> =
   turtle: TurtleConfig,
   sink: SinkConfig,
   pitch: PitchConfig,
+  pizza: PizzaConfig,
 };
 
 // ---------------------------------------------------------------------------

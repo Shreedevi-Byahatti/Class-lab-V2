@@ -4,7 +4,7 @@
   "subtitle": "Slice, top and serve — win the town back for Nonna, one fair slice at a time.",
   "ageBand": "4-5",
   "estimatedMinutes": 50,
-  "stage": "teach",
+  "stage": "pizza",
   "sidebarMode": "stepFocus",
   "outcomes": {
     "skills": [
@@ -140,7 +140,7 @@
       "id": "order-the-twins",
       "title": "Serve the twins",
       "stepType": "practice",
-      "stageType": "teach",
+      "stageType": "pizza",
       "track": "core",
       "estimatedMinutes": 4,
       "instructions": "Cut the twins' pizza into 2 fair halves and serve.",
@@ -157,13 +157,18 @@
             "teacherNote": "PHASE 3 — Build Challenge (first order). BUILD NOTE: becomes the interactive Slicing scene (cut into 2 equal parts) once the pizza stage ships."
           }
         ]
+      },
+      "stageConfig": {
+        "scene": "slicing",
+        "slices": 2,
+        "orderText": "The Rossi twins share ONE pizza — cut it into 2 fair halves!"
       }
     },
     {
       "id": "order-the-family",
       "title": "A family of four",
       "stepType": "practice",
-      "stageType": "teach",
+      "stageType": "pizza",
       "track": "core",
       "estimatedMinutes": 5,
       "instructions": "Four in the family — cut the pizza into fourths.",
@@ -193,6 +198,11 @@
             "teacherNote": "PHASE 3 — introduce fourths + the word denominator via the family share."
           }
         ]
+      },
+      "stageConfig": {
+        "scene": "slicing",
+        "slices": 4,
+        "orderText": "The Chen family of four — cut it into 4 fair slices!"
       }
     },
     {
@@ -412,6 +422,5 @@
         ]
       }
     }
-  ],
-  "immersiveBeats": true
+  ]
 }
