@@ -83,11 +83,13 @@ export const PizzaStage = forwardRef<MazeStageRef, { config: PizzaConfig; onWin?
   },
 );
 
-/** Measure a container and return a centred rect of the given aspect (contain).
- *  Ported from MazeStage's measure + rAF-retry so it survives first-paint 0-boxes
- *  and any rail resize — JS px, NOT CSS container-query units (those collapse in
- *  Safari/FF under indefinite flex height, per CLAUDE.md). */
-function useContainRect<T extends HTMLElement>(ref: React.RefObject<T | null>, aspect: number) {
+/** Measure a container and return a COVER rect of the given aspect (w/h): the
+ *  image fills the box (may exceed it), centred horizontally and BOTTOM-biased
+ *  vertically so the ground stays glued to the floor and only the sky/roof clips
+ *  at the top. Ported from MazeStage's measure + rAF-retry so it survives
+ *  first-paint 0-boxes and any resize — JS px, NOT CSS container-query units
+ *  (those collapse in Safari/FF under indefinite flex height, per CLAUDE.md). */
+function useCoverRect<T extends HTMLElement>(ref: React.RefObject<T | null>, aspect: number) {
   const [rect, setRect] = useState({ left: 0, top: 0, w: 0, h: 0 });
   useLayoutEffect(() => {
     const el = ref.current;
@@ -98,13 +100,14 @@ function useContainRect<T extends HTMLElement>(ref: React.RefObject<T | null>, a
       const W = el.clientWidth;
       const H = el.clientHeight;
       if (W === 0 || H === 0) return false;
+      // cover: scale so BOTH dims are filled (aspect = w/h)
       let w = W;
       let h = W / aspect;
-      if (h > H) {
+      if (h < H) {
         h = H;
         w = H * aspect;
       }
-      setRect({ left: (W - w) / 2, top: (H - h) / 2, w, h });
+      setRect({ left: (W - w) / 2, top: H - h, w, h }); // centre X, bottom-align Y
       return true;
     };
     const tick = () => {
@@ -120,6 +123,10 @@ function useContainRect<T extends HTMLElement>(ref: React.RefObject<T | null>, a
   }, [ref, aspect]);
   return rect;
 }
+
+/** Temporary calibration flag — draws floor guide lines + feet dots so exact
+ *  floor fractions can be read off one screenshot. Set false to ship. */
+const PIZZA_DEBUG = true;
 
 /* ── Ambient: the pizza-shop as a LIVE GAME STAGE ────────────────────────────
  *  The EMPTY building (building.png) is the static backdrop, pinned to a centred
@@ -139,7 +146,7 @@ function useContainRect<T extends HTMLElement>(ref: React.RefObject<T | null>, a
 function AmbientScene({ paused = false }: { paused?: boolean }) {
   const play = paused ? "paused" : "running";
   const wrapRef = useRef<HTMLDivElement>(null);
-  const rect = useContainRect(wrapRef, 896 / 1200); // building.png is 3:4
+  const rect = useCoverRect(wrapRef, 896 / 1200); // building.png is 3:4 (w/h)
 
   return (
     <div ref={wrapRef} className="relative w-full h-full overflow-hidden" style={{ background: "#bfe6ff" }} data-pizza-stage>
@@ -154,7 +161,7 @@ function AmbientScene({ paused = false }: { paused?: boolean }) {
         {rect.w > 0 && (
           <div
             className="absolute"
-            style={{ left: "50%", top: "56%", transform: "translateX(-50%)", textAlign: "center", pointerEvents: "none", lineHeight: 1 }}
+            style={{ left: "50%", top: "60%", transform: "translateX(-50%)", textAlign: "center", pointerEvents: "none", lineHeight: 1 }}
           >
             <div
               style={{
@@ -223,19 +230,20 @@ function AmbientScene({ paused = false }: { paused?: boolean }) {
           }}
         />
 
-        {/* DINER served in the lit storefront window (static seated customer) */}
+        {/* DINER served in the lit storefront window — feet on the storefront
+            floor (0.90 from top → bottom 10%). */}
         <img
           src="/tiny/pizzafolk/diner.png"
           alt=""
           draggable={false}
           className="absolute"
-          style={{ left: "44%", bottom: "11%", width: "24%", transformOrigin: "bottom center", animation: "pz-bob 3.6s ease-in-out infinite", animationPlayState: play }}
+          style={{ left: "50%", bottom: "10%", width: "26%", transform: "translateX(-50%)", transformOrigin: "bottom center" }}
         />
 
         {/* ── the LIVING cast (scene engine): Nonna tosses at the counter, Chef-Kid
             patrols the kitchen, townsfolk cross the pavement, SliceBot rolls past —
             all grounded on floor baselines + depth-sorted. Frozen when paused. ── */}
-        <SceneAgents stageW={rect.w} stageH={rect.h} paused={paused} />
+        <SceneAgents rectW={rect.w} paused={paused} debug={PIZZA_DEBUG} />
 
         {/* smoke puffs rising & fading from the chimney (top, right-of-centre) */}
         {[0, 1, 2].map((i) => (

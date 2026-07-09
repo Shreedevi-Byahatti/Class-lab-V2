@@ -77,7 +77,7 @@ def main():
 
     ncols = max((len(rc) for rc in grid), default=0)
     nrows = len(grid)
-    pad = 8
+    pad = 0  # feet FLUSH to the cell bottom so bottom-anchoring == feet on the floor
     CW, CH = cellw + pad * 2, cellh + pad * 2
     sheet = Image.new("RGBA", (CW * ncols, CH * nrows), (0, 0, 0, 0))
     for (r, c, cr) in frames:

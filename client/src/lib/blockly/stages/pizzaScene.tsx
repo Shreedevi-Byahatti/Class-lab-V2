@@ -1,12 +1,14 @@
 /* ── pizzaScene — the living idle-game layer for the pizzeria stage ───────────
  *  A tiny scene engine: each character is an AGENT with a behaviour that runs on
- *  a requestAnimationFrame loop. Agents are GROUNDED (feet on a floor baseline,
- *  never floating), face their heading, animate a walk cycle from a packed sprite
- *  sheet, and are depth-sorted by baseline. `paused` freezes the whole loop.
+ *  a requestAnimationFrame loop. Everything is anchored to the building IMAGE's
+ *  coordinate space (fractions of building.png) — feet sit on a painted FLOOR
+ *  line and size scales with the scene, so no character can ever float, at any
+ *  container size. SceneAgents renders INSIDE the pinned image rect, so its
+ *  `%` positions are image fractions. `paused` freezes the whole loop.
  *
  *  Sprite sheets are the recast STORY cast (Nonna / Chef-Kid / SliceBot /
  *  townsfolk), generated one-image-per-character for consistency, keyed to
- *  transparent + packed into a uniform grid (see scratchpad/slice_sheet.py).
+ *  transparent + packed FEET-FLUSH into a uniform grid (scratchpad/slice_sheet.py).
  */
 import { useEffect, useRef, useState } from "react";
 
@@ -18,44 +20,53 @@ type Sheet = {
   rows: number;
   cellW: number;
   cellH: number;
-  /** which sheet row draws each facing (side rows shared L/R via mirror) */
   dirRow: Record<Dir, number>;
   idleCol: number;
   walkCols: number[];
-  /** which way the SIDE art faces; the sprite mirrors when heading the other way */
   sideFaces: "left" | "right" | null;
 };
 
-// Geometry comes from slice_sheet.py's packed.json for each sheet.
+// Geometry from slice_sheet.py's packed.json (feet-flush pack).
 const SHEETS: Record<string, Sheet> = {
   chefkid: {
     src: "/tiny/pizzasheet/chefkid_packed.png",
-    cols: 5, rows: 3, cellW: 182, cellH: 327,
+    cols: 5, rows: 3, cellW: 166, cellH: 311,
     dirRow: { down: 0, up: 1, right: 2, left: 2 },
     idleCol: 0, walkCols: [1, 2, 3], sideFaces: "right",
   },
   nonna: {
     src: "/tiny/pizzasheet/nonna_packed.png",
-    cols: 3, rows: 2, cellW: 286, cellH: 404,
+    cols: 3, rows: 2, cellW: 270, cellH: 388,
     dirRow: { down: 0, up: 0, left: 0, right: 0 },
-    idleCol: 0, walkCols: [1, 2], sideFaces: null, // front-only (idle + toss)
+    idleCol: 0, walkCols: [1, 2], sideFaces: null,
   },
   slicebot: {
     src: "/tiny/pizzasheet/slicebot_packed.png",
-    cols: 3, rows: 1, cellW: 299, cellH: 278,
+    cols: 3, rows: 1, cellW: 283, cellH: 262,
     dirRow: { down: 0, up: 0, left: 0, right: 0 },
     idleCol: 0, walkCols: [1, 2], sideFaces: "left",
   },
   townsperson: {
     src: "/tiny/pizzasheet/townsperson_packed.png",
-    cols: 3, rows: 1, cellW: 270, cellH: 533,
+    cols: 3, rows: 1, cellW: 254, cellH: 517,
     dirRow: { down: 0, up: 0, left: 0, right: 0 },
     idleCol: 0, walkCols: [1, 2], sideFaces: "right",
   },
 };
 
-/** One character sprite: shows a single (row,col) cell of a packed sheet, sized
- *  by px width, centred on its x and grounded by its bottom edge. */
+/** Painted floor lines of building.png, as fraction from the TOP (0..1).
+ *  Calibrated from the image (refine from a screenshot with `debug` on). */
+const FLOORS = {
+  kitchen: 0.635, // Nonna + Chef-Kid stand here
+  storefront: 0.9, // the diner, at ground level inside the shop
+  pavement: 0.95, // townsfolk walking in front
+  street: 0.965, // SliceBot / vehicles, lowest
+} as const;
+type FloorKey = keyof typeof FLOORS;
+
+/** feet Y for a floor, as a `bottom` % of the image rect */
+const bottomPct = (f: FloorKey) => (1 - FLOORS[f]) * 100;
+
 function Sprite({ k, row, col, flip, width }: { k: string; row: number; col: number; flip: boolean; width: number }) {
   const s = SHEETS[k];
   const h = (width * s.cellH) / s.cellW;
@@ -81,39 +92,34 @@ type Agent = {
   id: string;
   sheet: string;
   kind: Kind;
-  widthPct: number; // sprite width as % of stage width
-  baseline: number; // feet on this floor (bottom %, of stage height)
-  x: number; // centre x, % of stage width
+  floor: FloorKey;
+  widthPct: number; // sprite width as % of the image width
+  x: number; // centre x, % of image width
   dir: Dir;
   state: "idle" | "walk";
   speed: number; // %/s
-  min: number; // patrol / respawn bounds (%)
+  min: number;
   max: number;
-  frame: number; // index into walkCols (or toss cycle)
-  frameT: number; // seconds until next frame
-  timer: number; // idle / wait countdown
+  frame: number;
+  frameT: number;
+  timer: number;
 };
 
-const FRAME_DT = 0.14; // seconds per walk frame
-const TOSS_CYCLE = [0, 1, 2, 1]; // nonna: idle → toss up → hold → toss (col indices)
+const FRAME_DT = 0.14;
+const TOSS_CYCLE = [0, 1, 2, 1];
 
 function makeAgents(): Agent[] {
   return [
-    // Nonna tosses dough at the counter (stationary, front-facing)
-    { id: "nonna", sheet: "nonna", kind: "toss", widthPct: 15, baseline: 40, x: 24, dir: "down", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: 0.42, timer: 0 },
-    // Chef-Kid patrols the kitchen floor (counter ↔ oven), turning at each end
-    { id: "chefkid", sheet: "chefkid", kind: "patrol", widthPct: 13, baseline: 38, x: 34, dir: "right", state: "walk", speed: 7, min: 34, max: 58, frame: 0, frameT: FRAME_DT, timer: 0 },
-    // Two townsfolk cross the pavement (opposite ways), looping
-    { id: "town1", sheet: "townsperson", kind: "cross", widthPct: 11, baseline: 5, x: -10, dir: "right", state: "walk", speed: 6, min: -14, max: 114, frame: 0, frameT: FRAME_DT, timer: 0 },
-    { id: "town2", sheet: "townsperson", kind: "cross", widthPct: 10, baseline: 6, x: 112, dir: "left", state: "walk", speed: 5, min: -14, max: 114, frame: 0, frameT: FRAME_DT, timer: 3 },
-    // SliceBot rolls past on the street now and then (right → left cameo)
-    { id: "slicebot", sheet: "slicebot", kind: "roll", widthPct: 13, baseline: 2, x: 120, dir: "left", state: "idle", speed: 9, min: -16, max: 118, frame: 0, frameT: FRAME_DT, timer: 4 },
+    { id: "nonna", sheet: "nonna", kind: "toss", floor: "kitchen", widthPct: 15, x: 20, dir: "down", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: 0.42, timer: 0 },
+    { id: "chefkid", sheet: "chefkid", kind: "patrol", floor: "kitchen", widthPct: 12, x: 44, dir: "right", state: "walk", speed: 7, min: 40, max: 62, frame: 0, frameT: FRAME_DT, timer: 0 },
+    { id: "town1", sheet: "townsperson", kind: "cross", floor: "pavement", widthPct: 10, x: -10, dir: "right", state: "walk", speed: 6, min: -15, max: 115, frame: 0, frameT: FRAME_DT, timer: 0 },
+    { id: "town2", sheet: "townsperson", kind: "cross", floor: "pavement", widthPct: 9, x: 112, dir: "left", state: "walk", speed: 5, min: -15, max: 115, frame: 0, frameT: FRAME_DT, timer: 3 },
+    { id: "slicebot", sheet: "slicebot", kind: "roll", floor: "street", widthPct: 12, x: 120, dir: "left", state: "idle", speed: 9, min: -16, max: 118, frame: 0, frameT: FRAME_DT, timer: 4 },
   ];
 }
 
 function step(a: Agent, dt: number) {
   if (a.kind === "toss") {
-    // stationary; cycle the toss frames forever
     a.state = "walk";
     a.frameT -= dt;
     if (a.frameT <= 0) {
@@ -123,7 +129,6 @@ function step(a: Agent, dt: number) {
     return;
   }
 
-  // advance the walk frames while moving
   if (a.state === "walk") {
     a.frameT -= dt;
     if (a.frameT <= 0) {
@@ -147,7 +152,7 @@ function step(a: Agent, dt: number) {
     return;
   }
 
-  // cross / roll: walk across, then wait off-screen and come back
+  // cross / roll
   if (a.state === "idle") {
     a.timer -= dt;
     if (a.timer <= 0) a.state = "walk";
@@ -157,10 +162,8 @@ function step(a: Agent, dt: number) {
   const off = a.dir === "right" ? a.x > a.max : a.x < a.min;
   if (off) {
     if (a.kind === "roll") {
-      // long random gap between cameos, always re-enter from the right heading left
       a.x = a.max; a.dir = "left"; a.state = "idle"; a.timer = 9 + Math.random() * 10;
     } else {
-      // townsfolk loop with a short gap; keep the same heading
       a.x = a.dir === "right" ? a.min : a.max;
       a.state = "idle"; a.timer = 1.5 + Math.random() * 4;
     }
@@ -177,8 +180,10 @@ function frameOf(a: Agent): { row: number; col: number; flip: boolean } {
   return { row, col, flip };
 }
 
-/** The animated character layer. Sits inside the pinned 3:4 stage rect. */
-export function SceneAgents({ stageW, stageH, paused }: { stageW: number; stageH: number; paused: boolean }) {
+/** The animated character layer. Rendered INSIDE the pinned image rect, so `%`
+ *  positions are building-image fractions; feet sit on FLOORS. `rectW` is the
+ *  displayed image width in px (drives sprite size so it scales with the scene). */
+export function SceneAgents({ rectW, paused, debug = false }: { rectW: number; paused: boolean; debug?: boolean }) {
   const agentsRef = useRef<Agent[]>(makeAgents());
   const [, setTick] = useState(0);
 
@@ -197,24 +202,38 @@ export function SceneAgents({ stageW, stageH, paused }: { stageW: number; stageH
     return () => cancelAnimationFrame(raf);
   }, [paused]);
 
-  if (stageW === 0) return null;
-  // depth-sort: higher baseline (further back) renders first; nearer feet on top
-  const ordered = [...agentsRef.current].sort((p, q) => q.baseline - p.baseline);
+  if (rectW === 0) return null;
+  // depth: characters on higher floors (smaller floorTop) render first (further back)
+  const ordered = [...agentsRef.current].sort((p, q) => FLOORS[p.floor] - FLOORS[q.floor]);
 
   return (
     <>
       {ordered.map((a) => {
         const { row, col, flip } = frameOf(a);
         return (
-          <div
-            key={a.id}
-            className="absolute"
-            style={{ left: `${a.x}%`, bottom: `${a.baseline}%` }}
-          >
-            <Sprite k={a.sheet} row={row} col={col} flip={flip} width={(stageW * a.widthPct) / 100} />
+          <div key={a.id} className="absolute" style={{ left: `${a.x}%`, bottom: `${bottomPct(a.floor)}%` }}>
+            <Sprite k={a.sheet} row={row} col={col} flip={flip} width={(rectW * a.widthPct) / 100} />
           </div>
         );
       })}
+
+      {debug &&
+        (Object.keys(FLOORS) as FloorKey[]).map((f) => (
+          <div key={`guide-${f}`} className="absolute" style={{ left: 0, right: 0, bottom: `${bottomPct(f)}%`, pointerEvents: "none" }}>
+            <div style={{ height: 2, background: "rgba(255,0,80,0.85)" }} />
+            <div style={{ position: "absolute", left: 4, bottom: 2, fontSize: 11, fontWeight: 800, color: "#ff0050", textShadow: "0 0 3px #fff" }}>
+              {f} {FLOORS[f].toFixed(3)}
+            </div>
+          </div>
+        ))}
+      {debug &&
+        agentsRef.current.map((a) => (
+          <div
+            key={`dot-${a.id}`}
+            className="absolute"
+            style={{ left: `${a.x}%`, bottom: `${bottomPct(a.floor)}%`, width: 8, height: 8, marginLeft: -4, marginBottom: -4, borderRadius: 999, background: "#00e0ff", boxShadow: "0 0 0 2px #003", pointerEvents: "none" }}
+          />
+        ))}
     </>
   );
 }
