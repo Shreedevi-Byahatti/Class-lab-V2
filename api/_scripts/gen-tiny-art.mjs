@@ -32,6 +32,10 @@ const CHEF_KID = "The chef kid (the hero, the player): an adorable rounded chunk
 const SLICEBOT = "SliceBot 3000: a cold pale-blue clunky-but-cute boxy robot pizza villain, a rounded metal body with a glowing cyan screen-face making a smug expression, stubby pincer arms, little rivets and panels, radiating cold blue light — clearly the chilly high-tech rival to Nonna's warm shop. Cartoonish and never scary.";
 const PIZZERIA = "Setting: Nonna's cozy little corner pizzeria, warm and golden and inviting — a glowing brick pizza oven, worn wooden counters and stools, hanging warm bulbs, a checkered-cloth touch, shelves of tomatoes and herbs, sunlight or warm evening light spilling in. Directly across the street sits SliceBot's rival shop: a cold, sterile, blue-lit high-tech pizza kiosk, all chrome and neon, clearly less inviting than Nonna's warm glow.";
 
+// Flat 2D VECTOR mobile-game art (NOT cinematic) — for the ambient right-rail
+// "pizza shop" world, matching a side-scroller idle/tycoon pizza game.
+const STYLE_GAME = "Flat 2D vector cartoon mobile-game art, in the clean bright style of a cheerful side-scroller idle tycoon game (like a pizza-shop management game). BOLD clean dark outlines, flat saturated colours, simple crisp shapes, soft cel shading, NO photorealism, NO 3D render, NO heavy realistic lighting — a flat vibrant 2D game asset. A bright sunny cartoon city: clean blue sky with a few round fluffy white clouds, simple flat cartoon city buildings and round bushy trees in the background, a brown soil/ground strip along the very bottom. Cheerful, colourful, tidy, professional game art. NO text, NO words, NO letters, NO numbers, NO logos, NO watermark, NO UI, NO buttons.";
+
 const F = {
   l4: {
     "sink-arrive": [TINY, BATH, "Scene: a dramatic wide establishing shot. Tiny is a tiny brave figure lit only by his own golden tail-glow, far down on the vast shadowy bathroom floor, utterly DWARFED by the enormous vanity and sink looming above him in the gloom. High overhead a single fat water bead trembles on the tall chrome faucet, catching a glint of moonlight. He tilts his head all the way up, small and determined. One warm candle glow off to the side, cold moonlight from the window, deep near-black shadows. Mood: an epic adventure begins in a giant, moody, mysterious world."],
@@ -94,6 +98,10 @@ const F = {
     "town-saved": [NONNA + " " + CHEF_KID + " " + SLICEBOT, PIZZERIA, "Scene: a triumphant, packed pizzeria bathed in warm golden light, a long happy queue of townsfolk stretching out the door, Nonna wrapping the kid chef in a joyful proud hug at the center. Across the street, SliceBot's cold blue shop sits dark and empty, the little robot slumped and abandoned. Warm victory versus cold defeat. Mood: the town is won back, one fair slice at a time."],
     "fraction-cup": [CHEF_KID, PIZZERIA, "Scene: a shiny promotional poster in the sunny pizzeria window shows a gleaming golden trophy teasing a big upcoming tournament, while the kid chef stands looking up at it with a determined, excited grin, cutter tucked in the apron, fists ready. Warm hopeful light. Mood: a whole new season of tricky orders is coming."],
   },
+  // Flat-vector ambient WORLD scenes (right-rail, when NOT a puzzle). STYLE_GAME.
+  pizzaworld: {
+    "shop": ["", "", "A tall multi-storey CARTOON PIZZA SHOP building seen from the side (a clean side-scroller cross-section view), centred and filling the frame vertically. GROUND floor: a cheerful pizza-shop STOREFRONT with a red-and-white striped awning, a big round pizza emblem sign over the door, a warm-lit arched window, little potted green bushes out front, sitting on a low red-brick base with brick pillars. UPPER floor: an open cross-section KITCHEN with warm honey-wood panelling — a chef's prep counter, a metal range hood, hanging pots and pans, wall shelves, a pizza oven, and a tall dark chimney flue with a small elevator shaft running up the left side. Roof: a dark-brown cornice with a little peaked crest on top. Behind it a sunny flat cartoon city skyline of simple pastel buildings, round bushy trees and a few fluffy clouds; a brown soil ground strip along the very bottom. Bright, clean, welcoming — a lively little pizza empire. Tall vertical composition. No people required, no signage text."],
+  },
 };
 
 const group = process.argv[2], key = process.argv[3], refUrl = process.argv[4];
@@ -102,10 +110,12 @@ if (!spec) { console.error("unknown", group, key); process.exit(1); }
 const [chars, envBlk, scene] = spec;
 const dir = group.replace("onb", "");
 
-const activeStyle = group === "football" ? STYLE_FB : group === "pizza" ? STYLE_PIZZA : STYLE;
-const prompt = `${activeStyle}\n\n${chars}\n\n${envBlk}\n\n${scene} ${SAFE}`;
+const activeStyle = group === "football" ? STYLE_FB : group === "pizza" ? STYLE_PIZZA : group === "pizzaworld" ? STYLE_GAME : STYLE;
+// pizzaworld ambient scenes fill a TALL right-rail, so generate portrait; and
+// they carry no caption, so skip the caption-safe band.
+const prompt = `${activeStyle}\n\n${chars}\n\n${envBlk}\n\n${scene}${group === "pizzaworld" ? "" : " " + SAFE}`;
 const endpoint = refUrl ? "fal-ai/nano-banana-2/edit" : "fal-ai/nano-banana-2";
-const input = { prompt, num_images: 1, output_format: "png", aspect_ratio: "16:9" };
+const input = { prompt, num_images: 1, output_format: "png", aspect_ratio: group === "pizzaworld" ? "3:4" : "16:9" };
 if (refUrl) input.image_urls = [refUrl];
 
 console.log(`[gen] ${dir}/${key} via ${endpoint}${refUrl ? " (ref)" : ""} ...`);
