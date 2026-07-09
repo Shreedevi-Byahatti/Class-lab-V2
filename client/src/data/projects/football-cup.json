@@ -56,6 +56,19 @@
             "say": "A score is a VARIABLE: a number the game remembers. You set it to 0 at kickoff, and every goal you CHANGE it by one. Your whole job this Cup is to code those rules.",
             "imageDescription": "A hero shot of a giant glowing stadium scoreboard fresh at the start of the match, the little Comets striker standing on the bright pitch below it, pointing up at it with a grin, packed colourful stands behind, dramatic evening floodlights.",
             "image": "/tiny/football/scoreboard-zero.png"
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "The scoreboard is a **variable** ⚽",
+              "text": "A **variable** is a number the game remembers. Your **score** starts at 0, and you **change** it every time you score.",
+              "points": [
+                "A variable holds a number",
+                "You set it, then change it",
+                "The scoreboard shows it live"
+              ]
+            },
+            "teacherNote": "Read the card aloud, point at each bold word; this is the concept the puzzle needs."
           }
         ]
       }
@@ -96,6 +109,19 @@
             "say": "The scoreboard is a VARIABLE — a number your game keeps in its memory. At kickoff you set it to 0. Then every time you score, you change it by 1, and the board climbs one goal at a time.",
             "imageDescription": "A dynamic action beat: the Comets rookie striker leaps into a powerful kick and smashes the ball into the top corner of the white net, ball frozen mid-flight, the crowd exploding behind, the giant stadium scoreboard glowing brighter as the first goal lands. Vivid green pitch, confetti, motion streaks.",
             "image": "/tiny/football/first-goal.png"
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Variable ⚽",
+              "text": "**Set** the score to 0 at kickoff, then **change** it by 1 for every goal. The game remembers the number between goals — that is a **variable**.",
+              "points": [
+                "Set score to 0 to start",
+                "Change score by 1 per goal",
+                "Reach the target to win"
+              ]
+            },
+            "teacherNote": "Read the card aloud, point at each bold word; this is the concept the puzzle needs."
           }
         ]
       },
@@ -191,6 +217,19 @@
             "say": "Five goals is a LOT of blocks! Here's the trick: change score by 1 adds to what's already there, so goals pile up. Drop one change-score inside a repeat 5 and a single block scores five real goals.",
             "imageDescription": "An electric scoring-streak beat: the Comets striker fist-pumps mid-stride, on fire, while three glowing footballs streak one after another into the net behind, motion trails blazing, the scoreboard climbing, the whole crowd on its feet.",
             "image": "/tiny/football/hat-trick.png"
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Repeat 🔁",
+              "text": "A **repeat** loop runs a block again and again. Put **change score by 1** inside a **repeat 3** and you score three goals — the score piles up.",
+              "points": [
+                "A loop repeats a block",
+                "The score keeps adding up",
+                "Fewer blocks, same goals"
+              ]
+            },
+            "teacherNote": "Read the card aloud, point at each bold word; this is the concept the puzzle needs."
           }
         ]
       },
@@ -263,6 +302,19 @@
             "say": "A CONDITIONAL is an IF rule: IF the score reaches the gaffer's goal, THEN win the match. It asks a yes-or-no question after each goal and only blows the whistle the instant the answer is YES.",
             "imageDescription": "A playful concept beat: a big glowing diamond-shaped IF checkpoint floats over the bright pitch — one glowing arrow path leads to a golden winner's trophy, the other loops back to keep playing. The Comets striker stands at the fork deciding, a question-mark scoreboard glowing behind.",
             "image": "/tiny/football/if-rule.png"
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "If rule 🧩",
+              "text": "An **if** rule checks a question first and only acts when the answer is **yes**: **when** the score reaches the target, **then** win the match.",
+              "points": [
+                "If checks a question",
+                "It acts only when true",
+                "Score = target → win!"
+              ]
+            },
+            "teacherNote": "Read the card aloud, point at each bold word; this is the concept the puzzle needs."
           }
         ]
       },
@@ -271,7 +323,12 @@
         "scoreTarget": 7,
         "goalSide": "top",
         "winMode": "claim",
-        "winTargetChoices": [4, 5, 6, 7],
+        "winTargetChoices": [
+          4,
+          5,
+          6,
+          7
+        ],
         "requireBlockType": [
           "logic_compare",
           "controls_if",
@@ -330,6 +387,19 @@
             "say": "The clock is ticking on the big screen — but that's the stadium's job, not yours. Use the same if rule as before: read the hidden goal, and win the instant your score matches it. Beat the whistle!",
             "imageDescription": "A tense race-the-clock beat: a giant glowing countdown clock ticks down on the stadium big screen while the Comets striker sprints with the ball toward goal, floodlights blazing, the packed stands roaring, motion streaks behind.",
             "image": "/tiny/football/beat-clock.png"
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Win before the whistle ⏱️",
+              "text": "Keep your **if** rule — **when** the score hits the target, **win**. But the clock is ticking, so score fast enough to beat it.",
+              "points": [
+                "Same if rule as before",
+                "Race the clock",
+                "Hit the target in time"
+              ]
+            },
+            "teacherNote": "Read the card aloud, point at each bold word; this is the concept the puzzle needs."
           }
         ]
       },
@@ -339,7 +409,12 @@
         "goalSide": "left",
         "winMode": "claim",
         "timerSeconds": 30,
-        "winTargetChoices": [4, 5, 6, 7],
+        "winTargetChoices": [
+          4,
+          5,
+          6,
+          7
+        ],
         "requireBlockType": [
           "logic_compare",
           "controls_if",
@@ -515,6 +590,19 @@
             "say": "An OPERATOR compares two numbers and answers yes or no. Your signature move: is score ≥ the gaffer's goal? Snap ⚽ score and ⚽ goals to win into the compare, and it fires the win on the exact goal.",
             "imageDescription": "A dazzling celebration: the Comets striker pulls off a flashy signature knee-slide with arms flung wide after scoring, a glowing greater-than-or-equal compare symbol sparkling in the air, the scoreboard glowing, the crowd dazzled.",
             "image": "/tiny/football/signature-move.png"
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Operator ⚙️",
+              "text": "An **operator** compares numbers. **Is the score at least the goal?** The **≥** operator answers **true** or **false**, and your rule decides what happens.",
+              "points": [
+                "Operators compare numbers",
+                "≥ means 'at least'",
+                "The answer is true or false"
+              ]
+            },
+            "teacherNote": "Read the card aloud, point at each bold word; this is the concept the puzzle needs."
           }
         ]
       },
@@ -523,7 +611,12 @@
         "scoreTarget": 8,
         "goalSide": "bottom",
         "winMode": "claim",
-        "winTargetChoices": [5, 6, 7, 8],
+        "winTargetChoices": [
+          5,
+          6,
+          7,
+          8
+        ],
         "requireBlockType": [
           "logic_compare",
           "controls_if",
@@ -582,6 +675,19 @@
             "say": "The crowd wants a show, so score it YOUR way! Reach four goals by changing the score one at a time — stack four blocks in a row, or loop one inside a repeat 4. Same four real goals, your style.",
             "imageDescription": "A showtime beat: the Comets striker dribbles with flair and throws both arms up to pump the roaring crowd, several footballs and sparkles bouncing playfully around them on the bright pitch, festive confetti, big grins in the stands.",
             "image": "/tiny/football/make-it-yours.png"
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Make it yours 🌟",
+              "text": "You have learned **variables**, **if** rules and **operators**. Now score your goals your own way — stack the blocks, or drop one inside a **repeat** loop.",
+              "points": [
+                "Your score, your rules",
+                "Stack or loop — your choice",
+                "Every goal counts"
+              ]
+            },
+            "teacherNote": "Read the card aloud, point at each bold word; this is the concept the puzzle needs."
           }
         ]
       },
