@@ -68,12 +68,48 @@ cliffhanger (a whole season of orders / the Fraction Cup).
   toppings + order/serve + juice); fraction concepts added to the concept registry; the full
   demo step arc; pizza art (pizzeria, pizzas, toppings, customers) via the art pipeline.
 
-## Open questions (for the next detailing round)
-1. **Slicing UX** — how does a kid cut into equal parts? (tap-to-add-a-cut that auto-spaces
-   equal wedges · drag a knife across · pick "cut into N" then it slices) — pick the most
-   satisfying + most clearly "equal parts".
-2. **How much creation vs slicing** — full cooking loop (dough/sauce/bake) for immersion, or
-   keep it slice-and-top so the math stays front-and-center?
-3. **AI moment** — AI generates the customer + their order? AI "head chef" praises/corrects the
-   slice? AI lets the kid invent a pizza and names its fractions?
-4. **Art direction** — bright cartoon pizzeria (Pizza-Tower-ish energy) vs cozy real-cooking look.
+## Story & mechanic — LOCKED (2026-07-09)
+- **Story-driven, NOT a rote cutter.** Story: **"Nonna's Pizzeria" rescue arc** — Nonna retires
+  and hands the kid the apron; rival robot chain **SliceBot 3000** across the street steals the
+  town with cold, crooked, *unequal* slices. The kid wins the town back "one fair slice at a
+  time." Recurring characters, a villain (SliceBot), a mentor (Nonna), stakes (save the shop),
+  climax = a **cook-off at the Town Festival** vs SliceBot.
+- **Slicing UX = the CUT-LINE mechanic.** Drag a cut-line across the pizza; it snaps through the
+  centre and guides EVEN wedges (1 cut = halves, +1 = fourths…). Fair cut → customer beams;
+  uneven → "that's not fair!" — the feedback teaches *equal parts*. N equal parts = the
+  denominator; topping some slices = the numerator.
+- **Story DRIVES the fraction** — every order is a fair-share reason tied to a character
+  ("the Rossi twins share ONE pizza" → halves; "family of 4, half no-mushroom" → fourths + 1/2).
+- **AI moment = SliceBot** (reacts/taunts + judges the cook-off); optional AI-generated quirky
+  customers for replay.
+
+## The pizzeria as a WORLD OF SCENES (holistic — user-locked 2026-07-09)
+The `pizza` stage is a **scene router**: the playable area transforms per activity, each a
+distinct interaction that is secretly a fraction. `stageConfig.scene` picks the area + the
+challenge; the stage renders it + checks the fraction via `getResult`. ONE reusable stage powers
+the whole Fractions module (like MazeStage powers all maze lessons).
+
+| Scene | Interaction | Fraction taught |
+|---|---|---|
+| 🪟 Counter | greet customer, take the fair-share order | sets the goal + story reason |
+| 🍥 Dough | roll/stretch; split dough into N equal balls | equal parts of a whole |
+| 🥫 Sauce | swipe to cover a fraction (half spicy/half mild) | coverage / area |
+| 🍕 Topping | drag toppings to cover M of N parts | the numerator |
+| ✂️ Slicing | drag the CUT-LINE → N equal wedges | the denominator |
+| 🔥 Oven | slide in, pull out golden at the right beat | pacing + juice |
+| 🍽️ Dining | hand each guest their fair share | distribution + equivalence |
+| 🏆 Festival | cook-off vs SliceBot (full pizza, timed) | everything, under pressure |
+
+- **A single order flows THROUGH scenes** (take → dough → sauce → top → slice → bake → serve),
+  so one pizza carries the whole fraction (denominator at slicing, numerator at topping,
+  equivalence at serving). Early demo steps isolate ONE scene; later steps chain them.
+- **Curriculum → interaction:** equal parts→slice/dough · numerator→topping · coverage→sauce ·
+  naming→ticket/serve · equivalent→serving (2/6=1/3) · compare→"bigger share?" · add→mixed order.
+- Story threads it: Counter = SliceBot's customers defecting; Dining = town falling back in love;
+  Festival = the showdown. Shop visibly glows back to life; SliceBot taunts escalate.
+
+## Still open (next detailing round)
+1. **Creation vs slicing** — full cooking loop (dough/sauce/bake) for immersion, or keep it
+   **slice-and-top** so the math stays front-and-center? (Lean slice-and-top for the demo.)
+2. **Art vibe** — bright Pizza-Tower cartoon energy vs cozy real-cooking. (Lean warm-but-punchy.)
+3. **Exact demo step list** — lock the ~10-step arc (story beats + cut-line game orders, tiered).
