@@ -859,14 +859,29 @@ export function ProjectWorkspacePage() {
   // story scene. The win-bearing mazeStageRef lives HERE (not in the rail).
   const isMathStage = lesson.stage === "pizza";
   const mathBoardTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
+  // Only a PUZZLE step (a "pizza" stage with a scene config) shows an activity;
+  // a teach/story step shows a friendly empty kitchen (the story plays on the
+  // left, and "Let's try!" on a puzzle step brings the child in here).
+  const isMathPuzzle = mathBoardTask?.stageType === "pizza" && !!mathBoardTask?.stageConfig;
   const mathBoardNode = isMathStage ? (
     <div className="w-full h-full" style={{ background: "#2a1a12" }}>
-      <PizzaStage
-        key={mathBoardTask?.id ?? "pizza-board"}
-        ref={mazeStageRef}
-        config={(mathBoardTask?.stageConfig as unknown as PizzaConfig) ?? { scene: "slicing", slices: 2 }}
-        onWin={handleMazeWin}
-      />
+      {isMathPuzzle ? (
+        <PizzaStage
+          key={mathBoardTask?.id ?? "pizza-board"}
+          ref={mazeStageRef}
+          config={mathBoardTask?.stageConfig as unknown as PizzaConfig}
+          onWin={handleMazeWin}
+        />
+      ) : (
+        <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-8">
+          <div style={{ fontSize: 56 }}>🍕</div>
+          <div className="text-lg font-extrabold" style={{ color: "#ffe9c7" }}>The kitchen's quiet right now</div>
+          <div className="text-sm max-w-xs" style={{ color: "#c9a888", lineHeight: 1.5 }}>
+            Read Nonna's story on the left. When an order comes in, tap{" "}
+            <b style={{ color: "#ffd98a" }}>Let's try! →</b> to jump in and make the pizza.
+          </div>
+        </div>
+      )}
     </div>
   ) : null;
 
