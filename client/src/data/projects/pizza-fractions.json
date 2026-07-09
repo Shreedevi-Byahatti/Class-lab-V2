@@ -1,20 +1,22 @@
 {
   "id": "pizza-fractions",
   "title": "Fraction Pizzeria",
-  "subtitle": "Slice, top and serve — master fractions in the busiest pizzeria in town.",
+  "subtitle": "Slice, top and serve — win the town back for Nonna, one fair slice at a time.",
   "ageBand": "4-5",
-  "estimatedMinutes": 30,
+  "estimatedMinutes": 50,
   "stage": "teach",
   "sidebarMode": "stepFocus",
   "outcomes": {
     "skills": [
-      "Cut a whole into equal parts",
-      "Name a fraction (halves, thirds, quarters)",
-      "Top a pizza by a fraction"
+      "Cut a whole into equal parts (halves, quarters)",
+      "Name a fraction from equal slices",
+      "Take a fraction of a set of toppings",
+      "Spot when parts are NOT equal"
     ],
     "concepts": [
       "Fractions",
-      "Equal parts"
+      "Equal parts",
+      "Numerator and denominator"
     ],
     "tools": [
       "Fraction Pizzeria"
@@ -28,22 +30,364 @@
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 3,
-      "instructions": "Welcome to the pizzeria!",
+      "instructions": "Meet Nonna — and the trouble across the street.",
       "theory": {
         "title": "Grand Opening!",
-        "body": "You're the new chef at the Fraction Pizzeria.",
+        "body": "Nonna's Pizzeria needs a hero — you.",
         "beats": [
           {
             "type": "story",
             "caption": "**Nonna's Pizzeria** needs a hero. 🍕",
-            "say": "Nonna's little corner pizzeria has fed this town for fifty years. But across the street, a shiny robot — SliceBot 3000 — just opened, slinging fast, cold, crooked slices and stealing every customer. Nonna is hanging up her apron... and handing it to YOU.",
-            "teacherNote": "Set the stakes with warmth + a villain. The kid is the new hero-chef. Point at Nonna and the rival robot across the street."
+            "say": "Nonna's little corner pizzeria has fed this town for fifty years. But across the street a shiny robot — SliceBot 3000 — just opened, slinging fast, cold, crooked slices and stealing every customer. Nonna is hanging up her apron... and handing it to YOU.",
+            "imageDescription": "Warm cartoon: a cozy old family pizzeria at dusk, kindly grandma chef (Nonna) holding out her apron to the viewer; across a rainy street a cold blue robot pizza shop (SliceBot) glows, a line of customers drifting toward it.",
+            "image": "/tiny/pizza/nonna-apron.png",
+            "teacherNote": "PHASE 1 — Mission Hook. Set stakes + the villain with warmth. The kid is the new hero-chef."
           },
           {
             "type": "story",
             "caption": "Nonna's secret: cut it **fair**.",
-            "say": "Nonna leans in: 'In this shop, we cut every pizza FAIR — equal slices, so everyone gets their share. Cut a pizza into 2 fair pieces and each one is a HALF. That is a fraction — and it is how you win our town back, one perfect slice at a time.'",
-            "teacherNote": "The hook: fair share = equal parts = fractions. The cut-line slicing game comes next — this beat sets it up."
+            "say": "Nonna leans in: 'In this shop, we cut every pizza FAIR — equal slices, so everyone gets their share. Cut a pizza into 2 fair pieces and each one is a HALF. That is a fraction — and it is how you win our town back.'",
+            "imageDescription": "Close warm shot: Nonna's hands holding a whole pizza, a glowing dotted line showing where one fair cut down the middle will go, two equal halves implied.",
+            "image": "/tiny/pizza/nonna-secret.png",
+            "teacherNote": "PHASE 1 — the hook line does the pedagogy: fair share = equal parts = fractions."
+          }
+        ]
+      }
+    },
+    {
+      "id": "your-first-call",
+      "title": "Your first call",
+      "stepType": "story",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Two hungry twins, one pizza. What's your move?",
+      "theory": {
+        "title": "Your first call",
+        "body": "Predict the fair share.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "The **Rossi twins** — one pizza to share.",
+            "say": "The door jingles. It's the Rossi twins, and they're starving. 'One pizza, please — and no fighting, we share EVERYTHING equally!' The whole town is watching how the new chef handles it.",
+            "imageDescription": "Two excited identical kid twins at a pizzeria counter, one whole pizza between them, town folk peeking through the window.",
+            "image": "/tiny/pizza/twins-order.png",
+            "teacherNote": "PHASE 1 — Mission Hook. The order is a fair-share STORY, not an abstract task."
+          },
+          {
+            "type": "question",
+            "caption": "How do you share it **fairly**?",
+            "say": "Before you touch the cutter — what's your plan? Pick the fair way to share one pizza between two twins.",
+            "options": [
+              { "label": "Cut it into 2 equal pieces", "correct": true, "feedback": "Yes! Two equal pieces — each twin gets one HALF. That's fair." },
+              { "label": "One big piece, one small piece", "correct": false, "feedback": "That's not fair — the twins share EQUALLY. The pieces must be the same size." },
+              { "label": "Don't cut it — they can fight for it", "correct": false, "feedback": "Nonna would never! A great chef makes it fair — equal pieces." }
+            ],
+            "teacherNote": "PHASE 1 — Predict + choose a strategy (the student action for the hook). No formula yet."
+          }
+        ]
+      }
+    },
+    {
+      "id": "nonnas-secret",
+      "title": "One cut, two halves",
+      "stepType": "teach",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 6,
+      "instructions": "Watch Nonna make a HALF.",
+      "theory": {
+        "title": "One cut, two halves",
+        "body": "A half is one of two EQUAL parts.",
+        "beats": [
+          {
+            "type": "concept",
+            "caption": "One fair cut → two **equal** halves.",
+            "say": "Watch. Nonna makes ONE cut straight through the middle. Now there are two pieces — and they are exactly the same size. Each piece is one HALF of the pizza. We write it 1/2.",
+            "imageDescription": "A whole pizza with one clean cut down the centre making two identical halves, each half gently glowing, a big friendly '1/2' label on each.",
+            "image": "/tiny/pizza/nonna-cut.png",
+            "teacherNote": "PHASE 2 — Concept Mini-Demo. ONE visual model, no formula lecture. In the built game the kid manipulates this cut."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Equal parts = a fraction 🍕",
+              "text": "A **fraction** is EQUAL parts of one whole. Cut a pizza into 2 equal parts and each part is **one half (1/2)**. The parts must be the **same size** — that is the whole secret.",
+              "points": [
+                "Cut into equal parts — same size",
+                "2 equal parts → each is 1/2",
+                "Unequal pieces are NOT halves"
+              ]
+            },
+            "teacherNote": "PHASE 2 — the readable learning card (shows BIG on this teach step)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "order-the-twins",
+      "title": "Serve the twins",
+      "stepType": "practice",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Cut the twins' pizza into 2 fair halves and serve.",
+      "theory": {
+        "title": "Serve the twins",
+        "body": "Your first real order — cut it fair.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "**Your turn, chef** — halves for the twins!",
+            "say": "No more watching — this one's yours. Take the cutter, make one fair cut, and give each twin an equal half. Make it fair and they'll tell the whole town!",
+            "imageDescription": "The new kid chef at the cutting board, cutter in hand over a fresh pizza, the two twins waiting hungrily.",
+            "image": "/tiny/pizza/twins-serve.png",
+            "teacherNote": "PHASE 3 — Build Challenge (first order). BUILD NOTE: becomes the interactive Slicing scene (cut into 2 equal parts) once the pizza stage ships."
+          }
+        ]
+      }
+    },
+    {
+      "id": "order-the-family",
+      "title": "A family of four",
+      "stepType": "practice",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "instructions": "Four in the family — cut the pizza into fourths.",
+      "theory": {
+        "title": "A family of four",
+        "body": "Four equal parts — fourths.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "The **Chen family** — four hungry mouths!",
+            "say": "The Chen family piles in — four of them, and everyone wants an equal share. One pizza, four fair pieces. How many cuts will you need?",
+            "imageDescription": "A cheerful family of four (two grown-ups, two kids) at a big table, one whole pizza, empty plates ready.",
+            "image": "/tiny/pizza/family-four.png",
+            "teacherNote": "PHASE 3 — Build Challenge. BUILD NOTE: interactive Slicing scene, target = 4 equal parts."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Fourths (quarters) 🍕🍕🍕🍕",
+              "text": "Cut a pizza into **4 equal parts** and each part is **one fourth (1/4)**. The bottom number (the **denominator**) tells you how many equal parts the whole is cut into.",
+              "points": [
+                "4 equal parts → each is 1/4",
+                "The bottom number = how many parts",
+                "Still must be equal!"
+              ]
+            },
+            "teacherNote": "PHASE 3 — introduce fourths + the word denominator via the family share."
+          }
+        ]
+      }
+    },
+    {
+      "id": "half-pepperoni",
+      "title": "Half pepperoni!",
+      "stepType": "practice",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "instructions": "Top HALF the pizza with pepperoni.",
+      "theory": {
+        "title": "Half pepperoni!",
+        "body": "Take a fraction of the toppings.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "\"**Half** pepperoni, please!\" 🍕",
+            "say": "A tricky order: 'Half pepperoni, half plain — my brother HATES pepperoni!' The pizza has 8 topping spots. Half of them get pepperoni. How many is that?",
+            "imageDescription": "A pizza base with 8 clear empty topping circles, a pile of pepperoni to the side, a picky little brother making a face at pepperoni.",
+            "image": "/tiny/pizza/half-pepperoni.png",
+            "teacherNote": "PHASE 3 — Build Challenge. BUILD NOTE: interactive Topping scene (fraction of a COLLECTION — place 1/2 of 8 spots = 4)."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Numerator — how many you take ⚙️",
+              "text": "A fraction has a **top** number too. 'Half of 8 spots' means split the 8 into 2 equal groups and take **one** group — that's **4** pepperoni. The **top number (numerator)** tells how many parts you take.",
+              "points": [
+                "Bottom = split into that many equal parts",
+                "Top = how many parts you take",
+                "Half of 8 = 4"
+              ]
+            },
+            "teacherNote": "PHASE 3 — fraction of a set (Cuemath model) + numerator/denominator meaning."
+          }
+        ]
+      }
+    },
+    {
+      "id": "the-lunch-rush",
+      "title": "The lunch rush!",
+      "stepType": "practice",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Orders are flying — cut fast and fair!",
+      "theory": {
+        "title": "The lunch rush!",
+        "body": "Speed AND fairness.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "A **tour bus** just pulled up! 🚌",
+            "say": "Word is spreading — Nonna's is BACK! A tour bus unloads a crowd of hungry fans and orders pile up: halves, fourths, half-and-half. Keep every cut fair and the tips roll in!",
+            "imageDescription": "Joyful chaos at the pizzeria counter — a crowd of quirky customers, order tickets flying, the kid chef mid-slice, the shop glowing warm and full again.",
+            "image": "/tiny/pizza/lunch-rush.png",
+            "teacherNote": "PHASE 3 — Build Challenge climax (juice + speed). BUILD NOTE: a short timed run of mixed slicing/topping orders."
+          }
+        ]
+      }
+    },
+    {
+      "id": "slicebots-trick",
+      "title": "SliceBot's crooked pizza",
+      "stepType": "debug",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 6,
+      "instructions": "SliceBot says this is 'fourths'. Is it?",
+      "theory": {
+        "title": "SliceBot's crooked pizza",
+        "body": "4 pieces is NOT always fourths.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "SliceBot: \"See? **Fourths!**\" 🤖",
+            "say": "SliceBot rolls over with a smug beep: 'I cut mine into fourths too — four pieces, see?' But look closely... one piece is HUGE and one is tiny. Something's wrong.",
+            "imageDescription": "A cold blue robot (SliceBot) proudly holding a pizza cut into 4 VERY uneven pieces — one giant slice, one sliver — looking smug; a confused customer beside it.",
+            "image": "/tiny/pizza/slicebot-crooked.png",
+            "teacherNote": "PHASE 4 — Misconception Check. Trigger the classic trap: pieces count ≠ fraction unless equal."
+          },
+          {
+            "type": "question",
+            "caption": "Are these really **fourths**?",
+            "say": "SliceBot cut four pieces. But are they FOURTHS? Think about Nonna's secret.",
+            "options": [
+              { "label": "No — the pieces aren't equal, so they're not fourths", "correct": true, "feedback": "Exactly! Fourths means 4 EQUAL parts. Uneven pieces are NOT fourths, no matter how many there are." },
+              { "label": "Yes — there are 4 pieces, so it's fourths", "correct": false, "feedback": "Careful — counting 4 pieces isn't enough. Fourths must be 4 EQUAL parts. These aren't equal." }
+            ],
+            "teacherNote": "PHASE 4 — the student fixes/explains the error. This is the heart of the misconception check."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "The golden rule ✨",
+              "text": "A fraction only works if the parts are **EQUAL**. Four pieces are only **fourths** when all four are the **same size**. SliceBot forgot the most important part — that's why the town wants Nonna's back.",
+              "points": [
+                "Same number of pieces isn't enough",
+                "The parts must be EQUAL",
+                "Fix it: re-cut into equal parts"
+              ]
+            },
+            "teacherNote": "PHASE 4 — cement the corrected idea. BUILD NOTE: interactive fix-it (re-cut SliceBot's pizza fairly)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "the-big-order",
+      "title": "The birthday order",
+      "stepType": "guided",
+      "stageType": "teach",
+      "track": "bonus",
+      "difficulty": "medium",
+      "estimatedMinutes": 8,
+      "instructions": "Six slices, but only three friends — share it fair!",
+      "theory": {
+        "title": "The birthday order",
+        "body": "Same amount, different fractions — equivalence.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "A **birthday** party — 6 slices, 3 friends! 🎉",
+            "say": "Big order! It's Mia's birthday — she wants the pizza cut into 6 slices, but only 3 friends are sharing. How many slices does each friend get? And what fraction of the pizza is that?",
+            "imageDescription": "A festive birthday scene at the pizzeria, a pizza cut into 6 equal slices, 3 happy kids around it, balloons and a little banner.",
+            "image": "/tiny/pizza/birthday-order.png",
+            "teacherNote": "PHASE 5 — Upgrade Challenge (second constraint: scale + sharing). BUILD NOTE: interactive Serving scene — distribute 6 slices to 3."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Equivalent fractions 🟰",
+              "text": "6 slices shared by 3 friends → each gets **2 slices**. Two slices out of six is **2/6** — and that is the **same amount** as **1/3** of the whole pizza! Different-looking fractions can be **equal**.",
+              "points": [
+                "6 ÷ 3 = 2 slices each",
+                "2 of 6 slices = 2/6",
+                "2/6 is the same as 1/3"
+              ]
+            },
+            "teacherNote": "PHASE 5 — equivalence, the stretch concept. G5 lands here."
+          }
+        ]
+      }
+    },
+    {
+      "id": "your-signature-pizza",
+      "title": "Your signature pizza",
+      "stepType": "create",
+      "stageType": "teach",
+      "track": "bonus",
+      "estimatedMinutes": 5,
+      "instructions": "Design your own pizza — and explain the fractions.",
+      "theory": {
+        "title": "Your signature pizza",
+        "body": "Show the town your math.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "Invent your **signature** pizza! 🌟",
+            "say": "You've earned it — design the Chef's Special! Choose how many equal slices and which fractions get which toppings. Then present it to the town: tell them WHY your slices are fair and what each fraction means.",
+            "imageDescription": "The proud kid chef presenting a beautiful custom pizza on a stand to a cheering little crowd, Nonna beaming in the background.",
+            "image": "/tiny/pizza/signature-pizza.png",
+            "teacherNote": "PHASE 6 — Student Showcase. The student EXPLAINS their design/math choice (1-2 present). BUILD NOTE: free-design pizza scene + a 'present' moment."
+          }
+        ]
+      }
+    },
+    {
+      "id": "grand-review",
+      "title": "The town is saved!",
+      "stepType": "celebrate",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "instructions": "Nonna's is back — see what you learned.",
+      "theory": {
+        "title": "The town is saved!",
+        "body": "You did it, chef.",
+        "beats": [
+          {
+            "type": "celebrate",
+            "caption": "**Nonna's Pizzeria is BACK!** 🎉🍕",
+            "say": "The town lines up out the door — and SliceBot's shop is empty. You won them back one fair slice at a time. Nonna wipes a happy tear: 'You're a real pizza chef now.'",
+            "imageDescription": "A triumphant packed pizzeria, warm golden light, a long happy queue, Nonna hugging the kid chef, SliceBot's dark shop empty across the street.",
+            "image": "/tiny/pizza/town-saved.png",
+            "teacherNote": "PHASE 7 — Parent Output. The visible celebration."
+          },
+          {
+            "type": "recap",
+            "explainer": {
+              "term": "Chef's Report Card 🧑‍🍳",
+              "text": "Today you learned to make **fractions** the Nonna way: cut a whole into **equal parts**, name **halves and fourths**, take a **fraction of the toppings**, and spot when parts are **not equal**.",
+              "points": [
+                "Equal parts = fractions",
+                "Halves (1/2) and fourths (1/4)",
+                "Fraction of a set (half of 8 = 4)"
+              ]
+            },
+            "teacherNote": "PHASE 7 — the visible learning summary for the parent. BUILD NOTE: 'save your pizzeria' artifact."
+          },
+          {
+            "type": "cliffhanger",
+            "caption": "The **Fraction Cup** is next season... 🏆",
+            "say": "But word travels fast — the champion chef from the city wants a cook-off, and a whole SEASON of tricky orders is coming: thirds, eighths, and fractions that mix. Keep your cutter sharp!",
+            "imageDescription": "A shiny trophy poster in the pizzeria window teasing 'The Fraction Cup', the kid chef looking up at it with a determined grin.",
+            "image": "/tiny/pizza/fraction-cup.png",
+            "teacherNote": "PHASE 7 — the demo->more hook (a whole module of orders ahead)."
           }
         ]
       }
