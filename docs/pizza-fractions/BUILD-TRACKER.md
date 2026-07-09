@@ -63,6 +63,9 @@
 ---
 
 ## Change log (newest first)
+- **T1 (part 1): quizzes added** — MID-QUIZ (3 Q) after the slicing puzzles + END-QUIZ (5 Q) before the finale,
+  in the current MCQ style, per-option teaching feedback. validate (13 tasks) + build green. **→ reload & check the quizzes.**
+- Recipe-card theme dropped (read poorly) → reverted to current style; teaching-first.
 - **M1 built** — `FractionDiagrams.tsx` (EqualPartsPizza · FractionBar · CompareRow, coded/exact) +
   `RecipeCard.tsx` (Nonna's Secret card w/ the triple) + wired into `ConceptBeats` (`recipe` beat, gated) +
   schema/type + a live sample on the "One cut, two halves" step. typecheck + build + validate green.
