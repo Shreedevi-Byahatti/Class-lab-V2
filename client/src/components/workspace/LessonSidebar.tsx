@@ -93,6 +93,20 @@ export type LessonTheoryBeat = {
   /** When present, this beat is a hands-on micro-interaction (e.g. "tiny-step":
    *  tap a command, watch Tiny obey). Advancing is gated until it's done. */
   interaction?: string;
+  /** A themed "Nonna's Recipe Card" concept slide (pizza content-design theme):
+   *  a coded exact fraction diagram + the triple + recipe-step bullets. */
+  recipe?: {
+    secretNo?: number;
+    title: string;
+    text?: string;
+    points?: string[];
+    word?: string;
+    symbol?: string;
+    diagram?:
+      | { kind: "pizza"; n: number; shaded?: number }
+      | { kind: "bar"; n: number; m: number }
+      | { kind: "compare"; a: { n: number; m?: number }; b: { n: number; m?: number } };
+  };
 };
 
 export type LessonTask = {

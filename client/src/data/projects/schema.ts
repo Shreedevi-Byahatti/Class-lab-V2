@@ -453,6 +453,30 @@ const TheoryBeat = z.object({
       points: z.array(z.string()).optional(),
     })
     .optional(),
+  /** A themed "Nonna's Recipe Card" concept slide (the pizza content-design
+   *  theme): a coded, exact fraction diagram + the triple (pizza · bar · word ·
+   *  symbol) + recipe-step bullets. Math is drawn in code, never AI. */
+  recipe: z
+    .object({
+      secretNo: z.number().optional(),
+      title: z.string(),
+      text: z.string().optional(),
+      points: z.array(z.string()).optional(),
+      word: z.string().optional(),
+      symbol: z.string().optional(),
+      diagram: z
+        .union([
+          z.object({ kind: z.literal("pizza"), n: z.number(), shaded: z.number().optional() }),
+          z.object({ kind: z.literal("bar"), n: z.number(), m: z.number() }),
+          z.object({
+            kind: z.literal("compare"),
+            a: z.object({ n: z.number(), m: z.number().optional() }),
+            b: z.object({ n: z.number(), m: z.number().optional() }),
+          }),
+        ])
+        .optional(),
+    })
+    .optional(),
   /** Teacher "cheat note" for THIS beat — what to say / do / ask aloud while
    *  it's on screen (e.g. "actually clap 5 together; then ask: did we say clap
    *  five times, or clap-5?"). Facilitator-only; never shown to the child. */

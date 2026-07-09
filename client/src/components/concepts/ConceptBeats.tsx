@@ -7,6 +7,7 @@ import { apiPlayEvent } from "@/lib/api";
 import { isStudentSession } from "@/lib/studentSession";
 import { quizKey, getQuizAnswer, saveQuizAnswer, type QuizAnswer } from "@/lib/quizProgress";
 import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
+import { RecipeCard } from "@/components/concepts/RecipeCard";
 import { COMMANDS_SCENES } from "./scenes/commandsScenes";
 import { GAME_MAKER_SCENES } from "./scenes/gameMakerScenes";
 import { TINY_SCENES, BeatCaptionContext } from "./scenes/tinyScenes";
@@ -224,6 +225,10 @@ export function ConceptBeatsPlayer({
               onAnswer={handleAnswer}
               onResolved={() => setSolved(true)}
             />
+          ) : beat.recipe ? (
+            <div className="h-full w-full grid place-items-center overflow-y-auto py-2 thin-scroll">
+              <RecipeCard {...beat.recipe} />
+            </div>
           ) : beat.image ? (
             <ImageSlide src={beat.image} caption={beat.caption} />
           ) : beat.explainer ? (
@@ -247,7 +252,7 @@ export function ConceptBeatsPlayer({
        *  so a wrapping caption can never resize the canvas above it. Hidden
        *  when the slide owns its own text (a rich self-contained scene with
        *  caption: "" ), so there's no thin duplicate line under the slide. */}
-      {beat.caption && !beat.scene && !beat.image && !beat.explainer && !isQuestion ? (
+      {beat.caption && !beat.scene && !beat.image && !beat.explainer && !beat.recipe && !isQuestion ? (
       <div className="mt-3 h-10 shrink-0 flex items-center justify-center gap-2.5 px-2">
         <p
           className="text-center font-extrabold leading-snug"

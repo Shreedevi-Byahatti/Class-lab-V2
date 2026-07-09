@@ -11,8 +11,8 @@
 
 | Milestone | What | Status | Reviews passed | Screenshot? |
 |---|---|---|---|---|
-| **M0** | Design + production plan + tracker finalized & signed off | ⏳ awaiting sign-off | — | — |
-| **M1** | Content-design foundation: Recipe-Card renderer + fraction-diagram kit (EqualPartsPizza · FractionBar · CompareRow) | ☐ | ☐ Design ☐ Math ☐ A11y | ✅ yes |
+| **M0** | Design + production plan + tracker finalized & signed off | ✅ | — | — |
+| **M1** | Content-design foundation: Recipe-Card renderer + fraction-diagram kit (EqualPartsPizza · FractionBar · CompareRow) | ⏳ built — **awaiting your screenshot** | self ✅ Math; pending Design | 👉 **now** |
 | **M2** | Fraction bar wired into Slice; **Compare** station ("which is bigger?") | ☐ | ☐ Math ☐ Game ☐ Design | ☐ |
 | **M3** | **SliceBot fix-it** + **Serve** stations | ☐ | ☐ Math ☐ Game | ☐ |
 | **M4** | Lesson rewrite: full 16-step arc, all copy, concept cards, **2 quizzes** (3-mid, 5-end) | ☐ | ☐ Content ☐ Math ☐ Game | ✅ yes |
@@ -62,4 +62,8 @@
 ---
 
 ## Change log (newest first)
-- *(pending sign-off — building starts at M1 on go)*
+- **M1 built** — `FractionDiagrams.tsx` (EqualPartsPizza · FractionBar · CompareRow, coded/exact) +
+  `RecipeCard.tsx` (Nonna's Secret card w/ the triple) + wired into `ConceptBeats` (`recipe` beat, gated) +
+  schema/type + a live sample on the "One cut, two halves" step. typecheck + build + validate green.
+  **→ awaiting screenshot of that step.**
+- M0 signed off — building started.
