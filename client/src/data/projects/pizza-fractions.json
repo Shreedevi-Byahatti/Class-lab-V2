@@ -209,10 +209,18 @@
       "id": "half-pepperoni",
       "title": "Half pepperoni!",
       "stepType": "practice",
-      "stageType": "teach",
+      "stageType": "pizza",
       "track": "core",
       "estimatedMinutes": 5,
       "instructions": "Top HALF the pizza with pepperoni.",
+      "stageConfig": {
+        "scene": "topping",
+        "spots": 8,
+        "topNumerator": 1,
+        "topDenominator": 2,
+        "topping": "pepperoni",
+        "orderText": "Half pepperoni! Put 1/2 on the 8 spots."
+      },
       "theory": {
         "title": "Half pepperoni!",
         "body": "Take a fraction of the toppings.",

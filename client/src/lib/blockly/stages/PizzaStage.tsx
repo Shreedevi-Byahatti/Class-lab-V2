@@ -75,6 +75,8 @@ export const PizzaStage = forwardRef<MazeStageRef, { config: PizzaConfig; onWin?
       <div className="relative w-full h-full overflow-hidden" style={{ background: "#2a1a12" }}>
         {scene === "slicing" ? (
           <SlicingScene key={resetKey} config={config} won={won} onSolved={solve} />
+        ) : scene === "topping" ? (
+          <AssembleScene key={resetKey} config={config} won={won} onSolved={solve} />
         ) : (
           <AmbientScene />
         )}
@@ -466,6 +468,159 @@ function SlicingScene({
         @keyframes pz-cutflash { 0% { opacity: 0.85; } 100% { opacity: 0; } }
         @keyframes pz-confetti { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(240px) rotate(320deg); opacity: 0; } }
       `}</style>
+    </div>
+  );
+}
+
+/** A single topping mark, drawn by kind. */
+function ToppingMark({ x, y, kind }: { x: number; y: number; kind: string }) {
+  if (kind === "mushroom")
+    return (
+      <g>
+        <circle cx={x} cy={y} r="15" fill="#efe3c8" stroke="#b09a6a" strokeWidth="2.5" />
+        <circle cx={x} cy={y} r="6" fill="#cbb488" />
+      </g>
+    );
+  if (kind === "olive")
+    return (
+      <g>
+        <circle cx={x} cy={y} r="14" fill="#4a6a2a" stroke="#33481d" strokeWidth="2.5" />
+        <circle cx={x} cy={y} r="5" fill="#2a1a12" />
+      </g>
+    );
+  // pepperoni (default)
+  return <circle cx={x} cy={y} r="15" fill="#c0392b" stroke="#8e2a20" strokeWidth="2.5" />;
+}
+
+/* ── Assemble: fraction of a COLLECTION (the Cuemath model, story-wrapped) ────
+ *  The pizza has N topping SPOTS. The order asks for a fraction (num/den) of
+ *  them topped — tap M = num/den × N spots. Teaches: numerator/denominator of a
+ *  set + the operator routine (split N by the denominator, take the numerator).
+ *  Fair-share framing, corrective feedback, "M of N = num/den" readout. */
+function AssembleScene({
+  config,
+  won,
+  onSolved,
+}: {
+  config: PizzaConfig;
+  won: boolean;
+  onSolved: () => void;
+}) {
+  const N = Math.max(2, config.spots ?? 8);
+  const num = Math.max(1, config.topNumerator ?? 1);
+  const den = Math.max(2, config.topDenominator ?? 2);
+  const topping = config.topping ?? "pepperoni";
+  const target = Math.max(0, Math.min(N, Math.round((N * num) / den)));
+  const fracLabel = num === 1 ? fractionWord(den) : `${num}/${den}`;
+
+  const [filled, setFilled] = useState<boolean[]>(() => Array(N).fill(false));
+  const count = filled.filter(Boolean).length;
+
+  useEffect(() => {
+    if (count === target && !won) onSolved();
+  }, [count, target, won, onSolved]);
+
+  const toggle = (i: number) => {
+    if (won) return;
+    setFilled((f) => f.map((v, k) => (k === i ? !v : v)));
+  };
+
+  // spot positions: one ring for N<=8, two rings otherwise
+  const spots = useMemo(() => {
+    const pts: { x: number; y: number }[] = [];
+    if (N <= 8) {
+      for (let i = 0; i < N; i++) {
+        const a = START + (i * TAU) / N;
+        pts.push({ x: CX + R * 0.6 * Math.cos(a), y: CY + R * 0.6 * Math.sin(a) });
+      }
+    } else {
+      const inner = Math.ceil(N / 3);
+      const outer = N - inner;
+      for (let i = 0; i < inner; i++) {
+        const a = START + (i * TAU) / inner;
+        pts.push({ x: CX + R * 0.32 * Math.cos(a), y: CY + R * 0.32 * Math.sin(a) });
+      }
+      for (let i = 0; i < outer; i++) {
+        const a = START + (i * TAU) / outer + 0.25;
+        pts.push({ x: CX + R * 0.7 * Math.cos(a), y: CY + R * 0.7 * Math.sin(a) });
+      }
+    }
+    return pts;
+  }, [N]);
+
+  return (
+    <div className="relative w-full h-full flex flex-col items-center py-3 px-3 gap-2 overflow-hidden" style={{ background: "radial-gradient(120% 100% at 50% 0%, #3a2417, #1c0d06)" }}>
+      <div className="flex flex-col items-center gap-1.5 shrink-0">
+        {config.orderText && (
+          <div className="px-4 py-2 rounded-2xl text-[15px] font-extrabold text-center max-w-md" style={{ background: "#fff7e6", color: "#7a3b12", boxShadow: "0 6px 18px rgba(0,0,0,0.35)" }}>
+            🧾 {config.orderText}
+          </div>
+        )}
+        <div className="text-[13px] font-bold" style={{ color: "#ffd98a" }}>
+          Put <b style={{ color: "#fff" }}>{fracLabel}</b> {topping} on the pizza
+        </div>
+      </div>
+
+      <div className="flex-1 min-h-0 w-full flex items-center justify-center">
+        <svg viewBox="0 0 400 400" className="w-auto touch-none select-none" style={{ maxHeight: "100%", maxWidth: "100%", filter: won ? "drop-shadow(0 0 16px rgba(255,210,120,0.5))" : "none" }}>
+          <defs>
+            <radialGradient id="cheese2" cx="45%" cy="40%"><stop offset="0%" stopColor="#ffe7a0" /><stop offset="100%" stopColor="#eab54a" /></radialGradient>
+          </defs>
+          <circle cx={CX} cy={CY} r={R + 13} fill="#c9772f" />
+          <circle cx={CX} cy={CY} r={R + 6} fill="#e6a24b" />
+          <circle cx={CX} cy={CY} r={R} fill="url(#cheese2)" />
+          {spots.map((s, i) =>
+            filled[i] ? (
+              <g key={i} onPointerDown={() => toggle(i)} style={{ cursor: "pointer" }}>
+                <ToppingMark x={s.x} y={s.y} kind={topping} />
+              </g>
+            ) : (
+              <circle
+                key={i}
+                cx={s.x}
+                cy={s.y}
+                r="16"
+                fill="rgba(0,0,0,0.06)"
+                stroke="#b98a3c"
+                strokeWidth="2.5"
+                strokeDasharray="5 5"
+                onPointerDown={() => toggle(i)}
+                style={{ cursor: "pointer" }}
+              />
+            ),
+          )}
+        </svg>
+      </div>
+
+      <div className="text-center shrink-0 min-h-[52px] flex flex-col justify-center">
+        {won ? (
+          <div className="text-[19px] font-extrabold leading-snug">
+            <span style={{ color: "#7CFC98" }}>🎉 Perfect!</span>{" "}
+            <span style={{ color: "#fff" }}>{target} of {N} spots — that's </span>
+            <span style={{ color: "#ffd98a" }}>{num}/{den} ({fracLabel})</span>
+          </div>
+        ) : count === 0 ? (
+          <div className="text-[15px] font-bold" style={{ color: "#ffd98a" }}>Tap the spots to add {topping} 🍕</div>
+        ) : (
+          <div className="text-[17px] font-extrabold" style={{ color: "#ffe9c7" }}>
+            {count} of {N} · that's <span style={{ color: "#ffd98a" }}>{count}/{N}</span>
+            <div className="text-[12px] font-bold mt-0.5" style={{ color: count > target ? "#ff9b7a" : "#c9a888" }}>
+              {count > target
+                ? `Too many — ${num}/${den} of ${N} is ${target}`
+                : `${num}/${den} of ${N} = ${target} (split ${N} into ${den}, take ${num})`}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {won && (
+        <div aria-hidden className="absolute inset-0 pointer-events-none overflow-hidden">
+          {Array.from({ length: 14 }).map((_, i) => (
+            <div key={i} className="absolute" style={{ left: `${8 + i * 6.2}%`, top: "38%", width: 9, height: 9, borderRadius: i % 2 ? 999 : 2, background: ["#ff5252", "#ffd54a", "#7CFC98", "#54a0ff", "#ff8c42"][i % 5], animation: `pz-confetti 1.1s ease-out ${(i % 5) * 0.06}s forwards` }} />
+          ))}
+        </div>
+      )}
+      <style>{`@keyframes pz-confetti { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(240px) rotate(320deg); opacity: 0; } }`}</style>
     </div>
   );
 }
