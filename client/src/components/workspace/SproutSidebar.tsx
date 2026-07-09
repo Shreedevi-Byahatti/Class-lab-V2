@@ -379,7 +379,7 @@ export function SproutSidebar({
       {/* ── Stage — full-bleed game viewport (sky / maze / teach prompt).
        *  Step title + instruction sit ABOVE; dock below. ── */}
       <div
-        className={`relative flex-1 min-h-0 ${["sky", "maze", "toyroom", "turtle", "sink", "pitch"].includes((currentTask?.stageType ?? lesson.stage) ?? "") ? "" : "flex items-center justify-center p-4"}`}
+        className={`relative flex-1 min-h-0 ${["sky", "maze", "toyroom", "turtle", "sink", "pitch", "pizza"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" ? "" : "flex items-center justify-center p-4"}`}
         style={{ background: "#ffffff" }}
       >
         {(() => {

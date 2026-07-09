@@ -147,6 +147,46 @@ function AmbientScene({ paused = false }: { paused?: boolean }) {
         {/* the EMPTY building — the stage (rect IS 3:4, so this fills with no crop) */}
         <img src="/tiny/pizzaworld/building.png" alt="" draggable={false} className="absolute inset-0 w-full h-full" />
 
+        {/* "Nonna's Pizza" shop sign — crisp CSS wordmark on the storefront (the
+            story shop name; baked AI text garbles, so we overlay it). rect.w drives
+            the size so it scales with the stage. Position tuned from a screenshot. */}
+        {rect.w > 0 && (
+          <div
+            className="absolute"
+            style={{ left: "50%", top: "56%", transform: "translateX(-50%)", textAlign: "center", pointerEvents: "none", lineHeight: 1 }}
+          >
+            <div
+              style={{
+                fontFamily: "'Snell Roundhand','Brush Script MT','Segoe Script',cursive",
+                fontWeight: 700,
+                color: "#fff7e6",
+                fontSize: rect.w * 0.08,
+                textShadow: "0 2px 0 #7a2018, 0 3px 8px rgba(0,0,0,0.45)",
+                transform: "rotate(-3deg)",
+              }}
+            >
+              Nonna's
+            </div>
+            <div
+              style={{
+                display: "inline-block",
+                marginTop: rect.w * 0.004,
+                padding: `${rect.w * 0.004}px ${rect.w * 0.02}px`,
+                fontFamily: "Georgia, 'Times New Roman', serif",
+                fontWeight: 800,
+                letterSpacing: rect.w * 0.006,
+                color: "#c0392b",
+                background: "#fff7e6",
+                borderRadius: rect.w * 0.012,
+                fontSize: rect.w * 0.05,
+                boxShadow: "0 2px 6px rgba(0,0,0,0.3)",
+              }}
+            >
+              PIZZA
+            </div>
+          </div>
+        )}
+
         {/* drifting clouds across the top sky */}
         {[{ t: 8, d: 34 }, { t: 17, d: 46 }].map((c, i) => (
           <div
