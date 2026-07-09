@@ -79,9 +79,21 @@
             "caption": "How do you share it **fairly**?",
             "say": "Before you touch the cutter — what's your plan? Pick the fair way to share one pizza between two twins.",
             "options": [
-              { "label": "Cut it into 2 equal pieces", "correct": true, "feedback": "Yes! Two equal pieces — each twin gets one HALF. That's fair." },
-              { "label": "One big piece, one small piece", "correct": false, "feedback": "That's not fair — the twins share EQUALLY. The pieces must be the same size." },
-              { "label": "Don't cut it — they can fight for it", "correct": false, "feedback": "Nonna would never! A great chef makes it fair — equal pieces." }
+              {
+                "label": "Cut it into 2 equal pieces",
+                "correct": true,
+                "feedback": "Yes! Two equal pieces — each twin gets one HALF. That's fair."
+              },
+              {
+                "label": "One big piece, one small piece",
+                "correct": false,
+                "feedback": "That's not fair — the twins share EQUALLY. The pieces must be the same size."
+              },
+              {
+                "label": "Don't cut it — they can fight for it",
+                "correct": false,
+                "feedback": "Nonna would never! A great chef makes it fair — equal pieces."
+              }
             ],
             "teacherNote": "PHASE 1 — Predict + choose a strategy (the student action for the hook). No formula yet."
           }
@@ -267,8 +279,16 @@
             "caption": "Are these really **fourths**?",
             "say": "SliceBot cut four pieces. But are they FOURTHS? Think about Nonna's secret.",
             "options": [
-              { "label": "No — the pieces aren't equal, so they're not fourths", "correct": true, "feedback": "Exactly! Fourths means 4 EQUAL parts. Uneven pieces are NOT fourths, no matter how many there are." },
-              { "label": "Yes — there are 4 pieces, so it's fourths", "correct": false, "feedback": "Careful — counting 4 pieces isn't enough. Fourths must be 4 EQUAL parts. These aren't equal." }
+              {
+                "label": "No — the pieces aren't equal, so they're not fourths",
+                "correct": true,
+                "feedback": "Exactly! Fourths means 4 EQUAL parts. Uneven pieces are NOT fourths, no matter how many there are."
+              },
+              {
+                "label": "Yes — there are 4 pieces, so it's fourths",
+                "correct": false,
+                "feedback": "Careful — counting 4 pieces isn't enough. Fourths must be 4 EQUAL parts. These aren't equal."
+              }
             ],
             "teacherNote": "PHASE 4 — the student fixes/explains the error. This is the heart of the misconception check."
           },
@@ -392,5 +412,6 @@
         ]
       }
     }
-  ]
+  ],
+  "immersiveBeats": true
 }
