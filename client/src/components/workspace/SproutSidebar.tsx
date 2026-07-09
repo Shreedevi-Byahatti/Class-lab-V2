@@ -481,6 +481,12 @@ export function SproutSidebar({
             // finale card and the game never mounts.
             return (
               <PitchStage
+                // KEY PER TASK — force a fresh PitchStage (and a fresh pitchSim)
+                // for every step. Without it, React reuses one persistent
+                // instance across adjacent pitch steps and the sim keeps the
+                // PREVIOUS step's winMode/target baked in — e.g. a "claim" step
+                // running in a stale "score"-mode sim, which defeats its forcing.
+                key={currentTask.id}
                 ref={mazeStageRef}
                 config={currentTask.stageConfig as unknown as PitchConfig}
               />

@@ -707,6 +707,124 @@ export const TOOLBOX_FOOTBALL_1 = {
   ],
 };
 
+/**
+ * Football toolbox 2 — the CONDITIONAL step ("win the match"). Everything in
+ * football-1 PLUS the ⚽ score + ⚽ goals-to-win REPORTERS + 🏆 win, and a 🧩 Decide
+ * category (`if … then`, `compare`). This is the palette that makes
+ * `if (⚽ score ≥ ⚽ goals to win) → 🏆 win` expressible — the kid scores goal by
+ * goal, READS the gaffer's (hidden, per-match) call, and writes the rule that
+ * closes out the match on the right goal. The compare's right side is left EMPTY
+ * (no numeric shadow) on purpose, AND the reporters' bespoke "GoalCount" output
+ * type (see blocks-football.ts) makes the empty side type-ENFORCED, not just a
+ * convention: a hardcoded math_number is a "Number" and won't connect opposite
+ * ⚽ score, and neither reporter can feed the "Number"-typed repeat loop count —
+ * so the loop-count cheat is unbuildable and the ONLY win is the guarded compare.
+ */
+export const TOOLBOX_FOOTBALL_2 = {
+  kind: "categoryToolbox",
+  contents: [
+    {
+      kind: "category",
+      name: "⚡ Start",
+      colour: "#FFAB19",
+      contents: [{ kind: "block", type: "event_when_flag_clicked" }],
+    },
+    {
+      kind: "category",
+      name: "⚽ Score",
+      colour: "#f59f00",
+      contents: [
+        { kind: "block", type: "football_set_score", inputs: { NUM: { shadow: { type: "math_number", fields: { NUM: 0 } } } } },
+        { kind: "block", type: "football_change_score", inputs: { NUM: { shadow: { type: "math_number", fields: { NUM: 1 } } } } },
+        { kind: "block", type: "football_score" },
+        { kind: "block", type: "football_goals_to_win" },
+        { kind: "block", type: "football_win" },
+      ],
+    },
+    {
+      kind: "category",
+      name: "🔁 Loops",
+      colour: "#0FBD8C",
+      contents: [
+        { kind: "block", type: "controls_repeat_ext", inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 8 } } } } },
+      ],
+    },
+    {
+      kind: "category",
+      name: "🧩 Decide",
+      colour: "#4C97FF",
+      contents: [
+        { kind: "block", type: "controls_if" },
+        {
+          kind: "block",
+          type: "logic_compare",
+          fields: { OP: "GTE" },
+        },
+      ],
+    },
+  ],
+};
+
+/**
+ * Football toolbox 3 — the OPERATOR step ("signature move"). Same blocks as
+ * football-2 (score verbs + reporters + 🏆 win + the 🧩 Decide compare/if). The
+ * forced concept is the comparison OPERATOR (≥): the kid reads the gaffer's
+ * (hidden, per-match) call and composes their own `if (⚽ score ≥ ⚽ goals to win)
+ * → 🏆 win`. The compare's right side is empty on purpose and the reporters'
+ * "GoalCount" type makes ⚽ goals to win the ONLY thing that fits opposite ⚽ score
+ * (a hardcoded number won't connect) — so the operator can't be hardcoded away.
+ *
+ * NO 🧮 Math category: with the reporters typed "GoalCount" (not "Number"),
+ * math_number / math_arithmetic can neither feed the score-vs-target compare nor
+ * usefully drive the win, so a Math palette here would only offer dead,
+ * unconnectable blocks. The taught operator is the comparison, which lives in
+ * 🧩 Decide — so football-3 is football-2's blocks over a harder hidden pool.
+ */
+export const TOOLBOX_FOOTBALL_3 = {
+  kind: "categoryToolbox",
+  contents: [
+    {
+      kind: "category",
+      name: "⚡ Start",
+      colour: "#FFAB19",
+      contents: [{ kind: "block", type: "event_when_flag_clicked" }],
+    },
+    {
+      kind: "category",
+      name: "⚽ Score",
+      colour: "#f59f00",
+      contents: [
+        { kind: "block", type: "football_set_score", inputs: { NUM: { shadow: { type: "math_number", fields: { NUM: 0 } } } } },
+        { kind: "block", type: "football_change_score", inputs: { NUM: { shadow: { type: "math_number", fields: { NUM: 1 } } } } },
+        { kind: "block", type: "football_score" },
+        { kind: "block", type: "football_goals_to_win" },
+        { kind: "block", type: "football_win" },
+      ],
+    },
+    {
+      kind: "category",
+      name: "🔁 Loops",
+      colour: "#0FBD8C",
+      contents: [
+        { kind: "block", type: "controls_repeat_ext", inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 9 } } } } },
+      ],
+    },
+    {
+      kind: "category",
+      name: "🧩 Decide",
+      colour: "#4C97FF",
+      contents: [
+        { kind: "block", type: "controls_if" },
+        {
+          kind: "block",
+          type: "logic_compare",
+          fields: { OP: "GTE" },
+        },
+      ],
+    },
+  ],
+};
+
 /** True for any variant of the Robo's Big Day Out project (v1, v2, …).
  *  All Robo-specific behavior — toolbox, seed, category locking, the
  *  story onboarding overlay — keys off this so experiment clones behave
@@ -732,6 +850,8 @@ const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> =
   "climb-loops": TOOLBOX_CLIMB_LOOPS,
   "robo-big-day-out": TOOLBOX_ROBO_BIG_DAY_OUT,
   "football-1": TOOLBOX_FOOTBALL_1,
+  "football-2": TOOLBOX_FOOTBALL_2,
+  "football-3": TOOLBOX_FOOTBALL_3,
   "generic": TOOLBOX,
 };
 

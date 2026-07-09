@@ -97,6 +97,15 @@ const rt = {
   // to an absolute value; `changeScore` adds to it (the G3-5 variable concept).
   setScore: (n: number) => rpc("setScore", { n }),
   changeScore: (n: number) => rpc("changeScore", { n }),
+  // Football REPORTER — the live scoreboard number, for comparisons
+  // (`if score >= 5`). Awaited in the generated expression like the maze sensors.
+  score: () => rpc<number>("score"),
+  // Football REPORTER — the hidden gaffer's call (winning target) for this match,
+  // so the kid can guard the win (`if score >= goalsToWin → win`). Changes every
+  // game, so it can't be hardcoded.
+  goalsToWin: () => rpc<number>("goalsToWin"),
+  // Football — claim the win (the 🏆 block); only wins at the exact target.
+  win: () => rpc("win"),
   // WorkshopStage — record the kid's description for one rocket part
   // (nose / body / fins). The worker BUFFERS these and, when the program
   // finishes, stitches all three into ONE prompt → ONE AI image → ONE credit.

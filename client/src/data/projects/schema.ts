@@ -340,6 +340,21 @@ const PitchConfig = z
   .object({
     scoreTarget: z.number().int().positive(),
     timerSeconds: z.number().int().positive().optional(),
+    /** PURELY VISUAL — which side the goal + net sit on (default "right"). The
+     *  score/win logic is identical for every side; only PitchStage reads it. */
+    goalSide: z.enum(["right", "top", "left", "bottom"]).optional(),
+    /** Win-decision mode (the runtime forcing knob). "score" (default): the
+     *  board win fires at score >= target (Bronze). "claim": the win fires only
+     *  when the kid's `🏆 win` block runs at the exact HIDDEN target for this
+     *  match (`winTargetChoices`), so a conditional that reads + compares the
+     *  gaffer's call (`if score >= ⚽ goals to win → win`) is genuinely required —
+     *  the later Silver+ steps. */
+    winMode: z.enum(["score", "claim"]).optional(),
+    /** ("claim" mode) The pool of possible HIDDEN winning targets ("the gaffer's
+     *  call"). One is picked per match — random in the live game so it can't be
+     *  hardcoded — so the kid MUST read it (`⚽ goals to win`) and compare it. The
+     *  scoreboard shows the target as `?`. Omit ⇒ fixed target = scoreTarget. */
+    winTargetChoices: z.array(z.number().int().positive()).optional(),
     /** FORCING (concept mastery) — read on the run path by AppLabPanel AND
      *  enforced at runtime by pitchSim/PitchStage.getResult(). Same field set as
      *  MazeConfig/TurtleConfig so the authoring grain matches.

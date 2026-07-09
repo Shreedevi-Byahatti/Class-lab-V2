@@ -1114,6 +1114,10 @@ export function AppLabPanel({
                 />
               ) : stageType === "pitch" ? (
                 <PitchStage
+                  // Fresh sim per step — see the SproutSidebar mount note. The
+                  // pitch sim bakes winMode/target in at creation, so reusing one
+                  // instance across steps would run a step in a stale sim.
+                  key={currentTaskId}
                   ref={mazeStageRef}
                   config={(stageConfig ?? { scoreTarget: 3 }) as PitchConfig}
                 />

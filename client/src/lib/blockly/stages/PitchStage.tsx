@@ -1,4 +1,5 @@
-import { forwardRef, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 import { createPitchSim, type PitchConfig, type PitchSim } from "./pitchSim";
@@ -43,14 +44,20 @@ const GOAL_FLASH_MS = 650;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export const PitchStage = forwardRef<MazeStageRef, Props>(function PitchStage({ config }, ref) {
-  // One sim instance per mount; recreated only if the target changes.
+  // One sim instance per mount. Recreated whenever ANY forcing-relevant config
+  // field changes — NOT just scoreTarget: winMode + winTargetChoices are baked
+  // into the sim at creation, so keying only on scoreTarget let a "claim" step
+  // reuse a stale "score"-mode sim when the two steps shared a target (the
+  // persist-across-steps bug). SproutSidebar also keys <PitchStage> per task id
+  // so each step remounts fresh; this dep list is the belt-and-braces twin.
   const simRef = useRef<PitchSim>(createPitchSim(config));
   useMemo(() => {
     simRef.current = createPitchSim(config);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [config.scoreTarget]);
+  }, [config.scoreTarget, config.winMode, config.timerSeconds, JSON.stringify(config.winTargetChoices)]);
 
   const scoreTarget = simRef.current.scoreTarget;
+  const claimMode = config.winMode === "claim";
 
   const [score, setScoreState] = useState(0);
   const [won, setWonState] = useState(false);
@@ -94,6 +101,20 @@ export const PitchStage = forwardRef<MazeStageRef, Props>(function PitchStage({ 
       simRef.current.changeScore(n);
       await syncFromSim(prevGoals);
     },
+    // ⚽ score REPORTER — the live scoreboard number, read by the kid's
+    // comparison (`if score >= goalsToWin`). Synchronous read of the sim.
+    score: () => simRef.current.score,
+    // ⚽ goals to win REPORTER — the HIDDEN gaffer's call for this match, so the
+    // kid must read + compare it to guard the win (it changes every game).
+    goalsToWin: () => simRef.current.winTarget,
+    // 🏆 win the match — the "claim" win-mode action. claimWin() only wins if
+    // the score already met the target (an early claim doesn't), so the win
+    // banner (gated on forcing via syncFromSim) shows only for a valid,
+    // goal-by-goal, properly-guarded win. No flash: a claim scores no goal.
+    win: async () => {
+      simRef.current.claimWin();
+      await syncFromSim(simRef.current.goals);
+    },
     isSolved: () => simRef.current.won,
     // Required StageHandlers the pitch stage doesn't use — safe no-ops so a
     // stray block from another category never crashes a run.
@@ -128,7 +149,11 @@ export const PitchStage = forwardRef<MazeStageRef, Props>(function PitchStage({ 
       // leaves the task incomplete rather than completing a cheat at 3★.
       const sim = simRef.current;
       if (sim.forcingSatisfied()) return "win";
-      if (sim.won) return "unforced";
+      // "unforced" (→ the step's forcingHint) when the kid reached a winning-ish
+      // state the wrong way: score mode → the board hit the target via a shortcut
+      // (`sim.won`); claim mode → the kid ran a 🏆 win block but guarded it wrong
+      // (fired at the wrong score → `winTouched`, never a valid forced win).
+      if (sim.won || sim.winTouched) return "unforced";
       return "running";
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -156,12 +181,77 @@ export const PitchStage = forwardRef<MazeStageRef, Props>(function PitchStage({ 
     return () => { cancelAnimationFrame(raf); ro.disconnect(); };
   }, []);
 
+  // ── Goal ORIENTATION (TASK 1 — purely visual) ────────────────────────────
+  // Which side the goal + net sit on; the striker stands opposite and shoots
+  // toward it. Default "right" reproduces the committed Bronze layout exactly.
+  const side = config.goalSide ?? "right";
+  const horizontal = side === "right" || side === "left";
+
+  // ── Stage FLAVOR (TASK 3 — decorative, stage-driven, NOT kid-coded) ───────
+  // A goalie that slides along the goal mouth + a countdown clock, both on the
+  // stage's OWN timers (the MazeStage asteroid pattern). They touch NOTHING in
+  // the sim — the kid's coded win logic is unaffected. The goalie appears only
+  // for "claim"-mode steps (the keeper is introduced narratively in Silver), so
+  // the Bronze first-goal step's committed look is unchanged; the clock appears
+  // only when the step declares `timerSeconds`.
+  const showGoalie = config.winMode === "claim";
+  const timerSeconds = config.timerSeconds;
+  const [goaliePos, setGoaliePos] = useState(0.5); // 0..1 along the goal mouth
+  useEffect(() => {
+    if (!showGoalie) return;
+    // ~16 fps oscillation on the stage's own interval (decorative only).
+    const id = setInterval(() => {
+      setGoaliePos(0.5 + 0.32 * Math.sin(performance.now() / 650));
+    }, 60);
+    return () => clearInterval(id);
+  }, [showGoalie]);
+  const [clock, setClock] = useState(timerSeconds ?? 0);
+  useEffect(() => {
+    if (timerSeconds == null) return;
+    setClock(timerSeconds);
+    const id = setInterval(() => setClock((c) => (c > 0 ? c - 1 : 0)), 1000);
+    return () => clearInterval(id);
+  }, [timerSeconds]);
+
   // Sprite / chrome sizes derived from the measured height (px, not cq units).
   const h = boxH > 0 ? boxH : 320;
   const strikerSize = Math.max(28, Math.round(h * 0.16));
   const goalW = Math.max(48, Math.round(h * 0.30));
   const goalH = Math.max(36, Math.round(h * 0.22));
   const ballSize = Math.max(16, Math.round(h * 0.09));
+  // Goal box: the MOUTH spans across the shot line, the DEPTH reaches back to
+  // the boundary wall. Horizontal (left/right) keeps the Bronze dimensions.
+  const goalMouth = horizontal ? goalH : Math.max(72, Math.round(h * 0.42));
+  const goalDepth = horizontal ? goalW : Math.max(28, Math.round(h * 0.18));
+
+  // Per-side geometry. Each goal removes the border on its OUTER edge (flush to
+  // the boundary) and rounds the inner corners; the striker stands opposite with
+  // the ball nearest the goal; the kick nudges the ball toward the goal.
+  const goalPlacement: Record<typeof side, CSSProperties> = {
+    right:  { right: "3%",  top: "50%", transform: "translateY(-50%)", width: goalW, height: goalH, borderRight: "none",  borderRadius: "6px 0 0 6px" },
+    left:   { left: "3%",   top: "50%", transform: "translateY(-50%)", width: goalW, height: goalH, borderLeft: "none",   borderRadius: "0 6px 6px 0" },
+    top:    { top: "3%",    left: "50%", transform: "translateX(-50%)", width: goalMouth, height: goalDepth, borderTop: "none",    borderRadius: "0 0 6px 6px" },
+    bottom: { bottom: "3%", left: "50%", transform: "translateX(-50%)", width: goalMouth, height: goalDepth, borderBottom: "none", borderRadius: "6px 6px 0 0" },
+  };
+  const strikerPlacement: Record<typeof side, CSSProperties> = {
+    right:  { left: "18%",  top: "50%",  transform: "translateY(-50%)", flexDirection: "row" },
+    left:   { right: "18%", top: "50%",  transform: "translateY(-50%)", flexDirection: "row-reverse" },
+    top:    { bottom: "18%", left: "50%", transform: "translateX(-50%)", flexDirection: "column-reverse" },
+    bottom: { top: "18%",   left: "50%", transform: "translateX(-50%)", flexDirection: "column" },
+  };
+  // Kick vector (where the ball darts on a goal) — toward the goal side.
+  const kickVec: Record<typeof side, string> = {
+    right: "translate(40%, -20%)", left: "translate(-40%, -20%)",
+    top: "translate(0, -50%)", bottom: "translate(0, 50%)",
+  };
+  // Goalie slides ALONG the mouth (perpendicular to the shot), just off the goal.
+  const goaliePlacement: CSSProperties = horizontal
+    ? { [side]: "9%", top: `${goaliePos * 100}%`, transform: "translateY(-50%)" } as CSSProperties
+    : { [side]: "9%", left: `${goaliePos * 100}%`, transform: "translateX(-50%)" } as CSSProperties;
+  // Scoreboard sits OPPOSITE a top goal so the two never overlap.
+  const scoreboardStyle: CSSProperties = side === "top"
+    ? { left: "50%", bottom: 10, transform: "translateX(-50%)" }
+    : { left: "50%", top: 10, transform: "translateX(-50%)" };
 
   return (
     <div
@@ -176,15 +266,19 @@ export const PitchStage = forwardRef<MazeStageRef, Props>(function PitchStage({ 
       <div aria-hidden className="absolute inset-0" style={{
         backgroundImage: "repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0 8%, rgba(0,0,0,0.05) 8% 16%)",
       }} />
-      {/* centre line + circle */}
-      <div aria-hidden className="absolute" style={{ left: "50%", top: 0, bottom: 0, width: 2, transform: "translateX(-50%)", background: "rgba(255,255,255,0.45)" }} />
+      {/* halfway line (perpendicular to the shot) + centre circle */}
+      {horizontal ? (
+        <div aria-hidden className="absolute" style={{ left: "50%", top: 0, bottom: 0, width: 2, transform: "translateX(-50%)", background: "rgba(255,255,255,0.45)" }} />
+      ) : (
+        <div aria-hidden className="absolute" style={{ top: "50%", left: 0, right: 0, height: 2, transform: "translateY(-50%)", background: "rgba(255,255,255,0.45)" }} />
+      )}
       <div aria-hidden className="absolute rounded-full" style={{ left: "50%", top: "50%", width: h * 0.34, height: h * 0.34, transform: "translate(-50%,-50%)", border: "2px solid rgba(255,255,255,0.45)" }} />
 
       {/* LIVE scoreboard — bound to the sim score */}
       <div
         className="absolute z-30 flex items-center gap-2 px-3 py-1.5 rounded-full font-extrabold tabular-nums"
         style={{
-          left: "50%", top: 10, transform: "translateX(-50%)",
+          ...scoreboardStyle,
           background: "rgba(17,17,27,0.82)", color: "#ffe066",
           boxShadow: "0 3px 10px rgba(0,0,0,0.35)", fontSize: Math.max(13, Math.round(h * 0.055)),
           outline: flash ? "3px solid #ffd43b" : "3px solid transparent", transition: "outline-color 120ms",
@@ -192,26 +286,61 @@ export const PitchStage = forwardRef<MazeStageRef, Props>(function PitchStage({ 
       >
         <span aria-hidden>⚽</span>
         <span>{score}</span>
-        <span style={{ opacity: 0.6 }}>/ {scoreTarget}</span>
+        {/* Claim mode: the gaffer's call is HIDDEN (shown as ?) until the match
+            is won, so the kid can't eyeball the number — they must READ it with
+            the ⚽ goals to win block and compare. Score mode shows the fixed
+            target as before. */}
+        <span style={{ opacity: 0.6 }}>
+          / {claimMode ? (won ? simRef.current.winTarget : "?") : scoreTarget}
+        </span>
       </div>
 
-      {/* Goal net (right side) */}
+      {/* Countdown clock (decorative, stage-driven) — only when timerSeconds set */}
+      {timerSeconds != null && (
+        <div
+          className="absolute z-30 flex items-center gap-1 px-2.5 py-1 rounded-full font-extrabold tabular-nums"
+          style={{
+            left: 10, top: 10,
+            background: "rgba(17,17,27,0.7)", color: clock <= 10 ? "#ff8787" : "#e9ecef",
+            fontSize: Math.max(12, Math.round(h * 0.05)),
+          }}
+        >
+          <span aria-hidden>⏱️</span>
+          <span>{clock}</span>
+        </div>
+      )}
+
+      {/* Goal net (configured side) */}
       <div
         aria-hidden
         className="absolute"
         style={{
-          right: "3%", top: "50%", transform: "translateY(-50%)",
-          width: goalW, height: goalH,
-          border: "4px solid #ffffff", borderRight: "none",
-          borderRadius: "6px 0 0 6px",
+          ...goalPlacement[side],
+          border: "4px solid #ffffff",
           background: "repeating-linear-gradient(45deg, rgba(255,255,255,0.12) 0 6px, transparent 6px 12px), repeating-linear-gradient(-45deg, rgba(255,255,255,0.12) 0 6px, transparent 6px 12px)",
           boxShadow: won ? "0 0 22px rgba(255,224,102,0.9)" : "none",
           transition: "box-shadow 200ms",
         }}
       />
 
+      {/* Goalie (decorative, stage-driven) — slides along the goal mouth */}
+      {showGoalie && (
+        <span
+          aria-hidden
+          className="absolute z-10"
+          style={{
+            ...goaliePlacement,
+            fontSize: Math.max(22, Math.round(h * 0.12)),
+            lineHeight: 1,
+            filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.4))",
+          }}
+        >
+          🧤
+        </span>
+      )}
+
       {/* Placeholder striker (emoji — real pixel-art is a later step) + ball */}
-      <div className="absolute" style={{ left: "18%", top: "50%", transform: "translateY(-50%)", display: "flex", alignItems: "center", gap: Math.round(strikerSize * 0.2) }}>
+      <div className="absolute" style={{ ...strikerPlacement[side], display: "flex", alignItems: "center", gap: Math.round(strikerSize * 0.2) }}>
         <span style={{ fontSize: strikerSize, lineHeight: 1, filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.4))" }}>🧍</span>
         <span style={{ fontSize: ballSize, lineHeight: 1, filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.35))", animation: flash ? "pitch-kick 0.5s ease-out" : "none" }}>⚽</span>
       </div>
@@ -226,7 +355,7 @@ export const PitchStage = forwardRef<MazeStageRef, Props>(function PitchStage({ 
       )}
 
       {won && (
-        <div className="absolute z-30" style={{ left: "50%", bottom: "8%", transform: "translateX(-50%)" }}>
+        <div className="absolute z-30" style={{ left: "50%", bottom: side === "top" ? undefined : "8%", top: side === "top" ? "8%" : undefined, transform: "translateX(-50%)" }}>
           <div className="px-4 py-2 rounded-full font-extrabold animate-fab-pop" style={{ background: "rgba(255,255,255,0.94)", color: "#2b8a3e" }}>
             Full time — you win! 🏆
           </div>
@@ -234,7 +363,7 @@ export const PitchStage = forwardRef<MazeStageRef, Props>(function PitchStage({ 
       )}
 
       <style>{`
-        @keyframes pitch-kick { 0% { transform: translateX(0); } 50% { transform: translateX(40%) translateY(-20%); } 100% { transform: translateX(0); } }
+        @keyframes pitch-kick { 0% { transform: translate(0,0); } 50% { transform: ${kickVec[side]}; } 100% { transform: translate(0,0); } }
       `}</style>
     </div>
   );

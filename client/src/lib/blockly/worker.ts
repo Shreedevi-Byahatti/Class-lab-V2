@@ -82,6 +82,19 @@ export type StageHandlers = {
   /** Football verb (PitchStage) — add `n` to the score (the "⚽ change score by
    *  N" block). This is the VARIABLE/accumulation concept for G3-5. No-op safe. */
   changeScore?(n: number): Promise<void>;
+  /** Football REPORTER (PitchStage) — the live scoreboard number, so a kid can
+   *  compare it (`if score >= 5`). Synchronous read of stage state; stages
+   *  without a score return 0. */
+  score?(): number;
+  /** Football REPORTER (PitchStage) — the HIDDEN gaffer's call for this match
+   *  (the "⚽ goals to win" block), so the kid can guard the win with a
+   *  conditional (`if score >= goalsToWin → win`). Synchronous read; stages
+   *  without one return 0. */
+  goalsToWin?(): number;
+  /** Football verb (PitchStage) — claim the win (the "🏆 win the match" block).
+   *  Only wins if the score already reached the target; an early claim doesn't.
+   *  Drives the "claim" win-mode used by the conditional/operator steps. No-op safe. */
+  win?(): Promise<void>;
   /** Artist verbs (L3, TurtleStage) — `forward` draws a line one step in the
    *  brush's heading; `turn` rotates the brush by `deg` degrees. No-op safe. */
   forward?(): Promise<void>;
@@ -426,6 +439,27 @@ export class AppLabRun {
           case "changeScore": {
             // Football (PitchStage) — add N to the scoreboard. Halt on win.
             if (typeof stage.changeScore === "function") await stage.changeScore(Number(msg.n ?? 1));
+            if (stage.isSolved?.()) { worker.postMessage({ type: "stop" }); return; }
+            return reply();
+          }
+          case "score": {
+            // Football (PitchStage) — REPORTER: reply with the live scoreboard
+            // number so the kid's comparison (`if score >= 5`) can read it.
+            // Stages without a score return 0 (a stray reporter still evaluates).
+            const s = typeof stage.score === "function" ? stage.score() : 0;
+            return reply(s);
+          }
+          case "goalsToWin": {
+            // Football (PitchStage) — REPORTER: reply with the hidden gaffer's
+            // call (the winning target for this match) so the kid's guard
+            // (`if score >= goalsToWin → win`) can read it. 0 if no stage owns it.
+            const g = typeof stage.goalsToWin === "function" ? stage.goalsToWin() : 0;
+            return reply(g);
+          }
+          case "win": {
+            // Football (PitchStage) — claim the win. Only ends the match if the
+            // score reached the target (an early claim is a no-win). Halt on win.
+            if (typeof stage.win === "function") await stage.win();
             if (stage.isSolved?.()) { worker.postMessage({ type: "stop" }); return; }
             return reply();
           }

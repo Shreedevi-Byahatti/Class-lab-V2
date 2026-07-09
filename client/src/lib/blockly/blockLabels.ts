@@ -66,6 +66,12 @@ export const BLOCK_LABELS: Record<string, string> = {
   text:                          '"   text "Hello"',
   text_join:                     "+   join text",
   text_length:                   "📏  length of text",
+
+  // ⚽ Football (pitch stage)
+  football_set_score:            "⚽  set score to 0",
+  football_change_score:         "⚽  change score by 1",
+  football_score:                "⚽  score",
+  football_win:                  "🏆  win the match",
 };
 
 /** Fallback for any block type without an explicit label. */
