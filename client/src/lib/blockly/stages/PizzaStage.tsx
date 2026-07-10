@@ -1031,7 +1031,7 @@ function AssembleScene({
 
   return (
     <StageShell
-      progress={{ done: count, total: target }}
+      progress={{ done: count, total: N }}
       orderText={config.orderText}
       fraction={{ num, den }}
       confirmLabel={won ? "Sent ✓" : "Confirm"}
@@ -1044,18 +1044,18 @@ function AssembleScene({
             <span style={{ color: "#16a34a" }}>🎉 Perfect!</span> {target} of {N} — that's <span style={{ color: "#c2681a" }}>{num}/{den} ({fracLabel})</span>
           </div>
         ) : count === 0 ? (
-          <div className="text-[14px] font-bold" style={{ color: "#7a3b12" }}>
-            Add <b>{fracLabel}</b> of the {topping} — split the <b>{N}</b> into <b>{den}</b> equal groups, take <b>{num}</b>.
+          <div className="text-[15px] font-bold" style={{ color: "#7a3b12" }}>
+            Put <b>{fracLabel}</b> of the {topping} on — that's <b>{fracLabel}</b> of the <b>{N}</b> spots. How many is that?
           </div>
         ) : (
           <div className="text-[16px] font-extrabold" style={{ color: "#3a2417" }}>
-            {count} of {N} added · that's <span style={{ color: "#c2681a" }}>{count}/{N}</span>
+            {count} of {N} on · <span style={{ color: "#c2681a" }}>{count}/{N}</span>
             <div className="text-[12px] font-bold mt-0.5" style={{ color: count > target ? "#c0392b" : isCorrect ? "#16a34a" : "#a06a3a" }}>
               {count > target
-                ? `Too many — split ${N} into ${den} equal groups, take just ${num}`
+                ? `That's more than ${fracLabel} — take a few off.`
                 : isCorrect
-                  ? `That's ${num}/${den} of ${N}! Press Confirm.`
-                  : `Split ${N} into ${den} equal groups, take ${num}`}
+                  ? `${count}/${N} is the same as ${num}/${den} (${fracLabel})! Press Confirm.`
+                  : `Keep going until it's ${fracLabel} of the pizza.`}
             </div>
           </div>
         )
@@ -1177,7 +1177,10 @@ function CapstoneScene({ config, won, onSolved }: { config: PizzaConfig; won: bo
           </div>
         ) : (
           <div className="text-[13.5px] font-bold" style={{ color: "#7a3b12" }}>
-            Pick a topping, then tap the pizza — match <b>every</b> fraction of the {N} spots.
+            Pick a topping below, then tap the {N} spots. Make each fraction:
+            <div className="text-[12px] mt-0.5" style={{ color: "#a06a3a" }}>
+              {orders.map((o) => `${o.label} ${o.topping} (${countOf(o.topping)} on)`).join(" · ")}
+            </div>
           </div>
         )
       }
