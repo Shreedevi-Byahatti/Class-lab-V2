@@ -20,22 +20,12 @@ import type { LessonProject, LessonTask } from "./LessonSidebar";
  *  step (task or its stageConfig) wins; otherwise it's derived from the activity
  *  scene, then from the step id (SliceBot steps → the street, etc.). */
 function railFocusFor(task: LessonTask | undefined): RailFocus {
-  if (!task) return "wide";
-  const cfg = task.stageConfig as { scene?: string; railFocus?: RailFocus } | undefined;
-  const explicit = (task as { railFocus?: RailFocus }).railFocus ?? cfg?.railFocus;
-  if (explicit) return explicit;
-  switch (cfg?.scene) {
-    case "slicing": return "kitchen";
-    case "topping": return "counter";
-    case "capstone": return "counter";
-    case "serving": return "counter";
-    case "compare": return "street";
-  }
-  const id = task.id ?? "";
-  if (id.includes("slicebot") || id.includes("bigger") || id.includes("trick")) return "street";
-  if (id.includes("birthday") || id.includes("big-order") || id.includes("signature") || id.includes("first-call")) return "counter";
-  if (id.includes("opening") || id.includes("review") || id.includes("cup")) return "storefront";
-  return "kitchen";
+  // Two framings only — no more random per-step zoom. An ORDER step (an
+  // interactive pizza puzzle) gets the steady closer counter framing; every
+  // other step shows the complete pizzeria.
+  const scene = (task?.stageConfig as { scene?: string } | undefined)?.scene;
+  const isOrder = task?.stageType === "pizza" && !!scene && scene !== "ambient";
+  return isOrder ? "order" : "wide";
 }
 
 /** Time of day for the rail — the lesson runs morning → night across the steps,

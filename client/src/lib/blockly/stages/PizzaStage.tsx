@@ -44,14 +44,14 @@ export type PizzaSceneConfig = {
 
 /** Where the ambient rail gently zooms + spotlights on the current step, so the
  *  world reacts instead of sitting still. Derived per step (see SproutSidebar). */
-export type RailFocus = "wide" | "kitchen" | "counter" | "oven" | "storefront" | "street";
+/** Two deliberate framings only (no more random per-step zoom): `wide` shows the
+ *  COMPLETE pizzeria (idle/story steps); `order` is a steady, gentle closer view
+ *  that STILL keeps the kitchen (Nonna + Chef) + the storefront counter in frame
+ *  while the child works an order. */
+export type RailFocus = "wide" | "order";
 const RAIL_FOCI: Record<RailFocus, { cx: number; cy: number; scale: number }> = {
   wide: { cx: 0.5, cy: 0.5, scale: 1.0 },
-  kitchen: { cx: 0.33, cy: 0.5, scale: 1.32 },
-  counter: { cx: 0.5, cy: 0.66, scale: 1.34 },
-  oven: { cx: 0.64, cy: 0.52, scale: 1.36 },
-  storefront: { cx: 0.5, cy: 0.6, scale: 1.24 },
-  street: { cx: 0.5, cy: 0.85, scale: 1.3 },
+  order: { cx: 0.5, cy: 0.6, scale: 1.16 },
 };
 
 /** Time of day — the lesson runs morning → night across the 14 steps, so the
@@ -59,10 +59,10 @@ const RAIL_FOCI: Record<RailFocus, { cx: number; cy: number; scale: number }> = 
  *  shop windows at dusk/night. */
 export type RailTime = "dawn" | "day" | "dusk" | "night";
 const TIME_SKY: Record<RailTime, { overlay: string; lamp: number }> = {
-  dawn: { overlay: "linear-gradient(180deg, rgba(255,196,128,0.26), rgba(255,224,176,0.06) 46%, transparent 72%)", lamp: 0 },
-  day: { overlay: "transparent", lamp: 0 },
-  dusk: { overlay: "linear-gradient(180deg, rgba(255,118,54,0.30), rgba(126,64,116,0.18) 55%, rgba(40,30,72,0.12))", lamp: 0.4 },
-  night: { overlay: "linear-gradient(180deg, rgba(18,22,64,0.62), rgba(24,20,54,0.52) 55%, rgba(10,8,30,0.42))", lamp: 0.9 },
+  dawn: { overlay: "linear-gradient(180deg, rgba(255,166,116,0.44) 0%, rgba(255,208,152,0.18) 40%, transparent 66%)", lamp: 0.12 },
+  day: { overlay: "linear-gradient(180deg, rgba(150,206,255,0.18) 0%, transparent 46%)", lamp: 0 },
+  dusk: { overlay: "linear-gradient(180deg, rgba(255,108,52,0.48) 0%, rgba(150,70,120,0.32) 46%, rgba(50,35,82,0.22) 100%)", lamp: 0.55 },
+  night: { overlay: "linear-gradient(180deg, rgba(13,19,70,0.74) 0%, rgba(22,20,58,0.64) 50%, rgba(8,8,28,0.52) 100%)", lamp: 1 },
 };
 
 export type PizzaConfig = PizzaSceneConfig & {
