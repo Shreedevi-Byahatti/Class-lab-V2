@@ -1,7 +1,7 @@
 {
   "id": "pizza-fractions",
   "title": "Fraction Pizzeria",
-  "subtitle": "Slice, top and serve — win the town back for Nonna, one fair slice at a time.",
+  "subtitle": "Slice, top and serve, win the town back for Nonna, one fair slice at a time.",
   "ageBand": "3-4",
   "estimatedMinutes": 50,
   "stage": "pizza",
@@ -30,36 +30,36 @@
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 3,
-      "instructions": "Meet Nonna — and the trouble across the street.",
+      "instructions": "Meet Nonna, and the trouble across the street.",
       "theory": {
         "title": "Grand Opening!",
-        "body": "Nonna's Pizza needs a hero — you.",
+        "body": "Nonna's Pizza needs a hero, you.",
         "beats": [
           {
             "type": "story",
-            "caption": "**Nonna's Pizza** needs a hero. 🍕",
-            "say": "Nonna's little corner pizza shop has fed this town for fifty years. But across the street a shiny robot — SliceBot 3000 — just opened, slinging fast, cold, crooked slices and stealing every customer. Nonna is hanging up her apron... and handing it to YOU.",
+            "caption": "Meet **Nonna**. Her shop's in trouble. 🍕",
+            "say": "Meet Nonna. For fifty years, her little pizza shop fed the whole town. Then SliceBot 3000, a cold pizza robot, opened across the street and stole every customer. Now Nonna needs a hero chef to win the town back. That's YOU!",
             "imageDescription": "Warm cartoon: a cozy old family pizzeria at dusk, kindly grandma chef (Nonna) holding out her apron to the viewer; across a rainy street a cold blue robot pizza shop (SliceBot) glows, a line of customers drifting toward it.",
             "image": "/tiny/pizza/nonna-apron.png",
-            "teacherNote": "PHASE 1 — Mission Hook. Set stakes + the villain with warmth. The kid is the new hero-chef."
+            "teacherNote": "PHASE 1: Mission Hook. Set stakes + the villain with warmth. The kid is the new hero-chef."
           },
           {
             "type": "story",
-            "caption": "Nonna's secret: cut it **fair**.",
-            "say": "Nonna leans in: 'In this shop, we cut every pizza FAIR — equal slices, so everyone gets their share. Cut a pizza into 2 fair pieces and each one is a HALF. That is a fraction — and it is how you win our town back.'",
+            "caption": "Nonna's secret: keep it **fair**. 🍕",
+            "say": "Nonna leans in close. 'Our secret? Fair slices, every single time. SliceBot's come out cold and crooked. Ours come out just right. Serve fair, chef, and the whole town comes back.'",
             "imageDescription": "Close warm shot: Nonna's hands holding a whole pizza, a glowing dotted line showing where one fair cut down the middle will go, two equal halves implied.",
             "image": "/tiny/pizza/nonna-secret.png",
-            "teacherNote": "PHASE 1 — the hook line does the pedagogy: fair share = equal parts = fractions."
+            "teacherNote": "PHASE 1: the hook line does the pedagogy: fair share = equal parts = fractions."
           },
           {
             "type": "concept",
-            "caption": "Today's job: make **fair, equal** slices. 🧑‍🍳",
-            "say": "Here is your mission, chef. You will take one WHOLE pizza and cut it into EQUAL parts — halves, then fourths. Then you will learn to NAME each part, like one half. Ready? Tie on your apron!",
+            "caption": "Your mission: **fair, equal** slices. 🧑‍🍳",
+            "say": "Here's your mission, chef. Take one WHOLE pizza and cut it into EQUAL parts: first halves, then fourths. Then learn to NAME each part, like one half. Ready? Tie on your apron!",
             "explainer": {
               "term": "Today you will learn",
-              "text": "Take a **whole** pizza, cut it into **equal parts**, and name each part **1/N** — like **1/2** (one half) or **1/4** (one fourth)."
+              "text": "Take a **whole** pizza, cut it into **equal parts**, and name each part, like **1/2** (one half) or **1/4** (one fourth)."
             },
-            "teacherNote": "Read this objective aloud and leave it up for a beat — it is the lesson's 'I can…' statement. You'll circle back to it in the final celebration."
+            "teacherNote": "Read this objective aloud and leave it up for a beat, it is the lesson's 'I can…' statement. You'll circle back to it in the final celebration."
           }
         ]
       }
@@ -78,34 +78,34 @@
         "beats": [
           {
             "type": "story",
-            "caption": "The **Rossi twins** — one pizza to share.",
-            "say": "The door jingles. It's the Rossi twins, and they're starving. 'One pizza, please — and no fighting, we share EVERYTHING equally!' The whole town is watching how the new chef handles it.",
+            "caption": "The **Rossi twins** blow in, starving!",
+            "say": "The door jingles. It's the Rossi twins, and they are STARVING. 'One pizza between us, please!' The whole town leans in to watch how the new chef handles it.",
             "imageDescription": "Two excited identical kid twins at a pizzeria counter, one whole pizza between them, town folk peeking through the window.",
             "image": "/tiny/pizza/twins-order.png",
-            "teacherNote": "PHASE 1 — Mission Hook. The order is a fair-share STORY, not an abstract task."
+            "teacherNote": "PHASE 1: Mission Hook. The order is a fair-share STORY, not an abstract task."
           },
           {
             "type": "question",
-            "caption": "How do you share it **fairly**?",
-            "say": "Before you touch the cutter — what's your plan? Pick the fair way to share one pizza between two twins.",
+            "caption": "Two twins, one pizza. Your **move**?",
+            "say": "Hold on! Before you grab the cutter, what's your plan? How will you split ONE pizza between the two hungry twins?",
             "options": [
               {
                 "label": "Cut it into 2 equal pieces",
                 "correct": true,
-                "feedback": "Yes! Two equal pieces — each twin gets one HALF. That's fair."
+                "feedback": "Yes! Two equal pieces, so each twin gets one HALF. That's fair."
               },
               {
                 "label": "One big piece, one small piece",
                 "correct": false,
-                "feedback": "That's not fair — the twins share EQUALLY. The pieces must be the same size."
+                "feedback": "That's not fair. The pieces must be the same size so both twins get the same."
               },
               {
-                "label": "Don't cut it — they can fight for it",
+                "label": "Give each twin their own whole pizza",
                 "correct": false,
-                "feedback": "Nonna would never! A great chef makes it fair — equal pieces."
+                "feedback": "That's TWO whole pizzas, not sharing! The twins want to split ONE pizza equally."
               }
             ],
-            "teacherNote": "PHASE 1 — Predict + choose a strategy (the student action for the hook). No formula yet."
+            "teacherNote": "PHASE 1: Predict + choose a strategy (the student action for the hook). No formula yet."
           }
         ]
       }
@@ -124,25 +124,28 @@
         "beats": [
           {
             "type": "concept",
-            "caption": "One fair cut → two **equal** halves.",
-            "say": "Watch. Nonna makes ONE cut straight through the middle. Now there are two pieces — and they are exactly the same size. Each piece is one HALF of the pizza. We write it 1/2.",
+            "caption": "Watch: one cut, two **equal halves**.",
+            "say": "Watch closely. Nonna makes ONE cut, straight down the middle. Now there are two pieces, exactly the same size. Each one is a HALF. We write it 1/2.",
             "imageDescription": "A whole pizza with one clean cut down the centre making two identical halves, each half gently glowing, a big friendly '1/2' label on each.",
             "image": "/tiny/pizza/nonna-cut.png",
-            "teacherNote": "PHASE 2 — Concept Mini-Demo. ONE visual model, no formula lecture. In the built game the kid manipulates this cut."
+            "teacherNote": "PHASE 2: Concept Mini-Demo. ONE visual model, no formula lecture. In the built game the kid manipulates this cut."
           },
           {
             "type": "concept",
+            "caption": "Equal parts make a **fraction**. 🍕",
+            "say": "Here's the real word for it, chef: a FRACTION. It just means equal parts of one whole. Split a pizza into 2 equal parts and each part is a half, or 1/2.",
             "explainer": {
               "term": "Equal parts = a fraction 🍕",
-              "text": "A **fraction** is EQUAL parts of one whole. Cut a pizza into 2 equal parts and each part is **one half (1/2)**.",
+              "text": "A **fraction** NAMES equal parts of one whole. Cut a pizza into 2 equal parts and each part is **one half (1/2)**.",
               "model": { "n": 2, "m": 1 }
             },
-            "teacherNote": "PHASE 2 — SEE IT: the definition + the coded model (pizza + number line)."
+            "teacherNote": "PHASE 2: SEE IT: the definition + the coded model (pizza + number line)."
           },
           {
             "type": "concept",
+            "caption": "Equal size = halves. Uneven = **not halves**.",
             "explainer": {
-              "text": "Watch one fair cut make two halves — and why uneven pieces don't count:",
+              "text": "Watch one fair cut make two halves, and why uneven pieces don't count:",
               "example": {
                 "title": "One whole → one fair cut → two halves",
                 "steps": [
@@ -151,20 +154,20 @@
                   { "n": 2, "shaded": 1, "label": "each = 1/2" }
                 ]
               },
-              "counter": { "label": "**Not** halves — the pieces are different sizes" }
+              "counter": { "label": "**Not** halves, the pieces are different sizes" }
             },
-            "teacherNote": "PHASE 2 — WATCH + CAREFUL: the worked example + the rendered non-example."
+            "teacherNote": "PHASE 2: WATCH + CAREFUL: the worked example + the rendered non-example."
           },
           {
             "type": "question",
-            "caption": "Quick check — which pizza shows **halves**?",
-            "say": "Before you try it yourself — which pizza is cut into halves?",
+            "caption": "Quick check, which pizza shows **halves**?",
+            "say": "Before you try it yourself, which pizza is cut into halves?",
             "options": [
-              { "label": "Two equal pieces", "correct": true, "feedback": "Yes! Two EQUAL pieces — each one is a half (1/2)." },
-              { "label": "One big piece and one small piece", "feedback": "Not halves — the two pieces must be the SAME size." },
+              { "label": "Two equal pieces", "correct": true, "feedback": "Yes! Two EQUAL pieces, each one is a half (1/2)." },
+              { "label": "One big piece and one small piece", "feedback": "Not halves, the two pieces must be the SAME size." },
               { "label": "Four pieces", "feedback": "That would be fourths. HALVES means 2 equal pieces." }
             ],
-            "teacherNote": "PHASE 2 — we-do check-for-understanding before the hands-on cut. Gated: must pick the equal pair."
+            "teacherNote": "PHASE 2: we-do check-for-understanding before the hands-on cut. Gated: must pick the equal pair."
           }
         ]
       }
@@ -179,15 +182,15 @@
       "instructions": "Cut the twins' pizza into 2 fair halves and serve.",
       "theory": {
         "title": "Serve the twins",
-        "body": "Your first real order — cut it fair.",
+        "body": "Your first real order, cut it fair.",
         "beats": [
           {
             "type": "story",
-            "caption": "**Your turn, chef** — halves for the twins!",
-            "say": "No more watching — this one's yours. Take the cutter, make one fair cut, and give each twin an equal half. Make it fair and they'll tell the whole town!",
+            "caption": "**Your turn, chef**, halves for the twins!",
+            "say": "No more watching, this one's yours. Take the cutter, make one fair cut, and give each twin an equal half. Make it fair and they'll tell the whole town!",
             "imageDescription": "The new kid chef at the cutting board, cutter in hand over a fresh pizza, the two twins waiting hungrily.",
             "image": "/tiny/pizza/twins-serve.png",
-            "teacherNote": "PHASE 3 — Build Challenge (first order). BUILD NOTE: becomes the interactive Slicing scene (cut into 2 equal parts) once the pizza stage ships."
+            "teacherNote": "PHASE 3: Build Challenge (first order). BUILD NOTE: becomes the interactive Slicing scene (cut into 2 equal parts) once the pizza stage ships."
           }
         ]
       },
@@ -204,18 +207,18 @@
       "stageType": "pizza",
       "track": "core",
       "estimatedMinutes": 5,
-      "instructions": "Four in the family — cut the pizza into fourths.",
+      "instructions": "Four in the family, cut the pizza into fourths.",
       "theory": {
         "title": "A family of four",
-        "body": "Four equal parts — fourths.",
+        "body": "Four equal parts, fourths.",
         "beats": [
           {
             "type": "story",
-            "caption": "The **Chen family** — four hungry mouths!",
-            "say": "The Chen family piles in — four of them, and everyone wants an equal share. One pizza, four fair pieces. How many cuts will you need?",
+            "caption": "The **Chen family**, four hungry mouths!",
+            "say": "The Chen family piles in, four of them, and everyone wants an equal share. One pizza, four fair pieces. How many cuts will you need?",
             "imageDescription": "A cheerful family of four (two grown-ups, two kids) at a big table, one whole pizza, empty plates ready.",
             "image": "/tiny/pizza/family-four.png",
-            "teacherNote": "PHASE 3 — Build Challenge. BUILD NOTE: interactive Slicing scene, target = 4 equal parts."
+            "teacherNote": "PHASE 3: Build Challenge. BUILD NOTE: interactive Slicing scene, target = 4 equal parts."
           },
           {
             "type": "concept",
@@ -224,7 +227,7 @@
               "text": "Cut a pizza into **4 equal parts** and each part is **one fourth (1/4)**. The bottom number (the **denominator**) tells how many equal parts the whole is cut into.",
               "model": { "n": 4, "m": 1 }
             },
-            "teacherNote": "PHASE 3 — SEE IT: fourths + the word denominator via the coded model."
+            "teacherNote": "PHASE 3: SEE IT: fourths + the word denominator via the coded model."
           },
           {
             "type": "concept",
@@ -238,20 +241,20 @@
                   { "n": 4, "shaded": 1, "label": "2nd cut → each = 1/4" }
                 ]
               },
-              "counter": { "label": "4 pieces — but **not equal**, so NOT fourths" }
+              "counter": { "label": "4 pieces, but **not equal**, so NOT fourths" }
             },
-            "teacherNote": "PHASE 3 — WATCH + CAREFUL: the worked example + the non-example."
+            "teacherNote": "PHASE 3: WATCH + CAREFUL: the worked example + the non-example."
           },
           {
             "type": "question",
-            "caption": "A pizza in **4 equal** parts — what is one piece?",
-            "say": "Quick check — if a pizza is cut into four equal parts, what is one piece?",
+            "caption": "A pizza in **4 equal** parts, what is one piece?",
+            "say": "Quick check, if a pizza is cut into four equal parts, what is one piece?",
             "options": [
-              { "label": "1/4 (one fourth)", "correct": true, "feedback": "Yes! One of four equal parts is one fourth — 1/4." },
+              { "label": "1/4 (one fourth)", "correct": true, "feedback": "Yes! One of four equal parts is one fourth, 1/4." },
               { "label": "4", "feedback": "That's how MANY pieces. One piece is 1/4." },
               { "label": "1/2", "feedback": "1/2 is one of TWO parts. Four parts → each is 1/4." }
             ],
-            "teacherNote": "PHASE 3 — we-do check before the hands-on cut."
+            "teacherNote": "PHASE 3: we-do check before the hands-on cut."
           }
         ]
       },
@@ -268,29 +271,29 @@
       "stageType": "pizza",
       "track": "core",
       "estimatedMinutes": 4,
-      "instructions": "SliceBot says 1/8 is bigger than 1/4. Prove him wrong — tap the BIGGER slice.",
+      "instructions": "SliceBot says 1/8 is bigger than 1/4. Prove him wrong, tap the BIGGER slice.",
       "theory": {
         "title": "SliceBot's big brag",
         "body": "SliceBot thinks more cuts means bigger pieces. Is he right?",
         "beats": [
           {
             "type": "story",
-            "caption": "SliceBot: \"My 1/8 beats your 1/4 — **8 is bigger than 4!**\" 🤖",
+            "caption": "SliceBot: \"My 1/8 beats your 1/4, **8 is bigger than 4!**\" 🤖",
             "say": "SliceBot rolls up bragging: 'My one-eighth is bigger than your one-fourth, because eight is bigger than four!' Is he right? Let's find out.",
             "imageDescription": "The blue robot SliceBot proudly holding a pizza cut into 8 tiny slices next to Nonna's pizza cut into 4, a confused customer looking between them.",
             "image": "/tiny/pizza/slicebot-crooked.png",
-            "teacherNote": "PHASE 4 — Misconception. The classic whole-number-bias trap: bigger denominator does NOT mean bigger fraction."
+            "teacherNote": "PHASE 4: Misconception. The classic whole-number-bias trap: bigger denominator does NOT mean bigger fraction."
           },
           {
             "type": "concept",
             "explainer": {
               "term": "More cuts = smaller pieces 🍕",
-              "text": "When you cut a pizza into **more** pieces, each piece gets **smaller**. So **1/4 is BIGGER than 1/8** — even though 8 is bigger than 4! Cut it fewer times and each slice is bigger.",
+              "text": "When you cut a pizza into **more** pieces, each piece gets **smaller**. So **1/4 is BIGGER than 1/8**, even though 8 is bigger than 4! Cut it fewer times and each slice is bigger.",
               "example": {
-                "title": "Same pizza — look at ONE slice",
+                "title": "Same pizza, look at ONE slice",
                 "steps": [
-                  { "n": 4, "shaded": 1, "label": "1/4 — bigger slice" },
-                  { "n": 8, "shaded": 1, "label": "1/8 — smaller slice" }
+                  { "n": 4, "shaded": 1, "label": "1/4, bigger slice" },
+                  { "n": 8, "shaded": 1, "label": "1/8, smaller slice" }
                 ]
               },
               "points": [
@@ -299,7 +302,7 @@
                 "Fewer cuts → BIGGER pieces"
               ]
             },
-            "teacherNote": "PHASE 4 — the corrective idea, then 'Let's try!' → the compare board."
+            "teacherNote": "PHASE 4: the corrective idea, then 'Let's try!' → the compare board."
           }
         ]
       },
@@ -307,7 +310,7 @@
         "scene": "compare",
         "compareA": { "n": 4, "m": 1 },
         "compareB": { "n": 8, "m": 1 },
-        "orderText": "Which slice is bigger — 1/4 or 1/8?"
+        "orderText": "Which slice is bigger, 1/4 or 1/8?"
       }
     },
     {
@@ -324,11 +327,11 @@
         "beats": [
           {
             "type": "question",
-            "caption": "SliceBot cut a pizza into 4 pieces — but they are all **different sizes**. Are they fourths?",
+            "caption": "SliceBot cut a pizza into 4 pieces, but they are all **different sizes**. Are they fourths?",
             "say": "SliceBot cut a pizza into four pieces, but they are all different sizes. Are those really fourths?",
             "options": [
-              { "label": "Yes, there are 4 pieces", "feedback": "Not quite — just having 4 pieces isn't enough. Fourths must be EQUAL parts, all the same size." },
-              { "label": "No — the parts aren't equal", "correct": true, "feedback": "Exactly! Fourths must be EQUAL parts. Different sizes are NOT fair." }
+              { "label": "Yes, there are 4 pieces", "feedback": "Not quite, just having 4 pieces isn't enough. Fourths must be EQUAL parts, all the same size." },
+              { "label": "No, the parts aren't equal", "correct": true, "feedback": "Exactly! Fourths must be EQUAL parts. Different sizes are NOT fair." }
             ]
           },
           {
@@ -336,8 +339,8 @@
             "caption": "A pizza is cut into **2 equal** parts. What is **one** part?",
             "say": "A pizza is cut into two equal parts. What is one part?",
             "options": [
-              { "label": "1/2 (one half)", "correct": true, "feedback": "Yes! One of two equal parts is one half — 1/2." },
-              { "label": "2", "feedback": "That's how MANY pieces. One piece is 1/2 — one half." },
+              { "label": "1/2 (one half)", "correct": true, "feedback": "Yes! One of two equal parts is one half, 1/2." },
+              { "label": "2", "feedback": "That's how MANY pieces. One piece is 1/2, one half." },
               { "label": "1/4", "feedback": "1/4 is one of FOUR parts. This pizza has two parts, so each is 1/2." }
             ]
           },
@@ -346,7 +349,7 @@
             "caption": "A pizza is cut into **4 equal** parts. What is **one** part?",
             "say": "A pizza is cut into four equal parts. What is one part?",
             "options": [
-              { "label": "1/4 (one fourth)", "correct": true, "feedback": "Right! One of four equal parts is one fourth — 1/4." },
+              { "label": "1/4 (one fourth)", "correct": true, "feedback": "Right! One of four equal parts is one fourth, 1/4." },
               { "label": "4", "feedback": "That's how MANY pieces. One piece is 1/4." },
               { "label": "1/2", "feedback": "1/2 is one of TWO parts. Four parts → each is 1/4." }
             ]
@@ -377,19 +380,19 @@
           {
             "type": "story",
             "caption": "\"**Half** pepperoni, please!\" 🍕",
-            "say": "A tricky order: 'Half pepperoni, half plain — my brother HATES pepperoni!' The pizza has 8 topping spots. Half of them get pepperoni. How many is that?",
+            "say": "A tricky order: 'Half pepperoni, half plain, my brother HATES pepperoni!' The pizza has 8 topping spots. Half of them get pepperoni. How many is that?",
             "imageDescription": "A pizza base with 8 clear empty topping circles, a pile of pepperoni to the side, a picky little brother making a face at pepperoni.",
             "image": "/tiny/pizza/half-pepperoni.png",
-            "teacherNote": "PHASE 3 — Build Challenge. BUILD NOTE: interactive Topping scene (fraction of a COLLECTION — place 1/2 of 8 spots = 4)."
+            "teacherNote": "PHASE 3: Build Challenge. BUILD NOTE: interactive Topping scene (fraction of a COLLECTION, place 1/2 of 8 spots = 4)."
           },
           {
             "type": "concept",
             "explainer": {
-              "term": "Numerator — how many you take ⚙️",
-              "text": "A fraction has a **top** number too. 'Half of 8 spots' means split the 8 into 2 equal groups and take **one** group — that's **4** pepperoni.",
+              "term": "Numerator, how many you take ⚙️",
+              "text": "A fraction has a **top** number too. 'Half of 8 spots' means split the 8 into 2 equal groups and take **one** group, that's **4** pepperoni.",
               "model": { "n": 2, "m": 1, "word": "one half" }
             },
-            "teacherNote": "PHASE 3 — SEE IT: half-of-a-set with the coded model."
+            "teacherNote": "PHASE 3: SEE IT: half-of-a-set with the coded model."
           },
           {
             "type": "concept",
@@ -397,13 +400,13 @@
               "text": "The **top** number (the **numerator**) tells how many parts you take:",
               "example": {
                 "steps": [
-                  { "n": 4, "shaded": 1, "label": "1/4 — take 1" },
-                  { "n": 4, "shaded": 2, "label": "2/4 — take 2" },
-                  { "n": 4, "shaded": 3, "label": "3/4 — take 3" }
+                  { "n": 4, "shaded": 1, "label": "1/4, take 1" },
+                  { "n": 4, "shaded": 2, "label": "2/4, take 2" },
+                  { "n": 4, "shaded": 3, "label": "3/4, take 3" }
                 ]
               }
             },
-            "teacherNote": "PHASE 3 — WATCH: the numerator grows as you take more parts."
+            "teacherNote": "PHASE 3: WATCH: the numerator grows as you take more parts."
           }
         ]
       }
@@ -415,7 +418,7 @@
       "stageType": "pizza",
       "track": "core",
       "estimatedMinutes": 4,
-      "instructions": "A big party order — cut the pizza into 8 fair slices!",
+      "instructions": "A big party order, cut the pizza into 8 fair slices!",
       "theory": {
         "title": "The lunch rush!",
         "body": "Speed AND fairness.",
@@ -423,10 +426,10 @@
           {
             "type": "story",
             "caption": "A **tour bus** just pulled up! 🚌",
-            "say": "Word is spreading — Nonna's is BACK! A tour bus unloads a crowd of hungry fans and orders pile up: halves, fourths, half-and-half. Keep every cut fair and the tips roll in!",
-            "imageDescription": "Joyful chaos at the pizzeria counter — a crowd of quirky customers, order tickets flying, the kid chef mid-slice, the shop glowing warm and full again.",
+            "say": "Word is spreading, Nonna's is BACK! A tour bus unloads a crowd of hungry fans and orders pile up: halves, fourths, half-and-half. Keep every cut fair and the tips roll in!",
+            "imageDescription": "Joyful chaos at the pizzeria counter, a crowd of quirky customers, order tickets flying, the kid chef mid-slice, the shop glowing warm and full again.",
             "image": "/tiny/pizza/lunch-rush.png",
-            "teacherNote": "PHASE 3 — Build Challenge climax. Reuses the slice board for a bigger order (eighths)."
+            "teacherNote": "PHASE 3: Build Challenge climax. Reuses the slice board for a bigger order (eighths)."
           }
         ]
       },
@@ -443,7 +446,7 @@
       "stageType": "pizza",
       "track": "core",
       "estimatedMinutes": 6,
-      "instructions": "SliceBot's pieces aren't equal — re-cut the pizza into 4 FAIR pieces.",
+      "instructions": "SliceBot's pieces aren't equal, re-cut the pizza into 4 FAIR pieces.",
       "theory": {
         "title": "SliceBot's crooked pizza",
         "body": "4 pieces is NOT always fourths.",
@@ -451,10 +454,10 @@
           {
             "type": "story",
             "caption": "SliceBot: \"See? **Fourths!**\" 🤖",
-            "say": "SliceBot rolls over with a smug beep: 'I cut mine into fourths too — four pieces, see?' But look closely... one piece is HUGE and one is tiny. Something's wrong.",
-            "imageDescription": "A cold blue robot (SliceBot) proudly holding a pizza cut into 4 VERY uneven pieces — one giant slice, one sliver — looking smug; a confused customer beside it.",
+            "say": "SliceBot rolls over with a smug beep: 'I cut mine into fourths too, four pieces, see?' But look closely... one piece is HUGE and one is tiny. Something's wrong.",
+            "imageDescription": "A cold blue robot (SliceBot) proudly holding a pizza cut into 4 VERY uneven pieces, one giant slice, one sliver, looking smug; a confused customer beside it.",
             "image": "/tiny/pizza/slicebot-crooked.png",
-            "teacherNote": "PHASE 4 — Misconception Check. Trigger the classic trap: pieces count ≠ fraction unless equal."
+            "teacherNote": "PHASE 4: Misconception Check. Trigger the classic trap: pieces count ≠ fraction unless equal."
           },
           {
             "type": "question",
@@ -462,17 +465,17 @@
             "say": "SliceBot cut four pieces. But are they FOURTHS? Think about Nonna's secret.",
             "options": [
               {
-                "label": "No — the pieces aren't equal, so they're not fourths",
+                "label": "No, the pieces aren't equal, so they're not fourths",
                 "correct": true,
                 "feedback": "Exactly! Fourths means 4 EQUAL parts. Uneven pieces are NOT fourths, no matter how many there are."
               },
               {
-                "label": "Yes — there are 4 pieces, so it's fourths",
+                "label": "Yes, there are 4 pieces, so it's fourths",
                 "correct": false,
-                "feedback": "Careful — counting 4 pieces isn't enough. Fourths must be 4 EQUAL parts. These aren't equal."
+                "feedback": "Careful, counting 4 pieces isn't enough. Fourths must be 4 EQUAL parts. These aren't equal."
               }
             ],
-            "teacherNote": "PHASE 4 — the student fixes/explains the error. This is the heart of the misconception check."
+            "teacherNote": "PHASE 4: the student fixes/explains the error. This is the heart of the misconception check."
           },
           {
             "type": "concept",
@@ -481,15 +484,15 @@
               "text": "A fraction only works if the parts are **EQUAL**. Four pieces are only **fourths** when all four are the **same size**.",
               "model": { "n": 4, "m": 1, "word": "Nonna's fair fourths" }
             },
-            "teacherNote": "PHASE 4 — SEE IT: Nonna's fair fourths (the equal-parts rule)."
+            "teacherNote": "PHASE 4: SEE IT: Nonna's fair fourths (the equal-parts rule)."
           },
           {
             "type": "concept",
             "explainer": {
-              "text": "SliceBot forgot the rule — that's why the town wants Nonna's back:",
-              "counter": { "label": "SliceBot's 4 pieces — **different sizes**, so NOT fourths. Fix it: re-cut equal." }
+              "text": "SliceBot forgot the rule, that's why the town wants Nonna's back:",
+              "counter": { "label": "SliceBot's 4 pieces, **different sizes**, so NOT fourths. Fix it: re-cut equal." }
             },
-            "teacherNote": "PHASE 4 — CAREFUL: the crooked non-example, then re-cut fair."
+            "teacherNote": "PHASE 4: CAREFUL: the crooked non-example, then re-cut fair."
           }
         ]
       },
@@ -507,18 +510,18 @@
       "track": "bonus",
       "difficulty": "medium",
       "estimatedMinutes": 8,
-      "instructions": "Share the pizza fairly among Mia's 3 friends — each gets 1/3.",
+      "instructions": "Share the pizza fairly among Mia's 3 friends, each gets 1/3.",
       "theory": {
         "title": "The birthday order",
-        "body": "Same amount, different fractions — equivalence.",
+        "body": "Same amount, different fractions, equivalence.",
         "beats": [
           {
             "type": "story",
-            "caption": "A **birthday** party — Mia and 2 friends! 🎉",
-            "say": "Big order! It's Mia's birthday. Mia and her two friends — three of them — will share one whole pizza. Give each of the three a FAIR share. How much does each one get?",
+            "caption": "A **birthday** party, Mia and 2 friends! 🎉",
+            "say": "Big order! It's Mia's birthday. Mia and her two friends, three of them, will share one whole pizza. Give each of the three a FAIR share. How much does each one get?",
             "imageDescription": "A festive birthday scene at the pizzeria, a pizza cut into 3 equal slices, 3 happy kids around it, balloons and a little banner.",
             "image": "/tiny/pizza/birthday-order.png",
-            "teacherNote": "PHASE 5 — Upgrade Challenge (sharing among 3). Reuses the Serving scene — hand each of 3 a fair 1/3."
+            "teacherNote": "PHASE 5: Upgrade Challenge (sharing among 3). Reuses the Serving scene, hand each of 3 a fair 1/3."
           },
           {
             "type": "concept",
@@ -527,12 +530,12 @@
               "text": "Three friends share **one whole** pizza → cut it into **3 equal parts**, and each friend gets **one part: 1/3 (one third)**.",
               "model": { "n": 3, "m": 1 }
             },
-            "teacherNote": "PHASE 5 — SEE IT: thirds with the coded model."
+            "teacherNote": "PHASE 5: SEE IT: thirds with the coded model."
           },
           {
             "type": "concept",
             "explainer": {
-              "text": "Three equal parts — one for each friend, all the **same** amount:",
+              "text": "Three equal parts, one for each friend, all the **same** amount:",
               "example": {
                 "title": "One whole → three equal parts → each is 1/3",
                 "steps": [
@@ -542,18 +545,18 @@
                 ]
               }
             },
-            "teacherNote": "PHASE 5 — WATCH: fair thirds before serving."
+            "teacherNote": "PHASE 5: WATCH: fair thirds before serving."
           },
           {
             "type": "question",
-            "caption": "3 friends share 1 pizza fairly — each gets ___",
-            "say": "Quick check — three friends share one pizza fairly. How much does each friend get?",
+            "caption": "3 friends share 1 pizza fairly, each gets ___",
+            "say": "Quick check, three friends share one pizza fairly. How much does each friend get?",
             "options": [
-              { "label": "1/3 (one third)", "correct": true, "feedback": "Yes! One of three equal parts is one third — 1/3." },
+              { "label": "1/3 (one third)", "correct": true, "feedback": "Yes! One of three equal parts is one third, 1/3." },
               { "label": "1/2", "feedback": "1/2 is a fair share for TWO. Three friends → each gets 1/3." },
               { "label": "3", "feedback": "That's how MANY friends. Each one gets 1/3 of the pizza." }
             ],
-            "teacherNote": "PHASE 5 — we-do check before serving."
+            "teacherNote": "PHASE 5: we-do check before serving."
           }
         ]
       },
@@ -570,23 +573,23 @@
       "stageType": "pizza",
       "track": "bonus",
       "estimatedMinutes": 5,
-      "instructions": "Build the Chef's Special — 1/2 pepperoni, 1/4 mushroom, 1/4 olive on the 8 spots!",
+      "instructions": "Build the Chef's Special, 1/2 pepperoni, 1/4 mushroom, 1/4 olive on the 8 spots!",
       "theory": {
         "title": "Your signature pizza",
-        "body": "Show the town your math — many fractions, one pizza.",
+        "body": "Show the town your math, many fractions, one pizza.",
         "beats": [
           {
             "type": "story",
             "caption": "Build your **signature** pizza! 🌟",
-            "say": "You've earned it — build the Chef's Special! This pizza has 8 spots and THREE toppings: half pepperoni, a quarter mushrooms, a quarter olives. Pick a topping, tap the spots, and match every fraction. Together they fill one whole pizza!",
+            "say": "You've earned it, build the Chef's Special! This pizza has 8 spots and THREE toppings: half pepperoni, a quarter mushrooms, a quarter olives. Pick a topping, tap the spots, and match every fraction. Together they fill one whole pizza!",
             "imageDescription": "The proud kid chef presenting a beautiful custom pizza on a stand to a cheering little crowd, Nonna beaming in the background.",
             "image": "/tiny/pizza/signature-pizza.png",
-            "teacherNote": "PHASE 6 — Capstone. Combine several fractions of ONE set: 1/2 + 1/4 + 1/4 = 1 whole. Apply everything."
+            "teacherNote": "PHASE 6: Capstone. Combine several fractions of ONE set: 1/2 + 1/4 + 1/4 = 1 whole. Apply everything."
           },
           {
             "type": "concept",
             "explainer": {
-              "text": "Many fractions can share one pizza — and they add up to the **whole**:",
+              "text": "Many fractions can share one pizza, and they add up to the **whole**:",
               "example": {
                 "title": "1/2 + 1/4 + 1/4 = 1 whole",
                 "steps": [
@@ -596,7 +599,7 @@
                 ]
               }
             },
-            "teacherNote": "PHASE 6 — the fractions combine to one whole; then build it."
+            "teacherNote": "PHASE 6: the fractions combine to one whole; then build it."
           }
         ]
       },
@@ -621,15 +624,15 @@
       "instructions": "Five questions to earn your Fraction Cup!",
       "theory": {
         "title": "The Fraction Cup test",
-        "body": "Show everything you learned — five questions!",
+        "body": "Show everything you learned, five questions!",
         "beats": [
           {
             "type": "question",
             "caption": "SliceBot serves 4 pieces of **different sizes** and calls them fourths. Is that a fair fourth?",
             "say": "SliceBot serves four pieces of different sizes and calls them fourths. Is that fair?",
             "options": [
-              { "label": "No — fourths must be equal", "correct": true, "feedback": "Yes! Fourths must be EQUAL parts, all the same size." },
-              { "label": "Yes — there are 4 pieces", "feedback": "Not fair — the pieces must be EQUAL to be fourths." }
+              { "label": "No, fourths must be equal", "correct": true, "feedback": "Yes! Fourths must be EQUAL parts, all the same size." },
+              { "label": "Yes, there are 4 pieces", "feedback": "Not fair, the pieces must be EQUAL to be fourths." }
             ]
           },
           {
@@ -637,7 +640,7 @@
             "caption": "A pizza is cut into **3 equal** parts. Each part is ___",
             "say": "A pizza is cut into three equal parts. Each part is what?",
             "options": [
-              { "label": "1/3 (one third)", "correct": true, "feedback": "Right! One of three equal parts is one third — 1/3." },
+              { "label": "1/3 (one third)", "correct": true, "feedback": "Right! One of three equal parts is one third, 1/3." },
               { "label": "3", "feedback": "That's how MANY pieces. Each piece is 1/3." },
               { "label": "1/2", "feedback": "1/2 is one of two. Three parts → each is 1/3." }
             ]
@@ -647,7 +650,7 @@
             "caption": "You ate **3 of the 4** equal slices. How much did you eat?",
             "say": "You ate three of the four equal slices. How much did you eat?",
             "options": [
-              { "label": "3/4 (three fourths)", "correct": true, "feedback": "Yes! 3 of the 4 fourths is 3/4 — three fourths." },
+              { "label": "3/4 (three fourths)", "correct": true, "feedback": "Yes! 3 of the 4 fourths is 3/4, three fourths." },
               { "label": "1/4", "feedback": "1/4 is just ONE slice. You ate THREE → 3/4." },
               { "label": "3/3", "feedback": "There are 4 slices in all, and you ate 3 → 3/4." }
             ]
@@ -659,17 +662,17 @@
             "options": [
               { "label": "4", "correct": true, "feedback": "Right! Half of 8: split 8 into 2 equal groups → 4." },
               { "label": "8", "feedback": "That's ALL of them. Half means split 8 into 2 → 4." },
-              { "label": "2", "feedback": "Half of 8 is 4 — split 8 into 2 equal groups and take one group." }
+              { "label": "2", "feedback": "Half of 8 is 4, split 8 into 2 equal groups and take one group." }
             ]
           },
           {
             "type": "question",
-            "caption": "Which slice is **bigger** — **1/4** or **1/8**?",
+            "caption": "Which slice is **bigger**, **1/4** or **1/8**?",
             "say": "Which is bigger, one fourth or one eighth?",
             "options": [
               { "label": "1/4", "correct": true, "feedback": "Yes! More cuts make SMALLER pieces, so 1/4 is bigger than 1/8." },
-              { "label": "1/8", "feedback": "Careful — more cuts = smaller pieces. 1/4 is bigger than 1/8." },
-              { "label": "They're equal", "feedback": "Not equal — fewer cuts make bigger pieces, so 1/4 is bigger." }
+              { "label": "1/8", "feedback": "Careful, more cuts = smaller pieces. 1/4 is bigger than 1/8." },
+              { "label": "They're equal", "feedback": "Not equal, fewer cuts make bigger pieces, so 1/4 is bigger." }
             ]
           }
         ]
@@ -682,7 +685,7 @@
       "stageType": "teach",
       "track": "core",
       "estimatedMinutes": 2,
-      "instructions": "Nonna's is back — see what you learned.",
+      "instructions": "Nonna's is back, see what you learned.",
       "theory": {
         "title": "The town is saved!",
         "body": "You did it, chef.",
@@ -690,10 +693,10 @@
           {
             "type": "celebrate",
             "caption": "**Nonna's Pizza is BACK!** 🎉🍕",
-            "say": "The town lines up out the door — and SliceBot's shop is empty. You won them back one fair slice at a time. Nonna wipes a happy tear: 'You're a real pizza chef now.'",
+            "say": "The town lines up out the door, and SliceBot's shop is empty. You won them back one fair slice at a time. Nonna wipes a happy tear: 'You're a real pizza chef now.'",
             "imageDescription": "A triumphant packed pizzeria, warm golden light, a long happy queue, Nonna hugging the kid chef, SliceBot's dark shop empty across the street.",
             "image": "/tiny/pizza/town-saved.png",
-            "teacherNote": "PHASE 7 — Parent Output. The visible celebration."
+            "teacherNote": "PHASE 7: Parent Output. The visible celebration."
           },
           {
             "type": "recap",
@@ -715,15 +718,15 @@
                 "Fraction of a set (half of 8 = 4)"
               ]
             },
-            "teacherNote": "PHASE 7 — the visible learning summary for the parent. BUILD NOTE: 'save your pizzeria' artifact."
+            "teacherNote": "PHASE 7: the visible learning summary for the parent. BUILD NOTE: 'save your pizzeria' artifact."
           },
           {
             "type": "cliffhanger",
             "caption": "The **Fraction Cup** is next season... 🏆",
-            "say": "But word travels fast — the champion chef from the city wants a cook-off, and a whole SEASON of tricky orders is coming: thirds, eighths, and fractions that mix. Keep your cutter sharp!",
+            "say": "But word travels fast, the champion chef from the city wants a cook-off, and a whole SEASON of tricky orders is coming: thirds, eighths, and fractions that mix. Keep your cutter sharp!",
             "imageDescription": "A shiny trophy poster in the pizzeria window teasing 'The Fraction Cup', the kid chef looking up at it with a determined grin.",
             "image": "/tiny/pizza/fraction-cup.png",
-            "teacherNote": "PHASE 7 — the demo->more hook (a whole module of orders ahead)."
+            "teacherNote": "PHASE 7: the demo->more hook (a whole module of orders ahead)."
           }
         ]
       }
