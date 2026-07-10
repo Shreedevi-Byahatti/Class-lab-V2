@@ -58,12 +58,17 @@ const RAIL_FOCI: Record<RailFocus, { cx: number; cy: number; scale: number }> = 
  *  world feels like one day. `overlay` tints the sky/scene; `lamp` lights the
  *  shop windows at dusk/night. */
 export type RailTime = "dawn" | "day" | "dusk" | "night";
-const TIME_SKY: Record<RailTime, { overlay: string; lamp: number }> = {
+const TIME_SKY: Record<RailTime, { overlay: string; lamp: number; stars?: boolean }> = {
   dawn: { overlay: "linear-gradient(180deg, rgba(255,166,116,0.44) 0%, rgba(255,208,152,0.18) 40%, transparent 66%)", lamp: 0.12 },
   day: { overlay: "linear-gradient(180deg, rgba(150,206,255,0.18) 0%, transparent 46%)", lamp: 0 },
-  dusk: { overlay: "linear-gradient(180deg, rgba(255,108,52,0.48) 0%, rgba(150,70,120,0.32) 46%, rgba(50,35,82,0.22) 100%)", lamp: 0.55 },
-  night: { overlay: "linear-gradient(180deg, rgba(13,19,70,0.74) 0%, rgba(22,20,58,0.64) 50%, rgba(8,8,28,0.52) 100%)", lamp: 1 },
+  dusk: { overlay: "linear-gradient(180deg, rgba(255,108,52,0.5) 0%, rgba(150,70,120,0.34) 46%, rgba(46,32,76,0.28) 100%)", lamp: 0.6, stars: true },
+  night: { overlay: "linear-gradient(180deg, rgba(10,15,58,0.8) 0%, rgba(18,17,54,0.72) 45%, rgba(6,6,26,0.6) 100%)", lamp: 1, stars: true },
 };
+// deterministic little star field (no RNG — positions fixed) for the night sky.
+const STARS = [
+  [8, 6], [16, 12], [24, 4], [33, 9], [44, 5], [58, 11], [67, 4], [76, 9], [88, 6], [93, 13],
+  [12, 20], [30, 18], [50, 22], [72, 19], [84, 22], [5, 15], [40, 15], [62, 15], [90, 19], [20, 8],
+];
 
 export type PizzaConfig = PizzaSceneConfig & {
   /** A CHAINED order (the cook-off): the child flows through these stations in
@@ -353,11 +358,22 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
         {sky.overlay !== "transparent" && (
           <div aria-hidden className="absolute inset-0 pointer-events-none" style={{ background: sky.overlay, transition: "background 1s ease" }} />
         )}
-        {/* warm shop-window glow at dusk/night — Nonna's stays lit + cosy */}
+        {/* NIGHT sky — a glowing moon + a twinkling star field, drawn OVER the dark tint */}
+        {sky.stars && (
+          <>
+            <div aria-hidden className="absolute pointer-events-none" style={{ left: "80%", top: "5%", width: "10%", aspectRatio: "1", borderRadius: "50%", background: "radial-gradient(circle at 38% 38%, #fff8e6, #ffe9b0 55%, rgba(255,233,176,0.25) 80%, transparent)", boxShadow: "0 0 26px rgba(255,236,180,0.55)", opacity: sky.lamp }} />
+            {STARS.map(([x, y], i) => (
+              <div key={`star-${i}`} aria-hidden className="absolute pointer-events-none" style={{ left: `${x}%`, top: `${y}%`, width: 3, height: 3, borderRadius: "50%", background: "#fff", boxShadow: "0 0 4px rgba(255,255,255,0.9)", opacity: sky.lamp, animation: `pz-twinkle ${(2 + (i % 4) * 0.6).toFixed(1)}s ease-in-out ${((i % 5) * 0.4).toFixed(1)}s infinite`, animationPlayState: play }} />
+            ))}
+          </>
+        )}
+        {/* LIT-SHOP glow at dusk/night — the interior, windows + oven glow WARM and
+            punch through the dark (screen blend) so the shop reads as lit, not just dim */}
         {sky.lamp > 0 && (
           <>
-            <div aria-hidden className="absolute pointer-events-none" style={{ left: "50%", top: "60%", width: "48%", height: "28%", transform: "translateX(-50%)", background: "radial-gradient(ellipse at center, rgba(255,196,110,0.55), transparent 70%)", opacity: sky.lamp, filter: "blur(8px)", transition: "opacity 1s ease" }} />
-            <div aria-hidden className="absolute pointer-events-none" style={{ left: "20%", top: "42%", width: "26%", height: "20%", background: "radial-gradient(ellipse at center, rgba(255,180,90,0.42), transparent 70%)", opacity: sky.lamp * 0.8, filter: "blur(7px)", transition: "opacity 1s ease" }} />
+            <div aria-hidden className="absolute pointer-events-none" style={{ left: "50%", top: "62%", width: "58%", height: "30%", transform: "translateX(-50%)", background: "radial-gradient(ellipse at center, rgba(255,203,122,0.8), transparent 66%)", opacity: sky.lamp, filter: "blur(9px)", mixBlendMode: "screen", transition: "opacity 1s ease" }} />
+            <div aria-hidden className="absolute pointer-events-none" style={{ left: "38%", top: "45%", width: "42%", height: "22%", transform: "translateX(-50%)", background: "radial-gradient(ellipse at center, rgba(255,192,104,0.62), transparent 70%)", opacity: sky.lamp * 0.9, filter: "blur(8px)", mixBlendMode: "screen", transition: "opacity 1s ease" }} />
+            <div aria-hidden className="absolute pointer-events-none" style={{ left: "62%", top: "50%", width: "16%", height: "14%", background: "radial-gradient(circle, rgba(255,142,52,0.72), transparent 70%)", opacity: sky.lamp, filter: "blur(5px)", mixBlendMode: "screen" }} />
           </>
         )}
         {/* WARMTH-AS-SCORE: the shop glows warmer from the storefront as the
@@ -404,6 +420,7 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
         @keyframes pz-bob  { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
         @keyframes pz-chalk-in { 0% { transform: translateY(8px) rotate(-4deg) scale(0.85); opacity: 0; } 100% { transform: translateY(0) rotate(-2deg) scale(1); opacity: 1; } }
         @keyframes pz-wink { 0% { transform: scale(0.2); opacity: 0; } 35% { opacity: 1; } 100% { transform: scale(1.5) translateY(-8px); opacity: 0; } }
+        @keyframes pz-twinkle { 0%,100% { opacity: 0.25; } 50% { opacity: 1; } }
       `}</style>
     </div>
   );
@@ -419,49 +436,33 @@ const TAU = Math.PI * 2;
 const START = -Math.PI / 2; // wedge 0 starts at the top
 
 
-/* ── The game-stage shell (Cuemath-style, better): warm card + top station
- *  tracker lights + order ticket + a green confirm button. Every scene renders
- *  inside it, so the whole pipeline shares one polished look. ── */
-type StationKey = "assemble" | "bake" | "slice" | "serve" | "compare";
-const STATIONS: Record<StationKey, { label: string; icon: string }> = {
-  assemble: { label: "Top", icon: "🧀" },
-  bake: { label: "Bake", icon: "🔥" },
-  slice: { label: "Slice", icon: "✂️" },
-  serve: { label: "Serve", icon: "🍽️" },
-  compare: { label: "Compare", icon: "⚖️" },
-};
+/* ── The game-stage shell: warm card + a DOT progress counter + a single-line
+ *  order ticket + a green confirm button. Every scene renders inside it. ── */
 
-function StationTracker({ stations, activeIndex, doneCount }: { stations: StationKey[]; activeIndex: number; doneCount: number }) {
+/** Order-progress dots — "3 / 6 done": one dot per unit of the task, filled as
+ *  the child progresses. Replaces the old station icon. */
+function DotCounter({ done, total }: { done: number; total: number }) {
+  const shown = Math.min(total, 12);
+  const filled = Math.max(0, Math.min(done, shown));
   return (
-    <div className="flex items-center gap-1">
-      {stations.map((key, i) => {
-        const s = STATIONS[key];
-        const done = i < doneCount;
-        const active = i === activeIndex;
-        return (
-          <div key={key} className="flex items-center gap-1">
-            {i > 0 && <div style={{ width: 18, height: 3, borderRadius: 2, background: i <= doneCount ? "#7CFC98" : "rgba(255,255,255,0.18)" }} />}
-            <div className="flex flex-col items-center" style={{ gap: 2 }}>
-              <div
-                className="flex items-center justify-center"
-                style={{
-                  width: 34,
-                  height: 34,
-                  borderRadius: 999,
-                  fontSize: 16,
-                  background: active ? "#ffd98a" : done ? "#2f7a4a" : "rgba(255,255,255,0.1)",
-                  color: done ? "#fff" : "#3a1e0e",
-                  boxShadow: active ? "0 0 0 3px rgba(255,217,138,0.35)" : "none",
-                  transition: "all 0.25s",
-                }}
-              >
-                {done ? "✓" : s.icon}
-              </div>
-              <div className="text-[9px] font-extrabold uppercase tracking-wide" style={{ color: active ? "#ffd98a" : done ? "#7CFC98" : "#9a8168" }}>{s.label}</div>
-            </div>
-          </div>
-        );
-      })}
+    <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-1.5">
+        {Array.from({ length: shown }).map((_, i) => (
+          <div
+            key={i}
+            style={{
+              width: 13,
+              height: 13,
+              borderRadius: 999,
+              background: i < filled ? "#7CFC98" : "rgba(255,255,255,0.16)",
+              border: i < filled ? "1.5px solid #46b869" : "1.5px solid rgba(255,255,255,0.3)",
+              boxShadow: i < filled ? "0 0 7px rgba(124,252,152,0.55)" : "none",
+              transition: "all 0.25s",
+            }}
+          />
+        ))}
+      </div>
+      <span className="text-[12px] font-extrabold" style={{ color: "#ffe6bf" }}>{done}/{total}</span>
     </div>
   );
 }
@@ -522,9 +523,7 @@ function FractionChip({ num, den }: { num: number; den: number }) {
 }
 
 function StageShell({
-  stations,
-  activeIndex,
-  doneCount,
+  progress,
   orderText,
   fraction,
   children,
@@ -534,9 +533,7 @@ function StageShell({
   onConfirm,
   celebrating,
 }: {
-  stations: StationKey[];
-  activeIndex: number;
-  doneCount: number;
+  progress?: { done: number; total: number };
   orderText?: string;
   fraction?: { num: number; den: number };
   children: React.ReactNode;
@@ -550,11 +547,13 @@ function StageShell({
     <div className="relative w-full h-full overflow-hidden">
       <KitchenBackdrop />
       <div className="relative z-10 w-full h-full flex flex-col items-center px-3 pt-2 pb-3 gap-2">
-        <div className="shrink-0">
-          <StationTracker stations={stations} activeIndex={activeIndex} doneCount={doneCount} />
-        </div>
+        {progress && (
+          <div className="shrink-0">
+            <DotCounter done={progress.done} total={progress.total} />
+          </div>
+        )}
         {orderText && (
-          <div className="shrink-0 px-4 py-2 rounded-2xl text-[15px] font-extrabold text-center max-w-md" style={{ background: "#fff7e6", color: "#7a3b12", boxShadow: "0 6px 18px rgba(0,0,0,0.35)" }}>
+          <div className="shrink-0 px-4 py-1.5 rounded-2xl text-[14px] font-extrabold text-center whitespace-nowrap max-w-full overflow-hidden" style={{ background: "#fff7e6", color: "#7a3b12", boxShadow: "0 6px 18px rgba(0,0,0,0.35)", textOverflow: "ellipsis" }}>
             🧾 {orderText}
           </div>
         )}
@@ -688,8 +687,6 @@ function SlicingScene({
     const r = svg.getBoundingClientRect();
     return { x: ((e.clientX - r.left) / r.width) * 400, y: ((e.clientY - r.top) / r.height) * 400 };
   };
-  const inPizza = (p: Pt) => Math.hypot(p.x - CX, p.y - CY) <= R + 30;
-
   const areas = useMemo(() => pieces.map(polyArea), [pieces]);
   const total = useMemo(() => areas.reduce((a, b) => a + b, 0), [areas]);
   const ideal = total / target;
@@ -699,9 +696,10 @@ function SlicingScene({
 
   const onDown = (e: React.PointerEvent) => {
     if (won) return;
-    const p = toLocal(e);
-    if (!inPizza(p)) return;
-    dragRef.current = p;
+    // Start a cut from ANYWHERE on the board — even outside the pizza — so a kid
+    // never has to grab the exact edge. The drawn line still slices where it
+    // crosses the pizza.
+    dragRef.current = toLocal(e);
     (e.target as Element).setPointerCapture?.(e.pointerId);
   };
   const onMove = (e: React.PointerEvent) => {
@@ -732,9 +730,7 @@ function SlicingScene({
 
   return (
     <StageShell
-      stations={["slice"]}
-      activeIndex={0}
-      doneCount={won ? 1 : 0}
+      progress={{ done: Math.min(pieces.length, target), total: target }}
       orderText={config.orderText}
       fraction={{ num: 1, den: target }}
       confirmLabel="Serve it!"
@@ -833,6 +829,17 @@ function SlicingScene({
           );
         })}
 
+        {/* GUIDING DEMO — before the first cut, a finger sweeps across the pizza
+            showing "drag to cut" (loops until the child cuts). */}
+        {cuts === 0 && !won && !preview && (
+          <g style={{ pointerEvents: "none" }}>
+            <line x1={CX - R} y1={CY} x2={CX + R} y2={CY} stroke="#fff" strokeWidth="3.5" strokeDasharray="8 9" strokeLinecap="round" style={{ animation: "pz-demotrail 2.8s ease-in-out infinite" }} />
+            <g style={{ animation: "pz-demohand 2.8s ease-in-out infinite" }}>
+              <circle cx={CX - R} cy={CY} r="12" fill="rgba(255,255,255,0.32)" />
+              <circle cx={CX - R} cy={CY} r="7.5" fill="#fff" stroke="#c2681a" strokeWidth="2" />
+            </g>
+          </g>
+        )}
         {preview && (
           <line x1={preview.x1} y1={preview.y1} x2={preview.x2} y2={preview.y2} stroke="#fff" strokeWidth="4" strokeDasharray="9 7" strokeLinecap="round" opacity="0.95" />
         )}
@@ -860,7 +867,11 @@ function SlicingScene({
         )}
       </div>
       </div>
-      <style>{`@keyframes pz-cutflash { 0% { opacity: 0.85; } 100% { opacity: 0; } }`}</style>
+      <style>{`
+        @keyframes pz-cutflash { 0% { opacity: 0.85; } 100% { opacity: 0; } }
+        @keyframes pz-demohand { 0% { transform: translateX(0); opacity: 0; } 12% { opacity: 1; } 52% { transform: translateX(${2 * R}px); opacity: 1; } 68% { transform: translateX(${2 * R}px); opacity: 0; } 100% { transform: translateX(0); opacity: 0; } }
+        @keyframes pz-demotrail { 0% { opacity: 0; } 18% { opacity: 0.5; } 55% { opacity: 0.5; } 72% { opacity: 0; } 100% { opacity: 0; } }
+      `}</style>
     </StageShell>
   );
 }
@@ -985,9 +996,7 @@ function AssembleScene({
 
   return (
     <StageShell
-      stations={["assemble"]}
-      activeIndex={0}
-      doneCount={won ? 1 : 0}
+      progress={{ done: count, total: target }}
       orderText={config.orderText}
       fraction={{ num, den }}
       confirmLabel={won ? "Sent ✓" : "Confirm"}
@@ -1120,9 +1129,7 @@ function CapstoneScene({ config, won, onSolved }: { config: PizzaConfig; won: bo
 
   return (
     <StageShell
-      stations={["assemble"]}
-      activeIndex={0}
-      doneCount={won ? 1 : 0}
+      progress={{ done: spots.filter(Boolean).length, total: orders.reduce((a, o) => a + o.target, 0) }}
       orderText={config.orderText}
       confirmLabel={won ? "Served ✓" : "Serve it!"}
       confirmReady={allCorrect && !won}
@@ -1234,9 +1241,7 @@ function CompareScene({ config, won, onSolved }: { config: PizzaConfig; won: boo
 
   return (
     <StageShell
-      stations={["compare"]}
-      activeIndex={0}
-      doneCount={won ? 1 : 0}
+      progress={{ done: won ? 1 : 0, total: 1 }}
       orderText={config.orderText}
       confirmLabel={won ? "Correct ✓" : "Bigger!"}
       confirmReady={picked !== null && !won}
@@ -1283,9 +1288,7 @@ function ServeScene({ config, won, onSolved }: { config: PizzaConfig; won: boole
 
   return (
     <StageShell
-      stations={["serve"]}
-      activeIndex={0}
-      doneCount={won ? 1 : 0}
+      progress={{ done: count, total: guests }}
       orderText={config.orderText}
       confirmLabel="All served!"
       confirmReady={isCorrect && !won}

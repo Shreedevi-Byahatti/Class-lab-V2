@@ -184,7 +184,7 @@
       "stageConfig": {
         "scene": "slicing",
         "slices": 2,
-        "orderText": "The Rossi twins share ONE pizza — cut it into 2 fair halves!"
+        "orderText": "Cut ONE pizza into 2 fair halves 🍕"
       }
     },
     {
@@ -248,7 +248,7 @@
       "stageConfig": {
         "scene": "slicing",
         "slices": 4,
-        "orderText": "The Chen family of four — cut it into 4 fair slices!"
+        "orderText": "Cut it into 4 fair slices for the family 🍕"
       }
     },
     {
@@ -297,7 +297,7 @@
         "scene": "compare",
         "compareA": { "n": 4, "m": 1 },
         "compareB": { "n": 8, "m": 1 },
-        "orderText": "SliceBot says 1/8 beats 1/4. Which slice is really bigger?"
+        "orderText": "Which slice is bigger — 1/4 or 1/8?"
       }
     },
     {
@@ -423,7 +423,7 @@
       "stageConfig": {
         "scene": "slicing",
         "slices": 8,
-        "orderText": "The whole tour bus wants a slice — cut it into 8 fair pieces!"
+        "orderText": "Cut it into 8 fair pieces for the rush 🍕"
       }
     },
     {
@@ -486,7 +486,7 @@
       "stageConfig": {
         "scene": "slicing",
         "slices": 4,
-        "orderText": "Re-cut SliceBot's pizza into 4 FAIR (equal) pieces!"
+        "orderText": "Re-cut into 4 FAIR equal pieces ✂️"
       }
     },
     {
@@ -550,7 +550,7 @@
       "stageConfig": {
         "scene": "serving",
         "serveGuests": 3,
-        "orderText": "3 friends at Mia's party — give each a fair share (1/3)!"
+        "orderText": "Give each of 3 friends a fair 1/3 🎉"
       }
     },
     {
@@ -598,7 +598,7 @@
           { "topping": "mushroom", "num": 1, "den": 4 },
           { "topping": "olive", "num": 1, "den": 4 }
         ],
-        "orderText": "Chef's Special! 1/2 pepperoni, 1/4 mushroom, 1/4 olive."
+        "orderText": "Chef's Special: 1/2 pepperoni, 1/4 mushroom, 1/4 olive"
       }
     },
     {

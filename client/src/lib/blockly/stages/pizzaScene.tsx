@@ -13,10 +13,11 @@
 import { useEffect, useRef, useState } from "react";
 import { playSettleJingle, playServedSfx } from "@/lib/sfx";
 
-/** The filling window: up to this many seated guests along the storefront. */
-const MAX_SEATS = 8;
+/** The filling window: up to this many seated guests along the storefront —
+ *  kept small + well-spaced so the storefront never looks crammed. */
+const MAX_SEATS = 5;
 /** Evenly-spaced seat-slot x (% of building width) along the storefront window. */
-const seatX = (i: number) => 16 + (i % MAX_SEATS) * (68 / (MAX_SEATS - 1));
+const seatX = (i: number) => 18 + (i % MAX_SEATS) * (64 / (MAX_SEATS - 1));
 
 type Dir = "down" | "up" | "left" | "right";
 
@@ -390,7 +391,7 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
                 transformOrigin: "bottom center",
               }}
             >
-              <Sprite k="diner" row={0} col={i % 3} flip={i % 2 === 0} height={(rectH * 13) / 100} />
+              <Sprite k="diner" row={0} col={i % 3} flip={i % 2 === 0} height={(rectH * 11.5) / 100} />
             </div>
           </div>
         );
