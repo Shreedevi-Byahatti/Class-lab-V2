@@ -11,7 +11,12 @@
  *  transparent + packed FEET-FLUSH into a uniform grid (scratchpad/slice_sheet.py).
  */
 import { useEffect, useRef, useState } from "react";
-import { playSettleJingle } from "@/lib/sfx";
+import { playSettleJingle, playServedSfx } from "@/lib/sfx";
+
+/** The filling window: up to this many seated guests along the storefront. */
+const MAX_SEATS = 8;
+/** Evenly-spaced seat-slot x (% of building width) along the storefront window. */
+const seatX = (i: number) => 16 + (i % MAX_SEATS) * (68 / (MAX_SEATS - 1));
 
 type Dir = "down" | "up" | "left" | "right";
 
@@ -215,9 +220,19 @@ function frameOf(a: Agent): { row: number; col: number; flip: boolean } {
 /** The animated character layer. Rendered INSIDE the pinned image rect, so `%`
  *  positions are building-image fractions; feet sit on FLOORS. `rectW` is the
  *  displayed image width in px (drives sprite size so it scales with the scene). */
-export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", cast = "quiet" }: { rectH: number; paused: boolean; debug?: boolean; reaction?: RailReaction; cast?: RailCast }) {
+export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", cast = "quiet", seats = 0 }: { rectH: number; paused: boolean; debug?: boolean; reaction?: RailReaction; cast?: RailCast; seats?: number }) {
   const agentsRef = useRef<Agent[]>(makeAgents(cast));
   const [, setTick] = useState(0);
+
+  // The filling window: a served guest arrives on each new fair order. Track the
+  // previous seat count so ONLY the newest guest plays the Cross-Over + doorbell;
+  // guests already seated (on mount / reload) render statically.
+  const prevSeats = useRef(seats);
+  const justArrived = seats > prevSeats.current;
+  useEffect(() => {
+    if (seats > prevSeats.current) playServedSfx(); // warm doorbell as a guest crosses in
+    prevSeats.current = seats;
+  }, [seats]);
 
   // restage the cast whenever the step's scene changes
   useEffect(() => {
@@ -260,8 +275,49 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
   // depth: characters on higher floors (smaller floorTop) render first (further back)
   const ordered = [...agentsRef.current].sort((p, q) => FLOORS[p.floor] - FLOORS[q.floor]);
 
+  const seated = Math.min(Math.max(0, seats), MAX_SEATS);
+
   return (
     <>
+      {/* ── THE FILLING WINDOW: a warm lamp + a seated guest per fair order.
+          The newest guest walks in from the cold (Cross-Over); the rest are
+          already seated. Rendered before the moving cast so pavement walkers
+          pass in front. ── */}
+      {Array.from({ length: seated }).map((_, i) => {
+        const sx = seatX(i);
+        const newest = justArrived && i === seated - 1;
+        const lampD = rectH * 0.12;
+        return (
+          <div key={`seat-${i}`}>
+            {/* warm lamp glow behind the seat */}
+            <div
+              aria-hidden
+              className="absolute"
+              style={{
+                left: `${sx}%`,
+                bottom: `${bottomPct("storefront")}%`,
+                width: lampD,
+                height: lampD,
+                marginLeft: -lampD / 2,
+                transform: "translateY(38%)",
+                borderRadius: "50%",
+                background: "radial-gradient(circle, rgba(255,201,120,0.62), transparent 68%)",
+                filter: "blur(5px)",
+                opacity: newest ? 0 : 0.8,
+                animation: newest ? "pz-lampin 2.6s ease-out 0.9s both" : undefined,
+              }}
+            />
+            {/* the seated guest (Cross-Over on the newest) */}
+            <div
+              className="absolute"
+              style={{ left: `${sx}%`, bottom: `${bottomPct("storefront")}%`, animation: newest ? "pz-crossover 2.4s cubic-bezier(.33,0,.2,1) both" : undefined }}
+            >
+              <Sprite k="townsperson" row={0} col={SHEETS.townsperson.idleCol} flip={i % 2 === 0} height={(rectH * 12.5) / 100} />
+            </div>
+          </div>
+        );
+      })}
+
       {ordered.map((a) => {
         const f = frameOf(a);
         const isNonna = a.id === "nonna";
@@ -290,6 +346,8 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
         @keyframes pz-cheer { 0%,100% { transform: translateY(0) rotate(0deg); } 30% { transform: translateY(-9px) rotate(3deg); } 65% { transform: translateY(-3px) rotate(-3deg); } }
         @keyframes pz-happy { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-1.5px) rotate(1deg); } }
         @keyframes pz-praise { 0% { transform: translateX(-50%) translateY(6px) scale(0.6); opacity: 0; } 45% { opacity: 1; } 100% { transform: translateX(-50%) translateY(-11px) scale(1.15); opacity: 0; } }
+        @keyframes pz-crossover { 0% { transform: translateX(340%); opacity: 0; } 18% { opacity: 1; } 100% { transform: translateX(0); opacity: 1; } }
+        @keyframes pz-lampin { 0% { opacity: 0; } 100% { opacity: 0.8; } }
       `}</style>
 
       {debug &&

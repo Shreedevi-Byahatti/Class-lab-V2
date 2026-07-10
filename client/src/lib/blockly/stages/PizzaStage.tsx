@@ -298,7 +298,7 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
         {/* ── the LIVING cast (scene engine): Nonna tosses at the counter, Chef-Kid
             patrols the kitchen, townsfolk cross the pavement, SliceBot rolls past —
             all grounded on floor baselines + depth-sorted. Frozen when paused. ── */}
-        <SceneAgents rectH={rect.h} paused={paused} debug={PIZZA_DEBUG} reaction={reaction} cast={cast} />
+        <SceneAgents rectH={rect.h} paused={paused} debug={PIZZA_DEBUG} reaction={reaction} cast={cast} seats={seats} />
 
         {/* smoke puffs rising & fading from the chimney (top, right-of-centre) */}
         {[0, 1, 2].map((i) => (
@@ -341,6 +341,15 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
             <div aria-hidden className="absolute pointer-events-none" style={{ left: "50%", top: "60%", width: "48%", height: "28%", transform: "translateX(-50%)", background: "radial-gradient(ellipse at center, rgba(255,196,110,0.55), transparent 70%)", opacity: sky.lamp, filter: "blur(8px)", transition: "opacity 1s ease" }} />
             <div aria-hidden className="absolute pointer-events-none" style={{ left: "20%", top: "42%", width: "26%", height: "20%", background: "radial-gradient(ellipse at center, rgba(255,180,90,0.42), transparent 70%)", opacity: sky.lamp * 0.8, filter: "blur(7px)", transition: "opacity 1s ease" }} />
           </>
+        )}
+        {/* WARMTH-AS-SCORE: the shop glows warmer from the storefront as the
+            window fills (each served guest adds warmth) — the light IS the score */}
+        {seats > 0 && (
+          <div
+            aria-hidden
+            className="absolute inset-0 pointer-events-none"
+            style={{ background: "radial-gradient(ellipse 92% 52% at 50% 94%, rgba(255,178,88,0.85), transparent 66%)", opacity: Math.min(seats / 8, 1) * 0.5, mixBlendMode: "soft-light", transition: "opacity 1.4s ease" }}
+          />
         )}
       </div>
 
