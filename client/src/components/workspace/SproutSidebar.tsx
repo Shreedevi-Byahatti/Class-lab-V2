@@ -366,8 +366,12 @@ export function SproutSidebar({
       {/* The arrow-CTA opens the whole-lesson list in the BODY (below), not as a
        *  floating overlay — see the `timelineOpen` branch in the stage area. */}
 
-      {/* ── Title + Learn + instruction — sits ABOVE the stage ───────── */}
-      {currentTask && !isTeach && !timelineOpen && (
+      {/* ── Title + Learn + instruction — sits ABOVE the stage ─────────
+       *  Hidden for the math (pizza) project ONLY: there the interactive board
+       *  in the centre already shows the title + order ticket + its own Learn
+       *  tab, so this rail header just duplicated it. Every other project keeps
+       *  it (the rail IS their activity surface). */}
+      {currentTask && !isTeach && !timelineOpen && lesson.stage !== "pizza" && (
         <div
           className="px-4 py-3 shrink-0"
           style={{ background: "#fff", borderBottom: "1px solid #eef1f6" }}
