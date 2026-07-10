@@ -551,6 +551,8 @@ function SlicingScene({
         )
       }
     >
+      <div className="w-full h-full flex flex-col items-center justify-center gap-2">
+      <div className="flex-1 min-h-0 w-full flex items-center justify-center">
       <svg
         ref={svgRef}
         viewBox="0 0 400 400"
@@ -602,6 +604,14 @@ function SlicingScene({
         )}
         {flash > 0 && <circle key={flash} cx={CX} cy={CY} r={R + 8} fill="none" stroke="#fff" strokeWidth="6" style={{ animation: "pz-cutflash 0.45s ease-out forwards" }} />}
       </svg>
+      </div>
+      {slices > 0 && (
+        <div className="shrink-0 flex items-center gap-2">
+          <span className="text-[12px] font-extrabold" style={{ color: "#ffd98a" }}>one part = 1/{slices}</span>
+          <FractionBar n={slices} m={1} width={150} showEnds={false} showLabel={false} />
+        </div>
+      )}
+      </div>
       <style>{`@keyframes pz-cutflash { 0% { opacity: 0.85; } 100% { opacity: 0; } }`}</style>
     </StageShell>
   );
