@@ -19,7 +19,7 @@ import { EqualPartsPizza, FractionBar } from "@/lib/fractions/FractionDiagrams";
  */
 /** One playable station (a single scene + its params). */
 export type PizzaSceneConfig = {
-  scene?: "ambient" | "slicing" | "topping" | "serving" | "compare";
+  scene?: "ambient" | "slicing" | "topping" | "serving" | "compare" | "capstone";
   slices?: number;
   spots?: number;
   topNumerator?: number;
@@ -29,6 +29,10 @@ export type PizzaSceneConfig = {
   /** Compare scene: the two fractions to pick the bigger of (unit fractions if m omitted). */
   compareA?: { n: number; m?: number };
   compareB?: { n: number; m?: number };
+  /** Capstone scene: several topping orders, each a fraction of the N spots —
+   *  the child builds one signature pizza (e.g. 1/2 pepperoni + 1/4 mushroom +
+   *  1/4 olive → the fractions add to one whole). */
+  orders?: { topping: string; num: number; den: number }[];
   orderText?: string;
 };
 
@@ -106,6 +110,8 @@ export const PizzaStage = forwardRef<MazeStageRef, { config: PizzaConfig; onWin?
           <CompareScene key={resetKey} config={config} won={won} onSolved={solve} />
         ) : scene === "serving" ? (
           <ServeScene key={resetKey} config={config} won={won} onSolved={solve} />
+        ) : scene === "capstone" ? (
+          <CapstoneScene key={resetKey} config={config} won={won} onSolved={solve} />
         ) : (
           <AmbientScene focus={config.railFocus} />
         )}
@@ -959,6 +965,121 @@ function AssembleScene({
         </div>
       </div>
       <style>{`@keyframes pz-pop { 0% { transform: scale(0) rotate(-40deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } } .topping-btn:hover { transform: scale(1.12); } .topping-btn:active { transform: scale(0.94); }`}</style>
+    </StageShell>
+  );
+}
+
+/* ── Capstone: build YOUR signature pizza (several fractions on one pizza) ────
+ *  The pizza has N spots. Each order is a fraction of them — e.g. 1/2 pepperoni
+ *  + 1/4 mushroom + 1/4 olive — and the fractions add to one whole pizza. Pick a
+ *  topping, tap spots to place it; match every fraction to serve. Teaches:
+ *  several fractions of the SAME set, and that they combine to a whole. */
+function CapstoneScene({ config, won, onSolved }: { config: PizzaConfig; won: boolean; onSolved: () => void }) {
+  const N = Math.max(4, config.spots ?? 8);
+  const orders = useMemo(
+    () =>
+      (config.orders ?? [{ topping: "pepperoni", num: 1, den: 2 }]).map((o) => {
+        const num = Math.max(1, o.num), den = Math.max(2, o.den);
+        return { topping: o.topping, num, den, target: Math.max(0, Math.min(N, Math.round((N * num) / den))), label: num === 1 ? fractionWord(den) : `${num}/${den}` };
+      }),
+    [config.orders, N],
+  );
+  const [spots, setSpots] = useState<(string | null)[]>(() => Array(N).fill(null));
+  const [active, setActive] = useState(orders[0]?.topping ?? "pepperoni");
+  const countOf = (t: string) => spots.filter((s) => s === t).length;
+  const allCorrect = orders.every((o) => countOf(o.topping) === o.target);
+
+  const tapSpot = (i: number) => {
+    if (won) return;
+    setSpots((prev) => {
+      const next = [...prev];
+      next[i] = next[i] === active ? null : active; // tap again with same topping = clear
+      return next;
+    });
+  };
+
+  const ring = useMemo(() => {
+    const pts: Pt[] = [];
+    if (N <= 8) {
+      for (let i = 0; i < N; i++) { const a = START + (i * TAU) / N; pts.push({ x: CX + R * 0.56 * Math.cos(a), y: CY + R * 0.56 * Math.sin(a) }); }
+    } else {
+      const inner = Math.ceil(N / 3), outer = N - inner;
+      for (let i = 0; i < inner; i++) { const a = START + (i * TAU) / inner; pts.push({ x: CX + R * 0.3 * Math.cos(a), y: CY + R * 0.3 * Math.sin(a) }); }
+      for (let i = 0; i < outer; i++) { const a = START + (i * TAU) / outer + 0.25; pts.push({ x: CX + R * 0.7 * Math.cos(a), y: CY + R * 0.7 * Math.sin(a) }); }
+    }
+    return pts;
+  }, [N]);
+
+  return (
+    <StageShell
+      stations={["assemble"]}
+      activeIndex={0}
+      doneCount={won ? 1 : 0}
+      orderText={config.orderText}
+      confirmLabel={won ? "Served ✓" : "Serve it!"}
+      confirmReady={allCorrect && !won}
+      onConfirm={onSolved}
+      celebrating={won}
+      readout={
+        won ? (
+          <div className="text-[16px] font-extrabold" style={{ color: "#3a2417" }}>
+            <span style={{ color: "#16a34a" }}>🎉 Chef's Special!</span> Every topping is the right fraction of the pizza.
+          </div>
+        ) : (
+          <div className="text-[13.5px] font-bold" style={{ color: "#7a3b12" }}>
+            Pick a topping, then tap the pizza — match <b>every</b> fraction of the {N} spots.
+          </div>
+        )
+      }
+    >
+      <div className="w-full h-full flex flex-col items-center justify-center gap-3">
+        <div className="flex-1 min-h-0 flex items-center justify-center">
+          <svg viewBox="0 0 400 400" className="w-auto touch-none" style={{ maxHeight: "100%", maxWidth: "100%", filter: won ? "drop-shadow(0 0 18px rgba(255,210,120,0.6))" : "drop-shadow(0 10px 18px rgba(0,0,0,0.28))" }}>
+            <defs><radialGradient id="baseCap" cx="42%" cy="36%"><stop offset="0%" stopColor="#ffd98a" /><stop offset="100%" stopColor="#F7C06D" /></radialGradient></defs>
+            <circle cx={CX} cy={CY} r={R + 16} fill="#C4823B" />
+            <circle cx={CX} cy={CY} r={R + 8} fill="#DE9B52" />
+            <circle cx={CX} cy={CY} r={R} fill="url(#baseCap)" />
+            {ring.map((p, i) => (
+              <g key={i} onClick={() => tapSpot(i)} style={{ cursor: won ? "default" : "pointer" }}>
+                <circle cx={p.x} cy={p.y} r="26" fill="transparent" />
+                {spots[i] ? (
+                  <g style={{ transformBox: "fill-box", transformOrigin: "center", animation: "pz-pop 0.3s cubic-bezier(.34,1.56,.64,1)" }}>
+                    <ToppingIcon x={p.x} y={p.y} kind={spots[i] as string} rot={(i * 61 + 20) % 360} r={16} />
+                  </g>
+                ) : (
+                  <circle cx={p.x} cy={p.y} r="15" fill="none" stroke="#b45309" strokeWidth="2" strokeDasharray="4 4" opacity="0.3" />
+                )}
+              </g>
+            ))}
+          </svg>
+        </div>
+        {/* topping palette — each shows its fraction + placed/target progress */}
+        <div className="shrink-0 flex items-center justify-center gap-2 flex-wrap px-2">
+          {orders.map((o) => {
+            const c = countOf(o.topping);
+            const ok = c === o.target;
+            const sel = active === o.topping;
+            return (
+              <button
+                key={o.topping}
+                type="button"
+                onClick={() => setActive(o.topping)}
+                disabled={won}
+                title={TOPPINGS[o.topping]?.label ?? o.topping}
+                className="flex items-center gap-2 rounded-xl px-3 py-1.5 press-bounce transition-all"
+                style={{ background: sel ? "rgba(255,217,138,0.2)" : "rgba(0,0,0,0.18)", boxShadow: sel ? "0 0 0 2.5px #ffd98a" : "0 0 0 1.5px rgba(255,255,255,0.16)", cursor: won ? "default" : "pointer" }}
+              >
+                <svg viewBox="-16 -16 32 32" width="30" height="30"><ToppingIcon x={0} y={0} kind={o.topping} r={14} /></svg>
+                <div className="flex flex-col items-start leading-none gap-0.5">
+                  <span className="font-extrabold text-[14px]" style={{ color: "#fff3df" }}>{o.label}</span>
+                  <span className="font-bold text-[11px]" style={{ color: ok ? "#7CFC98" : "#e6b98a" }}>{c}/{o.target}{ok ? " ✓" : ""}</span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <style>{`@keyframes pz-pop { 0% { transform: scale(0) rotate(-40deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }`}</style>
     </StageShell>
   );
 }

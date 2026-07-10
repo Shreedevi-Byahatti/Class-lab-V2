@@ -380,7 +380,7 @@ const PizzaConfig = z
   .object({
     /** Which playable area. Default "ambient" (no interaction — the world is
      *  alive while the child reads the story on the left). */
-    scene: z.enum(["ambient", "slicing", "topping", "serving", "compare"]).optional(),
+    scene: z.enum(["ambient", "slicing", "topping", "serving", "compare", "capstone"]).optional(),
     /** Slicing scene — cut the pizza into this many EQUAL parts (the whole). */
     slices: z.number().int().positive().optional(),
     /** Topping scene — a set of `spots`; cover `topNumerator/topDenominator`
@@ -394,6 +394,11 @@ const PizzaConfig = z
     /** Compare scene — pick the BIGGER of two fractions (unit fractions if m omitted). */
     compareA: z.object({ n: z.number().int().positive(), m: z.number().int().positive().optional() }).optional(),
     compareB: z.object({ n: z.number().int().positive(), m: z.number().int().positive().optional() }).optional(),
+    /** Capstone scene — several topping orders, each a fraction of the `spots`;
+     *  the child builds one signature pizza (the fractions combine to a whole). */
+    orders: z
+      .array(z.object({ topping: z.string(), num: z.number().int().positive(), den: z.number().int().positive() }))
+      .optional(),
     /** Story order line shown in the scene (the fair-share reason). */
     orderText: z.string().optional(),
     /** Nudge shown when the child gets it wrong (e.g. unequal parts). */
@@ -417,6 +422,22 @@ const PizzaConfig = z
       return num <= den && N % den === 0;
     },
     { message: "topping: `spots` must be divisible by `topDenominator`, and `topNumerator` ≤ `topDenominator`", path: ["spots"] },
+  )
+  // Capstone: every order must be an exact fraction of the spots (denominator
+  // divides the spots, numerator ≤ denominator) and the fractions can't exceed
+  // one whole pizza (their placed counts must sum to ≤ the spots).
+  .refine(
+    (d) => {
+      if (d.scene !== "capstone" || !d.orders) return true;
+      const N = d.spots ?? 8;
+      let sum = 0;
+      for (const o of d.orders) {
+        if (o.num > o.den || N % o.den !== 0) return false;
+        sum += Math.round((N * o.num) / o.den);
+      }
+      return sum <= N;
+    },
+    { message: "capstone: each order's `den` must divide `spots`, `num` ≤ `den`, and the fractions must sum to ≤ one whole", path: ["orders"] },
   );
 
 /** stageType → the schema its stageConfig must satisfy. */

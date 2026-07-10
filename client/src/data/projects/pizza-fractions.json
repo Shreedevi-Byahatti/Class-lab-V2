@@ -560,28 +560,45 @@
       "stageType": "pizza",
       "track": "bonus",
       "estimatedMinutes": 5,
-      "instructions": "Top your signature pizza — put 3/4 pepperoni on the 8 spots!",
+      "instructions": "Build the Chef's Special — 1/2 pepperoni, 1/4 mushroom, 1/4 olive on the 8 spots!",
       "theory": {
         "title": "Your signature pizza",
-        "body": "Show the town your math.",
+        "body": "Show the town your math — many fractions, one pizza.",
         "beats": [
           {
             "type": "story",
-            "caption": "Invent your **signature** pizza! 🌟",
-            "say": "You've earned it — design the Chef's Special! Choose how many equal slices and which fractions get which toppings. Then present it to the town: tell them WHY your slices are fair and what each fraction means.",
+            "caption": "Build your **signature** pizza! 🌟",
+            "say": "You've earned it — build the Chef's Special! This pizza has 8 spots and THREE toppings: half pepperoni, a quarter mushrooms, a quarter olives. Pick a topping, tap the spots, and match every fraction. Together they fill one whole pizza!",
             "imageDescription": "The proud kid chef presenting a beautiful custom pizza on a stand to a cheering little crowd, Nonna beaming in the background.",
             "image": "/tiny/pizza/signature-pizza.png",
-            "teacherNote": "PHASE 6 — Student Showcase. Top 3/4 of 8 spots (non-unit fraction of a set), then present."
+            "teacherNote": "PHASE 6 — Capstone. Combine several fractions of ONE set: 1/2 + 1/4 + 1/4 = 1 whole. Apply everything."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "text": "Many fractions can share one pizza — and they add up to the **whole**:",
+              "example": {
+                "title": "1/2 + 1/4 + 1/4 = 1 whole",
+                "steps": [
+                  { "n": 2, "shaded": 1, "label": "1/2 pepperoni" },
+                  { "n": 4, "shaded": 1, "label": "1/4 mushroom" },
+                  { "n": 4, "shaded": 1, "label": "1/4 olive" }
+                ]
+              }
+            },
+            "teacherNote": "PHASE 6 — the fractions combine to one whole; then build it."
           }
         ]
       },
       "stageConfig": {
-        "scene": "topping",
+        "scene": "capstone",
         "spots": 8,
-        "topNumerator": 3,
-        "topDenominator": 4,
-        "topping": "pepperoni",
-        "orderText": "Your signature pizza — put 3/4 pepperoni on the 8 spots!"
+        "orders": [
+          { "topping": "pepperoni", "num": 1, "den": 2 },
+          { "topping": "mushroom", "num": 1, "den": 4 },
+          { "topping": "olive", "num": 1, "den": 4 }
+        ],
+        "orderText": "Chef's Special! 1/2 pepperoni, 1/4 mushroom, 1/4 olive."
       }
     },
     {

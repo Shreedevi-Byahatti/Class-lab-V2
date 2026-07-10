@@ -26,6 +26,7 @@ function railFocusFor(task: LessonTask | undefined): RailFocus {
   switch (cfg?.scene) {
     case "slicing": return "kitchen";
     case "topping": return "counter";
+    case "capstone": return "counter";
     case "serving": return "counter";
     case "compare": return "street";
   }
