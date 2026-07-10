@@ -38,8 +38,11 @@ const SHEETS: Record<string, Sheet> = {
   chefkid: {
     src: "/tiny/pizzasheet/chefkid_packed.png",
     cols: 5, rows: 3, cellW: 166, cellH: 311,
+    // row 2 is the SIDE row and the native art faces LEFT — so sideFaces:"left"
+    // (dir "left" = unflipped, dir "right" = mirrored). The chef must always read
+    // as a clean profile when ferrying a pizza, never front-on to the screen.
     dirRow: { down: 0, up: 1, right: 2, left: 2 },
-    idleCol: 0, walkCols: [1, 2, 3], sideFaces: "right",
+    idleCol: 0, walkCols: [1, 2, 3], sideFaces: "left",
   },
   nonna: {
     src: "/tiny/pizzasheet/nonna_packed.png",
@@ -94,6 +97,38 @@ const SHEETS: Record<string, Sheet> = {
     dirRow: { down: 0, up: 0, left: 0, right: 0 },
     idleCol: 0, walkCols: [1, 2], sideFaces: "right",
   },
+  // ── STORY customers (group sprites, 2×2) — each waits at the counter and MATCHES
+  //    the story-slide identity. Each CELL holds the whole party; CUST_POSE picks
+  //    the waiting cell vs the cheering cell. Keyed feet-flush (green-screen). ──
+  "cust-twins": {
+    src: "/tiny/pizzasheet/cust-twins_packed.png",
+    cols: 2, rows: 2, cellW: 489, cellH: 411,
+    dirRow: { down: 0, up: 0, left: 0, right: 0 },
+    idleCol: 0, walkCols: [0], sideFaces: null,
+  },
+  "cust-family": {
+    src: "/tiny/pizzasheet/cust-family_packed.png",
+    cols: 2, rows: 2, cellW: 488, cellH: 451,
+    dirRow: { down: 0, up: 0, left: 0, right: 0 },
+    idleCol: 0, walkCols: [0], sideFaces: null,
+  },
+  "cust-picky": {
+    src: "/tiny/pizzasheet/cust-picky_packed.png",
+    cols: 2, rows: 2, cellW: 490, cellH: 419,
+    dirRow: { down: 0, up: 0, left: 0, right: 0 },
+    idleCol: 0, walkCols: [0], sideFaces: null,
+  },
+};
+
+/** Per-customer POSE cells: [row,col] for the waiting look vs the cheering look.
+ *  Group sheets are 2×2 (wait = top-left, cheer = bottom-right); the generic 1×3
+ *  customer uses col 0 (wait) / col 2 (cheer). Height is tuned per sheet so a
+ *  group (twins/family) reads without dwarfing a single figure. */
+const CUST_POSE: Record<string, { wait: [number, number]; happy: [number, number]; h: number }> = {
+  customer: { wait: [0, 0], happy: [0, 2], h: 16 },
+  "cust-twins": { wait: [0, 0], happy: [1, 1], h: 17 },
+  "cust-family": { wait: [0, 0], happy: [1, 1], h: 19 },
+  "cust-picky": { wait: [0, 0], happy: [1, 1], h: 18 },
 };
 
 /** Two backdrops = two floor calibrations (fraction from the TOP, 0..1). The
@@ -216,9 +251,10 @@ function tickKitchen(kit: Kitchen, chef: Agent | undefined, dt: number, paused: 
 
 const nonnaAgent = (): Agent => ({ id: "nonna", sheet: "nonna", kind: "prep", floor: "kitchen", heightPct: 15, x: NONNA_X, dir: "down", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: 0.4, timer: 0 });
 const chefkidAgent = (): Agent => ({ id: "chefkid", sheet: "chefkid", kind: "bake", floor: "kitchen", heightPct: 13, x: COUNTER_X, dir: "right", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: FRAME_DT, timer: 0, phase: "idle" });
-/** The customer AT THE COUNTER placing the order — front-facing, and REACTS to
- *  the child's solving (col 0 wait · 1 lean-in · 2 cheer, driven by `reaction`). */
-const counterCustomer = (): Agent => ({ id: "customer", sheet: "customer", kind: "wait", floor: "storefront", heightPct: 16, x: 42, dir: "down", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: 0.4, timer: 0 });
+/** The customer AT THE COUNTER placing the order — the STORY party (twins /
+ *  family / picky brother …) matched to this step. Waits, then cheers + collects
+ *  the pizza + walks out on the win (driven by `reaction` + the lifecycle FSM). */
+const counterCustomer = (sheet = "customer"): Agent => ({ id: "customer", sheet, kind: "wait", floor: "storefront", heightPct: (CUST_POSE[sheet] ?? CUST_POSE.customer).h, x: 48, dir: "down", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: 0.4, timer: 0 });
 const crosser = (id: string, x: number, dir: Dir, speed: number, h: number, t: number, sheet = "townsperson"): Agent => ({ id, sheet, kind: "cross", floor: "pavement", heightPct: h, x, dir, state: "walk", speed, min: -15, max: 115, frame: 0, frameT: FRAME_DT, timer: t });
 const botAgent = (prominent: boolean): Agent => ({ id: "slicebot", sheet: "slicebot", kind: prominent ? "lurk" : "roll", floor: "street", heightPct: prominent ? 12 : 9, x: prominent ? 66 : 120, dir: "left", state: "idle", speed: 9, min: -16, max: 118, frame: 0, frameT: FRAME_DT, timer: prominent ? 0 : 4 });
 /** The pizza delivery guy: walks in from the left, pauses at the shop to collect
@@ -228,7 +264,7 @@ const deliveryAgent = (): Agent => ({ id: "delivery", sheet: "delivery", kind: "
 /** Stage the cast for THIS step — Nonna + Chef-Kid always in the kitchen, plus a
  *  scripted crowd: customers waiting at the counter for an order, a busy rush,
  *  a party, or SliceBot lurking front-and-centre for the showdown. */
-function makeAgents(cast: RailCast): Agent[] {
+function makeAgents(cast: RailCast, custSheet = "customer"): Agent[] {
   const list: Agent[] = [nonnaAgent(), chefkidAgent()];
   // ORDER-type steps ZOOM into the kitchen + counter (RAIL_FOCI.order), so the
   // street (SliceBot / walkers) would only show as cropped ankles — we stage a
@@ -239,12 +275,12 @@ function makeAgents(cast: RailCast): Agent[] {
     case "order":
     case "rush":
     case "party":
-      list.push(counterCustomer());
+      list.push(counterCustomer(custSheet));
       break;
     case "showdown":
       // the rival IS the story here ("which slice is bigger?") — SliceBot lurks
       // front-and-centre at the counter so the child faces him while comparing.
-      list.push(counterCustomer(), botAgent(true));
+      list.push(counterCustomer(custSheet), botAgent(true));
       break;
     case "quiet":
     default:
@@ -367,8 +403,8 @@ function OvenFire({ baking, x, bottom, size, play }: { baking: boolean; x: numbe
 /** The animated character layer. Rendered INSIDE the pinned image rect, so `%`
  *  positions are building-image fractions; feet sit on FLOORS. `rectW` is the
  *  displayed image width in px (drives sprite size so it scales with the scene). */
-export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", cast = "quiet", seats = 0, inside = false }: { rectH: number; paused: boolean; debug?: boolean; reaction?: RailReaction; cast?: RailCast; seats?: number; inside?: boolean }) {
-  const agentsRef = useRef<Agent[]>(makeAgents(cast));
+export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", cast = "quiet", seats = 0, inside = false, customer = "customer" }: { rectH: number; paused: boolean; debug?: boolean; reaction?: RailReaction; cast?: RailCast; seats?: number; inside?: boolean; customer?: string }) {
+  const agentsRef = useRef<Agent[]>(makeAgents(cast, customer));
   const [, setTick] = useState(0);
 
   // The filling window: a served guest arrives on each new fair order. The
@@ -388,11 +424,11 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
     prevSeats.current = seats;
   }, [seats]);
 
-  // restage the cast whenever the step's scene changes
+  // restage the cast whenever the step's scene OR its story customer changes
   useEffect(() => {
-    agentsRef.current = makeAgents(cast);
+    agentsRef.current = makeAgents(cast, customer);
     setTick((n) => n + 1);
-  }, [cast]);
+  }, [cast, customer]);
 
   // One-shot cheer: Nonna celebrates ONCE on the win edge (idle/watch → cheer),
   // then settles to a warm happy-idle instead of clapping forever. Re-entering an
@@ -505,15 +541,24 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
           const cell = reaction === "cheer" ? N_CHEER : kitchen.current.place > 0 ? N_HOLD : N_IDLE;
           row = cell < 3 ? 0 : 1;
           col = cell % 3;
-        } else if (isCustomer) col = reaction === "cheer" ? 2 : reaction === "watch" ? 1 : 0;
+        } else if (isCustomer) {
+          // the STORY party picks its waiting cell vs its cheering cell (2×2 group
+          // sheets, or the generic 1×3 customer) from CUST_POSE.
+          const pose = CUST_POSE[a.sheet] ?? CUST_POSE.customer;
+          const cell = reaction === "cheer" ? pose.happy : pose.wait;
+          row = cell[0]; col = cell[1];
+        }
         let anim: string | undefined;
         if (isNonna) {
           // a gentle warm sway as she works; a finite burst then sway on the win.
           if (reaction === "cheer") anim = cheerPhase === "burst" ? "pz-cheer 0.5s ease-in-out 3 both" : "pz-happy 3.2s ease-in-out infinite";
           else anim = "pz-happy 3.6s ease-in-out infinite";
         } else if (isCustomer) {
-          if (reaction === "cheer") anim = cheerPhase === "burst" ? "pz-cheer 0.5s ease-in-out 3 both" : "pz-happy 3.2s ease-in-out infinite";
-          else if (reaction === "watch") anim = "pz-nod 2.6s ease-in-out infinite";
+          // LIFECYCLE: waiting → (win) cheer + collect the pizza → walk out. The
+          // single leave keyframe carries the whole party off to the right with a
+          // little jump of joy first; `both` holds them off-screen afterwards.
+          if (reaction === "cheer") anim = "pz-collect-leave 2.2s ease-in-out both";
+          else anim = "pz-idlebob 2.8s ease-in-out infinite";
         }
         // SliceBot's gentle decline: as Nonna's window fills, the rival dims,
         // greys out and droops a little — a calm power-down, never a lonely loser.
@@ -540,6 +585,12 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
             )}
             {isNonna && reaction === "cheer" && cheerPhase === "burst" && (
               <div aria-hidden style={{ position: "absolute", left: "50%", bottom: "100%", transform: "translateX(-50%)", fontSize: Math.max(12, rectH * 0.05), animation: "pz-praise 0.75s ease-out 2 both" }}>👏</div>
+            )}
+            {/* the finished pizza the child made, handed to the party on the win —
+                ONE pizza rises into the group's hands (so only one "collects"),
+                then rides out with them as they leave. */}
+            {isCustomer && reaction === "cheer" && (
+              <PizzaBit baked size={(rectH * a.heightPct) / 100 * 0.3} style={{ position: "absolute", left: "50%", bottom: (rectH * a.heightPct) / 100 * 0.4, marginLeft: -((rectH * a.heightPct) / 100 * 0.15), animation: "pz-serve-rise 1.1s ease-out both", zIndex: 6 }} />
             )}
           </div>
         );
@@ -575,6 +626,16 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
         @keyframes pz-crossover { 0% { transform: translateX(340%); opacity: 0; } 18% { opacity: 1; } 100% { transform: translateX(0); opacity: 1; } }
         @keyframes pz-lampin { 0% { opacity: 0; } 100% { opacity: 0.8; } }
         @keyframes pz-eat { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-1.5px) rotate(-1.5deg); } }
+        @keyframes pz-idlebob { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-2px) rotate(-1deg); } }
+        @keyframes pz-collect-leave {
+          0% { transform: translateX(0) translateY(0); opacity: 1; }
+          12% { transform: translateX(0) translateY(-10px); }
+          26% { transform: translateX(0) translateY(0); }
+          40% { transform: translateX(0) translateY(-6px); }
+          52% { transform: translateX(0) translateY(0); opacity: 1; }
+          100% { transform: translateX(80%) translateY(0); opacity: 0; }
+        }
+        @keyframes pz-serve-rise { 0% { transform: translateY(16px) scale(0.3); opacity: 0; } 45% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-2px) scale(1); opacity: 1; } }
       `}</style>
 
       {debug &&

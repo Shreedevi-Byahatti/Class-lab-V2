@@ -53,6 +53,18 @@ function railCastFor(task: LessonTask | undefined): RailCast {
   return "quiet";
 }
 
+/** Which STORY customer waits at the counter this step — mapped from the step id
+ *  so the sprite MATCHES the story-slide identity the child just met (the Rossi
+ *  twins, the Chen family, the picky brother …). Undefined → the generic
+ *  customer (showdown steps keep SliceBot; birthday/capstone fall back). */
+function railCustomerFor(task: LessonTask | undefined): string | undefined {
+  const id = task?.id ?? "";
+  if (id.includes("twins")) return "cust-twins";
+  if (id.includes("family")) return "cust-family";
+  if (id.includes("pepperoni") || id.includes("picky")) return "cust-picky";
+  return undefined;
+}
+
 /** The current order's fraction for the rail's café chalkboard — the one element
  *  that re-anchors the child to the math. Null on compare/capstone/teach steps
  *  (no single clean fraction). */
@@ -473,7 +485,7 @@ export function SproutSidebar({
             if (lesson.stage === "pizza") {
               // rail = story scene only; the centre board owns mazeStageRef.
               // The rail gently zooms toward this step's focus + day→night + cast.
-              return <PizzaStage config={{ scene: "ambient", railFocus: railFocusFor(currentTask), railTime: railTimeFor(currentIdx, lesson.tasks.length), railReaction: "idle", railCast: railCastFor(currentTask), railChalk: railChalkFor(currentTask), railSeats: railSeatsFor(lesson.tasks, won) }} />;
+              return <PizzaStage config={{ scene: "ambient", railFocus: railFocusFor(currentTask), railTime: railTimeFor(currentIdx, lesson.tasks.length), railReaction: "idle", railCast: railCastFor(currentTask), railChalk: railChalkFor(currentTask), railSeats: railSeatsFor(lesson.tasks, won), railCustomer: railCustomerFor(currentTask) }} />;
             }
             // Other lessons: no game on a teach step — the beats play BIG in the
             // center panel. Fill the rail with the whole-lesson list.
@@ -584,6 +596,7 @@ export function SproutSidebar({
                   railCast: railCastFor(currentTask),
                   railChalk: railChalkFor(currentTask),
                   railSeats: railSeatsFor(lesson.tasks, won),
+                  railCustomer: railCustomerFor(currentTask),
                 }}
               />
             );

@@ -94,6 +94,10 @@ export type PizzaConfig = PizzaSceneConfig & {
   /** How many fair orders have been served so far (won interactive steps) — the
    *  window fills + warms with this count. */
   railSeats?: number;
+  /** Which STORY customer sprite waits at the counter this step — matches the
+   *  step's story-slide identity (cust-twins / cust-family / cust-picky …).
+   *  Undefined → the generic customer. */
+  railCustomer?: string;
 };
 
 /** The required StageHandlers, all no-ops — a pizza scene is direct-manipulation,
@@ -152,7 +156,7 @@ export const PizzaStage = forwardRef<MazeStageRef, { config: PizzaConfig; onWin?
         ) : scene === "capstone" ? (
           <CapstoneScene key={resetKey} config={config} won={won} onSolved={solve} />
         ) : (
-          <AmbientScene focus={config.railFocus} time={config.railTime} reaction={config.railReaction} cast={config.railCast} chalk={config.railChalk} seats={config.railSeats} />
+          <AmbientScene focus={config.railFocus} time={config.railTime} reaction={config.railReaction} cast={config.railCast} chalk={config.railChalk} seats={config.railSeats} customer={config.railCustomer} />
         )}
       </div>
     );
@@ -214,7 +218,7 @@ const PIZZA_DEBUG = false;
  *    • SliceBot  — the rival robot rolls past on the street
  *  Plus the "Nonna's Pizza" sign and ambient FX (clouds, oven-glow, chimney
  *  smoke). `paused` freezes every animation. */
-function AmbientScene({ paused = false, focus = "wide", time = "day", reaction = "idle", cast = "quiet", chalk = null, seats = 0 }: { paused?: boolean; focus?: RailFocus; time?: RailTime; reaction?: RailReaction; cast?: RailCast; chalk?: { num: number; den: number } | null; seats?: number }) {
+function AmbientScene({ paused = false, focus = "wide", time = "day", reaction = "idle", cast = "quiet", chalk = null, seats = 0, customer }: { paused?: boolean; focus?: RailFocus; time?: RailTime; reaction?: RailReaction; cast?: RailCast; chalk?: { num: number; den: number } | null; seats?: number; customer?: string }) {
   const play = paused ? "paused" : "running";
   const wrapRef = useRef<HTMLDivElement>(null);
   const rect = useCoverRect(wrapRef, 896 / 1200); // building.png is 3:4 (w/h)
@@ -332,7 +336,7 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
         {/* ── the LIVING cast: Nonna + Chef-Kid always in the kitchen, plus the
             step's crowd. On order steps the cast is a clean kitchen + the waiting
             customer at the counter (the zoom frames exactly them). ── */}
-        <SceneAgents rectH={rect.h} paused={paused} debug={PIZZA_DEBUG} reaction={reaction} cast={cast} seats={seats} inside={inside} />
+        <SceneAgents rectH={rect.h} paused={paused} debug={PIZZA_DEBUG} reaction={reaction} cast={cast} seats={seats} inside={inside} customer={customer} />
 
         {/* smoke puffs rising & fading from the chimney */}
         {[0, 1, 2].map((i) => (

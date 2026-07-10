@@ -682,6 +682,11 @@ export function ProjectWorkspacePage() {
     // (now enabled because we marked won) will trigger the splash via
     // handleSidebarMarkDone below.
     if (winTask?.stageType === "workshop") return;
+    // Math (pizza): NO "you did it" popup. The story customer collecting their
+    // pizza and walking out of the rail IS the celebration — a splash on top
+    // would talk over it. The win is already recorded (markTaskWon above), so
+    // the rail flips to cheer and the "I did it!" CTA unlocks all the same.
+    if (winTask?.stageType === "pizza" || lesson?.stage === "pizza") return;
     setMazeWinTaskId(tid);
   }, [projectId, lesson, addRescuedFriend, markTaskWon]);
 
