@@ -467,22 +467,27 @@ function DotCounter({ done, total }: { done: number; total: number }) {
       style={{ background: "rgba(30,20,12,0.82)", boxShadow: "0 2px 9px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,0.1)" }}
     >
       <div className="flex items-center gap-1.5">
-        {Array.from({ length: shown }).map((_, i) => (
-          <div
-            key={i}
-            style={{
-              width: 13,
-              height: 13,
-              borderRadius: 999,
-              background: i < filled ? "#7CFC98" : "rgba(255,255,255,0.2)",
-              border: i < filled ? "1.5px solid #46b869" : "1.5px solid rgba(255,255,255,0.4)",
-              boxShadow: i < filled ? "0 0 7px rgba(124,252,152,0.7)" : "none",
-              transition: "all 0.25s",
-            }}
-          />
-        ))}
+        {Array.from({ length: shown }).map((_, i) => {
+          const active = i === filled && filled < shown; // the current order light
+          return (
+            <div
+              key={i}
+              style={{
+                width: 13,
+                height: 13,
+                borderRadius: 999,
+                background: i < filled ? "#7CFC98" : active ? "#ffd36b" : "rgba(255,255,255,0.2)",
+                border: i < filled ? "1.5px solid #46b869" : active ? "1.5px solid #e0a83a" : "1.5px solid rgba(255,255,255,0.4)",
+                boxShadow: i < filled ? "0 0 7px rgba(124,252,152,0.7)" : active ? "0 0 9px rgba(255,211,107,0.95)" : "none",
+                transition: "background 0.25s, border 0.25s, box-shadow 0.25s",
+                animation: active ? "pz-dotpulse 1s ease-in-out infinite" : undefined,
+              }}
+            />
+          );
+        })}
       </div>
       <span className="text-[13px] font-extrabold" style={{ color: "#fff2da" }}>{done}/{total}</span>
+      <style>{`@keyframes pz-dotpulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.32); } }`}</style>
     </div>
   );
 }
@@ -544,7 +549,6 @@ function FractionChip({ num, den }: { num: number; den: number }) {
 
 function StageShell({
   progress,
-  orderText,
   fraction,
   children,
   readout,
@@ -570,11 +574,6 @@ function StageShell({
         {progress && (
           <div className="shrink-0">
             <DotCounter done={progress.done} total={progress.total} />
-          </div>
-        )}
-        {orderText && (
-          <div className="shrink-0 px-4 py-1.5 rounded-2xl text-[14px] font-extrabold text-center whitespace-nowrap max-w-full overflow-hidden" style={{ background: "#fff7e6", color: "#7a3b12", boxShadow: "0 6px 18px rgba(0,0,0,0.35)", textOverflow: "ellipsis" }}>
-            🧾 {orderText}
           </div>
         )}
         <div className="flex-1 min-h-0 w-full flex items-center justify-center">{children}</div>
@@ -774,33 +773,17 @@ function SlicingScene({
       celebrating={won}
       readout={
         won ? (
-          <div className="text-[17px] font-extrabold leading-snug" style={{ color: "#3a2417" }}>
-            <span style={{ color: "#16a34a" }}>🎉 Fair share!</span>{" "}
-            {target} equal parts — each is <span style={{ color: "#c2681a" }}>1/{target} ({fractionWord(target)})</span>
-          </div>
+          <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>🎉 Fair share! Each slice is 1/{target} ({fractionWord(target)})</div>
         ) : isCorrect ? (
-          <div className="text-[15px] font-extrabold" style={{ color: "#3a2417" }}>
-            ✅ {target} equal parts! Press <span style={{ color: "#16a34a" }}>Serve</span> to give each a fair share.
-          </div>
+          <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>{target} equal slices! Press Serve ✅</div>
         ) : hint ? (
-          <div className="text-[14px] font-extrabold" style={{ color: "#c0392b" }}>{hint}</div>
-        ) : cuts === 0 ? (
-          <div className="text-[14px] font-bold" style={{ color: "#7a3b12" }}>Drag across the pizza to cut it into <b>{target}</b> equal parts ✂️</div>
+          <div className="text-[15px] font-extrabold" style={{ color: "#c0392b" }}>{hint}</div>
         ) : pieces.length === target ? (
-          <div className="text-[15px] font-extrabold" style={{ color: "#c0392b" }}>
-            {target} pieces — but not equal yet!
-            <div className="text-[12px] font-bold mt-0.5" style={{ color: "#a06a3a" }}>Line up your cuts so every slice is the <b>same size</b> 📏</div>
-          </div>
+          <div className="text-[15px] font-extrabold" style={{ color: "#c0392b" }}>Nearly! Make every slice the same size 📏</div>
         ) : pieces.length > target ? (
-          <div className="text-[15px] font-extrabold" style={{ color: "#c0392b" }}>
-            Oops — {pieces.length} pieces, too many!
-            <div className="text-[12px] font-bold mt-0.5" style={{ color: "#a06a3a" }}>Tap <b>↺ Start over</b> and aim for {target}.</div>
-          </div>
+          <div className="text-[15px] font-extrabold" style={{ color: "#c0392b" }}>Too many pieces — tap ↺ Start over.</div>
         ) : (
-          <div className="text-[16px] font-extrabold" style={{ color: "#3a2417" }}>
-            {pieces.length} piece{pieces.length > 1 ? "s" : ""} so far
-            <div className="text-[12px] font-bold mt-0.5" style={{ color: "#a06a3a" }}>Keep cutting to make <b>{target}</b> equal parts</div>
-          </div>
+          <div className="text-[16px] font-bold" style={{ color: "#7a3b12" }}>Cut the pizza into <b>{target}</b> equal slices ✂️</div>
         )
       }
     >
@@ -1040,24 +1023,13 @@ function AssembleScene({
       celebrating={won}
       readout={
         won ? (
-          <div className="text-[17px] font-extrabold leading-snug" style={{ color: "#3a2417" }}>
-            <span style={{ color: "#16a34a" }}>🎉 Perfect!</span> {target} of {N} — that's <span style={{ color: "#c2681a" }}>{num}/{den} ({fracLabel})</span>
-          </div>
-        ) : count === 0 ? (
-          <div className="text-[15px] font-bold" style={{ color: "#7a3b12" }}>
-            Put <b>{fracLabel}</b> of the {topping} on — that's <b>{fracLabel}</b> of the <b>{N}</b> spots. How many is that?
-          </div>
+          <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>🎉 That's {fracLabel} — {num}/{den} of the pizza!</div>
+        ) : isCorrect ? (
+          <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>That's {fracLabel}! Press Confirm ✅</div>
+        ) : count > target ? (
+          <div className="text-[15px] font-extrabold" style={{ color: "#c0392b" }}>Too many — take a few off.</div>
         ) : (
-          <div className="text-[16px] font-extrabold" style={{ color: "#3a2417" }}>
-            {count} of {N} on · <span style={{ color: "#c2681a" }}>{count}/{N}</span>
-            <div className="text-[12px] font-bold mt-0.5" style={{ color: count > target ? "#c0392b" : isCorrect ? "#16a34a" : "#a06a3a" }}>
-              {count > target
-                ? `That's more than ${fracLabel} — take a few off.`
-                : isCorrect
-                  ? `${count}/${N} is the same as ${num}/${den} (${fracLabel})! Press Confirm.`
-                  : `Keep going until it's ${fracLabel} of the pizza.`}
-            </div>
-          </div>
+          <div className="text-[16px] font-bold" style={{ color: "#7a3b12" }}>Put <b>{fracLabel}</b> of the {topping} on the pizza 🍕</div>
         )
       }
     >
@@ -1334,15 +1306,9 @@ function ServeScene({ config, won, onSolved }: { config: PizzaConfig; won: boole
       celebrating={won}
       readout={
         won ? (
-          <div className="text-[16px] font-extrabold" style={{ color: "#3a2417" }}>
-            <span style={{ color: "#16a34a" }}>🎉 Fair share!</span> {guests} friends, {guests} equal slices — each gets <span style={{ color: "#c2681a" }}>1/{guests}</span>
-          </div>
-        ) : count === 0 ? (
-          <div className="text-[14px] font-bold" style={{ color: "#7a3b12" }}>Tap each friend to give them a <b>fair slice</b> 🍕</div>
+          <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>🎉 Fair share! Each friend gets 1/{guests}</div>
         ) : (
-          <div className="text-[16px] font-extrabold" style={{ color: "#3a2417" }}>
-            {count} of {guests} served · each gets <span style={{ color: "#c2681a" }}>1/{guests}</span>
-          </div>
+          <div className="text-[16px] font-bold" style={{ color: "#7a3b12" }}>Give each friend a fair slice 🍕</div>
         )
       }
     >

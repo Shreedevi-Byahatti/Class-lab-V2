@@ -50,6 +50,16 @@
             "imageDescription": "Close warm shot: Nonna's hands holding a whole pizza, a glowing dotted line showing where one fair cut down the middle will go, two equal halves implied.",
             "image": "/tiny/pizza/nonna-secret.png",
             "teacherNote": "PHASE 1 — the hook line does the pedagogy: fair share = equal parts = fractions."
+          },
+          {
+            "type": "concept",
+            "caption": "Today's job: make **fair, equal** slices. 🧑‍🍳",
+            "say": "Here is your mission, chef. You will take one WHOLE pizza and cut it into EQUAL parts — halves, then fourths. Then you will learn to NAME each part, like one half. Ready? Tie on your apron!",
+            "explainer": {
+              "term": "Today you will learn",
+              "text": "Take a **whole** pizza, cut it into **equal parts**, and name each part **1/N** — like **1/2** (one half) or **1/4** (one fourth)."
+            },
+            "teacherNote": "Read this objective aloud and leave it up for a beat — it is the lesson's 'I can…' statement. You'll circle back to it in the final celebration."
           }
         ]
       }
