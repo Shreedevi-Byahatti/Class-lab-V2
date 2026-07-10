@@ -24,26 +24,20 @@ function isOrderStep(task: LessonTask | undefined): boolean {
   const scene = (task?.stageConfig as { scene?: string } | undefined)?.scene;
   return task?.stageType === "pizza" && !!scene && scene !== "ambient";
 }
-/** The rail backdrop: the whole building (story steps) or the closer ORDER-COUNTER
- *  interior (puzzle steps, where the customer orders + reacts). */
-function railViewFor(task: LessonTask | undefined): "building" | "counter" {
-  return isOrderStep(task) ? "counter" : "building";
-}
-/** No more per-step zoom — the two VIEWS (building vs counter) handle framing, so
- *  every step renders its backdrop complete + stable. */
-function railFocusFor(_task: LessonTask | undefined): RailFocus {
-  return "wide";
+/** The rail is ALWAYS the same building cutaway. On an order/puzzle step we don't
+ *  swap to a separate interior — we ZOOM this same building in (see railFocusFor)
+ *  so the first floor (Nonna working) + the ground-floor counter (the waiting
+ *  customer) fill the frame. One world, just closer. */
+function railFocusFor(task: LessonTask | undefined): RailFocus {
+  return isOrderStep(task) ? "order" : "wide";
 }
 
 /** Time of day for the rail — the lesson runs morning → night across the steps,
  *  so the pizzeria feels like one full day (Grand Opening at dawn, Town Saved at
  *  night). Derived from the step's position in the lesson. */
-function railTimeFor(idx: number, total: number): RailTime {
-  const p = total > 1 ? idx / (total - 1) : 0;
-  if (p < 0.28) return "dawn";
-  if (p < 0.62) return "day";
-  if (p < 0.85) return "dusk";
-  return "night";
+function railTimeFor(_idx: number, _total: number): RailTime {
+  // Day only — the day→night progression was removed by request.
+  return "day";
 }
 
 /** Which cast is staged this step — customers waiting for an order, a busy rush,
@@ -479,7 +473,7 @@ export function SproutSidebar({
             if (lesson.stage === "pizza") {
               // rail = story scene only; the centre board owns mazeStageRef.
               // The rail gently zooms toward this step's focus + day→night + cast.
-              return <PizzaStage config={{ scene: "ambient", railView: railViewFor(currentTask), railFocus: railFocusFor(currentTask), railTime: railTimeFor(currentIdx, lesson.tasks.length), railReaction: "idle", railCast: railCastFor(currentTask), railChalk: railChalkFor(currentTask), railSeats: railSeatsFor(lesson.tasks, won) }} />;
+              return <PizzaStage config={{ scene: "ambient", railFocus: railFocusFor(currentTask), railTime: railTimeFor(currentIdx, lesson.tasks.length), railReaction: "idle", railCast: railCastFor(currentTask), railChalk: railChalkFor(currentTask), railSeats: railSeatsFor(lesson.tasks, won) }} />;
             }
             // Other lessons: no game on a teach step — the beats play BIG in the
             // center panel. Fill the rail with the whole-lesson list.
@@ -584,7 +578,6 @@ export function SproutSidebar({
                 key={`story-${currentTask.id}`}
                 config={{
                   scene: "ambient",
-                  railView: railViewFor(currentTask),
                   railFocus: railFocusFor(currentTask),
                   railTime: railTimeFor(currentIdx, lesson.tasks.length),
                   railReaction: won.has(currentTask.id) ? "cheer" : "watch",

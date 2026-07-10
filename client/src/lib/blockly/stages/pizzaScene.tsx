@@ -175,29 +175,27 @@ const deliveryAgent = (): Agent => ({ id: "delivery", sheet: "delivery", kind: "
  *  a party, or SliceBot lurking front-and-centre for the showdown. */
 function makeAgents(cast: RailCast): Agent[] {
   const list: Agent[] = [nonnaAgent(), chefkidAgent()];
-  // Keep the STREET uncrowded — at most ~2 walkers at once, spread out and
-  // staggered (different sprites for VARIETY, not more bodies). The window seats
-  // fill separately (that's the score).
+  // ORDER-type steps ZOOM into the kitchen + counter (RAIL_FOCI.order), so the
+  // street (SliceBot / walkers) would only show as cropped ankles — we stage a
+  // CLEAN interior: Nonna working upstairs + the customer waiting at the counter
+  // (a little extra bustle on the busiest orders). 'quiet' (story steps, NOT
+  // zoomed) keeps the full street life so the whole building reads alive.
   switch (cast) {
     case "order":
-      list.push(counterCustomer(), waiter("c2", 62, 13), crosser("t1", -12, "right", 6, 14, 3, "townB"));
+    case "showdown":
+      list.push(counterCustomer());
       break;
     case "rush":
-      list.push(waiter("c1", 42, 14), waiter("c2", 58, 15), crosser("t1", -10, "right", 6.5, 15, 0, "townC"), deliveryAgent());
-      break;
     case "party":
-      list.push(waiter("c1", 42, 14), waiter("c2", 58, 14), crosser("t1", 110, "left", 5, 14, 2, "townB"));
-      break;
-    case "showdown":
-      list.push(botAgent(true), crosser("t1", -10, "right", 6, 14, 0, "townC"));
+      list.push(counterCustomer(), waiter("c2", 64, 13));
       break;
     case "quiet":
     default:
-      // the complete pizzeria at rest: two townsfolk (different people) crossing
-      // opposite ways, well-staggered, plus the delivery guy on his rounds.
+      // the complete pizzeria at rest: a townsperson strolling, SliceBot rolling
+      // past on his rounds (he dims as Nonna's window fills), and the delivery guy.
       list.push(
         crosser("t1", -10, "right", 6, 15, 0, "townB"),
-        crosser("t2", 112, "left", 4.5, 14, 6, "townC"),
+        botAgent(false),
         deliveryAgent(),
       );
       break;
@@ -401,16 +399,17 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
         const f = frameOf(a);
         const isNonna = a.id === "nonna";
         const isCustomer = a.id === "customer";
-        // Nonna stops tossing to WATCH/CHEER; the counter customer swaps POSE to
+        // Nonna keeps WORKING (tossing dough) while the child solves — she only
+        // stops to celebrate on the win. The counter customer swaps POSE to
         // wait (0) → lean-in (1) → cheer (2) as the child works + wins the order.
         let col = f.col;
-        if (isNonna && reaction !== "idle") col = SHEETS.nonna.idleCol;
+        if (isNonna && reaction === "cheer") col = SHEETS.nonna.idleCol;
         else if (isCustomer) col = reaction === "cheer" ? 2 : reaction === "watch" ? 1 : 0;
         let anim: string | undefined;
         if (isNonna) {
-          // burst = a finite 3-bounce celebration; then a gentle warm sway forever
+          // idle/watch: she's tossing dough (the sprite loop IS her motion — no
+          // body overlay). On the win: a finite 3-bounce burst, then a warm sway.
           if (reaction === "cheer") anim = cheerPhase === "burst" ? "pz-cheer 0.5s ease-in-out 3 both" : "pz-happy 3.2s ease-in-out infinite";
-          else if (reaction === "watch") anim = "pz-nod 2.4s ease-in-out infinite";
         } else if (isCustomer) {
           if (reaction === "cheer") anim = cheerPhase === "burst" ? "pz-cheer 0.5s ease-in-out 3 both" : "pz-happy 3.2s ease-in-out infinite";
           else if (reaction === "watch") anim = "pz-nod 2.6s ease-in-out infinite";
@@ -470,33 +469,3 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
   );
 }
 
-/** The ORDER-COUNTER cast — rendered INSIDE the pinned counter-image rect, so `%`
- *  positions are image fractions. Nonna serves behind the counter, Chef-Kid works
- *  by the oven, and the customer stands at the counter and REACTS to the child's
- *  solving (wait → lean-in → cheer). Positions are first-pass; calibrate from a
- *  screenshot with the counter backdrop. */
-export function CounterCast({ rectH, reaction = "idle" }: { rectH: number; reaction?: RailReaction }) {
-  if (rectH === 0) return null;
-  const cc = reaction === "cheer" ? 2 : reaction === "watch" ? 1 : 0;
-  const custAnim = reaction === "cheer" ? "pz-chappy 3s ease-in-out infinite" : reaction === "watch" ? "pz-cnod 2.6s ease-in-out infinite" : undefined;
-  return (
-    <>
-      {/* Nonna serving behind the counter */}
-      <div className="absolute" style={{ left: "56%", bottom: "40%" }}>
-        <Sprite k="nonna" row={0} col={1} flip={false} height={(rectH * 22) / 100} />
-      </div>
-      {/* Chef-Kid working by the oven */}
-      <div className="absolute" style={{ left: "82%", bottom: "37%" }}>
-        <Sprite k="chefkid" row={0} col={0} flip={false} height={(rectH * 18) / 100} />
-      </div>
-      {/* the customer at the counter — front, reacting to the child */}
-      <div className="absolute" style={{ left: "30%", bottom: "9%", animation: custAnim, transformOrigin: "bottom center" }}>
-        <Sprite k="customer" row={0} col={cc} flip={false} height={(rectH * 30) / 100} />
-      </div>
-      <style>{`
-        @keyframes pz-cnod { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-2px) rotate(-1.5deg); } }
-        @keyframes pz-chappy { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-1.5px) rotate(1deg); } }
-      `}</style>
-    </>
-  );
-}

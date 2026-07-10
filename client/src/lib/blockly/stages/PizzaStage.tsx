@@ -1,7 +1,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
-import { SceneAgents, CounterCast, type RailReaction, type RailCast } from "./pizzaScene";
+import { SceneAgents, type RailReaction, type RailCast } from "./pizzaScene";
 import { EqualPartsPizza, FractionBar } from "@/lib/fractions/FractionDiagrams";
 import { useStore } from "@/store";
 import { playRailTick } from "@/lib/sfx";
@@ -49,9 +49,13 @@ export type PizzaSceneConfig = {
  *  that STILL keeps the kitchen (Nonna + Chef) + the storefront counter in frame
  *  while the child works an order. */
 export type RailFocus = "wide" | "order";
+// `order` zooms the SAME building into its lower two floors — the first-floor
+// kitchen (Nonna working, floor 0.635) + the ground-floor counter (the waiting
+// customer, floor 0.9). transformOrigin sits low (near the counter) so the street
+// crops away and the kitchen rises to mid-frame. Calibrated from a screenshot.
 const RAIL_FOCI: Record<RailFocus, { cx: number; cy: number; scale: number }> = {
   wide: { cx: 0.5, cy: 0.5, scale: 1.0 },
-  order: { cx: 0.5, cy: 0.6, scale: 1.16 },
+  order: { cx: 0.5, cy: 0.9, scale: 1.62 },
 };
 
 /** Time of day — the lesson runs morning → night across the 14 steps, so the
@@ -81,9 +85,6 @@ export type PizzaConfig = PizzaSceneConfig & {
   railTime?: RailTime;
   railReaction?: RailReaction;
   railCast?: RailCast;
-  /** Which backdrop the rail shows: the whole building (story steps) or a closer
-   *  ORDER-COUNTER interior (puzzle steps) where the customer orders + reacts. */
-  railView?: "building" | "counter";
   /** The current order's fraction, shown on the rail's little café chalkboard —
    *  the one element that re-anchors the child to the math. Null on non-order steps. */
   railChalk?: { num: number; den: number } | null;
@@ -148,7 +149,7 @@ export const PizzaStage = forwardRef<MazeStageRef, { config: PizzaConfig; onWin?
         ) : scene === "capstone" ? (
           <CapstoneScene key={resetKey} config={config} won={won} onSolved={solve} />
         ) : (
-          <AmbientScene view={config.railView} focus={config.railFocus} time={config.railTime} reaction={config.railReaction} cast={config.railCast} chalk={config.railChalk} seats={config.railSeats} />
+          <AmbientScene focus={config.railFocus} time={config.railTime} reaction={config.railReaction} cast={config.railCast} chalk={config.railChalk} seats={config.railSeats} />
         )}
       </div>
     );
@@ -210,8 +211,7 @@ const PIZZA_DEBUG = false;
  *    • SliceBot  — the rival robot rolls past on the street
  *  Plus the "Nonna's Pizza" sign and ambient FX (clouds, oven-glow, chimney
  *  smoke). `paused` freezes every animation. */
-function AmbientScene({ paused = false, view = "building", focus = "wide", time = "day", reaction = "idle", cast = "quiet", chalk = null, seats = 0 }: { paused?: boolean; view?: "building" | "counter"; focus?: RailFocus; time?: RailTime; reaction?: RailReaction; cast?: RailCast; chalk?: { num: number; den: number } | null; seats?: number }) {
-  const counter = view === "counter";
+function AmbientScene({ paused = false, focus = "wide", time = "day", reaction = "idle", cast = "quiet", chalk = null, seats = 0 }: { paused?: boolean; focus?: RailFocus; time?: RailTime; reaction?: RailReaction; cast?: RailCast; chalk?: { num: number; den: number } | null; seats?: number }) {
   const play = paused ? "paused" : "running";
   const wrapRef = useRef<HTMLDivElement>(null);
   const rect = useCoverRect(wrapRef, 896 / 1200); // building.png is 3:4 (w/h)
@@ -244,14 +244,15 @@ function AmbientScene({ paused = false, view = "building", focus = "wide", time 
             transition: "transform 0.85s cubic-bezier(.4,0,.2,1)",
           }}
         >
-        {/* the EMPTY backdrop — the whole building (story) or the order-counter
-            interior (puzzle steps). rect IS 3:4 so it fills with no crop. */}
-        <img src={counter ? "/tiny/pizzaworld/counter.png" : "/tiny/pizzaworld/building.png"} alt="" draggable={false} className="absolute inset-0 w-full h-full" />
+        {/* the EMPTY building cutaway — always the same world; order steps ZOOM in
+            (RAIL_FOCI.order) rather than swapping to a separate scene. rect IS 3:4
+            so it fills with no crop; sprites ground to the painted floor lines. */}
+        <img src="/tiny/pizzaworld/building.png" alt="" draggable={false} className="absolute inset-0 w-full h-full" />
 
         {/* "Nonna's Pizza" shop sign — crisp CSS wordmark on the storefront (the
             story shop name; baked AI text garbles, so we overlay it). rect.w drives
             the size so it scales with the stage. Position tuned from a screenshot. */}
-        {!counter && rect.w > 0 && (
+        {rect.w > 0 && (
           <div
             className="absolute"
             style={{ left: "50%", top: "60%", transform: "translateX(-50%)", textAlign: "center", pointerEvents: "none", lineHeight: 1 }}
@@ -288,8 +289,8 @@ function AmbientScene({ paused = false, view = "building", focus = "wide", time 
           </div>
         )}
 
-        {/* drifting clouds across the top sky (building/exterior only) */}
-        {!counter && [{ t: 8, d: 34 }, { t: 17, d: 46 }].map((c, i) => (
+        {/* drifting clouds across the top sky */}
+        {[{ t: 8, d: 34 }, { t: 17, d: 46 }].map((c, i) => (
           <div
             key={`cloud-${i}`}
             aria-hidden
@@ -311,8 +312,8 @@ function AmbientScene({ paused = false, view = "building", focus = "wide", time 
           aria-hidden
           className="absolute"
           style={{
-            left: counter ? "76%" : "62%",
-            top: counter ? "56%" : "50%",
+            left: "62%",
+            top: "50%",
             width: "16%",
             height: "12%",
             borderRadius: "50%",
@@ -323,17 +324,13 @@ function AmbientScene({ paused = false, view = "building", focus = "wide", time 
           }}
         />
 
-        {/* ── the LIVING cast: the whole-building crowd (SceneAgents) on story
-            steps, or the ORDER-COUNTER cast (Nonna + Chef + the reacting customer)
-            on a puzzle step. ── */}
-        {counter ? (
-          <CounterCast rectH={rect.h} reaction={reaction} />
-        ) : (
-          <SceneAgents rectH={rect.h} paused={paused} debug={PIZZA_DEBUG} reaction={reaction} cast={cast} seats={seats} />
-        )}
+        {/* ── the LIVING cast: Nonna + Chef-Kid always in the kitchen, plus the
+            step's crowd. On order steps the cast is a clean kitchen + the waiting
+            customer at the counter (the zoom frames exactly them). ── */}
+        <SceneAgents rectH={rect.h} paused={paused} debug={PIZZA_DEBUG} reaction={reaction} cast={cast} seats={seats} />
 
-        {/* smoke puffs rising & fading from the chimney (building/exterior only) */}
-        {!counter && [0, 1, 2].map((i) => (
+        {/* smoke puffs rising & fading from the chimney */}
+        {[0, 1, 2].map((i) => (
           <div
             key={`smoke-${i}`}
             aria-hidden
@@ -440,9 +437,14 @@ const fractionWord = (n: number) => FRACTION_WORD[n] ?? `one ${n}th`;
 
 const CX = 200;
 const CY = 200;
-const R = 150; // pizza radius in the 400x400 viewBox
+const R = 150; // pizza radius (the pizza still lives at 200,200 r150)
 const TAU = Math.PI * 2;
 const START = -Math.PI / 2; // wedge 0 starts at the top
+// The slicing board's viewBox is PADDED well beyond the pizza so a child can
+// start/end a cut from a big radius OUTSIDE the pizza (never has to grab the
+// exact edge). toLocal() maps pointer→this space; keep the two in sync.
+const VB_MIN = -60;
+const VB_SPAN = 520;
 
 
 /* ── The game-stage shell: warm card + a DOT progress counter + a single-line
@@ -637,7 +639,6 @@ function splitPoly(poly: Pt[], A: Pt, B: Pt): Pt[][] {
   const EPS = 1e-6;
   const side = (p: Pt) => (B.x - A.x) * (p.y - A.y) - (B.y - A.y) * (p.x - A.x);
   const left: Pt[] = [], right: Pt[] = [];
-  let crossed = false;
   for (let i = 0; i < poly.length; i++) {
     const cur = poly[i], nxt = poly[(i + 1) % poly.length];
     const sc = side(cur), sn = side(nxt);
@@ -645,12 +646,22 @@ function splitPoly(poly: Pt[], A: Pt, B: Pt): Pt[][] {
     if (sc <= EPS) right.push(cur);
     if ((sc > EPS && sn < -EPS) || (sc < -EPS && sn > EPS)) {
       const t = sc / (sc - sn);
-      left.push({ x: cur.x + t * (nxt.x - cur.x), y: cur.y + t * (nxt.y - cur.y) });
-      right.push({ x: cur.x + t * (nxt.x - cur.x), y: cur.y + t * (nxt.y - cur.y) });
-      crossed = true;
+      const ip = { x: cur.x + t * (nxt.x - cur.x), y: cur.y + t * (nxt.y - cur.y) };
+      left.push(ip);
+      right.push(ip);
     }
   }
-  if (!crossed || left.length < 3 || right.length < 3) return [poly];
+  // Split only when BOTH parts are real polygons carrying real area. This drops
+  // the old `crossed` flag, which stayed FALSE when a cut crossed EXACTLY on a
+  // vertex — which is precisely what a clean diameter through the 120-gon does,
+  // so fair cuts were wrongly rejected as "cut all the way across". It also drops
+  // the zero-area sliver a cut sheds where several pieces meet at the centre (each
+  // shared centre vertex lies on the line), which used to fail the WHOLE cut. A
+  // part under 5% of the piece is a graze → leave that piece whole and split the
+  // pieces the cut genuinely crosses. (Fixes step-9 "can't cut after 2 slices".)
+  if (left.length < 3 || right.length < 3) return [poly];
+  const pa = polyArea(poly);
+  if (polyArea(left) < pa * 0.05 || polyArea(right) < pa * 0.05) return [poly];
   return [left, right];
 }
 const polyPath = (poly: Pt[]) => poly.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ") + " Z";
@@ -692,9 +703,15 @@ function SlicingScene({
 
   const toLocal = (e: React.PointerEvent) => {
     const svg = svgRef.current;
-    if (!svg) return { x: 0, y: 0 };
+    if (!svg) return { x: CX, y: CY };
     const r = svg.getBoundingClientRect();
-    return { x: ((e.clientX - r.left) / r.width) * 400, y: ((e.clientY - r.top) / r.height) * 400 };
+    // Map pointer → the SVG's viewBox space. The board is padded (VB_MIN..VB_MIN+
+    // VB_SPAN) so a kid can start a cut well OUTSIDE the pizza; keep this in sync
+    // with the <svg viewBox> below.
+    return {
+      x: VB_MIN + ((e.clientX - r.left) / r.width) * VB_SPAN,
+      y: VB_MIN + ((e.clientY - r.top) / r.height) * VB_SPAN,
+    };
   };
   const areas = useMemo(() => pieces.map(polyArea), [pieces]);
   const total = useMemo(() => areas.reduce((a, b) => a + b, 0), [areas]);
@@ -782,7 +799,7 @@ function SlicingScene({
       <div className="flex-1 min-h-0 w-full flex items-center justify-center">
       <svg
         ref={svgRef}
-        viewBox="0 0 400 400"
+        viewBox={`${VB_MIN} ${VB_MIN} ${VB_SPAN} ${VB_SPAN}`}
         className="w-auto touch-none select-none cursor-crosshair"
         style={{ maxHeight: "100%", maxWidth: "100%", filter: won ? "drop-shadow(0 0 16px rgba(255,210,120,0.55))" : "none" }}
         onPointerDown={onDown}
