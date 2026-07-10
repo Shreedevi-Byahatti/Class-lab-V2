@@ -31,6 +31,9 @@ type Sheet = {
   idleCol: number;
   walkCols: number[];
   sideFaces: "left" | "right" | null;
+  /** Some AI sheets draw the WALK frames facing the opposite way from the idle
+   *  frame in the same side row — set this to flip the walk frames back in sync. */
+  invertWalkFlip?: boolean;
 };
 
 // Geometry from slice_sheet.py's packed.json (feet-flush pack).
@@ -42,7 +45,7 @@ const SHEETS: Record<string, Sheet> = {
     // (dir "left" = unflipped, dir "right" = mirrored). The chef must always read
     // as a clean profile when ferrying a pizza, never front-on to the screen.
     dirRow: { down: 0, up: 1, right: 2, left: 2 },
-    idleCol: 0, walkCols: [1, 2, 3], sideFaces: "left",
+    idleCol: 0, walkCols: [1, 2, 3], sideFaces: "left", invertWalkFlip: true,
   },
   nonna: {
     src: "/tiny/pizzasheet/nonna_packed.png",
@@ -374,7 +377,10 @@ function frameOf(a: Agent): { row: number; col: number; flip: boolean } {
   const row = s.dirRow[a.dir];
   // Nonna (kind 'toss') picks her own row+col from the pose cell in the render.
   const col = a.state === "walk" ? s.walkCols[a.frame % s.walkCols.length] : s.idleCol;
-  const flip = s.sideFaces !== null && a.dir !== s.sideFaces && (a.dir === "left" || a.dir === "right");
+  let flip = s.sideFaces !== null && a.dir !== s.sideFaces && (a.dir === "left" || a.dir === "right");
+  // this sheet's walk frames are drawn facing the opposite way from its idle frame —
+  // flip the walk frames back so a walking character faces the way it moves.
+  if (s.invertWalkFlip && a.state === "walk") flip = !flip;
   return { row, col, flip };
 }
 
@@ -592,17 +598,15 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
         const f = frameOf(a);
         const isNonna = a.id === "nonna";
         const isCustomer = a.id === "customer";
-        // Nonna's WORK moment: she HOLDS the dough (pose 2), then TOSSES it up (pose 4,
-        // hands up, dough flying overhead) each cycle. Only while working (not a puzzle/win).
-        const nonnaWorking = isNonna && reaction !== "watch" && reaction !== "cheer";
+        // Nonna WORKS (her toss moment) UNLESS a puzzle is open + unsolved (then she
+        // WAITS). On completion (cheer) she resumes tossing — her usual movement.
+        const nonnaWorking = isNonna && reaction !== "watch";
         const nonnaInToss = nonnaWorking && kitchen.current.nonnaCycle >= TOSS_START && kitchen.current.nonnaCycle < TOSS_END;
         let row = f.row, col = f.col;
         if (isNonna) {
-          // Nonna's states: WAIT (unsolved puzzle — pauses + watches), CHEER (a win),
-          // else her toss MOMENT: HOLD the dough → TOSS it up → catch. 2×3 grid → row/col.
-          const cell = reaction === "cheer" ? N_CHEER
-            : reaction === "watch" ? N_WAIT
-            : nonnaInToss ? N_TOSS : N_WORK;
+          // WAIT (unsolved puzzle — pauses + watches) else her toss MOMENT: HOLD the
+          // dough → TOSS it up → catch. 2×3 grid → row/col.
+          const cell = reaction === "watch" ? N_WAIT : nonnaInToss ? N_TOSS : N_WORK;
           row = cell < 3 ? 0 : 1;
           col = cell % 3;
         } else if (isCustomer) {
@@ -614,16 +618,16 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
         }
         let anim: string | undefined;
         if (isNonna) {
-          // work = a warm bob synced to the 2-step; wait = a slow attentive nod;
-          // win = a finite cheer burst then settle to the happy sway.
-          if (reaction === "cheer") anim = cheerPhase === "burst" ? "pz-cheer 0.5s ease-in-out 3 both" : "pz-happy 3.2s ease-in-out infinite";
-          else if (reaction === "watch") anim = "pz-nod 2.8s ease-in-out infinite";
-          else anim = "pz-nonna-work 1.6s ease-in-out infinite"; // 2-beat working rock (she holds the drawn dough)
+          // WAIT = a slow attentive nod (unsolved puzzle); otherwise she works +
+          // TOSSES (including on completion). Planted during the toss (only the dough
+          // flies — no jumping); a gentle working rock while she holds the dough.
+          if (reaction === "watch") anim = "pz-nod 2.8s ease-in-out infinite";
+          else anim = nonnaInToss ? undefined : "pz-nonna-work 1.7s ease-in-out infinite";
         } else if (isCustomer) {
-          // LIFECYCLE: WAIT (unsolved) → on the live win, CELEBRATE in place for
-          // ~3s (bouncing with joy + the pizza handed to them) → then WALK OUT.
-          // `both` holds them off-screen until the step resets (redo / re-entry).
-          if (reaction === "cheer") anim = "pz-celebrate-leave 4.3s ease-in-out both";
+          // LIFECYCLE: WAIT (unsolved) → on completion, CELEBRATE and STAY celebrating
+          // (a joyful bounce + the pizza handed to them) until the child moves to the
+          // next step. No auto-leave — they keep celebrating.
+          if (reaction === "cheer") anim = "pz-party 0.62s ease-in-out infinite";
           else anim = "pz-idlebob 2.8s ease-in-out infinite";
         } else if (a.id === "chefkid" && a.state === "walk") {
           anim = "pz-walkbob 0.4s ease-in-out infinite"; // a little bounce as he hustles
@@ -651,20 +655,17 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
             <Sprite k={a.sheet} row={row} col={col} flip={f.flip} height={(rectH * a.heightPct) / 100} />
             {/* the chef's carried pizza — raw (pale) on the way to the oven, baked
                 (golden) on the way back. Held at his hands as he walks. */}
-            {a.id === "chefkid" && kitchen.current.carry === "raw" && (
-              <PizzaBit baked={false} size={(rectH * a.heightPct) / 100 * 0.34} style={{ position: "absolute", left: "64%", bottom: (rectH * a.heightPct) / 100 * 0.32, marginLeft: -((rectH * a.heightPct) / 100 * 0.17) }} />
-            )}
+            {a.id === "chefkid" && kitchen.current.carry === "raw" && (() => {
+              const cw = (rectH * a.heightPct) / 100 * 0.42; // carried on a peel → SIDE-VIEW (edge-on), not face-up
+              return <PizzaStack n={1} w={cw} baked={false} style={{ position: "absolute", left: "64%", bottom: (rectH * a.heightPct) / 100 * 0.34, marginLeft: -cw / 2 }} />;
+            })()}
             {/* Nonna's tossed dough — flies UP + spins overhead while she's in the
                 hands-up toss pose, then comes back down to be caught. */}
             {nonnaInToss && (
               <PizzaBit baked={false} size={(rectH * a.heightPct) / 100 * 0.3} style={{ position: "absolute", left: "50%", bottom: (rectH * a.heightPct) / 100 * 0.52, marginLeft: -((rectH * a.heightPct) / 100 * 0.15), animation: "pz-nonna-toss 1s ease-in-out", zIndex: 6 }} />
             )}
-            {isNonna && reaction === "cheer" && cheerPhase === "burst" && (
-              <div aria-hidden style={{ position: "absolute", left: "50%", bottom: "100%", transform: "translateX(-50%)", fontSize: Math.max(12, rectH * 0.05), animation: "pz-praise 0.75s ease-out 2 both" }}>👏</div>
-            )}
-            {/* the finished pizza the child made, handed to the party on the win —
-                ONE pizza rises into the group's hands (so only one "collects"),
-                then rides out with them as they leave. */}
+            {/* the finished pizza the child made, handed to the party on completion —
+                it rises into their hands and they hold it while they celebrate. */}
             {isCustomer && reaction === "cheer" && (
               <PizzaBit baked size={(rectH * a.heightPct) / 100 * 0.3} style={{ position: "absolute", left: "50%", bottom: (rectH * a.heightPct) / 100 * 0.4, marginLeft: -((rectH * a.heightPct) / 100 * 0.15), animation: "pz-serve-rise 1.1s ease-out both", zIndex: 6 }} />
             )}
@@ -690,9 +691,9 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
             )}
             {/* while baking, the pizza is deep in the fire (not shown face-up) — only
                 the FIRE burns hot; the finished pizza then rises OUT of the flames. */}
-            {/* the finished pizza APPEARS OUT OF THE FIRE, then vanishes (served) */}
+            {/* the finished pizza APPEARS OUT OF THE FIRE (side-view, on the peel), then vanishes */}
             {kit.emerge > 0 && (
-              <PizzaBit baked size={pizH * 0.95} style={{ left: `${OVEN_X + 5}%`, bottom: `${ovenBottom}%`, marginLeft: -(pizH * 0.95) / 2, animation: "pz-emerge 1.3s ease-out both", zIndex: 7 }} />
+              <PizzaStack n={1} w={pizH * 0.95} baked style={{ left: `${OVEN_X + 5}%`, bottom: `${ovenBottom}%`, marginLeft: -(pizH * 0.95) / 2, animation: "pz-emerge 1.3s ease-out both", zIndex: 7 }} />
             )}
             <OvenFire baking={kit.oven > 0} x={OVEN_X + 5} bottom={ovenBottom} size={rectH * 0.04} play={paused ? "paused" : "running"} />
           </>
@@ -740,6 +741,8 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
           100% { transform: translateX(85%) translateY(0); opacity: 0; }
         }
         @keyframes pz-serve-rise { 0% { transform: translateY(16px) scale(0.3); opacity: 0; } 45% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-2px) scale(1); opacity: 1; } }
+        /* the customer celebrating in place — a joyful, endless little bounce. */
+        @keyframes pz-party { 0%,100% { transform: translateY(0) rotate(0deg); } 40% { transform: translateY(-10px) rotate(-3deg); } 72% { transform: translateY(-2px) rotate(3deg); } }
       `}</style>
 
       {debug &&
