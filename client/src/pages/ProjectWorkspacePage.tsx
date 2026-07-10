@@ -811,11 +811,15 @@ export function ProjectWorkspacePage() {
         content={labConcepts}
         immersive={!!lesson.immersiveBeats}
         finishLabel={(() => {
-          // If THIS step has its own BlockLab activity (a non-teach stage), the
-          // last beat's button drops into BlockLab in the SAME step → "Let's
-          // try!". A pure teach step (story/check) advances to the next step.
+          // If THIS step has its own activity (a non-teach stage), the last
+          // beat's button drops into it in the SAME step. A pure teach step
+          // (story/check) advances to the next step.
           const cur = labConcepts ? lesson.tasks.find((x) => x.id === labConcepts.taskId) : undefined;
-          if (cur && cur.stageType && cur.stageType !== "teach") return "Let's try! →";
+          if (cur && cur.stageType && cur.stageType !== "teach") {
+            // Math has no BlockLab — its activity IS the pizza kitchen, so name
+            // it plainly ("Make the pizza") instead of the generic "Let's try".
+            return cur.stageType === "pizza" ? "🍕 Make the pizza! →" : "Let's try! →";
+          }
           const i = cur ? lesson.tasks.findIndex((x) => x.id === cur.id) : -1;
           const next = i >= 0 ? lesson.tasks[i + 1] : undefined;
           return next ? "Next →" : "Finish →";
