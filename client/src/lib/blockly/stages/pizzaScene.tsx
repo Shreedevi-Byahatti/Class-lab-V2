@@ -100,7 +100,7 @@ export type RailReaction = "idle" | "watch" | "cheer";
 /** Which cast is staged this step — a scripted scene, not random movers. */
 export type RailCast = "quiet" | "order" | "rush" | "showdown" | "party";
 
-type Kind = "patrol" | "cross" | "toss" | "roll" | "wait" | "lurk";
+type Kind = "patrol" | "cross" | "toss" | "roll" | "wait" | "lurk" | "deliver";
 type Agent = {
   id: string;
   sheet: string;
@@ -116,6 +116,7 @@ type Agent = {
   frame: number;
   frameT: number;
   timer: number;
+  phase?: "in" | "wait" | "out"; // delivery guy: walk in → collect → walk off
 };
 
 const FRAME_DT = 0.14;
@@ -126,6 +127,9 @@ const chefkidAgent = (): Agent => ({ id: "chefkid", sheet: "chefkid", kind: "pat
 const waiter = (id: string, x: number, h: number): Agent => ({ id, sheet: "townsperson", kind: "wait", floor: "storefront", heightPct: h, x, dir: "up", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: 0.4, timer: 0 });
 const crosser = (id: string, x: number, dir: Dir, speed: number, h: number, t: number): Agent => ({ id, sheet: "townsperson", kind: "cross", floor: "pavement", heightPct: h, x, dir, state: "walk", speed, min: -15, max: 115, frame: 0, frameT: FRAME_DT, timer: t });
 const botAgent = (prominent: boolean): Agent => ({ id: "slicebot", sheet: "slicebot", kind: prominent ? "lurk" : "roll", floor: "street", heightPct: prominent ? 12 : 9, x: prominent ? 66 : 120, dir: "left", state: "idle", speed: 9, min: -16, max: 118, frame: 0, frameT: FRAME_DT, timer: prominent ? 0 : 4 });
+/** The pizza delivery guy: walks in from the left, pauses at the shop to collect
+ *  a pizza, then heads off to the right — then respawns after a long beat. */
+const deliveryAgent = (): Agent => ({ id: "delivery", sheet: "townsperson", kind: "deliver", floor: "pavement", heightPct: 15, x: -14, dir: "right", state: "walk", speed: 8, min: -18, max: 40, frame: 0, frameT: FRAME_DT, timer: 6, phase: "in" });
 
 /** Stage the cast for THIS step — Nonna + Chef-Kid always in the kitchen, plus a
  *  scripted crowd: customers waiting at the counter for an order, a busy rush,
@@ -134,20 +138,27 @@ function makeAgents(cast: RailCast): Agent[] {
   const list: Agent[] = [nonnaAgent(), chefkidAgent()];
   switch (cast) {
     case "order":
-      list.push(waiter("c1", 44, 14), waiter("c2", 58, 15), crosser("t1", 110, "left", 5, 14, 2));
+      list.push(waiter("c1", 44, 14), waiter("c2", 58, 15), crosser("t1", 110, "left", 5, 14, 2), crosser("t2", -12, "right", 6.5, 13, 4));
       break;
     case "rush":
-      list.push(waiter("c1", 40, 14), waiter("c2", 52, 15), waiter("c3", 63, 13), crosser("t1", -10, "right", 7, 15, 0), crosser("t2", 112, "left", 5, 14, 1));
+      list.push(waiter("c1", 40, 14), waiter("c2", 52, 15), waiter("c3", 63, 13), crosser("t1", -10, "right", 7, 15, 0), crosser("t2", 112, "left", 5, 14, 1), deliveryAgent());
       break;
     case "party":
-      list.push(waiter("c1", 40, 14), waiter("c2", 52, 15), waiter("c3", 62, 13), crosser("t1", -10, "right", 6, 15, 1));
+      list.push(waiter("c1", 40, 14), waiter("c2", 52, 15), waiter("c3", 62, 13), crosser("t1", -10, "right", 6, 15, 1), crosser("t2", 112, "left", 4.5, 13, 3));
       break;
     case "showdown":
-      list.push(botAgent(true), waiter("c1", 46, 14), crosser("t1", -10, "right", 6, 15, 0));
+      list.push(botAgent(true), waiter("c1", 46, 14), crosser("t1", -10, "right", 6, 15, 0), crosser("t2", 108, "left", 5, 13, 2));
       break;
     case "quiet":
     default:
-      list.push(crosser("t1", -10, "right", 6, 15, 0));
+      // the complete, LIVELY pizzeria: several townsfolk of varied size/speed
+      // crossing both ways + the pizza delivery guy doing his rounds.
+      list.push(
+        crosser("t1", -10, "right", 6, 15, 0),
+        crosser("t2", 108, "left", 4.5, 13, 2.5),
+        crosser("t3", -30, "right", 7.5, 16, 5),
+        deliveryAgent(),
+      );
       break;
   }
   return list;
@@ -155,6 +166,20 @@ function makeAgents(cast: RailCast): Agent[] {
 
 function step(a: Agent, dt: number) {
   if (a.kind === "wait" || a.kind === "lurk") return; // standing still (customers / SliceBot lurking)
+
+  if (a.kind === "deliver") {
+    if (a.state === "walk") {
+      a.frameT -= dt;
+      if (a.frameT <= 0) { a.frameT = FRAME_DT; a.frame = (a.frame + 1) % SHEETS[a.sheet].walkCols.length; }
+      a.x += (a.dir === "right" ? 1 : -1) * a.speed * dt;
+      if (a.phase === "in" && a.x >= a.max) { a.x = a.max; a.state = "idle"; a.phase = "wait"; a.timer = 3.5; } // collect the pizza
+      else if (a.phase === "out" && a.x > 118) { a.state = "idle"; a.phase = "in"; a.x = -14; a.timer = 14; } // gone → respawn after a beat
+    } else {
+      a.timer -= dt;
+      if (a.timer <= 0) { a.state = "walk"; a.dir = "right"; a.phase = a.phase === "wait" ? "out" : "in"; }
+    }
+    return;
+  }
 
   if (a.kind === "toss") {
     a.state = "walk";
@@ -224,13 +249,20 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
   const agentsRef = useRef<Agent[]>(makeAgents(cast));
   const [, setTick] = useState(0);
 
-  // The filling window: a served guest arrives on each new fair order. Track the
-  // previous seat count so ONLY the newest guest plays the Cross-Over + doorbell;
-  // guests already seated (on mount / reload) render statically.
+  // The filling window: a served guest arrives on each new fair order. The
+  // arriving seat plays the Cross-Over for its full duration (a state that holds
+  // ~2.6s, NOT a per-frame flag — the rAF tick would otherwise cut it after one
+  // frame). Guests already seated eat happily.
   const prevSeats = useRef(seats);
-  const justArrived = seats > prevSeats.current;
+  const [arriving, setArriving] = useState(-1);
   useEffect(() => {
-    if (seats > prevSeats.current) playServedSfx(); // warm doorbell as a guest crosses in
+    if (seats > prevSeats.current) {
+      playServedSfx(); // warm doorbell as a guest crosses in
+      setArriving(seats - 1);
+      prevSeats.current = seats;
+      const t = setTimeout(() => setArriving(-1), 2600);
+      return () => clearTimeout(t);
+    }
     prevSeats.current = seats;
   }, [seats]);
 
@@ -285,7 +317,7 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
           pass in front. ── */}
       {Array.from({ length: seated }).map((_, i) => {
         const sx = seatX(i);
-        const newest = justArrived && i === seated - 1;
+        const isArriving = i === arriving;
         const lampD = rectH * 0.12;
         return (
           <div key={`seat-${i}`}>
@@ -303,14 +335,20 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
                 borderRadius: "50%",
                 background: "radial-gradient(circle, rgba(255,201,120,0.62), transparent 68%)",
                 filter: "blur(5px)",
-                opacity: newest ? 0 : 0.8,
-                animation: newest ? "pz-lampin 2.6s ease-out 0.9s both" : undefined,
+                opacity: isArriving ? 0 : 0.8,
+                animation: isArriving ? "pz-lampin 2.6s ease-out 0.9s both" : undefined,
               }}
             />
-            {/* the seated guest (Cross-Over on the newest) */}
+            {/* the seated guest — Cross-Over on arrival, then a gentle EATING bob
+                (staggered so the diners aren't in lockstep) so nobody's a still */}
             <div
               className="absolute"
-              style={{ left: `${sx}%`, bottom: `${bottomPct("storefront")}%`, animation: newest ? "pz-crossover 2.4s cubic-bezier(.33,0,.2,1) both" : undefined }}
+              style={{
+                left: `${sx}%`,
+                bottom: `${bottomPct("storefront")}%`,
+                animation: isArriving ? "pz-crossover 2.4s cubic-bezier(.33,0,.2,1) both" : `pz-eat ${2.6 + (i % 4) * 0.35}s ease-in-out ${(i % 5) * 0.3}s infinite`,
+                transformOrigin: "bottom center",
+              }}
             >
               <Sprite k="townsperson" row={0} col={SHEETS.townsperson.idleCol} flip={i % 2 === 0} height={(rectH * 12.5) / 100} />
             </div>
@@ -363,6 +401,7 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
         @keyframes pz-praise { 0% { transform: translateX(-50%) translateY(6px) scale(0.6); opacity: 0; } 45% { opacity: 1; } 100% { transform: translateX(-50%) translateY(-11px) scale(1.15); opacity: 0; } }
         @keyframes pz-crossover { 0% { transform: translateX(340%); opacity: 0; } 18% { opacity: 1; } 100% { transform: translateX(0); opacity: 1; } }
         @keyframes pz-lampin { 0% { opacity: 0; } 100% { opacity: 0.8; } }
+        @keyframes pz-eat { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-1.5px) rotate(-1.5deg); } }
       `}</style>
 
       {debug &&
