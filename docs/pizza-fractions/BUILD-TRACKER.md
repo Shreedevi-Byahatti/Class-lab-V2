@@ -62,7 +62,23 @@
 
 ---
 
+## DELIVERED STATE (build-complete, review-fixed, gated)
+**14 steps · 8 interactive · 5 scene types (slice · compare · top · serve + fix-it via slice) · 2 quizzes.**
+Full G3–4 arc: hook → **slice** halves → fourths → **compare** (¼ vs ⅛, kills the denominator myth) →
+**mid-quiz** → SliceBot **fix-it** (re-cut fair) → **top** ½ → **rush** (eighths) → **serve** 3 friends (thirds)
+→ **signature** (¾ of a set) → **end-quiz** → town saved. Number line paired with every pizza; corrective
+feedback that names the misconception; topping un-cheated (answer withheld). Character art (Nonna/Chef-Kid/
+SliceBot) verified consistent. `typecheck` + `build` + `validate:lessons` all green. LOCAL only.
+
+**Not done (honest):** the one gate I can't close — a **live end-to-end playtest** (localhost = prod, I can't
+run the app; that's yours). **Deferred enhancements** (beyond a complete demo): the chained cook-off pipeline,
+the 3.NF concept-registry wiring, the visual theming (dropped by request), and a reference-conditioned art
+regen for pixel-perfect consistency + tighter story-match on 1–2 SliceBot slides.
+
 ## Change log (newest first)
+- **Review fixes applied** — schema guards (odd-slices + non-dividing-topping footguns), topping answer
+  withheld (un-cheat), birthday aligned to plain 1/3, compare equality + unit-only copy + responsive,
+  confirm stays mounted on win, guest chips, fourth/quarter + grade-band consistency, unique gradient id.
 - **Driving to 100%** — T3: SliceBot **fix-it** (re-cut fair) + new **ServeScene** (distribute to guests) +
   converted lunch-rush→slice-8, birthday→serve-3, signature→top-3/4; now **8/14 steps interactive**. T5:
   **number line** on the slice board (area+linear). Review panel (math/content + UX) running. All green.
