@@ -756,7 +756,7 @@ function SlicingScene({
 
   return (
     <StageShell
-      progress={{ done: Math.min(pieces.length, target), total: target }}
+      progress={{ done: cuts === 0 ? 0 : Math.min(pieces.length, target), total: target }}
       orderText={config.orderText}
       fraction={{ num: 1, den: target }}
       confirmLabel="Serve it!"
@@ -1129,7 +1129,7 @@ function CapstoneScene({ config, won, onSolved }: { config: PizzaConfig; won: bo
   const [spots, setSpots] = useState<(string | null)[]>(() => Array(N).fill(null));
   const [active, setActive] = useState(orders[0]?.topping ?? "pepperoni");
   const countOf = (t: string) => spots.filter((s) => s === t).length;
-  const allCorrect = orders.every((o) => countOf(o.topping) === o.target);
+  const allCorrect = orders.length > 0 && orders.every((o) => countOf(o.topping) === o.target);
 
   const tapSpot = (i: number) => {
     if (won) return;

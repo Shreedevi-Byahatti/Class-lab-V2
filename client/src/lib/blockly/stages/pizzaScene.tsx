@@ -43,7 +43,7 @@ const SHEETS: Record<string, Sheet> = {
   },
   nonna: {
     src: "/tiny/pizzasheet/nonna_packed.png",
-    cols: 3, rows: 2, cellW: 270, cellH: 388,
+    cols: 3, rows: 2, cellW: 281, cellH: 371,
     dirRow: { down: 0, up: 0, left: 0, right: 0 },
     idleCol: 0, walkCols: [1, 2], sideFaces: null,
   },
@@ -153,14 +153,42 @@ type Agent = {
   frameT: number;
   timer: number;
   phase?: "in" | "wait" | "out"; // delivery guy: walk in → collect → walk off
+  tossT?: number; // Nonna's dough-toss phase clock (seconds into the cycle)
 };
 
 const FRAME_DT = 0.14;
-const TOSS_CYCLE = [0, 1, 2, 1];
 
-const nonnaAgent = (): Agent => ({ id: "nonna", sheet: "nonna", kind: "toss", floor: "kitchen", heightPct: 15, x: 34, dir: "down", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: 0.42, timer: 0 });
+// ── Nonna's living dough toss (the Fable split: a few body poses + a code-driven
+//    airborne dough overlay). Her sheet is a 2×3 grid, cells 0..5 (row-major):
+//    0 idle · 1 knead · 2 hold/windup · 3 release(arms up) · 4 catch · 5 cheer. ──
+const TOSS_PERIOD = 3.0; // one knead → toss → catch cycle (s)
+const WATCH_RATE = 0.78; // a touch calmer/attentive while the child is solving
+const N_IDLE = 0, N_KNEAD = 1, N_HOLD = 2, N_RELEASE = 3, N_CATCH = 4, N_CHEER = 5;
+/** phase p (0..1) → Nonna's body-pose cell. */
+function nonnaPose(p: number): number {
+  if (p < 0.26) return N_KNEAD;   // press the dough
+  if (p < 0.42) return N_HOLD;    // gather it low, look up, about to throw
+  if (p < 0.8) return N_RELEASE;  // arms up, empty hands — the dough is airborne
+  return N_CATCH;                 // hands out, the dough drops back in
+}
+/** the airborne dough for the same phase p — transform values only (Fable-style:
+ *  foreshortened flat in hands, face-on + spinning at the apex). */
+function doughToss(p: number): { tyN: number; rot: number; sy: number; sc: number } {
+  const A0 = 0.42, A1 = 0.86; // airborne window (release → catch)
+  if (p >= A0 && p <= A1) {
+    const u = (p - A0) / (A1 - A0);
+    const s = Math.sin(Math.PI * u); // 0 → 1 → 0 arc
+    return { tyN: -s, rot: 540 * u, sy: 0.55 + 0.45 * s, sc: 0.82 + 0.24 * s };
+  }
+  if (p < 0.26) { // knead: squash the ball
+    const k = Math.sin(Math.PI * (p / 0.26));
+    return { tyN: 0, rot: 0, sy: 0.42 - 0.06 * k, sc: 0.8 };
+  }
+  return { tyN: 0, rot: 0, sy: 0.5, sc: 0.82 }; // windup / just-caught: flat in hands
+}
+
+const nonnaAgent = (): Agent => ({ id: "nonna", sheet: "nonna", kind: "toss", floor: "kitchen", heightPct: 15, x: 34, dir: "down", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: 0.42, timer: 0, tossT: Math.random() * TOSS_PERIOD });
 const chefkidAgent = (): Agent => ({ id: "chefkid", sheet: "chefkid", kind: "patrol", floor: "kitchen", heightPct: 13, x: 50, dir: "right", state: "walk", speed: 7, min: 48, max: 64, frame: 0, frameT: FRAME_DT, timer: 0 });
-const waiter = (id: string, x: number, h: number): Agent => ({ id, sheet: "townsperson", kind: "wait", floor: "storefront", heightPct: h, x, dir: "up", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: 0.4, timer: 0 });
 /** The customer AT THE COUNTER placing the order — front-facing, and REACTS to
  *  the child's solving (col 0 wait · 1 lean-in · 2 cheer, driven by `reaction`). */
 const counterCustomer = (): Agent => ({ id: "customer", sheet: "customer", kind: "wait", floor: "storefront", heightPct: 16, x: 42, dir: "down", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: 0.4, timer: 0 });
@@ -182,12 +210,14 @@ function makeAgents(cast: RailCast): Agent[] {
   // zoomed) keeps the full street life so the whole building reads alive.
   switch (cast) {
     case "order":
-    case "showdown":
-      list.push(counterCustomer());
-      break;
     case "rush":
     case "party":
-      list.push(counterCustomer(), waiter("c2", 64, 13));
+      list.push(counterCustomer());
+      break;
+    case "showdown":
+      // the rival IS the story here ("which slice is bigger?") — SliceBot lurks
+      // front-and-centre at the counter so the child faces him while comparing.
+      list.push(counterCustomer(), botAgent(true));
       break;
     case "quiet":
     default:
@@ -203,7 +233,7 @@ function makeAgents(cast: RailCast): Agent[] {
   return list;
 }
 
-function step(a: Agent, dt: number) {
+function step(a: Agent, dt: number, reaction: RailReaction = "idle") {
   if (a.kind === "wait" || a.kind === "lurk") return; // standing still (customers / SliceBot lurking)
 
   if (a.kind === "deliver") {
@@ -221,12 +251,11 @@ function step(a: Agent, dt: number) {
   }
 
   if (a.kind === "toss") {
-    a.state = "walk";
-    a.frameT -= dt;
-    if (a.frameT <= 0) {
-      a.frameT = 0.42;
-      a.frame = (a.frame + 1) % TOSS_CYCLE.length;
-    }
+    // Nonna's dough-toss phase clock. She keeps working through 'watch' (a touch
+    // calmer) and FREEZES on 'cheer' so the render shows her celebrate pose.
+    if (reaction === "cheer") return;
+    const rate = reaction === "watch" ? WATCH_RATE : 1;
+    a.tossT = ((a.tossT ?? 0) + dt * rate) % TOSS_PERIOD;
     return;
   }
 
@@ -274,9 +303,8 @@ function step(a: Agent, dt: number) {
 function frameOf(a: Agent): { row: number; col: number; flip: boolean } {
   const s = SHEETS[a.sheet];
   const row = s.dirRow[a.dir];
-  let col: number;
-  if (a.kind === "toss") col = TOSS_CYCLE[a.frame];
-  else col = a.state === "walk" ? s.walkCols[a.frame % s.walkCols.length] : s.idleCol;
+  // Nonna (kind 'toss') picks her own row+col from the pose cell in the render.
+  const col = a.state === "walk" ? s.walkCols[a.frame % s.walkCols.length] : s.idleCol;
   const flip = s.sideFaces !== null && a.dir !== s.sideFaces && (a.dir === "left" || a.dir === "right");
   return { row, col, flip };
 }
@@ -327,6 +355,10 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
     return () => clearTimeout(t);
   }, [reaction]);
 
+  // live reaction for the rAF loop (so Nonna's toss slows on 'watch' / freezes on
+  // 'cheer' without restarting the loop).
+  const reactionRef = useRef(reaction);
+  reactionRef.current = reaction;
   useEffect(() => {
     if (paused) return;
     let raf = 0;
@@ -334,7 +366,7 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
     const loop = (t: number) => {
       const dt = last == null ? 0 : Math.min(0.05, (t - last) / 1000);
       last = t;
-      for (const a of agentsRef.current) step(a, dt);
+      for (const a of agentsRef.current) step(a, dt, reactionRef.current);
       setTick((n) => n + 1);
       raf = requestAnimationFrame(loop);
     };
@@ -346,7 +378,11 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
   // depth: characters on higher floors (smaller floorTop) render first (further back)
   const ordered = [...agentsRef.current].sort((p, q) => FLOORS[p.floor] - FLOORS[q.floor]);
 
-  const seated = Math.min(Math.max(0, seats), MAX_SEATS);
+  // The window fills with served guests on STORY steps (wide view). On an active
+  // order the rail zooms to the counter, where seated diners would overlap the
+  // waiting customer and read as clones — so we show them only on the wide 'quiet'
+  // cast and keep the order view a clean kitchen + one customer.
+  const seated = cast === "quiet" ? Math.min(Math.max(0, seats), MAX_SEATS) : 0;
 
   return (
     <>
@@ -402,13 +438,18 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
         // Nonna keeps WORKING (tossing dough) while the child solves — she only
         // stops to celebrate on the win. The counter customer swaps POSE to
         // wait (0) → lean-in (1) → cheer (2) as the child works + wins the order.
-        let col = f.col;
-        if (isNonna && reaction === "cheer") col = SHEETS.nonna.idleCol;
-        else if (isCustomer) col = reaction === "cheer" ? 2 : reaction === "watch" ? 1 : 0;
+        let row = f.row, col = f.col;
+        if (isNonna) {
+          // pick her body-pose cell from the toss clock (2×3 sheet → row/col);
+          // on the win she holds the dedicated cheer pose.
+          const cell = reaction === "cheer" ? N_CHEER : nonnaPose((a.tossT ?? 0) / TOSS_PERIOD);
+          row = cell < 3 ? 0 : 1;
+          col = cell % 3;
+        } else if (isCustomer) col = reaction === "cheer" ? 2 : reaction === "watch" ? 1 : 0;
         let anim: string | undefined;
         if (isNonna) {
-          // idle/watch: she's tossing dough (the sprite loop IS her motion — no
-          // body overlay). On the win: a finite 3-bounce burst, then a warm sway.
+          // idle/watch: her dough-toss loop IS her motion (poses + the airborne
+          // dough overlay below). On the win: a finite 3-bounce burst, then a warm sway.
           if (reaction === "cheer") anim = cheerPhase === "burst" ? "pz-cheer 0.5s ease-in-out 3 both" : "pz-happy 3.2s ease-in-out infinite";
         } else if (isCustomer) {
           if (reaction === "cheer") anim = cheerPhase === "burst" ? "pz-cheer 0.5s ease-in-out 3 both" : "pz-happy 3.2s ease-in-out infinite";
@@ -426,12 +467,30 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
               bottom: `${bottomPct(a.floor)}%`,
               animation: anim,
               transformOrigin: "bottom center",
-              opacity: botDim > 0 ? 1 - botDim * 0.6 : 1,
-              filter: botDim > 0 ? `grayscale(${(botDim * 0.75).toFixed(2)}) brightness(${(1 - botDim * 0.28).toFixed(2)})` : undefined,
+              opacity: botDim > 0 ? 1 - botDim * 0.3 : 1,
+              filter: botDim > 0 ? `grayscale(${(botDim * 0.35).toFixed(2)}) brightness(${(1 - botDim * 0.12).toFixed(2)})` : undefined,
               transition: botDim > 0 ? "opacity 1.2s ease, filter 1.2s ease" : undefined,
             }}
           >
-            <Sprite k={a.sheet} row={f.row} col={col} flip={f.flip} height={(rectH * a.heightPct) / 100} />
+            <Sprite k={a.sheet} row={row} col={col} flip={f.flip} height={(rectH * a.heightPct) / 100} />
+            {/* Nonna's airborne dough — a code-driven overlay (Fable's trick): it
+                squashes in the knead, then rises spinning face-on and lands flat in
+                her hands. Hidden on the win (she's caught it and celebrates). */}
+            {isNonna && reaction !== "cheer" && (() => {
+              const spriteH = (rectH * a.heightPct) / 100;
+              const doughW = spriteH * 0.34;
+              const d = doughToss((a.tossT ?? 0) / TOSS_PERIOD);
+              return (
+                <div aria-hidden style={{
+                  position: "absolute", left: "50%", bottom: spriteH * 0.42,
+                  width: doughW, height: doughW, marginLeft: -doughW / 2, borderRadius: "50%",
+                  background: "radial-gradient(circle at 42% 36%, #fbe7bd, #f3d199 58%, #e6b46e 100%)",
+                  boxShadow: "inset 0 -2px 3px rgba(170,120,55,.35)",
+                  transform: `translateY(${(d.tyN * spriteH * 0.52).toFixed(1)}px) rotate(${d.rot.toFixed(0)}deg) scale(${d.sc.toFixed(3)}) scaleY(${d.sy.toFixed(3)})`,
+                  transformOrigin: "center center", pointerEvents: "none", willChange: "transform",
+                }} />
+              );
+            })()}
             {isNonna && reaction === "cheer" && cheerPhase === "burst" && (
               <div aria-hidden style={{ position: "absolute", left: "50%", bottom: "100%", transform: "translateX(-50%)", fontSize: Math.max(12, rectH * 0.05), animation: "pz-praise 0.75s ease-out 2 both" }}>👏</div>
             )}

@@ -33,12 +33,12 @@
       "instructions": "Meet Nonna — and the trouble across the street.",
       "theory": {
         "title": "Grand Opening!",
-        "body": "Nonna's Pizzeria needs a hero — you.",
+        "body": "Nonna's Pizza needs a hero — you.",
         "beats": [
           {
             "type": "story",
-            "caption": "**Nonna's Pizzeria** needs a hero. 🍕",
-            "say": "Nonna's little corner pizzeria has fed this town for fifty years. But across the street a shiny robot — SliceBot 3000 — just opened, slinging fast, cold, crooked slices and stealing every customer. Nonna is hanging up her apron... and handing it to YOU.",
+            "caption": "**Nonna's Pizza** needs a hero. 🍕",
+            "say": "Nonna's little corner pizza shop has fed this town for fifty years. But across the street a shiny robot — SliceBot 3000 — just opened, slinging fast, cold, crooked slices and stealing every customer. Nonna is hanging up her apron... and handing it to YOU.",
             "imageDescription": "Warm cartoon: a cozy old family pizzeria at dusk, kindly grandma chef (Nonna) holding out her apron to the viewer; across a rainy street a cold blue robot pizza shop (SliceBot) glows, a line of customers drifting toward it.",
             "image": "/tiny/pizza/nonna-apron.png",
             "teacherNote": "PHASE 1 — Mission Hook. Set stakes + the villain with warmth. The kid is the new hero-chef."
@@ -679,7 +679,7 @@
         "beats": [
           {
             "type": "celebrate",
-            "caption": "**Nonna's Pizzeria is BACK!** 🎉🍕",
+            "caption": "**Nonna's Pizza is BACK!** 🎉🍕",
             "say": "The town lines up out the door — and SliceBot's shop is empty. You won them back one fair slice at a time. Nonna wipes a happy tear: 'You're a real pizza chef now.'",
             "imageDescription": "A triumphant packed pizzeria, warm golden light, a long happy queue, Nonna hugging the kid chef, SliceBot's dark shop empty across the street.",
             "image": "/tiny/pizza/town-saved.png",
