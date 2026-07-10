@@ -203,39 +203,39 @@ export function setMuted(m: boolean): void {
 }
 export function toggleMuted(): boolean { setMuted(!isMuted()); return isMuted(); }
 
-const buffers: Record<string, AudioBuffer | null | undefined> = {};
 const SFX_BASE = "/tiny/sfx/";
 const SFX_FILES: Record<string, string> = {
   slice: "sfx_slice.mp3", pop: "sfx_pop.mp3", correct: "sfx_correct.mp3",
   ding: "sfx_ding.mp3", coin: "sfx_coin.mp3",
 };
+// HTMLAudioElement per sound (preloaded); we clone-and-play so sounds can overlap.
+// Simpler + more reliable than Web-Audio buffers for "play a clip on a tap".
+const audioEls: Record<string, HTMLAudioElement> = {};
 
-function loadBuffer(key: string): void {
-  const c = getCtx();
-  if (!c || buffers[key] !== undefined) return;
-  buffers[key] = null; // mark in-flight
-  fetch(SFX_BASE + SFX_FILES[key])
-    .then((r) => r.arrayBuffer())
-    .then((b) => c.decodeAudioData(b))
-    .then((buf) => { buffers[key] = buf; })
-    .catch(() => { buffers[key] = null; });
+function getEl(key: string): HTMLAudioElement | null {
+  if (typeof Audio === "undefined") return null;
+  let el = audioEls[key];
+  if (!el) {
+    el = new Audio(SFX_BASE + SFX_FILES[key]);
+    el.preload = "auto";
+    audioEls[key] = el;
+  }
+  return el;
 }
 
 /** Preload the puzzle sounds (call when a puzzle mounts) so the first play isn't silent. */
 export function preloadPuzzleSfx(): void {
-  for (const k of Object.keys(SFX_FILES)) loadBuffer(k);
+  for (const k of Object.keys(SFX_FILES)) { const el = getEl(k); el?.load(); }
 }
 
 function playFile(key: string, gain: number): void {
   if (isMuted()) return;
-  const c = getCtx();
-  if (!c) return;
-  const buf = buffers[key];
-  if (!buf) { loadBuffer(key); return; } // not ready yet — loads for next time
+  const base = getEl(key);
+  if (!base) return;
   try {
-    const src = c.createBufferSource(); src.buffer = buf;
-    const g = c.createGain(); g.gain.value = gain;
-    src.connect(g).connect(c.destination); src.start();
+    const el = base.cloneNode() as HTMLAudioElement;
+    el.volume = Math.max(0, Math.min(1, gain));
+    void el.play().catch(() => {});
   } catch { /* ignore */ }
 }
 
