@@ -11,6 +11,7 @@
  *  transparent + packed FEET-FLUSH into a uniform grid (scratchpad/slice_sheet.py).
  */
 import { useEffect, useRef, useState } from "react";
+import { playSettleJingle } from "@/lib/sfx";
 
 type Dir = "down" | "up" | "left" | "right";
 
@@ -224,6 +225,22 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
     setTick((n) => n + 1);
   }, [cast]);
 
+  // One-shot cheer: Nonna celebrates ONCE on the win edge (idle/watch → cheer),
+  // then settles to a warm happy-idle instead of clapping forever. Re-entering an
+  // already-won step (mounts straight into "cheer") skips the burst → goes warm.
+  const [cheerPhase, setCheerPhase] = useState<"none" | "burst" | "settled">("none");
+  const prevReaction = useRef<RailReaction>(reaction);
+  useEffect(() => {
+    const was = prevReaction.current;
+    prevReaction.current = reaction;
+    if (reaction !== "cheer") { setCheerPhase("none"); return; }
+    if (was === "cheer") { setCheerPhase("settled"); return; } // already won on mount
+    setCheerPhase("burst");
+    playSettleJingle(); // warm resolve on the win edge (fires once)
+    const t = setTimeout(() => setCheerPhase("settled"), 1700);
+    return () => clearTimeout(t);
+  }, [reaction]);
+
   useEffect(() => {
     if (paused) return;
     let raf = 0;
@@ -250,16 +267,20 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
         const isNonna = a.id === "nonna";
         // Nonna stops tossing to WATCH / CHEER the child — idle frame + a reaction bob
         const col = isNonna && reaction !== "idle" ? SHEETS.nonna.idleCol : f.col;
-        const anim = isNonna
-          ? reaction === "cheer" ? "pz-cheer 0.55s ease-in-out infinite"
-          : reaction === "watch" ? "pz-nod 2.4s ease-in-out infinite"
-          : undefined
-          : undefined;
+        let anim: string | undefined;
+        if (isNonna) {
+          if (reaction === "cheer") {
+            // burst = a finite 3-bounce celebration; then a gentle warm sway forever
+            anim = cheerPhase === "burst" ? "pz-cheer 0.5s ease-in-out 3 both" : "pz-happy 3.2s ease-in-out infinite";
+          } else if (reaction === "watch") {
+            anim = "pz-nod 2.4s ease-in-out infinite";
+          }
+        }
         return (
           <div key={a.id} className="absolute" style={{ left: `${a.x}%`, bottom: `${bottomPct(a.floor)}%`, animation: anim, transformOrigin: "bottom center" }}>
             <Sprite k={a.sheet} row={f.row} col={col} flip={f.flip} height={(rectH * a.heightPct) / 100} />
-            {isNonna && reaction === "cheer" && (
-              <div aria-hidden style={{ position: "absolute", left: "50%", bottom: "100%", transform: "translateX(-50%)", fontSize: Math.max(12, rectH * 0.05), animation: "pz-praise 0.7s ease-out infinite" }}>👏</div>
+            {isNonna && reaction === "cheer" && cheerPhase === "burst" && (
+              <div aria-hidden style={{ position: "absolute", left: "50%", bottom: "100%", transform: "translateX(-50%)", fontSize: Math.max(12, rectH * 0.05), animation: "pz-praise 0.75s ease-out 2 both" }}>👏</div>
             )}
           </div>
         );
@@ -267,7 +288,8 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
       <style>{`
         @keyframes pz-nod { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-2px) rotate(-1.5deg); } }
         @keyframes pz-cheer { 0%,100% { transform: translateY(0) rotate(0deg); } 30% { transform: translateY(-9px) rotate(3deg); } 65% { transform: translateY(-3px) rotate(-3deg); } }
-        @keyframes pz-praise { 0% { transform: translateX(-50%) translateY(6px) scale(0.6); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateX(-50%) translateY(-10px) scale(1.15); opacity: 0; } }
+        @keyframes pz-happy { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-1.5px) rotate(1deg); } }
+        @keyframes pz-praise { 0% { transform: translateX(-50%) translateY(6px) scale(0.6); opacity: 0; } 45% { opacity: 1; } 100% { transform: translateX(-50%) translateY(-11px) scale(1.15); opacity: 0; } }
       `}</style>
 
       {debug &&

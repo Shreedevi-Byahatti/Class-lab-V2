@@ -70,6 +70,12 @@ export type PizzaConfig = PizzaSceneConfig & {
   railTime?: RailTime;
   railReaction?: RailReaction;
   railCast?: RailCast;
+  /** The current order's fraction, shown on the rail's little café chalkboard —
+   *  the one element that re-anchors the child to the math. Null on non-order steps. */
+  railChalk?: { num: number; den: number } | null;
+  /** How many fair orders have been served so far (won interactive steps) — the
+   *  window fills + warms with this count. */
+  railSeats?: number;
 };
 
 /** The required StageHandlers, all no-ops — a pizza scene is direct-manipulation,
@@ -128,7 +134,7 @@ export const PizzaStage = forwardRef<MazeStageRef, { config: PizzaConfig; onWin?
         ) : scene === "capstone" ? (
           <CapstoneScene key={resetKey} config={config} won={won} onSolved={solve} />
         ) : (
-          <AmbientScene focus={config.railFocus} time={config.railTime} reaction={config.railReaction} cast={config.railCast} />
+          <AmbientScene focus={config.railFocus} time={config.railTime} reaction={config.railReaction} cast={config.railCast} chalk={config.railChalk} seats={config.railSeats} />
         )}
       </div>
     );
@@ -190,7 +196,7 @@ const PIZZA_DEBUG = false;
  *    • SliceBot  — the rival robot rolls past on the street
  *  Plus the "Nonna's Pizza" sign and ambient FX (clouds, oven-glow, chimney
  *  smoke). `paused` freezes every animation. */
-function AmbientScene({ paused = false, focus = "wide", time = "day", reaction = "idle", cast = "quiet" }: { paused?: boolean; focus?: RailFocus; time?: RailTime; reaction?: RailReaction; cast?: RailCast }) {
+function AmbientScene({ paused = false, focus = "wide", time = "day", reaction = "idle", cast = "quiet", chalk = null, seats = 0 }: { paused?: boolean; focus?: RailFocus; time?: RailTime; reaction?: RailReaction; cast?: RailCast; chalk?: { num: number; den: number } | null; seats?: number }) {
   const play = paused ? "paused" : "running";
   const wrapRef = useRef<HTMLDivElement>(null);
   const rect = useCoverRect(wrapRef, 896 / 1200); // building.png is 3:4 (w/h)
@@ -198,7 +204,7 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
   const sky = TIME_SKY[time] ?? TIME_SKY.day;
 
   return (
-    <div ref={wrapRef} className="relative w-full h-full overflow-hidden" style={{ background: "#bfe6ff" }} data-pizza-stage>
+    <div ref={wrapRef} className="relative w-full h-full overflow-hidden" style={{ background: "#bfe6ff" }} data-pizza-stage data-seats={seats}>
       {/* the pinned 3:4 STAGE rect — building maps 1:1, sprites ground to floor baselines */}
       <div className="absolute overflow-hidden" style={{ left: rect.left, top: rect.top, width: rect.w, height: rect.h }}>
         {/* the ZOOM layer — a gentle per-step push toward the focus area; the
@@ -338,11 +344,28 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
         )}
       </div>
 
+      {/* ── the café chalkboard — "today's order" as a fraction, the one element
+          that re-anchors the child to the math. Stable (unzoomed) so it's always
+          readable; a little sandwich-board on the pavement. ── */}
+      {chalk && (
+        <div key={`${chalk.num}/${chalk.den}`} className="absolute" style={{ left: 10, bottom: 12, zIndex: 6, animation: "pz-chalk-in 0.5s cubic-bezier(.34,1.56,.64,1) both" }}>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "6px 12px 8px", borderRadius: 10, background: "linear-gradient(180deg,#2f3b31,#232c26)", border: "3px solid #7a5230", boxShadow: "0 6px 14px rgba(0,0,0,0.42), inset 0 0 0 1px rgba(255,255,255,0.05)" }}>
+            <span style={{ fontSize: 8.5, fontWeight: 800, letterSpacing: "0.14em", color: "#cdb48f", textTransform: "uppercase" }}>Today's order</span>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", lineHeight: 1, fontFamily: "'Chalkboard SE','Comic Sans MS',system-ui,cursive", color: "#f6f0e2" }}>
+              <span style={{ fontSize: 19, fontWeight: 800 }}>{chalk.num}</span>
+              <span style={{ width: 22, height: 2, background: "#f6f0e2", margin: "2px 0", borderRadius: 2 }} />
+              <span style={{ fontSize: 19, fontWeight: 800 }}>{chalk.den}</span>
+            </div>
+          </div>
+        </div>
+      )}
+
       <style>{`
         @keyframes pz-cloud { 0% { left: -20%; opacity: 0; } 12% { opacity: 0.9; } 88% { opacity: 0.9; } 100% { left: 118%; opacity: 0; } }
         @keyframes pz-glow { 0%,100% { opacity: 0.45; } 50% { opacity: 1; } }
         @keyframes pz-smoke { 0% { transform: translateY(0) scale(0.6); opacity: 0; } 20% { opacity: 0.7; } 100% { transform: translateY(-46px) scale(1.6); opacity: 0; } }
         @keyframes pz-bob  { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+        @keyframes pz-chalk-in { 0% { transform: translateY(8px) rotate(-4deg) scale(0.85); opacity: 0; } 100% { transform: translateY(0) rotate(-2deg) scale(1); opacity: 1; } }
       `}</style>
     </div>
   );

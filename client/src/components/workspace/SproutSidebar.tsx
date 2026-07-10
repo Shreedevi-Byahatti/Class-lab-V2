@@ -62,6 +62,29 @@ function railCastFor(task: LessonTask | undefined): RailCast {
   return "quiet";
 }
 
+/** The current order's fraction for the rail's café chalkboard — the one element
+ *  that re-anchors the child to the math. Null on compare/capstone/teach steps
+ *  (no single clean fraction). */
+function railChalkFor(task: LessonTask | undefined): { num: number; den: number } | null {
+  const cfg = task?.stageConfig as { scene?: string; slices?: number; topNumerator?: number; topDenominator?: number; serveGuests?: number } | undefined;
+  if (!cfg) return null;
+  switch (cfg.scene) {
+    case "slicing": return { num: 1, den: cfg.slices ?? 2 };
+    case "topping": return { num: cfg.topNumerator ?? 1, den: cfg.topDenominator ?? 2 };
+    case "serving": return { num: 1, den: cfg.serveGuests ?? 3 };
+    default: return null;
+  }
+}
+
+/** How many fair orders have been served — the count of WON interactive steps.
+ *  Derived from persisted `wonTaskIds` so the window stays full across reloads. */
+function railSeatsFor(tasks: LessonTask[], wonSet: Set<string>): number {
+  return tasks.filter((t) => {
+    const sc = (t.stageConfig as { scene?: string } | undefined)?.scene;
+    return t.stageType === "pizza" && !!sc && sc !== "ambient" && wonSet.has(t.id);
+  }).length;
+}
+
 /**
  * Sprout-tier sidebar: shows ONE step at a time + an embedded stage + prev/
  * next arrows. Replaces LessonSidebar in projects that declare
@@ -459,7 +482,7 @@ export function SproutSidebar({
             if (lesson.stage === "pizza") {
               // rail = story scene only; the centre board owns mazeStageRef.
               // The rail gently zooms toward this step's focus + day→night + cast.
-              return <PizzaStage config={{ scene: "ambient", railFocus: railFocusFor(currentTask), railTime: railTimeFor(currentIdx, lesson.tasks.length), railReaction: "idle", railCast: railCastFor(currentTask) }} />;
+              return <PizzaStage config={{ scene: "ambient", railFocus: railFocusFor(currentTask), railTime: railTimeFor(currentIdx, lesson.tasks.length), railReaction: "idle", railCast: railCastFor(currentTask), railChalk: railChalkFor(currentTask), railSeats: railSeatsFor(lesson.tasks, won) }} />;
             }
             // Other lessons: no game on a teach step — the beats play BIG in the
             // center panel. Fill the rail with the whole-lesson list.
@@ -568,6 +591,8 @@ export function SproutSidebar({
                   railTime: railTimeFor(currentIdx, lesson.tasks.length),
                   railReaction: won.has(currentTask.id) ? "cheer" : "watch",
                   railCast: railCastFor(currentTask),
+                  railChalk: railChalkFor(currentTask),
+                  railSeats: railSeatsFor(lesson.tasks, won),
                 }}
               />
             );

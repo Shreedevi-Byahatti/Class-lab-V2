@@ -129,3 +129,60 @@ export function playAsteroidWhoosh(): void {
     /* ignore */
   }
 }
+
+/** Warm shop doorbell + a soft plate-clink — fires in the pizzeria RAIL when a
+ *  fair order seats a guest (the Cross-Over). Cozy, not shrill. ~420 ms. */
+export function playServedSfx(): void {
+  const c = getCtx();
+  if (!c) return;
+  try {
+    note(c, 1318.51, 120, 0,   "sine", 0.10); // E6 — bell ding
+    note(c, 1567.98, 150, 90,  "sine", 0.09); // G6 — ding-ding
+    note(c, 2637.02, 70,  120, "sine", 0.04); // E7 — tiny clink sparkle
+  } catch {
+    /* ignore */
+  }
+}
+
+/** A short, warm 3-note major settle — fires in the RAIL when a step is won and
+ *  Nonna settles from her cheer to a happy idle. Cozy resolve, not a fanfare. */
+export function playSettleJingle(): void {
+  const c = getCtx();
+  if (!c) return;
+  try {
+    note(c, 523.25, 130, 0,   "triangle", 0.13); // C5
+    note(c, 659.25, 130, 110, "triangle", 0.13); // E5
+    note(c, 783.99, 240, 220, "triangle", 0.13); // G5 — resolve
+    note(c, 1046.5, 220, 240, "sine",     0.06); // C6 harmonic
+  } catch {
+    /* ignore */
+  }
+}
+
+/** A soft, quiet wood-tick — the peripheral ACK for a correct mid-puzzle action
+ *  (a fair cut, a topping placed). Deliberately faint so it never competes with
+ *  the child's thinking. ~90 ms. */
+export function playRailTick(): void {
+  const c = getCtx();
+  if (!c) return;
+  try {
+    note(c, 392.0, 70, 0, "triangle", 0.05); // G4 — a gentle tick
+  } catch {
+    /* ignore */
+  }
+}
+
+/** A rising warm swell — the once-per-lesson "Tide Turn" beat when Nonna's
+ *  window passes SliceBot's crowd. A hopeful upward glow, not a battle cue. */
+export function playTideSwell(): void {
+  const c = getCtx();
+  if (!c) return;
+  try {
+    sweep(c, 220, 660, 900, 0, "triangle", 0.10);
+    note(c, 659.25, 260, 620, "sine", 0.10);  // E5
+    note(c, 987.77, 420, 760, "sine", 0.10);  // B5 — lift
+    note(c, 1318.51, 480, 880, "sine", 0.07); // E6 shimmer
+  } catch {
+    /* ignore */
+  }
+}
