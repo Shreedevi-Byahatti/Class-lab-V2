@@ -11,7 +11,8 @@ import { SinkStage, type SinkConfig } from "@/lib/blockly/stages/SinkStage";
 import { PixelMazeStage } from "@/lib/blockly/stages/PixelMazeStage";
 import { PitchStage } from "@/lib/blockly/stages/PitchStage";
 import type { PitchConfig } from "@/lib/blockly/stages/pitchSim";
-import { PizzaStage, type PizzaConfig, type RailFocus } from "@/lib/blockly/stages/PizzaStage";
+import { PizzaStage, type PizzaConfig, type RailFocus, type RailTime } from "@/lib/blockly/stages/PizzaStage";
+import type { RailReaction, RailCast } from "@/lib/blockly/stages/pizzaScene";
 import type { LessonProject, LessonTask } from "./LessonSidebar";
 
 /** Where the ambient pizzeria rail zooms/spotlights for THIS step, so the world
@@ -35,6 +36,30 @@ function railFocusFor(task: LessonTask | undefined): RailFocus {
   if (id.includes("birthday") || id.includes("big-order") || id.includes("signature") || id.includes("first-call")) return "counter";
   if (id.includes("opening") || id.includes("review") || id.includes("cup")) return "storefront";
   return "kitchen";
+}
+
+/** Time of day for the rail — the lesson runs morning → night across the steps,
+ *  so the pizzeria feels like one full day (Grand Opening at dawn, Town Saved at
+ *  night). Derived from the step's position in the lesson. */
+function railTimeFor(idx: number, total: number): RailTime {
+  const p = total > 1 ? idx / (total - 1) : 0;
+  if (p < 0.28) return "dawn";
+  if (p < 0.62) return "day";
+  if (p < 0.85) return "dusk";
+  return "night";
+}
+
+/** Which cast is staged this step — customers waiting for an order, a busy rush,
+ *  a party, or SliceBot lurking for the showdown. Derived from the activity /
+ *  step id so the scene matches the story. */
+function railCastFor(task: LessonTask | undefined): RailCast {
+  const scene = (task?.stageConfig as { scene?: string } | undefined)?.scene;
+  const id = task?.id ?? "";
+  if (scene === "compare" || id.includes("slicebot") || id.includes("bigger") || id.includes("trick")) return "showdown";
+  if (id.includes("lunch-rush") || id.includes("rush")) return "rush";
+  if (scene === "serving" || id.includes("birthday") || id.includes("big-order")) return "party";
+  if (scene === "slicing" || scene === "topping" || scene === "capstone") return "order";
+  return "quiet";
 }
 
 /**
@@ -433,8 +458,8 @@ export function SproutSidebar({
             // still play BIG in the center; this just keeps the world alive.
             if (lesson.stage === "pizza") {
               // rail = story scene only; the centre board owns mazeStageRef.
-              // The rail gently zooms toward this step's focus so it reacts.
-              return <PizzaStage config={{ scene: "ambient", railFocus: railFocusFor(currentTask) }} />;
+              // The rail gently zooms toward this step's focus + day→night + cast.
+              return <PizzaStage config={{ scene: "ambient", railFocus: railFocusFor(currentTask), railTime: railTimeFor(currentIdx, lesson.tasks.length), railReaction: "idle", railCast: railCastFor(currentTask) }} />;
             }
             // Other lessons: no game on a teach step — the beats play BIG in the
             // center panel. Fill the rail with the whole-lesson list.
@@ -534,7 +559,18 @@ export function SproutSidebar({
             // now lives on the big CENTRE stage (ProjectWorkspacePage) where the
             // win-bearing mazeStageRef is wired. The rail runs the living STORY
             // scene alongside it — so no ref here (the centre board owns it).
-            return <PizzaStage key={`story-${currentTask.id}`} config={{ scene: "ambient", railFocus: railFocusFor(currentTask) }} />;
+            return (
+              <PizzaStage
+                key={`story-${currentTask.id}`}
+                config={{
+                  scene: "ambient",
+                  railFocus: railFocusFor(currentTask),
+                  railTime: railTimeFor(currentIdx, lesson.tasks.length),
+                  railReaction: won.has(currentTask.id) ? "cheer" : "watch",
+                  railCast: railCastFor(currentTask),
+                }}
+              />
+            );
           }
           if (activeStageType === "maze") {
             // SPIKE: the test copy renders the pixel-world maze so it can be

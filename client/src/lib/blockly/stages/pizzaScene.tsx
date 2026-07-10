@@ -88,7 +88,13 @@ function Sprite({ k, row, col, flip, height }: { k: string; row: number; col: nu
   );
 }
 
-type Kind = "patrol" | "cross" | "toss" | "roll";
+/** How Nonna responds to the child's puzzle: idle (tosses dough), watch (stops
+ *  to nod along while they solve), cheer (celebrates a win). */
+export type RailReaction = "idle" | "watch" | "cheer";
+/** Which cast is staged this step — a scripted scene, not random movers. */
+export type RailCast = "quiet" | "order" | "rush" | "showdown" | "party";
+
+type Kind = "patrol" | "cross" | "toss" | "roll" | "wait" | "lurk";
 type Agent = {
   id: string;
   sheet: string;
@@ -109,17 +115,41 @@ type Agent = {
 const FRAME_DT = 0.14;
 const TOSS_CYCLE = [0, 1, 2, 1];
 
-function makeAgents(): Agent[] {
-  return [
-    { id: "nonna", sheet: "nonna", kind: "toss", floor: "kitchen", heightPct: 15, x: 34, dir: "down", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: 0.42, timer: 0 },
-    { id: "chefkid", sheet: "chefkid", kind: "patrol", floor: "kitchen", heightPct: 13, x: 50, dir: "right", state: "walk", speed: 7, min: 48, max: 64, frame: 0, frameT: FRAME_DT, timer: 0 },
-    { id: "town1", sheet: "townsperson", kind: "cross", floor: "pavement", heightPct: 15, x: -10, dir: "right", state: "walk", speed: 6, min: -15, max: 115, frame: 0, frameT: FRAME_DT, timer: 0 },
-    { id: "town2", sheet: "townsperson", kind: "cross", floor: "pavement", heightPct: 14, x: 112, dir: "left", state: "walk", speed: 5, min: -15, max: 115, frame: 0, frameT: FRAME_DT, timer: 3 },
-    { id: "slicebot", sheet: "slicebot", kind: "roll", floor: "street", heightPct: 9, x: 120, dir: "left", state: "idle", speed: 9, min: -16, max: 118, frame: 0, frameT: FRAME_DT, timer: 4 },
-  ];
+const nonnaAgent = (): Agent => ({ id: "nonna", sheet: "nonna", kind: "toss", floor: "kitchen", heightPct: 15, x: 34, dir: "down", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: 0.42, timer: 0 });
+const chefkidAgent = (): Agent => ({ id: "chefkid", sheet: "chefkid", kind: "patrol", floor: "kitchen", heightPct: 13, x: 50, dir: "right", state: "walk", speed: 7, min: 48, max: 64, frame: 0, frameT: FRAME_DT, timer: 0 });
+const waiter = (id: string, x: number, h: number): Agent => ({ id, sheet: "townsperson", kind: "wait", floor: "storefront", heightPct: h, x, dir: "up", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: 0.4, timer: 0 });
+const crosser = (id: string, x: number, dir: Dir, speed: number, h: number, t: number): Agent => ({ id, sheet: "townsperson", kind: "cross", floor: "pavement", heightPct: h, x, dir, state: "walk", speed, min: -15, max: 115, frame: 0, frameT: FRAME_DT, timer: t });
+const botAgent = (prominent: boolean): Agent => ({ id: "slicebot", sheet: "slicebot", kind: prominent ? "lurk" : "roll", floor: "street", heightPct: prominent ? 12 : 9, x: prominent ? 66 : 120, dir: "left", state: "idle", speed: 9, min: -16, max: 118, frame: 0, frameT: FRAME_DT, timer: prominent ? 0 : 4 });
+
+/** Stage the cast for THIS step — Nonna + Chef-Kid always in the kitchen, plus a
+ *  scripted crowd: customers waiting at the counter for an order, a busy rush,
+ *  a party, or SliceBot lurking front-and-centre for the showdown. */
+function makeAgents(cast: RailCast): Agent[] {
+  const list: Agent[] = [nonnaAgent(), chefkidAgent()];
+  switch (cast) {
+    case "order":
+      list.push(waiter("c1", 44, 14), waiter("c2", 58, 15), crosser("t1", 110, "left", 5, 14, 2));
+      break;
+    case "rush":
+      list.push(waiter("c1", 40, 14), waiter("c2", 52, 15), waiter("c3", 63, 13), crosser("t1", -10, "right", 7, 15, 0), crosser("t2", 112, "left", 5, 14, 1));
+      break;
+    case "party":
+      list.push(waiter("c1", 40, 14), waiter("c2", 52, 15), waiter("c3", 62, 13), crosser("t1", -10, "right", 6, 15, 1));
+      break;
+    case "showdown":
+      list.push(botAgent(true), waiter("c1", 46, 14), crosser("t1", -10, "right", 6, 15, 0));
+      break;
+    case "quiet":
+    default:
+      list.push(crosser("t1", -10, "right", 6, 15, 0));
+      break;
+  }
+  return list;
 }
 
 function step(a: Agent, dt: number) {
+  if (a.kind === "wait" || a.kind === "lurk") return; // standing still (customers / SliceBot lurking)
+
   if (a.kind === "toss") {
     a.state = "walk";
     a.frameT -= dt;
@@ -184,9 +214,15 @@ function frameOf(a: Agent): { row: number; col: number; flip: boolean } {
 /** The animated character layer. Rendered INSIDE the pinned image rect, so `%`
  *  positions are building-image fractions; feet sit on FLOORS. `rectW` is the
  *  displayed image width in px (drives sprite size so it scales with the scene). */
-export function SceneAgents({ rectH, paused, debug = false }: { rectH: number; paused: boolean; debug?: boolean }) {
-  const agentsRef = useRef<Agent[]>(makeAgents());
+export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", cast = "quiet" }: { rectH: number; paused: boolean; debug?: boolean; reaction?: RailReaction; cast?: RailCast }) {
+  const agentsRef = useRef<Agent[]>(makeAgents(cast));
   const [, setTick] = useState(0);
+
+  // restage the cast whenever the step's scene changes
+  useEffect(() => {
+    agentsRef.current = makeAgents(cast);
+    setTick((n) => n + 1);
+  }, [cast]);
 
   useEffect(() => {
     if (paused) return;
@@ -210,13 +246,29 @@ export function SceneAgents({ rectH, paused, debug = false }: { rectH: number; p
   return (
     <>
       {ordered.map((a) => {
-        const { row, col, flip } = frameOf(a);
+        const f = frameOf(a);
+        const isNonna = a.id === "nonna";
+        // Nonna stops tossing to WATCH / CHEER the child — idle frame + a reaction bob
+        const col = isNonna && reaction !== "idle" ? SHEETS.nonna.idleCol : f.col;
+        const anim = isNonna
+          ? reaction === "cheer" ? "pz-cheer 0.55s ease-in-out infinite"
+          : reaction === "watch" ? "pz-nod 2.4s ease-in-out infinite"
+          : undefined
+          : undefined;
         return (
-          <div key={a.id} className="absolute" style={{ left: `${a.x}%`, bottom: `${bottomPct(a.floor)}%` }}>
-            <Sprite k={a.sheet} row={row} col={col} flip={flip} height={(rectH * a.heightPct) / 100} />
+          <div key={a.id} className="absolute" style={{ left: `${a.x}%`, bottom: `${bottomPct(a.floor)}%`, animation: anim, transformOrigin: "bottom center" }}>
+            <Sprite k={a.sheet} row={f.row} col={col} flip={f.flip} height={(rectH * a.heightPct) / 100} />
+            {isNonna && reaction === "cheer" && (
+              <div aria-hidden style={{ position: "absolute", left: "50%", bottom: "100%", transform: "translateX(-50%)", fontSize: Math.max(12, rectH * 0.05), animation: "pz-praise 0.7s ease-out infinite" }}>👏</div>
+            )}
           </div>
         );
       })}
+      <style>{`
+        @keyframes pz-nod { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-2px) rotate(-1.5deg); } }
+        @keyframes pz-cheer { 0%,100% { transform: translateY(0) rotate(0deg); } 30% { transform: translateY(-9px) rotate(3deg); } 65% { transform: translateY(-3px) rotate(-3deg); } }
+        @keyframes pz-praise { 0% { transform: translateX(-50%) translateY(6px) scale(0.6); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateX(-50%) translateY(-10px) scale(1.15); opacity: 0; } }
+      `}</style>
 
       {debug &&
         (Object.keys(FLOORS) as FloorKey[]).map((f) => (

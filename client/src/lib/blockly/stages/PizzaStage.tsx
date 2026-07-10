@@ -1,7 +1,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
-import { SceneAgents } from "./pizzaScene";
+import { SceneAgents, type RailReaction, type RailCast } from "./pizzaScene";
 import { EqualPartsPizza, FractionBar } from "@/lib/fractions/FractionDiagrams";
 
 /**
@@ -48,6 +48,17 @@ const RAIL_FOCI: Record<RailFocus, { cx: number; cy: number; scale: number }> = 
   street: { cx: 0.5, cy: 0.85, scale: 1.3 },
 };
 
+/** Time of day — the lesson runs morning → night across the 14 steps, so the
+ *  world feels like one day. `overlay` tints the sky/scene; `lamp` lights the
+ *  shop windows at dusk/night. */
+export type RailTime = "dawn" | "day" | "dusk" | "night";
+const TIME_SKY: Record<RailTime, { overlay: string; lamp: number }> = {
+  dawn: { overlay: "linear-gradient(180deg, rgba(255,196,128,0.26), rgba(255,224,176,0.06) 46%, transparent 72%)", lamp: 0 },
+  day: { overlay: "transparent", lamp: 0 },
+  dusk: { overlay: "linear-gradient(180deg, rgba(255,118,54,0.30), rgba(126,64,116,0.18) 55%, rgba(40,30,72,0.12))", lamp: 0.4 },
+  night: { overlay: "linear-gradient(180deg, rgba(18,22,64,0.62), rgba(24,20,54,0.52) 55%, rgba(10,8,30,0.42))", lamp: 0.9 },
+};
+
 export type PizzaConfig = PizzaSceneConfig & {
   /** A CHAINED order (the cook-off): the child flows through these stations in
    *  turn on one canvas — solving each advances to the next; the last wins. */
@@ -55,6 +66,10 @@ export type PizzaConfig = PizzaSceneConfig & {
   forcingHint?: string;
   /** Which part of the pizzeria the ambient rail zooms toward this step. */
   railFocus?: RailFocus;
+  /** Time of day + Nonna's reaction + the staged cast for the ambient rail. */
+  railTime?: RailTime;
+  railReaction?: RailReaction;
+  railCast?: RailCast;
 };
 
 /** The required StageHandlers, all no-ops — a pizza scene is direct-manipulation,
@@ -113,7 +128,7 @@ export const PizzaStage = forwardRef<MazeStageRef, { config: PizzaConfig; onWin?
         ) : scene === "capstone" ? (
           <CapstoneScene key={resetKey} config={config} won={won} onSolved={solve} />
         ) : (
-          <AmbientScene focus={config.railFocus} />
+          <AmbientScene focus={config.railFocus} time={config.railTime} reaction={config.railReaction} cast={config.railCast} />
         )}
       </div>
     );
@@ -175,11 +190,12 @@ const PIZZA_DEBUG = false;
  *    • SliceBot  — the rival robot rolls past on the street
  *  Plus the "Nonna's Pizza" sign and ambient FX (clouds, oven-glow, chimney
  *  smoke). `paused` freezes every animation. */
-function AmbientScene({ paused = false, focus = "wide" }: { paused?: boolean; focus?: RailFocus }) {
+function AmbientScene({ paused = false, focus = "wide", time = "day", reaction = "idle", cast = "quiet" }: { paused?: boolean; focus?: RailFocus; time?: RailTime; reaction?: RailReaction; cast?: RailCast }) {
   const play = paused ? "paused" : "running";
   const wrapRef = useRef<HTMLDivElement>(null);
   const rect = useCoverRect(wrapRef, 896 / 1200); // building.png is 3:4 (w/h)
   const f = RAIL_FOCI[focus] ?? RAIL_FOCI.wide;
+  const sky = TIME_SKY[time] ?? TIME_SKY.day;
 
   return (
     <div ref={wrapRef} className="relative w-full h-full overflow-hidden" style={{ background: "#bfe6ff" }} data-pizza-stage>
@@ -276,7 +292,7 @@ function AmbientScene({ paused = false, focus = "wide" }: { paused?: boolean; fo
         {/* ── the LIVING cast (scene engine): Nonna tosses at the counter, Chef-Kid
             patrols the kitchen, townsfolk cross the pavement, SliceBot rolls past —
             all grounded on floor baselines + depth-sorted. Frozen when paused. ── */}
-        <SceneAgents rectH={rect.h} paused={paused} debug={PIZZA_DEBUG} />
+        <SceneAgents rectH={rect.h} paused={paused} debug={PIZZA_DEBUG} reaction={reaction} cast={cast} />
 
         {/* smoke puffs rising & fading from the chimney (top, right-of-centre) */}
         {[0, 1, 2].map((i) => (
@@ -308,6 +324,17 @@ function AmbientScene({ paused = false, focus = "wide" }: { paused?: boolean; fo
               transition: "background 0.85s ease",
             }}
           />
+        )}
+        {/* time-of-day tint — the lesson runs morning → night across the steps */}
+        {sky.overlay !== "transparent" && (
+          <div aria-hidden className="absolute inset-0 pointer-events-none" style={{ background: sky.overlay, transition: "background 1s ease" }} />
+        )}
+        {/* warm shop-window glow at dusk/night — Nonna's stays lit + cosy */}
+        {sky.lamp > 0 && (
+          <>
+            <div aria-hidden className="absolute pointer-events-none" style={{ left: "50%", top: "60%", width: "48%", height: "28%", transform: "translateX(-50%)", background: "radial-gradient(ellipse at center, rgba(255,196,110,0.55), transparent 70%)", opacity: sky.lamp, filter: "blur(8px)", transition: "opacity 1s ease" }} />
+            <div aria-hidden className="absolute pointer-events-none" style={{ left: "20%", top: "42%", width: "26%", height: "20%", background: "radial-gradient(ellipse at center, rgba(255,180,90,0.42), transparent 70%)", opacity: sky.lamp * 0.8, filter: "blur(7px)", transition: "opacity 1s ease" }} />
+          </>
         )}
       </div>
 
@@ -738,7 +765,9 @@ function SlicingScene({
         {flash > 0 && <circle key={flash} cx={CX} cy={CY} r={R + 8} fill="none" stroke="#fff" strokeWidth="6" style={{ animation: "pz-cutflash 0.45s ease-out forwards" }} />}
       </svg>
       </div>
-      <div className="shrink-0 flex items-center gap-3">
+      {/* fixed-height control row — ALWAYS reserved so the pizza above never
+          resizes when the number-line / Start-over button appear on first cut */}
+      <div className="shrink-0 flex items-center justify-center gap-3" style={{ height: 44 }}>
         {isCorrect && (
           <div className="flex items-center gap-2">
             <span className="text-[12px] font-extrabold" style={{ color: "#ffd98a" }}>each part = 1/{target}</span>
