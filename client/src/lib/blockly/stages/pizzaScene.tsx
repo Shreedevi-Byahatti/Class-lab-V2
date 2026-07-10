@@ -106,8 +106,10 @@ const FLOORS_EXT = {
   street: 0.965, // SliceBot / vehicles, lowest
 } as const;
 const FLOORS_INT = {
-  kitchen: 0.575, // Nonna + Chef on the upper kitchen floor of the cutaway
-  storefront: 0.905, // the counter customer, on the terracotta in front of the counter
+  // building-cutaway.png is EDITED FROM building.png (kitchen preserved), so its
+  // floor lines match the exterior — the kitchen sits at the same height.
+  kitchen: 0.635, // Nonna + Chef on the kitchen floor
+  storefront: 0.92, // the customer on the terracotta in front of the counter
   pavement: 0.95,
   street: 0.965,
 } as const;

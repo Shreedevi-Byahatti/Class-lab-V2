@@ -55,10 +55,10 @@ export type RailFocus = "wide" | "order";
 // crops away and the kitchen rises to mid-frame. Calibrated from a screenshot.
 const RAIL_FOCI: Record<RailFocus, { cx: number; cy: number; scale: number }> = {
   wide: { cx: 0.5, cy: 0.5, scale: 1.0 },
-  // The inside/order view (interior cutaway) zooms gently onto the TWO floors —
-  // the kitchen (Nonna working) + the counter (the customer) — cropping the empty
-  // sky/roof while keeping both floors fully in frame.
-  order: { cx: 0.5, cy: 0.78, scale: 1.42 },
+  // The inside/order view (interior cutaway) zooms onto the TWO lower floors —
+  // the kitchen (Nonna working) + the counter (the customer) — cropping the roof +
+  // upper facade while keeping both floors fully in frame.
+  order: { cx: 0.5, cy: 0.82, scale: 1.55 },
 };
 
 /** Time of day — the lesson runs morning → night across the 14 steps, so the
@@ -317,8 +317,8 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
           aria-hidden
           className="absolute"
           style={{
-            left: inside ? "70%" : "62%",
-            top: inside ? "43%" : "50%",
+            left: inside ? "66%" : "62%",
+            top: inside ? "52%" : "50%",
             width: "16%",
             height: "12%",
             borderRadius: "50%",
