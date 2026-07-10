@@ -63,6 +63,9 @@
 ---
 
 ## Change log (newest first)
+- **Driving to 100%** — T3: SliceBot **fix-it** (re-cut fair) + new **ServeScene** (distribute to guests) +
+  converted lunch-rush→slice-8, birthday→serve-3, signature→top-3/4; now **8/14 steps interactive**. T5:
+  **number line** on the slice board (area+linear). Review panel (math/content + UX) running. All green.
 - **T2: Compare station** — "which slice is bigger?" (¼ vs ⅛), pizza + bar together; tap-the-bigger + confirm,
   corrective "more cuts = smaller pieces". New step (SliceBot's 1/8>1/4 brag → teach → compare). 14 tasks, green.
 - **T1 (part 1): quizzes added** — MID-QUIZ (3 Q) after the slicing puzzles + END-QUIZ (5 Q) before the finale,
