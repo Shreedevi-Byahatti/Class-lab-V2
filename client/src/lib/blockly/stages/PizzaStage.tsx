@@ -477,26 +477,56 @@ function Confetti() {
   );
 }
 
-/** Clean, minimal INSIDE-Nonna's-kitchen backdrop — a warm honey-wood wall, a
- *  soft overhead light + oven glow, and a wood counter along the bottom the pizza
- *  rests on. Matches the building's kitchen palette so the rail (zoomed kitchen)
- *  and this board read as one place. Deliberately low-contrast so the game pops. */
+/** TOP-DOWN view of Nonna's prep table — you're the chef looking down at your
+ *  work. A warm wooden table surface (top-down planks + grain), an overhead
+ *  light + depth vignette, a flour dusting, and a few top-down props (pizza
+ *  cutter, basil, a checkered napkin corner) framing the board. The interactive
+ *  pizza sits on a cutting board (drawn per-scene) so it never floats. */
 function KitchenBackdrop() {
   return (
-    <div aria-hidden className="absolute inset-0 z-0">
-      {/* honey-wood back wall */}
-      <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, #6f4728 0%, #7c5030 52%, #5f3c22 100%)" }} />
-      {/* faint vertical plank seams */}
-      <div className="absolute inset-0" style={{ backgroundImage: "repeating-linear-gradient(90deg, rgba(0,0,0,0.07) 0 2px, transparent 2px 72px)", opacity: 0.6 }} />
-      {/* soft overhead light */}
-      <div className="absolute inset-0" style={{ background: "radial-gradient(120% 65% at 50% -8%, rgba(255,224,160,0.22), transparent 60%)" }} />
-      {/* warm oven glow, upper-right */}
-      <div className="absolute" style={{ right: "-8%", top: "8%", width: "44%", height: "44%", background: "radial-gradient(circle, rgba(255,140,50,0.16), transparent 70%)", filter: "blur(22px)" }} />
-      {/* wood counter along the bottom */}
-      <div className="absolute left-0 right-0 bottom-0" style={{ height: "24%", background: "linear-gradient(180deg, #915f33, #6f4526)" }} />
-      <div className="absolute left-0 right-0" style={{ bottom: "24%", height: 3, background: "rgba(255,222,165,0.28)" }} />
-      <div className="absolute left-0 right-0" style={{ bottom: "calc(24% - 6px)", height: 6, background: "rgba(0,0,0,0.18)" }} />
+    <div aria-hidden className="absolute inset-0 z-0 overflow-hidden">
+      {/* warm wooden table surface, top-down */}
+      <div className="absolute inset-0" style={{ background: "radial-gradient(125% 108% at 50% 42%, #a06f40 0%, #82552f 52%, #5c3a1f 100%)" }} />
+      {/* top-down plank seams + fine grain */}
+      <div className="absolute inset-0" style={{ backgroundImage: "repeating-linear-gradient(0deg, rgba(0,0,0,0.09) 0 2px, transparent 2px 88px)", opacity: 0.5 }} />
+      <div className="absolute inset-0" style={{ backgroundImage: "repeating-linear-gradient(90deg, rgba(255,225,175,0.05) 0 2px, transparent 2px 10px)", opacity: 0.45 }} />
+      {/* overhead light + depth vignette */}
+      <div className="absolute inset-0" style={{ background: "radial-gradient(70% 62% at 50% 40%, rgba(255,228,168,0.18), transparent 55%)" }} />
+      <div className="absolute inset-0" style={{ background: "radial-gradient(86% 80% at 50% 44%, transparent 52%, rgba(26,13,3,0.42) 100%)" }} />
+      {/* flour dustings */}
+      <div className="absolute" style={{ left: "7%", bottom: "11%", width: "34%", height: "22%", background: "radial-gradient(ellipse at center, rgba(255,250,240,0.13), transparent 68%)", filter: "blur(3px)" }} />
+      <div className="absolute" style={{ right: "9%", top: "13%", width: "26%", height: "16%", background: "radial-gradient(ellipse at center, rgba(255,250,240,0.1), transparent 68%)", filter: "blur(3px)" }} />
+      {/* top-down pizza cutter (upper-left) */}
+      <svg aria-hidden className="absolute" style={{ left: "3%", top: "5%", width: 68, height: 68, opacity: 0.5, transform: "rotate(-18deg)" }} viewBox="0 0 100 100">
+        <line x1="52" y1="52" x2="90" y2="90" stroke="#6b4a2a" strokeWidth="9" strokeLinecap="round" />
+        <circle cx="40" cy="40" r="26" fill="#cfd3d8" stroke="#9aa0a6" strokeWidth="4" />
+        <circle cx="40" cy="40" r="5" fill="#8a9096" />
+      </svg>
+      {/* top-down basil sprig (lower-right) */}
+      <svg aria-hidden className="absolute" style={{ right: "4%", bottom: "6%", width: 60, height: 60, opacity: 0.55, transform: "rotate(12deg)" }} viewBox="0 0 100 100">
+        <path d="M50 90 C50 62, 44 42, 32 28" stroke="#4e7a3a" strokeWidth="4" fill="none" strokeLinecap="round" />
+        <path d="M32 28 C18 20, 22 42, 36 44 C42 34, 36 30, 32 28 Z" fill="#5a9a45" />
+        <path d="M48 54 C36 48, 34 66, 48 66 C54 58, 52 56, 48 54 Z" fill="#5a9a45" />
+        <path d="M52 42 C64 36, 66 54, 52 54 C46 48, 48 44, 52 42 Z" fill="#5a9a45" />
+      </svg>
+      {/* checkered napkin corner (lower-left) */}
+      <div className="absolute" style={{ left: "-4%", bottom: "-5%", width: "22%", height: "18%", transform: "rotate(-8deg)", opacity: 0.5, background: "repeating-conic-gradient(#c0392b 0% 25%, #f5ede0 0% 50%) 0 0 / 22px 22px", borderRadius: 8 }} />
     </div>
+  );
+}
+
+/** The cutting board the pizza sits on — a wooden round board drawn INSIDE a
+ *  scene's SVG (viewBox 0 0 400 400) so it scales with the pizza. Tags the pizza's
+ *  spot on the table so it never looks random. */
+function CuttingBoard() {
+  return (
+    <g aria-hidden>
+      <circle cx={CX} cy={CY} r={R + 40} fill="#8a5a30" />
+      <circle cx={CX} cy={CY} r={R + 40} fill="none" stroke="#6f451f" strokeWidth="4" />
+      <circle cx={CX} cy={CY} r={R + 30} fill="#a5723f" />
+      {/* faint board grain */}
+      <circle cx={CX} cy={CY} r={R + 22} fill="none" stroke="rgba(255,230,190,0.12)" strokeWidth="2" />
+    </g>
   );
 }
 
@@ -776,6 +806,7 @@ function SlicingScene({
         <defs>
           <radialGradient id="cheese" cx="45%" cy="40%"><stop offset="0%" stopColor="#ffe7a0" /><stop offset="100%" stopColor="#eab54a" /></radialGradient>
         </defs>
+        <CuttingBoard />
         <circle cx={CX} cy={CY} r={R + 13} fill="#c9772f" />
         <circle cx={CX} cy={CY} r={R + 6} fill="#e6a24b" />
 
@@ -1040,6 +1071,7 @@ function AssembleScene({
             <defs>
               <radialGradient id="base2" cx="42%" cy="36%"><stop offset="0%" stopColor="#ffd98a" /><stop offset="100%" stopColor="#F7C06D" /></radialGradient>
             </defs>
+            <CuttingBoard />
             <circle cx={CX} cy={CY} r={R + 16} fill="#C4823B" />
             <circle cx={CX} cy={CY} r={R + 8} fill="#DE9B52" />
             <circle cx={CX} cy={CY} r={R} fill="url(#base2)" />
@@ -1131,6 +1163,7 @@ function CapstoneScene({ config, won, onSolved }: { config: PizzaConfig; won: bo
         <div className="flex-1 min-h-0 w-full flex items-center justify-center">
           <svg viewBox="0 0 400 400" className="w-auto touch-none" style={{ maxHeight: "100%", maxWidth: "100%", filter: won ? "drop-shadow(0 0 18px rgba(255,210,120,0.6))" : "drop-shadow(0 10px 18px rgba(0,0,0,0.28))" }}>
             <defs><radialGradient id="baseCap" cx="42%" cy="36%"><stop offset="0%" stopColor="#ffd98a" /><stop offset="100%" stopColor="#F7C06D" /></radialGradient></defs>
+            <CuttingBoard />
             <circle cx={CX} cy={CY} r={R + 16} fill="#C4823B" />
             <circle cx={CX} cy={CY} r={R + 8} fill="#DE9B52" />
             <circle cx={CX} cy={CY} r={R} fill="url(#baseCap)" />
@@ -1293,6 +1326,7 @@ function ServeScene({ config, won, onSolved }: { config: PizzaConfig; won: boole
     >
       <div className="w-full h-full flex flex-col items-center justify-center gap-4">
         <svg viewBox="0 0 400 400" className="w-auto" style={{ maxHeight: "58%", maxWidth: "100%" }}>
+          <CuttingBoard />
           <circle cx={CX} cy={CY} r={R + 13} fill="#c9772f" />
           <circle cx={CX} cy={CY} r={R + 6} fill="#e6a24b" />
           {Array.from({ length: guests }).map((_, i) => {
