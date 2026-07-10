@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 /* ── Fraction diagram kit — CODED, accurate, shared ─────────────────────────
  *  One visual language for fractions across the whole class: concept cards,
  *  quizzes, and the puzzle boards all use these SAME components, so a G3–4 child
@@ -40,6 +42,7 @@ export function EqualPartsPizza({
   labelParts?: boolean;
   gap?: number;
 }) {
+  const gradId = useId(); // unique per instance — two pizzas can share a page
   const CX = 50;
   const CY = 50;
   const R = 44;
@@ -60,7 +63,7 @@ export function EqualPartsPizza({
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={`pizza in ${n} equal parts`}>
       <defs>
-        <radialGradient id="fd-cheese" cx="45%" cy="40%">
+        <radialGradient id={gradId} cx="45%" cy="40%">
           <stop offset="0%" stopColor={FD.cheese0} />
           <stop offset="100%" stopColor={FD.cheese1} />
         </radialGradient>
@@ -68,11 +71,11 @@ export function EqualPartsPizza({
       <circle cx={CX} cy={CY} r={R + 4} fill={FD.crust} />
       <circle cx={CX} cy={CY} r={R + 1.5} fill={FD.rim} />
       {n <= 1 ? (
-        <circle cx={CX} cy={CY} r={R} fill={shaded >= 1 ? FD.shade : "url(#fd-cheese)"} stroke={FD.line} strokeWidth="1.2" />
+        <circle cx={CX} cy={CY} r={R} fill={shaded >= 1 ? FD.shade : `url(#${gradId})`} stroke={FD.line} strokeWidth="1.2" />
       ) : (
         Array.from({ length: n }).map((_, i) => (
           <g key={i}>
-            <path d={wedgePath(i)} fill={i < shaded ? FD.shade : "url(#fd-cheese)"} stroke={FD.line} strokeWidth="1.2" strokeLinejoin="round" />
+            <path d={wedgePath(i)} fill={i < shaded ? FD.shade : `url(#${gradId})`} stroke={FD.line} strokeWidth="1.2" strokeLinejoin="round" />
             {labelParts && (
               <text x={(CX + R * 0.6 * Math.cos(mid(i))).toFixed(1)} y={(CY + R * 0.6 * Math.sin(mid(i))).toFixed(1)} textAnchor="middle" dominantBaseline="central" fontSize="11" fontWeight="900" fill={FD.ink} style={{ paintOrder: "stroke", stroke: "#fff7e6", strokeWidth: 2.5 }}>
                 1/{n}

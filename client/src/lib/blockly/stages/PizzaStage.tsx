@@ -5,7 +5,7 @@ import { SceneAgents } from "./pizzaScene";
 import { EqualPartsPizza, FractionBar } from "@/lib/fractions/FractionDiagrams";
 
 /**
- * PizzaStage — the "Fraction Pizzeria" (G4-5). A SCENE ROUTER: the same right-
+ * PizzaStage — the "Fraction Pizzeria" (G3-4). A SCENE ROUTER: the same right-
  * rail stage transforms per activity. Unlike the coding stages, the KID engages
  * IN the stage itself (drag to slice) — the stage IS the game.
  *
@@ -270,7 +270,7 @@ function AmbientScene({ paused = false }: { paused?: boolean }) {
   );
 }
 
-const FRACTION_WORD: Record<number, string> = { 2: "one half", 3: "one third", 4: "one quarter", 6: "one sixth", 8: "one eighth" };
+const FRACTION_WORD: Record<number, string> = { 2: "one half", 3: "one third", 4: "one fourth", 6: "one sixth", 8: "one eighth" };
 const fractionWord = (n: number) => FRACTION_WORD[n] ?? `one ${n}th`;
 
 const CX = 200;
@@ -529,7 +529,7 @@ function SlicingScene({
       fraction={{ num: 1, den: target }}
       confirmLabel="Serve it!"
       confirmReady={isCorrect && !won}
-      onConfirm={won ? undefined : onSolved}
+      onConfirm={onSolved}
       celebrating={won}
       readout={
         won ? (
@@ -701,9 +701,9 @@ function AssembleScene({
       doneCount={won ? 1 : 0}
       orderText={config.orderText}
       fraction={{ num, den }}
-      confirmLabel="Confirm"
+      confirmLabel={won ? "Sent ✓" : "Confirm"}
       confirmReady={isCorrect && !won}
-      onConfirm={won ? undefined : onSolved}
+      onConfirm={onSolved}
       celebrating={won}
       readout={
         won ? (
@@ -712,17 +712,17 @@ function AssembleScene({
           </div>
         ) : count === 0 ? (
           <div className="text-[14px] font-bold" style={{ color: "#7a3b12" }}>
-            Tap to add <b>{fracLabel}</b> of the {topping} — <b>{num}/{den} of {N} = {target}</b>
+            Add <b>{fracLabel}</b> of the {topping} — split the <b>{N}</b> into <b>{den}</b> equal groups, take <b>{num}</b>.
           </div>
         ) : (
           <div className="text-[16px] font-extrabold" style={{ color: "#3a2417" }}>
             {count} of {N} added · that's <span style={{ color: "#c2681a" }}>{count}/{N}</span>
             <div className="text-[12px] font-bold mt-0.5" style={{ color: count > target ? "#c0392b" : isCorrect ? "#16a34a" : "#a06a3a" }}>
               {count > target
-                ? `Too many — ${num}/${den} of ${N} is ${target}`
+                ? `Too many — split ${N} into ${den} equal groups, take just ${num}`
                 : isCorrect
                   ? `That's ${num}/${den} of ${N}! Press Confirm.`
-                  : `${num}/${den} of ${N} = ${target} (split ${N} into ${den}, take ${num})`}
+                  : `Split ${N} into ${den} equal groups, take ${num}`}
             </div>
           </div>
         )
@@ -789,14 +789,16 @@ function CompareScene({ config, won, onSolved }: { config: PizzaConfig; won: boo
   const B = config.compareB ?? { n: 8, m: 1 };
   const mA = A.m ?? 1;
   const mB = B.m ?? 1;
+  const equal = mA / A.n === mB / B.n;
+  const bothUnit = mA === 1 && mB === 1; // "more cuts = smaller" only holds for unit fractions
   const bigger: "A" | "B" = mA / A.n >= mB / B.n ? "A" : "B";
   const [picked, setPicked] = useState<"A" | "B" | null>(null);
   const [tries, setTries] = useState(0);
-  const wrong = tries > 0 && picked !== bigger;
+  const wrong = tries > 0 && !equal && picked !== bigger;
   const label = (n: number, m: number) => (m === 1 ? `1/${n}` : `${m}/${n}`);
 
   const confirm = () => {
-    if (picked === bigger) onSolved();
+    if (equal || picked === bigger) onSolved();
     else setTries((t) => t + 1);
   };
 
@@ -810,9 +812,9 @@ function CompareScene({ config, won, onSolved }: { config: PizzaConfig; won: boo
         className="flex flex-col items-center gap-2 rounded-2xl p-3 press-bounce transition-all"
         style={{ background: sel ? "rgba(255,217,138,0.16)" : "rgba(0,0,0,0.14)", boxShadow: sel ? "0 0 0 3px #ffd98a" : "0 0 0 2px rgba(255,255,255,0.12)", cursor: won ? "default" : "pointer" }}
       >
-        <EqualPartsPizza n={n} shaded={m} size={116} />
+        <EqualPartsPizza n={n} shaded={m} size={104} />
         <div style={{ fontSize: 24, fontWeight: 900, color: "#ffd98a" }}>{label(n, m)}</div>
-        <FractionBar n={n} m={m} width={140} showEnds={false} showLabel={false} />
+        <FractionBar n={n} m={m} width={130} showEnds={false} showLabel={false} />
       </button>
     );
   };
@@ -823,24 +825,24 @@ function CompareScene({ config, won, onSolved }: { config: PizzaConfig; won: boo
       activeIndex={0}
       doneCount={won ? 1 : 0}
       orderText={config.orderText}
-      confirmLabel="This one's bigger!"
+      confirmLabel={won ? "Correct ✓" : "Bigger!"}
       confirmReady={picked !== null && !won}
-      onConfirm={won ? undefined : confirm}
+      onConfirm={confirm}
       celebrating={won}
       readout={
         won ? (
           <div className="text-[16px] font-extrabold" style={{ color: "#3a2417" }}>
             <span style={{ color: "#16a34a" }}>🎉 Right!</span>{" "}
-            <span style={{ color: "#c2681a" }}>{label(bigger === "A" ? A.n : B.n, bigger === "A" ? mA : mB)}</span> is bigger — <b>fewer cuts = bigger pieces.</b>
+            <span style={{ color: "#c2681a" }}>{label(bigger === "A" ? A.n : B.n, bigger === "A" ? mA : mB)}</span> is bigger — <b>{bothUnit ? "fewer cuts = bigger pieces." : "look at the shaded lengths."}</b>
           </div>
         ) : wrong ? (
-          <div className="text-[15px] font-extrabold" style={{ color: "#c0392b" }}>More cuts make <b>smaller</b> pieces — look at the bars again!</div>
+          <div className="text-[15px] font-extrabold" style={{ color: "#c0392b" }}>{bothUnit ? "More cuts make smaller pieces — look at the bars again!" : "Look at the shaded lengths — pick the longer one!"}</div>
         ) : (
           <div className="text-[14px] font-bold" style={{ color: "#7a3b12" }}>Tap the <b>bigger</b> slice, then press the button.</div>
         )
       }
     >
-      <div className="w-full h-full flex items-center justify-center gap-5">
+      <div className="w-full h-full flex flex-wrap items-center justify-center gap-4">
         <Option k="A" n={A.n} m={mA} />
         <div style={{ fontSize: 26, fontWeight: 900, color: "#ffe0b0" }}>or</div>
         <Option k="B" n={B.n} m={mB} />
@@ -873,7 +875,7 @@ function ServeScene({ config, won, onSolved }: { config: PizzaConfig; won: boole
       orderText={config.orderText}
       confirmLabel="All served!"
       confirmReady={isCorrect && !won}
-      onConfirm={won ? undefined : onSolved}
+      onConfirm={onSolved}
       celebrating={won}
       readout={
         won ? (
@@ -905,9 +907,21 @@ function ServeScene({ config, won, onSolved }: { config: PizzaConfig; won: boole
         </svg>
         <div className="flex items-end justify-center gap-3 flex-wrap px-2">
           {Array.from({ length: guests }).map((_, i) => (
-            <button key={i} type="button" onClick={() => give(i)} disabled={won || served[i]} className="flex flex-col items-center gap-0.5 press-bounce" style={{ cursor: won || served[i] ? "default" : "pointer", opacity: served[i] ? 1 : 0.95 }}>
-              <span style={{ fontSize: 34, filter: served[i] ? "none" : "grayscale(0.15)" }}>{faces[i % faces.length]}</span>
-              <span style={{ fontSize: 20 }}>{served[i] ? "🍕" : "…"}</span>
+            <button
+              key={i}
+              type="button"
+              onClick={() => give(i)}
+              disabled={won || served[i]}
+              className="flex flex-col items-center gap-0.5 rounded-2xl px-3 py-2 press-bounce transition-all"
+              style={{
+                cursor: won || served[i] ? "default" : "pointer",
+                background: served[i] ? "rgba(124,252,152,0.16)" : "rgba(255,255,255,0.1)",
+                boxShadow: served[i] ? "0 0 0 2px #7CFC98" : "0 0 0 2px rgba(255,255,255,0.18)",
+                minWidth: 60,
+              }}
+            >
+              <span style={{ fontSize: 36, lineHeight: 1 }}>{faces[i % faces.length]}</span>
+              <span style={{ fontSize: 18 }}>{served[i] ? "🍕" : "👋"}</span>
             </button>
           ))}
         </div>

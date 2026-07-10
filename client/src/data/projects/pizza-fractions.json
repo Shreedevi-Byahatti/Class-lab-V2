@@ -2,13 +2,13 @@
   "id": "pizza-fractions",
   "title": "Fraction Pizzeria",
   "subtitle": "Slice, top and serve — win the town back for Nonna, one fair slice at a time.",
-  "ageBand": "4-5",
+  "ageBand": "3-4",
   "estimatedMinutes": 50,
   "stage": "pizza",
   "sidebarMode": "stepFocus",
   "outcomes": {
     "skills": [
-      "Cut a whole into equal parts (halves, quarters)",
+      "Cut a whole into equal parts (halves, fourths)",
       "Name a fraction from equal slices",
       "Take a fraction of a set of toppings",
       "Spot when parts are NOT equal"
@@ -437,24 +437,24 @@
         "beats": [
           {
             "type": "story",
-            "caption": "A **birthday** party — 6 slices, 3 friends! 🎉",
-            "say": "Big order! It's Mia's birthday — she wants the pizza cut into 6 slices, but only 3 friends are sharing. How many slices does each friend get? And what fraction of the pizza is that?",
-            "imageDescription": "A festive birthday scene at the pizzeria, a pizza cut into 6 equal slices, 3 happy kids around it, balloons and a little banner.",
+            "caption": "A **birthday** party — Mia and 2 friends! 🎉",
+            "say": "Big order! It's Mia's birthday. Mia and her two friends — three of them — will share one whole pizza. Give each of the three a FAIR share. How much does each one get?",
+            "imageDescription": "A festive birthday scene at the pizzeria, a pizza cut into 3 equal slices, 3 happy kids around it, balloons and a little banner.",
             "image": "/tiny/pizza/birthday-order.png",
-            "teacherNote": "PHASE 5 — Upgrade Challenge (second constraint: scale + sharing). BUILD NOTE: interactive Serving scene — distribute 6 slices to 3."
+            "teacherNote": "PHASE 5 — Upgrade Challenge (sharing among 3). Reuses the Serving scene — hand each of 3 a fair 1/3."
           },
           {
             "type": "concept",
             "explainer": {
-              "term": "Equivalent fractions 🟰",
-              "text": "6 slices shared by 3 friends → each gets **2 slices**. Two slices out of six is **2/6** — and that is the **same amount** as **1/3** of the whole pizza! Different-looking fractions can be **equal**.",
+              "term": "A fair third 🍕",
+              "text": "Three friends share **one whole** pizza fairly → cut it into **3 equal parts**, and each friend gets **one part: 1/3 (one third)**. Fair means everyone gets exactly the **same** amount.",
               "points": [
-                "6 ÷ 3 = 2 slices each",
-                "2 of 6 slices = 2/6",
-                "2/6 is the same as 1/3"
+                "3 friends → 3 equal parts",
+                "each friend gets 1/3",
+                "same for everyone = fair"
               ]
             },
-            "teacherNote": "PHASE 5 — equivalence, the stretch concept. G5 lands here."
+            "teacherNote": "PHASE 5 — fair-share thirds. Matches the serving scene (3 guests, 1/3 each)."
           }
         ]
       },

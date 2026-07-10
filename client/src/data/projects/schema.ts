@@ -399,7 +399,25 @@ const PizzaConfig = z
     /** Nudge shown when the child gets it wrong (e.g. unequal parts). */
     forcingHint: z.string().optional(),
   })
-  .strict();
+  .strict()
+  // The slice mechanic makes 2 slices per cut, so only EVEN targets are reachable
+  // (odd would soft-lock the child). Reviewer-flagged footgun.
+  .refine((d) => d.slices === undefined || d.slices === 1 || d.slices % 2 === 0, {
+    message: "pizza `slices` must be even (the cut mechanic makes 2 slices per cut)",
+    path: ["slices"],
+  })
+  // Topping must be an exact fraction of the set: denominator divides the spots,
+  // numerator ≤ denominator (else the target rounds to a mathematically wrong count).
+  .refine(
+    (d) => {
+      if (d.scene !== "topping") return true;
+      const N = d.spots ?? 8;
+      const den = d.topDenominator ?? 2;
+      const num = d.topNumerator ?? 1;
+      return num <= den && N % den === 0;
+    },
+    { message: "topping: `spots` must be divisible by `topDenominator`, and `topNumerator` ≤ `topDenominator`", path: ["spots"] },
+  );
 
 /** stageType → the schema its stageConfig must satisfy. */
 const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> = {
