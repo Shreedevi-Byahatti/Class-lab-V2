@@ -32,11 +32,25 @@ export type PizzaSceneConfig = {
   orderText?: string;
 };
 
+/** Where the ambient rail gently zooms + spotlights on the current step, so the
+ *  world reacts instead of sitting still. Derived per step (see SproutSidebar). */
+export type RailFocus = "wide" | "kitchen" | "counter" | "oven" | "storefront" | "street";
+const RAIL_FOCI: Record<RailFocus, { cx: number; cy: number; scale: number }> = {
+  wide: { cx: 0.5, cy: 0.5, scale: 1.0 },
+  kitchen: { cx: 0.33, cy: 0.5, scale: 1.32 },
+  counter: { cx: 0.5, cy: 0.66, scale: 1.34 },
+  oven: { cx: 0.64, cy: 0.52, scale: 1.36 },
+  storefront: { cx: 0.5, cy: 0.6, scale: 1.24 },
+  street: { cx: 0.5, cy: 0.85, scale: 1.3 },
+};
+
 export type PizzaConfig = PizzaSceneConfig & {
   /** A CHAINED order (the cook-off): the child flows through these stations in
    *  turn on one canvas — solving each advances to the next; the last wins. */
   sequence?: PizzaSceneConfig[];
   forcingHint?: string;
+  /** Which part of the pizzeria the ambient rail zooms toward this step. */
+  railFocus?: RailFocus;
 };
 
 /** The required StageHandlers, all no-ops — a pizza scene is direct-manipulation,
@@ -93,7 +107,7 @@ export const PizzaStage = forwardRef<MazeStageRef, { config: PizzaConfig; onWin?
         ) : scene === "serving" ? (
           <ServeScene key={resetKey} config={config} won={won} onSolved={solve} />
         ) : (
-          <AmbientScene />
+          <AmbientScene focus={config.railFocus} />
         )}
       </div>
     );
@@ -155,15 +169,26 @@ const PIZZA_DEBUG = false;
  *    • SliceBot  — the rival robot rolls past on the street
  *  Plus the "Nonna's Pizza" sign and ambient FX (clouds, oven-glow, chimney
  *  smoke). `paused` freezes every animation. */
-function AmbientScene({ paused = false }: { paused?: boolean }) {
+function AmbientScene({ paused = false, focus = "wide" }: { paused?: boolean; focus?: RailFocus }) {
   const play = paused ? "paused" : "running";
   const wrapRef = useRef<HTMLDivElement>(null);
   const rect = useCoverRect(wrapRef, 896 / 1200); // building.png is 3:4 (w/h)
+  const f = RAIL_FOCI[focus] ?? RAIL_FOCI.wide;
 
   return (
     <div ref={wrapRef} className="relative w-full h-full overflow-hidden" style={{ background: "#bfe6ff" }} data-pizza-stage>
       {/* the pinned 3:4 STAGE rect — building maps 1:1, sprites ground to floor baselines */}
       <div className="absolute overflow-hidden" style={{ left: rect.left, top: rect.top, width: rect.w, height: rect.h }}>
+        {/* the ZOOM layer — a gentle per-step push toward the focus area; the
+            spotlight vignette below sits OUTSIDE it so it stays a stable highlight */}
+        <div
+          className="absolute inset-0"
+          style={{
+            transform: `scale(${f.scale})`,
+            transformOrigin: `${(f.cx * 100).toFixed(1)}% ${(f.cy * 100).toFixed(1)}%`,
+            transition: "transform 0.85s cubic-bezier(.4,0,.2,1)",
+          }}
+        >
         {/* the EMPTY building — the stage (rect IS 3:4, so this fills with no crop) */}
         <img src="/tiny/pizzaworld/building.png" alt="" draggable={false} className="absolute inset-0 w-full h-full" />
 
@@ -265,6 +290,19 @@ function AmbientScene({ paused = false }: { paused?: boolean }) {
             }}
           />
         ))}
+        </div>
+        {/* stable spotlight vignette — gently darkens the periphery so the
+            focused area reads as highlighted (only when zoomed in) */}
+        {f.scale > 1.02 && (
+          <div
+            aria-hidden
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background: `radial-gradient(circle at ${(f.cx * 100).toFixed(1)}% ${(f.cy * 100).toFixed(1)}%, transparent 34%, rgba(30,16,4,0.30) 78%)`,
+              transition: "background 0.85s ease",
+            }}
+          />
+        )}
       </div>
 
       <style>{`

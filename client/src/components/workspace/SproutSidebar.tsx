@@ -11,8 +11,30 @@ import { SinkStage, type SinkConfig } from "@/lib/blockly/stages/SinkStage";
 import { PixelMazeStage } from "@/lib/blockly/stages/PixelMazeStage";
 import { PitchStage } from "@/lib/blockly/stages/PitchStage";
 import type { PitchConfig } from "@/lib/blockly/stages/pitchSim";
-import { PizzaStage, type PizzaConfig } from "@/lib/blockly/stages/PizzaStage";
+import { PizzaStage, type PizzaConfig, type RailFocus } from "@/lib/blockly/stages/PizzaStage";
 import type { LessonProject, LessonTask } from "./LessonSidebar";
+
+/** Where the ambient pizzeria rail zooms/spotlights for THIS step, so the world
+ *  reacts step-to-step instead of sitting still. An explicit `railFocus` on the
+ *  step (task or its stageConfig) wins; otherwise it's derived from the activity
+ *  scene, then from the step id (SliceBot steps → the street, etc.). */
+function railFocusFor(task: LessonTask | undefined): RailFocus {
+  if (!task) return "wide";
+  const cfg = task.stageConfig as { scene?: string; railFocus?: RailFocus } | undefined;
+  const explicit = (task as { railFocus?: RailFocus }).railFocus ?? cfg?.railFocus;
+  if (explicit) return explicit;
+  switch (cfg?.scene) {
+    case "slicing": return "kitchen";
+    case "topping": return "counter";
+    case "serving": return "counter";
+    case "compare": return "street";
+  }
+  const id = task.id ?? "";
+  if (id.includes("slicebot") || id.includes("bigger") || id.includes("trick")) return "street";
+  if (id.includes("birthday") || id.includes("big-order") || id.includes("signature") || id.includes("first-call")) return "counter";
+  if (id.includes("opening") || id.includes("review") || id.includes("cup")) return "storefront";
+  return "kitchen";
+}
 
 /**
  * Sprout-tier sidebar: shows ONE step at a time + an embedded stage + prev/
@@ -406,7 +428,8 @@ export function SproutSidebar({
             // still play BIG in the center; this just keeps the world alive.
             if (lesson.stage === "pizza") {
               // rail = story scene only; the centre board owns mazeStageRef.
-              return <PizzaStage config={{ scene: "ambient" }} />;
+              // The rail gently zooms toward this step's focus so it reacts.
+              return <PizzaStage config={{ scene: "ambient", railFocus: railFocusFor(currentTask) }} />;
             }
             // Other lessons: no game on a teach step — the beats play BIG in the
             // center panel. Fill the rail with the whole-lesson list.
@@ -506,7 +529,7 @@ export function SproutSidebar({
             // now lives on the big CENTRE stage (ProjectWorkspacePage) where the
             // win-bearing mazeStageRef is wired. The rail runs the living STORY
             // scene alongside it — so no ref here (the centre board owns it).
-            return <PizzaStage key={`story-${currentTask.id}`} config={{ scene: "ambient" }} />;
+            return <PizzaStage key={`story-${currentTask.id}`} config={{ scene: "ambient", railFocus: railFocusFor(currentTask) }} />;
           }
           if (activeStageType === "maze") {
             // SPIKE: the test copy renders the pixel-world maze so it can be
