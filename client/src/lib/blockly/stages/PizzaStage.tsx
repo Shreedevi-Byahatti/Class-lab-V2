@@ -17,7 +17,8 @@ import { EqualPartsPizza, FractionBar } from "@/lib/fractions/FractionDiagrams";
  *    learns "N equal parts → each is 1/N". Solving calls onWin + getResult win.
  *  (topping / serving scenes land next.)
  */
-export type PizzaConfig = {
+/** One playable station (a single scene + its params). */
+export type PizzaSceneConfig = {
   scene?: "ambient" | "slicing" | "topping" | "serving" | "compare";
   slices?: number;
   spots?: number;
@@ -29,6 +30,12 @@ export type PizzaConfig = {
   compareA?: { n: number; m?: number };
   compareB?: { n: number; m?: number };
   orderText?: string;
+};
+
+export type PizzaConfig = PizzaSceneConfig & {
+  /** A CHAINED order (the cook-off): the child flows through these stations in
+   *  turn on one canvas — solving each advances to the next; the last wins. */
+  sequence?: PizzaSceneConfig[];
   forcingHint?: string;
 };
 
@@ -279,21 +286,25 @@ const R = 150; // pizza radius in the 400x400 viewBox
 const TAU = Math.PI * 2;
 const START = -Math.PI / 2; // wedge 0 starts at the top
 
-/** SVG path for equal wedge i of n, with a small angular gap so the equal
- *  parts read as separate slices. */
-function wedgePath(i: number, n: number, gap = 0.045) {
-  if (n <= 1) return "";
-  const step = TAU / n;
-  const a0 = START + i * step + gap / 2;
-  const a1 = START + (i + 1) * step - gap / 2;
-  const x0 = CX + R * Math.cos(a0);
-  const y0 = CY + R * Math.sin(a0);
-  const x1 = CX + R * Math.cos(a1);
-  const y1 = CY + R * Math.sin(a1);
-  const large = step > Math.PI ? 1 : 0;
+/** Normalise an angle to a DIAMETER angle in [0, π) — a cut line has no
+ *  direction, so θ and θ+π are the same cut. */
+const normPi = (a: number) => {
+  let x = a % Math.PI;
+  if (x < 0) x += Math.PI;
+  return x;
+};
+/** Smallest angular gap between two diameter angles (mod π). */
+const angDistPi = (a: number, b: number) => {
+  const d = Math.abs(normPi(a) - normPi(b));
+  return Math.min(d, Math.PI - d);
+};
+/** SVG pie-slice path spanning [a0,a1] radians on the pizza. */
+function arcWedge(a0: number, a1: number) {
+  const x0 = CX + R * Math.cos(a0), y0 = CY + R * Math.sin(a0);
+  const x1 = CX + R * Math.cos(a1), y1 = CY + R * Math.sin(a1);
+  const large = a1 - a0 > Math.PI ? 1 : 0;
   return `M ${CX} ${CY} L ${x0.toFixed(1)} ${y0.toFixed(1)} A ${R} ${R} 0 ${large} 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z`;
 }
-const midAngle = (i: number, n: number) => START + (i + 0.5) * (TAU / n);
 
 /* ── The game-stage shell (Cuemath-style, better): warm card + top station
  *  tracker lights + order ticket + a green confirm button. Every scene renders
@@ -451,12 +462,13 @@ function StageShell({
   );
 }
 
-/* ── Slicing: the CUT-LINE board (the big centre activity) ───────────────────
- *  Drag across the pizza to make a fair cut. The game keeps every cut EQUAL
- *  (evenly-spaced), so the child always builds N EQUAL parts — the anti-SliceBot.
- *  Faint guides preview the goal; each drag lights the next cut; on the target
- *  the slices fan apart and each is labelled 1/N. Teaches: N equal parts →
- *  each is 1/N ("one half"), the fraction ↔ word ↔ quantity link. */
+/* ── Slicing: cut the pizza along YOUR line (fair-snapped, the line STAYS) ────
+ *  Drag across the pizza to cut it. The FIRST cut is honored at EXACTLY the
+ *  angle you draw (any diameter makes two fair halves). Each later cut SNAPS to
+ *  the nearest fair position so the parts end up equal — and, like a real pizza,
+ *  every cut STAYS as a visible line where you made it. When all the fair cuts
+ *  are made the slices are equal and each is labelled 1/N. Teaches: N equal
+ *  parts → each is 1/N, and that "equal" is what makes it a fraction. */
 function SlicingScene({
   config,
   won,
@@ -467,8 +479,9 @@ function SlicingScene({
   onSolved: () => void;
 }) {
   const target = Math.max(2, config.slices ?? 2);
-  const [cuts, setCuts] = useState(0); // diameters; slices = cuts * 2
-  const slices = cuts * 2;
+  const needed = Math.round(target / 2); // straight cuts (diameters) to make N parts
+  const [placed, setPlaced] = useState<number[]>([]); // diameter angles in [0,π); first = your axis
+  const slices = placed.length * 2;
   const dragRef = useRef<{ x: number; y: number } | null>(null);
   const [preview, setPreview] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(null);
   const [flash, setFlash] = useState(0); // bump to replay the cut flash
@@ -483,7 +496,7 @@ function SlicingScene({
   const inPizza = (p: { x: number; y: number }) => Math.hypot(p.x - CX, p.y - CY) <= R + 30;
 
   const onDown = (e: React.PointerEvent) => {
-    if (won || slices >= target) return;
+    if (won || placed.length >= needed) return;
     const p = toLocal(e);
     if (!inPizza(p)) return;
     dragRef.current = p;
@@ -495,30 +508,69 @@ function SlicingScene({
     setPreview({ x1: dragRef.current.x, y1: dragRef.current.y, x2: p.x, y2: p.y });
   };
   const onUp = () => {
-    if (!dragRef.current) return;
+    const start = dragRef.current;
     dragRef.current = null;
     const p = preview;
     setPreview(null);
-    if (!p) return;
+    if (!start || !p) return;
     const dist = Math.hypot(p.x2 - p.x1, p.y2 - p.y1);
-    if (dist > 40 && slices < target) {
-      setCuts((c) => c + 1); // a real cut across → one fair diameter (2 slices)
-      setFlash((f) => f + 1);
-    }
+    if (dist <= 40) return; // a tap, not a cut
+    const theta = normPi(Math.atan2(p.y2 - p.y1, p.x2 - p.x1));
+    setPlaced((cur) => {
+      if (cur.length >= needed) return cur;
+      if (cur.length === 0) return [theta]; // FIRST cut: your exact angle wins
+      // later cuts: snap to the nearest fair diameter (relative to your axis)
+      const base = cur[0];
+      const slots: number[] = [];
+      for (let j = 1; j < needed; j++) slots.push(normPi(base + (j * TAU) / target));
+      const open = slots.filter((s) => !cur.some((c) => angDistPi(c, s) < 0.03));
+      if (!open.length) return cur;
+      let best = open[0], bd = angDistPi(theta, best);
+      for (const s of open) {
+        const d = angDistPi(theta, s);
+        if (d < bd) { bd = d; best = s; }
+      }
+      return [...cur, best];
+    });
+    setFlash((f) => f + 1);
   };
 
-  // Pepperoni per wedge (deterministic, index-based — no RNG).
-  const pep = (i: number, n: number) => {
-    const m = midAngle(i, n);
-    const rr = n <= 2 ? [0.42, 0.68] : [0.55];
+  const isCorrect = placed.length === needed;
+  const remaining = needed - placed.length;
+
+  // The actual sectors the placed diameters make (each diameter = two rays).
+  const sectors = useMemo(() => {
+    if (placed.length === 0) return [] as { a0: number; a1: number; mid: number }[];
+    const rays = placed
+      .flatMap((a) => [a, a + Math.PI])
+      .map((a) => ((a % TAU) + TAU) % TAU)
+      .sort((x, y) => x - y);
+    const out: { a0: number; a1: number; mid: number }[] = [];
+    for (let i = 0; i < rays.length; i++) {
+      const a0 = rays[i];
+      const a1 = i + 1 < rays.length ? rays[i + 1] : rays[0] + TAU;
+      out.push({ a0, a1, mid: (a0 + a1) / 2 });
+    }
+    return out;
+  }, [placed]);
+
+  // Faint guide diameters for the fair cuts not yet made (once your axis is set).
+  const guides = useMemo(() => {
+    if (placed.length === 0 || isCorrect) return [] as number[];
+    const base = placed[0];
+    const slots: number[] = [];
+    for (let j = 1; j < needed; j++) slots.push(normPi(base + (j * TAU) / target));
+    return slots.filter((s) => !placed.some((c) => angDistPi(c, s) < 0.03));
+  }, [placed, needed, target, isCorrect]);
+
+  // Pepperoni inside a sector (deterministic — position from the sector midpoint).
+  const pep = (mid: number, span: number) => {
+    const rr = span > Math.PI / 2 ? [0.4, 0.66] : [0.55];
     return rr.map((f, k) => ({
-      x: CX + R * f * Math.cos(m + (k === 0 ? -0.18 : 0.2)),
-      y: CY + R * f * Math.sin(m + (k === 0 ? -0.18 : 0.2)),
+      x: CX + R * f * Math.cos(mid + (k === 0 ? -0.12 : 0.14)),
+      y: CY + R * f * Math.sin(mid + (k === 0 ? -0.12 : 0.14)),
     }));
   };
-  const wedgeCount = Math.max(1, slices);
-  const isCorrect = slices === target;
-  const showCut = isCorrect || won; // hide guides + show 1/N labels once correct
 
   return (
     <StageShell
@@ -541,12 +593,12 @@ function SlicingScene({
           <div className="text-[15px] font-extrabold" style={{ color: "#3a2417" }}>
             ✅ {target} equal parts! Press <span style={{ color: "#16a34a" }}>Serve</span> to give each a fair share.
           </div>
-        ) : slices === 0 ? (
-          <div className="text-[14px] font-bold" style={{ color: "#7a3b12" }}>Drag across the pizza to cut it into <b>{target}</b> equal parts ✂️</div>
+        ) : placed.length === 0 ? (
+          <div className="text-[14px] font-bold" style={{ color: "#7a3b12" }}>Drag across the pizza to cut it — <b>{needed === 1 ? "one fair cut" : `${needed} fair cuts`}</b> makes <b>{target}</b> equal parts ✂️</div>
         ) : (
           <div className="text-[16px] font-extrabold" style={{ color: "#3a2417" }}>
-            {slices} equal parts · each is <span style={{ color: "#c2681a" }}>1/{slices}</span>
-            <div className="text-[12px] font-bold mt-0.5" style={{ color: "#a06a3a" }}>{target - slices} more to go</div>
+            {slices} {slices === target ? "equal " : ""}pieces so far
+            <div className="text-[12px] font-bold mt-0.5" style={{ color: "#a06a3a" }}>{remaining} more fair cut{remaining > 1 ? "s" : ""} to make {target} equal parts</div>
           </div>
         )
       }
@@ -565,13 +617,28 @@ function SlicingScene({
         <defs>
           <radialGradient id="cheese" cx="45%" cy="40%"><stop offset="0%" stopColor="#ffe7a0" /><stop offset="100%" stopColor="#eab54a" /></radialGradient>
         </defs>
-        {!showCut && Array.from({ length: target }).map((_, i) => {
-          const a = START + i * (TAU / target);
-          return <line key={`g${i}`} x1={CX} y1={CY} x2={(CX + (R + 6) * Math.cos(a)).toFixed(1)} y2={(CY + (R + 6) * Math.sin(a)).toFixed(1)} stroke="#ffffff" strokeWidth="2" strokeDasharray="4 7" opacity="0.28" strokeLinecap="round" />;
-        })}
+        {/* before the first cut: a faint hint of how many cuts to make */}
+        {placed.length === 0 &&
+          Array.from({ length: needed }).map((_, i) => {
+            const a = START + (i * TAU) / target;
+            return (
+              <line
+                key={`hint${i}`}
+                x1={(CX - (R + 4) * Math.cos(a)).toFixed(1)}
+                y1={(CY - (R + 4) * Math.sin(a)).toFixed(1)}
+                x2={(CX + (R + 4) * Math.cos(a)).toFixed(1)}
+                y2={(CY + (R + 4) * Math.sin(a)).toFixed(1)}
+                stroke="#ffffff"
+                strokeWidth="2"
+                strokeDasharray="4 8"
+                opacity="0.2"
+                strokeLinecap="round"
+              />
+            );
+          })}
         <circle cx={CX} cy={CY} r={R + 13} fill="#c9772f" />
         <circle cx={CX} cy={CY} r={R + 6} fill="#e6a24b" />
-        {slices === 0 ? (
+        {placed.length === 0 ? (
           <g>
             <circle cx={CX} cy={CY} r={R} fill="url(#cheese)" />
             {[[150, 150], [250, 150], [180, 250], [255, 240], [130, 210]].map(([x, y], i) => (
@@ -579,19 +646,18 @@ function SlicingScene({
             ))}
           </g>
         ) : (
-          Array.from({ length: wedgeCount }).map((_, i) => {
-            const m = midAngle(i, wedgeCount);
+          sectors.map((s, i) => {
             const off = won ? 12 : 0;
-            const dx = Math.cos(m) * off;
-            const dy = Math.sin(m) * off;
+            const dx = Math.cos(s.mid) * off;
+            const dy = Math.sin(s.mid) * off;
             return (
               <g key={`w${i}`} style={{ transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`, transition: "transform 0.45s cubic-bezier(.34,1.56,.64,1)" }}>
-                <path d={wedgePath(i, wedgeCount)} fill="url(#cheese)" stroke="#c9772f" strokeWidth="3" strokeLinejoin="round" />
-                {pep(i, wedgeCount).map((c, k) => (
+                <path d={arcWedge(s.a0, s.a1)} fill="url(#cheese)" stroke="#c9772f" strokeWidth="3" strokeLinejoin="round" />
+                {pep(s.mid, s.a1 - s.a0).map((c, k) => (
                   <circle key={k} cx={c.x.toFixed(1)} cy={c.y.toFixed(1)} r="13" fill="#c0392b" stroke="#8e2a20" strokeWidth="2" />
                 ))}
-                {showCut && (
-                  <text x={(CX + R * 0.62 * Math.cos(m)).toFixed(1)} y={(CY + R * 0.62 * Math.sin(m)).toFixed(1)} textAnchor="middle" dominantBaseline="central" fontWeight="900" fontSize="26" fill="#5a2d0c" style={{ paintOrder: "stroke", stroke: "#fff7e6", strokeWidth: 4 }}>
+                {isCorrect && (
+                  <text x={(CX + R * 0.62 * Math.cos(s.mid)).toFixed(1)} y={(CY + R * 0.62 * Math.sin(s.mid)).toFixed(1)} textAnchor="middle" dominantBaseline="central" fontWeight="900" fontSize={target > 6 ? "18" : "26"} fill="#5a2d0c" style={{ paintOrder: "stroke", stroke: "#fff7e6", strokeWidth: 4 }}>
                     1/{target}
                   </text>
                 )}
@@ -599,13 +665,43 @@ function SlicingScene({
             );
           })
         )}
+        {/* faint guides for the fair cuts you still need to make */}
+        {guides.map((a, i) => (
+          <line
+            key={`gd${i}`}
+            x1={(CX - (R + 4) * Math.cos(a)).toFixed(1)}
+            y1={(CY - (R + 4) * Math.sin(a)).toFixed(1)}
+            x2={(CX + (R + 4) * Math.cos(a)).toFixed(1)}
+            y2={(CY + (R + 4) * Math.sin(a)).toFixed(1)}
+            stroke="#ffffff"
+            strokeWidth="2.5"
+            strokeDasharray="5 8"
+            opacity="0.32"
+            strokeLinecap="round"
+          />
+        ))}
+        {/* YOUR cuts — persistent lines exactly where you cut (tuck away once served) */}
+        {!won &&
+          placed.map((a, i) => (
+            <line
+              key={`cut${i}`}
+              x1={(CX - R * Math.cos(a)).toFixed(1)}
+              y1={(CY - R * Math.sin(a)).toFixed(1)}
+              x2={(CX + R * Math.cos(a)).toFixed(1)}
+              y2={(CY + R * Math.sin(a)).toFixed(1)}
+              stroke="#fff7e6"
+              strokeWidth="4"
+              strokeLinecap="round"
+              style={{ filter: "drop-shadow(0 1px 1px rgba(90,45,12,0.55))" }}
+            />
+          ))}
         {preview && (
           <line x1={preview.x1} y1={preview.y1} x2={preview.x2} y2={preview.y2} stroke="#fff" strokeWidth="4" strokeDasharray="9 7" strokeLinecap="round" opacity="0.95" />
         )}
         {flash > 0 && <circle key={flash} cx={CX} cy={CY} r={R + 8} fill="none" stroke="#fff" strokeWidth="6" style={{ animation: "pz-cutflash 0.45s ease-out forwards" }} />}
       </svg>
       </div>
-      {slices > 0 && (
+      {placed.length > 0 && (
         <div className="shrink-0 flex items-center gap-2">
           <span className="text-[12px] font-extrabold" style={{ color: "#ffd98a" }}>one part = 1/{slices}</span>
           <FractionBar n={slices} m={1} width={150} showEnds={false} showLabel={false} />
