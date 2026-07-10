@@ -79,8 +79,18 @@ export type LessonTheoryBeat = {
    *  storyboard. Lets a step open with image slides the teacher narrates. */
   image?: string;
   /** A text-forward definition / explainer slide (no visual scene) for ideas
-   *  that need spelling out in detail, not just a one-line caption. */
-  explainer?: { term?: string; text: string; points?: string[] };
+   *  that need spelling out in detail, not just a one-line caption. Optionally
+   *  carries CODED teaching visuals so the "learn" moment SHOWS the idea, not
+   *  just states it: a `model` (area pizza + number line), a stepped worked
+   *  `example` ("I do"), and a `counter` non-example (marked ✗). */
+  explainer?: {
+    term?: string;
+    text: string;
+    points?: string[];
+    model?: { n: number; m?: number; word?: string };
+    example?: { title?: string; steps: { n: number; shaded?: number; label: string }[] };
+    counter?: { label: string; n?: number };
+  };
   /** One short caption line. Supports **bold** for the single signal word.
    *  On a question beat this is the question itself. Optional on explainer/
    *  image beats, which own their own text. */

@@ -8,6 +8,7 @@ import { isStudentSession } from "@/lib/studentSession";
 import { quizKey, getQuizAnswer, saveQuizAnswer, type QuizAnswer } from "@/lib/quizProgress";
 import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
 import { RecipeCard } from "@/components/concepts/RecipeCard";
+import { EqualPartsPizza, FractionBar, FD } from "@/lib/fractions/FractionDiagrams";
 import { COMMANDS_SCENES } from "./scenes/commandsScenes";
 import { GAME_MAKER_SCENES } from "./scenes/gameMakerScenes";
 import { TINY_SCENES, BeatCaptionContext } from "./scenes/tinyScenes";
@@ -527,30 +528,122 @@ function QuestionPanel({
   );
 }
 
-/** Text-forward definition / explainer slide: a term heading, an explanation,
- *  and optional bullet points. For ideas that need spelling out, not just a
- *  one-line caption or a cartoon scene. The teacher reads it at their pace. */
-function ExplainerSlide({ term, text, points }: { term?: string; text: string; points?: string[] }) {
+const FRACTION_WORDS: Record<number, string> = { 2: "one half", 3: "one third", 4: "one fourth", 5: "one fifth", 6: "one sixth", 8: "one eighth" };
+
+/** A deliberately UNEQUAL "pizza" (a NON-example): one big piece + one small
+ *  piece from an off-centre cut, so a child can SEE why it is not a fraction. */
+function UnequalPizza({ size = 96 }: { size?: number }) {
+  const C = 50, Ru = 44, cutX = 66; // chord well off-centre → lopsided pieces
+  const half = Math.sqrt(Ru * Ru - (cutX - C) * (cutX - C));
   return (
-    <div className="absolute inset-0 flex flex-col justify-center px-8 py-7 overflow-auto">
-      <div className="mx-auto w-full max-w-[560px] flex flex-col gap-3.5">
-      {term ? (
-        <div className="flex items-center gap-2.5">
-          <span style={{ fontSize: 28 }} aria-hidden>📖</span>
-          <span className="font-extrabold leading-tight" style={{ fontSize: 23, color: "var(--ctp-mauve)" }}>{term}</span>
-        </div>
-      ) : null}
-      <div className="font-semibold" style={{ fontSize: 17, lineHeight: 1.55, color: "var(--ctp-text)" }}>{renderCaption(text)}</div>
-      {points && points.length ? (
-        <ul className="flex flex-col gap-2 mt-1 m-0 p-0" style={{ listStyle: "none" }}>
-          {points.map((p, i) => (
-            <li key={i} className="flex items-start gap-2.5" style={{ fontSize: 15.5, color: "var(--ctp-subtext1)" }}>
-              <span style={{ color: "var(--ctp-green)", fontWeight: 800 }}>✓</span>
-              <span>{renderCaption(p)}</span>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+    <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label="unequal pieces — not a fraction">
+      <circle cx={C} cy={C} r={Ru + 4} fill={FD.crust} />
+      <circle cx={C} cy={C} r={Ru + 1.5} fill={FD.rim} />
+      <circle cx={C} cy={C} r={Ru} fill={FD.cheese1} stroke={FD.line} strokeWidth="1.2" />
+      <line x1={cutX} y1={C - half} x2={cutX} y2={C + half} stroke="#8e2a20" strokeWidth="2.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** A small uppercase section tag ("SEE IT", "WATCH", "CAREFUL"). */
+function TeachTag({ label, tone }: { label: string; tone: string }) {
+  return (
+    <span className="font-extrabold uppercase" style={{ fontSize: 10.5, letterSpacing: "0.09em", color: tone }}>{label}</span>
+  );
+}
+
+/** Text-forward definition slide that now actually TEACHES: a term + explanation,
+ *  plus OPTIONAL coded visuals — a `model` (area pizza + number line), a stepped
+ *  worked `example` ("watch me"), and a `counter` non-example (marked ✗) — then
+ *  the bullet takeaways. Everything but term+text is opt-in per beat. */
+function ExplainerSlide({
+  term,
+  text,
+  points,
+  model,
+  example,
+  counter,
+}: {
+  term?: string;
+  text: string;
+  points?: string[];
+  model?: { n: number; m?: number; word?: string };
+  example?: { title?: string; steps: { n: number; shaded?: number; label: string }[] };
+  counter?: { label: string; n?: number };
+}) {
+  const mm = model ? model.m ?? 1 : 1;
+  const word = model?.word ?? (mm === 1 ? FRACTION_WORDS[model?.n ?? 0] : undefined);
+  return (
+    <div className="absolute inset-0 flex flex-col justify-center px-7 py-6 overflow-auto thin-scroll">
+      <div className="mx-auto w-full max-w-[600px] flex flex-col gap-3.5">
+        {term ? (
+          <div className="flex items-center gap-2.5">
+            <span style={{ fontSize: 26 }} aria-hidden>📖</span>
+            <span className="font-extrabold leading-tight" style={{ fontSize: 22, color: "var(--ctp-mauve)" }}>{term}</span>
+          </div>
+        ) : null}
+        <div className="font-semibold" style={{ fontSize: 16.5, lineHeight: 1.5, color: "var(--ctp-text)" }}>{renderCaption(text)}</div>
+
+        {/* SEE IT — the coded model: area pizza + number line + symbol */}
+        {model ? (
+          <div className="flex items-center gap-4 rounded-2xl px-4 py-3" style={{ background: "rgba(234,181,74,0.12)", border: "1px solid rgba(201,119,47,0.35)" }}>
+            <EqualPartsPizza n={model.n} shaded={mm} size={104} labelParts />
+            <div className="flex flex-col gap-1.5 min-w-0 flex-1">
+              <TeachTag label="See it" tone={FD.crust} />
+              <div className="flex items-baseline gap-2">
+                <span style={{ fontSize: 30, fontWeight: 900, color: "#b45309", lineHeight: 1 }}>{mm}/{model.n}</span>
+                {word ? <span className="font-bold" style={{ fontSize: 15, color: "var(--ctp-subtext1)" }}>{word}</span> : null}
+              </div>
+              <FractionBar n={model.n} m={mm} showEnds width={220} />
+            </div>
+          </div>
+        ) : null}
+
+        {/* WATCH — a short worked example, step by step */}
+        {example && example.steps.length ? (
+          <div className="rounded-2xl px-4 py-3" style={{ background: "rgba(124,193,120,0.12)", border: "1px solid rgba(78,122,58,0.32)" }}>
+            <div className="flex items-center gap-2 mb-2">
+              <TeachTag label="Watch" tone="#4e7a3a" />
+              {example.title ? <span className="font-bold" style={{ fontSize: 13.5, color: "var(--ctp-subtext1)" }}>{example.title}</span> : null}
+            </div>
+            <div className="flex items-stretch justify-center gap-1 flex-wrap">
+              {example.steps.map((s, i) => (
+                <div key={i} className="flex items-center gap-1">
+                  {i > 0 ? <span aria-hidden style={{ fontSize: 20, color: "#a06a3a", fontWeight: 900 }}>→</span> : null}
+                  <div className="flex flex-col items-center gap-1" style={{ width: 78 }}>
+                    <EqualPartsPizza n={s.n} shaded={s.shaded ?? 0} size={62} />
+                    <span className="text-center font-bold" style={{ fontSize: 11.5, lineHeight: 1.2, color: "var(--ctp-subtext1)" }}>{s.label}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        {/* CAREFUL — a rendered non-example the child must reject */}
+        {counter ? (
+          <div className="flex items-center gap-3 rounded-2xl px-4 py-2.5" style={{ background: "rgba(192,57,43,0.10)", border: "1px solid rgba(192,57,43,0.35)" }}>
+            <div className="relative shrink-0">
+              <UnequalPizza size={78} />
+              <span className="absolute -right-1 -top-1" style={{ fontSize: 22 }} aria-hidden>❌</span>
+            </div>
+            <div className="flex flex-col gap-0.5 min-w-0">
+              <TeachTag label="Careful" tone="#c0392b" />
+              <span className="font-bold" style={{ fontSize: 14.5, color: "var(--ctp-text)" }}>{renderCaption(counter.label)}</span>
+            </div>
+          </div>
+        ) : null}
+
+        {points && points.length ? (
+          <ul className="flex flex-col gap-2 mt-0.5 m-0 p-0" style={{ listStyle: "none" }}>
+            {points.map((p, i) => (
+              <li key={i} className="flex items-start gap-2.5" style={{ fontSize: 15, color: "var(--ctp-subtext1)" }}>
+                <span style={{ color: "var(--ctp-green)", fontWeight: 800 }}>✓</span>
+                <span>{renderCaption(p)}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </div>
     </div>
   );

@@ -472,6 +472,17 @@ const TheoryBeat = z.object({
       term: z.string().optional(),
       text: z.string(),
       points: z.array(z.string()).optional(),
+      /** CODED teaching visuals so the "learn" moment SHOWS the idea:
+       *  a `model` (area pizza + number line), a stepped worked `example`
+       *  ("watch me"), and a `counter` non-example (marked ✗). All optional. */
+      model: z.object({ n: z.number().int().positive(), m: z.number().int().positive().optional(), word: z.string().optional() }).optional(),
+      example: z
+        .object({
+          title: z.string().optional(),
+          steps: z.array(z.object({ n: z.number().int().positive(), shaded: z.number().int().nonnegative().optional(), label: z.string() })).min(1),
+        })
+        .optional(),
+      counter: z.object({ label: z.string(), n: z.number().int().positive().optional() }).optional(),
     })
     .optional(),
   /** A themed "Nonna's Recipe Card" concept slide (the pizza content-design

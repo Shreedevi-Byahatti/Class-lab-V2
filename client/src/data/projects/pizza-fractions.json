@@ -125,13 +125,34 @@
             "explainer": {
               "term": "Equal parts = a fraction 🍕",
               "text": "A **fraction** is EQUAL parts of one whole. Cut a pizza into 2 equal parts and each part is **one half (1/2)**. The parts must be the **same size** — that is the whole secret.",
+              "model": { "n": 2, "m": 1 },
+              "example": {
+                "title": "One whole → one fair cut → two halves",
+                "steps": [
+                  { "n": 1, "label": "1 whole" },
+                  { "n": 2, "label": "1 fair cut" },
+                  { "n": 2, "shaded": 1, "label": "each = 1/2" }
+                ]
+              },
+              "counter": { "label": "**Not** halves — the pieces are different sizes" },
               "points": [
                 "Cut into equal parts — same size",
                 "2 equal parts → each is 1/2",
                 "Unequal pieces are NOT halves"
               ]
             },
-            "teacherNote": "PHASE 2 — the readable learning card (current style)."
+            "teacherNote": "PHASE 2 — the learning card now SHOWS it: model (pizza + number line) + a worked example + a rendered non-example, then the takeaways."
+          },
+          {
+            "type": "question",
+            "caption": "Quick check — which pizza shows **halves**?",
+            "say": "Before you try it yourself — which pizza is cut into halves?",
+            "options": [
+              { "label": "Two equal pieces", "correct": true, "feedback": "Yes! Two EQUAL pieces — each one is a half (1/2)." },
+              { "label": "One big piece and one small piece", "feedback": "Not halves — the two pieces must be the SAME size." },
+              { "label": "Four pieces", "feedback": "That would be fourths. HALVES means 2 equal pieces." }
+            ],
+            "teacherNote": "PHASE 2 — we-do check-for-understanding before the hands-on cut. Gated: must pick the equal pair."
           }
         ]
       }
