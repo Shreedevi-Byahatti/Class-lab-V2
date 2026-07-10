@@ -756,24 +756,62 @@ function SlicingScene({
   );
 }
 
-/** A single topping mark, drawn by kind. */
-function ToppingMark({ x, y, kind }: { x: number; y: number; kind: string }) {
-  if (kind === "mushroom")
-    return (
-      <g>
-        <circle cx={x} cy={y} r="15" fill="#efe3c8" stroke="#b09a6a" strokeWidth="2.5" />
-        <circle cx={x} cy={y} r="6" fill="#cbb488" />
-      </g>
-    );
-  if (kind === "olive")
-    return (
-      <g>
-        <circle cx={x} cy={y} r="14" fill="#4a6a2a" stroke="#33481d" strokeWidth="2.5" />
-        <circle cx={x} cy={y} r="5" fill="#2a1a12" />
-      </g>
-    );
-  // pepperoni (default)
-  return <circle cx={x} cy={y} r="15" fill="#c0392b" stroke="#8e2a20" strokeWidth="2.5" />;
+/** A clean FLAT-VECTOR topping (Cuemath-style), centred at (x,y), optionally
+ *  rotated. One visual language for the crate + the pizza + the capstone. */
+const TOPPINGS: Record<string, { label: string; emoji: string }> = {
+  pepperoni: { label: "Pepperoni", emoji: "🍕" },
+  mushroom: { label: "Mushroom", emoji: "🍄" },
+  olive: { label: "Olive", emoji: "🫒" },
+  pepper: { label: "Green pepper", emoji: "🫑" },
+  basil: { label: "Basil", emoji: "🌿" },
+};
+function ToppingIcon({ x, y, kind, rot = 0, r = 13 }: { x: number; y: number; kind: string; rot?: number; r?: number }) {
+  let shape: React.ReactNode;
+  switch (kind) {
+    case "mushroom":
+      shape = (
+        <g>
+          <path d="M -12 3 C -12 -11, 12 -11, 12 3 C 12 6, -12 6, -12 3 Z" fill="#efe3c8" stroke="#c3ac7e" strokeWidth="1.6" />
+          <ellipse cx="0" cy="2.5" rx="4.5" ry="2.3" fill="#cbb488" />
+        </g>
+      );
+      break;
+    case "olive":
+      shape = (
+        <g>
+          <circle r="12" fill="#33343d" stroke="#1f2027" strokeWidth="1.6" />
+          <circle r="4.6" fill="#d79a52" />
+        </g>
+      );
+      break;
+    case "pepper":
+      shape = (
+        <g>
+          <circle r="12" fill="#4e9a3a" stroke="#3a7a2b" strokeWidth="1.6" />
+          <circle r="5" fill="#eab54a" />
+        </g>
+      );
+      break;
+    case "basil":
+      shape = (
+        <g>
+          <path d="M 0 -12 C 8 -6, 8 6, 0 12 C -8 6, -8 -6, 0 -12 Z" fill="#4c9a3f" stroke="#3a7a2f" strokeWidth="1.4" />
+          <path d="M 0 -8.5 L 0 8.5" stroke="#3a7a2f" strokeWidth="1.2" />
+        </g>
+      );
+      break;
+    default: // pepperoni
+      shape = (
+        <g>
+          <circle r="13" fill="#d24a3c" stroke="#a5342a" strokeWidth="2.2" />
+          <circle cx="-4.5" cy="-3.5" r="2.1" fill="#b23a2e" />
+          <circle cx="4.5" cy="2.5" r="2.5" fill="#b23a2e" />
+          <circle cx="-2" cy="5.5" r="1.7" fill="#b23a2e" />
+          <circle cx="5" cy="-4.5" r="1.6" fill="#b23a2e" />
+        </g>
+      );
+  }
+  return <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${r / 13})`}>{shape}</g>;
 }
 
 /* ── Assemble: fraction of a COLLECTION (the Cuemath model, story-wrapped) ────
@@ -867,24 +905,24 @@ function AssembleScene({
         )
       }
     >
-      <div className="w-full h-full flex items-stretch justify-center gap-3 md:gap-6 overflow-hidden">
-        {/* SUPPLY crate — the collection of N toppings */}
-        <div className="flex-1 min-w-0 h-full flex flex-col items-center justify-center gap-1.5">
-          <div className="flex items-center justify-between w-full max-w-[94%] px-1 text-[11px] font-extrabold uppercase tracking-wide" style={{ color: "#ffe0b0" }}>
+      <div className="w-full h-full flex items-stretch justify-center gap-4 md:gap-7 overflow-hidden">
+        {/* SUPPLY crate — the collection of N toppings (crisp Cuemath crate) */}
+        <div className="flex-1 min-w-0 h-full flex flex-col items-center justify-center gap-2">
+          <div className="flex items-center justify-between w-full max-w-[94%] px-1 text-[11px] font-extrabold uppercase tracking-wider" style={{ color: "#ffe0b0" }}>
             <span>Supply</span>
-            <span className="px-2 py-0.5 rounded-md" style={{ background: "rgba(0,0,0,0.28)", color: "#ffd9a8" }}>{N - count} left</span>
+            <span className="px-2 py-0.5 rounded-md" style={{ background: "rgba(0,0,0,0.32)", color: "#ffd9a8" }}>{N - count} left</span>
           </div>
           <div
-            className="grid gap-2 rounded-2xl p-3"
-            style={{ gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))`, gridAutoRows: "1fr", aspectRatio: `${cols} / ${rows}`, maxHeight: "calc(100% - 26px)", maxWidth: "100%", background: "#38220f", border: "2px solid #4e341b", boxShadow: "inset 0 8px 16px rgba(0,0,0,0.45)" }}
+            className="grid gap-2.5 rounded-2xl p-3.5"
+            style={{ gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))`, gridAutoRows: "1fr", aspectRatio: `${cols} / ${rows}`, maxHeight: "calc(100% - 28px)", maxWidth: "100%", background: "#1E293B", boxShadow: "inset 0 8px 16px rgba(0,0,0,0.42), 0 8px 0 rgba(0,0,0,0.12)" }}
           >
             {Array.from({ length: N }).map((_, i) => (
-              <button key={i} type="button" onClick={() => toggle(i)} className="relative flex items-center justify-center press-bounce" style={{ cursor: won ? "default" : "pointer" }}>
-                <svg viewBox="0 0 30 30" className="w-full h-full" style={{ opacity: placed[i] ? 0.22 : 1, transition: "opacity 0.15s" }}>
+              <button key={i} type="button" onClick={() => toggle(i)} disabled={won} className="relative flex items-center justify-center" style={{ cursor: won ? "default" : "pointer" }}>
+                <svg viewBox="-18 -18 36 36" className="w-full h-full topping-btn" style={{ opacity: placed[i] ? 0.16 : 1, transition: "opacity 0.15s, transform 0.12s" }}>
                   {placed[i] ? (
-                    <circle cx="15" cy="15" r="12" fill="none" stroke="#8a6a3a" strokeWidth="2" strokeDasharray="3 3" />
+                    <circle r="12" fill="none" stroke="#475569" strokeWidth="2" strokeDasharray="3 3" />
                   ) : (
-                    <ToppingMark x={15} y={15} kind={topping} />
+                    <ToppingIcon x={0} y={0} kind={topping} rot={(i * 47 + 13) % 360} r={14} />
                   )}
                 </svg>
               </button>
@@ -892,29 +930,35 @@ function AssembleScene({
           </div>
         </div>
 
-        {/* target PIZZA — where the chosen toppings land */}
-        <div className="flex-1 min-w-0 h-full flex flex-col items-center justify-center gap-1.5">
-          <div className="flex items-center justify-between w-full max-w-[94%] px-1 text-[11px] font-extrabold uppercase tracking-wide" style={{ color: "#ffe0b0" }}>
+        {/* target PIZZA board (crisp layered board + dashed drop-target) */}
+        <div className="flex-1 min-w-0 h-full flex flex-col items-center justify-center gap-2">
+          <div className="flex items-center justify-between w-full max-w-[94%] px-1 text-[11px] font-extrabold uppercase tracking-wider" style={{ color: "#ffe0b0" }}>
             <span>Order</span>
-            <span className="px-2 py-0.5 rounded-md" style={{ background: "rgba(0,0,0,0.28)", color: "#ffd9a8" }}>{count} added</span>
+            <span className="px-2 py-0.5 rounded-md" style={{ background: "rgba(0,0,0,0.32)", color: "#ffd9a8" }}>{count} added</span>
           </div>
-          <svg viewBox="0 0 400 400" className="w-auto" style={{ maxHeight: "calc(100% - 26px)", maxWidth: "100%", filter: won ? "drop-shadow(0 0 16px rgba(255,210,120,0.55))" : "none" }}>
+          <svg viewBox="0 0 400 400" className="w-auto" style={{ maxHeight: "calc(100% - 28px)", maxWidth: "100%", filter: won ? "drop-shadow(0 0 18px rgba(255,210,120,0.6))" : "drop-shadow(0 10px 18px rgba(0,0,0,0.28))" }}>
             <defs>
-              <radialGradient id="cheese2" cx="45%" cy="40%"><stop offset="0%" stopColor="#ffe7a0" /><stop offset="100%" stopColor="#eab54a" /></radialGradient>
+              <radialGradient id="base2" cx="42%" cy="36%"><stop offset="0%" stopColor="#ffd98a" /><stop offset="100%" stopColor="#F7C06D" /></radialGradient>
             </defs>
-            <circle cx={CX} cy={CY} r={R + 13} fill="#c9772f" />
-            <circle cx={CX} cy={CY} r={R + 6} fill="#e6a24b" />
-            <circle cx={CX} cy={CY} r={R} fill="url(#cheese2)" />
-            {count === 0 && <circle cx={CX} cy={CY} r={R * 0.8} fill="none" stroke="#b45309" strokeWidth="2.5" strokeDasharray="6 6" opacity="0.3" />}
+            <circle cx={CX} cy={CY} r={R + 16} fill="#C4823B" />
+            <circle cx={CX} cy={CY} r={R + 8} fill="#DE9B52" />
+            <circle cx={CX} cy={CY} r={R} fill="url(#base2)" />
+            {count === 0 && (
+              <g opacity="0.32" stroke="#D97706" strokeWidth="2.5" strokeDasharray="6 6" fill="none">
+                <circle cx={CX} cy={CY} r={R * 0.78} />
+                <line x1={CX} y1={CY - R * 0.78} x2={CX} y2={CY + R * 0.78} opacity="0.6" />
+                <line x1={CX - R * 0.78} y1={CY} x2={CX + R * 0.78} y2={CY} opacity="0.6" />
+              </g>
+            )}
             {ring.slice(0, count).map((p, k) => (
-              <g key={k} style={{ transformBox: "fill-box", transformOrigin: "center", animation: "pz-pop 0.28s cubic-bezier(.34,1.56,.64,1)" }}>
-                <ToppingMark x={p.x} y={p.y} kind={topping} />
+              <g key={k} style={{ transformBox: "fill-box", transformOrigin: "center", animation: "pz-pop 0.3s cubic-bezier(.34,1.56,.64,1)" }}>
+                <ToppingIcon x={p.x} y={p.y} kind={topping} rot={(k * 61 + 20) % 360} r={15} />
               </g>
             ))}
           </svg>
         </div>
       </div>
-      <style>{`@keyframes pz-pop { 0% { transform: scale(0); } 100% { transform: scale(1); } }`}</style>
+      <style>{`@keyframes pz-pop { 0% { transform: scale(0) rotate(-40deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } } .topping-btn:hover { transform: scale(1.12); } .topping-btn:active { transform: scale(0.94); }`}</style>
     </StageShell>
   );
 }
