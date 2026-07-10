@@ -83,6 +83,8 @@ export const PizzaStage = forwardRef<MazeStageRef, { config: PizzaConfig; onWin?
           <AssembleScene key={resetKey} config={config} won={won} onSolved={solve} />
         ) : scene === "compare" ? (
           <CompareScene key={resetKey} config={config} won={won} onSolved={solve} />
+        ) : scene === "serving" ? (
+          <ServeScene key={resetKey} config={config} won={won} onSolved={solve} />
         ) : (
           <AmbientScene />
         )}
@@ -832,6 +834,73 @@ function CompareScene({ config, won, onSolved }: { config: PizzaConfig; won: boo
         <Option k="A" n={A.n} m={mA} />
         <div style={{ fontSize: 26, fontWeight: 900, color: "#ffe0b0" }}>or</div>
         <Option k="B" n={B.n} m={mB} />
+      </div>
+    </StageShell>
+  );
+}
+
+/* ── Serve: give each guest a FAIR (equal) share — distribution ──────────────
+ *  A pizza cut into `guests` equal slices; tap each guest to hand them their
+ *  slice. When everyone has one, each guest has exactly 1/guests. Teaches fair
+ *  distribution + "each share is 1/N". */
+function ServeScene({ config, won, onSolved }: { config: PizzaConfig; won: boolean; onSolved: () => void }) {
+  const guests = Math.max(2, config.serveGuests ?? 3);
+  const [served, setServed] = useState<boolean[]>(() => Array(guests).fill(false));
+  const count = served.filter(Boolean).length;
+  const isCorrect = count === guests;
+  const faces = ["🧑", "👦", "👧", "🧒", "👩", "👨", "🧓", "👵"];
+
+  const give = (i: number) => {
+    if (won || served[i]) return;
+    setServed((s) => s.map((v, k) => (k === i ? true : v)));
+  };
+
+  return (
+    <StageShell
+      stations={["serve"]}
+      activeIndex={0}
+      doneCount={won ? 1 : 0}
+      orderText={config.orderText}
+      confirmLabel="All served!"
+      confirmReady={isCorrect && !won}
+      onConfirm={won ? undefined : onSolved}
+      celebrating={won}
+      readout={
+        won ? (
+          <div className="text-[16px] font-extrabold" style={{ color: "#3a2417" }}>
+            <span style={{ color: "#16a34a" }}>🎉 Fair share!</span> {guests} friends, {guests} equal slices — each gets <span style={{ color: "#c2681a" }}>1/{guests}</span>
+          </div>
+        ) : count === 0 ? (
+          <div className="text-[14px] font-bold" style={{ color: "#7a3b12" }}>Tap each friend to give them a <b>fair slice</b> 🍕</div>
+        ) : (
+          <div className="text-[16px] font-extrabold" style={{ color: "#3a2417" }}>
+            {count} of {guests} served · each gets <span style={{ color: "#c2681a" }}>1/{guests}</span>
+          </div>
+        )
+      }
+    >
+      <div className="w-full h-full flex flex-col items-center justify-center gap-4">
+        <svg viewBox="0 0 400 400" className="w-auto" style={{ maxHeight: "58%", maxWidth: "100%" }}>
+          <circle cx={CX} cy={CY} r={R + 13} fill="#c9772f" />
+          <circle cx={CX} cy={CY} r={R + 6} fill="#e6a24b" />
+          {Array.from({ length: guests }).map((_, i) => {
+            const step = (Math.PI * 2) / guests;
+            const a0 = -Math.PI / 2 + i * step + 0.03;
+            const a1 = -Math.PI / 2 + (i + 1) * step - 0.03;
+            const x0 = CX + R * Math.cos(a0), y0 = CY + R * Math.sin(a0);
+            const x1 = CX + R * Math.cos(a1), y1 = CY + R * Math.sin(a1);
+            const large = step > Math.PI ? 1 : 0;
+            return <path key={i} d={`M ${CX} ${CY} L ${x0.toFixed(1)} ${y0.toFixed(1)} A ${R} ${R} 0 ${large} 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z`} fill={served[i] ? "rgba(120,80,40,0.25)" : "#eab54a"} stroke="#c9772f" strokeWidth="3" strokeLinejoin="round" />;
+          })}
+        </svg>
+        <div className="flex items-end justify-center gap-3 flex-wrap px-2">
+          {Array.from({ length: guests }).map((_, i) => (
+            <button key={i} type="button" onClick={() => give(i)} disabled={won || served[i]} className="flex flex-col items-center gap-0.5 press-bounce" style={{ cursor: won || served[i] ? "default" : "pointer", opacity: served[i] ? 1 : 0.95 }}>
+              <span style={{ fontSize: 34, filter: served[i] ? "none" : "grayscale(0.15)" }}>{faces[i % faces.length]}</span>
+              <span style={{ fontSize: 20 }}>{served[i] ? "🍕" : "…"}</span>
+            </button>
+          ))}
+        </div>
       </div>
     </StageShell>
   );

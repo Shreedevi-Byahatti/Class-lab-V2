@@ -339,10 +339,10 @@
       "id": "the-lunch-rush",
       "title": "The lunch rush!",
       "stepType": "practice",
-      "stageType": "teach",
+      "stageType": "pizza",
       "track": "core",
       "estimatedMinutes": 4,
-      "instructions": "Orders are flying — cut fast and fair!",
+      "instructions": "A big party order — cut the pizza into 8 fair slices!",
       "theory": {
         "title": "The lunch rush!",
         "body": "Speed AND fairness.",
@@ -353,19 +353,24 @@
             "say": "Word is spreading — Nonna's is BACK! A tour bus unloads a crowd of hungry fans and orders pile up: halves, fourths, half-and-half. Keep every cut fair and the tips roll in!",
             "imageDescription": "Joyful chaos at the pizzeria counter — a crowd of quirky customers, order tickets flying, the kid chef mid-slice, the shop glowing warm and full again.",
             "image": "/tiny/pizza/lunch-rush.png",
-            "teacherNote": "PHASE 3 — Build Challenge climax (juice + speed). BUILD NOTE: a short timed run of mixed slicing/topping orders."
+            "teacherNote": "PHASE 3 — Build Challenge climax. Reuses the slice board for a bigger order (eighths)."
           }
         ]
+      },
+      "stageConfig": {
+        "scene": "slicing",
+        "slices": 8,
+        "orderText": "The whole tour bus wants a slice — cut it into 8 fair pieces!"
       }
     },
     {
       "id": "slicebots-trick",
       "title": "SliceBot's crooked pizza",
       "stepType": "debug",
-      "stageType": "teach",
+      "stageType": "pizza",
       "track": "core",
       "estimatedMinutes": 6,
-      "instructions": "SliceBot says this is 'fourths'. Is it?",
+      "instructions": "SliceBot's pieces aren't equal — re-cut the pizza into 4 FAIR pieces.",
       "theory": {
         "title": "SliceBot's crooked pizza",
         "body": "4 pieces is NOT always fourths.",
@@ -410,17 +415,22 @@
             "teacherNote": "PHASE 4 — cement the corrected idea. BUILD NOTE: interactive fix-it (re-cut SliceBot's pizza fairly)."
           }
         ]
+      },
+      "stageConfig": {
+        "scene": "slicing",
+        "slices": 4,
+        "orderText": "Re-cut SliceBot's pizza into 4 FAIR (equal) pieces!"
       }
     },
     {
       "id": "the-big-order",
       "title": "The birthday order",
       "stepType": "guided",
-      "stageType": "teach",
+      "stageType": "pizza",
       "track": "bonus",
       "difficulty": "medium",
       "estimatedMinutes": 8,
-      "instructions": "Six slices, but only three friends — share it fair!",
+      "instructions": "Share the pizza fairly among Mia's 3 friends — each gets 1/3.",
       "theory": {
         "title": "The birthday order",
         "body": "Same amount, different fractions — equivalence.",
@@ -447,16 +457,21 @@
             "teacherNote": "PHASE 5 — equivalence, the stretch concept. G5 lands here."
           }
         ]
+      },
+      "stageConfig": {
+        "scene": "serving",
+        "serveGuests": 3,
+        "orderText": "3 friends at Mia's party — give each a fair share (1/3)!"
       }
     },
     {
       "id": "your-signature-pizza",
       "title": "Your signature pizza",
       "stepType": "create",
-      "stageType": "teach",
+      "stageType": "pizza",
       "track": "bonus",
       "estimatedMinutes": 5,
-      "instructions": "Design your own pizza — and explain the fractions.",
+      "instructions": "Top your signature pizza — put 3/4 pepperoni on the 8 spots!",
       "theory": {
         "title": "Your signature pizza",
         "body": "Show the town your math.",
@@ -467,9 +482,17 @@
             "say": "You've earned it — design the Chef's Special! Choose how many equal slices and which fractions get which toppings. Then present it to the town: tell them WHY your slices are fair and what each fraction means.",
             "imageDescription": "The proud kid chef presenting a beautiful custom pizza on a stand to a cheering little crowd, Nonna beaming in the background.",
             "image": "/tiny/pizza/signature-pizza.png",
-            "teacherNote": "PHASE 6 — Student Showcase. The student EXPLAINS their design/math choice (1-2 present). BUILD NOTE: free-design pizza scene + a 'present' moment."
+            "teacherNote": "PHASE 6 — Student Showcase. Top 3/4 of 8 spots (non-unit fraction of a set), then present."
           }
         ]
+      },
+      "stageConfig": {
+        "scene": "topping",
+        "spots": 8,
+        "topNumerator": 3,
+        "topDenominator": 4,
+        "topping": "pepperoni",
+        "orderText": "Your signature pizza — put 3/4 pepperoni on the 8 spots!"
       }
     },
     {
