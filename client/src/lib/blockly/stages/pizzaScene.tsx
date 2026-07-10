@@ -212,13 +212,16 @@ const MAX_RAW = 3; // raw pizzas can stack this high on the counter
 const NONNA_EVERY = 3.6; // s between Nonna's placements (a touch faster than a chef cycle → a small stack forms)
 const BAKE_TIME = 3.2; // s the pizza VISIBLY cooks inside the oven (the chef waits + watches)
 const EMERGE_TIME = 1.3; // s the baked pizza appears OUT OF THE FIRE, then vanishes (served)
-// Nonna poses (nonna_packed 2×3): 0 idle-clasped · 1 knead · 2 hold-dough · 3 arms-up · 4 offer · 5 fists-up
-// 3 states: WORK = holds a real dough disc (rendered in her hands) + a gentle bob;
-// WAIT = idle-clasped (empty hands, no phantom) while a puzzle is unsolved; CHEER = arms up.
-const N_WORK = 2, N_CHEER = 3, N_WAIT = 0;
+// Nonna poses (nonna_packed 2×3): 0 idle-clasped · 1 knead · 2 hold-dough · 3 arms-up · 4 hands-up · 5 fists-up
+// Her WORK "moment" is a little pizza-toss: HOLD the dough (pose 2, the sprite's drawn
+// dough) → TOSS it up (pose 4 hands-up + the dough flies + spins overhead) → catch → loop.
+// WAIT = idle-clasped (empty hands) during an unsolved puzzle; CHEER = arms up on a win.
+const N_WORK = 2, N_TOSS = 4, N_CHEER = 3, N_WAIT = 0;
+const NONNA_CYCLE = 3.2; // s — one full hold→toss→catch moment
+const TOSS_START = 1.9, TOSS_END = 2.9; // the dough is up in the AIR during this window
 
-type Kitchen = { raw: number; oven: number; emerge: number; carry: "none" | "raw"; nonnaT: number };
-const newKitchen = (): Kitchen => ({ raw: 0, oven: 0, emerge: 0, carry: "none", nonnaT: 1.0 });
+type Kitchen = { raw: number; oven: number; emerge: number; carry: "none" | "raw"; nonnaT: number; nonnaCycle: number };
+const newKitchen = (): Kitchen => ({ raw: 0, oven: 0, emerge: 0, carry: "none", nonnaT: 1.0, nonnaCycle: 0 });
 
 /** One tick of the kitchen loop. The chef carries a RAW pizza to the oven, slides
  *  it into the fire, watches it bake, and once it's done the baked pizza EMERGES
@@ -230,6 +233,7 @@ function tickKitchen(kit: Kitchen, chef: Agent | undefined, dt: number, paused: 
   if (active) {
     kit.nonnaT -= dt;
     if (kit.nonnaT <= 0) { if (kit.raw < MAX_RAW) kit.raw++; kit.nonnaT = NONNA_EVERY; }
+    kit.nonnaCycle = (kit.nonnaCycle + dt) % NONNA_CYCLE; // advance her toss "moment"
   }
   // the pizza cooking in the fire; the instant it's done it starts EMERGING + vanishing
   if (kit.oven > 0) { kit.oven = Math.max(0, kit.oven - dt); if (kit.oven === 0) kit.emerge = EMERGE_TIME; }
@@ -428,13 +432,27 @@ function PizzaStack({ n, w, baked, style }: { n: number; w: number; baked: boole
   );
 }
 
-/** The brick-oven fire — a flickering glow + rising embers, hotter while baking. */
+/** The brick-oven fire — a living flame: a hot glow, three dancing flame tongues
+ *  (red→orange→yellow), and sparks flying up. Bigger + faster while a pizza bakes. */
 function OvenFire({ baking, x, bottom, size, play }: { baking: boolean; x: number; bottom: number; size: number; play: string }) {
+  const boost = baking ? 1.28 : 1;
+  const flames = [
+    { c: "255,78,20", w: 1.7, h: 2.2, dur: 0.62 }, // outer red-orange
+    { c: "255,150,45", w: 1.2, h: 1.75, dur: 0.46 }, // mid orange
+    { c: "255,224,110", w: 0.62, h: 1.05, dur: 0.34 }, // inner yellow core
+  ];
+  const sparks = baking ? [0, 1, 2, 3, 4] : [0, 1];
   return (
     <>
-      <div aria-hidden style={{ position: "absolute", left: `${x}%`, bottom: `${bottom}%`, width: size * 2, height: size * 2, marginLeft: -size, borderRadius: "50%", background: `radial-gradient(circle, rgba(255,150,40,${baking ? 0.85 : 0.6}), transparent 68%)`, filter: "blur(5px)", animation: `pz-firepulse ${baking ? 0.5 : 0.95}s ease-in-out infinite`, animationPlayState: play, mixBlendMode: "screen" }} />
-      {(baking ? [0, 1, 2, 3] : [0, 1]).map((i) => (
-        <div key={i} aria-hidden style={{ position: "absolute", left: `${x + (i - 1.5) * 0.7}%`, bottom: `${bottom + 3}%`, width: size * 0.22, height: size * 0.22, marginLeft: -size * 0.11, borderRadius: "50%", background: i % 2 ? "#ffcf5a" : "#ff8a3a", animation: `pz-ember ${1.4 + i * 0.25}s ease-out ${i * 0.3}s infinite`, animationPlayState: play }} />
+      {/* the hot glow spilling out of the oven mouth */}
+      <div aria-hidden style={{ position: "absolute", left: `${x}%`, bottom: `${bottom}%`, width: size * 2.4, height: size * 2.4, marginLeft: -size * 1.2, borderRadius: "50%", background: `radial-gradient(circle, rgba(255,150,40,${baking ? 0.9 : 0.6}), transparent 66%)`, filter: "blur(6px)", animation: `pz-firepulse ${baking ? 0.5 : 0.9}s ease-in-out infinite`, animationPlayState: play, mixBlendMode: "screen" }} />
+      {/* dancing flame tongues */}
+      {flames.map((fl, i) => (
+        <div key={i} aria-hidden style={{ position: "absolute", left: `${x}%`, bottom: `${bottom}%`, width: size * fl.w * boost, height: size * fl.h * boost, marginLeft: -(size * fl.w * boost) / 2, borderRadius: "50% 50% 46% 46% / 68% 68% 32% 32%", background: `linear-gradient(to top, rgba(${fl.c},0.96), rgba(${fl.c},0.5) 52%, transparent 94%)`, filter: "blur(1.4px)", transformOrigin: "bottom center", animation: `pz-flame ${fl.dur}s ease-in-out infinite ${(i * 0.12).toFixed(2)}s`, animationPlayState: play, mixBlendMode: "screen" }} />
+      ))}
+      {/* sparks flying up */}
+      {sparks.map((i) => (
+        <div key={`sp${i}`} aria-hidden style={{ position: "absolute", left: `${x + (i - 2) * 0.6}%`, bottom: `${bottom + 2.5}%`, width: size * 0.13, height: size * 0.13, marginLeft: -size * 0.065, borderRadius: "50%", background: i % 2 ? "#ffde7a" : "#ff9a3a", boxShadow: "0 0 4px #ffb347", animation: `pz-ember ${1.2 + i * 0.2}s ease-out ${(i * 0.24).toFixed(2)}s infinite`, animationPlayState: play }} />
       ))}
     </>
   );
@@ -574,17 +592,17 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
         const f = frameOf(a);
         const isNonna = a.id === "nonna";
         const isCustomer = a.id === "customer";
-        // Nonna keeps WORKING (tossing dough) while the child solves — she only
-        // stops to celebrate on the win. The counter customer swaps POSE to
-        // wait (0) → lean-in (1) → cheer (2) as the child works + wins the order.
+        // Nonna's WORK moment: she HOLDS the dough (pose 2), then TOSSES it up (pose 4,
+        // hands up, dough flying overhead) each cycle. Only while working (not a puzzle/win).
+        const nonnaWorking = isNonna && reaction !== "watch" && reaction !== "cheer";
+        const nonnaInToss = nonnaWorking && kitchen.current.nonnaCycle >= TOSS_START && kitchen.current.nonnaCycle < TOSS_END;
         let row = f.row, col = f.col;
         if (isNonna) {
-          // Nonna's 3 states: WAIT (a puzzle is open + unsolved — she pauses and
-          // watches the child), CHEER (a win), else her gentle 2-STEP WORK loop
-          // (knead ↔ hold-dough). Sheet is a 2×3 grid → row/col.
+          // Nonna's states: WAIT (unsolved puzzle — pauses + watches), CHEER (a win),
+          // else her toss MOMENT: HOLD the dough → TOSS it up → catch. 2×3 grid → row/col.
           const cell = reaction === "cheer" ? N_CHEER
             : reaction === "watch" ? N_WAIT
-            : N_WORK;
+            : nonnaInToss ? N_TOSS : N_WORK;
           row = cell < 3 ? 0 : 1;
           col = cell % 3;
         } else if (isCustomer) {
@@ -607,6 +625,8 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
           // `both` holds them off-screen until the step resets (redo / re-entry).
           if (reaction === "cheer") anim = "pz-celebrate-leave 4.3s ease-in-out both";
           else anim = "pz-idlebob 2.8s ease-in-out infinite";
+        } else if (a.id === "chefkid" && a.state === "walk") {
+          anim = "pz-walkbob 0.4s ease-in-out infinite"; // a little bounce as he hustles
         }
         // SliceBot's gentle decline: as Nonna's window fills, the rival dims,
         // greys out and droops a little — a calm power-down, never a lonely loser.
@@ -633,6 +653,11 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
                 (golden) on the way back. Held at his hands as he walks. */}
             {a.id === "chefkid" && kitchen.current.carry === "raw" && (
               <PizzaBit baked={false} size={(rectH * a.heightPct) / 100 * 0.34} style={{ position: "absolute", left: "64%", bottom: (rectH * a.heightPct) / 100 * 0.32, marginLeft: -((rectH * a.heightPct) / 100 * 0.17) }} />
+            )}
+            {/* Nonna's tossed dough — flies UP + spins overhead while she's in the
+                hands-up toss pose, then comes back down to be caught. */}
+            {nonnaInToss && (
+              <PizzaBit baked={false} size={(rectH * a.heightPct) / 100 * 0.3} style={{ position: "absolute", left: "50%", bottom: (rectH * a.heightPct) / 100 * 0.52, marginLeft: -((rectH * a.heightPct) / 100 * 0.15), animation: "pz-nonna-toss 1s ease-in-out", zIndex: 6 }} />
             )}
             {isNonna && reaction === "cheer" && cheerPhase === "burst" && (
               <div aria-hidden style={{ position: "absolute", left: "50%", bottom: "100%", transform: "translateX(-50%)", fontSize: Math.max(12, rectH * 0.05), animation: "pz-praise 0.75s ease-out 2 both" }}>👏</div>
@@ -663,10 +688,8 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
             {kit.raw > 0 && (
               <PizzaStack n={kit.raw} w={pizH} baked={false} style={{ left: `${STACK_X}%`, bottom: `${counterBottom}%`, marginLeft: -pizH / 2, zIndex: 3 }} />
             )}
-            {/* the pizza COOKING inside the oven — FACE-UP in the fire, pale then golden */}
-            {kit.oven > 0 && (
-              <PizzaBit baked={kit.oven < BAKE_TIME * 0.5} size={pizH * 0.9} style={{ left: `${OVEN_X + 5}%`, bottom: `${ovenBottom}%`, marginLeft: -(pizH * 0.9) / 2, zIndex: 2 }} />
-            )}
+            {/* while baking, the pizza is deep in the fire (not shown face-up) — only
+                the FIRE burns hot; the finished pizza then rises OUT of the flames. */}
             {/* the finished pizza APPEARS OUT OF THE FIRE, then vanishes (served) */}
             {kit.emerge > 0 && (
               <PizzaBit baked size={pizH * 0.95} style={{ left: `${OVEN_X + 5}%`, bottom: `${ovenBottom}%`, marginLeft: -(pizH * 0.95) / 2, animation: "pz-emerge 1.3s ease-out both", zIndex: 7 }} />
@@ -677,6 +700,8 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
       })()}
       <style>{`
         @keyframes pz-firepulse { 0%,100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.18); opacity: 1; } }
+        @keyframes pz-flame { 0%,100% { transform: scaleY(1) scaleX(1) translateX(0); } 28% { transform: scaleY(1.28) scaleX(0.88) translateX(-1px); } 62% { transform: scaleY(0.9) scaleX(1.1) translateX(1px); } }
+        @keyframes pz-walkbob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
         @keyframes pz-ember { 0% { transform: translateY(0) scale(1); opacity: 0.95; } 100% { transform: translateY(-${(rectH * 0.09).toFixed(0)}px) scale(0.3); opacity: 0; } }
         @keyframes pz-pop { 0% { transform: scale(0) rotate(-30deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
         /* baked pizza rises out of the fire, hovers a beat, then vanishes (served) */
@@ -684,12 +709,18 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
         @keyframes pz-nod { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-2px) rotate(-1.5deg); } }
         @keyframes pz-cheer { 0%,100% { transform: translateY(0) rotate(0deg); } 30% { transform: translateY(-9px) rotate(3deg); } 65% { transform: translateY(-3px) rotate(-3deg); } }
         @keyframes pz-happy { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-1.5px) rotate(1deg); } }
-        /* Nonna working her dough: a 2-beat rock (left-bob, right-bob) = her 2-step movement. */
+        /* Nonna working her dough: a 2-beat rock (left-bob, right-bob). */
         @keyframes pz-nonna-work {
           0%, 100% { transform: translateY(0) rotate(0deg); }
           25% { transform: translateY(-2.5px) rotate(-2deg); }
           50% { transform: translateY(0) rotate(0deg); }
           75% { transform: translateY(-2.5px) rotate(2deg); }
+        }
+        /* the tossed dough: flies up, spins like a pizzaiolo, comes back down. */
+        @keyframes pz-nonna-toss {
+          0% { transform: translateY(0) scale(1) rotate(0deg); }
+          50% { transform: translateY(-40px) scale(0.82) rotate(180deg); }
+          100% { transform: translateY(0) scale(1) rotate(360deg); }
         }
         @keyframes pz-praise { 0% { transform: translateX(-50%) translateY(6px) scale(0.6); opacity: 0; } 45% { opacity: 1; } 100% { transform: translateX(-50%) translateY(-11px) scale(1.15); opacity: 0; } }
         @keyframes pz-crossover { 0% { transform: translateX(340%); opacity: 0; } 18% { opacity: 1; } 100% { transform: translateX(0); opacity: 1; } }

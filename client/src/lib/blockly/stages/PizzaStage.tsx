@@ -710,8 +710,11 @@ function SlicingScene({
   const [preview, setPreview] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(null);
   const [flash, setFlash] = useState(0);
   const svgRef = useRef<SVGSVGElement | null>(null);
+  // the first cut sets the orientation; later cuts SNAP to fair diameters off it, so
+  // a kid can't be asked to free-hand N equal cuts — every cut lands fair + equal.
+  const baseAngleRef = useRef<number | null>(null);
 
-  const reset = () => { setPieces([circlePolygon()]); setCuts(0); setHint(null); };
+  const reset = () => { setPieces([circlePolygon()]); setCuts(0); setHint(null); baseAngleRef.current = null; };
 
   const toLocal = (e: React.PointerEvent) => {
     const svg = svgRef.current;
@@ -752,9 +755,21 @@ function SlicingScene({
     setPreview(null);
     if (!start || !p || won) return;
     if (Math.hypot(p.x2 - p.x1, p.y2 - p.y1) <= 30) return; // a tap, not a cut
-    const A = { x: p.x1, y: p.y1 }, B = { x: p.x2, y: p.y2 };
+    // SNAP the drag to a FAIR diameter through the centre: the first cut keeps the
+    // child's angle; each later cut snaps to the nearest even fair position off it,
+    // so every slice comes out equal (free-handing N equal cuts is impossible for a kid).
+    let ang = Math.atan2(p.y2 - p.y1, p.x2 - p.x1);
+    if (baseAngleRef.current === null) {
+      baseAngleRef.current = ang;
+    } else {
+      const step = Math.PI / needed; // even fair diameters, 180°/needed apart
+      ang = baseAngleRef.current + Math.round((ang - baseAngleRef.current) / step) * step;
+    }
+    const RAD = R * 1.6; // extend past the pizza so the cut fully crosses it
+    const A = { x: CX - RAD * Math.cos(ang), y: CY - RAD * Math.sin(ang) };
+    const B = { x: CX + RAD * Math.cos(ang), y: CY + RAD * Math.sin(ang) };
     const next = pieces.flatMap((pc) => splitPoly(pc, A, B));
-    if (next.length === pieces.length) { setHint("Cut all the way across the pizza ✂️"); pingRail("mistake"); return; }
+    if (next.length === pieces.length) { setHint("Try a fresh angle — that cut's already there ✂️"); pingRail("mistake"); return; }
     if (Math.min(...next.map(polyArea)) < total * 0.02) { setHint("Cut through the pizza, not the very edge."); pingRail("mistake"); return; }
     setPieces(next);
     setCuts((c) => c + 1);
