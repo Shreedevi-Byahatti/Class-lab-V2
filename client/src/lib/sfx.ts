@@ -186,3 +186,64 @@ export function playTideSwell(): void {
     /* ignore */
   }
 }
+
+// ── FILE-BASED puzzle SFX (warm recorded sounds from the pizza kitchen) ──────
+//   Decoded once into AudioBuffers on the shared ctx, so cuts/pops fire instantly
+//   and can overlap. All respect the global MUTE toggle.
+
+const MUTE_KEY = "pizzaAudioMuted";
+let muted: boolean | null = null;
+export function isMuted(): boolean {
+  if (muted === null) { try { muted = localStorage.getItem(MUTE_KEY) === "1"; } catch { muted = false; } }
+  return muted;
+}
+export function setMuted(m: boolean): void {
+  muted = m;
+  try { localStorage.setItem(MUTE_KEY, m ? "1" : "0"); } catch { /* ignore */ }
+}
+export function toggleMuted(): boolean { setMuted(!isMuted()); return isMuted(); }
+
+const buffers: Record<string, AudioBuffer | null | undefined> = {};
+const SFX_BASE = "/tiny/sfx/";
+const SFX_FILES: Record<string, string> = {
+  slice: "sfx_slice.mp3", pop: "sfx_pop.mp3", correct: "sfx_correct.mp3",
+  ding: "sfx_ding.mp3", coin: "sfx_coin.mp3",
+};
+
+function loadBuffer(key: string): void {
+  const c = getCtx();
+  if (!c || buffers[key] !== undefined) return;
+  buffers[key] = null; // mark in-flight
+  fetch(SFX_BASE + SFX_FILES[key])
+    .then((r) => r.arrayBuffer())
+    .then((b) => c.decodeAudioData(b))
+    .then((buf) => { buffers[key] = buf; })
+    .catch(() => { buffers[key] = null; });
+}
+
+/** Preload the puzzle sounds (call when a puzzle mounts) so the first play isn't silent. */
+export function preloadPuzzleSfx(): void {
+  for (const k of Object.keys(SFX_FILES)) loadBuffer(k);
+}
+
+function playFile(key: string, gain: number): void {
+  if (isMuted()) return;
+  const c = getCtx();
+  if (!c) return;
+  const buf = buffers[key];
+  if (!buf) { loadBuffer(key); return; } // not ready yet — loads for next time
+  try {
+    const src = c.createBufferSource(); src.buffer = buf;
+    const g = c.createGain(); g.gain.value = gain;
+    src.connect(g).connect(c.destination); src.start();
+  } catch { /* ignore */ }
+}
+
+/** A knife slicing through the pizza — on each fair cut. */
+export function playSlice(): void { playFile("slice", 0.5); }
+/** A soft pop — a topping dropped onto the pizza. */
+export function playPlaceTopping(): void { playFile("pop", 0.6); }
+/** A bright confirming ding — a correct choice / step. */
+export function playDing(): void { playFile("ding", 0.5); }
+/** The happy "order complete" chime — on a solved puzzle. */
+export function playOrderComplete(): void { playFile("correct", 0.6); setTimeout(() => playFile("coin", 0.5), 180); }

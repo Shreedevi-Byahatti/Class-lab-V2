@@ -4,7 +4,7 @@ import type { MazeStageRef } from "./MazeStage";
 import { SceneAgents, type RailReaction, type RailCast } from "./pizzaScene";
 import { EqualPartsPizza, FractionBar } from "@/lib/fractions/FractionDiagrams";
 import { useStore } from "@/store";
-import { playRailTick } from "@/lib/sfx";
+import { playRailTick, playSlice, playPlaceTopping, playDing, playOrderComplete, preloadPuzzleSfx, isMuted, toggleMuted } from "@/lib/sfx";
 
 /** Ping the ambient rail on a fair mid-puzzle action so the world reacts live
  *  (a soft tick + a firefly wink). Fire-and-forget; the rail throttles itself. */
@@ -124,8 +124,12 @@ export const PizzaStage = forwardRef<MazeStageRef, { config: PizzaConfig; onWin?
       if (wonRef.current) return;
       wonRef.current = true;
       setWon(true);
+      playOrderComplete(); // the happy "order complete" chime — puzzles only
       onWin?.();
     }, [onWin]);
+
+    // preload the puzzle SFX when an interactive board mounts (audio on puzzles only)
+    useEffect(() => { if (scene !== "ambient") preloadPuzzleSfx(); }, [scene]);
 
     const reset = useCallback(() => {
       wonRef.current = false;
@@ -574,6 +578,7 @@ function StageShell({
   return (
     <div className="relative w-full h-full overflow-hidden">
       <KitchenBackdrop />
+      <MuteButton />
       <div className="relative z-10 w-full h-full flex flex-col items-center px-3 pt-2 pb-3 gap-2">
         {progress && (
           <div className="shrink-0">
@@ -605,6 +610,23 @@ function StageShell({
       </div>
       {celebrating && <Confetti />}
     </div>
+  );
+}
+
+/** A little sound on/off toggle in the puzzle corner (audio lives on puzzles only). */
+function MuteButton() {
+  const [muted, setMuted] = useState(isMuted());
+  return (
+    <button
+      type="button"
+      onClick={() => setMuted(toggleMuted())}
+      className="absolute top-2 right-2 z-20 w-9 h-9 rounded-full flex items-center justify-center text-[16px] press-bounce"
+      style={{ background: "rgba(255,247,230,0.92)", border: "2px solid rgba(0,0,0,0.12)", boxShadow: "0 2px 6px rgba(0,0,0,0.2)" }}
+      title={muted ? "Sound off — tap for sound" : "Sound on — tap to mute"}
+      aria-label={muted ? "Turn sound on" : "Turn sound off"}
+    >
+      <span aria-hidden>{muted ? "🔇" : "🔊"}</span>
+    </button>
   );
 }
 
@@ -775,6 +797,7 @@ function SlicingScene({
     setCuts((c) => c + 1);
     setFlash((f) => f + 1);
     setHint(null);
+    playSlice(); // knife-through-pizza SFX
     pingRail("fairCut");
   };
 
@@ -1000,7 +1023,7 @@ function AssembleScene({
   const toggle = (i: number) => {
     if (won) return;
     setPlaced((p) => {
-      if (!p[i]) pingRail("place"); // adding a topping → a live rail ack
+      if (!p[i]) { pingRail("place"); playPlaceTopping(); } // adding a topping → pop
       return p.map((v, k) => (k === i ? !v : v));
     });
   };
@@ -1135,7 +1158,7 @@ function CapstoneScene({ config, won, onSolved }: { config: PizzaConfig; won: bo
     if (won) return;
     setSpots((prev) => {
       const next = [...prev];
-      if (next[i] !== active) pingRail("place"); // placing a topping → a live rail ack
+      if (next[i] !== active) { pingRail("place"); playPlaceTopping(); } // placing a topping → pop
       next[i] = next[i] === active ? null : active; // tap again with same topping = clear
       return next;
     });
@@ -1311,7 +1334,7 @@ function ServeScene({ config, won, onSolved }: { config: PizzaConfig; won: boole
 
   const give = (i: number) => {
     if (won || served[i]) return;
-    pingRail("place"); // a guest served → a live rail ack
+    pingRail("place"); playDing(); // a guest served → a bright ding
     setServed((s) => s.map((v, k) => (k === i ? true : v)));
   };
 
