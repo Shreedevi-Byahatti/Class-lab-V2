@@ -962,7 +962,7 @@ export function ProjectWorkspacePage() {
             whiteboardPanel={whiteboardNode}
             conceptsPanel={conceptsNode}
             appLabPanel={appLabNode}
-            appLabTab={isMathStage ? { label: "🍕 Kitchen", text: "Kitchen", tint: "#e8853a" } : undefined}
+            appLabTab={isMathStage ? { label: "🍕 Nonna's Pizza", text: "Nonna's Pizza", tint: "#e8853a" } : undefined}
           />
         </div>
         {/* Notes/Console rail — hidden entirely on the BlockLab tab (kids

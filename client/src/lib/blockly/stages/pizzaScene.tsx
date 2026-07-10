@@ -80,6 +80,19 @@ const SHEETS: Record<string, Sheet> = {
     dirRow: { down: 0, up: 0, left: 0, right: 0 },
     idleCol: 0, walkCols: [1, 2], sideFaces: "right",
   },
+  // two more townsfolk designs for VARIETY (not more bodies) — side walkers
+  townB: {
+    src: "/tiny/pizzasheet/townB_packed.png",
+    cols: 3, rows: 2, cellW: 224, cellH: 400,
+    dirRow: { down: 0, up: 0, left: 0, right: 0 },
+    idleCol: 0, walkCols: [1, 2], sideFaces: "right",
+  },
+  townC: {
+    src: "/tiny/pizzasheet/townC_packed.png",
+    cols: 3, rows: 1, cellW: 253, cellH: 487,
+    dirRow: { down: 0, up: 0, left: 0, right: 0 },
+    idleCol: 0, walkCols: [1, 2], sideFaces: "right",
+  },
 };
 
 /** Painted floor lines of building.png, as fraction from the TOP (0..1).
@@ -150,7 +163,7 @@ const waiter = (id: string, x: number, h: number): Agent => ({ id, sheet: "towns
 /** The customer AT THE COUNTER placing the order — front-facing, and REACTS to
  *  the child's solving (col 0 wait · 1 lean-in · 2 cheer, driven by `reaction`). */
 const counterCustomer = (): Agent => ({ id: "customer", sheet: "customer", kind: "wait", floor: "storefront", heightPct: 16, x: 42, dir: "down", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: 0.4, timer: 0 });
-const crosser = (id: string, x: number, dir: Dir, speed: number, h: number, t: number): Agent => ({ id, sheet: "townsperson", kind: "cross", floor: "pavement", heightPct: h, x, dir, state: "walk", speed, min: -15, max: 115, frame: 0, frameT: FRAME_DT, timer: t });
+const crosser = (id: string, x: number, dir: Dir, speed: number, h: number, t: number, sheet = "townsperson"): Agent => ({ id, sheet, kind: "cross", floor: "pavement", heightPct: h, x, dir, state: "walk", speed, min: -15, max: 115, frame: 0, frameT: FRAME_DT, timer: t });
 const botAgent = (prominent: boolean): Agent => ({ id: "slicebot", sheet: "slicebot", kind: prominent ? "lurk" : "roll", floor: "street", heightPct: prominent ? 12 : 9, x: prominent ? 66 : 120, dir: "left", state: "idle", speed: 9, min: -16, max: 118, frame: 0, frameT: FRAME_DT, timer: prominent ? 0 : 4 });
 /** The pizza delivery guy: walks in from the left, pauses at the shop to collect
  *  a pizza, then heads off to the right — then respawns after a long beat. */
@@ -161,27 +174,29 @@ const deliveryAgent = (): Agent => ({ id: "delivery", sheet: "delivery", kind: "
  *  a party, or SliceBot lurking front-and-centre for the showdown. */
 function makeAgents(cast: RailCast): Agent[] {
   const list: Agent[] = [nonnaAgent(), chefkidAgent()];
+  // Keep the STREET uncrowded — at most ~2 walkers at once, spread out and
+  // staggered (different sprites for VARIETY, not more bodies). The window seats
+  // fill separately (that's the score).
   switch (cast) {
     case "order":
-      list.push(counterCustomer(), waiter("c2", 62, 14), crosser("t1", 110, "left", 5, 14, 2), crosser("t2", -12, "right", 6.5, 13, 4));
+      list.push(counterCustomer(), waiter("c2", 62, 13), crosser("t1", -12, "right", 6, 14, 3, "townB"));
       break;
     case "rush":
-      list.push(waiter("c1", 40, 14), waiter("c2", 52, 15), waiter("c3", 63, 13), crosser("t1", -10, "right", 7, 15, 0), crosser("t2", 112, "left", 5, 14, 1), deliveryAgent());
+      list.push(waiter("c1", 42, 14), waiter("c2", 58, 15), crosser("t1", -10, "right", 6.5, 15, 0, "townC"), deliveryAgent());
       break;
     case "party":
-      list.push(waiter("c1", 40, 14), waiter("c2", 52, 15), waiter("c3", 62, 13), crosser("t1", -10, "right", 6, 15, 1), crosser("t2", 112, "left", 4.5, 13, 3));
+      list.push(waiter("c1", 42, 14), waiter("c2", 58, 14), crosser("t1", 110, "left", 5, 14, 2, "townB"));
       break;
     case "showdown":
-      list.push(botAgent(true), waiter("c1", 46, 14), crosser("t1", -10, "right", 6, 15, 0), crosser("t2", 108, "left", 5, 13, 2));
+      list.push(botAgent(true), crosser("t1", -10, "right", 6, 14, 0, "townC"));
       break;
     case "quiet":
     default:
-      // the complete, LIVELY pizzeria: several townsfolk of varied size/speed
-      // crossing both ways + the pizza delivery guy doing his rounds.
+      // the complete pizzeria at rest: two townsfolk (different people) crossing
+      // opposite ways, well-staggered, plus the delivery guy on his rounds.
       list.push(
-        crosser("t1", -10, "right", 6, 15, 0),
-        crosser("t2", 108, "left", 4.5, 13, 2.5),
-        crosser("t3", -30, "right", 7.5, 16, 5),
+        crosser("t1", -10, "right", 6, 15, 0, "townB"),
+        crosser("t2", 112, "left", 4.5, 14, 6, "townC"),
         deliveryAgent(),
       );
       break;
