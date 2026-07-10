@@ -142,7 +142,7 @@ export type RailReaction = "idle" | "watch" | "cheer";
 /** Which cast is staged this step — a scripted scene, not random movers. */
 export type RailCast = "quiet" | "order" | "rush" | "showdown" | "party";
 
-type Kind = "patrol" | "cross" | "toss" | "roll" | "wait" | "lurk" | "deliver";
+type Kind = "patrol" | "cross" | "toss" | "roll" | "wait" | "lurk" | "deliver" | "prep" | "bake";
 type Agent = {
   id: string;
   sheet: string;
@@ -158,43 +158,64 @@ type Agent = {
   frame: number;
   frameT: number;
   timer: number;
-  phase?: "in" | "wait" | "out"; // delivery guy: walk in → collect → walk off
-  tossT?: number; // Nonna's dough-toss phase clock (seconds into the cycle)
+  phase?: string; // delivery: in|wait|out · chef bake: idle|toOven|bake|toCounter
 };
 
 const FRAME_DT = 0.14;
 
-// ── Nonna's living dough toss (the Fable split: a few body poses + a code-driven
-//    airborne dough overlay). Her sheet is a 2×3 grid, cells 0..5 (row-major):
-//    0 idle · 1 knead · 2 hold/windup · 3 release(arms up) · 4 catch · 5 cheer. ──
-const TOSS_PERIOD = 3.0; // one knead → toss → catch cycle (s)
-const WATCH_RATE = 0.78; // a touch calmer/attentive while the child is solving
-const N_IDLE = 0, N_KNEAD = 1, N_HOLD = 2, N_RELEASE = 3, N_CATCH = 4, N_CHEER = 5;
-/** phase p (0..1) → Nonna's body-pose cell. */
-function nonnaPose(p: number): number {
-  if (p < 0.26) return N_KNEAD;   // press the dough
-  if (p < 0.42) return N_HOLD;    // gather it low, look up, about to throw
-  if (p < 0.8) return N_RELEASE;  // arms up, empty hands — the dough is airborne
-  return N_CATCH;                 // hands out, the dough drops back in
-}
-/** the airborne dough for the same phase p — transform values only (Fable-style:
- *  foreshortened flat in hands, face-on + spinning at the apex). */
-function doughToss(p: number): { tyN: number; rot: number; sy: number; sc: number } {
-  const A0 = 0.42, A1 = 0.86; // airborne window (release → catch)
-  if (p >= A0 && p <= A1) {
-    const u = (p - A0) / (A1 - A0);
-    const s = Math.sin(Math.PI * u); // 0 → 1 → 0 arc
-    return { tyN: -s, rot: 540 * u, sy: 0.55 + 0.45 * s, sc: 0.82 + 0.24 * s };
+// ── The living kitchen (Fable-style, producer → consumer). Nonna PLACES raw
+//    pizzas on the counter (they can stack); the Chef ferries each to the oven,
+//    bakes it (fire), and returns the baked pizza to the counter where it's served
+//    after a beat. The characters stay put / walk on the floor — the PIZZAS are the
+//    moving part (the Fable lesson). Nonna does NOT throw. ──
+const NONNA_X = 30; // Nonna's prep spot
+const COUNTER_X = 45; // where pizzas rest on the counter (chef idles here)
+const OVEN_X = 64; // the brick oven
+const CHEF_SPEED = 15; // %/s
+const MAX_RAW = 3; // raw pizzas can stack this high on the counter
+const NONNA_EVERY = 3.4; // s between Nonna's placements
+const BAKE_TIME = 3.4; // s in the oven
+const BAKED_LIFE = 1.2; // s a baked pizza sits on the counter before it's served
+const N_IDLE = 0, N_HOLD = 2, N_CHEER = 5; // Nonna body poses (stable — no throw)
+
+type Kitchen = { raw: number; place: number; nonnaT: number; baked: number[]; carry: "none" | "raw" | "baked" };
+const newKitchen = (): Kitchen => ({ raw: 0, place: 0, nonnaT: 1.2, baked: [], carry: "none" });
+
+/** One tick of the kitchen choreography (from the rAF loop). Mutates the kitchen +
+ *  the chef agent; Nonna's pose is read from `kit.place` in the render. */
+function tickKitchen(kit: Kitchen, chef: Agent | undefined, dt: number, paused: boolean) {
+  if (paused) return;
+  kit.place = Math.max(0, kit.place - dt);
+  kit.nonnaT -= dt;
+  if (kit.nonnaT <= 0) {
+    if (kit.raw < MAX_RAW) { kit.raw++; kit.place = 0.6; } // Nonna sets a raw pizza down
+    kit.nonnaT = NONNA_EVERY;
   }
-  if (p < 0.26) { // knead: squash the ball
-    const k = Math.sin(Math.PI * (p / 0.26));
-    return { tyN: 0, rot: 0, sy: 0.42 - 0.06 * k, sc: 0.8 };
+  for (let i = kit.baked.length - 1; i >= 0; i--) { kit.baked[i] -= dt; if (kit.baked[i] <= 0) kit.baked.splice(i, 1); } // served
+  if (!chef) return;
+  const walkAdv = () => { chef.frameT -= dt; if (chef.frameT <= 0) { chef.frameT = FRAME_DT; chef.frame = (chef.frame + 1) % SHEETS[chef.sheet].walkCols.length; } };
+  chef.timer -= dt;
+  switch (chef.phase) {
+    case "toOven":
+      chef.dir = "right"; chef.state = "walk"; walkAdv(); chef.x += CHEF_SPEED * dt;
+      if (chef.x >= OVEN_X) { chef.x = OVEN_X; chef.phase = "bake"; chef.timer = BAKE_TIME; chef.state = "idle"; kit.carry = "none"; } // into the oven
+      break;
+    case "bake":
+      chef.state = "idle"; chef.dir = "left";
+      if (chef.timer <= 0) { kit.carry = "baked"; chef.phase = "toCounter"; chef.state = "walk"; }
+      break;
+    case "toCounter":
+      chef.dir = "left"; chef.state = "walk"; walkAdv(); chef.x -= CHEF_SPEED * dt;
+      if (chef.x <= COUNTER_X) { chef.x = COUNTER_X; kit.baked.push(BAKED_LIFE); kit.carry = "none"; chef.phase = "idle"; chef.state = "idle"; }
+      break;
+    default: // "idle": wait at the counter; grab a raw pizza when Nonna's set one down
+      chef.state = "idle"; chef.dir = "right";
+      if (kit.raw > 0 && kit.carry === "none") { kit.raw--; kit.carry = "raw"; chef.phase = "toOven"; }
   }
-  return { tyN: 0, rot: 0, sy: 0.5, sc: 0.82 }; // windup / just-caught: flat in hands
 }
 
-const nonnaAgent = (): Agent => ({ id: "nonna", sheet: "nonna", kind: "toss", floor: "kitchen", heightPct: 15, x: 34, dir: "down", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: 0.42, timer: 0, tossT: Math.random() * TOSS_PERIOD });
-const chefkidAgent = (): Agent => ({ id: "chefkid", sheet: "chefkid", kind: "patrol", floor: "kitchen", heightPct: 13, x: 50, dir: "right", state: "walk", speed: 7, min: 48, max: 64, frame: 0, frameT: FRAME_DT, timer: 0 });
+const nonnaAgent = (): Agent => ({ id: "nonna", sheet: "nonna", kind: "prep", floor: "kitchen", heightPct: 15, x: NONNA_X, dir: "down", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: 0.4, timer: 0 });
+const chefkidAgent = (): Agent => ({ id: "chefkid", sheet: "chefkid", kind: "bake", floor: "kitchen", heightPct: 13, x: COUNTER_X, dir: "right", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: FRAME_DT, timer: 0, phase: "idle" });
 /** The customer AT THE COUNTER placing the order — front-facing, and REACTS to
  *  the child's solving (col 0 wait · 1 lean-in · 2 cheer, driven by `reaction`). */
 const counterCustomer = (): Agent => ({ id: "customer", sheet: "customer", kind: "wait", floor: "storefront", heightPct: 16, x: 42, dir: "down", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: 0.4, timer: 0 });
@@ -239,8 +260,10 @@ function makeAgents(cast: RailCast): Agent[] {
   return list;
 }
 
-function step(a: Agent, dt: number, reaction: RailReaction = "idle") {
-  if (a.kind === "wait" || a.kind === "lurk") return; // standing still (customers / SliceBot lurking)
+function step(a: Agent, dt: number) {
+  // Nonna (prep) is static; the Chef (bake) is driven by tickKitchen; customers /
+  // SliceBot lurk. All handled elsewhere → no per-tick movement here.
+  if (a.kind === "wait" || a.kind === "lurk" || a.kind === "prep" || a.kind === "bake") return;
 
   if (a.kind === "deliver") {
     if (a.state === "walk") {
@@ -256,14 +279,6 @@ function step(a: Agent, dt: number, reaction: RailReaction = "idle") {
     return;
   }
 
-  if (a.kind === "toss") {
-    // Nonna's dough-toss phase clock. She keeps working through 'watch' (a touch
-    // calmer) and FREEZES on 'cheer' so the render shows her celebrate pose.
-    if (reaction === "cheer") return;
-    const rate = reaction === "watch" ? WATCH_RATE : 1;
-    a.tossT = ((a.tossT ?? 0) + dt * rate) % TOSS_PERIOD;
-    return;
-  }
 
   if (a.state === "walk") {
     a.frameT -= dt;
@@ -315,6 +330,40 @@ function frameOf(a: Agent): { row: number; col: number; flip: boolean } {
   return { row, col, flip };
 }
 
+/** A little pizza — pale raw dough or a golden baked pie with pepperoni. */
+function PizzaBit({ baked, size, style }: { baked: boolean; size: number; style?: React.CSSProperties }) {
+  return (
+    <div
+      aria-hidden
+      style={{
+        width: size, height: size, borderRadius: "50%",
+        background: baked
+          ? "radial-gradient(circle at 42% 38%, #f7cf7a, #e8a94b 62%, #c77f2e 100%)"
+          : "radial-gradient(circle at 42% 36%, #fbe7bd, #f3d199 58%, #e6b46e 100%)",
+        boxShadow: baked ? "inset 0 -2px 3px rgba(150,90,30,.4), 0 0 6px rgba(255,170,60,.5)" : "inset 0 -2px 3px rgba(170,120,55,.35)",
+        border: baked ? "1.5px solid #b96f28" : "1.5px solid #d9ad6a",
+        pointerEvents: "none", ...style,
+      }}
+    >
+      {baked && [[-0.18, -0.08], [0.16, -0.14], [0.04, 0.16], [-0.14, 0.14]].map(([dx, dy], i) => (
+        <span key={i} aria-hidden style={{ position: "absolute", left: `${50 + dx * 100}%`, top: `${50 + dy * 100}%`, width: size * 0.17, height: size * 0.17, marginLeft: -size * 0.085, marginTop: -size * 0.085, borderRadius: "50%", background: "#bb2f22" }} />
+      ))}
+    </div>
+  );
+}
+
+/** The brick-oven fire — a flickering glow + rising embers, hotter while baking. */
+function OvenFire({ baking, x, bottom, size, play }: { baking: boolean; x: number; bottom: number; size: number; play: string }) {
+  return (
+    <>
+      <div aria-hidden style={{ position: "absolute", left: `${x}%`, bottom: `${bottom}%`, width: size * 2, height: size * 2, marginLeft: -size, borderRadius: "50%", background: `radial-gradient(circle, rgba(255,150,40,${baking ? 0.85 : 0.6}), transparent 68%)`, filter: "blur(5px)", animation: `pz-firepulse ${baking ? 0.5 : 0.95}s ease-in-out infinite`, animationPlayState: play, mixBlendMode: "screen" }} />
+      {(baking ? [0, 1, 2, 3] : [0, 1]).map((i) => (
+        <div key={i} aria-hidden style={{ position: "absolute", left: `${x + (i - 1.5) * 0.7}%`, bottom: `${bottom + 3}%`, width: size * 0.22, height: size * 0.22, marginLeft: -size * 0.11, borderRadius: "50%", background: i % 2 ? "#ffcf5a" : "#ff8a3a", animation: `pz-ember ${1.4 + i * 0.25}s ease-out ${i * 0.3}s infinite`, animationPlayState: play }} />
+      ))}
+    </>
+  );
+}
+
 /** The animated character layer. Rendered INSIDE the pinned image rect, so `%`
  *  positions are building-image fractions; feet sit on FLOORS. `rectW` is the
  *  displayed image width in px (drives sprite size so it scales with the scene). */
@@ -362,9 +411,7 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
   }, [reaction]);
 
   // live reaction for the rAF loop (so Nonna's toss slows on 'watch' / freezes on
-  // 'cheer' without restarting the loop).
-  const reactionRef = useRef(reaction);
-  reactionRef.current = reaction;
+  const kitchen = useRef<Kitchen>(newKitchen());
   useEffect(() => {
     if (paused) return;
     let raf = 0;
@@ -372,7 +419,8 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
     const loop = (t: number) => {
       const dt = last == null ? 0 : Math.min(0.05, (t - last) / 1000);
       last = t;
-      for (const a of agentsRef.current) step(a, dt, reactionRef.current);
+      for (const a of agentsRef.current) step(a, dt);
+      tickKitchen(kitchen.current, agentsRef.current.find((a) => a.id === "chefkid"), dt, paused);
       setTick((n) => n + 1);
       raf = requestAnimationFrame(loop);
     };
@@ -391,7 +439,10 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
   // order the rail zooms to the counter, where seated diners would overlap the
   // waiting customer and read as clones — so we show them only on the wide 'quiet'
   // cast and keep the order view a clean kitchen + one customer.
-  const seated = cast === "quiet" ? Math.min(Math.max(0, seats), MAX_SEATS) : 0;
+  // The old "filling window" cloned ONE diner sprite across MAX_SEATS slots and
+  // floated them over the facade (same person, in the air) — removed. Served-guest
+  // celebration now lives in the per-order customer collect-and-leave sequence.
+  const seated = 0;
 
   return (
     <>
@@ -449,17 +500,17 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
         // wait (0) → lean-in (1) → cheer (2) as the child works + wins the order.
         let row = f.row, col = f.col;
         if (isNonna) {
-          // pick her body-pose cell from the toss clock (2×3 sheet → row/col);
-          // on the win she holds the dedicated cheer pose.
-          const cell = reaction === "cheer" ? N_CHEER : nonnaPose((a.tossT ?? 0) / TOSS_PERIOD);
+          // stable body: idle, a brief HOLD while she sets a pizza on the counter
+          // (kit.place), the cheer pose on a win. Sheet is a 2×3 grid → row/col.
+          const cell = reaction === "cheer" ? N_CHEER : kitchen.current.place > 0 ? N_HOLD : N_IDLE;
           row = cell < 3 ? 0 : 1;
           col = cell % 3;
         } else if (isCustomer) col = reaction === "cheer" ? 2 : reaction === "watch" ? 1 : 0;
         let anim: string | undefined;
         if (isNonna) {
-          // idle/watch: her dough-toss loop IS her motion (poses + the airborne
-          // dough overlay below). On the win: a finite 3-bounce burst, then a warm sway.
+          // a gentle warm sway as she works; a finite burst then sway on the win.
           if (reaction === "cheer") anim = cheerPhase === "burst" ? "pz-cheer 0.5s ease-in-out 3 both" : "pz-happy 3.2s ease-in-out infinite";
+          else anim = "pz-happy 3.6s ease-in-out infinite";
         } else if (isCustomer) {
           if (reaction === "cheer") anim = cheerPhase === "burst" ? "pz-cheer 0.5s ease-in-out 3 both" : "pz-happy 3.2s ease-in-out infinite";
           else if (reaction === "watch") anim = "pz-nod 2.6s ease-in-out infinite";
@@ -482,31 +533,41 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
             }}
           >
             <Sprite k={a.sheet} row={row} col={col} flip={f.flip} height={(rectH * a.heightPct) / 100} />
-            {/* Nonna's airborne dough — a code-driven overlay (Fable's trick): it
-                squashes in the knead, then rises spinning face-on and lands flat in
-                her hands. Hidden on the win (she's caught it and celebrates). */}
-            {isNonna && reaction !== "cheer" && (() => {
-              const spriteH = (rectH * a.heightPct) / 100;
-              const doughW = spriteH * 0.34;
-              const d = doughToss((a.tossT ?? 0) / TOSS_PERIOD);
-              return (
-                <div aria-hidden style={{
-                  position: "absolute", left: "50%", bottom: spriteH * 0.42,
-                  width: doughW, height: doughW, marginLeft: -doughW / 2, borderRadius: "50%",
-                  background: "radial-gradient(circle at 42% 36%, #fbe7bd, #f3d199 58%, #e6b46e 100%)",
-                  boxShadow: "inset 0 -2px 3px rgba(170,120,55,.35)",
-                  transform: `translateY(${(d.tyN * spriteH * 0.52).toFixed(1)}px) rotate(${d.rot.toFixed(0)}deg) scale(${d.sc.toFixed(3)}) scaleY(${d.sy.toFixed(3)})`,
-                  transformOrigin: "center center", pointerEvents: "none", willChange: "transform",
-                }} />
-              );
-            })()}
+            {/* the chef's carried pizza — raw (pale) on the way to the oven, baked
+                (golden) on the way back. Held at his hands as he walks. */}
+            {a.id === "chefkid" && kitchen.current.carry !== "none" && (
+              <PizzaBit baked={kitchen.current.carry === "baked"} size={(rectH * a.heightPct) / 100 * 0.42} style={{ position: "absolute", left: "50%", bottom: (rectH * a.heightPct) / 100 * 0.45, marginLeft: -((rectH * a.heightPct) / 100 * 0.21) }} />
+            )}
             {isNonna && reaction === "cheer" && cheerPhase === "burst" && (
               <div aria-hidden style={{ position: "absolute", left: "50%", bottom: "100%", transform: "translateX(-50%)", fontSize: Math.max(12, rectH * 0.05), animation: "pz-praise 0.75s ease-out 2 both" }}>👏</div>
             )}
           </div>
         );
       })}
+
+      {/* ── the living kitchen: raw pizzas Nonna set on the counter (can stack),
+          baked pizzas the chef brought back (served after a beat), + the oven fire. ── */}
+      {(() => {
+        const kit = kitchen.current;
+        const pizH = rectH * 0.052;
+        const counterBottom = bottomPct("kitchen") + 2.5; // sit on the counter surface
+        const chef = agentsRef.current.find((a) => a.id === "chefkid");
+        return (
+          <>
+            {Array.from({ length: kit.raw }).map((_, i) => (
+              <PizzaBit key={`raw${i}`} baked={false} size={pizH} style={{ position: "absolute", left: `${COUNTER_X}%`, bottom: `${counterBottom}%`, marginLeft: -pizH / 2, transform: `translateY(${(-i * pizH * 0.28).toFixed(1)}px)`, animation: "pz-pop 0.3s cubic-bezier(.34,1.56,.64,1)", zIndex: 3 + i }} />
+            ))}
+            {kit.baked.map((life, i) => (
+              <PizzaBit key={`baked${i}`} baked size={pizH} style={{ position: "absolute", left: `${COUNTER_X + 5}%`, bottom: `${counterBottom}%`, marginLeft: -pizH / 2, opacity: Math.min(1, life / 0.3), animation: "pz-pop 0.3s cubic-bezier(.34,1.56,.64,1)", zIndex: 6 }} />
+            ))}
+            <OvenFire baking={chef?.phase === "bake"} x={OVEN_X} bottom={bottomPct("kitchen") + 1.5} size={rectH * 0.045} play={paused ? "paused" : "running"} />
+          </>
+        );
+      })()}
       <style>{`
+        @keyframes pz-firepulse { 0%,100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.18); opacity: 1; } }
+        @keyframes pz-ember { 0% { transform: translateY(0) scale(1); opacity: 0.95; } 100% { transform: translateY(-${(rectH * 0.09).toFixed(0)}px) scale(0.3); opacity: 0; } }
+        @keyframes pz-pop { 0% { transform: scale(0) rotate(-30deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
         @keyframes pz-nod { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-2px) rotate(-1.5deg); } }
         @keyframes pz-cheer { 0%,100% { transform: translateY(0) rotate(0deg); } 30% { transform: translateY(-9px) rotate(3deg); } 65% { transform: translateY(-3px) rotate(-3deg); } }
         @keyframes pz-happy { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-1.5px) rotate(1deg); } }
