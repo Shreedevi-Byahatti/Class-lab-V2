@@ -121,6 +121,18 @@ const SHEETS: Record<string, Sheet> = {
     dirRow: { down: 0, up: 0, left: 0, right: 0 },
     idleCol: 0, walkCols: [0], sideFaces: null,
   },
+  "cust-birthday": {
+    src: "/tiny/pizzasheet/cust-birthday_packed.png",
+    cols: 2, rows: 2, cellW: 472, cellH: 379,
+    dirRow: { down: 0, up: 0, left: 0, right: 0 },
+    idleCol: 0, walkCols: [0], sideFaces: null,
+  },
+  "cust-rush": {
+    src: "/tiny/pizzasheet/cust-rush_packed.png",
+    cols: 2, rows: 2, cellW: 480, cellH: 432,
+    dirRow: { down: 0, up: 0, left: 0, right: 0 },
+    idleCol: 0, walkCols: [0], sideFaces: null,
+  },
 };
 
 /** Per-customer POSE cells: [row,col] for the waiting look vs the cheering look.
@@ -132,6 +144,8 @@ const CUST_POSE: Record<string, { wait: [number, number]; happy: [number, number
   "cust-twins": { wait: [0, 0], happy: [1, 1], h: 17 },
   "cust-family": { wait: [0, 0], happy: [1, 1], h: 19 },
   "cust-picky": { wait: [0, 0], happy: [1, 1], h: 18 },
+  "cust-birthday": { wait: [0, 0], happy: [1, 1], h: 18 },
+  "cust-rush": { wait: [0, 0], happy: [1, 1], h: 19 },
 };
 
 /** Two backdrops = two floor calibrations (fraction from the TOP, 0..1). The

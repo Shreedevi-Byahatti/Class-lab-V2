@@ -62,6 +62,8 @@ function railCustomerFor(task: LessonTask | undefined): string | undefined {
   if (id.includes("twins")) return "cust-twins";
   if (id.includes("family")) return "cust-family";
   if (id.includes("pepperoni") || id.includes("picky")) return "cust-picky";
+  if (id.includes("lunch-rush") || id.includes("rush")) return "cust-rush";
+  if (id.includes("big-order") || id.includes("birthday")) return "cust-birthday";
   return undefined;
 }
 
