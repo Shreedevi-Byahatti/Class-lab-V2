@@ -545,17 +545,12 @@ function UnequalPizza({ size = 96 }: { size?: number }) {
   );
 }
 
-/** A small uppercase section tag ("SEE IT", "WATCH", "CAREFUL"). */
-function TeachTag({ label, tone }: { label: string; tone: string }) {
-  return (
-    <span className="font-extrabold uppercase" style={{ fontSize: 10.5, letterSpacing: "0.09em", color: tone }}>{label}</span>
-  );
-}
-
-/** Text-forward definition slide that now actually TEACHES: a term + explanation,
- *  plus OPTIONAL coded visuals — a `model` (area pizza + number line), a stepped
- *  worked `example` ("watch me"), and a `counter` non-example (marked ✗) — then
- *  the bullet takeaways. Everything but term+text is opt-in per beat. */
+/** Text-forward teaching slide in the app's native beat style (matches the
+ *  QuestionPanel look: centred, light card, ctp text + #b45309/#b91c1c accents
+ *  — no coloured "infographic" boxes). Optional coded visuals: a `model` (area
+ *  pizza + number line), a stepped `example`, and a `counter` non-example (❌).
+ *  Content must FIT the 420px card, so a dense concept is authored as TWO beats
+ *  (definition+model, then example+counter) rather than one scrolling slide. */
 function ExplainerSlide({
   term,
   text,
@@ -574,77 +569,72 @@ function ExplainerSlide({
   const mm = model ? model.m ?? 1 : 1;
   const word = model?.word ?? (mm === 1 ? FRACTION_WORDS[model?.n ?? 0] : undefined);
   return (
-    <div className="absolute inset-0 flex flex-col justify-center px-7 py-6 overflow-auto thin-scroll">
-      <div className="mx-auto w-full max-w-[600px] flex flex-col gap-3.5">
-        {term ? (
-          <div className="flex items-center gap-2.5">
-            <span style={{ fontSize: 26 }} aria-hidden>📖</span>
-            <span className="font-extrabold leading-tight" style={{ fontSize: 22, color: "var(--ctp-mauve)" }}>{term}</span>
-          </div>
-        ) : null}
-        <div className="font-semibold" style={{ fontSize: 16.5, lineHeight: 1.5, color: "var(--ctp-text)" }}>{renderCaption(text)}</div>
+    <div className="absolute inset-0 flex flex-col items-center justify-center text-center gap-3 px-6 py-5 overflow-hidden">
+      {term ? (
+        <div className="flex items-center justify-center gap-2">
+          <span style={{ fontSize: 22 }} aria-hidden>📖</span>
+          <span className="font-extrabold leading-tight" style={{ fontSize: 20, color: "var(--ctp-mauve)" }}>{term}</span>
+        </div>
+      ) : null}
+      {text ? (
+        <p className="font-semibold max-w-[560px]" style={{ fontSize: 15.5, lineHeight: 1.5, color: "var(--ctp-text)" }}>{renderCaption(text)}</p>
+      ) : null}
 
-        {/* SEE IT — the coded model: area pizza + number line + symbol */}
-        {model ? (
-          <div className="flex items-center gap-4 rounded-2xl px-4 py-3" style={{ background: "rgba(234,181,74,0.12)", border: "1px solid rgba(201,119,47,0.35)" }}>
-            <EqualPartsPizza n={model.n} shaded={mm} size={104} labelParts />
-            <div className="flex flex-col gap-1.5 min-w-0 flex-1">
-              <TeachTag label="See it" tone={FD.crust} />
-              <div className="flex items-baseline gap-2">
-                <span style={{ fontSize: 30, fontWeight: 900, color: "#b45309", lineHeight: 1 }}>{mm}/{model.n}</span>
-                {word ? <span className="font-bold" style={{ fontSize: 15, color: "var(--ctp-subtext1)" }}>{word}</span> : null}
-              </div>
-              <FractionBar n={model.n} m={mm} showEnds width={220} />
+      {/* the coded model — area pizza + number line + symbol (no box) */}
+      {model ? (
+        <div className="flex items-center justify-center gap-5">
+          <EqualPartsPizza n={model.n} shaded={mm} size={108} labelParts />
+          <div className="flex flex-col items-start gap-1.5">
+            <div className="flex items-baseline gap-2">
+              <span style={{ fontSize: 32, fontWeight: 900, color: "#b45309", lineHeight: 1 }}>{mm}/{model.n}</span>
+              {word ? <span className="font-bold" style={{ fontSize: 14, color: "var(--ctp-subtext1)" }}>{word}</span> : null}
             </div>
+            <FractionBar n={model.n} m={mm} showEnds width={210} />
           </div>
-        ) : null}
+        </div>
+      ) : null}
 
-        {/* WATCH — a short worked example, step by step */}
-        {example && example.steps.length ? (
-          <div className="rounded-2xl px-4 py-3" style={{ background: "rgba(124,193,120,0.12)", border: "1px solid rgba(78,122,58,0.32)" }}>
-            <div className="flex items-center gap-2 mb-2">
-              <TeachTag label="Watch" tone="#4e7a3a" />
-              {example.title ? <span className="font-bold" style={{ fontSize: 13.5, color: "var(--ctp-subtext1)" }}>{example.title}</span> : null}
-            </div>
-            <div className="flex items-stretch justify-center gap-1 flex-wrap">
-              {example.steps.map((s, i) => (
-                <div key={i} className="flex items-center gap-1">
-                  {i > 0 ? <span aria-hidden style={{ fontSize: 20, color: "#a06a3a", fontWeight: 900 }}>→</span> : null}
-                  <div className="flex flex-col items-center gap-1" style={{ width: 78 }}>
-                    <EqualPartsPizza n={s.n} shaded={s.shaded ?? 0} size={62} />
-                    <span className="text-center font-bold" style={{ fontSize: 11.5, lineHeight: 1.2, color: "var(--ctp-subtext1)" }}>{s.label}</span>
-                  </div>
+      {/* a short worked example, step by step (no box) */}
+      {example && example.steps.length ? (
+        <div className="flex flex-col items-center gap-1.5">
+          {example.title ? (
+            <span className="font-bold uppercase" style={{ fontSize: 11, letterSpacing: "0.07em", color: "var(--ctp-subtext0)" }}>{example.title}</span>
+          ) : null}
+          <div className="flex items-center justify-center gap-1 flex-wrap">
+            {example.steps.map((s, i) => (
+              <div key={i} className="flex items-center gap-1">
+                {i > 0 ? <span aria-hidden style={{ fontSize: 18, color: "var(--ctp-overlay1)", fontWeight: 900 }}>→</span> : null}
+                <div className="flex flex-col items-center gap-0.5" style={{ width: 74 }}>
+                  <EqualPartsPizza n={s.n} shaded={s.shaded ?? 0} size={56} />
+                  <span className="text-center font-bold" style={{ fontSize: 11, lineHeight: 1.2, color: "var(--ctp-subtext1)" }}>{s.label}</span>
                 </div>
-              ))}
-            </div>
-          </div>
-        ) : null}
-
-        {/* CAREFUL — a rendered non-example the child must reject */}
-        {counter ? (
-          <div className="flex items-center gap-3 rounded-2xl px-4 py-2.5" style={{ background: "rgba(192,57,43,0.10)", border: "1px solid rgba(192,57,43,0.35)" }}>
-            <div className="relative shrink-0">
-              <UnequalPizza size={78} />
-              <span className="absolute -right-1 -top-1" style={{ fontSize: 22 }} aria-hidden>❌</span>
-            </div>
-            <div className="flex flex-col gap-0.5 min-w-0">
-              <TeachTag label="Careful" tone="#c0392b" />
-              <span className="font-bold" style={{ fontSize: 14.5, color: "var(--ctp-text)" }}>{renderCaption(counter.label)}</span>
-            </div>
-          </div>
-        ) : null}
-
-        {points && points.length ? (
-          <ul className="flex flex-col gap-2 mt-0.5 m-0 p-0" style={{ listStyle: "none" }}>
-            {points.map((p, i) => (
-              <li key={i} className="flex items-start gap-2.5" style={{ fontSize: 15, color: "var(--ctp-subtext1)" }}>
-                <span style={{ color: "var(--ctp-green)", fontWeight: 800 }}>✓</span>
-                <span>{renderCaption(p)}</span>
-              </li>
+              </div>
             ))}
-          </ul>
-        ) : null}
-      </div>
+          </div>
+        </div>
+      ) : null}
+
+      {/* a rendered non-example the child must reject (no box) */}
+      {counter ? (
+        <div className="flex items-center justify-center gap-2.5">
+          <div className="relative shrink-0">
+            <UnequalPizza size={68} />
+            <span className="absolute -right-1.5 -top-1.5" style={{ fontSize: 20 }} aria-hidden>❌</span>
+          </div>
+          <span className="font-bold text-left" style={{ fontSize: 14.5, color: "#b91c1c", maxWidth: 280 }}>{renderCaption(counter.label)}</span>
+        </div>
+      ) : null}
+
+      {points && points.length ? (
+        <ul className="flex flex-col gap-1.5 m-0 p-0 text-left" style={{ listStyle: "none" }}>
+          {points.map((p, i) => (
+            <li key={i} className="flex items-start gap-2" style={{ fontSize: 14.5, color: "var(--ctp-subtext1)" }}>
+              <span style={{ color: "var(--ctp-green)", fontWeight: 800 }}>✓</span>
+              <span>{renderCaption(p)}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 }
