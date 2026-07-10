@@ -3,6 +3,12 @@ import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 import { SceneAgents, type RailReaction, type RailCast } from "./pizzaScene";
 import { EqualPartsPizza, FractionBar } from "@/lib/fractions/FractionDiagrams";
+import { useStore } from "@/store";
+import { playRailTick } from "@/lib/sfx";
+
+/** Ping the ambient rail on a fair mid-puzzle action so the world reacts live
+ *  (a soft tick + a firefly wink). Fire-and-forget; the rail throttles itself. */
+const pingRail = (kind: "fairCut" | "place" | "mistake" | "orderDone") => useStore.getState().pulseRail(kind);
 
 /**
  * PizzaStage — the "Fraction Pizzeria" (G3-4). A SCENE ROUTER: the same right-
@@ -203,6 +209,18 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
   const f = RAIL_FOCI[focus] ?? RAIL_FOCI.wide;
   const sky = TIME_SKY[time] ?? TIME_SKY.day;
 
+  // LIVE mid-puzzle acks: the centre puzzle pings `railPulse` on each fair action;
+  // the rail answers with a soft tick + a firefly wink at the window. Deliberately
+  // tiny + peripheral (mistakes get NO rail reaction — never punishing).
+  const pulse = useStore((s) => s.railPulse);
+  const lastPulse = useRef(0);
+  const [wink, setWink] = useState(0);
+  useEffect(() => {
+    if (pulse.seq === 0 || pulse.seq === lastPulse.current) return;
+    lastPulse.current = pulse.seq;
+    if (pulse.kind !== "mistake") { playRailTick(); setWink(pulse.seq); }
+  }, [pulse.seq, pulse.kind]);
+
   return (
     <div ref={wrapRef} className="relative w-full h-full overflow-hidden" style={{ background: "#bfe6ff" }} data-pizza-stage data-seats={seats}>
       {/* the pinned 3:4 STAGE rect — building maps 1:1, sprites ground to floor baselines */}
@@ -369,12 +387,23 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
         </div>
       )}
 
+      {/* live firefly wink at the window on each fair mid-puzzle action */}
+      {wink > 0 && (
+        <div
+          key={wink}
+          aria-hidden
+          className="absolute pointer-events-none"
+          style={{ left: `${40 + (wink % 6) * 3.5}%`, top: `${52 + (wink % 4) * 4}%`, width: 11, height: 11, marginLeft: -5.5, borderRadius: "50%", zIndex: 6, background: "radial-gradient(circle, rgba(255,244,190,0.95), rgba(255,205,110,0.55) 45%, transparent 72%)", animation: "pz-wink 0.65s ease-out both" }}
+        />
+      )}
+
       <style>{`
         @keyframes pz-cloud { 0% { left: -20%; opacity: 0; } 12% { opacity: 0.9; } 88% { opacity: 0.9; } 100% { left: 118%; opacity: 0; } }
         @keyframes pz-glow { 0%,100% { opacity: 0.45; } 50% { opacity: 1; } }
         @keyframes pz-smoke { 0% { transform: translateY(0) scale(0.6); opacity: 0; } 20% { opacity: 0.7; } 100% { transform: translateY(-46px) scale(1.6); opacity: 0; } }
         @keyframes pz-bob  { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
         @keyframes pz-chalk-in { 0% { transform: translateY(8px) rotate(-4deg) scale(0.85); opacity: 0; } 100% { transform: translateY(0) rotate(-2deg) scale(1); opacity: 1; } }
+        @keyframes pz-wink { 0% { transform: scale(0.2); opacity: 0; } 35% { opacity: 1; } 100% { transform: scale(1.5) translateY(-8px); opacity: 0; } }
       `}</style>
     </div>
   );
@@ -678,12 +707,13 @@ function SlicingScene({
     if (Math.hypot(p.x2 - p.x1, p.y2 - p.y1) <= 30) return; // a tap, not a cut
     const A = { x: p.x1, y: p.y1 }, B = { x: p.x2, y: p.y2 };
     const next = pieces.flatMap((pc) => splitPoly(pc, A, B));
-    if (next.length === pieces.length) { setHint("Cut all the way across the pizza ✂️"); return; }
-    if (Math.min(...next.map(polyArea)) < total * 0.02) { setHint("Cut through the pizza, not the very edge."); return; }
+    if (next.length === pieces.length) { setHint("Cut all the way across the pizza ✂️"); pingRail("mistake"); return; }
+    if (Math.min(...next.map(polyArea)) < total * 0.02) { setHint("Cut through the pizza, not the very edge."); pingRail("mistake"); return; }
     setPieces(next);
     setCuts((c) => c + 1);
     setFlash((f) => f + 1);
     setHint(null);
+    pingRail("fairCut");
   };
 
   // faint guides = the fair cut lines (even diameters), a visual aim (no snap)
@@ -909,7 +939,10 @@ function AssembleScene({
 
   const toggle = (i: number) => {
     if (won) return;
-    setPlaced((p) => p.map((v, k) => (k === i ? !v : v)));
+    setPlaced((p) => {
+      if (!p[i]) pingRail("place"); // adding a topping → a live rail ack
+      return p.map((v, k) => (k === i ? !v : v));
+    });
   };
 
   const cols = N <= 4 ? N : N <= 6 ? 3 : 4;
@@ -1054,6 +1087,7 @@ function CapstoneScene({ config, won, onSolved }: { config: PizzaConfig; won: bo
     if (won) return;
     setSpots((prev) => {
       const next = [...prev];
+      if (next[i] !== active) pingRail("place"); // placing a topping → a live rail ack
       next[i] = next[i] === active ? null : active; // tap again with same topping = clear
       return next;
     });
@@ -1164,7 +1198,7 @@ function CompareScene({ config, won, onSolved }: { config: PizzaConfig; won: boo
 
   const confirm = () => {
     if (equal || picked === bigger) onSolved();
-    else setTries((t) => t + 1);
+    else { setTries((t) => t + 1); pingRail("mistake"); }
   };
 
   const Option = ({ k, n, m }: { k: "A" | "B"; n: number; m: number }) => {
@@ -1229,6 +1263,7 @@ function ServeScene({ config, won, onSolved }: { config: PizzaConfig; won: boole
 
   const give = (i: number) => {
     if (won || served[i]) return;
+    pingRail("place"); // a guest served → a live rail ack
     setServed((s) => s.map((v, k) => (k === i ? true : v)));
   };
 

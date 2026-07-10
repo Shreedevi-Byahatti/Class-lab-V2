@@ -324,6 +324,12 @@ export type StoreState = {
   replayIntroFor: string | null;
   requestReplayIntro(projectId: string): void;
   clearReplayIntro(): void;
+  /** Ephemeral (NON-persisted) rail-reaction pulse: the centre pizza puzzle
+   *  pings the ambient right-rail on each fair mid-puzzle action so the world
+   *  reacts live. `seq` bumps every ping so subscribers fire even on repeats.
+   *  Deliberately top-level (not under `projects`) so it never network-saves. */
+  railPulse: { kind: "fairCut" | "place" | "mistake" | "orderDone" | null; seq: number };
+  pulseRail(kind: "fairCut" | "place" | "mistake" | "orderDone"): void;
   /** Append a chat message to the persistent project history. */
   appendChat(projectId: string, msg: ChatMessage): void;
   /** Clear the chat history for this project (e.g. "Start over" button). */
@@ -444,6 +450,8 @@ export const useStore = create<StoreState>()(
       pyodideReady: false,
       chatPrefill: null,
       replayIntroFor: null,
+      railPulse: { kind: null, seq: 0 },
+      pulseRail: (kind) => set((s) => ({ railPulse: { kind, seq: s.railPulse.seq + 1 } })),
 
       setUser: (userId, studentName) =>
         set((s) => {

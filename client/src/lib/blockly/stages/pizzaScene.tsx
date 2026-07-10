@@ -332,8 +332,23 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
             anim = "pz-nod 2.4s ease-in-out infinite";
           }
         }
+        // SliceBot's gentle decline: as Nonna's window fills, the rival dims,
+        // greys out and droops a little — a calm power-down, never a lonely loser.
+        const botDim = a.id === "slicebot" ? Math.min(seated / MAX_SEATS, 1) : 0;
         return (
-          <div key={a.id} className="absolute" style={{ left: `${a.x}%`, bottom: `${bottomPct(a.floor)}%`, animation: anim, transformOrigin: "bottom center" }}>
+          <div
+            key={a.id}
+            className="absolute"
+            style={{
+              left: `${a.x}%`,
+              bottom: `${bottomPct(a.floor)}%`,
+              animation: anim,
+              transformOrigin: "bottom center",
+              opacity: botDim > 0 ? 1 - botDim * 0.6 : 1,
+              filter: botDim > 0 ? `grayscale(${(botDim * 0.75).toFixed(2)}) brightness(${(1 - botDim * 0.28).toFixed(2)})` : undefined,
+              transition: botDim > 0 ? "opacity 1.2s ease, filter 1.2s ease" : undefined,
+            }}
+          >
             <Sprite k={a.sheet} row={f.row} col={col} flip={f.flip} height={(rectH * a.heightPct) / 100} />
             {isNonna && reaction === "cheer" && cheerPhase === "burst" && (
               <div aria-hidden style={{ position: "absolute", left: "50%", bottom: "100%", transform: "translateX(-50%)", fontSize: Math.max(12, rectH * 0.05), animation: "pz-praise 0.75s ease-out 2 both" }}>👏</div>
