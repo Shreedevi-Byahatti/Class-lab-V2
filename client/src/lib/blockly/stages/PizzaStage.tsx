@@ -1128,7 +1128,7 @@ function CapstoneScene({ config, won, onSolved }: { config: PizzaConfig; won: bo
       }
     >
       <div className="w-full h-full flex flex-col items-center justify-center gap-3">
-        <div className="flex-1 min-h-0 flex items-center justify-center">
+        <div className="flex-1 min-h-0 w-full flex items-center justify-center">
           <svg viewBox="0 0 400 400" className="w-auto touch-none" style={{ maxHeight: "100%", maxWidth: "100%", filter: won ? "drop-shadow(0 0 18px rgba(255,210,120,0.6))" : "drop-shadow(0 10px 18px rgba(0,0,0,0.28))" }}>
             <defs><radialGradient id="baseCap" cx="42%" cy="36%"><stop offset="0%" stopColor="#ffd98a" /><stop offset="100%" stopColor="#F7C06D" /></radialGradient></defs>
             <circle cx={CX} cy={CY} r={R + 16} fill="#C4823B" />
