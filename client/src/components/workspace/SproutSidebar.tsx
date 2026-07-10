@@ -592,7 +592,10 @@ export function SproutSidebar({
                   scene: "ambient",
                   railFocus: railFocusFor(currentTask),
                   railTime: railTimeFor(currentIdx, lesson.tasks.length),
-                  railReaction: won.has(currentTask.id) ? "cheer" : "watch",
+                  // LIVE win (this attempt), NOT the persisted flag — so re-entering
+                  // a solved order shows the customer WAITING again (they only cheer
+                  // + leave when the child solves it here + now; redo resets them).
+                  railReaction: wonHere ? "cheer" : "watch",
                   railCast: railCastFor(currentTask),
                   railChalk: railChalkFor(currentTask),
                   railSeats: railSeatsFor(lesson.tasks, won),
