@@ -1115,7 +1115,13 @@ export function ProjectWorkspacePage() {
             // step" handoff.
             if (t?.stageType === "workshop") setMazeWinTaskId(taskId);
           }}
-          onUnmark={(taskId) => unmarkTaskComplete(projectId, taskId)}
+          onUnmark={(taskId) => {
+            unmarkTaskComplete(projectId, taskId);
+            // "tap to redo" → refresh the puzzle: reset the board so the child starts
+            // afresh, which flips the stage back to "running" → the rail customer
+            // returns to WAITING (not celebrating). Pizza + any ref-backed stage.
+            mazeStageRef.current?.reset?.();
+          }}
           onOpenConcept={(task) => {
             // 📚 Learn button → LabConcepts tab. Loads the task's theory
             // inline. This is a DELIBERATE "I want to learn this" action,

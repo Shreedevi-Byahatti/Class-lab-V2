@@ -237,9 +237,10 @@ export function SproutSidebar({
   const [wonHere, setWonHere] = useState(false);
   useEffect(() => { setWonHere(false); }, [currentTask?.id]);
   useEffect(() => {
-    if (currentTask && won.has(currentTask.id) && mazeStageRef.current?.getResult?.() === "win") {
-      setWonHere(true);
-    }
+    // reflect the LIVE stage result every render: true on a fresh win, back to false
+    // when the board is reset (tap-to-redo) — so the rail customer returns to WAITING.
+    const live = !!currentTask && won.has(currentTask.id) && mazeStageRef.current?.getResult?.() === "win";
+    setWonHere((prev) => (prev === live ? prev : live));
   });
 
   const isTeach = (currentTask?.stageType ?? lesson.stage) === "teach";
