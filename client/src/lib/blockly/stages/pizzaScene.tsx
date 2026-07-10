@@ -58,6 +58,28 @@ const SHEETS: Record<string, Sheet> = {
     dirRow: { down: 0, up: 0, left: 0, right: 0 },
     idleCol: 0, walkCols: [1, 2], sideFaces: "right",
   },
+  // ── Phase-B cast ──
+  // customer at the counter (FRONT): col 0 wait · col 1 lean-in · col 2 cheer
+  customer: {
+    src: "/tiny/pizzasheet/customer_packed.png",
+    cols: 3, rows: 1, cellW: 373, cellH: 674,
+    dirRow: { down: 0, up: 0, left: 0, right: 0 },
+    idleCol: 0, walkCols: [1, 2], sideFaces: null,
+  },
+  // seated diner eating a slice (FRONT, 2 rows): row 0 = slice-up · bite · content
+  diner: {
+    src: "/tiny/pizzasheet/diner_packed.png",
+    cols: 3, rows: 2, cellW: 262, cellH: 411,
+    dirRow: { down: 0, up: 0, left: 0, right: 0 },
+    idleCol: 0, walkCols: [0, 1], sideFaces: null,
+  },
+  // pizza delivery guy (SIDE, right): idle + walk cycle
+  delivery: {
+    src: "/tiny/pizzasheet/delivery_packed.png",
+    cols: 3, rows: 2, cellW: 251, cellH: 388,
+    dirRow: { down: 0, up: 0, left: 0, right: 0 },
+    idleCol: 0, walkCols: [1, 2], sideFaces: "right",
+  },
 };
 
 /** Painted floor lines of building.png, as fraction from the TOP (0..1).
@@ -125,11 +147,14 @@ const TOSS_CYCLE = [0, 1, 2, 1];
 const nonnaAgent = (): Agent => ({ id: "nonna", sheet: "nonna", kind: "toss", floor: "kitchen", heightPct: 15, x: 34, dir: "down", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: 0.42, timer: 0 });
 const chefkidAgent = (): Agent => ({ id: "chefkid", sheet: "chefkid", kind: "patrol", floor: "kitchen", heightPct: 13, x: 50, dir: "right", state: "walk", speed: 7, min: 48, max: 64, frame: 0, frameT: FRAME_DT, timer: 0 });
 const waiter = (id: string, x: number, h: number): Agent => ({ id, sheet: "townsperson", kind: "wait", floor: "storefront", heightPct: h, x, dir: "up", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: 0.4, timer: 0 });
+/** The customer AT THE COUNTER placing the order — front-facing, and REACTS to
+ *  the child's solving (col 0 wait · 1 lean-in · 2 cheer, driven by `reaction`). */
+const counterCustomer = (): Agent => ({ id: "customer", sheet: "customer", kind: "wait", floor: "storefront", heightPct: 16, x: 42, dir: "down", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: 0.4, timer: 0 });
 const crosser = (id: string, x: number, dir: Dir, speed: number, h: number, t: number): Agent => ({ id, sheet: "townsperson", kind: "cross", floor: "pavement", heightPct: h, x, dir, state: "walk", speed, min: -15, max: 115, frame: 0, frameT: FRAME_DT, timer: t });
 const botAgent = (prominent: boolean): Agent => ({ id: "slicebot", sheet: "slicebot", kind: prominent ? "lurk" : "roll", floor: "street", heightPct: prominent ? 12 : 9, x: prominent ? 66 : 120, dir: "left", state: "idle", speed: 9, min: -16, max: 118, frame: 0, frameT: FRAME_DT, timer: prominent ? 0 : 4 });
 /** The pizza delivery guy: walks in from the left, pauses at the shop to collect
  *  a pizza, then heads off to the right — then respawns after a long beat. */
-const deliveryAgent = (): Agent => ({ id: "delivery", sheet: "townsperson", kind: "deliver", floor: "pavement", heightPct: 15, x: -14, dir: "right", state: "walk", speed: 8, min: -18, max: 40, frame: 0, frameT: FRAME_DT, timer: 6, phase: "in" });
+const deliveryAgent = (): Agent => ({ id: "delivery", sheet: "delivery", kind: "deliver", floor: "pavement", heightPct: 15, x: -14, dir: "right", state: "walk", speed: 8, min: -18, max: 40, frame: 0, frameT: FRAME_DT, timer: 6, phase: "in" });
 
 /** Stage the cast for THIS step — Nonna + Chef-Kid always in the kitchen, plus a
  *  scripted crowd: customers waiting at the counter for an order, a busy rush,
@@ -138,7 +163,7 @@ function makeAgents(cast: RailCast): Agent[] {
   const list: Agent[] = [nonnaAgent(), chefkidAgent()];
   switch (cast) {
     case "order":
-      list.push(waiter("c1", 44, 14), waiter("c2", 58, 15), crosser("t1", 110, "left", 5, 14, 2), crosser("t2", -12, "right", 6.5, 13, 4));
+      list.push(counterCustomer(), waiter("c2", 62, 14), crosser("t1", 110, "left", 5, 14, 2), crosser("t2", -12, "right", 6.5, 13, 4));
       break;
     case "rush":
       list.push(waiter("c1", 40, 14), waiter("c2", 52, 15), waiter("c3", 63, 13), crosser("t1", -10, "right", 7, 15, 0), crosser("t2", 112, "left", 5, 14, 1), deliveryAgent());
@@ -350,7 +375,7 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
                 transformOrigin: "bottom center",
               }}
             >
-              <Sprite k="townsperson" row={0} col={SHEETS.townsperson.idleCol} flip={i % 2 === 0} height={(rectH * 12.5) / 100} />
+              <Sprite k="diner" row={0} col={i % 3} flip={i % 2 === 0} height={(rectH * 13) / 100} />
             </div>
           </div>
         );
@@ -359,16 +384,20 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
       {ordered.map((a) => {
         const f = frameOf(a);
         const isNonna = a.id === "nonna";
-        // Nonna stops tossing to WATCH / CHEER the child — idle frame + a reaction bob
-        const col = isNonna && reaction !== "idle" ? SHEETS.nonna.idleCol : f.col;
+        const isCustomer = a.id === "customer";
+        // Nonna stops tossing to WATCH/CHEER; the counter customer swaps POSE to
+        // wait (0) → lean-in (1) → cheer (2) as the child works + wins the order.
+        let col = f.col;
+        if (isNonna && reaction !== "idle") col = SHEETS.nonna.idleCol;
+        else if (isCustomer) col = reaction === "cheer" ? 2 : reaction === "watch" ? 1 : 0;
         let anim: string | undefined;
         if (isNonna) {
-          if (reaction === "cheer") {
-            // burst = a finite 3-bounce celebration; then a gentle warm sway forever
-            anim = cheerPhase === "burst" ? "pz-cheer 0.5s ease-in-out 3 both" : "pz-happy 3.2s ease-in-out infinite";
-          } else if (reaction === "watch") {
-            anim = "pz-nod 2.4s ease-in-out infinite";
-          }
+          // burst = a finite 3-bounce celebration; then a gentle warm sway forever
+          if (reaction === "cheer") anim = cheerPhase === "burst" ? "pz-cheer 0.5s ease-in-out 3 both" : "pz-happy 3.2s ease-in-out infinite";
+          else if (reaction === "watch") anim = "pz-nod 2.4s ease-in-out infinite";
+        } else if (isCustomer) {
+          if (reaction === "cheer") anim = cheerPhase === "burst" ? "pz-cheer 0.5s ease-in-out 3 both" : "pz-happy 3.2s ease-in-out infinite";
+          else if (reaction === "watch") anim = "pz-nod 2.6s ease-in-out infinite";
         }
         // SliceBot's gentle decline: as Nonna's window fills, the rival dims,
         // greys out and droops a little — a calm power-down, never a lonely loser.

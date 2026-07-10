@@ -485,32 +485,13 @@ function Confetti() {
 function KitchenBackdrop() {
   return (
     <div aria-hidden className="absolute inset-0 z-0 overflow-hidden">
-      {/* warm wooden table surface, top-down */}
-      <div className="absolute inset-0" style={{ background: "radial-gradient(125% 108% at 50% 42%, #a06f40 0%, #82552f 52%, #5c3a1f 100%)" }} />
-      {/* top-down plank seams + fine grain */}
-      <div className="absolute inset-0" style={{ backgroundImage: "repeating-linear-gradient(0deg, rgba(0,0,0,0.09) 0 2px, transparent 2px 88px)", opacity: 0.5 }} />
-      <div className="absolute inset-0" style={{ backgroundImage: "repeating-linear-gradient(90deg, rgba(255,225,175,0.05) 0 2px, transparent 2px 10px)", opacity: 0.45 }} />
-      {/* overhead light + depth vignette */}
-      <div className="absolute inset-0" style={{ background: "radial-gradient(70% 62% at 50% 40%, rgba(255,228,168,0.18), transparent 55%)" }} />
-      <div className="absolute inset-0" style={{ background: "radial-gradient(86% 80% at 50% 44%, transparent 52%, rgba(26,13,3,0.42) 100%)" }} />
-      {/* flour dustings */}
-      <div className="absolute" style={{ left: "7%", bottom: "11%", width: "34%", height: "22%", background: "radial-gradient(ellipse at center, rgba(255,250,240,0.13), transparent 68%)", filter: "blur(3px)" }} />
-      <div className="absolute" style={{ right: "9%", top: "13%", width: "26%", height: "16%", background: "radial-gradient(ellipse at center, rgba(255,250,240,0.1), transparent 68%)", filter: "blur(3px)" }} />
-      {/* top-down pizza cutter (upper-left) */}
-      <svg aria-hidden className="absolute" style={{ left: "3%", top: "5%", width: 68, height: 68, opacity: 0.5, transform: "rotate(-18deg)" }} viewBox="0 0 100 100">
-        <line x1="52" y1="52" x2="90" y2="90" stroke="#6b4a2a" strokeWidth="9" strokeLinecap="round" />
-        <circle cx="40" cy="40" r="26" fill="#cfd3d8" stroke="#9aa0a6" strokeWidth="4" />
-        <circle cx="40" cy="40" r="5" fill="#8a9096" />
-      </svg>
-      {/* top-down basil sprig (lower-right) */}
-      <svg aria-hidden className="absolute" style={{ right: "4%", bottom: "6%", width: 60, height: 60, opacity: 0.55, transform: "rotate(12deg)" }} viewBox="0 0 100 100">
-        <path d="M50 90 C50 62, 44 42, 32 28" stroke="#4e7a3a" strokeWidth="4" fill="none" strokeLinecap="round" />
-        <path d="M32 28 C18 20, 22 42, 36 44 C42 34, 36 30, 32 28 Z" fill="#5a9a45" />
-        <path d="M48 54 C36 48, 34 66, 48 66 C54 58, 52 56, 48 54 Z" fill="#5a9a45" />
-        <path d="M52 42 C64 36, 66 54, 52 54 C46 48, 48 44, 52 42 Z" fill="#5a9a45" />
-      </svg>
-      {/* checkered napkin corner (lower-left) */}
-      <div className="absolute" style={{ left: "-4%", bottom: "-5%", width: "22%", height: "18%", transform: "rotate(-8deg)", opacity: 0.5, background: "repeating-conic-gradient(#c0392b 0% 25%, #f5ede0 0% 50%) 0 0 / 22px 22px", borderRadius: 8 }} />
+      {/* the real TOP-DOWN Nonna's-table art (flour, cutter, tomatoes, cheese,
+          pepperoni, basil, checkered napkin — clear floured centre for the pizza) */}
+      <img src="/tiny/pizzatable/table.png" alt="" draggable={false} className="absolute inset-0 w-full h-full" style={{ objectFit: "cover" }} />
+      {/* gentle overhead warm light on the centre + a soft depth vignette so the
+          pizza (drawn on its board) pops in the middle */}
+      <div className="absolute inset-0" style={{ background: "radial-gradient(52% 46% at 50% 45%, rgba(255,238,184,0.16), transparent 60%)" }} />
+      <div className="absolute inset-0" style={{ background: "radial-gradient(74% 68% at 50% 46%, transparent 42%, rgba(26,13,3,0.30) 100%)" }} />
     </div>
   );
 }
