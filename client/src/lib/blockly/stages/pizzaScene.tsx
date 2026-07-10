@@ -96,18 +96,22 @@ const SHEETS: Record<string, Sheet> = {
   },
 };
 
-/** Painted floor lines of building.png, as fraction from the TOP (0..1).
- *  Calibrated from the image (refine from a screenshot with `debug` on). */
-const FLOORS = {
-  kitchen: 0.635, // Nonna + Chef-Kid stand here
-  storefront: 0.9, // the diner, at ground level inside the shop
+/** Two backdrops = two floor calibrations (fraction from the TOP, 0..1). The
+ *  OUTSIDE/complete view is the exterior building.png; the INSIDE/order view is
+ *  the interior building-cutaway.png. Calibrated from `debug` screenshots. */
+const FLOORS_EXT = {
+  kitchen: 0.635, // Nonna + Chef in the kitchen (exterior shot)
+  storefront: 0.9, // ground level in front of the shop
   pavement: 0.95, // townsfolk walking in front
   street: 0.965, // SliceBot / vehicles, lowest
 } as const;
-type FloorKey = keyof typeof FLOORS;
-
-/** feet Y for a floor, as a `bottom` % of the image rect */
-const bottomPct = (f: FloorKey) => (1 - FLOORS[f]) * 100;
+const FLOORS_INT = {
+  kitchen: 0.575, // Nonna + Chef on the upper kitchen floor of the cutaway
+  storefront: 0.905, // the counter customer, on the terracotta in front of the counter
+  pavement: 0.95,
+  street: 0.965,
+} as const;
+type FloorKey = keyof typeof FLOORS_EXT;
 
 function Sprite({ k, row, col, flip, height }: { k: string; row: number; col: number; flip: boolean; height: number }) {
   const s = SHEETS[k];
@@ -312,7 +316,7 @@ function frameOf(a: Agent): { row: number; col: number; flip: boolean } {
 /** The animated character layer. Rendered INSIDE the pinned image rect, so `%`
  *  positions are building-image fractions; feet sit on FLOORS. `rectW` is the
  *  displayed image width in px (drives sprite size so it scales with the scene). */
-export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", cast = "quiet", seats = 0 }: { rectH: number; paused: boolean; debug?: boolean; reaction?: RailReaction; cast?: RailCast; seats?: number }) {
+export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", cast = "quiet", seats = 0, inside = false }: { rectH: number; paused: boolean; debug?: boolean; reaction?: RailReaction; cast?: RailCast; seats?: number; inside?: boolean }) {
   const agentsRef = useRef<Agent[]>(makeAgents(cast));
   const [, setTick] = useState(0);
 
@@ -375,8 +379,11 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
   }, [paused]);
 
   if (rectH === 0) return null;
+  // pick the floor calibration for the current backdrop (outside vs inside cutaway)
+  const FL = inside ? FLOORS_INT : FLOORS_EXT;
+  const bottomPct = (f: FloorKey) => (1 - FL[f]) * 100;
   // depth: characters on higher floors (smaller floorTop) render first (further back)
-  const ordered = [...agentsRef.current].sort((p, q) => FLOORS[p.floor] - FLOORS[q.floor]);
+  const ordered = [...agentsRef.current].sort((p, q) => FL[p.floor] - FL[q.floor]);
 
   // The window fills with served guests on STORY steps (wide view). On an active
   // order the rail zooms to the counter, where seated diners would overlap the
@@ -508,11 +515,11 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
       `}</style>
 
       {debug &&
-        (Object.keys(FLOORS) as FloorKey[]).map((f) => (
+        (Object.keys(FL) as FloorKey[]).map((f) => (
           <div key={`guide-${f}`} className="absolute" style={{ left: 0, right: 0, bottom: `${bottomPct(f)}%`, pointerEvents: "none" }}>
             <div style={{ height: 2, background: "rgba(255,0,80,0.85)" }} />
             <div style={{ position: "absolute", left: 4, bottom: 2, fontSize: 11, fontWeight: 800, color: "#ff0050", textShadow: "0 0 3px #fff" }}>
-              {f} {FLOORS[f].toFixed(3)}
+              {f} {FL[f].toFixed(3)}
             </div>
           </div>
         ))}

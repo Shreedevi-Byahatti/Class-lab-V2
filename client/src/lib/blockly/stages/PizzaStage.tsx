@@ -55,7 +55,10 @@ export type RailFocus = "wide" | "order";
 // crops away and the kitchen rises to mid-frame. Calibrated from a screenshot.
 const RAIL_FOCI: Record<RailFocus, { cx: number; cy: number; scale: number }> = {
   wide: { cx: 0.5, cy: 0.5, scale: 1.0 },
-  order: { cx: 0.5, cy: 0.9, scale: 1.62 },
+  // The inside/order view (interior cutaway) zooms gently onto the TWO floors —
+  // the kitchen (Nonna working) + the counter (the customer) — cropping the empty
+  // sky/roof while keeping both floors fully in frame.
+  order: { cx: 0.5, cy: 0.78, scale: 1.42 },
 };
 
 /** Time of day — the lesson runs morning → night across the 14 steps, so the
@@ -216,6 +219,8 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
   const wrapRef = useRef<HTMLDivElement>(null);
   const rect = useCoverRect(wrapRef, 896 / 1200); // building.png is 3:4 (w/h)
   const f = RAIL_FOCI[focus] ?? RAIL_FOCI.wide;
+  // INSIDE view (order steps) = the interior cutaway; OUTSIDE (story) = exterior.
+  const inside = focus === "order";
   const sky = TIME_SKY[time] ?? TIME_SKY.day;
 
   // LIVE mid-puzzle acks: the centre puzzle pings `railPulse` on each fair action;
@@ -247,12 +252,12 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
         {/* the EMPTY building cutaway — always the same world; order steps ZOOM in
             (RAIL_FOCI.order) rather than swapping to a separate scene. rect IS 3:4
             so it fills with no crop; sprites ground to the painted floor lines. */}
-        <img src="/tiny/pizzaworld/building.png" alt="" draggable={false} className="absolute inset-0 w-full h-full" />
+        <img src={inside ? "/tiny/pizzaworld/building-cutaway.png" : "/tiny/pizzaworld/building.png"} alt="" draggable={false} className="absolute inset-0 w-full h-full" />
 
         {/* "Nonna's Pizza" shop sign — crisp CSS wordmark on the storefront (the
             story shop name; baked AI text garbles, so we overlay it). rect.w drives
             the size so it scales with the stage. Position tuned from a screenshot. */}
-        {rect.w > 0 && (
+        {!inside && rect.w > 0 && (
           <div
             className="absolute"
             style={{ left: "50%", top: "60%", transform: "translateX(-50%)", textAlign: "center", pointerEvents: "none", lineHeight: 1 }}
@@ -312,8 +317,8 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
           aria-hidden
           className="absolute"
           style={{
-            left: "62%",
-            top: "50%",
+            left: inside ? "70%" : "62%",
+            top: inside ? "43%" : "50%",
             width: "16%",
             height: "12%",
             borderRadius: "50%",
@@ -327,7 +332,7 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
         {/* ── the LIVING cast: Nonna + Chef-Kid always in the kitchen, plus the
             step's crowd. On order steps the cast is a clean kitchen + the waiting
             customer at the counter (the zoom frames exactly them). ── */}
-        <SceneAgents rectH={rect.h} paused={paused} debug={PIZZA_DEBUG} reaction={reaction} cast={cast} seats={seats} />
+        <SceneAgents rectH={rect.h} paused={paused} debug={PIZZA_DEBUG} reaction={reaction} cast={cast} seats={seats} inside={inside} />
 
         {/* smoke puffs rising & fading from the chimney */}
         {[0, 1, 2].map((i) => (
@@ -456,7 +461,11 @@ function DotCounter({ done, total }: { done: number; total: number }) {
   const shown = Math.min(total, 12);
   const filled = Math.max(0, Math.min(done, shown));
   return (
-    <div className="flex items-center gap-2.5">
+    // dark contrast pill so the dots + count read on the warm wooden backdrop
+    <div
+      className="flex items-center gap-2.5 px-3 py-1.5 rounded-full"
+      style={{ background: "rgba(30,20,12,0.82)", boxShadow: "0 2px 9px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,0.1)" }}
+    >
       <div className="flex items-center gap-1.5">
         {Array.from({ length: shown }).map((_, i) => (
           <div
@@ -465,15 +474,15 @@ function DotCounter({ done, total }: { done: number; total: number }) {
               width: 13,
               height: 13,
               borderRadius: 999,
-              background: i < filled ? "#7CFC98" : "rgba(255,255,255,0.16)",
-              border: i < filled ? "1.5px solid #46b869" : "1.5px solid rgba(255,255,255,0.3)",
-              boxShadow: i < filled ? "0 0 7px rgba(124,252,152,0.55)" : "none",
+              background: i < filled ? "#7CFC98" : "rgba(255,255,255,0.2)",
+              border: i < filled ? "1.5px solid #46b869" : "1.5px solid rgba(255,255,255,0.4)",
+              boxShadow: i < filled ? "0 0 7px rgba(124,252,152,0.7)" : "none",
               transition: "all 0.25s",
             }}
           />
         ))}
       </div>
-      <span className="text-[12px] font-extrabold" style={{ color: "#ffe6bf" }}>{done}/{total}</span>
+      <span className="text-[13px] font-extrabold" style={{ color: "#fff2da" }}>{done}/{total}</span>
     </div>
   );
 }
