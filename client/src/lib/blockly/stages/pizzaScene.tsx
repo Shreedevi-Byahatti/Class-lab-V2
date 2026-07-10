@@ -469,3 +469,34 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
     </>
   );
 }
+
+/** The ORDER-COUNTER cast — rendered INSIDE the pinned counter-image rect, so `%`
+ *  positions are image fractions. Nonna serves behind the counter, Chef-Kid works
+ *  by the oven, and the customer stands at the counter and REACTS to the child's
+ *  solving (wait → lean-in → cheer). Positions are first-pass; calibrate from a
+ *  screenshot with the counter backdrop. */
+export function CounterCast({ rectH, reaction = "idle" }: { rectH: number; reaction?: RailReaction }) {
+  if (rectH === 0) return null;
+  const cc = reaction === "cheer" ? 2 : reaction === "watch" ? 1 : 0;
+  const custAnim = reaction === "cheer" ? "pz-chappy 3s ease-in-out infinite" : reaction === "watch" ? "pz-cnod 2.6s ease-in-out infinite" : undefined;
+  return (
+    <>
+      {/* Nonna serving behind the counter */}
+      <div className="absolute" style={{ left: "56%", bottom: "40%" }}>
+        <Sprite k="nonna" row={0} col={1} flip={false} height={(rectH * 22) / 100} />
+      </div>
+      {/* Chef-Kid working by the oven */}
+      <div className="absolute" style={{ left: "82%", bottom: "37%" }}>
+        <Sprite k="chefkid" row={0} col={0} flip={false} height={(rectH * 18) / 100} />
+      </div>
+      {/* the customer at the counter — front, reacting to the child */}
+      <div className="absolute" style={{ left: "30%", bottom: "9%", animation: custAnim, transformOrigin: "bottom center" }}>
+        <Sprite k="customer" row={0} col={cc} flip={false} height={(rectH * 30) / 100} />
+      </div>
+      <style>{`
+        @keyframes pz-cnod { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-2px) rotate(-1.5deg); } }
+        @keyframes pz-chappy { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-1.5px) rotate(1deg); } }
+      `}</style>
+    </>
+  );
+}

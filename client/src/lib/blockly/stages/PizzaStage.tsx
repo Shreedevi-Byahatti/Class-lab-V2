@@ -1,7 +1,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
-import { SceneAgents, type RailReaction, type RailCast } from "./pizzaScene";
+import { SceneAgents, CounterCast, type RailReaction, type RailCast } from "./pizzaScene";
 import { EqualPartsPizza, FractionBar } from "@/lib/fractions/FractionDiagrams";
 import { useStore } from "@/store";
 import { playRailTick } from "@/lib/sfx";
@@ -81,6 +81,9 @@ export type PizzaConfig = PizzaSceneConfig & {
   railTime?: RailTime;
   railReaction?: RailReaction;
   railCast?: RailCast;
+  /** Which backdrop the rail shows: the whole building (story steps) or a closer
+   *  ORDER-COUNTER interior (puzzle steps) where the customer orders + reacts. */
+  railView?: "building" | "counter";
   /** The current order's fraction, shown on the rail's little café chalkboard —
    *  the one element that re-anchors the child to the math. Null on non-order steps. */
   railChalk?: { num: number; den: number } | null;
@@ -145,7 +148,7 @@ export const PizzaStage = forwardRef<MazeStageRef, { config: PizzaConfig; onWin?
         ) : scene === "capstone" ? (
           <CapstoneScene key={resetKey} config={config} won={won} onSolved={solve} />
         ) : (
-          <AmbientScene focus={config.railFocus} time={config.railTime} reaction={config.railReaction} cast={config.railCast} chalk={config.railChalk} seats={config.railSeats} />
+          <AmbientScene view={config.railView} focus={config.railFocus} time={config.railTime} reaction={config.railReaction} cast={config.railCast} chalk={config.railChalk} seats={config.railSeats} />
         )}
       </div>
     );
@@ -207,7 +210,8 @@ const PIZZA_DEBUG = false;
  *    • SliceBot  — the rival robot rolls past on the street
  *  Plus the "Nonna's Pizza" sign and ambient FX (clouds, oven-glow, chimney
  *  smoke). `paused` freezes every animation. */
-function AmbientScene({ paused = false, focus = "wide", time = "day", reaction = "idle", cast = "quiet", chalk = null, seats = 0 }: { paused?: boolean; focus?: RailFocus; time?: RailTime; reaction?: RailReaction; cast?: RailCast; chalk?: { num: number; den: number } | null; seats?: number }) {
+function AmbientScene({ paused = false, view = "building", focus = "wide", time = "day", reaction = "idle", cast = "quiet", chalk = null, seats = 0 }: { paused?: boolean; view?: "building" | "counter"; focus?: RailFocus; time?: RailTime; reaction?: RailReaction; cast?: RailCast; chalk?: { num: number; den: number } | null; seats?: number }) {
+  const counter = view === "counter";
   const play = paused ? "paused" : "running";
   const wrapRef = useRef<HTMLDivElement>(null);
   const rect = useCoverRect(wrapRef, 896 / 1200); // building.png is 3:4 (w/h)
@@ -240,13 +244,14 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
             transition: "transform 0.85s cubic-bezier(.4,0,.2,1)",
           }}
         >
-        {/* the EMPTY building — the stage (rect IS 3:4, so this fills with no crop) */}
-        <img src="/tiny/pizzaworld/building.png" alt="" draggable={false} className="absolute inset-0 w-full h-full" />
+        {/* the EMPTY backdrop — the whole building (story) or the order-counter
+            interior (puzzle steps). rect IS 3:4 so it fills with no crop. */}
+        <img src={counter ? "/tiny/pizzaworld/counter.png" : "/tiny/pizzaworld/building.png"} alt="" draggable={false} className="absolute inset-0 w-full h-full" />
 
         {/* "Nonna's Pizza" shop sign — crisp CSS wordmark on the storefront (the
             story shop name; baked AI text garbles, so we overlay it). rect.w drives
             the size so it scales with the stage. Position tuned from a screenshot. */}
-        {rect.w > 0 && (
+        {!counter && rect.w > 0 && (
           <div
             className="absolute"
             style={{ left: "50%", top: "60%", transform: "translateX(-50%)", textAlign: "center", pointerEvents: "none", lineHeight: 1 }}
@@ -283,8 +288,8 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
           </div>
         )}
 
-        {/* drifting clouds across the top sky */}
-        {[{ t: 8, d: 34 }, { t: 17, d: 46 }].map((c, i) => (
+        {/* drifting clouds across the top sky (building/exterior only) */}
+        {!counter && [{ t: 8, d: 34 }, { t: 17, d: 46 }].map((c, i) => (
           <div
             key={`cloud-${i}`}
             aria-hidden
@@ -306,8 +311,8 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
           aria-hidden
           className="absolute"
           style={{
-            left: "62%",
-            top: "50%",
+            left: counter ? "76%" : "62%",
+            top: counter ? "56%" : "50%",
             width: "16%",
             height: "12%",
             borderRadius: "50%",
@@ -318,13 +323,17 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
           }}
         />
 
-        {/* ── the LIVING cast (scene engine): Nonna tosses at the counter, Chef-Kid
-            patrols the kitchen, townsfolk cross the pavement, SliceBot rolls past —
-            all grounded on floor baselines + depth-sorted. Frozen when paused. ── */}
-        <SceneAgents rectH={rect.h} paused={paused} debug={PIZZA_DEBUG} reaction={reaction} cast={cast} seats={seats} />
+        {/* ── the LIVING cast: the whole-building crowd (SceneAgents) on story
+            steps, or the ORDER-COUNTER cast (Nonna + Chef + the reacting customer)
+            on a puzzle step. ── */}
+        {counter ? (
+          <CounterCast rectH={rect.h} reaction={reaction} />
+        ) : (
+          <SceneAgents rectH={rect.h} paused={paused} debug={PIZZA_DEBUG} reaction={reaction} cast={cast} seats={seats} />
+        )}
 
-        {/* smoke puffs rising & fading from the chimney (top, right-of-centre) */}
-        {[0, 1, 2].map((i) => (
+        {/* smoke puffs rising & fading from the chimney (building/exterior only) */}
+        {!counter && [0, 1, 2].map((i) => (
           <div
             key={`smoke-${i}`}
             aria-hidden
