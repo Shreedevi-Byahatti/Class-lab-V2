@@ -44,14 +44,14 @@
             "teacherNote": "Set the SCALE. To a tiny mouse this hedge is a skyscraper of leaves. Sweep your hand up and up to show how tall. Build wonder, not fear.",
             "caption": "So tall! A giant wall of leaves. 🌿",
             "say": "Deeper in the garden, Tiny and Pib stop still. A giant wall of leaves rises up in front of them, taller than a tree! It blocks the whole way home.",
-            "scene": "jungle-wide"
+            "image": "/tiny/l7/slide-1.png"
           },
           {
             "type": "story",
             "teacherNote": "Point out the ROWS. Leaves are stacked in neat rows, like stairs. Ask: how do we climb a wall this big without a hundred blocks? Plant the idea of a pattern that repeats.",
             "caption": "Rows and rows of leaves. 🍃",
             "say": "Look closely! The leaves grow in rows, one row on top of another, like green stairs. Tiny must climb up a row, step across, and climb up again, over and over, to get to the top.",
-            "scene": "leaf-jungle"
+            "image": "/tiny/l7/slide-2.png"
           }
         ]
       }
@@ -129,18 +129,54 @@
           "y": 0
         },
         "obstacles": [
-          { "x": 0, "y": 0 },
-          { "x": 0, "y": 1 },
-          { "x": 0, "y": 2 },
-          { "x": 1, "y": 4 },
-          { "x": 1, "y": 5 },
-          { "x": 1, "y": 6 },
-          { "x": 2, "y": 1 },
-          { "x": 2, "y": 2 },
-          { "x": 2, "y": 3 },
-          { "x": 2, "y": 4 },
-          { "x": 2, "y": 5 },
-          { "x": 2, "y": 6 }
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 4
+          },
+          {
+            "x": 1,
+            "y": 5
+          },
+          {
+            "x": 1,
+            "y": 6
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 5
+          },
+          {
+            "x": 2,
+            "y": 6
+          }
         ],
         "crashOnWall": true,
         "maxBlocks": 4,
@@ -162,8 +198,16 @@
           "pib": "/tiny/assets/pib-pib-bird.png"
         },
         "collectibles": [
-          { "x": 0, "y": 4, "emoji": "🍃" },
-          { "x": 1, "y": 2, "emoji": "🍃" }
+          {
+            "x": 0,
+            "y": 4,
+            "emoji": "🍃"
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "emoji": "🍃"
+          }
         ]
       },
       "theory": {
@@ -246,22 +290,70 @@
           "y": 0
         },
         "obstacles": [
-          { "x": 0, "y": 0 },
-          { "x": 0, "y": 1 },
-          { "x": 0, "y": 2 },
-          { "x": 0, "y": 3 },
-          { "x": 1, "y": 5 },
-          { "x": 1, "y": 6 },
-          { "x": 1, "y": 7 },
-          { "x": 1, "y": 8 },
-          { "x": 2, "y": 1 },
-          { "x": 2, "y": 2 },
-          { "x": 2, "y": 3 },
-          { "x": 2, "y": 4 },
-          { "x": 2, "y": 5 },
-          { "x": 2, "y": 6 },
-          { "x": 2, "y": 7 },
-          { "x": 2, "y": 8 }
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 5
+          },
+          {
+            "x": 1,
+            "y": 6
+          },
+          {
+            "x": 1,
+            "y": 7
+          },
+          {
+            "x": 1,
+            "y": 8
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 5
+          },
+          {
+            "x": 2,
+            "y": 6
+          },
+          {
+            "x": 2,
+            "y": 7
+          },
+          {
+            "x": 2,
+            "y": 8
+          }
         ],
         "crashOnWall": true,
         "maxBlocks": 4,
@@ -283,15 +375,34 @@
           "pib": "/tiny/assets/pib-pib-bird.png"
         },
         "collectibles": [
-          { "x": 0, "y": 6, "emoji": "🍃" },
-          { "x": 1, "y": 3, "emoji": "🍃" },
-          { "x": 1, "y": 1, "emoji": "🍃" }
+          {
+            "x": 0,
+            "y": 6,
+            "emoji": "🍃"
+          },
+          {
+            "x": 1,
+            "y": 3,
+            "emoji": "🍃"
+          },
+          {
+            "x": 1,
+            "y": 1,
+            "emoji": "🍃"
+          }
         ]
       },
       "theory": {
         "title": "Taller rows",
         "body": "The inner loop is the row height. Make it taller.",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/l7/slide-3.png",
+            "caption": "Higher and higher 🌿",
+            "say": "The leaves climb higher now. A loop inside a loop can reach all the way up.",
+            "teacherNote": "A quick story beat to keep the journey alive before the puzzle."
+          },
           {
             "type": "concept",
             "scene": "loop-inside-loop",
@@ -354,33 +465,114 @@
           "y": 0
         },
         "obstacles": [
-          { "x": 0, "y": 0 },
-          { "x": 0, "y": 1 },
-          { "x": 0, "y": 2 },
-          { "x": 0, "y": 3 },
-          { "x": 0, "y": 4 },
-          { "x": 0, "y": 5 },
-          { "x": 1, "y": 0 },
-          { "x": 1, "y": 1 },
-          { "x": 1, "y": 2 },
-          { "x": 1, "y": 7 },
-          { "x": 1, "y": 8 },
-          { "x": 1, "y": 9 },
-          { "x": 2, "y": 4 },
-          { "x": 2, "y": 5 },
-          { "x": 2, "y": 6 },
-          { "x": 2, "y": 7 },
-          { "x": 2, "y": 8 },
-          { "x": 2, "y": 9 },
-          { "x": 3, "y": 1 },
-          { "x": 3, "y": 2 },
-          { "x": 3, "y": 3 },
-          { "x": 3, "y": 4 },
-          { "x": 3, "y": 5 },
-          { "x": 3, "y": 6 },
-          { "x": 3, "y": 7 },
-          { "x": 3, "y": 8 },
-          { "x": 3, "y": 9 }
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 4
+          },
+          {
+            "x": 0,
+            "y": 5
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 7
+          },
+          {
+            "x": 1,
+            "y": 8
+          },
+          {
+            "x": 1,
+            "y": 9
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 5
+          },
+          {
+            "x": 2,
+            "y": 6
+          },
+          {
+            "x": 2,
+            "y": 7
+          },
+          {
+            "x": 2,
+            "y": 8
+          },
+          {
+            "x": 2,
+            "y": 9
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 4
+          },
+          {
+            "x": 3,
+            "y": 5
+          },
+          {
+            "x": 3,
+            "y": 6
+          },
+          {
+            "x": 3,
+            "y": 7
+          },
+          {
+            "x": 3,
+            "y": 8
+          },
+          {
+            "x": 3,
+            "y": 9
+          }
         ],
         "crashOnWall": true,
         "maxBlocks": 4,
@@ -402,9 +594,21 @@
           "pib": "/tiny/assets/pib-pib-bird.png"
         },
         "collectibles": [
-          { "x": 0, "y": 7, "emoji": "🍃" },
-          { "x": 1, "y": 5, "emoji": "🍃" },
-          { "x": 2, "y": 1, "emoji": "🍃" }
+          {
+            "x": 0,
+            "y": 7,
+            "emoji": "🍃"
+          },
+          {
+            "x": 1,
+            "y": 5,
+            "emoji": "🍃"
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "emoji": "🍃"
+          }
         ]
       },
       "theory": {
@@ -475,33 +679,114 @@
           "y": 0
         },
         "obstacles": [
-          { "x": 0, "y": 0 },
-          { "x": 0, "y": 1 },
-          { "x": 0, "y": 2 },
-          { "x": 0, "y": 3 },
-          { "x": 0, "y": 4 },
-          { "x": 0, "y": 5 },
-          { "x": 1, "y": 0 },
-          { "x": 1, "y": 1 },
-          { "x": 1, "y": 2 },
-          { "x": 1, "y": 7 },
-          { "x": 1, "y": 8 },
-          { "x": 1, "y": 9 },
-          { "x": 2, "y": 4 },
-          { "x": 2, "y": 5 },
-          { "x": 2, "y": 6 },
-          { "x": 2, "y": 7 },
-          { "x": 2, "y": 8 },
-          { "x": 2, "y": 9 },
-          { "x": 3, "y": 1 },
-          { "x": 3, "y": 2 },
-          { "x": 3, "y": 3 },
-          { "x": 3, "y": 4 },
-          { "x": 3, "y": 5 },
-          { "x": 3, "y": 6 },
-          { "x": 3, "y": 7 },
-          { "x": 3, "y": 8 },
-          { "x": 3, "y": 9 }
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 4
+          },
+          {
+            "x": 0,
+            "y": 5
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 7
+          },
+          {
+            "x": 1,
+            "y": 8
+          },
+          {
+            "x": 1,
+            "y": 9
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 5
+          },
+          {
+            "x": 2,
+            "y": 6
+          },
+          {
+            "x": 2,
+            "y": 7
+          },
+          {
+            "x": 2,
+            "y": 8
+          },
+          {
+            "x": 2,
+            "y": 9
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 4
+          },
+          {
+            "x": 3,
+            "y": 5
+          },
+          {
+            "x": 3,
+            "y": 6
+          },
+          {
+            "x": 3,
+            "y": 7
+          },
+          {
+            "x": 3,
+            "y": 8
+          },
+          {
+            "x": 3,
+            "y": 9
+          }
         ],
         "crashOnWall": true,
         "maxBlocks": 4,
@@ -523,9 +808,21 @@
           "pib": "/tiny/assets/pib-pib-bird.png"
         },
         "collectibles": [
-          { "x": 0, "y": 8, "emoji": "🍃" },
-          { "x": 1, "y": 4, "emoji": "🍃" },
-          { "x": 2, "y": 2, "emoji": "🍃" }
+          {
+            "x": 0,
+            "y": 8,
+            "emoji": "🍃"
+          },
+          {
+            "x": 1,
+            "y": 4,
+            "emoji": "🍃"
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "emoji": "🍃"
+          }
         ]
       },
       "theory": {
@@ -533,6 +830,13 @@
         "graphic": "nested-loops",
         "body": "The inside loop always finishes before the outside loop takes its next turn.",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/l7/slide-4.png",
+            "caption": "The big wall 🍃",
+            "say": "The tallest wall yet, rows and rows. Nested loops make short work of it.",
+            "teacherNote": "A quick story beat to keep the journey alive before the puzzle."
+          },
           {
             "type": "concept",
             "scene": "loop-inside-loop",
@@ -693,18 +997,54 @@
           "y": 0
         },
         "obstacles": [
-          { "x": 0, "y": 0 },
-          { "x": 0, "y": 1 },
-          { "x": 0, "y": 2 },
-          { "x": 1, "y": 4 },
-          { "x": 1, "y": 5 },
-          { "x": 1, "y": 6 },
-          { "x": 2, "y": 1 },
-          { "x": 2, "y": 2 },
-          { "x": 2, "y": 3 },
-          { "x": 2, "y": 4 },
-          { "x": 2, "y": 5 },
-          { "x": 2, "y": 6 }
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 4
+          },
+          {
+            "x": 1,
+            "y": 5
+          },
+          {
+            "x": 1,
+            "y": 6
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 5
+          },
+          {
+            "x": 2,
+            "y": 6
+          }
         ],
         "crashOnWall": true,
         "maxBlocks": 4,
@@ -726,8 +1066,16 @@
           "pib": "/tiny/assets/pib-pib-bird.png"
         },
         "collectibles": [
-          { "x": 0, "y": 4, "emoji": "🍃" },
-          { "x": 1, "y": 1, "emoji": "🍃" }
+          {
+            "x": 0,
+            "y": 4,
+            "emoji": "🍃"
+          },
+          {
+            "x": 1,
+            "y": 1,
+            "emoji": "🍃"
+          }
         ]
       },
       "theory": {
@@ -801,19 +1149,58 @@
           "pib": "/tiny/assets/pib-pib-bird.png"
         },
         "drawTarget": [
-          { "x": 0, "y": 9 },
-          { "x": 0, "y": 8 },
-          { "x": 0, "y": 7 },
-          { "x": 0, "y": 6 },
-          { "x": 1, "y": 6 },
-          { "x": 1, "y": 5 },
-          { "x": 1, "y": 4 },
-          { "x": 1, "y": 3 },
-          { "x": 2, "y": 3 },
-          { "x": 2, "y": 2 },
-          { "x": 2, "y": 1 },
-          { "x": 2, "y": 0 },
-          { "x": 3, "y": 0 }
+          {
+            "x": 0,
+            "y": 9
+          },
+          {
+            "x": 0,
+            "y": 8
+          },
+          {
+            "x": 0,
+            "y": 7
+          },
+          {
+            "x": 0,
+            "y": 6
+          },
+          {
+            "x": 1,
+            "y": 6
+          },
+          {
+            "x": 1,
+            "y": 5
+          },
+          {
+            "x": 1,
+            "y": 4
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 3,
+            "y": 0
+          }
         ]
       },
       "theory": {
@@ -1008,14 +1395,14 @@
             "teacherNote": "Cheer! Two little loops climbed a giant wall. Point at the top, they made it.",
             "caption": "Up and over, row by row! 🎉",
             "say": "Row by row, loop inside loop, Tiny climbs all the way up and pops out at the top of the leaf wall! Pib cheers and flutters up beside him.",
-            "scene": "through-leaves"
+            "image": "/tiny/l7/slide-5.png"
           },
           {
             "type": "cliffhanger",
             "teacherNote": "Lower your voice for wonder. Set up the next lesson's giant stone stairs.",
             "caption": "A giant flight of stone steps. 🪨",
             "say": "But over the top of the leaves, something huge waits. A giant flight of stone steps rises up and up into the mist! How will they ever climb THAT? (Next time!)",
-            "scene": "great-stairs"
+            "image": "/tiny/l8/slide-1.png"
           }
         ]
       }

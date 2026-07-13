@@ -46,14 +46,14 @@
             "teacherNote": "Set the scale, these stone garden steps are HUGE to a little mouse and they climb up a big wall. Remind the room of all the powers learned so far, moving, looping, counting, sneaking. Build a clever, rising mood.",
             "caption": "So many powers now! 💪",
             "say": "Through the wall of leaves at last! Tiny and Pib reach a giant flight of mossy stone stairs, climbing up and up a big garden wall. Tiny grins. He has learned so many powers to get this far.",
-            "scene": "powers"
+            "image": "/tiny/l8/slide-1.png"
           },
           {
             "type": "story",
             "teacherNote": "Point out that each LANDING on the stairs is its own puzzle. The big idea of the lesson, Tiny will not learn a new power, he will COMBINE two powers he already has.",
             "caption": "Each landing needs a plan 🪜",
             "say": "But look! Each landing on the stairs is a little puzzle. Some need a loop. Some need counting. Some need sneaking. To climb, Tiny will pick the RIGHT two powers and use them together.",
-            "scene": "great-stairs"
+            "image": "/tiny/l8/slide-2.png"
           }
         ]
       }
@@ -444,6 +444,13 @@
         "body": "The inside loop climbs a stair, the outside loop repeats it.",
         "beats": [
           {
+            "type": "story",
+            "image": "/tiny/l8/slide-3.png",
+            "caption": "A tall step 🪜",
+            "say": "A tall stone step blocks the path. Two loops together, one inside the other, climb it clean.",
+            "teacherNote": "A quick story beat to keep the journey alive before the puzzle."
+          },
+          {
             "type": "concept",
             "scene": "loop-inside-loop",
             "caption": "A loop inside a loop 🔁🔁",
@@ -544,6 +551,13 @@
         "title": "Sneak past the owl",
         "body": "Sense the owl, then decide, hold still or move.",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/l8/slide-4.png",
+            "caption": "The owl landing 🦉",
+            "say": "A sleepy owl guards this landing. Hold still when it looks, move when it sleeps.",
+            "teacherNote": "A quick story beat to keep the journey alive before the puzzle."
+          },
           {
             "type": "concept",
             "scene": "dec-look",
@@ -1061,14 +1075,14 @@
             "teacherNote": "Cheer! Every landing took the right two powers, and Tiny used them all. They are nearly home.",
             "caption": "Up all the stairs! 🎉",
             "say": "Landing by landing, Tiny and Pib climbed the whole giant staircase! At the top is a little door in the wall, and beyond it, the last stretch home.",
-            "scene": "at-the-door"
+            "image": "/tiny/l8/slide-5.png"
           },
           {
             "type": "cliffhanger",
             "teacherNote": "Lower your voice for mystery, set up the final lesson, the last stretch that needs everything at once.",
             "caption": "One last stretch 🌙",
             "say": "But this last stretch is the trickiest yet. It needs EVERYTHING at once, all your powers together! Ready for the final climb home? (Next time!)",
-            "scene": "one-more"
+            "image": "/tiny/l9/slide-1.png"
           }
         ]
       }

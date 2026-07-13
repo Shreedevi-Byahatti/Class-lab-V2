@@ -45,14 +45,14 @@
             "teacherNote": "Big warm moment. This is the end of the whole journey. The sun is rising, the arched mouse hole glows. Let the class breathe it in, they walked all this way.",
             "caption": "The sun is up, and there is home! 🌅",
             "say": "The sky turns pink and gold. Tiny and Pib climb the last little hill, and there it is, the warm arched mouse hole home! After the whole big world, they made it back.",
-            "scene": "home-at-last"
+            "image": "/tiny/l10/slide-1.png"
           },
           {
             "type": "story",
             "teacherNote": "Set up the final quest: not a maze this time, a CREATION. Home needs decorating with code. Build excitement for the welcome home sign they will make.",
             "caption": "One last adventure: decorate home! 🎨",
             "say": "But the little home looks a bit plain. Pib has a happy idea, let's DECORATE it with code! Tiny's tail glows, so every step he takes can draw a line of light. Time to make a welcome home sign.",
-            "scene": "your-adventure"
+            "image": "/tiny/l10/slide-2.png"
           }
         ]
       }
@@ -346,6 +346,13 @@
         "body": "A loop can draw a whole pattern, not just a straight line.",
         "beats": [
           {
+            "type": "story",
+            "image": "/tiny/l10/slide-3.png",
+            "caption": "A flower of light 🌸",
+            "say": "Loop Tiny's glowing pen to draw a bright flower by the door.",
+            "teacherNote": "A quick story beat to keep the journey alive before the puzzle."
+          },
+          {
             "type": "concept",
             "scene": "cmd-draw-demo",
             "caption": "Loop a **petal** to draw many 🌸",
@@ -477,6 +484,13 @@
         "graphic": "loops",
         "body": "Count the leaps, then loop the climbing pattern.",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/l10/slide-4.png",
+            "caption": "A firework 🎆",
+            "say": "Loop the pen up and over to draw a firework of light in the sky.",
+            "teacherNote": "A quick story beat to keep the journey alive before the puzzle."
+          },
           {
             "type": "concept",
             "scene": "build-stairs-turn",
@@ -1022,7 +1036,7 @@
             "teacherNote": "Cheer! The whole journey pays off. The home is decorated, warm, and glowing. Let the class soak in the happy ending.",
             "caption": "Warm, bright, and home! 🎉",
             "say": "The little home glows with your shining decorations, a banner, petals, and a firework in the sky. Tiny and Pib curl up inside, cozy and safe. Home at last, thanks to you!",
-            "scene": "home-at-last"
+            "image": "/tiny/l10/slide-5.png"
           }
         ]
       }
@@ -1048,7 +1062,7 @@
             "teacherNote": "The module close. Send them off proud and excited. There is no next-lesson cliffhanger, this is the finale, so end on YOUR adventure, not Tiny's.",
             "caption": "Your adventure is just beginning! 🚀",
             "say": "You helped Tiny and Pib all the way home, and you learned to code doing it! Now you can build your own games, art, and stories. Keep coding, keep creating, and never stop making cool things. Well done, coder!",
-            "scene": "keep-coding"
+            "image": "/tiny/l10/slide-5.png"
           }
         ]
       }

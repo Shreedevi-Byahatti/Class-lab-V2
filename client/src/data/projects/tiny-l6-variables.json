@@ -44,14 +44,14 @@
             "teacherNote": "Set the scale, the garden is HUGE to a tiny mouse. Point out home is far, far away across it. Build the cosy, careful mood.",
             "caption": "Out the door at last! 🌙",
             "say": "Tiny and Pib slip out the door and into the giant garden. The moon is up, and far, far across the grass is home. It is a long, long walk.",
-            "scene": "garden-wide"
+            "image": "/tiny/l6/slide-1.png"
           },
           {
             "type": "story",
             "teacherNote": "The problem: a hungry tummy + a locked gate. The plan: gather crumbs for energy. This sets up WHY we count crumbs.",
             "caption": "A locked gate, and a rumbly tummy 🍞",
             "say": "A garden gate blocks the way, and it is locked! Tiny's tummy rumbles. Pib chirps a plan, gather crumbs for the road, and fill up on energy to open the gate.",
-            "scene": "crumbs"
+            "image": "/tiny/l6/slide-2.png"
           }
         ]
       }
@@ -296,6 +296,13 @@
         "title": "Hold a bigger number",
         "body": "The box can hold any number. Keep adding until it is full.",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/l6/slide-3.png",
+            "caption": "A bigger box 📦",
+            "say": "This gate is hungrier, it needs more crumbs. Keep walking and add one to the Box each time.",
+            "teacherNote": "A quick story beat to keep the journey alive before the puzzle."
+          },
           {
             "type": "concept",
             "scene": "var-box",
@@ -740,6 +747,13 @@
         "body": "A loop that moves but never adds is a bug. Find it and fix it.",
         "beats": [
           {
+            "type": "story",
+            "image": "/tiny/l6/slide-4.png",
+            "caption": "Is it climbing? 🔎",
+            "say": "Tiny walks the whole path, but watch, is the Box climbing? It has to reach the gate's number.",
+            "teacherNote": "A quick story beat to keep the journey alive before the puzzle."
+          },
+          {
             "type": "concept",
             "scene": "var-your-turn",
             "caption": "The Box stays at **0** 🔒",
@@ -1020,14 +1034,14 @@
             "teacherNote": "Cheer! The box did it, the gate is open.",
             "caption": "Full up, and through the gate! 🎉",
             "say": "The Crumbs box is full, and the gate swings wide! Tiny and Pib step through, full of energy for the long walk home.",
-            "scene": "basket-full"
+            "image": "/tiny/l6/slide-5.png"
           },
           {
             "type": "cliffhanger",
             "teacherNote": "Lower your voice for mystery, set up L7's leaf wall.",
             "caption": "A wall of leaves 🌿",
             "say": "But just ahead, a giant wall of leaves blocks the whole path, rows and rows and rows of them! How will they ever climb through? (Next time!)",
-            "scene": "leaf-jungle"
+            "image": "/tiny/l7/slide-1.png"
           }
         ]
       }

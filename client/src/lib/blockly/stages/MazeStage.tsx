@@ -1150,7 +1150,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
             // grid would fall out of register with SceneBackdrop's lattice
             // (two mismatched grids) — there the pill floats in the dressing
             // ring above the playfield instead.
-            paddingTop: collectibles.length > 0 && !dressed ? "clamp(34px, 10%, 60px)" : undefined,
+            paddingTop: (collectibles.length > 0 || gateCount != null) && !dressed ? "clamp(34px, 10%, 60px)" : undefined,
           }}
         >
           {pibCall && (
@@ -1235,11 +1235,12 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
               style={{ boxShadow: "inset 0 0 0 3px rgba(239,68,68,0.95), inset 0 0 44px rgba(239,68,68,0.4)" }}
             />
           )}
-          {/* Parts tracker — floats above the grid's top-left when the
-           *  level has collectibles. Shows each part as a chip that lights
-           *  up when picked up, so the kid sees "2 of 3 parts" at a glance
-           *  and knows they still have one to grab. */}
-          {collectibles.length > 0 && (
+          {/* Parts tracker — floats above the grid when the level has
+           *  collectibles. Shows each part as a chip that lights up when picked
+           *  up. Hidden on a VARIABLE-gate level (gateCount): the 🍞 Box badge
+           *  already IS the count and the crumbs show on the tiles, so a second
+           *  top-center pill would just overlap it. */}
+          {collectibles.length > 0 && gateCount == null && (
             <div
               className="absolute left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-2.5 py-1 rounded-full pointer-events-none"
               style={{

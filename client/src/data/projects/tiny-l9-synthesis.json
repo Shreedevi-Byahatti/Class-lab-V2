@@ -50,14 +50,14 @@
             "teacherNote": "Build the epic morning mood. They have journeyed far across many lessons. The sky is turning pink, home is finally in view. This is the last big push.",
             "caption": "First light, one stretch to go 🌅",
             "say": "The sky turns pink. Tiny and Pib have come so far! Across one last stretch of garden, home is finally in sight.",
-            "scene": "last-stretch"
+            "image": "/tiny/l9/slide-1.png"
           },
           {
             "type": "story",
             "teacherNote": "Name the three obstacles, a stream, a fence, a sleepy owl, and the ticking clock. Make it feel urgent. Every power they know has to work together now.",
             "caption": "A stream, a fence, a clock ticking ⏳",
             "say": "But this last path is tricky. A little stream to cross, a fence to duck under, and a sleepy owl on watch. Morning is coming fast, so every power you know must work together.",
-            "scene": "home-in-sight"
+            "image": "/tiny/l9/slide-2.png"
           }
         ]
       }
@@ -278,6 +278,13 @@
         "body": "Count the stepping stones with a loop and a box.",
         "beats": [
           {
+            "type": "story",
+            "image": "/tiny/l9/slide-3.png",
+            "caption": "The stream 🌊",
+            "say": "Stepping stones across a stream, a crumb on each. Loop and count your way over.",
+            "teacherNote": "A quick story beat to keep the journey alive before the puzzle."
+          },
+          {
             "type": "concept",
             "scene": "var-count",
             "caption": "Count as you cross 🔢",
@@ -388,6 +395,13 @@
         "title": "Under the Fence",
         "body": "Sneak past the owl, then climb.",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/l9/slide-4.png",
+            "caption": "Under the fence 🦉",
+            "say": "A low fence and a watching owl. Sneak under, hold still, then slip through.",
+            "teacherNote": "A quick story beat to keep the journey alive before the puzzle."
+          },
           {
             "type": "concept",
             "scene": "dec-ifelse",
@@ -1077,14 +1091,14 @@
             "teacherNote": "Cheer! Every power worked together and the last stretch is done. The sun is up, home is in view.",
             "caption": "Home, just ahead! 🏡",
             "say": "Tiny and Pib cross the last of the meadow as the sun comes up. There it is, the little round door of home, just ahead!",
-            "scene": "home-in-sight"
+            "image": "/tiny/l9/slide-5.png"
           },
           {
             "type": "cliffhanger",
             "teacherNote": "Lower your voice for the hook. They are one step from home, set up the front door for next time.",
             "caption": "The little round door 🚪",
             "say": "One last step and they will be home. Tiny reaches for the little round door, right there in front of them. What waits inside? Next time!",
-            "scene": "front-door"
+            "image": "/tiny/l10/slide-1.png"
           }
         ]
       }
