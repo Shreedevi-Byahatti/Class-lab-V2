@@ -612,7 +612,7 @@
       "facets": [],
       "whatYoullLearn": "Free-draw your own decoration",
       "toolbox": "robot-home-loops",
-      "instructions": "Your turn to be the artist! 🎨 Free-draw a welcome home decoration YOUR way with Move blocks and loops. Make it shine!",
+      "instructions": "Your turn to be the artist! 🎨 Free-draw a welcome home decoration YOUR way with Move blocks and loops. Make it shine! Then tap the 🔗 Share button to get a link to send to someone.",
       "success": "You drew your very own welcome home decoration in glowing light.",
       "intendedSolution": "(open) Any Move blocks that draw glowing tiles, for example repeat 4 [ Move right, Move up ] for a zigzag, or single moves for your own design. Your welcome home sign, your way.",
       "commonError": "Runs no Move blocks, so the tail draws nothing.",

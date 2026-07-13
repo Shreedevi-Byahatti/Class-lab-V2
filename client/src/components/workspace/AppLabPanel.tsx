@@ -142,6 +142,7 @@ export function AppLabPanel({
   toolboxName,
   hints,
   perTaskRetain = false,
+  onShareCreation,
 }: {
   projectId: string;
   /** Per-task retention (teach lessons). When true, each step keeps its OWN
@@ -190,6 +191,10 @@ export function AppLabPanel({
    *  panel's AppLabRun. The parent shares this ref; we point it at our
    *  onCharacterTap so the embedded stage can fire taps into the worker. */
   externalTapRef?: React.MutableRefObject<((spriteId: string) => void) | null>;
+  /** L10 capstone: when the active stage is a free-draw creation, the panel
+   *  shows a 🔗 Share button that calls this so the parent can turn the
+   *  drawing into a self-contained /share link. */
+  onShareCreation?: () => void;
 }) {
   const project = useStore((s) => s.projects[projectId]);
   const assets = useStore((s) => s.assets);
@@ -915,43 +920,25 @@ export function AppLabPanel({
                 )}
               </div>
             )}
-            {/* [share-ui] Share button hidden — the /u/<handle>/a/<projectId>
-                share flow isn't built yet. To restore: un-comment this
-                block. The supporting state (shareFlash, handle lookup) and
-                the AppPlayerPage route are left intact. */}
-            {/*
-            <button
-              onClick={() => {
-                if (!handle) {
-                  setShareFlash("Set a handle in Settings to share");
-                  setTimeout(() => setShareFlash(null), 2400);
-                  return;
-                }
-                const url = `${window.location.origin}/u/${encodeURIComponent(handle)}/a/${encodeURIComponent(projectId)}`;
-                void navigator.clipboard.writeText(url).then(
-                  () => {
-                    setShareFlash(`🔗 Copied! ${url}`);
-                    setTimeout(() => setShareFlash(null), 4000);
-                  },
-                  () => {
-                    setShareFlash("Copy failed — long-press to copy manually");
-                    setTimeout(() => setShareFlash(null), 2400);
-                  },
-                );
-              }}
-              disabled={showPetPicker}
-              className="pointer-events-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[12px] font-extrabold transition-all press-bounce disabled:opacity-40 disabled:cursor-not-allowed"
-              style={{
-                background: "linear-gradient(135deg, #cba6f7 0%, #f5c2e7 100%)",
-                color: "var(--ctp-crust)",
-                border: "2px solid white",
-                boxShadow: "0 3px 10px rgba(203,166,247,0.45), inset 0 -2px 0 rgba(0,0,0,0.12)",
-              }}
-              title="Copy a share link so friends can play your game"
-            >
-              🔗 Share
-            </button>
-            */}
+            {/* L10 capstone Share — only on a free-draw creation stage. Turns
+                the child's drawing into a self-contained /share link (handled
+                by the parent via onShareCreation). */}
+            {onShareCreation && (stageConfig as { drawFree?: boolean } | undefined)?.drawFree && (
+              <button
+                onClick={() => onShareCreation()}
+                disabled={showPetPicker}
+                className="pointer-events-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[12px] font-extrabold transition-all press-bounce disabled:opacity-40 disabled:cursor-not-allowed"
+                style={{
+                  background: "linear-gradient(135deg, #cba6f7 0%, #f5c2e7 100%)",
+                  color: "var(--ctp-crust)",
+                  border: "2px solid white",
+                  boxShadow: "0 3px 10px rgba(203,166,247,0.45), inset 0 -2px 0 rgba(0,0,0,0.12)",
+                }}
+                title="Get a share link for your welcome home creation"
+              >
+                🔗 Share
+              </button>
+            )}
           </div>
 
           {/* Flash toast — share-link feedback OR error message. Bottom-

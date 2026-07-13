@@ -9,6 +9,7 @@ import { LibraryPage } from "./pages/LibraryPage";
 import { PortfolioPage } from "./pages/PortfolioPage";
 import { ConceptsPage } from "./pages/ConceptsPage";
 import { AppPlayerPage } from "./pages/AppPlayerPage";
+import { SharePage } from "./pages/SharePage";
 import { AuthWelcomePage } from "./pages/AuthWelcomePage";
 import { PlayPage } from "./pages/PlayPage";
 import { RoomDetailPage } from "./pages/RoomDetailPage";
@@ -81,6 +82,9 @@ export default function App() {
       {/* Public read-only share player — no auth, no TopNav, no Onboarding.
        *  Anyone with the URL can play the kid's app on any device. */}
       <Route path="/u/:handle/a/:slug" element={<AppPlayerPage />} />
+      {/* Public "shared creation" card — the L10 capstone draw-with-code link.
+       *  Self-contained: the drawing is encoded in the URL hash, no auth/backend. */}
+      <Route path="/share" element={<SharePage />} />
       {/* Auth-action landing (teacher invites + password resets) — must be
        *  OUTSIDE AuthGate: the visitor has no usable session until the
        *  link's hash tokens are exchanged on this page. */}

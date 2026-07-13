@@ -30,6 +30,7 @@ import { UploadModal } from "@/components/tools/UploadModal";
 import { runPython, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
 import { apiListLibrary, apiSaveOutput } from "@/lib/api";
 import { isStudentSession, getStudentInfo } from "@/lib/studentSession";
+import { buildShareUrl } from "@/lib/share/drawingShare";
 import { isK2AgeBand } from "@/lib/gradeMode";
 import { isRoboProject } from "@/lib/blockly/toolbox";
 import projectIndex from "@/data/projects/index.json";
@@ -413,6 +414,23 @@ export function ProjectWorkspacePage() {
   // buttons rendered by LessonSidebar.
   const [fabOpen, setFabOpen] = useState<"image" | "video" | "code" | "upload" | null>(null);
   const [quizTask, setQuizTask] = useState<LessonTask | null>(null);
+  // L10 capstone "share my creation" — the drawing encoded into a /share URL.
+  const [shareResult, setShareResult] = useState<{ url?: string; error?: string } | null>(null);
+
+  // L10 capstone: turn the child's draw-with-code creation into a self-contained,
+  // no-backend /share link (the drawing lives in the URL). Called from the maze
+  // panel's Share button (drawFree stages only).
+  function handleShareCreation() {
+    const d = mazeStageRef.current?.getDrawing?.();
+    if (!d || d.tiles.length < 2) {
+      setShareResult({ error: "Draw your welcome home picture first, then get your link!" });
+      return;
+    }
+    const name = routeStudent?.name?.trim() || undefined;
+    const url = buildShareUrl({ cols: d.cols, rows: d.rows, tiles: d.tiles, name, title: "My Welcome Home" });
+    setShareResult({ url });
+    void navigator.clipboard?.writeText(url).catch(() => {});
+  }
 
   function handleTaskCta(action: string, task: LessonTask) {
     switch (action) {
@@ -926,6 +944,7 @@ export function ProjectWorkspacePage() {
           lesson.sidebarMode === "stepFocus" || lesson.sidebarMode === "shell" ? mazeStageRef : undefined
         }
         externalTapRef={characterTapRef}
+        onShareCreation={handleShareCreation}
       />
     ) : null;
 
@@ -1169,6 +1188,63 @@ export function ProjectWorkspacePage() {
       {fabOpen === "video"  && <GenerateVideoModal projectId={projectId} onClose={() => setFabOpen(null)} />}
       {fabOpen === "code"   && <NewCodeFileModal   projectId={projectId} onClose={() => setFabOpen(null)} />}
       {fabOpen === "upload" && <UploadModal        projectId={projectId} onClose={() => setFabOpen(null)} />}
+
+      {/* L10 capstone — "share my creation" result: the self-contained /share link. */}
+      {shareResult && (
+        <div
+          className="fixed inset-0 z-[80] flex items-center justify-center p-4"
+          style={{ background: "rgba(20,12,4,0.55)", backdropFilter: "blur(3px)" }}
+          onClick={() => setShareResult(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl p-6 text-center"
+            style={{ background: "linear-gradient(180deg,#fffaf0,#fff3dc)", boxShadow: "0 24px 60px rgba(120,70,10,0.4)", border: "2px solid #f5d493" }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {shareResult.error ? (
+              <>
+                <div className="text-4xl mb-2" aria-hidden>🎨</div>
+                <h3 className="text-lg font-extrabold mb-1" style={{ color: "#b45309" }}>Almost there!</h3>
+                <p className="text-sm mb-4" style={{ color: "#7a5a2a" }}>{shareResult.error}</p>
+              </>
+            ) : (
+              <>
+                <div className="text-4xl mb-2" aria-hidden>🔗🏠</div>
+                <h3 className="text-lg font-extrabold mb-1" style={{ color: "#b45309" }}>Your share link is ready!</h3>
+                <p className="text-sm mb-3" style={{ color: "#7a5a2a" }}>Copied to your clipboard. Send it to someone to show off your creation!</p>
+                <input
+                  readOnly
+                  value={shareResult.url}
+                  onFocus={(e) => e.currentTarget.select()}
+                  className="w-full text-[12px] rounded-xl px-3 py-2 mb-3 font-mono"
+                  style={{ background: "#fff", border: "1px solid #e7cfa0", color: "#5a4a2a" }}
+                />
+                <div className="flex items-center justify-center gap-2">
+                  <button
+                    onClick={() => { void navigator.clipboard?.writeText(shareResult.url!).catch(() => {}); }}
+                    className="px-4 py-2 rounded-full text-[13px] font-extrabold press-bounce"
+                    style={{ background: "#f59e0b", color: "#fff", boxShadow: "0 3px 0 #d97706" }}
+                  >
+                    📋 Copy again
+                  </button>
+                  <a
+                    href={shareResult.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-4 py-2 rounded-full text-[13px] font-extrabold press-bounce"
+                    style={{ background: "#fff", color: "#b45309", border: "2px solid #f5c471" }}
+                  >
+                    👀 Preview
+                  </a>
+                </div>
+              </>
+            )}
+            <button onClick={() => setShareResult(null)} className="mt-4 text-[12px] font-extrabold" style={{ color: "#a4856a" }}>
+              Close
+            </button>
+          </div>
+        </div>
+      )}
 
       {(() => {
         // Per-project story onboarding (storyboard slider + narration + chips),

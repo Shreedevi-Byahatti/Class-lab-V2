@@ -472,6 +472,11 @@ export type MazeStageRef = {
   /** Asked by the panel after the program reports `done` — returns whether
    *  the kid wins (robot finished on the target) or loses. */
   getResult(): MazeResult;
+  /** The child's draw-with-code creation: the lit/trail tiles on the grid.
+   *  Used by the L10 capstone "share my creation" link. Returns null on a
+   *  non-draw stage or before anything is drawn. Optional — only MazeStage
+   *  (the draw stage) implements it; every other stage shares this ref type. */
+  getDrawing?(): { cols: number; rows: number; tiles: [number, number][] } | null;
 };
 
 const STEP_MS = 600;
@@ -1038,6 +1043,17 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         const gotAll = collectedRef.current.size >= total;
         const varOk = gateCount == null || varRef.current >= gateCount;
         return atTargetRef.current && gotAll && varOk ? "win" : "lose";
+      },
+      getDrawing() {
+        // Only meaningful on a draw stage (trail / drawTarget / drawFree).
+        if (!trailOn && !drawing) return null;
+        const tiles: [number, number][] = [];
+        for (const k of visitedRef.current) {
+          const [x, y] = k.split(",").map(Number);
+          if (Number.isInteger(x) && Number.isInteger(y)) tiles.push([x, y]);
+        }
+        if (tiles.length < 2) return null;
+        return { cols: gridRef.current.cols, rows: gridRef.current.rows, tiles };
       },
     }), [startPos]); // handlers captures refs, safe to omit
 
