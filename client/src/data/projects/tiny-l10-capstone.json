@@ -1,0 +1,934 @@
+{
+  "id": "tiny-l10-capstone",
+  "title": "Lesson 10 · Home at Last",
+  "subtitle": "Draw a welcome home decoration with code, the big finale.",
+  "ageBand": "1-2",
+  "estimatedMinutes": 46,
+  "stage": "maze",
+  "toolbox": "robot-home-loops",
+  "sidebarMode": "stepFocus",
+  "outcomes": {
+    "skills": [
+      "Draw a line of light with Move blocks",
+      "Loop a Move pattern to draw a shape",
+      "Fix a drawing that came out wrong",
+      "Free-draw your own welcome home sign"
+    ],
+    "concepts": [
+      "Drawing with code",
+      "Loops",
+      "Debugging"
+    ],
+    "tools": [
+      "BlockLab"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "the-front-door",
+      "title": "Home at Last",
+      "stepType": "story",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "drawing",
+        "loops"
+      ],
+      "instructions": "Watch the story.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Home at Last",
+        "body": "The sun comes up, and Tiny and Pib reach the little mouse hole home.",
+        "beats": [
+          {
+            "type": "story",
+            "teacherNote": "Big warm moment. This is the end of the whole journey. The sun is rising, the arched mouse hole glows. Let the class breathe it in, they walked all this way.",
+            "caption": "The sun is up, and there is home! 🌅",
+            "say": "The sky turns pink and gold. Tiny and Pib climb the last little hill, and there it is, the warm arched mouse hole home! After the whole big world, they made it back.",
+            "scene": "home-at-last"
+          },
+          {
+            "type": "story",
+            "teacherNote": "Set up the final quest: not a maze this time, a CREATION. Home needs decorating with code. Build excitement for the welcome home sign they will make.",
+            "caption": "One last adventure: decorate home! 🎨",
+            "say": "But the little home looks a bit plain. Pib has a happy idea, let's DECORATE it with code! Tiny's tail glows, so every step he takes can draw a line of light. Time to make a welcome home sign.",
+            "scene": "your-adventure"
+          }
+        ]
+      }
+    },
+    {
+      "id": "draw-in-the-air",
+      "title": "Draw in the Air",
+      "stepType": "unplugged",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "drawing",
+        "loops"
+      ],
+      "instructions": "Stand up! Draw a shape in the air with your finger, no computers yet.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Draw in the Air",
+        "body": "A path of moves can draw a picture. Loop the pattern to draw more.",
+        "beats": [
+          {
+            "type": "unplugged",
+            "teacherNote": "Everyone stands. Draw a big shape in the air together, right, right, up, up. Say each move out loud. Point out that the moves TRACE a shape, the moving IS the drawing.",
+            "caption": "Trace a shape with your finger! ✍️",
+            "say": "Stand up and point one finger in the air. Now draw with me! Go right, right, then up, up. See? Your moves TRACED a shape. When Tiny moves, his glowing tail draws the very same way.",
+            "scene": "cmd-draw"
+          },
+          {
+            "type": "unplugged",
+            "teacherNote": "Now loop it. Draw ONE petal, up and over and down. Then say 'again, again, again!' and repeat it three times to make a flower border. Land on the word LOOP, one little pattern, repeated, makes a big picture.",
+            "caption": "Loop one petal to make many! 🔁",
+            "say": "Draw ONE petal in the air, up, over, down. Now do it again, and again! One little pattern, looped, makes a whole row of petals. That is how Tiny will draw big shapes with a tiny loop.",
+            "scene": "cmd-draw-demo"
+          }
+        ]
+      }
+    },
+    {
+      "id": "draw-a-banner",
+      "title": "Draw a Welcome Banner",
+      "stepType": "guided",
+      "track": "core",
+      "difficulty": "easy",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "drawing",
+        "loops"
+      ],
+      "facets": [
+        "repeat-single"
+      ],
+      "whatYoullLearn": "Loop one Move to draw a line",
+      "toolbox": "robot-home-loops",
+      "instructions": "Tiny's tail glows! ✨ Loop Move right to draw a straight banner of light across the doorway. 🔁",
+      "success": "Tiny draws a straight banner of light all the way across.",
+      "intendedSolution": "repeat 6 [ Move right ]. The glowing tail draws a straight banner of light across the whole doorway.",
+      "commonError": "Uses only one Move (a short line), or forgets the Repeat loop.",
+      "teacherNote": "Demo it LIVE first. Drop Move right inside Repeat, set 2 so the banner is too short, then fix to 6 as a class. THEN hand it over. The glowing tail draws every tile Tiny steps on. A long stack of Move blocks will not fit the budget, so the loop must appear.",
+      "hints": [
+        "Drop Move right INSIDE the Repeat.",
+        "Set the number to 6 to draw the whole banner."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 7,
+          "rows": 3
+        },
+        "startPos": {
+          "x": 0,
+          "y": 1
+        },
+        "targetPos": {
+          "x": 0,
+          "y": 1
+        },
+        "obstacles": [],
+        "robotEmoji": "🐭",
+        "targetEmoji": "",
+        "theme": "garden",
+        "trail": true,
+        "maxBlocks": 3,
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
+        "drawTarget": [
+          { "x": 0, "y": 1 },
+          { "x": 1, "y": 1 },
+          { "x": 2, "y": 1 },
+          { "x": 3, "y": 1 },
+          { "x": 4, "y": 1 },
+          { "x": 5, "y": 1 },
+          { "x": 6, "y": 1 }
+        ],
+        "landmark": {
+          "x": 6,
+          "y": 0,
+          "emoji": "🏠",
+          "asset": "/tiny/assets/pib-target-door.png"
+        },
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "target": "/tiny/assets/pib-target-door.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "pib": "/tiny/assets/pib-pib-bird.png"
+        }
+      },
+      "theory": {
+        "title": "Draw a welcome banner",
+        "graphic": "loops",
+        "body": "Every Move leaves a line of light. Loop it to draw a long banner.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "cmd-draw",
+            "caption": "Your moves **draw** a line ✨",
+            "say": "Tiny's tail glows! Every time he moves, he leaves a line of light behind him. Move right, and a shining banner starts to grow across the doorway.",
+            "teacherNote": "Land on the big idea: the MOVE is the drawing. The tail paints every tile Tiny steps on."
+          },
+          {
+            "type": "example",
+            "scene": "cmd-draw-demo",
+            "caption": "One **loop** draws it all 🔁",
+            "say": "The banner is long, so do not stack lots of Move blocks. Put ONE Move right inside a Repeat, pick a number, and the loop draws the whole shining line for you.",
+            "teacherNote": "Reveal: a loop draws a long shape from one little move. Fewer blocks, big picture."
+          },
+          {
+            "type": "demo",
+            "scene": "build-stairs-turn",
+            "caption": "**Your turn!** Loop Move right to draw the banner.",
+            "say": "Now YOU try on the right! Drop Move right inside the Repeat and set it to 6. Watch the glowing banner stretch all the way across. ✨",
+            "teacherNote": "Hand over. Watch for kids who use one Move and get a short line, point at the empty rest of the doorway."
+          }
+        ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "draw-a-flower",
+      "title": "Draw a Flower Border",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "drawing",
+        "loops"
+      ],
+      "facets": [
+        "repeat-pattern"
+      ],
+      "whatYoullLearn": "Loop a pattern to draw petals",
+      "toolbox": "robot-home-loops",
+      "instructions": "Draw a row of petals! 🌸 Loop the pattern: Move up, Move right, Move down, Move right, up and over and down.",
+      "success": "Tiny draws a whole row of glowing petals across the flower bed.",
+      "intendedSolution": "repeat 3 [ Move up, Move right, Move down, Move right ]. The tail draws a row of glowing petals, up and over and down, across the flower bed.",
+      "commonError": "Puts only one block inside the loop, so it draws a line instead of petals.",
+      "teacherNote": "A pattern loop draws a scalloped petal border. Put ALL FOUR moves inside one Repeat, in order: up, right, down, right. That little bump, looped, makes a row of petals. A long stack will not fit the budget, so the loop must appear.",
+      "hints": [
+        "Put FOUR blocks inside Repeat: Move up, Move right, Move down, Move right.",
+        "Set the loop to 3. Each turn draws one more petal bump."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 7,
+          "rows": 5
+        },
+        "startPos": {
+          "x": 0,
+          "y": 3
+        },
+        "targetPos": {
+          "x": 0,
+          "y": 3
+        },
+        "obstacles": [],
+        "robotEmoji": "🐭",
+        "targetEmoji": "",
+        "theme": "garden",
+        "trail": true,
+        "maxBlocks": 6,
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
+        "drawTarget": [
+          { "x": 0, "y": 3 },
+          { "x": 0, "y": 2 },
+          { "x": 1, "y": 2 },
+          { "x": 1, "y": 3 },
+          { "x": 2, "y": 3 },
+          { "x": 2, "y": 2 },
+          { "x": 3, "y": 2 },
+          { "x": 3, "y": 3 },
+          { "x": 4, "y": 3 },
+          { "x": 4, "y": 2 },
+          { "x": 5, "y": 2 },
+          { "x": 5, "y": 3 },
+          { "x": 6, "y": 3 }
+        ],
+        "landmark": {
+          "x": 6,
+          "y": 0,
+          "emoji": "🏠",
+          "asset": "/tiny/assets/pib-target-door.png"
+        },
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "target": "/tiny/assets/pib-target-door.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "pib": "/tiny/assets/pib-pib-bird.png"
+        }
+      },
+      "theory": {
+        "title": "Draw a flower border",
+        "graphic": "loops",
+        "body": "A loop can draw a whole pattern, not just a straight line.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "cmd-draw-demo",
+            "caption": "Loop a **petal** to draw many 🌸",
+            "say": "One petal is up, over, and down. Put that whole pattern inside a Repeat, and the loop draws petal after petal, a shining flower border to welcome them home.",
+            "teacherNote": "Reinforce: the loop body can hold a pattern of moves. Up, right, down, right makes one petal bump."
+          }
+        ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "draw-a-firework",
+      "title": "Draw a Firework",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "drawing",
+        "loops"
+      ],
+      "facets": [
+        "set-count"
+      ],
+      "whatYoullLearn": "Loop a climbing pattern to draw",
+      "toolbox": "robot-home-loops",
+      "instructions": "Light up the sky! 🎆 Loop the pattern: Move up, Move up, Move right, to draw a firework streaking up.",
+      "success": "Tiny draws a firework leaping up to the right, high over home.",
+      "intendedSolution": "repeat 3 [ Move up, Move up, Move right ]. The tail draws a firework streaking up to the right, in tall glowing leaps.",
+      "commonError": "Sets the loop number too small, so the firework stops short.",
+      "teacherNote": "Another pattern loop, this one climbs in tall leaps: up, up, right. Count the leaps out loud, that number is the loop count. Too few and the firework does not reach the sky. A stack will not fit the budget, so the loop must appear.",
+      "hints": [
+        "Put THREE blocks inside Repeat: Move up, Move up, Move right.",
+        "Set the loop to 3 so the firework leaps all the way up."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 5,
+          "rows": 7
+        },
+        "startPos": {
+          "x": 0,
+          "y": 6
+        },
+        "targetPos": {
+          "x": 0,
+          "y": 6
+        },
+        "obstacles": [],
+        "robotEmoji": "🐭",
+        "targetEmoji": "",
+        "theme": "garden",
+        "trail": true,
+        "maxBlocks": 5,
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
+        "drawTarget": [
+          { "x": 0, "y": 6 },
+          { "x": 0, "y": 5 },
+          { "x": 0, "y": 4 },
+          { "x": 1, "y": 4 },
+          { "x": 1, "y": 3 },
+          { "x": 1, "y": 2 },
+          { "x": 2, "y": 2 },
+          { "x": 2, "y": 1 },
+          { "x": 2, "y": 0 },
+          { "x": 3, "y": 0 }
+        ],
+        "landmark": {
+          "x": 4,
+          "y": 0,
+          "emoji": "🏠",
+          "asset": "/tiny/assets/pib-target-door.png"
+        },
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "target": "/tiny/assets/pib-target-door.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "pib": "/tiny/assets/pib-pib-bird.png"
+        }
+      },
+      "theory": {
+        "title": "Draw a firework",
+        "graphic": "loops",
+        "body": "Count the leaps, then loop the climbing pattern.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "build-stairs-turn",
+            "caption": "Count, then **loop** the leaps 🎆",
+            "say": "This firework leaps up, up, then over. Count how many leaps you need, set that number in the Repeat, and the loop draws the whole firework streaking into the sky.",
+            "teacherNote": "The number IS the lesson. Count the leaps together, then set the Repeat to match."
+          }
+        ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "quick-check",
+      "title": "Quick Check",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "drawing",
+        "loops"
+      ],
+      "instructions": "Two quick thinks before we fix a drawing! Tap the right answer.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Quick Check",
+        "body": "A fast check before the next challenge.",
+        "beats": [
+          {
+            "type": "question",
+            "teacherNote": "Vote by hand, then tap.",
+            "caption": "Which block **draws** a line of light?",
+            "options": [
+              {
+                "label": "Move, when Tiny's tail is glowing",
+                "correct": true,
+                "feedback": "Yes! Every Move leaves a line of light behind."
+              },
+              {
+                "label": "The green flag by itself",
+                "correct": false,
+                "feedback": "Not quite! The green flag only starts the code. The best answer is \"Move, when Tiny's tail is glowing\"."
+              },
+              {
+                "label": "Nothing can draw",
+                "correct": false,
+                "feedback": "Not quite! A glowing Move draws. The best answer is \"Move, when Tiny's tail is glowing\"."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Tie back to the flower and firework.",
+            "caption": "You put a Move pattern in a **Repeat**. What happens to your shape?",
+            "options": [
+              {
+                "label": "The pattern draws again and again",
+                "correct": true,
+                "feedback": "Right! One little pattern, looped, makes a big picture."
+              },
+              {
+                "label": "The shape gets rubbed out",
+                "correct": false,
+                "feedback": "Not quite! A loop draws more, it does not erase. The best answer is \"The pattern draws again and again\"."
+              },
+              {
+                "label": "Nothing happens",
+                "correct": false,
+                "feedback": "Not quite! The loop repeats the drawing. The best answer is \"The pattern draws again and again\"."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "fix-the-drawing",
+      "title": "Debug Activity",
+      "stepType": "debug",
+      "track": "core",
+      "difficulty": "hard",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "drawing",
+        "loops",
+        "debugging"
+      ],
+      "facets": [
+        "debug-loop"
+      ],
+      "toolbox": "robot-home-loops",
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "h",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "controls_repeat_ext",
+                  "id": "rep",
+                  "inputs": {
+                    "TIMES": {
+                      "shadow": {
+                        "type": "math_number",
+                        "id": "n",
+                        "fields": {
+                          "NUM": 5
+                        }
+                      }
+                    },
+                    "DO": {
+                      "block": {
+                        "type": "movement_up",
+                        "id": "up"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "instructions": "Press ▶ and watch! Tiny should draw stairs of light up to home, but it comes out a straight line up. ⬆️ Find the bug and fix it.",
+      "success": "Tiny draws the whole staircase of light up to home after the fix.",
+      "intendedSolution": "Add Move right inside the loop, next to Move up: repeat 5 [ Move up, Move right ]. Now the tail draws the stepping staircase, not a straight line up.",
+      "commonError": "Changes the loop number instead of adding the missing Move right block.",
+      "teacherNote": "The classic missing-step bug, but for drawing. The loop only has Move up, so the tail draws straight up instead of stepping. Have them RUN it, watch the plain vertical line, THEN spot the missing Move right. The fix goes INSIDE the loop, right after Move up.",
+      "hints": [
+        "Run it, Tiny draws a straight line UP, never stepping to the right!",
+        "Drop Move right INSIDE the loop, right after Move up, to draw the stairs."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 6,
+          "rows": 6
+        },
+        "startPos": {
+          "x": 0,
+          "y": 5
+        },
+        "targetPos": {
+          "x": 0,
+          "y": 5
+        },
+        "obstacles": [],
+        "robotEmoji": "🐭",
+        "targetEmoji": "",
+        "theme": "garden",
+        "trail": true,
+        "maxBlocks": 4,
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
+        "drawTarget": [
+          { "x": 0, "y": 5 },
+          { "x": 0, "y": 4 },
+          { "x": 1, "y": 4 },
+          { "x": 1, "y": 3 },
+          { "x": 2, "y": 3 },
+          { "x": 2, "y": 2 },
+          { "x": 3, "y": 2 },
+          { "x": 3, "y": 1 },
+          { "x": 4, "y": 1 },
+          { "x": 4, "y": 0 },
+          { "x": 5, "y": 0 }
+        ],
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "target": "/tiny/assets/pib-target-door.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "pib": "/tiny/assets/pib-pib-bird.png"
+        },
+        "landmark": {
+          "x": 5,
+          "y": 0,
+          "emoji": "🏠",
+          "asset": "/tiny/assets/pib-target-door.png"
+        }
+      },
+      "theory": {
+        "title": "The line that will not step",
+        "body": "A loop that is missing a move draws the wrong shape. Find it and fix it.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "cmd-draw-demo",
+            "caption": "It draws **straight up** ⬆️",
+            "say": "Tiny's loop draws up, up, up, a plain straight line! It is MISSING Move right, so it never steps sideways. Add Move right inside the loop to draw the shining staircase up to home.",
+            "teacherNote": "A missing step inside the loop is a real bug. Run it, see the plain line, then add the missing Move right."
+          }
+        ]
+      }
+    },
+    {
+      "id": "your-welcome-sign",
+      "title": "Your Welcome Home Sign",
+      "stepType": "create",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 5,
+      "conceptIds": [
+        "drawing",
+        "loops"
+      ],
+      "facets": [],
+      "whatYoullLearn": "Free-draw your own decoration",
+      "toolbox": "robot-home-loops",
+      "instructions": "Your turn to be the artist! 🎨 Free-draw a welcome home decoration YOUR way with Move blocks and loops. Make it shine!",
+      "success": "You drew your very own welcome home decoration in glowing light.",
+      "intendedSolution": "(open) Any Move blocks that draw glowing tiles, for example repeat 4 [ Move right, Move up ] for a zigzag, or single moves for your own design. Your welcome home sign, your way.",
+      "commonError": "Runs no Move blocks, so the tail draws nothing.",
+      "teacherNote": "The shareable capstone. Wide open, there is no target shape. Let them draw anything: a zigzag, a box, a swirl, big or small. Loops or single moves both work. Celebrate every design, then invite them to show a friend. This drawing is theirs to keep.",
+      "hints": [
+        "Pick any moves you like: right, up, down, left. Each one draws a glowing tile.",
+        "Try a loop to fill the space fast, or place moves one at a time. It is YOUR art!"
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 7,
+          "rows": 7
+        },
+        "startPos": {
+          "x": 3,
+          "y": 6
+        },
+        "targetPos": {
+          "x": 3,
+          "y": 6
+        },
+        "obstacles": [],
+        "robotEmoji": "🐭",
+        "targetEmoji": "",
+        "theme": "garden",
+        "trail": true,
+        "drawFree": true,
+        "landmark": {
+          "x": 6,
+          "y": 0,
+          "emoji": "🏠",
+          "asset": "/tiny/assets/pib-target-door.png"
+        },
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "target": "/tiny/assets/pib-target-door.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "pib": "/tiny/assets/pib-pib-bird.png"
+        }
+      },
+      "theory": {
+        "title": "Your welcome home sign",
+        "body": "No target this time. Draw your own decoration any way you like.",
+        "beats": [
+          {
+            "type": "demo",
+            "scene": "your-adventure",
+            "caption": "**Your turn!** Draw your own decoration 🎨",
+            "say": "This one is all yours! Home is your canvas. Draw a zigzag, a box, a star, or anything you dream up. Use loops to fill it fast, or place moves one by one. Make home shine, then show a friend!",
+            "teacherNote": "Open build and the shareable finish. Encourage bold, personal designs. Have a few kids present their welcome home sign to the class."
+          }
+        ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "big-check",
+      "title": "Big Check",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "drawing",
+        "loops"
+      ],
+      "instructions": "You learned SO much this whole adventure! Six quick thinks, tap the right answer.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Big Check",
+        "body": "Show what you know from the whole journey.",
+        "beats": [
+          {
+            "type": "question",
+            "teacherNote": "Commands recall.",
+            "caption": "A **command** block tells Tiny to…",
+            "options": [
+              {
+                "label": "Do one thing, like Move up",
+                "correct": true,
+                "feedback": "Yes! One block is one clear instruction."
+              },
+              {
+                "label": "Remember a number",
+                "correct": false,
+                "feedback": "Not quite! That is a variable. The best answer is \"Do one thing, like Move up\"."
+              },
+              {
+                "label": "Do nothing at all",
+                "correct": false,
+                "feedback": "Not quite! A command makes Tiny act. The best answer is \"Do one thing, like Move up\"."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Loops recall.",
+            "caption": "A **Repeat** loop is for…",
+            "options": [
+              {
+                "label": "Doing a job again and again",
+                "correct": true,
+                "feedback": "Right! One loop does the work many times."
+              },
+              {
+                "label": "Doing it just once",
+                "correct": false,
+                "feedback": "Not quite! That is a single block. The best answer is \"Doing a job again and again\"."
+              },
+              {
+                "label": "Erasing your blocks",
+                "correct": false,
+                "feedback": "Not quite! A loop repeats work. The best answer is \"Doing a job again and again\"."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Events recall.",
+            "caption": "When does 🟢 **when green flag clicked** run your code?",
+            "options": [
+              {
+                "label": "When you press Play",
+                "correct": true,
+                "feedback": "Yes! The flag click wakes up the blocks."
+              },
+              {
+                "label": "Never, it just sits there",
+                "correct": false,
+                "feedback": "Not quite! Pressing Play starts it. The best answer is \"When you press Play\"."
+              },
+              {
+                "label": "Only at bedtime",
+                "correct": false,
+                "feedback": "Not quite! It runs when you press Play. The best answer is \"When you press Play\"."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "If/else recall.",
+            "caption": "The cat is **looking**. Your if/else should make Tiny…",
+            "options": [
+              {
+                "label": "Hold still and freeze",
+                "correct": true,
+                "feedback": "Right! Move when it looks and Tiny is caught."
+              },
+              {
+                "label": "Run straight past it",
+                "correct": false,
+                "feedback": "Not quite! He would be caught. The best answer is \"Hold still and freeze\"."
+              },
+              {
+                "label": "Meow back at it",
+                "correct": false,
+                "feedback": "Not quite! That gives him away. The best answer is \"Hold still and freeze\"."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Variables recall.",
+            "caption": "A **variable** is a box that…",
+            "options": [
+              {
+                "label": "Remembers a number for you",
+                "correct": true,
+                "feedback": "Yes! Add 1 and the number climbs."
+              },
+              {
+                "label": "Draws a line of light",
+                "correct": false,
+                "feedback": "Not quite! That is a glowing Move. The best answer is \"Remembers a number for you\"."
+              },
+              {
+                "label": "Opens doors by magic",
+                "correct": false,
+                "feedback": "Not quite! It holds a number. The best answer is \"Remembers a number for you\"."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Nested loops recall.",
+            "caption": "A loop **inside** another loop lets you…",
+            "options": [
+              {
+                "label": "Repeat a whole row again and again",
+                "correct": true,
+                "feedback": "Right! The inner loop makes a row, the outer loop makes all the rows."
+              },
+              {
+                "label": "Move only one time",
+                "correct": false,
+                "feedback": "Not quite! Loops repeat. The best answer is \"Repeat a whole row again and again\"."
+              },
+              {
+                "label": "Stop the program",
+                "correct": false,
+                "feedback": "Not quite! It repeats more, not less. The best answer is \"Repeat a whole row again and again\"."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "coder-certificate",
+      "title": "What we learned",
+      "stepType": "reflect",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "drawing",
+        "loops"
+      ],
+      "instructions": "Let's think back on the whole big adventure.",
+      "stageType": "teach",
+      "theory": {
+        "title": "What we learned",
+        "body": "You learned so many coding ideas across the whole giant world.",
+        "beats": [
+          {
+            "type": "recap",
+            "scene": "certificate",
+            "caption": "You are a **coder** now! 🏆",
+            "say": "Look how far you came! From your very first Move block to drawing your own art, you learned to think like a coder. Tiny and Pib could not have made it home without you.",
+            "teacherNote": "Big, warm recap. This is a graduation moment. Name each child as a coder. Point at the certificate and cheer."
+          },
+          {
+            "type": "recap",
+            "caption": "",
+            "say": "Commands, loops, events, decisions, variables, nested loops, and drawing, you learned them all!",
+            "teacherNote": "Read each point slowly, these are all the big ideas from the whole module. Ask the class which one was their favorite.",
+            "explainer": {
+              "term": "Everything you learned ⭐",
+              "text": "The big ideas from the whole adventure:",
+              "points": [
+                "**Commands** tell Tiny one thing to do, in order.",
+                "**Loops** repeat a job, one move or a whole pattern.",
+                "**Events** start your code when the green flag is clicked.",
+                "**If and else** let Tiny look, then decide the safe path.",
+                "**Variables** are boxes that remember a number.",
+                "**Nested loops** repeat a whole row again and again.",
+                "**Drawing** with code turns your moves into art!"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "home-sweet-home",
+      "title": "Home at Last!",
+      "stepType": "celebrate",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "drawing",
+        "loops"
+      ],
+      "instructions": "You decorated home and made it shine!",
+      "stageType": "teach",
+      "theory": {
+        "title": "Home at Last!",
+        "body": "The little mouse hole glows with the art you made.",
+        "beats": [
+          {
+            "type": "celebrate",
+            "teacherNote": "Cheer! The whole journey pays off. The home is decorated, warm, and glowing. Let the class soak in the happy ending.",
+            "caption": "Warm, bright, and home! 🎉",
+            "say": "The little home glows with your shining decorations, a banner, petals, and a firework in the sky. Tiny and Pib curl up inside, cozy and safe. Home at last, thanks to you!",
+            "scene": "home-at-last"
+          }
+        ]
+      }
+    },
+    {
+      "id": "keep-coding",
+      "title": "Keep Coding!",
+      "stepType": "celebrate",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "drawing",
+        "loops"
+      ],
+      "instructions": "This adventure is done, but yours is just starting!",
+      "stageType": "teach",
+      "theory": {
+        "title": "Keep Coding!",
+        "body": "You finished the whole module. Now the real fun begins.",
+        "beats": [
+          {
+            "type": "celebrate",
+            "teacherNote": "The module close. Send them off proud and excited. There is no next-lesson cliffhanger, this is the finale, so end on YOUR adventure, not Tiny's.",
+            "caption": "Your adventure is just beginning! 🚀",
+            "say": "You helped Tiny and Pib all the way home, and you learned to code doing it! Now you can build your own games, art, and stories. Keep coding, keep creating, and never stop making cool things. Well done, coder!",
+            "scene": "keep-coding"
+          }
+        ]
+      }
+    }
+  ]
+}

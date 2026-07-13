@@ -1,0 +1,1030 @@
+{
+  "id": "tiny-l6-variables",
+  "title": "Lesson 6 · Crumbs for the Road",
+  "subtitle": "Fill a Crumbs box with a variable to unlock the garden gate.",
+  "ageBand": "1-2",
+  "estimatedMinutes": 45,
+  "stage": "maze",
+  "toolbox": "robot-home-vars",
+  "sidebarMode": "stepFocus",
+  "outcomes": {
+    "skills": [
+      "Hold a number in a box (a variable)",
+      "Add 1 to the box and watch it climb",
+      "Fill the box to the exact number",
+      "Fix a box that never changes"
+    ],
+    "concepts": [
+      "Variables",
+      "Counting",
+      "Debugging"
+    ],
+    "tools": [
+      "BlockLab"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "into-the-garden",
+      "title": "Into the Garden",
+      "stepType": "story",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "variables-count"
+      ],
+      "instructions": "Watch the story.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Into the Garden",
+        "body": "Tiny and Pib are out the door and into the giant garden.",
+        "beats": [
+          {
+            "type": "story",
+            "teacherNote": "Set the scale, the garden is HUGE to a tiny mouse. Point out home is far, far away across it. Build the cosy, careful mood.",
+            "caption": "Out the door at last! 🌙",
+            "say": "Tiny and Pib slip out the door and into the giant garden. The moon is up, and far, far across the grass is home. It is a long, long walk.",
+            "scene": "garden-wide"
+          },
+          {
+            "type": "story",
+            "teacherNote": "The problem: a hungry tummy + a locked gate. The plan: gather crumbs for energy. This sets up WHY we count crumbs.",
+            "caption": "A locked gate, and a rumbly tummy 🍞",
+            "say": "A garden gate blocks the way, and it is locked! Tiny's tummy rumbles. Pib chirps a plan, gather crumbs for the road, and fill up on energy to open the gate.",
+            "scene": "crumbs"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pebbles-in-a-cup",
+      "title": "Pebbles in a Cup",
+      "stepType": "unplugged",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "variables-count"
+      ],
+      "instructions": "Stand up! Let's count with a cup, no computers yet.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Pebbles in a Cup",
+        "body": "A cup that holds a number, and grows, is just like a variable.",
+        "beats": [
+          {
+            "type": "unplugged",
+            "teacherNote": "Hold up a real cup (or mime one). Drop a pebble in: 'one!' Another: 'two!' The cup REMEMBERS how many. That memory is the whole idea of a variable.",
+            "caption": "Drop a pebble, the cup remembers 🪨",
+            "say": "Here is an empty cup. Drop in one pebble, that is one. Drop in another, that is two. The cup REMEMBERS how many, even when your hands are empty. A box that holds a number is called a variable.",
+            "scene": "var-life"
+          },
+          {
+            "type": "unplugged",
+            "teacherNote": "Now connect: each pebble = a crumb Tiny finds. 'Add 1' each time. Ask the room to count to five with you, adding one pebble per count.",
+            "caption": "Add 1 each time ➕",
+            "say": "Every crumb Tiny finds, we add ONE to the cup. One, two, three, the number climbs each time. Soon Tiny can teach a box to count crumbs the very same way!",
+            "scene": "var-count"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fill-the-box",
+      "title": "Fill the Crumbs box",
+      "stepType": "guided",
+      "track": "core",
+      "difficulty": "easy",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "variables-count"
+      ],
+      "introducesConcept": "variables-count",
+      "facets": [
+        "hold-a-value",
+        "change-value"
+      ],
+      "toolbox": "robot-home-vars",
+      "paletteGate": true,
+      "instructions": "New block: 🍞 add 1 to Crumbs! 🔓 Walk to each crumb AND add 1 to your Box. Fill it to 3 and the gate 🚪 opens.",
+      "success": "Tiny fills the Crumbs box to 3 and reaches the open gate.",
+      "intendedSolution": "Move right to a crumb, then add 1 to Crumbs, three times, then step to the gate. The Box fills 1, 2, 3 and unlocks.",
+      "commonError": "Walks over the crumbs but forgets to add 1, so the Box stays at 0 and the gate stays locked.",
+      "teacherNote": "Demo LIVE first, walk to one crumb, snap the 🍞 add 1 block, watch the Box go from 0 to 1. Do it wrong on purpose (just walk, no add) so they SEE the gate stay locked, then fix it. THEN hand the puzzle over. Picking up a crumb is not enough, you must ADD 1 to the Box.",
+      "hints": [
+        "Walk right onto a crumb, then snap 🍞 add 1 to Crumbs under it.",
+        "Do that for all three crumbs. Watch the Box climb 1, 2, 3, then the gate opens!"
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 5,
+          "rows": 1
+        },
+        "startPos": {
+          "x": 0,
+          "y": 0
+        },
+        "targetPos": {
+          "x": 4,
+          "y": 0
+        },
+        "obstacles": [],
+        "gateCount": 3,
+        "varLabel": "Box",
+        "counterLabel": "Crumbs",
+        "requireBlockType": [
+          "var_change_crumbs"
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚪",
+        "theme": "garden-night",
+        "solvedTheme": "garden",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "wall": "/tiny/assets/pib-wall-bush.png",
+          "target": "/tiny/assets/pib-target-door.png",
+          "pib": "/tiny/assets/pib-pib-bird.png"
+        },
+        "collectibles": [
+          {
+            "x": 1,
+            "y": 0,
+            "emoji": "🍞"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🍞"
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "emoji": "🍞"
+          }
+        ]
+      },
+      "theory": {
+        "title": "A box that remembers",
+        "body": "A variable is a box that holds a number. Add 1 and it climbs.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "var-box",
+            "caption": "A variable is a **box** 📦",
+            "say": "Meet the Crumbs box. It is a variable, a box that REMEMBERS a number. Right now it holds 0. Empty, and the gate is locked.",
+            "teacherNote": "Land on the word BOX. It holds a number and remembers it. Point at the 0 and the lock."
+          },
+          {
+            "type": "example",
+            "scene": "var-count",
+            "caption": "**Add 1** and it climbs ➕",
+            "say": "Each 🍞 add 1 to Crumbs puts one more in the box. 0 becomes 1. 1 becomes 2. The number climbs every time you add!",
+            "teacherNote": "Show the climb, 0 to 1 to 2. The block does the adding, the box remembers the total."
+          },
+          {
+            "type": "demo",
+            "scene": "var-your-turn",
+            "caption": "**Your turn!** Walk to a crumb, then add 1.",
+            "say": "Now YOU try on the right. Move to a crumb, then snap 🍞 add 1 to Crumbs. Do all three, fill the Box to 3, and the gate swings open! 🔓",
+            "teacherNote": "Hand over. Watch for kids who walk but forget to add, point at the locked gate and the Box still at 0."
+          }
+        ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "more-crumbs",
+      "title": "A bigger box",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "variables-count"
+      ],
+      "facets": [
+        "hold-a-value"
+      ],
+      "toolbox": "robot-home-vars",
+      "instructions": "This gate needs 5 crumbs. Walk to each one and add 1, until the Box holds 5. 📦",
+      "success": "Tiny fills the Box to 5 and reaches the gate.",
+      "intendedSolution": "Move right and add 1 to Crumbs at each of the five crumbs, so the Box climbs to 5, then step to the gate.",
+      "commonError": "Stops adding too early, so the Box is under 5 and the gate stays shut.",
+      "teacherNote": "A bigger number to hold. Same move, walk and add, but the box has to reach 5. Have them read the Box out loud as it climbs so they know when to stop.",
+      "hints": [
+        "Every crumb gets its own 🍞 add 1 to Crumbs.",
+        "Watch the Box: 1, 2, 3, 4, 5. When it shows 5, the gate opens."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 7,
+          "rows": 1
+        },
+        "startPos": {
+          "x": 0,
+          "y": 0
+        },
+        "targetPos": {
+          "x": 6,
+          "y": 0
+        },
+        "obstacles": [],
+        "gateCount": 5,
+        "varLabel": "Box",
+        "counterLabel": "Crumbs",
+        "requireBlockType": [
+          "var_change_crumbs"
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚪",
+        "theme": "garden-night",
+        "solvedTheme": "garden",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "wall": "/tiny/assets/pib-wall-bush.png",
+          "target": "/tiny/assets/pib-target-door.png",
+          "pib": "/tiny/assets/pib-pib-bird.png"
+        },
+        "collectibles": [
+          {
+            "x": 1,
+            "y": 0,
+            "emoji": "🍞"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🍞"
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "emoji": "🍞"
+          },
+          {
+            "x": 4,
+            "y": 0,
+            "emoji": "🍞"
+          },
+          {
+            "x": 5,
+            "y": 0,
+            "emoji": "🍞"
+          }
+        ]
+      },
+      "theory": {
+        "title": "Hold a bigger number",
+        "body": "The box can hold any number. Keep adding until it is full.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "var-box",
+            "caption": "The box holds **any** number 📦",
+            "say": "The Crumbs box does not stop at 3. It can hold 5, or 10, or more! Keep adding 1, and the box holds it all, and remembers.",
+            "teacherNote": "Reinforce, the box HOLDS whatever number you build up. This gate wants 5."
+          }
+        ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "loop-the-crumbs",
+      "title": "Loop the crumbs",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "variables-count",
+        "loops"
+      ],
+      "facets": [
+        "change-value"
+      ],
+      "toolbox": "robot-home-vars",
+      "instructions": "That is a lot of blocks! Use a Repeat loop: repeat [ Move right, add 1 to Crumbs ] to fill the Box fast. 🔁",
+      "success": "Tiny loops Move plus add 1 to fill the Box to 6 and reach the gate.",
+      "intendedSolution": "repeat 6 [ Move right, add 1 to Crumbs ], one loop walks and counts every crumb, filling the Box to 6.",
+      "commonError": "Puts only Move inside the loop and forgets add 1, so the Box never climbs.",
+      "teacherNote": "THE big idea, put BOTH Move right AND add 1 inside one Repeat, so each turn walks a step and counts a crumb. A long stack will not fit the block budget, so the loop must appear. Make sure add 1 is INSIDE the loop.",
+      "hints": [
+        "Put TWO blocks inside Repeat: Move right, then 🍞 add 1 to Crumbs.",
+        "Set the loop to 6. Each turn: step to a crumb and add 1 to the Box."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 8,
+          "rows": 1
+        },
+        "startPos": {
+          "x": 0,
+          "y": 0
+        },
+        "targetPos": {
+          "x": 6,
+          "y": 0
+        },
+        "obstacles": [],
+        "gateCount": 6,
+        "varLabel": "Box",
+        "counterLabel": "Crumbs",
+        "maxBlocks": 4,
+        "requireBlockType": [
+          "controls_repeat_ext",
+          "var_change_crumbs"
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚪",
+        "theme": "garden-night",
+        "solvedTheme": "garden",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "wall": "/tiny/assets/pib-wall-bush.png",
+          "target": "/tiny/assets/pib-target-door.png",
+          "pib": "/tiny/assets/pib-pib-bird.png"
+        },
+        "collectibles": [
+          {
+            "x": 1,
+            "y": 0,
+            "emoji": "🍞"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🍞"
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "emoji": "🍞"
+          },
+          {
+            "x": 4,
+            "y": 0,
+            "emoji": "🍞"
+          },
+          {
+            "x": 5,
+            "y": 0,
+            "emoji": "🍞"
+          },
+          {
+            "x": 6,
+            "y": 0,
+            "emoji": "🍞"
+          }
+        ]
+      },
+      "theory": {
+        "title": "Loop the count",
+        "graphic": "loops",
+        "body": "Put Move AND add 1 inside one loop to count as you go.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "var-count",
+            "caption": "Loop the **step and the count** 🔁",
+            "say": "Walking and adding, over and over, is a job for a loop! Put Move right AND add 1 to Crumbs inside ONE Repeat. Each turn, Tiny steps to a crumb and the Box climbs by 1.",
+            "teacherNote": "Both blocks go inside the loop, in order: step, then count. That is the whole trick."
+          }
+        ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "just-enough",
+      "title": "Just enough",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "variables-count",
+        "counting"
+      ],
+      "facets": [
+        "count-exact"
+      ],
+      "toolbox": "robot-home-vars",
+      "instructions": "Count the crumbs first! This gate needs exactly 4. Set your loop so the Box lands on 4, not too few. 🔢",
+      "success": "Tiny fills the Box to exactly 4 and reaches the gate.",
+      "intendedSolution": "Count the four crumbs, then repeat 4 [ Move right, add 1 to Crumbs ] so the Box lands on exactly 4.",
+      "commonError": "Sets the loop number too small, so the Box stops short of 4 and the gate stays locked.",
+      "teacherNote": "Counting focus. Count the crumbs OUT LOUD before building, that number is the loop count AND the number the gate needs. Too few and the gate stays shut.",
+      "hints": [
+        "Count the crumbs on the path first. How many?",
+        "There are 4 crumbs, so set your Repeat to 4. The Box needs to reach 4."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 6,
+          "rows": 1
+        },
+        "startPos": {
+          "x": 0,
+          "y": 0
+        },
+        "targetPos": {
+          "x": 5,
+          "y": 0
+        },
+        "obstacles": [],
+        "gateCount": 4,
+        "varLabel": "Box",
+        "counterLabel": "Crumbs",
+        "requireBlockType": [
+          "var_change_crumbs"
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚪",
+        "theme": "garden-night",
+        "solvedTheme": "garden",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "wall": "/tiny/assets/pib-wall-bush.png",
+          "target": "/tiny/assets/pib-target-door.png",
+          "pib": "/tiny/assets/pib-pib-bird.png"
+        },
+        "collectibles": [
+          {
+            "x": 1,
+            "y": 0,
+            "emoji": "🍞"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🍞"
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "emoji": "🍞"
+          },
+          {
+            "x": 4,
+            "y": 0,
+            "emoji": "🍞"
+          }
+        ]
+      },
+      "theory": {
+        "title": "Count it right",
+        "graphic": "counting",
+        "body": "The box has to reach the EXACT number the gate needs.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "var-count",
+            "caption": "Land on the **exact** number 🔢",
+            "say": "This gate opens at exactly 4. Count the crumbs first, then fill the Box to that number. Stop too soon and the gate stays locked, so count carefully!",
+            "teacherNote": "Count the crumbs together, out loud, before building. The count IS the lesson."
+          }
+        ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "quick-check",
+      "title": "Quick Check",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "variables-count"
+      ],
+      "instructions": "Two quick thinks before we fix a box! Tap the right answer.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Quick Check",
+        "body": "A fast check before the next challenge.",
+        "beats": [
+          {
+            "type": "question",
+            "teacherNote": "Vote by hand, then tap.",
+            "caption": "What does a **variable** (a box) do?",
+            "options": [
+              {
+                "label": "Remembers a number for you",
+                "correct": true,
+                "feedback": "Yes! A variable is a box that holds and remembers a number."
+              },
+              {
+                "label": "Makes Tiny jump",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"Remembers a number for you\"."
+              },
+              {
+                "label": "Nothing at all",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"Remembers a number for you\"."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Tie back to the crumbs.",
+            "caption": "What does 🍞 **add 1 to Crumbs** do?",
+            "options": [
+              {
+                "label": "Makes the Box go up by one",
+                "correct": true,
+                "feedback": "Right! Add 1, and the number in the Box climbs."
+              },
+              {
+                "label": "Empties the Box to 0",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"Makes the Box go up by one\"."
+              },
+              {
+                "label": "Opens the gate by itself",
+                "correct": false,
+                "feedback": "Not quite! The gate opens only when the Box is full enough. The best answer is \"Makes the Box go up by one\"."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "the-empty-box",
+      "title": "Debug Activity",
+      "stepType": "debug",
+      "track": "core",
+      "difficulty": "hard",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "variables-count",
+        "debugging"
+      ],
+      "facets": [
+        "debug-variable"
+      ],
+      "toolbox": "robot-home-vars",
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "h",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "controls_repeat_ext",
+                  "id": "rep",
+                  "inputs": {
+                    "TIMES": {
+                      "shadow": {
+                        "type": "math_number",
+                        "id": "n",
+                        "fields": {
+                          "NUM": 5
+                        }
+                      }
+                    },
+                    "DO": {
+                      "block": {
+                        "type": "movement_right",
+                        "id": "mv"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "instructions": "Press ▶ and watch! Tiny walks the whole path but the gate stays LOCKED 🔒. The Box is still 0. Find the bug and fix it.",
+      "success": "Tiny fills the Box to 5 after the fix and the gate opens.",
+      "intendedSolution": "Add 🍞 add 1 to Crumbs INSIDE the loop, after Move right, so the Box climbs to 5: repeat 5 [ Move right, add 1 to Crumbs ].",
+      "commonError": "Changes the loop number instead of adding the missing add 1 block.",
+      "teacherNote": "The classic variable bug, the loop moves but never CHANGES the box. Have them RUN it, watch Tiny reach the gate with the Box still at 0 and the gate locked, THEN spot the missing add 1. The fix goes INSIDE the loop.",
+      "hints": [
+        "Run it, Tiny walks the whole way but the Box never climbs, it stays at 0!",
+        "The loop moves but never counts. Drop 🍞 add 1 to Crumbs INSIDE the loop, under Move right."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 7,
+          "rows": 1
+        },
+        "startPos": {
+          "x": 0,
+          "y": 0
+        },
+        "targetPos": {
+          "x": 5,
+          "y": 0
+        },
+        "obstacles": [],
+        "gateCount": 5,
+        "varLabel": "Box",
+        "counterLabel": "Crumbs",
+        "maxBlocks": 4,
+        "requireBlockType": [
+          "controls_repeat_ext",
+          "var_change_crumbs"
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚪",
+        "theme": "garden-night",
+        "solvedTheme": "garden",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "wall": "/tiny/assets/pib-wall-bush.png",
+          "target": "/tiny/assets/pib-target-door.png",
+          "pib": "/tiny/assets/pib-pib-bird.png"
+        },
+        "collectibles": [
+          {
+            "x": 1,
+            "y": 0,
+            "emoji": "🍞"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🍞"
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "emoji": "🍞"
+          },
+          {
+            "x": 4,
+            "y": 0,
+            "emoji": "🍞"
+          },
+          {
+            "x": 5,
+            "y": 0,
+            "emoji": "🍞"
+          }
+        ]
+      },
+      "theory": {
+        "title": "The box that never fills",
+        "body": "A loop that moves but never adds is a bug. Find it and fix it.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "var-your-turn",
+            "caption": "The Box stays at **0** 🔒",
+            "say": "Tiny's loop walks the whole path, but it never adds to the Box! So the Box stays at 0 and the gate will not open. Add 🍞 add 1 to Crumbs inside the loop to fix it.",
+            "teacherNote": "A missing CHANGE is a real bug. The value never updates. Find it, add it, run again."
+          }
+        ]
+      }
+    },
+    {
+      "id": "gather-your-way",
+      "title": "Gather your way",
+      "stepType": "create",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "variables-count"
+      ],
+      "facets": [
+        "count-exact"
+      ],
+      "toolbox": "robot-home-vars",
+      "instructions": "Your turn! This gate needs 4 crumbs. Gather them YOUR way, a loop or one block at a time, and open the gate. 🚪",
+      "success": "The child fills the Box to 4 and opens the gate, any way they like.",
+      "intendedSolution": "Any program that fills the Box to 4, for example repeat 4 [ Move right, add 1 to Crumbs ], or four Move plus add 1 pairs.",
+      "commonError": "Forgets an add 1, so the Box falls short of 4.",
+      "teacherNote": "Creative, open build. Loop or stack, both are fine, as long as the Box reaches exactly 4. Let them pick their style, then compare a stack and a loop that do the same job.",
+      "hints": [
+        "You choose: a Repeat loop, or Move and add 1 four times.",
+        "The Box needs to reach 4. Count as it climbs!"
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 6,
+          "rows": 1
+        },
+        "startPos": {
+          "x": 0,
+          "y": 0
+        },
+        "targetPos": {
+          "x": 5,
+          "y": 0
+        },
+        "obstacles": [],
+        "gateCount": 4,
+        "varLabel": "Box",
+        "counterLabel": "Crumbs",
+        "requireBlockType": [
+          "var_change_crumbs"
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚪",
+        "theme": "garden-night",
+        "solvedTheme": "garden",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "wall": "/tiny/assets/pib-wall-bush.png",
+          "target": "/tiny/assets/pib-target-door.png",
+          "pib": "/tiny/assets/pib-pib-bird.png"
+        },
+        "collectibles": [
+          {
+            "x": 1,
+            "y": 0,
+            "emoji": "🍞"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🍞"
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "emoji": "🍞"
+          },
+          {
+            "x": 4,
+            "y": 0,
+            "emoji": "🍞"
+          }
+        ]
+      },
+      "theory": {
+        "title": "Your own way",
+        "body": "Fill the box to 4 any way you like, a loop or a stack.",
+        "beats": [
+          {
+            "type": "story",
+            "scene": "basket-full",
+            "caption": "Fill it **your** way 📦",
+            "say": "You know the trick now! Fill the Crumbs box to 4 any way you like, one block at a time, or a neat little loop. Open that gate!",
+            "teacherNote": "Celebrate both styles. A loop is tidier, but a stack works too, both reach 4."
+          }
+        ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "big-check",
+      "title": "Big Check",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "variables-count",
+        "counting",
+        "debugging"
+      ],
+      "instructions": "You learned a lot about boxes! Four quick thinks, tap the right answer.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Big Check",
+        "body": "Show what you know about variables.",
+        "beats": [
+          {
+            "type": "question",
+            "teacherNote": "Warm-up recall.",
+            "caption": "A **variable** is best described as…",
+            "options": [
+              {
+                "label": "A box that holds a number",
+                "correct": true,
+                "feedback": "Yes! It holds a number and remembers it."
+              },
+              {
+                "label": "A kind of wall",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"A box that holds a number\"."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "The change idea.",
+            "caption": "The Box shows **2**. You run 🍞 add 1. Now it shows…",
+            "options": [
+              {
+                "label": "3",
+                "correct": true,
+                "feedback": "Right! Add 1 to 2 makes 3."
+              },
+              {
+                "label": "2",
+                "correct": false,
+                "feedback": "Not quite! Adding 1 makes it climb. The best answer is \"3\"."
+              },
+              {
+                "label": "0",
+                "correct": false,
+                "feedback": "Not quite! Add 1 climbs, it does not empty. The best answer is \"3\"."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Counting to the gate.",
+            "caption": "The gate needs **5** crumbs. Your loop should add 1…",
+            "options": [
+              {
+                "label": "5 times",
+                "correct": true,
+                "feedback": "Perfect! Fill the Box to exactly 5."
+              },
+              {
+                "label": "1 time",
+                "correct": false,
+                "feedback": "Not quite! One add makes only 1. The best answer is \"5 times\"."
+              },
+              {
+                "label": "Any number is fine",
+                "correct": false,
+                "feedback": "Not quite! It must reach 5. The best answer is \"5 times\"."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Debugging the missing change.",
+            "caption": "Tiny walks the path but the Box stays at 0. What is wrong?",
+            "options": [
+              {
+                "label": "The loop never adds 1 to the Box",
+                "correct": true,
+                "feedback": "Yes! Moving is not counting. Add 1 inside the loop, that is debugging!"
+              },
+              {
+                "label": "The gate is broken",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"The loop never adds 1 to the Box\"."
+              },
+              {
+                "label": "Nothing is wrong",
+                "correct": false,
+                "feedback": "Not quite! The Box should climb. The best answer is \"The loop never adds 1 to the Box\"."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "box-master",
+      "title": "What we learned",
+      "stepType": "reflect",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "variables-count"
+      ],
+      "instructions": "Let's think back.",
+      "stageType": "teach",
+      "theory": {
+        "title": "What we learned",
+        "body": "A variable is a box that holds a number, and add 1 makes it climb.",
+        "beats": [
+          {
+            "type": "recap",
+            "scene": "var-box",
+            "caption": "One little **box**, a big memory 📦",
+            "say": "You did it! A variable is a box that holds and remembers a number. Each 🍞 add 1 makes it climb, and when the box is full enough, the gate opens.",
+            "teacherNote": "Recap warmly, ask what the Box remembered for Tiny."
+          },
+          {
+            "type": "recap",
+            "caption": "",
+            "say": "You can hold a number in a box, add 1 to make it grow, and count to the exact number you need!",
+            "teacherNote": "Read each point, these are the lesson outcomes.",
+            "explainer": {
+              "term": "The big ideas ⭐",
+              "text": "Everything you learned in the garden:",
+              "points": [
+                "A **variable** is a box that holds and remembers a number.",
+                "🍞 **add 1** makes the number climb: 1, 2, 3.",
+                "Count to the **exact** number the gate needs.",
+                "A box that never changes is a **bug**, add the missing count."
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "gate-opens",
+      "title": "The gate opens!",
+      "stepType": "celebrate",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "variables-count"
+      ],
+      "instructions": "You filled the box and opened the gate!",
+      "stageType": "teach",
+      "theory": {
+        "title": "The gate opens!",
+        "body": "Full of crumb energy, Tiny and Pib head deeper into the garden.",
+        "beats": [
+          {
+            "type": "story",
+            "teacherNote": "Cheer! The box did it, the gate is open.",
+            "caption": "Full up, and through the gate! 🎉",
+            "say": "The Crumbs box is full, and the gate swings wide! Tiny and Pib step through, full of energy for the long walk home.",
+            "scene": "basket-full"
+          },
+          {
+            "type": "cliffhanger",
+            "teacherNote": "Lower your voice for mystery, set up L7's leaf wall.",
+            "caption": "A wall of leaves 🌿",
+            "say": "But just ahead, a giant wall of leaves blocks the whole path, rows and rows and rows of them! How will they ever climb through? (Next time!)",
+            "scene": "leaf-jungle"
+          }
+        ]
+      }
+    }
+  ]
+}

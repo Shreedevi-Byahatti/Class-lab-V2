@@ -1,0 +1,1088 @@
+{
+  "id": "tiny-l9-synthesis",
+  "title": "Lesson 9 · The Last Stretch",
+  "subtitle": "Mix all your powers to cross the last garden path home.",
+  "ageBand": "1-2",
+  "estimatedMinutes": 45,
+  "stage": "maze",
+  "toolbox": "robot-home-combine",
+  "sidebarMode": "stepFocus",
+  "outcomes": {
+    "skills": [
+      "Pick the right power for each part of a path",
+      "Loop and count across a gap",
+      "Sneak past a watching owl",
+      "Climb with a loop inside a loop",
+      "Fix a plan with a backwards branch"
+    ],
+    "concepts": [
+      "Loops",
+      "Variables",
+      "Conditionals",
+      "Nested Loops",
+      "Debugging"
+    ],
+    "tools": [
+      "BlockLab"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "home-in-sight",
+      "title": "Home in Sight",
+      "stepType": "story",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "loops",
+        "variables-count",
+        "conditionals",
+        "nested-loops"
+      ],
+      "instructions": "Watch the story.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Home in Sight",
+        "body": "First light breaks, and home is one last stretch away.",
+        "beats": [
+          {
+            "type": "story",
+            "teacherNote": "Build the epic morning mood. They have journeyed far across many lessons. The sky is turning pink, home is finally in view. This is the last big push.",
+            "caption": "First light, one stretch to go 🌅",
+            "say": "The sky turns pink. Tiny and Pib have come so far! Across one last stretch of garden, home is finally in sight.",
+            "scene": "last-stretch"
+          },
+          {
+            "type": "story",
+            "teacherNote": "Name the three obstacles, a stream, a fence, a sleepy owl, and the ticking clock. Make it feel urgent. Every power they know has to work together now.",
+            "caption": "A stream, a fence, a clock ticking ⏳",
+            "say": "But this last path is tricky. A little stream to cross, a fence to duck under, and a sleepy owl on watch. Morning is coming fast, so every power you know must work together.",
+            "scene": "home-in-sight"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plan-the-path",
+      "title": "Plan the Whole Path",
+      "stepType": "unplugged",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "loops",
+        "variables-count",
+        "conditionals",
+        "nested-loops"
+      ],
+      "instructions": "No computers yet! Let's plan the whole path with our eyes first.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Plan the Whole Path",
+        "body": "Look at the whole path, then pick the right power for each part.",
+        "beats": [
+          {
+            "type": "unplugged",
+            "teacherNote": "Trace a pretend path on the floor or board. Point at each part and ask the room, 'what is here? what power fits?' Plan first, build second. This is the whole lesson in one habit.",
+            "caption": "Plan the WHOLE path first 🗺️",
+            "say": "Before you build, look at the whole path. Where is the stream? Where is the owl? Plan each part, then pick the right power for each one.",
+            "scene": "two-powers"
+          },
+          {
+            "type": "unplugged",
+            "teacherNote": "Name the four powers out loud and have the class count them on their fingers. Great coders keep every tool ready and choose the best one for each job.",
+            "caption": "Then build it, part by part 🧩",
+            "say": "You have four powers now, loops, a counting box, sneaking, and a loop inside a loop. Great coders keep them all ready and pick the best one for each job.",
+            "scene": "powers"
+          }
+        ]
+      }
+    },
+    {
+      "id": "the-first-leg",
+      "title": "The First Leg",
+      "stepType": "guided",
+      "track": "core",
+      "difficulty": "easy",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "loops"
+      ],
+      "facets": [
+        "repeat-single",
+        "set-count"
+      ],
+      "toolbox": "robot-home-combine",
+      "instructions": "First light! ☀️ Dash across the open grass to the far edge 🚩. Use one loop: repeat [ ➡️ move right ].",
+      "success": "Tiny loops move right across the grass to the far edge.",
+      "intendedSolution": "repeat 6 [ move right ], one loop dashes across the dewy grass to the far edge.",
+      "commonError": "Stacks single move blocks instead of using one loop.",
+      "teacherNote": "The gentle warm-up, pick the loop power. A stack of moves overflows the block budget, so one repeat is the smart way. This is the first of several powers they will choose.",
+      "hints": [
+        "Drop move right INSIDE the Repeat.",
+        "Count the steps to the far edge, set the number to 6."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 7,
+          "rows": 1
+        },
+        "startPos": {
+          "x": 0,
+          "y": 0
+        },
+        "targetPos": {
+          "x": 6,
+          "y": 0
+        },
+        "obstacles": [],
+        "maxBlocks": 3,
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚩",
+        "theme": "meadow",
+        "solvedTheme": "garden",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "target": "/tiny/assets/pib-target-flag.png",
+          "pib": "/tiny/assets/pib-pib-bird.png"
+        }
+      },
+      "theory": {
+        "title": "The First Leg",
+        "body": "Pick a loop to dash across the open grass.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "two-powers",
+            "caption": "Choose your power 💪",
+            "say": "The first patch is open grass, all the same step. What power does the same thing again and again? A loop! Dash across with one little repeat.",
+            "teacherNote": "Land the choosing idea, they pick the tool, no scaffold names it. Same step over and over means a loop."
+          }
+        ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cross-the-stream",
+      "title": "Cross the Stream",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "variables-count",
+        "loops",
+        "counting"
+      ],
+      "facets": [
+        "change-value",
+        "count-exact"
+      ],
+      "toolbox": "robot-home-combine",
+      "instructions": "A stream! 🌊 Pib dropped a crumb on each stepping stone 🪨. Loop: repeat [ ➡️ move right, 🍞 add 1 to Crumbs ] to hop across and fill your Box to 6.",
+      "success": "Tiny loops move and add 1 to fill the Box to 6 and reach the far bank.",
+      "intendedSolution": "repeat 6 [ move right, add 1 to your box ], fill the box to 6 as you hop the stepping stones, then reach the far bank.",
+      "commonError": "Puts only move inside the loop and forgets add 1, so the box never fills.",
+      "teacherNote": "Two blocks inside one loop, step to a crumb AND add 1. The box must reach 6 for the stepping stones to hold. A long stack overflows the block budget, so the loop must appear.",
+      "hints": [
+        "Put TWO blocks inside Repeat: move right, then 🍞 add 1 to Crumbs.",
+        "Set the loop to 6. Watch the Box climb 1, 2, 3, up to 6, then cross."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 8,
+          "rows": 1
+        },
+        "startPos": {
+          "x": 0,
+          "y": 0
+        },
+        "targetPos": {
+          "x": 6,
+          "y": 0
+        },
+        "obstacles": [],
+        "gateCount": 6,
+        "varLabel": "Box",
+        "counterLabel": "Crumbs",
+        "maxBlocks": 4,
+        "requireBlockType": [
+          "controls_repeat_ext",
+          "var_change_crumbs"
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚪",
+        "theme": "meadow",
+        "solvedTheme": "garden",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "target": "/tiny/assets/pib-target-door.png",
+          "pib": "/tiny/assets/pib-pib-bird.png"
+        },
+        "collectibles": [
+          {
+            "x": 1,
+            "y": 0,
+            "emoji": "🍞"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🍞"
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "emoji": "🍞"
+          },
+          {
+            "x": 4,
+            "y": 0,
+            "emoji": "🍞"
+          },
+          {
+            "x": 5,
+            "y": 0,
+            "emoji": "🍞"
+          },
+          {
+            "x": 6,
+            "y": 0,
+            "emoji": "🍞"
+          }
+        ]
+      },
+      "theory": {
+        "title": "Cross the Stream",
+        "body": "Count the stepping stones with a loop and a box.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "var-count",
+            "caption": "Count as you cross 🔢",
+            "say": "Pib dropped a crumb on each stepping stone. Hop across and add 1 to your Box at every crumb. Fill it to 6 and the far bank is yours.",
+            "teacherNote": "Two powers together, a loop to hop and a box to count. Both blocks go inside the one loop, step then count."
+          }
+        ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "under-the-fence",
+      "title": "Under the Fence",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "conditionals",
+        "loops"
+      ],
+      "facets": [
+        "if-else",
+        "loop-a-decision"
+      ],
+      "toolbox": "robot-home-combine",
+      "instructions": "A sleepy owl guards the fence! 🦉 Keep going: if 👀 the owl looks, 🙈 hold still, else ➡️ move right, ⬆️ move up. Sneak and climb past it.",
+      "success": "Tiny weaves up and right past the owl to the far side of the fence.",
+      "intendedSolution": "keep going [ if the owl is looking, hold still, else move right, move up ]. weave up the fence line, freezing when watched.",
+      "commonError": "Moves while the owl is looking (caught), or only moves right and never up.",
+      "teacherNote": "Sneak plus climb. The fence carves one open path, right, up, right, up. The gaze is random, so a plain move loses when the eyes open. Check the owl, hold if it looks, else take the stair-step. Blank start, the child builds the whole thing.",
+      "hints": [
+        "Inside 🔁 keep going: if 👀 the owl looks, 🙈 hold still.",
+        "else, ➡️ move right, then ⬆️ move up. Follow the open path."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 3,
+          "rows": 3
+        },
+        "startPos": {
+          "x": 0,
+          "y": 2
+        },
+        "targetPos": {
+          "x": 2,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 2
+          }
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚩",
+        "wallEmoji": "🪵",
+        "theme": "meadow",
+        "solvedTheme": "garden",
+        "stealth": {
+          "guard": {
+            "x": 1,
+            "y": 0,
+            "emoji": "🦉"
+          },
+          "random": true,
+          "lookProbability": 0.5,
+          "weaveStep": true
+        },
+        "requireBlockType": [
+          "controls_if",
+          "sensor_cat_looking"
+        ],
+        "forcingHint": "You got there! Now do it the SAFE way: keep going + an if/else that checks the owl 👀, moving right and up only when its eyes are shut.",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "wall": "/tiny/assets/pib-wall-bush.png",
+          "target": "/tiny/assets/pib-target-flag.png",
+          "pib": "/tiny/assets/pib-pib-bird.png"
+        }
+      },
+      "theory": {
+        "title": "Under the Fence",
+        "body": "Sneak past the owl, then climb.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "dec-ifelse",
+            "caption": "Look, then step 👀",
+            "say": "A sleepy owl is on watch by the fence. Keep going, and each step, if the owl looks, hold still, else move right and up. Sneak and climb to safety.",
+            "teacherNote": "The safe step here is two moves, right then up. Check the owl first, hold if it looks, else take the stair-step."
+          }
+        ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "up-the-posts",
+      "title": "Up the Posts",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "nested-loops",
+        "loops"
+      ],
+      "facets": [
+        "loop-in-loop",
+        "rows-cols"
+      ],
+      "toolbox": "robot-home-combine",
+      "instructions": "Fence posts to climb! 🪵 Use a loop inside a loop: repeat [ repeat [ ⬆️ move up ], ➡️ move right ] to climb each post and step to the next.",
+      "success": "Tiny climbs each fence post and reaches the top of the fence line.",
+      "intendedSolution": "repeat 2 [ repeat 3 [ move up ], move right ], climb up each fence post, then step to the next.",
+      "commonError": "Uses one flat loop, or forgets the step right between posts.",
+      "teacherNote": "Nested climb. The posts make a tall staircase, up 3, right 1, again. The inner loop climbs one post, the outer loop repeats it. The block budget is tight, so a flat stack of ups will not fit, the loop inside a loop is the tidy way.",
+      "hints": [
+        "Put a Repeat INSIDE another Repeat.",
+        "Inner loop: move up 3 times. Then move right. The outer loop repeats it for each post."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 3,
+          "rows": 7
+        },
+        "startPos": {
+          "x": 0,
+          "y": 6
+        },
+        "targetPos": {
+          "x": 2,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 1,
+            "y": 5
+          },
+          {
+            "x": 2,
+            "y": 5
+          },
+          {
+            "x": 1,
+            "y": 6
+          },
+          {
+            "x": 2,
+            "y": 6
+          }
+        ],
+        "maxBlocks": 4,
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
+        "crashOnWall": true,
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚩",
+        "wallEmoji": "🪵",
+        "theme": "meadow",
+        "solvedTheme": "garden",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "wall": "/tiny/assets/pib-wall-bush.png",
+          "target": "/tiny/assets/pib-target-flag.png",
+          "pib": "/tiny/assets/pib-pib-bird.png"
+        }
+      },
+      "theory": {
+        "title": "Up the Posts",
+        "body": "Climb each fence post with a loop inside a loop.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "great-stairs",
+            "caption": "A loop inside a loop 🪜",
+            "say": "The fence posts make a tall staircase. Climb up each post, then step to the next, again and again. A loop inside a loop does the whole climb.",
+            "teacherNote": "Inner loop climbs one post, outer loop repeats it for every post. Say it slowly, a repeat inside a repeat."
+          }
+        ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "quick-check",
+      "title": "Quick Check",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "loops",
+        "conditionals",
+        "nested-loops"
+      ],
+      "instructions": "Two quick thinks before the last push! Tap the right answer.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Quick Check",
+        "body": "A fast check on picking the right power.",
+        "beats": [
+          {
+            "type": "question",
+            "teacherNote": "Vote by hand, then tap. The key idea, match the power to the part.",
+            "caption": "You reach a wide, open patch of grass. Which power crosses it fast?",
+            "options": [
+              {
+                "label": "A loop, repeat one move",
+                "correct": true,
+                "feedback": "Yes! A loop dashes across with one little block."
+              },
+              {
+                "label": "Add 1 to a box",
+                "correct": false,
+                "feedback": "Not quite! A box counts things. For a straight dash, a loop is best."
+              },
+              {
+                "label": "Do nothing",
+                "correct": false,
+                "feedback": "Not quite! A loop is the fast way across."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Vote. This is the whole lesson, combine powers when a part needs more than one.",
+            "caption": "The owl is awake near a little climb. Which powers do you pick?",
+            "options": [
+              {
+                "label": "Sneak with if, else, AND climb right and up",
+                "correct": true,
+                "feedback": "Yes! Mix your powers, sneak past the owl and climb."
+              },
+              {
+                "label": "Only a loop, no checking",
+                "correct": false,
+                "feedback": "Not quite! A loop alone will not watch the owl. You need if, else too."
+              },
+              {
+                "label": "Only add 1 to a box",
+                "correct": false,
+                "feedback": "Not quite! Counting will not sneak you past the owl."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "the-long-plan",
+      "title": "The Long Plan",
+      "stepType": "debug",
+      "track": "core",
+      "difficulty": "hard",
+      "estimatedMinutes": 5,
+      "conceptIds": [
+        "conditionals",
+        "debugging"
+      ],
+      "facets": [
+        "debug-conditional"
+      ],
+      "toolbox": "robot-home-combine",
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "tiny_keep_going",
+                  "id": "kg",
+                  "inputs": {
+                    "DO": {
+                      "block": {
+                        "type": "controls_if",
+                        "id": "if1",
+                        "extraState": {
+                          "hasElse": true
+                        },
+                        "inputs": {
+                          "IF0": {
+                            "block": {
+                              "type": "sensor_cat_looking",
+                              "id": "s1"
+                            }
+                          },
+                          "DO0": {
+                            "block": {
+                              "type": "movement_right",
+                              "id": "mr"
+                            }
+                          },
+                          "ELSE": {
+                            "block": {
+                              "type": "tiny_wait",
+                              "id": "tw"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "instructions": "Press ▶ and watch. Tiny keeps stepping right into the owl's stare and gets caught! 🙀 Find the bug and fix it.",
+      "success": "Fixed! Tiny holds still when the owl looks and moves when its eyes are shut.",
+      "intendedSolution": "swap the branches: if the owl looks, hold still, else move. it was moving right into the owl's stare.",
+      "commonError": "Changes the sensor instead of swapping the branches, or deletes the loop.",
+      "teacherNote": "Debug the long plan. The starter has a backwards if/else in a keep going loop, it moves right when the owl looks and loses. Run it, watch him get caught, then swap the branches. Keep the loop.",
+      "hints": [
+        "Run it. Tiny moves right WHEN the owl is looking, that is backwards!",
+        "Swap them: 🙈 hold still when 👀 it looks, ➡️ move when its eyes are shut."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 8,
+          "rows": 2
+        },
+        "startPos": {
+          "x": 0,
+          "y": 1
+        },
+        "targetPos": {
+          "x": 7,
+          "y": 1
+        },
+        "obstacles": [],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚩",
+        "wallEmoji": "🪵",
+        "theme": "meadow",
+        "solvedTheme": "garden",
+        "stealth": {
+          "guard": {
+            "x": 4,
+            "y": 0,
+            "emoji": "🦉"
+          },
+          "pattern": [
+            true,
+            false,
+            false
+          ]
+        },
+        "requireBlockType": [
+          "controls_if",
+          "sensor_cat_looking"
+        ],
+        "forcingHint": "You got there! Now do it the SAFE way: keep going + an if/else that holds still when the owl 👀 looks and moves when its eyes are shut.",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "target": "/tiny/assets/pib-target-flag.png",
+          "pib": "/tiny/assets/pib-pib-bird.png"
+        }
+      },
+      "theory": {
+        "title": "The Long Plan",
+        "body": "One branch of the plan is backwards.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "dec-ifelse",
+            "caption": "Caught again! 🙀",
+            "say": "Watch the plan run. Tiny keeps stepping right while the owl is looking, so he gets caught! One branch is backwards. Run it, spot it, and swap it.",
+            "teacherNote": "The if/else is backwards, it moves on look and holds on shut. Run it first, let them see the catch, then swap the two branches. Keep the loop."
+          }
+        ]
+      }
+    },
+    {
+      "id": "the-last-stretch",
+      "title": "The Last Stretch",
+      "stepType": "create",
+      "track": "core",
+      "difficulty": "hard",
+      "estimatedMinutes": 5,
+      "conceptIds": [
+        "conditionals",
+        "loops"
+      ],
+      "facets": [
+        "loop-a-decision"
+      ],
+      "toolbox": "robot-home-combine",
+      "instructions": "The last stretch home! 🏡 Build it all from scratch: keep going, if 👀 the owl looks, 🙈 hold still, else ➡️ move right, ⬆️ move up. Weave all the way to the door 🚪.",
+      "success": "You wove the whole last stretch! Tiny and Pib reach the little round door.",
+      "intendedSolution": "keep going [ if the owl is looking, hold still, else move right, move up ]. the whole last weave, built from scratch.",
+      "commonError": "Forgets to move up, or moves without checking the owl first.",
+      "teacherNote": "The peak and the finish. The biggest weave, a long staircase past the owl to the door. The child builds the whole thing, loop, if/else, right and up, from a blank start. Random gaze, so only genuine sense-and-decide reaches the door.",
+      "hints": [
+        "Green flag, then 🔁 keep going.",
+        "Inside: if 👀 the owl looks, 🙈 hold still, else ➡️ move right, ⬆️ move up."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 5,
+          "rows": 5
+        },
+        "startPos": {
+          "x": 0,
+          "y": 4
+        },
+        "targetPos": {
+          "x": 4,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 3,
+            "y": 0
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 4
+          },
+          {
+            "x": 4,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 3
+          },
+          {
+            "x": 4,
+            "y": 4
+          }
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚪",
+        "wallEmoji": "🌿",
+        "theme": "meadow",
+        "solvedTheme": "garden",
+        "stealth": {
+          "guard": {
+            "x": 2,
+            "y": 0,
+            "emoji": "🦉"
+          },
+          "random": true,
+          "lookProbability": 0.5,
+          "weaveStep": true
+        },
+        "requireBlockType": [
+          "controls_if",
+          "sensor_cat_looking"
+        ],
+        "forcingHint": "You got there! Now do it the SAFE way: keep going + an if/else that checks the owl 👀, moving right and up only when its eyes are shut.",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "floor": "/tiny/assets/pib-floor-grass.png",
+          "wall": "/tiny/assets/pib-wall-bush.png",
+          "target": "/tiny/assets/pib-target-door.png",
+          "pib": "/tiny/assets/pib-pib-bird.png"
+        }
+      },
+      "theory": {
+        "title": "The Last Stretch",
+        "body": "Build the whole final weave from scratch.",
+        "beats": [
+          {
+            "type": "story",
+            "scene": "last-stretch",
+            "caption": "The big finish! 🏁",
+            "say": "This is it, the last stretch to the door. Keep going, and each step, if the owl looks, hold still, else move right and up. Weave all the way home!",
+            "teacherNote": "Open build and the finish. They wire the full weave from a blank start, loop, if/else, right and up. Cheer the whole path coming together."
+          }
+        ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "big-check",
+      "title": "Big Check",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "loops",
+        "variables-count",
+        "conditionals",
+        "nested-loops"
+      ],
+      "instructions": "You mixed all your powers! Four quick thinks, tap the right answer.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Big Check",
+        "body": "Show what you know about picking and mixing powers.",
+        "beats": [
+          {
+            "type": "question",
+            "teacherNote": "Counting to the gate.",
+            "caption": "The stream has 6 stepping stones. Your loop should add 1 to your box…",
+            "options": [
+              {
+                "label": "6 times",
+                "correct": true,
+                "feedback": "Perfect! Fill the box to exactly 6."
+              },
+              {
+                "label": "1 time",
+                "correct": false,
+                "feedback": "Not quite! One add makes only 1. The best answer is 6 times."
+              },
+              {
+                "label": "Any number is fine",
+                "correct": false,
+                "feedback": "Not quite! It must reach 6. The best answer is 6 times."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "The core sneak rule.",
+            "caption": "The owl is LOOKING. What should Tiny do?",
+            "options": [
+              {
+                "label": "Hold still, freeze and stay put",
+                "correct": true,
+                "feedback": "Right! Freeze while the owl watches."
+              },
+              {
+                "label": "Move right",
+                "correct": false,
+                "feedback": "Not quite! Moving while it looks gets Tiny caught."
+              },
+              {
+                "label": "Climb up",
+                "correct": false,
+                "feedback": "Not quite! Any move while it looks gets Tiny caught. Hold still."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Nested loops for a big climb.",
+            "caption": "To climb the fence posts, up, up, up, step, and again, you use…",
+            "options": [
+              {
+                "label": "A loop inside a loop",
+                "correct": true,
+                "feedback": "Yes! A nested loop, a repeat inside a repeat."
+              },
+              {
+                "label": "One move block",
+                "correct": false,
+                "feedback": "Not quite! One move is not enough for a big climb. Use a loop inside a loop."
+              },
+              {
+                "label": "Add 1 to a box",
+                "correct": false,
+                "feedback": "Not quite! Counting will not climb. Use a loop inside a loop."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Debugging the backwards branch.",
+            "caption": "Tiny keeps moving right into the owl's stare. What is the bug?",
+            "options": [
+              {
+                "label": "The branches are backwards, swap them",
+                "correct": true,
+                "feedback": "Yes! Hold still when it looks, move when its eyes are shut."
+              },
+              {
+                "label": "Tiny is too slow",
+                "correct": false,
+                "feedback": "Not quite! It is the rule, not the speed. Swap the branches."
+              },
+              {
+                "label": "The owl is too fast",
+                "correct": false,
+                "feedback": "Not quite! The rule is backwards. Swap the branches."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "power-mixer",
+      "title": "What we learned",
+      "stepType": "reflect",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "loops",
+        "variables-count",
+        "conditionals",
+        "nested-loops"
+      ],
+      "instructions": "Let's think back on the whole stretch.",
+      "stageType": "teach",
+      "theory": {
+        "title": "What we learned",
+        "body": "Keep every power ready, then pick the right one for each part.",
+        "beats": [
+          {
+            "type": "recap",
+            "scene": "last-stretch",
+            "caption": "You mixed your powers! 💪",
+            "say": "You did the whole last stretch! You picked the right power for each part, a loop to dash, a box to count, sneaking to pass the owl, and a loop inside a loop to climb.",
+            "teacherNote": "Recap warmly, walk back through the path part by part and name the power each one used."
+          },
+          {
+            "type": "recap",
+            "caption": "",
+            "say": "The best coders keep all their tools ready, then pick the right one for each job.",
+            "teacherNote": "Read each point, these are the lesson outcomes.",
+            "explainer": {
+              "term": "The big ideas ⭐",
+              "text": "Everything you mixed on the last stretch:",
+              "points": [
+                "A **loop** dashes across the same steps, fast.",
+                "A **box** counts, add 1, add 1, until it is full.",
+                "**Sense and decide**, if the owl looks, hold still, else move.",
+                "A **loop inside a loop** climbs a big pattern."
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "home-at-last",
+      "title": "Home, just ahead!",
+      "stepType": "celebrate",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "conceptIds": [
+        "loops",
+        "conditionals",
+        "nested-loops",
+        "variables-count"
+      ],
+      "instructions": "You crossed the last stretch!",
+      "stageType": "teach",
+      "theory": {
+        "title": "Home, just ahead!",
+        "body": "The last of the meadow is behind them, and home is right there.",
+        "beats": [
+          {
+            "type": "story",
+            "teacherNote": "Cheer! Every power worked together and the last stretch is done. The sun is up, home is in view.",
+            "caption": "Home, just ahead! 🏡",
+            "say": "Tiny and Pib cross the last of the meadow as the sun comes up. There it is, the little round door of home, just ahead!",
+            "scene": "home-in-sight"
+          },
+          {
+            "type": "cliffhanger",
+            "teacherNote": "Lower your voice for the hook. They are one step from home, set up the front door for next time.",
+            "caption": "The little round door 🚪",
+            "say": "One last step and they will be home. Tiny reaches for the little round door, right there in front of them. What waits inside? Next time!",
+            "scene": "front-door"
+          }
+        ]
+      }
+    }
+  ]
+}

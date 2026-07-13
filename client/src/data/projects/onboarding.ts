@@ -9,6 +9,11 @@ import { TINY_L2_SLIDES, TINY_L2_CONCEPT_CHIPS } from "./tiny-l2-kitchen-slides"
 import { TINY_L3_SLIDES, TINY_L3_CONCEPT_CHIPS } from "./tiny-l3-loops-slides";
 import { TINY_L4_SLIDES, TINY_L4_CONCEPT_CHIPS } from "./tiny-l4-events-slides";
 import { TINY_L5_SLIDES, TINY_L5_CONCEPT_CHIPS } from "./tiny-l5-conditionals-slides";
+import { TINY_L6_SLIDES, TINY_L6_CONCEPT_CHIPS } from "./tiny-l6-variables-slides";
+import { TINY_L7_SLIDES, TINY_L7_CONCEPT_CHIPS } from "./tiny-l7-nested-slides";
+import { TINY_L8_SLIDES, TINY_L8_CONCEPT_CHIPS } from "./tiny-l8-combine-slides";
+import { TINY_L9_SLIDES, TINY_L9_CONCEPT_CHIPS } from "./tiny-l9-synthesis-slides";
+import { TINY_L10_SLIDES, TINY_L10_CONCEPT_CHIPS } from "./tiny-l10-capstone-slides";
 import { PIZZA_SLIDES, PIZZA_CONCEPT_CHIPS } from "./pizza-fractions-slides";
 import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverlay";
 
@@ -75,6 +80,51 @@ const TINY_L5: Onboarding = {
   ctaLabel: "Let's sneak past! 🐭",
 };
 
+const TINY_L6: Onboarding = {
+  slides: TINY_L6_SLIDES,
+  chips: TINY_L6_CONCEPT_CHIPS,
+  titleEmoji: "🐭",
+  kicker: "New Lesson",
+  storyLabel: "Crumbs for the Road",
+  ctaLabel: "Let's count some crumbs! 🐭",
+};
+
+const TINY_L7: Onboarding = {
+  slides: TINY_L7_SLIDES,
+  chips: TINY_L7_CONCEPT_CHIPS,
+  titleEmoji: "🐭",
+  kicker: "New Lesson",
+  storyLabel: "Through the Leaves",
+  ctaLabel: "Let's climb the leaves! 🐭",
+};
+
+const TINY_L8: Onboarding = {
+  slides: TINY_L8_SLIDES,
+  chips: TINY_L8_CONCEPT_CHIPS,
+  titleEmoji: "🐭",
+  kicker: "New Lesson",
+  storyLabel: "The Great Stairs",
+  ctaLabel: "Let's combine our powers! 🐭",
+};
+
+const TINY_L9: Onboarding = {
+  slides: TINY_L9_SLIDES,
+  chips: TINY_L9_CONCEPT_CHIPS,
+  titleEmoji: "🐭",
+  kicker: "New Lesson",
+  storyLabel: "The Last Stretch",
+  ctaLabel: "Let's finish the journey! 🐭",
+};
+
+const TINY_L10: Onboarding = {
+  slides: TINY_L10_SLIDES,
+  chips: TINY_L10_CONCEPT_CHIPS,
+  titleEmoji: "🐭",
+  kicker: "Capstone Lesson",
+  storyLabel: "Home at Last",
+  ctaLabel: "Let's make our creation! 🎨",
+};
+
 const PIZZA: Onboarding = {
   slides: PIZZA_SLIDES,
   chips: PIZZA_CONCEPT_CHIPS,
@@ -93,5 +143,10 @@ export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "tiny-l3-loops") return TINY_L3;
   if (projectId === "tiny-l4-events") return TINY_L4;
   if (projectId === "tiny-l5-conditionals") return TINY_L5;
+  if (projectId === "tiny-l6-variables") return TINY_L6;
+  if (projectId === "tiny-l7-nested") return TINY_L7;
+  if (projectId === "tiny-l8-combine") return TINY_L8;
+  if (projectId === "tiny-l9-synthesis") return TINY_L9;
+  if (projectId === "tiny-l10-capstone") return TINY_L10;
   return null;
 }

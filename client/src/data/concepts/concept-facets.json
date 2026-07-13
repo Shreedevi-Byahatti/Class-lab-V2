@@ -53,5 +53,12 @@
     "loop-in-loop": { "core": true, "explain": "A loop INSIDE another loop, repeat a repeat." },
     "rows-cols": { "core": true, "explain": "Inner loop makes a row, outer loop makes all the rows." },
     "inner-finishes-first": { "core": false, "explain": "The inside loop finishes fully before the outside takes its next turn." }
+  },
+  "variables-count": {
+    "hold-a-value": { "core": true, "explain": "A box that remembers a number for you." },
+    "change-value": { "core": true, "explain": "Add 1 (or more), and watch the number climb." },
+    "count-exact": { "core": true, "explain": "Fill the box to the exact number the gate needs, not too few, not too many." },
+    "use-in-decision": { "core": false, "explain": "The gate opens once the box holds enough." },
+    "debug-variable": { "core": false, "explain": "The box never changes, or the number is wrong, find it and fix it." }
   }
 }

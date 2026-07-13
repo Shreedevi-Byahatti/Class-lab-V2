@@ -1775,6 +1775,15 @@
       "icon": "🎨",
       "summary": "Your move commands can draw a line of light, code as art.",
       "body": "Your commands can **draw**!\n\nWhen your character has a glowing tail (or a pen), every `Move` leaves a **line of light** behind it. Move in different directions and the lines join into a shape.\n\n## Make a picture with code\n- ➡️➡️➡️ draws a straight line\n- ➡️ then ⬇️ draws a corner\n- Right, down, left, up draws a square\n\n## Remember\nCommands don't just *move*, they can *make* things. That's code as art!"
+    },
+    {
+      "id": "variables-count",
+      "title": "Count and Keep",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "📦",
+      "summary": "A box that remembers a number. Add 1, and watch it climb.",
+      "body": "Sometimes your code needs to **remember** a number, like how many crumbs Tiny has picked up.\n\nA **variable** is a little box that holds a number for you. It starts at zero. Each time you add 1, the number inside climbs: 1, 2, 3.\n\n`🍞 add 1 to Crumbs` puts one more crumb in the box. Do it again and the box remembers, now it holds 2.\n\n## In the game\nThe garden gate is locked. It only opens when Tiny's Crumbs box holds enough. So Tiny walks to each crumb AND adds 1 to the box. Fill the box to the right number, and the gate swings open!\n\n## See it everywhere\n- 🎯 A score that goes up when you win a point\n- 🎂 Counting candles, one more each birthday\n- 🪙 A piggy bank, drop a coin, the total grows\n\n## Watch out\nWalking past a crumb is not enough, you have to ADD 1 to the box. And the number has to be just right: too few and the gate stays shut."
     }
   ]
 }

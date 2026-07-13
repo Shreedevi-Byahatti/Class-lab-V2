@@ -1,0 +1,66 @@
+/**
+ * Onboarding storyboard for "Crumbs for the Road" (Lesson 6, variables).
+ * Mirrors the ROBO_SLIDES / TINY_SLIDES shape so the shared onboarding overlay
+ * renders it; only the content differs.
+ *
+ * Narration is drawn 1:1 from the real lesson beats (tiny-l6-variables.json):
+ * Tiny and Pib step out into a giant moonlit garden. A locked gate blocks the
+ * way home, so they gather crumbs, and Tiny learns a VARIABLE: a box that
+ * remembers a number. Add 1 for each crumb, fill the box, and the gate unlocks.
+ *
+ * Images: drop the 5 frames into `client/public/tiny/l6/slide-1.png … slide-5.png`.
+ * Until they land, the overlay falls back to the emoji + gradient on each slide.
+ */
+import type { RoboSlide } from "./robo-big-day-out-slides";
+import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverlay";
+
+export const TINY_L6_SLIDES: RoboSlide[] = [
+  {
+    image: "/tiny/l6/slide-1.png",
+    caption: "Into the giant garden! 🌙",
+    narration:
+      "Tiny and Pib slip out the door at last. The moon is up, and the garden is HUGE, with home far, far across the grass.",
+    emoji: "🌙",
+    bg: "linear-gradient(180deg, #0d1330 0%, #1a2350 55%, #24304f 100%)",
+  },
+  {
+    image: "/tiny/l6/slide-2.png",
+    caption: "A locked gate! 🔒",
+    narration:
+      "A garden gate blocks the way, and it is locked. Tiny's tummy rumbles. Pib chirps a plan: gather crumbs for energy to open it.",
+    emoji: "🔒",
+    bg: "linear-gradient(180deg, #101838 0%, #24304f 50%, #3a3320 110%)",
+  },
+  {
+    image: "/tiny/l6/slide-3.png",
+    caption: "Gather the crumbs 🍞",
+    narration:
+      "Crumbs are scattered across the grass. Each one is a little bit of energy. Tiny needs to pick them up AND keep count.",
+    emoji: "🍞",
+    bg: "linear-gradient(180deg, #131b34 0%, #2a3350 55%, #4a3a22 110%)",
+  },
+  {
+    image: "/tiny/l6/slide-4.png",
+    caption: "A box that remembers 📦",
+    narration:
+      "Tiny gets a Crumbs box, a VARIABLE. It remembers a number. Every crumb, add 1, and the number climbs: 1, 2, 3.",
+    emoji: "📦",
+    bg: "linear-gradient(180deg, #141d36 0%, #2d2a54 55%, #5a3aa0 120%)",
+  },
+  {
+    image: "/tiny/l6/slide-5.png",
+    caption: "Fill the box, open the gate! 🔓",
+    narration:
+      "Fill the box to just the right number, and the gate swings wide! A box that holds and grows a number is a variable. Let's count some crumbs!",
+    emoji: "🔓",
+    bg: "linear-gradient(180deg, #1a2240 0%, #3a2e5a 45%, #f59e0b 135%)",
+  },
+];
+
+/** "What you'll learn" chips, mirror Lesson 6's tracked concepts. */
+export const TINY_L6_CONCEPT_CHIPS: OnboardingChip[] = [
+  { icon: "📦", label: "Variables" },
+  { icon: "➕", label: "Add 1" },
+  { icon: "🔢", label: "Count" },
+  { icon: "🔧", label: "Fix bugs" },
+];

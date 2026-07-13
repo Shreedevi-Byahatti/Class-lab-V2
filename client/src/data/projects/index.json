@@ -5,6 +5,11 @@
   "tiny-l3-loops",
   "tiny-l4-events",
   "tiny-l5-conditionals",
+  "tiny-l6-variables",
+  "tiny-l7-nested",
+  "tiny-l8-combine",
+  "tiny-l9-synthesis",
+  "tiny-l10-capstone",
   "football-cup",
   "pizza-fractions"
 ]

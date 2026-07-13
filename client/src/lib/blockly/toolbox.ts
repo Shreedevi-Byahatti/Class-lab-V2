@@ -836,6 +836,65 @@ export function isRoboProject(projectId: string): boolean {
 /** Named toolboxes a lesson can request via its `toolbox` JSON field — so a new
  *  project picks its palette from DATA instead of needing a hardcoded id branch
  *  here. Add a key, reference it from the lesson; no code change per project. */
+/**
+ * Combine toolbox — L8 "The Great Stairs" + L9 "The Last Stretch" (synthesis).
+ * The UNION of every power a child has earned by L7: Move (4 dirs) + Wait,
+ * Repeat-N + Keep going, the 🍞 Crumbs variable, and Decisions (sense the owl +
+ * if/else). No new block, no functions, the child chooses which tools to snap
+ * for each stretch. Event/block set is expandable per-lesson if a puzzle needs more.
+ */
+export const TOOLBOX_ROBOT_HOME_COMBINE = {
+  kind: "categoryToolbox",
+  contents: [
+    {
+      kind: "category",
+      name: "⚡ Start",
+      colour: "#FFAB19",
+      contents: [{ kind: "block", type: "event_when_flag_clicked" }],
+    },
+    {
+      kind: "category",
+      name: "🏃 Move",
+      colour: "#4EA1FF",
+      contents: [
+        { kind: "block", type: "movement_up" },
+        { kind: "block", type: "movement_right" },
+        { kind: "block", type: "movement_down" },
+        { kind: "block", type: "movement_left" },
+        { kind: "block", type: "tiny_wait" }, // 🙈 hold still (freeze, no advance)
+      ],
+    },
+    {
+      kind: "category",
+      name: "🔁 Loops",
+      colour: "#0FBD8C",
+      contents: [
+        {
+          kind: "block",
+          type: "controls_repeat_ext",
+          inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 4 } } } },
+        },
+        { kind: "block", type: "tiny_keep_going" }, // loop the decision until home
+      ],
+    },
+    {
+      kind: "category",
+      name: "🍞 Crumbs",
+      colour: "#a855f7",
+      contents: [{ kind: "block", type: "var_change_crumbs" }],
+    },
+    {
+      kind: "category",
+      name: "🚦 Decisions",
+      colour: "#FF6680",
+      contents: [
+        { kind: "block", type: "sensor_cat_looking" }, // re-skinned as the garden owl
+        { kind: "block", type: "controls_if", extraState: { hasElse: true } },
+      ],
+    },
+  ],
+};
+
 const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> = {
   "robot-home": TOOLBOX_ROBOT_HOME,
   "robot-home-moves": TOOLBOX_ROBOT_HOME_MOVES,
@@ -847,6 +906,7 @@ const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> =
   "robot-home-events": TOOLBOX_ROBOT_HOME_EVENTS,
   "robot-home-dodge": TOOLBOX_ROBOT_HOME_DODGE,
   "robot-home-artist": TOOLBOX_ROBOT_HOME_ARTIST,
+  "robot-home-combine": TOOLBOX_ROBOT_HOME_COMBINE,
   "climb-loops": TOOLBOX_CLIMB_LOOPS,
   "robo-big-day-out": TOOLBOX_ROBO_BIG_DAY_OUT,
   "football-1": TOOLBOX_FOOTBALL_1,

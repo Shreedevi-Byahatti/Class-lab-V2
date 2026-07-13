@@ -84,12 +84,12 @@
       "title": "Crumbs for the Road",
       "concept": "Variables",
       "wing": "Counter",
-      "summary": "PLACEHOLDER, Gather crumbs in the pantry for the long way left. Keep a count that changes as you collect.",
+      "summary": "Out into the giant moonlit garden, and a locked gate blocks the way home. Gather crumbs and keep a Crumbs box, a variable, adding 1 to unlock the gate.",
       "objectives": [
-        "Create a count variable",
-        "Change and show a value as it updates"
+        "Hold a number in a variable (a box)",
+        "Add 1 to change the value and count to the exact number"
       ],
-      "status": "placeholder",
+      "status": "open",
       "projectId": "tiny-l6-variables"
     },
     {
@@ -97,12 +97,12 @@
       "title": "Through the Leaves",
       "concept": "Nested Loops",
       "wing": "Pattern",
-      "summary": "PLACEHOLDER, Weave through rows and rows of giant leaves on the windowsill. A loop inside a loop makes the pattern.",
+      "summary": "A giant wall of leaves blocks the path, rows and rows of them. Climb one leaf, step across, again, a loop inside a loop carries Tiny over the whole wall.",
       "objectives": [
-        "Nest one loop inside another",
-        "Make a repeating pattern"
+        "Nest one loop inside another (a loop in a loop)",
+        "Use rows and columns to climb a whole grid"
       ],
-      "status": "placeholder",
+      "status": "open",
       "projectId": "tiny-l7-nested"
     },
     {
@@ -110,12 +110,12 @@
       "title": "The Great Stairs",
       "concept": "Apply (combine)",
       "wing": "Adventurer",
-      "summary": "PLACEHOLDER, The last big climb home, using everything: loops, choices and order together.",
+      "summary": "A giant flight of mossy stone garden stairs. Each landing needs a different pair of powers, a loop, counting, or sneaking, so pick the right TWO and combine them.",
       "objectives": [
-        "Combine several concepts in one project",
-        "Plan before you build"
+        "Combine two learned powers on one puzzle",
+        "Look at a problem and pick the right tools"
       ],
-      "status": "placeholder",
+      "status": "open",
       "projectId": "tiny-l8-combine"
     },
     {
@@ -123,12 +123,12 @@
       "title": "The Last Stretch",
       "concept": "Apply (synthesis)",
       "wing": "Ace",
-      "summary": "PLACEHOLDER, One tricky hallway before dawn. Mix every skill to get Tiny and Pib through in time.",
+      "summary": "First light, and home is in sight across one last garden path, a stream to cross, a fence to duck, an owl on watch. Mix every power yourself to finish the stretch.",
       "objectives": [
-        "Use the right concept for each part",
-        "Solve a multi-step challenge"
+        "Choose the right power for each part on your own",
+        "Solve a multi-step challenge from scratch"
       ],
-      "status": "placeholder",
+      "status": "open",
       "projectId": "tiny-l9-synthesis"
     },
     {
@@ -136,12 +136,12 @@
       "title": "Home at Last",
       "concept": "Capstone (Draw)",
       "wing": "Golden",
-      "summary": "PLACEHOLDER, Home as the sun rises! Make a welcome-home light show with everything you've learned. Tiny graduates!",
+      "summary": "Home at last, the warm mouse hole, as the sun comes up! Decorate home by drawing with code, a welcome home creation you make and keep. Tiny graduates!",
       "objectives": [
-        "Design an original program",
-        "Use all the module's concepts together"
+        "Draw your own picture with loops and Move blocks",
+        "Design an original creation to keep and share"
       ],
-      "status": "placeholder",
+      "status": "open",
       "projectId": "tiny-l10-capstone"
     }
   ]
