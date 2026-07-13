@@ -221,8 +221,7 @@
         },
         "obstacles": [],
         "gateCount": 6,
-        "varLabel": "Box",
-        "counterLabel": "Crumbs",
+        "varLabel": "Crumbs",
         "maxBlocks": 4,
         "requireBlockType": [
           "controls_repeat_ext",
@@ -398,8 +397,8 @@
           {
             "type": "story",
             "image": "/tiny/l9/slide-4.png",
-            "caption": "Under the fence 🦉",
-            "say": "A low fence and a watching owl. Sneak under, hold still, then slip through.",
+            "caption": "You choose the tools 🧠",
+            "say": "No hints tell you which power now. Look at each part of the path, and you pick the one it needs.",
             "teacherNote": "A quick story beat to keep the journey alive before the puzzle."
           },
           {
@@ -448,7 +447,7 @@
       "teacherNote": "Nested climb. The posts make a tall staircase, up 3, right 1, again. The inner loop climbs one post, the outer loop repeats it. The block budget is tight, so a flat stack of ups will not fit, the loop inside a loop is the tidy way.",
       "hints": [
         "Put a Repeat INSIDE another Repeat.",
-        "Inner loop: move up 3 times. Then move right. The outer loop repeats it for each post."
+        "Inner loop: move up 3 times. Then move right. The outer loop repeats it for each post. There are 2 posts, so set the big outer Repeat to 2."
       ],
       "stageType": "maze",
       "stageConfig": {

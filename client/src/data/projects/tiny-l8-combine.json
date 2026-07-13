@@ -132,8 +132,7 @@
         },
         "obstacles": [],
         "gateCount": 5,
-        "varLabel": "Box",
-        "counterLabel": "Crumbs",
+        "varLabel": "Crumbs",
         "maxBlocks": 4,
         "requireBlockType": [
           "controls_repeat_ext",
@@ -252,8 +251,7 @@
         },
         "obstacles": [],
         "gateCount": 6,
-        "varLabel": "Box",
-        "counterLabel": "Crumbs",
+        "varLabel": "Crumbs",
         "maxBlocks": 4,
         "requireBlockType": [
           "controls_repeat_ext",
@@ -554,8 +552,8 @@
           {
             "type": "story",
             "image": "/tiny/l8/slide-4.png",
-            "caption": "The owl landing 🦉",
-            "say": "A sleepy owl guards this landing. Hold still when it looks, move when it sleeps.",
+            "caption": "Landing by landing 🪜",
+            "say": "Each landing needs a different pair of powers. Look at it, choose the right two, and climb.",
             "teacherNote": "A quick story beat to keep the journey alive before the puzzle."
           },
           {
@@ -741,8 +739,7 @@
         },
         "obstacles": [],
         "gateCount": 5,
-        "varLabel": "Box",
-        "counterLabel": "Crumbs",
+        "varLabel": "Crumbs",
         "maxBlocks": 4,
         "requireBlockType": [
           "controls_repeat_ext",
@@ -841,8 +838,7 @@
         },
         "obstacles": [],
         "gateCount": 4,
-        "varLabel": "Box",
-        "counterLabel": "Crumbs",
+        "varLabel": "Crumbs",
         "requireBlockType": [
           "var_change_crumbs"
         ],
@@ -1080,8 +1076,8 @@
           {
             "type": "cliffhanger",
             "teacherNote": "Lower your voice for mystery, set up the final lesson, the last stretch that needs everything at once.",
-            "caption": "One last stretch 🌙",
-            "say": "But this last stretch is the trickiest yet. It needs EVERYTHING at once, all your powers together! Ready for the final climb home? (Next time!)",
+            "caption": "First light, one last stretch 🌅",
+            "say": "Over the top of the stairs, the sky turns pink. Home is one last garden stretch away, a stream to cross, a fence, and a sleepy owl to slip past. (Next time!)",
             "image": "/tiny/l9/slide-1.png"
           }
         ]

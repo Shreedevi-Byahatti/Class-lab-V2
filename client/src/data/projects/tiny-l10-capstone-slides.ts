@@ -25,10 +25,10 @@ export const TINY_L10_SLIDES: RoboSlide[] = [
   },
   {
     image: "/tiny/l10/slide-2.png",
-    caption: "Safe and cozy 🕯️",
+    caption: "Home looks a bit plain 🚪",
     narration:
-      "Inside, it is warm and snug. After such a big adventure, Tiny wants to make home extra special for Pib.",
-    emoji: "🕯️",
+      "Back at the little round door at last! But home looks a bit plain. Before they go in, Tiny wants to make it special for Pib.",
+    emoji: "🚪",
     bg: "linear-gradient(180deg, #2c221c 0%, #55402e 50%, #d99a56 115%)",
   },
   {
