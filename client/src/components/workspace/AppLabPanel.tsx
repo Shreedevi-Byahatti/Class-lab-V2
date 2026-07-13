@@ -203,7 +203,6 @@ export function AppLabPanel({
   const markTaskComplete = useStore((s) => s.markTaskComplete);
   const taskAttemptCount = useStore((s) => s.taskAttemptCount);
   const bumpTaskAttempt = useStore((s) => s.bumpTaskAttempt);
-  const handle = useStore((s) => s.profile.handle);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const workspaceRef = useRef<Blockly.WorkspaceSvg | null>(null);

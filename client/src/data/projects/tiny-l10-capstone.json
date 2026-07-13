@@ -890,20 +890,20 @@
           {
             "type": "question",
             "teacherNote": "If/else recall.",
-            "caption": "The cat is **looking**. Your if/else should make Tiny…",
+            "caption": "The owl is **looking**. Your if/else should make Tiny…",
             "options": [
               {
                 "label": "Hold still and freeze",
                 "correct": true,
-                "feedback": "Right! Move when it looks and Tiny is caught."
+                "feedback": "Right! Hold still when the owl looks, and Tiny stays safe."
               },
               {
                 "label": "Run straight past it",
                 "correct": false,
-                "feedback": "Not quite! He would be caught. The best answer is \"Hold still and freeze\"."
+                "feedback": "Not quite! The owl would catch him. The best answer is \"Hold still and freeze\"."
               },
               {
-                "label": "Meow back at it",
+                "label": "Hoot back at it",
                 "correct": false,
                 "feedback": "Not quite! That gives him away. The best answer is \"Hold still and freeze\"."
               }

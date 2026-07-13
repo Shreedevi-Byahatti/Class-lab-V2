@@ -426,8 +426,9 @@ export function ProjectWorkspacePage() {
       setShareResult({ error: "Draw your welcome home picture first, then get your link!" });
       return;
     }
-    const name = routeStudent?.name?.trim() || undefined;
-    const url = buildShareUrl({ cols: d.cols, rows: d.rows, tiles: d.tiles, name, title: "My Welcome Home" });
+    // Privacy: a /share link is PUBLIC, so we do NOT embed the student's roster
+    // name. The card just shows the creation + module branding (no "made by").
+    const url = buildShareUrl({ cols: d.cols, rows: d.rows, tiles: d.tiles, title: "My Welcome Home" });
     setShareResult({ url });
     void navigator.clipboard?.writeText(url).catch(() => {});
   }
@@ -944,7 +945,10 @@ export function ProjectWorkspacePage() {
           lesson.sidebarMode === "stepFocus" || lesson.sidebarMode === "shell" ? mazeStageRef : undefined
         }
         externalTapRef={characterTapRef}
-        onShareCreation={handleShareCreation}
+        // Share button only on the L10 capstone's free-draw creation, NOT every
+        // drawFree stage (L1 also has one) — that would show a "welcome home"
+        // share on an unrelated lesson.
+        onShareCreation={projectId === "tiny-l10-capstone" ? handleShareCreation : undefined}
       />
     ) : null;
 

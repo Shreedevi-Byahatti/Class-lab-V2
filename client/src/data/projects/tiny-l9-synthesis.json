@@ -712,11 +712,8 @@
             "asset": "/tiny/assets/pib-prop-owl-awake.png",
             "assetShut": "/tiny/assets/pib-prop-owl.png"
           },
-          "pattern": [
-            true,
-            false,
-            false
-          ]
+          "random": true,
+          "lookProbability": 0.5
         },
         "requireBlockType": [
           "controls_if",

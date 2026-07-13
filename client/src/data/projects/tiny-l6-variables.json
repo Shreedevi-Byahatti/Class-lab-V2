@@ -467,7 +467,7 @@
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
-          "cols": 6,
+          "cols": 5,
           "rows": 1
         },
         "startPos": {
@@ -475,7 +475,7 @@
           "y": 0
         },
         "targetPos": {
-          "x": 5,
+          "x": 4,
           "y": 0
         },
         "obstacles": [],
@@ -775,7 +775,7 @@
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
-          "cols": 6,
+          "cols": 5,
           "rows": 1
         },
         "startPos": {
@@ -783,7 +783,7 @@
           "y": 0
         },
         "targetPos": {
-          "x": 5,
+          "x": 4,
           "y": 0
         },
         "obstacles": [],
