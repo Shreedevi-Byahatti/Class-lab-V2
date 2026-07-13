@@ -144,8 +144,9 @@
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
           "floor": "/tiny/assets/pib-floor-grass.png",
           "wall": "/tiny/assets/pib-wall-bush.png",
-          "target": "/tiny/assets/pib-target-door.png",
-          "pib": "/tiny/assets/pib-pib-bird.png"
+          "target": "/tiny/assets/pib-target-gate.png",
+          "pib": "/tiny/assets/pib-pib-bird.png",
+          "part": "/tiny/assets/pib-crumb.png"
         },
         "collectibles": [
           {
@@ -259,8 +260,9 @@
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
           "floor": "/tiny/assets/pib-floor-grass.png",
           "wall": "/tiny/assets/pib-wall-bush.png",
-          "target": "/tiny/assets/pib-target-door.png",
-          "pib": "/tiny/assets/pib-pib-bird.png"
+          "target": "/tiny/assets/pib-target-gate.png",
+          "pib": "/tiny/assets/pib-pib-bird.png",
+          "part": "/tiny/assets/pib-crumb.png"
         },
         "collectibles": [
           {
@@ -373,8 +375,9 @@
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
           "floor": "/tiny/assets/pib-floor-grass.png",
           "wall": "/tiny/assets/pib-wall-bush.png",
-          "target": "/tiny/assets/pib-target-door.png",
-          "pib": "/tiny/assets/pib-pib-bird.png"
+          "target": "/tiny/assets/pib-target-gate.png",
+          "pib": "/tiny/assets/pib-pib-bird.png",
+          "part": "/tiny/assets/pib-crumb.png"
         },
         "collectibles": [
           {
@@ -491,8 +494,9 @@
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
           "floor": "/tiny/assets/pib-floor-grass.png",
           "wall": "/tiny/assets/pib-wall-bush.png",
-          "target": "/tiny/assets/pib-target-door.png",
-          "pib": "/tiny/assets/pib-pib-bird.png"
+          "target": "/tiny/assets/pib-target-gate.png",
+          "pib": "/tiny/assets/pib-pib-bird.png",
+          "part": "/tiny/assets/pib-crumb.png"
         },
         "collectibles": [
           {
@@ -699,8 +703,9 @@
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
           "floor": "/tiny/assets/pib-floor-grass.png",
           "wall": "/tiny/assets/pib-wall-bush.png",
-          "target": "/tiny/assets/pib-target-door.png",
-          "pib": "/tiny/assets/pib-pib-bird.png"
+          "target": "/tiny/assets/pib-target-gate.png",
+          "pib": "/tiny/assets/pib-pib-bird.png",
+          "part": "/tiny/assets/pib-crumb.png"
         },
         "collectibles": [
           {
@@ -797,8 +802,9 @@
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
           "floor": "/tiny/assets/pib-floor-grass.png",
           "wall": "/tiny/assets/pib-wall-bush.png",
-          "target": "/tiny/assets/pib-target-door.png",
-          "pib": "/tiny/assets/pib-pib-bird.png"
+          "target": "/tiny/assets/pib-target-gate.png",
+          "pib": "/tiny/assets/pib-pib-bird.png",
+          "part": "/tiny/assets/pib-crumb.png"
         },
         "collectibles": [
           {

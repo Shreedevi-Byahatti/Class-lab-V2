@@ -235,9 +235,10 @@
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
-          "floor": "/tiny/assets/pib-floor-grass.png",
+          "floor": "/tiny/assets/pib-prop-stream.png",
           "target": "/tiny/assets/pib-target-door.png",
-          "pib": "/tiny/assets/pib-pib-bird.png"
+          "pib": "/tiny/assets/pib-pib-bird.png",
+          "part": "/tiny/assets/pib-crumb.png"
         },
         "collectibles": [
           {
@@ -361,7 +362,9 @@
           "guard": {
             "x": 1,
             "y": 0,
-            "emoji": "🦉"
+            "emoji": "🦉",
+            "asset": "/tiny/assets/pib-prop-owl-awake.png",
+            "assetShut": "/tiny/assets/pib-prop-owl.png"
           },
           "random": true,
           "lookProbability": 0.5,
@@ -376,7 +379,7 @@
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
           "floor": "/tiny/assets/pib-floor-grass.png",
-          "wall": "/tiny/assets/pib-wall-bush.png",
+          "wall": "/tiny/assets/pib-wall-fence.png",
           "target": "/tiny/assets/pib-target-flag.png",
           "pib": "/tiny/assets/pib-pib-bird.png"
         }
@@ -511,7 +514,7 @@
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
           "floor": "/tiny/assets/pib-floor-grass.png",
-          "wall": "/tiny/assets/pib-wall-bush.png",
+          "wall": "/tiny/assets/pib-wall-fence.png",
           "target": "/tiny/assets/pib-target-flag.png",
           "pib": "/tiny/assets/pib-pib-bird.png"
         }
@@ -705,7 +708,9 @@
           "guard": {
             "x": 4,
             "y": 0,
-            "emoji": "🦉"
+            "emoji": "🦉",
+            "asset": "/tiny/assets/pib-prop-owl-awake.png",
+            "assetShut": "/tiny/assets/pib-prop-owl.png"
           },
           "pattern": [
             true,
@@ -723,7 +728,8 @@
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
           "floor": "/tiny/assets/pib-floor-grass.png",
           "target": "/tiny/assets/pib-target-flag.png",
-          "pib": "/tiny/assets/pib-pib-bird.png"
+          "pib": "/tiny/assets/pib-pib-bird.png",
+          "wall": "/tiny/assets/pib-wall-fence.png"
         }
       },
       "theory": {
@@ -849,7 +855,9 @@
           "guard": {
             "x": 2,
             "y": 0,
-            "emoji": "🦉"
+            "emoji": "🦉",
+            "asset": "/tiny/assets/pib-prop-owl-awake.png",
+            "assetShut": "/tiny/assets/pib-prop-owl.png"
           },
           "random": true,
           "lookProbability": 0.5,

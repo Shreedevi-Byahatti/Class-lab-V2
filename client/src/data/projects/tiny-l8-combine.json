@@ -147,7 +147,8 @@
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
           "target": "/tiny/assets/pib-target-flag.png",
-          "pib": "/tiny/assets/pib-pib-bird.png"
+          "pib": "/tiny/assets/pib-pib-bird.png",
+          "part": "/tiny/assets/pib-crumb.png"
         },
         "collectibles": [
           {
@@ -266,7 +267,8 @@
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
           "target": "/tiny/assets/pib-target-flag.png",
-          "pib": "/tiny/assets/pib-pib-bird.png"
+          "pib": "/tiny/assets/pib-pib-bird.png",
+          "part": "/tiny/assets/pib-crumb.png"
         },
         "collectibles": [
           {
@@ -369,18 +371,54 @@
           "y": 0
         },
         "obstacles": [
-          { "x": 0, "y": 0 },
-          { "x": 0, "y": 1 },
-          { "x": 2, "y": 1 },
-          { "x": 0, "y": 2 },
-          { "x": 2, "y": 2 },
-          { "x": 2, "y": 3 },
-          { "x": 1, "y": 4 },
-          { "x": 2, "y": 4 },
-          { "x": 1, "y": 5 },
-          { "x": 2, "y": 5 },
-          { "x": 1, "y": 6 },
-          { "x": 2, "y": 6 }
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 1,
+            "y": 5
+          },
+          {
+            "x": 2,
+            "y": 5
+          },
+          {
+            "x": 1,
+            "y": 6
+          },
+          {
+            "x": 2,
+            "y": 6
+          }
         ],
         "maxBlocks": 4,
         "requireBlockType": [
@@ -483,7 +521,9 @@
           "guard": {
             "x": 2,
             "y": 0,
-            "emoji": "🦉"
+            "emoji": "🦉",
+            "asset": "/tiny/assets/pib-prop-owl-awake.png",
+            "assetShut": "/tiny/assets/pib-prop-owl.png"
           },
           "random": true,
           "lookProbability": 0.5
@@ -702,7 +742,8 @@
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
           "target": "/tiny/assets/pib-target-flag.png",
-          "pib": "/tiny/assets/pib-pib-bird.png"
+          "pib": "/tiny/assets/pib-pib-bird.png",
+          "part": "/tiny/assets/pib-crumb.png"
         },
         "collectibles": [
           {
@@ -799,7 +840,8 @@
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
           "target": "/tiny/assets/pib-target-flag.png",
-          "pib": "/tiny/assets/pib-pib-bird.png"
+          "pib": "/tiny/assets/pib-pib-bird.png",
+          "part": "/tiny/assets/pib-crumb.png"
         },
         "collectibles": [
           {

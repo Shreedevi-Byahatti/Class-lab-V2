@@ -139,24 +139,45 @@
           "controls_repeat_ext"
         ],
         "drawTarget": [
-          { "x": 0, "y": 1 },
-          { "x": 1, "y": 1 },
-          { "x": 2, "y": 1 },
-          { "x": 3, "y": 1 },
-          { "x": 4, "y": 1 },
-          { "x": 5, "y": 1 },
-          { "x": 6, "y": 1 }
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 5,
+            "y": 1
+          },
+          {
+            "x": 6,
+            "y": 1
+          }
         ],
         "landmark": {
           "x": 6,
           "y": 0,
           "emoji": "🏠",
-          "asset": "/tiny/assets/pib-target-door.png"
+          "asset": "/tiny/assets/pib-target-mousehole.png"
         },
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "floor": "/tiny/assets/pib-floor-grass.png",
-          "target": "/tiny/assets/pib-target-door.png",
+          "target": "/tiny/assets/pib-target-mousehole.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
           "pib": "/tiny/assets/pib-pib-bird.png"
         }
@@ -252,30 +273,69 @@
           "controls_repeat_ext"
         ],
         "drawTarget": [
-          { "x": 0, "y": 3 },
-          { "x": 0, "y": 2 },
-          { "x": 1, "y": 2 },
-          { "x": 1, "y": 3 },
-          { "x": 2, "y": 3 },
-          { "x": 2, "y": 2 },
-          { "x": 3, "y": 2 },
-          { "x": 3, "y": 3 },
-          { "x": 4, "y": 3 },
-          { "x": 4, "y": 2 },
-          { "x": 5, "y": 2 },
-          { "x": 5, "y": 3 },
-          { "x": 6, "y": 3 }
+          {
+            "x": 0,
+            "y": 3
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 4,
+            "y": 3
+          },
+          {
+            "x": 4,
+            "y": 2
+          },
+          {
+            "x": 5,
+            "y": 2
+          },
+          {
+            "x": 5,
+            "y": 3
+          },
+          {
+            "x": 6,
+            "y": 3
+          }
         ],
         "landmark": {
           "x": 6,
           "y": 0,
           "emoji": "🏠",
-          "asset": "/tiny/assets/pib-target-door.png"
+          "asset": "/tiny/assets/pib-target-mousehole.png"
         },
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "floor": "/tiny/assets/pib-floor-grass.png",
-          "target": "/tiny/assets/pib-target-door.png",
+          "target": "/tiny/assets/pib-target-mousehole.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
           "pib": "/tiny/assets/pib-pib-bird.png"
         }
@@ -357,27 +417,57 @@
           "controls_repeat_ext"
         ],
         "drawTarget": [
-          { "x": 0, "y": 6 },
-          { "x": 0, "y": 5 },
-          { "x": 0, "y": 4 },
-          { "x": 1, "y": 4 },
-          { "x": 1, "y": 3 },
-          { "x": 1, "y": 2 },
-          { "x": 2, "y": 2 },
-          { "x": 2, "y": 1 },
-          { "x": 2, "y": 0 },
-          { "x": 3, "y": 0 }
+          {
+            "x": 0,
+            "y": 6
+          },
+          {
+            "x": 0,
+            "y": 5
+          },
+          {
+            "x": 0,
+            "y": 4
+          },
+          {
+            "x": 1,
+            "y": 4
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 3,
+            "y": 0
+          }
         ],
         "landmark": {
           "x": 4,
           "y": 0,
           "emoji": "🏠",
-          "asset": "/tiny/assets/pib-target-door.png"
+          "asset": "/tiny/assets/pib-target-mousehole.png"
         },
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "floor": "/tiny/assets/pib-floor-grass.png",
-          "target": "/tiny/assets/pib-target-door.png",
+          "target": "/tiny/assets/pib-target-mousehole.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
           "pib": "/tiny/assets/pib-pib-bird.png"
         }
@@ -558,22 +648,55 @@
           "controls_repeat_ext"
         ],
         "drawTarget": [
-          { "x": 0, "y": 5 },
-          { "x": 0, "y": 4 },
-          { "x": 1, "y": 4 },
-          { "x": 1, "y": 3 },
-          { "x": 2, "y": 3 },
-          { "x": 2, "y": 2 },
-          { "x": 3, "y": 2 },
-          { "x": 3, "y": 1 },
-          { "x": 4, "y": 1 },
-          { "x": 4, "y": 0 },
-          { "x": 5, "y": 0 }
+          {
+            "x": 0,
+            "y": 5
+          },
+          {
+            "x": 0,
+            "y": 4
+          },
+          {
+            "x": 1,
+            "y": 4
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 0
+          },
+          {
+            "x": 5,
+            "y": 0
+          }
         ],
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "floor": "/tiny/assets/pib-floor-grass.png",
-          "target": "/tiny/assets/pib-target-door.png",
+          "target": "/tiny/assets/pib-target-mousehole.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
           "pib": "/tiny/assets/pib-pib-bird.png"
         },
@@ -581,7 +704,7 @@
           "x": 5,
           "y": 0,
           "emoji": "🏠",
-          "asset": "/tiny/assets/pib-target-door.png"
+          "asset": "/tiny/assets/pib-target-mousehole.png"
         }
       },
       "theory": {
@@ -645,12 +768,12 @@
           "x": 6,
           "y": 0,
           "emoji": "🏠",
-          "asset": "/tiny/assets/pib-target-door.png"
+          "asset": "/tiny/assets/pib-target-mousehole.png"
         },
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "floor": "/tiny/assets/pib-floor-grass.png",
-          "target": "/tiny/assets/pib-target-door.png",
+          "target": "/tiny/assets/pib-target-mousehole.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
           "pib": "/tiny/assets/pib-pib-bird.png"
         }
