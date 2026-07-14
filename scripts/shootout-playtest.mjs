@@ -94,7 +94,6 @@ export async function runProgram(programFn, config = {}) {
 
 // ── Lesson configs (must stay in lockstep with world-cup-penalties.json §D) ──
 const L1 = { winMode: "tally", goalTarget: 3, keeper: { cover: "none", minPower: 4, maxPower: 10 } };
-const L2 = { winMode: "tally", goalTarget: 3, keeper: { cover: "centre", minPower: 4, maxPower: 9 } };
 const L3 = { winMode: "tally", goalTarget: 3, keeper: { cover: "centre", minPower: 3, maxPower: 5, climb: 2 } };
 const L4 = {
   winMode: "shootout", totalRounds: 5,
@@ -174,10 +173,7 @@ async function runEvent(flag, config) {
 
 // ── Act-2 (event) lesson configs (lockstep with world-cup-penalties.json Act 2) ──
 const L5 = { worldDriven: true, winMode: "tally", goalTarget: 1, totalRounds: 1, keeper: { cover: "none", minPower: 4, maxPower: 10 } };
-const L6 = { worldDriven: true, winMode: "tally", goalTarget: 3, totalRounds: 3, keeper: { cover: "reader", minPower: 4, maxPower: 9 } };
 const L7 = { worldDriven: true, requirePass: true, winMode: "tally", goalTarget: 3, totalRounds: 3, keeper: { cover: "none", minPower: 4, maxPower: 9 } };
-const L8 = { worldDriven: true, requirePass: true, winMode: "shootout", totalRounds: 5, keeper: { cover: "none", minPower: 4, maxPower: 9 }, rivalPlan: [true, true, true, false, false], suddenDeath: true, rivalSuddenDeathScores: false };
-const TIE2 = { worldDriven: true, requirePass: true, winMode: "shootout", totalRounds: 3, keeper: { cover: "none", minPower: 4, maxPower: 9 }, rivalPlan: [true, true, true], suddenDeath: true, rivalSuddenDeathScores: false };
 
 // ── Act-3 (read-and-react) configs — the mirror keeper "Keeper Mira" ──
 const L9 = { worldDriven: true, keeperReacts: true, winMode: "tally", goalTarget: 3, totalRounds: 5, keeper: { cover: "mirror", minPower: 4, maxPower: 9 } };
@@ -218,30 +214,6 @@ async function selfCheck() {
       }
     }
     check("sweep aim×power: forced iff power ∈ [4,10] (aim irrelevant)", bandOk);
-  }
-
-  // ── L2 · SET an enum. Keeper covers centre, band [4,9]. ──
-  console.log("\nL2 · place-it-past-the-keeper (SET aim; keeper centre, band [4,9])");
-  const l2 = await runProgram(async (rt) => {
-    await rt.setPower(6);
-    await rt.setAim("left");
-    for (let i = 0; i < 3; i++) await rt.shoot();
-  }, L2);
-  check("intended (power 6; aim left; ×3 shoot) → 3 goals + forced", l2.myScore === 3 && l2.forcingSatisfied);
-  {
-    let ok = true;
-    for (let p = 0; p <= 10; p++) {
-      for (const a of AIMS) {
-        const r = await runProgram(async (rt) => {
-          await rt.setAim(a);
-          await rt.setPower(p);
-          for (let i = 0; i < 3; i++) await rt.shoot();
-        }, L2);
-        const shouldWin = a !== "centre" && p >= 4 && p <= 9;
-        if (r.forcingSatisfied !== shouldWin) ok = false;
-      }
-    }
-    check("sweep aim×power: forced iff (aim≠centre ∧ power ∈ [4,9])", ok);
   }
 
   // ── L3 · CHANGE a number. Band climbs +2: [3,5],[5,7],[7,9]. ──
@@ -330,36 +302,6 @@ async function selfCheck() {
   }, L5);
   check("cheat: soft power (3) → saved → 0", l5soft.myScore === 0 && !l5soft.forcingSatisfied);
 
-  // ── L6 · the reader keeper; only a SIDE feint opens the middle ──
-  console.log("\nL6 · sell-the-dummy (reader keeper reads your eyes)");
-  const l6 = await runEvent(async (rt, reg) => {
-    reg("whistle", async () => { await rt.feint("left"); await rt.setPower(6); await rt.shoot(); });
-    await rt.playShootout();
-  }, L6);
-  check("intended (feint left; power 6; aim default centre) → 3 goals + forced", l6.myScore === 3 && l6.forcingSatisfied);
-  {
-    let ok = true;
-    for (const feint of ["none", "left", "centre", "right"]) {
-      for (const aim of AIMS) {
-        for (let p = 0; p <= 10; p++) {
-          const r = await runEvent(async (rt, reg) => {
-            reg("whistle", async () => {
-              if (feint !== "none") await rt.feint(feint);
-              await rt.setAim(aim);
-              await rt.setPower(p);
-              await rt.shoot();
-            });
-            await rt.playShootout();
-          }, L6);
-          const keeperLane = feint === "none" ? aim : feint; // reader dives to feint, else aim
-          const shouldWin = p >= 4 && p <= 9 && keeperLane !== aim;
-          if (r.forcingSatisfied !== shouldWin) ok = false;
-        }
-      }
-    }
-    check("sweep feint×aim×power: forced iff (power∈[4,9] ∧ keeper-lane ≠ aim)", ok);
-  }
-
   // ── L7 · give-and-go; a shot needs a live pass window (requirePass) ──
   console.log("\nL7 · the-give-and-go (broadcast + when-I-receive)");
   const l7 = await runEvent(async (rt, reg) => {
@@ -389,35 +331,6 @@ async function selfCheck() {
     await rt.playShootout();
   }, L7);
   check("cheat: shoot in whistle (no pass window) → tackled → 0", l7collapse.myScore === 0 && !l7collapse.forcingSatisfied);
-
-  // ── L8 · the Final (give-and-go, best-of-5, open goal) ──
-  console.log("\nL8 · the-final (give-and-go, best-of-5)");
-  const l8 = await runEvent(async (rt, reg) => {
-    reg("whistle", async () => { await rt.broadcast("pass"); });
-    reg("pass", async () => { await rt.setPower(6); await rt.shoot(); });
-    await rt.playShootout();
-  }, L8);
-  check("intended (give-and-go ×5) → won + forced, my 5 rival 3", l8.won && l8.forcingSatisfied && l8.myScore === 5 && l8.rivalScore === 3);
-  const l8rush = await runEvent(async (rt, reg) => {
-    reg("whistle", async () => { await rt.setPower(6); await rt.shoot(); }); // no pass → tackled
-    await rt.playShootout();
-  }, L8);
-  check("cheat: rush all 5 (no pass) → tackled saves → LOSS, rival scores", !l8rush.won && l8rush.matchOver && l8rush.rivalScore > 0);
-  // The untouched L8 skeleton (whistle→broadcast pass, EMPTY when-receive) never
-  // shoots — the driver budget must end it as a clean loss (unforced → forcingHint),
-  // NOT spin to the guard cap and read "running". (P2 review Finding A.)
-  const l8empty = await runEvent(async (rt, reg) => {
-    reg("whistle", async () => { await rt.broadcast("pass"); });
-    reg("pass", async () => {}); // empty receiver — the untouched capstone skeleton
-    await rt.playShootout();
-  }, L8);
-  check("empty receiver (untouched skeleton) → clean loss after 5 rounds (matchOver, not won, 0)", l8empty.matchOver && !l8empty.won && l8empty.myScore === 0);
-  const tie2 = await runEvent(async (rt, reg) => {
-    reg("whistle", async () => { await rt.broadcast("pass"); });
-    reg("pass", async () => { await rt.setPower(6); await rt.shoot(); });
-    await rt.playShootout();
-  }, TIE2);
-  check("worldDriven tie 3–3 → sudden death via give-and-go → won + forced", tie2.won && tie2.forcingSatisfied);
 
   // ════════════ ACT 3 (read-and-react conditionals) — the mirror keeper ════════════
 

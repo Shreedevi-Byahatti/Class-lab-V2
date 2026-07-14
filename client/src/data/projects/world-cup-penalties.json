@@ -3,7 +3,7 @@
   "title": "World Cup: Penalty Shootout",
   "subtitle": "It's going to penalties, code the aim and power that beats the keeper.",
   "ageBand": "3-5",
-  "estimatedMinutes": 45,
+  "estimatedMinutes": 55,
   "stage": "shootout",
   "toolbox": "shootout-1",
   "sidebarMode": "stepFocus",
@@ -50,42 +50,10 @@
             "type": "concept",
             "explainer": {
               "term": "Aim and power are **variables** 🎯💪",
-              "text": "A **variable** is something the game remembers. **Aim** is a choice box (left, centre, right). **Power** is a number box you can set and change.",
-              "points": ["Aim is a choice box", "Power is a number box", "Set them, then shoot"]
+              "text": "A **variable** is something the game remembers. **Aim** is a choice box (left, centre, right). **Power** is a number box you can set and change. Kick firm and your power lands in the green band, too soft is caught, too hard flies over.",
+              "points": ["Aim is a choice box", "Power is a number box", "Kick firm for the green band", "Set them, then shoot"]
             },
             "teacherNote": "Read the card aloud, point at each bold word; this is the concept the puzzles need."
-          }
-        ]
-      }
-    },
-    {
-      "id": "learn-aim-power",
-      "title": "Aim and power",
-      "stepType": "teach",
-      "stageType": "teach",
-      "track": "core",
-      "estimatedMinutes": 2,
-      "conceptIds": ["variables"],
-      "introducesConcept": "variables",
-      "instructions": "Learn it, then play it.",
-      "theory": {
-        "title": "Aim and power",
-        "body": "Two variables win a penalty: where you aim, and how hard you kick.",
-        "beats": [
-          {
-            "type": "concept",
-            "caption": "Meet **aim** and **power** 🎯💪",
-            "say": "Before you shoot, meet your two variables. AIM points your kick to a side. POWER is how hard you kick, too soft is caught, too hard flies over.",
-            "teacherNote": "Point at the power meter: there's a green window your power must land in. Aim picks a lane the keeper is not guarding."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Choice box vs number box 🎯💪",
-              "text": "**Aim** is a **choice box**, pick left, centre, or right. **Power** is a **number box**, you **set** it, and later you can **change** it.",
-              "points": ["Set aim to a side", "Set power to a number", "Land power in the green band"]
-            },
-            "teacherNote": "Read the card aloud; the next puzzle needs exactly this, set a power in the band, then shoot."
           }
         ]
       }
@@ -134,57 +102,6 @@
         "keeperName": "Keeper Kova",
         "requireBlockType": ["shootout_set_power", "shootout_shoot"],
         "forcingHint": "A soft tap gets caught! Use 💪 set power to 5, then ⚽ shoot 3 times."
-      },
-      "starterBlocks": {
-        "blocks": {
-          "languageVersion": 0,
-          "blocks": [{ "type": "event_when_flag_clicked", "id": "flag", "x": 32, "y": 32 }]
-        }
-      }
-    },
-    {
-      "id": "place-it-past-the-keeper",
-      "title": "Place it past the keeper",
-      "stepType": "practice",
-      "track": "core",
-      "difficulty": "medium",
-      "estimatedMinutes": 6,
-      "conceptIds": ["variables"],
-      "toolbox": "shootout-2",
-      "instructions": "Keeper Kova guards the middle! Use 🎯 set aim to left AND 💪 set power to 5, then ⚽ shoot 3 times.",
-      "success": "You place 3 penalties past the keeper and win the round.",
-      "intendedSolution": "when 🟢 flag → 🎯 set aim to left (or right), 💪 set power to 6, then ⚽ shoot 3 times (or a 🔁 repeat 3). Off-centre aim beats the centre keeper, and a firm power lands in the band.",
-      "commonError": "Aims centre (or leaves aim unset), so the keeper who guards the middle catches it.",
-      "teacherNote": "Forcing (proven in shootout-playtest.mjs): keeper cover 'centre', band [4,9]. A shot scores ONLY when aim is off-centre AND power is in the band. Unset/centre aim gives a 'blocked' save; unset/soft power gives a 'soft' save. The two save reasons show distinct on-screen feedback so the kid knows which variable to fix. requireBlockType demands set_aim + set_power + shoot.",
-      "hints": [
-        "Keeper Kova guards the middle, so 🎯 set aim to left (or right).",
-        "Add 💪 set power to 5 so the kick is firm.",
-        "Then ⚽ shoot 3 times (try a 🔁 repeat 3)."
-      ],
-      "theory": {
-        "title": "Set your aim",
-        "body": "Aim is a choice box. Pick a side the keeper is not guarding.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Set a choice box 🎯",
-              "text": "**Set aim to left** points your kick away from the keeper. The keeper guards one lane, so aim to a different one, AND keep your power firm.",
-              "points": ["Keeper guards the middle", "Aim left or right", "Keep power in the band too"]
-            },
-            "teacherNote": "Two variables now: aim AND power. Miss either and the shot fails; the flash tells you which."
-          }
-        ]
-      },
-      "stageType": "shootout",
-      "stageConfig": {
-        "winMode": "tally",
-        "goalTarget": 3,
-        "keeper": { "cover": "centre", "minPower": 4, "maxPower": 9 },
-        "goalSide": "top",
-        "keeperName": "Keeper Kova",
-        "requireBlockType": ["shootout_set_aim", "shootout_set_power", "shootout_shoot"],
-        "forcingHint": "Keeper Kova guards the middle! Use 🎯 set aim to left AND 💪 set power to 5, then shoot."
       },
       "starterBlocks": {
         "blocks": {
@@ -250,37 +167,6 @@
       }
     },
     {
-      "id": "learn-change",
-      "title": "The box remembers",
-      "stepType": "teach",
-      "stageType": "teach",
-      "track": "core",
-      "estimatedMinutes": 2,
-      "conceptIds": ["variables"],
-      "instructions": "Learn it, then play it.",
-      "theory": {
-        "title": "The box remembers",
-        "body": "A number box keeps its value between kicks, so you can change it a little each time.",
-        "beats": [
-          {
-            "type": "concept",
-            "caption": "**Change** adds to what's there 💪",
-            "say": "The power box REMEMBERS its number between kicks. If power is 3 and you change it by 2, it becomes 5, then 7. Change ADDS to what's there, it never starts over.",
-            "teacherNote": "Show the meter climbing 3, then 5, then 7 as change power runs each loop. This is the difference from set."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Set once, then change 💪",
-              "text": "**Set power to 3** to start. Then each loop, **shoot** and **change power by 2**, and the box climbs 3, 5, 7. The keeper jumps higher each time, so your power must climb too.",
-              "points": ["Set the start value once", "Change adds to it each kick", "The box remembers between kicks"]
-            },
-            "teacherNote": "Read the card aloud; the next puzzle needs change power inside a loop."
-          }
-        ]
-      }
-    },
-    {
       "id": "raise-your-game",
       "title": "Raise your game",
       "stepType": "practice",
@@ -303,6 +189,18 @@
         "title": "Change your power each kick",
         "body": "One changing variable beats a keeper who climbs.",
         "beats": [
+          {
+            "type": "concept",
+            "caption": "Your aim is set for you 🎯",
+            "say": "The keeper guards the middle, so your aim is already pointed to a side, away from her. That's your choice box, aim. Your job this time is the power.",
+            "teacherNote": "Explains the pre-placed set aim block, and folds the aim-away idea: the keeper guards one lane, so aim to a different one."
+          },
+          {
+            "type": "concept",
+            "caption": "The box remembers 💪",
+            "say": "The power box REMEMBERS its number between kicks. If power is 3 and you change it by 2, it becomes 5, then 7. Change ADDS to what's there, it never starts over.",
+            "teacherNote": "Show the meter climbing 3, then 5, then 7 as change power runs each loop. This is the difference from set."
+          },
           {
             "type": "concept",
             "explainer": {
@@ -360,38 +258,6 @@
       }
     },
     {
-      "id": "learn-shootout",
-      "title": "The shootout",
-      "stepType": "teach",
-      "stageType": "teach",
-      "track": "core",
-      "estimatedMinutes": 2,
-      "conceptIds": ["variables"],
-      "instructions": "Learn it, then play the shootout.",
-      "theory": {
-        "title": "The shootout",
-        "body": "Best of five: you and the rival each take five kicks. Score more to win.",
-        "beats": [
-          {
-            "type": "concept",
-            "caption": "Best of **five** ⚽🧤",
-            "say": "A shootout is best of five. You take five penalties, the rival takes five. Two scoreboards now: yours and theirs. Score more than the rival to lift the cup.",
-            "image": "/tiny/football/semifinal.png",
-            "teacherNote": "Point at both scoreboards and the five round pips. If you both tie after five, it goes to sudden death."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Combine aim and power 🎯💪",
-              "text": "The keeper still guards the middle, so **aim to a side** and **set a firm power**, then **shoot all five**. Loop it: one good rule, repeated five times, beats the rival.",
-              "points": ["Aim to a side", "Set a firm power", "Shoot all five with a repeat"]
-            },
-            "teacherNote": "This step combines everything: aim + power + a loop, in a real best-of-five."
-          }
-        ]
-      }
-    },
-    {
       "id": "qualify",
       "title": "Win the shootout",
       "stepType": "guided",
@@ -414,6 +280,13 @@
         "title": "Win the shootout",
         "body": "Combine your aim and power in a best-of-five to beat the rival.",
         "beats": [
+          {
+            "type": "concept",
+            "caption": "Best of five ⚽🧤",
+            "say": "A shootout is best of five. You take five penalties, the rival takes five. Two scoreboards now, yours and theirs. Score more than the rival to lift the cup.",
+            "image": "/tiny/football/semifinal.png",
+            "teacherNote": "Point at both scoreboards and the five round pips. If you both tie after five, it goes to sudden death."
+          },
           {
             "type": "concept",
             "explainer": {
@@ -478,69 +351,6 @@
       }
     },
     {
-      "id": "round-of-16",
-      "title": "The knockouts begin",
-      "stepType": "story",
-      "track": "core",
-      "estimatedMinutes": 3,
-      "conceptIds": ["events"],
-      "instructions": "Watch the story.",
-      "stageType": "teach",
-      "theory": {
-        "title": "The knockouts begin",
-        "body": "In the knockouts the referee runs the match, and the keeper reads you.",
-        "beats": [
-          {
-            "type": "story",
-            "teacherNote": "The shift: in Act 1 the kid repeated the kicks. Now the WORLD (the referee) runs the rounds and fires the kid's rules, and the keeper reacts.",
-            "caption": "The knockouts, the ref runs the match! 🕭",
-            "say": "You made the knockouts! Now the referee runs the shootout. You don't repeat the kicks yourself, you tell the ref what to do WHEN the whistle blows, and the ref fires your rule every round.",
-            "image": "/tiny/football/gaffer-call.png"
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "An **event** is a when-this-happens rule 🕭",
-              "text": "An **event** runs your blocks WHEN something happens. **When the whistle blows**, do your kick. The referee fires it every round, so you write it once.",
-              "points": ["The world fires your rule", "when whistle blows, then do", "Write the kick once"]
-            },
-            "teacherNote": "Read the card; the next lesson wires one when-whistle handler."
-          }
-        ]
-      }
-    },
-    {
-      "id": "learn-events",
-      "title": "When the whistle blows",
-      "stepType": "teach",
-      "stageType": "teach",
-      "track": "core",
-      "estimatedMinutes": 2,
-      "conceptIds": ["events"],
-      "instructions": "Learn it, then play it.",
-      "theory": {
-        "title": "When the whistle blows",
-        "body": "You set the rule; the referee fires it every round.",
-        "beats": [
-          {
-            "type": "concept",
-            "caption": "The ref fires your rule three times 🕭🕭🕭",
-            "say": "Put your kick inside 🕭 when the whistle blows. The referee blows the whistle each round, and your SAME rule fires again and again, three whistles, three kicks. You write it once.",
-            "teacherNote": "Point at the whistle beat: one handler, fired every round. This replaces the Act-1 repeat, the world loops for you."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Register it, don't run it 🕭",
-              "text": "The **when the whistle blows** hat gives your kick to the referee. Add **⚽ take your penalties** under the green flag so the ref starts the match.",
-              "points": ["Put your kick in the whistle hat", "Add take your penalties under the flag", "The ref fires your rule each round"]
-            },
-            "teacherNote": "Two pieces: the whistle handler + the driver under the flag. The next puzzle needs both."
-          }
-        ]
-      }
-    },
-    {
       "id": "when-the-whistle-blows",
       "title": "Let the ref run it",
       "stepType": "practice",
@@ -563,6 +373,19 @@
         "title": "Let the ref run it",
         "body": "Your kick lives inside the whistle rule; the ref fires it.",
         "beats": [
+          {
+            "type": "story",
+            "caption": "The knockouts, the ref runs the match! 🕭",
+            "say": "You made the knockouts! Now the referee runs the shootout. You don't repeat the kicks yourself, you tell the ref what to do WHEN the whistle blows, and the ref fires your rule every round.",
+            "image": "/tiny/football/gaffer-call.png",
+            "teacherNote": "The shift: in Act 1 the kid repeated the kicks. Now the world (the referee) runs the rounds and fires the kid's rule."
+          },
+          {
+            "type": "concept",
+            "caption": "An event is a when-this-happens rule 🕭",
+            "say": "An event runs your blocks WHEN something happens. Put your kick inside when the whistle blows, and the referee fires it every round, so you write the kick just once.",
+            "teacherNote": "One handler, fired every round, this replaces the Act-1 repeat, the world loops for you."
+          },
           {
             "type": "concept",
             "explainer": {
@@ -598,150 +421,6 @@
       }
     },
     {
-      "id": "sell-the-dummy",
-      "title": "Sell the dummy",
-      "stepType": "practice",
-      "track": "core",
-      "difficulty": "hard",
-      "estimatedMinutes": 7,
-      "conceptIds": ["events"],
-      "toolbox": "shootout-6",
-      "instructions": "Keeper Vasa copies your eyes! Inside 🕭 when the whistle: 👀 sell the dummy to a side, then 💪 set power to 5 and ⚽ shoot, the keeper dives your way and the middle opens.",
-      "success": "You trick the keeper three times and score into the open middle.",
-      "intendedSolution": "🕭 when the whistle blows → 👀 look left; 💪 set power to 6; ⚽ shoot. The reading keeper dives to your look, so your straight kick beats it. (⚽ take your penalties stays under the flag.)",
-      "commonError": "Never sells a dummy, so the keeper dives to your kick and saves it.",
-      "teacherNote": "Forcing (proven in shootout-playtest.mjs, L6): worldDriven, reader keeper (dives to the feint, else to your aim). No feint or a centre feint means the keeper covers your (centre) kick, blocked. Only a SIDE feint sends the keeper wrong. requireBlockType demands shootout_feint + set_power + shoot inside the whistle hat. The keeper leans toward your look before diving fully wrong, so the read is visible.",
-      "hints": [
-        "Inside 🕭 when the whistle, first 👀 sell the dummy to the left.",
-        "Then 💪 set power to 5 and ⚽ shoot, your kick goes down the middle.",
-        "The keeper dives where you LOOKED, so the middle is open."
-      ],
-      "theory": {
-        "title": "Sell the dummy",
-        "body": "Look one way, kick another; the reading keeper dives where you look.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Trick the keeper 👀",
-              "text": "A reading keeper dives where you **look**. **Sell the dummy** to a side and the keeper goes there, so your straight kick beats it into the open middle.",
-              "points": ["Look to a side", "The keeper dives your way", "Kick into the open middle"]
-            },
-            "teacherNote": "The feint is the load-bearing block here, aim stays centre."
-          }
-        ]
-      },
-      "stageType": "shootout",
-      "stageConfig": {
-        "worldDriven": true,
-        "keeperReacts": true,
-        "winMode": "tally",
-        "goalTarget": 3,
-        "totalRounds": 3,
-        "keeper": { "cover": "reader", "minPower": 4, "maxPower": 9 },
-        "goalSide": "top",
-        "keeperName": "Keeper Vasa",
-        "requireBlockType": ["shootout_play", "event_when_whistle", "shootout_feint", "shootout_set_power", "shootout_shoot"],
-        "forcingHint": "Keeper Vasa copies your eyes! Inside 🕭 when the whistle: 👀 sell the dummy to a side, then 💪 set a firm power, ⚽ shoot, the keeper dives your way and the middle opens."
-      },
-      "starterBlocks": {
-        "blocks": {
-          "languageVersion": 0,
-          "blocks": [
-            { "type": "event_when_flag_clicked", "id": "flag6", "x": 24, "y": 24, "next": { "block": { "type": "shootout_play", "id": "play6" } } },
-            { "type": "event_when_whistle", "id": "wh6", "x": 24, "y": 150 }
-          ]
-        }
-      }
-    },
-    {
-      "id": "knockout-check",
-      "title": "Quick check, coach's questions",
-      "stepType": "checkpoint",
-      "track": "core",
-      "estimatedMinutes": 3,
-      "conceptIds": ["events"],
-      "instructions": "Coach has two quick questions. Tap the right answer to move on.",
-      "stageType": "teach",
-      "theory": {
-        "title": "Coach's Quick Check",
-        "body": "Two questions about what you saw.",
-        "beats": [
-          {
-            "type": "question",
-            "teacherNote": "Cause/effect on the whistle handler (taught in L5). If they miss it, re-point at where the kick must live.",
-            "caption": "You put your kick under the green flag but nobody shot. What's missing?",
-            "say": "You put set power and shoot under the green flag, but the striker never kicked. What's missing?",
-            "options": [
-              {
-                "label": "Your kick must go inside 🕭 when the whistle blows",
-                "correct": true,
-                "feedback": "Yes! The referee fires your whistle rule each round, so the kick lives inside it."
-              },
-              {
-                "label": "More power on the kick",
-                "feedback": "Not quite, the kick never fired at all. Put it inside 🕭 when the whistle blows. Try again."
-              }
-            ]
-          },
-          {
-            "type": "question",
-            "teacherNote": "The reader keeper: kick where the keeper is NOT.",
-            "caption": "You looked left 👀 then kicked left, saved! Why?",
-            "say": "You sold the dummy left, then kicked left too, and the keeper saved it. Why?",
-            "options": [
-              {
-                "label": "The keeper copies your look and dived left, kick where the keeper is NOT",
-                "correct": true,
-                "feedback": "Right! The keeper went where you looked. Look one way and kick the other."
-              },
-              {
-                "label": "The ball was too soft",
-                "feedback": "No, the keeper dived where you LOOKED and you kicked into it. Kick the other way. Try again."
-              }
-            ]
-          },
-          {
-            "type": "recap",
-            "teacherNote": "Bridge to the give-and-go: they can register rules and trick the keeper; next, two rules talk to each other.",
-            "caption": "You can set **event rules**!",
-            "say": "Two for two! You know the ref fires your whistle rule, and the keeper reads your eyes. Now, two rules that talk to each other, the give-and-go."
-          }
-        ]
-      }
-    },
-    {
-      "id": "learn-messages",
-      "title": "The give-and-go",
-      "stepType": "teach",
-      "stageType": "teach",
-      "track": "core",
-      "estimatedMinutes": 2,
-      "conceptIds": ["events"],
-      "instructions": "Learn it, then play it.",
-      "theory": {
-        "title": "The give-and-go",
-        "body": "Your striker shouts a message; your winger is listening.",
-        "beats": [
-          {
-            "type": "concept",
-            "caption": "Shout it, and the winger runs 📣📨",
-            "say": "Your striker shouts a message, and your winger is listening. 📣 shout PASS, 📨 the winger hears it and runs onto the ball. That's two players talking to each other.",
-            "teacherNote": "Frame it as two players talking, never say message bus. Point at the striker and the winger."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Pass, then when I get the pass 📣📨",
-              "text": "**Pass to your winger** shouts a message. **When I get the pass** is a rule that hears it. Put your kick inside the when-I-get-the-pass rule, so you shoot after the pass comes back.",
-              "points": ["Shout with pass to your winger", "when I get the pass hears it", "Kick inside the when-I-get-the-pass rule"]
-            },
-            "teacherNote": "The next puzzle needs both ends: the shout AND the listener with the kick inside."
-          }
-        ]
-      }
-    },
-    {
       "id": "the-give-and-go",
       "title": "The give-and-go",
       "stepType": "practice",
@@ -764,6 +443,12 @@
         "title": "The give-and-go",
         "body": "Pass first, then shoot when the ball comes back.",
         "beats": [
+          {
+            "type": "concept",
+            "caption": "Two players talking 📣📨",
+            "say": "Your striker shouts a message, and your winger is listening. Shout PASS, and the winger hears it and runs onto the ball. That's two players talking to each other.",
+            "teacherNote": "Frame it as two players talking, never say message bus. Point at the striker and the winger."
+          },
           {
             "type": "concept",
             "explainer": {
@@ -801,67 +486,6 @@
       }
     },
     {
-      "id": "the-final",
-      "title": "The Final",
-      "stepType": "guided",
-      "track": "core",
-      "difficulty": "hard",
-      "estimatedMinutes": 8,
-      "conceptIds": ["events"],
-      "toolbox": "shootout-8",
-      "instructions": "The Final! Your give-and-go is half wired. Inside 📨 when I get the pass, add 💪 set power to 5 and ⚽ shoot, then beat the rival over 5 kicks.",
-      "success": "You out-score the rival across five give-and-go kicks and lift the cup.",
-      "intendedSolution": "🕭 when the whistle blows → 📣 pass to your winger (pre-wired). 📨 when I get the pass → 💪 set power to 6; ⚽ shoot. The ref runs 5 rounds; you score 5, the rival scores 3, you win.",
-      "commonError": "Leaves the when-I-get-the-pass rule empty so no kick happens, or shoots without a pass and gets tackled, either way you don't out-score the rival.",
-      "teacherNote": "Forcing (proven in shootout-playtest.mjs, L8): worldDriven + requirePass, best of 5 vs rivalPlan [true,true,true,false,false] (rival 3). Open goal, so the only work is the give-and-go + a firm power. A rushed shot (no pass) is tackled and the rival's 3 wins (loss maps to unforced). NO maxBlocks. Starter pre-wires flag+play, when-whistle → pass, and an empty when-I-get-the-pass rule for the kid to fill. Sudden death is harness-proven only.",
-      "hints": [
-        "The whistle already passes for you, look at the pre-wired blocks.",
-        "Inside 📨 when I get the pass, add 💪 set power to 5 then ⚽ shoot.",
-        "The ref runs all 5 rounds, one good give-and-go beats the rival's 3."
-      ],
-      "theory": {
-        "title": "The Final",
-        "body": "Combine the give-and-go with a firm power across five kicks.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "One good rule, five kicks 📣📨⚽",
-              "text": "The whistle already **passes** to your winger. You finish the **when I get the pass** rule with **set power** and **shoot**. The referee runs all five rounds, so one good give-and-go beats the rival.",
-              "points": ["Whistle passes (pre-wired)", "Finish the receive rule with power + shoot", "The ref runs all 5 kicks"]
-            },
-            "teacherNote": "The culmination: events + broadcast/receive + a firm power under a best-of-five with a live rival."
-          }
-        ]
-      },
-      "stageType": "shootout",
-      "stageConfig": {
-        "worldDriven": true,
-        "requirePass": true,
-        "keeperReacts": true,
-        "winMode": "shootout",
-        "totalRounds": 5,
-        "keeper": { "cover": "none", "minPower": 4, "maxPower": 9 },
-        "rivalPlan": [true, true, true, false, false],
-        "rivalSuddenDeathScores": false,
-        "suddenDeath": true,
-        "goalSide": "bottom",
-        "keeperName": "Keeper Vasa",
-        "requireBlockType": ["shootout_play", "event_when_whistle", "shootout_broadcast", "event_when_receive", "shootout_set_power", "shootout_shoot"],
-        "forcingHint": "The Final! 🕭 when whistle → 📣 pass; 📨 when I get the pass → 💪 firm power, ⚽ shoot, beat the rival over 5 kicks."
-      },
-      "starterBlocks": {
-        "blocks": {
-          "languageVersion": 0,
-          "blocks": [
-            { "type": "event_when_flag_clicked", "id": "flag8", "x": 24, "y": 24, "next": { "block": { "type": "shootout_play", "id": "play8" } } },
-            { "type": "event_when_whistle", "id": "wh8", "x": 24, "y": 150, "inputs": { "DO": { "block": { "type": "shootout_broadcast", "id": "bc8" } } } },
-            { "type": "event_when_receive", "id": "rc8", "x": 24, "y": 280 }
-          ]
-        }
-      }
-    },
-    {
       "id": "champions",
       "title": "🏆 World Cup Champions!",
       "stepType": "celebrate",
@@ -876,82 +500,19 @@
         "beats": [
           {
             "type": "story",
-            "teacherNote": "Celebrate the events they mastered: when-the-whistle, the reader keeper, and the give-and-go message round-trip.",
+            "teacherNote": "Celebrate the events they mastered: when-the-whistle and the give-and-go message round-trip.",
             "caption": "Champions of the world! 🏆",
-            "say": "The winger squares it back, you side-foot it home, and the whistle goes, CHAMPIONS! You let the referee run the match, tricked the keeper, and passed and shot as a team. You coded your way to the World Cup.",
+            "say": "The winger squares it back, you side-foot it home, and the whistle goes, CHAMPIONS! You let the referee run the match, and passed and shot as a team. You coded your way to the World Cup.",
             "image": "/tiny/football/silver-trophy.png"
           },
           {
             "type": "concept",
             "explainer": {
               "term": "You mastered **events** 🕭📣📨",
-              "text": "You made rules the world **fires**, tricked a keeper that **reacts**, and made two rules **talk** with a pass. But one keeper has studied all your footage.",
+              "text": "You made rules the world **fires**, and made two rules **talk** with a pass, the give-and-go. But one keeper has studied all your footage.",
               "points": ["The world fires your rules", "Broadcast and receive a message", "A give-and-go that scores"]
             },
             "teacherNote": "Bridge to Act 3: Keeper Mira, the mind-reader who copies your last kick, so you must read and react with an if."
-          }
-        ]
-      }
-    },
-    {
-      "id": "the-mind-reader",
-      "title": "The mind-reader keeper",
-      "stepType": "story",
-      "track": "core",
-      "estimatedMinutes": 3,
-      "conceptIds": ["conditionals"],
-      "instructions": "Watch the story.",
-      "stageType": "teach",
-      "theory": {
-        "title": "The mind-reader keeper",
-        "body": "A new keeper has studied your footage, she copies your last kick.",
-        "beats": [
-          {
-            "type": "story",
-            "teacherNote": "The mind-reader dives to the corner you just used. A fixed aim scores once, then she copies it. The kid must read her and aim away.",
-            "caption": "Keeper Mira reads your mind! 🧤",
-            "say": "One more challenge. Keeper Mira has watched every kick you take, and she dives to the corner you used last time. Kick the same way twice and she's already there. To beat her, WATCH her and kick the OTHER way.",
-            "image": "/tiny/football/gaffer-call.png"
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Read, then decide 🧤🧩",
-              "text": "You can't guess ahead, so your code **checks** her every kick: **is the keeper on the left?** If yes, aim right; if no, aim left. That's a decision, an **if**.",
-              "points": ["Check the keeper each kick", "Decide with an if", "Aim to the OPEN side"]
-            },
-            "teacherNote": "Read the card; the next lesson wires the if."
-          }
-        ]
-      }
-    },
-    {
-      "id": "learn-read-react",
-      "title": "Read and react",
-      "stepType": "teach",
-      "stageType": "teach",
-      "track": "core",
-      "estimatedMinutes": 2,
-      "conceptIds": ["conditionals"],
-      "instructions": "Learn it, then play it.",
-      "theory": {
-        "title": "Read and react",
-        "body": "Watch the keeper, decide with an if, aim to the open side.",
-        "beats": [
-          {
-            "type": "concept",
-            "caption": "Never the middle, aim the OTHER side 🧩",
-            "say": "Last time you kicked the MIDDLE. Mira watches the middle now, so never the middle. Read her SIDE and kick the OTHER side. If she's on the left, you go right; if not, you go left.",
-            "teacherNote": "Un-teach L6's kick-the-middle. Against the mind-reader, read her side and aim away."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "if, then, else 🧩",
-              "text": "An **if** makes a choice. **if 🧤 keeper on the left? then aim right, else aim left.** Your code decides fresh every kick, so it always aims to the open side.",
-              "points": ["if checks the keeper", "then aim one way", "else aim the other"]
-            },
-            "teacherNote": "The next puzzle pre-wires the if; the kid fills the aim-away branch."
           }
         ]
       }
@@ -979,6 +540,28 @@
         "title": "Read the keeper",
         "body": "The if is wired, aim away in the then branch.",
         "beats": [
+          {
+            "type": "story",
+            "caption": "Keeper Mira reads your mind! 🧤",
+            "say": "One more challenge. Keeper Mira has watched every kick you take, and she dives to the corner you used last time. Kick the same way twice and she's already there. To beat her, WATCH her and kick the OTHER way.",
+            "image": "/tiny/football/gaffer-call.png",
+            "teacherNote": "The mind-reader dives to the corner you just used. A fixed aim scores once, then she copies it. The kid must read her and aim away."
+          },
+          {
+            "type": "concept",
+            "caption": "Read her, aim the OTHER side 🧩",
+            "say": "Don't kick straight at her, and never kick the same corner twice, she's already there. Read her SIDE and kick the OTHER side. If she's on the left, you go right, if she's not, you go left.",
+            "teacherNote": "Against the mind-reader, read her side and aim away, never kick where she is."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "if, then, else 🧩",
+              "text": "An **if** makes a choice. **if 🧤 keeper on the left? then aim right, else aim left.** Your code decides fresh every kick, so it always aims to the open side.",
+              "points": ["if checks the keeper", "then aim one way", "else aim the other"]
+            },
+            "teacherNote": "The puzzle pre-wires the if, the kid fills the aim-away branch."
+          },
           {
             "type": "concept",
             "explainer": {
