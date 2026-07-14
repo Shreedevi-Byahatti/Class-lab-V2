@@ -895,6 +895,92 @@ export const TOOLBOX_ROBOT_HOME_COMBINE = {
   ],
 };
 
+// ── "World Cup: Penalty Shootout" (variables, G3-5) — progressive reveal, one
+// new block per playable step; byte-pattern-identical to the football toolboxes.
+// ⚡ Start (green-flag hat) + 🎯 Shoot (the aim/power verbs) + 🔁 Loops.
+
+/** Shootout 1 (L1 · first-firm-shot) — SET a number. 💪 set power + ⚽ shoot!.
+ *  Aim is L2's reveal, so no set_aim yet. */
+export const TOOLBOX_SHOOTOUT_1 = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    {
+      kind: "category",
+      name: "🎯 Shoot",
+      colour: "#2f9e44",
+      contents: [
+        { kind: "block", type: "shootout_set_power", inputs: { NUM: { shadow: { type: "math_number", fields: { NUM: 5 } } } } },
+        { kind: "block", type: "shootout_shoot" },
+      ],
+    },
+    { kind: "category", name: "🔁 Loops", colour: "#0FBD8C", contents: [{ kind: "block", type: "controls_repeat_ext", inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 3 } } } } }] },
+  ],
+};
+
+/** Shootout 2 (L2 · place-it-past-the-keeper) — SET an enum. Adds 🎯 set aim
+ *  (the choice box) ahead of set power. */
+export const TOOLBOX_SHOOTOUT_2 = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    {
+      kind: "category",
+      name: "🎯 Shoot",
+      colour: "#2f9e44",
+      contents: [
+        { kind: "block", type: "shootout_set_aim" },
+        { kind: "block", type: "shootout_set_power", inputs: { NUM: { shadow: { type: "math_number", fields: { NUM: 5 } } } } },
+        { kind: "block", type: "shootout_shoot" },
+      ],
+    },
+    { kind: "category", name: "🔁 Loops", colour: "#0FBD8C", contents: [{ kind: "block", type: "controls_repeat_ext", inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 3 } } } } }] },
+  ],
+};
+
+/** Shootout 3 (L3 · raise-your-game) — CHANGE a number. Adds 💪 change power
+ *  (the box remembers). No 🧮 Math (power is Number, reporters GoalCount — math
+ *  would only offer dead connections, the reasoning at the football-3 header). */
+export const TOOLBOX_SHOOTOUT_3 = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    {
+      kind: "category",
+      name: "🎯 Shoot",
+      colour: "#2f9e44",
+      contents: [
+        { kind: "block", type: "shootout_set_aim" },
+        { kind: "block", type: "shootout_set_power", inputs: { NUM: { shadow: { type: "math_number", fields: { NUM: 5 } } } } },
+        { kind: "block", type: "shootout_change_power", inputs: { NUM: { shadow: { type: "math_number", fields: { NUM: 1 } } } } },
+        { kind: "block", type: "shootout_shoot" },
+      ],
+    },
+    { kind: "category", name: "🔁 Loops", colour: "#0FBD8C", contents: [{ kind: "block", type: "controls_repeat_ext", inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 3 } } } } }] },
+  ],
+};
+
+/** Shootout 4 (L4 · qualify) — COMBINE aim+power in a best-of-5. Same blocks as
+ *  shootout-2 with a Loops shadow of 5. No change_power (L4's band is fixed → a
+ *  dead block); no Scoreboard/Decide (deferred to P3). */
+export const TOOLBOX_SHOOTOUT_4 = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    {
+      kind: "category",
+      name: "🎯 Shoot",
+      colour: "#2f9e44",
+      contents: [
+        { kind: "block", type: "shootout_set_aim" },
+        { kind: "block", type: "shootout_set_power", inputs: { NUM: { shadow: { type: "math_number", fields: { NUM: 5 } } } } },
+        { kind: "block", type: "shootout_shoot" },
+      ],
+    },
+    { kind: "category", name: "🔁 Loops", colour: "#0FBD8C", contents: [{ kind: "block", type: "controls_repeat_ext", inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 5 } } } } }] },
+  ],
+};
+
 const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> = {
   "robot-home": TOOLBOX_ROBOT_HOME,
   "robot-home-moves": TOOLBOX_ROBOT_HOME_MOVES,
@@ -912,6 +998,10 @@ const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> =
   "football-1": TOOLBOX_FOOTBALL_1,
   "football-2": TOOLBOX_FOOTBALL_2,
   "football-3": TOOLBOX_FOOTBALL_3,
+  "shootout-1": TOOLBOX_SHOOTOUT_1,
+  "shootout-2": TOOLBOX_SHOOTOUT_2,
+  "shootout-3": TOOLBOX_SHOOTOUT_3,
+  "shootout-4": TOOLBOX_SHOOTOUT_4,
   "generic": TOOLBOX,
 };
 

@@ -15,6 +15,7 @@ import { toolboxForProject, roboLockedCategoryLabels, isRoboProject } from "@/li
 import "@/lib/blockly/blocks-movement"; // registers movement_up/down/left/right + JS generators
 import "@/lib/blockly/blocks-workshop"; // registers workshop_paint_part + JS generator
 import "@/lib/blockly/blocks-football"; // registers football_set_score/football_change_score + JS generators
+import "@/lib/blockly/blocks-shootout"; // registers shootout_set_aim/set_power/change_power/shoot + reporters
 import { MazeStage, type MazeStageRef, type MazeConfig } from "@/lib/blockly/stages/MazeStage";
 import { ScavengeStage, type ScavengeConfig } from "@/lib/blockly/stages/ScavengeStage";
 import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";
@@ -24,6 +25,8 @@ import { TurtleStage, type TurtleConfig } from "@/lib/blockly/stages/TurtleStage
 import { SinkStage, type SinkConfig } from "@/lib/blockly/stages/SinkStage";
 import { PitchStage } from "@/lib/blockly/stages/PitchStage";
 import { type PitchConfig } from "@/lib/blockly/stages/pitchSim";
+import { ShootoutStage } from "@/lib/blockly/stages/ShootoutStage";
+import { type ShootoutConfig } from "@/lib/blockly/stages/shootoutSim";
 import { type StageType, isPathStage, hasGetResult } from "@/lib/blockly/stages/registry";
 import { refreshAssetPicker } from "@/lib/blockly/blocks";
 import { AppLabRun, warmRuntimeWorker, type EcosystemHandlers } from "@/lib/blockly/worker";
@@ -1106,6 +1109,15 @@ export function AppLabPanel({
                   key={currentTaskId}
                   ref={mazeStageRef}
                   config={(stageConfig ?? { scoreTarget: 3 }) as PitchConfig}
+                />
+              ) : stageType === "shootout" ? (
+                <ShootoutStage
+                  // Fresh sim per step (the shootout sim bakes winMode/keeper/
+                  // rival in at creation). Dead for stepFocus (SproutSidebar owns
+                  // the mount) but present for type-completeness + the shell path.
+                  key={currentTaskId}
+                  ref={mazeStageRef}
+                  config={(stageConfig ?? { winMode: "tally", goalTarget: 3 }) as ShootoutConfig}
                 />
               ) : (
                 <StagePreview ref={spriteStageRef} petUrl={petUrl} onCharacterTap={onCharacterTap} />

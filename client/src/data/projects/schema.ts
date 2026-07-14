@@ -57,7 +57,7 @@ const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "deca
 /** Scavenge scenes — keep in sync with `ScavengeScene` in ScavengeStage.tsx. */
 const ScavengeScene = z.enum(["meadow", "cave", "forest", "rocky", "night"]);
 
-export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pitch", "pizza"] as const;
+export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pitch", "pizza", "shootout"] as const;
 export const StageType = z.enum(STAGE_TYPES);
 
 // ---------------------------------------------------------------------------
@@ -371,6 +371,74 @@ const PitchConfig = z
   })
   .strict();
 
+/** The "shootout" stage ("World Cup: Penalty Shootout", variables G3-5). The kid
+ *  SETs a direction (aim) + a number (power), CHANGEs the number between kicks,
+ *  then shoots. The keeper is DETERMINISTIC (the forcing knob). Kept in lockstep
+ *  with `ShootoutConfig` in lib/blockly/stages/shootoutSim.ts. Two win modes:
+ *  "tally" (reach `goalTarget` goals) and "shootout" (best-of-`totalRounds` vs a
+ *  deterministic `rivalPlan`, with sudden death). */
+const ShootoutConfig = z
+  .object({
+    winMode: z.enum(["tally", "shootout"]).optional(),
+    goalTarget: z.number().int().positive().optional(),
+    totalRounds: z.number().int().positive().optional(),
+    /** The deterministic keeper — the concept-forcing knob. `cover` = the lane
+     *  defended ("none" = open goal; "mirror" is P2, unused in P1). `minPower`/
+     *  `maxPower` = the scoring band; `climb` = how much it rises each kick. */
+    keeper: z
+      .object({
+        cover: z.enum(["none", "left", "centre", "right", "mirror"]).optional(),
+        minPower: z.number().int().optional(),
+        maxPower: z.number().int().optional(),
+        climb: z.number().int().nonnegative().optional(),
+      })
+      .strict()
+      .optional(),
+    /** ("shootout") the deterministic opponent — one boolean per regulation kick. */
+    rivalPlan: z.array(z.boolean()).optional(),
+    rivalSuddenDeathScores: z.boolean().optional(),
+    suddenDeath: z.boolean().optional(),
+    powerMax: z.number().int().positive().optional(),
+    /** RESERVED — P2 random keeper seed. Unused in P1. */
+    seed: z.number().int().optional(),
+    /** PURELY VISUAL — which side the goal sits on (default "right"). */
+    goalSide: z.enum(["right", "top", "left", "bottom"]).optional(),
+    keeperName: z.string().optional(),
+    /** Static forcing twins (identical trio to PitchConfig). */
+    maxBlocks: z.number().int().positive().optional(),
+    requireBlockType: z.array(z.string()).optional(),
+    forcingHint: z.string().optional(),
+  })
+  .strict()
+  // shootout mode needs a deterministic rival of exactly `totalRounds` kicks.
+  .refine(
+    (d) => d.winMode !== "shootout" || (Array.isArray(d.rivalPlan) && d.rivalPlan.length === (d.totalRounds ?? 5)),
+    { message: "shootout mode needs `rivalPlan` of length `totalRounds`", path: ["rivalPlan"] },
+  )
+  // tally mode needs an explicit goalTarget (don't lean on the sim default).
+  .refine((d) => d.winMode === "shootout" || d.goalTarget !== undefined, {
+    message: "tally mode needs an explicit `goalTarget`",
+    path: ["goalTarget"],
+  })
+  // the scoring band must be non-empty.
+  .refine((d) => (d.keeper?.minPower ?? 4) <= (d.keeper?.maxPower ?? 9), {
+    message: "keeper `minPower` must be <= `maxPower`",
+    path: ["keeper", "minPower"],
+  })
+  // a CLIMBING band's floor on the last kick must stay <= powerMax (else the last
+  // kick is unwinnable and the level soft-locks). Only checked when climb > 0.
+  .refine(
+    (d) => {
+      const clb = d.keeper?.climb ?? 0;
+      if (clb <= 0) return true;
+      const mp = d.keeper?.minPower ?? 4;
+      const cap = d.powerMax ?? 10;
+      const kicks = d.winMode === "shootout" ? (d.totalRounds ?? 5) : (d.goalTarget ?? 3);
+      return mp + clb * (kicks - 1) <= cap;
+    },
+    { message: "climbing band is unwinnable on the last kick (floor exceeds `powerMax`)", path: ["keeper"] },
+  );
+
 /** The "pizza" stage (Fraction Pizzeria, G4-5). A SCENE ROUTER: the same rail
  *  stage transforms per activity. `scene` picks the playable area — "ambient"
  *  (a living pizzeria that just runs on teach/story steps) or an interactive
@@ -454,6 +522,7 @@ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> =
   sink: SinkConfig,
   pitch: PitchConfig,
   pizza: PizzaConfig,
+  shootout: ShootoutConfig,
 };
 
 // ---------------------------------------------------------------------------

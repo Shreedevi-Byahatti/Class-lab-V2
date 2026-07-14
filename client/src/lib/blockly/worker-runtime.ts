@@ -106,6 +106,20 @@ const rt = {
   goalsToWin: () => rpc<number>("goalsToWin"),
   // Football — claim the win (the 🏆 block); only wins at the exact target.
   win: () => rpc("win"),
+  // Shootout (ShootoutStage) — the aim/power VARIABLE verbs. setAim/setPower
+  // write the kid's variables; changePower nudges the number box; shoot resolves
+  // the penalty (goal/save/miss) + the rival's kick.
+  setAim: (dir: string) => rpc("setAim", { dir }),
+  setPower: (n: number) => rpc("setPower", { n }),
+  changePower: (n: number) => rpc("changePower", { n }),
+  shoot: () => rpc("shoot"),
+  // Shootout REPORTERS (defined for P2/P3, not surfaced in P1) — read-only
+  // scoreboard/state numbers, awaited in the generated expression.
+  myScore: () => rpc<number>("myScore"),
+  rivalScore: () => rpc<number>("rivalScore"),
+  round: () => rpc<number>("round"),
+  saves: () => rpc<number>("saves"),
+  power: () => rpc<number>("power"),
   // WorkshopStage — record the kid's description for one rocket part
   // (nose / body / fins). The worker BUFFERS these and, when the program
   // finishes, stitches all three into ONE prompt → ONE AI image → ONE credit.

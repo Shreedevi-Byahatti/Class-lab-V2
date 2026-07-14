@@ -95,6 +95,25 @@ export type StageHandlers = {
    *  Only wins if the score already reached the target; an early claim doesn't.
    *  Drives the "claim" win-mode used by the conditional/operator steps. No-op safe. */
   win?(): Promise<void>;
+  /** Shootout verb (ShootoutStage) — set the kick aim (left/centre/right). SET a
+   *  choice-box variable. No-op safe. */
+  setAim?(dir: string): Promise<void>;
+  /** Shootout verb (ShootoutStage) — set the kick power. SET a number-box
+   *  variable. No-op safe. */
+  setPower?(n: number): Promise<void>;
+  /** Shootout verb (ShootoutStage) — add to the kick power. CHANGE a number-box
+   *  variable (the box remembers between kicks). No-op safe. */
+  changePower?(n: number): Promise<void>;
+  /** Shootout verb (ShootoutStage) — take the penalty (resolve goal/save/miss +
+   *  the rival's kick). The ONLY verb that can win → halts on win. No-op safe. */
+  shoot?(): Promise<void>;
+  /** Shootout REPORTERS (P2/P3) — read-only sim numbers. Synchronous reads;
+   *  stages without a shootout return 0. */
+  myScore?(): number;
+  rivalScore?(): number;
+  round?(): number;
+  saves?(): number;
+  power?(): number;
   /** Artist verbs (L3, TurtleStage) — `forward` draws a line one step in the
    *  brush's heading; `turn` rotates the brush by `deg` degrees. No-op safe. */
   forward?(): Promise<void>;
@@ -462,6 +481,48 @@ export class AppLabRun {
             if (typeof stage.win === "function") await stage.win();
             if (stage.isSolved?.()) { worker.postMessage({ type: "stop" }); return; }
             return reply();
+          }
+          case "setAim": {
+            // Shootout (ShootoutStage) — SET the aim variable. Can't win → no halt.
+            if (typeof stage.setAim === "function") await stage.setAim(String(msg.dir ?? "centre"));
+            return reply();
+          }
+          case "setPower": {
+            // Shootout — SET the power variable. Can't win → no halt.
+            if (typeof stage.setPower === "function") await stage.setPower(Number(msg.n ?? 0));
+            return reply();
+          }
+          case "changePower": {
+            // Shootout — CHANGE the power variable (the box remembers). No halt.
+            if (typeof stage.changePower === "function") await stage.changePower(Number(msg.n ?? 0));
+            return reply();
+          }
+          case "shoot": {
+            // Shootout — take the penalty. The ONLY verb that can win → halt on win
+            // (the winning shot's mutation lands, later blocks are skipped).
+            if (typeof stage.shoot === "function") await stage.shoot();
+            if (stage.isSolved?.()) { worker.postMessage({ type: "stop" }); return; }
+            return reply();
+          }
+          case "myScore": {
+            const v = typeof stage.myScore === "function" ? stage.myScore() : 0;
+            return reply(v);
+          }
+          case "rivalScore": {
+            const v = typeof stage.rivalScore === "function" ? stage.rivalScore() : 0;
+            return reply(v);
+          }
+          case "round": {
+            const v = typeof stage.round === "function" ? stage.round() : 0;
+            return reply(v);
+          }
+          case "saves": {
+            const v = typeof stage.saves === "function" ? stage.saves() : 0;
+            return reply(v);
+          }
+          case "power": {
+            const v = typeof stage.power === "function" ? stage.power() : 0;
+            return reply(v);
           }
           case "forward": {
             // Artist (L3) — TurtleStage pen draws forward. Halts on solve.

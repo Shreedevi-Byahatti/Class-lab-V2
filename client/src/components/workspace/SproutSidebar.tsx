@@ -11,6 +11,8 @@ import { SinkStage, type SinkConfig } from "@/lib/blockly/stages/SinkStage";
 import { PixelMazeStage } from "@/lib/blockly/stages/PixelMazeStage";
 import { PitchStage } from "@/lib/blockly/stages/PitchStage";
 import type { PitchConfig } from "@/lib/blockly/stages/pitchSim";
+import { ShootoutStage } from "@/lib/blockly/stages/ShootoutStage";
+import type { ShootoutConfig } from "@/lib/blockly/stages/shootoutSim";
 import { PizzaStage, type PizzaConfig, type RailFocus, type RailTime } from "@/lib/blockly/stages/PizzaStage";
 import type { RailReaction, RailCast } from "@/lib/blockly/stages/pizzaScene";
 import type { LessonProject, LessonTask } from "./LessonSidebar";
@@ -460,7 +462,7 @@ export function SproutSidebar({
       {/* ── Stage — full-bleed game viewport (sky / maze / teach prompt).
        *  Step title + instruction sit ABOVE; dock below. ── */}
       <div
-        className={`relative flex-1 min-h-0 ${["sky", "maze", "toyroom", "turtle", "sink", "pitch", "pizza"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" ? "" : "flex items-center justify-center p-4"}`}
+        className={`relative flex-1 min-h-0 ${["sky", "maze", "toyroom", "turtle", "sink", "pitch", "pizza", "shootout"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" ? "" : "flex items-center justify-center p-4"}`}
         style={{ background: "#ffffff" }}
       >
         {(() => {
@@ -580,6 +582,21 @@ export function SproutSidebar({
                 key={currentTask.id}
                 ref={mazeStageRef}
                 config={currentTask.stageConfig as unknown as PitchConfig}
+              />
+            );
+          }
+          if (activeStageType === "shootout") {
+            // Penalty Shootout (G3-5) — the kid codes the aim/power VARIABLES;
+            // ShootoutStage owns the keeper + scoreboard + the win. Same
+            // MazeStageRef contract as PitchStage. REQUIRED here:
+            // world-cup-penalties.json runs in stepFocus/SproutSidebar.
+            return (
+              <ShootoutStage
+                // KEY PER TASK — fresh stage + sim per step (the sim bakes
+                // winMode/keeper/rival in at creation).
+                key={currentTask.id}
+                ref={mazeStageRef}
+                config={currentTask.stageConfig as unknown as ShootoutConfig}
               />
             );
           }
