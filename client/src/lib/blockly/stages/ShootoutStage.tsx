@@ -255,6 +255,9 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
   const meterW = Math.max(14, Math.round(h * 0.05));
   const pct = (v: number) => Math.max(0, Math.min(1, v / powerMax));
   const roundsToShow = shootoutMode ? totalRounds : goalTarget;
+  // Pips track GOALS in tally mode (a saved kick shouldn't light a pip) and
+  // KICKS in shootout mode (best-of-5 counts kicks taken).
+  const pipsLit = shootoutMode ? roundNum : myScore;
 
   return (
     <div
@@ -309,7 +312,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
                 width: Math.max(6, Math.round(h * 0.022)),
                 height: Math.max(6, Math.round(h * 0.022)),
                 borderRadius: "50%",
-                background: i < roundNum ? "#ffe066" : "rgba(255,255,255,0.35)",
+                background: i < pipsLit ? "#ffe066" : "rgba(255,255,255,0.35)",
               }}
             />
           ))}

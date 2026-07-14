@@ -272,7 +272,7 @@
             "type": "concept",
             "explainer": {
               "term": "Set once, then change 💪",
-              "text": "**Set power to 3** to start. Then **change power by 2** before each kick, and the box climbs 3, 5, 7. The keeper jumps higher each time, so your power must climb too.",
+              "text": "**Set power to 3** to start. Then each loop, **shoot** and **change power by 2**, and the box climbs 3, 5, 7. The keeper jumps higher each time, so your power must climb too.",
               "points": ["Set the start value once", "Change adds to it each kick", "The box remembers between kicks"]
             },
             "teacherNote": "Read the card aloud; the next puzzle needs change power inside a loop."
@@ -289,7 +289,7 @@
       "estimatedMinutes": 7,
       "conceptIds": ["variables"],
       "toolbox": "shootout-3",
-      "instructions": "The keeper jumps higher each kick! Your power starts at 3. Add 💪 change power by 2 before each ⚽ shoot, inside the 🔁 repeat 3.",
+      "instructions": "The keeper jumps higher each kick! Your power starts at 3. Inside the 🔁 repeat 3, put ⚽ shoot, then 💪 change power by 2, so it climbs 3, 5, 7.",
       "success": "Your power climbs 3, 5, 7 and you beat the rising keeper three times.",
       "intendedSolution": "The 🔁 repeat 3 holds ⚽ shoot then 💪 change power by 2. Power starts at 3 (kick in [3,5]), climbs to 5 (kick in [5,7]), then 7 (kick in [7,9]). One changing variable clears all three windows.",
       "commonError": "Uses one fixed power for all three kicks; no single number fits all three rising windows.",
@@ -322,7 +322,7 @@
         "goalSide": "left",
         "keeperName": "Keeper Kova",
         "requireBlockType": ["shootout_change_power", "shootout_shoot"],
-        "forcingHint": "The keeper jumps higher each kick! Start 💪 set power to 3, then 💪 change power by 2 before each ⚽ shoot."
+        "forcingHint": "The keeper jumps higher each kick! Start with 💪 set power to 3, then loop ⚽ shoot and 💪 change power by 2 so it climbs 3, 5, 7."
       },
       "starterBlocks": {
         "blocks": {
