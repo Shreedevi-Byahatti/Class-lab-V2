@@ -122,6 +122,9 @@ export type StageHandlers = {
   exitReceiver?(msg: string): void;
   beginRound?(): { message: string; done: boolean };
   endRound?(): { over: boolean };
+  /** Shootout Act 3 (read-and-react) — is the (mirror) keeper diving to `lane`
+   *  this round? Synchronous read; false on non-shootout stages. */
+  keeperDiving?(lane: string): boolean;
   /** Artist verbs (L3, TurtleStage) — `forward` draws a line one step in the
    *  brush's heading; `turn` rotates the brush by `deg` degrees. No-op safe. */
   forward?(): Promise<void>;
@@ -555,6 +558,12 @@ export class AppLabRun {
           case "endRound": {
             // Shootout Act 2 — the driver closes a round; returns whether the match is over.
             const v = typeof stage.endRound === "function" ? stage.endRound() : { over: true };
+            return reply(v);
+          }
+          case "keeperDiving": {
+            // Shootout Act 3 — the read-and-react sensor (reporter-shaped: returns
+            // a value, NEVER halts). false if no shootout stage owns it.
+            const v = typeof stage.keeperDiving === "function" ? stage.keeperDiving(String(msg.lane ?? "left")) : false;
             return reply(v);
           }
           case "forward": {

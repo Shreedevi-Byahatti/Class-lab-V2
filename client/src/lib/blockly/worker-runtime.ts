@@ -135,6 +135,9 @@ const rt = {
   // `playShootout` is the world driver: it paces rounds via the sim and fires the
   // kid's registered `when-*` handlers each round.
   feint: (dir: string) => rpc("feint", { dir }),
+  // Shootout Act 3 (read-and-react) — is the keeper diving to `lane` this round?
+  // A pure read (reporter-shaped), awaited in the generated `if` condition.
+  keeperDiving: (lane: string) => rpc<boolean>("keeperDiving", { lane }),
   broadcast: async (msg: string) => {
     await rpc("enterReceiver", { msg });
     try {

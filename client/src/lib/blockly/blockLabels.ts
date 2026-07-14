@@ -84,6 +84,7 @@ export const BLOCK_LABELS: Record<string, string> = {
   event_when_receive:            "📨  when I get the pass",
   event_when_saved:              "🧤  when the keeper saves",
   event_when_goal:               "⚽  when I score",
+  shootout_keeper_diving:        "🧤  is the keeper on the left?",
 };
 
 /** Fallback for any block type without an explicit label. */

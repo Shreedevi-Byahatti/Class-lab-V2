@@ -1029,6 +1029,32 @@ export const TOOLBOX_SHOOTOUT_8 = {
   ],
 };
 
+// ── Act 3 "The Mind-Reader" (read-and-react conditionals). Adds the first 🧩
+// Decide category: the keeper sensor + an if/else. NO reporters / logic_compare
+// (single-oracle: the only per-round-varying input must be the keeper sensor). ──
+
+/** Shootout 9 (L9 · read-the-keeper) — read the mirror keeper + a conditional. */
+export const TOOLBOX_SHOOTOUT_9 = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    { kind: "category", name: "🕭 Match", colour: "#4EA1FF", contents: [{ kind: "block", type: "shootout_play" }, { kind: "block", type: "event_when_whistle" }] },
+    { kind: "category", name: "🧩 Decide", colour: "#FF6680", contents: [{ kind: "block", type: "shootout_keeper_diving" }, { kind: "block", type: "controls_if", extraState: { hasElse: true } }] },
+    { kind: "category", name: "🎯 Shoot", colour: "#2f9e44", contents: [{ kind: "block", type: "shootout_set_aim" }, { kind: "block", type: "shootout_set_power", inputs: { NUM: { shadow: { type: "math_number", fields: { NUM: 6 } } } } }, { kind: "block", type: "shootout_shoot" }] },
+  ],
+};
+
+/** Shootout 10 (L10 · the-decider) — read-and-react in a best-of-5. Same palette. */
+export const TOOLBOX_SHOOTOUT_10 = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    { kind: "category", name: "🕭 Match", colour: "#4EA1FF", contents: [{ kind: "block", type: "shootout_play" }, { kind: "block", type: "event_when_whistle" }] },
+    { kind: "category", name: "🧩 Decide", colour: "#FF6680", contents: [{ kind: "block", type: "shootout_keeper_diving" }, { kind: "block", type: "controls_if", extraState: { hasElse: true } }] },
+    { kind: "category", name: "🎯 Shoot", colour: "#2f9e44", contents: [{ kind: "block", type: "shootout_set_aim" }, { kind: "block", type: "shootout_set_power", inputs: { NUM: { shadow: { type: "math_number", fields: { NUM: 6 } } } } }, { kind: "block", type: "shootout_shoot" }] },
+  ],
+};
+
 const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> = {
   "robot-home": TOOLBOX_ROBOT_HOME,
   "robot-home-moves": TOOLBOX_ROBOT_HOME_MOVES,
@@ -1054,6 +1080,8 @@ const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> =
   "shootout-6": TOOLBOX_SHOOTOUT_6,
   "shootout-7": TOOLBOX_SHOOTOUT_7,
   "shootout-8": TOOLBOX_SHOOTOUT_8,
+  "shootout-9": TOOLBOX_SHOOTOUT_9,
+  "shootout-10": TOOLBOX_SHOOTOUT_10,
   "generic": TOOLBOX,
 };
 

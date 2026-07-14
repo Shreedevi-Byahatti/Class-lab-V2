@@ -15,7 +15,7 @@
       "Combine aim and power to beat the keeper",
       "Win a best-of-five penalty shootout"
     ],
-    "concepts": ["Variables", "Events", "Loops"],
+    "concepts": ["Variables", "Events", "Loops", "Conditionals"],
     "tools": ["BlockLab"]
   },
   "tasks": [
@@ -885,10 +885,324 @@
             "type": "concept",
             "explainer": {
               "term": "You mastered **events** 🕭📣📨",
-              "text": "You made rules the world **fires**, tricked a keeper that **reacts**, and made two rules **talk** with a pass. Next time: design your own team's kit with AI.",
+              "text": "You made rules the world **fires**, tricked a keeper that **reacts**, and made two rules **talk** with a pass. But one keeper has studied all your footage.",
               "points": ["The world fires your rules", "Broadcast and receive a message", "A give-and-go that scores"]
             },
-            "teacherNote": "Bridge to P3: the AI kit designer (when I score, design your kit) and a compare-the-scores Final."
+            "teacherNote": "Bridge to Act 3: Keeper Mira, the mind-reader who copies your last kick, so you must read and react with an if."
+          }
+        ]
+      }
+    },
+    {
+      "id": "the-mind-reader",
+      "title": "The mind-reader keeper",
+      "stepType": "story",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": ["conditionals"],
+      "instructions": "Watch the story.",
+      "stageType": "teach",
+      "theory": {
+        "title": "The mind-reader keeper",
+        "body": "A new keeper has studied your footage, she copies your last kick.",
+        "beats": [
+          {
+            "type": "story",
+            "teacherNote": "The mind-reader dives to the corner you just used. A fixed aim scores once, then she copies it. The kid must read her and aim away.",
+            "caption": "Keeper Mira reads your mind! 🧤",
+            "say": "One more challenge. Keeper Mira has watched every kick you take, and she dives to the corner you used last time. Kick the same way twice and she's already there. To beat her, WATCH her and kick the OTHER way.",
+            "image": "/tiny/football/gaffer-call.png"
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Read, then decide 🧤🧩",
+              "text": "You can't guess ahead, so your code **checks** her every kick: **is the keeper on the left?** If yes, aim right; if no, aim left. That's a decision, an **if**.",
+              "points": ["Check the keeper each kick", "Decide with an if", "Aim to the OPEN side"]
+            },
+            "teacherNote": "Read the card; the next lesson wires the if."
+          }
+        ]
+      }
+    },
+    {
+      "id": "learn-read-react",
+      "title": "Read and react",
+      "stepType": "teach",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "conceptIds": ["conditionals"],
+      "instructions": "Learn it, then play it.",
+      "theory": {
+        "title": "Read and react",
+        "body": "Watch the keeper, decide with an if, aim to the open side.",
+        "beats": [
+          {
+            "type": "concept",
+            "caption": "Never the middle, aim the OTHER side 🧩",
+            "say": "Last time you kicked the MIDDLE. Mira watches the middle now, so never the middle. Read her SIDE and kick the OTHER side. If she's on the left, you go right; if not, you go left.",
+            "teacherNote": "Un-teach L6's kick-the-middle. Against the mind-reader, read her side and aim away."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "if, then, else 🧩",
+              "text": "An **if** makes a choice. **if 🧤 keeper on the left? then aim right, else aim left.** Your code decides fresh every kick, so it always aims to the open side.",
+              "points": ["if checks the keeper", "then aim one way", "else aim the other"]
+            },
+            "teacherNote": "The next puzzle pre-wires the if; the kid fills the aim-away branch."
+          }
+        ]
+      }
+    },
+    {
+      "id": "read-the-keeper",
+      "title": "Read the keeper",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "hard",
+      "estimatedMinutes": 8,
+      "conceptIds": ["conditionals"],
+      "toolbox": "shootout-9",
+      "instructions": "Keeper Mira copies your last kick! The if is wired for you, fill the THEN branch: when she's on the left, 🎯 set aim right. Then score 3.",
+      "success": "You read Mira every kick and aim to the open side, three goals.",
+      "intendedSolution": "Inside 🕭 when the whistle: 🧩 if 🧤 keeper on the left? then 🎯 set aim right, else 🎯 set aim left; then 💪 set power 6 and ⚽ shoot. The keeper dives where you last kicked, so you always aim away.",
+      "commonError": "Leaves the then branch empty (aims left both ways), so once Mira copies left she saves it.",
+      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, L9): worldDriven mirror keeper (dives to your last aim). shotThisRound means one shot per round, so the handler is stateless per round: a constant aim is copied and saved from round 1, and the ONLY per-round-varying input in the palette is 🧤 keeper diving (a Boolean that only feeds the if). So reading + the if is the only winning path. Starter pre-wires flag+play + the if/else with keeper_diving pre-plugged and the else pre-filled set aim left; the kid fills only the THEN (set aim right). requireBlockType demands keeper_diving + controls_if. No maxBlocks.",
+      "hints": [
+        "The if already asks 🧤 is the keeper on the left? and the else aims left.",
+        "Fill the THEN branch: 🎯 set aim right (aim AWAY from her).",
+        "She dives where you kicked last, so aiming away always finds the open side."
+      ],
+      "theory": {
+        "title": "Read the keeper",
+        "body": "The if is wired, aim away in the then branch.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Fill the aim-away branch 🧩🎯",
+              "text": "The if checks **is the keeper on the left?** If YES she's on the left, so aim **right**. The else (she's not on the left) already aims left. Then set power and shoot.",
+              "points": ["if left → aim right (the then)", "else → aim left (done for you)", "then set power + shoot"]
+            },
+            "teacherNote": "One decision: aim away from where she is. Point at the empty then branch."
+          }
+        ]
+      },
+      "stageType": "shootout",
+      "stageConfig": {
+        "worldDriven": true,
+        "keeperReacts": true,
+        "winMode": "tally",
+        "goalTarget": 3,
+        "totalRounds": 5,
+        "keeper": { "cover": "mirror", "minPower": 4, "maxPower": 9 },
+        "goalSide": "right",
+        "keeperName": "Keeper Mira",
+        "requireBlockType": ["shootout_play", "event_when_whistle", "shootout_keeper_diving", "controls_if", "shootout_set_aim", "shootout_set_power", "shootout_shoot"],
+        "forcingHint": "Keeper Mira copies your last kick! Inside 🕭 when the whistle: 🧩 if 🧤 keeper on the left? then 🎯 aim right, else 🎯 aim left; then 💪 set power 6 and ⚽ shoot."
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            { "type": "event_when_flag_clicked", "id": "flag9", "x": 24, "y": 24, "next": { "block": { "type": "shootout_play", "id": "play9" } } },
+            {
+              "type": "event_when_whistle",
+              "id": "wh9",
+              "x": 24,
+              "y": 160,
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "controls_if",
+                    "id": "if9",
+                    "extraState": { "hasElse": true },
+                    "inputs": {
+                      "IF0": { "block": { "type": "shootout_keeper_diving", "id": "kd9", "fields": { "LANE": "left" } } },
+                      "ELSE": { "block": { "type": "shootout_set_aim", "id": "aimL9", "fields": { "AIM": "left" } } }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "shootout_set_power",
+                        "id": "pow9",
+                        "inputs": { "NUM": { "shadow": { "type": "math_number", "id": "n9", "fields": { "NUM": 6 } } } },
+                        "next": { "block": { "type": "shootout_shoot", "id": "shoot9" } }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mind-reader-check",
+      "title": "Quick check, coach's questions",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": ["conditionals"],
+      "instructions": "Coach has two quick questions. Tap the right answer to move on.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Coach's Quick Check",
+        "body": "Two questions about reading the keeper.",
+        "beats": [
+          {
+            "type": "question",
+            "teacherNote": "The mind-reader: a fixed kick gets copied. If they miss it, replay the copy-beat.",
+            "caption": "Your first kick scored, but the SAME kick got saved next round. Why?",
+            "say": "You scored, then kicked the exact same way and Mira saved it. Why?",
+            "options": [
+              {
+                "label": "Keeper Mira copied your last corner, your code must CHECK her and aim the OTHER way",
+                "correct": true,
+                "feedback": "Yes! She dives where you last kicked. Read her each time and aim away."
+              },
+              {
+                "label": "Just alternate left, right, left every time",
+                "feedback": "That only works because she copies you, and your code can't count kicks. CHECK the keeper each time and aim away. Try again."
+              },
+              {
+                "label": "Your power was too soft",
+                "feedback": "No, it went in once. She learned your lane. Read her and aim the other way. Try again."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Aim AWAY from where the keeper is.",
+            "caption": "🧤 is the keeper on the left? says TRUE. Where do you aim?",
+            "say": "Your check says the keeper IS on the left. Where do you aim?",
+            "options": [
+              {
+                "label": "Aim RIGHT, away from her",
+                "correct": true,
+                "feedback": "Right! She's on the left, so the right side is open."
+              },
+              {
+                "label": "Aim left, straight at her",
+                "feedback": "That's exactly where she is! Aim to the open side. Try again."
+              }
+            ]
+          },
+          {
+            "type": "recap",
+            "teacherNote": "Bridge to the decider: read, decide with an if, aim away, now under Final pressure.",
+            "caption": "Watch, decide, aim away!",
+            "say": "Two for two! Watch the keeper, decide with an if, and aim to the open side, never the middle. Now do it under Final pressure."
+          }
+        ]
+      }
+    },
+    {
+      "id": "the-decider",
+      "title": "The decider",
+      "stepType": "guided",
+      "track": "core",
+      "difficulty": "hard",
+      "estimatedMinutes": 8,
+      "conceptIds": ["conditionals"],
+      "toolbox": "shootout-10",
+      "instructions": "The decider vs Keeper Mira! The if is started, fill BOTH branches (then 🎯 aim right, else 🎯 aim left), then add 💪 set power 6 and ⚽ shoot. Beat the rival over 5.",
+      "success": "You read Mira every kick and out-score the rival across five.",
+      "intendedSolution": "Inside 🕭 when the whistle: 🧩 if 🧤 keeper on the left? then 🎯 set aim right, else 🎯 set aim left; then 💪 set power 6 and ⚽ shoot. Score all 5 vs the rival's 3.",
+      "commonError": "Leaves a branch empty or aims into the keeper, so Mira saves and the rival wins.",
+      "teacherNote": "Forcing (proven in shootout-playtest.mjs, L10): worldDriven shootout, mirror keeper, best of 5 vs rivalPlan [true,true,true,false,false] (rival 3). Same read-and-react forcing as L9 (shotThisRound + the Boolean sensor as the only per-round-varying input). A fixed aim is copied and saved, the rival's 3 wins (loss maps to unforced). Starter pre-wires flag+play + the if/else with keeper_diving pre-plugged but BOTH branches empty; the kid fills both aims + set power + shoot. Sudden death is harness-proven. No maxBlocks.",
+      "hints": [
+        "The if asks 🧤 is the keeper on the left? , fill the THEN with 🎯 set aim right.",
+        "Fill the ELSE with 🎯 set aim left, then add 💪 set power 6 and ⚽ shoot after the if.",
+        "Aim away from Mira every kick and one good rule beats the rival's 3."
+      ],
+      "theory": {
+        "title": "The decider",
+        "body": "Read Mira and aim away, five kicks, beat the rival.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Both branches aim away 🧩",
+              "text": "Fill **then aim right** (she's on the left) and **else aim left** (she's not). Then **set power** and **shoot**. The referee runs all five, so one good decision beats the rival.",
+              "points": ["then → aim right", "else → aim left", "then set power + shoot, ×5"]
+            },
+            "teacherNote": "The culmination: read + a full if/else under a best-of-five with a live rival."
+          }
+        ]
+      },
+      "stageType": "shootout",
+      "stageConfig": {
+        "worldDriven": true,
+        "keeperReacts": true,
+        "winMode": "shootout",
+        "totalRounds": 5,
+        "keeper": { "cover": "mirror", "minPower": 4, "maxPower": 9 },
+        "rivalPlan": [true, true, true, false, false],
+        "rivalSuddenDeathScores": false,
+        "suddenDeath": true,
+        "goalSide": "bottom",
+        "keeperName": "Keeper Mira",
+        "requireBlockType": ["shootout_play", "event_when_whistle", "shootout_keeper_diving", "controls_if", "shootout_set_aim", "shootout_set_power", "shootout_shoot"],
+        "forcingHint": "The decider! Keeper Mira reads every kick, 🧩 if 🧤 keeper on the left? aim right, else aim left; 💪 firm power; ⚽ shoot. Out-score the rival over 5."
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            { "type": "event_when_flag_clicked", "id": "flag10", "x": 24, "y": 24, "next": { "block": { "type": "shootout_play", "id": "play10" } } },
+            {
+              "type": "event_when_whistle",
+              "id": "wh10",
+              "x": 24,
+              "y": 160,
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "controls_if",
+                    "id": "if10",
+                    "extraState": { "hasElse": true },
+                    "inputs": {
+                      "IF0": { "block": { "type": "shootout_keeper_diving", "id": "kd10", "fields": { "LANE": "left" } } }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mind-reader-champions",
+      "title": "🏆 You out-thought the keeper!",
+      "stepType": "celebrate",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "conceptIds": ["conditionals"],
+      "instructions": "Take a bow, you out-read the mind-reader!",
+      "stageType": "teach",
+      "theory": {
+        "title": "You out-thought the keeper!",
+        "body": "Watch, decide, aim away, you beat the keeper who reads minds.",
+        "beats": [
+          {
+            "type": "story",
+            "teacherNote": "Celebrate the conditional they mastered: reading the keeper and deciding with an if to aim away.",
+            "caption": "You out-read the mind-reader! 🏆",
+            "say": "Mira dives left, you roll it right. She guesses right, you slot it left. Every kick, your code READ her and DECIDED. You didn't just kick, you out-thought a keeper who reads minds.",
+            "image": "/tiny/football/hat-trick.png"
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "You mastered **if** decisions 🧩",
+              "text": "You **read** the keeper, **decided** with an if, and **aimed away** every kick. Variables, events, and now decisions, you can code a whole match. Next time: design your team's kit with AI.",
+              "points": ["Read the world", "Decide with an if", "React the smart way"]
+            },
+            "teacherNote": "Bridge to the next phase (P4): the AI kit designer (when I score, design your kit)."
           }
         ]
       }

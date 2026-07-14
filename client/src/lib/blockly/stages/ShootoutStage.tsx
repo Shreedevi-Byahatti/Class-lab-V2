@@ -197,7 +197,11 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
       beginRound: () => {
         const r = simRef.current.beginRound();
         setRoundNum(simRef.current.round);
-        setKeeperLane("none"); // keeper resets to centre before the kid's routine
+        // (Act 3) pre-position the MIRROR keeper onto the kid's last lane as the
+        // whistle blows, so the child SEES Mira copy the previous kick (the
+        // read-and-react cause/effect is only legible this way). Other keepers
+        // reset to centre before the kid's routine.
+        setKeeperLane(config.keeper?.cover === "mirror" ? simRef.current.nextKeeperLane : "none");
         if (whistleTimer.current) clearTimeout(whistleTimer.current);
         setWhistle(true); // the ref blows the whistle + the striker steps to the spot
         whistleTimer.current = setTimeout(() => setWhistle(false), 450);
@@ -208,6 +212,8 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         setWon(simRef.current.forcingSatisfied());
         return r;
       },
+      // (Act 3) the read-and-react sensor.
+      keeperDiving: (lane: string) => simRef.current.keeperDiving(lane),
       isSolved: () => simRef.current.won,
       // Required StageHandlers this stage doesn't use — safe no-ops.
       say: async () => {},

@@ -28,6 +28,10 @@ const eventsSrc = readFileSync(R("client/src/lib/blockly/blocks-shootout-events.
 const toolboxSrc = readFileSync(R("client/src/lib/blockly/toolbox.ts"), "utf8");
 const runCodeSrc = readFileSync(R("client/src/lib/blockly/runCode.ts"), "utf8");
 const appLabSrc = readFileSync(R("client/src/components/workspace/AppLabPanel.tsx"), "utf8");
+const simSrc = readFileSync(R("client/src/lib/blockly/stages/shootoutSim.ts"), "utf8");
+const workerRuntimeSrc = readFileSync(R("client/src/lib/blockly/worker-runtime.ts"), "utf8");
+const workerSrc = readFileSync(R("client/src/lib/blockly/worker.ts"), "utf8");
+const stageSrc = readFileSync(R("client/src/lib/blockly/stages/ShootoutStage.tsx"), "utf8");
 const lesson = JSON.parse(readFileSync(R("client/src/data/projects/world-cup-penalties.json"), "utf8"));
 
 let failures = 0;
@@ -89,6 +93,25 @@ for (const task of lesson.tasks) {
   if (task.stageType !== "shootout" || !task.stageConfig?.worldDriven) continue;
   const starter = JSON.stringify(task.starterBlocks || {});
   check(`'${task.id}' starterBlocks pre-places shootout_play`, starter.includes("shootout_play"));
+}
+
+// ── (Act 3) read-and-react static invariants ──
+console.log("\nAct-3 read-and-react:");
+// 1. the sensor is a Boolean — so it can only feed an `if`, never a number/loop input.
+check("shootout_keeper_diving registered as setOutput(true, \"Boolean\")", eventsSrc.includes('Blockly.Blocks["shootout_keeper_diving"]') && eventsSrc.includes('setOutput(true, "Boolean")'));
+// 2. the keeperDiving verb is wired across all 3 layers.
+check("keeperDiving in worker-runtime.ts (rt verb)", workerRuntimeSrc.includes("keeperDiving"));
+check("keeperDiving in worker.ts (dispatch + StageHandlers)", workerSrc.includes("keeperDiving"));
+check("keeperDiving in ShootoutStage.tsx (handler)", stageSrc.includes("keeperDiving"));
+// 3. the P0 fix is present (grep-guard — a refactor deleting it reopens the unroll hole).
+check("shotThisRound guard present in shootoutSim.ts (the P0 fix)", simSrc.includes("shotThisRound"));
+// 4. single-oracle: shootout-9/-10 hold the sensor + an if, and NO other per-round-
+//    varying input (round/score reporters or logic_compare would reopen a bypass).
+const bannedOracles = ["logic_compare", "logic_boolean", "logic_operation", "logic_negate", "shootout_my_score", "shootout_rival_score", "shootout_round", "shootout_saves", "shootout_power"];
+for (const tb of ["shootout-9", "shootout-10"]) {
+  const region = toolboxRegion(tb);
+  check(`${tb}: has shootout_keeper_diving + controls_if`, !!region && region.includes('"shootout_keeper_diving"') && region.includes('"controls_if"'));
+  if (region) for (const b of bannedOracles) check(`  ${tb}: no ${b} (single-oracle)`, !region.includes(`"${b}"`));
 }
 
 console.log(`\n${failures === 0 ? "✓ ALL PASS" : `✗ ${failures} FAILURE(S)`}`);

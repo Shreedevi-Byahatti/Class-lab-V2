@@ -27,6 +27,7 @@ import { javascriptGenerator } from "blockly/javascript";
 const COLOR_EVENTS = "#FFAB19"; // amber (matches blocks.ts COLOR.events)
 const COLOR_DRIVER = "#4EA1FF"; // driver blue
 const COLOR_SHOOT = "#2f9e44"; // pitch green (matches blocks-shootout.ts)
+const COLOR_DECISIONS = "#FF6680"; // decisions pink (matches blocks-movement.ts sensors)
 
 // A `when-*` hat: a top block with a statement input DO, whose body is captured
 // (not run inline) and registered under a message the world driver fires.
@@ -105,6 +106,33 @@ Blockly.Blocks["shootout_broadcast"] = {
 };
 javascriptGenerator.forBlock["shootout_broadcast"] = function () {
   return 'await rt.broadcast("pass");\n';
+};
+
+// ── (Act 3) The read-and-react sensor — a BOOLEAN that only feeds an `if` ────
+// Typed `"Boolean"` (not GoalCount/Number) so Blockly's checker lets it snap into
+// controls_if's IF0 (check:"Boolean") but REJECTS it from set-power's Number NUM
+// input or a loop's TIMES — the anti-bypass lock. Binary left/right: the mirror
+// keeper is always on a side once the read matters. Clones the movement sensors.
+Blockly.Blocks["shootout_keeper_diving"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput()
+      .appendField("🧤  is the keeper on the")
+      .appendField(
+        new Blockly.FieldDropdown([
+          ["◀ left", "left"],
+          ["right ▶", "right"],
+        ]),
+        "LANE",
+      )
+      .appendField("?");
+    this.setOutput(true, "Boolean");
+    this.setColour(COLOR_DECISIONS);
+    this.setTooltip("She's standing where you kicked last time. Kick the OTHER way.");
+  },
+};
+javascriptGenerator.forBlock["shootout_keeper_diving"] = function (block) {
+  const lane = block.getFieldValue("LANE") || "left";
+  return [`(await rt.keeperDiving("${lane}"))`, 1 /* Order.ATOMIC */];
 };
 
 export {}; // side-effect module (registers blocks + generators on import)
