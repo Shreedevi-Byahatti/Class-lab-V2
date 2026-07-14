@@ -44,36 +44,18 @@ const FLASH_LABEL: Record<FlashKind, string> = {
   tackled: "Tackled! Pass first! 🦵",
 };
 
-// ── Ball flight geometry (the visible shot), in % of the stage ──────────────
-type Side = "right" | "top" | "left" | "bottom";
-const STRIKER_ANCHOR: Record<Side, { x: number; y: number }> = {
-  right: { x: 26, y: 50 }, left: { x: 74, y: 50 }, top: { x: 50, y: 74 }, bottom: { x: 50, y: 26 },
-};
-const GOAL_ANCHOR: Record<Side, { x: number; y: number }> = {
-  right: { x: 86, y: 50 }, left: { x: 14, y: 50 }, top: { x: 50, y: 14 }, bottom: { x: 50, y: 86 },
-};
-/** Where the ball ends up on a shot: it flies from the striker to the goal,
- *  shifted on the cross-axis by the aim lane; the OUTCOME decides the reach
- *  (miss = sails past the goal, save = stopped at the keeper's line, goal = net). */
-function ballFlightTarget(side: Side, aim: Aim, outcome: string): { x: number; y: number } {
-  const horizontal = side === "right" || side === "left";
-  const g = GOAL_ANCHOR[side];
-  const shift = aim === "left" ? -12 : aim === "right" ? 12 : 0;
-  let x = g.x;
-  let y = g.y;
-  if (horizontal) y = 50 + shift;
-  else x = 50 + shift;
-  if (outcome === "miss") {
-    if (side === "bottom") y = 106;
-    else if (side === "top") y = -6;
-    else if (side === "right") x = 106;
-    else x = -6;
-  } else if (outcome === "save") {
-    if (side === "bottom") y = g.y - 9;
-    else if (side === "top") y = g.y + 9;
-    else if (side === "right") x = g.x - 9;
-    else x = g.x + 9;
-  }
+// ── Front-on penalty geometry (% of the stage) — the camera is ALWAYS behind the
+//    ball looking at the goal; goalSide (a legacy config field) is ignored. ──
+const GOAL_MOUTH_Y = 44;           // where the ball meets the goal line (far end)
+/** Where the ball ends up on a shot: it flies from the spot UP to the goal,
+ *  shifted across by the aim lane; the OUTCOME decides the reach (miss = over/
+ *  wide the bar, save = stopped at the keeper's line, goal = into the net). */
+function ballFlightTarget(aim: Aim, outcome: string): { x: number; y: number } {
+  const shift = aim === "left" ? -14 : aim === "right" ? 14 : 0;
+  let x = 50 + shift;
+  let y = GOAL_MOUTH_Y - 5;                                    // up into the net
+  if (outcome === "miss") { y = 26; x = 50 + shift * 1.5; }   // sails over the bar / wide
+  else if (outcome === "save") { y = GOAL_MOUTH_Y; }          // stopped on the line by the keeper
   return { x, y };
 }
 
@@ -141,7 +123,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
     setKeeperLane(sim.lastKeeperLane); // the reactive keeper dove here
     // Fly the ball to the goal (unless the shot was a no-op outside a round).
     if (sim.lastOutcome !== "none") {
-      setShot(ballFlightTarget((config.goalSide ?? "right") as Side, sim.aim, sim.lastOutcome));
+      setShot(ballFlightTarget(sim.aim, sim.lastOutcome));
     }
     if (sim.lastOutcome === "goal") {
       setBulge(true);
@@ -275,6 +257,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
   // ── Cross-browser sizing (measure a real px height; see header note) ──────
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [boxH, setBoxH] = useState(0);
+  const [boxW, setBoxW] = useState(0);
   useLayoutEffect(() => {
     const el = rootRef.current;
     if (!el) return;
@@ -282,10 +265,12 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
     let raf = 0,
       tries = 0;
     const measure = (): boolean => {
-      const selfH = el.getBoundingClientRect().height;
-      const h = selfH > 0 ? selfH : (parent?.getBoundingClientRect().height ?? 0);
+      const rect = el.getBoundingClientRect();
+      const h = rect.height > 0 ? rect.height : (parent?.getBoundingClientRect().height ?? 0);
+      const w = rect.width > 0 ? rect.width : (parent?.getBoundingClientRect().width ?? 0);
       if (h > 0) {
         setBoxH(h);
+        setBoxW(w);
         return true;
       }
       return false;
@@ -303,63 +288,76 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
     };
   }, []);
 
-  // ── Goal orientation (purely visual) — reused from PitchStage ─────────────
-  const side = config.goalSide ?? "right";
-  const horizontal = side === "right" || side === "left";
+  // ── Front-on penalty view (FIXED) — the camera is always behind the ball
+  //    looking straight at the goal. goalSide is a legacy config field and is
+  //    IGNORED, so nothing depends on right/left/top/bottom any more. Everything
+  //    sits on the pitch: goal + keeper at the far end (top-centre), the ball on
+  //    the penalty spot, the striker in the foreground. ────────────────────────
   const cover = config.keeper?.cover ?? "none";
   const keeperName = config.keeperName ?? "Keeper";
 
   const h = boxH > 0 ? boxH : 320;
-  const strikerSize = Math.max(28, Math.round(h * 0.16));
-  const goalW = Math.max(48, Math.round(h * 0.3));
-  const goalH = Math.max(36, Math.round(h * 0.22));
-  const ballSize = Math.max(16, Math.round(h * 0.09));
-  const goalMouth = horizontal ? goalH : Math.max(72, Math.round(h * 0.42));
-  const goalDepth = horizontal ? goalW : Math.max(28, Math.round(h * 0.18));
+  const ballSize = Math.max(13, Math.round(h * 0.06));
+  const goalW = Math.max(150, Math.round(h * 0.62)); // goal mouth width (px)
+  const goalH = Math.max(66, Math.round(h * 0.23));  // goalposts height (px)
+  const keeperH = Math.max(40, Math.round(h * 0.17));
+  const strikerH = Math.max(64, Math.round(h * 0.32));
 
-  const goalPlacement: Record<typeof side, CSSProperties> = {
-    right: { right: "3%", top: "50%", transform: "translateY(-50%)", width: goalW, height: goalH, borderRight: "none", borderRadius: "6px 0 0 6px" },
-    left: { left: "3%", top: "50%", transform: "translateY(-50%)", width: goalW, height: goalH, borderLeft: "none", borderRadius: "0 6px 6px 0" },
-    top: { top: "3%", left: "50%", transform: "translateX(-50%)", width: goalMouth, height: goalDepth, borderTop: "none", borderRadius: "0 0 6px 6px" },
-    bottom: { bottom: "3%", left: "50%", transform: "translateX(-50%)", width: goalMouth, height: goalDepth, borderBottom: "none", borderRadius: "6px 6px 0 0" },
+  // Goal — far end, dead centre; its BASE rests on the goal-line at GOAL_MOUTH_Y.
+  const goalPlacement: CSSProperties = {
+    left: "50%",
+    top: `${GOAL_MOUTH_Y}%`,
+    transform: "translate(-50%,-88%)",
+    width: goalW,
+    height: goalH,
   };
-  const strikerPlacement: Record<typeof side, CSSProperties> = {
-    right: { left: "18%", top: "50%", transform: "translateY(-50%)", flexDirection: "row" },
-    left: { right: "18%", top: "50%", transform: "translateY(-50%)", flexDirection: "row-reverse" },
-    top: { bottom: "18%", left: "50%", transform: "translateX(-50%)", flexDirection: "column-reverse" },
-    bottom: { top: "18%", left: "50%", transform: "translateX(-50%)", flexDirection: "column" },
+  // Striker — foreground penalty taker, side-on (facing right, over the ball). He
+  // sits a touch left of centre so his foot-ball lands ON the central spot.
+  const strikerPlacement: CSSProperties = {
+    left: "43%",
+    top: "82%",
+    transform: "translate(-50%,-100%)",
   };
-  const kickVec: Record<typeof side, string> = {
-    right: "translate(40%, -20%)",
-    left: "translate(-40%, -20%)",
-    top: "translate(0, -50%)",
-    bottom: "translate(0, 50%)",
-  };
-  // Keeper sits in its COVERED lane along the goal mouth (deterministic — the kid
-  // can see which lane is guarded). "none" hides it (open goal).
-  // A static-cover keeper holds its lane; a reactive keeper (P2) stands centre and
-  // DIVES to the lane it committed to this shot (keeperLane) — wrong way on a feint.
-  const staticLane = cover === "left" ? 0.24 : cover === "right" ? 0.76 : 0.5;
-  const diveFrac = keeperLane === "left" ? 0.24 : keeperLane === "right" ? 0.76 : 0.5;
-  const laneFrac = config.keeperReacts ? diveFrac : staticLane;
-  const keeperPlacement: CSSProperties = horizontal
-    ? ({ [side]: "9%", top: `${laneFrac * 100}%`, transform: "translateY(-50%)", transition: "top 220ms ease-out" } as CSSProperties)
-    : ({ [side]: "9%", left: `${laneFrac * 100}%`, transform: "translateX(-50%)", transition: "left 220ms ease-out" } as CSSProperties);
+  // Kick lunge — a small hop forward+up toward the ball.
+  const kickVec = "translate(20%, -14%)";
 
-  // Sprite poses (G1) — keeper dives to its lane; striker idles / kicks / celebrates.
-  const keeperPoseCells =
-    keeperLane === "left" ? KEEPER_POSE.diveLeft
+  // Which lane the keeper stands / dives in (deterministic — the kid can SEE the
+  // guarded lane). left/centre/right → x%. A static-cover keeper holds its lane;
+  // a reactive keeper (P2) DIVES to the lane it committed to (keeperLane).
+  const laneX = (l: string) => (l === "left" ? 36 : l === "right" ? 64 : 50);
+  const keeperX = config.keeperReacts ? laneX(keeperLane) : laneX(cover);
+  const keeperPlacement: CSSProperties = {
+    left: `${keeperX}%`,
+    top: `${GOAL_MOUTH_Y + 1}%`,
+    transform: "translate(-50%,-82%)",
+    transition: "left 220ms ease-out",
+  };
+
+  // Sprite poses (G1) — a reactive keeper dives to its committed lane; a static
+  // keeper holds SET; the striker idles / kicks / celebrates.
+  const keeperPoseCells = !config.keeperReacts
+    ? KEEPER_POSE.set
+    : keeperLane === "left" ? KEEPER_POSE.diveLeft
       : keeperLane === "right" ? KEEPER_POSE.diveRight
         : keeperLane === "centre" ? KEEPER_POSE.centre
           : KEEPER_POSE.set;
-  const strikerPoseCells = won ? STRIKER_POSE.celebrate : shot ? STRIKER_POSE.kick : STRIKER_POSE.idle;
+  // The striker's OWN foot-ball IS the penalty ball (his idle sprite carries it),
+  // sitting on the penalty spot. On a shot he switches to the ball-less FOLLOW-
+  // THROUGH and our ball flies from the foot to the goal — so exactly ONE ball is
+  // ever on screen (no more sprite-ball + game-ball doubling).
+  const strikerW = (strikerH * 321) / 366; // striker sprite px width
+  const ballRestX = 43 + (boxW > 0 ? ((strikerW * 0.16) / boxW) * 100 : 5);
+  const ballRestY = 82 - (strikerH / (boxH > 0 ? boxH : h)) * 100 * 0.1;
+  const BALL_REST = { x: ballRestX, y: ballRestY };
+  const strikerPoseCells = won
+    ? STRIKER_POSE.celebrate
+    : shot ? STRIKER_POSE.follow : STRIKER_POSE.idle;
 
-  // The ball's live position: at the striker at rest, at the flight target while a
-  // shot is in the air (see ballFlightTarget + the flying ⚽ element below).
-  const ballPos = shot ?? STRIKER_ANCHOR[side];
-  // Scoreboard sits opposite a top goal so the two never overlap.
-  const scoreboardStyle: CSSProperties =
-    side === "top" ? { left: "50%", bottom: 10, transform: "translateX(-50%)" } : { left: "50%", top: 10, transform: "translateX(-50%)" };
+  // The ball is HIDDEN at rest (the striker's sprite shows it at his foot) and
+  // flies from the foot (BALL_REST) to the flight target on a shot.
+  const ballPos = shot ?? BALL_REST;
+  // Scoreboard: top-centre, in the sky above the goal.
+  const scoreboardStyle: CSSProperties = { left: "50%", top: 8, transform: "translateX(-50%)" };
 
   // Power meter geometry (a vertical gauge on the left; the load-bearing visual).
   const meterH = Math.min(360, Math.round(h * 0.5));
@@ -382,13 +380,24 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
       className="relative w-full h-full overflow-hidden select-none"
       style={{
         height: boxH > 0 ? `${boxH}px` : undefined,
-        background: "linear-gradient(180deg,#2f9e44 0%,#37b24d 45%,#2b8a3e 100%)",
+        background: "linear-gradient(180deg,#8ec9ff 0%,#bfe0ff 30%,#dff2e6 42%,#57b85a 47%,#3d9a42 72%,#2c7a31 100%)",
       }}
     >
-      {/* Stadium backdrop (G1) — packed stands + floodlights + sky + a pitch. */}
-      <img src="/tiny/footballbg/stadium.png" alt="" draggable={false} className="absolute inset-0 w-full h-full" style={{ objectFit: "cover" }} />
+      {/* Stadium backdrop (G1) — sky + stands + floodlights ONLY, cropped to the
+          top of the image so its own pitch is cut off (no "second field" behind
+          the goal); the coded pitch below is the single ground. */}
+      <img
+        src="/tiny/footballbg/stadium.png"
+        alt=""
+        draggable={false}
+        className="absolute inset-x-0 top-0 w-full"
+        style={{ height: `${GOAL_MOUTH_Y + 2}%`, objectFit: "cover", objectPosition: "center top" }}
+      />
+      {/* Perspective pitch — a CODED green field (mown stripes + a real penalty
+          area) drawn in pixel space so nothing stretches. The single ground. */}
+      <PitchFO w={boxW} h={boxH > 0 ? boxH : h} spot={BALL_REST} />
       {/* stadium depth — a top floodlight glow + a soft edge vignette (G0) */}
-      <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(130% 70% at 50% -8%, rgba(255,255,235,0.16), transparent 46%), radial-gradient(110% 110% at 50% 58%, transparent 52%, rgba(0,0,0,0.30) 100%)" }} />
+      <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(130% 66% at 50% -6%, rgba(255,255,235,0.18), transparent 46%), radial-gradient(120% 120% at 50% 66%, transparent 54%, rgba(0,0,0,0.26) 100%)" }} />
 
       {/* Scoreboard(s) + round pips + aim chip — stacked opposite the goal, so the
           aim chip never sits on the keeper's goal (reported bug). */}
@@ -467,14 +476,14 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
       </div>
 
       {/* Goal — posts + crossbar + a real net that RIPPLES on a goal (G0) */}
-      <div aria-hidden className="absolute" style={{ ...goalPlacement[side], border: "none", background: "none" }}>
+      <div aria-hidden className="absolute" style={{ ...goalPlacement, border: "none", background: "none" }}>
         <GoalNet won={won} bulge={bulge} />
       </div>
 
       {/* Keeper (G1 sprite) — dives to its covered/committed lane; hidden on an open goal */}
       {cover !== "none" && (
         <div aria-hidden className="absolute z-10 flex items-end justify-center" style={keeperPlacement}>
-          <FootballSprite sheet="keeper" pose={keeperPoseCells} height={Math.max(44, Math.round(h * 0.22))} />
+          <FootballSprite sheet="keeper" pose={keeperPoseCells} height={keeperH} />
         </div>
       )}
 
@@ -483,7 +492,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
       {whistle && (
         <div
           className="absolute z-30 left-1/2 -translate-x-1/2 flex items-center gap-1 px-2.5 py-1 rounded-full font-extrabold animate-fab-pop"
-          style={{ top: side === "top" ? "38%" : "30%", background: "rgba(17,17,27,0.82)", color: "#ffe066", fontSize: Math.max(12, Math.round(h * 0.05)) }}
+          style={{ top: "58%", background: "rgba(17,17,27,0.82)", color: "#ffe066", fontSize: Math.max(12, Math.round(h * 0.05)) }}
         >
           <span aria-hidden>🕭</span>
           <span>Whistle!</span>
@@ -510,13 +519,8 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
           aria-hidden
           className="absolute z-10"
           style={{
-            ...(side === "bottom"
-              ? { left: "42%", top: "34%" }
-              : side === "top"
-                ? { left: "42%", top: "66%" }
-                : side === "right"
-                  ? { left: "36%", top: "42%" }
-                  : { left: "64%", top: "42%" }),
+            left: "46%",
+            top: "62%",
             transform: `translate(-50%,-50%) scale(${flash === "tackled" ? 1.25 : 1})`,
             transition: "transform 160ms ease-out",
             fontSize: Math.max(16, Math.round(h * 0.09)),
@@ -528,16 +532,18 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         </span>
       )}
 
-      {/* Striker (G1 sprite) — idles, kicks on a shot, celebrates on a win */}
+      {/* Striker (G1 sprite) — foreground, side-on facing the ball; idles, kicks
+          on a shot, celebrates on a win. z-10 so the goal/keeper sit behind him. */}
       <div
-        className="absolute"
-        style={{ ...strikerPlacement[side], display: "flex", alignItems: "center" }}
+        className="absolute z-10"
+        style={{ ...strikerPlacement, display: "flex", alignItems: "flex-end" }}
       >
-        <FootballSprite sheet="striker" pose={strikerPoseCells} height={Math.max(52, Math.round(h * 0.26))} flip={side === "left"} />
+        <FootballSprite sheet="striker" pose={strikerPoseCells} height={strikerH} flip={false} />
       </div>
 
-      {/* The BALL — flies from the striker to the goal with an ARC + SPIN +
-          ground shadow (G0). Power/aim decide the reach (soft=short, over=past). */}
+      {/* The BALL — HIDDEN at rest (the striker's sprite shows it at his foot);
+          on a shot it fades in and flies from the foot to the goal with an ARC +
+          SPIN + shadow (G0). Power/aim decide the reach (soft=short, over=past). */}
       <div
         aria-hidden
         className="absolute z-20"
@@ -545,17 +551,18 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
           left: `${ballPos.x}%`,
           top: `${ballPos.y}%`,
           transform: "translate(-50%,-50%)",
+          opacity: shot ? 1 : 0,
           transition: shot
-            ? "left 0.5s cubic-bezier(0.25,0.1,0.4,1), top 0.5s cubic-bezier(0.25,0.1,0.4,1)"
-            : "left 0.35s ease-in, top 0.35s ease-in",
+            ? "left 0.5s cubic-bezier(0.25,0.1,0.4,1), top 0.5s cubic-bezier(0.25,0.1,0.4,1), opacity 0.12s ease-in"
+            : "opacity 0.1s ease-out",
         }}
       >
         <div
           style={{
             position: "absolute", left: "50%", top: "50%",
-            width: ballSize * 0.95, height: ballSize * 0.34,
-            transform: `translate(-50%, ${ballSize * 0.62}px)`,
-            borderRadius: "50%", background: "rgba(0,0,0,0.30)", filter: "blur(1.5px)",
+            width: ballSize * (shot ? 0.9 : 0.8), height: ballSize * 0.3,
+            transform: `translate(-50%, ${ballSize * 0.5}px)`,
+            borderRadius: "50%", background: `rgba(0,0,0,${shot ? 0.28 : 0.22})`, filter: "blur(1.5px)",
             animation: shot ? "so-ball-shadow 0.5s ease-out" : undefined,
           }}
         />
@@ -581,7 +588,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
       {flash === "goal" && <GoalConfetti />}
 
       {won && (
-        <div className="absolute z-30" style={{ left: "50%", bottom: side === "top" ? undefined : "8%", top: side === "top" ? "8%" : undefined, transform: "translateX(-50%)" }}>
+        <div className="absolute z-30" style={{ left: "50%", bottom: "6%", transform: "translateX(-50%)" }}>
           <div className="px-4 py-2 rounded-full font-extrabold animate-fab-pop" style={{ background: "rgba(255,255,255,0.94)", color: "#2b8a3e" }}>
             {shootoutMode ? `Shootout won — you beat ${keeperName}! 🏆` : "You scored the goals! 🏆"}
           </div>
@@ -589,7 +596,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
       )}
 
       <style>{`
-        @keyframes shootout-kick { 0% { transform: translate(0,0); } 50% { transform: ${kickVec[side]}; } 100% { transform: translate(0,0); } }
+        @keyframes shootout-kick { 0% { transform: translate(0,0); } 50% { transform: ${kickVec}; } 100% { transform: translate(0,0); } }
         @keyframes so-ball-arc { 0% { transform: translate(-50%,-50%) translateY(0); } 45% { transform: translate(-50%,-50%) translateY(-26px); } 100% { transform: translate(-50%,-50%) translateY(0); } }
         @keyframes so-ball-spin { to { transform: rotate(360deg); } }
         @keyframes so-ball-shadow { 0% { opacity: 0.3; } 45% { opacity: 0.13; } 100% { opacity: 0.3; } }
@@ -600,8 +607,66 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
   );
 });
 
+/** A coded, front-on perspective PITCH — the single green ground every element
+ *  stands on. Drawn in PIXEL space (viewBox = actual px, preserveAspectRatio
+ *  none but 1:1, so lines never stretch): converging mown stripes + goal line +
+ *  a real 18/6-yard box in perspective + the penalty spot (under the ball) + the
+ *  D-arc. Covers GOAL_MOUTH_Y%→100% of the stage, behind the goal/keeper/striker. */
+function PitchFO({ w, h, spot }: { w: number; h: number; spot: { x: number; y: number } }) {
+  if (w <= 0 || h <= 0) return null;
+  const ph = ((100 - GOAL_MOUTH_Y) / 100) * h; // pitch region height (px)
+  const cx = w / 2;
+  // The penalty spot sits exactly under the resting ball (the striker's foot-ball).
+  const spotX = (spot.x / 100) * w;
+  const spotY = ((spot.y - GOAL_MOUTH_Y) / (100 - GOAL_MOUTH_Y)) * ph;
+  // The 18-yard box front edge sits just BEYOND the spot (toward the camera) so the
+  // spot falls INSIDE the box, like a real penalty area.
+  const boxFront = Math.min(ph * 0.9, spotY + ph * 0.08);
+  const box6Front = boxFront * 0.34;
+
+  // Mown stripes fan out from a vanishing point above the goal line (perspective:
+  // wide near the camera, converging toward the goal).
+  const vpY = -ph * 0.85;
+  const s = ph / (ph - vpY); // interpolation param from the near edge up to y=0
+  const proj = (bx: number) => bx + s * (cx - bx); // near-edge x → goal-line x
+  const nearL = -w * 0.2, nearR = w * 1.2, nBands = 8;
+  const bands = Array.from({ length: nBands }, (_, i) => {
+    const b0 = nearL + ((nearR - nearL) * i) / nBands;
+    const b1 = nearL + ((nearR - nearL) * (i + 1)) / nBands;
+    return { pts: `${b0},${ph} ${b1},${ph} ${proj(b1)},0 ${proj(b0)},0`, fill: i % 2 ? "#43a047" : "#4bab4f" };
+  });
+
+  // Penalty markings (perspective — each box is wider toward the camera/bottom).
+  const box18 = `${cx - w * 0.15},0 ${cx - w * 0.35},${boxFront} ${cx + w * 0.35},${boxFront} ${cx + w * 0.15},0`;
+  const box6 = `${cx - w * 0.075},0 ${cx - w * 0.135},${box6Front} ${cx + w * 0.135},${box6Front} ${cx + w * 0.075},0`;
+  const lw = Math.max(2, w * 0.0035);
+  const arc = `M ${cx - w * 0.12} ${boxFront} Q ${cx} ${boxFront + ph * 0.13} ${cx + w * 0.12} ${boxFront}`;
+
+  return (
+    <div aria-hidden className="absolute inset-x-0 overflow-hidden" style={{ top: `${GOAL_MOUTH_Y}%`, bottom: 0 }}>
+      <svg viewBox={`0 0 ${w} ${ph}`} preserveAspectRatio="none" className="absolute inset-0 w-full h-full">
+        <defs>
+          <linearGradient id="so-grass" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#3c9642" />
+            <stop offset="1" stopColor="#57b85a" />
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width={w} height={ph} fill="url(#so-grass)" />
+        {bands.map((b, i) => (<polygon key={i} points={b.pts} fill={b.fill} opacity={0.5} />))}
+        <g stroke="rgba(255,255,255,0.62)" strokeWidth={lw} fill="none" strokeLinejoin="round" strokeLinecap="round">
+          <line x1={proj(nearL)} y1={0} x2={proj(nearR)} y2={0} />
+          <polyline points={box18} />
+          <polyline points={box6} />
+          <path d={arc} />
+        </g>
+        <circle cx={spotX} cy={spotY} r={Math.max(2.5, w * 0.006)} fill="rgba(255,255,255,0.9)" />
+      </svg>
+    </div>
+  );
+}
+
 /** A real goal — thick white posts + crossbar and a fine net mesh that RIPPLES
- *  when the ball hits it (G0). Fills its parent (positioned per goalSide). */
+ *  when the ball hits it (G0). Fills its parent (positioned front-on). */
 function GoalNet({ won, bulge }: { won: boolean; bulge: boolean }) {
   return (
     <div className="absolute inset-0" style={{ transition: "filter 200ms", filter: won ? "drop-shadow(0 0 12px rgba(255,224,102,0.9))" : "none" }}>
