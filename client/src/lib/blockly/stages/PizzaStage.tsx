@@ -3,6 +3,7 @@ import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 import { SceneAgents, type RailReaction, type RailCast } from "./pizzaScene";
 import { EqualPartsPizza, FractionBar } from "@/lib/fractions/FractionDiagrams";
+import { createTraySim, createGroupsSim } from "./pizzaSim";
 import { useStore } from "@/store";
 import { playRailTick, playSlice, playPlaceTopping, playDing, playOrderComplete, preloadPuzzleSfx, isMuted, toggleMuted } from "@/lib/sfx";
 
@@ -25,7 +26,7 @@ const pingRail = (kind: "fairCut" | "place" | "mistake" | "orderDone") => useSto
  */
 /** One playable station (a single scene + its params). */
 export type PizzaSceneConfig = {
-  scene?: "ambient" | "slicing" | "topping" | "serving" | "compare" | "capstone";
+  scene?: "ambient" | "slicing" | "topping" | "serving" | "compare" | "capstone" | "array" | "groups";
   slices?: number;
   spots?: number;
   topNumerator?: number;
@@ -39,6 +40,14 @@ export type PizzaSceneConfig = {
    *  the child builds one signature pizza (e.g. 1/2 pepperoni + 1/4 mushroom +
    *  1/4 olive → the fractions add to one whole). */
   orders?: { topping: string; num: number; den: number }[];
+  /** Array scene (multiplication): a `rows` × `cols` tray, placed ROW-ATOMICALLY. */
+  rows?: number;
+  cols?: number;
+  /** Groups scene (multiplication / division): `mode` = build | fix | share | group. */
+  groups?: number;
+  perGroup?: number;
+  total?: number;
+  mode?: "build" | "fix" | "share" | "group";
   orderText?: string;
 };
 
@@ -159,6 +168,10 @@ export const PizzaStage = forwardRef<MazeStageRef, { config: PizzaConfig; onWin?
           <ServeScene key={resetKey} config={config} won={won} onSolved={solve} />
         ) : scene === "capstone" ? (
           <CapstoneScene key={resetKey} config={config} won={won} onSolved={solve} />
+        ) : scene === "array" ? (
+          <ArrayScene key={resetKey} config={config} won={won} onSolved={solve} />
+        ) : scene === "groups" ? (
+          <GroupsScene key={resetKey} config={config} won={won} onSolved={solve} />
         ) : (
           <AmbientScene focus={config.railFocus} time={config.railTime} reaction={config.railReaction} cast={config.railCast} chalk={config.railChalk} seats={config.railSeats} customer={config.railCustomer} />
         )}
@@ -557,6 +570,7 @@ function FractionChip({ num, den }: { num: number; den: number }) {
 
 function StageShell({
   progress,
+  orderText,
   fraction,
   children,
   readout,
@@ -583,6 +597,14 @@ function StageShell({
         {progress && (
           <div className="shrink-0">
             <DotCounter done={progress.done} total={progress.total} />
+          </div>
+        )}
+        {orderText && (
+          <div
+            className="shrink-0 max-w-2xl px-3.5 py-1 rounded-full text-[12.5px] font-bold text-center"
+            style={{ background: "rgba(255,247,230,0.94)", color: "#7a3b12", boxShadow: "0 2px 7px rgba(0,0,0,0.22)" }}
+          >
+            📋 {orderText}
           </div>
         )}
         <div className="flex-1 min-h-0 w-full flex items-center justify-center">{children}</div>
@@ -1389,6 +1411,324 @@ function ServeScene({ config, won, onSolved }: { config: PizzaConfig; won: boole
             </button>
           ))}
         </div>
+      </div>
+    </StageShell>
+  );
+}
+
+/* ── Array (multiplication as rows × cols) ────────────────────────────────────
+ *  A rectangular tray of rows×cols pizza slots. Placement is ROW-ATOMIC — a tap
+ *  fills the NEXT empty row (a whole row of `cols`), so unequal rows and one-by-
+ *  one counting are impossible (the forcing lives in `pizzaSim.createTraySim`,
+ *  which exposes no per-cell op). The readout builds the fact 4 · 8 · 12 as the
+ *  rows land, so the child SEES rows × per-row = total. */
+function ArrayScene({ config, won, onSolved }: { config: PizzaConfig; won: boolean; onSolved: () => void }) {
+  const rows = Math.max(1, config.rows ?? 3);
+  const cols = Math.max(1, config.cols ?? 4);
+  // Authoritative game state lives in a ref (created once per mount) — NOT a
+  // useMemo, which React is free to discard + recompute, wiping progress. The
+  // scene remounts per task (PizzaStage key) + per reset (resetKey), so a fresh
+  // sim per mount is correct.
+  const simRef = useRef<ReturnType<typeof createTraySim> | null>(null);
+  if (!simRef.current) simRef.current = createTraySim({ rows, cols });
+  const sim = simRef.current;
+  const [, setTick] = useState(0);
+  const bump = () => setTick((t) => t + 1);
+
+  const filled = sim.filledRows;
+  const total = sim.total;
+  const done = sim.orderSatisfied();
+
+  const addRow = () => {
+    if (won || sim.filledRows >= rows) return;
+    sim.placeRow();
+    pingRail("place");
+    playPlaceTopping();
+    bump();
+  };
+  const undo = () => {
+    if (won || sim.filledRows === 0) return;
+    sim.removeRow();
+    bump();
+  };
+
+  const cell = cols >= 6 ? 40 : cols >= 5 ? 46 : 52;
+
+  const readout = won ? (
+    <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>🎉 {rows} rows of {cols} = {rows * cols}!</div>
+  ) : done ? (
+    <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>{rows} rows of {cols} = {rows * cols}. Press Confirm ✅</div>
+  ) : filled === 0 ? (
+    <div className="text-[15px] font-bold" style={{ color: "#7a3b12" }}>Tap the tray to add a row of <b>{cols}</b> 🍕</div>
+  ) : (
+    <div className="text-[15px] font-bold" style={{ color: "#7a3b12" }}>{filled} {filled === 1 ? "row" : "rows"} of {cols} = <b>{total}</b> so far…</div>
+  );
+
+  return (
+    <StageShell
+      progress={{ done: filled, total: rows }}
+      orderText={config.orderText}
+      confirmLabel={won ? "Sent ✓" : "Confirm"}
+      confirmReady={done && !won}
+      onConfirm={onSolved}
+      celebrating={won}
+      readout={readout}
+    >
+      <div className="flex flex-col items-center gap-3 max-w-full">
+        <div className="rounded-2xl p-3" style={{ background: "#a5723f", boxShadow: "inset 0 0 0 4px #8a5a30, 0 8px 0 rgba(0,0,0,0.18)", maxWidth: "100%", overflowX: "auto" }}>
+          <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${cols}, ${cell}px)` }}>
+            {Array.from({ length: rows * cols }).map((_, idx) => {
+              const r = Math.floor(idx / cols);
+              const isFilled = r < filled;
+              const isNextRow = r === filled && !won;
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={addRow}
+                  disabled={won || filled >= rows}
+                  className="relative flex items-center justify-center rounded-full"
+                  style={{
+                    width: cell,
+                    height: cell,
+                    background: isFilled ? "radial-gradient(circle at 40% 35%, #ffd98a, #F7C06D)" : "rgba(0,0,0,0.16)",
+                    border: isFilled ? "2px solid #d98a3a" : isNextRow ? "2.5px dashed #ffd36b" : "2px dashed rgba(255,255,255,0.28)",
+                    cursor: won || filled >= rows ? "default" : "pointer",
+                    animation: isFilled ? "pz-pop 0.3s cubic-bezier(.34,1.56,.64,1)" : undefined,
+                  }}
+                >
+                  {isFilled ? <span style={{ fontSize: cell * 0.5 }}>🍕</span> : isNextRow ? <span className="font-black" style={{ color: "#ffd36b", fontSize: 20 }}>＋</span> : null}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div className="flex items-center gap-2 text-[13px] font-bold" style={{ color: "#ffe0b0" }}>
+          <span>{cols} per row</span>
+          {filled > 0 && <span style={{ color: "#7CFC98" }}>· {Array.from({ length: filled }, (_, i) => (i + 1) * cols).join(" · ")}</span>}
+          {filled > 0 && !won && (
+            <button type="button" onClick={undo} className="ml-2 px-2 py-0.5 rounded-md" style={{ background: "rgba(0,0,0,0.3)", color: "#ffd9a8" }}>Undo row</button>
+          )}
+        </div>
+      </div>
+      <style>{`@keyframes pz-pop { 0% { transform: scale(0) rotate(-30deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }`}</style>
+    </StageShell>
+  );
+}
+
+/** A single plate/box: shows `count` pizzas, greens when it reaches `target`. */
+function GroupsPlate({ count, target, selected, disabled, onClick }: { count: number; target: number; selected?: boolean; disabled?: boolean; onClick?: () => void }) {
+  const full = count === target;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled || !onClick}
+      className="flex flex-col items-center justify-center rounded-2xl p-2 press-bounce transition-all"
+      style={{
+        minWidth: 66,
+        minHeight: 66,
+        cursor: disabled || !onClick ? "default" : "pointer",
+        background: full ? "rgba(124,252,152,0.16)" : "rgba(255,255,255,0.1)",
+        boxShadow: selected ? "0 0 0 3px #ffd36b" : full ? "0 0 0 2px #7CFC98" : "0 0 0 2px rgba(255,255,255,0.18)",
+      }}
+    >
+      <div className="flex flex-wrap items-center justify-center gap-0.5" style={{ maxWidth: 84 }}>
+        {count === 0 ? (
+          <span style={{ fontSize: 22, opacity: 0.5 }}>🍽️</span>
+        ) : (
+          Array.from({ length: count }).map((_, i) => (
+            <span key={i} style={{ fontSize: 18, lineHeight: 1 }}>🍕</span>
+          ))
+        )}
+      </div>
+      <span className="text-[12px] font-extrabold mt-0.5" style={{ color: full ? "#16a34a" : "#ffe0b0" }}>{count}</span>
+    </button>
+  );
+}
+
+/* ── Groups (equal groups × / partition ÷ / measurement ÷) ────────────────────
+ *  `mode` picks the model — all placement is GROUP-ATOMIC (see pizzaSim):
+ *    build : tap an empty plate → it fills with `perGroup` (G groups of K = total).
+ *    fix   : SliceBot's plates start ragged; tap a full plate then a short one to
+ *            move ONE slice; win when every plate holds `perGroup`.
+ *    share : deal a fair round (+1 to EVERY plate) until the pile empties
+ *            (partition ÷ — the quotient total/groups is DISCOVERED).
+ *    group : pack a box of `perGroup` from the pile until empty
+ *            (measurement ÷ — the number of boxes total/perGroup is DISCOVERED). */
+function GroupsScene({ config, won, onSolved }: { config: PizzaConfig; won: boolean; onSolved: () => void }) {
+  const mode = config.mode ?? "build";
+  const groups = Math.max(1, config.groups ?? 3);
+  const perGroup = Math.max(1, config.perGroup ?? 3);
+  const total = Math.max(1, config.total ?? groups * perGroup);
+  // Authoritative state in a ref (created once per mount), not a droppable useMemo.
+  const simRef = useRef<ReturnType<typeof createGroupsSim> | null>(null);
+  if (!simRef.current) simRef.current = createGroupsSim({ mode, groups, perGroup, total });
+  const sim = simRef.current;
+  const [, setTick] = useState(0);
+  const bump = () => setTick((t) => t + 1);
+  const [pick, setPick] = useState<number | null>(null);
+
+  const boxes = sim.boxes;
+  const pile = sim.pile;
+  const done = sim.orderSatisfied();
+
+  const tapBuild = (i: number) => {
+    if (won) return;
+    if (boxes[i] === 0) {
+      sim.fillBox(i);
+      pingRail("place");
+      playPlaceTopping();
+    } else {
+      sim.emptyBox(i);
+    }
+    bump();
+  };
+  const spread = () => sim.boxes.reduce((s, b) => s + Math.abs(b - perGroup), 0);
+  const tapFix = (i: number) => {
+    if (won) return;
+    if (pick === null) {
+      // A move only helps FROM a plate that has too many → only let a full plate be
+      // the source, so a tap can never make things worse (honest feedback below too).
+      if (sim.boxes[i] <= perGroup) {
+        pingRail("mistake");
+        return;
+      }
+      setPick(i);
+      return;
+    }
+    if (pick === i) {
+      setPick(null);
+      return;
+    }
+    const before = spread();
+    sim.move(pick, i);
+    // Honest cue: the happy chime ONLY when the move actually got closer to equal;
+    // a no-op / regressing move plays the distinct "mistake" cue (never a false reward).
+    if (spread() < before) {
+      pingRail("place");
+      playPlaceTopping();
+    } else {
+      pingRail("mistake");
+    }
+    setPick(null);
+    bump();
+  };
+  const deal = () => {
+    if (won || pile < groups) return;
+    sim.dealRound();
+    pingRail("place");
+    playDing();
+    bump();
+  };
+  const pack = () => {
+    if (won || pile < perGroup) return;
+    sim.packBox();
+    pingRail("place");
+    playPlaceTopping();
+    bump();
+  };
+
+  const quotient = mode === "share" ? Math.floor(total / groups) : mode === "group" ? Math.floor(total / perGroup) : 0;
+
+  let progressDone = 0;
+  let progressTotal = groups;
+  let readoutNode: React.ReactNode;
+  if (mode === "build") {
+    progressDone = boxes.filter((b) => b === perGroup).length;
+    progressTotal = groups;
+    readoutNode = won ? (
+      <b style={{ color: "#16a34a" }}>🎉 {groups} plates of {perGroup} = {groups * perGroup}!</b>
+    ) : done ? (
+      <b style={{ color: "#16a34a" }}>{groups} × {perGroup} = {groups * perGroup}. Press Confirm ✅</b>
+    ) : (
+      <span style={{ color: "#7a3b12" }}>Tap each plate to add <b>{perGroup}</b> — make <b>{groups}</b> equal plates 🍕</span>
+    );
+  } else if (mode === "fix") {
+    progressDone = boxes.filter((b) => b === perGroup).length;
+    progressTotal = groups;
+    readoutNode = won ? (
+      <b style={{ color: "#16a34a" }}>🎉 All fair: {groups} plates of {perGroup}!</b>
+    ) : done ? (
+      <b style={{ color: "#16a34a" }}>Every plate has {perGroup}. Press Confirm ✅</b>
+    ) : pick === null ? (
+      <span style={{ color: "#7a3b12" }}>Tap a plate with too many, then one with too few — make every plate <b>{perGroup}</b></span>
+    ) : (
+      <span style={{ color: "#7a3b12" }}>Now tap the plate that needs more 🍕</span>
+    );
+  } else if (mode === "share") {
+    progressDone = total - pile;
+    progressTotal = total;
+    readoutNode = won ? (
+      <b style={{ color: "#16a34a" }}>🎉 {total} ÷ {groups} = {quotient} each!</b>
+    ) : done ? (
+      <b style={{ color: "#16a34a" }}>{total} ÷ {groups} = {quotient} each. Press Confirm ✅</b>
+    ) : (
+      <span style={{ color: "#7a3b12" }}>Deal fair rounds — share <b>{total}</b> among <b>{groups}</b>. <b style={{ color: "#b45309" }}>{pile}</b> left</span>
+    );
+  } else {
+    progressDone = total - pile;
+    progressTotal = total;
+    readoutNode = won ? (
+      <b style={{ color: "#16a34a" }}>🎉 {total} ÷ {perGroup} = {boxes.length} boxes!</b>
+    ) : done ? (
+      <b style={{ color: "#16a34a" }}>{total} ÷ {perGroup} = {boxes.length} boxes. Press Confirm ✅</b>
+    ) : (
+      <span style={{ color: "#7a3b12" }}>Pack boxes of <b>{perGroup}</b> from the pile. <b style={{ color: "#b45309" }}>{pile}</b> left</span>
+    );
+  }
+
+  return (
+    <StageShell
+      progress={{ done: progressDone, total: progressTotal }}
+      orderText={config.orderText}
+      confirmLabel={won ? "Sent ✓" : "Confirm"}
+      confirmReady={done && !won}
+      onConfirm={onSolved}
+      celebrating={won}
+      readout={readoutNode}
+    >
+      <div className="flex flex-col items-center justify-center gap-4 w-full">
+        {(mode === "share" || mode === "group") && (
+          <div className="flex flex-col items-center gap-1">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider" style={{ color: "#ffe0b0" }}>Pile · {pile} left</span>
+            <div className="flex flex-wrap items-center justify-center gap-1 rounded-xl p-2" style={{ maxWidth: 280, background: "rgba(0,0,0,0.22)" }}>
+              {pile === 0 ? (
+                <span className="text-[13px] font-bold" style={{ color: "#7CFC98" }}>Pile empty ✓</span>
+              ) : (
+                Array.from({ length: pile }).map((_, i) => <span key={i} style={{ fontSize: 16 }}>🍕</span>)
+              )}
+            </div>
+          </div>
+        )}
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          {mode === "build" && Array.from({ length: groups }).map((_, i) => (
+            <GroupsPlate key={i} count={boxes[i] ?? 0} target={perGroup} disabled={won} onClick={() => tapBuild(i)} />
+          ))}
+          {mode === "fix" && boxes.map((c, i) => (
+            <GroupsPlate key={i} count={c} target={perGroup} selected={pick === i} disabled={won} onClick={() => tapFix(i)} />
+          ))}
+          {mode === "share" && boxes.map((c, i) => (
+            <GroupsPlate key={i} count={c} target={quotient} disabled />
+          ))}
+          {mode === "group" && (boxes.length === 0
+            ? <span className="text-[13px] font-bold" style={{ color: "#ffe0b0" }}>No boxes yet — pack one from the pile!</span>
+            : boxes.map((c, i) => <GroupsPlate key={i} count={c} target={perGroup} disabled />))}
+        </div>
+        {mode === "share" && !won && (
+          <button type="button" onClick={deal} disabled={pile < groups}
+            className="px-5 py-2 rounded-xl font-extrabold text-[14px] press-bounce transition-all"
+            style={pile >= groups ? { background: "#ea7a2a", color: "#fff", boxShadow: "0 4px 0 #b45309" } : { background: "#e2d4b0", color: "#a99a78", cursor: "not-allowed" }}>
+            🍽️ Deal a round (one to each)
+          </button>
+        )}
+        {mode === "group" && !won && (
+          <button type="button" onClick={pack} disabled={pile < perGroup}
+            className="px-5 py-2 rounded-xl font-extrabold text-[14px] press-bounce transition-all"
+            style={pile >= perGroup ? { background: "#ea7a2a", color: "#fff", boxShadow: "0 4px 0 #b45309" } : { background: "#e2d4b0", color: "#a99a78", cursor: "not-allowed" }}>
+            📦 Pack a box of {perGroup}
+          </button>
+        )}
       </div>
     </StageShell>
   );

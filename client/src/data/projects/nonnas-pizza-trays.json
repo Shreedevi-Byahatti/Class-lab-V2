@@ -1,0 +1,627 @@
+{
+  "id": "nonnas-pizza-trays",
+  "title": "Nonna's Pizza Trays",
+  "subtitle": "Bulk orders are in! Lay equal rows, pack equal boxes, and never count one by one.",
+  "ageBand": "3-4",
+  "estimatedMinutes": 50,
+  "stage": "pizza",
+  "sidebarMode": "stepFocus",
+  "outcomes": {
+    "skills": [
+      "Build an array — equal rows of equal size",
+      "Multiply as equal groups (rows × per row)",
+      "See that order doesn't change the total (3×4 = 4×3)",
+      "Divide by sharing fairly AND by making equal boxes"
+    ],
+    "concepts": [
+      "Multiplication",
+      "Equal groups and arrays",
+      "Division"
+    ],
+    "tools": [
+      "Nonna's Pizza Trays"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "grand-opening-trays",
+      "title": "The big order!",
+      "stepType": "story",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Nonna has a HUGE order, and a new secret.",
+      "theory": {
+        "title": "The big order!",
+        "body": "Bulk orders need a smarter chef, you.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "Nonna's back, and a **giant** order just landed! 🍕",
+            "say": "Nonna's little shop is famous again, and today a HUGE catering order came in: trays and trays of pizzas for the whole town. But Nonna can't count them one by one, that's too slow. She needs a chef who knows a faster way. That's YOU!",
+            "imageDescription": "Warm cartoon: kindly Nonna in her cozy pizzeria looking at a long ticket for a giant catering order, hopeful and a little overwhelmed, trays stacked ready.",
+            "image": "/tiny/pizza/trays-nonna-order.png",
+            "teacherNote": "PHASE 1: Mission Hook. The premise shifts from fair-share (fractions) to BULK orders → multiplication & division."
+          },
+          {
+            "type": "story",
+            "caption": "SliceBot brags he's **faster**. 🤖",
+            "say": "Across the street, SliceBot 3000 beeps: 'I'll do the big orders! Five boxes of two beats two boxes of five!' But SliceBot's trays come out lopsided, and he short-changes people. Nonna just smiles. 'Equal rows, equal boxes, chef. That's the secret.'",
+            "imageDescription": "The cold blue robot SliceBot proudly showing a lopsided, uneven tray of pizzas; a customer looks unsure.",
+            "image": "/tiny/pizza/trays-slicebot-lopsided.png",
+            "teacherNote": "PHASE 1: the villain + his misconception (order matters / unequal groups). Sets up commutativity + equal-groups forcing."
+          },
+          {
+            "type": "concept",
+            "caption": "Your mission: **equal rows, equal boxes**. 🧑‍🍳",
+            "say": "Here's your job, chef. Lay pizzas in EQUAL ROWS to make a tray, and pack EQUAL BOXES for the orders. Equal rows and boxes let you MULTIPLY (a fast count) and DIVIDE (share it back). Ready? Tie on your apron!",
+            "explainer": {
+              "term": "Today you will learn",
+              "text": "Lay pizzas in **equal rows** (an **array**), count them fast with **multiplication**, and share them back with **division**.",
+              "points": ["Equal rows make an array", "Rows × per row = total", "Divide = share it back"]
+            },
+            "teacherNote": "The lesson's 'I can…' statement — circle back to it in the final celebration."
+          }
+        ]
+      }
+    },
+    {
+      "id": "the-catering-call",
+      "title": "Your first tray",
+      "stepType": "story",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Six pizzas for the twins' party. What's the smart way?",
+      "theory": {
+        "title": "Your first tray",
+        "body": "Predict the smart layout.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "The **Rossi twins** want a party tray!",
+            "say": "The door jingles, it's the Rossi twins. 'Six pizzas for our party, please, all neat on one tray!' The whole town watches how the new chef lays them out.",
+            "imageDescription": "Two excited kid twins at the counter pointing at an empty rectangular tray, six pizzas waiting to be arranged.",
+            "image": "/tiny/pizza/trays-twins-order.png",
+            "teacherNote": "PHASE 1: Mission Hook. The order is an array STORY, not an abstract task."
+          },
+          {
+            "type": "question",
+            "caption": "Six pizzas on a tray. Your **smart move**?",
+            "say": "Before you start, what's your plan? How do you lay six pizzas neatly so you can count them fast?",
+            "options": [
+              {
+                "label": "Equal rows, like 2 rows of 3",
+                "correct": true,
+                "feedback": "Yes! Equal rows make an array. 2 rows of 3 is easy to count fast, that's multiplying."
+              },
+              {
+                "label": "Scatter them anywhere on the tray",
+                "correct": false,
+                "feedback": "Then you'd have to count one by one, slow! Lay them in EQUAL ROWS so you can count fast."
+              },
+              {
+                "label": "One big row of six and one tiny row of none",
+                "correct": false,
+                "feedback": "Rows must be EQUAL. Try equal rows, like 2 rows of 3."
+              }
+            ],
+            "teacherNote": "PHASE 1: Predict + choose a strategy. No formula yet."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rows-and-columns",
+      "title": "Rows and columns",
+      "stepType": "teach",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "instructions": "Watch Nonna lay an array.",
+      "theory": {
+        "title": "Rows and columns",
+        "body": "Equal rows make an array, and rows × per row = total.",
+        "beats": [
+          {
+            "type": "concept",
+            "caption": "Watch: **equal rows** make an array.",
+            "say": "Watch Nonna. She lays 4 pizzas in a row, then another row of 4, then another. Three equal rows of 4. Instead of counting one, two, three, four, five... she just says 'three rows of four,' and knows it's twelve. That's MULTIPLICATION, a fast count of equal groups.",
+            "imageDescription": "Nonna laying pizzas into a neat rectangular tray, equal rows glowing, showing 3 rows of 4.",
+            "image": "/tiny/pizza/trays-nonna-rows.png",
+            "teacherNote": "PHASE 2: Concept Mini-Demo. ONE visual model: equal rows → multiplication. The kid manipulates this in the array scene."
+          },
+          {
+            "type": "concept",
+            "caption": "**Rows × per row = total** 🍕",
+            "say": "An ARRAY is pizzas in equal rows. Count the rows, count how many are in each row, and multiply. 3 rows of 4 means 4 + 4 + 4, which is 12. We write it 3 × 4 = 12.",
+            "explainer": {
+              "term": "Array: rows × per row 🍕",
+              "text": "An **array** is equal rows. **Rows × per row = total**. 3 rows of 4 is **3 × 4 = 12** (the same as 4 + 4 + 4).",
+              "points": ["Count the rows", "Count how many per row", "Multiply → the total"]
+            },
+            "teacherNote": "PHASE 2: SEE IT: the array model + the × symbol."
+          },
+          {
+            "type": "question",
+            "caption": "Quick check, what does **3 rows of 4** make?",
+            "say": "Before you try it, if you lay 3 rows with 4 pizzas in each row, how many is that?",
+            "options": [
+              { "label": "12 (3 × 4)", "correct": true, "feedback": "Yes! 3 rows of 4 is 4 + 4 + 4 = 12. That's 3 × 4." },
+              { "label": "7 (3 + 4)", "feedback": "Careful, that's ADDING the numbers. An array MULTIPLIES: 3 rows of 4 = 4+4+4 = 12." },
+              { "label": "3", "feedback": "That's just the rows. Each row has 4, so 3 rows of 4 = 12." }
+            ],
+            "teacherNote": "PHASE 2: we-do check before the hands-on tray. Gated: must pick 12."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tray-for-twins",
+      "title": "Lay the twins' tray",
+      "stepType": "practice",
+      "stageType": "pizza",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Fill the tray: 2 rows of 3 pizzas.",
+      "theory": {
+        "title": "Lay the twins' tray",
+        "body": "Your first array, equal rows.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "**Your turn, chef**, 2 rows of 3!",
+            "say": "No more watching, this one's yours. Tap the tray to lay a whole row at a time. Make 2 equal rows of 3, and the twins get their party tray of six!",
+            "imageDescription": "The kid chef at the prep tray, ready to lay pizzas in equal rows, the twins waiting.",
+            "image": "/tiny/pizza/trays-your-turn.png",
+            "teacherNote": "PHASE 3: Build Challenge. Array scene 2×3=6, ROW-ATOMIC (a tap adds a whole row of 3)."
+          }
+        ]
+      },
+      "stageConfig": {
+        "scene": "array",
+        "rows": 2,
+        "cols": 3,
+        "total": 6,
+        "orderText": "Lay 2 rows of 3 for the twins 🍕"
+      }
+    },
+    {
+      "id": "the-family-tray",
+      "title": "The family tray",
+      "stepType": "practice",
+      "stageType": "pizza",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "instructions": "Fill the tray: 3 rows of 4 pizzas.",
+      "theory": {
+        "title": "The family tray",
+        "body": "Bigger array, 3 rows of 4.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "The **Chen family** wants a big tray!",
+            "say": "The Chen family piles in, hungry! 'A big tray, please, twelve pizzas, all neat.' Lay 3 equal rows of 4 and watch the count jump: 4, then 8, then 12.",
+            "imageDescription": "A cheerful family of four at a big table, an empty rectangular tray waiting for twelve pizzas.",
+            "image": "/tiny/pizza/trays-family-tray.png",
+            "teacherNote": "PHASE 3: Build Challenge. Array scene 3×4=12. The readout builds 4·8·12 as rows land."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "3 × 4 = 12 🍕",
+              "text": "Three equal rows of four. Each new row adds another **4**: 4, then 8, then 12. So **3 × 4 = 12**.",
+              "points": ["Row 1 → 4", "Row 2 → 8", "Row 3 → 12"]
+            },
+            "teacherNote": "PHASE 3: SEE IT: the fact builds as the rows fill."
+          }
+        ]
+      },
+      "stageConfig": {
+        "scene": "array",
+        "rows": 3,
+        "cols": 4,
+        "total": 12,
+        "orderText": "Lay 3 rows of 4 for the family 🍕"
+      }
+    },
+    {
+      "id": "flip-the-tray",
+      "title": "Flip the tray",
+      "stepType": "guided",
+      "stageType": "pizza",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "instructions": "SliceBot says a flipped tray is different. Lay 4 rows of 3 and prove it's still 12.",
+      "theory": {
+        "title": "Flip the tray",
+        "body": "Does the order change the total?",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "SliceBot: \"**4 rows of 3 is more than 3 rows of 4!**\" 🤖",
+            "say": "SliceBot rolls up bragging: 'Ha! Turn the tray and you get MORE! Four rows of three beats three rows of four!' Is he right? You just made 3 rows of 4 = 12. Now make 4 rows of 3 and count.",
+            "imageDescription": "SliceBot smugly holding a tray turned sideways, insisting it has more pizzas than before.",
+            "image": "/tiny/pizza/trays-slicebot-flip.png",
+            "teacherNote": "PHASE 4: Misconception. Commutativity: turning the array does NOT change the total. 4×3 = 3×4 = 12."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Order doesn't change the total ↔️",
+              "text": "Turn the tray and you still have the same pizzas! **4 × 3 = 12** and **3 × 4 = 12**, the same total. SliceBot is wrong.",
+              "points": ["3 rows of 4 = 12", "4 rows of 3 = 12", "Same pizzas, just turned"]
+            },
+            "teacherNote": "PHASE 4: the corrective idea, then 'Let's try!' → build 4×3 and see 12 again."
+          }
+        ]
+      },
+      "stageConfig": {
+        "scene": "array",
+        "rows": 4,
+        "cols": 3,
+        "total": 12,
+        "orderText": "Lay 4 rows of 3, still 12! Prove SliceBot wrong 🍕"
+      }
+    },
+    {
+      "id": "tray-check",
+      "title": "Nonna's quick check",
+      "stepType": "checkpoint",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Answer Nonna's three questions.",
+      "theory": {
+        "title": "Nonna's quick check",
+        "body": "Show Nonna what you know about trays!",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "SliceBot scattered 12 pizzas all over the tray, no rows. Can he MULTIPLY to count them?",
+            "say": "SliceBot dumped twelve pizzas anywhere on the tray, no equal rows. Can he count them fast by multiplying?",
+            "options": [
+              { "label": "No, multiplying needs EQUAL rows", "correct": true, "feedback": "Exactly! Multiplication is a fast count of EQUAL groups. No equal rows, no shortcut." },
+              { "label": "Yes, there are 12 either way", "feedback": "There may be 12, but to MULTIPLY you need equal rows. Scattered pizzas must be counted one by one, slow." }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "What does **2 rows of 5** make?",
+            "say": "You lay 2 rows with 5 pizzas in each. How many pizzas?",
+            "options": [
+              { "label": "10 (2 × 5)", "correct": true, "feedback": "Yes! 5 + 5 = 10. That's 2 × 5." },
+              { "label": "7 (2 + 5)", "feedback": "That's adding. An array multiplies: 2 rows of 5 = 5 + 5 = 10." },
+              { "label": "25", "feedback": "That's 5 fives. You only have 2 rows of 5 = 10." }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "You made 3 × 4 = 12. What is **4 × 3**?",
+            "say": "You already know 3 rows of 4 is 12. So what is 4 rows of 3?",
+            "options": [
+              { "label": "12, the same!", "correct": true, "feedback": "Right! Turning the tray doesn't change the total. 4 × 3 = 3 × 4 = 12." },
+              { "label": "7", "feedback": "That's adding. 4 × 3 is 3 + 3 + 3 + 3 = 12, the same as 3 × 4." },
+              { "label": "More than 12", "feedback": "Nope, same pizzas, just turned. 4 × 3 = 12." }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "equal-plates",
+      "title": "Equal plates",
+      "stepType": "practice",
+      "stageType": "pizza",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "instructions": "Fill 4 plates with 3 slices each.",
+      "theory": {
+        "title": "Equal plates",
+        "body": "Equal groups are another way to multiply.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "Four friends, **a plate each**! 🍕",
+            "say": "A table of four orders: 'Three slices on each plate, please, and keep them fair!' Fill 4 equal plates with 3 slices each. That's 4 groups of 3.",
+            "imageDescription": "Four plates on a counter, each waiting for three slices, a group of friends watching.",
+            "image": "/tiny/pizza/trays-equal-plates.png",
+            "teacherNote": "PHASE 3: Build Challenge. Groups scene, mode 'build', 4 groups of 3 = 12. Group-atomic: a tap fills a whole plate."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Equal groups: 4 × 3 = 12 🍽️",
+              "text": "Four plates, three slices each. **4 groups of 3 = 12** (3 + 3 + 3 + 3). Equal GROUPS multiply just like equal rows.",
+              "points": ["4 equal plates", "3 slices on each", "4 × 3 = 12"]
+            },
+            "teacherNote": "PHASE 3: SEE IT: equal groups = multiplication (same as an array)."
+          }
+        ]
+      },
+      "stageConfig": {
+        "scene": "groups",
+        "mode": "build",
+        "groups": 4,
+        "perGroup": 3,
+        "total": 12,
+        "orderText": "Fill 4 plates with 3 slices each 🍽️"
+      }
+    },
+    {
+      "id": "the-lunch-rush",
+      "title": "The lunch rush",
+      "stepType": "practice",
+      "stageType": "pizza",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "instructions": "Pack 20 slices into boxes of 5. How many boxes?",
+      "theory": {
+        "title": "The lunch rush",
+        "body": "Division by grouping, how many boxes?",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "A **tour bus** just pulled up! 🚌",
+            "say": "It's the lunch rush! Twenty slices are ready, and they go out in boxes of five. Pack a box, then another, then another... how many boxes will you fill? Let's find out, that's DIVISION.",
+            "imageDescription": "Busy pizzeria counter, a big pile of slices and empty pizza boxes, the kid chef packing fast.",
+            "image": "/tiny/pizza/trays-lunch-boxes.png",
+            "teacherNote": "PHASE 3: Build Challenge. Groups scene, mode 'group' (measurement ÷). Pack 20 into boxes of 5 → 4 boxes discovered."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Making boxes: 20 ÷ 5 = 4 📦",
+              "text": "Twenty slices, five in each box. Pack them and count the boxes: **20 ÷ 5 = 4 boxes**. Division can mean 'how many equal groups fit?'",
+              "points": ["20 slices in the pile", "5 slices per box", "Count the boxes → 4"]
+            },
+            "teacherNote": "PHASE 3: SEE IT: measurement division (the number of boxes is the answer)."
+          }
+        ]
+      },
+      "stageConfig": {
+        "scene": "groups",
+        "mode": "group",
+        "perGroup": 5,
+        "total": 20,
+        "orderText": "Pack 20 slices into boxes of 5 📦"
+      }
+    },
+    {
+      "id": "slicebots-lopsided-plates",
+      "title": "SliceBot's lopsided plates",
+      "stepType": "debug",
+      "stageType": "pizza",
+      "track": "core",
+      "estimatedMinutes": 6,
+      "instructions": "SliceBot's 3 plates aren't equal, move slices so each plate has 4.",
+      "theory": {
+        "title": "SliceBot's lopsided plates",
+        "body": "Equal groups must be EQUAL.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "SliceBot: \"See? Three plates!\" 🤖",
+            "say": "SliceBot beeps proudly: 'I made three plates too!' But look, one plate has 5, one has 4, one has only 3. That's not fair, and you can't call it '3 groups of 4' when they're not equal. Fix it!",
+            "imageDescription": "SliceBot showing three plates with clearly different amounts of pizza, smug; a customer frowns at the unfair plates.",
+            "image": "/tiny/pizza/trays-slicebot-plates.png",
+            "teacherNote": "PHASE 4: Misconception Check. Groups scene, mode 'fix'. Ragged start [5,4,3] → move to [4,4,4]. Equal groups must be equal."
+          },
+          {
+            "type": "question",
+            "caption": "Are SliceBot's plates **equal groups**?",
+            "say": "SliceBot has three plates, but 5, 4, and 3 slices. Is that '3 groups of 4'?",
+            "options": [
+              {
+                "label": "No, the plates aren't equal, move slices to make each 4",
+                "correct": true,
+                "feedback": "Exactly! Equal groups must all be the SAME. Move a slice from the full plate to the short one → 4, 4, 4."
+              },
+              {
+                "label": "Yes, there are 3 plates and 12 slices",
+                "correct": false,
+                "feedback": "Careful, 3 plates isn't enough. For '3 groups of 4' every plate must have exactly 4. Fix them!"
+              }
+            ],
+            "teacherNote": "PHASE 4: the student fixes the error, the heart of the misconception check."
+          }
+        ]
+      },
+      "stageConfig": {
+        "scene": "groups",
+        "mode": "fix",
+        "groups": 3,
+        "perGroup": 4,
+        "total": 12,
+        "orderText": "Move slices so every plate has 4 (make it 3 × 4) ✂️"
+      }
+    },
+    {
+      "id": "party-share",
+      "title": "Share it fair",
+      "stepType": "guided",
+      "stageType": "pizza",
+      "track": "bonus",
+      "difficulty": "medium",
+      "estimatedMinutes": 6,
+      "instructions": "Share 12 slices fairly among 3 friends. How many each?",
+      "theory": {
+        "title": "Share it fair",
+        "body": "Division by sharing, how many each?",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "A **birthday** table, 3 friends! 🎉",
+            "say": "It's a birthday! Twelve slices, three friends, and everyone must get the SAME. Deal them out one round at a time, one to each friend, then again, until the pile is empty. How many does each friend get? That's DIVISION too.",
+            "imageDescription": "A festive birthday table, three kids with empty plates, a pile of twelve slices to deal out fairly.",
+            "image": "/tiny/pizza/trays-birthday-share.png",
+            "teacherNote": "PHASE 5: Upgrade Challenge. Groups scene, mode 'share' (partition ÷). Deal 12 among 3 → 4 each discovered."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Sharing fair: 12 ÷ 3 = 4 🍽️",
+              "text": "Deal one to each friend each round, so every plate stays EQUAL. When the pile is empty, each friend has **4**: **12 ÷ 3 = 4 each**.",
+              "points": ["Deal a round → one to each", "Plates stay equal", "Pile empty → 4 each"]
+            },
+            "teacherNote": "PHASE 5: SEE IT: partition division (the amount each gets is the answer)."
+          }
+        ]
+      },
+      "stageConfig": {
+        "scene": "groups",
+        "mode": "share",
+        "groups": 3,
+        "total": 12,
+        "orderText": "Deal 12 slices fairly among 3 friends 🎉"
+      }
+    },
+    {
+      "id": "chefs-signature-tray",
+      "title": "Your signature tray",
+      "stepType": "create",
+      "stageType": "pizza",
+      "track": "bonus",
+      "estimatedMinutes": 5,
+      "instructions": "Build your big signature tray, 4 rows of 5, and meet the fact family!",
+      "theory": {
+        "title": "Your signature tray",
+        "body": "One tray, a whole fact family.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "Build your **signature** tray! 🌟",
+            "say": "You've earned it, build your masterpiece: a big tray of 4 rows of 5, twenty pizzas! And here's the magic, once you know 4 × 5 = 20, you know its whole FAMILY of facts.",
+            "imageDescription": "The proud kid chef presenting a big beautiful rectangular tray of pizzas in perfect equal rows to a cheering crowd, Nonna beaming.",
+            "image": "/tiny/pizza/trays-signature.png",
+            "teacherNote": "PHASE 6: Capstone. Array scene 4×5=20 (the big climax). The concept beat reveals the fact family for 4, 5, 20."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "One tray → four facts 🌟",
+              "text": "The numbers **4, 5 and 20** make a fact FAMILY: **4 × 5 = 20**, **5 × 4 = 20**, **20 ÷ 4 = 5**, and **20 ÷ 5 = 4**. Multiply to build the tray, divide to share it back.",
+              "points": ["4 × 5 = 20", "5 × 4 = 20", "20 ÷ 4 = 5 and 20 ÷ 5 = 4"]
+            },
+            "teacherNote": "PHASE 6: the fact family ties × and ÷ together on one tray."
+          }
+        ]
+      },
+      "stageConfig": {
+        "scene": "array",
+        "rows": 4,
+        "cols": 5,
+        "total": 20,
+        "orderText": "Lay your signature tray: 4 rows of 5 = 20 🌟"
+      }
+    },
+    {
+      "id": "the-trays-cup-test",
+      "title": "The Trays Cup test",
+      "stepType": "checkpoint",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "instructions": "Five questions to earn your Trays Cup!",
+      "theory": {
+        "title": "The Trays Cup test",
+        "body": "Show everything you learned, five questions!",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "A tray has **3 rows of 5**. How many pizzas?",
+            "say": "Three rows, five pizzas in each row. How many altogether?",
+            "options": [
+              { "label": "15 (3 × 5)", "correct": true, "feedback": "Yes! 5 + 5 + 5 = 15. That's 3 × 5." },
+              { "label": "8 (3 + 5)", "feedback": "That's adding. An array multiplies: 3 rows of 5 = 15." },
+              { "label": "35", "feedback": "That's too many, 3 rows of 5 is 15." }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "You know 2 × 6 = 12. What is **6 × 2**?",
+            "say": "Two rows of six is twelve. So what is six rows of two?",
+            "options": [
+              { "label": "12, the same", "correct": true, "feedback": "Right! Turning the array keeps the total. 6 × 2 = 2 × 6 = 12." },
+              { "label": "8", "feedback": "That's adding. 6 × 2 = 12, the same as 2 × 6." },
+              { "label": "62", "feedback": "Careful, it's six twos = 12, the same as 2 × 6." }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "**15 slices** go into boxes of **5**. How many boxes?",
+            "say": "Fifteen slices, five per box. How many boxes do you pack?",
+            "options": [
+              { "label": "3 (15 ÷ 5)", "correct": true, "feedback": "Yes! 5, 10, 15, that's 3 boxes. 15 ÷ 5 = 3." },
+              { "label": "5", "feedback": "5 is how many go IN each box. Count the boxes: 15 ÷ 5 = 3." },
+              { "label": "10", "feedback": "Not quite, 15 in boxes of 5 makes 3 boxes." }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "**12 slices** shared fairly among **4** friends. How many each?",
+            "say": "Twelve slices, four friends, share it fair. How many does each friend get?",
+            "options": [
+              { "label": "3 (12 ÷ 4)", "correct": true, "feedback": "Right! Deal them out fair: 3 each. 12 ÷ 4 = 3." },
+              { "label": "4", "feedback": "4 is how many FRIENDS. Each friend gets 12 ÷ 4 = 3." },
+              { "label": "8", "feedback": "Not fair, 12 shared among 4 is 3 each." }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "SliceBot made 3 plates: 6, 4, and 2 slices. Are they **equal groups**?",
+            "say": "SliceBot's three plates have 6, 4, and 2 slices. Is that equal groups?",
+            "options": [
+              { "label": "No, equal groups must all be the same", "correct": true, "feedback": "Exactly! 6, 4, 2 are not equal. Equal groups all hold the SAME amount." },
+              { "label": "Yes, there are 3 plates", "feedback": "3 plates isn't enough, the plates must be EQUAL to be equal groups." }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "grand-review-trays",
+      "title": "The town's biggest order, done!",
+      "stepType": "celebrate",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "instructions": "Nonna's catering order is out, see what you learned.",
+      "theory": {
+        "title": "The town's biggest order, done!",
+        "body": "You did it, chef.",
+        "beats": [
+          {
+            "type": "celebrate",
+            "caption": "**The whole order is out the door!** 🎉🍕",
+            "say": "Trays and trays, all in perfect equal rows, and every box packed fair. The town cheers, and SliceBot's lopsided trays sit cold across the street. Nonna hugs you: 'You counted like a real chef, fast AND fair.'",
+            "imageDescription": "A triumphant packed pizzeria, stacks of neat trays going out, Nonna hugging the kid chef, SliceBot's messy shop empty across the street.",
+            "image": "/tiny/pizza/trays-town-saved.png",
+            "teacherNote": "PHASE 7: Parent Output. The visible celebration."
+          },
+          {
+            "type": "recap",
+            "explainer": {
+              "term": "Chef's Report Card 🧑‍🍳",
+              "text": "Today you learned to make big orders the Nonna way: lay **equal rows** (arrays), **multiply** to count fast (rows × per row), see that **order doesn't change the total** (3×4 = 4×3), and **divide** by sharing fairly and by making equal boxes.",
+              "points": [
+                "Arrays = equal rows → multiply",
+                "3 × 4 = 4 × 3 (turning is fine)",
+                "Divide = share fair OR make equal boxes"
+              ]
+            },
+            "teacherNote": "PHASE 7: the visible learning summary for the parent."
+          },
+          {
+            "type": "cliffhanger",
+            "caption": "The **Trays Cup** is next season... 🏆",
+            "say": "Word travels fast, and the champion chef from the city wants a cook-off! A whole season of giant orders is coming: bigger trays, tricky boxes, and times tables to master. Keep your trays equal, chef!",
+            "imageDescription": "A shiny trophy poster in the pizzeria window teasing 'The Trays Cup', the kid chef grinning up at it.",
+            "image": "/tiny/pizza/trays-cup.png",
+            "teacherNote": "PHASE 7: the demo→more hook."
+          }
+        ]
+      }
+    }
+  ]
+}
