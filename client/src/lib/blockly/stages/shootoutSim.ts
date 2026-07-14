@@ -36,14 +36,16 @@
 export type Aim = "left" | "centre" | "right";
 /** The resolved result of one kick. */
 export type Outcome = "goal" | "save" | "miss" | "none";
-/** Why a shot was saved — lets the stage tell the kid WHICH variable to fix. */
-export type SaveReason = "soft" | "blocked" | null;
+/** Why a shot was saved — lets the stage tell the kid WHICH variable to fix.
+ *  "tackled" (P2) = a give-and-go shot fired with no live pass (no receiver window). */
+export type SaveReason = "soft" | "blocked" | "tackled" | null;
 
 /** The deterministic keeper (the forcing knob). */
 export type ShootoutKeeper = {
   /** Which lane is defended. "none" = open goal (only power matters). "mirror"
-   *  is defined for P2 (copies the kid's previous aim) — unused by any P1 lesson. */
-  cover?: "none" | "left" | "centre" | "right" | "mirror";
+   *  copies the kid's previous aim. "reader" (P2) dives to the kid's feint (or aim
+   *  if no feint). "telegraph" (P2, reserved) dives to a seeded lane. */
+  cover?: "none" | "left" | "centre" | "right" | "mirror" | "reader" | "telegraph";
   /** Scoring band floor (default 4). A power below `lo` is caught ("too soft"). */
   minPower?: number;
   /** Scoring band ceiling (default 9). A power above `hi` sails over ("miss"). */
@@ -71,8 +73,16 @@ export type ShootoutConfig = {
   suddenDeath?: boolean;
   /** Slider/clamp cap for `power`. Default 10. */
   powerMax?: number;
-  /** RESERVED — P2 random keeper seed. Unused in P1. */
+  /** Seed for the (reserved) telegraph keeper. */
   seed?: number;
+  /** (P2) the world driver runs the rounds and fires the kid's registered event
+   *  handlers (when-whistle / when-I-receive), instead of the kid's flat program. */
+  worldDriven?: boolean;
+  /** (P2) a shot only scores while inside a broadcast's receiver window — forces
+   *  the give-and-go (broadcast "pass" → when I get the pass → shoot). */
+  requirePass?: boolean;
+  /** (P2, visual only) the keeper animates a dive/lean reaction (read by the stage). */
+  keeperReacts?: boolean;
   /** Which side the goal sits on (PURELY VISUAL — read only by the stage). */
   goalSide?: "right" | "top" | "left" | "bottom";
   /** Flavor name shown on the keeper. */
@@ -103,6 +113,10 @@ export type ShootoutSim = {
   readonly genuineGoals: number;
   /** The active scoring band for the CURRENT kick — the stage paints this. */
   readonly currentBand: { lo: number; hi: number };
+  /** (P2) the lane the keeper DOVE to on the last shot — for the dive animation. */
+  readonly lastKeeperLane: "none" | "left" | "centre" | "right";
+  /** (P2) the side the kid feinted this round (the reader keeper leans here). */
+  readonly lastCommit: Aim | null;
   // action + mutators (the rt.* verbs route here):
   setAim(dir: Aim): void;
   setPower(n: number): void;
@@ -111,6 +125,12 @@ export type ShootoutSim = {
   reset(): void;
   isSolved(): boolean;
   forcingSatisfied(): boolean;
+  // (P2) event-runtime methods — no-ops / trivial when worldDriven is false:
+  feint(dir: string): void;
+  enterReceiver(msg: string): void;
+  exitReceiver(msg: string): void;
+  beginRound(): { message: string; done: boolean };
+  endRound(): { over: boolean };
 };
 
 /** Coerce any block input to a whole, finite number (Blockly shadows emit
@@ -142,6 +162,12 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
   const minPower = toInt(config.keeper?.minPower ?? 4);
   const maxPower = toInt(config.keeper?.maxPower ?? 9);
   const climb = Math.max(0, toInt(config.keeper?.climb ?? 0));
+  // (P2) event-runtime flags. When `worldDriven` is false the whole P2 layer is
+  // inert and the sim behaves byte-identically to P1.
+  const worldDriven = config.worldDriven === true;
+  const requirePass = config.requirePass === true;
+  const seed = toInt(config.seed ?? 0);
+  const seededLane = (i: number): "left" | "right" => ((seed + i * 7) & 1 ? "right" : "left");
 
   // kid-written state:
   let aim: Aim = "centre"; // un-aimed ⇒ dead centre
@@ -158,6 +184,12 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
   let saveReason: SaveReason = null;
   let inSuddenDeath = false;
   const aimHistory: Aim[] = []; // (P2 "mirror" keeper)
+  // (P2) event-runtime state. All inert unless worldDriven.
+  let roundActive = !worldDriven; // P1: always live. Act 2: opened per round by the driver.
+  let roundsOpened = 0; // driver budget — the tally-loss trigger (never `round`).
+  let receiverDepth = 0; // >0 ONLY while a broadcast is dispatching (the requirePass gate).
+  let lastCommit: Aim | null = null; // set by feint(); the reader keeper dives here.
+  let lastKeeperLane: "none" | "left" | "centre" | "right" = "none";
 
   // Which lane the keeper defends on this kick.
   const keeperZone = (kickIndex: number): "none" | "left" | "centre" | "right" => {
@@ -165,6 +197,10 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
       if (kickIndex === 0) return "centre";
       return aimHistory[kickIndex - 1] ?? "centre";
     }
+    // (P2) the reader keeper dives to the kid's feint if they sold one, else to
+    // their aim — so ONLY a side feint (aim stays centre) sends the keeper wrong.
+    if (cover === "reader") return lastCommit ?? aim;
+    if (cover === "telegraph") return seededLane(kickIndex); // reserved (no P2 lesson)
     return cover;
   };
 
@@ -221,6 +257,12 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
       const kickIndex = round;
       return { lo: minPower + climb * kickIndex, hi: maxPower + climb * kickIndex };
     },
+    get lastKeeperLane() {
+      return lastKeeperLane;
+    },
+    get lastCommit() {
+      return lastCommit;
+    },
     setAim(dir: Aim) {
       aim = toAim(dir);
     },
@@ -232,8 +274,23 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
     },
     shoot() {
       if (matchOver) return; // over-long loops are safe no-ops
+      // (P2) a shot fired outside a world-opened round is a silent no-op — the
+      // event hat is load-bearing (a bare `shoot` under the flag cannot win).
+      if (worldDriven && !roundActive) {
+        lastOutcome = "none";
+        saveReason = null;
+        return;
+      }
       const kickIndex = round;
-      const r = resolveShot(aim, power, kickIndex);
+      // (P2) requirePass: a shot with no live pass window (receiverDepth===0) is
+      // TACKLED — forcing the shot to sit INSIDE the `when I get the pass` body.
+      // It FALLS THROUGH to the normal resolution (no early return) so shootout
+      // mode still runs the rival kick + the clinch/SD decision.
+      const rushed = worldDriven && requirePass && receiverDepth === 0;
+      const r = rushed
+        ? { outcome: "save" as Outcome, saveReason: "tackled" as SaveReason }
+        : resolveShot(aim, power, kickIndex);
+      lastKeeperLane = rushed ? "none" : keeperZone(kickIndex);
       aimHistory.push(aim);
       lastOutcome = r.outcome;
       saveReason = r.saveReason;
@@ -301,6 +358,12 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
       saveReason = null;
       inSuddenDeath = false;
       aimHistory.length = 0;
+      // (P2)
+      roundActive = !worldDriven;
+      roundsOpened = 0;
+      receiverDepth = 0;
+      lastCommit = null;
+      lastKeeperLane = "none";
     },
     isSolved() {
       return won;
@@ -308,6 +371,35 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
     forcingSatisfied() {
       if (winMode === "shootout") return won && genuineGoals === myScore;
       return myScore >= goalTarget && genuineGoals === myScore;
+    },
+    // ── (P2) event-runtime methods — no-ops / trivial when worldDriven is false ──
+    feint(dir: string) {
+      lastCommit = toAim(dir);
+    },
+    enterReceiver(_msg: string) {
+      receiverDepth += 1;
+    },
+    exitReceiver(_msg: string) {
+      receiverDepth = Math.max(0, receiverDepth - 1);
+    },
+    beginRound() {
+      if (matchOver) return { message: "", done: true };
+      roundActive = true;
+      roundsOpened += 1;
+      receiverDepth = 0;
+      lastCommit = null;
+      // Every required P2 lesson fires the "whistle" message (the telegraph
+      // keeper's per-lane message is reserved for P3).
+      return { message: "whistle", done: false };
+    },
+    endRound() {
+      roundActive = false;
+      // World-driven tally: once the round budget is spent with no win, the match
+      // is a clean loss (won stays false) → getResult "unforced" → forcingHint.
+      if (worldDriven && winMode === "tally" && !matchOver && roundsOpened >= totalRounds) {
+        matchOver = true;
+      }
+      return { over: matchOver };
     },
   };
 }

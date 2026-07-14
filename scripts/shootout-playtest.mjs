@@ -112,6 +112,72 @@ const TIE = {
 
 const AIMS = ["left", "centre", "right"];
 
+// ── P2 event runtime mirror (the bus + driver live in worker-runtime.ts; here we
+// re-implement the identical ~25 lines and drive the REAL sim's new methods, so
+// the sim stays the single source of truth — same discipline as halt-on-win). ──
+function makeEventRt(sim) {
+  const when = new Map();
+  const registerWhen = (m, fn) => {
+    const a = when.get(m) ?? [];
+    a.push(fn);
+    when.set(m, a);
+  };
+  const rt = {
+    setAim: async (d) => sim.setAim(d),
+    setPower: async (n) => sim.setPower(n),
+    changePower: async (n) => sim.changePower(n),
+    feint: async (d) => sim.feint(d),
+    shoot: async () => {
+      sim.shoot();
+      if (sim.won) throw new Error(STOP); // halt-on-win
+    },
+    broadcast: async (m) => {
+      sim.enterReceiver(m);
+      try {
+        for (const h of when.get(m) ?? []) await h();
+      } finally {
+        sim.exitReceiver(m);
+      }
+    },
+    playShootout: async () => {
+      for (let g = 0; g < 64; g++) {
+        const { message, done } = sim.beginRound();
+        if (done) break;
+        for (const h of when.get(message) ?? []) await h();
+        if (sim.endRound().over) break;
+      }
+    },
+  };
+  return { rt, registerWhen };
+}
+
+// Run an Act-2 program: `flag(rt, reg)` is the flag-hat body (registers its when
+// handlers, then calls playShootout). Returns the sim result after halt-on-win.
+async function runEvent(flag, config) {
+  const sim = createShootoutSim(config);
+  const { rt, registerWhen } = makeEventRt(sim);
+  try {
+    await flag(rt, registerWhen);
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    if (msg !== STOP) throw e;
+  }
+  return {
+    myScore: sim.myScore,
+    rivalScore: sim.rivalScore,
+    won: sim.won,
+    matchOver: sim.matchOver,
+    forcingSatisfied: sim.forcingSatisfied(),
+  };
+}
+
+// ── Act-2 (event) lesson configs (lockstep with world-cup-penalties.json Act 2) ──
+const L5 = { worldDriven: true, winMode: "tally", goalTarget: 1, totalRounds: 1, keeper: { cover: "none", minPower: 4, maxPower: 10 } };
+const L6 = { worldDriven: true, winMode: "tally", goalTarget: 3, totalRounds: 3, keeper: { cover: "reader", minPower: 4, maxPower: 9 } };
+const L7 = { worldDriven: true, requirePass: true, winMode: "tally", goalTarget: 3, totalRounds: 3, keeper: { cover: "none", minPower: 4, maxPower: 9 } };
+const L8 = { worldDriven: true, requirePass: true, winMode: "shootout", totalRounds: 5, keeper: { cover: "none", minPower: 4, maxPower: 9 }, rivalPlan: [true, true, true, false, false], suddenDeath: true, rivalSuddenDeathScores: false };
+const TIE2 = { worldDriven: true, requirePass: true, winMode: "shootout", totalRounds: 3, keeper: { cover: "none", minPower: 4, maxPower: 9 }, rivalPlan: [true, true, true], suddenDeath: true, rivalSuddenDeathScores: false };
+
 // ── Self-check ─────────────────────────────────────────────────────────────
 async function selfCheck() {
   let failures = 0;
@@ -234,6 +300,109 @@ async function selfCheck() {
     await rt.shoot(); // varied SD kick, scores
   }, TIE);
   check("tie 3–3 → sudden death engages, SD goal → won + forced", tie.won && tie.forcingSatisfied);
+
+  // ════════════ ACT 2 (P2) — the event runtime ════════════
+
+  // ── L5 · the world fires your handler once ──
+  console.log("\nL5 · when-the-whistle-blows (world fires your handler once)");
+  const l5 = await runEvent(async (rt, reg) => {
+    reg("whistle", async () => { await rt.setPower(6); await rt.shoot(); });
+    await rt.playShootout();
+  }, L5);
+  check("intended (when whistle → power 6; shoot) → 1 goal + forced", l5.myScore === 1 && l5.forcingSatisfied);
+  const l5none = await runEvent(async (rt) => { await rt.playShootout(); }, L5);
+  check("cheat: NO whistle handler → matchOver, not won, 0 (driver-budget loss, not a hang)", l5none.matchOver && !l5none.won && l5none.myScore === 0);
+  const l5inline = await runEvent(async (rt, reg) => {
+    await rt.setPower(6); await rt.shoot(); // shoot under the flag, outside any round → no-op
+    reg("whistle", async () => {}); // empty decoy handler
+    await rt.playShootout();
+  }, L5);
+  check("cheat: inline shoot under flag + empty handler → 0, not forced", l5inline.myScore === 0 && !l5inline.forcingSatisfied);
+  const l5soft = await runEvent(async (rt, reg) => {
+    reg("whistle", async () => { await rt.setPower(3); await rt.shoot(); });
+    await rt.playShootout();
+  }, L5);
+  check("cheat: soft power (3) → saved → 0", l5soft.myScore === 0 && !l5soft.forcingSatisfied);
+
+  // ── L6 · the reader keeper; only a SIDE feint opens the middle ──
+  console.log("\nL6 · sell-the-dummy (reader keeper reads your eyes)");
+  const l6 = await runEvent(async (rt, reg) => {
+    reg("whistle", async () => { await rt.feint("left"); await rt.setPower(6); await rt.shoot(); });
+    await rt.playShootout();
+  }, L6);
+  check("intended (feint left; power 6; aim default centre) → 3 goals + forced", l6.myScore === 3 && l6.forcingSatisfied);
+  {
+    let ok = true;
+    for (const feint of ["none", "left", "centre", "right"]) {
+      for (const aim of AIMS) {
+        for (let p = 0; p <= 10; p++) {
+          const r = await runEvent(async (rt, reg) => {
+            reg("whistle", async () => {
+              if (feint !== "none") await rt.feint(feint);
+              await rt.setAim(aim);
+              await rt.setPower(p);
+              await rt.shoot();
+            });
+            await rt.playShootout();
+          }, L6);
+          const keeperLane = feint === "none" ? aim : feint; // reader dives to feint, else aim
+          const shouldWin = p >= 4 && p <= 9 && keeperLane !== aim;
+          if (r.forcingSatisfied !== shouldWin) ok = false;
+        }
+      }
+    }
+    check("sweep feint×aim×power: forced iff (power∈[4,9] ∧ keeper-lane ≠ aim)", ok);
+  }
+
+  // ── L7 · give-and-go; a shot needs a live pass window (requirePass) ──
+  console.log("\nL7 · the-give-and-go (broadcast + when-I-receive)");
+  const l7 = await runEvent(async (rt, reg) => {
+    reg("whistle", async () => { await rt.broadcast("pass"); });
+    reg("pass", async () => { await rt.setPower(6); await rt.shoot(); });
+    await rt.playShootout();
+  }, L7);
+  check("intended (whistle→pass; receive pass→power,shoot) → 3 goals + forced", l7.myScore === 3 && l7.forcingSatisfied);
+  const l7decoy = await runEvent(async (rt, reg) => {
+    reg("whistle", async () => { await rt.broadcast("pass"); await rt.setPower(6); await rt.shoot(); });
+    reg("pass", async () => {}); // empty decoy receiver
+    await rt.playShootout();
+  }, L7);
+  check("cheat DECOY (shoot inline after broadcast + empty receiver) → tackled, 0 [the P0 case]", l7decoy.myScore === 0 && !l7decoy.forcingSatisfied);
+  const l7bcast = await runEvent(async (rt, reg) => {
+    reg("whistle", async () => { await rt.broadcast("pass"); });
+    await rt.playShootout();
+  }, L7);
+  check("cheat: broadcast, no receiver → no shot → 0", l7bcast.myScore === 0 && !l7bcast.forcingSatisfied);
+  const l7recv = await runEvent(async (rt, reg) => {
+    reg("pass", async () => { await rt.setPower(6); await rt.shoot(); });
+    await rt.playShootout();
+  }, L7);
+  check("cheat: receiver, no broadcast → never fires → 0", l7recv.myScore === 0 && !l7recv.forcingSatisfied);
+  const l7collapse = await runEvent(async (rt, reg) => {
+    reg("whistle", async () => { await rt.setPower(6); await rt.shoot(); }); // no pass
+    await rt.playShootout();
+  }, L7);
+  check("cheat: shoot in whistle (no pass window) → tackled → 0", l7collapse.myScore === 0 && !l7collapse.forcingSatisfied);
+
+  // ── L8 · the Final (give-and-go, best-of-5, open goal) ──
+  console.log("\nL8 · the-final (give-and-go, best-of-5)");
+  const l8 = await runEvent(async (rt, reg) => {
+    reg("whistle", async () => { await rt.broadcast("pass"); });
+    reg("pass", async () => { await rt.setPower(6); await rt.shoot(); });
+    await rt.playShootout();
+  }, L8);
+  check("intended (give-and-go ×5) → won + forced, my 5 rival 3", l8.won && l8.forcingSatisfied && l8.myScore === 5 && l8.rivalScore === 3);
+  const l8rush = await runEvent(async (rt, reg) => {
+    reg("whistle", async () => { await rt.setPower(6); await rt.shoot(); }); // no pass → tackled
+    await rt.playShootout();
+  }, L8);
+  check("cheat: rush all 5 (no pass) → tackled saves → LOSS, rival scores", !l8rush.won && l8rush.matchOver && l8rush.rivalScore > 0);
+  const tie2 = await runEvent(async (rt, reg) => {
+    reg("whistle", async () => { await rt.broadcast("pass"); });
+    reg("pass", async () => { await rt.setPower(6); await rt.shoot(); });
+    await rt.playShootout();
+  }, TIE2);
+  check("worldDriven tie 3–3 → sudden death via give-and-go → won + forced", tie2.won && tie2.forcingSatisfied);
 
   console.log(`\n${failures === 0 ? "✓ ALL PASS" : `✗ ${failures} FAILURE(S)`}`);
   return failures;
