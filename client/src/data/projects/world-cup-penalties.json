@@ -1,0 +1,481 @@
+{
+  "id": "world-cup-penalties",
+  "title": "World Cup: Penalty Shootout",
+  "subtitle": "It's going to penalties, code the aim and power that beats the keeper.",
+  "ageBand": "3-5",
+  "estimatedMinutes": 45,
+  "stage": "shootout",
+  "toolbox": "shootout-1",
+  "sidebarMode": "stepFocus",
+  "outcomes": {
+    "skills": [
+      "Start a game with the green flag",
+      "Set a variable (aim and power)",
+      "Change a variable between kicks",
+      "Combine aim and power to beat the keeper",
+      "Win a best-of-five penalty shootout"
+    ],
+    "concepts": ["Variables", "Events", "Loops"],
+    "tools": ["BlockLab"]
+  },
+  "tasks": [
+    {
+      "id": "kickoff",
+      "title": "It's going to penalties!",
+      "stepType": "story",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": ["variables"],
+      "instructions": "Watch the story.",
+      "stageType": "teach",
+      "theory": {
+        "title": "It's going to penalties!",
+        "body": "The World Cup comes down to one shootout, and you take the kicks.",
+        "beats": [
+          {
+            "type": "story",
+            "teacherNote": "Set the stakes: the crowd, the keeper, the shootout. YOU take the penalties, and your CODE aims and powers every kick.",
+            "caption": "The World Cup is tied, it's **penalties**! ⚽",
+            "say": "The whole World Cup is tied. It all comes down to a penalty shootout, and you are taking the kicks. But the keeper is quick, so your code must aim and power every shot.",
+            "image": "/tiny/football/the-final.png"
+          },
+          {
+            "type": "concept",
+            "teacherNote": "Introduce the two variables: aim (a choice box) and power (a number box). The keeper guesses a side, so you must choose your aim AND how hard you kick.",
+            "caption": "You control **aim** and **power**.",
+            "say": "Every penalty, you set two things: your AIM, left, centre, or right, and your POWER, how hard you kick. Get both right and the ball flies past the keeper.",
+            "image": "/tiny/football/gaffer-call.png"
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Aim and power are **variables** 🎯💪",
+              "text": "A **variable** is something the game remembers. **Aim** is a choice box (left, centre, right). **Power** is a number box you can set and change.",
+              "points": ["Aim is a choice box", "Power is a number box", "Set them, then shoot"]
+            },
+            "teacherNote": "Read the card aloud, point at each bold word; this is the concept the puzzles need."
+          }
+        ]
+      }
+    },
+    {
+      "id": "learn-aim-power",
+      "title": "Aim and power",
+      "stepType": "teach",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "conceptIds": ["variables"],
+      "introducesConcept": "variables",
+      "instructions": "Learn it, then play it.",
+      "theory": {
+        "title": "Aim and power",
+        "body": "Two variables win a penalty: where you aim, and how hard you kick.",
+        "beats": [
+          {
+            "type": "concept",
+            "caption": "Meet **aim** and **power** 🎯💪",
+            "say": "Before you shoot, meet your two variables. AIM points your kick to a side. POWER is how hard you kick, too soft is caught, too hard flies over.",
+            "teacherNote": "Point at the power meter: there's a green window your power must land in. Aim picks a lane the keeper is not guarding."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Choice box vs number box 🎯💪",
+              "text": "**Aim** is a **choice box**, pick left, centre, or right. **Power** is a **number box**, you **set** it, and later you can **change** it.",
+              "points": ["Set aim to a side", "Set power to a number", "Land power in the green band"]
+            },
+            "teacherNote": "Read the card aloud; the next puzzle needs exactly this, set a power in the band, then shoot."
+          }
+        ]
+      }
+    },
+    {
+      "id": "first-firm-shot",
+      "title": "Your first firm shot",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "easy",
+      "estimatedMinutes": 5,
+      "conceptIds": ["variables"],
+      "introducesConcept": "variables",
+      "toolbox": "shootout-1",
+      "instructions": "Score 3 penalties! Start at ⚡, use 💪 set power to 5, then ⚽ shoot 3 times (try a 🔁 repeat 3). A soft tap gets caught.",
+      "success": "You score 3 firm penalties and win the round.",
+      "intendedSolution": "when 🟢 flag → 💪 set power to 6, then ⚽ shoot 3 times (or one shoot inside a 🔁 repeat 3). Any power in the green band scores; the goal is open so aim does not matter yet.",
+      "commonError": "Never sets power, so every kick is too soft and the keeper gathers it.",
+      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs): keeper cover is 'none' (open goal) with band [4,10], so the ONLY way to score is 💪 set power to a number in the band. requireBlockType demands set_power + shoot. A kick with no power (0) is below the band and is saved. maxPower is 10, so there is no miss ceiling in the first lesson and the hint is always true. Aim is absent from shootout-1.",
+      "hints": [
+        "Kick off with 💪 set power to 5 under the green flag.",
+        "Then ⚽ shoot! You need 3 goals.",
+        "Faster: drop one ⚽ shoot inside a 🔁 repeat 3."
+      ],
+      "theory": {
+        "title": "Set your power",
+        "body": "Power is a number box. Set it firm, then shoot.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Set a number box 💪",
+              "text": "**Set power to 5** puts the number 5 in the power box. A firm kick lands in the green band and beats the keeper; a soft kick is caught.",
+              "points": ["Set power to a firm number", "Watch the green band on the meter", "Then shoot 3 times"]
+            },
+            "teacherNote": "Point at the power meter and the green band; the kick must land inside it."
+          }
+        ]
+      },
+      "stageType": "shootout",
+      "stageConfig": {
+        "winMode": "tally",
+        "goalTarget": 3,
+        "keeper": { "cover": "none", "minPower": 4, "maxPower": 10 },
+        "goalSide": "right",
+        "keeperName": "Keeper Kova",
+        "requireBlockType": ["shootout_set_power", "shootout_shoot"],
+        "forcingHint": "A soft tap gets caught! Use 💪 set power to 5, then ⚽ shoot 3 times."
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [{ "type": "event_when_flag_clicked", "id": "flag", "x": 32, "y": 32 }]
+        }
+      }
+    },
+    {
+      "id": "place-it-past-the-keeper",
+      "title": "Place it past the keeper",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 6,
+      "conceptIds": ["variables"],
+      "toolbox": "shootout-2",
+      "instructions": "Keeper Kova guards the middle! Use 🎯 set aim to left AND 💪 set power to 5, then ⚽ shoot 3 times.",
+      "success": "You place 3 penalties past the keeper and win the round.",
+      "intendedSolution": "when 🟢 flag → 🎯 set aim to left (or right), 💪 set power to 6, then ⚽ shoot 3 times (or a 🔁 repeat 3). Off-centre aim beats the centre keeper, and a firm power lands in the band.",
+      "commonError": "Aims centre (or leaves aim unset), so the keeper who guards the middle catches it.",
+      "teacherNote": "Forcing (proven in shootout-playtest.mjs): keeper cover 'centre', band [4,9]. A shot scores ONLY when aim is off-centre AND power is in the band. Unset/centre aim gives a 'blocked' save; unset/soft power gives a 'soft' save. The two save reasons show distinct on-screen feedback so the kid knows which variable to fix. requireBlockType demands set_aim + set_power + shoot.",
+      "hints": [
+        "Keeper Kova guards the middle, so 🎯 set aim to left (or right).",
+        "Add 💪 set power to 5 so the kick is firm.",
+        "Then ⚽ shoot 3 times (try a 🔁 repeat 3)."
+      ],
+      "theory": {
+        "title": "Set your aim",
+        "body": "Aim is a choice box. Pick a side the keeper is not guarding.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Set a choice box 🎯",
+              "text": "**Set aim to left** points your kick away from the keeper. The keeper guards one lane, so aim to a different one, AND keep your power firm.",
+              "points": ["Keeper guards the middle", "Aim left or right", "Keep power in the band too"]
+            },
+            "teacherNote": "Two variables now: aim AND power. Miss either and the shot fails; the flash tells you which."
+          }
+        ]
+      },
+      "stageType": "shootout",
+      "stageConfig": {
+        "winMode": "tally",
+        "goalTarget": 3,
+        "keeper": { "cover": "centre", "minPower": 4, "maxPower": 9 },
+        "goalSide": "top",
+        "keeperName": "Keeper Kova",
+        "requireBlockType": ["shootout_set_aim", "shootout_set_power", "shootout_shoot"],
+        "forcingHint": "Keeper Kova guards the middle! Use 🎯 set aim to left AND 💪 set power to 5, then shoot."
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [{ "type": "event_when_flag_clicked", "id": "flag", "x": 32, "y": 32 }]
+        }
+      }
+    },
+    {
+      "id": "group-check",
+      "title": "Quick check, coach's questions",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": ["variables"],
+      "instructions": "Coach has two quick questions. Tap the right answer to move on.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Coach's Quick Check",
+        "body": "Two questions before the keeper gets harder.",
+        "beats": [
+          {
+            "type": "question",
+            "teacherNote": "Set vs change / aim vs power. If they miss it, re-point at the power meter band.",
+            "caption": "The keeper guards the middle. How do you score?",
+            "say": "Keeper Kova is standing in the middle. How do you get the ball past?",
+            "options": [
+              {
+                "label": "🎯 set aim to left, and 💪 set a firm power",
+                "correct": true,
+                "feedback": "Yes! Aim away from the keeper AND keep your power in the band."
+              },
+              {
+                "label": "💪 set power to 1 and shoot down the middle",
+                "feedback": "A soft kick down the middle is caught, twice over. Aim to a side and kick firm. Try again."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Power is a NUMBER box you set to a value, not a picture.",
+            "caption": "What is 'power' in your game?",
+            "say": "Coach asks: what IS power?",
+            "options": [
+              {
+                "label": "A number box the game remembers",
+                "correct": true,
+                "feedback": "Right! Power is a variable, a number you set and can change."
+              },
+              {
+                "label": "A picture of the keeper",
+                "feedback": "Not quite, power is a NUMBER, how hard you kick. Try again."
+              }
+            ]
+          },
+          {
+            "type": "recap",
+            "teacherNote": "Bridge to the climbing keeper: they've mastered SET; next they CHANGE a variable between kicks.",
+            "caption": "You can **set** aim and power!",
+            "say": "Two for two! You know how to set your aim and power. Now the keeper is going to jump higher every kick, so you'll learn to CHANGE your power along the way."
+          }
+        ]
+      }
+    },
+    {
+      "id": "learn-change",
+      "title": "The box remembers",
+      "stepType": "teach",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "conceptIds": ["variables"],
+      "instructions": "Learn it, then play it.",
+      "theory": {
+        "title": "The box remembers",
+        "body": "A number box keeps its value between kicks, so you can change it a little each time.",
+        "beats": [
+          {
+            "type": "concept",
+            "caption": "**Change** adds to what's there 💪",
+            "say": "The power box REMEMBERS its number between kicks. If power is 3 and you change it by 2, it becomes 5, then 7. Change ADDS to what's there, it never starts over.",
+            "teacherNote": "Show the meter climbing 3, then 5, then 7 as change power runs each loop. This is the difference from set."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Set once, then change 💪",
+              "text": "**Set power to 3** to start. Then **change power by 2** before each kick, and the box climbs 3, 5, 7. The keeper jumps higher each time, so your power must climb too.",
+              "points": ["Set the start value once", "Change adds to it each kick", "The box remembers between kicks"]
+            },
+            "teacherNote": "Read the card aloud; the next puzzle needs change power inside a loop."
+          }
+        ]
+      }
+    },
+    {
+      "id": "raise-your-game",
+      "title": "Raise your game",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "hard",
+      "estimatedMinutes": 7,
+      "conceptIds": ["variables"],
+      "toolbox": "shootout-3",
+      "instructions": "The keeper jumps higher each kick! Your power starts at 3. Add 💪 change power by 2 before each ⚽ shoot, inside the 🔁 repeat 3.",
+      "success": "Your power climbs 3, 5, 7 and you beat the rising keeper three times.",
+      "intendedSolution": "The 🔁 repeat 3 holds ⚽ shoot then 💪 change power by 2. Power starts at 3 (kick in [3,5]), climbs to 5 (kick in [5,7]), then 7 (kick in [7,9]). One changing variable clears all three windows.",
+      "commonError": "Uses one fixed power for all three kicks; no single number fits all three rising windows.",
+      "teacherNote": "Forcing (proven in shootout-playtest.mjs): keeper cover 'centre', band CLIMBS +2 each kick: [3,5], [5,7], [7,9]. No fixed power clears all three (the windows do not overlap), so the child MUST change power between kicks. requireBlockType demands shootout_change_power. An unrolled set power 3, 5, 7 would score at the sim but is blocked STATICALLY (no change_power block present, so 2 stars, task stays incomplete). maxBlocks is intentionally absent so the 5-block loop solution earns 3 stars. Starter blocks pre-place set aim left + set power to 3 + an empty repeat 3.",
+      "hints": [
+        "Your power starts at 3, already set for you.",
+        "Inside the 🔁 repeat 3, put ⚽ shoot, then 💪 change power by 2.",
+        "The meter should climb 3, then 5, then 7, riding the green band up."
+      ],
+      "theory": {
+        "title": "Change your power each kick",
+        "body": "One changing variable beats a keeper who climbs.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Change a number box 💪",
+              "text": "**Change power by 2** adds 2 to the power box each kick, so it climbs 3, 5, 7. Because the box remembers, one rule keeps up with the rising keeper.",
+              "points": ["Start power at 3", "Change by 2 each loop", "Watch the meter climb the band"]
+            },
+            "teacherNote": "Point at the climbing green band on the meter; the power must ride up with it."
+          }
+        ]
+      },
+      "stageType": "shootout",
+      "stageConfig": {
+        "winMode": "tally",
+        "goalTarget": 3,
+        "keeper": { "cover": "centre", "minPower": 3, "maxPower": 5, "climb": 2 },
+        "goalSide": "left",
+        "keeperName": "Keeper Kova",
+        "requireBlockType": ["shootout_change_power", "shootout_shoot"],
+        "forcingHint": "The keeper jumps higher each kick! Start 💪 set power to 3, then 💪 change power by 2 before each ⚽ shoot."
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flag",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "shootout_set_aim",
+                  "id": "aim0",
+                  "fields": { "AIM": "left" },
+                  "next": {
+                    "block": {
+                      "type": "shootout_set_power",
+                      "id": "pow0",
+                      "inputs": { "NUM": { "shadow": { "type": "math_number", "id": "npow", "fields": { "NUM": 3 } } } },
+                      "next": {
+                        "block": {
+                          "type": "controls_repeat_ext",
+                          "id": "rep0",
+                          "inputs": { "TIMES": { "shadow": { "type": "math_number", "id": "nrep", "fields": { "NUM": 3 } } } }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "learn-shootout",
+      "title": "The shootout",
+      "stepType": "teach",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "conceptIds": ["variables"],
+      "instructions": "Learn it, then play the shootout.",
+      "theory": {
+        "title": "The shootout",
+        "body": "Best of five: you and the rival each take five kicks. Score more to win.",
+        "beats": [
+          {
+            "type": "concept",
+            "caption": "Best of **five** ⚽🧤",
+            "say": "A shootout is best of five. You take five penalties, the rival takes five. Two scoreboards now: yours and theirs. Score more than the rival to lift the cup.",
+            "image": "/tiny/football/semifinal.png",
+            "teacherNote": "Point at both scoreboards and the five round pips. If you both tie after five, it goes to sudden death."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Combine aim and power 🎯💪",
+              "text": "The keeper still guards the middle, so **aim to a side** and **set a firm power**, then **shoot all five**. Loop it: one good rule, repeated five times, beats the rival.",
+              "points": ["Aim to a side", "Set a firm power", "Shoot all five with a repeat"]
+            },
+            "teacherNote": "This step combines everything: aim + power + a loop, in a real best-of-five."
+          }
+        ]
+      }
+    },
+    {
+      "id": "qualify",
+      "title": "Win the shootout",
+      "stepType": "guided",
+      "track": "core",
+      "difficulty": "hard",
+      "estimatedMinutes": 7,
+      "conceptIds": ["variables"],
+      "toolbox": "shootout-4",
+      "instructions": "Beat the rival! Keeper Kova guards the middle. 🎯 aim to a side, 💪 set a firm power, and ⚽ shoot all 5 (use a 🔁 repeat 5).",
+      "success": "You out-score the rival across five kicks and win the shootout.",
+      "intendedSolution": "when 🟢 flag → 🎯 set aim to left, 💪 set power to 6, then a 🔁 repeat 5 around ⚽ shoot. Every kick beats the centre keeper, so you score 5 and the rival scores 3, you win.",
+      "commonError": "Aims centre or leaves power soft, so the keeper saves and the rival's 3 goals win.",
+      "teacherNote": "Forcing (proven in shootout-playtest.mjs): winMode 'shootout', best of 5 vs rivalPlan [true,true,true,false,false] (rival scores 3). Keeper cover 'centre', band [4,9]. The intended aim-left + power-6 + repeat-5 scores 5 and clinches on kick 5. Every cheat loses: centre aim gives 5 saves (1-3 loss), soft/over-power gives saves/misses. A loss maps to getResult 'unforced' so the forcingHint shows. NO maxBlocks (both the loop and an unrolled 5-shoot solve must complete, the correct-solution-must-win rule). Sudden death is proven by the harness only; the intended solve wins in regulation.",
+      "hints": [
+        "Keeper Kova guards the middle, so 🎯 set aim to left.",
+        "Add 💪 set power to 6 so every kick is firm.",
+        "Then 🔁 repeat 5 around ⚽ shoot, one good rule beats the rival's 3."
+      ],
+      "theory": {
+        "title": "Win the shootout",
+        "body": "Combine your aim and power in a best-of-five to beat the rival.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "One rule, five kicks 🎯💪🔁",
+              "text": "Set your **aim** to a side and your **power** firm, then **repeat 5** around **shoot**. The same good rule, five times, out-scores the rival.",
+              "points": ["Aim to a side", "Set a firm power", "Repeat 5 shoots"]
+            },
+            "teacherNote": "The kid combines aim + power + a loop under a real best-of-five with a live rival scoreboard."
+          }
+        ]
+      },
+      "stageType": "shootout",
+      "stageConfig": {
+        "winMode": "shootout",
+        "totalRounds": 5,
+        "keeper": { "cover": "centre", "minPower": 4, "maxPower": 9 },
+        "rivalPlan": [true, true, true, false, false],
+        "rivalSuddenDeathScores": false,
+        "suddenDeath": true,
+        "goalSide": "bottom",
+        "keeperName": "Keeper Kova",
+        "requireBlockType": ["shootout_set_aim", "shootout_set_power", "shootout_shoot"],
+        "forcingHint": "Beat the rival! Keeper Kova guards the middle, 🎯 aim to a side, 💪 set a firm power, and ⚽ shoot all 5."
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [{ "type": "event_when_flag_clicked", "id": "flag", "x": 32, "y": 32 }]
+        }
+      }
+    },
+    {
+      "id": "qualified",
+      "title": "🏆 You won the shootout!",
+      "stepType": "celebrate",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "conceptIds": ["variables"],
+      "instructions": "Take a bow, you held your nerve from the spot!",
+      "stageType": "teach",
+      "theory": {
+        "title": "You won the shootout!",
+        "body": "Aim, power, and a cool head, you beat the keeper five times.",
+        "beats": [
+          {
+            "type": "story",
+            "teacherNote": "Celebrate the variables they mastered: set aim, set power, change power, and combining them under pressure.",
+            "caption": "Shootout won, you're through! 🏆",
+            "say": "The keeper dives the wrong way one last time, GOAL! You held your nerve from the spot. You set your aim, set and changed your power, and combined them to win the shootout.",
+            "image": "/tiny/football/hat-trick.png"
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "You mastered **variables** 🎯💪",
+              "text": "You **set** a choice box (aim), **set** and **changed** a number box (power), and **combined** them to beat the keeper. Next up: the knockout rounds.",
+              "points": ["Set aim and power", "Change power between kicks", "Combine them to win"]
+            },
+            "teacherNote": "Bridge to the next act: the knockouts, where events and the keeper get richer (P2)."
+          }
+        ]
+      }
+    }
+  ]
+}
