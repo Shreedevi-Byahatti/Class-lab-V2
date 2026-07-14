@@ -43,6 +43,39 @@ const FLASH_LABEL: Record<FlashKind, string> = {
   tackled: "Tackled! Pass first! 🦵",
 };
 
+// ── Ball flight geometry (the visible shot), in % of the stage ──────────────
+type Side = "right" | "top" | "left" | "bottom";
+const STRIKER_ANCHOR: Record<Side, { x: number; y: number }> = {
+  right: { x: 26, y: 50 }, left: { x: 74, y: 50 }, top: { x: 50, y: 74 }, bottom: { x: 50, y: 26 },
+};
+const GOAL_ANCHOR: Record<Side, { x: number; y: number }> = {
+  right: { x: 86, y: 50 }, left: { x: 14, y: 50 }, top: { x: 50, y: 14 }, bottom: { x: 50, y: 86 },
+};
+/** Where the ball ends up on a shot: it flies from the striker to the goal,
+ *  shifted on the cross-axis by the aim lane; the OUTCOME decides the reach
+ *  (miss = sails past the goal, save = stopped at the keeper's line, goal = net). */
+function ballFlightTarget(side: Side, aim: Aim, outcome: string): { x: number; y: number } {
+  const horizontal = side === "right" || side === "left";
+  const g = GOAL_ANCHOR[side];
+  const shift = aim === "left" ? -12 : aim === "right" ? 12 : 0;
+  let x = g.x;
+  let y = g.y;
+  if (horizontal) y = 50 + shift;
+  else x = 50 + shift;
+  if (outcome === "miss") {
+    if (side === "bottom") y = 106;
+    else if (side === "top") y = -6;
+    else if (side === "right") x = 106;
+    else x = -6;
+  } else if (outcome === "save") {
+    if (side === "bottom") y = g.y - 9;
+    else if (side === "top") y = g.y + 9;
+    else if (side === "right") x = g.x - 9;
+    else x = g.x + 9;
+  }
+  return { x, y };
+}
+
 export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutStage({ config }, ref) {
   // One sim per mount, recreated whenever any forcing-relevant field changes.
   const simRef = useRef<ShootoutSim>(createShootoutSim(config));
@@ -79,6 +112,10 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
   const [keeperLane, setKeeperLane] = useState<"none" | "left" | "centre" | "right">("none");
   const [whistle, setWhistle] = useState(false);
   const whistleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The ball's FLIGHT target on a shot (null = at rest by the striker). Set on
+  // shoot so the ball visibly flies to the goal, shifted by aim, with power +
+  // outcome deciding the reach (soft = short, in-band = net, over = past it).
+  const [shot, setShot] = useState<{ x: number; y: number } | null>(null);
 
   // Push the sim's state into React (no flash) — used by set/change so the meter
   // + aim marker move as the kid's program runs.
@@ -98,6 +135,10 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
     setBand(sim.currentBand);
     setWon(sim.forcingSatisfied());
     setKeeperLane(sim.lastKeeperLane); // the reactive keeper dove here
+    // Fly the ball to the goal (unless the shot was a no-op outside a round).
+    if (sim.lastOutcome !== "none") {
+      setShot(ballFlightTarget((config.goalSide ?? "right") as Side, sim.aim, sim.lastOutcome));
+    }
     const kind: FlashKind =
       sim.lastOutcome === "goal"
         ? "goal"
@@ -112,6 +153,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
     setFlash(kind);
     flashTimer.current = setTimeout(() => setFlash(null), FLASH_MS);
     await sleep(FLASH_MS);
+    setShot(null); // roll the ball back to the striker for the next kick
   };
 
   const handlers: StageHandlers = useMemo(
@@ -199,6 +241,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         setFlash(null);
         setKeeperLane("none");
         setWhistle(false);
+        setShot(null);
       },
       getResult() {
         // Forcing is the only win. An honest loss (matchOver && !won) → "unforced"
@@ -287,18 +330,28 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
   const keeperPlacement: CSSProperties = horizontal
     ? ({ [side]: "9%", top: `${laneFrac * 100}%`, transform: "translateY(-50%)", transition: "top 220ms ease-out" } as CSSProperties)
     : ({ [side]: "9%", left: `${laneFrac * 100}%`, transform: "translateX(-50%)", transition: "left 220ms ease-out" } as CSSProperties);
+
+  // The ball's live position: at the striker at rest, at the flight target while a
+  // shot is in the air (see ballFlightTarget + the flying ⚽ element below).
+  const ballPos = shot ?? STRIKER_ANCHOR[side];
   // Scoreboard sits opposite a top goal so the two never overlap.
   const scoreboardStyle: CSSProperties =
     side === "top" ? { left: "50%", bottom: 10, transform: "translateX(-50%)" } : { left: "50%", top: 10, transform: "translateX(-50%)" };
 
   // Power meter geometry (a vertical gauge on the left; the load-bearing visual).
-  const meterH = Math.round(h * 0.6);
-  const meterW = Math.max(14, Math.round(h * 0.05));
+  const meterH = Math.min(360, Math.round(h * 0.5));
+  const meterW = Math.min(20, Math.max(12, Math.round(h * 0.03)));
   const pct = (v: number) => Math.max(0, Math.min(1, v / powerMax));
   const roundsToShow = shootoutMode ? totalRounds : goalTarget;
   // Pips track GOALS in tally mode (a saved kick shouldn't light a pip) and
   // KICKS in shootout mode (best-of-5 counts kicks taken).
   const pipsLit = shootoutMode ? roundNum : myScore;
+  // Chrome sizes are CAPPED so they don't balloon on a tall/portrait panel —
+  // `h` can be ~950px there, which made the "You/Rival" scoreboard scale huge,
+  // wrap, and overlap the striker (reported bug).
+  const chromeFont = Math.min(18, Math.max(12, Math.round(h * 0.03)));
+  const pipSize = Math.min(9, Math.max(5, Math.round(h * 0.014)));
+  const smallFont = Math.min(14, Math.max(10, Math.round(h * 0.024)));
 
   return (
     <div
@@ -323,15 +376,16 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
       )}
       <div aria-hidden className="absolute rounded-full" style={{ left: "50%", top: "50%", width: h * 0.34, height: h * 0.34, transform: "translate(-50%,-50%)", border: "2px solid rgba(255,255,255,0.45)" }} />
 
-      {/* Scoreboard(s) + round pips */}
+      {/* Scoreboard(s) + round pips + aim chip — stacked opposite the goal, so the
+          aim chip never sits on the keeper's goal (reported bug). */}
       <div className="absolute z-30 flex flex-col items-center gap-1" style={scoreboardStyle}>
         <div
-          className="flex items-center gap-2 px-3 py-1.5 rounded-full font-extrabold tabular-nums"
+          className="flex items-center gap-1.5 px-2.5 py-1 rounded-full font-extrabold tabular-nums whitespace-nowrap"
           style={{
             background: "rgba(17,17,27,0.82)",
             color: "#ffe066",
             boxShadow: "0 3px 10px rgba(0,0,0,0.35)",
-            fontSize: Math.max(13, Math.round(h * 0.055)),
+            fontSize: chromeFont,
           }}
         >
           <span aria-hidden>⚽</span>
@@ -350,19 +404,23 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
             <span
               key={i}
               style={{
-                width: Math.max(6, Math.round(h * 0.022)),
-                height: Math.max(6, Math.round(h * 0.022)),
+                width: pipSize,
+                height: pipSize,
                 borderRadius: "50%",
                 background: i < pipsLit ? "#ffe066" : "rgba(255,255,255,0.35)",
               }}
             />
           ))}
         </div>
+        {/* aim chip — which lane you'll shoot at */}
+        <div className="px-2 py-0.5 rounded-full font-bold whitespace-nowrap" style={{ background: "rgba(17,17,27,0.55)", color: "#fff", fontSize: smallFont }}>
+          🎯 {aim === "left" ? "◀ left" : aim === "right" ? "right ▶" : "⏺ centre"}
+        </div>
       </div>
 
       {/* POWER METER (the load-bearing pedagogy) — current power vs the live band */}
       <div className="absolute z-30 flex flex-col items-center gap-1" style={{ left: 12, top: "50%", transform: "translateY(-50%)" }}>
-        <span aria-hidden style={{ fontSize: Math.max(12, Math.round(h * 0.05)) }}>💪</span>
+        <span aria-hidden style={{ fontSize: chromeFont }}>💪</span>
         <div
           className="relative rounded-full overflow-hidden"
           style={{ width: meterW, height: meterH, background: "rgba(17,17,27,0.5)", border: "2px solid rgba(255,255,255,0.5)" }}
@@ -443,28 +501,44 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         </span>
       )}
 
-      {/* Striker (placeholder emoji) + ball, tilted toward the chosen aim lane */}
-      <div className="absolute" style={{ ...strikerPlacement[side], display: "flex", alignItems: "center", gap: Math.round(strikerSize * 0.2) }}>
-        <span style={{ fontSize: strikerSize, lineHeight: 1, filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.4))" }}>🧍</span>
+      {/* Striker (placeholder emoji) — lunges into the kick on a shot */}
+      <div
+        className="absolute"
+        style={{ ...strikerPlacement[side], display: "flex", alignItems: "center" }}
+      >
         <span
           style={{
-            fontSize: ballSize,
+            fontSize: strikerSize,
             lineHeight: 1,
-            filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.35))",
-            animation: flash === "goal" ? "shootout-kick 0.5s ease-out" : "none",
+            filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.4))",
+            transition: "transform 160ms ease-out",
+            transform: shot ? "scale(1.12)" : "scale(1)",
           }}
         >
-          ⚽
+          🧍
         </span>
       </div>
 
-      {/* aim hint chip (which lane you'll shoot at) */}
-      <div
-        className="absolute z-20 px-2 py-0.5 rounded-full font-bold"
-        style={{ left: "50%", bottom: side === "top" ? undefined : 8, top: side === "top" ? 8 : undefined, transform: "translateX(-50%)", background: "rgba(17,17,27,0.55)", color: "#fff", fontSize: Math.max(10, Math.round(h * 0.04)) }}
+      {/* The BALL — flies from the striker to the goal on a shot, so the power +
+          aim the kid set are VISIBLE (soft = short, in-band = net, over = past). */}
+      <span
+        aria-hidden
+        className="absolute z-20"
+        style={{
+          left: `${ballPos.x}%`,
+          top: `${ballPos.y}%`,
+          transform: "translate(-50%,-50%)",
+          fontSize: ballSize,
+          lineHeight: 1,
+          filter: "drop-shadow(0 2px 5px rgba(0,0,0,0.4))",
+          transition: shot
+            ? "left 0.5s cubic-bezier(0.25,0.1,0.4,1), top 0.5s cubic-bezier(0.25,0.1,0.4,1)"
+            : "left 0.35s ease-in, top 0.35s ease-in",
+        }}
       >
-        🎯 {aim === "left" ? "◀ left" : aim === "right" ? "right ▶" : "⏺ centre"}
-      </div>
+        ⚽
+      </span>
+
 
       {/* Outcome flash (four-way — says WHICH variable failed) */}
       {flash && (
