@@ -116,6 +116,9 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
   // shoot so the ball visibly flies to the goal, shifted by aim, with power +
   // outcome deciding the reach (soft = short, in-band = net, over = past it).
   const [shot, setShot] = useState<{ x: number; y: number } | null>(null);
+  // Net RIPPLE — the ball hitting the net on a goal (G0 celebration).
+  const [bulge, setBulge] = useState(false);
+  const bulgeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Push the sim's state into React (no flash) — used by set/change so the meter
   // + aim marker move as the kid's program runs.
@@ -138,6 +141,11 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
     // Fly the ball to the goal (unless the shot was a no-op outside a round).
     if (sim.lastOutcome !== "none") {
       setShot(ballFlightTarget((config.goalSide ?? "right") as Side, sim.aim, sim.lastOutcome));
+    }
+    if (sim.lastOutcome === "goal") {
+      setBulge(true);
+      if (bulgeTimer.current) clearTimeout(bulgeTimer.current);
+      bulgeTimer.current = setTimeout(() => setBulge(false), 560);
     }
     const kind: FlashKind =
       sim.lastOutcome === "goal"
@@ -381,6 +389,8 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         <div aria-hidden className="absolute" style={{ top: "50%", left: 0, right: 0, height: 2, transform: "translateY(-50%)", background: "rgba(255,255,255,0.45)" }} />
       )}
       <div aria-hidden className="absolute rounded-full" style={{ left: "50%", top: "50%", width: h * 0.34, height: h * 0.34, transform: "translate(-50%,-50%)", border: "2px solid rgba(255,255,255,0.45)" }} />
+      {/* stadium depth — a top floodlight glow + a soft edge vignette (G0) */}
+      <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(130% 70% at 50% -8%, rgba(255,255,235,0.16), transparent 46%), radial-gradient(110% 110% at 50% 58%, transparent 52%, rgba(0,0,0,0.30) 100%)" }} />
 
       {/* Scoreboard(s) + round pips + aim chip — stacked opposite the goal, so the
           aim chip never sits on the keeper's goal (reported bug). */}
@@ -458,19 +468,10 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         <span className="font-extrabold tabular-nums" style={{ color: "#fff", fontSize: Math.max(11, Math.round(h * 0.045)) }}>{power}</span>
       </div>
 
-      {/* Goal net (configured side) */}
-      <div
-        aria-hidden
-        className="absolute"
-        style={{
-          ...goalPlacement[side],
-          border: "4px solid #ffffff",
-          background:
-            "repeating-linear-gradient(45deg, rgba(255,255,255,0.12) 0 6px, transparent 6px 12px), repeating-linear-gradient(-45deg, rgba(255,255,255,0.12) 0 6px, transparent 6px 12px)",
-          boxShadow: won ? "0 0 22px rgba(255,224,102,0.9)" : "none",
-          transition: "box-shadow 200ms",
-        }}
-      />
+      {/* Goal — posts + crossbar + a real net that RIPPLES on a goal (G0) */}
+      <div aria-hidden className="absolute" style={{ ...goalPlacement[side], border: "none", background: "none" }}>
+        <GoalNet won={won} bulge={bulge} />
+      </div>
 
       {/* Keeper — deterministic, shown in its covered lane (hidden if open goal) */}
       {cover !== "none" && (
@@ -551,25 +552,33 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         </span>
       </div>
 
-      {/* The BALL — flies from the striker to the goal on a shot, so the power +
-          aim the kid set are VISIBLE (soft = short, in-band = net, over = past). */}
-      <span
+      {/* The BALL — flies from the striker to the goal with an ARC + SPIN +
+          ground shadow (G0). Power/aim decide the reach (soft=short, over=past). */}
+      <div
         aria-hidden
         className="absolute z-20"
         style={{
           left: `${ballPos.x}%`,
           top: `${ballPos.y}%`,
           transform: "translate(-50%,-50%)",
-          fontSize: ballSize,
-          lineHeight: 1,
-          filter: "drop-shadow(0 2px 5px rgba(0,0,0,0.4))",
           transition: shot
             ? "left 0.5s cubic-bezier(0.25,0.1,0.4,1), top 0.5s cubic-bezier(0.25,0.1,0.4,1)"
             : "left 0.35s ease-in, top 0.35s ease-in",
         }}
       >
-        ⚽
-      </span>
+        <div
+          style={{
+            position: "absolute", left: "50%", top: "50%",
+            width: ballSize * 0.95, height: ballSize * 0.34,
+            transform: `translate(-50%, ${ballSize * 0.62}px)`,
+            borderRadius: "50%", background: "rgba(0,0,0,0.30)", filter: "blur(1.5px)",
+            animation: shot ? "so-ball-shadow 0.5s ease-out" : undefined,
+          }}
+        />
+        <div style={{ transform: "translate(-50%,-50%)", animation: shot ? "so-ball-arc 0.5s ease-out" : undefined }}>
+          <SoccerBall size={ballSize} spinning={!!shot} />
+        </div>
+      </div>
 
 
       {/* Outcome flash (four-way — says WHICH variable failed) */}
@@ -584,6 +593,9 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         </div>
       )}
 
+      {/* GOOOAL confetti burst (G0) */}
+      {flash === "goal" && <GoalConfetti />}
+
       {won && (
         <div className="absolute z-30" style={{ left: "50%", bottom: side === "top" ? undefined : "8%", top: side === "top" ? "8%" : undefined, transform: "translateX(-50%)" }}>
           <div className="px-4 py-2 rounded-full font-extrabold animate-fab-pop" style={{ background: "rgba(255,255,255,0.94)", color: "#2b8a3e" }}>
@@ -594,7 +606,72 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
 
       <style>{`
         @keyframes shootout-kick { 0% { transform: translate(0,0); } 50% { transform: ${kickVec[side]}; } 100% { transform: translate(0,0); } }
+        @keyframes so-ball-arc { 0% { transform: translate(-50%,-50%) translateY(0); } 45% { transform: translate(-50%,-50%) translateY(-26px); } 100% { transform: translate(-50%,-50%) translateY(0); } }
+        @keyframes so-ball-spin { to { transform: rotate(360deg); } }
+        @keyframes so-ball-shadow { 0% { opacity: 0.3; } 45% { opacity: 0.13; } 100% { opacity: 0.3; } }
+        @keyframes so-net-flash { 0% { opacity: 0.9; } 100% { opacity: 0; } }
+        @keyframes so-confetti { 0% { top: -6%; transform: rotate(0); opacity: 1; } 100% { top: 110%; transform: rotate(560deg); opacity: 0.85; } }
       `}</style>
     </div>
   );
 });
+
+/** A real goal — thick white posts + crossbar and a fine net mesh that RIPPLES
+ *  when the ball hits it (G0). Fills its parent (positioned per goalSide). */
+function GoalNet({ won, bulge }: { won: boolean; bulge: boolean }) {
+  return (
+    <div className="absolute inset-0" style={{ transition: "filter 200ms", filter: won ? "drop-shadow(0 0 12px rgba(255,224,102,0.9))" : "none" }}>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 w-full h-full" aria-hidden>
+        <g style={{ transformOrigin: "center", transition: "transform 130ms ease-out", transform: bulge ? "scale(1.05)" : "scale(1)" }}>
+          <g stroke="rgba(255,255,255,0.30)" strokeWidth="0.5">
+            {Array.from({ length: 12 }, (_, i) => (<line key={`v${i}`} x1={i * 9 + 2} y1="3" x2={i * 9 + 2} y2="97" />))}
+            {Array.from({ length: 12 }, (_, i) => (<line key={`h${i}`} x1="3" y1={i * 9 + 2} x2="97" y2={i * 9 + 2} />))}
+          </g>
+          <g stroke="rgba(255,255,255,0.12)" strokeWidth="0.4">
+            {Array.from({ length: 9 }, (_, i) => (<line key={`d${i}`} x1={i * 16 - 30} y1="0" x2={i * 16 + 20} y2="100" />))}
+          </g>
+        </g>
+      </svg>
+      <div className="absolute inset-0" style={{ border: "4px solid #f8fafc", borderRadius: 4, boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.06), 0 1px 4px rgba(0,0,0,0.25)" }} />
+      {bulge && <div className="absolute inset-0" style={{ background: "radial-gradient(circle at 50% 50%, rgba(255,255,255,0.28), transparent 62%)", animation: "so-net-flash 0.5s ease-out" }} aria-hidden />}
+    </div>
+  );
+}
+
+/** A crisp SVG football (pentagon panels) — spins while flying (G0). */
+function SoccerBall({ size, spinning }: { size: number; spinning: boolean }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden style={{ display: "block", filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.35))", animation: spinning ? "so-ball-spin 0.45s linear infinite" : undefined }}>
+      <circle cx="20" cy="20" r="19" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1" />
+      <polygon points="20,8 26,12.5 23.5,20 16.5,20 14,12.5" fill="#1f2937" />
+      <polygon points="8.5,17 13,13.5 16,19 13.5,25 8,23.5" fill="#1f2937" opacity="0.92" />
+      <polygon points="31.5,17 27,13.5 24,19 26.5,25 32,23.5" fill="#1f2937" opacity="0.92" />
+      <polygon points="14,28 19,25.5 24,28 22,33 16,33" fill="#1f2937" opacity="0.86" />
+      <g stroke="#94a3b8" strokeWidth="0.7" fill="none" opacity="0.5"><path d="M20 1 v6 M2.5 22 l6 -2 M37.5 22 l-6 -2 M12 38 l3 -6 M28 38 l-3 -6" /></g>
+    </svg>
+  );
+}
+
+/** A quick confetti burst on a goal (G0). */
+function GoalConfetti() {
+  const cols = ["#ff5252", "#ffd54a", "#7CFC98", "#54a0ff", "#ff8c42", "#ffffff"];
+  return (
+    <div aria-hidden className="absolute inset-0 z-40 pointer-events-none overflow-hidden">
+      {Array.from({ length: 44 }).map((_, i) => (
+        <span
+          key={i}
+          className="absolute"
+          style={{
+            left: `${(i * 2.3 + 3) % 100}%`,
+            top: "-6%",
+            width: 7 + (i % 3) * 2,
+            height: 10 + (i % 4) * 2,
+            borderRadius: i % 2 ? 999 : 2,
+            background: cols[i % cols.length],
+            animation: `so-confetti 1.15s cubic-bezier(0.3,0.7,0.6,1) ${(i % 7) * 0.05}s forwards`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
