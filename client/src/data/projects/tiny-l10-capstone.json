@@ -45,14 +45,14 @@
             "teacherNote": "Big warm moment. This is the end of the whole journey. The sun is rising, the arched mouse hole glows. Let the class breathe it in, they walked all this way.",
             "caption": "The sun is up, and there is home! 🌅",
             "say": "One last step through the little round door, and Tiny and Pib are HOME! After the whole giant world, they made it all the way back.",
-            "image": "/tiny/l10/slide-1.png"
+            "image": "/tiny/l10/hook.png"
           },
           {
             "type": "story",
             "teacherNote": "Set up the final quest: not a maze this time, a CREATION. Home needs decorating with code. Build excitement for the welcome home sign they will make.",
             "caption": "One last adventure: decorate home! 🎨",
             "say": "But the little home looks a bit plain. Pib has a happy idea, let's DECORATE it with code! Tiny's tail glows, so every step he takes can draw a line of light. Time to make a welcome home sign.",
-            "image": "/tiny/l10/slide-2.png"
+            "image": "/tiny/l10/plain.png"
           }
         ]
       }
@@ -347,7 +347,7 @@
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/l10/slide-4.png",
+            "image": "/tiny/l10/flower.png",
             "caption": "A flower of light 🌸",
             "say": "Loop Tiny's glowing pen to draw a bright flower by the door.",
             "teacherNote": "A quick story beat to keep the journey alive before the puzzle."
@@ -486,7 +486,7 @@
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/l10/slide-3.png",
+            "image": "/tiny/l10/firework.png",
             "caption": "A firework 🎆",
             "say": "Loop the pen up and over to draw a firework of light in the sky.",
             "teacherNote": "A quick story beat to keep the journey alive before the puzzle."
@@ -1036,7 +1036,7 @@
             "teacherNote": "Cheer! The whole journey pays off. The home is decorated, warm, and glowing. Let the class soak in the happy ending.",
             "caption": "Warm, bright, and home! 🎉",
             "say": "The little home glows with your shining decorations, a banner, petals, and a firework in the sky. Tiny and Pib curl up inside, cozy and safe. Home at last, thanks to you!",
-            "image": "/tiny/l10/slide-5.png"
+            "image": "/tiny/l10/finale.png"
           }
         ]
       }

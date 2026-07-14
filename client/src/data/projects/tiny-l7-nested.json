@@ -44,14 +44,14 @@
             "teacherNote": "Set the SCALE. To a tiny mouse this hedge is a skyscraper of leaves. Sweep your hand up and up to show how tall. Build wonder, not fear.",
             "caption": "So tall! A giant wall of leaves. 🌿",
             "say": "Deeper in the garden, Tiny and Pib stop still. A giant wall of leaves rises up in front of them, taller than a tree! It blocks the whole way home.",
-            "image": "/tiny/l7/slide-1.png"
+            "image": "/tiny/l7/hook.png"
           },
           {
             "type": "story",
             "teacherNote": "Point out the ROWS. Leaves are stacked in neat rows, like stairs. Ask: how do we climb a wall this big without a hundred blocks? Plant the idea of a pattern that repeats.",
             "caption": "Rows and rows of leaves. 🍃",
             "say": "Look closely! The leaves grow in rows, one row on top of another, like green stairs. Tiny must climb up a row, step across, and climb up again, over and over, to get to the top.",
-            "image": "/tiny/l7/slide-2.png"
+            "image": "/tiny/l7/rows.png"
           }
         ]
       }
@@ -398,7 +398,7 @@
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/l7/slide-3.png",
+            "image": "/tiny/l7/climb.png",
             "caption": "Higher and higher 🌿",
             "say": "The leaves climb higher now. A loop inside a loop can reach all the way up.",
             "teacherNote": "A quick story beat to keep the journey alive before the puzzle."
@@ -832,7 +832,7 @@
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/l7/slide-4.png",
+            "image": "/tiny/l7/bigwall.png",
             "caption": "The big wall 🍃",
             "say": "The tallest wall yet, rows and rows. Nested loops make short work of it.",
             "teacherNote": "A quick story beat to keep the journey alive before the puzzle."
@@ -1395,14 +1395,14 @@
             "teacherNote": "Cheer! Two little loops climbed a giant wall. Point at the top, they made it.",
             "caption": "Up and over, row by row! 🎉",
             "say": "Row by row, loop inside loop, Tiny climbs all the way up and pops out at the top of the leaf wall! Pib cheers and flutters up beside him.",
-            "image": "/tiny/l7/slide-5.png"
+            "image": "/tiny/l7/over.png"
           },
           {
             "type": "cliffhanger",
             "teacherNote": "Lower your voice for wonder. Set up the next lesson's giant stone stairs.",
             "caption": "A giant flight of stone steps. 🪨",
             "say": "But over the top of the leaves, something huge waits. A giant flight of stone steps rises up and up into the mist! How will they ever climb THAT? (Next time!)",
-            "image": "/tiny/l8/slide-1.png"
+            "image": "/tiny/l7/cliff.png"
           }
         ]
       }
