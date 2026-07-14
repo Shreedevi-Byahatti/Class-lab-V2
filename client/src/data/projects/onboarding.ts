@@ -10,6 +10,7 @@ import { TINY_L3_SLIDES, TINY_L3_CONCEPT_CHIPS } from "./tiny-l3-loops-slides";
 import { TINY_L4_SLIDES, TINY_L4_CONCEPT_CHIPS } from "./tiny-l4-events-slides";
 import { TINY_L5_SLIDES, TINY_L5_CONCEPT_CHIPS } from "./tiny-l5-conditionals-slides";
 import { PIZZA_SLIDES, PIZZA_CONCEPT_CHIPS } from "./pizza-fractions-slides";
+import { TRAYS_SLIDES, TRAYS_CONCEPT_CHIPS } from "./pizza-trays-slides";
 import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverlay";
 
 export type Onboarding = {
@@ -84,10 +85,20 @@ const PIZZA: Onboarding = {
   ctaLabel: "Put on the apron! 🧑‍🍳",
 };
 
+const TRAYS: Onboarding = {
+  slides: TRAYS_SLIDES,
+  chips: TRAYS_CONCEPT_CHIPS,
+  titleEmoji: "🍕",
+  kicker: "A warm, cheesy multiplication adventure",
+  storyLabel: "Nonna's Pizza Trays",
+  ctaLabel: "Put on the apron! 🧑‍🍳",
+};
+
 /** Returns the onboarding for a project, or null if it has none. */
 export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId.startsWith("robo-big-day-out")) return ROBO; // incl. the test copy
   if (projectId === "pizza-fractions") return PIZZA;
+  if (projectId === "nonnas-pizza-trays") return TRAYS;
   if (projectId === "tiny-l1-signal") return TINY;
   if (projectId === "tiny-l2-kitchen") return TINY_L2;
   if (projectId === "tiny-l3-loops") return TINY_L3;
