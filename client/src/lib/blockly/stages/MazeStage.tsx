@@ -1108,10 +1108,72 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
     // Current moving-asteroid cells for THIS render (drives the visual).
     const movingCells = movingObstacles.map((m) => m.path[tick % m.path.length]);
 
+    // Tracker pills (Crumbs gate / Parts counter), defined once so they can
+    // render EITHER as a top HUD (dressed scenes) or inside the square frame
+    // (plain boards). On dressed boards the SceneBackdrop playfield is sized
+    // to the grid and centred, so a short board (e.g. L6's 1-row crumb
+    // corridor) would float the pill in the vertical MIDDLE of the scene —
+    // the HUD path below pins it to the scene top instead. Plain boards keep
+    // the in-frame placement (unchanged, so Robo etc. are untouched).
+    const gateBadgeNode = gateCount != null ? (
+      <div
+        className="flex items-center gap-1.5 px-2.5 py-1 rounded-full"
+        style={{ background: "white", boxShadow: "0 6px 14px rgba(124,45,206,0.28), 0 0 0 2px #e9d5ff" }}
+      >
+        <span className="text-[13px]" aria-hidden>🍞</span>
+        <span className="text-[10px] font-extrabold uppercase tracking-wide" style={{ color: "#7c2fce" }}>
+          {config.varLabel ?? "Crumbs"}
+        </span>
+        <span className="text-[15px] font-extrabold leading-none tabular-nums" style={{ color: "#7c2fce" }}>
+          {varValue} / {gateCount}
+        </span>
+        <span className="text-[13px]" aria-hidden>{varValue >= gateCount ? "🔓" : "🔒"}</span>
+      </div>
+    ) : null;
+    const partsBadgeNode = collectibles.length > 0 && gateCount == null ? (
+      <div
+        className="flex items-center gap-1.5 px-2.5 py-1 rounded-full"
+        style={{ background: "white", boxShadow: "0 6px 14px rgba(30,58,138,0.25), 0 0 0 2px #BFDBFE" }}
+      >
+        <span className="text-[10px] font-extrabold uppercase tracking-wide" style={{ color: "#1E3A8A" }}>
+          {config.counterLabel ?? "Parts"}
+        </span>
+        {config.counterLabel && (
+          <span className="text-[15px] font-extrabold leading-none tabular-nums" style={{ color: "#1E3A8A" }}>
+            {collected.size}
+          </span>
+        )}
+        {collectibles.map((c, ci) => {
+          const got = collected.has(`${c.x},${c.y}`);
+          return (
+            <span
+              key={ci}
+              className="text-[13px] leading-none transition-all"
+              style={{
+                filter: got ? "none" : "grayscale(1) opacity(0.4)",
+                transform: got ? "scale(1.1)" : "scale(0.9)",
+                ...(assets?.part ? {
+                  width: 14, height: 14, display: "inline-block",
+                  backgroundImage: `url(${assets.part})`,
+                  backgroundSize: "contain", backgroundRepeat: "no-repeat",
+                  backgroundPosition: "center", imageRendering: "pixelated",
+                } : {}),
+              }}
+              aria-hidden
+            >
+              {assets?.part ? null : (c.emoji ?? "⭐")}
+            </span>
+          );
+        })}
+      </div>
+    ) : null;
+    // Only one shows per level (gate XOR parts). Dressed boards HUD it.
+    const trackerBadgeNode = gateBadgeNode ?? partsBadgeNode;
+
     return (
       <div
         ref={wrapRef}
-        className="h-full w-full flex items-center justify-center p-3 overflow-hidden"
+        className="relative h-full w-full flex items-center justify-center p-3 overflow-hidden"
         style={{
           // In seamless mode, match the surround to the ground colour so the
           // field blends edge-to-edge instead of sitting in a dark frame.
@@ -1123,6 +1185,16 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
           // ResizeObserver — see cellPx/squarePx — so it can't collapse.)
         }}
       >
+        {/* Tracker HUD — pinned to the TOP of the whole stage on dressed
+         *  scenes (SceneBackdrop centres a grid-sized playfield, so a short
+         *  board would otherwise float the pill mid-scene). Matches how other
+         *  projects sit their score/counter at the top. Plain boards render
+         *  the same pill inside the frame instead (below). */}
+        {dressed && trackerBadgeNode && (
+          <div className="absolute top-2 left-1/2 -translate-x-1/2 z-40 pointer-events-none">
+            {trackerBadgeNode}
+          </div>
+        )}
         {/* The maze frame. Plain boards: a px square (largest that fits the
          *  panel, from the ResizeObserver above). Dressed boards: fill the
          *  SceneBackdrop playfield (100%×100%) so cells align to the gold
@@ -1210,20 +1282,11 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
             </div>
           )}
           {/* Crumbs counter + door lock (L6 variable). The child's `add 1`
-           *  blocks drive this value; the home door opens only at gateCount. */}
-          {gateCount != null && (
-            <div
-              className="absolute top-1.5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-2.5 py-1 rounded-full pointer-events-none"
-              style={{ background: "white", boxShadow: "0 6px 14px rgba(124,45,206,0.28), 0 0 0 2px #e9d5ff" }}
-            >
-              <span className="text-[13px]" aria-hidden>🍞</span>
-              <span className="text-[10px] font-extrabold uppercase tracking-wide" style={{ color: "#7c2fce" }}>
-                {config.varLabel ?? "Crumbs"}
-              </span>
-              <span className="text-[15px] font-extrabold leading-none tabular-nums" style={{ color: "#7c2fce" }}>
-                {varValue} / {gateCount}
-              </span>
-              <span className="text-[13px]" aria-hidden>{varValue >= gateCount ? "🔓" : "🔒"}</span>
+           *  blocks drive this value; the home door opens only at gateCount.
+           *  Plain boards only — dressed scenes HUD it at the stage top. */}
+          {!dressed && gateBadgeNode && (
+            <div className="absolute top-1.5 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
+              {gateBadgeNode}
             </div>
           )}
           {/* STEALTH danger telegraph (L5) — the whole board flushes red the
@@ -1236,51 +1299,12 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
             />
           )}
           {/* Parts tracker — floats above the grid when the level has
-           *  collectibles. Shows each part as a chip that lights up when picked
-           *  up. Hidden on a VARIABLE-gate level (gateCount): the 🍞 Box badge
-           *  already IS the count and the crumbs show on the tiles, so a second
-           *  top-center pill would just overlap it. */}
-          {collectibles.length > 0 && gateCount == null && (
-            <div
-              className="absolute left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-2.5 py-1 rounded-full pointer-events-none"
-              style={{
-                // Dressed boards fill the playfield edge-to-edge, so the pill
-                // lifts into the sacrificial dressing ring above it.
-                top: dressed ? "-34px" : "6px",
-                background: "white",
-                boxShadow: "0 6px 14px rgba(30,58,138,0.25), 0 0 0 2px #BFDBFE",
-              }}
-            >
-              <span className="text-[10px] font-extrabold uppercase tracking-wide" style={{ color: "#1E3A8A" }}>
-                {config.counterLabel ?? "Parts"}
-              </span>
-              {config.counterLabel && (
-                <span className="text-[15px] font-extrabold leading-none tabular-nums" style={{ color: "#1E3A8A" }}>
-                  {collected.size}
-                </span>
-              )}
-              {collectibles.map((c, ci) => {
-                const got = collected.has(`${c.x},${c.y}`);
-                return (
-                  <span
-                    key={ci}
-                    className="text-[13px] leading-none transition-all"
-                    style={{
-                      filter: got ? "none" : "grayscale(1) opacity(0.4)",
-                      transform: got ? "scale(1.1)" : "scale(0.9)",
-                      ...(assets?.part ? {
-                        width: 14, height: 14, display: "inline-block",
-                        backgroundImage: `url(${assets.part})`,
-                        backgroundSize: "contain", backgroundRepeat: "no-repeat",
-                        backgroundPosition: "center", imageRendering: "pixelated",
-                      } : {}),
-                    }}
-                    aria-hidden
-                  >
-                    {assets?.part ? null : (c.emoji ?? "⭐")}
-                  </span>
-                );
-              })}
+           *  collectibles. Plain boards only — dressed scenes HUD it at the
+           *  stage top (above). Hidden on a VARIABLE-gate level (gateCount):
+           *  the 🍞 Box badge already IS the count. */}
+          {!dressed && partsBadgeNode && (
+            <div className="absolute top-1.5 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
+              {partsBadgeNode}
             </div>
           )}
           <div
