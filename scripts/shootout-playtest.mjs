@@ -127,6 +127,7 @@ function makeEventRt(sim) {
     setPower: async (n) => sim.setPower(n),
     changePower: async (n) => sim.changePower(n),
     feint: async (d) => sim.feint(d),
+    keeperDiving: async (lane) => sim.keeperDiving(lane), // (Act 3) read sensor
     shoot: async () => {
       sim.shoot();
       if (sim.won) throw new Error(STOP); // halt-on-win
@@ -177,6 +178,11 @@ const L6 = { worldDriven: true, winMode: "tally", goalTarget: 3, totalRounds: 3,
 const L7 = { worldDriven: true, requirePass: true, winMode: "tally", goalTarget: 3, totalRounds: 3, keeper: { cover: "none", minPower: 4, maxPower: 9 } };
 const L8 = { worldDriven: true, requirePass: true, winMode: "shootout", totalRounds: 5, keeper: { cover: "none", minPower: 4, maxPower: 9 }, rivalPlan: [true, true, true, false, false], suddenDeath: true, rivalSuddenDeathScores: false };
 const TIE2 = { worldDriven: true, requirePass: true, winMode: "shootout", totalRounds: 3, keeper: { cover: "none", minPower: 4, maxPower: 9 }, rivalPlan: [true, true, true], suddenDeath: true, rivalSuddenDeathScores: false };
+
+// ── Act-3 (read-and-react) configs — the mirror keeper "Keeper Mira" ──
+const L9 = { worldDriven: true, keeperReacts: true, winMode: "tally", goalTarget: 3, totalRounds: 5, keeper: { cover: "mirror", minPower: 4, maxPower: 9 } };
+const L10 = { worldDriven: true, keeperReacts: true, winMode: "shootout", totalRounds: 5, keeper: { cover: "mirror", minPower: 4, maxPower: 9 }, rivalPlan: [true, true, true, false, false], rivalSuddenDeathScores: false, suddenDeath: true };
+const TIE3 = { worldDriven: true, keeperReacts: true, winMode: "shootout", totalRounds: 5, keeper: { cover: "mirror", minPower: 4, maxPower: 9 }, rivalPlan: [true, true, true, true, true], rivalSuddenDeathScores: false, suddenDeath: true };
 
 // ── Self-check ─────────────────────────────────────────────────────────────
 async function selfCheck() {
@@ -412,6 +418,111 @@ async function selfCheck() {
     await rt.playShootout();
   }, TIE2);
   check("worldDriven tie 3–3 → sudden death via give-and-go → won + forced", tie2.won && tie2.forcingSatisfied);
+
+  // ════════════ ACT 3 (read-and-react conditionals) — the mirror keeper ════════════
+
+  console.log("\nL9 · read-the-keeper (mirror keeper Mira; read + conditional)");
+  // Sensor read-correctness (no off-by-one): kick 0 the keeper is centre; after a
+  // left kick, the NEXT kick she's on the left.
+  {
+    const sim = createShootoutSim(L9);
+    sim.beginRound();
+    const k0c = sim.keeperDiving("centre");
+    const k0l = sim.keeperDiving("left");
+    sim.setAim("left");
+    sim.setPower(6);
+    sim.shoot();
+    sim.endRound();
+    sim.beginRound();
+    const k1l = sim.keeperDiving("left");
+    const k1r = sim.keeperDiving("right");
+    check("sensor: kick0 keeper=centre (not left); after aim-left, next kick keeper=left (not right); nextKeeperLane=left",
+      k0c === true && k0l === false && k1l === true && k1r === false && sim.nextKeeperLane === "left");
+  }
+  const l9 = await runEvent(async (rt, reg) => {
+    reg("whistle", async () => {
+      if (await rt.keeperDiving("left")) await rt.setAim("right");
+      else await rt.setAim("left");
+      await rt.setPower(6);
+      await rt.shoot();
+    });
+    await rt.playShootout();
+  }, L9);
+  check("intended (if keeper-left → aim right, else aim left; power 6; shoot) → 3 goals + forced", l9.myScore === 3 && l9.forcingSatisfied);
+  {
+    let ok = true;
+    for (const a of AIMS) {
+      const r = await runEvent(async (rt, reg) => {
+        reg("whistle", async () => { await rt.setAim(a); await rt.setPower(6); await rt.shoot(); });
+        await rt.playShootout();
+      }, L9);
+      if (r.forcingSatisfied || r.myScore >= 3) ok = false;
+    }
+    check("cheat: constant aim (no read) → mirror copies it → each LOSES (score ≤ 1)", ok);
+  }
+  const l9same = await runEvent(async (rt, reg) => {
+    reg("whistle", async () => {
+      if (await rt.keeperDiving("left")) await rt.setAim("left");
+      else await rt.setAim("left"); // same branch → constant aim
+      await rt.setPower(6);
+      await rt.shoot();
+    });
+    await rt.playShootout();
+  }, L9);
+  check("cheat: same-branch if (then==else=left) → constant → LOSES", !l9same.forcingSatisfied && l9same.myScore < 3);
+  // THE P0-CLOSING TEST: every multi-shoot NON-READING handler (unroll k aims +
+  // shoots, no keeperDiving) must LOSE — the shotThisRound guard makes the 2nd+
+  // shoot a no-op, so the handler is a constant aim the mirror copies. (FAILS
+  // pre-fix — that was the cheat the adversarial pass caught.)
+  {
+    const aims = ["left", "centre", "right"];
+    const seqs = [];
+    const gen = (prefix) => {
+      if (prefix.length >= 1) seqs.push(prefix.slice());
+      if (prefix.length >= 5) return;
+      for (const a of aims) { prefix.push(a); gen(prefix); prefix.pop(); }
+    };
+    gen([]);
+    let allLose = true;
+    for (const seq of seqs) {
+      const r = await runEvent(async (rt, reg) => {
+        reg("whistle", async () => {
+          await rt.setPower(6);
+          for (const a of seq) { await rt.setAim(a); await rt.shoot(); }
+        });
+        await rt.playShootout();
+      }, L9);
+      if (r.forcingSatisfied) { allLose = false; break; }
+    }
+    check(`multi-shoot NON-READING sweep (${seqs.length} handlers, no keeperDiving) → every one LOSES [the P0 gate]`, allLose);
+  }
+
+  console.log("\nL10 · the-decider (mirror keeper; best-of-5)");
+  const l10 = await runEvent(async (rt, reg) => {
+    reg("whistle", async () => {
+      if (await rt.keeperDiving("left")) await rt.setAim("right");
+      else await rt.setAim("left");
+      await rt.setPower(6);
+      await rt.shoot();
+    });
+    await rt.playShootout();
+  }, L10);
+  check("intended (read + if/else ×5) → won + forced, my 5 rival 3", l10.won && l10.forcingSatisfied && l10.myScore === 5 && l10.rivalScore === 3);
+  const l10fixed = await runEvent(async (rt, reg) => {
+    reg("whistle", async () => { await rt.setAim("left"); await rt.setPower(6); await rt.shoot(); });
+    await rt.playShootout();
+  }, L10);
+  check("cheat: fixed aim (no read) → mirror saves → LOSS, rival out-scores", !l10fixed.won && l10fixed.matchOver && l10fixed.rivalScore > l10fixed.myScore);
+  const tie3 = await runEvent(async (rt, reg) => {
+    reg("whistle", async () => {
+      if (await rt.keeperDiving("left")) await rt.setAim("right");
+      else await rt.setAim("left");
+      await rt.setPower(6);
+      await rt.shoot();
+    });
+    await rt.playShootout();
+  }, TIE3);
+  check("mirror tie 5–5 → sudden death via read+react → won + forced", tie3.won && tie3.forcingSatisfied);
 
   console.log(`\n${failures === 0 ? "✓ ALL PASS" : `✗ ${failures} FAILURE(S)`}`);
   return failures;

@@ -117,6 +117,9 @@ export type ShootoutSim = {
   readonly lastKeeperLane: "none" | "left" | "centre" | "right";
   /** (P2) the side the kid feinted this round (the reader keeper leans here). */
   readonly lastCommit: Aim | null;
+  /** (Act 3) the lane the mirror keeper will dive to THIS round (= the kid's last
+   *  aim) — read directly by the stage to pre-position Mira (legibility). */
+  readonly nextKeeperLane: "none" | "left" | "centre" | "right";
   // action + mutators (the rt.* verbs route here):
   setAim(dir: Aim): void;
   setPower(n: number): void;
@@ -131,6 +134,9 @@ export type ShootoutSim = {
   exitReceiver(msg: string): void;
   beginRound(): { message: string; done: boolean };
   endRound(): { over: boolean };
+  /** (Act 3) the read-and-react sensor: is the (mirror) keeper diving to `lane`
+   *  this round? A pure read — never mutates, never halts. */
+  keeperDiving(lane: string): boolean;
 };
 
 /** Coerce any block input to a whole, finite number (Blockly shadows emit
@@ -186,6 +192,10 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
   const aimHistory: Aim[] = []; // (P2 "mirror" keeper)
   // (P2) event-runtime state. All inert unless worldDriven.
   let roundActive = !worldDriven; // P1: always live. Act 2: opened per round by the driver.
+  // (Act 3) exactly ONE resolving shot per world-opened round. Without this a kid
+  // could unroll several shoots in one when-whistle handler and beat the mirror
+  // keeper reading NOTHING — so reading + a conditional would not be forced.
+  let shotThisRound = false;
   let roundsOpened = 0; // driver budget — the tally-loss trigger (never `round`).
   let receiverDepth = 0; // >0 ONLY while a broadcast is dispatching (the requirePass gate).
   let lastCommit: Aim | null = null; // set by feint(); the reader keeper dives here.
@@ -263,6 +273,9 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
     get lastCommit() {
       return lastCommit;
     },
+    get nextKeeperLane() {
+      return keeperZone(round);
+    },
     setAim(dir: Aim) {
       aim = toAim(dir);
     },
@@ -281,6 +294,15 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
         saveReason = null;
         return;
       }
+      // (Act 3) one resolving shot per world-opened round — a 2nd+ shoot in the
+      // same handler is a silent no-op, so a kid can't unroll or alternate to beat
+      // the mirror keeper: reading it + a conditional is the only winning path.
+      if (worldDriven && shotThisRound) {
+        lastOutcome = "none";
+        saveReason = null;
+        return;
+      }
+      shotThisRound = true;
       const kickIndex = round;
       // (P2) requirePass: a shot with no live pass window (receiverDepth===0) is
       // TACKLED — forcing the shot to sit INSIDE the `when I get the pass` body.
@@ -360,6 +382,7 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
       aimHistory.length = 0;
       // (P2)
       roundActive = !worldDriven;
+      shotThisRound = false; // (Act 3)
       roundsOpened = 0;
       receiverDepth = 0;
       lastCommit = null;
@@ -385,12 +408,19 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
     beginRound() {
       if (matchOver) return { message: "", done: true };
       roundActive = true;
+      shotThisRound = false; // (Act 3) fresh shot budget for the new round
       roundsOpened += 1;
       receiverDepth = 0;
       lastCommit = null;
       // Every required P2 lesson fires the "whistle" message (the telegraph
       // keeper's per-lane message is reserved for P3).
       return { message: "whistle", done: false };
+    },
+    keeperDiving(lane: string) {
+      // (Act 3) the read-and-react sensor: is the keeper's committed lane THIS
+      // round `lane`? For the mirror keeper this is the kid's last aim, known at
+      // round start (read before aimHistory.push) — so no off-by-one.
+      return keeperZone(round) === toAim(lane);
     },
     endRound() {
       roundActive = false;
