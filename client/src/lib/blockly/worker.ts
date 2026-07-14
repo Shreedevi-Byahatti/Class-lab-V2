@@ -161,6 +161,9 @@ export type RunOpts = {
   ecosystem: EcosystemHandlers;
   /** Called on every status change so the UI can flip Run ↔ Stop. */
   onStatus?(s: "running" | "done" | "error", err?: string): void;
+  /** Workshop build theme — "kit" makes the buffered paint blocks stitch into a
+   *  football-JERSEY AI prompt instead of the default rocket one (P4). */
+  paintTheme?: "rocket" | "kit";
 };
 
 /** A single run session. Call `stop()` to abort + free the Worker. */
@@ -200,10 +203,13 @@ export class AppLabRun {
   // credit (flushRocketPaint). Three blocks of input, one rocket out, one
   // charge — instead of three separate images and three charges.
   private paintBuffer: { slot: string; prompt: string }[] = [];
+  /** P4: "kit" → the paint buffer flushes into a football-jersey prompt. */
+  private paintTheme: "rocket" | "kit" = "rocket";
 
   constructor(generatedCode: string, opts: RunOpts) {
     this.worker = new RuntimeWorker();
     this.onStatus = opts.onStatus;
+    if (opts.paintTheme) this.paintTheme = opts.paintTheme;
 
     const worker = this.worker;
     const { stage, ecosystem } = opts;
@@ -634,36 +640,49 @@ export class AppLabRun {
     const fins = promptFor("fins");
 
     const { spendCredits, refundCredits } = useStore.getState();
-    const hasCredit = spendCredits("image-basic", "🚀 paint rocket");
+    const spendLabel = this.paintTheme === "kit" ? "👕 design kit" : "🚀 paint rocket";
+    const hasCredit = spendCredits("image-basic", spendLabel);
 
     let url = "";
     let errorMsg = "";
     if (hasCredit) {
       try {
         // ONE combined prompt. Each described part drops into a single
-        // sentence about one upright rocket, so the AI returns a single
-        // coherent ship showing all three features — not three loose stickers.
+        // sentence about one object (a rocket, or — P4 "kit" theme — a football
+        // jersey), so the AI returns a single coherent image, not three loose
+        // stickers. The subject noun is HARDCODED here (a rocket / a jersey) and
+        // the kid's free text only fills in colours/features — which is what
+        // keeps a young child's prompt safely on-topic (same posture as Robo's
+        // shipped rocket paint). "no text/words/numbers" also stops a jersey
+        // from coming back covered in gibberish sponsor text.
+        const kit = this.paintTheme === "kit";
         const STYLE =
-          `Centered, standing upright, transparent background, kid-friendly, ` +
-          `bright saturated colors, thick playful outline, no text, no watermark.`;
+          `Centered, front view, transparent background, kid-friendly, ` +
+          `bright saturated colors, thick playful outline, no text, no words, no numbers, no letters, no watermark.`;
         const parts: string[] = [];
-        if (nose) parts.push(`The pointed nose cone on top looks like ${nose}.`);
-        if (body) parts.push(`The rounded body in the middle looks like ${body}.`);
-        if (fins) parts.push(`The fins at the bottom look like ${fins}.`);
-        const ROCKET_PROMPT =
-          `A cute cartoon sticker of ONE whole rocket ship, drawn as a single ` +
-          `rocket. ${parts.join(" ")} ${STYLE}`;
+        if (kit) {
+          if (nose) parts.push(`The shirt's main colours are ${nose}.`);
+          if (body) parts.push(`The pattern on the shirt is ${body}.`);
+          if (fins) parts.push(`The little team badge on the chest is ${fins}.`);
+        } else {
+          if (nose) parts.push(`The pointed nose cone on top looks like ${nose}.`);
+          if (body) parts.push(`The rounded body in the middle looks like ${body}.`);
+          if (fins) parts.push(`The fins at the bottom look like ${fins}.`);
+        }
+        const PROMPT = kit
+          ? `A cute cartoon sticker of ONE children's football (soccer) team JERSEY shirt, drawn as a single short-sleeved shirt seen from the front. ${parts.join(" ")} ${STYLE}`
+          : `A cute cartoon sticker of ONE whole rocket ship, drawn as a single rocket. ${parts.join(" ")} ${STYLE}`;
         const r = await apiGenerateImage({
-          prompt: ROCKET_PROMPT,
+          prompt: PROMPT,
           projectId: "applab-runtime",
-          filename: `rocket-${Date.now()}.png`,
+          filename: `${kit ? "kit" : "rocket"}-${Date.now()}.png`,
           aspectRatio: "1:1",
         });
         url = r.asset.public_url;
       } catch (e: any) {
         console.error("[paint-rocket] AI gen failed:", e);
         errorMsg = String(e?.message ?? "AI couldn't paint that — try again");
-        refundCredits("image-basic", "🚀 paint rocket (failed)");
+        refundCredits("image-basic", `${spendLabel} (failed)`);
       }
     } else {
       errorMsg = "Out of credits — refresh in the 💎 menu";

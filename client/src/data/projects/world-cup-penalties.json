@@ -782,12 +782,58 @@
             "type": "concept",
             "explainer": {
               "term": "You mastered **if** decisions 🧩",
-              "text": "You **read** the keeper, **decided** with an if, and **aimed away** every kick. Variables, events, and now decisions, you can code a whole match. Next time: design your team's kit with AI.",
+              "text": "You **read** the keeper, **decided** with an if, and **aimed away** every kick. Variables, events, and now decisions, you can code a whole match. One last thing, champions get their own kit. Let's design yours!",
               "points": ["Read the world", "Decide with an if", "React the smart way"]
             },
-            "teacherNote": "Bridge to the next phase (P4): the AI kit designer (when I score, design your kit)."
+            "teacherNote": "Bridge to the P4 capstone: the AI kit designer (the next, final task)."
           }
         ]
+      }
+    },
+    {
+      "id": "design-your-champion-kit",
+      "title": "Design your champion kit!",
+      "stepType": "create",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "conceptIds": ["conditionals"],
+      "toolbox": "shootout-kit",
+      "instructions": "Champions get their own kit! Drag THREE 🎨 paint blocks under the green flag and describe your COLOURS, your PATTERN, and your BADGE. Press Play, and the AI designs your kit!",
+      "success": "You describe three things, colours, pattern, and a badge, and the AI paints your one-of-a-kind champion kit.",
+      "theory": {
+        "title": "Design your champion kit!",
+        "body": "You won the cup, now make the kit your own.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "Champions get a **custom kit**! 🎨👕",
+            "say": "Every champion team has its own kit, and you're the designer! Use three paint blocks to describe your kit: the COLOURS, a PATTERN, and a BADGE. Type an idea in each, press Play, and the computer draws your very own football shirt.",
+            "image": "/tiny/football/silver-trophy.png",
+            "teacherNote": "P4 capstone (AI). Reuses the WorkshopStage paint mechanic in a 'kit' theme: THREE paint blocks (colours/pattern/badge) buffer into ONE AI image = one credit, behind the per-teacher daily spend cap. Keep prompts short + kid-appropriate."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "You describe, the AI draws 🎨",
+              "text": "Type three short ideas, your **colours**, a **pattern**, and a **badge**, and the computer draws them into ONE football shirt. You designed a kit with words!",
+              "points": ["Paint block 1: your colours", "Paint block 2: a pattern", "Paint block 3: a badge"]
+            },
+            "teacherNote": "The three descriptions stitch into one jersey image; press Play to (re)generate."
+          }
+        ]
+      },
+      "stageType": "workshop",
+      "stageConfig": {
+        "scene": "workshop",
+        "theme": "kit",
+        "requiredSlots": ["nose", "body", "fins"],
+        "goalHint": "Paint 3 things: colours, pattern, badge"
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [{ "type": "event_when_flag_clicked", "id": "flagkit", "x": 24, "y": 24 }]
+        }
       }
     }
   ]

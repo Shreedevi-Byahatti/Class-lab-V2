@@ -552,6 +552,7 @@ export function AppLabPanel({
     runRef.current = new AppLabRun(code, {
       stage: stage.handlers,
       ecosystem,
+      paintTheme: (stageConfig as { theme?: "rocket" | "kit" } | undefined)?.theme,
       onStatus: (s, err) => {
         if (s === "running") setStatus("running");
         else if (s === "done") {

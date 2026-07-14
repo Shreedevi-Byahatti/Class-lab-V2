@@ -52,6 +52,10 @@ export type WorkshopConfig = {
   goalHint?: string;
   /** Background scene — defaults to a workshop interior gradient. */
   scene?: "workshop" | "launchpad";
+  /** Build theme — "rocket" (default, Robo) or "kit" (P4: a football jersey the
+   *  child designs; swaps the silhouette + slot labels + reveal copy. The worker
+   *  builds the matching AI prompt — see RunOpts.paintTheme in worker.ts). */
+  theme?: "rocket" | "kit";
 };
 
 const SCENES = {
@@ -99,6 +103,13 @@ export const WorkshopStage = forwardRef<
 >(function WorkshopStage({ config, solved = false, projectId }, ref) {
   const required = useMemo(() => config.requiredSlots ?? [], [config.requiredSlots]);
   const scene = SCENES[config.scene ?? "workshop"];
+  // P4 "kit" theme — the same 3-input → 1-composite mechanic, dressed as a
+  // football jersey the child designs (nose/body/fins map to colours/pattern/
+  // badge). Pure presentation here; the AI prompt swap lives in the worker.
+  const kit = config.theme === "kit";
+  const KIT_LABELS: Partial<Record<WorkshopSlotId, string>> = { rocket: "Kit", nose: "Colours", body: "Pattern", fins: "Badge" };
+  const slotLabel = (id: WorkshopSlotId) => (kit ? KIT_LABELS[id] ?? SLOT_LAYOUT[id].label : SLOT_LAYOUT[id].label);
+  const fallbackEmojiFor = (id: WorkshopSlotId) => (kit ? "👕" : SLOT_LAYOUT[id].fallbackEmoji);
 
   // Workshop fills survive navigation. The kid can complete the task,
   // close the level-complete splash, navigate to a different step, and
@@ -185,7 +196,7 @@ export const WorkshopStage = forwardRef<
         ? { imageUrl, prompt }
         : error
           ? { error, prompt }
-          : { emoji: SLOT_LAYOUT[slot].fallbackEmoji, prompt };
+          : { emoji: fallbackEmojiFor(slot), prompt };
       setFills((prev) => ({ ...prev, [slot]: fill }));
       setLoading((prev) => {
         // The "rocket" composite is the single combined image — it replaces
@@ -362,7 +373,7 @@ export const WorkshopStage = forwardRef<
          *  slots read as "places to describe parts of THIS rocket". Once the
          *  single combined AI image lands (the "rocket" composite), the
          *  silhouette is hidden so the painted rocket has the spotlight. */}
-        {!fills.rocket && <RocketSilhouette accent={scene.accent} />}
+        {!fills.rocket && (kit ? <JerseySilhouette accent={scene.accent} /> : <RocketSilhouette accent={scene.accent} />)}
 
         {/* Per-part guide rings (nose / body / fins). They show while the kid
          *  is describing parts + while the one combined image generates. Once
@@ -478,7 +489,7 @@ export const WorkshopStage = forwardRef<
                       style={{ color: scene.accent, textShadow: "0 1px 2px rgba(0,0,0,0.5)" }}
                       aria-hidden
                     >
-                      {slot.label}
+                      {slotLabel(slotId)}
                     </span>
                   </div>
                 ) : (
@@ -492,7 +503,7 @@ export const WorkshopStage = forwardRef<
                     }}
                     aria-label={`Empty ${slot.label} slot`}
                   >
-                    {slot.label}
+                    {slotLabel(slotId)}
                   </div>
                 )}
               </div>
@@ -515,7 +526,7 @@ export const WorkshopStage = forwardRef<
               >
                 <img
                   src={fills.rocket.imageUrl}
-                  alt="Your painted rocket"
+                  alt={kit ? "Your kit" : "Your painted rocket"}
                   className="w-full h-full object-contain"
                   draggable={false}
                   onError={() => {
@@ -593,7 +604,7 @@ export const WorkshopStage = forwardRef<
                 opacity: 0,
               }}
             >
-              🎉 Your rocket!
+              {kit ? "🎉 Your kit!" : "🎉 Your rocket!"}
             </div>
           </>
         )}
@@ -619,7 +630,7 @@ export const WorkshopStage = forwardRef<
             aria-live="polite"
           >
             <span className="text-[15px]" aria-hidden style={{ animation: "ws-brush 1.6s ease-in-out infinite" }}>🎨</span>
-            <span className="text-[12px] font-extrabold">Painting your rocket</span>
+            <span className="text-[12px] font-extrabold">{kit ? "Painting your kit" : "Painting your rocket"}</span>
             <span className="flex items-center gap-[3px] ml-0.5" aria-hidden>
               {[0, 1, 2].map((i) => (
                 <span
@@ -672,7 +683,7 @@ export const WorkshopStage = forwardRef<
               color: "white",
             }}
           >
-            🔧 {config.goalHint}
+            {kit ? "👕" : "🔧"} {config.goalHint}
           </div>
         )}
 
@@ -782,6 +793,47 @@ function RocketSilhouette({ accent }: { accent: string }) {
         strokeWidth="1"
         opacity="0.4"
       />
+    </svg>
+  );
+}
+
+/** Jersey silhouette (P4 "kit" theme) — a stylized short-sleeved football shirt,
+ *  front view, drawn with SVG. Sits behind the colours/pattern/badge guide rings
+ *  so empty slots read as "parts of THIS kit". Hidden once the AI kit lands. */
+function JerseySilhouette({ accent }: { accent: string }) {
+  return (
+    <svg
+      className="absolute inset-0 w-full h-full pointer-events-none"
+      viewBox="0 0 200 250"
+      preserveAspectRatio="xMidYMid meet"
+      aria-hidden
+    >
+      <defs>
+        <linearGradient id="ws-jersey" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="rgba(255,255,255,0.15)" />
+          <stop offset="100%" stopColor="rgba(255,255,255,0.04)" />
+        </linearGradient>
+      </defs>
+      {/* Shirt body + short sleeves */}
+      <path
+        d="M 70 60 L 46 78 L 60 102 L 74 92 L 74 196 Q 74 206 84 206 L 116 206 Q 126 206 126 196 L 126 92 L 140 102 L 154 78 L 130 60 Q 115 74 100 74 Q 85 74 70 60 Z"
+        fill="url(#ws-jersey)"
+        stroke={accent}
+        strokeWidth="1.5"
+        strokeDasharray="3 4"
+        opacity="0.7"
+      />
+      {/* Collar */}
+      <path
+        d="M 82 63 Q 100 80 118 63"
+        fill="none"
+        stroke={accent}
+        strokeWidth="1"
+        strokeDasharray="3 4"
+        opacity="0.5"
+      />
+      {/* Badge spot (chest) */}
+      <circle cx="100" cy="120" r="10" fill="none" stroke={accent} strokeWidth="1" strokeDasharray="2 3" opacity="0.45" />
     </svg>
   );
 }

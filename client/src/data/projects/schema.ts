@@ -186,6 +186,10 @@ const WorkshopConfig = z
       .optional(),
     goalHint: z.string().optional(),
     scene: z.enum(["workshop", "launchpad"]).optional(),
+    /** Build theme — "rocket" (default, Robo) or "kit" (football: the child
+     *  designs a champion jersey; WorkshopStage swaps the silhouette + labels
+     *  and the worker builds a kit AI prompt instead of a rocket one). */
+    theme: z.enum(["rocket", "kit"]).optional(),
   })
   .strict();
 

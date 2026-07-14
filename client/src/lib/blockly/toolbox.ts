@@ -1055,6 +1055,23 @@ export const TOOLBOX_SHOOTOUT_10 = {
   ],
 };
 
+/** P4 — the champion-kit designer (a workshop paint task). Green flag + THREE
+ *  drags of the 🎨 paint block (colours / pattern / badge) → one AI kit image. */
+export const TOOLBOX_SHOOTOUT_KIT = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    {
+      kind: "category",
+      name: "🎨 Design",
+      colour: "#22D3EE",
+      contents: [
+        { kind: "block", type: "workshop_paint_part", inputs: { PROMPT: { shadow: { type: "text", fields: { TEXT: "red and gold" } } } } },
+      ],
+    },
+  ],
+};
+
 const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> = {
   "robot-home": TOOLBOX_ROBOT_HOME,
   "robot-home-moves": TOOLBOX_ROBOT_HOME_MOVES,
@@ -1082,6 +1099,7 @@ const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> =
   "shootout-8": TOOLBOX_SHOOTOUT_8,
   "shootout-9": TOOLBOX_SHOOTOUT_9,
   "shootout-10": TOOLBOX_SHOOTOUT_10,
+  "shootout-kit": TOOLBOX_SHOOTOUT_KIT,
   "generic": TOOLBOX,
 };
 
