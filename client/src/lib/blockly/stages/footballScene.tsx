@@ -1,0 +1,65 @@
+/* ── footballScene — flat-vector sprite helpers for the ShootoutStage (G1).
+ *  The keeper + striker are packed sprite sheets (green-screened + sliced by
+ *  scratchpad/slice_sheet.py). A <FootballSprite> renders ONE pose cell by
+ *  (col,row) via CSS background-position — the same technique as pizzaScene's
+ *  Sprite, but pose-indexed (no walk cycle). Geometry is from packed.json. */
+
+type FbSheet = { src: string; cols: number; rows: number; cellW: number; cellH: number };
+
+const FB_SHEETS = {
+  // keeper.png sliced → 3×2 (6 poses): row0 [set, dive-left, gloves-up], row1 [arms-up, dive-right, caught].
+  keeper: { src: "/tiny/footballsheet/keeper_packed.png", cols: 3, rows: 2, cellW: 314, cellH: 388 },
+  // striker.png sliced → 3×2 (5 poses; (2,0) is empty): row0 [idle, run], row1 [kick, follow, celebrate].
+  striker: { src: "/tiny/footballsheet/striker_packed.png", cols: 3, rows: 2, cellW: 321, cellH: 366 },
+} satisfies Record<string, FbSheet>;
+
+export type FbSheetKey = keyof typeof FB_SHEETS;
+
+/** Named pose → [col, row] in the packed sheet. */
+export const KEEPER_POSE = {
+  set: [0, 0],
+  diveLeft: [1, 0],
+  centre: [2, 0],
+  diveRight: [1, 1],
+  caught: [2, 1],
+} as const;
+
+export const STRIKER_POSE = {
+  idle: [0, 0],
+  run: [1, 0],
+  kick: [0, 1],
+  follow: [1, 1],
+  celebrate: [2, 1],
+} as const;
+
+export function FootballSprite({
+  sheet,
+  pose,
+  height,
+  flip = false,
+}: {
+  sheet: FbSheetKey;
+  pose: readonly [number, number];
+  height: number;
+  flip?: boolean;
+}) {
+  const s = FB_SHEETS[sheet];
+  const width = (height * s.cellW) / s.cellH;
+  const [col, row] = pose;
+  return (
+    <div
+      aria-hidden
+      style={{
+        width,
+        height,
+        backgroundImage: `url(${s.src})`,
+        backgroundRepeat: "no-repeat",
+        backgroundSize: `${s.cols * width}px ${s.rows * height}px`,
+        backgroundPosition: `${-col * width}px ${-row * height}px`,
+        transform: `scaleX(${flip ? -1 : 1})`,
+        filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.35))",
+        transition: "background-position 160ms ease-out",
+      }}
+    />
+  );
+}

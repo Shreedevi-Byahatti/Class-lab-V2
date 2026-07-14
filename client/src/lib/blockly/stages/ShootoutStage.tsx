@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 import { createShootoutSim, type Aim, type ShootoutConfig, type ShootoutSim } from "./shootoutSim";
+import { FootballSprite, KEEPER_POSE, STRIKER_POSE } from "./footballScene";
 
 /**
  * ShootoutStage — the "World Cup: Penalty Shootout" stage (variables, G3-5).
@@ -345,6 +346,14 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
     ? ({ [side]: "9%", top: `${laneFrac * 100}%`, transform: "translateY(-50%)", transition: "top 220ms ease-out" } as CSSProperties)
     : ({ [side]: "9%", left: `${laneFrac * 100}%`, transform: "translateX(-50%)", transition: "left 220ms ease-out" } as CSSProperties);
 
+  // Sprite poses (G1) — keeper dives to its lane; striker idles / kicks / celebrates.
+  const keeperPoseCells =
+    keeperLane === "left" ? KEEPER_POSE.diveLeft
+      : keeperLane === "right" ? KEEPER_POSE.diveRight
+        : keeperLane === "centre" ? KEEPER_POSE.centre
+          : KEEPER_POSE.set;
+  const strikerPoseCells = won ? STRIKER_POSE.celebrate : shot ? STRIKER_POSE.kick : STRIKER_POSE.idle;
+
   // The ball's live position: at the striker at rest, at the flight target while a
   // shot is in the air (see ballFlightTarget + the flying ⚽ element below).
   const ballPos = shot ?? STRIKER_ANCHOR[side];
@@ -376,19 +385,8 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         background: "linear-gradient(180deg,#2f9e44 0%,#37b24d 45%,#2b8a3e 100%)",
       }}
     >
-      {/* mown-grass stripes */}
-      <div
-        aria-hidden
-        className="absolute inset-0"
-        style={{ backgroundImage: "repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0 8%, rgba(0,0,0,0.05) 8% 16%)" }}
-      />
-      {/* halfway line + centre circle */}
-      {horizontal ? (
-        <div aria-hidden className="absolute" style={{ left: "50%", top: 0, bottom: 0, width: 2, transform: "translateX(-50%)", background: "rgba(255,255,255,0.45)" }} />
-      ) : (
-        <div aria-hidden className="absolute" style={{ top: "50%", left: 0, right: 0, height: 2, transform: "translateY(-50%)", background: "rgba(255,255,255,0.45)" }} />
-      )}
-      <div aria-hidden className="absolute rounded-full" style={{ left: "50%", top: "50%", width: h * 0.34, height: h * 0.34, transform: "translate(-50%,-50%)", border: "2px solid rgba(255,255,255,0.45)" }} />
+      {/* Stadium backdrop (G1) — packed stands + floodlights + sky + a pitch. */}
+      <img src="/tiny/footballbg/stadium.png" alt="" draggable={false} className="absolute inset-0 w-full h-full" style={{ objectFit: "cover" }} />
       {/* stadium depth — a top floodlight glow + a soft edge vignette (G0) */}
       <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(130% 70% at 50% -8%, rgba(255,255,235,0.16), transparent 46%), radial-gradient(110% 110% at 50% 58%, transparent 52%, rgba(0,0,0,0.30) 100%)" }} />
 
@@ -473,15 +471,11 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         <GoalNet won={won} bulge={bulge} />
       </div>
 
-      {/* Keeper — deterministic, shown in its covered lane (hidden if open goal) */}
+      {/* Keeper (G1 sprite) — dives to its covered/committed lane; hidden on an open goal */}
       {cover !== "none" && (
-        <span
-          aria-hidden
-          className="absolute z-10"
-          style={{ ...keeperPlacement, fontSize: Math.max(22, Math.round(h * 0.12)), lineHeight: 1, filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.4))" }}
-        >
-          🧤
-        </span>
+        <div aria-hidden className="absolute z-10 flex items-end justify-center" style={keeperPlacement}>
+          <FootballSprite sheet="keeper" pose={keeperPoseCells} height={Math.max(44, Math.round(h * 0.22))} />
+        </div>
       )}
 
       {/* (P2) Whistle beat — the referee fires the kid's handler each round, so
@@ -534,22 +528,12 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         </span>
       )}
 
-      {/* Striker (placeholder emoji) — lunges into the kick on a shot */}
+      {/* Striker (G1 sprite) — idles, kicks on a shot, celebrates on a win */}
       <div
         className="absolute"
         style={{ ...strikerPlacement[side], display: "flex", alignItems: "center" }}
       >
-        <span
-          style={{
-            fontSize: strikerSize,
-            lineHeight: 1,
-            filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.4))",
-            transition: "transform 160ms ease-out",
-            transform: shot ? "scale(1.12)" : "scale(1)",
-          }}
-        >
-          🧍
-        </span>
+        <FootballSprite sheet="striker" pose={strikerPoseCells} height={Math.max(52, Math.round(h * 0.26))} flip={side === "left"} />
       </div>
 
       {/* The BALL — flies from the striker to the goal with an ARC + SPIN +
