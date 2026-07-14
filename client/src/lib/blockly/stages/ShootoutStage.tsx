@@ -501,6 +501,32 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         </span>
       )}
 
+      {/* (P2) Defender — marks the striker in the give-and-go lessons, so "a
+          defender is on you" + a tackle read as a real opponent (requirePass). It
+          lunges in on a tackled shot. */}
+      {config.requirePass && (
+        <span
+          aria-hidden
+          className="absolute z-10"
+          style={{
+            ...(side === "bottom"
+              ? { left: "42%", top: "34%" }
+              : side === "top"
+                ? { left: "42%", top: "66%" }
+                : side === "right"
+                  ? { left: "36%", top: "42%" }
+                  : { left: "64%", top: "42%" }),
+            transform: `translate(-50%,-50%) scale(${flash === "tackled" ? 1.25 : 1})`,
+            transition: "transform 160ms ease-out",
+            fontSize: Math.max(16, Math.round(h * 0.09)),
+            lineHeight: 1,
+            filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.45))",
+          }}
+        >
+          🛡️
+        </span>
+      )}
+
       {/* Striker (placeholder emoji) — lunges into the kick on a shot */}
       <div
         className="absolute"

@@ -669,18 +669,18 @@
         "beats": [
           {
             "type": "question",
-            "teacherNote": "Cause/effect on the give-and-go, not register-vs-run. If they miss it, re-point at the passing.",
-            "caption": "You shouted PASS 📣 but nothing happened. What's missing?",
-            "say": "You added 📣 pass to your winger, but nobody kicked. What's missing?",
+            "teacherNote": "Cause/effect on the whistle handler (taught in L5). If they miss it, re-point at where the kick must live.",
+            "caption": "You put your kick under the green flag but nobody shot. What's missing?",
+            "say": "You put set power and shoot under the green flag, but the striker never kicked. What's missing?",
             "options": [
               {
-                "label": "A 📨 when I get the pass rule with your kick inside it",
+                "label": "Your kick must go inside 🕭 when the whistle blows",
                 "correct": true,
-                "feedback": "Yes! The pass needs a 📨 when I get the pass rule to catch it and shoot."
+                "feedback": "Yes! The referee fires your whistle rule each round, so the kick lives inside it."
               },
               {
                 "label": "More power on the kick",
-                "feedback": "Not quite, the kick never happened. You need a 📨 when I get the pass rule. Try again."
+                "feedback": "Not quite, the kick never fired at all. Put it inside 🕭 when the whistle blows. Try again."
               }
             ]
           },
@@ -812,7 +812,7 @@
       "instructions": "The Final! Your give-and-go is half wired. Inside 📨 when I get the pass, add 💪 set power to 5 and ⚽ shoot, then beat the rival over 5 kicks.",
       "success": "You out-score the rival across five give-and-go kicks and lift the cup.",
       "intendedSolution": "🕭 when the whistle blows → 📣 pass to your winger (pre-wired). 📨 when I get the pass → 💪 set power to 6; ⚽ shoot. The ref runs 5 rounds; you score 5, the rival scores 3, you win.",
-      "commonError": "Leaves the when-I-get-the-pass rule empty, or shoots without a pass, so the rival's goals win.",
+      "commonError": "Leaves the when-I-get-the-pass rule empty so no kick happens, or shoots without a pass and gets tackled, either way you don't out-score the rival.",
       "teacherNote": "Forcing (proven in shootout-playtest.mjs, L8): worldDriven + requirePass, best of 5 vs rivalPlan [true,true,true,false,false] (rival 3). Open goal, so the only work is the give-and-go + a firm power. A rushed shot (no pass) is tackled and the rival's 3 wins (loss maps to unforced). NO maxBlocks. Starter pre-wires flag+play, when-whistle → pass, and an empty when-I-get-the-pass rule for the kid to fill. Sudden death is harness-proven only.",
       "hints": [
         "The whistle already passes for you, look at the pre-wired blocks.",

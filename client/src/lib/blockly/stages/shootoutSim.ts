@@ -394,9 +394,15 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
     },
     endRound() {
       roundActive = false;
-      // World-driven tally: once the round budget is spent with no win, the match
-      // is a clean loss (won stays false) → getResult "unforced" → forcingHint.
-      if (worldDriven && winMode === "tally" && !matchOver && roundsOpened >= totalRounds) {
+      // Once the driver's round budget is spent with no win AND we're not in
+      // sudden death, the match is a clean loss (won stays false) → getResult
+      // "unforced" → the step's forcingHint. Covers BOTH tally and shootout mode:
+      // e.g. L8 (worldDriven shootout) with an empty when-I-get-the-pass never
+      // shoots, so without this the driver spins to its guard cap and getResult
+      // stays "running" (the bland nudge). The !inSuddenDeath guard preserves the
+      // SD handoff (SD is set inside shoot() in the SAME driver iteration → play
+      // on); in tally mode inSuddenDeath is never set, so tally is byte-identical.
+      if (worldDriven && !matchOver && !inSuddenDeath && roundsOpened >= totalRounds) {
         matchOver = true;
       }
       return { over: matchOver };

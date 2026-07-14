@@ -397,6 +397,15 @@ async function selfCheck() {
     await rt.playShootout();
   }, L8);
   check("cheat: rush all 5 (no pass) → tackled saves → LOSS, rival scores", !l8rush.won && l8rush.matchOver && l8rush.rivalScore > 0);
+  // The untouched L8 skeleton (whistle→broadcast pass, EMPTY when-receive) never
+  // shoots — the driver budget must end it as a clean loss (unforced → forcingHint),
+  // NOT spin to the guard cap and read "running". (P2 review Finding A.)
+  const l8empty = await runEvent(async (rt, reg) => {
+    reg("whistle", async () => { await rt.broadcast("pass"); });
+    reg("pass", async () => {}); // empty receiver — the untouched capstone skeleton
+    await rt.playShootout();
+  }, L8);
+  check("empty receiver (untouched skeleton) → clean loss after 5 rounds (matchOver, not won, 0)", l8empty.matchOver && !l8empty.won && l8empty.myScore === 0);
   const tie2 = await runEvent(async (rt, reg) => {
     reg("whistle", async () => { await rt.broadcast("pass"); });
     reg("pass", async () => { await rt.setPower(6); await rt.shoot(); });
