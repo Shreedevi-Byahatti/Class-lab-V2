@@ -1083,6 +1083,13 @@
         "body": "A flat single loop climbs one row and stops. Nest it to climb the whole wall.",
         "beats": [
           {
+            "type": "story",
+            "image": "/tiny/l7/debug.png",
+            "caption": "Stuck on one row! 🔎",
+            "say": "Tiny's flat loop only climbed ONE row and stopped. Wrap it in another loop to climb them all.",
+            "teacherNote": "Story image for the debug step."
+          },
+          {
             "type": "concept",
             "scene": "loop-inside-loop",
             "caption": "One flat loop is not **enough**. 🍃",
@@ -1208,6 +1215,13 @@
         "graphic": "nested-loops",
         "body": "A nested loop draws a whole staircase of rows.",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/l7/create.png",
+            "caption": "Draw with light! 🎨",
+            "say": "Tiny's tail glows. Loop a loop to draw rows of leaves, your own leafy staircase of light.",
+            "teacherNote": "Story image for the create step."
+          },
           {
             "type": "story",
             "scene": "through-leaves",

@@ -10,7 +10,7 @@ const FAL_KEY = env.split("\n").find((l) => l.startsWith("FAL_KEY="))?.slice("FA
 if (!FAL_KEY) { console.error("no FAL_KEY"); process.exit(1); }
 fal.config({ credentials: FAL_KEY });
 
-const STYLE = "Cinematic 3D animated film still, moody and atmospheric, like a dramatic night-time Pixar / DreamWorks short. Rich CHIAROSCURO lighting: deep near-black teal shadows with warm glowing pools of candlelight and nightlight, high contrast, soft volumetric light rays, filmic bloom. The character is adorable and rounded and kid-friendly for ages 5-8, but the world is richly detailed, textured and lived-in, and the shot is EXCITING and dramatic, never plain, flat or safe. Dramatic scale (a mouse's-eye view of a giant world), shallow depth of field, wet reflective surfaces catching glints of light. 16:9 cinematic composition. No text, no words, no letters, no logos, no watermark.";
+const STYLE = "Cinematic 3D animated film still, moody and atmospheric, like a dramatic night-time Pixar / DreamWorks short. Rich CHIAROSCURO lighting: deep near-black teal shadows with warm glowing pools of candlelight and nightlight, high contrast, soft volumetric light rays, filmic bloom. The character is adorable and rounded and kid-friendly for ages 5-8, but the world is richly detailed, textured and lived-in, and the shot is EXCITING and dramatic, never plain, flat or safe. Dramatic scale (a mouse's-eye view of a giant world), shallow depth of field, wet reflective surfaces catching glints of light. 16:9 cinematic composition. No text, no words, no letters, no logos, no watermark. ONE single continuous full-bleed image — never a collage, no split panels, no multiple sub-images, no comic-strip panels, no before-and-after split.";
 const TINY = "Tiny: a very small, adorable mouse child with soft grey fur, a big round head, huge glossy dark eyes, little round ears, a pink nose and rosy cheeks, a long thin tail with a faint warm glow at the tip, wearing a tiny explorer's satchel. He is mouse-sized so household objects tower over him.";
 const PIB = "Pib: Tiny's friend, a small fluffy round baby bird with pale blue-grey feathers, big curious eyes, a tiny orange beak and stubby wings.";
 const CAT = "The cat: a big ginger tabby cat, cream belly, pointed ears, long tail, big round glowing eyes, menacing but still cartoonish and cute, never scary-realistic. Always GINGER.";
@@ -127,6 +127,8 @@ const F = {
     "counting": [TINY, GARDEN, "Scene: close on the glowing Crumbs BOX floating beside Tiny, nearly full, a bright number climbing on its front as he watches it intently, one more crumb in his paw. Mood: is the box climbing? count carefully."],
     "gateopen": [TINY + " " + PIB, GATEENV, "Scene: the tall wooden garden gate swings WIDE open, warm light spilling through from the moonlit path beyond, Tiny and Pib rushing through together joyfully, the full glowing box behind them. Mood: full up, and through the gate!"],
     "cliff": [TINY + " " + PIB, LEAFWALL, "Scene: Tiny and Pib reach the foot of a GIANT towering wall of green leaves that blocks the whole path ahead, rows and rows climbing into the dark canopy, and crane their necks up at it, small and daunted. Mood: a huge leafy wall in the way (next time)."],
+    "create": [TINY, GARDEN, "Scene: Tiny cheerfully gathering glowing golden crumbs into his little open pouch at his own pace, more and more crumbs drifting in as a soft glow builds, the garden gate ahead beginning to glow. Proud and happy. Mood: fill your pouch your own way."],
+    "debug": [TINY, GATEENV, "Scene: ONE single little Tiny mouse, entirely ALONE with NO second mouse and no other characters anywhere, stands at the locked garden gate looking puzzled at his little crumb pouch hanging completely empty and dim with nothing gathered inside, a small glowing question mark above his head, the gate still shut. Mood: the pouch never filled, what went wrong?"],
   },
   l7: {
     "hook": [TINY + " " + PIB, LEAFWALL, "Wide shot: a GIANT wall of green leaves towers over tiny Tiny and Pib, blocking the whole path home, taller than a hundred mice, rows of huge leaves stacked up into the shadowy canopy. Mood: so tall, a giant wall of leaves."],
@@ -135,6 +137,8 @@ const F = {
     "bigwall": [TINY, LEAFWALL, "Scene: Tiny partway up the very tallest stretch of the giant leaf wall, rows and rows of leaves above and below him, dappled moonlight, determined. Mood: the big wall, tallest yet."],
     "over": [TINY + " " + PIB, LEAFWALL, "Scene: Tiny and Pib burst up over the very TOP of the giant leaf wall into open air, arms raised in triumph, the conquered rows of leaves below them, a glowing flower. Mood: up and over, row by row!"],
     "cliff": [TINY + " " + PIB, STAIRS, "Scene: over the leaves, Tiny and Pib reach the foot of a GIANT flight of mossy grey stone garden steps climbing up a towering wall, and gaze up at it. Cool pre-dawn light. Mood: a giant flight of stone steps ahead (next time)."],
+    "create": [TINY, LEAFWALL, "Scene: Tiny's glowing tail draws shining lines of light in the shape of rows of leaves, a glowing leafy staircase of light taking shape beside the giant leaf wall. Mood: draw the rows of leaves with a loop."],
+    "debug": [TINY, LEAFWALL, "Scene: little Tiny stuck partway up the giant leaf wall, a single flat glowing loop-arrow that only climbed one row and stopped, Tiny looking puzzled, a question mark above. Mood: one flat loop is not enough."],
   },
   l8: {
     "hook": [TINY + " " + PIB, STAIRS, "Wide shot: a GIANT flight of mossy grey stone garden steps climbs up and up a towering wall, tiny Tiny and Pib at the bottom gazing up, Tiny grinning with confidence. Mood: so many powers now, ready to climb."],
@@ -143,6 +147,8 @@ const F = {
     "choose": [TINY, STAIRS, "Scene: Tiny on a mossy stone landing thoughtfully choosing TWO glowing power-icons from a ring around him, holding the right pair together so they light up bright. Mood: landing by landing, pick the right two."],
     "top": [TINY + " " + PIB, STAIRS, "Scene: Tiny and Pib reach the very TOP of the giant stone staircase, arms flung up in triumph, the long climb conquered far below, warm light breaking. Mood: up all the stairs!"],
     "cliff": [TINY + " " + PIB, DAWNPATH, "Scene: over the top of the stairs the sky glows soft pink and gold with first light, Tiny and Pib looking out across one last stretch of dewy garden, a little stream and a fence and a distant warm glow. Mood: first light, one last stretch (next time)."],
+    "create": [TINY, STAIRS, "Scene: Tiny climbing the very top stone landing his own way, two glowing power-icons trailing behind him, focused and triumphant near the top of the giant stairs. Mood: reach the top your own way."],
+    "debug": [TINY, STAIRS, "Scene: little Tiny standing on one mossy stone landing partway up the giant garden stairs, looking puzzled and stuck, his little pouch held low and dim, a single glowing question mark above his head, the tall mossy steps continuing up into the shadow above him. One clear continuous scene, one Tiny. Mood: stuck partway up, something in the plan is wrong."],
   },
   l9: {
     "hook": [TINY + " " + PIB, DAWNPATH, "Wide shot: the sky glows soft pink and gold as tiny Tiny and Pib crest a little rise and SEE, far across one last stretch of dewy garden, the warm distant glow of HOME. Mood: first light, one stretch to go."],
@@ -151,6 +157,8 @@ const F = {
     "choose": [TINY, DAWNPATH, "Scene: Tiny stands at a fork on the dawn path thinking hard, a glowing question-mark above his head, choosing his own tools with no hints, confident in the brightening light. Mood: you choose the tools."],
     "almost": [TINY + " " + PIB, DAWNPATH, "Scene: Tiny and Pib weave across the very last stretch as the sun rises warm and golden over the garden, the little round door of home glowing just ahead. Mood: home, just ahead!"],
     "cliff": [TINY + " " + PIB, HOME, "Scene: Tiny and Pib arrive right at the warm arched MOUSE-HOLE home, its little round wooden door glowing softly, reaching for the handle. Warm sunrise. Mood: the little round door, home at last (next time)."],
+    "create": [TINY, DAWNPATH, "Scene: Tiny weaving the whole final stretch of dawn garden path on his own, stream and fence behind him, the little round door of home glowing close ahead, determined. Mood: build the whole last stretch yourself."],
+    "debug": [TINY, DAWNPATH, "Scene: the sleepy OWL's eyes snap wide open and catch little Tiny mid-step on the dawn path, Tiny freezing wide-eyed with a surprised exclamation mark above him. Mood: caught by a backwards plan."],
   },
   l10: {
     "hook": [TINY + " " + PIB, HOME, "Wide shot: warm golden SUNRISE. Tiny and Pib stand right at the cozy arched MOUSE-HOLE home, its little round wooden door glowing warm, throwing their arms up, they made it all the way home! Bright, joyful. Mood: the sun is up, and there is home!"],
@@ -158,6 +166,8 @@ const F = {
     "flower": [TINY, HOME, "Scene: little Tiny loops his glowing tail-pen to DRAW a bright shining FLOWER of light beside the round door of home, petals of light. Warm morning. Mood: draw a flower of light."],
     "firework": [TINY, HOME, "Scene: little Tiny loops his glowing tail-pen up and over to DRAW a shining FIREWORK of light streaking up in the sky above the mouse-hole home. Warm morning. Mood: draw a firework of light."],
     "finale": [TINY + " " + PIB, HOME, "Scene: the mouse-hole home now DECORATED with glowing drawings of light, a flower, a firework, a welcome banner, Tiny and Pib standing proudly beaming beside their bright warm home in golden morning light. Mood: warm, bright, and home!"],
+    "create": [TINY, HOME, "Scene: Tiny the proud little artist drawing his OWN bright welcome decoration of glowing light by the mouse-hole door, his own design of light taking shape, beaming. Mood: draw your own welcome sign."],
+    "debug": [TINY, HOME, "Scene: little Tiny looking puzzled at the sunny doorway, his glowing tail-pen drew just a plain straight line UP instead of the shape he wanted, a question mark above him. Mood: the drawing came out wrong, fix the loop."],
   },
   football: {
     "stadium-debut": [STRIKER, STADIUM, "Scene: a triumphant wide establishing shot. The young Comets rookie striker jogs out of the players' tunnel onto the dazzling emerald pitch, arms slightly wide, gazing up in wonder at the packed glowing stands roaring all around. Confetti and light drift down, floodlights flare, a huge glowing scoreboard sits high in the background. Mood: the big debut, a hero's welcome."],

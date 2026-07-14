@@ -789,6 +789,13 @@
         "body": "A count outside the loop runs only once. Move it inside.",
         "beats": [
           {
+            "type": "story",
+            "image": "/tiny/l8/debug.png",
+            "caption": "Only one crumb! 🔎",
+            "say": "Tiny loops along, but the box only shows 1. The count is outside the loop, move it inside.",
+            "teacherNote": "Story image for the debug step."
+          },
+          {
             "type": "concept",
             "scene": "count-your-turn",
             "caption": "The count is outside the loop 🔒",
@@ -880,6 +887,13 @@
         "title": "Your own way to the top",
         "body": "Fill the box to 4 your way, a loop or a stack.",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/l8/create.png",
+            "caption": "The top landing! 🪜",
+            "say": "The last landing is yours. Combine any two powers your own way and reach the very top.",
+            "teacherNote": "Story image for the create step."
+          },
           {
             "type": "story",
             "scene": "great-stairs",

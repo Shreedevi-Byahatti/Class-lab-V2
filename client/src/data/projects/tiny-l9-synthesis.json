@@ -747,6 +747,13 @@
         "body": "One branch of the plan is backwards.",
         "beats": [
           {
+            "type": "story",
+            "image": "/tiny/l9/debug.png",
+            "caption": "Caught again! 🙀",
+            "say": "Tiny keeps stepping right into the owl's stare. Swap the branches so he holds still when watched.",
+            "teacherNote": "Story image for the debug step."
+          },
+          {
             "type": "concept",
             "scene": "dec-ifelse",
             "caption": "Caught again! 🙀",
@@ -891,6 +898,13 @@
         "title": "The Last Stretch",
         "body": "Build the whole final weave from scratch.",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/l9/create.png",
+            "caption": "The final stretch! 🏁",
+            "say": "Home is right there. Build the whole last stretch yourself, every power working together.",
+            "teacherNote": "Story image for the create step."
+          },
           {
             "type": "story",
             "scene": "last-stretch",

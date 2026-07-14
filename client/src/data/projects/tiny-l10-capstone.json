@@ -726,6 +726,13 @@
         "body": "A loop that is missing a move draws the wrong shape. Find it and fix it.",
         "beats": [
           {
+            "type": "story",
+            "image": "/tiny/l10/debug.png",
+            "caption": "A straight line! 🔎",
+            "say": "Tiny meant to draw stairs of light, but it came out a plain line up. Find the missing move.",
+            "teacherNote": "Story image for the debug step."
+          },
+          {
             "type": "concept",
             "scene": "cmd-draw-demo",
             "caption": "It draws **straight up** ⬆️",
@@ -796,6 +803,13 @@
         "title": "Your welcome home sign",
         "body": "No target this time. Draw your own decoration any way you like.",
         "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/l10/create.png",
+            "caption": "Your welcome sign! 🎨",
+            "say": "Tiny's turn to be the artist. Free-draw your own welcome home decoration and make it shine.",
+            "teacherNote": "Story image for the create step."
+          },
           {
             "type": "demo",
             "scene": "your-adventure",
