@@ -1066,7 +1066,8 @@ export const TOOLBOX_SHOOTOUT_KIT = {
       name: "🎨 Design",
       colour: "#22D3EE",
       contents: [
-        { kind: "block", type: "workshop_paint_part", inputs: { PROMPT: { shadow: { type: "text", fields: { TEXT: "red and gold" } } } } },
+        { kind: "block", type: "workshop_paint_kit", inputs: { PROMPT: { shadow: { type: "text", fields: { TEXT: "red and gold" } } } } },
+        { kind: "block", type: "workshop_kit_name" },
       ],
     },
   ],

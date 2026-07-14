@@ -139,6 +139,9 @@ export const WorkshopStage = forwardRef<
   >({});
   // Brief celebratory state — fires when the last required slot fills.
   const [revealing, setRevealing] = useState(false);
+  // P4 kit designer — the kid's name + number, printed as REAL crisp text over
+  // the finished jersey (the AI never renders text — it comes out gibberish).
+  const [kitPrint, setKitPrint] = useState<{ name: string; number: number } | null>(null);
   // Visible error banner — surfaces AI failures so a fallback emoji
   // doesn't get mistaken for the kid's actual AI output. Persistent
   // (only dismissed by the kid) so a parent/teacher can read the actual
@@ -224,6 +227,10 @@ export const WorkshopStage = forwardRef<
       // kid sees each part land in sequence.
       await sleep(400);
     },
+    // P4 kit designer — stash the kid's name + number to overlay on the jersey.
+    setKitName: async (name: string, number: number) => {
+      setKitPrint({ name: String(name ?? "").toUpperCase().slice(0, 12), number: Number(number) || 0 });
+    },
     // Stub path-stage handlers so worker dispatch never throws if a stray
     // movement block sneaks in (kids on this step shouldn't use them, but
     // the toolbox might leak from earlier steps).
@@ -255,6 +262,7 @@ export const WorkshopStage = forwardRef<
         setFills(rest);
         setLoading({});
         setRevealing(false);
+        setKitPrint(null);
       },
       getResult() {
         // Win when the single combined rocket image has landed (and didn't
@@ -518,7 +526,7 @@ export const WorkshopStage = forwardRef<
           <div className="absolute inset-0 z-10 flex items-center justify-center p-[5%] animate-fab-pop">
             {fills.rocket.imageUrl ? (
               <div
-                className="w-full h-full rounded-2xl overflow-hidden flex items-center justify-center"
+                className="relative w-full h-full rounded-2xl overflow-hidden flex items-center justify-center"
                 style={{
                   background: "#ffffff",
                   boxShadow: "0 14px 32px rgba(0,0,0,0.45), inset 0 0 0 3px rgba(255,255,255,0.9)",
@@ -540,6 +548,41 @@ export const WorkshopStage = forwardRef<
                     );
                   }}
                 />
+                {kit && kitPrint && (!!kitPrint.name || kitPrint.number > 0) && (
+                  <div
+                    className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center"
+                    style={{ transform: "translateY(3%)", gap: (squarePx || 320) * 0.008 }}
+                  >
+                    {kitPrint.name && (
+                      <span
+                        style={{
+                          fontWeight: 900,
+                          letterSpacing: "0.1em",
+                          fontSize: (squarePx || 320) * 0.058,
+                          color: "#fff",
+                          WebkitTextStroke: `${Math.max(1, (squarePx || 320) * 0.004)}px rgba(0,0,0,0.62)`,
+                          textShadow: "0 2px 8px rgba(0,0,0,0.45)",
+                        }}
+                      >
+                        {kitPrint.name}
+                      </span>
+                    )}
+                    {kitPrint.number > 0 && (
+                      <span
+                        style={{
+                          fontWeight: 900,
+                          lineHeight: 0.9,
+                          fontSize: (squarePx || 320) * 0.16,
+                          color: "#fff",
+                          WebkitTextStroke: `${Math.max(1.5, (squarePx || 320) * 0.007)}px rgba(0,0,0,0.62)`,
+                          textShadow: "0 3px 10px rgba(0,0,0,0.45)",
+                        }}
+                      >
+                        {kitPrint.number}
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
             ) : fills.rocket.error ? (
               <div

@@ -798,8 +798,8 @@
       "estimatedMinutes": 5,
       "conceptIds": ["conditionals"],
       "toolbox": "shootout-kit",
-      "instructions": "Champions get their own kit! Drag THREE 🎨 paint blocks under the green flag and describe your COLOURS, your PATTERN, and your BADGE. Press Play, and the AI designs your kit!",
-      "success": "You describe three things, colours, pattern, and a badge, and the AI paints your one-of-a-kind champion kit.",
+      "instructions": "Champions get their own kit! Drag the 🎨 design blocks (colours, pattern, badge) under the green flag, then a 🏷️ print my name block to put YOUR name + number on the shirt. Press Play, and the AI designs your kit!",
+      "success": "You design your colours, pattern and badge, and print your own name + number, for a one-of-a-kind champion kit.",
       "theory": {
         "title": "Design your champion kit!",
         "body": "You won the cup, now make the kit your own.",
@@ -815,8 +815,8 @@
             "type": "concept",
             "explainer": {
               "term": "You describe, the AI draws 🎨",
-              "text": "Type three short ideas, your **colours**, a **pattern**, and a **badge**, and the computer draws them into ONE football shirt. You designed a kit with words!",
-              "points": ["Paint block 1: your colours", "Paint block 2: a pattern", "Paint block 3: a badge"]
+              "text": "Describe your **colours**, a **pattern**, and a **badge**, and the computer draws them into ONE football shirt. Then 🏷️ print YOUR name and number on it, in real letters. You designed a kit with words!",
+              "points": ["🎨 design: colours, pattern, badge", "🏷️ print your name + number", "One kit, one of a kind"]
             },
             "teacherNote": "The three descriptions stitch into one jersey image; press Play to (re)generate."
           }

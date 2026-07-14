@@ -147,6 +147,9 @@ export type StageHandlers = {
    *  worker then calls paintPart() once the URL is ready (or after the
    *  fallback path picks an emoji). */
   paintPartStart?(slot: string, prompt: string): Promise<void>;
+  /** Kit designer (P4) — the worker hands the kid's name + number so the stage
+   *  overlays them as real crisp text on the finished jersey. */
+  setKitName?(name: string, number: number): Promise<void>;
 };
 
 export type EcosystemHandlers = {
@@ -205,6 +208,8 @@ export class AppLabRun {
   private paintBuffer: { slot: string; prompt: string }[] = [];
   /** P4: "kit" → the paint buffer flushes into a football-jersey prompt. */
   private paintTheme: "rocket" | "kit" = "rocket";
+  /** P4 kit designer — the name + number to print on the finished jersey. */
+  private kitData: { name: string; number: number } | null = null;
 
   constructor(generatedCode: string, opts: RunOpts) {
     this.worker = new RuntimeWorker();
@@ -598,6 +603,12 @@ export class AppLabRun {
             }
             return reply();
           }
+          case "kitName": {
+            // Kit designer (P4) — buffer the kid's name + number; applied to the
+            // finished jersey at flush (flushRocketPaint) as REAL crisp text.
+            this.kitData = { name: String(msg.name ?? "").slice(0, 12), number: Number(msg.number ?? 0) || 0 };
+            return reply();
+          }
           case "useAsset": {
             const url = await ecosystem.useAsset(String(msg.filename ?? ""));
             return reply(url);
@@ -691,6 +702,10 @@ export class AppLabRun {
     if (typeof stage.paintPart === "function") {
       const caption = [nose, body, fins].filter(Boolean).join(" / ");
       await stage.paintPart("rocket", url, caption, errorMsg || undefined);
+    }
+    // P4 kit designer — print the kid's name + number on the finished jersey.
+    if (this.paintTheme === "kit" && this.kitData && typeof stage.setKitName === "function") {
+      await stage.setKitName(this.kitData.name, this.kitData.number);
     }
   }
 

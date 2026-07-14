@@ -160,6 +160,9 @@ const rt = {
   // finishes, stitches all three into ONE prompt → ONE AI image → ONE credit.
   paintPart: (slot: string, prompt: string) =>
     rpc("paintPart", { slot, prompt }),
+  // Kit designer (P4) — print a real name + number on the finished jersey.
+  kitName: (name: string, number: number) =>
+    rpc("kitName", { name, number }),
   // Ecosystem
   useAsset: (filename: string) => rpc<string>("useAsset", { filename }),
   markTaskDone: () => rpc("markTaskDone"),
