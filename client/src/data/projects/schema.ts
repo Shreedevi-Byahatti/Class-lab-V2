@@ -380,7 +380,7 @@ const PizzaConfig = z
   .object({
     /** Which playable area. Default "ambient" (no interaction — the world is
      *  alive while the child reads the story on the left). */
-    scene: z.enum(["ambient", "slicing", "topping", "serving", "compare", "capstone"]).optional(),
+    scene: z.enum(["ambient", "slicing", "topping", "serving", "compare", "capstone", "array", "groups"]).optional(),
     /** Slicing scene — cut the pizza into this many EQUAL parts (the whole). */
     slices: z.number().int().positive().optional(),
     /** Topping scene — a set of `spots`; cover `topNumerator/topDenominator`
@@ -399,6 +399,19 @@ const PizzaConfig = z
     orders: z
       .array(z.object({ topping: z.string(), num: z.number().int().positive(), den: z.number().int().positive() }))
       .optional(),
+    /** Array scene (multiplication) — a rectangular tray of `rows` × `cols`.
+     *  Placement is ROW-ATOMIC (a tap fills a whole row of `cols`), so unequal
+     *  rows are unbuildable; `total` (optional) is validated to equal rows*cols. */
+    rows: z.number().int().positive().optional(),
+    cols: z.number().int().positive().optional(),
+    /** Groups scene (multiplication / division) — `mode` picks the model:
+     *  build (G equal groups of K), fix (equalize SliceBot's ragged groups),
+     *  share (partition ÷ — deal `total` among `groups`), group (measurement ÷ —
+     *  pack `total` into boxes of `perGroup`). Placement is GROUP-ATOMIC. */
+    groups: z.number().int().positive().optional(),
+    perGroup: z.number().int().positive().optional(),
+    total: z.number().int().positive().optional(),
+    mode: z.enum(["build", "fix", "share", "group"]).optional(),
     /** Story order line shown in the scene (the fair-share reason). */
     orderText: z.string().optional(),
     /** Nudge shown when the child gets it wrong (e.g. unequal parts). */
@@ -438,6 +451,38 @@ const PizzaConfig = z
       return sum <= N;
     },
     { message: "capstone: each order's `den` must divide `spots`, `num` ≤ `den`, and the fractions must sum to ≤ one whole", path: ["orders"] },
+  )
+  // ── Multiplication/division (array + groups) — the STATIC forcing guards that
+  //    stop an impossible / soft-locking config from ever shipping to a live kid
+  //    (mirrors the slicing/topping/capstone refines above). ──
+  // Array: fits the board AND (if `total` is stated) equals rows*cols exactly.
+  .refine(
+    (d) => {
+      if (d.scene !== "array") return true;
+      const r = d.rows ?? 0, c = d.cols ?? 0;
+      if (r < 1 || c < 1 || r * c > 30) return false;
+      return d.total === undefined || d.total === r * c;
+    },
+    { message: "array: needs rows≥1, cols≥1, rows*cols≤30, and `total` (if set) === rows*cols", path: ["rows"] },
+  )
+  // Groups: `mode` is required, and each mode's numbers must be feasible/divisible.
+  .refine(
+    (d) => {
+      if (d.scene !== "groups") return true;
+      const g = d.groups ?? 0, k = d.perGroup ?? 0, t = d.total ?? 0;
+      switch (d.mode) {
+        case "build":
+        case "fix":
+          return g >= 1 && k >= 1 && g * k <= 30;
+        case "share": // partition ÷ : deal `total` fairly among `groups`
+          return t >= 1 && g >= 1 && t % g === 0 && t / g <= 30;
+        case "group": // measurement ÷ : pack `total` into boxes of `perGroup`
+          return t >= 1 && k >= 1 && t % k === 0 && t / k <= 30;
+        default:
+          return false; // `mode` is required for a groups scene
+      }
+    },
+    { message: "groups: needs a valid `mode` (build|fix|share|group) with feasible numbers (build/fix: groups*perGroup≤30; share: total%groups===0; group: total%perGroup===0)", path: ["mode"] },
   );
 
 /** stageType → the schema its stageConfig must satisfy. */
