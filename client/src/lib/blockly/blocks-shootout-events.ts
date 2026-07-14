@@ -1,0 +1,110 @@
+/**
+ * Shootout EVENT blocks (P2, Act 2 "The Knockouts") — the rich Scratch-style
+ * event palette: when-hats that REGISTER a handler the world fires, plus the
+ * give-and-go broadcast/receive pair and the keeper-feint.
+ *
+ * The when-* hats do NOT run inline. Each compiles to `registerWhen("<msg>",
+ * async () => { <body> })` — the identical body-capture as `event_when_toy_tapped`
+ * → `registerTap(async () => {…})` (blocks.ts:98-110). `registerWhen` is injected
+ * into kid-code scope by worker-runtime (the 3rd Function param, beside
+ * `registerTap`). A world driver (`shootout_play` → `rt.playShootout()`) then
+ * fires the registered handlers each round.
+ *
+ * The broadcast/receive pair is the marquee concept: `📣 pass` (broadcast "pass")
+ * ↔ `📨 when I get the pass` (registerWhen "pass"). Because the shot must sit
+ * INSIDE the receiver body (the sim's receiver-dispatch window is the forcing
+ * gate, not a persistent flag), the kid genuinely wires a message round-trip.
+ *
+ * There is deliberately NO score mutator (myScore stays sim-owned — the P1 anti-
+ * cheat). `event_when_saved` / `event_when_goal` are DEFINED here but surfaced in
+ * NO P2 toolbox (they get a forced debut in P3), exactly as P1 defines-but-hides
+ * its reporters.
+ */
+
+import * as Blockly from "blockly/core";
+import { javascriptGenerator } from "blockly/javascript";
+
+const COLOR_EVENTS = "#FFAB19"; // amber (matches blocks.ts COLOR.events)
+const COLOR_DRIVER = "#4EA1FF"; // driver blue
+const COLOR_SHOOT = "#2f9e44"; // pitch green (matches blocks-shootout.ts)
+
+// A `when-*` hat: a top block with a statement input DO, whose body is captured
+// (not run inline) and registered under a message the world driver fires.
+function whenHat(opcode: string, label: string, msg: string, tooltip: string) {
+  Blockly.Blocks[opcode] = {
+    init(this: Blockly.Block) {
+      this.appendDummyInput().appendField(label);
+      this.appendStatementInput("DO");
+      this.setColour(COLOR_EVENTS);
+      this.setTooltip(tooltip);
+    },
+  };
+  javascriptGenerator.forBlock[opcode] = function (block) {
+    const body = javascriptGenerator.statementToCode(block, "DO");
+    return `registerWhen("${msg}", async () => {\n${body}});\n`;
+  };
+}
+
+// ── The driver (under the flag) ─────────────────────────────────────────────
+Blockly.Blocks["shootout_play"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("⚽  take your penalties");
+    this.setInputsInline(true);
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour(COLOR_DRIVER);
+    this.setTooltip("The referee runs the shootout — each round, your when-blocks fire.");
+  },
+};
+javascriptGenerator.forBlock["shootout_play"] = function () {
+  return "await rt.playShootout();\n";
+};
+
+// ── The event hats ──────────────────────────────────────────────────────────
+whenHat("event_when_whistle", "🕭  when the whistle blows", "whistle", "Runs the blocks inside each time the referee blows the whistle for a penalty.");
+whenHat("event_when_receive", "📨  when I get the pass", "pass", "Runs the blocks inside when your winger passes the ball back to you.");
+// Defined for P3, surfaced in NO P2 toolbox (no forced non-scoring job yet):
+whenHat("event_when_saved", "🧤  when the keeper saves", "saved", "Runs the blocks inside whenever the keeper stops your shot.");
+whenHat("event_when_goal", "⚽  when I score", "goal", "Runs the blocks inside whenever you score a goal.");
+
+// ── The feint (a striker action the reader keeper reads) ────────────────────
+Blockly.Blocks["shootout_feint"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput()
+      .appendField("👀  sell the dummy — look")
+      .appendField(
+        new Blockly.FieldDropdown([
+          ["◀ left", "left"],
+          ["⏺ centre", "centre"],
+          ["right ▶", "right"],
+        ]),
+        "DIR",
+      );
+    this.setInputsInline(true);
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour(COLOR_SHOOT);
+    this.setTooltip("Look one way to trick the keeper — a reading keeper dives where you look, opening the other side.");
+  },
+};
+javascriptGenerator.forBlock["shootout_feint"] = function (block) {
+  const dir = block.getFieldValue("DIR") || "centre";
+  return `await rt.feint("${dir}");\n`;
+};
+
+// ── Broadcast (the give-and-go send) ────────────────────────────────────────
+Blockly.Blocks["shootout_broadcast"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("📣  pass to your winger!");
+    this.setInputsInline(true);
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour(COLOR_EVENTS);
+    this.setTooltip("Shout to your winger — every 📨 when I get the pass block hears it and runs.");
+  },
+};
+javascriptGenerator.forBlock["shootout_broadcast"] = function () {
+  return 'await rt.broadcast("pass");\n';
+};
+
+export {}; // side-effect module (registers blocks + generators on import)

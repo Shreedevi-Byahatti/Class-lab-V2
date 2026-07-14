@@ -24,7 +24,10 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const R = (p) => resolve(HERE, "..", p);
 
 const blocksSrc = readFileSync(R("client/src/lib/blockly/blocks-shootout.ts"), "utf8");
+const eventsSrc = readFileSync(R("client/src/lib/blockly/blocks-shootout-events.ts"), "utf8");
 const toolboxSrc = readFileSync(R("client/src/lib/blockly/toolbox.ts"), "utf8");
+const runCodeSrc = readFileSync(R("client/src/lib/blockly/runCode.ts"), "utf8");
+const appLabSrc = readFileSync(R("client/src/components/workspace/AppLabPanel.tsx"), "utf8");
 const lesson = JSON.parse(readFileSync(R("client/src/data/projects/world-cup-penalties.json"), "utf8"));
 
 let failures = 0;
@@ -35,10 +38,11 @@ const check = (label, cond) => {
 
 console.log("Part 2 · static forcing audit (source-grep + JSON)\n");
 
-// 1. No absolute-write score opcode (myScore is sim-owned).
-console.log("blocks-shootout.ts:");
-for (const banned of ["shootout_set_my_score", "shootout_set_rival_score", "shootout_set_round"]) {
-  check(`no ${banned} opcode registered`, !blocksSrc.includes(banned));
+// 1. No absolute-write score opcode in EITHER block file (myScore is sim-owned).
+console.log("blocks-shootout*.ts:");
+const allBlocksSrc = blocksSrc + "\n" + eventsSrc;
+for (const banned of ["shootout_set_my_score", "shootout_change_my_score", "shootout_set_rival_score", "shootout_set_round"]) {
+  check(`no ${banned} opcode registered`, !allBlocksSrc.includes(banned));
 }
 // 2. Reporters are GoalCount, never Number.
 check("reporters use setOutput(true, GOAL_COUNT)", blocksSrc.includes("setOutput(true, GOAL_COUNT)"));
@@ -67,6 +71,24 @@ for (const task of lesson.tasks) {
   for (const bt of task.stageConfig?.requireBlockType || []) {
     check(`  '${task.id}' requires '${bt}' → present in ${tb}`, region.includes(`"${bt}"`));
   }
+}
+
+// 5. (P2 · W1) the 4 event hats must be in BOTH runCode HAT_BLOCKS AND
+//    AppLabPanel HAT_TYPES — else masteryStars can't see blocks inside them and
+//    the lesson silently jams (a correct kid answer rejected at 3★).
+console.log("\nP2 event-hat lockstep (runCode HAT_BLOCKS ↔ AppLabPanel HAT_TYPES):");
+for (const hat of ["event_when_whistle", "event_when_receive", "event_when_saved", "event_when_goal"]) {
+  check(`${hat} in runCode.ts HAT_BLOCKS`, runCodeSrc.includes(`"${hat}"`));
+  check(`${hat} in AppLabPanel.tsx HAT_TYPES`, appLabSrc.includes(`"${hat}"`));
+}
+
+// 6. (P2) every world-driven Act-2 task pre-places shootout_play in its starter —
+//    the driver must run, and with the new hats ensureHat won't restore a deleted flag.
+console.log("\nP2 Act-2 starterBlocks:");
+for (const task of lesson.tasks) {
+  if (task.stageType !== "shootout" || !task.stageConfig?.worldDriven) continue;
+  const starter = JSON.stringify(task.starterBlocks || {});
+  check(`'${task.id}' starterBlocks pre-places shootout_play`, starter.includes("shootout_play"));
 }
 
 console.log(`\n${failures === 0 ? "✓ ALL PASS" : `✗ ${failures} FAILURE(S)`}`);

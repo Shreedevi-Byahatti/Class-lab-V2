@@ -34,12 +34,13 @@ const FLASH_MS = 700;
 const STEP_MS = 150; // a short beat so set/change visibly moves the meter before a shot
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-type FlashKind = "goal" | "soft" | "blocked" | "miss";
+type FlashKind = "goal" | "soft" | "blocked" | "miss" | "tackled";
 const FLASH_LABEL: Record<FlashKind, string> = {
   goal: "GOOOAL! ⚽",
   soft: "Too soft — caught! 🧤",
   blocked: "Keeper guessed your side! 🧤",
   miss: "Over the bar! 😵",
+  tackled: "Tackled! Pass first! 🦵",
 };
 
 export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutStage({ config }, ref) {
@@ -53,6 +54,9 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
     config.goalTarget,
     config.totalRounds,
     config.powerMax,
+    config.worldDriven,
+    config.requirePass,
+    config.keeperReacts,
     JSON.stringify(config.keeper),
     JSON.stringify(config.rivalPlan),
   ]);
@@ -71,6 +75,10 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
   const [won, setWon] = useState(false);
   const [flash, setFlash] = useState<FlashKind | null>(null);
   const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // (P2) the lane the keeper dove to (for the reactive dive) + a brief whistle beat.
+  const [keeperLane, setKeeperLane] = useState<"none" | "left" | "centre" | "right">("none");
+  const [whistle, setWhistle] = useState(false);
+  const whistleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Push the sim's state into React (no flash) — used by set/change so the meter
   // + aim marker move as the kid's program runs.
@@ -89,14 +97,17 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
     setPower(sim.power);
     setBand(sim.currentBand);
     setWon(sim.forcingSatisfied());
+    setKeeperLane(sim.lastKeeperLane); // the reactive keeper dove here
     const kind: FlashKind =
       sim.lastOutcome === "goal"
         ? "goal"
         : sim.lastOutcome === "miss"
           ? "miss"
-          : sim.saveReason === "blocked"
-            ? "blocked"
-            : "soft";
+          : sim.saveReason === "tackled"
+            ? "tackled"
+            : sim.saveReason === "blocked"
+              ? "blocked"
+              : "soft";
     if (flashTimer.current) clearTimeout(flashTimer.current);
     setFlash(kind);
     flashTimer.current = setTimeout(() => setFlash(null), FLASH_MS);
@@ -132,6 +143,29 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
       round: () => simRef.current.round,
       saves: () => simRef.current.saves,
       power: () => simRef.current.power,
+      // ── Shootout Act 2 (P2) event verbs ──
+      feint: async (dir: string) => {
+        simRef.current.feint(dir);
+        // Reader keeper LEANS toward the feint before the shot (telegraph the read).
+        if (config.keeper?.cover === "reader") setKeeperLane(simRef.current.lastCommit ?? "centre");
+        await sleep(STEP_MS);
+      },
+      enterReceiver: (msg: string) => simRef.current.enterReceiver(msg),
+      exitReceiver: (msg: string) => simRef.current.exitReceiver(msg),
+      beginRound: () => {
+        const r = simRef.current.beginRound();
+        setRoundNum(simRef.current.round);
+        setKeeperLane("none"); // keeper resets to centre before the kid's routine
+        if (whistleTimer.current) clearTimeout(whistleTimer.current);
+        setWhistle(true); // the ref blows the whistle + the striker steps to the spot
+        whistleTimer.current = setTimeout(() => setWhistle(false), 450);
+        return r;
+      },
+      endRound: () => {
+        const r = simRef.current.endRound();
+        setWon(simRef.current.forcingSatisfied());
+        return r;
+      },
       isSolved: () => simRef.current.won,
       // Required StageHandlers this stage doesn't use — safe no-ops.
       say: async () => {},
@@ -154,6 +188,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
       reset() {
         simRef.current.reset();
         if (flashTimer.current) clearTimeout(flashTimer.current);
+        if (whistleTimer.current) clearTimeout(whistleTimer.current);
         setMyScore(0);
         setRivalScore(0);
         setRoundNum(0);
@@ -162,6 +197,8 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         setBand(simRef.current.currentBand);
         setWon(false);
         setFlash(null);
+        setKeeperLane("none");
+        setWhistle(false);
       },
       getResult() {
         // Forcing is the only win. An honest loss (matchOver && !won) → "unforced"
@@ -242,10 +279,14 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
   };
   // Keeper sits in its COVERED lane along the goal mouth (deterministic — the kid
   // can see which lane is guarded). "none" hides it (open goal).
-  const laneFrac = cover === "left" ? 0.24 : cover === "right" ? 0.76 : 0.5;
+  // A static-cover keeper holds its lane; a reactive keeper (P2) stands centre and
+  // DIVES to the lane it committed to this shot (keeperLane) — wrong way on a feint.
+  const staticLane = cover === "left" ? 0.24 : cover === "right" ? 0.76 : 0.5;
+  const diveFrac = keeperLane === "left" ? 0.24 : keeperLane === "right" ? 0.76 : 0.5;
+  const laneFrac = config.keeperReacts ? diveFrac : staticLane;
   const keeperPlacement: CSSProperties = horizontal
-    ? ({ [side]: "9%", top: `${laneFrac * 100}%`, transform: "translateY(-50%)" } as CSSProperties)
-    : ({ [side]: "9%", left: `${laneFrac * 100}%`, transform: "translateX(-50%)" } as CSSProperties);
+    ? ({ [side]: "9%", top: `${laneFrac * 100}%`, transform: "translateY(-50%)", transition: "top 220ms ease-out" } as CSSProperties)
+    : ({ [side]: "9%", left: `${laneFrac * 100}%`, transform: "translateX(-50%)", transition: "left 220ms ease-out" } as CSSProperties);
   // Scoreboard sits opposite a top goal so the two never overlap.
   const scoreboardStyle: CSSProperties =
     side === "top" ? { left: "50%", bottom: 10, transform: "translateX(-50%)" } : { left: "50%", top: 10, transform: "translateX(-50%)" };
@@ -375,6 +416,30 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
           style={{ ...keeperPlacement, fontSize: Math.max(22, Math.round(h * 0.12)), lineHeight: 1, filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.4))" }}
         >
           🧤
+        </span>
+      )}
+
+      {/* (P2) Whistle beat — the referee fires the kid's handler each round, so
+          even an empty handler shows the round happening (legibility, W5). */}
+      {whistle && (
+        <div
+          className="absolute z-30 left-1/2 -translate-x-1/2 flex items-center gap-1 px-2.5 py-1 rounded-full font-extrabold animate-fab-pop"
+          style={{ top: side === "top" ? "38%" : "30%", background: "rgba(17,17,27,0.82)", color: "#ffe066", fontSize: Math.max(12, Math.round(h * 0.05)) }}
+        >
+          <span aria-hidden>🕭</span>
+          <span>Whistle!</span>
+        </div>
+      )}
+
+      {/* (P2) Winger — a teammate on the pitch for the give-and-go lessons, so the
+          "pass to your winger" reads as a real player (requirePass only). */}
+      {config.requirePass && (
+        <span
+          aria-hidden
+          className="absolute z-10"
+          style={{ right: "16%", bottom: "22%", fontSize: Math.max(18, Math.round(h * 0.1)), lineHeight: 1, filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.4))" }}
+        >
+          🏃
         </span>
       )}
 

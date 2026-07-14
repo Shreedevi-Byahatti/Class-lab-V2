@@ -387,7 +387,7 @@ const ShootoutConfig = z
      *  `maxPower` = the scoring band; `climb` = how much it rises each kick. */
     keeper: z
       .object({
-        cover: z.enum(["none", "left", "centre", "right", "mirror"]).optional(),
+        cover: z.enum(["none", "left", "centre", "right", "mirror", "reader", "telegraph"]).optional(),
         minPower: z.number().int().optional(),
         maxPower: z.number().int().optional(),
         climb: z.number().int().nonnegative().optional(),
@@ -404,6 +404,14 @@ const ShootoutConfig = z
     /** PURELY VISUAL — which side the goal sits on (default "right"). */
     goalSide: z.enum(["right", "top", "left", "bottom"]).optional(),
     keeperName: z.string().optional(),
+    /** (P2 Act 2) the referee drives the rounds and fires the kid's registered
+     *  event handlers (when-whistle / when-I-receive). */
+    worldDriven: z.boolean().optional(),
+    /** (P2) a shot only scores while inside a broadcast's receiver window — forces
+     *  the give-and-go (broadcast "pass" → when I get the pass → shoot). */
+    requirePass: z.boolean().optional(),
+    /** (P2, visual) the keeper animates a dive/lean reaction. */
+    keeperReacts: z.boolean().optional(),
     /** Static forcing twins (identical trio to PitchConfig). */
     maxBlocks: z.number().int().positive().optional(),
     requireBlockType: z.array(z.string()).optional(),
@@ -437,7 +445,17 @@ const ShootoutConfig = z
       return mp + clb * (kicks - 1) <= cap;
     },
     { message: "climbing band is unwinnable on the last kick (floor exceeds `powerMax`)", path: ["keeper"] },
-  );
+  )
+  // (P2) the world-driven mode paces rounds by `totalRounds`, so it must be set.
+  .refine((d) => !d.worldDriven || d.totalRounds !== undefined, {
+    message: "worldDriven needs an explicit `totalRounds` (the driver's round budget)",
+    path: ["totalRounds"],
+  })
+  // (P2) requirePass (the give-and-go window) only makes sense under the driver.
+  .refine((d) => !d.requirePass || d.worldDriven === true, {
+    message: "requirePass needs `worldDriven: true`",
+    path: ["requirePass"],
+  });
 
 /** The "pizza" stage (Fraction Pizzeria, G4-5). A SCENE ROUTER: the same rail
  *  stage transforms per activity. `scene` picks the playable area — "ambient"

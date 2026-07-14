@@ -981,6 +981,54 @@ export const TOOLBOX_SHOOTOUT_4 = {
   ],
 };
 
+// ── Penalty Shootout Act 2 "The Knockouts" (P2, events). The kid REGISTERS
+// handlers the referee fires each round (no bare shoot-under-flag win path). No
+// 🔁 Loops — the driver (⚽ take your penalties) loops the rounds. Blocks are
+// inlined (not shared consts) so the static toolbox-check can grep each palette. ──
+
+/** Shootout 5 (L5 · when-the-whistle-blows) — the world fires your handler. */
+export const TOOLBOX_SHOOTOUT_5 = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    { kind: "category", name: "🕭 Match", colour: "#4EA1FF", contents: [{ kind: "block", type: "shootout_play" }, { kind: "block", type: "event_when_whistle" }] },
+    { kind: "category", name: "🎯 Shoot", colour: "#2f9e44", contents: [{ kind: "block", type: "shootout_set_power", inputs: { NUM: { shadow: { type: "math_number", fields: { NUM: 5 } } } } }, { kind: "block", type: "shootout_shoot" }] },
+  ],
+};
+
+/** Shootout 6 (L6 · sell-the-dummy) — adds 👀 feint (the reader keeper reads it). */
+export const TOOLBOX_SHOOTOUT_6 = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    { kind: "category", name: "🕭 Match", colour: "#4EA1FF", contents: [{ kind: "block", type: "shootout_play" }, { kind: "block", type: "event_when_whistle" }] },
+    { kind: "category", name: "🎯 Shoot", colour: "#2f9e44", contents: [{ kind: "block", type: "shootout_feint" }, { kind: "block", type: "shootout_set_power", inputs: { NUM: { shadow: { type: "math_number", fields: { NUM: 5 } } } } }, { kind: "block", type: "shootout_shoot" }] },
+  ],
+};
+
+/** Shootout 7 (L7 · the-give-and-go) — adds 📨 Team talk (broadcast + receive). */
+export const TOOLBOX_SHOOTOUT_7 = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    { kind: "category", name: "🕭 Match", colour: "#4EA1FF", contents: [{ kind: "block", type: "shootout_play" }, { kind: "block", type: "event_when_whistle" }] },
+    { kind: "category", name: "📨 Team talk", colour: "#FFAB19", contents: [{ kind: "block", type: "shootout_broadcast" }, { kind: "block", type: "event_when_receive" }] },
+    { kind: "category", name: "🎯 Shoot", colour: "#2f9e44", contents: [{ kind: "block", type: "shootout_set_power", inputs: { NUM: { shadow: { type: "math_number", fields: { NUM: 5 } } } } }, { kind: "block", type: "shootout_shoot" }] },
+  ],
+};
+
+/** Shootout 8 (L8 · the-final) — the give-and-go across a best-of-5. Same palette
+ *  as shootout-7 (open goal, no feint); the kid fills the pre-wired skeleton. */
+export const TOOLBOX_SHOOTOUT_8 = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    { kind: "category", name: "🕭 Match", colour: "#4EA1FF", contents: [{ kind: "block", type: "shootout_play" }, { kind: "block", type: "event_when_whistle" }] },
+    { kind: "category", name: "📨 Team talk", colour: "#FFAB19", contents: [{ kind: "block", type: "shootout_broadcast" }, { kind: "block", type: "event_when_receive" }] },
+    { kind: "category", name: "🎯 Shoot", colour: "#2f9e44", contents: [{ kind: "block", type: "shootout_set_power", inputs: { NUM: { shadow: { type: "math_number", fields: { NUM: 5 } } } } }, { kind: "block", type: "shootout_shoot" }] },
+  ],
+};
+
 const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> = {
   "robot-home": TOOLBOX_ROBOT_HOME,
   "robot-home-moves": TOOLBOX_ROBOT_HOME_MOVES,
@@ -1002,6 +1050,10 @@ const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> =
   "shootout-2": TOOLBOX_SHOOTOUT_2,
   "shootout-3": TOOLBOX_SHOOTOUT_3,
   "shootout-4": TOOLBOX_SHOOTOUT_4,
+  "shootout-5": TOOLBOX_SHOOTOUT_5,
+  "shootout-6": TOOLBOX_SHOOTOUT_6,
+  "shootout-7": TOOLBOX_SHOOTOUT_7,
+  "shootout-8": TOOLBOX_SHOOTOUT_8,
   "generic": TOOLBOX,
 };
 

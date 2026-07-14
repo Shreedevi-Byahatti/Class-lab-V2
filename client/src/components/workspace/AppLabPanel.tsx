@@ -16,6 +16,7 @@ import "@/lib/blockly/blocks-movement"; // registers movement_up/down/left/right
 import "@/lib/blockly/blocks-workshop"; // registers workshop_paint_part + JS generator
 import "@/lib/blockly/blocks-football"; // registers football_set_score/football_change_score + JS generators
 import "@/lib/blockly/blocks-shootout"; // registers shootout_set_aim/set_power/change_power/shoot + reporters
+import "@/lib/blockly/blocks-shootout-events"; // P2: registers shootout_play + when-whistle/receive + feint + broadcast
 import { MazeStage, type MazeStageRef, type MazeConfig } from "@/lib/blockly/stages/MazeStage";
 import { ScavengeStage, type ScavengeConfig } from "@/lib/blockly/stages/ScavengeStage";
 import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";
@@ -94,6 +95,11 @@ function ToolbarTip({ children }: { children: React.ReactNode }) {
 const HAT_TYPES = new Set([
   "event_when_flag_clicked", "event_when_tapped",
   "event_when_character_tapped", "event_when_toy_tapped",
+  // Shootout Act 2 (P2) event hats — REQUIRED here (must lockstep with
+  // runCode.ts HAT_BLOCKS): masteryStars only counts blocks inside a HAT_TYPES
+  // hat, and the shootout forces via requireBlockType/stars — so a shoot inside
+  // `when whistle` is invisible to the gate (→ 3★ unreachable → jam) without this.
+  "event_when_whistle", "event_when_receive", "event_when_saved", "event_when_goal",
 ]);
 /** No-empty-canvas guard: a kid's workspace must always hold at least the
  *  green-flag hat. If a load (or a delete-everything) left the canvas with no

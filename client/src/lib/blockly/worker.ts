@@ -114,6 +114,14 @@ export type StageHandlers = {
   round?(): number;
   saves?(): number;
   power?(): number;
+  /** Shootout Act 2 (P2) event verbs. `feint` sets the reader keeper's dive; the
+   *  receiver window methods gate the give-and-go; the round methods pace the
+   *  world driver. All no-op safe on non-shootout stages. */
+  feint?(dir: string): Promise<void>;
+  enterReceiver?(msg: string): void;
+  exitReceiver?(msg: string): void;
+  beginRound?(): { message: string; done: boolean };
+  endRound?(): { over: boolean };
   /** Artist verbs (L3, TurtleStage) — `forward` draws a line one step in the
    *  brush's heading; `turn` rotates the brush by `deg` degrees. No-op safe. */
   forward?(): Promise<void>;
@@ -522,6 +530,31 @@ export class AppLabRun {
           }
           case "power": {
             const v = typeof stage.power === "function" ? stage.power() : 0;
+            return reply(v);
+          }
+          case "feint": {
+            // Shootout Act 2 (P2) — SET the reader keeper's dive. Can't win → no halt.
+            if (typeof stage.feint === "function") await stage.feint(String(msg.dir ?? "centre"));
+            return reply();
+          }
+          case "enterReceiver": {
+            // Shootout Act 2 — open the give-and-go receiver window (broadcast start).
+            if (typeof stage.enterReceiver === "function") stage.enterReceiver(String(msg.msg ?? ""));
+            return reply();
+          }
+          case "exitReceiver": {
+            // Shootout Act 2 — close the receiver window (broadcast end).
+            if (typeof stage.exitReceiver === "function") stage.exitReceiver(String(msg.msg ?? ""));
+            return reply();
+          }
+          case "beginRound": {
+            // Shootout Act 2 — the driver opens a round; returns which message to fire.
+            const v = typeof stage.beginRound === "function" ? stage.beginRound() : { message: "", done: true };
+            return reply(v);
+          }
+          case "endRound": {
+            // Shootout Act 2 — the driver closes a round; returns whether the match is over.
+            const v = typeof stage.endRound === "function" ? stage.endRound() : { over: true };
             return reply(v);
           }
           case "forward": {

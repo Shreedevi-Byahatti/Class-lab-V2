@@ -72,6 +72,18 @@ export const BLOCK_LABELS: Record<string, string> = {
   football_change_score:         "⚽  change score by 1",
   football_score:                "⚽  score",
   football_win:                  "🏆  win the match",
+  // ⚽ Penalty Shootout (shootout stage) — P1 variables + P2 events
+  shootout_set_aim:              "🎯  set aim to left",
+  shootout_set_power:            "💪  set power to 5",
+  shootout_change_power:         "💪  change power by 1",
+  shootout_shoot:                "⚽  shoot!",
+  shootout_play:                 "⚽  take your penalties",
+  shootout_feint:                "👀  sell the dummy",
+  shootout_broadcast:            "📣  pass to your winger!",
+  event_when_whistle:            "🕭  when the whistle blows",
+  event_when_receive:            "📨  when I get the pass",
+  event_when_saved:              "🧤  when the keeper saves",
+  event_when_goal:               "⚽  when I score",
 };
 
 /** Fallback for any block type without an explicit label. */
