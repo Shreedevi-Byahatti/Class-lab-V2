@@ -666,14 +666,11 @@ function ImageSlide({ src, caption }: { src: string; caption?: string }) {
           )}
         </div>
       ) : (
-        <>
-          {/* Blurred fill behind a CONTAINED foreground: the whole frame of art
-           *  is always shown (no crop), so a close-up (e.g. the cat blink) is
-           *  never cut and reads at the same aspect as a wide establishing shot,
-           *  while the blur keeps the card filled (no empty letterbox bars). */}
-          <img src={src} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl" draggable={false} />
-          <img src={src} alt="" className="absolute inset-0 w-full h-full object-contain" draggable={false} onError={() => setBroken(true)} />
-        </>
+        /* object-cover: the 16:9 story art FILLS the LabConcepts board edge-to-edge
+         *  (matches production). The card is slightly wider than 16:9, so a few px
+         *  crop off top/bottom — the subject is centred + the caption sits over the
+         *  bottom strip, so nothing important is lost. */
+        <img src={src} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} onError={() => setBroken(true)} />
       )}
       {caption && !broken && (
         <div className="absolute left-1/2 -translate-x-1/2 bottom-3 max-w-[98%] px-4 py-2 rounded-xl backdrop-blur-md text-center" style={{ background: "rgba(8,8,18,0.66)", color: "white", boxShadow: "0 8px 22px rgba(0,0,0,0.5)" }}>
