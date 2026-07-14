@@ -40,7 +40,7 @@
             "caption": "Nonna's back, and a **giant** order just landed! 🍕",
             "say": "Nonna's little shop is famous again, and today a HUGE catering order came in: trays and trays of pizzas for the whole town. But Nonna can't count them one by one, that's too slow. She needs a chef who knows a faster way. That's YOU!",
             "imageDescription": "Warm cartoon: kindly Nonna in her cozy pizzeria looking at a long ticket for a giant catering order, hopeful and a little overwhelmed, trays stacked ready.",
-            "image": "/tiny/pizza/nonna-apron.png",
+            "image": "/tiny/pizza/trays-nonna-order.png",
             "teacherNote": "PHASE 1: Mission Hook. The premise shifts from fair-share (fractions) to BULK orders → multiplication & division."
           },
           {
@@ -48,7 +48,7 @@
             "caption": "SliceBot brags he's **faster**. 🤖",
             "say": "Across the street, SliceBot 3000 beeps: 'I'll do the big orders! Five boxes of two beats two boxes of five!' But SliceBot's trays come out lopsided, and he short-changes people. Nonna just smiles. 'Equal rows, equal boxes, chef. That's the secret.'",
             "imageDescription": "The cold blue robot SliceBot proudly showing a lopsided, uneven tray of pizzas; a customer looks unsure.",
-            "image": "/tiny/pizza/slicebot-crooked.png",
+            "image": "/tiny/pizza/trays-slicebot-lopsided.png",
             "teacherNote": "PHASE 1: the villain + his misconception (order matters / unequal groups). Sets up commutativity + equal-groups forcing."
           },
           {
@@ -82,7 +82,7 @@
             "caption": "The **Rossi twins** want a party tray!",
             "say": "The door jingles, it's the Rossi twins. 'Six pizzas for our party, please, all neat on one tray!' The whole town watches how the new chef lays them out.",
             "imageDescription": "Two excited kid twins at the counter pointing at an empty rectangular tray, six pizzas waiting to be arranged.",
-            "image": "/tiny/pizza/twins-order.png",
+            "image": "/tiny/pizza/trays-twins-order.png",
             "teacherNote": "PHASE 1: Mission Hook. The order is an array STORY, not an abstract task."
           },
           {
@@ -126,9 +126,9 @@
           {
             "type": "concept",
             "caption": "Watch: **equal rows** make an array.",
-            "say": "Watch Nonna. She lays 3 pizzas in a row, then another row of 3, then another. Three equal rows of 3. Instead of counting one, two, three... she says 'three rows of three,' and knows it's nine. That's MULTIPLICATION, a fast count of equal groups.",
-            "imageDescription": "Nonna laying pizzas into a neat rectangular tray, equal rows glowing, showing 3 rows of 3.",
-            "image": "/tiny/pizza/nonna-secret.png",
+            "say": "Watch Nonna. She lays 4 pizzas in a row, then another row of 4, then another. Three equal rows of 4. Instead of counting one, two, three, four, five... she just says 'three rows of four,' and knows it's twelve. That's MULTIPLICATION, a fast count of equal groups.",
+            "imageDescription": "Nonna laying pizzas into a neat rectangular tray, equal rows glowing, showing 3 rows of 4.",
+            "image": "/tiny/pizza/trays-nonna-rows.png",
             "teacherNote": "PHASE 2: Concept Mini-Demo. ONE visual model: equal rows → multiplication. The kid manipulates this in the array scene."
           },
           {
@@ -173,7 +173,7 @@
             "caption": "**Your turn, chef**, 2 rows of 3!",
             "say": "No more watching, this one's yours. Tap the tray to lay a whole row at a time. Make 2 equal rows of 3, and the twins get their party tray of six!",
             "imageDescription": "The kid chef at the prep tray, ready to lay pizzas in equal rows, the twins waiting.",
-            "image": "/tiny/pizza/twins-serve.png",
+            "image": "/tiny/pizza/trays-your-turn.png",
             "teacherNote": "PHASE 3: Build Challenge. Array scene 2×3=6, ROW-ATOMIC (a tap adds a whole row of 3)."
           }
         ]
@@ -203,7 +203,7 @@
             "caption": "The **Chen family** wants a big tray!",
             "say": "The Chen family piles in, hungry! 'A big tray, please, twelve pizzas, all neat.' Lay 3 equal rows of 4 and watch the count jump: 4, then 8, then 12.",
             "imageDescription": "A cheerful family of four at a big table, an empty rectangular tray waiting for twelve pizzas.",
-            "image": "/tiny/pizza/family-four.png",
+            "image": "/tiny/pizza/trays-family-tray.png",
             "teacherNote": "PHASE 3: Build Challenge. Array scene 3×4=12. The readout builds 4·8·12 as rows land."
           },
           {
@@ -242,7 +242,7 @@
             "caption": "SliceBot: \"**4 rows of 3 is more than 3 rows of 4!**\" 🤖",
             "say": "SliceBot rolls up bragging: 'Ha! Turn the tray and you get MORE! Four rows of three beats three rows of four!' Is he right? You just made 3 rows of 4 = 12. Now make 4 rows of 3 and count.",
             "imageDescription": "SliceBot smugly holding a tray turned sideways, insisting it has more pizzas than before.",
-            "image": "/tiny/pizza/slicebot-crooked.png",
+            "image": "/tiny/pizza/trays-slicebot-flip.png",
             "teacherNote": "PHASE 4: Misconception. Commutativity: turning the array does NOT change the total. 4×3 = 3×4 = 12."
           },
           {
@@ -325,7 +325,7 @@
             "caption": "Four friends, **a plate each**! 🍕",
             "say": "A table of four orders: 'Three slices on each plate, please, and keep them fair!' Fill 4 equal plates with 3 slices each. That's 4 groups of 3.",
             "imageDescription": "Four plates on a counter, each waiting for three slices, a group of friends watching.",
-            "image": "/tiny/pizza/twins-order.png",
+            "image": "/tiny/pizza/trays-equal-plates.png",
             "teacherNote": "PHASE 3: Build Challenge. Groups scene, mode 'build', 4 groups of 3 = 12. Group-atomic: a tap fills a whole plate."
           },
           {
@@ -365,7 +365,7 @@
             "caption": "A **tour bus** just pulled up! 🚌",
             "say": "It's the lunch rush! Twenty slices are ready, and they go out in boxes of five. Pack a box, then another, then another... how many boxes will you fill? Let's find out, that's DIVISION.",
             "imageDescription": "Busy pizzeria counter, a big pile of slices and empty pizza boxes, the kid chef packing fast.",
-            "image": "/tiny/pizza/lunch-rush.png",
+            "image": "/tiny/pizza/trays-lunch-boxes.png",
             "teacherNote": "PHASE 3: Build Challenge. Groups scene, mode 'group' (measurement ÷). Pack 20 into boxes of 5 → 4 boxes discovered."
           },
           {
@@ -404,7 +404,7 @@
             "caption": "SliceBot: \"See? Three plates!\" 🤖",
             "say": "SliceBot beeps proudly: 'I made three plates too!' But look, one plate has 5, one has 4, one has only 3. That's not fair, and you can't call it '3 groups of 4' when they're not equal. Fix it!",
             "imageDescription": "SliceBot showing three plates with clearly different amounts of pizza, smug; a customer frowns at the unfair plates.",
-            "image": "/tiny/pizza/slicebot-crooked.png",
+            "image": "/tiny/pizza/trays-slicebot-plates.png",
             "teacherNote": "PHASE 4: Misconception Check. Groups scene, mode 'fix'. Ragged start [5,4,3] → move to [4,4,4]. Equal groups must be equal."
           },
           {
@@ -454,7 +454,7 @@
             "caption": "A **birthday** table, 3 friends! 🎉",
             "say": "It's a birthday! Twelve slices, three friends, and everyone must get the SAME. Deal them out one round at a time, one to each friend, then again, until the pile is empty. How many does each friend get? That's DIVISION too.",
             "imageDescription": "A festive birthday table, three kids with empty plates, a pile of twelve slices to deal out fairly.",
-            "image": "/tiny/pizza/birthday-order.png",
+            "image": "/tiny/pizza/trays-birthday-share.png",
             "teacherNote": "PHASE 5: Upgrade Challenge. Groups scene, mode 'share' (partition ÷). Deal 12 among 3 → 4 each discovered."
           },
           {
@@ -493,7 +493,7 @@
             "caption": "Build your **signature** tray! 🌟",
             "say": "You've earned it, build your masterpiece: a big tray of 4 rows of 5, twenty pizzas! And here's the magic, once you know 4 × 5 = 20, you know its whole FAMILY of facts.",
             "imageDescription": "The proud kid chef presenting a big beautiful rectangular tray of pizzas in perfect equal rows to a cheering crowd, Nonna beaming.",
-            "image": "/tiny/pizza/signature-pizza.png",
+            "image": "/tiny/pizza/trays-signature.png",
             "teacherNote": "PHASE 6: Capstone. Array scene 4×5=20 (the big climax). The concept beat reveals the fact family for 4, 5, 20."
           },
           {
@@ -596,7 +596,7 @@
             "caption": "**The whole order is out the door!** 🎉🍕",
             "say": "Trays and trays, all in perfect equal rows, and every box packed fair. The town cheers, and SliceBot's lopsided trays sit cold across the street. Nonna hugs you: 'You counted like a real chef, fast AND fair.'",
             "imageDescription": "A triumphant packed pizzeria, stacks of neat trays going out, Nonna hugging the kid chef, SliceBot's messy shop empty across the street.",
-            "image": "/tiny/pizza/town-saved.png",
+            "image": "/tiny/pizza/trays-town-saved.png",
             "teacherNote": "PHASE 7: Parent Output. The visible celebration."
           },
           {
@@ -617,7 +617,7 @@
             "caption": "The **Trays Cup** is next season... 🏆",
             "say": "Word travels fast, and the champion chef from the city wants a cook-off! A whole season of giant orders is coming: bigger trays, tricky boxes, and times tables to master. Keep your trays equal, chef!",
             "imageDescription": "A shiny trophy poster in the pizzeria window teasing 'The Trays Cup', the kid chef grinning up at it.",
-            "image": "/tiny/pizza/fraction-cup.png",
+            "image": "/tiny/pizza/trays-cup.png",
             "teacherNote": "PHASE 7: the demo→more hook."
           }
         ]

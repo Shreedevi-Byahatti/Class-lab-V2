@@ -14,7 +14,7 @@ import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverla
 
 export const TRAYS_SLIDES: RoboSlide[] = [
   {
-    image: "/tiny/pizza/nonna-apron.png",
+    image: "/tiny/pizza/trays-nonna-order.png",
     caption: "Nonna's is famous again!",
     narration:
       "Nonna's cozy little shop is the busiest in town. The oven never stops. And today, something HUGE just came in: a giant catering order, trays and trays of pizzas for the whole street.",
@@ -22,7 +22,7 @@ export const TRAYS_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #2a1608 0%, #7c3a12 45%, #d97706 90%, #fbbf24 120%)",
   },
   {
-    image: "/tiny/pizza/slicebot-crooked.png",
+    image: "/tiny/pizza/trays-slicebot-lopsided.png",
     caption: "SliceBot brags he's faster.",
     narration:
       "Across the street, SliceBot 3000 buzzes: 'I'll do the big orders! Five boxes of two beats two boxes of five!' But its trays come out lopsided, and it short-changes everyone.",
@@ -30,7 +30,7 @@ export const TRAYS_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #0a1024 0%, #16233f 45%, #2563eb 100%)",
   },
   {
-    image: "/tiny/pizza/nonna-secret.png",
+    image: "/tiny/pizza/trays-nonna-rows.png",
     caption: "Nonna's new secret.",
     narration:
       "Nonna just smiles. 'The secret to a big order, chef? Equal rows, and equal boxes. Never count one by one.' Equal rows let you MULTIPLY, a super-fast count, and DIVIDE to share it back.",
@@ -38,7 +38,7 @@ export const TRAYS_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #1f1206 0%, #7c3a12 40%, #f59e0b 85%, #fde68a 120%)",
   },
   {
-    image: "/tiny/pizza/family-four.png",
+    image: "/tiny/pizza/trays-family-tray.png",
     caption: "Neat trays win them back!",
     narration:
       "Word spreads fast. Nonna's trays come out perfect: neat equal rows, boxes packed fair. The twins, the Chen family, the whole town lines up. SliceBot's lopsided trays sit cold.",
@@ -46,7 +46,7 @@ export const TRAYS_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #3b1508 0%, #9a3412 45%, #ea580c 100%)",
   },
   {
-    image: "/tiny/pizza/twins-serve.png",
+    image: "/tiny/pizza/trays-your-turn.png",
     caption: "Nonna hands YOU the apron.",
     narration:
       "Now Nonna needs a fast chef. She holds out her flour-dusted apron for YOU. Lay the rows, pack the boxes, share it fair. Every tray is up to you now.",
@@ -54,7 +54,7 @@ export const TRAYS_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #241207 0%, #7c3a12 50%, #d97706 110%)",
   },
   {
-    image: "/tiny/pizza/town-saved.png",
+    image: "/tiny/pizza/trays-town-saved.png",
     caption: "Ready for the big order?",
     narration:
       "Picture it: trays and trays going out the door, every row equal, every box fair, and the whole town cheering. You're the chef now. Ready to count like a pro? Let's go!",

@@ -570,6 +570,7 @@ function FractionChip({ num, den }: { num: number; den: number }) {
 
 function StageShell({
   progress,
+  orderText,
   fraction,
   children,
   readout,
@@ -596,6 +597,14 @@ function StageShell({
         {progress && (
           <div className="shrink-0">
             <DotCounter done={progress.done} total={progress.total} />
+          </div>
+        )}
+        {orderText && (
+          <div
+            className="shrink-0 max-w-2xl px-3.5 py-1 rounded-full text-[12.5px] font-bold text-center"
+            style={{ background: "rgba(255,247,230,0.94)", color: "#7a3b12", boxShadow: "0 2px 7px rgba(0,0,0,0.22)" }}
+          >
+            📋 {orderText}
           </div>
         )}
         <div className="flex-1 min-h-0 w-full flex items-center justify-center">{children}</div>
@@ -1416,7 +1425,13 @@ function ServeScene({ config, won, onSolved }: { config: PizzaConfig; won: boole
 function ArrayScene({ config, won, onSolved }: { config: PizzaConfig; won: boolean; onSolved: () => void }) {
   const rows = Math.max(1, config.rows ?? 3);
   const cols = Math.max(1, config.cols ?? 4);
-  const sim = useMemo(() => createTraySim({ rows, cols }), [rows, cols]);
+  // Authoritative game state lives in a ref (created once per mount) — NOT a
+  // useMemo, which React is free to discard + recompute, wiping progress. The
+  // scene remounts per task (PizzaStage key) + per reset (resetKey), so a fresh
+  // sim per mount is correct.
+  const simRef = useRef<ReturnType<typeof createTraySim> | null>(null);
+  if (!simRef.current) simRef.current = createTraySim({ rows, cols });
+  const sim = simRef.current;
   const [, setTick] = useState(0);
   const bump = () => setTick((t) => t + 1);
 
@@ -1452,14 +1467,15 @@ function ArrayScene({ config, won, onSolved }: { config: PizzaConfig; won: boole
   return (
     <StageShell
       progress={{ done: filled, total: rows }}
+      orderText={config.orderText}
       confirmLabel={won ? "Sent ✓" : "Confirm"}
       confirmReady={done && !won}
       onConfirm={onSolved}
       celebrating={won}
       readout={readout}
     >
-      <div className="flex flex-col items-center gap-3">
-        <div className="rounded-2xl p-3" style={{ background: "#a5723f", boxShadow: "inset 0 0 0 4px #8a5a30, 0 8px 0 rgba(0,0,0,0.18)" }}>
+      <div className="flex flex-col items-center gap-3 max-w-full">
+        <div className="rounded-2xl p-3" style={{ background: "#a5723f", boxShadow: "inset 0 0 0 4px #8a5a30, 0 8px 0 rgba(0,0,0,0.18)", maxWidth: "100%", overflowX: "auto" }}>
           <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${cols}, ${cell}px)` }}>
             {Array.from({ length: rows * cols }).map((_, idx) => {
               const r = Math.floor(idx / cols);
@@ -1545,7 +1561,10 @@ function GroupsScene({ config, won, onSolved }: { config: PizzaConfig; won: bool
   const groups = Math.max(1, config.groups ?? 3);
   const perGroup = Math.max(1, config.perGroup ?? 3);
   const total = Math.max(1, config.total ?? groups * perGroup);
-  const sim = useMemo(() => createGroupsSim({ mode, groups, perGroup, total }), [mode, groups, perGroup, total]);
+  // Authoritative state in a ref (created once per mount), not a droppable useMemo.
+  const simRef = useRef<ReturnType<typeof createGroupsSim> | null>(null);
+  if (!simRef.current) simRef.current = createGroupsSim({ mode, groups, perGroup, total });
+  const sim = simRef.current;
   const [, setTick] = useState(0);
   const bump = () => setTick((t) => t + 1);
   const [pick, setPick] = useState<number | null>(null);
@@ -1565,9 +1584,16 @@ function GroupsScene({ config, won, onSolved }: { config: PizzaConfig; won: bool
     }
     bump();
   };
+  const spread = () => sim.boxes.reduce((s, b) => s + Math.abs(b - perGroup), 0);
   const tapFix = (i: number) => {
     if (won) return;
     if (pick === null) {
+      // A move only helps FROM a plate that has too many → only let a full plate be
+      // the source, so a tap can never make things worse (honest feedback below too).
+      if (sim.boxes[i] <= perGroup) {
+        pingRail("mistake");
+        return;
+      }
       setPick(i);
       return;
     }
@@ -1575,9 +1601,16 @@ function GroupsScene({ config, won, onSolved }: { config: PizzaConfig; won: bool
       setPick(null);
       return;
     }
+    const before = spread();
     sim.move(pick, i);
-    pingRail("place");
-    playPlaceTopping();
+    // Honest cue: the happy chime ONLY when the move actually got closer to equal;
+    // a no-op / regressing move plays the distinct "mistake" cue (never a false reward).
+    if (spread() < before) {
+      pingRail("place");
+      playPlaceTopping();
+    } else {
+      pingRail("mistake");
+    }
     setPick(null);
     bump();
   };
@@ -1648,6 +1681,7 @@ function GroupsScene({ config, won, onSolved }: { config: PizzaConfig; won: bool
   return (
     <StageShell
       progress={{ done: progressDone, total: progressTotal }}
+      orderText={config.orderText}
       confirmLabel={won ? "Sent ✓" : "Confirm"}
       confirmReady={done && !won}
       onConfirm={onSolved}

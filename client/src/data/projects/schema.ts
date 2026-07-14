@@ -460,29 +460,33 @@ const PizzaConfig = z
     (d) => {
       if (d.scene !== "array") return true;
       const r = d.rows ?? 0, c = d.cols ?? 0;
-      if (r < 1 || c < 1 || r * c > 30) return false;
+      // dims capped at 8 so a degenerate 30×1 / 2×15 tray can't validate + clip off-frame.
+      if (r < 1 || c < 1 || r > 8 || c > 8 || r * c > 30) return false;
       return d.total === undefined || d.total === r * c;
     },
-    { message: "array: needs rows≥1, cols≥1, rows*cols≤30, and `total` (if set) === rows*cols", path: ["rows"] },
+    { message: "array: needs rows 1-8, cols 1-8, rows*cols≤30, and `total` (if set) === rows*cols", path: ["rows"] },
   )
-  // Groups: `mode` is required, and each mode's numbers must be feasible/divisible.
+  // Groups: `mode` is required, and each mode's numbers must be feasible/divisible
+  // AND non-degenerate (else validate:lessons waves through a soft-lock or an
+  // already-solved board — the exact footguns these refines exist to stop).
   .refine(
     (d) => {
       if (d.scene !== "groups") return true;
       const g = d.groups ?? 0, k = d.perGroup ?? 0, t = d.total ?? 0;
       switch (d.mode) {
-        case "build":
-        case "fix":
-          return g >= 1 && k >= 1 && g * k <= 30;
+        case "build": // G equal groups of K
+          return g >= 2 && k >= 1 && g * k <= 30 && (t === 0 || t === g * k);
+        case "fix": // equalize a ragged split — needs ≥2 groups AND ≥2 per group to BE ragged
+          return g >= 2 && k >= 2 && g * k <= 30 && (t === 0 || t === g * k);
         case "share": // partition ÷ : deal `total` fairly among `groups`
-          return t >= 1 && g >= 1 && t % g === 0 && t / g <= 30;
+          return t >= 1 && t <= 30 && g >= 2 && t % g === 0;
         case "group": // measurement ÷ : pack `total` into boxes of `perGroup`
-          return t >= 1 && k >= 1 && t % k === 0 && t / k <= 30;
+          return t >= 1 && t <= 30 && k >= 2 && t % k === 0;
         default:
           return false; // `mode` is required for a groups scene
       }
     },
-    { message: "groups: needs a valid `mode` (build|fix|share|group) with feasible numbers (build/fix: groups*perGroup≤30; share: total%groups===0; group: total%perGroup===0)", path: ["mode"] },
+    { message: "groups: build (groups≥2, groups*perGroup≤30, total===groups*perGroup) · fix (same + perGroup≥2 so it's actually ragged) · share (total≤30, groups≥2, total%groups===0) · group (total≤30, perGroup≥2, total%perGroup===0)", path: ["mode"] },
   );
 
 /** stageType → the schema its stageConfig must satisfy. */

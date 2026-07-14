@@ -102,6 +102,16 @@ function selfCheck() {
     check("4 rounds → plates [4,4,4], pile 0, SOLVED (quotient 4 discovered)", eq(g.boxes, [4, 4, 4]) && g.pile === 0 && g.orderSatisfied());
     check("plates are ALWAYS equal (dealRound touches every plate — no short-changing)", g.boxes.every((b) => b === g.boxes[0]));
   }
+  {
+    // A non-divisible share (which the schema refine `total%groups===0` also rejects)
+    // can NEVER win: dealRound only deals FULL rounds, so the remainder is stuck in the
+    // pile and orderSatisfied (pile===0) can never be true. (Parity with the group ÷ dead-end.)
+    const g = createGroupsSim({ mode: "share", groups: 4, total: 14 });
+    g.dealRound();
+    g.dealRound();
+    g.dealRound();
+    check("total 14 / 4 friends → [3,3,3,3], pile 2 stuck (< groups), NEVER solved (dead-end)", eq(g.boxes, [3, 3, 3, 3]) && g.pile === 2 && !g.orderSatisfied());
+  }
 
   // ── GROUPS · group (measurement ÷) ──
   console.log("\nGROUPS · group (measurement ÷ : 12 in boxes of 4)");
