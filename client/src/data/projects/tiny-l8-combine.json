@@ -107,33 +107,118 @@
         "change-value"
       ],
       "toolbox": "robot-home-combine",
-      "instructions": "Two powers at once! 🔁🔢 Inside ONE loop, put Move right AND 🍞 add 1 to Crumbs. Fill the Box to 5 to reach the first landing. 🚩",
+      "instructions": "Two powers at once! 🔁🔢 Inside ONE loop, put Move up AND 🍞 add 1 to Crumbs. Fill the Box to 5 to reach the first landing. 🚩",
       "success": "Tiny loops move and add 1 to fill the Box to 5 and reaches the first landing.",
-      "intendedSolution": "repeat 5 [ Move right, add 1 to Crumbs ], one loop climbs the step and counts each crumb, filling the Box to 5.",
-      "commonError": "Puts only Move right inside the loop and forgets add 1, so the Box stays at 0.",
+      "intendedSolution": "repeat 5 [ Move up, add 1 to Crumbs ], one loop climbs the step and counts each crumb, filling the Box to 5.",
+      "commonError": "Puts only Move up inside the loop and forgets add 1, so the Box stays at 0.",
       "teacherNote": "Warm up by COMBINING two known powers, a loop plus counting. Demo live, put BOTH Move right and add 1 inside one Repeat, so each turn steps to a crumb and the Box climbs. Do it wrong on purpose (only Move inside) so they see the Box stay at 0, then fix it. Then hand the puzzle over.",
       "hints": [
-        "Put TWO blocks inside Repeat: Move right, then 🍞 add 1 to Crumbs.",
+        "Put TWO blocks inside Repeat: Move up, then 🍞 add 1 to Crumbs.",
         "Set the loop to 5. Watch the Box climb 1, 2, 3, 4, 5."
       ],
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
-          "cols": 6,
-          "rows": 1
+          "cols": 3,
+          "rows": 7
         },
         "startPos": {
-          "x": 0,
-          "y": 0
+          "x": 1,
+          "y": 6
         },
         "targetPos": {
-          "x": 5,
+          "x": 1,
           "y": 0
         },
-        "obstacles": [],
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 4,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 4,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 5,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 5,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 6,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 6,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          }
+        ],
         "gateCount": 5,
         "varLabel": "Crumbs",
-        "maxBlocks": 4,
+        "maxBlocks": 5,
         "requireBlockType": [
           "controls_repeat_ext",
           "var_change_crumbs"
@@ -152,27 +237,27 @@
         "collectibles": [
           {
             "x": 1,
-            "y": 0,
+            "y": 5,
             "emoji": "🍞"
           },
           {
-            "x": 2,
-            "y": 0,
+            "x": 1,
+            "y": 4,
             "emoji": "🍞"
           },
           {
-            "x": 3,
-            "y": 0,
+            "x": 1,
+            "y": 3,
             "emoji": "🍞"
           },
           {
-            "x": 4,
-            "y": 0,
+            "x": 1,
+            "y": 2,
             "emoji": "🍞"
           },
           {
-            "x": 5,
-            "y": 0,
+            "x": 1,
+            "y": 1,
             "emoji": "🍞"
           }
         ]
@@ -192,7 +277,7 @@
             "type": "demo",
             "scene": "count-your-turn",
             "caption": "**Your turn!** Loop and count.",
-            "say": "Watch: put Move right AND 🍞 add 1 to Crumbs inside ONE loop. Each turn Tiny steps to a crumb and the Box climbs. Now YOU try it on the right, fill the Box to 5!",
+            "say": "Watch: put Move up AND 🍞 add 1 to Crumbs inside ONE loop. Each turn Tiny steps to a crumb and the Box climbs. Now YOU try it on the right, fill the Box to 5!",
             "teacherNote": "Hand over. Watch for kids who put only Move inside and forget the count, point at the Box still on 0."
           }
         ]
@@ -226,33 +311,130 @@
         "count-exact"
       ],
       "toolbox": "robot-home-combine",
-      "instructions": "A longer landing! 🔁🔢 Loop Move right AND 🍞 add 1 to Crumbs to gather and count every crumb. Fill the Box to 6. 🚩",
+      "instructions": "A longer landing! 🔁🔢 Loop Move up AND 🍞 add 1 to Crumbs to gather and count every crumb. Fill the Box to 6. 🚩",
       "success": "Tiny loops move and add 1 to fill the Box to 6 and reaches Landing A.",
-      "intendedSolution": "loop Move right and add 1 to Crumbs 6 times to collect and count every crumb along the landing, the Box reaches 6.",
+      "intendedSolution": "loop Move up and add 1 to Crumbs 6 times to collect and count every crumb up the steps, the Box reaches 6.",
       "commonError": "Sets the loop too small, so the Box stops short of 6 and the flag stays shut.",
       "teacherNote": "Same combine, a longer landing. Count the crumbs out loud first, that number is the loop count AND the number the flag needs. Both blocks, Move right and add 1, stay inside the one loop.",
       "hints": [
-        "Count the crumbs along the landing first. How many?",
-        "There are 6 crumbs, so set your loop to 6. Move right and add 1 each turn."
+        "Count the crumbs up the steps first. How many?",
+        "There are 6 crumbs, so set your loop to 6. Move up and add 1 each turn."
       ],
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
-          "cols": 7,
-          "rows": 1
+          "cols": 3,
+          "rows": 8
         },
         "startPos": {
-          "x": 0,
-          "y": 0
+          "x": 1,
+          "y": 7
         },
         "targetPos": {
-          "x": 6,
+          "x": 1,
           "y": 0
         },
-        "obstacles": [],
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 4,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 4,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 5,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 5,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 6,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 6,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 7,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 7,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          }
+        ],
         "gateCount": 6,
         "varLabel": "Crumbs",
-        "maxBlocks": 4,
+        "maxBlocks": 5,
         "requireBlockType": [
           "controls_repeat_ext",
           "var_change_crumbs"
@@ -271,32 +453,32 @@
         "collectibles": [
           {
             "x": 1,
-            "y": 0,
+            "y": 6,
             "emoji": "🍞"
           },
           {
-            "x": 2,
-            "y": 0,
+            "x": 1,
+            "y": 5,
             "emoji": "🍞"
           },
           {
-            "x": 3,
-            "y": 0,
+            "x": 1,
+            "y": 4,
             "emoji": "🍞"
           },
           {
-            "x": 4,
-            "y": 0,
+            "x": 1,
+            "y": 3,
             "emoji": "🍞"
           },
           {
-            "x": 5,
-            "y": 0,
+            "x": 1,
+            "y": 2,
             "emoji": "🍞"
           },
           {
-            "x": 6,
-            "y": 0,
+            "x": 1,
+            "y": 1,
             "emoji": "🍞"
           }
         ]
@@ -697,7 +879,7 @@
                     },
                     "DO": {
                       "block": {
-                        "type": "movement_right",
+                        "type": "movement_up",
                         "id": "mv"
                       }
                     }
@@ -705,7 +887,13 @@
                   "next": {
                     "block": {
                       "type": "var_change_crumbs",
-                      "id": "ch"
+                      "id": "ch",
+                      "next": {
+                        "block": {
+                          "type": "movement_up",
+                          "id": "mv2"
+                        }
+                      }
                     }
                   }
                 }
@@ -714,33 +902,118 @@
           ]
         }
       },
-      "instructions": "Press ▶ and watch! Tiny loops along the landing but the Box only shows 1 and the flag stays shut. 🔒 Find the bug and fix it.",
+      "instructions": "Press ▶ and watch! Tiny climbs the steps but the Box only shows 1 and the flag stays shut. 🔒 Find the bug and fix it.",
       "success": "After the fix, the Box fills to 5 and Tiny reaches the landing.",
-      "intendedSolution": "Move the 🍞 add 1 to Crumbs block INSIDE the loop, under Move right, so the Box counts each crumb: repeat 5 [ Move right, add 1 to Crumbs ].",
+      "intendedSolution": "Move the 🍞 add 1 to Crumbs block INSIDE the loop, under Move up, so the Box counts each crumb: repeat 5 [ Move up, add 1 to Crumbs ].",
       "commonError": "Changes the loop number instead of moving the add 1 block inside the loop.",
       "teacherNote": "Combine bug. The count block sits OUTSIDE the loop, so it runs just once and the Box only reaches 1. Have them RUN it, watch Tiny walk the whole landing with the Box stuck on 1 and the flag locked, THEN drag add 1 INSIDE the loop under Move right. Two powers only work when they are wired together.",
       "hints": [
         "Run it, the Box climbs to 1 and stops, it only counts once!",
-        "Drag 🍞 add 1 to Crumbs INSIDE the loop, right under Move right."
+        "Drag 🍞 add 1 to Crumbs INSIDE the loop, right under Move up."
       ],
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
-          "cols": 6,
-          "rows": 1
+          "cols": 3,
+          "rows": 7
         },
         "startPos": {
-          "x": 0,
-          "y": 0
+          "x": 1,
+          "y": 6
         },
         "targetPos": {
-          "x": 5,
+          "x": 1,
           "y": 0
         },
-        "obstacles": [],
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 4,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 4,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 5,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 5,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 6,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 6,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          }
+        ],
         "gateCount": 5,
         "varLabel": "Crumbs",
-        "maxBlocks": 4,
+        "maxBlocks": 5,
         "requireBlockType": [
           "controls_repeat_ext",
           "var_change_crumbs"
@@ -759,27 +1032,27 @@
         "collectibles": [
           {
             "x": 1,
-            "y": 0,
+            "y": 5,
             "emoji": "🍞"
           },
           {
-            "x": 2,
-            "y": 0,
+            "x": 1,
+            "y": 4,
             "emoji": "🍞"
           },
           {
-            "x": 3,
-            "y": 0,
+            "x": 1,
+            "y": 3,
             "emoji": "🍞"
           },
           {
-            "x": 4,
-            "y": 0,
+            "x": 1,
+            "y": 2,
             "emoji": "🍞"
           },
           {
-            "x": 5,
-            "y": 0,
+            "x": 1,
+            "y": 1,
             "emoji": "🍞"
           }
         ]
@@ -799,7 +1072,7 @@
             "type": "concept",
             "scene": "count-your-turn",
             "caption": "The count is outside the loop 🔒",
-            "say": "Tiny's loop walks the whole landing, but 🍞 add 1 is OUTSIDE the loop, so it runs just once. The Box only reaches 1! Move add 1 INSIDE the loop, under Move right, to count every crumb.",
+            "say": "Tiny's loop walks the whole landing, but 🍞 add 1 is OUTSIDE the loop, so it runs just once. The Box only reaches 1! Move add 1 INSIDE the loop, under Move up, to count every crumb.",
             "teacherNote": "The two powers are both there, but not wired together. The fix is to put the count INSIDE the loop so it runs every step."
           }
         ]
@@ -822,28 +1095,101 @@
       "toolbox": "robot-home-combine",
       "instructions": "The top landing! 🚩 Gather and count the crumbs YOUR way, a loop or one block at a time, and fill the Box to 4. Combine your powers!",
       "success": "The child fills the Box to 4 and reaches the top landing, any way they like.",
-      "intendedSolution": "(open) fill the Box to 4 any way you like, for example repeat 4 [ Move right, add 1 to Crumbs ], a loop plus counting to reach the top.",
+      "intendedSolution": "(open) fill the Box to 4 any way you like, for example repeat 4 [ Move up, add 1 to Crumbs ], a loop plus counting to reach the top.",
       "commonError": "Forgets an add 1, so the Box falls short of 4.",
       "teacherNote": "Open, creative build. Loop or stack, both are fine, as long as the Box reaches exactly 4 and every crumb is gathered. Celebrate that they COMBINED two powers, moving and counting, whichever way they chose.",
       "hints": [
-        "You choose: a Repeat loop, or Move right and add 1 four times.",
+        "You choose: a Repeat loop, or Move up and add 1 four times.",
         "The Box needs to reach 4. Count as it climbs!"
       ],
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
-          "cols": 5,
-          "rows": 1
+          "cols": 3,
+          "rows": 6
         },
         "startPos": {
-          "x": 0,
-          "y": 0
+          "x": 1,
+          "y": 5
         },
         "targetPos": {
-          "x": 4,
+          "x": 1,
           "y": 0
         },
-        "obstacles": [],
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 4,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 4,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 5,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 5,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          }
+        ],
         "gateCount": 4,
         "varLabel": "Crumbs",
         "requireBlockType": [
@@ -863,22 +1209,22 @@
         "collectibles": [
           {
             "x": 1,
-            "y": 0,
+            "y": 4,
             "emoji": "🍞"
           },
           {
-            "x": 2,
-            "y": 0,
+            "x": 1,
+            "y": 3,
             "emoji": "🍞"
           },
           {
-            "x": 3,
-            "y": 0,
+            "x": 1,
+            "y": 2,
             "emoji": "🍞"
           },
           {
-            "x": 4,
-            "y": 0,
+            "x": 1,
+            "y": 1,
             "emoji": "🍞"
           }
         ]
