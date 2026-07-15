@@ -122,13 +122,13 @@
       ],
       "toolbox": "robot-home-vars",
       "paletteGate": true,
-      "instructions": "New block: 🍞 add 1 to Crumbs! At each crumb, add 1 to feed the hungry gate-keeper 3. 🦔",
+      "instructions": "New block: 🍞 add 1 to Crumbs! Add 1 at each crumb until the Box holds 3, to feed the gate-keeper. 🦔",
       "success": "Tiny fills the Crumbs box to 3 and reaches the open gate.",
       "intendedSolution": "Move right to a crumb, then add 1 to Crumbs, three times, then step to the gate. The Box fills 1, 2, 3, feeds the hedgehog, and it moves aside.",
       "commonError": "Walks over the crumbs but forgets to add 1, so the Box stays at 0, the hedgehog is unfed, and it stays put.",
       "teacherNote": "Demo LIVE first, walk to one crumb, snap the 🍞 add 1 block, watch the Box go from 0 to 1. Do it wrong on purpose (just walk, no add) so they SEE the gate stay shut, then fix it. THEN hand the puzzle over. Picking up a crumb is not enough, you must ADD 1 to the Box.",
       "hints": [
-        "Walk right onto a crumb, then snap 🍞 add 1 to Crumbs under it.",
+        "Walk onto a crumb, then snap 🍞 add 1 to Crumbs under it.",
         "Do that for all three crumbs. Watch the Box climb 1, 2, 3, then the gate opens!"
       ],
       "stageType": "maze",
@@ -216,7 +216,7 @@
             "scene": "var-box",
             "caption": "A variable is a **box** 📦",
             "say": "Meet the Crumbs box. It is a variable, a box that REMEMBERS a number. Right now it holds 0, no crumbs gathered yet, so the hungry gate-keeper stays put.",
-            "teacherNote": "Land on the word BOX. It holds a number and remembers it. Point at the 0 and the lock."
+            "teacherNote": "Land on the word BOX. It holds a number and remembers it. Point at the 0 and the box."
           },
           {
             "type": "example",
@@ -265,7 +265,7 @@
       "instructions": "This gate-keeper wants 5! Add 1 at each crumb until the Box holds 5. 🦔",
       "success": "Tiny fills the Box to 5 and reaches the gate.",
       "intendedSolution": "Move right and add 1 to Crumbs at each of the five crumbs, so the Box climbs to 5, then step to the gate.",
-      "commonError": "Stops adding too early, so the Box is under 5 and the gate stays shut.",
+      "commonError": "Stops adding too early, so the Box is under 5 and the gate-keeper stays put.",
       "teacherNote": "A bigger number to hold. Same move, walk and add, but the box has to reach 5. Have them read the Box out loud as it climbs so they know when to stop.",
       "hints": [
         "Every crumb gets its own 🍞 add 1 to Crumbs.",
@@ -609,8 +609,8 @@
       "instructions": "The gate-keeper wants exactly 4. Add 1 at each crumb until the Box lands on 4. 🔢",
       "success": "Tiny fills the Box to exactly 4 and reaches the gate.",
       "intendedSolution": "Count the four crumbs, then walk to each one and add 1 to Crumbs so the Box lands on exactly 4, then step to the gate.",
-      "commonError": "Stops adding too early, so the Box is under 4 and the gate stays shut.",
-      "teacherNote": "Counting focus. Count the crumbs OUT LOUD before building, that number is the loop count AND the number the gate needs. Too few and the gate stays shut.",
+      "commonError": "Stops adding too early, so the Box is under 4 and the gate-keeper stays put.",
+      "teacherNote": "Counting focus. Count the crumbs OUT LOUD before building, that number is the loop count AND the number the gate needs. Too few and the gate-keeper stays put.",
       "hints": [
         "Count the crumbs on the path first. How many?",
         "There are 4 crumbs. Add 1 at each, so the Box lands on exactly 4."
@@ -1143,14 +1143,14 @@
             "type": "story",
             "image": "/tiny/l6/create.png",
             "caption": "Your own way! 📦",
-            "say": "You know the trick now. Gather crumbs into your Crumbs box your own way and feed the hungry gate-keeper.",
+            "say": "One last hungry gate-keeper stands between Tiny and the way home.",
             "teacherNote": "Story image for the create step."
           },
           {
             "type": "story",
             "scene": "basket-full",
             "caption": "Fill it **your** way 📦",
-            "say": "You know the trick now! Fill the Crumbs box to 4 any way you like, one block at a time, or a neat little loop. Open that gate!",
+            "say": "Fill the Crumbs box to 4 any way you like, one block at a time or a neat little loop, and the gate-keeper trundles aside!",
             "teacherNote": "Celebrate both styles. A loop is tidier, but a stack works too, both reach 4."
           }
         ]
