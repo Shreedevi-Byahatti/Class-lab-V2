@@ -568,8 +568,8 @@ export function SproutSidebar({
             // Football (G3-5) — the kid codes the RULES; PitchStage owns the
             // game (scoreboard + goal juice + the win). Shares MazeStageRef, so
             // the parent's mazeStageRef wires its handlers/getResult like any
-            // other stage. This branch is REQUIRED here: football-cup.json runs
-            // in stepFocus/SproutSidebar (embeddedStage), NOT AppLabPanel's
+            // other stage. This branch is REQUIRED for any `pitch`-stage project
+            // running in stepFocus/SproutSidebar (embeddedStage), NOT AppLabPanel's
             // stage column — without it a pitch task falls through to the
             // finale card and the game never mounts.
             return (
