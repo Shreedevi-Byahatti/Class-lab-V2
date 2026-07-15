@@ -873,10 +873,13 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
           }
         }
 
-        // Collect a part if the robot stepped onto a collectible cell.
+        // Collect a part if the robot stepped onto a collectible cell — EXCEPT on
+        // variable (gateCount) levels, where a crumb is eaten by the `🍞 add 1 to
+        // Crumbs` BLOCK (changeVar), not by walking. That keeps the crumb and the
+        // counter in lockstep: the badge never sits still while crumbs vanish.
         const key = `${nx},${ny}`;
         const isPart = collectiblesRef.current.some((c) => c.x === nx && c.y === ny);
-        if (isPart && !collectedRef.current.has(key)) {
+        if (isPart && !collectedRef.current.has(key) && gateCount == null) {
           const next = new Set(collectedRef.current);
           next.add(key);
           collectedRef.current = next;
@@ -976,6 +979,20 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         if (crashedRef.current) return;
         varRef.current += n;
         setVarValue(varRef.current);
+        // Unify the crumb + counter: adding while ON a crumb tile EATS that crumb,
+        // so "walk to a crumb, add 1" makes the crumb vanish AND the box climb as
+        // one action (the badge no longer sits still while crumbs disappear).
+        const p = posRef.current;
+        const key = `${p.x},${p.y}`;
+        if (
+          collectiblesRef.current.some((c) => c.x === p.x && c.y === p.y) &&
+          !collectedRef.current.has(key)
+        ) {
+          const next = new Set(collectedRef.current);
+          next.add(key);
+          collectedRef.current = next;
+          setCollected(next);
+        }
         playPaintSfx();
       },
       // True the moment the win condition is met (worker halts on it).
@@ -992,7 +1009,11 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         }
         if (drawFree) return false;
         if (requireCall && !calledRef.current) return false;
-        if (gateCount != null && varRef.current < gateCount) return false;
+        // Variable levels: the Crumbs box reaching gateCount IS the gate. Crumbs are
+        // eaten by the block as the box climbs, so the counter (not a separate
+        // walk-collect count) decides the win — no more "all crumbs collected but
+        // badge stuck at 0" contradiction.
+        if (gateCount != null) return atTargetRef.current && varRef.current >= gateCount;
         return atTargetRef.current && collectedRef.current.size >= collectiblesRef.current.length;
       },
       // No-op handlers for any sprite-stage primitives that might leak into
@@ -1039,10 +1060,13 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         }
         if (drawFree) return visitedRef.current.size >= 5 ? "win" : "lose";
         if (requireCall && !calledRef.current) return "lose";
+        // Variable (gateCount) levels: the Crumbs box reaching gateCount IS the win
+        // — crumbs are eaten by the block as the box climbs, so the counter decides
+        // it (mirror isSolved()); a separate all-collected gate is not required.
+        if (gateCount != null) return atTargetRef.current && varRef.current >= gateCount ? "win" : "lose";
         const total = collectiblesRef.current.length;
         const gotAll = collectedRef.current.size >= total;
-        const varOk = gateCount == null || varRef.current >= gateCount;
-        return atTargetRef.current && gotAll && varOk ? "win" : "lose";
+        return atTargetRef.current && gotAll ? "win" : "lose";
       },
       getDrawing() {
         // Only meaningful on a draw stage (trail / drawTarget / drawFree).
@@ -1072,9 +1096,11 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         if (pos.x !== targetPos.x || pos.y !== targetPos.y) return;
         if (requireCall && !calledRef.current) return;
       }
-      const gotAll = collected.size >= collectibles.length;
-      const varOk = gateCount == null || varValue >= gateCount;
-      if (gotAll && varOk) {
+      // Mirror isSolved/getResult: on variable levels the box hitting gateCount is
+      // the win; otherwise every collectible must be gathered.
+      const won =
+        gateCount != null ? varValue >= gateCount : collected.size >= collectibles.length;
+      if (won) {
         setFlash("win");
       }
     }, [pos, targetPos, collected, collectibles.length, crashed, gateCount, varValue,
