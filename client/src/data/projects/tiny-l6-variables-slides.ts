@@ -8,7 +8,7 @@
  * way home, so they gather crumbs, and Tiny learns a VARIABLE: a box that
  * remembers a number. Add 1 for each crumb, fill the box, feed the hedgehog, and it trundles aside.
  *
- * Images: drop the 5 frames into `client/public/tiny/l6/slide-1.jpg … slide-5.png`.
+ * Images: drop the 5 frames into `client/public/tiny/l6/slide-1.jpg … slide-5.jpg`.
  * Until they land, the overlay falls back to the emoji + gradient on each slide.
  */
 import type { RoboSlide } from "./robo-big-day-out-slides";

@@ -9,7 +9,7 @@
  * — and one loop, repeating a whole up/right pattern, carries him through and
  * even draws a "path of light."
  *
- * Images: drop the 5 frames into `client/public/tiny/l3/slide-1.jpg … slide-5.png`.
+ * Images: drop the 5 frames into `client/public/tiny/l3/slide-1.jpg … slide-5.jpg`.
  * Until they land, the overlay falls back to the emoji + gradient on each slide.
  */
 import type { RoboSlide } from "./robo-big-day-out-slides";
