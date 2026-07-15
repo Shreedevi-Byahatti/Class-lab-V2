@@ -25,9 +25,9 @@ export const TINY_L6_SLIDES: RoboSlide[] = [
   },
   {
     image: "/tiny/l6/slide-2.png",
-    caption: "A locked gate! 🔒",
+    caption: "A big, stuck gate! 🚪",
     narration:
-      "A garden gate blocks the way, and it is locked. Tiny's tummy rumbles. Pib chirps a plan: gather crumbs for energy to open it.",
+      "A giant garden gate blocks the way, STUCK fast and far too heavy for a tiny mouse to push. Pib chirps a plan: eat crumbs to grow strong enough to heave it open!",
     emoji: "🔒",
     bg: "linear-gradient(180deg, #101838 0%, #24304f 50%, #3a3320 110%)",
   },
@@ -35,7 +35,7 @@ export const TINY_L6_SLIDES: RoboSlide[] = [
     image: "/tiny/l6/slide-3.png",
     caption: "Gather the crumbs 🍞",
     narration:
-      "Crumbs are scattered across the grass. Each one is energy. Tiny adds 1 for each crumb, that grabs it AND counts it.",
+      "Crumbs are scattered across the grass, and each one is full of ENERGY. Tiny eats them to grow stronger, and a magic box keeps count.",
     emoji: "🍞",
     bg: "linear-gradient(180deg, #131b34 0%, #2a3350 55%, #4a3a22 110%)",
   },
@@ -43,15 +43,15 @@ export const TINY_L6_SLIDES: RoboSlide[] = [
     image: "/tiny/l6/slide-4.png",
     caption: "A box that remembers 📦",
     narration:
-      "Tiny gets a Crumbs box, a VARIABLE. It remembers a number. Every crumb, add 1, and the number climbs: 1, 2, 3.",
+      "Tiny gets a Crumbs box, a VARIABLE. It remembers a number, his strength. Every crumb, add 1, and it climbs: 1, 2, 3.",
     emoji: "📦",
     bg: "linear-gradient(180deg, #141d36 0%, #2d2a54 55%, #5a3aa0 120%)",
   },
   {
     image: "/tiny/l6/slide-5.png",
-    caption: "Fill the box, open the gate! 🔓",
+    caption: "Fill the box, heave it open! 💪",
     narration:
-      "Fill the box to just the right number, and the gate swings wide! A box that holds and grows a number is a variable. Let's count some crumbs!",
+      "Fill the box to just the right number, and Tiny is strong enough to shove the heavy gate wide! A box that holds and grows a number is a variable. Let's count some crumbs!",
     emoji: "🔓",
     bg: "linear-gradient(180deg, #1a2240 0%, #3a2e5a 45%, #f59e0b 135%)",
   },

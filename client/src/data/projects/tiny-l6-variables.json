@@ -49,8 +49,8 @@
           {
             "type": "story",
             "teacherNote": "The problem: a hungry tummy + a locked gate. The plan: gather crumbs for energy. This sets up WHY we count crumbs.",
-            "caption": "A locked gate, and a rumbly tummy 🍞",
-            "say": "A garden gate blocks the way, and it is locked! Tiny's tummy rumbles. Pib chirps a plan, gather crumbs for the road, and fill up on energy to open the gate.",
+            "caption": "A big, stuck gate! 🚪",
+            "say": "A giant garden gate blocks the way, and it is STUCK fast, far too heavy for one tiny mouse to push. But Pib chirps a plan, the crumbs in this garden are full of ENERGY! Eat enough, and Tiny will be strong enough to heave it open.",
             "image": "/tiny/l6/gate.png"
           }
         ]
@@ -113,7 +113,7 @@
       ],
       "toolbox": "robot-home-vars",
       "paletteGate": true,
-      "instructions": "New block: 🍞 add 1 to Crumbs! 🔓 Walk to each crumb AND add 1 to your Box. Fill it to 3 and the gate 🚪 opens.",
+      "instructions": "New block: 🍞 add 1 to Crumbs! Walk to each crumb AND add 1 to your Box. Each crumb makes Tiny stronger, fill the Box to 3 and Tiny can heave the gate open. 🚪",
       "success": "Tiny fills the Crumbs box to 3 and reaches the open gate.",
       "intendedSolution": "Move right to a crumb, then add 1 to Crumbs, three times, then step to the gate. The Box fills 1, 2, 3 and unlocks.",
       "commonError": "Walks over the crumbs but forgets to add 1, so the Box stays at 0 and the gate stays locked.",
@@ -1330,8 +1330,8 @@
           {
             "type": "story",
             "teacherNote": "Cheer! The box did it, the gate is open.",
-            "caption": "Full up, and through the gate! 🎉",
-            "say": "The Crumbs box is full, and the gate swings wide! Tiny and Pib step through, full of energy for the long walk home.",
+            "caption": "Strong enough, and through! 🎉",
+            "say": "The Crumbs box is full, Tiny is bursting with energy, and with one big HEAVE the heavy gate swings wide! Tiny and Pib march through, strong for the long walk home.",
             "image": "/tiny/l6/gateopen.png"
           },
           {
