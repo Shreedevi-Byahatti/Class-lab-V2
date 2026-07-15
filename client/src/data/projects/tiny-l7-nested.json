@@ -687,24 +687,24 @@
         "inner-finishes-first"
       ],
       "toolbox": "robot-home-loops",
-      "instructions": "A bigger wall! 🌿 repeat 3 [ repeat 3 Move up, then Move right ]. The inside climb of 3 finishes fully before each step over.",
-      "success": "Tiny climbs the bigger leaf wall, inner loop finishing each row first.",
-      "intendedSolution": "The inside climb finishes before each step across: repeat 3 times [ repeat 3 times Move up, then Move right ]. A bigger staircase with tall rows, same tidy nest.",
+      "instructions": "The BIGGEST wall yet! 🌿 Loop a loop: repeat 3 [ repeat 4 Move up, then Move right ]. The inside climb of 4 finishes before each step over. 🍄",
+      "success": "Tiny nests a loop in a loop to climb three tall rows of four and reach the top.",
+      "intendedSolution": "repeat 3 [ repeat 4 [ Move up ], Move right ], the inside loop climbs FOUR leaves up, then Move right, and the outside loop repeats the tall stair three times to the top.",
       "commonError": "Steps right before the inner climb is done, so Tiny cuts a row short and hits a leaf.",
       "teacherNote": "The key idea of inner-finishes-first. Run it slow: the inner loop climbs ALL 3 up, THEN the outer loop takes its one step right, THEN the whole row happens again. Inside finishes before outside moves on. Watch for kids who mix Move right into the climb.",
       "hints": [
-        "The inside loop must finish all 3 climbs BEFORE the Move right happens.",
-        "Big outer Repeat is 3. Inside it: repeat Move up 3, then one Move right."
+        "This wall is taller, the rows are 4 leaves high. The inside loop must finish all 4 climbs BEFORE the Move right.",
+        "Big outer Repeat is 3. Inside it: Move up 4 times, then one Move right."
       ],
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
           "cols": 4,
-          "rows": 10
+          "rows": 13
         },
         "startPos": {
           "x": 0,
-          "y": 9
+          "y": 12
         },
         "targetPos": {
           "x": 3,
@@ -736,6 +736,14 @@
             "y": 5
           },
           {
+            "x": 0,
+            "y": 6
+          },
+          {
+            "x": 0,
+            "y": 7
+          },
+          {
             "x": 1,
             "y": 0
           },
@@ -749,19 +757,23 @@
           },
           {
             "x": 1,
-            "y": 7
-          },
-          {
-            "x": 1,
-            "y": 8
+            "y": 3
           },
           {
             "x": 1,
             "y": 9
           },
           {
-            "x": 2,
-            "y": 4
+            "x": 1,
+            "y": 10
+          },
+          {
+            "x": 1,
+            "y": 11
+          },
+          {
+            "x": 1,
+            "y": 12
           },
           {
             "x": 2,
@@ -782,6 +794,18 @@
           {
             "x": 2,
             "y": 9
+          },
+          {
+            "x": 2,
+            "y": 10
+          },
+          {
+            "x": 2,
+            "y": 11
+          },
+          {
+            "x": 2,
+            "y": 12
           },
           {
             "x": 3,
@@ -818,6 +842,18 @@
           {
             "x": 3,
             "y": 9
+          },
+          {
+            "x": 3,
+            "y": 10
+          },
+          {
+            "x": 3,
+            "y": 11
+          },
+          {
+            "x": 3,
+            "y": 12
           }
         ],
         "crashOnWall": true,
@@ -842,12 +878,12 @@
         "collectibles": [
           {
             "x": 0,
-            "y": 8,
+            "y": 10,
             "emoji": "🍃"
           },
           {
             "x": 1,
-            "y": 4,
+            "y": 6,
             "emoji": "🍃"
           },
           {
@@ -866,21 +902,21 @@
             "type": "story",
             "image": "/tiny/l7/bigwall.png",
             "caption": "The big wall 🍃",
-            "say": "The tallest wall yet, rows and rows. Nested loops make short work of it.",
+            "say": "The TALLEST wall yet, rows and rows, each one four leaves high. Nested loops make short work of it!",
             "teacherNote": "A quick story beat to keep the journey alive before the puzzle."
           },
           {
             "type": "concept",
-            "caption": "Inside **finishes first**! 🌀",
-            "say": "Watch closely! The inside loop climbs all three leaves of a row FIRST. Only then does the big loop take its one step over and start the next row. Inside finishes, then outside moves.",
+            "caption": "Inside finishes first! 🌀",
+            "say": "Watch closely! The inside loop climbs all FOUR leaves of a row first, then one step over, and the outside loop does the whole tall stair again.",
             "teacherNote": "Run it slowly and narrate: up, up, up (inner done), then right (outer step), then the next row. Inside always finishes first.",
             "explainer": {
               "term": "The biggest wall 🌳",
-              "text": "The tallest, widest wall yet, same nested loop.",
+              "text": "The tallest, widest wall yet, same nested loop, bigger numbers.",
               "points": [
-                "Count the leaves in one row.",
-                "Count how many rows.",
-                "Loop the row, then loop the rows."
+                "Inside loop: climb 4 leaves up (a tall row).",
+                "Then Move right, one step over.",
+                "Outside loop: repeat the tall stair 3 times to the top."
               ]
             }
           }
