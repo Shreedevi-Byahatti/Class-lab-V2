@@ -44,7 +44,7 @@
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/slide-1.png",
+            "image": "/tiny/slide-1.jpg",
             "caption": "This is **Tiny**, and Pib is lost! 🌙",
             "say": "This is Tiny, a tiny little mouse, out in a giant garden at night. Tiny's best friend Pib wandered off and is LOST somewhere in the dark!",
             "teacherNote": "Set the scene slowly. Ask: have you ever been somewhere dark? How did it feel?",
@@ -1213,5 +1213,5 @@
       "track": "core"
     }
   ],
-  "thumbnail": "/tiny/slide-1.png"
+  "thumbnail": "/tiny/slide-1.jpg"
 }
