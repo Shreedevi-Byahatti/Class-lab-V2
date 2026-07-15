@@ -770,6 +770,25 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
       visitedRef.current = new Set([`${startPos.x},${startPos.y}`]);
     }, [startPos, targetPos, obstacles, collectibles, movingObstacles, gridSize]);
 
+    // A SOLVED level shows its FINISHED state (the Crumbs box full at gateCount,
+    // every crumb eaten, the mouse home on the target) so revisiting a completed
+    // puzzle doesn't read as "0/N, unsolved". Runs AFTER the reset effect above and
+    // NEVER touches `flash`, so freshly winning a level keeps its celebration; a
+    // fresh Run (reset()) returns the board to the start to replay.
+    useEffect(() => {
+      if (!solved) return;
+      posRef.current = targetPos;
+      atTargetRef.current = true;
+      const doneSet = new Set(collectibles.map((c) => `${c.x},${c.y}`));
+      collectedRef.current = doneSet;
+      setCollected(doneSet);
+      if (gateCount != null) {
+        varRef.current = gateCount;
+        setVarValue(gateCount);
+      }
+      setPos(targetPos);
+    }, [solved, startPos, targetPos, collectibles, gateCount]);
+
     // As Robo moves, light (and permanently reveal) every cell within
     // visionRadius of his current position. Only runs when fog is on.
     useEffect(() => {
