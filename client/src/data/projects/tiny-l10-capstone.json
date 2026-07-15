@@ -354,10 +354,18 @@
           },
           {
             "type": "concept",
-            "scene": "cmd-draw-demo",
             "caption": "Loop a **petal** to draw many 🌸",
             "say": "One petal is up, over, and down. Put that whole pattern inside a Repeat, and the loop draws petal after petal, a shining flower border to welcome them home.",
-            "teacherNote": "Reinforce: the loop body can hold a pattern of moves. Up, right, down, right makes one petal bump."
+            "teacherNote": "Reinforce: the loop body can hold a pattern of moves. Up, right, down, right makes one petal bump.",
+            "explainer": {
+              "term": "Turn to draw shapes 🎨",
+              "text": "Move and turn, over and over, makes a shape.",
+              "points": [
+                "Move draws a line.",
+                "Turn points a new way.",
+                "Repeat move and turn to draw the petals."
+              ]
+            }
           }
         ]
       },
@@ -734,10 +742,18 @@
           },
           {
             "type": "concept",
-            "scene": "cmd-draw-demo",
             "caption": "It draws **straight up** ⬆️",
             "say": "Tiny's loop draws up, up, up, a plain straight line! It is MISSING Move right, so it never steps sideways. Add Move right inside the loop to draw the shining staircase up to home.",
-            "teacherNote": "A missing step inside the loop is a real bug. Run it, see the plain line, then add the missing Move right."
+            "teacherNote": "A missing step inside the loop is a real bug. Run it, see the plain line, then add the missing Move right.",
+            "explainer": {
+              "term": "Fix the drawing 🔧",
+              "text": "A wrong turn or count draws the wrong shape.",
+              "points": [
+                "Look at what it drew.",
+                "Find the block that is wrong.",
+                "Change it, then run again."
+              ]
+            }
           }
         ]
       }

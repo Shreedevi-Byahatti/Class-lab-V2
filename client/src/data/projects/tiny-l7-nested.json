@@ -83,7 +83,15 @@
             "teacherNote": "Now the OUTER loop. After the two steps up, take one big step SIDEWAYS, then do the whole row again. Repeat the whole thing three times. Land hard on: we repeated a repeat!",
             "caption": "Then do the whole row AGAIN. 🔁",
             "say": "Now, after each row, take one step to the side, then climb the next row the same way. Row, step over, row, step over! We are repeating a whole repeat. A loop, inside a loop!",
-            "scene": "leaf-rows"
+            "explainer": {
+              "term": "Rows, then leaves 🪜",
+              "text": "A wall is rows of leaves, stacked up.",
+              "points": [
+                "Each row is a line of leaves.",
+                "Stack the rows to make the whole wall.",
+                "Count the rows AND the leaves in a row."
+              ]
+            }
           }
         ]
       }
@@ -405,10 +413,18 @@
           },
           {
             "type": "concept",
-            "scene": "loop-inside-loop",
             "caption": "The **inner** loop sets the row height. 🍃",
             "say": "These rows are taller, four leaves each! The little inside loop is what climbs one row, so make it repeat 4. The big outside loop still climbs all the rows.",
-            "teacherNote": "Point at the two numbers: inner = how tall a row is, outer = how many rows. Only the inner changes here."
+            "teacherNote": "Point at the two numbers: inner = how tall a row is, outer = how many rows. Only the inner changes here.",
+            "explainer": {
+              "term": "A taller wall 🌿",
+              "text": "More rows, same trick.",
+              "points": [
+                "The inside loop makes one row.",
+                "The outside loop repeats it for every row.",
+                "A taller wall just needs more rows."
+              ]
+            }
           }
         ]
       },
@@ -618,10 +634,18 @@
         "beats": [
           {
             "type": "concept",
-            "scene": "loop-inside-loop",
             "caption": "The **outer** loop is how many rows. 🔁",
             "say": "Count the rows of leaves: one, two, three! The big outside loop repeats a whole row that many times. Inner loop makes ONE row, outer loop makes ALL the rows.",
-            "teacherNote": "Rows and columns: inner loop is a row, outer loop stacks the rows. Count the rows to set the outer number."
+            "teacherNote": "Rows and columns: inner loop is a row, outer loop stacks the rows. Count the rows to set the outer number.",
+            "explainer": {
+              "term": "Wider rows 🍃",
+              "text": "Longer rows, still a loop inside a loop.",
+              "points": [
+                "Inside loop, the leaves across one row.",
+                "Outside loop, the rows going up.",
+                "Set both numbers to fit the wall."
+              ]
+            }
           }
         ]
       },
@@ -839,10 +863,18 @@
           },
           {
             "type": "concept",
-            "scene": "loop-inside-loop",
             "caption": "Inside **finishes first**! 🌀",
             "say": "Watch closely! The inside loop climbs all three leaves of a row FIRST. Only then does the big loop take its one step over and start the next row. Inside finishes, then outside moves.",
-            "teacherNote": "Run it slowly and narrate: up, up, up (inner done), then right (outer step), then the next row. Inside always finishes first."
+            "teacherNote": "Run it slowly and narrate: up, up, up (inner done), then right (outer step), then the next row. Inside always finishes first.",
+            "explainer": {
+              "term": "The biggest wall 🌳",
+              "text": "The tallest, widest wall yet, same nested loop.",
+              "points": [
+                "Count the leaves in one row.",
+                "Count how many rows.",
+                "Loop the row, then loop the rows."
+              ]
+            }
           }
         ]
       },
@@ -1091,10 +1123,18 @@
           },
           {
             "type": "concept",
-            "scene": "loop-inside-loop",
             "caption": "One flat loop is not **enough**. 🍃",
             "say": "Tiny's loop climbs one row of leaves, then stops. It has no outer loop to step over and start the next row! Wrap it in a big Repeat and add a Move right, so it climbs row after row.",
-            "teacherNote": "A missing outer loop is the bug. Wrapping the climb loop in an outer loop is the fix. Find it, wrap it, run again."
+            "teacherNote": "A missing outer loop is the bug. Wrapping the climb loop in an outer loop is the fix. Find it, wrap it, run again.",
+            "explainer": {
+              "term": "A flat plan is a bug 🐛",
+              "text": "One long row is not a whole wall.",
+              "points": [
+                "A single loop makes just ONE row.",
+                "You need a loop INSIDE a loop for rows and columns.",
+                "Nest them to climb the whole wall."
+              ]
+            }
           }
         ]
       }

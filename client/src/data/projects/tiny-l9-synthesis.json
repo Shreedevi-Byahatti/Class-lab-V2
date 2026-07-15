@@ -125,17 +125,102 @@
       "stageConfig": {
         "gridSize": {
           "cols": 7,
-          "rows": 1
+          "rows": 3
         },
         "startPos": {
           "x": 0,
-          "y": 0
+          "y": 1
         },
         "targetPos": {
           "x": 6,
-          "y": 0
+          "y": 1
         },
-        "obstacles": [],
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 1,
+            "y": 0,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 3,
+            "y": 2,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 4,
+            "y": 0,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 4,
+            "y": 2,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 5,
+            "y": 0,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 5,
+            "y": 2,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 6,
+            "y": 0,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 6,
+            "y": 2,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          }
+        ],
         "maxBlocks": 3,
         "requireBlockType": [
           "controls_repeat_ext"
@@ -209,20 +294,117 @@
       "stageConfig": {
         "gridSize": {
           "cols": 8,
-          "rows": 1
+          "rows": 3
         },
         "startPos": {
           "x": 0,
-          "y": 0
+          "y": 1
         },
         "targetPos": {
-          "x": 6,
-          "y": 0
+          "x": 7,
+          "y": 1
         },
-        "obstacles": [],
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 1,
+            "y": 0,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 3,
+            "y": 2,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 4,
+            "y": 0,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 4,
+            "y": 2,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 5,
+            "y": 0,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 5,
+            "y": 2,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 6,
+            "y": 0,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 6,
+            "y": 2,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 7,
+            "y": 0,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 7,
+            "y": 2,
+            "emoji": "🌿",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          }
+        ],
         "gateCount": 6,
         "varLabel": "Crumbs",
-        "maxBlocks": 4,
+        "maxBlocks": 5,
         "requireBlockType": [
           "controls_repeat_ext",
           "var_change_crumbs"
@@ -242,32 +424,32 @@
         "collectibles": [
           {
             "x": 1,
-            "y": 0,
+            "y": 1,
             "emoji": "🍞"
           },
           {
             "x": 2,
-            "y": 0,
+            "y": 1,
             "emoji": "🍞"
           },
           {
             "x": 3,
-            "y": 0,
+            "y": 1,
             "emoji": "🍞"
           },
           {
             "x": 4,
-            "y": 0,
+            "y": 1,
             "emoji": "🍞"
           },
           {
             "x": 5,
-            "y": 0,
+            "y": 1,
             "emoji": "🍞"
           },
           {
             "x": 6,
-            "y": 0,
+            "y": 1,
             "emoji": "🍞"
           }
         ]
