@@ -225,7 +225,7 @@
         ],
         "robotEmoji": "🐭",
         "targetEmoji": "🚩",
-        "theme": "cliff",
+        "theme": "stone-stairs",
         "solvedTheme": "meadow",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
@@ -449,7 +449,7 @@
         ],
         "robotEmoji": "🐭",
         "targetEmoji": "🚩",
-        "theme": "cliff",
+        "theme": "stone-stairs",
         "solvedTheme": "meadow",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
@@ -615,14 +615,12 @@
         "crashOnWall": true,
         "robotEmoji": "🐭",
         "targetEmoji": "🚩",
-        "wallEmoji": "🪨",
-        "theme": "cliff",
+        "theme": "stone-stairs",
         "solvedTheme": "meadow",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
           "target": "/tiny/assets/pib-target-flag.png",
-          "wall": "/tiny/assets/pib-prop-rock.png",
           "pib": "/tiny/assets/pib-pib-bird.png"
         }
       },
@@ -710,7 +708,7 @@
         "obstacles": [],
         "robotEmoji": "🐭",
         "targetEmoji": "🚩",
-        "theme": "cliff",
+        "theme": "stone-stairs",
         "solvedTheme": "meadow",
         "stealth": {
           "guard": {
@@ -1028,7 +1026,7 @@
         ],
         "robotEmoji": "🐭",
         "targetEmoji": "🚩",
-        "theme": "cliff",
+        "theme": "stone-stairs",
         "solvedTheme": "meadow",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
@@ -1213,7 +1211,7 @@
         ],
         "robotEmoji": "🐭",
         "targetEmoji": "🚩",
-        "theme": "cliff",
+        "theme": "stone-stairs",
         "solvedTheme": "meadow",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",

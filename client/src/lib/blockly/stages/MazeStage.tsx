@@ -211,7 +211,9 @@ export type ThemeName =
   | "garden-night"
   | "livingroom"
   | "livingroom-night"
-  | "bookshelf";
+  | "bookshelf"
+  | "leaf-wall"
+  | "stone-stairs";
 
 type ThemeStyle = {
   wrapperBg: string;
@@ -354,6 +356,33 @@ const THEMES: Record<ThemeName, ThemeStyle> = {
   // to the floor), so the board reads as height, not a flat grid. Walls are
   // warm stone LEDGES jutting from the cool rock face.
   cliff: {
+    wrapperBg: "linear-gradient(180deg, #5b5478 0%, #3a3454 45%, #1a1626 100%)",
+    frameBg: "linear-gradient(180deg, #3a3454 0%, #1a1626 100%)",
+    frameBorder: "6px solid rgba(190,170,210,0.55)",
+    cellBg: "rgba(150,140,178,0.14)",
+    cellDots: "radial-gradient(rgba(205,195,225,0.16) 1px, transparent 1px)",
+    cellShadow: "inset 0 -2px 0 rgba(0,0,0,0.32)",
+    wallBg: "rgba(110,95,76,0.88)",
+    robotShadowIdle:
+      "0 8px 16px rgba(0,0,0,0.5), inset 0 -3px 0 rgba(190,170,210,0.30)",
+  },
+  // Vertical CLIMB themes (L7 leaf wall, L8 stone stairs). Dressed boards render
+  // these via SceneBackdrop's climb branch (a full-bleed face-on wall you climb
+  // UP); these style blocks are only the non-dressed fallback, so they reuse
+  // forest/cliff looks.
+  "leaf-wall": {
+    wrapperBg:
+      "radial-gradient(ellipse at 50% 0%, #DCFCE7 0%, #BBF7D0 60%, #86EFAC 100%)",
+    frameBg: "linear-gradient(180deg, #BBF7D0 0%, #86EFAC 100%)",
+    frameBorder: "6px solid white",
+    cellBg: "rgba(255,255,255,0.74)",
+    cellDots: "radial-gradient(rgba(34,197,94,0.30) 1px, transparent 1px)",
+    cellShadow: "inset 0 -2px 0 rgba(22,163,74,0.10)",
+    wallBg: "rgba(21,128,61,0.45)",
+    robotShadowIdle:
+      "0 8px 16px rgba(20,83,45,0.30), inset 0 -3px 0 rgba(34,197,94,0.25)",
+  },
+  "stone-stairs": {
     wrapperBg: "linear-gradient(180deg, #5b5478 0%, #3a3454 45%, #1a1626 100%)",
     frameBg: "linear-gradient(180deg, #3a3454 0%, #1a1626 100%)",
     frameBorder: "6px solid rgba(190,170,210,0.55)",
@@ -664,6 +693,10 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
       finished && config.solvedTheme ? config.solvedTheme : baseTheme;
     const TH = THEMES[themeName] ?? THEMES.garden;
     const space = themeName === "space";
+    // CLIMB themes (leaf wall, stone stairs) render as a face-on VERTICAL wall via
+    // SceneBackdrop. The wall is uniform, so the walkable route needs a warm "lit
+    // path" tint (below) — otherwise a kid can't see WHERE to climb.
+    const isClimb = themeName === "leaf-wall" || themeName === "stone-stairs";
 
     // ── Robo micro-animations state ───────────────────────────────────
     // Wired further down (after collectiblesRef is declared) — we just
@@ -1475,7 +1508,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                     key={i}
                     className={`${seamless ? "" : "rounded-2xl"} flex items-center justify-center relative`}
                     style={{
-                      backgroundColor: dressed ? (onTrail ? "rgba(136,57,239,0.32)" : onDrawTarget ? "rgba(136,57,239,0.16)" : "transparent") : dark ? "rgba(8,11,24,0.92)" : seamless ? floorBgColor : onTrail ? "rgba(136,57,239,0.32)" : onDrawTarget ? "rgba(136,57,239,0.16)" : wall ? TH.wallBg : floorBg,
+                      backgroundColor: dressed ? (onTrail ? "rgba(136,57,239,0.32)" : onDrawTarget ? "rgba(136,57,239,0.16)" : isClimb && !wall ? "rgba(255,236,168,0.18)" : "transparent") : dark ? "rgba(8,11,24,0.92)" : seamless ? floorBgColor : onTrail ? "rgba(136,57,239,0.32)" : onDrawTarget ? "rgba(136,57,239,0.16)" : wall ? TH.wallBg : floorBg,
                       // (drawTarget dash lives in an overlay span below — the
                       // cell outline hides under floor art + the night tint)
                       // Real-art textures when the lesson ships PNGs (a missing
