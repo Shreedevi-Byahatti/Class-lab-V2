@@ -44,14 +44,14 @@
             "teacherNote": "Set the scale, the garden is HUGE to a tiny mouse. Point out home is far, far away across it. Build the cosy, careful mood.",
             "caption": "Out the door at last! 🌙",
             "say": "Tiny and Pib slip out the door and into the giant garden. The moon is up, and far, far across the grass is home. It is a long, long walk.",
-            "image": "/tiny/l6/hook.png"
+            "image": "/tiny/l6/hook.jpg"
           },
           {
             "type": "story",
             "teacherNote": "The problem: a hungry hedgehog gate-keeper blocks the gate. The plan: gather crumbs to feed it. This sets up WHY we count crumbs, we count how many we have gathered to feed it.",
             "caption": "The hungry gate-keeper! 🦔",
             "say": "A big garden gate blocks the way, and curled up snug against it is a sleepy HEDGEHOG, the gate-keeper. It is hungry, and it will not budge until it has had enough crumbs! But Pib chirps a plan, gather crumbs to feed it.",
-            "image": "/tiny/l6/gate.png"
+            "image": "/tiny/l6/gate.jpg"
           }
         ]
       }
@@ -369,7 +369,7 @@
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/l6/gather.png",
+            "image": "/tiny/l6/gather.jpg",
             "caption": "A bigger box 📦",
             "say": "This gate-keeper is even hungrier, it wants MORE crumbs. Keep walking and add 1 to the box at each crumb.",
             "teacherNote": "A quick story beat before the puzzle. Same trick, just a bigger number to reach."
@@ -1002,7 +1002,7 @@
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/l6/debug.png",
+            "image": "/tiny/l6/debug.jpg",
             "caption": "The box won't fill! 🔎",
             "say": "Tiny walks the whole path, but the box stays at 0, so the hedgehog gets no crumbs. Run it, watch, and find the bug.",
             "teacherNote": "Have them RUN it and watch the box stay at 0 while Tiny reaches the gate."
@@ -1141,7 +1141,7 @@
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/l6/create.png",
+            "image": "/tiny/l6/create.jpg",
             "caption": "Your own way! 📦",
             "say": "One last hungry gate-keeper stands between Tiny and the way home.",
             "teacherNote": "Story image for the create step."
@@ -1341,14 +1341,14 @@
             "teacherNote": "Cheer! The box filled, the hedgehog is fed, and it moved aside.",
             "caption": "Fed and happy, the way is clear! 🎉",
             "say": "The Crumbs box is full! Tiny feeds every crumb to the hedgehog, and the happy, full gate-keeper uncurls, beams, and trundles aside. The gate is clear, and Tiny and Pib skip through toward home.",
-            "image": "/tiny/l6/gateopen.png"
+            "image": "/tiny/l6/gateopen.jpg"
           },
           {
             "type": "cliffhanger",
             "teacherNote": "Lower your voice for mystery, set up L7's leaf wall.",
             "caption": "A wall of leaves 🌿",
             "say": "But just ahead, a giant wall of leaves blocks the whole path, rows and rows and rows of them! How will they ever climb through? (Next time!)",
-            "image": "/tiny/l6/cliff.png"
+            "image": "/tiny/l6/cliff.jpg"
           }
         ]
       }

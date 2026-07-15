@@ -40,7 +40,7 @@
             "caption": "Meet **Nonna**. Her shop's in trouble. 🍕",
             "say": "Meet Nonna. For fifty years, her little pizza shop fed the whole town. Then SliceBot 3000, a cold pizza robot, opened across the street and stole every customer. Now Nonna needs a hero chef to win the town back. That's YOU!",
             "imageDescription": "Warm cartoon: a cozy old family pizzeria at dusk, kindly grandma chef (Nonna) holding out her apron to the viewer; across a rainy street a cold blue robot pizza shop (SliceBot) glows, a line of customers drifting toward it.",
-            "image": "/tiny/pizza/nonna-apron.png",
+            "image": "/tiny/pizza/nonna-apron.jpg",
             "teacherNote": "PHASE 1: Mission Hook. Set stakes + the villain with warmth. The kid is the new hero-chef."
           },
           {
@@ -48,7 +48,7 @@
             "caption": "Nonna's secret: keep it **fair**. 🍕",
             "say": "Nonna leans in close. 'Our secret? Fair slices, every single time. SliceBot's come out cold and crooked. Ours come out just right. Serve fair, chef, and the whole town comes back.'",
             "imageDescription": "Close warm shot: Nonna's hands holding a whole pizza, a glowing dotted line showing where one fair cut down the middle will go, two equal halves implied.",
-            "image": "/tiny/pizza/nonna-secret.png",
+            "image": "/tiny/pizza/nonna-secret.jpg",
             "teacherNote": "PHASE 1: the hook line does the pedagogy: fair share = equal parts = fractions."
           },
           {
@@ -81,7 +81,7 @@
             "caption": "The **Rossi twins** blow in, starving!",
             "say": "The door jingles. It's the Rossi twins, and they are STARVING. 'One pizza between us, please!' The whole town leans in to watch how the new chef handles it.",
             "imageDescription": "Two excited identical kid twins at a pizzeria counter, one whole pizza between them, town folk peeking through the window.",
-            "image": "/tiny/pizza/twins-order.png",
+            "image": "/tiny/pizza/twins-order.jpg",
             "teacherNote": "PHASE 1: Mission Hook. The order is a fair-share STORY, not an abstract task."
           },
           {
@@ -127,7 +127,7 @@
             "caption": "Watch: one cut, two **equal halves**.",
             "say": "Watch closely. Nonna makes ONE cut, straight down the middle. Now there are two pieces, exactly the same size. Each one is a HALF. We write it 1/2.",
             "imageDescription": "A whole pizza with one clean cut down the centre making two identical halves, each half gently glowing, a big friendly '1/2' label on each.",
-            "image": "/tiny/pizza/nonna-cut.png",
+            "image": "/tiny/pizza/nonna-cut.jpg",
             "teacherNote": "PHASE 2: Concept Mini-Demo. ONE visual model, no formula lecture. In the built game the kid manipulates this cut."
           },
           {
@@ -189,7 +189,7 @@
             "caption": "**Your turn, chef**, halves for the twins!",
             "say": "No more watching, this one's yours. Take the cutter, make one fair cut, and give each twin an equal half. Make it fair and they'll tell the whole town!",
             "imageDescription": "The new kid chef at the cutting board, cutter in hand over a fresh pizza, the two twins waiting hungrily.",
-            "image": "/tiny/pizza/twins-serve.png",
+            "image": "/tiny/pizza/twins-serve.jpg",
             "teacherNote": "PHASE 3: Build Challenge (first order). BUILD NOTE: becomes the interactive Slicing scene (cut into 2 equal parts) once the pizza stage ships."
           }
         ]
@@ -217,7 +217,7 @@
             "caption": "The **Chen family**, four hungry mouths!",
             "say": "The Chen family piles in, four of them, and everyone wants an equal share. One pizza, four fair pieces. How many cuts will you need?",
             "imageDescription": "A cheerful family of four (two grown-ups, two kids) at a big table, one whole pizza, empty plates ready.",
-            "image": "/tiny/pizza/family-four.png",
+            "image": "/tiny/pizza/family-four.jpg",
             "teacherNote": "PHASE 3: Build Challenge. BUILD NOTE: interactive Slicing scene, target = 4 equal parts."
           },
           {
@@ -281,7 +281,7 @@
             "caption": "SliceBot: \"My 1/8 beats your 1/4, **8 is bigger than 4!**\" 🤖",
             "say": "SliceBot rolls up bragging: 'My one-eighth is bigger than your one-fourth, because eight is bigger than four!' Is he right? Let's find out.",
             "imageDescription": "The blue robot SliceBot proudly holding a pizza cut into 8 tiny slices next to Nonna's pizza cut into 4, a confused customer looking between them.",
-            "image": "/tiny/pizza/slicebot-crooked.png",
+            "image": "/tiny/pizza/slicebot-crooked.jpg",
             "teacherNote": "PHASE 4: Misconception. The classic whole-number-bias trap: bigger denominator does NOT mean bigger fraction."
           },
           {
@@ -382,7 +382,7 @@
             "caption": "\"**Half** pepperoni, please!\" 🍕",
             "say": "A tricky order: 'Half pepperoni, half plain, my brother HATES pepperoni!' The pizza has 8 topping spots. Half of them get pepperoni. How many is that?",
             "imageDescription": "A pizza base with 8 clear empty topping circles, a pile of pepperoni to the side, a picky little brother making a face at pepperoni.",
-            "image": "/tiny/pizza/half-pepperoni.png",
+            "image": "/tiny/pizza/half-pepperoni.jpg",
             "teacherNote": "PHASE 3: Build Challenge. BUILD NOTE: interactive Topping scene (fraction of a COLLECTION, place 1/2 of 8 spots = 4)."
           },
           {
@@ -428,7 +428,7 @@
             "caption": "A **tour bus** just pulled up! 🚌",
             "say": "Word is spreading, Nonna's is BACK! A tour bus unloads a crowd of hungry fans and orders pile up: halves, fourths, half-and-half. Keep every cut fair and the tips roll in!",
             "imageDescription": "Joyful chaos at the pizzeria counter, a crowd of quirky customers, order tickets flying, the kid chef mid-slice, the shop glowing warm and full again.",
-            "image": "/tiny/pizza/lunch-rush.png",
+            "image": "/tiny/pizza/lunch-rush.jpg",
             "teacherNote": "PHASE 3: Build Challenge climax. Reuses the slice board for a bigger order (eighths)."
           }
         ]
@@ -456,7 +456,7 @@
             "caption": "SliceBot: \"See? **Fourths!**\" 🤖",
             "say": "SliceBot rolls over with a smug beep: 'I cut mine into fourths too, four pieces, see?' But look closely... one piece is HUGE and one is tiny. Something's wrong.",
             "imageDescription": "A cold blue robot (SliceBot) proudly holding a pizza cut into 4 VERY uneven pieces, one giant slice, one sliver, looking smug; a confused customer beside it.",
-            "image": "/tiny/pizza/slicebot-crooked.png",
+            "image": "/tiny/pizza/slicebot-crooked.jpg",
             "teacherNote": "PHASE 4: Misconception Check. Trigger the classic trap: pieces count ≠ fraction unless equal."
           },
           {
@@ -520,7 +520,7 @@
             "caption": "A **birthday** party, Mia and 2 friends! 🎉",
             "say": "Big order! It's Mia's birthday. Mia and her two friends, three of them, will share one whole pizza. Give each of the three a FAIR share. How much does each one get?",
             "imageDescription": "A festive birthday scene at the pizzeria, a pizza cut into 3 equal slices, 3 happy kids around it, balloons and a little banner.",
-            "image": "/tiny/pizza/birthday-order.png",
+            "image": "/tiny/pizza/birthday-order.jpg",
             "teacherNote": "PHASE 5: Upgrade Challenge (sharing among 3). Reuses the Serving scene, hand each of 3 a fair 1/3."
           },
           {
@@ -583,7 +583,7 @@
             "caption": "Build your **signature** pizza! 🌟",
             "say": "You've earned it, build the Chef's Special! This pizza has 8 spots and THREE toppings: half pepperoni, a quarter mushrooms, a quarter olives. Pick a topping, tap the spots, and match every fraction. Together they fill one whole pizza!",
             "imageDescription": "The proud kid chef presenting a beautiful custom pizza on a stand to a cheering little crowd, Nonna beaming in the background.",
-            "image": "/tiny/pizza/signature-pizza.png",
+            "image": "/tiny/pizza/signature-pizza.jpg",
             "teacherNote": "PHASE 6: Capstone. Combine several fractions of ONE set: 1/2 + 1/4 + 1/4 = 1 whole. Apply everything."
           },
           {
@@ -695,7 +695,7 @@
             "caption": "**Nonna's Pizza is BACK!** 🎉🍕",
             "say": "The town lines up out the door, and SliceBot's shop is empty. You won them back one fair slice at a time. Nonna wipes a happy tear: 'You're a real pizza chef now.'",
             "imageDescription": "A triumphant packed pizzeria, warm golden light, a long happy queue, Nonna hugging the kid chef, SliceBot's dark shop empty across the street.",
-            "image": "/tiny/pizza/town-saved.png",
+            "image": "/tiny/pizza/town-saved.jpg",
             "teacherNote": "PHASE 7: Parent Output. The visible celebration."
           },
           {
@@ -725,7 +725,7 @@
             "caption": "The **Fraction Cup** is next season... 🏆",
             "say": "But word travels fast, the champion chef from the city wants a cook-off, and a whole SEASON of tricky orders is coming: thirds, eighths, and fractions that mix. Keep your cutter sharp!",
             "imageDescription": "A shiny trophy poster in the pizzeria window teasing 'The Fraction Cup', the kid chef looking up at it with a determined grin.",
-            "image": "/tiny/pizza/fraction-cup.png",
+            "image": "/tiny/pizza/fraction-cup.jpg",
             "teacherNote": "PHASE 7: the demo->more hook (a whole module of orders ahead)."
           }
         ]

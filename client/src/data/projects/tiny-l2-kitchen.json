@@ -42,14 +42,14 @@
             "caption": "Tiny slips into the giant, dark house! 🏠",
             "say": "Following Pib’s trail, Tiny reached the giant house and slipped through a gap under the door. Inside it is dark and ENORMOUS! Pib is somewhere in here. Tiny creeps in on quiet paws to find them.",
             "teacherNote": "Read it warmly; set the scene. This is just story, no coding yet.",
-            "image": "/tiny/l2/hook-sneak-in.png"
+            "image": "/tiny/l2/hook-sneak-in.jpg"
           },
           {
             "type": "story",
             "caption": "Pib’s crumb trail! 🧀",
             "say": "In the giant kitchen, Tiny finds them, cheese crumbs Pib dropped while wandering, a trail leading all the way across the floor to the gate. To cross, follow the crumbs one step at a time, in the right order, around all the giant clutter.",
             "teacherNote": "Point at the mess on screen; ask the class, how would YOU cross?",
-            "image": "/tiny/l2/hook-kitchen-crumbs.png"
+            "image": "/tiny/l2/hook-kitchen-crumbs.jpg"
           }
         ]
       },
@@ -833,7 +833,7 @@
         "body": "Tiny stopped one step short of the cheese! 🧀 A missing step is a bug. Find it and add it.",
         "beats": [
           {
-            "image": "/tiny/l2/step8-1.png",
+            "image": "/tiny/l2/step8-1.jpg",
             "caption": "Uh oh! Tiny stopped short of the cheese 🧀.",
             "say": "So close! Tiny walked most of the way, then stopped one square short of the cheese. That missing step is the bug 🐛. Find where the steps run out, add one more Move, and Tiny reaches the cheese.",
             "teacherNote": "Name it: a bug is a small mistake in the steps; debugging is finding it and fixing it. Read warmly; check the class is following."
@@ -955,7 +955,7 @@
         "body": "Tomatoes rolled everywhere! Plan your own path and put the steps in the right order to the door 🚪.",
         "beats": [
           {
-            "image": "/tiny/l2/step11-1.png",
+            "image": "/tiny/l2/step11-1.jpg",
             "caption": "Almost across! Watch out for the tomatoes! 🍅",
             "say": "You are almost across! The gate out of the kitchen is close. Plan your own path, put your steps in order, and reach the gate.",
             "teacherNote": "Open create, there are many winning paths. Ask a few kids to share their route; if someone found a short one, celebrate it."
@@ -1165,14 +1165,14 @@
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/l2/finale-outcome.png",
+            "image": "/tiny/l2/finale-outcome.jpg",
             "caption": "You crossed the giant kitchen! 🧀",
             "say": "You followed Pib’s cheese crumbs and put every step in the right order, guiding Tiny all the way across the giant kitchen, past forks, cookies and cans, to the gate. One room closer to home!",
             "teacherNote": "Big celebration. Name the two rules once more: plan first, put the steps in the right order."
           },
           {
             "type": "cliffhanger",
-            "image": "/tiny/l2/cliff-livingroom.png",
+            "image": "/tiny/l2/cliff-livingroom.jpg",
             "caption": "Next: past the sleeping cat! 🐱",
             "say": "Beyond the gate is a giant living room, crowded with sofas and tables, and a big CAT curled up fast asleep! Next time, Tiny must weave quietly through all the furniture, without waking the cat, to reach the staircase Tiny is sure leads up to Pib. Shhh, stay quiet! Next time!",
             "teacherNote": "Build excitement for Lesson 3. Read it warmly."
@@ -1184,5 +1184,5 @@
       "estimatedMinutes": 2
     }
   ],
-  "thumbnail": "/tiny/l2/slide-1.png"
+  "thumbnail": "/tiny/l2/slide-1.jpg"
 }
