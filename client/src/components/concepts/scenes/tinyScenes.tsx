@@ -1647,7 +1647,7 @@ const VarBox = () => (
 // collect a crumb → the number grows
 const VarCount = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
-    <div className="text-center text-[18px] font-extrabold">Grab a crumb, the number <span style={{ color: "#a855f7" }}>grows</span>!</div>
+    <div className="text-center text-[18px] font-extrabold">Add 1, the box <span style={{ color: "#a855f7" }}>grows</span>!</div>
     <div className="flex items-center gap-3">
       <span className="text-[26px]">🫓</span>
       <span style={{ fontSize: 18, color: "#8839ef" }}>→</span>
@@ -1660,7 +1660,7 @@ const VarCount = () => (
       </div>
     </div>
     <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>
-      Every crumb Tiny eats, the <b style={{ color: "#a855f7" }}>Crumbs</b> box counts up by one.
+      Stand on a crumb and <b style={{ color: "#a855f7" }}>add 1</b>, the crumb is gone and the box climbs by one.
     </div>
   </div>
 );

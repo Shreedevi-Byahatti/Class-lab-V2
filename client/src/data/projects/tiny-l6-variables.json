@@ -117,18 +117,43 @@
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
-          "cols": 5,
-          "rows": 1
+          "cols": 4,
+          "rows": 3
         },
         "startPos": {
           "x": 0,
-          "y": 0
+          "y": 2
         },
         "targetPos": {
-          "x": 4,
+          "x": 2,
           "y": 0
         },
-        "obstacles": [],
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 1,
+            "y": 0,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 3,
+            "y": 2,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
+          }
+        ],
         "gateCount": 3,
         "varLabel": "Crumbs",
         "requireBlockType": [
@@ -150,17 +175,17 @@
         "collectibles": [
           {
             "x": 1,
-            "y": 0,
+            "y": 2,
             "emoji": "🍞"
           },
           {
             "x": 2,
-            "y": 0,
+            "y": 2,
             "emoji": "🍞"
           },
           {
-            "x": 3,
-            "y": 0,
+            "x": 2,
+            "y": 1,
             "emoji": "🍞"
           }
         ]
@@ -232,18 +257,49 @@
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
-          "cols": 7,
-          "rows": 1
+          "cols": 5,
+          "rows": 3
         },
         "startPos": {
           "x": 0,
-          "y": 0
+          "y": 2
         },
         "targetPos": {
-          "x": 6,
+          "x": 4,
           "y": 0
         },
-        "obstacles": [],
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 1,
+            "y": 0,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
+          },
+          {
+            "x": 0,
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 3,
+            "y": 2,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
+          },
+          {
+            "x": 4,
+            "y": 2,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          }
+        ],
         "gateCount": 5,
         "varLabel": "Crumbs",
         "requireBlockType": [
@@ -265,27 +321,27 @@
         "collectibles": [
           {
             "x": 1,
-            "y": 0,
+            "y": 2,
             "emoji": "🍞"
           },
           {
             "x": 2,
-            "y": 0,
+            "y": 2,
+            "emoji": "🍞"
+          },
+          {
+            "x": 2,
+            "y": 1,
             "emoji": "🍞"
           },
           {
             "x": 3,
-            "y": 0,
+            "y": 1,
             "emoji": "🍞"
           },
           {
             "x": 4,
-            "y": 0,
-            "emoji": "🍞"
-          },
-          {
-            "x": 5,
-            "y": 0,
+            "y": 1,
             "emoji": "🍞"
           }
         ]
@@ -298,15 +354,8 @@
             "type": "story",
             "image": "/tiny/l6/gather.png",
             "caption": "A bigger box 📦",
-            "say": "This gate is hungrier, it needs more crumbs. Keep walking and add one to the Box each time.",
-            "teacherNote": "A quick story beat to keep the journey alive before the puzzle."
-          },
-          {
-            "type": "concept",
-            "scene": "var-box",
-            "caption": "The box holds **any** number 📦",
-            "say": "The Crumbs box does not stop at 3. It can hold 5, or 10, or more! Keep adding 1, and the box holds it all, and remembers.",
-            "teacherNote": "Reinforce, the box HOLDS whatever number you build up. This gate wants 5."
+            "say": "This gate is hungrier, it needs more crumbs. Keep walking and add 1 to the box at each crumb.",
+            "teacherNote": "A quick story beat before the puzzle. Same trick, just a bigger number to reach."
           }
         ]
       },
@@ -352,20 +401,93 @@
       "stageConfig": {
         "gridSize": {
           "cols": 8,
-          "rows": 1
+          "rows": 3
         },
         "startPos": {
           "x": 0,
-          "y": 0
+          "y": 1
         },
         "targetPos": {
-          "x": 6,
-          "y": 0
+          "x": 7,
+          "y": 1
         },
-        "obstacles": [],
+        "obstacles": [
+          {
+            "x": 1,
+            "y": 0,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 4,
+            "y": 0,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
+          },
+          {
+            "x": 5,
+            "y": 0,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 6,
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
+          },
+          {
+            "x": 3,
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 4,
+            "y": 2,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
+          },
+          {
+            "x": 5,
+            "y": 2,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 6,
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          }
+        ],
         "gateCount": 6,
         "varLabel": "Crumbs",
-        "maxBlocks": 4,
+        "maxBlocks": 5,
         "requireBlockType": [
           "controls_repeat_ext",
           "var_change_crumbs"
@@ -386,32 +508,32 @@
         "collectibles": [
           {
             "x": 1,
-            "y": 0,
+            "y": 1,
             "emoji": "🍞"
           },
           {
             "x": 2,
-            "y": 0,
+            "y": 1,
             "emoji": "🍞"
           },
           {
             "x": 3,
-            "y": 0,
+            "y": 1,
             "emoji": "🍞"
           },
           {
             "x": 4,
-            "y": 0,
+            "y": 1,
             "emoji": "🍞"
           },
           {
             "x": 5,
-            "y": 0,
+            "y": 1,
             "emoji": "🍞"
           },
           {
             "x": 6,
-            "y": 0,
+            "y": 1,
             "emoji": "🍞"
           }
         ]
@@ -422,10 +544,18 @@
         "body": "Put Move AND add 1 inside one loop to count as you go.",
         "beats": [
           {
-            "type": "concept",
-            "scene": "var-count",
-            "caption": "Loop the **step and the count** 🔁",
-            "say": "Walking and adding, over and over, is a job for a loop! Put Move right AND add 1 to Crumbs inside ONE Repeat. Each turn, Tiny steps to a crumb and the Box climbs by 1.",
+            "type": "example",
+            "caption": "Loop the step AND the count 🔁",
+            "say": "Walking and adding, over and over, is a job for a loop! Put Move right AND add 1 to Crumbs inside ONE Repeat.",
+            "explainer": {
+              "term": "Two blocks, one loop 🔁",
+              "text": "Put BOTH inside the Repeat, in order:",
+              "points": [
+                "First, Move right, step to the next crumb.",
+                "Then, 🍞 add 1 to Crumbs, the box climbs.",
+                "The loop does both, over and over."
+              ]
+            },
             "teacherNote": "Both blocks go inside the loop, in order: step, then count. That is the whole trick."
           }
         ]
@@ -471,18 +601,55 @@
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
-          "cols": 5,
-          "rows": 1
+          "cols": 4,
+          "rows": 3
         },
         "startPos": {
           "x": 0,
-          "y": 0
+          "y": 2
         },
         "targetPos": {
-          "x": 4,
-          "y": 0
+          "x": 0,
+          "y": 1
         },
-        "obstacles": [],
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 1,
+            "y": 0,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
+          },
+          {
+            "x": 3,
+            "y": 1,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 3,
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          }
+        ],
         "gateCount": 4,
         "varLabel": "Crumbs",
         "requireBlockType": [
@@ -504,22 +671,22 @@
         "collectibles": [
           {
             "x": 1,
-            "y": 0,
+            "y": 2,
             "emoji": "🍞"
           },
           {
             "x": 2,
-            "y": 0,
+            "y": 2,
             "emoji": "🍞"
           },
           {
-            "x": 3,
-            "y": 0,
+            "x": 2,
+            "y": 1,
             "emoji": "🍞"
           },
           {
-            "x": 4,
-            "y": 0,
+            "x": 1,
+            "y": 1,
             "emoji": "🍞"
           }
         ]
@@ -530,10 +697,18 @@
         "body": "The box has to reach the EXACT number the gate needs.",
         "beats": [
           {
-            "type": "concept",
-            "scene": "var-count",
-            "caption": "Land on the **exact** number 🔢",
-            "say": "This gate opens at exactly 4. Count the crumbs first, then fill the Box to that number. Stop too soon and the gate stays locked, so count carefully!",
+            "type": "example",
+            "caption": "Land on the exact number 🔢",
+            "say": "This gate opens at exactly 4. Count the crumbs first, then fill the box to that number.",
+            "explainer": {
+              "term": "Count first ⭐",
+              "text": "The box must reach the gate's number.",
+              "points": [
+                "Count the crumbs on the path.",
+                "Set your loop to that number.",
+                "Fill the box to exactly that, not too few."
+              ]
+            },
             "teacherNote": "Count the crumbs together, out loud, before building. The count IS the lesson."
           }
         ]
@@ -658,6 +833,12 @@
                         "id": "mv"
                       }
                     }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "movement_right",
+                      "id": "mv2"
+                    }
                   }
                 }
               }
@@ -678,20 +859,81 @@
       "stageConfig": {
         "gridSize": {
           "cols": 7,
-          "rows": 1
+          "rows": 3
         },
         "startPos": {
           "x": 0,
-          "y": 0
+          "y": 1
         },
         "targetPos": {
-          "x": 5,
-          "y": 0
+          "x": 6,
+          "y": 1
         },
-        "obstacles": [],
+        "obstacles": [
+          {
+            "x": 1,
+            "y": 0,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 4,
+            "y": 0,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
+          },
+          {
+            "x": 5,
+            "y": 0,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 3,
+            "y": 2,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
+          },
+          {
+            "x": 4,
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 5,
+            "y": 2,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
+          }
+        ],
         "gateCount": 5,
         "varLabel": "Crumbs",
-        "maxBlocks": 4,
+        "maxBlocks": 5,
         "requireBlockType": [
           "controls_repeat_ext",
           "var_change_crumbs"
@@ -712,27 +954,27 @@
         "collectibles": [
           {
             "x": 1,
-            "y": 0,
+            "y": 1,
             "emoji": "🍞"
           },
           {
             "x": 2,
-            "y": 0,
+            "y": 1,
             "emoji": "🍞"
           },
           {
             "x": 3,
-            "y": 0,
+            "y": 1,
             "emoji": "🍞"
           },
           {
             "x": 4,
-            "y": 0,
+            "y": 1,
             "emoji": "🍞"
           },
           {
             "x": 5,
-            "y": 0,
+            "y": 1,
             "emoji": "🍞"
           }
         ]
@@ -746,21 +988,22 @@
             "image": "/tiny/l6/debug.png",
             "caption": "The box won't fill! 🔎",
             "say": "Tiny walks the whole path, but the box stays at 0. Run it, watch, and find the bug.",
-            "teacherNote": "Story image for the debug step."
+            "teacherNote": "Have them RUN it and watch the box stay at 0 while Tiny reaches the gate."
           },
           {
-            "type": "story",
-            "image": "/tiny/l6/counting.png",
-            "caption": "Is it climbing? 🔎",
-            "say": "Tiny walks the whole path, but watch, is the Box climbing? It has to reach the gate's number.",
-            "teacherNote": "A quick story beat to keep the journey alive before the puzzle."
-          },
-          {
-            "type": "concept",
-            "scene": "var-your-turn",
-            "caption": "The Box stays at **0** 🔒",
-            "say": "Tiny's loop walks the whole path, but it never adds to the Box! So the Box stays at 0 and the gate will not open. Add 🍞 add 1 to Crumbs inside the loop to fix it.",
-            "teacherNote": "A missing CHANGE is a real bug. The value never updates. Find it, add it, run again."
+            "type": "example",
+            "caption": "A loop that never counts 🐛",
+            "say": "Tiny's loop walks the whole path, but it never adds to the box! Add 🍞 add 1 to Crumbs inside the loop to fix it.",
+            "explainer": {
+              "term": "The missing count 🔧",
+              "text": "A loop that moves but never adds is a bug.",
+              "points": [
+                "The Move is inside the loop, good.",
+                "But there is no add 1, so the box never climbs.",
+                "Drop 🍞 add 1 to Crumbs inside the loop, under Move right."
+              ]
+            },
+            "teacherNote": "A missing CHANGE is a real bug. Find it, add it, run again."
           }
         ]
       }
@@ -791,18 +1034,49 @@
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
-          "cols": 5,
-          "rows": 1
+          "cols": 4,
+          "rows": 4
         },
         "startPos": {
           "x": 0,
-          "y": 0
+          "y": 3
         },
         "targetPos": {
-          "x": 4,
+          "x": 2,
           "y": 0
         },
-        "obstacles": [],
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 0,
+            "y": 1,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
+          },
+          {
+            "x": 1,
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
+          },
+          {
+            "x": 3,
+            "y": 3,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          }
+        ],
         "gateCount": 4,
         "varLabel": "Crumbs",
         "requireBlockType": [
@@ -824,22 +1098,22 @@
         "collectibles": [
           {
             "x": 1,
-            "y": 0,
+            "y": 3,
             "emoji": "🍞"
           },
           {
             "x": 2,
-            "y": 0,
+            "y": 3,
             "emoji": "🍞"
           },
           {
-            "x": 3,
-            "y": 0,
+            "x": 2,
+            "y": 2,
             "emoji": "🍞"
           },
           {
-            "x": 4,
-            "y": 0,
+            "x": 2,
+            "y": 1,
             "emoji": "🍞"
           }
         ]
