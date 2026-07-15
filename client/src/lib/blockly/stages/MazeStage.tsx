@@ -1219,8 +1219,10 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
           {/* Parts tracker — floats above the grid's top-left when the
            *  level has collectibles. Shows each part as a chip that lights
            *  up when picked up, so the kid sees "2 of 3 parts" at a glance
-           *  and knows they still have one to grab. */}
-          {collectibles.length > 0 && (
+           *  and knows they still have one to grab. Hidden on VARIABLE-gate
+           *  lessons (gateCount, e.g. L6 Crumbs): there the "N / gateCount"
+           *  counter above IS the tracker, so the parts chips would double it. */}
+          {collectibles.length > 0 && gateCount == null && (
             <div
               className="absolute left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-2.5 py-1 rounded-full pointer-events-none"
               style={{

@@ -13,7 +13,7 @@ import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverla
 
 export const PIZZA_SLIDES: RoboSlide[] = [
   {
-    image: "/tiny/pizza/nonna-cut.png",
+    image: "/tiny/pizza/nonna-cut.jpg",
     caption: "Meet Nonna's Pizzeria.",
     narration:
       "Meet Nonna. For fifty warm years, she has baked the coziest pizza in town. The oven crackles. The cheese bubbles. The whole street smells like home.",
@@ -21,7 +21,7 @@ export const PIZZA_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #2a1608 0%, #7c3a12 45%, #d97706 90%, #fbbf24 120%)",
   },
   {
-    image: "/tiny/pizza/slicebot-crooked.png",
+    image: "/tiny/pizza/slicebot-crooked.jpg",
     caption: "A cold robot moved in!",
     narration:
       "Uh oh. Across the street a robot buzzes to life: SliceBot 3000. Its slices come out fast, cold, and crooked. Some are huge, some are tiny. One by one, Nonna's customers wander off.",
@@ -29,7 +29,7 @@ export const PIZZA_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #0a1024 0%, #16233f 45%, #2563eb 100%)",
   },
   {
-    image: "/tiny/pizza/nonna-secret.png",
+    image: "/tiny/pizza/nonna-secret.jpg",
     caption: "Nonna knows a secret.",
     narration:
       "But wait. Nonna just smiles, because she knows a secret the robot never learned. She cuts every pizza into fair, equal parts, so everyone gets exactly the same share.",
@@ -37,7 +37,7 @@ export const PIZZA_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #1f1206 0%, #7c3a12 40%, #f59e0b 85%, #fde68a 120%)",
   },
   {
-    image: "/tiny/pizza/twins-order.png",
+    image: "/tiny/pizza/twins-order.jpg",
     caption: "Fair slices win them back!",
     narration:
       "Word spreads far across town! Equal slices for everyone, no fighting, no frowns. The twins race back. The whole town lines up. This is how Nonna wins them home.",
@@ -45,7 +45,7 @@ export const PIZZA_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #3b1508 0%, #9a3412 45%, #ea580c 100%)",
   },
   {
-    image: "/tiny/pizza/nonna-apron.png",
+    image: "/tiny/pizza/nonna-apron.jpg",
     caption: "Nonna hands YOU the apron.",
     narration:
       "Now Nonna needs a hero. She holds out her flour-dusted apron for YOU. From today, you are the chef, and every fair slice is up to you.",
@@ -53,7 +53,7 @@ export const PIZZA_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #241207 0%, #7c3a12 50%, #d97706 110%)",
   },
   {
-    image: "/tiny/pizza/town-saved.png",
+    image: "/tiny/pizza/town-saved.jpg",
     caption: "Ready to save the day?",
     narration:
       "Picture it. The whole town cheering, every friend holding a fair, equal slice, and SliceBot left out in the cold. You're the chef now. Ready to cut it fair? Let's go!",
