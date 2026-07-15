@@ -1013,6 +1013,12 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         setPos(startPos);
         setFlash("none");
         setPibCall(false);
+        // Zero the VARIABLE counter on every Run/Reset too (L6 Crumbs box). Without
+        // this, a 2nd Run keeps the prior run's total and opens the gate with fewer
+        // add-1 blocks than required (false win). No-op for L1-L5: they never call
+        // changeVar, so varRef is already 0 — 0 production disturbance.
+        varRef.current = 0;
+        setVarValue(0);
       },
       getResult() {
         // Crashing = lose. DRAW puzzle = win once every target tile is traced.
