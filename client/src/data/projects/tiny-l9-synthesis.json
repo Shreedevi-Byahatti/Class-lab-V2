@@ -243,10 +243,18 @@
         "beats": [
           {
             "type": "concept",
-            "scene": "two-powers",
             "caption": "Choose your power 💪",
             "say": "The first patch is open grass, all the same step. What power does the same thing again and again? A loop! Dash across with one little repeat.",
-            "teacherNote": "Land the choosing idea, they pick the tool, no scaffold names it. Same step over and over means a loop."
+            "teacherNote": "Land the choosing idea, they pick the tool, no scaffold names it. Same step over and over means a loop.",
+            "explainer": {
+              "term": "Pick the right power 💪",
+              "text": "For each part of the path, choose the tool that fits.",
+              "points": [
+                "A long straight walk, use a loop.",
+                "Crumbs to count, use add 1.",
+                "A guard to pass, use sneak."
+              ]
+            }
           }
         ]
       },
@@ -937,10 +945,18 @@
           },
           {
             "type": "concept",
-            "scene": "dec-ifelse",
-            "caption": "Caught again! 🙀",
-            "say": "Watch the plan run. Tiny keeps stepping right while the owl is looking, so he gets caught! One branch is backwards. Run it, spot it, and swap it.",
-            "teacherNote": "The if/else is backwards, it moves on look and holds on shut. Run it first, let them see the catch, then swap the two branches. Keep the loop."
+            "caption": "Look, then step 👀",
+            "say": "Check the owl every step. If it looks, hold still. If it looks away, step. Check EVERY step, not just once.",
+            "teacherNote": "The if/else is backwards, it moves on look and holds on shut. Run it first, let them see the catch, then swap the two branches. Keep the loop.",
+            "explainer": {
+              "term": "Look, THEN step 👀",
+              "text": "Check the owl every step before you move.",
+              "points": [
+                "If the owl looks, hold still.",
+                "If it looks away, step.",
+                "Check EVERY step, not just once."
+              ]
+            }
           }
         ]
       }
@@ -1239,10 +1255,18 @@
         "beats": [
           {
             "type": "recap",
-            "scene": "last-stretch",
             "caption": "You mixed your powers! 💪",
             "say": "You did the whole last stretch! You picked the right power for each part, a loop to dash, a box to count, sneaking to pass the owl, and a loop inside a loop to climb.",
-            "teacherNote": "Recap warmly, walk back through the path part by part and name the power each one used."
+            "teacherNote": "Recap warmly, walk back through the path part by part and name the power each one used.",
+            "explainer": {
+              "term": "You mixed your powers! 💪",
+              "text": "You chose loops, counts, and sneaks all on your own.",
+              "points": [
+                "No hints this time.",
+                "You picked the right tool for each part.",
+                "That is what real coders do!"
+              ]
+            }
           },
           {
             "type": "recap",

@@ -268,10 +268,18 @@
         "beats": [
           {
             "type": "concept",
-            "scene": "two-powers",
             "caption": "Two powers together 🔁🔢",
             "say": "This first landing has a row of crumbs. Tiny needs TWO powers at once: a loop to walk again and again, and counting to add up each crumb in the Box.",
-            "teacherNote": "Name both powers. The loop is the walking, the count is the Box climbing. They go INSIDE the same Repeat."
+            "teacherNote": "Name both powers. The loop is the walking, the count is the Box climbing. They go INSIDE the same Repeat.",
+            "explainer": {
+              "term": "Two powers, one loop 🔁🔢",
+              "text": "Put BOTH powers inside one Repeat.",
+              "points": [
+                "Move up climbs the step.",
+                "Add 1 counts the crumb.",
+                "One loop does both, over and over."
+              ]
+            }
           },
           {
             "type": "demo",
@@ -1070,10 +1078,18 @@
           },
           {
             "type": "concept",
-            "scene": "count-your-turn",
             "caption": "The count is outside the loop 🔒",
             "say": "Tiny's loop walks the whole landing, but 🍞 add 1 is OUTSIDE the loop, so it runs just once. The Box only reaches 1! Move add 1 INSIDE the loop, under Move up, to count every crumb.",
-            "teacherNote": "The two powers are both there, but not wired together. The fix is to put the count INSIDE the loop so it runs every step."
+            "teacherNote": "The two powers are both there, but not wired together. The fix is to put the count INSIDE the loop so it runs every step.",
+            "explainer": {
+              "term": "Count INSIDE the loop 🔧",
+              "text": "The add 1 is outside the loop, so it only counts once.",
+              "points": [
+                "Move it INSIDE the Repeat.",
+                "Now it counts every step.",
+                "The box climbs to the gate's number."
+              ]
+            }
           }
         ]
       }
@@ -1387,10 +1403,18 @@
         "beats": [
           {
             "type": "recap",
-            "scene": "powers",
             "caption": "You COMBINED your powers 💪",
             "say": "Look how far you climbed! On each landing you picked the right TWO powers and used them together, a loop with counting, a loop inside a loop, sneaking with moving.",
-            "teacherNote": "Recap warmly. Ask the class which pair of powers was their favourite landing, and why."
+            "teacherNote": "Recap warmly. Ask the class which pair of powers was their favourite landing, and why.",
+            "explainer": {
+              "term": "You combined powers 💪",
+              "text": "Two powers working together beat any landing.",
+              "points": [
+                "A loop AND a count.",
+                "A loop AND a nest.",
+                "Sneak AND move, pick the right two!"
+              ]
+            }
           },
           {
             "type": "recap",

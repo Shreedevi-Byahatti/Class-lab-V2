@@ -76,7 +76,15 @@
             "teacherNote": "Everyone stands. Do the INNER loop together: step up, up (two little steps in place), counting one, two. That is ONE row. Say it out loud: repeat step up, two times.",
             "caption": "First, climb ONE row. 🪜",
             "say": "Let us climb one row together. Step up, step up! That is TWO little steps. We can say it the short way: repeat step up, two times. That is one row done!",
-            "scene": "leaf-rows"
+            "explainer": {
+              "term": "Be the climber 🧗",
+              "text": "Stand up! Climb one row of leaves, step by step.",
+              "points": [
+                "Reach up to the first leaf.",
+                "Then the next, and the next, that is ONE row.",
+                "One row done, now do it again higher up."
+              ]
+            }
           },
           {
             "type": "unplugged",
@@ -1405,10 +1413,18 @@
         "beats": [
           {
             "type": "recap",
-            "scene": "leaf-rows",
             "caption": "A loop **inside** a loop! 🌀",
             "say": "You did it! A little loop climbs one row of leaves. Put it inside a big loop, add a step over, and Tiny climbs the WHOLE wall, row by row.",
-            "teacherNote": "Recap warmly. Ask the class: what did the inside loop do? What did the outside loop do?"
+            "teacherNote": "Recap warmly. Ask the class: what did the inside loop do? What did the outside loop do?",
+            "explainer": {
+              "term": "A loop inside a loop 🌀",
+              "text": "Nested loops climbed the whole wall.",
+              "points": [
+                "The inside loop makes one row.",
+                "The outside loop repeats it for every row.",
+                "Two little loops, a whole big wall!"
+              ]
+            }
           },
           {
             "type": "recap",
