@@ -199,7 +199,7 @@
         ]
       },
       "theory": {
-        "title": "A box that remembers",
+        "title": "Fill the Crumbs box",
         "body": "A variable is a box that holds a number. Add 1 and it climbs.",
         "beats": [
           {
@@ -355,7 +355,7 @@
         ]
       },
       "theory": {
-        "title": "Hold a bigger number",
+        "title": "A bigger box",
         "body": "The box can hold any number. Keep adding until it is full.",
         "beats": [
           {
@@ -547,7 +547,7 @@
         ]
       },
       "theory": {
-        "title": "Loop the count",
+        "title": "Loop the crumbs",
         "graphic": "loops",
         "body": "Put Move AND add 1 inside one loop to count as you go.",
         "beats": [
@@ -700,7 +700,7 @@
         ]
       },
       "theory": {
-        "title": "Count it right",
+        "title": "Just enough",
         "graphic": "counting",
         "body": "The box has to reach the EXACT number the gate needs.",
         "beats": [
@@ -988,7 +988,7 @@
         ]
       },
       "theory": {
-        "title": "The box that never fills",
+        "title": "Debug Activity",
         "body": "A loop that moves but never adds is a bug. Find it and fix it.",
         "beats": [
           {
@@ -1127,7 +1127,7 @@
         ]
       },
       "theory": {
-        "title": "Your own way",
+        "title": "Gather your way",
         "body": "Fill the box to 4 any way you like, a loop or a stack.",
         "beats": [
           {
@@ -1314,7 +1314,7 @@
     },
     {
       "id": "gate-opens",
-      "title": "The gate opens!",
+      "title": "You did it!",
       "stepType": "celebrate",
       "track": "core",
       "estimatedMinutes": 3,
@@ -1324,7 +1324,7 @@
       "instructions": "You filled the box and opened the gate!",
       "stageType": "teach",
       "theory": {
-        "title": "The gate opens!",
+        "title": "You did it!",
         "body": "Full of crumb energy, Tiny and Pib head deeper into the garden.",
         "beats": [
           {

@@ -263,7 +263,7 @@
         ]
       },
       "theory": {
-        "title": "Two powers together",
+        "title": "Warm Up: Loop and Count",
         "body": "A loop to walk, counting to fill the box, both at once.",
         "beats": [
           {
@@ -492,7 +492,7 @@
         ]
       },
       "theory": {
-        "title": "A longer landing",
+        "title": "Landing A: Loop and Count",
         "graphic": "counting",
         "body": "Same two powers, count the crumbs and set the loop.",
         "beats": [
@@ -627,7 +627,7 @@
         }
       },
       "theory": {
-        "title": "A loop inside a loop",
+        "title": "Landing B: A Loop Inside a Loop",
         "graphic": "loops",
         "body": "The inside loop climbs a stair, the outside loop repeats it.",
         "beats": [
@@ -736,7 +736,7 @@
         }
       },
       "theory": {
-        "title": "Sneak past the owl",
+        "title": "Landing C: Sneak and Move",
         "body": "Sense the owl, then decide, hold still or move.",
         "beats": [
           {
@@ -1066,7 +1066,7 @@
         ]
       },
       "theory": {
-        "title": "The count in the wrong place",
+        "title": "Debug Activity",
         "body": "A count outside the loop runs only once. Move it inside.",
         "beats": [
           {
@@ -1246,7 +1246,7 @@
         ]
       },
       "theory": {
-        "title": "Your own way to the top",
+        "title": "Your Landing",
         "body": "Fill the box to 4 your way, a loop or a stack.",
         "beats": [
           {
@@ -1437,7 +1437,7 @@
     },
     {
       "id": "up-the-stairs",
-      "title": "Up the stairs!",
+      "title": "You did it!",
       "stepType": "celebrate",
       "track": "core",
       "estimatedMinutes": 3,
@@ -1447,7 +1447,7 @@
       "instructions": "You climbed the whole staircase!",
       "stageType": "teach",
       "theory": {
-        "title": "Up the stairs!",
+        "title": "You did it!",
         "body": "Landing by landing, Tiny and Pib climbed to the top.",
         "beats": [
           {

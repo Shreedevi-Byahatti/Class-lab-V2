@@ -815,7 +815,7 @@
     },
     {
       "id": "the-long-plan",
-      "title": "The Long Plan",
+      "title": "Debug Activity",
       "stepType": "debug",
       "track": "core",
       "difficulty": "hard",
@@ -933,7 +933,7 @@
         }
       },
       "theory": {
-        "title": "The Long Plan",
+        "title": "Debug Activity",
         "body": "One branch of the plan is backwards.",
         "beats": [
           {
@@ -1289,7 +1289,7 @@
     },
     {
       "id": "home-at-last",
-      "title": "Home, just ahead!",
+      "title": "You did it!",
       "stepType": "celebrate",
       "track": "core",
       "estimatedMinutes": 2,
@@ -1302,7 +1302,7 @@
       "instructions": "You crossed the last stretch!",
       "stageType": "teach",
       "theory": {
-        "title": "Home, just ahead!",
+        "title": "You did it!",
         "body": "The last of the meadow is behind them, and home is right there.",
         "beats": [
           {

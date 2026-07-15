@@ -227,7 +227,7 @@
         ]
       },
       "theory": {
-        "title": "A loop inside a loop",
+        "title": "A Loop Inside a Loop",
         "body": "The inside loop climbs one row. The outside loop climbs all the rows.",
         "beats": [
           {
@@ -409,7 +409,7 @@
         ]
       },
       "theory": {
-        "title": "Taller rows",
+        "title": "Taller Rows",
         "body": "The inner loop is the row height. Make it taller.",
         "beats": [
           {
@@ -636,7 +636,7 @@
         ]
       },
       "theory": {
-        "title": "Three rows across",
+        "title": "Three Rows Across",
         "graphic": "nested-loops",
         "body": "The outer loop is how many rows. The inner loop is one row.",
         "beats": [
@@ -858,7 +858,7 @@
         ]
       },
       "theory": {
-        "title": "The bigger wall",
+        "title": "The Bigger Wall",
         "graphic": "nested-loops",
         "body": "The inside loop always finishes before the outside loop takes its next turn.",
         "beats": [
@@ -1119,7 +1119,7 @@
         ]
       },
       "theory": {
-        "title": "The flat plan",
+        "title": "Debug Activity",
         "body": "A flat single loop climbs one row and stops. Nest it to climb the whole wall.",
         "beats": [
           {
@@ -1259,7 +1259,7 @@
         ]
       },
       "theory": {
-        "title": "Draw rows of leaves",
+        "title": "Draw Rows of Leaves",
         "graphic": "nested-loops",
         "body": "A nested loop draws a whole staircase of rows.",
         "beats": [
@@ -1447,7 +1447,7 @@
     },
     {
       "id": "over-the-wall",
-      "title": "Over the wall!",
+      "title": "You did it!",
       "stepType": "celebrate",
       "track": "core",
       "estimatedMinutes": 2,
@@ -1457,7 +1457,7 @@
       "instructions": "You climbed the giant wall of leaves!",
       "stageType": "teach",
       "theory": {
-        "title": "Over the wall!",
+        "title": "You did it!",
         "body": "Row by row, Tiny and Pib reach the top of the leaf wall.",
         "beats": [
           {

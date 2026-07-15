@@ -199,7 +199,7 @@
         }
       },
       "theory": {
-        "title": "Draw a welcome banner",
+        "title": "Draw a Welcome Banner",
         "graphic": "loops",
         "body": "Every Move leaves a line of light. Loop it to draw a long banner.",
         "beats": [
@@ -357,7 +357,7 @@
         }
       },
       "theory": {
-        "title": "Draw a flower border",
+        "title": "Draw a Flower Border",
         "graphic": "loops",
         "body": "A loop can draw a whole pattern, not just a straight line.",
         "beats": [
@@ -504,7 +504,7 @@
         }
       },
       "theory": {
-        "title": "Draw a firework",
+        "title": "Draw a Firework",
         "graphic": "loops",
         "body": "Count the leaps, then loop the climbing pattern.",
         "beats": [
@@ -754,7 +754,7 @@
         }
       },
       "theory": {
-        "title": "The line that will not step",
+        "title": "Debug Activity",
         "body": "A loop that is missing a move draws the wrong shape. Find it and fix it.",
         "beats": [
           {
@@ -840,7 +840,7 @@
         }
       },
       "theory": {
-        "title": "Your welcome home sign",
+        "title": "Your Welcome Home Sign",
         "body": "No target this time. Draw your own decoration any way you like.",
         "beats": [
           {
@@ -1071,7 +1071,7 @@
     },
     {
       "id": "home-sweet-home",
-      "title": "Home at Last!",
+      "title": "You did it!",
       "stepType": "celebrate",
       "track": "core",
       "estimatedMinutes": 3,
@@ -1082,7 +1082,7 @@
       "instructions": "You decorated home and made it shine!",
       "stageType": "teach",
       "theory": {
-        "title": "Home at Last!",
+        "title": "You did it!",
         "body": "The little mouse hole glows with the art you made.",
         "beats": [
           {
