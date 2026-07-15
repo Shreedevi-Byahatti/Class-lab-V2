@@ -49,6 +49,8 @@ const ThemeName = z.enum([
   "livingroom",
   "livingroom-night",
   "bookshelf",
+  "leaf-wall",
+  "stone-stairs",
 ]);
 
 /** Workshop slot ids — keep in sync with `WorkshopSlotId` in WorkshopStage.tsx. */
@@ -57,7 +59,7 @@ const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "deca
 /** Scavenge scenes — keep in sync with `ScavengeScene` in ScavengeStage.tsx. */
 const ScavengeScene = z.enum(["meadow", "cave", "forest", "rocky", "night"]);
 
-export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink"] as const;
+export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pitch", "pizza", "shootout"] as const;
 export const StageType = z.enum(STAGE_TYPES);
 
 // ---------------------------------------------------------------------------
@@ -186,6 +188,10 @@ const WorkshopConfig = z
       .optional(),
     goalHint: z.string().optional(),
     scene: z.enum(["workshop", "launchpad"]).optional(),
+    /** Build theme — "rocket" (default, Robo) or "kit" (football: the child
+     *  designs a champion jersey; WorkshopStage swaps the silhouette + labels
+     *  and the worker builds a kit AI prompt instead of a rocket one). */
+    theme: z.enum(["rocket", "kit"]).optional(),
   })
   .strict();
 
@@ -331,6 +337,250 @@ const SinkConfig = z
   })
   .strict();
 
+/** PitchStage (G3-5 Football "pitch" stage) — the kid codes the scoring RULES;
+ *  the stage runs the game. `scoreTarget` is the goals needed to win (the sim
+ *  reports `won` once score >= scoreTarget). Optional `timerSeconds` reserves a
+ *  match-clock field for later Silver/Gold tiers (unused in the Bronze slice).
+ *  Kept in lockstep with `PitchConfig` in lib/blockly/stages/pitchSim.ts. */
+const PitchConfig = z
+  .object({
+    scoreTarget: z.number().int().positive(),
+    timerSeconds: z.number().int().positive().optional(),
+    /** PURELY VISUAL — which side the goal + net sit on (default "right"). The
+     *  score/win logic is identical for every side; only PitchStage reads it. */
+    goalSide: z.enum(["right", "top", "left", "bottom"]).optional(),
+    /** Win-decision mode (the runtime forcing knob). "score" (default): the
+     *  board win fires at score >= target (Bronze). "claim": the win fires only
+     *  when the kid's `🏆 win` block runs at the exact HIDDEN target for this
+     *  match (`winTargetChoices`), so a conditional that reads + compares the
+     *  gaffer's call (`if score >= ⚽ goals to win → win`) is genuinely required —
+     *  the later Silver+ steps. */
+    winMode: z.enum(["score", "claim"]).optional(),
+    /** ("claim" mode) The pool of possible HIDDEN winning targets ("the gaffer's
+     *  call"). One is picked per match — random in the live game so it can't be
+     *  hardcoded — so the kid MUST read it (`⚽ goals to win`) and compare it. The
+     *  scoreboard shows the target as `?`. Omit ⇒ fixed target = scoreTarget. */
+    winTargetChoices: z.array(z.number().int().positive()).optional(),
+    /** FORCING (concept mastery) — read on the run path by AppLabPanel AND
+     *  enforced at runtime by pitchSim/PitchStage.getResult(). Same field set as
+     *  MazeConfig/TurtleConfig so the authoring grain matches.
+     *  `requireBlockType`: block types the solution must contain
+     *  (e.g. ["football_change_score"] so the score VARIABLE, not a bare
+     *  set-score, does the work). `forcingHint`: the nudge shown when the board
+     *  reaches the target the wrong way (a `set score to N` shortcut / one big
+     *  `change score`). `maxBlocks`: optional tidy-solution budget (2★ if
+     *  exceeded). NOTE: the pitch's real accumulation gate lives in
+     *  pitchSim.forcingSatisfied() — these are the static twin + the hint. */
+    maxBlocks: z.number().int().positive().optional(),
+    requireBlockType: z.array(z.string()).optional(),
+    forcingHint: z.string().optional(),
+  })
+  .strict();
+
+/** The "shootout" stage ("World Cup: Penalty Shootout", variables G3-5). The kid
+ *  SETs a direction (aim) + a number (power), CHANGEs the number between kicks,
+ *  then shoots. The keeper is DETERMINISTIC (the forcing knob). Kept in lockstep
+ *  with `ShootoutConfig` in lib/blockly/stages/shootoutSim.ts. Two win modes:
+ *  "tally" (reach `goalTarget` goals) and "shootout" (best-of-`totalRounds` vs a
+ *  deterministic `rivalPlan`, with sudden death). */
+const ShootoutConfig = z
+  .object({
+    winMode: z.enum(["tally", "shootout"]).optional(),
+    goalTarget: z.number().int().positive().optional(),
+    totalRounds: z.number().int().positive().optional(),
+    /** The deterministic keeper — the concept-forcing knob. `cover` = the lane
+     *  defended ("none" = open goal; "mirror" is P2, unused in P1). `minPower`/
+     *  `maxPower` = the scoring band; `climb` = how much it rises each kick. */
+    keeper: z
+      .object({
+        cover: z.enum(["none", "left", "centre", "right", "mirror", "reader", "telegraph"]).optional(),
+        minPower: z.number().int().optional(),
+        maxPower: z.number().int().optional(),
+        climb: z.number().int().nonnegative().optional(),
+      })
+      .strict()
+      .optional(),
+    /** ("shootout") the deterministic opponent — one boolean per regulation kick. */
+    rivalPlan: z.array(z.boolean()).optional(),
+    rivalSuddenDeathScores: z.boolean().optional(),
+    suddenDeath: z.boolean().optional(),
+    powerMax: z.number().int().positive().optional(),
+    /** RESERVED — P2 random keeper seed. Unused in P1. */
+    seed: z.number().int().optional(),
+    /** PURELY VISUAL — which side the goal sits on (default "right"). */
+    goalSide: z.enum(["right", "top", "left", "bottom"]).optional(),
+    keeperName: z.string().optional(),
+    /** (P2 Act 2) the referee drives the rounds and fires the kid's registered
+     *  event handlers (when-whistle / when-I-receive). */
+    worldDriven: z.boolean().optional(),
+    /** (P2) a shot only scores while inside a broadcast's receiver window — forces
+     *  the give-and-go (broadcast "pass" → when I get the pass → shoot). */
+    requirePass: z.boolean().optional(),
+    /** (P2, visual) the keeper animates a dive/lean reaction. */
+    keeperReacts: z.boolean().optional(),
+    /** Static forcing twins (identical trio to PitchConfig). */
+    maxBlocks: z.number().int().positive().optional(),
+    requireBlockType: z.array(z.string()).optional(),
+    forcingHint: z.string().optional(),
+  })
+  .strict()
+  // shootout mode needs a deterministic rival of exactly `totalRounds` kicks.
+  .refine(
+    (d) => d.winMode !== "shootout" || (Array.isArray(d.rivalPlan) && d.rivalPlan.length === (d.totalRounds ?? 5)),
+    { message: "shootout mode needs `rivalPlan` of length `totalRounds`", path: ["rivalPlan"] },
+  )
+  // tally mode needs an explicit goalTarget (don't lean on the sim default).
+  .refine((d) => d.winMode === "shootout" || d.goalTarget !== undefined, {
+    message: "tally mode needs an explicit `goalTarget`",
+    path: ["goalTarget"],
+  })
+  // the scoring band must be non-empty.
+  .refine((d) => (d.keeper?.minPower ?? 4) <= (d.keeper?.maxPower ?? 9), {
+    message: "keeper `minPower` must be <= `maxPower`",
+    path: ["keeper", "minPower"],
+  })
+  // a CLIMBING band's floor on the last kick must stay <= powerMax (else the last
+  // kick is unwinnable and the level soft-locks). Only checked when climb > 0.
+  .refine(
+    (d) => {
+      const clb = d.keeper?.climb ?? 0;
+      if (clb <= 0) return true;
+      const mp = d.keeper?.minPower ?? 4;
+      const cap = d.powerMax ?? 10;
+      const kicks = d.winMode === "shootout" ? (d.totalRounds ?? 5) : (d.goalTarget ?? 3);
+      return mp + clb * (kicks - 1) <= cap;
+    },
+    { message: "climbing band is unwinnable on the last kick (floor exceeds `powerMax`)", path: ["keeper"] },
+  )
+  // (P2) the world-driven mode paces rounds by `totalRounds`, so it must be set.
+  .refine((d) => !d.worldDriven || d.totalRounds !== undefined, {
+    message: "worldDriven needs an explicit `totalRounds` (the driver's round budget)",
+    path: ["totalRounds"],
+  })
+  // (P2) requirePass (the give-and-go window) only makes sense under the driver.
+  .refine((d) => !d.requirePass || d.worldDriven === true, {
+    message: "requirePass needs `worldDriven: true`",
+    path: ["requirePass"],
+  });
+
+/** The "pizza" stage (Fraction Pizzeria, G4-5). A SCENE ROUTER: the same rail
+ *  stage transforms per activity. `scene` picks the playable area — "ambient"
+ *  (a living pizzeria that just runs on teach/story steps) or an interactive
+ *  scene (slicing / topping / serving) the child works in. The interactive
+ *  scenes carry their own fraction target + report getResult/onWin. */
+const PizzaConfig = z
+  .object({
+    /** Which playable area. Default "ambient" (no interaction — the world is
+     *  alive while the child reads the story on the left). */
+    scene: z.enum(["ambient", "slicing", "topping", "serving", "compare", "capstone", "array", "groups"]).optional(),
+    /** Slicing scene — cut the pizza into this many EQUAL parts (the whole). */
+    slices: z.number().int().positive().optional(),
+    /** Topping scene — a set of `spots`; cover `topNumerator/topDenominator`
+     *  of them (fraction of a COLLECTION). `topping` = the emoji/name. */
+    spots: z.number().int().positive().optional(),
+    topNumerator: z.number().int().nonnegative().optional(),
+    topDenominator: z.number().int().positive().optional(),
+    topping: z.string().optional(),
+    /** Serving scene — share the (pre-sliced) pizza among this many guests. */
+    serveGuests: z.number().int().positive().optional(),
+    /** Compare scene — pick the BIGGER of two fractions (unit fractions if m omitted). */
+    compareA: z.object({ n: z.number().int().positive(), m: z.number().int().positive().optional() }).optional(),
+    compareB: z.object({ n: z.number().int().positive(), m: z.number().int().positive().optional() }).optional(),
+    /** Capstone scene — several topping orders, each a fraction of the `spots`;
+     *  the child builds one signature pizza (the fractions combine to a whole). */
+    orders: z
+      .array(z.object({ topping: z.string(), num: z.number().int().positive(), den: z.number().int().positive() }))
+      .optional(),
+    /** Array scene (multiplication) — a rectangular tray of `rows` × `cols`.
+     *  Placement is ROW-ATOMIC (a tap fills a whole row of `cols`), so unequal
+     *  rows are unbuildable; `total` (optional) is validated to equal rows*cols. */
+    rows: z.number().int().positive().optional(),
+    cols: z.number().int().positive().optional(),
+    /** Groups scene (multiplication / division) — `mode` picks the model:
+     *  build (G equal groups of K), fix (equalize SliceBot's ragged groups),
+     *  share (partition ÷ — deal `total` among `groups`), group (measurement ÷ —
+     *  pack `total` into boxes of `perGroup`). Placement is GROUP-ATOMIC. */
+    groups: z.number().int().positive().optional(),
+    perGroup: z.number().int().positive().optional(),
+    total: z.number().int().positive().optional(),
+    mode: z.enum(["build", "fix", "share", "group"]).optional(),
+    /** Story order line shown in the scene (the fair-share reason). */
+    orderText: z.string().optional(),
+    /** Nudge shown when the child gets it wrong (e.g. unequal parts). */
+    forcingHint: z.string().optional(),
+  })
+  .strict()
+  // The slice mechanic makes 2 slices per cut, so only EVEN targets are reachable
+  // (odd would soft-lock the child). Reviewer-flagged footgun.
+  .refine((d) => d.slices === undefined || d.slices === 1 || d.slices % 2 === 0, {
+    message: "pizza `slices` must be even (the cut mechanic makes 2 slices per cut)",
+    path: ["slices"],
+  })
+  // Topping must be an exact fraction of the set: denominator divides the spots,
+  // numerator ≤ denominator (else the target rounds to a mathematically wrong count).
+  .refine(
+    (d) => {
+      if (d.scene !== "topping") return true;
+      const N = d.spots ?? 8;
+      const den = d.topDenominator ?? 2;
+      const num = d.topNumerator ?? 1;
+      return num <= den && N % den === 0;
+    },
+    { message: "topping: `spots` must be divisible by `topDenominator`, and `topNumerator` ≤ `topDenominator`", path: ["spots"] },
+  )
+  // Capstone: every order must be an exact fraction of the spots (denominator
+  // divides the spots, numerator ≤ denominator) and the fractions can't exceed
+  // one whole pizza (their placed counts must sum to ≤ the spots).
+  .refine(
+    (d) => {
+      if (d.scene !== "capstone" || !d.orders) return true;
+      const N = d.spots ?? 8;
+      let sum = 0;
+      for (const o of d.orders) {
+        if (o.num > o.den || N % o.den !== 0) return false;
+        sum += Math.round((N * o.num) / o.den);
+      }
+      return sum <= N;
+    },
+    { message: "capstone: each order's `den` must divide `spots`, `num` ≤ `den`, and the fractions must sum to ≤ one whole", path: ["orders"] },
+  )
+  // ── Multiplication/division (array + groups) — the STATIC forcing guards that
+  //    stop an impossible / soft-locking config from ever shipping to a live kid
+  //    (mirrors the slicing/topping/capstone refines above). ──
+  // Array: fits the board AND (if `total` is stated) equals rows*cols exactly.
+  .refine(
+    (d) => {
+      if (d.scene !== "array") return true;
+      const r = d.rows ?? 0, c = d.cols ?? 0;
+      // dims capped at 8 so a degenerate 30×1 / 2×15 tray can't validate + clip off-frame.
+      if (r < 1 || c < 1 || r > 8 || c > 8 || r * c > 30) return false;
+      return d.total === undefined || d.total === r * c;
+    },
+    { message: "array: needs rows 1-8, cols 1-8, rows*cols≤30, and `total` (if set) === rows*cols", path: ["rows"] },
+  )
+  // Groups: `mode` is required, and each mode's numbers must be feasible/divisible
+  // AND non-degenerate (else validate:lessons waves through a soft-lock or an
+  // already-solved board — the exact footguns these refines exist to stop).
+  .refine(
+    (d) => {
+      if (d.scene !== "groups") return true;
+      const g = d.groups ?? 0, k = d.perGroup ?? 0, t = d.total ?? 0;
+      switch (d.mode) {
+        case "build": // G equal groups of K
+          return g >= 2 && k >= 1 && g * k <= 30 && (t === 0 || t === g * k);
+        case "fix": // equalize a ragged split — needs ≥2 groups AND ≥2 per group to BE ragged
+          return g >= 2 && k >= 2 && g * k <= 30 && (t === 0 || t === g * k);
+        case "share": // partition ÷ : deal `total` fairly among `groups`
+          return t >= 1 && t <= 30 && g >= 2 && t % g === 0;
+        case "group": // measurement ÷ : pack `total` into boxes of `perGroup`
+          return t >= 1 && t <= 30 && k >= 2 && t % k === 0;
+        default:
+          return false; // `mode` is required for a groups scene
+      }
+    },
+    { message: "groups: build (groups≥2, groups*perGroup≤30, total===groups*perGroup) · fix (same + perGroup≥2 so it's actually ragged) · share (total≤30, groups≥2, total%groups===0) · group (total≤30, perGroup≥2, total%perGroup===0)", path: ["mode"] },
+  );
+
 /** stageType → the schema its stageConfig must satisfy. */
 const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> = {
   maze: MazeConfig,
@@ -343,6 +593,9 @@ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> =
   toyroom: ToyRoomConfig,
   turtle: TurtleConfig,
   sink: SinkConfig,
+  pitch: PitchConfig,
+  pizza: PizzaConfig,
+  shootout: ShootoutConfig,
 };
 
 // ---------------------------------------------------------------------------
@@ -382,6 +635,41 @@ const TheoryBeat = z.object({
       term: z.string().optional(),
       text: z.string(),
       points: z.array(z.string()).optional(),
+      /** CODED teaching visuals so the "learn" moment SHOWS the idea:
+       *  a `model` (area pizza + number line), a stepped worked `example`
+       *  ("watch me"), and a `counter` non-example (marked ✗). All optional. */
+      model: z.object({ n: z.number().int().positive(), m: z.number().int().positive().optional(), word: z.string().optional() }).optional(),
+      example: z
+        .object({
+          title: z.string().optional(),
+          steps: z.array(z.object({ n: z.number().int().positive(), shaded: z.number().int().nonnegative().optional(), label: z.string() })).min(1),
+        })
+        .optional(),
+      counter: z.object({ label: z.string(), n: z.number().int().positive().optional() }).optional(),
+    })
+    .optional(),
+  /** A themed "Nonna's Recipe Card" concept slide (the pizza content-design
+   *  theme): a coded, exact fraction diagram + the triple (pizza · bar · word ·
+   *  symbol) + recipe-step bullets. Math is drawn in code, never AI. */
+  recipe: z
+    .object({
+      secretNo: z.number().optional(),
+      title: z.string(),
+      text: z.string().optional(),
+      points: z.array(z.string()).optional(),
+      word: z.string().optional(),
+      symbol: z.string().optional(),
+      diagram: z
+        .union([
+          z.object({ kind: z.literal("pizza"), n: z.number(), shaded: z.number().optional() }),
+          z.object({ kind: z.literal("bar"), n: z.number(), m: z.number() }),
+          z.object({
+            kind: z.literal("compare"),
+            a: z.object({ n: z.number(), m: z.number().optional() }),
+            b: z.object({ n: z.number(), m: z.number().optional() }),
+          }),
+        ])
+        .optional(),
     })
     .optional(),
   /** Teacher "cheat note" for THIS beat — what to say / do / ask aloud while

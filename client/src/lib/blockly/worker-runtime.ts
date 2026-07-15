@@ -26,6 +26,15 @@ let nextId = 1;
 const pending = new Map<number, { resolve: (v: unknown) => void; reject: (e: Error) => void }>();
 let stopped = false;
 let onTap: ((spriteId: string) => void) | null = null;
+// (P2 shootout Act 2) the event bus — kid `when-*` hats register handlers keyed
+// by message; the `playShootout` driver + `broadcast` fire them. Module-level
+// (like `onTap`) because `rt` is a module const and can't see a run-local var.
+const whenHandlers = new Map<string, Array<() => Promise<void>>>();
+const registerWhen = (msg: string, fn: () => Promise<void>) => {
+  const a = whenHandlers.get(msg) ?? [];
+  a.push(fn);
+  whenHandlers.set(msg, a);
+};
 
 /** Promise-based RPC: post a request, wait for the reply with matching id. */
 function rpc<T = unknown>(type: string, payload: Record<string, unknown> = {}): Promise<T> {
@@ -93,11 +102,67 @@ const rt = {
   // Variables (L6) — add to the child-authored Crumbs counter the stage
   // tracks. The home door opens only when the value reaches gateCount.
   changeVar: (n: number) => rpc("changeVar", { n }),
+  // Football (PitchStage) — the ⚽ score verbs. `setScore` sets the scoreboard
+  // to an absolute value; `changeScore` adds to it (the G3-5 variable concept).
+  setScore: (n: number) => rpc("setScore", { n }),
+  changeScore: (n: number) => rpc("changeScore", { n }),
+  // Football REPORTER — the live scoreboard number, for comparisons
+  // (`if score >= 5`). Awaited in the generated expression like the maze sensors.
+  score: () => rpc<number>("score"),
+  // Football REPORTER — the hidden gaffer's call (winning target) for this match,
+  // so the kid can guard the win (`if score >= goalsToWin → win`). Changes every
+  // game, so it can't be hardcoded.
+  goalsToWin: () => rpc<number>("goalsToWin"),
+  // Football — claim the win (the 🏆 block); only wins at the exact target.
+  win: () => rpc("win"),
+  // Shootout (ShootoutStage) — the aim/power VARIABLE verbs. setAim/setPower
+  // write the kid's variables; changePower nudges the number box; shoot resolves
+  // the penalty (goal/save/miss) + the rival's kick.
+  setAim: (dir: string) => rpc("setAim", { dir }),
+  setPower: (n: number) => rpc("setPower", { n }),
+  changePower: (n: number) => rpc("changePower", { n }),
+  shoot: () => rpc("shoot"),
+  // Shootout REPORTERS (defined for P2/P3, not surfaced in P1) — read-only
+  // scoreboard/state numbers, awaited in the generated expression.
+  myScore: () => rpc<number>("myScore"),
+  rivalScore: () => rpc<number>("rivalScore"),
+  round: () => rpc<number>("round"),
+  saves: () => rpc<number>("saves"),
+  power: () => rpc<number>("power"),
+  // Shootout Act 2 (P2) — the event verbs. `feint` tells the reader keeper which
+  // way you looked. `broadcast` opens a receiver window (enterReceiver) around the
+  // handlers it fires, then closes it (exitReceiver) — the give-and-go gate.
+  // `playShootout` is the world driver: it paces rounds via the sim and fires the
+  // kid's registered `when-*` handlers each round.
+  feint: (dir: string) => rpc("feint", { dir }),
+  // Shootout Act 3 (read-and-react) — is the keeper diving to `lane` this round?
+  // A pure read (reporter-shaped), awaited in the generated `if` condition.
+  keeperDiving: (lane: string) => rpc<boolean>("keeperDiving", { lane }),
+  broadcast: async (msg: string) => {
+    await rpc("enterReceiver", { msg });
+    try {
+      for (const h of whenHandlers.get(msg) ?? []) await h();
+    } finally {
+      await rpc("exitReceiver", { msg });
+    }
+  },
+  playShootout: async () => {
+    for (let guard = 0; guard < 64; guard++) {
+      const { message, done } = await rpc<{ message: string; done: boolean }>("beginRound");
+      if (done) break;
+      for (const h of whenHandlers.get(message) ?? []) await h();
+      const { over } = await rpc<{ over: boolean }>("endRound");
+      if (over) break;
+    }
+  },
   // WorkshopStage — record the kid's description for one rocket part
   // (nose / body / fins). The worker BUFFERS these and, when the program
   // finishes, stitches all three into ONE prompt → ONE AI image → ONE credit.
   paintPart: (slot: string, prompt: string) =>
     rpc("paintPart", { slot, prompt }),
+  // Kit designer (P4) — print a real name + number on the finished jersey.
+  kitName: (name: string, number: number) =>
+    rpc("kitName", { name, number }),
   // Ecosystem
   useAsset: (filename: string) => rpc<string>("useAsset", { filename }),
   markTaskDone: () => rpc("markTaskDone"),
@@ -128,6 +193,7 @@ self.addEventListener("message", (e: MessageEvent) => {
   }
   if (msg?.type === "run") {
     stopped = false;
+    whenHandlers.clear(); // P2: a Map accumulates — clear stale handlers each run
     runProgram(msg.code as string).catch((err: Error) => {
       if (err.message !== "STOP") {
         (self as unknown as Worker).postMessage({ type: "error", message: err.message });
@@ -164,15 +230,17 @@ async function runProgram(code: string) {
   const fn = new Function(
     "rt",
     "registerTap",
+    "registerWhen",
     "return (async () => {\n" + code + "\n})();",
   );
   // registerTap is exposed as a synchronous helper for tap event blocks
-  // generated by Phase 2.
+  // generated by Phase 2; registerWhen (P2) for the shootout `when-*` hats.
   const promise: Promise<void> = fn(
     rt,
     (handler: (spriteId: string) => void) => {
       onTap = handler;
     },
+    registerWhen,
   );
   await promise;
 }

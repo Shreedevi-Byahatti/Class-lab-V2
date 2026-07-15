@@ -7,6 +7,8 @@ import { apiPlayEvent } from "@/lib/api";
 import { isStudentSession } from "@/lib/studentSession";
 import { quizKey, getQuizAnswer, saveQuizAnswer, type QuizAnswer } from "@/lib/quizProgress";
 import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
+import { RecipeCard } from "@/components/concepts/RecipeCard";
+import { EqualPartsPizza, FractionBar, FD } from "@/lib/fractions/FractionDiagrams";
 import { COMMANDS_SCENES } from "./scenes/commandsScenes";
 import { GAME_MAKER_SCENES } from "./scenes/gameMakerScenes";
 import { TINY_SCENES, BeatCaptionContext } from "./scenes/tinyScenes";
@@ -224,6 +226,10 @@ export function ConceptBeatsPlayer({
               onAnswer={handleAnswer}
               onResolved={() => setSolved(true)}
             />
+          ) : beat.recipe ? (
+            <div className="h-full w-full grid place-items-center overflow-y-auto py-2 thin-scroll">
+              <RecipeCard {...beat.recipe} />
+            </div>
           ) : beat.image ? (
             <ImageSlide src={beat.image} caption={beat.caption} />
           ) : beat.explainer ? (
@@ -247,7 +253,7 @@ export function ConceptBeatsPlayer({
        *  so a wrapping caption can never resize the canvas above it. Hidden
        *  when the slide owns its own text (a rich self-contained scene with
        *  caption: "" ), so there's no thin duplicate line under the slide. */}
-      {beat.caption && !beat.scene && !beat.image && !beat.explainer && !isQuestion ? (
+      {beat.caption && !beat.scene && !beat.image && !beat.explainer && !beat.recipe && !isQuestion ? (
       <div className="mt-3 h-10 shrink-0 flex items-center justify-center gap-2.5 px-2">
         <p
           className="text-center font-extrabold leading-snug"
@@ -522,31 +528,113 @@ function QuestionPanel({
   );
 }
 
-/** Text-forward definition / explainer slide: a term heading, an explanation,
- *  and optional bullet points. For ideas that need spelling out, not just a
- *  one-line caption or a cartoon scene. The teacher reads it at their pace. */
-function ExplainerSlide({ term, text, points }: { term?: string; text: string; points?: string[] }) {
+const FRACTION_WORDS: Record<number, string> = { 2: "one half", 3: "one third", 4: "one fourth", 5: "one fifth", 6: "one sixth", 8: "one eighth" };
+
+/** A deliberately UNEQUAL "pizza" (a NON-example): one big piece + one small
+ *  piece from an off-centre cut, so a child can SEE why it is not a fraction. */
+function UnequalPizza({ size = 96 }: { size?: number }) {
+  const C = 50, Ru = 44, cutX = 66; // chord well off-centre → lopsided pieces
+  const half = Math.sqrt(Ru * Ru - (cutX - C) * (cutX - C));
   return (
-    <div className="absolute inset-0 flex flex-col justify-center px-8 py-7 overflow-auto">
-      <div className="mx-auto w-full max-w-[560px] flex flex-col gap-3.5">
+    <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label="unequal pieces — not a fraction">
+      <circle cx={C} cy={C} r={Ru + 4} fill={FD.crust} />
+      <circle cx={C} cy={C} r={Ru + 1.5} fill={FD.rim} />
+      <circle cx={C} cy={C} r={Ru} fill={FD.cheese1} stroke={FD.line} strokeWidth="1.2" />
+      <line x1={cutX} y1={C - half} x2={cutX} y2={C + half} stroke="#8e2a20" strokeWidth="2.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Text-forward teaching slide in the app's native beat style (matches the
+ *  QuestionPanel look: centred, light card, ctp text + #b45309/#b91c1c accents
+ *  — no coloured "infographic" boxes). Optional coded visuals: a `model` (area
+ *  pizza + number line), a stepped `example`, and a `counter` non-example (❌).
+ *  Content must FIT the 420px card, so a dense concept is authored as TWO beats
+ *  (definition+model, then example+counter) rather than one scrolling slide. */
+function ExplainerSlide({
+  term,
+  text,
+  points,
+  model,
+  example,
+  counter,
+}: {
+  term?: string;
+  text: string;
+  points?: string[];
+  model?: { n: number; m?: number; word?: string };
+  example?: { title?: string; steps: { n: number; shaded?: number; label: string }[] };
+  counter?: { label: string; n?: number };
+}) {
+  const mm = model ? model.m ?? 1 : 1;
+  const word = model?.word ?? (mm === 1 ? FRACTION_WORDS[model?.n ?? 0] : undefined);
+  return (
+    <div className="absolute inset-0 flex flex-col items-center justify-center text-center gap-3 px-6 py-5 overflow-hidden">
       {term ? (
-        <div className="flex items-center gap-2.5">
-          <span style={{ fontSize: 28 }} aria-hidden>📖</span>
-          <span className="font-extrabold leading-tight" style={{ fontSize: 23, color: "var(--ctp-mauve)" }}>{term}</span>
+        <div className="flex items-center justify-center gap-2">
+          <span style={{ fontSize: 22 }} aria-hidden>📖</span>
+          <span className="font-extrabold leading-tight" style={{ fontSize: 20, color: "var(--ctp-mauve)" }}>{term}</span>
         </div>
       ) : null}
-      <div className="font-semibold" style={{ fontSize: 17, lineHeight: 1.55, color: "var(--ctp-text)" }}>{renderCaption(text)}</div>
+      {text ? (
+        <p className="font-semibold max-w-[560px]" style={{ fontSize: 15.5, lineHeight: 1.5, color: "var(--ctp-text)" }}>{renderCaption(text)}</p>
+      ) : null}
+
+      {/* the coded model — area pizza + number line + symbol (no box) */}
+      {model ? (
+        <div className="flex items-center justify-center gap-5">
+          <EqualPartsPizza n={model.n} shaded={mm} size={108} labelParts />
+          <div className="flex flex-col items-start gap-1.5">
+            <div className="flex items-baseline gap-2">
+              <span style={{ fontSize: 32, fontWeight: 900, color: "#b45309", lineHeight: 1 }}>{mm}/{model.n}</span>
+              {word ? <span className="font-bold" style={{ fontSize: 14, color: "var(--ctp-subtext1)" }}>{word}</span> : null}
+            </div>
+            <FractionBar n={model.n} m={mm} showEnds width={210} />
+          </div>
+        </div>
+      ) : null}
+
+      {/* a short worked example, step by step (no box) */}
+      {example && example.steps.length ? (
+        <div className="flex flex-col items-center gap-1.5">
+          {example.title ? (
+            <span className="font-bold uppercase" style={{ fontSize: 11, letterSpacing: "0.07em", color: "var(--ctp-subtext0)" }}>{example.title}</span>
+          ) : null}
+          <div className="flex items-center justify-center gap-1 flex-wrap">
+            {example.steps.map((s, i) => (
+              <div key={i} className="flex items-center gap-1">
+                {i > 0 ? <span aria-hidden style={{ fontSize: 18, color: "var(--ctp-overlay1)", fontWeight: 900 }}>→</span> : null}
+                <div className="flex flex-col items-center gap-0.5" style={{ width: 74 }}>
+                  <EqualPartsPizza n={s.n} shaded={s.shaded ?? 0} size={56} />
+                  <span className="text-center font-bold" style={{ fontSize: 11, lineHeight: 1.2, color: "var(--ctp-subtext1)" }}>{s.label}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {/* a rendered non-example the child must reject (no box) */}
+      {counter ? (
+        <div className="flex items-center justify-center gap-2.5">
+          <div className="relative shrink-0">
+            <UnequalPizza size={68} />
+            <span className="absolute -right-1.5 -top-1.5" style={{ fontSize: 20 }} aria-hidden>❌</span>
+          </div>
+          <span className="font-bold text-left" style={{ fontSize: 14.5, color: "#b91c1c", maxWidth: 280 }}>{renderCaption(counter.label)}</span>
+        </div>
+      ) : null}
+
       {points && points.length ? (
-        <ul className="flex flex-col gap-2 mt-1 m-0 p-0" style={{ listStyle: "none" }}>
+        <ul className="flex flex-col gap-1.5 m-0 p-0 text-left" style={{ listStyle: "none" }}>
           {points.map((p, i) => (
-            <li key={i} className="flex items-start gap-2.5" style={{ fontSize: 15.5, color: "var(--ctp-subtext1)" }}>
+            <li key={i} className="flex items-start gap-2" style={{ fontSize: 14.5, color: "var(--ctp-subtext1)" }}>
               <span style={{ color: "var(--ctp-green)", fontWeight: 800 }}>✓</span>
               <span>{renderCaption(p)}</span>
             </li>
           ))}
         </ul>
       ) : null}
-      </div>
     </div>
   );
 }
@@ -578,14 +666,11 @@ function ImageSlide({ src, caption }: { src: string; caption?: string }) {
           )}
         </div>
       ) : (
-        <>
-          {/* Blurred fill behind a CONTAINED foreground: the whole frame of art
-           *  is always shown (no crop), so a close-up (e.g. the cat blink) is
-           *  never cut and reads at the same aspect as a wide establishing shot,
-           *  while the blur keeps the card filled (no empty letterbox bars). */}
-          <img src={src} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl" draggable={false} />
-          <img src={src} alt="" className="absolute inset-0 w-full h-full object-contain" draggable={false} onError={() => setBroken(true)} />
-        </>
+        /* object-cover: the 16:9 story art FILLS the LabConcepts board edge-to-edge
+         *  (matches production). The card is slightly wider than 16:9, so a few px
+         *  crop off top/bottom — the subject is centred + the caption sits over the
+         *  bottom strip, so nothing important is lost. */
+        <img src={src} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} onError={() => setBroken(true)} />
       )}
       {caption && !broken && (
         <div className="absolute left-1/2 -translate-x-1/2 bottom-3 max-w-[98%] px-4 py-2 rounded-xl backdrop-blur-md text-center" style={{ background: "rgba(8,8,18,0.66)", color: "white", boxShadow: "0 8px 22px rgba(0,0,0,0.5)" }}>

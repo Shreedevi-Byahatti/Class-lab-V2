@@ -10,6 +10,7 @@ import { LessonSidebar, LessonProject, LessonTask } from "@/components/workspace
 import { SproutSidebar } from "@/components/workspace/SproutSidebar";
 import { ShellSidebar } from "@/components/workspace/ShellSidebar";
 import type { MazeStageRef } from "@/lib/blockly/stages/MazeStage";
+import { PizzaStage, type PizzaConfig } from "@/lib/blockly/stages/PizzaStage";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
 import { RoboOnboardingOverlay } from "@/components/workspace/RoboOnboardingOverlay";
 import { getOnboarding } from "@/data/projects/onboarding";
@@ -681,6 +682,11 @@ export function ProjectWorkspacePage() {
     // (now enabled because we marked won) will trigger the splash via
     // handleSidebarMarkDone below.
     if (winTask?.stageType === "workshop") return;
+    // Math (pizza): NO "you did it" popup. The story customer collecting their
+    // pizza and walking out of the rail IS the celebration — a splash on top
+    // would talk over it. The win is already recorded (markTaskWon above), so
+    // the rail flips to cheer and the "I did it!" CTA unlocks all the same.
+    if (winTask?.stageType === "pizza" || lesson?.stage === "pizza") return;
     setMazeWinTaskId(tid);
   }, [projectId, lesson, addRescuedFriend, markTaskWon]);
 
@@ -810,11 +816,15 @@ export function ProjectWorkspacePage() {
         content={labConcepts}
         immersive={!!lesson.immersiveBeats}
         finishLabel={(() => {
-          // If THIS step has its own BlockLab activity (a non-teach stage), the
-          // last beat's button drops into BlockLab in the SAME step → "Let's
-          // try!". A pure teach step (story/check) advances to the next step.
+          // If THIS step has its own activity (a non-teach stage), the last
+          // beat's button drops into it in the SAME step. A pure teach step
+          // (story/check) advances to the next step.
           const cur = labConcepts ? lesson.tasks.find((x) => x.id === labConcepts.taskId) : undefined;
-          if (cur && cur.stageType && cur.stageType !== "teach") return "Let's try! →";
+          if (cur && cur.stageType && cur.stageType !== "teach") {
+            // Math has no BlockLab — its activity IS the pizza kitchen, so name
+            // it plainly ("Make the pizza") instead of the generic "Let's try".
+            return cur.stageType === "pizza" ? "🍕 Make the pizza! →" : "Let's try! →";
+          }
           const i = cur ? lesson.tasks.findIndex((x) => x.id === cur.id) : -1;
           const next = i >= 0 ? lesson.tasks[i + 1] : undefined;
           return next ? "Next →" : "Finish →";
@@ -851,8 +861,42 @@ export function ProjectWorkspacePage() {
       />
     );
   })();
-  const appLabNode =
-    (lesson.stage || lesson.tasks.some((t) => t.cta?.action === "applab")) ? (
+  // MATH stages (e.g. "pizza") have no BlockLab, so the big CENTRE board hosts
+  // the INTERACTIVE activity itself (drag to cut / drag toppings). It reuses the
+  // App-Lab pseudo-tab slot: on a teach step the centre shows the beats, then
+  // "Let's try!" flips the centre to this board — while the RIGHT rail runs the
+  // story scene. The win-bearing mazeStageRef lives HERE (not in the rail).
+  const isMathStage = lesson.stage === "pizza";
+  const mathBoardTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
+  // Only a PUZZLE step (a "pizza" stage with a scene config) shows an activity;
+  // a teach/story step shows a friendly empty kitchen (the story plays on the
+  // left, and "Let's try!" on a puzzle step brings the child in here).
+  const isMathPuzzle = mathBoardTask?.stageType === "pizza" && !!mathBoardTask?.stageConfig;
+  const mathBoardNode = isMathStage ? (
+    <div className="flex-1 min-h-0 w-full" style={{ background: "#2a1a12" }}>
+      {isMathPuzzle ? (
+        <PizzaStage
+          key={mathBoardTask?.id ?? "pizza-board"}
+          ref={mazeStageRef}
+          config={mathBoardTask?.stageConfig as unknown as PizzaConfig}
+          onWin={handleMazeWin}
+        />
+      ) : (
+        <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-8">
+          <div style={{ fontSize: 56 }}>🍕</div>
+          <div className="text-lg font-extrabold" style={{ color: "#ffe9c7" }}>The kitchen's quiet right now</div>
+          <div className="text-sm max-w-xs" style={{ color: "#c9a888", lineHeight: 1.5 }}>
+            Read Nonna's story on the left. When an order comes in, tap{" "}
+            <b style={{ color: "#ffd98a" }}>Let's try! →</b> to jump in and make the pizza.
+          </div>
+        </div>
+      )}
+    </div>
+  ) : null;
+
+  const appLabNode = isMathStage
+    ? mathBoardNode
+    : (lesson.stage || lesson.tasks.some((t) => t.cta?.action === "applab")) ? (
       <AppLabPanel
         projectId={projectId}
         toolboxName={
@@ -923,6 +967,7 @@ export function ProjectWorkspacePage() {
             whiteboardPanel={whiteboardNode}
             conceptsPanel={conceptsNode}
             appLabPanel={appLabNode}
+            appLabTab={isMathStage ? { label: "🍕 Nonna's Pizza", text: "Nonna's Pizza", tint: "#e8853a" } : undefined}
           />
         </div>
         {/* Notes/Console rail — hidden entirely on the BlockLab tab (kids
@@ -1070,7 +1115,13 @@ export function ProjectWorkspacePage() {
             // step" handoff.
             if (t?.stageType === "workshop") setMazeWinTaskId(taskId);
           }}
-          onUnmark={(taskId) => unmarkTaskComplete(projectId, taskId)}
+          onUnmark={(taskId) => {
+            unmarkTaskComplete(projectId, taskId);
+            // "tap to redo" → refresh the puzzle: reset the board so the child starts
+            // afresh, which flips the stage back to "running" → the rail customer
+            // returns to WAITING (not celebrating). Pizza + any ref-backed stage.
+            mazeStageRef.current?.reset?.();
+          }}
           onOpenConcept={(task) => {
             // 📚 Learn button → LabConcepts tab. Loads the task's theory
             // inline. This is a DELIBERATE "I want to learn this" action,

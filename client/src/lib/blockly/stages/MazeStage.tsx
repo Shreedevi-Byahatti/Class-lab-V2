@@ -451,7 +451,16 @@ const THEMES: Record<ThemeName, ThemeStyle> = {
   },
 };
 
-export type MazeResult = "win" | "lose" | "running";
+/** Result of a finished run, read by AppLabPanel to decide completion.
+ *  • "win"      — solved (mark complete, celebrate).
+ *  • "lose"     — failed a fail-state (crashed / got caught) → try again.
+ *  • "running"  — didn't reach the goal yet → try again.
+ *  • "unforced" — reached the target NUMBER but skipped the concept the step
+ *    forces (e.g. the football pitch: hit the score target with `set score`
+ *    instead of scoring goal-by-goal). AppLabPanel shows the step's
+ *    `forcingHint` and leaves the task incomplete — distinct from "running"
+ *    so the nudge can be concept-specific instead of a bland "try again". */
+export type MazeResult = "win" | "lose" | "running" | "unforced";
 
 export type MazeStageRef = {
   /** Stage handlers passed to AppLabRun. MazeStage only implements `move`;
@@ -460,9 +469,18 @@ export type MazeStageRef = {
   handlers: StageHandlers;
   /** Reset robot to start, clear flash/highlight state. */
   reset(): void;
+  /** After a step-enter reset, show a SOLVED level in its finished state (box
+   *  full, crumbs eaten, mouse home) instead of 0/N. No-op if not solved. A real
+   *  Run calls reset() WITHOUT this, so replaying still starts from the start. */
+  syncSolved?(): void;
   /** Asked by the panel after the program reports `done` — returns whether
    *  the kid wins (robot finished on the target) or loses. */
   getResult(): MazeResult;
+  /** The child's draw-with-code creation: the lit/trail tiles on the grid.
+   *  Used by the L10 capstone "share my creation" link. Returns null on a
+   *  non-draw stage or before anything is drawn. Optional — only MazeStage
+   *  (the draw stage) implements it; every other stage shares this ref type. */
+  getDrawing?(): { cols: number; rows: number; tiles: [number, number][] } | null;
 };
 
 const STEP_MS = 600;
@@ -756,6 +774,10 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
       visitedRef.current = new Set([`${startPos.x},${startPos.y}`]);
     }, [startPos, targetPos, obstacles, collectibles, movingObstacles, gridSize]);
 
+    // (The solved-level finished state is applied via the `syncSolved()` imperative
+    // method, which AppLabPanel calls right after the step-enter reset() — a plain
+    // Run calls reset() only, so replaying still starts from the start.)
+
     // As Robo moves, light (and permanently reveal) every cell within
     // visionRadius of his current position. Only runs when fog is on.
     useEffect(() => {
@@ -859,10 +881,13 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
           }
         }
 
-        // Collect a part if the robot stepped onto a collectible cell.
+        // Collect a part if the robot stepped onto a collectible cell — EXCEPT on
+        // variable (gateCount) levels, where a crumb is eaten by the `🍞 add 1 to
+        // Crumbs` BLOCK (changeVar), not by walking. That keeps the crumb and the
+        // counter in lockstep: the badge never sits still while crumbs vanish.
         const key = `${nx},${ny}`;
         const isPart = collectiblesRef.current.some((c) => c.x === nx && c.y === ny);
-        if (isPart && !collectedRef.current.has(key)) {
+        if (isPart && !collectedRef.current.has(key) && gateCount == null) {
           const next = new Set(collectedRef.current);
           next.add(key);
           collectedRef.current = next;
@@ -962,6 +987,22 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         if (crashedRef.current) return;
         varRef.current += n;
         setVarValue(varRef.current);
+        // Unify the crumb + counter: adding while ON a crumb tile EATS that crumb,
+        // so "walk to a crumb, add 1" makes the crumb vanish AND the box climb as
+        // one action (the badge no longer sits still while crumbs disappear).
+        const p = posRef.current;
+        const key = `${p.x},${p.y}`;
+        if (
+          collectiblesRef.current.some((c) => c.x === p.x && c.y === p.y) &&
+          !collectedRef.current.has(key)
+        ) {
+          const next = new Set(collectedRef.current);
+          next.add(key);
+          collectedRef.current = next;
+          setCollected(next);
+          setPicking(true); // ✨ pop so the eat is VISIBLE (the crumb vanishes under the mouse)
+          window.setTimeout(() => setPicking(false), 520);
+        }
         playPaintSfx();
       },
       // True the moment the win condition is met (worker halts on it).
@@ -978,7 +1019,11 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         }
         if (drawFree) return false;
         if (requireCall && !calledRef.current) return false;
-        if (gateCount != null && varRef.current < gateCount) return false;
+        // Variable levels: the Crumbs box reaching gateCount IS the gate. Crumbs are
+        // eaten by the block as the box climbs, so the counter (not a separate
+        // walk-collect count) decides the win — no more "all crumbs collected but
+        // badge stuck at 0" contradiction.
+        if (gateCount != null) return atTargetRef.current && varRef.current >= gateCount;
         return atTargetRef.current && collectedRef.current.size >= collectiblesRef.current.length;
       },
       // No-op handlers for any sprite-stage primitives that might leak into
@@ -1000,6 +1045,11 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         visitedRef.current = new Set([`${startPos.x},${startPos.y}`]);
         atTargetRef.current = false;
         collectedRef.current = new Set();
+        // Zero the Crumbs counter at the START of every run — reset() runs before
+        // each Run, and without this varRef carried over between runs (Run twice →
+        // the box showed 10/5). The mount effect only fires on a puzzle change.
+        varRef.current = 0;
+        setVarValue(0);
         tickRef.current = 0;
         crashedRef.current = false;
         gazeBeatRef.current = 0;
@@ -1014,6 +1064,25 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         setFlash("none");
         setPibCall(false);
       },
+      // Show a SOLVED level in its finished state on step-enter (box full at
+      // gateCount, crumbs eaten, mouse home) so a completed puzzle reads as done,
+      // not "0/N unsolved". No-op when unsolved. A Run calls reset() only, so
+      // replaying still starts from the start.
+      syncSolved() {
+        if (!solved) return;
+        posRef.current = targetPos;
+        visitedRef.current = new Set([`${targetPos.x},${targetPos.y}`]);
+        atTargetRef.current = true;
+        const doneSet = new Set(collectibles.map((c) => `${c.x},${c.y}`));
+        collectedRef.current = doneSet;
+        setCollected(doneSet);
+        if (gateCount != null) {
+          varRef.current = gateCount;
+          setVarValue(gateCount);
+        }
+        setPos(targetPos);
+        setFlash("none");
+      },
       getResult() {
         // Crashing = lose. DRAW puzzle = win once every target tile is traced.
         // Free-draw = win once the kid has drawn at least a few tiles. Normal
@@ -1025,10 +1094,24 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         }
         if (drawFree) return visitedRef.current.size >= 5 ? "win" : "lose";
         if (requireCall && !calledRef.current) return "lose";
+        // Variable (gateCount) levels: the Crumbs box reaching gateCount IS the win
+        // — crumbs are eaten by the block as the box climbs, so the counter decides
+        // it (mirror isSolved()); a separate all-collected gate is not required.
+        if (gateCount != null) return atTargetRef.current && varRef.current >= gateCount ? "win" : "lose";
         const total = collectiblesRef.current.length;
         const gotAll = collectedRef.current.size >= total;
-        const varOk = gateCount == null || varRef.current >= gateCount;
-        return atTargetRef.current && gotAll && varOk ? "win" : "lose";
+        return atTargetRef.current && gotAll ? "win" : "lose";
+      },
+      getDrawing() {
+        // Only meaningful on a draw stage (trail / drawTarget / drawFree).
+        if (!trailOn && !drawing) return null;
+        const tiles: [number, number][] = [];
+        for (const k of visitedRef.current) {
+          const [x, y] = k.split(",").map(Number);
+          if (Number.isInteger(x) && Number.isInteger(y)) tiles.push([x, y]);
+        }
+        if (tiles.length < 2) return null;
+        return { cols: gridRef.current.cols, rows: gridRef.current.rows, tiles };
       },
     }), [startPos]); // handlers captures refs, safe to omit
 
@@ -1047,9 +1130,11 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         if (pos.x !== targetPos.x || pos.y !== targetPos.y) return;
         if (requireCall && !calledRef.current) return;
       }
-      const gotAll = collected.size >= collectibles.length;
-      const varOk = gateCount == null || varValue >= gateCount;
-      if (gotAll && varOk) {
+      // Mirror isSolved/getResult: on variable levels the box hitting gateCount is
+      // the win; otherwise every collectible must be gathered.
+      const won =
+        gateCount != null ? varValue >= gateCount : collected.size >= collectibles.length;
+      if (won) {
         setFlash("win");
       }
     }, [pos, targetPos, collected, collectibles.length, crashed, gateCount, varValue,
@@ -1083,10 +1168,72 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
     // Current moving-asteroid cells for THIS render (drives the visual).
     const movingCells = movingObstacles.map((m) => m.path[tick % m.path.length]);
 
+    // Tracker pills (Crumbs gate / Parts counter), defined once so they can
+    // render EITHER as a top HUD (dressed scenes) or inside the square frame
+    // (plain boards). On dressed boards the SceneBackdrop playfield is sized
+    // to the grid and centred, so a short board (e.g. L6's 1-row crumb
+    // corridor) would float the pill in the vertical MIDDLE of the scene —
+    // the HUD path below pins it to the scene top instead. Plain boards keep
+    // the in-frame placement (unchanged, so Robo etc. are untouched).
+    const gateBadgeNode = gateCount != null ? (
+      <div
+        className="flex items-center gap-1.5 px-2.5 py-1 rounded-full"
+        style={{ background: "white", boxShadow: "0 6px 14px rgba(124,45,206,0.28), 0 0 0 2px #e9d5ff" }}
+      >
+        <span className="text-[13px]" aria-hidden>🍞</span>
+        <span className="text-[10px] font-extrabold uppercase tracking-wide" style={{ color: "#7c2fce" }}>
+          {config.varLabel ?? "Crumbs"}
+        </span>
+        <span className="text-[15px] font-extrabold leading-none tabular-nums" style={{ color: "#7c2fce" }}>
+          {varValue} / {gateCount}
+        </span>
+        <span className="text-[13px]" aria-hidden>{varValue >= gateCount ? "🔓" : "🔒"}</span>
+      </div>
+    ) : null;
+    const partsBadgeNode = collectibles.length > 0 && gateCount == null ? (
+      <div
+        className="flex items-center gap-1.5 px-2.5 py-1 rounded-full"
+        style={{ background: "white", boxShadow: "0 6px 14px rgba(30,58,138,0.25), 0 0 0 2px #BFDBFE" }}
+      >
+        <span className="text-[10px] font-extrabold uppercase tracking-wide" style={{ color: "#1E3A8A" }}>
+          {config.counterLabel ?? "Parts"}
+        </span>
+        {config.counterLabel && (
+          <span className="text-[15px] font-extrabold leading-none tabular-nums" style={{ color: "#1E3A8A" }}>
+            {collected.size}
+          </span>
+        )}
+        {collectibles.map((c, ci) => {
+          const got = collected.has(`${c.x},${c.y}`);
+          return (
+            <span
+              key={ci}
+              className="text-[13px] leading-none transition-all"
+              style={{
+                filter: got ? "none" : "grayscale(1) opacity(0.4)",
+                transform: got ? "scale(1.1)" : "scale(0.9)",
+                ...(assets?.part ? {
+                  width: 14, height: 14, display: "inline-block",
+                  backgroundImage: `url(${assets.part})`,
+                  backgroundSize: "contain", backgroundRepeat: "no-repeat",
+                  backgroundPosition: "center", imageRendering: "pixelated",
+                } : {}),
+              }}
+              aria-hidden
+            >
+              {assets?.part ? null : (c.emoji ?? "⭐")}
+            </span>
+          );
+        })}
+      </div>
+    ) : null;
+    // Only one shows per level (gate XOR parts). Dressed boards HUD it.
+    const trackerBadgeNode = gateBadgeNode ?? partsBadgeNode;
+
     return (
       <div
         ref={wrapRef}
-        className="h-full w-full flex items-center justify-center p-3 overflow-hidden"
+        className="relative h-full w-full flex items-center justify-center p-3 overflow-hidden"
         style={{
           // In seamless mode, match the surround to the ground colour so the
           // field blends edge-to-edge instead of sitting in a dark frame.
@@ -1098,6 +1245,16 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
           // ResizeObserver — see cellPx/squarePx — so it can't collapse.)
         }}
       >
+        {/* Tracker HUD — pinned to the TOP of the whole stage on dressed
+         *  scenes (SceneBackdrop centres a grid-sized playfield, so a short
+         *  board would otherwise float the pill mid-scene). Matches how other
+         *  projects sit their score/counter at the top. Plain boards render
+         *  the same pill inside the frame instead (below). */}
+        {dressed && trackerBadgeNode && (
+          <div className="absolute top-2 left-1/2 -translate-x-1/2 z-40 pointer-events-none">
+            {trackerBadgeNode}
+          </div>
+        )}
         {/* The maze frame. Plain boards: a px square (largest that fits the
          *  panel, from the ResizeObserver above). Dressed boards: fill the
          *  SceneBackdrop playfield (100%×100%) so cells align to the gold
@@ -1125,7 +1282,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
             // grid would fall out of register with SceneBackdrop's lattice
             // (two mismatched grids) — there the pill floats in the dressing
             // ring above the playfield instead.
-            paddingTop: collectibles.length > 0 && !dressed ? "clamp(34px, 10%, 60px)" : undefined,
+            paddingTop: (collectibles.length > 0 || gateCount != null) && !dressed ? "clamp(34px, 10%, 60px)" : undefined,
           }}
         >
           {pibCall && (
@@ -1185,20 +1342,11 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
             </div>
           )}
           {/* Crumbs counter + door lock (L6 variable). The child's `add 1`
-           *  blocks drive this value; the home door opens only at gateCount. */}
-          {gateCount != null && (
-            <div
-              className="absolute top-1.5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-2.5 py-1 rounded-full pointer-events-none"
-              style={{ background: "white", boxShadow: "0 6px 14px rgba(124,45,206,0.28), 0 0 0 2px #e9d5ff" }}
-            >
-              <span className="text-[13px]" aria-hidden>🍞</span>
-              <span className="text-[10px] font-extrabold uppercase tracking-wide" style={{ color: "#7c2fce" }}>
-                {config.varLabel ?? "Crumbs"}
-              </span>
-              <span className="text-[15px] font-extrabold leading-none tabular-nums" style={{ color: "#7c2fce" }}>
-                {varValue} / {gateCount}
-              </span>
-              <span className="text-[13px]" aria-hidden>{varValue >= gateCount ? "🔓" : "🔒"}</span>
+           *  blocks drive this value; the home door opens only at gateCount.
+           *  Plain boards only — dressed scenes HUD it at the stage top. */}
+          {!dressed && gateBadgeNode && (
+            <div className="absolute top-1.5 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
+              {gateBadgeNode}
             </div>
           )}
           {/* STEALTH danger telegraph (L5) — the whole board flushes red the
@@ -1210,51 +1358,13 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
               style={{ boxShadow: "inset 0 0 0 3px rgba(239,68,68,0.95), inset 0 0 44px rgba(239,68,68,0.4)" }}
             />
           )}
-          {/* Parts tracker — floats above the grid's top-left when the
-           *  level has collectibles. Shows each part as a chip that lights
-           *  up when picked up, so the kid sees "2 of 3 parts" at a glance
-           *  and knows they still have one to grab. */}
-          {collectibles.length > 0 && (
-            <div
-              className="absolute left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-2.5 py-1 rounded-full pointer-events-none"
-              style={{
-                // Dressed boards fill the playfield edge-to-edge, so the pill
-                // lifts into the sacrificial dressing ring above it.
-                top: dressed ? "-34px" : "6px",
-                background: "white",
-                boxShadow: "0 6px 14px rgba(30,58,138,0.25), 0 0 0 2px #BFDBFE",
-              }}
-            >
-              <span className="text-[10px] font-extrabold uppercase tracking-wide" style={{ color: "#1E3A8A" }}>
-                {config.counterLabel ?? "Parts"}
-              </span>
-              {config.counterLabel && (
-                <span className="text-[15px] font-extrabold leading-none tabular-nums" style={{ color: "#1E3A8A" }}>
-                  {collected.size}
-                </span>
-              )}
-              {collectibles.map((c, ci) => {
-                const got = collected.has(`${c.x},${c.y}`);
-                return (
-                  <span
-                    key={ci}
-                    className="text-[13px] leading-none transition-all"
-                    style={{
-                      filter: got ? "none" : "grayscale(1) opacity(0.4)",
-                      transform: got ? "scale(1.1)" : "scale(0.9)",
-                      ...(assets?.part ? {
-                        width: 14, height: 14, display: "inline-block",
-                        backgroundImage: `url(${assets.part})`,
-                        backgroundSize: "contain", backgroundRepeat: "no-repeat",
-                        backgroundPosition: "center", imageRendering: "pixelated",
-                      } : {}),
-                    }}
-                    aria-hidden
-                  >
-                    {assets?.part ? null : (c.emoji ?? "⭐")}
-                  </span>
-                );
-              })}
+          {/* Parts tracker — floats above the grid when the level has
+           *  collectibles. Plain boards only — dressed scenes HUD it at the
+           *  stage top (above). Hidden on a VARIABLE-gate level (gateCount):
+           *  the 🍞 Box badge already IS the count. */}
+          {!dressed && partsBadgeNode && (
+            <div className="absolute top-1.5 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
+              {partsBadgeNode}
             </div>
           )}
           <div
@@ -1717,7 +1827,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                     )}
                     {/* Collectible part — pulsing glow ring while on the
                      *  grid; vanishes once the robot picks it up. */}
-                    {part && !partGot && !isRobot && !dark && (
+                    {part && !partGot && (!isRobot || gateCount != null) && !dark && (
                       <span
                         aria-hidden
                         className={`flex items-center justify-center rounded-full ${assets?.part ? "absolute" : ""}`}

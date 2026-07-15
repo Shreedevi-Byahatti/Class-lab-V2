@@ -79,8 +79,18 @@ export type LessonTheoryBeat = {
    *  storyboard. Lets a step open with image slides the teacher narrates. */
   image?: string;
   /** A text-forward definition / explainer slide (no visual scene) for ideas
-   *  that need spelling out in detail, not just a one-line caption. */
-  explainer?: { term?: string; text: string; points?: string[] };
+   *  that need spelling out in detail, not just a one-line caption. Optionally
+   *  carries CODED teaching visuals so the "learn" moment SHOWS the idea, not
+   *  just states it: a `model` (area pizza + number line), a stepped worked
+   *  `example` ("I do"), and a `counter` non-example (marked ✗). */
+  explainer?: {
+    term?: string;
+    text: string;
+    points?: string[];
+    model?: { n: number; m?: number; word?: string };
+    example?: { title?: string; steps: { n: number; shaded?: number; label: string }[] };
+    counter?: { label: string; n?: number };
+  };
   /** One short caption line. Supports **bold** for the single signal word.
    *  On a question beat this is the question itself. Optional on explainer/
    *  image beats, which own their own text. */
@@ -93,6 +103,20 @@ export type LessonTheoryBeat = {
   /** When present, this beat is a hands-on micro-interaction (e.g. "tiny-step":
    *  tap a command, watch Tiny obey). Advancing is gated until it's done. */
   interaction?: string;
+  /** A themed "Nonna's Recipe Card" concept slide (pizza content-design theme):
+   *  a coded exact fraction diagram + the triple + recipe-step bullets. */
+  recipe?: {
+    secretNo?: number;
+    title: string;
+    text?: string;
+    points?: string[];
+    word?: string;
+    symbol?: string;
+    diagram?:
+      | { kind: "pizza"; n: number; shaded?: number }
+      | { kind: "bar"; n: number; m: number }
+      | { kind: "compare"; a: { n: number; m?: number }; b: { n: number; m?: number } };
+  };
 };
 
 export type LessonTask = {
@@ -127,7 +151,7 @@ export type LessonTask = {
    *  unset, the lesson-level `stage` is used. Lets a single project mix
    *  stage flavors step-by-step (e.g. Robo uses "scavenge" for path-walking
    *  steps and "workshop"/"cockpit" for build/flight steps). */
-  stageType?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "sky" | "toyroom" | "turtle" | "sink";
+  stageType?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "sky" | "toyroom" | "turtle" | "sink" | "pizza";
   /** Optional per-task palette override (a named toolbox). Falls back to the
    *  project-level `toolbox`. Lets a mixed lesson swap palettes per step. */
   toolbox?: string;
@@ -189,7 +213,7 @@ export type LessonProject = {
    *  Home style). "scavenge" = side-scrolling natural scene + robot (Robo's
    *  path-walking steps). New stages register in client/src/lib/blockly/
    *  stages. Tasks can override per-step via `task.stageType`. */
-  stage?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach";
+  stage?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "pizza";
   /** Lesson-declared Blockly palette (data-driven). Names a toolbox registered
    *  in toolbox.ts (TOOLBOXES_BY_NAME), e.g. "robot-home" (Start + 4 Move
    *  blocks) for a maze lesson. Omit to fall back to the legacy per-id mapping. */
