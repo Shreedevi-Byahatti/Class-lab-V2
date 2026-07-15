@@ -74,7 +74,7 @@
         "conditionals",
         "nested-loops"
       ],
-      "instructions": "No computers yet! Let's plan the whole path with our eyes first.",
+      "instructions": "Stand up! Walk a little path in your room, no computer yet. 🚶",
       "stageType": "teach",
       "theory": {
         "title": "Plan the Whole Path",
@@ -84,15 +84,33 @@
             "type": "unplugged",
             "teacherNote": "Trace a pretend path on the floor or board. Point at each part and ask the room, 'what is here? what power fits?' Plan first, build second. This is the whole lesson in one habit.",
             "caption": "Plan the WHOLE path first 🗺️",
-            "say": "Before you build, look at the whole path. Where is the stream? Where is the owl? Plan each part, then pick the right power for each one.",
-            "scene": "two-powers"
+            "say": "Stand up and look around your room! Make a little path: tiptoe past a sleepy toy, take three big steps across the floor, then step up over a cushion. Now walk your path!",
+            "scene": "two-powers",
+            "explainer": {
+              "term": "Walk your path 🚶",
+              "text": "Give each part of the path the right move.",
+              "points": [
+                "Tiptoe past the sleepy toy, that is sneaking.",
+                "Three big steps across, that is a loop.",
+                "Step up over the cushion, that is climbing."
+              ]
+            }
           },
           {
             "type": "unplugged",
             "teacherNote": "Name the four powers out loud and have the class count them on their fingers. Great coders keep every tool ready and choose the best one for each job.",
             "caption": "Then build it, part by part 🧩",
-            "say": "You have four powers now, loops, a counting box, sneaking, and a loop inside a loop. Great coders keep them all ready and pick the best one for each job.",
-            "scene": "powers"
+            "say": "You have four powers now: loops, a counting box, sneaking, and a loop inside a loop. For each part of the path, pick the BEST one. Plan the whole way first, then go part by part.",
+            "scene": "powers",
+            "explainer": {
+              "term": "Pick the best power 🧩",
+              "text": "One path, many parts, a power for each.",
+              "points": [
+                "Look at the whole path first.",
+                "Ask what each part needs.",
+                "Pick the best power and do it, part by part."
+              ]
+            }
           }
         ]
       }

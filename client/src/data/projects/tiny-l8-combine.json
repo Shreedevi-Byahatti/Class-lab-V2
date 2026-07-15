@@ -68,25 +68,43 @@
         "loops",
         "conditionals"
       ],
-      "instructions": "Stand up! No computers yet. Let's practise picking the right tool for each job.",
+      "instructions": "Stand up! Let's do two powers at once, march and count. 🔁🔢",
       "stageType": "teach",
       "theory": {
         "title": "Pick the Right Tool",
-        "body": "For each little job, you pick the right tool. Code is the same.",
+        "body": "Some jobs need TWO powers at once. Do both together, over and over.",
         "beats": [
           {
             "type": "unplugged",
             "teacherNote": "Mime jobs and ask the room to shout the tool: to brush teeth (a brush), to eat soup (a spoon), to cut paper (scissors). Land on the idea, you pick the RIGHT tool for each job.",
             "caption": "The right tool for the job 🧰",
-            "say": "Stand up! Think about your morning. To brush, you pick a brush. To eat, you pick a spoon. You always pick the RIGHT tool for each little job.",
-            "scene": "two-powers"
+            "say": "Stand up! March in place AND count out loud at the SAME time: march ONE, march TWO, march THREE! Every step you did two things, a move and a count.",
+            "scene": "two-powers",
+            "explainer": {
+              "term": "Two powers at once 🔁🔢",
+              "text": "March your feet and count out loud together.",
+              "points": [
+                "Marching over and over is a loop.",
+                "Counting each step fills your number.",
+                "Do both in one step, that is combining!"
+              ]
+            }
           },
           {
             "type": "unplugged",
             "teacherNote": "Now bridge to code. Name the powers on your fingers, a loop, counting, sneaking. Ask, for a row of crumbs, which two would you pick? For a guard, which two? Get them saying the pairs out loud.",
             "caption": "Which two powers? 🔁🔢",
-            "say": "Coding is the same! A loop does things again and again. Counting fills a box to the exact number. Sneaking slips past a guard. For each step, ask: which TWO powers do I need? Then use them together.",
-            "scene": "powers"
+            "say": "That is what a coder does. A loop repeats, a counting box keeps the number. Put them together in ONE step and you march AND count at once. For each step, ask: which two powers do I need?",
+            "scene": "powers",
+            "explainer": {
+              "term": "Which two powers? 🧰",
+              "text": "Look at the job, then pick the two powers it needs.",
+              "points": [
+                "A loop to do it again and again.",
+                "A counting box to reach the right number.",
+                "Snap them together and go!"
+              ]
+            }
           }
         ]
       }

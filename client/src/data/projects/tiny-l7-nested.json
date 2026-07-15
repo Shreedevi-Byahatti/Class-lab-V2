@@ -65,7 +65,7 @@
       "conceptIds": [
         "nested-loops"
       ],
-      "instructions": "Stand up! We will act out one row, then the whole wall, no computers yet.",
+      "instructions": "Stand up! Let's climb the wall with stamps and hops, no computer yet. 🪜",
       "stageType": "teach",
       "theory": {
         "title": "Climb One Row, Then Again",
@@ -75,14 +75,14 @@
             "type": "unplugged",
             "teacherNote": "Everyone stands. Do the INNER loop together: step up, up (two little steps in place), counting one, two. That is ONE row. Say it out loud: repeat step up, two times.",
             "caption": "First, climb ONE row. 🪜",
-            "say": "Let us climb one row together. Step up, step up! That is TWO little steps. We can say it the short way: repeat step up, two times. That is one row done!",
+            "say": "Stand up! Stamp your feet in place: stamp, stamp, stamp. Three stamps! Say it the short way: repeat stamp, 3 times. That is ONE row of the wall climbed.",
             "explainer": {
-              "term": "Be the climber 🧗",
-              "text": "Stand up! Climb one row of leaves, step by step.",
+              "term": "Climb one row 🧗",
+              "text": "Stamp in place to climb one row of leaves.",
               "points": [
-                "Reach up to the first leaf.",
-                "Then the next, and the next, that is ONE row.",
-                "One row done, now do it again higher up."
+                "Stamp, stamp, stamp, three little stamps.",
+                "That is repeat stamp, 3 times.",
+                "Three stamps, one row climbed!"
               ]
             }
           },
@@ -90,14 +90,14 @@
             "type": "unplugged",
             "teacherNote": "Now the OUTER loop. After the two steps up, take one big step SIDEWAYS, then do the whole row again. Repeat the whole thing three times. Land hard on: we repeated a repeat!",
             "caption": "Then do the whole row AGAIN. 🔁",
-            "say": "Now, after each row, take one step to the side, then climb the next row the same way. Row, step over, row, step over! We are repeating a whole repeat. A loop, inside a loop!",
+            "say": "Now after your three stamps, take one big HOP to the side. Then stamp three times again! Stamp stamp stamp, hop! Stamp stamp stamp, hop! You repeated a whole repeat, a loop inside a loop.",
             "explainer": {
-              "term": "Rows, then leaves 🪜",
-              "text": "A wall is rows of leaves, stacked up.",
+              "term": "A loop inside a loop 🔁",
+              "text": "The inside loop climbs a row, the outside loop does it again.",
               "points": [
-                "Each row is a line of leaves.",
-                "Stack the rows to make the whole wall.",
-                "Count the rows AND the leaves in a row."
+                "Inside: stamp three times, one row.",
+                "Then hop to the side.",
+                "Do the whole row over and over to climb the wall."
               ]
             }
           }
