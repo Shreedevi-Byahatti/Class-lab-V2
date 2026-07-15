@@ -81,9 +81,17 @@
           {
             "type": "unplugged",
             "teacherNote": "Now connect: each pebble = a crumb Tiny finds. 'Add 1' each time. Ask the room to count to five with you, adding one pebble per count.",
-            "caption": "Add 1 each time ➕",
-            "say": "Every crumb Tiny finds, we add ONE to the cup. One, two, three, the number climbs each time. Soon Tiny can teach a box to count crumbs the very same way!",
-            "scene": "var-count"
+            "caption": "Add one, count up ➕",
+            "say": "Every crumb Tiny finds, we add ONE to the cup. One, two, three, the number climbs each time.",
+            "explainer": {
+              "term": "The cup remembers 🪨",
+              "text": "Drop a pebble, say the number out loud. The cup keeps the count for you.",
+              "points": [
+                "An empty cup is 0.",
+                "Drop one pebble, that is 1.",
+                "Drop another, that is 2, the cup remembers!"
+              ]
+            }
           }
         ]
       }
@@ -1272,10 +1280,18 @@
         "beats": [
           {
             "type": "recap",
-            "scene": "var-box",
             "caption": "One little **box**, a big memory 📦",
             "say": "You did it! A variable is a box that holds and remembers a number. Each 🍞 add 1 makes it climb, and when the box is full enough, the gate opens.",
-            "teacherNote": "Recap warmly, ask what the Box remembered for Tiny."
+            "teacherNote": "Recap warmly, ask what the Box remembered for Tiny.",
+            "explainer": {
+              "term": "One little box 📦",
+              "text": "A variable is a box that holds and remembers a number.",
+              "points": [
+                "It starts at 0.",
+                "Each add 1 makes it climb.",
+                "When it is full enough, the gate opens."
+              ]
+            }
           },
           {
             "type": "recap",

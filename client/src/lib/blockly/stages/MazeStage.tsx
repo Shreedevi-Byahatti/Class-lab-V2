@@ -992,6 +992,8 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
           next.add(key);
           collectedRef.current = next;
           setCollected(next);
+          setPicking(true); // ✨ pop so the eat is VISIBLE (the crumb vanishes under the mouse)
+          window.setTimeout(() => setPicking(false), 520);
         }
         playPaintSfx();
       },
@@ -1793,7 +1795,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                     )}
                     {/* Collectible part — pulsing glow ring while on the
                      *  grid; vanishes once the robot picks it up. */}
-                    {part && !partGot && !isRobot && !dark && (
+                    {part && !partGot && (!isRobot || gateCount != null) && !dark && (
                       <span
                         aria-hidden
                         className={`flex items-center justify-center rounded-full ${assets?.part ? "absolute" : ""}`}
