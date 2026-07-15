@@ -1194,8 +1194,15 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
            *  blocks drive this value; the home door opens only at gateCount. */}
           {gateCount != null && (
             <div
-              className="absolute top-1.5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-2.5 py-1 rounded-full pointer-events-none"
-              style={{ background: "white", boxShadow: "0 6px 14px rgba(124,45,206,0.28), 0 0 0 2px #e9d5ff" }}
+              className="absolute left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-2.5 py-1 rounded-full pointer-events-none"
+              style={{
+                // Lift above the grid on dressed boards (into the dressing ring),
+                // exactly like the parts tracker did, so the Crumbs counter never
+                // sits on top of the crumbs/cells. Plain boards keep it at 6px.
+                top: dressed ? "-34px" : "6px",
+                background: "white",
+                boxShadow: "0 6px 14px rgba(124,45,206,0.28), 0 0 0 2px #e9d5ff",
+              }}
             >
               <span className="text-[13px]" aria-hidden>🍞</span>
               <span className="text-[10px] font-extrabold uppercase tracking-wide" style={{ color: "#7c2fce" }}>
