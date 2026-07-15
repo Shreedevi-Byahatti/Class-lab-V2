@@ -59,7 +59,7 @@ function intended(sc) {
 }
 
 let fails = 0, n = 0;
-for (const id of ["tiny-l6-variables", "tiny-l8-combine", "tiny-l9-synthesis"]) {
+for (const id of ["tiny-l6-variables"]) {
   const j = read(id);
   for (const t of j.tasks) {
     const sc = t.stageConfig;

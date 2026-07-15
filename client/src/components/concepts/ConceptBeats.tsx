@@ -568,6 +568,35 @@ function ExplainerSlide({
 }) {
   const mm = model ? model.m ?? 1 : 1;
   const word = model?.word ?? (mm === 1 ? FRACTION_WORDS[model?.n ?? 0] : undefined);
+  const hasMath = !!(model || example || counter);
+  // Plain term/text/points explainers (all of L1-L5) render EXACTLY as prod:
+  // left-aligned, larger fonts, overflow-auto scroll. The centered/coded layout
+  // below is ONLY for the pizza math visuals (model/example/counter).
+  if (!hasMath) {
+    return (
+      <div className="absolute inset-0 flex flex-col justify-center px-8 py-7 overflow-auto">
+        <div className="mx-auto w-full max-w-[560px] flex flex-col gap-3.5">
+          {term ? (
+            <div className="flex items-center gap-2.5">
+              <span style={{ fontSize: 28 }} aria-hidden>📖</span>
+              <span className="font-extrabold leading-tight" style={{ fontSize: 23, color: "var(--ctp-mauve)" }}>{term}</span>
+            </div>
+          ) : null}
+          <div className="font-semibold" style={{ fontSize: 17, lineHeight: 1.55, color: "var(--ctp-text)" }}>{renderCaption(text)}</div>
+          {points && points.length ? (
+            <ul className="flex flex-col gap-2 mt-1 m-0 p-0" style={{ listStyle: "none" }}>
+              {points.map((p, i) => (
+                <li key={i} className="flex items-start gap-2.5" style={{ fontSize: 15.5, color: "var(--ctp-subtext1)" }}>
+                  <span style={{ color: "var(--ctp-green)", fontWeight: 800 }}>✓</span>
+                  <span>{renderCaption(p)}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center text-center gap-3 px-6 py-5 overflow-hidden">
       {term ? (
@@ -665,12 +694,17 @@ function ImageSlide({ src, caption }: { src: string; caption?: string }) {
             </div>
           )}
         </div>
-      ) : (
-        /* object-cover: the 16:9 story art FILLS the LabConcepts board edge-to-edge
-         *  (matches production). The card is slightly wider than 16:9, so a few px
-         *  crop off top/bottom — the subject is centred + the caption sits over the
-         *  bottom strip, so nothing important is lost. */
+      ) : src.includes("/pizza/") ? (
+        /* pizza math art fills the board edge-to-edge (object-cover), as designed
+         *  for the kitchen scenes. Tiny story art (below) keeps prod's treatment. */
         <img src={src} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} onError={() => setBroken(true)} />
+      ) : (
+        /* Tiny story art (L1-L6): prod's EXACT treatment — a blurred cover backdrop
+         *  fills the card, the sharp image sits object-contain on top (no crop). */
+        <>
+          <img src={src} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl" draggable={false} />
+          <img src={src} alt="" className="absolute inset-0 w-full h-full object-contain" draggable={false} onError={() => setBroken(true)} />
+        </>
       )}
       {caption && !broken && (
         <div className="absolute left-1/2 -translate-x-1/2 bottom-3 max-w-[98%] px-4 py-2 rounded-xl backdrop-blur-md text-center" style={{ background: "rgba(8,8,18,0.66)", color: "white", boxShadow: "0 8px 22px rgba(0,0,0,0.5)" }}>
