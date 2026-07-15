@@ -1,7 +1,7 @@
 {
   "id": "tiny-l6-variables",
   "title": "Lesson 6 · Crumbs for the Road",
-  "subtitle": "Fill a Crumbs box with a variable to unlock the garden gate.",
+  "subtitle": "Fill a Crumbs box with a variable to heave open the heavy garden gate.",
   "ageBand": "1-2",
   "estimatedMinutes": 45,
   "stage": "maze",
@@ -48,7 +48,7 @@
           },
           {
             "type": "story",
-            "teacherNote": "The problem: a hungry tummy + a locked gate. The plan: gather crumbs for energy. This sets up WHY we count crumbs.",
+            "teacherNote": "The problem: a giant gate too heavy to push. The plan: gather crumbs for strength. This sets up WHY we count crumbs.",
             "caption": "A big, stuck gate! 🚪",
             "say": "A giant garden gate blocks the way, and it is STUCK fast, far too heavy for one tiny mouse to push. But Pib chirps a plan, the crumbs in this garden are full of ENERGY! Eat enough, and Tiny will be strong enough to heave it open.",
             "image": "/tiny/l6/gate.png"
@@ -115,9 +115,9 @@
       "paletteGate": true,
       "instructions": "New block: 🍞 add 1 to Crumbs! Walk to each crumb AND add 1 to your Box. Each crumb makes Tiny stronger, fill the Box to 3 and Tiny can heave the gate open. 🚪",
       "success": "Tiny fills the Crumbs box to 3 and reaches the open gate.",
-      "intendedSolution": "Move right to a crumb, then add 1 to Crumbs, three times, then step to the gate. The Box fills 1, 2, 3 and unlocks.",
-      "commonError": "Walks over the crumbs but forgets to add 1, so the Box stays at 0 and the gate stays locked.",
-      "teacherNote": "Demo LIVE first, walk to one crumb, snap the 🍞 add 1 block, watch the Box go from 0 to 1. Do it wrong on purpose (just walk, no add) so they SEE the gate stay locked, then fix it. THEN hand the puzzle over. Picking up a crumb is not enough, you must ADD 1 to the Box.",
+      "intendedSolution": "Move right to a crumb, then add 1 to Crumbs, three times, then step to the gate. The Box fills 1, 2, 3 and Tiny is strong enough to heave the gate open.",
+      "commonError": "Walks over the crumbs but forgets to add 1, so the Box stays at 0 and Tiny is too weak to budge the gate.",
+      "teacherNote": "Demo LIVE first, walk to one crumb, snap the 🍞 add 1 block, watch the Box go from 0 to 1. Do it wrong on purpose (just walk, no add) so they SEE the gate stay shut, then fix it. THEN hand the puzzle over. Picking up a crumb is not enough, you must ADD 1 to the Box.",
       "hints": [
         "Walk right onto a crumb, then snap 🍞 add 1 to Crumbs under it.",
         "Do that for all three crumbs. Watch the Box climb 1, 2, 3, then the gate opens!"
@@ -206,7 +206,7 @@
             "type": "concept",
             "scene": "var-box",
             "caption": "A variable is a **box** 📦",
-            "say": "Meet the Crumbs box. It is a variable, a box that REMEMBERS a number. Right now it holds 0. Empty, and the gate is locked.",
+            "say": "Meet the Crumbs box. It is a variable, a box that REMEMBERS a number. Right now it holds 0. Empty, so Tiny is not strong enough to budge the heavy gate yet.",
             "teacherNote": "Land on the word BOX. It holds a number and remembers it. Point at the 0 and the lock."
           },
           {
@@ -221,7 +221,7 @@
             "scene": "var-your-turn",
             "caption": "**Your turn!** Walk to a crumb, then add 1.",
             "say": "Now YOU try on the right. Move to a crumb, then snap 🍞 add 1 to Crumbs. Do all three, fill the Box to 3, and the gate swings open! 🔓",
-            "teacherNote": "Hand over. Watch for kids who walk but forget to add, point at the locked gate and the Box still at 0."
+            "teacherNote": "Hand over. Watch for kids who walk but forget to add, point at the shut gate and the Box still at 0."
           }
         ]
       },
@@ -362,7 +362,7 @@
             "type": "story",
             "image": "/tiny/l6/gather.png",
             "caption": "A bigger box 📦",
-            "say": "This gate is hungrier, it needs more crumbs. Keep walking and add 1 to the box at each crumb.",
+            "say": "This gate is even bigger and heavier, so Tiny needs more strength. Keep walking and add 1 to the box at each crumb.",
             "teacherNote": "A quick story beat before the puzzle. Same trick, just a bigger number to reach."
           }
         ]
@@ -854,11 +854,11 @@
           ]
         }
       },
-      "instructions": "Press ▶ and watch! Tiny walks the whole path but the gate stays LOCKED 🔒. The Box is still 0. Find the bug and fix it.",
+      "instructions": "Press ▶ and watch! Tiny walks the whole path but the heavy gate stays SHUT 🔒. The Box is still 0. Find the bug and fix it.",
       "success": "Tiny fills the Box to 5 after the fix and the gate opens.",
       "intendedSolution": "Add 🍞 add 1 to Crumbs INSIDE the loop, after Move right, so the Box climbs to 5: repeat 5 [ Move right, add 1 to Crumbs ].",
       "commonError": "Changes the loop number instead of adding the missing add 1 block.",
-      "teacherNote": "The classic variable bug, the loop moves but never CHANGES the box. Have them RUN it, watch Tiny reach the gate with the Box still at 0 and the gate locked, THEN spot the missing add 1. The fix goes INSIDE the loop.",
+      "teacherNote": "The classic variable bug, the loop moves but never CHANGES the box. Have them RUN it, watch Tiny reach the gate with the Box still at 0 and the gate still shut, THEN spot the missing add 1. The fix goes INSIDE the loop.",
       "hints": [
         "Run it, Tiny walks the whole way but the Box never climbs, it stays at 0!",
         "The loop moves but never counts. Drop 🍞 add 1 to Crumbs INSIDE the loop, under Move right."

@@ -4,9 +4,9 @@
  * renders it; only the content differs.
  *
  * Narration is drawn 1:1 from the real lesson beats (tiny-l6-variables.json):
- * Tiny and Pib step out into a giant moonlit garden. A locked gate blocks the
+ * Tiny and Pib step out into a giant moonlit garden. A heavy stuck gate blocks the
  * way home, so they gather crumbs, and Tiny learns a VARIABLE: a box that
- * remembers a number. Add 1 for each crumb, fill the box, and the gate unlocks.
+ * remembers a number. Add 1 for each crumb, fill the box, and Tiny heaves the gate open.
  *
  * Images: drop the 5 frames into `client/public/tiny/l6/slide-1.png … slide-5.png`.
  * Until they land, the overlay falls back to the emoji + gradient on each slide.
