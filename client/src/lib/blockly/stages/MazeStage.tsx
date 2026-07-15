@@ -211,7 +211,9 @@ export type ThemeName =
   | "garden-night"
   | "livingroom"
   | "livingroom-night"
-  | "bookshelf";
+  | "bookshelf"
+  | "leaf-wall"
+  | "stone-stairs";
 
 type ThemeStyle = {
   wrapperBg: string;
@@ -354,6 +356,33 @@ const THEMES: Record<ThemeName, ThemeStyle> = {
   // to the floor), so the board reads as height, not a flat grid. Walls are
   // warm stone LEDGES jutting from the cool rock face.
   cliff: {
+    wrapperBg: "linear-gradient(180deg, #5b5478 0%, #3a3454 45%, #1a1626 100%)",
+    frameBg: "linear-gradient(180deg, #3a3454 0%, #1a1626 100%)",
+    frameBorder: "6px solid rgba(190,170,210,0.55)",
+    cellBg: "rgba(150,140,178,0.14)",
+    cellDots: "radial-gradient(rgba(205,195,225,0.16) 1px, transparent 1px)",
+    cellShadow: "inset 0 -2px 0 rgba(0,0,0,0.32)",
+    wallBg: "rgba(110,95,76,0.88)",
+    robotShadowIdle:
+      "0 8px 16px rgba(0,0,0,0.5), inset 0 -3px 0 rgba(190,170,210,0.30)",
+  },
+  // Vertical CLIMB themes (L7 leaf wall, L8 stone stairs). Dressed boards render
+  // these via SceneBackdrop's climb branch (a full-bleed face-on wall you climb
+  // UP); these style blocks are only the non-dressed fallback, so they reuse
+  // forest/cliff looks.
+  "leaf-wall": {
+    wrapperBg:
+      "radial-gradient(ellipse at 50% 0%, #DCFCE7 0%, #BBF7D0 60%, #86EFAC 100%)",
+    frameBg: "linear-gradient(180deg, #BBF7D0 0%, #86EFAC 100%)",
+    frameBorder: "6px solid white",
+    cellBg: "rgba(255,255,255,0.74)",
+    cellDots: "radial-gradient(rgba(34,197,94,0.30) 1px, transparent 1px)",
+    cellShadow: "inset 0 -2px 0 rgba(22,163,74,0.10)",
+    wallBg: "rgba(21,128,61,0.45)",
+    robotShadowIdle:
+      "0 8px 16px rgba(20,83,45,0.30), inset 0 -3px 0 rgba(34,197,94,0.25)",
+  },
+  "stone-stairs": {
     wrapperBg: "linear-gradient(180deg, #5b5478 0%, #3a3454 45%, #1a1626 100%)",
     frameBg: "linear-gradient(180deg, #3a3454 0%, #1a1626 100%)",
     frameBorder: "6px solid rgba(190,170,210,0.55)",
@@ -646,6 +675,10 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
       finished && config.solvedTheme ? config.solvedTheme : baseTheme;
     const TH = THEMES[themeName] ?? THEMES.garden;
     const space = themeName === "space";
+    // CLIMB themes (leaf wall, stone stairs) render as a face-on VERTICAL wall via
+    // SceneBackdrop. The wall is uniform, so the walkable route needs a warm "lit
+    // path" tint (below) — otherwise a kid can't see WHERE to climb.
+    const isClimb = themeName === "leaf-wall" || themeName === "stone-stairs";
 
     // ── Robo micro-animations state ───────────────────────────────────
     // Wired further down (after collectiblesRef is declared) — we just
@@ -1092,7 +1125,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
     return (
       <div
         ref={wrapRef}
-        className="h-full w-full flex items-center justify-center p-3 overflow-hidden"
+        className="relative h-full w-full flex items-center justify-center p-3 overflow-hidden"
         style={{
           // In seamless mode, match the surround to the ground colour so the
           // field blends edge-to-edge instead of sitting in a dark frame.
@@ -1104,6 +1137,37 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
           // ResizeObserver — see cellPx/squarePx — so it can't collapse.)
         }}
       >
+        {/* Crumbs / gateCount counter — pinned to the PANEL top-centre. This
+         *  wrapper fills the whole maze panel, so anchoring the badge HERE (not
+         *  on the inner playfield) clears the dressing ring the same way on
+         *  every board, instead of riding the grid top at a board-dependent
+         *  offset. Single line, with top padding, identical for every gateCount
+         *  puzzle. (The old `left:50% + translateX(-50%)` with no `nowrap`
+         *  collapsed the shrink-to-fit width to 50% of the panel and stacked
+         *  "0 / 3" into digits — `whiteSpace:nowrap` + fit-content fixes that.) */}
+        {gateCount != null && (
+          <div
+            className="absolute z-40 flex items-center gap-1.5 px-3 py-1 rounded-full pointer-events-none"
+            style={{
+              top: 10,
+              left: "50%",
+              transform: "translateX(-50%)",
+              width: "fit-content",
+              whiteSpace: "nowrap",
+              background: "white",
+              boxShadow: "0 6px 14px rgba(124,45,206,0.28), 0 0 0 2px #e9d5ff",
+            }}
+          >
+            <span className="text-[13px]" aria-hidden>🍞</span>
+            <span className="text-[10px] font-extrabold uppercase tracking-wide" style={{ color: "#7c2fce" }}>
+              {config.varLabel ?? "Crumbs"}
+            </span>
+            <span className="text-[15px] font-extrabold leading-none tabular-nums" style={{ color: "#7c2fce" }}>
+              {varValue} / {gateCount}
+            </span>
+            <span className="text-[13px]" aria-hidden>{varValue >= gateCount ? "🔓" : "🔒"}</span>
+          </div>
+        )}
         {/* The maze frame. Plain boards: a px square (largest that fits the
          *  panel, from the ResizeObserver above). Dressed boards: fill the
          *  SceneBackdrop playfield (100%×100%) so cells align to the gold
@@ -1190,30 +1254,9 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
               <span>Solved</span>
             </div>
           )}
-          {/* Crumbs counter + door lock (L6 variable). The child's `add 1`
-           *  blocks drive this value; the home door opens only at gateCount. */}
-          {gateCount != null && (
-            <div
-              className="absolute left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-2.5 py-1 rounded-full pointer-events-none"
-              style={{
-                // Lift above the grid on dressed boards (into the dressing ring),
-                // exactly like the parts tracker did, so the Crumbs counter never
-                // sits on top of the crumbs/cells. Plain boards keep it at 6px.
-                top: dressed ? "-34px" : "6px",
-                background: "white",
-                boxShadow: "0 6px 14px rgba(124,45,206,0.28), 0 0 0 2px #e9d5ff",
-              }}
-            >
-              <span className="text-[13px]" aria-hidden>🍞</span>
-              <span className="text-[10px] font-extrabold uppercase tracking-wide" style={{ color: "#7c2fce" }}>
-                {config.varLabel ?? "Crumbs"}
-              </span>
-              <span className="text-[15px] font-extrabold leading-none tabular-nums" style={{ color: "#7c2fce" }}>
-                {varValue} / {gateCount}
-              </span>
-              <span className="text-[13px]" aria-hidden>{varValue >= gateCount ? "🔓" : "🔒"}</span>
-            </div>
-          )}
+          {/* (Crumbs / gateCount counter is rendered at the PANEL level above,
+           *  pinned to the panel top — not here on the playfield — so its
+           *  position is identical across boards regardless of dressing.) */}
           {/* STEALTH danger telegraph (L5) — the whole board flushes red the
            *  instant the cat's eyes open, so "don't move now!" is unmissable. */}
           {stealth && gazeOpen && (
@@ -1380,7 +1423,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                     key={i}
                     className={`${seamless ? "" : "rounded-2xl"} flex items-center justify-center relative`}
                     style={{
-                      backgroundColor: dressed ? (onTrail ? "rgba(136,57,239,0.32)" : onDrawTarget ? "rgba(136,57,239,0.16)" : "transparent") : dark ? "rgba(8,11,24,0.92)" : seamless ? floorBgColor : onTrail ? "rgba(136,57,239,0.32)" : onDrawTarget ? "rgba(136,57,239,0.16)" : wall ? TH.wallBg : floorBg,
+                      backgroundColor: dressed ? (onTrail ? "rgba(136,57,239,0.32)" : onDrawTarget ? "rgba(136,57,239,0.16)" : isClimb && !wall ? "rgba(255,236,168,0.18)" : "transparent") : dark ? "rgba(8,11,24,0.92)" : seamless ? floorBgColor : onTrail ? "rgba(136,57,239,0.32)" : onDrawTarget ? "rgba(136,57,239,0.16)" : wall ? TH.wallBg : floorBg,
                       // (drawTarget dash lives in an overlay span below — the
                       // cell outline hides under floor art + the night tint)
                       // Real-art textures when the lesson ships PNGs (a missing

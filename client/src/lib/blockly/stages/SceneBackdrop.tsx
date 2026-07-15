@@ -52,6 +52,14 @@ const THEMES: Record<ThemeName, {
 // sprites that cast light pools at night
 const GLOWING = new Set(['pib-target-mushroom.png', 'pib-prop-lamp.png']);
 
+// CLIMB themes render as a full-bleed, face-on VERTICAL wall you climb UP (moving
+// up the grid = climbing higher), instead of a top-down tiled floor. The image
+// carries the whole scene, so the floor/props/night dressing is skipped.
+const CLIMB: Record<string, string> = {
+  'leaf-wall': 'pib-climb-leafwall.jpg',
+  'stone-stairs': 'pib-climb-stonestairs.jpg',
+};
+
 // deterministic, well-distributed on small integer grids
 const noise = (x: number, y: number) => {
   const v = Math.sin(x * 127.1 + y * 311.7 + 74.7) * 43758.5453;
@@ -81,6 +89,7 @@ export default function SceneBackdrop({
   }, []);
 
   const th = THEMES[theme] ?? THEMES.garden;
+  const climbSrc = CLIMB[theme as string];
   // Biggest square cell that leaves the dressing ring — but CAPPED, so a
   // small grid (2×2) in a big panel doesn't blow the 16px sprites up to 250px.
   // Leftover space becomes MORE world tiles (outC/outR), never bigger pixels.
@@ -106,7 +115,7 @@ export default function SceneBackdrop({
   // ponds (outdoor themes, when there's room), then prop dressing
   const ponds = new Set<string>();
   const props: { x: number; y: number; img: string }[] = [];
-  if (cell) {
+  if (cell && !climbSrc) {
     // Decorative ponds DISABLED (mirrors the studio): fake water in the
     // dressing reads as gameplay water to kids ("why is there a pond in my
     // lesson?"). Water should only ever come from the lesson's own grid.
@@ -149,11 +158,16 @@ export default function SceneBackdrop({
     <div ref={ref} style={{ position: 'relative', width: '100%', height: '100%',
       overflow: 'hidden', background: '#0d0b14' }}>
       {cell > 0 && <>
-        {/* floor, tiled at cell size, aligned to the lattice */}
-        <div style={{ position: 'absolute', inset: 0,
-          backgroundImage: `url(${assetBase}/${th.floor})`,
-          backgroundSize: `${cell}px ${cell}px`,
-          backgroundPosition: `${x0}px ${y0}px`, imageRendering: 'pixelated' }} />
+        {climbSrc
+          ? /* CLIMB: full-bleed face-on wall (bottom = ground, top = goal). */
+            <div style={{ position: 'absolute', inset: 0,
+              backgroundImage: `url(${assetBase}/${climbSrc})`,
+              backgroundSize: 'cover', backgroundPosition: 'center top' }} />
+          : /* floor, tiled at cell size, aligned to the lattice */
+            <div style={{ position: 'absolute', inset: 0,
+              backgroundImage: `url(${assetBase}/${th.floor})`,
+              backgroundSize: `${cell}px ${cell}px`,
+              backgroundPosition: `${x0}px ${y0}px`, imageRendering: 'pixelated' }} />}
         {/* ponds */}
         {[...ponds].map(k => {
           const [x, y] = k.split(',').map(Number);

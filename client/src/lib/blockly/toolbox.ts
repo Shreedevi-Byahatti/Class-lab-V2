@@ -445,6 +445,66 @@ export const TOOLBOX_CLIMB_LOOPS = {
 };
 
 /**
+ * Combine toolbox — L8 "The Great Stairs" (synthesis, combine 2) and reused by
+ * L9. The UNION palette of everything earned by L7: Move + 🙈 hold still, Loops
+ * (repeat-N + `keep going`), 🍞 Crumbs (add-1 counter), and 🚦 Decisions (the
+ * stealth sensor re-skinned as the garden owl + if…else). Each L8 landing forces
+ * a specific PAIR via the lesson's `requireBlockType` + snug `maxBlocks`; the
+ * palette itself just makes every earned power available to pick from.
+ */
+export const TOOLBOX_ROBOT_HOME_COMBINE = {
+  kind: "categoryToolbox",
+  contents: [
+    {
+      kind: "category",
+      name: "⚡ Start",
+      colour: "#FFAB19",
+      contents: [{ kind: "block", type: "event_when_flag_clicked" }],
+    },
+    {
+      kind: "category",
+      name: "🏃 Move",
+      colour: "#4EA1FF",
+      contents: [
+        { kind: "block", type: "movement_up" },
+        { kind: "block", type: "movement_right" },
+        { kind: "block", type: "movement_down" },
+        { kind: "block", type: "movement_left" },
+        { kind: "block", type: "tiny_wait" }, // 🙈 hold still (freeze, no advance)
+      ],
+    },
+    {
+      kind: "category",
+      name: "🔁 Loops",
+      colour: "#0FBD8C",
+      contents: [
+        {
+          kind: "block",
+          type: "controls_repeat_ext",
+          inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 4 } } } },
+        },
+        { kind: "block", type: "tiny_keep_going" }, // loop the decision until home
+      ],
+    },
+    {
+      kind: "category",
+      name: "🍞 Crumbs",
+      colour: "#a855f7",
+      contents: [{ kind: "block", type: "var_change_crumbs" }],
+    },
+    {
+      kind: "category",
+      name: "🚦 Decisions",
+      colour: "#FF6680",
+      contents: [
+        { kind: "block", type: "sensor_cat_looking" }, // re-skinned as the garden owl
+        { kind: "block", type: "controls_if", extraState: { hasElse: true } },
+      ],
+    },
+  ],
+};
+
+/**
  * Sneak / Stealth toolbox — L5 "Sneak Past the Cat" (conditionals). Everything
  * earned by L5 that acts in a stealth maze: Move, Loops, and a 🚦 Decisions
  * category with the stealth sensor (`cat is looking`), `hold still`, `if…else`.
@@ -680,6 +740,7 @@ const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> =
   "robot-home-events": TOOLBOX_ROBOT_HOME_EVENTS,
   "robot-home-dodge": TOOLBOX_ROBOT_HOME_DODGE,
   "robot-home-artist": TOOLBOX_ROBOT_HOME_ARTIST,
+  "robot-home-combine": TOOLBOX_ROBOT_HOME_COMBINE,
   "climb-loops": TOOLBOX_CLIMB_LOOPS,
   "robo-big-day-out": TOOLBOX_ROBO_BIG_DAY_OUT,
   "generic": TOOLBOX,

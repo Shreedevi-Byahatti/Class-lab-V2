@@ -1,0 +1,1493 @@
+{
+  "id": "tiny-l8-combine",
+  "title": "Lesson 8 · The Great Stairs",
+  "subtitle": "Combine two powers on every landing to climb the giant garden stairs.",
+  "ageBand": "1-2",
+  "estimatedMinutes": 45,
+  "stage": "maze",
+  "toolbox": "robot-home-combine",
+  "sidebarMode": "stepFocus",
+  "outcomes": {
+    "skills": [
+      "Pick the right two powers for a puzzle",
+      "Combine a loop with counting",
+      "Nest a loop inside a loop",
+      "Sneak past a guard with if and else"
+    ],
+    "concepts": [
+      "Loops",
+      "Counting",
+      "Nested Loops",
+      "Conditionals"
+    ],
+    "tools": [
+      "BlockLab"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "the-great-stairs",
+      "title": "The Great Stairs",
+      "stepType": "story",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "loops",
+        "conditionals"
+      ],
+      "instructions": "Watch the story.",
+      "stageType": "teach",
+      "theory": {
+        "title": "The Great Stairs",
+        "body": "Tiny reaches a giant flight of mossy stone garden stairs.",
+        "beats": [
+          {
+            "type": "story",
+            "teacherNote": "Set the scale, these stone garden steps are HUGE to a little mouse and they climb up a big wall. Remind the room of all the powers learned so far, moving, looping, counting, sneaking. Build a clever, rising mood.",
+            "caption": "So many powers now! 💪",
+            "say": "Through the wall of leaves at last! Tiny and Pib reach a giant flight of mossy stone stairs, climbing up and up a big garden wall. Tiny grins. He has learned so many powers to get this far.",
+            "image": "/tiny/l8/hook.jpg"
+          },
+          {
+            "type": "story",
+            "teacherNote": "Point out that each LANDING on the stairs is its own puzzle. The big idea of the lesson, Tiny will not learn a new power, he will COMBINE two powers he already has.",
+            "caption": "Each landing needs a plan 🪜",
+            "say": "But look! Each landing on the stairs is a little puzzle. Some need a loop. Some need counting. Some need sneaking. To climb, Tiny will pick the RIGHT two powers and use them together.",
+            "image": "/tiny/l8/landings.jpg"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pick-the-right-tool",
+      "title": "Pick the Right Tool",
+      "stepType": "unplugged",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "loops",
+        "conditionals"
+      ],
+      "instructions": "Stand up! Let's do two powers at once, march and count. 🔁🔢",
+      "stageType": "teach",
+      "theory": {
+        "title": "Pick the Right Tool",
+        "body": "Some jobs need TWO powers at once. Do both together, over and over.",
+        "beats": [
+          {
+            "type": "unplugged",
+            "teacherNote": "Mime jobs and ask the room to shout the tool: to brush teeth (a brush), to eat soup (a spoon), to cut paper (scissors). Land on the idea, you pick the RIGHT tool for each job.",
+            "caption": "The right tool for the job 🧰",
+            "say": "Stand up! March in place AND count out loud at the SAME time: march ONE, march TWO, march THREE! Every step you did two things, a move and a count.",
+            "scene": "two-powers",
+            "explainer": {
+              "term": "Two powers at once 🔁🔢",
+              "text": "March your feet and count out loud together.",
+              "points": [
+                "Marching over and over is a loop.",
+                "Counting each step fills your number.",
+                "Do both in one step, that is combining!"
+              ]
+            }
+          },
+          {
+            "type": "unplugged",
+            "teacherNote": "Now bridge to code. Name the powers on your fingers, a loop, counting, sneaking. Ask, for a row of crumbs, which two would you pick? For a guard, which two? Get them saying the pairs out loud.",
+            "caption": "Which two powers? 🔁🔢",
+            "say": "That is what a coder does. A loop repeats, a counting box keeps the number. Put them together in ONE step and you march AND count at once. For each step, ask: which two powers do I need?",
+            "scene": "powers",
+            "explainer": {
+              "term": "Which two powers? 🧰",
+              "text": "Look at the job, then pick the two powers it needs.",
+              "points": [
+                "A loop to do it again and again.",
+                "A counting box to reach the right number.",
+                "Snap them together and go!"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "warm-up-loop-count",
+      "title": "Warm Up: Loop and Count",
+      "stepType": "guided",
+      "track": "core",
+      "difficulty": "easy",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "loops",
+        "variables-count"
+      ],
+      "facets": [
+        "repeat-single",
+        "change-value"
+      ],
+      "toolbox": "robot-home-combine",
+      "instructions": "Two powers at once! 🔁🔢 In one loop, climb AND add 1 to fill the Box to 5, then step up. 🚩",
+      "success": "Tiny loops move and add 1 to fill the Box to 5 and reaches the first landing.",
+      "intendedSolution": "repeat 5 [ Move up, add 1 to Crumbs ], then one more Move up onto the landing. The loop fills the Box to 5 and the flag opens.",
+      "commonError": "Puts only Move up inside the loop and forgets add 1, so the Box stays at 0.",
+      "teacherNote": "Warm up by COMBINING two known powers, a loop plus counting. Demo live, put BOTH Move up and add 1 inside one Repeat, so each turn steps to a crumb and the Box climbs. Do it wrong on purpose (only Move inside) so they see the Box stay at 0, then fix it. Then hand the puzzle over.",
+      "hints": [
+        "Put TWO blocks inside Repeat: Move up, then 🍞 add 1 to Crumbs.",
+        "Set the loop to 5, then add one more Move up to step onto the landing."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 3,
+          "rows": 7
+        },
+        "startPos": {
+          "x": 1,
+          "y": 6
+        },
+        "targetPos": {
+          "x": 1,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 4,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 4,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 5,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 5,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 6,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 6,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          }
+        ],
+        "gateCount": 5,
+        "varLabel": "Crumbs",
+        "maxBlocks": 5,
+        "requireBlockType": [
+          "controls_repeat_ext",
+          "var_change_crumbs"
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚩",
+        "theme": "stone-stairs",
+        "solvedTheme": "meadow",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "target": "/tiny/assets/pib-target-flag.png",
+          "pib": "/tiny/assets/pib-pib-bird.png",
+          "part": "/tiny/assets/pib-crumb.png"
+        },
+        "collectibles": [
+          {
+            "x": 1,
+            "y": 5,
+            "emoji": "🍞"
+          },
+          {
+            "x": 1,
+            "y": 4,
+            "emoji": "🍞"
+          },
+          {
+            "x": 1,
+            "y": 3,
+            "emoji": "🍞"
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "emoji": "🍞"
+          },
+          {
+            "x": 1,
+            "y": 1,
+            "emoji": "🍞"
+          }
+        ],
+        "wallEmoji": ""
+      },
+      "theory": {
+        "title": "Warm Up: Loop and Count",
+        "body": "A loop to walk, counting to fill the box, both at once.",
+        "beats": [
+          {
+            "type": "concept",
+            "caption": "Two powers together 🔁🔢",
+            "say": "This first landing has a row of crumbs. Tiny needs TWO powers at once: a loop to walk again and again, and counting to add up each crumb in the Box.",
+            "teacherNote": "Name both powers. The loop is the walking, the count is the Box climbing. They go INSIDE the same Repeat.",
+            "explainer": {
+              "term": "Two powers, one loop 🔁🔢",
+              "text": "Put BOTH powers inside one Repeat.",
+              "points": [
+                "Move up climbs the step.",
+                "Add 1 counts the crumb.",
+                "One loop does both, over and over."
+              ]
+            }
+          },
+          {
+            "type": "demo",
+            "scene": "count-your-turn",
+            "caption": "**Your turn!** Loop and count.",
+            "say": "Watch: put Move up AND 🍞 add 1 to Crumbs inside ONE loop. Each turn Tiny steps to a crumb and the Box climbs. Now YOU try it on the right, fill the Box to 5!",
+            "teacherNote": "Hand over. Watch for kids who put only Move inside and forget the count, point at the Box still on 0."
+          }
+        ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "landing-a-loop-count",
+      "title": "Landing A: Loop and Count",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "loops",
+        "variables-count"
+      ],
+      "facets": [
+        "count-exact"
+      ],
+      "toolbox": "robot-home-combine",
+      "instructions": "A longer landing! Loop to climb AND count, filling the Box to 6, then step up. 🔁🔢",
+      "success": "Tiny loops move and add 1 to fill the Box to 6 and reaches Landing A.",
+      "intendedSolution": "repeat 6 [ Move up, add 1 to Crumbs ], then one more Move up onto the landing. The Box reaches 6 and the flag opens.",
+      "commonError": "Sets the loop too small, so the Box stops short of 6 and the flag stays shut.",
+      "teacherNote": "Same combine, a longer landing. Count the crumbs out loud first, that number is the loop count AND the number the flag needs. Both blocks, Move up and add 1, stay inside the one loop.",
+      "hints": [
+        "Count the crumbs up the steps first. How many?",
+        "There are 6 crumbs, so loop 6 times, then one more Move up onto the landing."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 3,
+          "rows": 8
+        },
+        "startPos": {
+          "x": 1,
+          "y": 7
+        },
+        "targetPos": {
+          "x": 1,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 4,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 4,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 5,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 5,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 6,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 6,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 7,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 7,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          }
+        ],
+        "gateCount": 6,
+        "varLabel": "Crumbs",
+        "maxBlocks": 5,
+        "requireBlockType": [
+          "controls_repeat_ext",
+          "var_change_crumbs"
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚩",
+        "theme": "stone-stairs",
+        "solvedTheme": "meadow",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "target": "/tiny/assets/pib-target-flag.png",
+          "pib": "/tiny/assets/pib-pib-bird.png",
+          "part": "/tiny/assets/pib-crumb.png"
+        },
+        "collectibles": [
+          {
+            "x": 1,
+            "y": 6,
+            "emoji": "🍞"
+          },
+          {
+            "x": 1,
+            "y": 5,
+            "emoji": "🍞"
+          },
+          {
+            "x": 1,
+            "y": 4,
+            "emoji": "🍞"
+          },
+          {
+            "x": 1,
+            "y": 3,
+            "emoji": "🍞"
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "emoji": "🍞"
+          },
+          {
+            "x": 1,
+            "y": 1,
+            "emoji": "🍞"
+          }
+        ],
+        "wallEmoji": ""
+      },
+      "theory": {
+        "title": "Landing A: Loop and Count",
+        "graphic": "counting",
+        "body": "Same two powers, count the crumbs and set the loop.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "loops-count",
+            "caption": "Count, then loop 🔢",
+            "say": "This landing is longer, with more crumbs! Same two powers: loop the step and the count together. Count the crumbs first, then set your loop to that number.",
+            "teacherNote": "Count together, out loud, pointing at each crumb. The count IS the loop number AND the number the flag needs."
+          }
+        ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "landing-b-nested",
+      "title": "Landing B: A Loop Inside a Loop",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "nested-loops",
+        "loops"
+      ],
+      "facets": [
+        "loop-in-loop",
+        "rows-cols"
+      ],
+      "toolbox": "robot-home-combine",
+      "instructions": "Stone stairs! Use a loop inside a loop to climb all the way to the flag. 🔁🔁",
+      "success": "Tiny nests a loop in a loop to climb the whole staircase to Landing B.",
+      "intendedSolution": "repeat 2 [ repeat 3 [ Move up ], Move right ], the inside loop climbs three steps up, then Move right, and the outside loop repeats the stair to the top.",
+      "commonError": "Uses one flat loop and runs out of blocks, or forgets the inside loop.",
+      "teacherNote": "Combine loop plus nested. The stone steps go up in even climbs, so a loop inside a loop fits tidily. Inside loop, Move up three times, then Move right, that is one stair. The outside loop repeats the whole stair. A flat loop overflows the block budget, so nesting is the tidy way.",
+      "hints": [
+        "Put a Repeat INSIDE another Repeat.",
+        "Inside loop: Move up 3 times. Then Move right. Outside loop: repeat 2 times."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 3,
+          "rows": 7
+        },
+        "startPos": {
+          "x": 0,
+          "y": 6
+        },
+        "targetPos": {
+          "x": 2,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 4
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 1,
+            "y": 5
+          },
+          {
+            "x": 2,
+            "y": 5
+          },
+          {
+            "x": 1,
+            "y": 6
+          },
+          {
+            "x": 2,
+            "y": 6
+          }
+        ],
+        "maxBlocks": 4,
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
+        "crashOnWall": true,
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚩",
+        "theme": "stone-stairs",
+        "solvedTheme": "meadow",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "target": "/tiny/assets/pib-target-flag.png",
+          "pib": "/tiny/assets/pib-pib-bird.png"
+        },
+        "wallEmoji": ""
+      },
+      "theory": {
+        "title": "Landing B: A Loop Inside a Loop",
+        "graphic": "loops",
+        "body": "The inside loop climbs a stair, the outside loop repeats it.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/l8/tallstep.jpg",
+            "caption": "A tall step 🪜",
+            "say": "A tall stone step blocks the path. Two loops together, one inside the other, climb it clean.",
+            "teacherNote": "A quick story beat to keep the journey alive before the puzzle."
+          },
+          {
+            "type": "concept",
+            "scene": "loop-inside-loop",
+            "caption": "A loop inside a loop 🔁🔁",
+            "say": "These stairs go UP in even little climbs. Put a loop INSIDE a loop! The inside loop climbs a few steps up, then Move right, and the outside loop does that climb again and again.",
+            "teacherNote": "The inside loop is ONE stair (climb, then step across). The outside loop repeats the whole stair to the top."
+          },
+          {
+            "type": "demo",
+            "scene": "two-loops",
+            "caption": "Climb, step, climb, step 🪜",
+            "say": "Inside the outside loop: repeat Move up three times, then Move right. That is one stair. The outside loop repeats the whole stair to the top!",
+            "teacherNote": "Say it as a chant, climb, step, climb, step. Make sure Move right sits OUTSIDE the inside loop but INSIDE the outside loop."
+          }
+        ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "landing-c-sneak-move",
+      "title": "Landing C: Sneak and Move",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "conditionals",
+        "loops"
+      ],
+      "facets": [
+        "if-else",
+        "loop-a-decision"
+      ],
+      "toolbox": "robot-home-combine",
+      "instructions": "A guard owl! 🦉 Keep going: hold still if it looks, else move. Sneak to the landing. 🚩",
+      "success": "Tiny sneaks past the owl to reach Landing C.",
+      "intendedSolution": "keep going [ if 👀 owl looking → 🙈 hold still, else → ➡️ move ]. Freeze while the owl watches, step when its eyes are shut.",
+      "commonError": "Moves while the owl is looking and gets caught, or forgets the keep going loop.",
+      "teacherNote": "Combine sneak plus move. The owl re-skins the cat from before, its gaze is RANDOM, so a plain move loses whenever the eyes are open. First SENSE (is the owl looking?), then DECIDE with if and else, and keep going so it checks every step.",
+      "hints": [
+        "Drop your blocks INSIDE the 🔁 keep going loop.",
+        "if 👀 the owl is looking → 🙈 hold still, else → ➡️ move."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 6,
+          "rows": 2
+        },
+        "startPos": {
+          "x": 0,
+          "y": 1
+        },
+        "targetPos": {
+          "x": 5,
+          "y": 1
+        },
+        "obstacles": [],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚩",
+        "theme": "stone-stairs",
+        "solvedTheme": "meadow",
+        "stealth": {
+          "guard": {
+            "x": 2,
+            "y": 0,
+            "emoji": "🦉",
+            "asset": "/tiny/assets/pib-prop-owl-awake.png",
+            "assetShut": "/tiny/assets/pib-prop-owl.png"
+          },
+          "random": true,
+          "lookProbability": 0.5
+        },
+        "requireBlockType": [
+          "controls_if",
+          "sensor_cat_looking"
+        ],
+        "forcingHint": "You got there! Now do it the SAFE way: keep going + an if/else that checks the owl 👀 (hold still when it looks, move when its eyes are shut).",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "target": "/tiny/assets/pib-target-flag.png",
+          "pib": "/tiny/assets/pib-pib-bird.png"
+        },
+        "wallEmoji": ""
+      },
+      "theory": {
+        "title": "Landing C: Sneak and Move",
+        "body": "Sense the owl, then decide, hold still or move.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/l8/choose.jpg",
+            "caption": "Landing by landing 🪜",
+            "say": "Each landing needs a different pair of powers. Look at it, choose the right two, and climb.",
+            "teacherNote": "A quick story beat to keep the journey alive before the puzzle."
+          },
+          {
+            "type": "concept",
+            "scene": "dec-look",
+            "caption": "An owl is watching! 🦉",
+            "say": "This landing has a guard, a big owl! Its eyes blink open and shut, and you can never guess when. First SENSE: is the owl looking?",
+            "teacherNote": "The owl is the cat re-skinned. SENSE first, ask the yes or no question, is the owl looking?"
+          },
+          {
+            "type": "demo",
+            "scene": "dec-ifelse",
+            "caption": "Sneak and move 🙈➡️",
+            "say": "Two powers again: sneaking and moving. Inside 🔁 keep going: if the owl is looking, hold still. Else, move. Check every single step and creep past to the flag!",
+            "teacherNote": "IF looking, hold still (freeze). ELSE, move. Put it in keep going so Tiny checks the owl every step, however it blinks."
+          }
+        ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "tiny_keep_going",
+                  "id": "kg"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "quick-check",
+      "title": "Quick Check",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "variables-count",
+        "nested-loops",
+        "conditionals"
+      ],
+      "instructions": "Two quick thinks before we fix a bug! Tap the right answer.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Quick Check",
+        "body": "Which two powers does each landing need?",
+        "beats": [
+          {
+            "type": "question",
+            "teacherNote": "Vote by hand, then tap. Tie it back to Landing A, the crumb row.",
+            "caption": "A landing has crumbs to gather AND count. Which TWO powers?",
+            "options": [
+              {
+                "label": "A loop and counting",
+                "correct": true,
+                "feedback": "Yes! Loop the walk, and count each crumb in the Box."
+              },
+              {
+                "label": "Sneaking and jumping",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"A loop and counting\"."
+              },
+              {
+                "label": "Just one move block",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"A loop and counting\"."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Vote, then tap. Tie it back to Landing C, the owl.",
+            "caption": "The owl landing needs which TWO powers?",
+            "options": [
+              {
+                "label": "Sneaking and moving",
+                "correct": true,
+                "feedback": "Right! Sense the owl, then move when it is safe."
+              },
+              {
+                "label": "Counting and a big box",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"Sneaking and moving\"."
+              },
+              {
+                "label": "A loop inside a loop",
+                "correct": false,
+                "feedback": "Not quite! That was the stone stairs. The best answer is \"Sneaking and moving\"."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "debug-the-box",
+      "title": "Debug Activity",
+      "stepType": "debug",
+      "track": "core",
+      "difficulty": "hard",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "loops",
+        "variables-count",
+        "debugging"
+      ],
+      "facets": [
+        "debug-loop"
+      ],
+      "toolbox": "robot-home-combine",
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "h",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "controls_repeat_ext",
+                  "id": "rep",
+                  "inputs": {
+                    "TIMES": {
+                      "shadow": {
+                        "type": "math_number",
+                        "id": "n",
+                        "fields": {
+                          "NUM": 5
+                        }
+                      }
+                    },
+                    "DO": {
+                      "block": {
+                        "type": "movement_up",
+                        "id": "mv"
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "var_change_crumbs",
+                      "id": "ch",
+                      "next": {
+                        "block": {
+                          "type": "movement_up",
+                          "id": "mv2"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "instructions": "Press ▶. Tiny climbs but the Box only shows 1 and the flag stays shut. 🔒 Fix the bug.",
+      "success": "After the fix, the Box fills to 5 and Tiny reaches the landing.",
+      "intendedSolution": "Move the 🍞 add 1 to Crumbs block INSIDE the loop, under Move up, so the Box counts each crumb: repeat 5 [ Move up, add 1 to Crumbs ], then the last Move up onto the flag (already there).",
+      "commonError": "Changes the loop number instead of moving the add 1 block inside the loop.",
+      "teacherNote": "Combine bug. The count block sits OUTSIDE the loop, so it runs just once and the Box only reaches 1. Have them RUN it, watch Tiny walk the whole landing with the Box stuck on 1 and the flag locked, THEN drag add 1 INSIDE the loop under Move up. Two powers only work when they are wired together.",
+      "hints": [
+        "Run it, the Box climbs to 1 and stops, it only counts once!",
+        "Drag 🍞 add 1 to Crumbs INSIDE the loop, right under Move up."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 3,
+          "rows": 7
+        },
+        "startPos": {
+          "x": 1,
+          "y": 6
+        },
+        "targetPos": {
+          "x": 1,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 4,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 4,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 5,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 5,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 6,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 6,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          }
+        ],
+        "gateCount": 5,
+        "varLabel": "Crumbs",
+        "maxBlocks": 5,
+        "requireBlockType": [
+          "controls_repeat_ext",
+          "var_change_crumbs"
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚩",
+        "theme": "stone-stairs",
+        "solvedTheme": "meadow",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "target": "/tiny/assets/pib-target-flag.png",
+          "pib": "/tiny/assets/pib-pib-bird.png",
+          "part": "/tiny/assets/pib-crumb.png"
+        },
+        "collectibles": [
+          {
+            "x": 1,
+            "y": 5,
+            "emoji": "🍞"
+          },
+          {
+            "x": 1,
+            "y": 4,
+            "emoji": "🍞"
+          },
+          {
+            "x": 1,
+            "y": 3,
+            "emoji": "🍞"
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "emoji": "🍞"
+          },
+          {
+            "x": 1,
+            "y": 1,
+            "emoji": "🍞"
+          }
+        ],
+        "wallEmoji": ""
+      },
+      "theory": {
+        "title": "Debug Activity",
+        "body": "A count outside the loop runs only once. Move it inside.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/l8/debug.jpg",
+            "caption": "Only one crumb! 🔎",
+            "say": "Tiny loops along, but the box only shows 1. The count is outside the loop, move it inside.",
+            "teacherNote": "Story image for the debug step."
+          },
+          {
+            "type": "concept",
+            "caption": "The count is outside the loop 🔒",
+            "say": "Tiny's loop walks the whole landing, but 🍞 add 1 is OUTSIDE the loop, so it runs just once. The Box only reaches 1! Move add 1 INSIDE the loop, under Move up, to count every crumb.",
+            "teacherNote": "The two powers are both there, but not wired together. The fix is to put the count INSIDE the loop so it runs every step.",
+            "explainer": {
+              "term": "Count INSIDE the loop 🔧",
+              "text": "The add 1 is outside the loop, so it only counts once.",
+              "points": [
+                "Move it INSIDE the Repeat.",
+                "Now it counts every step.",
+                "The box climbs to the gate's number."
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "your-landing",
+      "title": "Your Landing",
+      "stepType": "create",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "loops",
+        "variables-count"
+      ],
+      "facets": [
+        "count-exact"
+      ],
+      "toolbox": "robot-home-combine",
+      "instructions": "The top landing! Fill the Box to 4, then step up, your own way. 🚩",
+      "success": "The child fills the Box to 4 and reaches the top landing, any way they like.",
+      "intendedSolution": "Fill the Box to 4 any way you like (for example repeat 4 [ Move up, add 1 to Crumbs ]), then one more Move up onto the landing.",
+      "commonError": "Forgets an add 1, so the Box falls short of 4.",
+      "teacherNote": "Open, creative build. Loop or stack, both are fine, as long as the Box reaches exactly 4 and every crumb is gathered. Celebrate that they COMBINED two powers, moving and counting, whichever way they chose.",
+      "hints": [
+        "Loop, or Move up and add 1 four times, to fill the Box to 4.",
+        "Then one more Move up to step onto the landing."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": {
+          "cols": 3,
+          "rows": 6
+        },
+        "startPos": {
+          "x": 1,
+          "y": 5
+        },
+        "targetPos": {
+          "x": 1,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 3,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 4,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 4,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 0,
+            "y": 5,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          },
+          {
+            "x": 2,
+            "y": 5,
+            "emoji": "🪨",
+            "asset": "/tiny/assets/pib-prop-rock.png"
+          }
+        ],
+        "gateCount": 4,
+        "varLabel": "Crumbs",
+        "requireBlockType": [
+          "var_change_crumbs"
+        ],
+        "robotEmoji": "🐭",
+        "targetEmoji": "🚩",
+        "theme": "stone-stairs",
+        "solvedTheme": "meadow",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "target": "/tiny/assets/pib-target-flag.png",
+          "pib": "/tiny/assets/pib-pib-bird.png",
+          "part": "/tiny/assets/pib-crumb.png"
+        },
+        "collectibles": [
+          {
+            "x": 1,
+            "y": 4,
+            "emoji": "🍞"
+          },
+          {
+            "x": 1,
+            "y": 3,
+            "emoji": "🍞"
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "emoji": "🍞"
+          },
+          {
+            "x": 1,
+            "y": 1,
+            "emoji": "🍞"
+          }
+        ],
+        "wallEmoji": ""
+      },
+      "theory": {
+        "title": "Your Landing",
+        "body": "Fill the box to 4 your way, a loop or a stack.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/l8/create.jpg",
+            "caption": "The top landing! 🪜",
+            "say": "The last landing is yours. Combine any two powers your own way and reach the very top.",
+            "teacherNote": "Story image for the create step."
+          },
+          {
+            "type": "story",
+            "scene": "great-stairs",
+            "caption": "Climb it your way 🪜",
+            "say": "You know these powers now! Gather and count the crumbs your own way, a tidy loop or one step at a time. Fill the Box to 4 and reach the top landing!",
+            "teacherNote": "Both styles win. A loop is tidier, a stack works too. Let them pick, then compare the two ways."
+          }
+        ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "big-check",
+      "title": "Big Check",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "loops",
+        "variables-count",
+        "nested-loops",
+        "conditionals"
+      ],
+      "instructions": "You combined a lot of powers! Four quick thinks, tap the right answer.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Big Check",
+        "body": "Show what you know about combining powers.",
+        "beats": [
+          {
+            "type": "question",
+            "teacherNote": "Warm-up recall, the crumb landing.",
+            "caption": "To gather AND count a row of crumbs, you use...",
+            "options": [
+              {
+                "label": "A loop and counting together",
+                "correct": true,
+                "feedback": "Yes! Two powers at once, loop the walk and count each crumb."
+              },
+              {
+                "label": "Only a loop",
+                "correct": false,
+                "feedback": "Not quite! You also need to count. The best answer is \"A loop and counting together\"."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "The nested idea, the stone stairs.",
+            "caption": "The stone stairs climb up in even steps. The tidy way is...",
+            "options": [
+              {
+                "label": "A loop inside a loop",
+                "correct": true,
+                "feedback": "Right! The inside loop climbs a stair, the outside loop repeats it."
+              },
+              {
+                "label": "One move block",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"A loop inside a loop\"."
+              },
+              {
+                "label": "No blocks at all",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"A loop inside a loop\"."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "The decision, the owl.",
+            "caption": "The owl is LOOKING. Tiny should...",
+            "options": [
+              {
+                "label": "Hold still",
+                "correct": true,
+                "feedback": "Yes! Freeze while the owl watches."
+              },
+              {
+                "label": "Move",
+                "correct": false,
+                "feedback": "That gets him caught! Hold still when the owl looks."
+              },
+              {
+                "label": "Go back",
+                "correct": false,
+                "feedback": "Not quite! Hold still, then move when it is safe."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "The debug, count in the wrong place.",
+            "caption": "Tiny loops the landing but the Box only shows 1. What is wrong?",
+            "options": [
+              {
+                "label": "The add 1 is outside the loop",
+                "correct": true,
+                "feedback": "Yes! Put add 1 inside the loop so it counts every crumb."
+              },
+              {
+                "label": "The stairs are broken",
+                "correct": false,
+                "feedback": "Not quite! The best answer is \"The add 1 is outside the loop\"."
+              },
+              {
+                "label": "Nothing is wrong",
+                "correct": false,
+                "feedback": "Not quite! The Box should reach 5. The best answer is \"The add 1 is outside the loop\"."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "power-combiner",
+      "title": "What we learned",
+      "stepType": "reflect",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "loops",
+        "variables-count",
+        "nested-loops",
+        "conditionals"
+      ],
+      "instructions": "Let's think back.",
+      "stageType": "teach",
+      "theory": {
+        "title": "What we learned",
+        "body": "On each landing, you picked the right two powers and combined them.",
+        "beats": [
+          {
+            "type": "recap",
+            "caption": "You COMBINED your powers 💪",
+            "say": "Look how far you climbed! On each landing you picked the right TWO powers and used them together, a loop with counting, a loop inside a loop, sneaking with moving.",
+            "teacherNote": "Recap warmly. Ask the class which pair of powers was their favourite landing, and why.",
+            "explainer": {
+              "term": "You combined powers 💪",
+              "text": "Two powers working together beat any landing.",
+              "points": [
+                "A loop AND a count.",
+                "A loop AND a nest.",
+                "Sneak AND move, pick the right two!"
+              ]
+            }
+          },
+          {
+            "type": "recap",
+            "caption": "",
+            "say": "You can look at a puzzle, pick the two powers it needs, and combine them to solve it!",
+            "teacherNote": "Read each point, these are the lesson outcomes.",
+            "explainer": {
+              "term": "The big ideas ⭐",
+              "text": "Everything you learned on the stairs:",
+              "points": [
+                "A **loop** and **counting** gather and count a whole row of crumbs.",
+                "A **loop inside a loop** climbs stone stairs, step by step.",
+                "**Sneaking** (if, else) and **moving** slip past a guard.",
+                "For each puzzle, pick the RIGHT two powers and combine them."
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "up-the-stairs",
+      "title": "You did it!",
+      "stepType": "celebrate",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "loops"
+      ],
+      "instructions": "You climbed the whole staircase!",
+      "stageType": "teach",
+      "theory": {
+        "title": "You did it!",
+        "body": "Landing by landing, Tiny and Pib climbed to the top.",
+        "beats": [
+          {
+            "type": "story",
+            "teacherNote": "Cheer! Every landing took the right two powers, and Tiny used them all. They are nearly home.",
+            "caption": "Up all the stairs! 🎉",
+            "say": "Landing by landing, Tiny and Pib climbed the whole giant staircase! At the top is a little door in the wall, and beyond it, the last stretch home.",
+            "image": "/tiny/l8/top.jpg"
+          },
+          {
+            "type": "cliffhanger",
+            "teacherNote": "Lower your voice for mystery, set up the final lesson, the last stretch that needs everything at once.",
+            "caption": "First light, one last stretch 🌅",
+            "say": "Over the top of the stairs, the sky turns pink. Home is one last garden stretch away, a stream to cross, a fence, and a sleepy owl to slip past. (Next time!)",
+            "image": "/tiny/l8/cliff.jpg"
+          }
+        ]
+      }
+    }
+  ]
+}
