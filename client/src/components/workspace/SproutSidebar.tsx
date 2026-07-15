@@ -235,10 +235,16 @@ export function SproutSidebar({
   const [wonHere, setWonHere] = useState(false);
   useEffect(() => { setWonHere(false); }, [currentTask?.id]);
   useEffect(() => {
-    // reflect the LIVE stage result every render: true on a fresh win, back to false
-    // when the board is reset (tap-to-redo) — so the rail customer returns to WAITING.
     const live = !!currentTask && won.has(currentTask.id) && mazeStageRef.current?.getResult?.() === "win";
-    setWonHere((prev) => (prev === live ? prev : live));
+    if (lesson.stage === "pizza") {
+      // PIZZA: reflect the LIVE result every render — true on a fresh win, back to
+      // false when the board resets (tap-to-redo) so the rail customer returns to WAITING.
+      setWonHere((prev) => (prev === live ? prev : live));
+    } else if (live) {
+      // Live L1-L5/robo: prod's STICKY-true — once won this step, "I did it!" stays
+      // enabled (prod never flipped it back to false). 0 production disturbance.
+      setWonHere(true);
+    }
   });
 
   const isTeach = (currentTask?.stageType ?? lesson.stage) === "teach";
