@@ -1037,6 +1037,11 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         visitedRef.current = new Set([`${startPos.x},${startPos.y}`]);
         atTargetRef.current = false;
         collectedRef.current = new Set();
+        // Zero the Crumbs counter at the START of every run — reset() runs before
+        // each Run, and without this varRef carried over between runs (Run twice →
+        // the box showed 10/5). The mount effect only fires on a puzzle change.
+        varRef.current = 0;
+        setVarValue(0);
         tickRef.current = 0;
         crashedRef.current = false;
         gazeBeatRef.current = 0;
