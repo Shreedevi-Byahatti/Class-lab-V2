@@ -129,3 +129,121 @@ export function playAsteroidWhoosh(): void {
     /* ignore */
   }
 }
+
+/** Warm shop doorbell + a soft plate-clink — fires in the pizzeria RAIL when a
+ *  fair order seats a guest (the Cross-Over). Cozy, not shrill. ~420 ms. */
+export function playServedSfx(): void {
+  const c = getCtx();
+  if (!c) return;
+  try {
+    note(c, 1318.51, 120, 0,   "sine", 0.10); // E6 — bell ding
+    note(c, 1567.98, 150, 90,  "sine", 0.09); // G6 — ding-ding
+    note(c, 2637.02, 70,  120, "sine", 0.04); // E7 — tiny clink sparkle
+  } catch {
+    /* ignore */
+  }
+}
+
+/** A short, warm 3-note major settle — fires in the RAIL when a step is won and
+ *  Nonna settles from her cheer to a happy idle. Cozy resolve, not a fanfare. */
+export function playSettleJingle(): void {
+  const c = getCtx();
+  if (!c) return;
+  try {
+    note(c, 523.25, 130, 0,   "triangle", 0.13); // C5
+    note(c, 659.25, 130, 110, "triangle", 0.13); // E5
+    note(c, 783.99, 240, 220, "triangle", 0.13); // G5 — resolve
+    note(c, 1046.5, 220, 240, "sine",     0.06); // C6 harmonic
+  } catch {
+    /* ignore */
+  }
+}
+
+/** A soft, quiet wood-tick — the peripheral ACK for a correct mid-puzzle action
+ *  (a fair cut, a topping placed). Deliberately faint so it never competes with
+ *  the child's thinking. ~90 ms. */
+export function playRailTick(): void {
+  const c = getCtx();
+  if (!c) return;
+  try {
+    note(c, 392.0, 70, 0, "triangle", 0.05); // G4 — a gentle tick
+  } catch {
+    /* ignore */
+  }
+}
+
+/** A rising warm swell — the once-per-lesson "Tide Turn" beat when Nonna's
+ *  window passes SliceBot's crowd. A hopeful upward glow, not a battle cue. */
+export function playTideSwell(): void {
+  const c = getCtx();
+  if (!c) return;
+  try {
+    sweep(c, 220, 660, 900, 0, "triangle", 0.10);
+    note(c, 659.25, 260, 620, "sine", 0.10);  // E5
+    note(c, 987.77, 420, 760, "sine", 0.10);  // B5 — lift
+    note(c, 1318.51, 480, 880, "sine", 0.07); // E6 shimmer
+  } catch {
+    /* ignore */
+  }
+}
+
+// ── FILE-BASED puzzle SFX (warm recorded sounds from the pizza kitchen) ──────
+//   Decoded once into AudioBuffers on the shared ctx, so cuts/pops fire instantly
+//   and can overlap. All respect the global MUTE toggle.
+
+const MUTE_KEY = "pizzaAudioMuted";
+let muted: boolean | null = null;
+export function isMuted(): boolean {
+  if (muted === null) { try { muted = localStorage.getItem(MUTE_KEY) === "1"; } catch { muted = false; } }
+  return muted;
+}
+export function setMuted(m: boolean): void {
+  muted = m;
+  try { localStorage.setItem(MUTE_KEY, m ? "1" : "0"); } catch { /* ignore */ }
+}
+export function toggleMuted(): boolean { setMuted(!isMuted()); return isMuted(); }
+
+const SFX_BASE = "/tiny/sfx/";
+const SFX_FILES: Record<string, string> = {
+  slice: "sfx_slice.mp3", pop: "sfx_pop.mp3", correct: "sfx_correct.mp3",
+  ding: "sfx_ding.mp3", coin: "sfx_coin.mp3",
+};
+// HTMLAudioElement per sound (preloaded); we clone-and-play so sounds can overlap.
+// Simpler + more reliable than Web-Audio buffers for "play a clip on a tap".
+const audioEls: Record<string, HTMLAudioElement> = {};
+
+function getEl(key: string): HTMLAudioElement | null {
+  if (typeof Audio === "undefined") return null;
+  let el = audioEls[key];
+  if (!el) {
+    el = new Audio(SFX_BASE + SFX_FILES[key]);
+    el.preload = "auto";
+    audioEls[key] = el;
+  }
+  return el;
+}
+
+/** Preload the puzzle sounds (call when a puzzle mounts) so the first play isn't silent. */
+export function preloadPuzzleSfx(): void {
+  for (const k of Object.keys(SFX_FILES)) { const el = getEl(k); el?.load(); }
+}
+
+function playFile(key: string, gain: number): void {
+  if (isMuted()) return;
+  const base = getEl(key);
+  if (!base) return;
+  try {
+    const el = base.cloneNode() as HTMLAudioElement;
+    el.volume = Math.max(0, Math.min(1, gain));
+    void el.play().catch(() => {});
+  } catch { /* ignore */ }
+}
+
+/** A knife slicing through the pizza — on each fair cut. */
+export function playSlice(): void { playFile("slice", 0.5); }
+/** A soft pop — a topping dropped onto the pizza. */
+export function playPlaceTopping(): void { playFile("pop", 0.6); }
+/** A bright confirming ding — a correct choice / step. */
+export function playDing(): void { playFile("ding", 0.5); }
+/** The happy "order complete" chime — on a solved puzzle. */
+export function playOrderComplete(): void { playFile("correct", 0.6); setTimeout(() => playFile("coin", 0.5), 180); }

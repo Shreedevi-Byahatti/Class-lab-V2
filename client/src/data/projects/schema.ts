@@ -57,7 +57,7 @@ const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "deca
 /** Scavenge scenes — keep in sync with `ScavengeScene` in ScavengeStage.tsx. */
 const ScavengeScene = z.enum(["meadow", "cave", "forest", "rocky", "night"]);
 
-export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink"] as const;
+export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza"] as const;
 export const StageType = z.enum(STAGE_TYPES);
 
 // ---------------------------------------------------------------------------
@@ -186,6 +186,8 @@ const WorkshopConfig = z
       .optional(),
     goalHint: z.string().optional(),
     scene: z.enum(["workshop", "launchpad"]).optional(),
+    /** Build theme — "rocket" (Robo). */
+    theme: z.enum(["rocket"]).optional(),
   })
   .strict();
 
@@ -331,6 +333,125 @@ const SinkConfig = z
   })
   .strict();
 
+
+/** The "pizza" stage (Fraction Pizzeria, G4-5). A SCENE ROUTER: the same rail
+ *  stage transforms per activity. `scene` picks the playable area — "ambient"
+ *  (a living pizzeria that just runs on teach/story steps) or an interactive
+ *  scene (slicing / topping / serving) the child works in. The interactive
+ *  scenes carry their own fraction target + report getResult/onWin. */
+const PizzaConfig = z
+  .object({
+    /** Which playable area. Default "ambient" (no interaction — the world is
+     *  alive while the child reads the story on the left). */
+    scene: z.enum(["ambient", "slicing", "topping", "serving", "compare", "capstone", "array", "groups"]).optional(),
+    /** Slicing scene — cut the pizza into this many EQUAL parts (the whole). */
+    slices: z.number().int().positive().optional(),
+    /** Topping scene — a set of `spots`; cover `topNumerator/topDenominator`
+     *  of them (fraction of a COLLECTION). `topping` = the emoji/name. */
+    spots: z.number().int().positive().optional(),
+    topNumerator: z.number().int().nonnegative().optional(),
+    topDenominator: z.number().int().positive().optional(),
+    topping: z.string().optional(),
+    /** Serving scene — share the (pre-sliced) pizza among this many guests. */
+    serveGuests: z.number().int().positive().optional(),
+    /** Compare scene — pick the BIGGER of two fractions (unit fractions if m omitted). */
+    compareA: z.object({ n: z.number().int().positive(), m: z.number().int().positive().optional() }).optional(),
+    compareB: z.object({ n: z.number().int().positive(), m: z.number().int().positive().optional() }).optional(),
+    /** Capstone scene — several topping orders, each a fraction of the `spots`;
+     *  the child builds one signature pizza (the fractions combine to a whole). */
+    orders: z
+      .array(z.object({ topping: z.string(), num: z.number().int().positive(), den: z.number().int().positive() }))
+      .optional(),
+    /** Array scene (multiplication) — a rectangular tray of `rows` × `cols`.
+     *  Placement is ROW-ATOMIC (a tap fills a whole row of `cols`), so unequal
+     *  rows are unbuildable; `total` (optional) is validated to equal rows*cols. */
+    rows: z.number().int().positive().optional(),
+    cols: z.number().int().positive().optional(),
+    /** Groups scene (multiplication / division) — `mode` picks the model:
+     *  build (G equal groups of K), fix (equalize SliceBot's ragged groups),
+     *  share (partition ÷ — deal `total` among `groups`), group (measurement ÷ —
+     *  pack `total` into boxes of `perGroup`). Placement is GROUP-ATOMIC. */
+    groups: z.number().int().positive().optional(),
+    perGroup: z.number().int().positive().optional(),
+    total: z.number().int().positive().optional(),
+    mode: z.enum(["build", "fix", "share", "group"]).optional(),
+    /** Story order line shown in the scene (the fair-share reason). */
+    orderText: z.string().optional(),
+    /** Nudge shown when the child gets it wrong (e.g. unequal parts). */
+    forcingHint: z.string().optional(),
+  })
+  .strict()
+  // The slice mechanic makes 2 slices per cut, so only EVEN targets are reachable
+  // (odd would soft-lock the child). Reviewer-flagged footgun.
+  .refine((d) => d.slices === undefined || d.slices === 1 || d.slices % 2 === 0, {
+    message: "pizza `slices` must be even (the cut mechanic makes 2 slices per cut)",
+    path: ["slices"],
+  })
+  // Topping must be an exact fraction of the set: denominator divides the spots,
+  // numerator ≤ denominator (else the target rounds to a mathematically wrong count).
+  .refine(
+    (d) => {
+      if (d.scene !== "topping") return true;
+      const N = d.spots ?? 8;
+      const den = d.topDenominator ?? 2;
+      const num = d.topNumerator ?? 1;
+      return num <= den && N % den === 0;
+    },
+    { message: "topping: `spots` must be divisible by `topDenominator`, and `topNumerator` ≤ `topDenominator`", path: ["spots"] },
+  )
+  // Capstone: every order must be an exact fraction of the spots (denominator
+  // divides the spots, numerator ≤ denominator) and the fractions can't exceed
+  // one whole pizza (their placed counts must sum to ≤ the spots).
+  .refine(
+    (d) => {
+      if (d.scene !== "capstone" || !d.orders) return true;
+      const N = d.spots ?? 8;
+      let sum = 0;
+      for (const o of d.orders) {
+        if (o.num > o.den || N % o.den !== 0) return false;
+        sum += Math.round((N * o.num) / o.den);
+      }
+      return sum <= N;
+    },
+    { message: "capstone: each order's `den` must divide `spots`, `num` ≤ `den`, and the fractions must sum to ≤ one whole", path: ["orders"] },
+  )
+  // ── Multiplication/division (array + groups) — the STATIC forcing guards that
+  //    stop an impossible / soft-locking config from ever shipping to a live kid
+  //    (mirrors the slicing/topping/capstone refines above). ──
+  // Array: fits the board AND (if `total` is stated) equals rows*cols exactly.
+  .refine(
+    (d) => {
+      if (d.scene !== "array") return true;
+      const r = d.rows ?? 0, c = d.cols ?? 0;
+      // dims capped at 8 so a degenerate 30×1 / 2×15 tray can't validate + clip off-frame.
+      if (r < 1 || c < 1 || r > 8 || c > 8 || r * c > 30) return false;
+      return d.total === undefined || d.total === r * c;
+    },
+    { message: "array: needs rows 1-8, cols 1-8, rows*cols≤30, and `total` (if set) === rows*cols", path: ["rows"] },
+  )
+  // Groups: `mode` is required, and each mode's numbers must be feasible/divisible
+  // AND non-degenerate (else validate:lessons waves through a soft-lock or an
+  // already-solved board — the exact footguns these refines exist to stop).
+  .refine(
+    (d) => {
+      if (d.scene !== "groups") return true;
+      const g = d.groups ?? 0, k = d.perGroup ?? 0, t = d.total ?? 0;
+      switch (d.mode) {
+        case "build": // G equal groups of K
+          return g >= 2 && k >= 1 && g * k <= 30 && (t === 0 || t === g * k);
+        case "fix": // equalize a ragged split — needs ≥2 groups AND ≥2 per group to BE ragged
+          return g >= 2 && k >= 2 && g * k <= 30 && (t === 0 || t === g * k);
+        case "share": // partition ÷ : deal `total` fairly among `groups`
+          return t >= 1 && t <= 30 && g >= 2 && t % g === 0;
+        case "group": // measurement ÷ : pack `total` into boxes of `perGroup`
+          return t >= 1 && t <= 30 && k >= 2 && t % k === 0;
+        default:
+          return false; // `mode` is required for a groups scene
+      }
+    },
+    { message: "groups: build (groups≥2, groups*perGroup≤30, total===groups*perGroup) · fix (same + perGroup≥2 so it's actually ragged) · share (total≤30, groups≥2, total%groups===0) · group (total≤30, perGroup≥2, total%perGroup===0)", path: ["mode"] },
+  );
+
 /** stageType → the schema its stageConfig must satisfy. */
 const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> = {
   maze: MazeConfig,
@@ -343,6 +464,7 @@ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> =
   toyroom: ToyRoomConfig,
   turtle: TurtleConfig,
   sink: SinkConfig,
+  pizza: PizzaConfig,
 };
 
 // ---------------------------------------------------------------------------
@@ -382,6 +504,41 @@ const TheoryBeat = z.object({
       term: z.string().optional(),
       text: z.string(),
       points: z.array(z.string()).optional(),
+      /** CODED teaching visuals so the "learn" moment SHOWS the idea:
+       *  a `model` (area pizza + number line), a stepped worked `example`
+       *  ("watch me"), and a `counter` non-example (marked ✗). All optional. */
+      model: z.object({ n: z.number().int().positive(), m: z.number().int().positive().optional(), word: z.string().optional() }).optional(),
+      example: z
+        .object({
+          title: z.string().optional(),
+          steps: z.array(z.object({ n: z.number().int().positive(), shaded: z.number().int().nonnegative().optional(), label: z.string() })).min(1),
+        })
+        .optional(),
+      counter: z.object({ label: z.string(), n: z.number().int().positive().optional() }).optional(),
+    })
+    .optional(),
+  /** A themed "Nonna's Recipe Card" concept slide (the pizza content-design
+   *  theme): a coded, exact fraction diagram + the triple (pizza · bar · word ·
+   *  symbol) + recipe-step bullets. Math is drawn in code, never AI. */
+  recipe: z
+    .object({
+      secretNo: z.number().optional(),
+      title: z.string(),
+      text: z.string().optional(),
+      points: z.array(z.string()).optional(),
+      word: z.string().optional(),
+      symbol: z.string().optional(),
+      diagram: z
+        .union([
+          z.object({ kind: z.literal("pizza"), n: z.number(), shaded: z.number().optional() }),
+          z.object({ kind: z.literal("bar"), n: z.number(), m: z.number() }),
+          z.object({
+            kind: z.literal("compare"),
+            a: z.object({ n: z.number(), m: z.number().optional() }),
+            b: z.object({ n: z.number(), m: z.number().optional() }),
+          }),
+        ])
+        .optional(),
     })
     .optional(),
   /** Teacher "cheat note" for THIS beat — what to say / do / ask aloud while

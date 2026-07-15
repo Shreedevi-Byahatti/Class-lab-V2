@@ -9,7 +9,84 @@ import { ToyRoomStage, type ToyRoomConfig } from "@/lib/blockly/stages/ToyRoomSt
 import { TurtleStage, type TurtleConfig } from "@/lib/blockly/stages/TurtleStage";
 import { SinkStage, type SinkConfig } from "@/lib/blockly/stages/SinkStage";
 import { PixelMazeStage } from "@/lib/blockly/stages/PixelMazeStage";
+import { PizzaStage, type PizzaConfig, type RailFocus, type RailTime } from "@/lib/blockly/stages/PizzaStage";
+import type { RailReaction, RailCast } from "@/lib/blockly/stages/pizzaScene";
 import type { LessonProject, LessonTask } from "./LessonSidebar";
+
+/** Where the ambient pizzeria rail zooms/spotlights for THIS step, so the world
+ *  reacts step-to-step instead of sitting still. An explicit `railFocus` on the
+ *  step (task or its stageConfig) wins; otherwise it's derived from the activity
+ *  scene, then from the step id (SliceBot steps → the street, etc.). */
+/** Is this an ORDER step (an interactive pizza puzzle)? Drives the rail VIEW. */
+function isOrderStep(task: LessonTask | undefined): boolean {
+  const scene = (task?.stageConfig as { scene?: string } | undefined)?.scene;
+  return task?.stageType === "pizza" && !!scene && scene !== "ambient";
+}
+/** The rail is ALWAYS the same building cutaway. On an order/puzzle step we don't
+ *  swap to a separate interior — we ZOOM this same building in (see railFocusFor)
+ *  so the first floor (Nonna working) + the ground-floor counter (the waiting
+ *  customer) fill the frame. One world, just closer. */
+function railFocusFor(task: LessonTask | undefined): RailFocus {
+  return isOrderStep(task) ? "order" : "wide";
+}
+
+/** Time of day for the rail — the lesson runs morning → night across the steps,
+ *  so the pizzeria feels like one full day (Grand Opening at dawn, Town Saved at
+ *  night). Derived from the step's position in the lesson. */
+function railTimeFor(_idx: number, _total: number): RailTime {
+  // Day only — the day→night progression was removed by request.
+  return "day";
+}
+
+/** Which cast is staged this step — customers waiting for an order, a busy rush,
+ *  a party, or SliceBot lurking for the showdown. Derived from the activity /
+ *  step id so the scene matches the story. */
+function railCastFor(task: LessonTask | undefined): RailCast {
+  const scene = (task?.stageConfig as { scene?: string } | undefined)?.scene;
+  const id = task?.id ?? "";
+  if (scene === "compare" || id.includes("slicebot") || id.includes("bigger") || id.includes("trick")) return "showdown";
+  if (id.includes("lunch-rush") || id.includes("rush")) return "rush";
+  if (scene === "serving" || id.includes("birthday") || id.includes("big-order")) return "party";
+  if (scene === "slicing" || scene === "topping" || scene === "capstone") return "order";
+  return "quiet";
+}
+
+/** Which STORY customer waits at the counter this step — mapped from the step id
+ *  so the sprite MATCHES the story-slide identity the child just met (the Rossi
+ *  twins, the Chen family, the picky brother …). Undefined → the generic
+ *  customer (showdown steps keep SliceBot; birthday/capstone fall back). */
+function railCustomerFor(task: LessonTask | undefined): string | undefined {
+  const id = task?.id ?? "";
+  if (id.includes("twins")) return "cust-twins";
+  if (id.includes("family")) return "cust-family";
+  if (id.includes("pepperoni") || id.includes("picky")) return "cust-picky";
+  if (id.includes("lunch-rush") || id.includes("rush")) return "cust-rush";
+  if (id.includes("big-order") || id.includes("birthday")) return "cust-birthday";
+  return undefined;
+}
+
+/** The current order's fraction for the rail's café chalkboard — the one element
+ *  that re-anchors the child to the math. Null on compare/capstone/teach steps
+ *  (no single clean fraction). */
+function railChalkFor(task: LessonTask | undefined): { num: number; den: number } | null {
+  const cfg = task?.stageConfig as { scene?: string; slices?: number; topNumerator?: number; topDenominator?: number; serveGuests?: number } | undefined;
+  if (!cfg) return null;
+  switch (cfg.scene) {
+    case "slicing": return { num: 1, den: cfg.slices ?? 2 };
+    case "topping": return { num: cfg.topNumerator ?? 1, den: cfg.topDenominator ?? 2 };
+    case "serving": return { num: 1, den: cfg.serveGuests ?? 3 };
+    default: return null;
+  }
+}
+
+/** How many fair orders have been served — the count of WON interactive steps.
+ *  Derived from persisted `wonTaskIds` so the window stays full across reloads. */
+function railSeatsFor(tasks: LessonTask[], wonSet: Set<string>): number {
+  return tasks.filter((t) => {
+    const sc = (t.stageConfig as { scene?: string } | undefined)?.scene;
+    return t.stageType === "pizza" && !!sc && sc !== "ambient" && wonSet.has(t.id);
+  }).length;
+}
 
 /**
  * Sprout-tier sidebar: shows ONE step at a time + an embedded stage + prev/
@@ -158,7 +235,14 @@ export function SproutSidebar({
   const [wonHere, setWonHere] = useState(false);
   useEffect(() => { setWonHere(false); }, [currentTask?.id]);
   useEffect(() => {
-    if (currentTask && won.has(currentTask.id) && mazeStageRef.current?.getResult?.() === "win") {
+    const live = !!currentTask && won.has(currentTask.id) && mazeStageRef.current?.getResult?.() === "win";
+    if (lesson.stage === "pizza") {
+      // PIZZA: reflect the LIVE result every render — true on a fresh win, back to
+      // false when the board resets (tap-to-redo) so the rail customer returns to WAITING.
+      setWonHere((prev) => (prev === live ? prev : live));
+    } else if (live) {
+      // Live L1-L5/robo: prod's STICKY-true — once won this step, "I did it!" stays
+      // enabled (prod never flipped it back to false). 0 production disturbance.
       setWonHere(true);
     }
   });
@@ -341,8 +425,12 @@ export function SproutSidebar({
       {/* The arrow-CTA opens the whole-lesson list in the BODY (below), not as a
        *  floating overlay — see the `timelineOpen` branch in the stage area. */}
 
-      {/* ── Title + Learn + instruction — sits ABOVE the stage ───────── */}
-      {currentTask && !isTeach && !timelineOpen && (
+      {/* ── Title + Learn + instruction — sits ABOVE the stage ─────────
+       *  Hidden for the math (pizza) project ONLY: there the interactive board
+       *  in the centre already shows the title + order ticket + its own Learn
+       *  tab, so this rail header just duplicated it. Every other project keeps
+       *  it (the rail IS their activity surface). */}
+      {currentTask && !isTeach && !timelineOpen && lesson.stage !== "pizza" && (
         <div
           className="px-4 py-3 shrink-0"
           style={{ background: "#fff", borderBottom: "1px solid #eef1f6" }}
@@ -376,7 +464,7 @@ export function SproutSidebar({
       {/* ── Stage — full-bleed game viewport (sky / maze / teach prompt).
        *  Step title + instruction sit ABOVE; dock below. ── */}
       <div
-        className={`relative flex-1 min-h-0 ${["sky", "maze", "toyroom", "turtle", "sink"].includes((currentTask?.stageType ?? lesson.stage) ?? "") ? "" : "flex items-center justify-center p-4"}`}
+        className={`relative flex-1 min-h-0 ${["sky", "maze", "toyroom", "turtle", "sink", "pizza"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" ? "" : "flex items-center justify-center p-4"}`}
         style={{ background: "#ffffff" }}
       >
         {(() => {
@@ -397,8 +485,17 @@ export function SproutSidebar({
           // play their beats BIG in the center (LabConcepts, driven by the
           // parent). The rail just points there + "I did it!" — no duplicate.
           if (activeStageType === "teach") {
-            // No game on a teach step — the beats play BIG in the center panel.
-            // Fill the rail with the whole-lesson list (tap a step to navigate).
+            // Fraction Pizzeria: keep the living pizzeria RUNNING in the rail even
+            // on a story/teach step (ambient scene) so the world is never static —
+            // the stage IS the game surface here, not BlockLab. The teach beats
+            // still play BIG in the center; this just keeps the world alive.
+            if (lesson.stage === "pizza") {
+              // rail = story scene only; the centre board owns mazeStageRef.
+              // The rail gently zooms toward this step's focus + day→night + cast.
+              return <PizzaStage config={{ scene: "ambient", railFocus: railFocusFor(currentTask), railTime: railTimeFor(currentIdx, lesson.tasks.length), railReaction: "idle", railCast: railCastFor(currentTask), railChalk: railChalkFor(currentTask), railSeats: railSeatsFor(lesson.tasks, won), railCustomer: railCustomerFor(currentTask) }} />;
+            }
+            // Other lessons: no game on a teach step — the beats play BIG in the
+            // center panel. Fill the rail with the whole-lesson list.
             return (
               <div className="w-full h-full overflow-y-auto p-3 space-y-2.5 thin-scroll" style={{ background: "#fff" }}>
                 {tocItems()}
@@ -466,6 +563,30 @@ export function SproutSidebar({
                 ref={mazeStageRef}
                 config={currentTask.stageConfig as unknown as CockpitConfig}
                 solved={isDone}
+              />
+            );
+          }
+          if (activeStageType === "pizza") {
+            // Fraction Pizzeria (G4-5): the INTERACTIVE board (cut / top / serve)
+            // now lives on the big CENTRE stage (ProjectWorkspacePage) where the
+            // win-bearing mazeStageRef is wired. The rail runs the living STORY
+            // scene alongside it — so no ref here (the centre board owns it).
+            return (
+              <PizzaStage
+                key={`story-${currentTask.id}`}
+                config={{
+                  scene: "ambient",
+                  railFocus: railFocusFor(currentTask),
+                  railTime: railTimeFor(currentIdx, lesson.tasks.length),
+                  // LIVE win (this attempt), NOT the persisted flag — so re-entering
+                  // a solved order shows the customer WAITING again (they only cheer
+                  // + leave when the child solves it here + now; redo resets them).
+                  railReaction: wonHere ? "cheer" : "watch",
+                  railCast: railCastFor(currentTask),
+                  railChalk: railChalkFor(currentTask),
+                  railSeats: railSeatsFor(lesson.tasks, won),
+                  railCustomer: railCustomerFor(currentTask),
+                }}
               />
             );
           }
