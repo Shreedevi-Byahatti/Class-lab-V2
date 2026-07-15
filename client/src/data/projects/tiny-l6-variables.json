@@ -113,7 +113,7 @@
       ],
       "toolbox": "robot-home-vars",
       "paletteGate": true,
-      "instructions": "New block: 🍞 add 1 to Crumbs! Walk to each crumb AND add 1 to your Box. Gather 3 crumbs to feed the hungry gate-keeper 🦔, and it moves aside.",
+      "instructions": "New block: 🍞 add 1 to Crumbs! At each crumb, add 1 to feed the hungry gate-keeper 3. 🦔",
       "success": "Tiny fills the Crumbs box to 3 and reaches the open gate.",
       "intendedSolution": "Move right to a crumb, then add 1 to Crumbs, three times, then step to the gate. The Box fills 1, 2, 3, feeds the hedgehog, and it moves aside.",
       "commonError": "Walks over the crumbs but forgets to add 1, so the Box stays at 0, the hedgehog is unfed, and it stays put.",
@@ -253,7 +253,7 @@
         "hold-a-value"
       ],
       "toolbox": "robot-home-vars",
-      "instructions": "This gate-keeper is HUNGRIER, it wants 5 crumbs! Walk to each one and add 1, until the Box holds 5. 🦔",
+      "instructions": "This gate-keeper wants 5! Add 1 at each crumb until the Box holds 5. 🦔",
       "success": "Tiny fills the Box to 5 and reaches the gate.",
       "intendedSolution": "Move right and add 1 to Crumbs at each of the five crumbs, so the Box climbs to 5, then step to the gate.",
       "commonError": "Stops adding too early, so the Box is under 5 and the gate stays shut.",
@@ -396,7 +396,7 @@
         "change-value"
       ],
       "toolbox": "robot-home-vars",
-      "instructions": "That is a lot of blocks! Use a Repeat loop: repeat [ Move right, add 1 to Crumbs ], then step right to the gate. 🔁",
+      "instructions": "So many crumbs! Use a Repeat loop to move and add 1 across to the gate. 🔁",
       "success": "Tiny loops Move plus add 1 to fill the Box to 6 and reach the gate.",
       "intendedSolution": "repeat 6 [ Move right, add 1 to Crumbs ], then one more Move right to the gate. The loop fills the Box to 6 and the gate opens.",
       "commonError": "Puts only Move inside the loop and forgets add 1, so the Box never climbs.",
@@ -597,7 +597,7 @@
         "count-exact"
       ],
       "toolbox": "robot-home-vars",
-      "instructions": "Count the crumbs first! The gate-keeper wants exactly 4. Walk to each crumb and 🍞 add 1, until the Box lands on exactly 4. 🔢",
+      "instructions": "The gate-keeper wants exactly 4. Add 1 at each crumb until the Box lands on 4. 🔢",
       "success": "Tiny fills the Box to exactly 4 and reaches the gate.",
       "intendedSolution": "Count the four crumbs, then walk to each one and add 1 to Crumbs so the Box lands on exactly 4, then step to the gate.",
       "commonError": "Stops adding too early, so the Box is under 4 and the gate stays shut.",
@@ -854,7 +854,7 @@
           ]
         }
       },
-      "instructions": "Press ▶ and watch! Tiny walks the whole path but the gate-keeper is still hungry, the Box shows 0. 🦔 Find the bug and fix it.",
+      "instructions": "Press ▶. Tiny walks the whole path but the Box stays 0. 🦔 Find the bug and fix it.",
       "success": "Tiny fills the Box to 5 after the fix and the gate opens.",
       "intendedSolution": "Add 🍞 add 1 to Crumbs INSIDE the loop, after Move right, so the Box climbs to 5: repeat 5 [ Move right, add 1 to Crumbs ].",
       "commonError": "Changes the loop number instead of adding the missing add 1 block.",
@@ -1030,7 +1030,7 @@
         "count-exact"
       ],
       "toolbox": "robot-home-vars",
-      "instructions": "Your turn! The gate-keeper wants 4 crumbs. Walk to each crumb, add 1, and feed it your own way. 🦔",
+      "instructions": "Your turn! Feed the gate-keeper 4 crumbs your own way. 🦔",
       "success": "The child fills the Box to 4 and opens the gate, any way they like.",
       "intendedSolution": "Any program that walks to each of the 4 crumbs, adds 1 at each so the Box reaches 4, then steps to the gate.",
       "commonError": "Forgets an add 1, so the Box falls short of 4.",

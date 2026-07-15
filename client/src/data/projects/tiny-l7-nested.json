@@ -121,7 +121,7 @@
       ],
       "toolbox": "robot-home-loops",
       "paletteGate": true,
-      "instructions": "Climb the leaves! 🌿 Inside one Repeat, put ANOTHER Repeat: repeat 2 [ repeat 3 Move up, then Move right ]. Climb 3, step over, and again.",
+      "instructions": "Climb the leaf wall! Put a Repeat INSIDE a Repeat: climb a row, step over, and again. 🌿",
       "success": "Tiny climbs the little leaf wall with a loop inside a loop.",
       "intendedSolution": "Nest one loop inside another: repeat 2 times [ repeat 3 times Move up, then Move right ]. Tiny climbs three, steps across, and does the whole thing again to reach the top.",
       "commonError": "Puts Move right INSIDE the little climb loop, or forgets the outer Repeat and only climbs one row.",
@@ -282,7 +282,7 @@
         "loop-in-loop"
       ],
       "toolbox": "robot-home-loops",
-      "instructions": "These rows are taller! 🌿 Inside one Repeat, put another: repeat 2 [ repeat 4 Move up, then Move right ]. Climb 4, step over, again.",
+      "instructions": "Taller rows! Use a Repeat inside a Repeat to climb each row and step across. 🌿",
       "success": "Tiny climbs the taller leaf rows with a loop inside a loop.",
       "intendedSolution": "Put a Move up loop inside a Move right loop: repeat 2 times [ repeat 4 times Move up, then Move right ]. Each flight climbs four, then one step over.",
       "commonError": "Sets the inner climb to 3 instead of 4, so Tiny stops short of each row top.",
@@ -465,7 +465,7 @@
         "rows-cols"
       ],
       "toolbox": "robot-home-loops",
-      "instructions": "More rows this time! 🌿 repeat 3 [ repeat 3 Move up, then Move right ]. Climb 3, step over, three whole rows.",
+      "instructions": "Three rows to climb! A loop inside a loop climbs a row, steps over, and repeats. 🌿",
       "success": "Tiny climbs three rows of leaves with a loop inside a loop.",
       "intendedSolution": "Loop the whole staircase pattern: repeat 3 times [ repeat 3 times Move up, then Move right ]. Three flights of three, climbing up and to the side.",
       "commonError": "Sets the outer loop to 2 instead of 3, so Tiny stops one row short of the top.",
@@ -687,7 +687,7 @@
         "inner-finishes-first"
       ],
       "toolbox": "robot-home-loops",
-      "instructions": "The BIGGEST wall yet! 🌿 Loop a loop: repeat 3 [ repeat 4 Move up, then Move right ]. The inside climb of 4 finishes before each step over. 🍄",
+      "instructions": "The biggest wall yet! Loop a loop: climb a whole row before each step over. 🌿",
       "success": "Tiny nests a loop in a loop to climb three tall rows of four and reach the top.",
       "intendedSolution": "repeat 3 [ repeat 4 [ Move up ], Move right ], the inside loop climbs FOUR leaves up, then Move right, and the outside loop repeats the tall stair three times to the top.",
       "commonError": "Steps right before the inner climb is done, so Tiny cuts a row short and hits a leaf.",
@@ -1049,7 +1049,7 @@
           ]
         }
       },
-      "instructions": "Press ▶ and watch! Tiny's loop climbs straight UP one row of leaves, then gets stuck at a leaf. 🍃 It only goes up. It never steps over to a new row. Find the bug and fix it!",
+      "instructions": "Press ▶. Tiny only climbs up and never steps over to a new row. 🍃 Find the bug and fix it.",
       "success": "Tiny climbs the whole wall after the flat loop is nested.",
       "intendedSolution": "Wrap the flat climb loop in an outer loop and add a step across: repeat 2 times [ repeat 3 times Move up, then Move right ]. The single loop only climbed the first column and had no way to step over.",
       "commonError": "Keeps just one loop, so Tiny climbs one row and still has no way to step across to the next row.",
@@ -1198,7 +1198,7 @@
         "rows-cols"
       ],
       "toolbox": "robot-home-loops",
-      "instructions": "Tiny's tail glows! ✨ Loop a loop to DRAW rows of leaves: repeat 3 [ repeat 3 Move up, then Move right ]. Trace the whole leafy staircase.",
+      "instructions": "Tiny's tail glows! ✨ Loop a loop to draw rows of leaves up the wall. 🍃",
       "success": "The child nests a loop to draw a glowing staircase of leaf rows.",
       "intendedSolution": "repeat 3 times [ repeat 3 times Move up, then Move right ] traces three tall rows of leaves, a glowing staircase of light.",
       "commonError": "Draws only one row (forgets the outer loop), or steps right too soon and breaks the stair.",

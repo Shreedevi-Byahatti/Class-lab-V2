@@ -107,7 +107,7 @@
         "change-value"
       ],
       "toolbox": "robot-home-combine",
-      "instructions": "Two powers at once! 🔁🔢 Inside ONE loop, put Move up AND 🍞 add 1 to Crumbs to fill the Box to 5, then step up onto the landing. 🚩",
+      "instructions": "Two powers at once! 🔁🔢 In one loop, climb AND add 1 to fill the Box to 5, then step up. 🚩",
       "success": "Tiny loops move and add 1 to fill the Box to 5 and reaches the first landing.",
       "intendedSolution": "repeat 5 [ Move up, add 1 to Crumbs ], then one more Move up onto the landing. The loop fills the Box to 5 and the flag opens.",
       "commonError": "Puts only Move up inside the loop and forgets add 1, so the Box stays at 0.",
@@ -319,7 +319,7 @@
         "count-exact"
       ],
       "toolbox": "robot-home-combine",
-      "instructions": "A longer landing! 🔁🔢 Loop Move up AND 🍞 add 1 to Crumbs to fill the Box to 6, then step up onto the landing. 🚩",
+      "instructions": "A longer landing! Loop to climb AND count, filling the Box to 6, then step up. 🔁🔢",
       "success": "Tiny loops move and add 1 to fill the Box to 6 and reaches Landing A.",
       "intendedSolution": "repeat 6 [ Move up, add 1 to Crumbs ], then one more Move up onto the landing. The Box reaches 6 and the flag opens.",
       "commonError": "Sets the loop too small, so the Box stops short of 6 and the flag stays shut.",
@@ -535,7 +535,7 @@
         "rows-cols"
       ],
       "toolbox": "robot-home-combine",
-      "instructions": "Stone stairs! 🔁🔁 Use a loop INSIDE a loop: repeat [ repeat Move up, then Move right ]. Climb all the way to the flag. 🚩",
+      "instructions": "Stone stairs! Use a loop inside a loop to climb all the way to the flag. 🔁🔁",
       "success": "Tiny nests a loop in a loop to climb the whole staircase to Landing B.",
       "intendedSolution": "repeat 2 [ repeat 3 [ Move up ], Move right ], the inside loop climbs three steps up, then Move right, and the outside loop repeats the stair to the top.",
       "commonError": "Uses one flat loop and runs out of blocks, or forgets the inside loop.",
@@ -684,7 +684,7 @@
         "loop-a-decision"
       ],
       "toolbox": "robot-home-combine",
-      "instructions": "A guard owl! 🦉 Inside 🔁 keep going: if 👀 the owl looks → 🙈 hold still, else → ➡️ move. Sneak past to the landing. 🚩",
+      "instructions": "A guard owl! 🦉 Keep going: hold still if it looks, else move. Sneak to the landing. 🚩",
       "success": "Tiny sneaks past the owl to reach Landing C.",
       "intendedSolution": "keep going [ if 👀 owl looking → 🙈 hold still, else → ➡️ move ]. Freeze while the owl watches, step when its eyes are shut.",
       "commonError": "Moves while the owl is looking and gets caught, or forgets the keep going loop.",
@@ -910,7 +910,7 @@
           ]
         }
       },
-      "instructions": "Press ▶ and watch! Tiny climbs the steps but the Box only shows 1 and the flag stays shut. 🔒 Find the bug and fix it.",
+      "instructions": "Press ▶. Tiny climbs but the Box only shows 1 and the flag stays shut. 🔒 Fix the bug.",
       "success": "After the fix, the Box fills to 5 and Tiny reaches the landing.",
       "intendedSolution": "Move the 🍞 add 1 to Crumbs block INSIDE the loop, under Move up, so the Box counts each crumb: repeat 5 [ Move up, add 1 to Crumbs ], then the last Move up onto the flag (already there).",
       "commonError": "Changes the loop number instead of moving the add 1 block inside the loop.",
@@ -1109,7 +1109,7 @@
         "count-exact"
       ],
       "toolbox": "robot-home-combine",
-      "instructions": "The top landing! 🚩 Gather and count the crumbs to fill the Box to 4, then step up onto the landing. Do it your own way!",
+      "instructions": "The top landing! Fill the Box to 4, then step up, your own way. 🚩",
       "success": "The child fills the Box to 4 and reaches the top landing, any way they like.",
       "intendedSolution": "Fill the Box to 4 any way you like (for example repeat 4 [ Move up, add 1 to Crumbs ]), then one more Move up onto the landing.",
       "commonError": "Forgets an add 1, so the Box falls short of 4.",

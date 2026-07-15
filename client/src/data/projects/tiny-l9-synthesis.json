@@ -112,7 +112,7 @@
         "set-count"
       ],
       "toolbox": "robot-home-combine",
-      "instructions": "First light! ☀️ Dash across the open grass to the far edge 🚩. Use one loop: repeat [ ➡️ move right ].",
+      "instructions": "First light! ☀️ Use one loop to dash across the open grass to the far edge. 🚩",
       "success": "Tiny loops move right across the grass to the far edge.",
       "intendedSolution": "repeat 6 [ move right ], one loop dashes across the dewy grass to the far edge.",
       "commonError": "Stacks single move blocks instead of using one loop.",
@@ -289,7 +289,7 @@
         "count-exact"
       ],
       "toolbox": "robot-home-combine",
-      "instructions": "A stream! 🌊 Pib dropped a crumb on each stepping stone 🪨. Loop: repeat [ ➡️ move right, 🍞 add 1 to Crumbs ] to fill your Box to 6, then one more move right to the far bank.",
+      "instructions": "A stream! 🌊 Loop across the stepping stones, adding 1 each time to fill the Box to 6. 🪨",
       "success": "Tiny loops move and add 1 to fill the Box to 6, then steps to the far bank.",
       "intendedSolution": "repeat 6 [ move right, add 1 to Crumbs ], then one more move right to the far bank. The box fills to 6 and you cross.",
       "commonError": "Puts only move inside the loop and forgets add 1, so the box never fills.",
@@ -512,7 +512,7 @@
         "loop-a-decision"
       ],
       "toolbox": "robot-home-combine",
-      "instructions": "A sleepy owl guards the fence! 🦉 Keep going: if 👀 the owl looks, 🙈 hold still, else ➡️ move right, ⬆️ move up. Sneak and climb past it.",
+      "instructions": "A sleepy owl! 🦉 Keep going: hold still if it looks, else move and climb past the fence.",
       "success": "Tiny weaves up and right past the owl to the far side of the fence.",
       "intendedSolution": "keep going [ if the owl is looking, hold still, else move right, move up ]. weave up the fence line, freezing when watched.",
       "commonError": "Moves while the owl is looking (caught), or only moves right and never up.",
@@ -630,7 +630,7 @@
         "rows-cols"
       ],
       "toolbox": "robot-home-combine",
-      "instructions": "Fence posts to climb! 🪵 Use a loop inside a loop: repeat [ repeat [ ⬆️ move up ], ➡️ move right ] to climb each post and step to the next.",
+      "instructions": "Fence posts! 🪵 Use a loop inside a loop to climb each post and step to the next.",
       "success": "Tiny climbs each fence post and reaches the top of the fence line.",
       "intendedSolution": "repeat 2 [ repeat 3 [ move up ], move right ], climb up each fence post, then step to the next.",
       "commonError": "Uses one flat loop, or forgets the step right between posts.",
@@ -878,7 +878,7 @@
           ]
         }
       },
-      "instructions": "Press ▶ and watch. Tiny keeps stepping right into the owl's stare and gets caught! 🙀 Find the bug and fix it.",
+      "instructions": "Press ▶. Tiny keeps stepping into the owl's stare and gets caught! 🙀 Find the bug and fix it.",
       "success": "Fixed! Tiny holds still when the owl looks and moves when its eyes are shut.",
       "intendedSolution": "swap the branches: if the owl looks, hold still, else move. it was moving right into the owl's stare.",
       "commonError": "Changes the sensor instead of swapping the branches, or deletes the loop.",
@@ -976,7 +976,7 @@
         "loop-a-decision"
       ],
       "toolbox": "robot-home-combine",
-      "instructions": "The last stretch home! 🏡 Build it all from scratch: keep going, if 👀 the owl looks, 🙈 hold still, else ➡️ move right, ⬆️ move up. Weave all the way to the door 🚪.",
+      "instructions": "The last stretch home! 🏡 Build it all: sneak past the owl and weave to the door. 🚪",
       "success": "You wove the whole last stretch! Tiny and Pib reach the little round door.",
       "intendedSolution": "keep going [ if the owl is looking, hold still, else move right, move up ]. the whole last weave, built from scratch.",
       "commonError": "Forgets to move up, or moves without checking the owl first.",
