@@ -65,24 +65,24 @@
       "conceptIds": [
         "nested-loops"
       ],
-      "instructions": "Stand up! Let's climb the wall with stamps and hops, no computer yet. 🪜",
+      "instructions": "Stand up! Let's clap a loop inside a loop, no computer yet. 👏",
       "stageType": "teach",
       "theory": {
         "title": "Climb One Row, Then Again",
-        "body": "Do a small job, then do the whole small job again. That is a loop inside a loop.",
+        "body": "Do a small set, then do the whole small set again. That is a loop inside a loop.",
         "beats": [
           {
             "type": "unplugged",
             "teacherNote": "Everyone stands. Do the INNER loop together: step up, up (two little steps in place), counting one, two. That is ONE row. Say it out loud: repeat step up, two times.",
             "caption": "First, climb ONE row. 🪜",
-            "say": "Stand up! Stamp your feet in place: stamp, stamp, stamp. Three stamps! Say it the short way: repeat stamp, 3 times. That is ONE row of the wall climbed.",
+            "say": "Stand up! Clap your hands 3 times: clap, clap, clap. Say it the short way, repeat clap, 3 times. That is one little set done.",
             "explainer": {
-              "term": "Climb one row 🧗",
-              "text": "Stamp in place to climb one row of leaves.",
+              "term": "One little set 👏",
+              "text": "A set is a small job you repeat.",
               "points": [
-                "Stamp, stamp, stamp, three little stamps.",
-                "That is repeat stamp, 3 times.",
-                "Three stamps, one row climbed!"
+                "Clap 3 times in a row.",
+                "That is repeat clap, 3 times.",
+                "One set done!"
               ]
             }
           },
@@ -90,14 +90,14 @@
             "type": "unplugged",
             "teacherNote": "Now the OUTER loop. After the two steps up, take one big step SIDEWAYS, then do the whole row again. Repeat the whole thing three times. Land hard on: we repeated a repeat!",
             "caption": "Then do the whole row AGAIN. 🔁",
-            "say": "Now after your three stamps, take one big HOP to the side. Then stamp three times again! Stamp stamp stamp, hop! Stamp stamp stamp, hop! You repeated a whole repeat, a loop inside a loop.",
+            "say": "Now do the WHOLE set again! Clap clap clap, then clap clap clap. You just repeated a repeat. A loop, inside a loop! Tiny does the same to climb the puzzle.",
             "explainer": {
               "term": "A loop inside a loop 🔁",
-              "text": "The inside loop climbs a row, the outside loop does it again.",
+              "text": "One repeat sits inside another repeat.",
               "points": [
-                "Inside: stamp three times, one row.",
-                "Then hop to the side.",
-                "Do the whole row over and over to climb the wall."
+                "The inside loop claps 3 times.",
+                "The outside loop does the whole set again.",
+                "A repeat inside a repeat!"
               ]
             }
           }
@@ -221,7 +221,8 @@
             "y": 2,
             "emoji": "🍃"
           }
-        ]
+        ],
+        "wallEmoji": ""
       },
       "theory": {
         "title": "A Loop Inside a Loop",
@@ -400,7 +401,8 @@
             "y": 1,
             "emoji": "🍃"
           }
-        ]
+        ],
+        "wallEmoji": ""
       },
       "theory": {
         "title": "Taller Rows",
@@ -624,7 +626,8 @@
             "y": 1,
             "emoji": "🍃"
           }
-        ]
+        ],
+        "wallEmoji": ""
       },
       "theory": {
         "title": "Three Rows Across",
@@ -879,7 +882,8 @@
             "y": 2,
             "emoji": "🍃"
           }
-        ]
+        ],
+        "wallEmoji": ""
       },
       "theory": {
         "title": "The Bigger Wall",
@@ -1137,7 +1141,8 @@
             "y": 1,
             "emoji": "🍃"
           }
-        ]
+        ],
+        "wallEmoji": ""
       },
       "theory": {
         "title": "Debug Activity",
@@ -1275,7 +1280,8 @@
             "x": 3,
             "y": 0
           }
-        ]
+        ],
+        "wallEmoji": ""
       },
       "theory": {
         "title": "Draw Rows of Leaves",

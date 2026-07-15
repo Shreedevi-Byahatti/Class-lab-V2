@@ -278,7 +278,8 @@
             "y": 1,
             "emoji": "🍞"
           }
-        ]
+        ],
+        "wallEmoji": ""
       },
       "theory": {
         "title": "Warm Up: Loop and Count",
@@ -507,7 +508,8 @@
             "y": 1,
             "emoji": "🍞"
           }
-        ]
+        ],
+        "wallEmoji": ""
       },
       "theory": {
         "title": "Landing A: Loop and Count",
@@ -640,7 +642,8 @@
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
           "target": "/tiny/assets/pib-target-flag.png",
           "pib": "/tiny/assets/pib-pib-bird.png"
-        }
+        },
+        "wallEmoji": ""
       },
       "theory": {
         "title": "Landing B: A Loop Inside a Loop",
@@ -749,7 +752,8 @@
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
           "target": "/tiny/assets/pib-target-flag.png",
           "pib": "/tiny/assets/pib-pib-bird.png"
-        }
+        },
+        "wallEmoji": ""
       },
       "theory": {
         "title": "Landing C: Sneak and Move",
@@ -1079,7 +1083,8 @@
             "y": 1,
             "emoji": "🍞"
           }
-        ]
+        ],
+        "wallEmoji": ""
       },
       "theory": {
         "title": "Debug Activity",
@@ -1259,7 +1264,8 @@
             "y": 1,
             "emoji": "🍞"
           }
-        ]
+        ],
+        "wallEmoji": ""
       },
       "theory": {
         "title": "Your Landing",

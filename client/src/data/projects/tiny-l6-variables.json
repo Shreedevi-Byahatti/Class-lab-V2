@@ -65,30 +65,39 @@
       "conceptIds": [
         "variables-count"
       ],
-      "instructions": "Stand up! Be a Crumbs box with your hand. ✋ No computer yet!",
+      "instructions": "Stand up! Be a counting box with your hand, no computer yet. ✋",
       "stageType": "teach",
       "theory": {
         "title": "Be the Counter",
-        "body": "Your hand can hold a number and remember it, just like a variable.",
+        "body": "Your hand can hold a number and remember it. That is what a box does.",
         "beats": [
           {
             "type": "unplugged",
             "scene": "var-life",
             "caption": "Counting is everywhere! 🔢",
-            "say": "You count all day, candles on a cake, steps up the stairs, cookies on a plate. Now let us count crumbs together!",
-            "teacherNote": "Warm up: ask the class where they count in real life. Point out a number you keep and add to is a variable."
+            "say": "You count all day: steps up the stairs, spoons on the table, claps in a song. Let us count some claps together!",
+            "teacherNote": "Warm up: ask the class where they count in real life. Point out a number you keep and add to is a variable.",
+            "explainer": {
+              "term": "Be the counting box ✋",
+              "text": "Your hand holds the number and keeps it for you.",
+              "points": [
+                "A closed fist is 0.",
+                "Pop up one finger each time, count out loud.",
+                "Keep them up, your hand remembers how many!"
+              ]
+            }
           },
           {
             "type": "unplugged",
             "caption": "Your hand is the box! ✋",
-            "say": "Make a fist, that is 0. Every crumb, pop up ONE finger and shout the number. One, two, three! Keep your fingers up, your hand REMEMBERS the count.",
+            "say": "Make a fist, that is 0. Every time you clap, pop up ONE finger and shout the number. One, two, three! Keep your fingers up, your hand REMEMBERS the count.",
             "explainer": {
-              "term": "Be the Crumbs box ✋",
-              "text": "Your hand holds the number and keeps it for you.",
+              "term": "Add one each time ➕",
+              "text": "Each clap adds one to your hand.",
               "points": [
-                "A closed fist is 0.",
-                "Pop up one finger for each crumb, count out loud.",
-                "Keep them up, your hand remembers how many!"
+                "Clap, pop a finger, say the number.",
+                "The number only goes up.",
+                "Your hand holds the count the whole time."
               ]
             },
             "teacherNote": "Do it together: call out crumbs, kids pop a finger and shout the running total. Freeze at 5 and ask how many, their hand remembered. That memory IS a variable."

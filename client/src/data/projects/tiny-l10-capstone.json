@@ -67,11 +67,11 @@
         "drawing",
         "loops"
       ],
-      "instructions": "Stand up! Draw a shape in the air with your finger, no computers yet.",
+      "instructions": "Stand up! Draw a shape in the air with your finger, no computer yet.",
       "stageType": "teach",
       "theory": {
         "title": "Draw in the Air",
-        "body": "A path of moves can draw a picture. Loop the pattern to draw more.",
+        "body": "Your moves trace a shape. Loop a small move to draw a big pattern.",
         "beats": [
           {
             "type": "unplugged",
@@ -80,7 +80,7 @@
             "say": "Stand up and point one finger in the air. Now draw with me! Go right, right, then up, up. See? Your moves TRACED a shape. When Tiny moves, his glowing tail draws the very same way.",
             "explainer": {
               "term": "Draw in the air ✍️",
-              "text": "Stand up! Draw a shape in the air with your finger.",
+              "text": "Your finger's moves make lines and corners.",
               "points": [
                 "Move your finger to draw a line.",
                 "Turn and move to make a corner.",
@@ -92,13 +92,13 @@
             "type": "unplugged",
             "teacherNote": "Now loop it. Draw ONE petal, up and over and down. Then say 'again, again, again!' and repeat it three times to make a flower border. Land on the word LOOP, one little pattern, repeated, makes a big picture.",
             "caption": "Loop one petal to make many! 🔁",
-            "say": "Draw ONE petal in the air, up, over, down. Now do it again, and again! One little pattern, looped, makes a whole row of petals. That is how Tiny will draw big shapes with a tiny loop.",
+            "say": "Draw ONE little bump in the air, up, over, down. Now do it again, and again! One little pattern, looped, makes a whole row. That is how Tiny draws big shapes with a tiny loop.",
             "explainer": {
               "term": "Loop to draw many 🔁",
-              "text": "One petal, looped, makes a whole flower.",
+              "text": "One little pattern, looped, fills a whole row.",
               "points": [
-                "Draw one petal with move and turn.",
-                "Loop it to draw petal after petal.",
+                "Draw one bump with move and turn.",
+                "Loop it to draw bump after bump.",
                 "The loop draws the whole shape!"
               ]
             }
