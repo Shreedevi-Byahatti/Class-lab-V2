@@ -28,7 +28,7 @@ export const TINY_L6_SLIDES: RoboSlide[] = [
     caption: "The hungry gate-keeper! 🦔",
     narration:
       "A garden gate blocks the way, and curled up against it is a sleepy HEDGEHOG, the gate-keeper. It is HUNGRY and will not budge without crumbs. Pib chirps a plan: gather crumbs to feed it!",
-    emoji: "🔒",
+    emoji: "🦔",
     bg: "linear-gradient(180deg, #101838 0%, #24304f 50%, #3a3320 110%)",
   },
   {
@@ -52,7 +52,7 @@ export const TINY_L6_SLIDES: RoboSlide[] = [
     caption: "Fill the box, feed the keeper! 🦔",
     narration:
       "Fill the box to just the right number, feed the hedgehog, and the happy gate-keeper trundles aside! A box that holds and grows a number is a variable. Let's count some crumbs!",
-    emoji: "🔓",
+    emoji: "🎉",
     bg: "linear-gradient(180deg, #1a2240 0%, #3a2e5a 45%, #f59e0b 135%)",
   },
 ];
