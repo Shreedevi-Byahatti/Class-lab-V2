@@ -469,6 +469,10 @@ export type MazeStageRef = {
   handlers: StageHandlers;
   /** Reset robot to start, clear flash/highlight state. */
   reset(): void;
+  /** After a step-enter reset, show a SOLVED level in its finished state (box
+   *  full, crumbs eaten, mouse home) instead of 0/N. No-op if not solved. A real
+   *  Run calls reset() WITHOUT this, so replaying still starts from the start. */
+  syncSolved?(): void;
   /** Asked by the panel after the program reports `done` — returns whether
    *  the kid wins (robot finished on the target) or loses. */
   getResult(): MazeResult;
@@ -770,24 +774,9 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
       visitedRef.current = new Set([`${startPos.x},${startPos.y}`]);
     }, [startPos, targetPos, obstacles, collectibles, movingObstacles, gridSize]);
 
-    // A SOLVED level shows its FINISHED state (the Crumbs box full at gateCount,
-    // every crumb eaten, the mouse home on the target) so revisiting a completed
-    // puzzle doesn't read as "0/N, unsolved". Runs AFTER the reset effect above and
-    // NEVER touches `flash`, so freshly winning a level keeps its celebration; a
-    // fresh Run (reset()) returns the board to the start to replay.
-    useEffect(() => {
-      if (!solved) return;
-      posRef.current = targetPos;
-      atTargetRef.current = true;
-      const doneSet = new Set(collectibles.map((c) => `${c.x},${c.y}`));
-      collectedRef.current = doneSet;
-      setCollected(doneSet);
-      if (gateCount != null) {
-        varRef.current = gateCount;
-        setVarValue(gateCount);
-      }
-      setPos(targetPos);
-    }, [solved, startPos, targetPos, collectibles, gateCount]);
+    // (The solved-level finished state is applied via the `syncSolved()` imperative
+    // method, which AppLabPanel calls right after the step-enter reset() — a plain
+    // Run calls reset() only, so replaying still starts from the start.)
 
     // As Robo moves, light (and permanently reveal) every cell within
     // visionRadius of his current position. Only runs when fog is on.
@@ -1074,6 +1063,25 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
         setPos(startPos);
         setFlash("none");
         setPibCall(false);
+      },
+      // Show a SOLVED level in its finished state on step-enter (box full at
+      // gateCount, crumbs eaten, mouse home) so a completed puzzle reads as done,
+      // not "0/N unsolved". No-op when unsolved. A Run calls reset() only, so
+      // replaying still starts from the start.
+      syncSolved() {
+        if (!solved) return;
+        posRef.current = targetPos;
+        visitedRef.current = new Set([`${targetPos.x},${targetPos.y}`]);
+        atTargetRef.current = true;
+        const doneSet = new Set(collectibles.map((c) => `${c.x},${c.y}`));
+        collectedRef.current = doneSet;
+        setCollected(doneSet);
+        if (gateCount != null) {
+          varRef.current = gateCount;
+          setVarValue(gateCount);
+        }
+        setPos(targetPos);
+        setFlash("none");
       },
       getResult() {
         // Crashing = lose. DRAW puzzle = win once every target tile is traced.

@@ -750,7 +750,12 @@ export function AppLabPanel({
    *  Zero the stage's own position/score/win state on every step change so a
    *  fresh puzzle always opens clean. */
   useEffect(() => {
-    activeStageRef()?.reset();
+    const r = activeStageRef();
+    r?.reset();
+    // A SOLVED maze puzzle then shows its finished state (box full, mouse home)
+    // instead of the blank 0/N reset. No-op when the step isn't solved or on a
+    // non-maze stage. A Run calls reset() WITHOUT this, so replaying starts fresh.
+    (r as MazeStageRef | null)?.syncSolved?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentTaskId]);
 
