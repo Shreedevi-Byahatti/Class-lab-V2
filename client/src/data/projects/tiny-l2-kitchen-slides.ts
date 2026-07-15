@@ -4,7 +4,7 @@
  * only the content (images, captions, narration, palette) differs.
  *
  * Images: drop the 5 generated frames into `client/public/tiny/l2/slide-1.jpg …
- * slide-5.png`. Until they land, the overlay falls back to the emoji + gradient
+ * slide-5.jpg`. Until they land, the overlay falls back to the emoji + gradient
  * on each slide, so the flow ships today.
  *
  * Story note: the kitchen is ONE leg of the journey home, not home itself. The
