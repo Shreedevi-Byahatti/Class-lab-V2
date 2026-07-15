@@ -1,7 +1,7 @@
 {
   "id": "tiny-l6-variables",
   "title": "Lesson 6 · Crumbs for the Road",
-  "subtitle": "Fill a Crumbs box with a variable to heave open the heavy garden gate.",
+  "subtitle": "Fill a Crumbs box with a variable to feed the hungry gate-keeper and open the garden gate.",
   "ageBand": "1-2",
   "estimatedMinutes": 45,
   "stage": "maze",
@@ -48,9 +48,9 @@
           },
           {
             "type": "story",
-            "teacherNote": "The problem: a giant gate too heavy to push. The plan: gather crumbs for strength. This sets up WHY we count crumbs.",
-            "caption": "A big, stuck gate! 🚪",
-            "say": "A giant garden gate blocks the way, and it is STUCK fast, far too heavy for one tiny mouse to push. But Pib chirps a plan, the crumbs in this garden are full of ENERGY! Eat enough, and Tiny will be strong enough to heave it open.",
+            "teacherNote": "The problem: a hungry hedgehog gate-keeper blocks the gate. The plan: gather crumbs to feed it. This sets up WHY we count crumbs, we count how many we have gathered to feed it.",
+            "caption": "The hungry gate-keeper! 🦔",
+            "say": "A big garden gate blocks the way, and curled up snug against it is a sleepy HEDGEHOG, the gate-keeper. It is hungry, and it will not budge until it has had enough crumbs! But Pib chirps a plan, gather crumbs to feed it.",
             "image": "/tiny/l6/gate.png"
           }
         ]
@@ -113,10 +113,10 @@
       ],
       "toolbox": "robot-home-vars",
       "paletteGate": true,
-      "instructions": "New block: 🍞 add 1 to Crumbs! Walk to each crumb AND add 1 to your Box. Each crumb makes Tiny stronger, fill the Box to 3 and Tiny can heave the gate open. 🚪",
+      "instructions": "New block: 🍞 add 1 to Crumbs! Walk to each crumb AND add 1 to your Box. Gather 3 crumbs to feed the hungry gate-keeper 🦔, and it moves aside.",
       "success": "Tiny fills the Crumbs box to 3 and reaches the open gate.",
-      "intendedSolution": "Move right to a crumb, then add 1 to Crumbs, three times, then step to the gate. The Box fills 1, 2, 3 and Tiny is strong enough to heave the gate open.",
-      "commonError": "Walks over the crumbs but forgets to add 1, so the Box stays at 0 and Tiny is too weak to budge the gate.",
+      "intendedSolution": "Move right to a crumb, then add 1 to Crumbs, three times, then step to the gate. The Box fills 1, 2, 3, feeds the hedgehog, and it moves aside.",
+      "commonError": "Walks over the crumbs but forgets to add 1, so the Box stays at 0, the hedgehog is unfed, and it stays put.",
       "teacherNote": "Demo LIVE first, walk to one crumb, snap the 🍞 add 1 block, watch the Box go from 0 to 1. Do it wrong on purpose (just walk, no add) so they SEE the gate stay shut, then fix it. THEN hand the puzzle over. Picking up a crumb is not enough, you must ADD 1 to the Box.",
       "hints": [
         "Walk right onto a crumb, then snap 🍞 add 1 to Crumbs under it.",
@@ -206,7 +206,7 @@
             "type": "concept",
             "scene": "var-box",
             "caption": "A variable is a **box** 📦",
-            "say": "Meet the Crumbs box. It is a variable, a box that REMEMBERS a number. Right now it holds 0. Empty, so Tiny is not strong enough to budge the heavy gate yet.",
+            "say": "Meet the Crumbs box. It is a variable, a box that REMEMBERS a number. Right now it holds 0, no crumbs gathered yet, so the hungry gate-keeper stays put.",
             "teacherNote": "Land on the word BOX. It holds a number and remembers it. Point at the 0 and the lock."
           },
           {
@@ -220,7 +220,7 @@
             "type": "demo",
             "scene": "var-your-turn",
             "caption": "**Your turn!** Walk to a crumb, then add 1.",
-            "say": "Now YOU try on the right. Move to a crumb, then snap 🍞 add 1 to Crumbs. Do all three, fill the Box to 3, and the gate swings open! 🔓",
+            "say": "Now YOU try on the right. Move to a crumb, then snap 🍞 add 1 to Crumbs. Gather all three, fill the Box to 3, feed the hedgehog, and it trundles aside! 🦔",
             "teacherNote": "Hand over. Watch for kids who walk but forget to add, point at the shut gate and the Box still at 0."
           }
         ]
@@ -253,7 +253,7 @@
         "hold-a-value"
       ],
       "toolbox": "robot-home-vars",
-      "instructions": "This gate needs 5 crumbs. Walk to each one and add 1, until the Box holds 5. 📦",
+      "instructions": "This gate-keeper is HUNGRIER, it wants 5 crumbs! Walk to each one and add 1, until the Box holds 5. 🦔",
       "success": "Tiny fills the Box to 5 and reaches the gate.",
       "intendedSolution": "Move right and add 1 to Crumbs at each of the five crumbs, so the Box climbs to 5, then step to the gate.",
       "commonError": "Stops adding too early, so the Box is under 5 and the gate stays shut.",
@@ -362,7 +362,7 @@
             "type": "story",
             "image": "/tiny/l6/gather.png",
             "caption": "A bigger box 📦",
-            "say": "This gate is even bigger and heavier, so Tiny needs more strength. Keep walking and add 1 to the box at each crumb.",
+            "say": "This gate-keeper is even hungrier, it wants MORE crumbs. Keep walking and add 1 to the box at each crumb.",
             "teacherNote": "A quick story beat before the puzzle. Same trick, just a bigger number to reach."
           }
         ]
@@ -597,7 +597,7 @@
         "count-exact"
       ],
       "toolbox": "robot-home-vars",
-      "instructions": "Count the crumbs first! This gate needs exactly 4. Walk to each crumb and 🍞 add 1, until the Box lands on exactly 4. 🔢",
+      "instructions": "Count the crumbs first! The gate-keeper wants exactly 4. Walk to each crumb and 🍞 add 1, until the Box lands on exactly 4. 🔢",
       "success": "Tiny fills the Box to exactly 4 and reaches the gate.",
       "intendedSolution": "Count the four crumbs, then walk to each one and add 1 to Crumbs so the Box lands on exactly 4, then step to the gate.",
       "commonError": "Stops adding too early, so the Box is under 4 and the gate stays shut.",
@@ -854,7 +854,7 @@
           ]
         }
       },
-      "instructions": "Press ▶ and watch! Tiny walks the whole path but the heavy gate stays SHUT 🔒. The Box is still 0. Find the bug and fix it.",
+      "instructions": "Press ▶ and watch! Tiny walks the whole path but the gate-keeper is still hungry, the Box shows 0. 🦔 Find the bug and fix it.",
       "success": "Tiny fills the Box to 5 after the fix and the gate opens.",
       "intendedSolution": "Add 🍞 add 1 to Crumbs INSIDE the loop, after Move right, so the Box climbs to 5: repeat 5 [ Move right, add 1 to Crumbs ].",
       "commonError": "Changes the loop number instead of adding the missing add 1 block.",
@@ -995,7 +995,7 @@
             "type": "story",
             "image": "/tiny/l6/debug.png",
             "caption": "The box won't fill! 🔎",
-            "say": "Tiny walks the whole path, but the box stays at 0. Run it, watch, and find the bug.",
+            "say": "Tiny walks the whole path, but the box stays at 0, so the hedgehog gets no crumbs. Run it, watch, and find the bug.",
             "teacherNote": "Have them RUN it and watch the box stay at 0 while Tiny reaches the gate."
           },
           {
@@ -1030,7 +1030,7 @@
         "count-exact"
       ],
       "toolbox": "robot-home-vars",
-      "instructions": "Your turn! This gate needs 4 crumbs. Walk to each crumb, add 1, and open the gate your own way. 🚪",
+      "instructions": "Your turn! The gate-keeper wants 4 crumbs. Walk to each crumb, add 1, and feed it your own way. 🦔",
       "success": "The child fills the Box to 4 and opens the gate, any way they like.",
       "intendedSolution": "Any program that walks to each of the 4 crumbs, adds 1 at each so the Box reaches 4, then steps to the gate.",
       "commonError": "Forgets an add 1, so the Box falls short of 4.",
@@ -1134,7 +1134,7 @@
             "type": "story",
             "image": "/tiny/l6/create.png",
             "caption": "Your own way! 📦",
-            "say": "You know the trick now. Fill your Crumbs box your own way and open the gate.",
+            "say": "You know the trick now. Gather crumbs into your Crumbs box your own way and feed the hungry gate-keeper.",
             "teacherNote": "Story image for the create step."
           },
           {
@@ -1325,13 +1325,13 @@
       "stageType": "teach",
       "theory": {
         "title": "You did it!",
-        "body": "Full of crumb energy, Tiny and Pib head deeper into the garden.",
+        "body": "The gate-keeper is happily fed, and Tiny and Pib head deeper into the garden.",
         "beats": [
           {
             "type": "story",
-            "teacherNote": "Cheer! The box did it, the gate is open.",
-            "caption": "Strong enough, and through! 🎉",
-            "say": "The Crumbs box is full, Tiny is bursting with energy, and with one big HEAVE the heavy gate swings wide! Tiny and Pib march through, strong for the long walk home.",
+            "teacherNote": "Cheer! The box filled, the hedgehog is fed, and it moved aside.",
+            "caption": "Fed and happy, the way is clear! 🎉",
+            "say": "The Crumbs box is full! Tiny feeds every crumb to the hedgehog, and the happy, full gate-keeper uncurls, beams, and trundles aside. The gate is clear, and Tiny and Pib skip through toward home.",
             "image": "/tiny/l6/gateopen.png"
           },
           {
