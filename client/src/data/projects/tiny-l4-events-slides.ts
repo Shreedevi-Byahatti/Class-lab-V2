@@ -9,7 +9,7 @@ import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverla
 
 export const TINY_L4_SLIDES: RoboSlide[] = [
   {
-    image: "/tiny/l4/onb-1.png",
+    image: "/tiny/l4/onb-1.jpg",
     caption: "Tiny finds a giant sink.",
     narration:
       "That dripping led Tiny into a little washroom, right off the living room. Way up high is a giant sink, and it won't stop dripping!",
@@ -17,7 +17,7 @@ export const TINY_L4_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #0c1226 0%, #1b2444 45%, #2f4a6e 110%)",
   },
   {
-    image: "/tiny/l4/onb-2.png",
+    image: "/tiny/l4/onb-2.jpg",
     caption: "Drip! Drip! Water falls.",
     narration:
       "Splash! Water drips keep falling from the tap. Tiny has to cross the sink, but the drips are right in the way!",
@@ -25,7 +25,7 @@ export const TINY_L4_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #0a1224 0%, #172440 40%, #275a7a 110%)",
   },
   {
-    image: "/tiny/l4/onb-3.png",
+    image: "/tiny/l4/onb-3.jpg",
     caption: "Watch, then hop!",
     narration:
       "Tiny cannot just walk across. He has to WATCH the drips and hop at exactly the right moment. Look, then go!",
@@ -33,7 +33,7 @@ export const TINY_L4_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #101a2e 0%, #1e2748 45%, #3a5a7e 110%)",
   },
   {
-    image: "/tiny/l4/onb-4.png",
+    image: "/tiny/l4/onb-4.jpg",
     caption: "Let's help Tiny cross!",
     narration:
       "When a drip falls, Tiny must jump! You are the coder. Ready to help Tiny dodge the drips and cross the sink? Let's go!",

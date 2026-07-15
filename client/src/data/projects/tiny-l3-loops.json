@@ -45,14 +45,14 @@
             "teacherNote": "Point at the little door, 'Tiny is sure that's the way to Pib.' (He'll soon find Pib was down here all along.) Build the hush of the big room.",
             "caption": "So big and dark, this giant room!",
             "say": "Tiny slips into the huge dark living room. Far across, on the far side, a little door sits shut, and Pib’s cheese crumbs trail all the way to it, weaving through the packed furniture.",
-            "image": "/tiny/l3/hook-livingroom.png"
+            "image": "/tiny/l3/hook-livingroom.jpg"
           },
           {
             "type": "story",
             "teacherNote": "Whisper 'don't wake the cat!' Ask: 'how do we get through all that furniture?'",
             "caption": "Shhh… a cat! 🐱",
             "say": "Sofas, tables, and a big CAT fast asleep! One clumsy bump and it will WAKE. Tiny must weave along the crumb trail, quiet as a mouse, all the way across to the door.",
-            "image": "/tiny/l3/hook-cat.png"
+            "image": "/tiny/l3/hook-cat.jpg"
           }
         ]
       }
@@ -348,7 +348,7 @@
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/l3/loop-shelf.png",
+            "image": "/tiny/l3/loop-shelf.jpg",
             "caption": "Up onto the long, high shelf! 🧀",
             "say": "Pib’s crumbs run in a straight line along a long shelf to a big piece of cheese. It is the SAME step over and over, so use ONE loop to follow them all the way across.",
             "teacherNote": "Point at the repeating line of crumbs, one Move, looped, does the whole shelf."
@@ -1247,14 +1247,14 @@
             "teacherNote": "Cheer!",
             "caption": "All the way across! 🎉",
             "say": "Tiny wove past the sofas and the sleeping cat, all the way across to the little door!",
-            "image": "/tiny/l3/finale-stairs.png"
+            "image": "/tiny/l3/finale-stairs.jpg"
           },
           {
             "type": "cliffhanger",
             "teacherNote": "Lower your voice for mystery.",
             "caption": "What's that sound? 💧",
             "say": "Tiny reaches the far side of the room, right by a little door. But wait, drip… drip… drip… What IS that sound? (Next time!)",
-            "image": "/tiny/l3/cliff-drip.png"
+            "image": "/tiny/l3/cliff-drip.jpg"
           }
         ]
       }

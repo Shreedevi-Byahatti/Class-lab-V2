@@ -9,7 +9,7 @@
  * — and one loop, repeating a whole up/right pattern, carries him through and
  * even draws a "path of light."
  *
- * Images: drop the 5 frames into `client/public/tiny/l3/slide-1.png … slide-5.png`.
+ * Images: drop the 5 frames into `client/public/tiny/l3/slide-1.jpg … slide-5.png`.
  * Until they land, the overlay falls back to the emoji + gradient on each slide.
  */
 import type { RoboSlide } from "./robo-big-day-out-slides";
@@ -17,7 +17,7 @@ import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverla
 
 export const TINY_L3_SLIDES: RoboSlide[] = [
   {
-    image: "/tiny/l3/slide-1.png",
+    image: "/tiny/l3/slide-1.jpg",
     caption: "The giant living room!",
     narration:
       "Tiny slips into a huge, dark living room, packed with giant furniture. Far across sits a little door.",
@@ -25,7 +25,7 @@ export const TINY_L3_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #0f1830 0%, #1e2748 55%, #2a2140 100%)",
   },
   {
-    image: "/tiny/l3/slide-2.png",
+    image: "/tiny/l3/slide-2.jpg",
     caption: "Follow Pib's crumbs!",
     narration:
       "Pib's cheese crumbs trail all the way across, weaving between the sofas and tables, pointing the way to the door.",
@@ -33,7 +33,7 @@ export const TINY_L3_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #0e1730 0%, #1e2748 45%, #6b4a2a 120%)",
   },
   {
-    image: "/tiny/l3/slide-3.png",
+    image: "/tiny/l3/slide-3.jpg",
     caption: "Shhh… a cat asleep! 🐱",
     narration:
       "But a big cat is fast asleep in the way. One clumsy bump and it WAKES! Tiny must weave past, quiet as a mouse.",
@@ -41,7 +41,7 @@ export const TINY_L3_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #131b34 0%, #24304f 50%, #3a2e44 100%)",
   },
   {
-    image: "/tiny/l3/slide-4.png",
+    image: "/tiny/l3/slide-4.jpg",
     caption: "The same little pattern, again and again",
     narration:
       "The crumb trail is the same little step over and over, and it zig-zags: up, right, up, right. Stacking one block for each is a LOT of work!",
@@ -49,7 +49,7 @@ export const TINY_L3_SLIDES: RoboSlide[] = [
     bg: "linear-gradient(180deg, #141d36 0%, #283354 55%, #3a2e50 110%)",
   },
   {
-    image: "/tiny/l3/slide-5.png",
+    image: "/tiny/l3/slide-5.jpg",
     caption: "One loop does it all!",
     narration:
       "A loop repeats a move OR a whole pattern, so one little loop weaves Tiny along the whole crumb trail, through the furniture, all the way across to the door. Let's loop!",

@@ -45,14 +45,14 @@
             "teacherNote": "The cat is DOZING on its cushion, not hunting. Its eyes flutter open, then shut. Pib is stuck under the rug, right behind it. Danger, but quiet danger.",
             "caption": "A giant cat, right in Tiny's way! 👀",
             "say": "Back in the living room, Tiny spots Pib at last, stuck under a big rug across the floor. But a giant cat is fast asleep right in the way! Its eyes blink open, then shut, in a way nobody can guess.",
-            "image": "/tiny/l5/cat-guard.png"
+            "image": "/tiny/l5/cat-guard.jpg"
           },
           {
             "type": "story",
             "teacherNote": "Ask: 'the blinks are different every time, how do we get past?'",
             "caption": "The cat's eyes could open any second!",
             "say": "Tiny has to sneak up and free Pib. But the cat's eyes open when you least expect it! Move while it is watching and you are caught. Tiny cannot remember the blinks, he has to LOOK and DECIDE, every single step.",
-            "image": "/tiny/l5/cat-blink.png"
+            "image": "/tiny/l5/cat-blink.jpg"
           }
         ]
       }
@@ -298,7 +298,7 @@
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/l5/creaky-boards.png",
+            "image": "/tiny/l5/creaky-boards.jpg",
             "caption": "Squeaky floorboards ahead! 🎵",
             "say": "This stretch of floor is old and creaky. Step on a squeaky board and the cat wakes up! Tiny needs a rule: if a board creaks, hop over it.",
             "teacherNote": "Set the problem: the creaky boards are the danger, the jump is the answer."
@@ -420,7 +420,7 @@
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/l5/cross-room.png",
+            "image": "/tiny/l5/cross-room.jpg",
             "caption": "The whole room to cross! 🐦",
             "say": "Pib is all the way across the room, up in the corner! Furniture is everywhere, leaving one winding path. Tiny has to sneak up AND across, past the sleepy cat.",
             "teacherNote": "Set the scene: a 2-D room, Pib in the far corner, the weave path ahead."
@@ -816,7 +816,7 @@
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/l5/caught.png",
+            "image": "/tiny/l5/caught.jpg",
             "caption": "Caught! Can you find the bug? 🙀",
             "say": "Uh oh! Watch closely, Tiny keeps getting caught by the cat. Something in his plan is backwards. Run it, see what goes wrong, and fix the rule so he sneaks safely.",
             "teacherNote": "The starter has a BACKWARDS if/else in a keep going loop, it moves right into the cat's stare and loses. Run it, watch him get caught, THEN swap the branches: hold still when looking, move when shut. Keep the loop."
@@ -1184,14 +1184,14 @@
             "teacherNote": "Name it: you SENSED, then DECIDED, if/else, every step.",
             "caption": "You found Pib! 🎉",
             "say": "You taught Tiny to LOOK and DECIDE, if the cat is watching, hold still; else, move. Step by step, Tiny slipped right up to Pib and set them free!",
-            "image": "/tiny/l5/free-pib.png"
+            "image": "/tiny/l5/free-pib.jpg"
           },
           {
             "type": "cliffhanger",
             "teacherNote": "Build the next hook.",
             "caption": "Free! Now the long way home. 🌙",
             "say": "Out the door and into the garden, together at last! But home is far and Tiny's tummy rumbles. Time to gather some crumbs for the road. Next time!",
-            "image": "/tiny/l5/cat-escape.png"
+            "image": "/tiny/l5/cat-escape.jpg"
           }
         ]
       }

@@ -56,7 +56,7 @@
             "say": "Far across the garden, one light glows in the giant house. It is the only light in the dark, so Tiny will follow it to search for Pib. Tiny cannot see the way, but Tiny can hear YOU. Give Tiny commands to reach it!",
             "teacherNote": "Point out YOU are the helper. Build the buy-in before the first activity.",
             "imageDescription": "Across the dark garden, a warm gold light glows deep inside the big dark house. Pib, a small round friendly bird, is lost somewhere inside and calls back toward Tiny's signal. Warm gold light against cool blue night. Storybook pixel-art.",
-            "image": "/tiny/l1/hook-follow-light.png"
+            "image": "/tiny/l1/hook-follow-light.jpg"
           }
         ]
       },
@@ -1194,7 +1194,7 @@
           {
             "type": "story",
             "teacherNote": "The payoff: the signal reaches Pib's house and a warm light answers back. Keep the journey OPEN, Tiny now knows the way, but isn't home yet. That's what next lesson is for.",
-            "image": "/tiny/l1/finale-outcome.png",
+            "image": "/tiny/l1/finale-outcome.jpg",
             "imageDescription": "Tiny stands in the moonlit garden, tail glowing, as a bright golden signal-line trails all the way across to a warm little mouse-hole house in the distance, Pib's home, its round window glowing gold in answer. Fireflies and sparkles, hopeful warm mood. Storybook pixel-art.",
             "caption": "Pib answered your signal! 🌟",
             "say": "You did it! You guided Tiny all the way across the dark garden and sent up a big glowing signal. It lit the whole night, and a light blinked back from a window in the giant house, it is Pib! Pib saw your signal and answered. Now Tiny knows where Pib is, inside the house!"
@@ -1202,7 +1202,7 @@
           {
             "type": "cliffhanger",
             "teacherNote": "Lower your voice for mystery; set up Lesson 2 (the kitchen).",
-            "image": "/tiny/l1/finale-kitchen.png",
+            "image": "/tiny/l1/finale-kitchen.jpg",
             "imageDescription": "A giant cluttered kitchen from a tiny mouse's-eye view, a huge fork, mug, and stacked cans loom like furniture; a big door far across the tiled floor. Tiny peeks in from the doorway, curious. Mood: exciting, a little daunting. Pixel-art.",
             "caption": "Next: sneak into the house 🪟",
             "say": "But the house is shut tight and home is far away. Next time, Tiny sneaks inside and creeps through the giant kitchen, following the trail of crumbs Pib dropped while wandering lost. Can you guide Tiny through the dark? Next time!"
