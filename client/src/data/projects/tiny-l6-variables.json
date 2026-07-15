@@ -57,41 +57,41 @@
       }
     },
     {
-      "id": "pebbles-in-a-cup",
-      "title": "Pebbles in a Cup",
+      "id": "be-the-counter",
+      "title": "Be the Counter",
       "stepType": "unplugged",
       "track": "core",
       "estimatedMinutes": 4,
       "conceptIds": [
         "variables-count"
       ],
-      "instructions": "Stand up! Let's count with a cup, no computers yet.",
+      "instructions": "Stand up! Be a Crumbs box with your hand. ✋ No computer yet!",
       "stageType": "teach",
       "theory": {
-        "title": "Pebbles in a Cup",
-        "body": "A cup that holds a number, and grows, is just like a variable.",
+        "title": "Be the Counter",
+        "body": "Your hand can hold a number and remember it, just like a variable.",
         "beats": [
           {
             "type": "unplugged",
-            "teacherNote": "Hold up a real cup (or mime one). Drop a pebble in: 'one!' Another: 'two!' The cup REMEMBERS how many. That memory is the whole idea of a variable.",
-            "caption": "Drop a pebble, the cup remembers 🪨",
-            "say": "Here is an empty cup. Drop in one pebble, that is one. Drop in another, that is two. The cup REMEMBERS how many, even when your hands are empty. A box that holds a number is called a variable.",
-            "scene": "var-life"
+            "scene": "var-life",
+            "caption": "Counting is everywhere! 🔢",
+            "say": "You count all day, candles on a cake, steps up the stairs, cookies on a plate. Now let us count crumbs together!",
+            "teacherNote": "Warm up: ask the class where they count in real life. Point out a number you keep and add to is a variable."
           },
           {
             "type": "unplugged",
-            "teacherNote": "Now connect: each pebble = a crumb Tiny finds. 'Add 1' each time. Ask the room to count to five with you, adding one pebble per count.",
-            "caption": "Add one, count up ➕",
-            "say": "Every crumb Tiny finds, we add ONE to the cup. One, two, three, the number climbs each time.",
+            "caption": "Your hand is the box! ✋",
+            "say": "Make a fist, that is 0. Every crumb, pop up ONE finger and shout the number. One, two, three! Keep your fingers up, your hand REMEMBERS the count.",
             "explainer": {
-              "term": "The cup remembers 🪨",
-              "text": "Drop a pebble, say the number out loud. The cup keeps the count for you.",
+              "term": "Be the Crumbs box ✋",
+              "text": "Your hand holds the number and keeps it for you.",
               "points": [
-                "An empty cup is 0.",
-                "Drop one pebble, that is 1.",
-                "Drop another, that is 2, the cup remembers!"
+                "A closed fist is 0.",
+                "Pop up one finger for each crumb, count out loud.",
+                "Keep them up, your hand remembers how many!"
               ]
-            }
+            },
+            "teacherNote": "Do it together: call out crumbs, kids pop a finger and shout the running total. Freeze at 5 and ask how many, their hand remembered. That memory IS a variable."
           }
         ]
       }
