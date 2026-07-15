@@ -415,9 +415,9 @@
       ],
       "whatYoullLearn": "Loop a climbing pattern to draw",
       "toolbox": "robot-home-loops",
-      "instructions": "Light up the sky! 🎆 Loop the pattern: Move up, Move up, Move right, to draw a firework streaking up.",
+      "instructions": "Light up the sky! 🎆 Loop the pattern: Move up, Move up, Move right, to draw a firework shooting up.",
       "success": "Tiny draws a firework leaping up to the right, high over home.",
-      "intendedSolution": "repeat 3 [ Move up, Move up, Move right ]. The tail draws a firework streaking up to the right, in tall glowing leaps.",
+      "intendedSolution": "repeat 3 [ Move up, Move up, Move right ]. The tail draws a firework shooting up to the right, in tall glowing leaps.",
       "commonError": "Sets the loop number too small, so the firework stops short.",
       "teacherNote": "Another pattern loop, this one climbs in tall leaps: up, up, right. Count the leaps out loud, that number is the loop count. Too few and the firework does not reach the sky. A stack will not fit the budget, so the loop must appear.",
       "hints": [
@@ -798,7 +798,7 @@
       "toolbox": "robot-home-loops",
       "instructions": "Your turn to be the artist! 🎨 Free-draw a welcome home decoration YOUR way with Move blocks and loops. Make it shine! Then tap the 🔗 Share button to get a link to send to someone.",
       "success": "You drew your very own welcome home decoration in glowing light.",
-      "intendedSolution": "(open) Any Move blocks that draw glowing tiles, for example repeat 4 [ Move right, Move up ] for a zigzag, or single moves for your own design. Your welcome home sign, your way.",
+      "intendedSolution": "(open) Any Move blocks that draw glowing tiles, for example repeat 3 [ Move right, Move up ] for a zigzag, or single moves for your own design. Your welcome home sign, your way.",
       "commonError": "Runs no Move blocks, so the tail draws nothing.",
       "teacherNote": "The shareable capstone. Wide open, there is no target shape. Let them draw anything: a zigzag, a box, a swirl, big or small. Loops or single moves both work. Celebrate every design, then invite them to show a friend. This drawing is theirs to keep.",
       "hints": [

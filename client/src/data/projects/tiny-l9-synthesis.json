@@ -289,14 +289,14 @@
         "count-exact"
       ],
       "toolbox": "robot-home-combine",
-      "instructions": "A stream! 🌊 Pib dropped a crumb on each stepping stone 🪨. Loop: repeat [ ➡️ move right, 🍞 add 1 to Crumbs ] to hop across and fill your Box to 6.",
-      "success": "Tiny loops move and add 1 to fill the Box to 6 and reach the far bank.",
-      "intendedSolution": "repeat 6 [ move right, add 1 to your box ], fill the box to 6 as you hop the stepping stones, then reach the far bank.",
+      "instructions": "A stream! 🌊 Pib dropped a crumb on each stepping stone 🪨. Loop: repeat [ ➡️ move right, 🍞 add 1 to Crumbs ] to fill your Box to 6, then one more move right to the far bank.",
+      "success": "Tiny loops move and add 1 to fill the Box to 6, then steps to the far bank.",
+      "intendedSolution": "repeat 6 [ move right, add 1 to Crumbs ], then one more move right to the far bank. The box fills to 6 and you cross.",
       "commonError": "Puts only move inside the loop and forgets add 1, so the box never fills.",
       "teacherNote": "Two blocks inside one loop, step to a crumb AND add 1. The box must reach 6 for the stepping stones to hold. A long stack overflows the block budget, so the loop must appear.",
       "hints": [
         "Put TWO blocks inside Repeat: move right, then 🍞 add 1 to Crumbs.",
-        "Set the loop to 6. Watch the Box climb 1, 2, 3, up to 6, then cross."
+        "Set the loop to 6, then one more move right to reach the bank."
       ],
       "stageType": "maze",
       "stageConfig": {

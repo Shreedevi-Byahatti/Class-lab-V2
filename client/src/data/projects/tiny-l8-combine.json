@@ -107,14 +107,14 @@
         "change-value"
       ],
       "toolbox": "robot-home-combine",
-      "instructions": "Two powers at once! 🔁🔢 Inside ONE loop, put Move up AND 🍞 add 1 to Crumbs. Fill the Box to 5 to reach the first landing. 🚩",
+      "instructions": "Two powers at once! 🔁🔢 Inside ONE loop, put Move up AND 🍞 add 1 to Crumbs to fill the Box to 5, then step up onto the landing. 🚩",
       "success": "Tiny loops move and add 1 to fill the Box to 5 and reaches the first landing.",
-      "intendedSolution": "repeat 5 [ Move up, add 1 to Crumbs ], one loop climbs the step and counts each crumb, filling the Box to 5.",
+      "intendedSolution": "repeat 5 [ Move up, add 1 to Crumbs ], then one more Move up onto the landing. The loop fills the Box to 5 and the flag opens.",
       "commonError": "Puts only Move up inside the loop and forgets add 1, so the Box stays at 0.",
-      "teacherNote": "Warm up by COMBINING two known powers, a loop plus counting. Demo live, put BOTH Move right and add 1 inside one Repeat, so each turn steps to a crumb and the Box climbs. Do it wrong on purpose (only Move inside) so they see the Box stay at 0, then fix it. Then hand the puzzle over.",
+      "teacherNote": "Warm up by COMBINING two known powers, a loop plus counting. Demo live, put BOTH Move up and add 1 inside one Repeat, so each turn steps to a crumb and the Box climbs. Do it wrong on purpose (only Move inside) so they see the Box stay at 0, then fix it. Then hand the puzzle over.",
       "hints": [
         "Put TWO blocks inside Repeat: Move up, then 🍞 add 1 to Crumbs.",
-        "Set the loop to 5. Watch the Box climb 1, 2, 3, 4, 5."
+        "Set the loop to 5, then add one more Move up to step onto the landing."
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -319,14 +319,14 @@
         "count-exact"
       ],
       "toolbox": "robot-home-combine",
-      "instructions": "A longer landing! 🔁🔢 Loop Move up AND 🍞 add 1 to Crumbs to gather and count every crumb. Fill the Box to 6. 🚩",
+      "instructions": "A longer landing! 🔁🔢 Loop Move up AND 🍞 add 1 to Crumbs to fill the Box to 6, then step up onto the landing. 🚩",
       "success": "Tiny loops move and add 1 to fill the Box to 6 and reaches Landing A.",
-      "intendedSolution": "loop Move up and add 1 to Crumbs 6 times to collect and count every crumb up the steps, the Box reaches 6.",
+      "intendedSolution": "repeat 6 [ Move up, add 1 to Crumbs ], then one more Move up onto the landing. The Box reaches 6 and the flag opens.",
       "commonError": "Sets the loop too small, so the Box stops short of 6 and the flag stays shut.",
-      "teacherNote": "Same combine, a longer landing. Count the crumbs out loud first, that number is the loop count AND the number the flag needs. Both blocks, Move right and add 1, stay inside the one loop.",
+      "teacherNote": "Same combine, a longer landing. Count the crumbs out loud first, that number is the loop count AND the number the flag needs. Both blocks, Move up and add 1, stay inside the one loop.",
       "hints": [
         "Count the crumbs up the steps first. How many?",
-        "There are 6 crumbs, so set your loop to 6. Move up and add 1 each turn."
+        "There are 6 crumbs, so loop 6 times, then one more Move up onto the landing."
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -912,9 +912,9 @@
       },
       "instructions": "Press ▶ and watch! Tiny climbs the steps but the Box only shows 1 and the flag stays shut. 🔒 Find the bug and fix it.",
       "success": "After the fix, the Box fills to 5 and Tiny reaches the landing.",
-      "intendedSolution": "Move the 🍞 add 1 to Crumbs block INSIDE the loop, under Move up, so the Box counts each crumb: repeat 5 [ Move up, add 1 to Crumbs ].",
+      "intendedSolution": "Move the 🍞 add 1 to Crumbs block INSIDE the loop, under Move up, so the Box counts each crumb: repeat 5 [ Move up, add 1 to Crumbs ], then the last Move up onto the flag (already there).",
       "commonError": "Changes the loop number instead of moving the add 1 block inside the loop.",
-      "teacherNote": "Combine bug. The count block sits OUTSIDE the loop, so it runs just once and the Box only reaches 1. Have them RUN it, watch Tiny walk the whole landing with the Box stuck on 1 and the flag locked, THEN drag add 1 INSIDE the loop under Move right. Two powers only work when they are wired together.",
+      "teacherNote": "Combine bug. The count block sits OUTSIDE the loop, so it runs just once and the Box only reaches 1. Have them RUN it, watch Tiny walk the whole landing with the Box stuck on 1 and the flag locked, THEN drag add 1 INSIDE the loop under Move up. Two powers only work when they are wired together.",
       "hints": [
         "Run it, the Box climbs to 1 and stops, it only counts once!",
         "Drag 🍞 add 1 to Crumbs INSIDE the loop, right under Move up."
@@ -1109,14 +1109,14 @@
         "count-exact"
       ],
       "toolbox": "robot-home-combine",
-      "instructions": "The top landing! 🚩 Gather and count the crumbs YOUR way, a loop or one block at a time, and fill the Box to 4. Combine your powers!",
+      "instructions": "The top landing! 🚩 Gather and count the crumbs to fill the Box to 4, then step up onto the landing. Do it your own way!",
       "success": "The child fills the Box to 4 and reaches the top landing, any way they like.",
-      "intendedSolution": "(open) fill the Box to 4 any way you like, for example repeat 4 [ Move up, add 1 to Crumbs ], a loop plus counting to reach the top.",
+      "intendedSolution": "Fill the Box to 4 any way you like (for example repeat 4 [ Move up, add 1 to Crumbs ]), then one more Move up onto the landing.",
       "commonError": "Forgets an add 1, so the Box falls short of 4.",
       "teacherNote": "Open, creative build. Loop or stack, both are fine, as long as the Box reaches exactly 4 and every crumb is gathered. Celebrate that they COMBINED two powers, moving and counting, whichever way they chose.",
       "hints": [
-        "You choose: a Repeat loop, or Move up and add 1 four times.",
-        "The Box needs to reach 4. Count as it climbs!"
+        "Loop, or Move up and add 1 four times, to fill the Box to 4.",
+        "Then one more Move up to step onto the landing."
       ],
       "stageType": "maze",
       "stageConfig": {
