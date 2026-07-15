@@ -396,14 +396,14 @@
         "change-value"
       ],
       "toolbox": "robot-home-vars",
-      "instructions": "That is a lot of blocks! Use a Repeat loop: repeat [ Move right, add 1 to Crumbs ] to fill the Box fast. 🔁",
+      "instructions": "That is a lot of blocks! Use a Repeat loop: repeat [ Move right, add 1 to Crumbs ], then step right to the gate. 🔁",
       "success": "Tiny loops Move plus add 1 to fill the Box to 6 and reach the gate.",
-      "intendedSolution": "repeat 6 [ Move right, add 1 to Crumbs ], one loop walks and counts every crumb, filling the Box to 6.",
+      "intendedSolution": "repeat 6 [ Move right, add 1 to Crumbs ], then one more Move right to the gate. The loop fills the Box to 6 and the gate opens.",
       "commonError": "Puts only Move inside the loop and forgets add 1, so the Box never climbs.",
       "teacherNote": "THE big idea, put BOTH Move right AND add 1 inside one Repeat, so each turn walks a step and counts a crumb. A long stack will not fit the block budget, so the loop must appear. Make sure add 1 is INSIDE the loop.",
       "hints": [
         "Put TWO blocks inside Repeat: Move right, then 🍞 add 1 to Crumbs.",
-        "Set the loop to 6. Each turn: step to a crumb and add 1 to the Box."
+        "Set the loop to 6, then add one more Move right to reach the gate."
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -597,14 +597,14 @@
         "count-exact"
       ],
       "toolbox": "robot-home-vars",
-      "instructions": "Count the crumbs first! This gate needs exactly 4. Set your loop so the Box lands on 4, not too few. 🔢",
+      "instructions": "Count the crumbs first! This gate needs exactly 4. Walk to each crumb and 🍞 add 1, until the Box lands on exactly 4. 🔢",
       "success": "Tiny fills the Box to exactly 4 and reaches the gate.",
-      "intendedSolution": "Count the four crumbs, then repeat 4 [ Move right, add 1 to Crumbs ] so the Box lands on exactly 4.",
-      "commonError": "Sets the loop number too small, so the Box stops short of 4 and the gate stays locked.",
+      "intendedSolution": "Count the four crumbs, then walk to each one and add 1 to Crumbs so the Box lands on exactly 4, then step to the gate.",
+      "commonError": "Stops adding too early, so the Box is under 4 and the gate stays shut.",
       "teacherNote": "Counting focus. Count the crumbs OUT LOUD before building, that number is the loop count AND the number the gate needs. Too few and the gate stays shut.",
       "hints": [
         "Count the crumbs on the path first. How many?",
-        "There are 4 crumbs, so set your Repeat to 4. The Box needs to reach 4."
+        "There are 4 crumbs. Add 1 at each, so the Box lands on exactly 4."
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -713,8 +713,8 @@
               "text": "The box must reach the gate's number.",
               "points": [
                 "Count the crumbs on the path.",
-                "Set your loop to that number.",
-                "Fill the box to exactly that, not too few."
+                "Add 1 at each one.",
+                "Fill the box to exactly that number, not too few."
               ]
             },
             "teacherNote": "Count the crumbs together, out loud, before building. The count IS the lesson."
@@ -1030,13 +1030,13 @@
         "count-exact"
       ],
       "toolbox": "robot-home-vars",
-      "instructions": "Your turn! This gate needs 4 crumbs. Gather them YOUR way, a loop or one block at a time, and open the gate. 🚪",
+      "instructions": "Your turn! This gate needs 4 crumbs. Walk to each crumb, add 1, and open the gate your own way. 🚪",
       "success": "The child fills the Box to 4 and opens the gate, any way they like.",
-      "intendedSolution": "Any program that fills the Box to 4, for example repeat 4 [ Move right, add 1 to Crumbs ], or four Move plus add 1 pairs.",
+      "intendedSolution": "Any program that walks to each of the 4 crumbs, adds 1 at each so the Box reaches 4, then steps to the gate.",
       "commonError": "Forgets an add 1, so the Box falls short of 4.",
       "teacherNote": "Creative, open build. Loop or stack, both are fine, as long as the Box reaches exactly 4. Let them pick their style, then compare a stack and a loop that do the same job.",
       "hints": [
-        "You choose: a Repeat loop, or Move and add 1 four times.",
+        "Walk to a crumb, then add 1. Do it for all four.",
         "The Box needs to reach 4. Count as it climbs!"
       ],
       "stageType": "maze",

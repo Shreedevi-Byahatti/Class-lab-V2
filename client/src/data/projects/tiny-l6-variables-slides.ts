@@ -35,7 +35,7 @@ export const TINY_L6_SLIDES: RoboSlide[] = [
     image: "/tiny/l6/slide-3.png",
     caption: "Gather the crumbs 🍞",
     narration:
-      "Crumbs are scattered across the grass. Each one is a little bit of energy. Tiny needs to pick them up AND keep count.",
+      "Crumbs are scattered across the grass. Each one is energy. Tiny adds 1 for each crumb, that grabs it AND counts it.",
     emoji: "🍞",
     bg: "linear-gradient(180deg, #131b34 0%, #2a3350 55%, #4a3a22 110%)",
   },
