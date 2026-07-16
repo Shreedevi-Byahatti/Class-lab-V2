@@ -212,7 +212,8 @@
             "type": "story",
             "caption": "The rival team sent a **defender**! 🔴",
             "say": "Uh oh, the rival team sent a defender, and he's parked right in the MIDDLE of your shooting lane. He blocks anything down the centre. But he can't be everywhere...",
-            "teacherNote": "The first opponent escalation: a static defender in the centre lane. Point at him on the pitch — he blocks the middle, so the aim variable finally matters."
+            "teacherNote": "The first opponent escalation: a static defender in the centre lane. Point at him on the pitch — he blocks the middle, so the aim variable finally matters.",
+            "image": "/tiny/football/first-goal.png"
           },
           {
             "type": "concept",
@@ -324,18 +325,18 @@
         "beats": [
           {
             "type": "question",
-            "teacherNote": "Set vs change / aim vs power. If they miss it, re-point at the power meter band.",
-            "caption": "The keeper guards the middle. How do you score?",
-            "say": "Keeper Kova is standing in the middle. How do you get the ball past?",
+            "teacherNote": "Set aim + set power together. If they miss it, point at the red defender on the pitch and the green band on the meter.",
+            "caption": "A defender blocks the MIDDLE. How do you score?",
+            "say": "A red defender is parked in the middle of your lane. How do you get the ball past him?",
             "options": [
               {
-                "label": "🎯 set aim to left, and 💪 set a firm power",
+                "label": "🎯 set aim to a side, and 💪 keep power in the band",
                 "correct": true,
-                "feedback": "Yes! Aim away from the keeper AND keep your power in the band."
+                "feedback": "Yes! Aim where he ISN'T and kick firm — both variables working together."
               },
               {
-                "label": "💪 set power to 1 and shoot down the middle",
-                "feedback": "A soft kick down the middle is caught, twice over. Aim to a side and kick firm. Try again."
+                "label": "💪 set power to 1 and kick straight at him",
+                "feedback": "A soft kick straight into the defender is blocked twice over. Aim to a side and kick firm. Try again."
               }
             ]
           },
@@ -376,8 +377,15 @@
           {
             "type": "recap",
             "teacherNote": "Bridge to the climbing keeper: they've mastered SET; next they CHANGE a variable between kicks.",
-            "caption": "You can **set** aim and power!",
-            "say": "Three for three! You know how to set your aim and power — and the tidy loop way. Now the keeper is going to jump higher every kick, so you'll learn to CHANGE your power along the way."
+            "explainer": {
+              "term": "You can SET aim and power ✅",
+              "text": "Three for three! Two boxes mastered: **aim** (a choice) and **power** (a number) — and the tidy 🔁 loop way to kick. Next, the keeper starts jumping HIGHER every kick, so you'll learn to **CHANGE** your power along the way.",
+              "points": [
+                "Set a choice box: aim",
+                "Set a number box: power",
+                "Next: CHANGE the number"
+              ]
+            }
           }
         ]
       }
@@ -413,15 +421,29 @@
         "beats": [
           {
             "type": "concept",
-            "caption": "Your aim is set for you 🎯",
-            "say": "The keeper guards the middle, so your aim is already pointed to a side, away from her. That's your choice box, aim. Your job this time is the power.",
-            "teacherNote": "Explains the pre-placed set aim block, and folds the aim-away idea: the keeper guards one lane, so aim to a different one."
+            "teacherNote": "Explains the pre-placed set aim block, and folds the aim-away idea: the keeper guards one lane, so aim to a different one.",
+            "explainer": {
+              "term": "Your aim is set for you 🎯",
+              "text": "The keeper guards the middle, so your **aim** is already pointed to a side, away from her. That's your choice box, aim. Your job this time is the **power**.",
+              "points": [
+                "Aim is already set to a side",
+                "The keeper guards the middle",
+                "You handle the power"
+              ]
+            }
           },
           {
             "type": "concept",
-            "caption": "The box remembers 💪",
-            "say": "The power box REMEMBERS its number between kicks. If power is 1 and you change it by 1, it becomes 2, then 3. Change ADDS to what's there, it never starts over.",
-            "teacherNote": "Show the meter climbing 1, then 2, then 3 as change power runs each loop. This is the difference from set."
+            "teacherNote": "Show the meter climbing 1, then 2, then 3 as change power runs each loop. This is the difference from set.",
+            "explainer": {
+              "term": "The box remembers 💪",
+              "text": "The power box **REMEMBERS** its number between kicks. If power is 1 and you **change it by 1**, it becomes 2, then 3. Change ADDS to what's there, it never starts over.",
+              "points": [
+                "The box keeps its number",
+                "Change ADDS to it",
+                "1 → 2 → 3, kick by kick"
+              ]
+            }
           },
           {
             "type": "concept",
@@ -704,9 +726,16 @@
           },
           {
             "type": "concept",
-            "caption": "An event is a when-this-happens rule 🕭",
-            "say": "An event runs your blocks WHEN something happens. Put your kick inside when the whistle blows, and the referee fires it every round, so you write the kick just once.",
-            "teacherNote": "One handler, fired every round, this replaces the Act-1 repeat, the world loops for you."
+            "teacherNote": "One handler, fired every round, this replaces the Act-1 repeat, the world loops for you.",
+            "explainer": {
+              "term": "An event is a when-this-happens rule 🕭",
+              "text": "An **event** runs your blocks WHEN something happens. Put your kick inside **when the whistle blows**, and the referee fires it every round, so you write the kick just once.",
+              "points": [
+                "When X happens → run my blocks",
+                "The ref fires it every round",
+                "Write the kick once"
+              ]
+            }
           },
           {
             "type": "concept",
@@ -818,7 +847,8 @@
             "type": "story",
             "caption": "This defender **moves**! 🔴🏃",
             "say": "The knockout teams are smarter. This defender WATCHES your kicks, and after every shot he runs to the side you just aimed at. Kick left, he camps on the left. So... where should the NEXT kick go?",
-            "teacherNote": "The moving defender mirrors the child's last aim. Let them say it out loud: 'wherever I just kicked, he'll be, so I kick the OTHER way.'"
+            "teacherNote": "The moving defender mirrors the child's last aim. Let them say it out loud: 'wherever I just kicked, he'll be, so I kick the OTHER way.'",
+            "image": "/tiny/football/beat-clock.png"
           },
           {
             "type": "concept",
@@ -1017,8 +1047,15 @@
           {
             "type": "recap",
             "teacherNote": "Bridge to Act 3: events + reading mastered; next the KEEPER reads them back (mirror), then the big game.",
-            "caption": "You've got **events** and the **read**! ⚡🛡️",
-            "say": "Three for three! The ref fires your rule, only when-hat blocks run, and you can out-read a moving defender. One test left, a KEEPER who reads your mind right back!"
+            "explainer": {
+              "term": "Events + the read ✅",
+              "text": "Three for three! The **ref fires your rule**, only blocks under a when-hat run, and you can **out-read a moving defender**. One test left: a KEEPER who reads your mind right back!",
+              "points": [
+                "The event fires your rule",
+                "Only when-hat blocks run",
+                "Read, then aim away"
+              ]
+            }
           }
         ]
       }
@@ -1057,9 +1094,16 @@
           },
           {
             "type": "concept",
-            "caption": "Read her, aim the OTHER side 🧩",
-            "say": "Don't kick straight at her, and never kick the same corner twice, she's already there. Read her SIDE and kick the OTHER side. If she's on the left, you go right, if she's not, you go left.",
-            "teacherNote": "Against the mind-reader, read her side and aim away, never kick where she is."
+            "teacherNote": "Against the mind-reader, read her side and aim away, never kick where she is.",
+            "explainer": {
+              "term": "Read her, aim the OTHER side 🧩",
+              "text": "Never kick the same corner twice, she's already there! **Read her side** and kick the OTHER side: if she's on the left you go right, if she's not, you go left.",
+              "points": [
+                "She stands where you LAST kicked",
+                "IF she's left → aim right",
+                "ELSE → aim left"
+              ]
+            }
           },
           {
             "type": "concept",
@@ -1385,7 +1429,8 @@
             "type": "story",
             "teacherNote": "Set the trophy-ceremony scene: the match is over, the board is frozen at 5-3, and the referee wants PROOF in code.",
             "caption": "The board says 5 – 3. Prove it! 🏆",
-            "say": "The shootout is over and the big board is frozen: you 5, rival 3. The ref taps the scoreboard: 'Show me your check — WHO lifts the cup?' Time to answer with code."
+            "say": "The shootout is over and the big board is frozen: you 5, rival 3. The ref taps the scoreboard: 'Show me your check — WHO lifts the cup?' Time to answer with code.",
+            "image": "/tiny/football/if-rule.png"
           },
           {
             "type": "concept",
@@ -1545,7 +1590,8 @@
             "type": "cliffhanger",
             "caption": "You're a game-maker now! ⚽🏆",
             "say": "Variables, events, decisions, you coded a whole World Cup shootout AND designed your own kit. A striker who aims, a keeper you out-thought, a cup you claimed by comparing two scores. What will you build next, champion?",
-            "teacherNote": "Cliffhanger / forward hook. Celebrates the full concept stack the child mastered without promising an unbuilt feature. (When the shareable 'beat my score' challenge ships in a later phase, this is the beat to hook it into.)"
+            "teacherNote": "Cliffhanger / forward hook. Celebrates the full concept stack the child mastered without promising an unbuilt feature. (When the shareable 'beat my score' challenge ships in a later phase, this is the beat to hook it into.)",
+            "image": "/tiny/football/make-it-yours.png"
           }
         ]
       },
