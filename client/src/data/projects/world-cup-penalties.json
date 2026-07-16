@@ -67,6 +67,7 @@
       "estimatedMinutes": 5,
       "conceptIds": ["variables", "loops"],
       "introducesConcept": "variables",
+      "facets": ["hold-a-value"],
       "toolbox": "shootout-1",
       "instructions": "Score 3 penalties! Start at ⚡, use 💪 set power to 5, then ⚽ shoot 3 times (try a 🔁 repeat 3). A soft tap gets caught.",
       "success": "You score 3 firm penalties and win the round.",
@@ -117,6 +118,7 @@
       "difficulty": "easy",
       "estimatedMinutes": 5,
       "conceptIds": ["variables"],
+      "facets": ["hold-a-value"],
       "toolbox": "shootout-2",
       "instructions": "Now there's a keeper, and she guards the MIDDLE! Use 🎯 set aim to a side (left or right), 💪 set power to 5, then ⚽ shoot 3 times. Aim away from her!",
       "success": "You aim to a side, away from the keeper, and score 3 times.",
@@ -240,6 +242,7 @@
       "difficulty": "hard",
       "estimatedMinutes": 7,
       "conceptIds": ["variables", "loops"],
+      "facets": ["change-value"],
       "toolbox": "shootout-3",
       "instructions": "The keeper jumps higher each kick! Your power starts at 3. Inside the 🔁 repeat 3, put ⚽ shoot, then 💪 change power by 2, so it climbs 3, 5, 7.",
       "success": "Your power climbs 3, 5, 7 and you beat the rising keeper three times.",
@@ -1062,6 +1065,12 @@
               "points": ["🎨 design: colours, pattern, badge", "🏷️ print your name + number", "One kit, one of a kind"]
             },
             "teacherNote": "The three descriptions stitch into one jersey image; press Play to (re)generate."
+          },
+          {
+            "type": "cliffhanger",
+            "caption": "You're a game-maker now! ⚽🏆",
+            "say": "Variables, events, decisions, you coded a whole World Cup shootout AND designed your own kit. A striker who aims, a keeper you out-thought, a cup you claimed by comparing two scores. What will you build next, champion?",
+            "teacherNote": "Cliffhanger / forward hook. Celebrates the full concept stack the child mastered without promising an unbuilt feature. (When the shareable 'beat my score' challenge ships in a later phase, this is the beat to hook it into.)"
           }
         ]
       },
