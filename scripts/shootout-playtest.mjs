@@ -396,6 +396,38 @@ async function selfCheck() {
     check("cheat: constant aim (no read) → the defender mirrors it → every one LOSES", allLose);
   }
 
+  // ── THE GAME (the-decider, lockstep with world-cup-penalties.json) ──
+  // Mirror keeper + a STATIC right-lane defender + 5 lives, best-of-5 vs the rival.
+  // Intended: if keeper-left → aim CENTRE (the defender owns right!), else aim left.
+  console.log("\nTHE GAME · the-decider (mirror keeper + right defender + 5 lives)");
+  const GAME = {
+    worldDriven: true, keeperReacts: true, winMode: "shootout", totalRounds: 5,
+    keeper: { cover: "mirror", minPower: 2, maxPower: 4 },
+    defenders: [{ lane: "right" }], lives: 5,
+    rivalPlan: [true, true, true, false, false], rivalSuddenDeathScores: false, suddenDeath: true,
+  };
+  const game = await runEvent(async (rt, reg) => {
+    reg("whistle", async () => {
+      if (await rt.keeperDiving("left")) await rt.setAim("centre");
+      else await rt.setAim("left");
+      await rt.setPower(3);
+      await rt.shoot();
+    });
+    await rt.playShootout();
+  }, GAME);
+  check("intended (if keeper-left → centre, else left) → won + forced, my 5 rival 3", game.won && game.forcingSatisfied && game.myScore === 5 && game.rivalScore === 3);
+  {
+    let allLose = true;
+    for (const a of AIMS) {
+      const r = await runEvent(async (rt, reg) => {
+        reg("whistle", async () => { await rt.setAim(a); await rt.setPower(3); await rt.shoot(); });
+        await rt.playShootout();
+      }, GAME);
+      if (r.won || r.forcingSatisfied) allLose = false;
+    }
+    check("cheat: every constant aim (incl. right = the defender's lane) → LOSES", allLose);
+  }
+
   // ── GAME MODE · 5 lives (a miss costs a life; 0 = game over) ──
   console.log("\nGame · 5 lives (a miss costs a life; 0 = game over)");
   const LIVES = { winMode: "tally", goalTarget: 3, lives: 5, keeper: { cover: "centre", minPower: 2, maxPower: 4 } };

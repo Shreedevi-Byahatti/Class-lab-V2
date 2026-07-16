@@ -1055,6 +1055,19 @@ export const TOOLBOX_SHOOTOUT_10 = {
   ],
 };
 
+/** Shootout MARKER (the moving-defender read) — a defender who MIRRORS your last
+ *  aim patrols the box; the 🛡️ sensor + if/else is the only way past (a constant
+ *  aim is always blocked). The defender twin of the mirror-keeper palette. */
+export const TOOLBOX_SHOOTOUT_MARKER = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    { kind: "category", name: "🕭 Match", colour: "#4EA1FF", contents: [{ kind: "block", type: "shootout_play" }, { kind: "block", type: "event_when_whistle" }] },
+    { kind: "category", name: "🧩 Decide", colour: "#FF6680", contents: [{ kind: "block", type: "shootout_defender_blocking" }, { kind: "block", type: "controls_if", extraState: { hasElse: true } }] },
+    { kind: "category", name: "🎯 Shoot", colour: "#2f9e44", contents: [{ kind: "block", type: "shootout_set_aim" }, { kind: "block", type: "shootout_set_power", fields: { POWER: "3" } }, { kind: "block", type: "shootout_shoot" }] },
+  ],
+};
+
 /** Shootout FINAL (the compare step) — the child READS the two score variables
  *  and COMPARES them to lift the cup: `if my score > rival score → 🏆 lift`.
  *  This is where the GoalCount reporters finally surface (they're typed so they
@@ -1115,6 +1128,7 @@ const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> =
   "shootout-8": TOOLBOX_SHOOTOUT_8,
   "shootout-9": TOOLBOX_SHOOTOUT_9,
   "shootout-10": TOOLBOX_SHOOTOUT_10,
+  "shootout-marker": TOOLBOX_SHOOTOUT_MARKER,
   "shootout-final": TOOLBOX_SHOOTOUT_FINAL,
   "shootout-kit": TOOLBOX_SHOOTOUT_KIT,
   "generic": TOOLBOX,
