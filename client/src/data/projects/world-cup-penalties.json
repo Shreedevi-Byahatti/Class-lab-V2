@@ -3,7 +3,7 @@
   "title": "World Cup: Penalty Shootout",
   "subtitle": "It's going to penalties, code the aim and power that beats the keeper.",
   "ageBand": "3-5",
-  "estimatedMinutes": 81,
+  "estimatedMinutes": 87,
   "stage": "shootout",
   "toolbox": "shootout-1",
   "sidebarMode": "stepFocus",
@@ -552,6 +552,68 @@
             { "type": "event_when_flag_clicked", "id": "flag7", "x": 24, "y": 24, "next": { "block": { "type": "shootout_play", "id": "play7" } } },
             { "type": "event_when_whistle", "id": "wh7", "x": 24, "y": 150 },
             { "type": "event_when_receive", "id": "rc7", "x": 24, "y": 260 }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sell-the-dummy",
+      "title": "Sell the dummy",
+      "stepType": "practice",
+      "track": "bonus",
+      "difficulty": "hard",
+      "estimatedMinutes": 6,
+      "conceptIds": ["events"],
+      "toolbox": "shootout-6",
+      "instructions": "Bonus! This keeper dives where you LOOK. Inside 🕭 when the whistle blows, 👀 sell the dummy to one side, 💪 set power to 5, then ⚽ shoot. She'll buy the fake!",
+      "success": "You sell a dummy to one side, the keeper follows, and your kick rolls straight past her.",
+      "intendedSolution": "when 🟢 flag → ⚽ take your penalties. when 🕭 whistle → 👀 sell the dummy to the left (or right); 💪 set power to 5; ⚽ shoot. The keeper dives to your dummy, so your straight kick beats her.",
+      "commonError": "Shoots without selling a dummy, so the keeper, who dives where you look, reads the straight kick and saves it.",
+      "teacherNote": "Bonus stretch (proven in scripts/shootout-playtest.mjs). Reclaims the orphaned shootout-6 feint + the 'reader' keeper mode (she dives to the kid's feint, or their aim if none). No set_aim in the palette, so the shot goes straight; the child MUST 👀 sell the dummy to a side to send the keeper the wrong way. requireBlockType demands play + when_whistle + feint + set_power + shoot.",
+      "hints": [
+        "The keeper dives where you LOOK, so 👀 sell the dummy to a side.",
+        "Then 💪 set power to 5 and ⚽ shoot, your kick goes straight while she dives away.",
+        "Put it all inside 🕭 when the whistle blows."
+      ],
+      "theory": {
+        "title": "Sell the dummy",
+        "body": "This keeper dives where you look. Look one way, kick the other!",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "A keeper who reads your eyes! 👀",
+            "say": "This keeper is tricky, she dives to wherever you LOOK. So trick her! 👀 Sell a dummy to one side, she buys it and dives there, and your kick rolls straight past into the empty net.",
+            "teacherNote": "The reader keeper dives to the feint. Selling a dummy to a side leaves the middle open for the straight shot."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Sell the dummy 👀",
+              "text": "**Sell the dummy to the left** makes the keeper think you'll kick left, so she dives left. Your kick still goes straight, into the space she just left. Look one way, kick the other!",
+              "points": ["The keeper dives where you look", "Sell a dummy to a side", "Your straight kick beats her"]
+            },
+            "teacherNote": "The dummy sends the keeper; the straight kick scores. Contrast with reading the keeper (Act 3), here you MAKE the keeper move."
+          }
+        ]
+      },
+      "stageType": "shootout",
+      "stageConfig": {
+        "worldDriven": true,
+        "keeperReacts": true,
+        "winMode": "tally",
+        "goalTarget": 3,
+        "totalRounds": 3,
+        "keeper": { "cover": "reader", "minPower": 4, "maxPower": 9 },
+        "keeperName": "Keeper Vasa",
+        "requireBlockType": ["shootout_play", "event_when_whistle", "shootout_feint", "shootout_set_power", "shootout_shoot"],
+        "forcingHint": "The keeper dives where you look! Inside 🕭 when the whistle blows, 👀 sell the dummy to a side, then 💪 set power to 5 and ⚽ shoot."
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            { "type": "event_when_flag_clicked", "id": "flag6", "x": 24, "y": 24, "next": { "block": { "type": "shootout_play", "id": "play6" } } },
+            { "type": "event_when_whistle", "id": "wh6", "x": 24, "y": 150 }
           ]
         }
       }

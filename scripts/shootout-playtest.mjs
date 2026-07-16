@@ -386,6 +386,28 @@ async function selfCheck() {
   }, L7);
   check("cheat: shoot in whistle (no pass window) → tackled → 0", l7collapse.myScore === 0 && !l7collapse.forcingSatisfied);
 
+  // ── BONUS · sell-the-dummy (the READER keeper — feint one way, slot it the other) ──
+  // Reclaims the orphaned shootout-6 feint + the reader keeper mode. No set_aim in the
+  // palette: the shot goes straight, so the child must FEINT to a side to send the
+  // keeper the wrong way (a real "send the keeper the wrong way" move). Higher-grade depth.
+  console.log("\nBonus · sell-the-dummy (reader keeper; feint one way, slot it)");
+  const SELL = { worldDriven: true, keeperReacts: true, winMode: "tally", goalTarget: 3, totalRounds: 3, keeper: { cover: "reader", minPower: 4, maxPower: 9 } };
+  const sell = await runEvent(async (rt, reg) => {
+    reg("whistle", async () => { await rt.feint("left"); await rt.setPower(6); await rt.shoot(); });
+    await rt.playShootout();
+  }, SELL);
+  check("intended (feint left; power 6; shoot) → 3 goals + forced", sell.myScore === 3 && sell.forcingSatisfied);
+  const sellNo = await runEvent(async (rt, reg) => {
+    reg("whistle", async () => { await rt.setPower(6); await rt.shoot(); }); // no feint → keeper reads your straight kick
+    await rt.playShootout();
+  }, SELL);
+  check("cheat: no feint → keeper covers your straight shot → 0", sellNo.myScore === 0 && !sellNo.forcingSatisfied);
+  const sellCentre = await runEvent(async (rt, reg) => {
+    reg("whistle", async () => { await rt.feint("centre"); await rt.setPower(6); await rt.shoot(); }); // feint centre = no real dummy
+    await rt.playShootout();
+  }, SELL);
+  check("cheat: feint centre (no real dummy sold) → saved → 0", sellCentre.myScore === 0 && !sellCentre.forcingSatisfied);
+
   // ════════════ ACT 3 (read-and-react conditionals) — the mirror keeper ════════════
 
   console.log("\nL9 · read-the-keeper (mirror keeper Mira; read + conditional)");
