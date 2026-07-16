@@ -208,7 +208,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
           setKickPhase("strike"); // boot meets ball
           setKickFlash(true); // impact burst + screen punch
           setTimeout(() => setKickFlash(false), 300);
-          await sleep(130);
+          await sleep(190); // hold the strike pose long enough to READ
         }
         simRef.current.shoot();
         setKickPhase(null);

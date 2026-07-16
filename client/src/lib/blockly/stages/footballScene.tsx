@@ -69,7 +69,9 @@ export function FootballSprite({
         backgroundPosition: `${-col * width}px ${-row * height}px`,
         transform: `scaleX(${flip ? -1 : 1})`,
         filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.35))",
-        transition: "background-position 160ms ease-out",
+        // NO background-position transition: a sprite SHEET must SNAP between
+        // cells. Tweening slides across neighbouring frames, which reads as a
+        // fast garbage flipbook during the kick sequence (reported bug).
       }}
     />
   );
