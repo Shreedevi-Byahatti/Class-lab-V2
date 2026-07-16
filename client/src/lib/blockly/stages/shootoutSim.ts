@@ -240,9 +240,16 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
   };
 
   // Which lanes the outfield defenders cover this kick. Static defenders hold their
-  // `lane` (the kid aims to the open lane). Moving defenders (read-and-react, a later
-  // slice) will patrol a shifting lane the kid must READ via the defenderBlocking sensor.
-  const defenderZones = (): Aim[] => defenders.map((d) => d.lane ?? "centre");
+  // `lane` (aim to the open lane). A MOVING defender covers where you LAST aimed —
+  // airtight read-and-react (a constant aim is always blocked, so you MUST read it via
+  // defenderBlocking and aim away), exactly like the mirror keeper. Kick 0 it sits on
+  // its start lane.
+  const defenderZones = (kickIndex: number): Aim[] =>
+    defenders.map((d) => {
+      if (!d.move) return d.lane ?? "centre";
+      if (kickIndex === 0) return d.lane ?? "centre";
+      return aimHistory[kickIndex - 1] ?? "centre";
+    });
 
   // The one source of goal/save/miss truth.
   const resolveShot = (
@@ -256,7 +263,7 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
     if (p > hi) return { outcome: "miss", saveReason: null }; // skied / wide
     const zone = keeperZone(kickIndex);
     if (zone !== "none" && a === zone) return { outcome: "save", saveReason: "blocked" };
-    if (defenderZones().includes(a)) return { outcome: "save", saveReason: "blocked" }; // a defender covers this lane
+    if (defenderZones(kickIndex).includes(a)) return { outcome: "save", saveReason: "blocked" }; // a defender covers this lane
     return { outcome: "goal", saveReason: null }; // in-band AND out-aimed (keeper + defenders)
   };
 
@@ -311,7 +318,7 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
       return keeperZone(round);
     },
     get defenderLanes() {
-      return defenderZones();
+      return defenderZones(round);
     },
     setAim(dir: Aim) {
       aim = toAim(dir);
@@ -472,7 +479,7 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
     defenderBlocking(lane: string) {
       // (game mode) the read-and-react sensor for defenders — is any defender in
       // `lane` this round? Pure read (never mutates, never halts), like keeperDiving.
-      return defenderZones().includes(toAim(lane));
+      return defenderZones(round).includes(toAim(lane));
     },
     endRound() {
       roundActive = false;

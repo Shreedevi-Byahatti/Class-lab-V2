@@ -132,6 +132,7 @@ function makeEventRt(sim) {
     changePower: async (n) => sim.changePower(n),
     feint: async (d) => sim.feint(d),
     keeperDiving: async (lane) => sim.keeperDiving(lane), // (Act 3) read sensor
+    defenderBlocking: async (lane) => sim.defenderBlocking(lane), // (game) read the defender
     shoot: async () => {
       sim.shoot();
       if (sim.won) throw new Error(STOP); // halt-on-win
@@ -366,6 +367,32 @@ async function selfCheck() {
       if (r.forcingSatisfied !== shouldWin) onlyCentreWins = false;
     }
     check("sweep: ONLY the open lane (centre) scores; keeper-lane + defender-lane both blocked", onlyCentreWins);
+  }
+
+  // A MOVING defender covers where you LAST aimed → you must READ it + aim away
+  // (airtight, exactly like the mirror keeper). The "+1 moving defender" rung.
+  console.log("\nGame · one MOVING defender (read it, aim away)");
+  const DEF_MOVE = { worldDriven: true, keeperReacts: true, winMode: "tally", goalTarget: 3, totalRounds: 5, keeper: { cover: "none", minPower: 4, maxPower: 9 }, defenders: [{ lane: "centre", move: true }] };
+  const defMove = await runEvent(async (rt, reg) => {
+    reg("whistle", async () => {
+      if (await rt.defenderBlocking("left")) await rt.setAim("right");
+      else await rt.setAim("left");
+      await rt.setPower(6);
+      await rt.shoot();
+    });
+    await rt.playShootout();
+  }, DEF_MOVE);
+  check("intended (if defender-left → aim right, else aim left) → 3 goals + forced", defMove.myScore >= 3 && defMove.forcingSatisfied);
+  {
+    let allLose = true;
+    for (const a of AIMS) {
+      const r = await runEvent(async (rt, reg) => {
+        reg("whistle", async () => { await rt.setAim(a); await rt.setPower(6); await rt.shoot(); });
+        await rt.playShootout();
+      }, DEF_MOVE);
+      if (r.forcingSatisfied) allLose = false;
+    }
+    check("cheat: constant aim (no read) → the defender mirrors it → every one LOSES", allLose);
   }
 
   // ════════════ ACT 2 (P2) — the event runtime ════════════
