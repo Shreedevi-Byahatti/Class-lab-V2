@@ -25,7 +25,7 @@ export const TINY_L9_SLIDES: RoboSlide[] = [
     image: "/tiny/l9/obstacles.jpg",
     caption: "A gap and a sleepy owl",
     narration:
-      "But the last path is tricky: a gap between roofs to cross, tall chimney stacks to climb, and an owl watching close by.",
+      "But the last path is tricky: a gap between roofs to cross, an owl watching close by, and tall chimney stacks to climb.",
     emoji: "🌉",
     bg: "linear-gradient(180deg, #1a2438 0%, #2c4058 50%, #3a6070 110%)",
   },
@@ -49,7 +49,7 @@ export const TINY_L9_SLIDES: RoboSlide[] = [
     image: "/tiny/l9/almost.jpg",
     caption: "One last stretch, then home!",
     narration:
-      "Cross the gap, climb the stacks, sneak past the owl. Put all your powers together and finish the last stretch. Let's go!",
+      "Cross the gap, sneak past the owl, climb the stacks. Put all your powers together and finish the last stretch. Let's go!",
     emoji: "🏡",
     bg: "linear-gradient(180deg, #262c4a 0%, #4a4a78 45%, #f5c07a 135%)",
   },

@@ -2323,6 +2323,29 @@ const L9TwoLoops = () => (
   </div>
 );
 
+// Leg 1 / unplugged · loop concept for a HORIZONTAL dash: six ➡️ collapse into
+// Repeat 6 (was L3's vertical ⬆️ LoopsSquash, which mismatched move-right legs)
+const L9LoopsSquash = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">One <span style={{ color: "#10b981" }}>loop</span> does it all!</div>
+    <div className="flex items-center gap-4">
+      <div className="flex gap-0.5" style={{ opacity: 0.4 }}>
+        {Array.from({ length: 6 }).map((_, i) => (
+          <span key={i} className="rounded px-2 py-0.5 text-white font-bold text-[9px]" style={{ background: "#4EA1FF" }}>➡️</span>
+        ))}
+      </div>
+      <span style={{ fontSize: 22, color: "#10b981" }}>→</span>
+      <div className="flex flex-col items-center gap-0.5 rounded-xl px-3 py-2" style={{ background: "#dcfce7", border: "2px solid #10b981" }}>
+        <span className="rounded px-3 py-1 text-white font-extrabold text-[12px]" style={{ background: "#0FBD8C" }}>🔁 Repeat 6</span>
+        <span className="rounded px-3 py-1 text-white font-extrabold text-[11px]" style={{ background: "#4EA1FF" }}>Move right</span>
+      </div>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[450px]" style={{ color: "#475569" }}>
+      One <b style={{ color: "#10b981" }}>Repeat</b> block does the work of <b>six</b>.
+    </div>
+  </div>
+);
+
 export const TINY_SCENES: Record<string, React.ComponentType> = {
   // Lesson 3 · loops cheese-trail scenes
   "l3-room": L3Room,
@@ -2424,6 +2447,7 @@ export const TINY_SCENES: Record<string, React.ComponentType> = {
   "l9-powers": L9Powers,
   "l9-two-loops": L9TwoLoops,
   "l9-loop-inside-stack": L9LoopInsideStack,
+  "l9-loops-squash": L9LoopsSquash,
   // T1 · What is a command?
   "cmd-what": CmdWhat,
   "cmd-blocks": CmdBlocks,

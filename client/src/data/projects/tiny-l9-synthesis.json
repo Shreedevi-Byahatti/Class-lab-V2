@@ -55,8 +55,8 @@
           {
             "type": "story",
             "teacherNote": "Name the three obstacles, a gap, the chimney stacks, a sleepy owl, and the ticking clock. Make it feel urgent. Every power they know has to work together now.",
-            "caption": "A gap, the stacks, an owl on watch ⏳",
-            "say": "But this last path is tricky. A little gap to cross, tall chimney stacks to climb, and a sleepy owl on watch. Morning is coming fast, so every power you know must work together.",
+            "caption": "A gap, an owl, then the stacks ⏳",
+            "say": "But this last path is tricky. A little gap to cross, a sleepy owl on watch, and tall chimney stacks to climb. Morning is coming fast, so every power you know must work together.",
             "image": "/tiny/l9/obstacles.jpg"
           }
         ]
@@ -82,7 +82,7 @@
         "beats": [
           {
             "type": "unplugged",
-            "scene": "loops-squash",
+            "scene": "l9-loops-squash",
             "caption": "One journey, many powers 🚶",
             "say": "Stand up! Cross your room like it is the last stretch home. Part ONE is a long open floor, so MARCH six big steps in a row: step, step, step, step, step, step. Doing one thing over and over is a LOOP!",
             "teacherNote": "Everyone marches 6 steps on the spot, chanting the count. Name it: a loop repeats ONE action many times."
@@ -185,7 +185,7 @@
         "beats": [
           {
             "type": "concept",
-            "scene": "loops-squash",
+            "scene": "l9-loops-squash",
             "caption": "One loop, many steps 🔁",
             "say": "The first stretch is open roof, the SAME step over and over. What power repeats one thing many times? A LOOP! One little repeat does the whole dash.",
             "teacherNote": "Recap: a loop repeats one block. Ask what the repeated action is here (move right)."
@@ -230,8 +230,8 @@
         "count-exact"
       ],
       "toolbox": "robot-home-combine",
-      "instructions": "A rooftop gap! 🌉 Loop across the planks, adding 1 each time to fill the Box to 6.",
-      "success": "Tiny loops move and add 1 to fill the Box to 6, then steps to the far bank.",
+      "instructions": "A rooftop gap! 🌉 Loop across the planks, adding 1 each time to fill the Crumbs box to 6.",
+      "success": "Tiny loops move and add 1 to fill the Crumbs box to 6, then steps to the far bank.",
       "intendedSolution": "repeat 6 [ move right, add 1 to Crumbs ], then one more move right to the far roof. The box fills to 6 and you cross.",
       "commonError": "Puts only move inside the loop and forgets add 1, so the box never fills.",
       "teacherNote": "Two blocks inside one loop, step to a crumb AND add 1. The box must reach 6 for the planks to hold. A long stack overflows the block budget, so the loop must appear.",
@@ -335,7 +335,7 @@
         ]
       },
       "theory": {
-        "title": "Cross the gap",
+        "title": "Cross the Gap",
         "body": "Count the planks with a loop and a box.",
         "beats": [
           {
@@ -349,14 +349,14 @@
             "type": "concept",
             "scene": "l9-cross-count",
             "caption": "Count as you cross 🔢",
-            "say": "Pib dropped a crumb on each plank. Hop across and add 1 to your Box at every crumb. Fill it to 6 and the far bank is yours.",
+            "say": "Pib dropped a crumb on each plank. Hop across and add 1 to your Crumbs box at every crumb. Fill it to 6 and the far bank is yours.",
             "teacherNote": "The loop repeats move AND add-1 together, one crumb per plank."
           },
           {
             "type": "demo",
             "scene": "l9-cross-your-turn",
             "caption": "Your turn! 🔢",
-            "say": "Put move right AND add 1 to the Box inside ONE loop. Every plank, step and count together. Fill the Box to 6!",
+            "say": "Put move right AND add 1 to the Crumbs box inside ONE loop. Every plank, step and count together. Fill the Crumbs box to 6!",
             "teacherNote": "Watch for kids who put only move inside and forget the count, point at the Box still on 0."
           }
         ]
@@ -445,7 +445,7 @@
         "forcingHint": "Do it the SAFE way: keep going + an if/else that checks the owl 👀 (hold still when it looks, move when its eyes are shut)."
       },
       "theory": {
-        "title": "Past the owl",
+        "title": "Past the Owl",
         "body": "Sneak right past the owl, one step at a time.",
         "beats": [
           {
@@ -505,7 +505,7 @@
       "success": "Tiny climbs each chimney stack and reaches the top of the stacks.",
       "intendedSolution": "repeat 2 [ repeat 3 [ move up ], move right ], climb up each chimney stack, then step to the next.",
       "commonError": "Uses one flat loop, or forgets the step right between posts.",
-      "teacherNote": "Nested climb. the stacks make a tall staircase, up 3, right 1, again. The inner loop climbs one post, the outer loop repeats it. The block budget is tight, so a flat stack of ups will not fit, the loop inside a loop is the tidy way.",
+      "teacherNote": "Nested climb. The stacks make a tall staircase, up 3, right 1, again. The inner loop climbs one post, the outer loop repeats it. The block budget is tight, so a flat stack of ups will not fit, the loop inside a loop is the tidy way.",
       "hints": [
         "Put a Repeat INSIDE another Repeat.",
         "Inner loop: move up 3 times. Then move right. The outer loop repeats it for each post. There are 2 posts, so set the big outer Repeat to 2."
@@ -581,7 +581,7 @@
         ]
       },
       "theory": {
-        "title": "Up the stacks",
+        "title": "Up the Stacks",
         "body": "Climb each chimney stack with a loop inside a loop.",
         "beats": [
           {
@@ -797,7 +797,7 @@
         "forcingHint": "Swap the branches: hold still WHEN the owl looks, move when its eyes are shut."
       },
       "theory": {
-        "title": "Debug Activity",
+        "title": "Debug the Sneak",
         "body": "One branch of the plan is backwards.",
         "beats": [
           {
@@ -941,7 +941,7 @@
           {
             "type": "question",
             "teacherNote": "Counting to the gate.",
-            "caption": "The gap has 6 planks. Your loop should add 1 to your box…",
+            "caption": "The gap has 6 planks. Your loop should add 1 to your Crumbs box…",
             "options": [
               {
                 "label": "6 times",
@@ -1041,7 +1041,7 @@
         "conditionals",
         "nested-loops"
       ],
-      "instructions": "Let's think back on the whole stretch.",
+      "instructions": "Let’s think back on the whole stretch.",
       "stageType": "teach",
       "theory": {
         "title": "What we learned",
