@@ -65,7 +65,7 @@
       "track": "core",
       "difficulty": "easy",
       "estimatedMinutes": 5,
-      "conceptIds": ["variables"],
+      "conceptIds": ["variables", "loops"],
       "introducesConcept": "variables",
       "toolbox": "shootout-1",
       "instructions": "Score 3 penalties! Start at ⚡, use 💪 set power to 5, then ⚽ shoot 3 times (try a 🔁 repeat 3). A soft tap gets caught.",
@@ -116,11 +116,11 @@
       "track": "core",
       "estimatedMinutes": 3,
       "conceptIds": ["variables"],
-      "instructions": "Coach has two quick questions. Tap the right answer to move on.",
+      "instructions": "Coach has three quick questions. Tap the right answer to move on.",
       "stageType": "teach",
       "theory": {
         "title": "Coach's Quick Check",
-        "body": "Two questions before the keeper gets harder.",
+        "body": "Three questions before the keeper gets harder.",
         "beats": [
           {
             "type": "question",
@@ -157,10 +157,27 @@
             ]
           },
           {
+            "type": "question",
+            "teacherNote": "Loops (registry: loops) — one loop beats a big stack. They met 'repeat 3' as the tidy way in the first shot.",
+            "caption": "You need to shoot 3 times. What's the tidiest way?",
+            "say": "Coach asks: you want to shoot three times. What's the neatest way to do it?",
+            "options": [
+              {
+                "label": "🔁 repeat 3 with one ⚽ shoot inside",
+                "correct": true,
+                "feedback": "Yes! One loop repeats the shoot 3 times — fewer blocks than stacking three."
+              },
+              {
+                "label": "Stack ⚽ shoot, ⚽ shoot, ⚽ shoot",
+                "feedback": "That works, but a 🔁 repeat 3 does the same job with fewer blocks. That's a loop's power. Try again."
+              }
+            ]
+          },
+          {
             "type": "recap",
             "teacherNote": "Bridge to the climbing keeper: they've mastered SET; next they CHANGE a variable between kicks.",
             "caption": "You can **set** aim and power!",
-            "say": "Two for two! You know how to set your aim and power. Now the keeper is going to jump higher every kick, so you'll learn to CHANGE your power along the way."
+            "say": "Three for three! You know how to set your aim and power — and the tidy loop way. Now the keeper is going to jump higher every kick, so you'll learn to CHANGE your power along the way."
           }
         ]
       }
@@ -172,7 +189,8 @@
       "track": "core",
       "difficulty": "hard",
       "estimatedMinutes": 7,
-      "conceptIds": ["variables"],
+      "conceptIds": ["variables", "loops"],
+      "introducesConcept": "loops",
       "toolbox": "shootout-3",
       "instructions": "The keeper jumps higher each kick! Your power starts at 3. Inside the 🔁 repeat 3, put ⚽ shoot, then 💪 change power by 2, so it climbs 3, 5, 7.",
       "success": "Your power climbs 3, 5, 7 and you beat the rising keeper three times.",
@@ -208,6 +226,15 @@
               "points": ["Start power at 3", "Change by 2 each loop", "Watch the meter climb the band"]
             },
             "teacherNote": "Point at the climbing green band on the meter; the power must ride up with it."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Repeat a pattern 🔁",
+              "text": "The **🔁 repeat 3** does the whole little pattern — ⚽ shoot, then 💪 change power — three times over. One loop beats stacking six blocks, and it's what makes your power climb 3, 5, 7 on its own.",
+              "points": ["A loop repeats what's inside it", "Here it repeats a PATTERN: shoot, then change", "One loop beats a big stack of blocks"]
+            },
+            "teacherNote": "Contrast with the first shot's repeat (repeat ONE thing); here the loop repeats a two-step PATTERN. This is the loops concept — repeat a pattern, fewer blocks."
           }
         ]
       },
