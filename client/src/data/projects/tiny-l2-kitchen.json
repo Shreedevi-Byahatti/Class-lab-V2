@@ -528,7 +528,7 @@
       "conceptIds": [
         "sequencing"
       ],
-      "instructions": "Two quick thinks before we fix some plans! Tap the right answer.",
+      "instructions": "Quick thinks before we fix some plans! Tap the right answer.",
       "stageType": "teach",
       "theory": {
         "title": "Quiz Check",
@@ -536,62 +536,82 @@
         "beats": [
           {
             "type": "question",
-            "teacherNote": "Vote by hand first, then tap. Land on: plan BEFORE you run.",
-            "caption": "What do you do **first**, before you press Run?",
+            "concept": "sequencing",
+            "level": "recognize",
+            "objective": "Knows a program's steps run one at a time, in order from the top down.",
+            "caption": "How do Tiny's steps run?",
+            "teacherNote": "Checks the core sequence idea: steps run in order, one after another, top to bottom. An 'all at once' pick means the child does not yet see the blocks as a sequence; run them slowly and point at each one firing in turn.",
             "options": [
               {
-                "label": "Plan the path, trace it with your finger",
+                "label": "One at a time, top to bottom",
                 "correct": true,
-                "feedback": "Yes! Plan first, then run."
+                "feedback": "Yes! Each step runs in order, from the top down."
               },
               {
-                "label": "Press Run and see what happens",
+                "label": "All at once, together",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"Plan the path, trace it with your finger\"."
+                "feedback": "Not quite! Steps run one at a time, not all together.",
+                "misconception": "thinks steps run at the same time, not as a sequence"
               },
               {
-                "label": "Grab as many blocks as you can",
+                "label": "The last step first",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"Plan the path, trace it with your finger\"."
+                "feedback": "Not quite! The top step runs first, then down.",
+                "misconception": "reverses the top-to-bottom reading order"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Tie back to the bonk: wrong order = wrong path.",
-            "caption": "Tiny's steps are in the **wrong order**. What happens?",
+            "concept": "sequencing",
+            "level": "recognize",
+            "objective": "Knows that changing the order of the steps changes Tiny's path.",
+            "caption": "The steps are in the wrong order. What happens?",
+            "teacherNote": "Checks that order matters: the same blocks in a new order go a new way. A 'nothing changes' pick means the child has not linked order to the path; tie it back to a bonk they saw in the maze.",
             "options": [
               {
-                "label": "Tiny takes a wrong path and bonks something",
+                "label": "Tiny takes a wrong path and bonks",
                 "correct": true,
-                "feedback": "Right! Order changes the path."
+                "feedback": "Right! A different order makes a different path."
               },
               {
                 "label": "Nothing changes at all",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"Tiny takes a wrong path and bonks something\"."
+                "feedback": "Not quite! Order changes where Tiny ends up.",
+                "misconception": "thinks the order of steps has no effect on the path"
               },
               {
-                "label": "Tiny moves faster",
+                "label": "Tiny just moves faster",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"Tiny takes a wrong path and bonks something\"."
+                "feedback": "Not quite! Order changes the path, not the speed.",
+                "misconception": "confuses order with speed"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Same blocks, different order = different place.",
-            "caption": "To get around the fork you need RIGHT then UP. Which step goes **first**?",
+            "concept": "sequencing",
+            "level": "apply",
+            "objective": "Applies top-to-bottom order to pick which step runs first from a given plan.",
+            "caption": "The plan is Move right, then Move up. Which runs first?",
+            "teacherNote": "Checks reading order in a concrete plan: the first step listed runs first. A 'Move up' pick means the child is not reading top to bottom; point at the top block and count down.",
             "options": [
               {
                 "label": "Move right",
                 "correct": true,
-                "feedback": "Yes! The first step runs first."
+                "feedback": "Yes! The top step runs first."
               },
               {
                 "label": "Move up",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"Move right\"."
+                "feedback": "Not quite! Move up is second, so it runs after.",
+                "misconception": "does not read the steps top to bottom"
+              },
+              {
+                "label": "Both at the same time",
+                "correct": false,
+                "feedback": "Not quite! Steps run one at a time, right first.",
+                "misconception": "thinks steps run together, not one after another"
               }
             ]
           }
@@ -997,7 +1017,7 @@
         "sequencing",
         "debugging"
       ],
-      "instructions": "You learned a lot in the kitchen! Five quick thinks, tap the right answer.",
+      "instructions": "You learned a lot in the kitchen! Quick thinks, tap the right answer.",
       "stageType": "teach",
       "theory": {
         "title": "Quiz Check",
@@ -1005,101 +1025,136 @@
         "beats": [
           {
             "type": "question",
-            "teacherNote": "Warm-up: what a plan is.",
-            "caption": "A **plan** is…",
+            "concept": "sequencing",
+            "level": "recognize",
+            "objective": "Knows Tiny follows the steps in the exact order given, one after another.",
+            "caption": "How does Tiny follow your steps?",
+            "teacherNote": "Checks the sequence idea: steps run in the given order, one after another. An 'any order' pick means the child does not yet see the plan's order as fixed; step the blocks one at a time.",
             "options": [
               {
-                "label": "Thinking out Tiny's path before you build",
+                "label": "In order, one after another",
                 "correct": true,
-                "feedback": "Yes!"
+                "feedback": "Yes! That order is a sequence, top to bottom."
               },
               {
-                "label": "Pressing Run over and over",
+                "label": "In any order Tiny likes",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"Thinking out Tiny's path before you build\"."
+                "feedback": "Not quite! Tiny follows your exact order, top down.",
+                "misconception": "thinks the order is up to Tiny, not fixed by the plan"
+              },
+              {
+                "label": "Only the last step",
+                "correct": false,
+                "feedback": "Not quite! Tiny runs every step, in order.",
+                "misconception": "thinks only one step runs, not the whole sequence"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Reinforce sequencing.",
-            "caption": "Why does the **order** of steps matter?",
-            "options": [
-              {
-                "label": "Tiny does them one-by-one, so a wrong order takes a wrong path",
-                "correct": true,
-                "feedback": "Exactly!"
-              },
-              {
-                "label": "It doesn't matter at all",
-                "correct": false,
-                "feedback": "Not quite! The best answer is \"Tiny does them one-by-one, so a wrong order takes a wrong path\"."
-              }
-            ]
-          },
-          {
-            "type": "question",
-            "teacherNote": "Define a bug simply.",
-            "caption": "A **bug** is…",
+            "concept": "debugging",
+            "level": "recognize",
+            "objective": "Knows a bug is one wrong step in the plan, not a mystery.",
+            "caption": "In coding, a bug is...",
+            "teacherNote": "Checks the meaning of a bug: a mistake in the steps, usually just one. A literal 'snack' pick is a vocabulary gap; name it plainly, a bug is a wrong, missing, or out-of-order step.",
             "options": [
               {
                 "label": "One wrong step in your plan",
                 "correct": true,
-                "feedback": "Right, find it and fix it!"
+                "feedback": "Right! Find that one step and fix it."
               },
               {
                 "label": "A little snack for Tiny",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"One wrong step in your plan\"."
+                "feedback": "Not quite! A bug is a mistake in the steps.",
+                "misconception": "reads 'bug' literally instead of as a code mistake"
               },
               {
-                "label": "A kind of block",
+                "label": "A brand new block",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"One wrong step in your plan\"."
+                "feedback": "Not quite! A bug is a wrong step, not a new block.",
+                "misconception": "confuses a bug with a kind of block"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "This is debugging, the heart of Lesson 2.",
-            "caption": "Tiny bonks the mug! What's the smart thing to do?",
+            "concept": "sequencing",
+            "level": "apply",
+            "objective": "Applies order to choose a first step that goes around an obstacle, not into it.",
+            "caption": "A fork blocks the way ahead. What is the first step?",
+            "teacherNote": "Checks applying order to route around a wall: up and over before across. A 'Move right' pick is the classic bonk; have the child trace the path around the fork with a finger first.",
             "options": [
               {
-                "label": "Find the wrong step and fix just that one",
+                "label": "Move up, to go over the fork",
                 "correct": true,
-                "feedback": "Yes, that's debugging!"
+                "feedback": "Yes! Step up and over first, then across."
               },
               {
-                "label": "Throw the whole plan away and start over",
+                "label": "Move right, into the fork",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"Find the wrong step and fix just that one\"."
+                "feedback": "Not quite! Moving right bonks the fork. Go up first.",
+                "misconception": "steps straight into the obstacle instead of around it"
               },
               {
-                "label": "Give up",
+                "label": "Move left, back to the edge",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"Find the wrong step and fix just that one\"."
+                "feedback": "Not quite! Left heads backward, away from the cheese.",
+                "misconception": "goes backward instead of toward the goal"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Bring it together: plan first.",
-            "caption": "What's the BEST way to cross the kitchen without bonking?",
+            "concept": "sequencing",
+            "level": "reason",
+            "objective": "Explains why the order of steps decides where Tiny ends up.",
+            "caption": "Why does the order of the steps matter?",
+            "teacherNote": "Checks reasoning about sequencing: because steps run one by one, the order determines the path. A 'does not matter' pick means the child has not linked order to outcome; recall a wrong-order bonk together.",
             "options": [
               {
-                "label": "Trace the path and plan the order first, then run",
+                "label": "Tiny does them one by one, so a new order goes a new way",
                 "correct": true,
-                "feedback": "Perfect planning!"
+                "feedback": "Exactly! The order decides the whole path."
               },
               {
-                "label": "Run fast and hope for the best",
+                "label": "It does not matter at all",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"Trace the path and plan the order first, then run\"."
+                "feedback": "Not quite! A different order sends Tiny somewhere else.",
+                "misconception": "does not connect step order to the resulting path"
               },
               {
-                "label": "Add as many blocks as you can",
+                "label": "Because Tiny likes it that way",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"Trace the path and plan the order first, then run\"."
+                "feedback": "Not quite! It is the code's order, not a wish.",
+                "misconception": "does not see order as how the steps actually run"
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "debugging",
+            "level": "reason",
+            "objective": "Diagnoses a stop-short bug and fixes it by adding the missing step, not restarting.",
+            "caption": "Tiny stops one step short of the cheese. What is wrong?",
+            "teacherNote": "Checks debugging reasoning: stopping short means a missing step, fixed by adding one, not by starting over. A 'start over' pick shows the child cannot yet isolate the single bug; point to where the steps ran out.",
+            "options": [
+              {
+                "label": "A step is missing, add one more",
+                "correct": true,
+                "feedback": "Yes! Add the missing Move and run again."
+              },
+              {
+                "label": "The whole plan is wrong, start over",
+                "correct": false,
+                "feedback": "Not quite! Just one step is missing, do not restart.",
+                "misconception": "over-corrects by scrapping a nearly-right plan"
+              },
+              {
+                "label": "Tiny needs to go faster",
+                "correct": false,
+                "feedback": "Not quite! Speed is fine, a step is missing.",
+                "misconception": "blames speed instead of the missing step"
               }
             ]
           }

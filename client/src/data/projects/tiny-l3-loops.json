@@ -703,7 +703,7 @@
         "loops",
         "counting"
       ],
-      "instructions": "Two quick thinks before we fix a loop! Tap the right answer.",
+      "instructions": "Quick thinks before we fix a loop! Tap the right answer.",
       "stageType": "teach",
       "theory": {
         "title": "Quick Check",
@@ -711,67 +711,82 @@
         "beats": [
           {
             "type": "question",
-            "teacherNote": "Vote by hand, then tap.",
-            "caption": "What does a **Repeat** block do?",
+            "concept": "loops",
+            "level": "recognize",
+            "objective": "Names the Repeat block as the thing that repeats a move.",
+            "caption": "Which block repeats a move again and again?",
+            "teacherNote": "Checks that they can name the loop block after clapping and looping across the room. A 'Move up' pick means they think one move repeats itself, point back to the Repeat wrapped around it.",
             "options": [
               {
-                "label": "Does a job again and again",
+                "label": "The Repeat block",
                 "correct": true,
-                "feedback": "Yes! One loop, many times."
+                "feedback": "Yes! Repeat does the same move again and again."
               },
               {
-                "label": "Does the job just once",
+                "label": "A single Move up",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"Does a job again and again\"."
+                "feedback": "Not quite! One Move block moves just once.",
+                "misconception": "thinks a single move block repeats on its own"
               },
               {
-                "label": "Nothing at all",
+                "label": "The green flag",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"Does a job again and again\"."
+                "feedback": "Not quite! The green flag starts the program, it does not repeat.",
+                "misconception": "confuses the start block with repeating"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Tie back to the weave.",
-            "caption": "Can you put MORE than one block inside a Repeat?",
+            "concept": "loops",
+            "level": "apply",
+            "objective": "Puts a whole pattern, not one move, inside a loop.",
+            "caption": "To weave up, right, up, right, put inside the loop...",
+            "teacherNote": "Checks the big idea from the weave step: a loop body can hold more than one block. An 'only up' or 'only right' pick means they forgot the loop repeats the WHOLE pattern.",
             "options": [
               {
-                "label": "Yes, a whole pattern repeats!",
+                "label": "Move up and Move right",
                 "correct": true,
-                "feedback": "Exactly, up, right, up, right, from one loop. 🔁"
+                "feedback": "Yes! A loop can repeat a whole pattern."
               },
               {
-                "label": "No, only ever one block",
+                "label": "Only Move up",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"Yes, a whole pattern repeats!\"."
+                "feedback": "Not quite! With only up, Tiny never goes right.",
+                "misconception": "puts one block in the loop and forgets the rest of the pattern"
               },
               {
-                "label": "You cannot put anything inside",
+                "label": "Only Move right",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"Yes, a whole pattern repeats!\"."
+                "feedback": "Not quite! With only right, Tiny never goes up.",
+                "misconception": "puts one block in the loop and forgets the rest of the pattern"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Count together first.",
-            "caption": "The crumb trail is **5** tall. What number goes in the Repeat?",
+            "concept": "counting",
+            "level": "apply",
+            "objective": "Matches the Repeat number to the counted steps.",
+            "caption": "The crumb trail is 6 steps tall. Set Repeat to...",
+            "teacherNote": "Checks count-to-number mapping. 'Any number' means they miss that the loop needs the exact count, count the steps together out loud before they tap.",
             "options": [
               {
-                "label": "5",
+                "label": "6",
                 "correct": true,
-                "feedback": "Right! Count the steps to the goal, that is the number."
+                "feedback": "Right! Count the steps, that is your number."
               },
               {
                 "label": "1",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"5\"."
+                "feedback": "Not quite! Repeat 1 moves once and stops short.",
+                "misconception": "does not map the counted steps onto the loop number"
               },
               {
                 "label": "Any number is fine",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"5\"."
+                "feedback": "Not quite! It must be exactly 6 to reach the top.",
+                "misconception": "no sense that the count must be exact"
               }
             ]
           }
@@ -1074,7 +1089,7 @@
         "sequencing",
         "debugging"
       ],
-      "instructions": "You learned a lot about loops! Five quick thinks, tap the right answer.",
+      "instructions": "You learned a lot about loops! Quick thinks, tap the right answer.",
       "stageType": "teach",
       "theory": {
         "title": "Big Check",
@@ -1082,104 +1097,136 @@
         "beats": [
           {
             "type": "question",
-            "teacherNote": "Warm-up recall.",
-            "caption": "A **loop** is for…",
+            "concept": "loops",
+            "level": "recognize",
+            "objective": "Knows a loop is for doing something many times.",
+            "caption": "A loop is for...",
+            "teacherNote": "Warm-up recall of what a loop is for. A 'just once' pick means they do not yet see repetition as the point of a loop.",
             "options": [
               {
-                "label": "Doing something again and again",
+                "label": "doing something again and again",
                 "correct": true,
-                "feedback": "Yes!"
+                "feedback": "Yes! One loop does a job many times."
               },
               {
-                "label": "Doing it only once",
+                "label": "doing one thing just once",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"Doing something again and again\"."
+                "feedback": "Not quite! For just once, you do not need a loop.",
+                "misconception": "thinks a loop is for a single action"
+              },
+              {
+                "label": "stopping the program",
+                "correct": false,
+                "feedback": "Not quite! A loop repeats, it does not stop.",
+                "misconception": "confuses a loop with stopping"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Reinforce pattern loops.",
-            "caption": "To weave (up, right, up, right), what goes **inside** the loop?",
-            "options": [
-              {
-                "label": "Move up AND Move right",
-                "correct": true,
-                "feedback": "Right, a whole pattern!"
-              },
-              {
-                "label": "Only Move up",
-                "correct": false,
-                "feedback": "Not quite! The best answer is \"Move up AND Move right\"."
-              },
-              {
-                "label": "Only Move right",
-                "correct": false,
-                "feedback": "Not quite! The best answer is \"Move up AND Move right\"."
-              }
-            ]
-          },
-          {
-            "type": "question",
-            "teacherNote": "Counting.",
-            "caption": "There are **7** steps across to the door 🚪. Your Repeat should be…",
+            "concept": "counting",
+            "level": "apply",
+            "objective": "Counts the steps, not the crumbs, to set the loop number.",
+            "caption": "There are 7 steps to the door. Repeat should be...",
+            "teacherNote": "Checks counting the gaps you move, not the tiles you stand on. The maze has 7 steps but only 6 crumbs, so a '6' pick means they counted crumbs, count the moves to the door together.",
             "options": [
               {
                 "label": "7",
                 "correct": true,
-                "feedback": "Perfect counting!"
+                "feedback": "Perfect! Count the steps to the door, that is 7."
               },
               {
                 "label": "6",
-                "feedback": "Not quite! Count the STEPS across to the door, it is 7 (the last step has no crumb)."
+                "correct": false,
+                "feedback": "Not quite! There are 6 crumbs but 7 steps to the door.",
+                "misconception": "counts the crumbs, not the steps, an off-by-one"
               },
               {
-                "label": "10",
-                "feedback": "Not quite! The best answer is \"7\"."
+                "label": "Any number is fine",
+                "correct": false,
+                "feedback": "Not quite! Only 7 lands Tiny right at the door.",
+                "misconception": "no sense that the count must be exact"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Debugging.",
-            "caption": "Tiny’s loop only goes up and bonks the sofa. What is wrong?",
+            "concept": "sequencing",
+            "level": "recognize",
+            "objective": "Knows the order of blocks changes what happens.",
+            "caption": "Same blocks in a different order make...",
+            "teacherNote": "Checks that order matters, the one outcome concept the old quiz never isolated. 'Same path' means they miss that up-then-right and right-then-up trace different routes, act both orders out.",
+            "options": [
+              {
+                "label": "a different path",
+                "correct": true,
+                "feedback": "Yes! The order of blocks is the program."
+              },
+              {
+                "label": "the exact same path",
+                "correct": false,
+                "feedback": "Not quite! Change the order and Tiny goes a new way.",
+                "misconception": "thinks the order of blocks does not matter"
+              },
+              {
+                "label": "an error every time",
+                "correct": false,
+                "feedback": "Not quite! A new order is not broken, it just goes a different way.",
+                "misconception": "thinks any reorder breaks the program"
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "loops",
+            "level": "apply",
+            "objective": "Chooses one loop over a stack of moves for a repeated action.",
+            "caption": "You need Move up 6 times. What is best?",
+            "teacherNote": "Checks choosing a loop for a repeated single move. 'Six blocks' works but misses the point of a loop and overflows the block budget, 'One Move up' forgets the repetition.",
+            "options": [
+              {
+                "label": "One Repeat set to 6",
+                "correct": true,
+                "feedback": "Yes! One loop does the work of six blocks."
+              },
+              {
+                "label": "Six Move up blocks",
+                "correct": false,
+                "feedback": "Not quite! That is a lot of blocks for one loop's job.",
+                "misconception": "does not use a loop for a repeated action"
+              },
+              {
+                "label": "One Move up",
+                "correct": false,
+                "feedback": "Not quite! One Move up moves just once, not six times.",
+                "misconception": "forgets the action needs to repeat"
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "debugging",
+            "level": "reason",
+            "objective": "Finds that a missing step inside the loop is the bug.",
+            "caption": "The loop only goes up and bonks the sofa. Why?",
+            "teacherNote": "Mirrors the debug step: the loop repeats Move up but is missing Move right. 'Too big' blames the number, run it and watch Tiny go straight up to reveal the missing block.",
             "options": [
               {
                 "label": "A step is missing inside the loop",
                 "correct": true,
-                "feedback": "Yes, add it, that is debugging!"
+                "feedback": "Yes! Add Move right inside, that is debugging."
               },
               {
-                "label": "The loop is too big",
+                "label": "The loop number is too big",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"A step is missing inside the loop\"."
+                "feedback": "Not quite! The number is fine, a block is missing.",
+                "misconception": "blames the count instead of the missing block"
               },
               {
                 "label": "Nothing is wrong",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"A step is missing inside the loop\"."
-              }
-            ]
-          },
-          {
-            "type": "question",
-            "teacherNote": "Efficiency of loops.",
-            "caption": "Why use a loop instead of many blocks?",
-            "options": [
-              {
-                "label": "Fewer blocks for a big job",
-                "correct": true,
-                "feedback": "Exactly, loops keep it tidy."
-              },
-              {
-                "label": "It is slower",
-                "correct": false,
-                "feedback": "Not quite! The best answer is \"Fewer blocks for a big job\"."
-              },
-              {
-                "label": "No reason",
-                "correct": false,
-                "feedback": "Not quite! The best answer is \"Fewer blocks for a big job\"."
+                "feedback": "Not quite! Tiny bonks the sofa, so there is a bug to fix.",
+                "misconception": "does not recognize that there is a bug"
               }
             ]
           }

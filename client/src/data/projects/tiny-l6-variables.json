@@ -751,9 +751,10 @@
       "track": "core",
       "estimatedMinutes": 3,
       "conceptIds": [
-        "variables-count"
+        "variables-count",
+        "counting"
       ],
-      "instructions": "Two quick thinks before we fix a box! Tap the right answer.",
+      "instructions": "Quick thinks before we fix a box! Tap the right answer.",
       "stageType": "teach",
       "theory": {
         "title": "Quick Check",
@@ -761,8 +762,11 @@
         "beats": [
           {
             "type": "question",
-            "teacherNote": "Vote by hand, then tap.",
-            "caption": "What does a **variable** (a box) do?",
+            "concept": "variables-count",
+            "level": "recognize",
+            "objective": "Knows a variable is a box that holds and remembers a number.",
+            "caption": "What does a variable (a box) do?",
+            "teacherNote": "Checks the core new idea, a variable holds and remembers a number. A 'makes Tiny jump' pick means they think the box is an action, point back to the Box climbing 0, 1, 2 while Tiny stands still.",
             "options": [
               {
                 "label": "Remembers a number for you",
@@ -772,34 +776,68 @@
               {
                 "label": "Makes Tiny jump",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"Remembers a number for you\"."
+                "feedback": "Not quite! The box counts, it does not move Tiny.",
+                "misconception": "thinks the box is an action, not a memory"
               },
               {
-                "label": "Nothing at all",
+                "label": "Opens the gate by itself",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"Remembers a number for you\"."
+                "feedback": "Not quite! The box just counts. Filling it enough opens the gate.",
+                "misconception": "confuses the counting box with the goal"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Tie back to the crumbs.",
-            "caption": "What does 🍞 **add 1 to Crumbs** do?",
+            "concept": "variables-count",
+            "level": "apply",
+            "objective": "Applies add 1 to a known value to predict the box.",
+            "caption": "The box shows 2. You add 1. Now it shows?",
+            "teacherNote": "Checks the change, add 1 climbs by one. A '2' pick thinks add 1 does nothing, run one add and watch the Box tick up. A '1' pick thinks add 1 sets it to 1 instead of adding on to what is there.",
             "options": [
               {
-                "label": "Makes the Box go up by one",
+                "label": "3",
                 "correct": true,
-                "feedback": "Right! Add 1, and the number in the Box climbs."
+                "feedback": "Right! Add 1 to 2 makes 3."
               },
               {
-                "label": "Empties the Box to 0",
+                "label": "2",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"Makes the Box go up by one\"."
+                "feedback": "Not quite! Add 1 makes the box climb, it does not stay.",
+                "misconception": "thinks add 1 leaves the box the same"
               },
               {
-                "label": "Opens the gate by itself",
+                "label": "1",
                 "correct": false,
-                "feedback": "Not quite! The gate opens only when the Box is full enough. The best answer is \"Makes the Box go up by one\"."
+                "feedback": "Not quite! Add 1 adds on, so 2 becomes 3.",
+                "misconception": "thinks add 1 sets the box to 1 instead of adding on"
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "counting",
+            "level": "apply",
+            "objective": "Maps a needed count to the number of add-1 steps.",
+            "caption": "The gate needs 4 crumbs. How many times add 1?",
+            "teacherNote": "Checks counting to the exact number. A '1 time' pick adds once instead of once per crumb, count the four crumbs out loud together. 'Any number' shows no sense of the exact target the gate needs.",
+            "options": [
+              {
+                "label": "4 times",
+                "correct": true,
+                "feedback": "Perfect! One add for each crumb, up to 4."
+              },
+              {
+                "label": "1 time",
+                "correct": false,
+                "feedback": "Not quite! One add makes only 1. You need 4.",
+                "misconception": "adds once instead of once per crumb"
+              },
+              {
+                "label": "Any number is fine",
+                "correct": false,
+                "feedback": "Not quite! The box must reach exactly 4.",
+                "misconception": "no sense of the exact target number"
               }
             ]
           }
@@ -1180,7 +1218,7 @@
         "counting",
         "debugging"
       ],
-      "instructions": "You learned a lot about boxes! Four quick thinks, tap the right answer.",
+      "instructions": "You learned a lot about boxes! Quick thinks, tap the right answer.",
       "stageType": "teach",
       "theory": {
         "title": "Big Check",
@@ -1188,8 +1226,11 @@
         "beats": [
           {
             "type": "question",
-            "teacherNote": "Warm-up recall.",
-            "caption": "A **variable** is best described as…",
+            "concept": "variables-count",
+            "level": "recognize",
+            "objective": "Knows a variable is a box that holds a number.",
+            "caption": "What is a variable?",
+            "teacherNote": "Warm-up recall of the new word. A 'wall' pick confuses the box with an obstacle, remind them the box sits in the corner and shows a number. A 'jump' pick treats the box as an action.",
             "options": [
               {
                 "label": "A box that holds a number",
@@ -1197,75 +1238,124 @@
                 "feedback": "Yes! It holds a number and remembers it."
               },
               {
-                "label": "A kind of wall",
+                "label": "A wall that blocks the path",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"A box that holds a number\"."
+                "feedback": "Not quite! That is an obstacle. A variable holds a number.",
+                "misconception": "confuses the variable with a wall or obstacle"
+              },
+              {
+                "label": "A jump for Tiny",
+                "correct": false,
+                "feedback": "Not quite! The box does not move Tiny, it holds a number.",
+                "misconception": "thinks the variable is an action, not a memory"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "The change idea.",
-            "caption": "The Box shows **2**. You run 🍞 add 1. Now it shows…",
+            "concept": "variables-count",
+            "level": "apply",
+            "objective": "Applies add 1 several times from zero to predict the box.",
+            "caption": "The box holds 0. Add 1 three times. Now?",
+            "teacherNote": "Checks repeated add-1 from zero. A '1' pick counted one add, not three, tap add three times and read the Box after each. A '0' pick thinks add 1 does nothing.",
             "options": [
               {
                 "label": "3",
                 "correct": true,
-                "feedback": "Right! Add 1 to 2 makes 3."
+                "feedback": "Yes! Add 1, add 1, add 1 climbs 0 up to 3."
               },
               {
-                "label": "2",
+                "label": "1",
                 "correct": false,
-                "feedback": "Not quite! Adding 1 makes it climb. The best answer is \"3\"."
+                "feedback": "Not quite! Each add climbs one, so three adds make 3.",
+                "misconception": "counts one add instead of all three"
               },
               {
                 "label": "0",
                 "correct": false,
-                "feedback": "Not quite! Add 1 climbs, it does not empty. The best answer is \"3\"."
+                "feedback": "Not quite! Add 1 makes the box climb, it does not stay at 0.",
+                "misconception": "thinks add 1 leaves the box unchanged"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Counting to the gate.",
-            "caption": "The gate needs **5** crumbs. Your loop should add 1…",
+            "concept": "counting",
+            "level": "apply",
+            "objective": "Maps the gate's number to the count of add-1 steps.",
+            "caption": "The gate needs 5 crumbs. How many times add 1?",
+            "teacherNote": "Checks counting to the exact number. '1 time' adds once instead of once per crumb. 'Any number' shows no sense of the exact target, the gate opens only at exactly 5.",
             "options": [
               {
                 "label": "5 times",
                 "correct": true,
-                "feedback": "Perfect! Fill the Box to exactly 5."
+                "feedback": "Perfect! Fill the box to exactly 5."
               },
               {
                 "label": "1 time",
                 "correct": false,
-                "feedback": "Not quite! One add makes only 1. The best answer is \"5 times\"."
+                "feedback": "Not quite! One add makes only 1. You need 5.",
+                "misconception": "adds once instead of once per crumb"
               },
               {
                 "label": "Any number is fine",
                 "correct": false,
-                "feedback": "Not quite! It must reach 5. The best answer is \"5 times\"."
+                "feedback": "Not quite! It must reach exactly 5.",
+                "misconception": "no sense of the exact target number"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Debugging the missing change.",
-            "caption": "Tiny walks the path but the Box stays at 0. What is wrong?",
+            "concept": "debugging",
+            "level": "reason",
+            "objective": "Diagnoses a variable bug: the loop moves but never adds 1.",
+            "caption": "Tiny walks the path but the box stays 0. Why?",
+            "teacherNote": "The classic variable bug, moving is not counting. 'Gate is broken' or 'walked too fast' blame the world instead of reading the code, point at the loop with no add 1 inside it.",
             "options": [
               {
-                "label": "The loop never adds 1 to the Box",
+                "label": "The loop never adds 1 to the box",
                 "correct": true,
-                "feedback": "Yes! Moving is not counting. Add 1 inside the loop, that is debugging!"
+                "feedback": "Yes! Moving is not counting. Add 1 inside the loop."
               },
               {
                 "label": "The gate is broken",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"The loop never adds 1 to the Box\"."
+                "feedback": "Not quite! The gate is fine. The loop just never adds 1.",
+                "misconception": "blames the world instead of reading the code"
               },
               {
-                "label": "Nothing is wrong",
+                "label": "Tiny walked too fast",
                 "correct": false,
-                "feedback": "Not quite! The Box should climb. The best answer is \"The loop never adds 1 to the Box\"."
+                "feedback": "Not quite! Speed is not the problem, the missing add 1 is.",
+                "misconception": "blames speed, not the missing count"
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "variables-count",
+            "level": "reason",
+            "objective": "Reasons that a variable keeps its number until you change it.",
+            "caption": "The box holds 3. Tiny walks far. What is inside?",
+            "teacherNote": "Checks the 'remembers' idea, a box keeps its number until you add again. A '0' pick thinks walking empties it. 'It counts his steps' confuses moving with counting, the box only climbs when you add 1.",
+            "options": [
+              {
+                "label": "Still 3, the box remembers",
+                "correct": true,
+                "feedback": "Yes! The box keeps its number until you add again."
+              },
+              {
+                "label": "0, it forgets when he walks",
+                "correct": false,
+                "feedback": "Not quite! The box remembers, it does not empty when Tiny moves.",
+                "misconception": "thinks the variable forgets or resets on its own"
+              },
+              {
+                "label": "It counts his steps",
+                "correct": false,
+                "feedback": "Not quite! The box only climbs when you add 1, not when Tiny walks.",
+                "misconception": "confuses moving with counting"
               }
             ]
           }

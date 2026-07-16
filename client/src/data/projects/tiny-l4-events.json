@@ -320,9 +320,10 @@
       "track": "core",
       "estimatedMinutes": 2,
       "conceptIds": [
-        "events"
+        "events",
+        "sequencing"
       ],
-      "instructions": "Catch your breath at the edge of the sink, three quick thinks!",
+      "instructions": "Catch your breath at the edge of the sink, Quick thinks!",
       "stageType": "teach",
       "theory": {
         "title": "Quick Check",
@@ -330,62 +331,82 @@
         "beats": [
           {
             "type": "question",
-            "teacherNote": "Vote first.",
-            "caption": "When does a 'when 💧 a drip → hop' rule run?",
+            "concept": "events",
+            "level": "recognize",
+            "objective": "Knows a when-a-drip rule fires by itself at every drip",
+            "caption": "When does a 'when a drip' rule run?",
+            "teacherNote": "Checks the reactive-event idea: the world fires the rule at every drip. 'Only when you tap' reveals they think events need a manual trigger, remind them the sink fires it. 'Once at the start' reveals they are merging it with the green flag.",
             "options": [
               {
                 "label": "Every time Tiny reaches a drip",
                 "correct": true,
-                "feedback": "Yes! The sink fires it, your rule reacts, at EVERY drip."
+                "feedback": "Yes! The sink fires it at every drip, all on its own."
               },
               {
                 "label": "Only when you tap Tiny",
                 "correct": false,
-                "feedback": "No tapping! The drip itself triggers the rule."
+                "feedback": "No tapping! The drip itself triggers the rule.",
+                "misconception": "thinks an event needs the child to trigger it by hand"
               },
               {
-                "label": "Once, at the very start",
+                "label": "Once, right at the start",
                 "correct": false,
-                "feedback": "That is the green flag. This one waits for a drip."
+                "feedback": "That is the green flag. This rule waits for a drip.",
+                "misconception": "confuses a reactive rule with the start event"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Reinforce.",
-            "caption": "Your 'when 💧 a drip' rule is EMPTY. What happens at a drip?",
+            "concept": "sequencing",
+            "level": "recognize",
+            "objective": "Knows stacked blocks run in order, the top one first",
+            "caption": "Tiny's move blocks are stacked. Which one runs first?",
+            "teacherNote": "Checks sequencing: a stack runs top to bottom, one block at a time. 'All at the same time' reveals they miss that order is one-at-a-time, point at the blocks lighting up in turn.",
             "options": [
               {
-                "label": "Nothing, so Tiny splashes",
+                "label": "The top one",
                 "correct": true,
-                "feedback": "Right! An empty rule does nothing."
+                "feedback": "Yes! Blocks run from the top down, one at a time."
               },
               {
-                "label": "Tiny hops anyway",
+                "label": "The bottom one",
                 "correct": false,
-                "feedback": "No, with nothing inside, the rule does nothing."
+                "feedback": "Not quite! Blocks run top to bottom, so the top runs first.",
+                "misconception": "reads the run order backwards, bottom to top"
+              },
+              {
+                "label": "All at the same time",
+                "correct": false,
+                "feedback": "Not quite! They run one after another, not all at once.",
+                "misconception": "thinks stacked blocks run all together, not in sequence"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Point at the two hats on the canvas.",
-            "caption": "For TWO different ‘when’ signals, how many rules does Tiny need?",
+            "concept": "events",
+            "level": "apply",
+            "objective": "Applies the drip rule: a drip means hop aside",
+            "caption": "A drip falls in Tiny's path. What should his rule do?",
+            "teacherNote": "Checks applying when->do in the clearest case. 'Keep walking' reveals no link between the drip signal and the hop action. 'Stop for good' reveals they think a reaction halts the program.",
             "options": [
               {
-                "label": "Two, one rule for each signal",
+                "label": "Hop aside",
                 "correct": true,
-                "feedback": "Yes! Each signal gets its own rule."
+                "feedback": "Right! The drip is the signal, the hop is the action."
               },
               {
-                "label": "Just one big rule",
+                "label": "Keep walking",
                 "correct": false,
-                "feedback": "Each 'when' is its own separate rule."
+                "feedback": "Not quite! Walking into a drip means SPLASH.",
+                "misconception": "does not connect the drip signal to a reaction"
               },
               {
-                "label": "None, Tiny does it himself",
+                "label": "Stop for good",
                 "correct": false,
-                "feedback": "Tiny only follows the rules you give!"
+                "feedback": "Not quite! He hops the drip, then keeps going.",
+                "misconception": "thinks reacting to a signal ends the whole run"
               }
             ]
           }
@@ -898,7 +919,9 @@
       "track": "core",
       "estimatedMinutes": 2,
       "conceptIds": [
-        "events"
+        "events",
+        "sequencing",
+        "debugging"
       ],
       "instructions": "Last check, event maker!",
       "stageType": "teach",
@@ -908,52 +931,11 @@
         "beats": [
           {
             "type": "question",
-            "teacherNote": "Vote.",
-            "caption": "What starts Tiny walking?",
-            "options": [
-              {
-                "label": "The green flag 🟢",
-                "correct": true,
-                "feedback": "Yes! The flag is the GO signal."
-              },
-              {
-                "label": "A drip 💧",
-                "correct": false,
-                "feedback": "A drip makes him HOP aside. The green flag is what starts him walking."
-              },
-              {
-                "label": "Nothing, he just goes",
-                "correct": false,
-                "feedback": "Code needs a start event!"
-              }
-            ]
-          },
-          {
-            "type": "question",
-            "teacherNote": "Vote.",
-            "caption": "To get past a drip, what goes inside 'when 💧 a drip'?",
-            "options": [
-              {
-                "label": "Hop aside 🤸",
-                "correct": true,
-                "feedback": "Right! That is the reaction."
-              },
-              {
-                "label": "Move ➡️",
-                "correct": false,
-                "feedback": "That walks him INTO the drip!"
-              },
-              {
-                "label": "Nothing",
-                "correct": false,
-                "feedback": "An empty rule does nothing."
-              }
-            ]
-          },
-          {
-            "type": "question",
-            "teacherNote": "Vote.",
-            "caption": "An event means…",
+            "concept": "events",
+            "level": "recognize",
+            "objective": "Knows an event is a signal, then an action",
+            "caption": "An event means what?",
+            "teacherNote": "Checks the core event shape: when this, do that. 'Only the green flag' reveals they see the start event but not the reactive drip and clutter events.",
             "options": [
               {
                 "label": "When THIS happens, do THAT",
@@ -961,36 +943,124 @@
                 "feedback": "Yes! A signal, then an action."
               },
               {
-                "label": "Do everything at once",
+                "label": "Do everything all at once",
                 "correct": false,
-                "feedback": "Each event waits for its own signal."
+                "feedback": "Not quite! Each event waits for its own signal.",
+                "misconception": "thinks code runs all at once, with no triggering signal"
               },
               {
-                "label": "Only the green flag",
+                "label": "Only the green flag counts",
                 "correct": false,
-                "feedback": "A drip is an event too!"
+                "feedback": "Not quite! A drip is an event too.",
+                "misconception": "thinks only the start flag is an event, not a drip or clutter"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Vote.",
-            "caption": "Tiny splashes at the drip. What is the bug?",
+            "concept": "events",
+            "level": "apply",
+            "objective": "Chooses the right action for a clutter event",
+            "caption": "To get past clutter, what goes inside 'when clutter'?",
+            "teacherNote": "Checks matching the action to the signal for the second event. 'Hop aside' reveals they are reusing the drip action for clutter, ask what jumps him OVER the clutter.",
             "options": [
               {
-                "label": "The 'when 💧' rule is empty",
+                "label": "Jump over",
                 "correct": true,
-                "feedback": "Yes! Put a reaction inside it."
+                "feedback": "Right! Clutter is the signal, the jump is the action."
+              },
+              {
+                "label": "Hop aside",
+                "correct": false,
+                "feedback": "Not quite! Hop aside is for a drip. Clutter needs a jump.",
+                "misconception": "swaps the two events' actions, uses the drip reaction for clutter"
+              },
+              {
+                "label": "Nothing",
+                "correct": false,
+                "feedback": "Not quite! An empty rule does nothing, so Tiny bonks.",
+                "misconception": "thinks an empty rule still reacts on its own"
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "events",
+            "level": "reason",
+            "objective": "Predicts one rule fires at every matching signal",
+            "caption": "You made one drip rule. Many drips fall. What happens?",
+            "teacherNote": "Checks the deep idea: one rule fires at every matching signal. 'Only the first drip' reveals a one-shot mental model. 'Need three rules' reveals they think each occurrence needs its own rule.",
+            "options": [
+              {
+                "label": "It fires at every drip",
+                "correct": true,
+                "feedback": "Yes! One rule reacts to EVERY drip, all on its own."
+              },
+              {
+                "label": "It fires only at the first drip",
+                "correct": false,
+                "feedback": "Not quite! The same rule fires again at every drip.",
+                "misconception": "thinks an event rule runs only one time"
+              },
+              {
+                "label": "You need a rule for each drip",
+                "correct": false,
+                "feedback": "Not quite! One rule already covers every drip.",
+                "misconception": "thinks each drip needs its own copy of the rule"
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "sequencing",
+            "level": "apply",
+            "objective": "Knows the ordered move blocks, not the event alone, carry Tiny across",
+            "caption": "What carries Tiny all the way to the flag?",
+            "teacherNote": "Checks sequencing: the ordered move stack does the walking; the flag only starts it. 'The flag by itself' reveals they think the event alone moves Tiny, point at the empty flag with no moves under it.",
+            "options": [
+              {
+                "label": "The move blocks in order",
+                "correct": true,
+                "feedback": "Yes! The stacked moves run one after another to the flag."
+              },
+              {
+                "label": "The drip rule",
+                "correct": false,
+                "feedback": "Not quite! The drip rule only hops. The moves do the walking.",
+                "misconception": "confuses the reactive dodge rule with the walking sequence"
+              },
+              {
+                "label": "The flag by itself",
+                "correct": false,
+                "feedback": "Not quite! The flag starts it, the ordered moves do the walking.",
+                "misconception": "thinks the start event moves Tiny with no action blocks under it"
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "debugging",
+            "level": "reason",
+            "objective": "Diagnoses an empty event rule as the bug",
+            "caption": "Tiny splashes at the drip. What is the bug?",
+            "teacherNote": "Checks the debugging habit: find the empty rule and fill it. 'Too slow' reveals they blame timing over logic. 'Flag is broken' reveals they blame the wrong (working) block, steer them to the rule with nothing inside.",
+            "options": [
+              {
+                "label": "The 'when a drip' rule is empty",
+                "correct": true,
+                "feedback": "Yes! Put a hop inside so the rule does something."
               },
               {
                 "label": "Tiny is too slow",
                 "correct": false,
-                "feedback": "There is no timing, it is the rule."
+                "feedback": "Not quite! There is no timing here. Check the rule.",
+                "misconception": "blames speed instead of reading the empty rule"
               },
               {
-                "label": "The flag is locked",
+                "label": "The green flag is broken",
                 "correct": false,
-                "feedback": "The rule is empty!"
+                "feedback": "Not quite! The flag works. The drip rule is empty.",
+                "misconception": "blames the start event instead of the empty reactive rule"
               }
             ]
           }

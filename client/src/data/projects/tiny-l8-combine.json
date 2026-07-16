@@ -16,7 +16,7 @@
     ],
     "concepts": [
       "Loops",
-      "Counting",
+      "Variables",
       "Nested Loops",
       "Conditionals"
     ],
@@ -825,11 +825,11 @@
       "track": "core",
       "estimatedMinutes": 3,
       "conceptIds": [
+        "loops",
         "variables-count",
-        "nested-loops",
         "conditionals"
       ],
-      "instructions": "Two quick thinks before we fix a bug! Tap the right answer.",
+      "instructions": "Quick thinks before we fix a bug! Tap the right answer.",
       "stageType": "teach",
       "theory": {
         "title": "Quick Check",
@@ -837,45 +837,82 @@
         "beats": [
           {
             "type": "question",
-            "teacherNote": "Vote by hand, then tap. Tie it back to Stretch A, the crumb row.",
-            "caption": "A stretch has crumbs to gather AND count. Which TWO powers?",
+            "concept": "loops",
+            "level": "recognize",
+            "objective": "Knows a loop repeats one action many times",
+            "caption": "Which power does the same move again and again?",
+            "teacherNote": "Checks that a loop means one action, repeated. A 'counting box' pick mixes up counting with repeating, point back to the Repeat on the warm-up crumb row.",
             "options": [
               {
-                "label": "A loop and counting",
+                "label": "A loop",
                 "correct": true,
-                "feedback": "Yes! Loop the walk, and count each crumb in the Box."
+                "feedback": "Yes! A loop repeats one move over and over."
               },
               {
-                "label": "Sneaking and jumping",
+                "label": "A counting box",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"A loop and counting\"."
+                "feedback": "Not quite! A box counts. A loop repeats.",
+                "misconception": "confuses counting with repeating"
               },
               {
-                "label": "Just one move block",
+                "label": "An if block",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"A loop and counting\"."
+                "feedback": "Not quite! An if block chooses. A loop repeats.",
+                "misconception": "confuses deciding with repeating"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Vote, then tap. Tie it back to Stretch C, the owl.",
-            "caption": "The owl stretch needs which TWO powers?",
+            "concept": "variables-count",
+            "level": "recognize",
+            "objective": "Knows the Crumbs box holds a number that grows by one",
+            "caption": "What does the Crumbs box do?",
+            "teacherNote": "Checks what the counting box does. 'Opens the gate' confuses the counter with the goal, the box only counts and reaching the gate's number is what opens it.",
             "options": [
               {
-                "label": "Sneaking and moving",
+                "label": "It counts, one at a time",
                 "correct": true,
-                "feedback": "Right! Sense the owl, then move when it is safe."
+                "feedback": "Yes! The box keeps the count as each crumb is added."
               },
               {
-                "label": "Counting and a big box",
+                "label": "It makes Tiny climb",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"Sneaking and moving\"."
+                "feedback": "Not quite! Move up climbs. The box just counts.",
+                "misconception": "thinks the counter is a move"
               },
               {
-                "label": "A loop inside a loop",
+                "label": "It opens the gate by itself",
                 "correct": false,
-                "feedback": "Not quite! That was the stone stairs. The best answer is \"Sneaking and moving\"."
+                "feedback": "Not quite! Filling the box to the number opens the gate. The box just counts.",
+                "misconception": "confuses the counter with the goal"
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "conditionals",
+            "level": "apply",
+            "objective": "Applies the if-rule: hold still when the owl looks",
+            "caption": "The owl is looking. What should Tiny do?",
+            "teacherNote": "Checks the if-rule in the clearest case, from Stretch C. Any 'move' answer means the child is ignoring the condition, ask: is the owl looking right now?",
+            "options": [
+              {
+                "label": "Hold still",
+                "correct": true,
+                "feedback": "Right! Freeze while the owl watches."
+              },
+              {
+                "label": "Move",
+                "correct": false,
+                "feedback": "Not quite! Moving while it looks gets Tiny caught.",
+                "misconception": "ignores the condition"
+              },
+              {
+                "label": "Go back",
+                "correct": false,
+                "feedback": "Not quite! Hold still now, then move when its eyes shut.",
+                "misconception": "ignores the rule, retreats instead of freezing"
               }
             ]
           }
@@ -1327,11 +1364,11 @@
       "estimatedMinutes": 4,
       "conceptIds": [
         "loops",
+        "conditionals",
         "variables-count",
-        "nested-loops",
-        "conditionals"
+        "nested-loops"
       ],
-      "instructions": "You combined a lot of powers! Four quick thinks, tap the right answer.",
+      "instructions": "You combined a lot of powers! Quick thinks, tap the right answer.",
       "stageType": "teach",
       "theory": {
         "title": "Big Check",
@@ -1339,84 +1376,136 @@
         "beats": [
           {
             "type": "question",
-            "teacherNote": "Warm-up recall, the crumb stretch.",
-            "caption": "To gather AND count a row of crumbs, you use...",
+            "concept": "loops",
+            "level": "recognize",
+            "objective": "Knows when to choose a loop",
+            "caption": "A loop is best when you want to...",
+            "teacherNote": "Checks when a loop is the right tool, for doing one thing many times, not once. Grounds in the warm-up loop that walked the crumb row.",
             "options": [
               {
-                "label": "A loop and counting together",
+                "label": "do the same thing many times",
                 "correct": true,
-                "feedback": "Yes! Two powers at once, loop the walk and count each crumb."
+                "feedback": "Yes! One loop does the work of many steps."
               },
               {
-                "label": "Only a loop",
+                "label": "do one thing just once",
                 "correct": false,
-                "feedback": "Not quite! You also need to count. The best answer is \"A loop and counting together\"."
+                "feedback": "Not quite! For just once, you do not need a loop.",
+                "misconception": "thinks a loop is for single actions"
+              },
+              {
+                "label": "stop moving",
+                "correct": false,
+                "feedback": "Not quite! A loop repeats, it does not stop.",
+                "misconception": "confuses a loop with stopping"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "The nested idea, the stone stairs.",
-            "caption": "The stone stairs climb up in even steps. The tidy way is...",
+            "concept": "conditionals",
+            "level": "recognize",
+            "objective": "Knows an if, else block lets the program choose",
+            "caption": "What does an if, else block let Tiny do?",
+            "teacherNote": "Checks what if, else is for, choosing. 'Count the crumbs' confuses deciding with counting, tie back to the owl stretch where Tiny chose to freeze or move.",
+            "options": [
+              {
+                "label": "Choose what to do",
+                "correct": true,
+                "feedback": "Yes! If this, do that, else do the other."
+              },
+              {
+                "label": "Count the crumbs",
+                "correct": false,
+                "feedback": "Not quite! Counting is the box's job.",
+                "misconception": "confuses deciding with counting"
+              },
+              {
+                "label": "Climb the stairs",
+                "correct": false,
+                "feedback": "Not quite! Climbing is a loop's job, not if, else.",
+                "misconception": "confuses deciding with looping"
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "variables-count",
+            "level": "apply",
+            "objective": "Maps a count to the number of add-one steps",
+            "caption": "There are 5 crumbs. How many times do you add 1?",
+            "teacherNote": "Count-to-number mapping from the warm-up (Box to 5). '1 time' means adding once instead of once per crumb, count the crumbs together out loud.",
+            "options": [
+              {
+                "label": "5 times",
+                "correct": true,
+                "feedback": "Perfect! One add for each crumb, up to 5."
+              },
+              {
+                "label": "1 time",
+                "correct": false,
+                "feedback": "Not quite! One add makes only 1. You need 5.",
+                "misconception": "adds once instead of once per crumb"
+              },
+              {
+                "label": "Any number is fine",
+                "correct": false,
+                "feedback": "Not quite! The box must reach exactly 5.",
+                "misconception": "no sense of the target number"
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "nested-loops",
+            "level": "apply",
+            "objective": "Chooses a loop inside a loop for a repeated climb",
+            "caption": "Stairs go up, up, up, then step, again. Use...",
+            "teacherNote": "A repeated pattern (up, up, up, step) needs a loop inside a loop, from Stretch B. 'One move' underestimates the repetition.",
             "options": [
               {
                 "label": "A loop inside a loop",
                 "correct": true,
-                "feedback": "Right! The inside loop climbs a stair, the outside loop repeats it."
+                "feedback": "Yes! The inside loop climbs a stair, the outside loop repeats it."
               },
               {
                 "label": "One move block",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"A loop inside a loop\"."
+                "feedback": "Not quite! One move cannot climb the whole staircase.",
+                "misconception": "underestimates the repetition"
               },
               {
-                "label": "No blocks at all",
+                "label": "A counting box",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"A loop inside a loop\"."
+                "feedback": "Not quite! Counting does not climb. Use a loop inside a loop.",
+                "misconception": "confuses counting with looping"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "The decision, the owl.",
-            "caption": "The owl is LOOKING. Tiny should...",
-            "options": [
-              {
-                "label": "Hold still",
-                "correct": true,
-                "feedback": "Yes! Freeze while the owl watches."
-              },
-              {
-                "label": "Move",
-                "correct": false,
-                "feedback": "That gets him caught! Hold still when the owl looks."
-              },
-              {
-                "label": "Go back",
-                "correct": false,
-                "feedback": "Not quite! Hold still, then move when it is safe."
-              }
-            ]
-          },
-          {
-            "type": "question",
-            "teacherNote": "The debug, count in the wrong place.",
-            "caption": "Tiny loops the stretch but the Box only shows 1. What is wrong?",
+            "concept": "variables-count",
+            "level": "reason",
+            "objective": "Explains that the count must be inside the loop to grow",
+            "caption": "Tiny loops the stretch but the Box shows only 1. Why?",
+            "teacherNote": "The debug reason, straight from the Debug Activity. The count sits outside the loop, so it runs once and the Box stops at 1. A wrong pick means the child is not connecting where a block sits to how often it runs. Could also be tagged 'debugging' (see decisions).",
             "options": [
               {
                 "label": "The add 1 is outside the loop",
                 "correct": true,
-                "feedback": "Yes! Put add 1 inside the loop so it counts every crumb."
+                "feedback": "Yes! Move add 1 inside the loop so it counts every crumb."
               },
               {
                 "label": "The stairs are broken",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"The add 1 is outside the loop\"."
+                "feedback": "Not quite! The stairs are fine. Look at where add 1 sits.",
+                "misconception": "blames the scene, not the code"
               },
               {
                 "label": "Nothing is wrong",
                 "correct": false,
-                "feedback": "Not quite! The Box should reach 5. The best answer is \"The add 1 is outside the loop\"."
+                "feedback": "Not quite! The Box should reach 5. Add 1 must go inside the loop.",
+                "misconception": "does not notice the box fell short of the target"
               }
             ]
           }

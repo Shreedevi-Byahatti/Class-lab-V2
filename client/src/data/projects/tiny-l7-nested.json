@@ -982,9 +982,10 @@
       "track": "core",
       "estimatedMinutes": 3,
       "conceptIds": [
-        "nested-loops"
+        "nested-loops",
+        "loops"
       ],
-      "instructions": "Two quick thinks before we fix a plan! Tap the right answer.",
+      "instructions": "Quick thinks before we fix a plan! Tap the right answer.",
       "stageType": "teach",
       "theory": {
         "title": "Quick Check",
@@ -992,45 +993,82 @@
         "beats": [
           {
             "type": "question",
-            "teacherNote": "Vote by hand, then tap.",
-            "caption": "What is a **nested loop**?",
+            "concept": "nested-loops",
+            "level": "recognize",
+            "objective": "Knows a loop inside a loop is called a nested loop",
+            "caption": "What do we call a loop inside a loop?",
+            "teacherNote": "Checks the name for a loop inside a loop. A 'never-ending' pick means they map the word loop to 'forever'; point back to a repeat sitting inside a repeat.",
             "options": [
               {
-                "label": "A loop inside another loop",
+                "label": "A nested loop",
                 "correct": true,
-                "feedback": "Yes! A loop inside a loop, a repeat inside a repeat."
+                "feedback": "Yes! A loop inside a loop is a nested loop."
               },
               {
-                "label": "A loop that never stops",
+                "label": "A never-ending loop",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"A loop inside another loop\"."
+                "feedback": "Not quite! That is a loop with no end. A loop inside a loop is a nested loop.",
+                "misconception": "hears 'loop' and pictures one that runs forever, not one nested inside another"
               },
               {
-                "label": "A loop with no blocks inside",
+                "label": "An empty loop",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"A loop inside another loop\"."
+                "feedback": "Not quite! An empty loop has nothing inside. A nested loop holds another loop.",
+                "misconception": "thinks nesting means the loop is left empty"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "The order idea. Point back to climbing a row.",
-            "caption": "In a loop inside a loop, which loop **finishes first**?",
+            "concept": "nested-loops",
+            "level": "apply",
+            "objective": "Knows the outside loop repeats the whole row for every row",
+            "caption": "The inside loop climbs one row. The outside loop?",
+            "teacherNote": "Checks the inner/outer roles: inside makes one row, outside repeats it across all rows. 'Does nothing' means only the inner loop registered; point at Move right carrying Tiny to the next row.",
             "options": [
               {
-                "label": "The inside loop finishes first",
+                "label": "Climbs all the rows",
                 "correct": true,
-                "feedback": "Right! The inside loop finishes a whole row before the outside loop steps on."
+                "feedback": "Yes! The outside loop repeats the row, so Tiny climbs them all."
               },
               {
-                "label": "The outside loop finishes first",
+                "label": "Climbs the same one row again",
                 "correct": false,
-                "feedback": "Not quite! The inside loop finishes each row first. The best answer is \"The inside loop finishes first\"."
+                "feedback": "Not quite! It steps over first, then climbs the NEXT row.",
+                "misconception": "thinks the outer loop repeats in place without the step over"
               },
               {
-                "label": "They both finish together",
+                "label": "Does nothing",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"The inside loop finishes first\"."
+                "feedback": "Not quite! The outside loop repeats the whole row for every row.",
+                "misconception": "only sees the inside loop and misses the outer loop's job"
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "loops",
+            "level": "apply",
+            "objective": "Sets a loop's number by counting how tall one row is",
+            "caption": "A row is 3 leaves tall. Set the climb loop to?",
+            "teacherNote": "Checks set-the-count: read the row height, put that number in the loop. 'Any number' means the exact-count idea has not landed; count the leaves aloud together. (Concept could be tagged 'counting' if you want to test counting explicitly; kept as 'loops' since counting is not in this lesson's outcomes.)",
+            "options": [
+              {
+                "label": "3",
+                "correct": true,
+                "feedback": "Yes! Three leaves tall means climb 3 times."
+              },
+              {
+                "label": "1",
+                "correct": false,
+                "feedback": "Not quite! One climb stops after one leaf. Count all 3.",
+                "misconception": "does not match the loop number to the row height"
+              },
+              {
+                "label": "Any number is fine",
+                "correct": false,
+                "feedback": "Not quite! It must be exactly 3 to climb the whole row.",
+                "misconception": "no sense that a loop needs the exact count"
               }
             ]
           }
@@ -1389,7 +1427,7 @@
         "loops",
         "debugging"
       ],
-      "instructions": "You learned a lot about loops inside loops! Four quick thinks, tap the right answer.",
+      "instructions": "You learned a lot about loops inside loops! Quick thinks, tap the right answer.",
       "stageType": "teach",
       "theory": {
         "title": "Big Check",
@@ -1397,8 +1435,11 @@
         "beats": [
           {
             "type": "question",
-            "teacherNote": "Warm-up recall.",
-            "caption": "A **nested loop** is best described as…",
+            "concept": "nested-loops",
+            "level": "recognize",
+            "objective": "Knows a nested loop is a loop inside another loop",
+            "caption": "What is a nested loop?",
+            "teacherNote": "Warm-up recall of the definition. 'Side by side' means the inside relationship is missing; show a repeat placed inside another repeat.",
             "options": [
               {
                 "label": "A loop inside another loop",
@@ -1408,36 +1449,78 @@
               {
                 "label": "Two loops side by side",
                 "correct": false,
-                "feedback": "Not quite! Nested means one is INSIDE the other. The best answer is \"A loop inside another loop\"."
+                "feedback": "Not quite! Nested means one loop is INSIDE the other, not next to it.",
+                "misconception": "pictures two separate loops rather than one inside the other"
+              },
+              {
+                "label": "A loop that never stops",
+                "correct": false,
+                "feedback": "Not quite! That is an endless loop. Nested means a loop inside a loop.",
+                "misconception": "confuses nesting with an endless loop"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Rows and columns.",
-            "caption": "To climb 3 rows that are 2 leaves tall, the loops are…",
+            "concept": "loops",
+            "level": "apply",
+            "objective": "Knows a loop of N Move ups makes one row that is N tall",
+            "caption": "The inside loop does Move up 4 times. That makes?",
+            "teacherNote": "Checks that one loop repeats one move to make one row. 'Four rows' blends the inner loop into the outer loop; four ups make one row, not four rows.",
+            "options": [
+              {
+                "label": "One row, 4 leaves tall",
+                "correct": true,
+                "feedback": "Yes! Four Move ups climb one row that is 4 tall."
+              },
+              {
+                "label": "Four whole rows",
+                "correct": false,
+                "feedback": "Not quite! One loop makes ONE row. Four rows need the outside loop too.",
+                "misconception": "confuses repeating one move with repeating a whole row"
+              },
+              {
+                "label": "One step to the right",
+                "correct": false,
+                "feedback": "Not quite! Move up climbs, it does not step right.",
+                "misconception": "confuses the up climb with the sideways step over"
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "nested-loops",
+            "level": "apply",
+            "objective": "Maps the number of rows to the outer loop and row height to the inner loop",
+            "caption": "Climb 2 rows, each 3 leaves tall. The loops are?",
+            "teacherNote": "Checks the rows/cols mapping: outer = how many rows, inner = row height. 'Outer 2, inner 3' swaps the two numbers; ask which number counts the rows.",
             "options": [
               {
                 "label": "Outer 3, inner 2",
-                "correct": true,
-                "feedback": "Right! Outer is how many rows, inner is how tall each row is."
+                "correct": false,
+                "feedback": "Not quite! There are 2 rows, so the outer loop is 2.",
+                "misconception": "swaps the number of rows with the row height"
               },
               {
                 "label": "Outer 2, inner 3",
-                "correct": false,
-                "feedback": "Not quite! Outer is the number of rows, 3. The best answer is \"Outer 3, inner 2\"."
+                "correct": true,
+                "feedback": "Right! 2 rows, so outer is 2; each is 3 tall, so inner is 3."
               },
               {
-                "label": "Just one loop of 6",
+                "label": "One loop of 6",
                 "correct": false,
-                "feedback": "Not quite! One flat loop cannot step across the rows. The best answer is \"Outer 3, inner 2\"."
+                "feedback": "Not quite! One flat loop cannot step across to a new row.",
+                "misconception": "flattens a nested job into a single loop"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Order of finishing.",
-            "caption": "The inside loop is climbing. When does the outside loop step over?",
+            "concept": "nested-loops",
+            "level": "reason",
+            "objective": "Predicts the inside loop finishes a row before the outside loop steps over",
+            "caption": "The inside loop is climbing. When does the outside loop move?",
+            "teacherNote": "Checks the inside-finishes-first rule by predicting order. A 'middle' pick means they think the loops interleave; run one slowly and narrate up, up, up, THEN right.",
             "options": [
               {
                 "label": "After the inside loop finishes the row",
@@ -1445,21 +1528,26 @@
                 "feedback": "Perfect! Inside finishes the whole row first, then the outside steps over."
               },
               {
-                "label": "In the middle of the inside loop",
+                "label": "In the middle of the climb",
                 "correct": false,
-                "feedback": "Not quite! Inside always finishes first. The best answer is \"After the inside loop finishes the row\"."
+                "feedback": "Not quite! The inside loop always finishes the whole row first.",
+                "misconception": "thinks the outer loop interrupts the inner loop mid-row"
               },
               {
-                "label": "Never, it only climbs",
+                "label": "Before the inside loop starts",
                 "correct": false,
-                "feedback": "Not quite! The outside steps over after each row. The best answer is \"After the inside loop finishes the row\"."
+                "feedback": "Not quite! The inside loop climbs the row first, then the outside steps over.",
+                "misconception": "reverses the inside-finishes-first order"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Debugging the flat loop.",
-            "caption": "Tiny's loop climbs ONE row and stops. What fixes it?",
+            "concept": "debugging",
+            "level": "reason",
+            "objective": "Fixes a flat loop by nesting it inside an outer loop and adding a step over",
+            "caption": "Tiny's loop climbs one row and stops. What fixes it?",
+            "teacherNote": "Checks the nested-loop fix: a lone flat loop makes one row; wrapping it in an outer loop plus a step over climbs the whole wall. 'Delete the loop' means scrapping working code; remind them usually one piece is missing, not everything.",
             "options": [
               {
                 "label": "Wrap it in an outer loop and add a step over",
@@ -1467,14 +1555,16 @@
                 "feedback": "Yes! Nesting it lets Tiny climb row after row. That is debugging!"
               },
               {
-                "label": "Put a Move right inside the climb loop",
+                "label": "Put Move right inside the climb loop",
                 "correct": false,
-                "feedback": "Not quite! That scrambles the stairs. The step over goes in the OUTER loop, after the climb. The best answer is \"Wrap it in an outer loop and add a step over\"."
+                "feedback": "Not quite! That scrambles the stairs. The step over goes in the OUTER loop, after the climb.",
+                "misconception": "puts the step over inside the inner loop instead of the outer loop"
               },
               {
                 "label": "Delete the loop",
                 "correct": false,
-                "feedback": "Not quite! Then Tiny climbs nothing. The best answer is \"Wrap it in an outer loop and add a step over\"."
+                "feedback": "Not quite! Then Tiny climbs nothing. Wrap the loop, do not remove it.",
+                "misconception": "throws away working code instead of finding the one missing piece"
               }
             ]
           }

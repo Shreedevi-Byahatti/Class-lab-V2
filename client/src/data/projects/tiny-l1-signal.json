@@ -307,7 +307,7 @@
         "commands",
         "sequencing"
       ],
-      "instructions": "Two quick thinks before we go on! Tap the right answer.",
+      "instructions": "Quick thinks before we go on! Tap the right answer.",
       "stageType": "teach",
       "theory": {
         "title": "Quiz Check",
@@ -315,62 +315,82 @@
         "beats": [
           {
             "type": "question",
-            "teacherNote": "Vote by hand first, then tap. Land on 'one command = one step'.",
-            "caption": "What is a **command**?",
+            "concept": "commands",
+            "level": "recognize",
+            "objective": "Knows a command is one thing you tell Tiny to do",
+            "caption": "What is a command?",
+            "teacherNote": "Checks the core idea from Be the Robot: one command means one action. A 'pile of blocks' pick means they blur one command with a whole program, point back to a single Move block.",
             "options": [
               {
-                "label": "One instruction that tells Tiny to do ONE thing",
+                "label": "One thing you tell Tiny to do",
                 "correct": true,
-                "feedback": "Yes! One command = one step."
+                "feedback": "Yes! One command tells Tiny one thing."
               },
               {
                 "label": "A big pile of all the blocks",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"One instruction that tells Tiny to do ONE thing\"."
+                "feedback": "Not quite! That is a whole program. One command is just one thing.",
+                "misconception": "blurs a single command with the whole stack of blocks"
               },
               {
                 "label": "A snack for Tiny",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"One instruction that tells Tiny to do ONE thing\"."
+                "feedback": "Not quite! A command tells Tiny to DO one thing.",
+                "misconception": "guesses from the story instead of the coding idea"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Point at a block stack; run your finger top→bottom as they answer.",
-            "caption": "Tiny does your commands in what **order**?",
+            "concept": "sequencing",
+            "level": "recognize",
+            "objective": "Knows Tiny runs the blocks in order, top to bottom",
+            "caption": "Tiny runs your blocks in what order?",
+            "teacherNote": "Checks that a program runs top-down. 'All at once' means they miss that commands run one after another, run a finger down a block stack as they answer.",
             "options": [
               {
                 "label": "Top to bottom, one after another",
                 "correct": true,
-                "feedback": "Right! Order matters, top block first."
+                "feedback": "Right! The top block runs first."
               },
               {
-                "label": "All at once",
+                "label": "All at the same time",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"Top to bottom, one after another\"."
+                "feedback": "Not quite! Tiny does them one at a time, top first.",
+                "misconception": "thinks commands all run at once, not in sequence"
               },
               {
                 "label": "Bottom to top",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"Top to bottom, one after another\"."
+                "feedback": "Not quite! Tiny starts at the top block, not the bottom.",
+                "misconception": "reverses the run order"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Tie it back: same blocks, different order = different place.",
-            "caption": "You want Tiny to go RIGHT, then UP. Which block goes **first**?",
+            "concept": "sequencing",
+            "level": "apply",
+            "objective": "Picks the first block for a right-then-up path",
+            "caption": "Go right, then up. Which block goes first?",
+            "teacherNote": "Checks applying order to a concrete path. 'Does not matter' means the ordering idea has not landed, remind them a swapped order sent Tiny into the rock.",
             "options": [
               {
                 "label": "Move right",
                 "correct": true,
-                "feedback": "Yes! First block runs first, order changes the path."
+                "feedback": "Yes! Right comes first, so Move right is the top block."
               },
               {
                 "label": "Move up",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"Move right\"."
+                "feedback": "Not quite! Up is second. Move right should go first.",
+                "misconception": "puts the second step in the first spot"
+              },
+              {
+                "label": "It does not matter",
+                "correct": false,
+                "feedback": "Not quite! Order matters, the first block runs first.",
+                "misconception": "thinks order does not change the path"
               }
             ]
           }
@@ -1012,9 +1032,10 @@
       "estimatedMinutes": 4,
       "conceptIds": [
         "commands",
+        "drawing",
         "sequencing"
       ],
-      "instructions": "You learned a lot! Five quick thinks, tap the right answer.",
+      "instructions": "You learned a lot! Quick thinks, tap the right answer.",
       "stageType": "teach",
       "theory": {
         "title": "Quiz Check",
@@ -1022,101 +1043,136 @@
         "beats": [
           {
             "type": "question",
-            "teacherNote": "Warm-up recall.",
-            "caption": "A **command** is…",
+            "concept": "commands",
+            "level": "recognize",
+            "objective": "Knows one command tells Tiny to do just one thing",
+            "caption": "A command tells Tiny to do how many things?",
+            "teacherNote": "Checks the one-command-one-action rule from Be the Robot. 'Many at once' means they blur a command with a whole stack, replay one step for one command.",
             "options": [
               {
-                "label": "One exact instruction for Tiny",
+                "label": "Just one",
                 "correct": true,
-                "feedback": "Yes!"
+                "feedback": "Yes! One command, one thing to do."
               },
               {
-                "label": "Everything Tiny knows",
+                "label": "Many at once",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"One exact instruction for Tiny\"."
+                "feedback": "Not quite! One command is only one thing. Stack more for more steps.",
+                "misconception": "thinks one command does many actions"
+              },
+              {
+                "label": "None",
+                "correct": false,
+                "feedback": "Not quite! A command always tells Tiny to do one thing.",
+                "misconception": "thinks a command does nothing on its own"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Reinforce sequencing.",
-            "caption": "What makes the **order** of blocks matter?",
+            "concept": "commands",
+            "level": "recognize",
+            "objective": "Identifies the Call block as the one that shouts for Pib",
+            "caption": "Which block shouts for Pib in the dark?",
+            "teacherNote": "Checks that each command has its own job. A Move or Jump pick means they know commands exist but not which does what, name each block's job aloud.",
             "options": [
               {
-                "label": "Tiny does them top-to-bottom, so a different order takes a different path",
+                "label": "Call for Pib",
                 "correct": true,
-                "feedback": "Exactly!"
+                "feedback": "Right! Call shouts Pib's name out loud."
               },
               {
-                "label": "It doesn't matter at all",
+                "label": "Move right",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"Tiny does them top-to-bottom, so a different order takes a different path\"."
+                "feedback": "Not quite! Move right steps over, it does not shout.",
+                "misconception": "confuses moving with calling"
+              },
+              {
+                "label": "Jump over",
+                "correct": false,
+                "feedback": "Not quite! Jump leaps over things. Call is the one that shouts.",
+                "misconception": "confuses jumping with calling"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Recall the Jump command.",
-            "caption": "A wall blocks the way. Which block hops **over** it?",
+            "concept": "commands",
+            "level": "apply",
+            "objective": "Chooses the Jump command to get past a wall",
+            "caption": "A wall blocks the path. Which block gets Tiny over?",
+            "teacherNote": "Checks picking the right command for a wall. 'Move right' means they forgot a wall stops a step, recall the bonk, Jump is the leap.",
             "options": [
               {
-                "label": "⤴️ Jump over",
+                "label": "Jump over",
                 "correct": true,
-                "feedback": "Yes, Jump leaps right over."
+                "feedback": "Yes! Jump leaps right over the wall."
               },
               {
-                "label": "➡️ Move right",
+                "label": "Move right",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"⤴️ Jump over\"."
+                "feedback": "Not quite! Move right bonks into the wall. Jump leaps over.",
+                "misconception": "thinks a plain step can pass a wall"
               },
               {
-                "label": "📣 Call for Pib",
+                "label": "Call for Pib",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"⤴️ Jump over\"."
+                "feedback": "Not quite! Calling shouts, it does not cross a wall. Use Jump.",
+                "misconception": "picks a command that does not fit the job"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Recall the Call command.",
-            "caption": "How does Tiny **shout** for Pib?",
+            "concept": "drawing",
+            "level": "recognize",
+            "objective": "Knows Tiny draws by leaving a trail where he moves",
+            "caption": "How does Tiny draw a line?",
+            "teacherNote": "Checks the draw mechanic: the line follows Tiny's path. A \"stands still\" pick means they do not link moving to drawing.",
             "options": [
               {
-                "label": "📣 Call for Pib",
+                "label": "He leaves a trail where he moves",
                 "correct": true,
-                "feedback": "Right!"
+                "feedback": "Yes! Every step Tiny takes draws the line."
               },
               {
-                "label": "⤴️ Jump over",
+                "label": "He calls for Pib",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"📣 Call for Pib\"."
+                "feedback": "Not quite! Calling does not draw. Moving does.",
+                "misconception": "confuses a command with drawing"
               },
               {
-                "label": "➡️ Move right",
+                "label": "He stands still",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"📣 Call for Pib\"."
+                "feedback": "Not quite! Standing still draws nothing. He must move.",
+                "misconception": "thinks drawing happens without moving"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Sneak in debugging: a bonk = a bug in the order.",
-            "caption": "Tiny runs your plan and BONKS a wall. What most likely happened?",
+            "concept": "sequencing",
+            "level": "reason",
+            "objective": "Explains a crash as a wrong-order bug to fix",
+            "caption": "Tiny bonks the rock. What most likely went wrong?",
+            "teacherNote": "Checks reasoning about a crash: a bonk means the order is wrong, not bad luck. Any story-blaming pick means they are not linking the crash to the plan, ask what order would miss the rock.",
             "options": [
               {
-                "label": "The commands were in the wrong ORDER",
+                "label": "The blocks were in the wrong order",
                 "correct": true,
-                "feedback": "Yes! A different ORDER takes a different path, fix the order and try again."
+                "feedback": "Yes! Fix the order and run it again."
               },
               {
                 "label": "Tiny got tired",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"The commands were in the wrong ORDER\"."
+                "feedback": "Not quite! Tiny does not get tired. Check the block order.",
+                "misconception": "blames the character, not the plan"
               },
               {
                 "label": "The garden is too dark",
                 "correct": false,
-                "feedback": "Not quite! The best answer is \"The commands were in the wrong ORDER\"."
+                "feedback": "Not quite! The dark is fine. The order sent Tiny the wrong way.",
+                "misconception": "blames the setting, not the sequence"
               }
             ]
           }
