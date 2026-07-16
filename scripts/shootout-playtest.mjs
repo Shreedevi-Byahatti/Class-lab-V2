@@ -333,6 +333,41 @@ async function selfCheck() {
   }, CLAIM_LOSE);
   check("correct compare in a 3–4 loss → if is false → doesn't lift → not won (honest)", !claimHonest.won);
 
+  // ── GAME MODE · a static DEFENDER also blocks a lane (the escalation begins) ──
+  // A defender covers a lane just like the keeper does; the kid must aim to the ONE
+  // open lane. This is the "+1 static defender" rung (0 → 1 static → 1 moving → 2).
+  console.log("\nGame · one static defender (aim to the open lane)");
+  const DEF_C = { winMode: "tally", goalTarget: 3, keeper: { cover: "none", minPower: 4, maxPower: 9 }, defenders: [{ lane: "centre" }] };
+  const defOpen = await runProgram(async (rt) => {
+    await rt.setAim("left"); await rt.setPower(6);
+    for (let i = 0; i < 3; i++) await rt.shoot();
+  }, DEF_C);
+  check("intended (defender centre; aim left; power 6) → 3 goals + forced", defOpen.myScore === 3 && defOpen.forcingSatisfied);
+  const defInto = await runProgram(async (rt) => {
+    await rt.setAim("centre"); await rt.setPower(6); // straight into the defender
+    for (let i = 0; i < 3; i++) await rt.shoot();
+  }, DEF_C);
+  check("cheat: aim into the defender (centre) → blocked → 0", defInto.myScore === 0 && !defInto.forcingSatisfied);
+  // keeper + defender cover two lanes → exactly ONE open lane (centre).
+  const DEF_KD = { winMode: "tally", goalTarget: 3, keeper: { cover: "left", minPower: 4, maxPower: 9 }, defenders: [{ lane: "right" }] };
+  const kdOpen = await runProgram(async (rt) => {
+    await rt.setAim("centre"); await rt.setPower(6);
+    for (let i = 0; i < 3; i++) await rt.shoot();
+  }, DEF_KD);
+  check("intended (keeper left + defender right; aim centre) → 3 goals + forced", kdOpen.myScore === 3 && kdOpen.forcingSatisfied);
+  {
+    let onlyCentreWins = true;
+    for (const a of AIMS) {
+      const r = await runProgram(async (rt) => {
+        await rt.setAim(a); await rt.setPower(6);
+        for (let i = 0; i < 3; i++) await rt.shoot();
+      }, DEF_KD);
+      const shouldWin = a === "centre"; // left=keeper, right=defender, centre=open
+      if (r.forcingSatisfied !== shouldWin) onlyCentreWins = false;
+    }
+    check("sweep: ONLY the open lane (centre) scores; keeper-lane + defender-lane both blocked", onlyCentreWins);
+  }
+
   // ════════════ ACT 2 (P2) — the event runtime ════════════
 
   // ── L5 · the world fires your handler once ──

@@ -71,6 +71,10 @@ export type ShootoutConfig = {
   totalRounds?: number;
   /** The deterministic keeper. */
   keeper?: ShootoutKeeper;
+  /** (game mode) outfield defenders that ALSO block a lane — the escalation
+   *  (0 → 1 static → 1 moving → 2 moving). `move:true` patrols a shifting lane the
+   *  kid must READ via the defenderBlocking sensor; static holds `lane`. */
+  defenders?: Array<{ lane?: Aim; move?: boolean }>;
   /** ("shootout") the deterministic opponent — one boolean per regulation kick. */
   rivalPlan?: boolean[];
   /** ("shootout") whether the rival scores in sudden death. Default false (winnable). */
@@ -148,6 +152,11 @@ export type ShootoutSim = {
   /** (Act 3) the read-and-react sensor: is the (mirror) keeper diving to `lane`
    *  this round? A pure read — never mutates, never halts. */
   keeperDiving(lane: string): boolean;
+  /** (game mode) is a defender covering `lane` this round? A pure read for if/else
+   *  — the twin of keeperDiving that powers the read-and-react moving defender. */
+  defenderBlocking(lane: string): boolean;
+  /** (game mode) the lanes defenders cover THIS round — for the stage to place them. */
+  readonly defenderLanes: Aim[];
 };
 
 /** Coerce any block input to a whole, finite number (Blockly shadows emit
@@ -182,6 +191,8 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
   const minPower = toInt(config.keeper?.minPower ?? 4);
   const maxPower = toInt(config.keeper?.maxPower ?? 9);
   const climb = Math.max(0, toInt(config.keeper?.climb ?? 0));
+  // (game mode) outfield defenders that also block a lane (the escalation).
+  const defenders = Array.isArray(config.defenders) ? config.defenders : [];
   // (P2) event-runtime flags. When `worldDriven` is false the whole P2 layer is
   // inert and the sim behaves byte-identically to P1.
   const worldDriven = config.worldDriven === true;
@@ -228,6 +239,11 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
     return cover;
   };
 
+  // Which lanes the outfield defenders cover this kick. Static defenders hold their
+  // `lane` (the kid aims to the open lane). Moving defenders (read-and-react, a later
+  // slice) will patrol a shifting lane the kid must READ via the defenderBlocking sensor.
+  const defenderZones = (): Aim[] => defenders.map((d) => d.lane ?? "centre");
+
   // The one source of goal/save/miss truth.
   const resolveShot = (
     a: Aim,
@@ -240,7 +256,8 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
     if (p > hi) return { outcome: "miss", saveReason: null }; // skied / wide
     const zone = keeperZone(kickIndex);
     if (zone !== "none" && a === zone) return { outcome: "save", saveReason: "blocked" };
-    return { outcome: "goal", saveReason: null }; // in-band AND out-aimed
+    if (defenderZones().includes(a)) return { outcome: "save", saveReason: "blocked" }; // a defender covers this lane
+    return { outcome: "goal", saveReason: null }; // in-band AND out-aimed (keeper + defenders)
   };
 
   return {
@@ -292,6 +309,9 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
     },
     get nextKeeperLane() {
       return keeperZone(round);
+    },
+    get defenderLanes() {
+      return defenderZones();
     },
     setAim(dir: Aim) {
       aim = toAim(dir);
@@ -448,6 +468,11 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
       // round `lane`? For the mirror keeper this is the kid's last aim, known at
       // round start (read before aimHistory.push) — so no off-by-one.
       return keeperZone(round) === toAim(lane);
+    },
+    defenderBlocking(lane: string) {
+      // (game mode) the read-and-react sensor for defenders — is any defender in
+      // `lane` this round? Pure read (never mutates, never halts), like keeperDiving.
+      return defenderZones().includes(toAim(lane));
     },
     endRound() {
       roundActive = false;

@@ -404,6 +404,11 @@ const ShootoutConfig = z
       })
       .strict()
       .optional(),
+    /** (game mode) outfield defenders that also block a lane — the escalation
+     *  (0 → 1 static → 1 moving → 2). `move:true` patrols a read-and-react lane. */
+    defenders: z
+      .array(z.object({ lane: z.enum(["left", "centre", "right"]).optional(), move: z.boolean().optional() }).strict())
+      .optional(),
     /** ("shootout") the deterministic opponent — one boolean per regulation kick. */
     rivalPlan: z.array(z.boolean()).optional(),
     rivalSuddenDeathScores: z.boolean().optional(),
