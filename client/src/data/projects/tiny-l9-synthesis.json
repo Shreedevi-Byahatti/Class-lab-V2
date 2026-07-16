@@ -504,11 +504,11 @@
       "instructions": "Chimney stacks! 🧱 Use a loop inside a loop to climb each stack, then step to the next.",
       "success": "Tiny climbs each chimney stack and reaches the top of the stacks.",
       "intendedSolution": "repeat 2 [ repeat 3 [ move up ], move right ], climb up each chimney stack, then step to the next.",
-      "commonError": "Uses one flat loop, or forgets the step right between posts.",
-      "teacherNote": "Nested climb. The stacks make a tall staircase, up 3, right 1, again. The inner loop climbs one post, the outer loop repeats it. The block budget is tight, so a flat stack of ups will not fit, the loop inside a loop is the tidy way.",
+      "commonError": "Uses one flat loop, or forgets the step right between stacks.",
+      "teacherNote": "Nested climb. The stacks make a tall staircase, up 3, right 1, again. The inner loop climbs one stack, the outer loop repeats it. The block budget is tight, so a flat stack of ups will not fit, the loop inside a loop is the tidy way.",
       "hints": [
         "Put a Repeat INSIDE another Repeat.",
-        "Inner loop: move up 3 times. Then move right. The outer loop repeats it for each post. There are 2 posts, so set the big outer Repeat to 2."
+        "Inner loop: move up 3 times. Then move right. The outer loop repeats it for each stack. There are 2 stacks, so set the big outer Repeat to 2."
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -930,7 +930,8 @@
         "loops",
         "variables-count",
         "conditionals",
-        "nested-loops"
+        "nested-loops",
+        "debugging"
       ],
       "instructions": "You mixed all your powers! Four quick thinks, tap the right answer.",
       "stageType": "teach",
