@@ -1229,7 +1229,7 @@
             "concept": "variables-count",
             "level": "recognize",
             "objective": "Knows a variable is a box that holds a number.",
-            "caption": "A variable is best described as?",
+            "caption": "What is a variable?",
             "teacherNote": "Warm-up recall of the new word. A 'wall' pick confuses the box with an obstacle, remind them the box sits in the corner and shows a number. A 'jump' pick treats the box as an action.",
             "options": [
               {

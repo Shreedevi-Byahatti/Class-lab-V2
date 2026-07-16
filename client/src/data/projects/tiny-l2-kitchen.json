@@ -1037,7 +1037,7 @@
                 "feedback": "Yes! That order is a sequence, top to bottom."
               },
               {
-                "label": "In any order he likes",
+                "label": "In any order Tiny likes",
                 "correct": false,
                 "feedback": "Not quite! Tiny follows your exact order, top down.",
                 "misconception": "thinks the order is up to Tiny, not fixed by the plan"
@@ -1097,10 +1097,10 @@
                 "misconception": "steps straight into the obstacle instead of around it"
               },
               {
-                "label": "Move down, away from the cheese",
+                "label": "Move left, back to the edge",
                 "correct": false,
-                "feedback": "Not quite! Down leads away from the cheese.",
-                "misconception": "picks a step that heads away from the goal"
+                "feedback": "Not quite! Left heads backward, away from the cheese.",
+                "misconception": "goes backward instead of toward the goal"
               }
             ]
           },

@@ -1161,7 +1161,7 @@
             "teacherNote": "Checks the debugging habit: find the backwards rule and fix it. 'Too slow' or 'too fast' means the child blames speed; ask, what is the rule doing wrong?",
             "options": [
               {
-                "label": "The rule is backwards, swap the branches",
+                "label": "The rule is backwards, swap the two paths",
                 "correct": true,
                 "feedback": "Yes! Hold still when it looks, move when shut."
               },
@@ -1174,7 +1174,7 @@
               {
                 "label": "The cat is too fast",
                 "correct": false,
-                "feedback": "Not quite! The branches are swapped, fix the rule.",
+                "feedback": "Not quite! The two paths are swapped, fix the rule.",
                 "misconception": "blames the cat, not the backwards rule"
               }
             ]

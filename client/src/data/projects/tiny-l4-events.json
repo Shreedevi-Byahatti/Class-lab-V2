@@ -988,7 +988,7 @@
             "concept": "events",
             "level": "reason",
             "objective": "Predicts one rule fires at every matching signal",
-            "caption": "You made one drip rule. Three drips fall. What happens?",
+            "caption": "You made one drip rule. Many drips fall. What happens?",
             "teacherNote": "Checks the deep idea: one rule fires at every matching signal. 'Only the first drip' reveals a one-shot mental model. 'Need three rules' reveals they think each occurrence needs its own rule.",
             "options": [
               {
@@ -1003,7 +1003,7 @@
                 "misconception": "thinks an event rule runs only one time"
               },
               {
-                "label": "You need three drip rules",
+                "label": "You need a rule for each drip",
                 "correct": false,
                 "feedback": "Not quite! One rule already covers every drip.",
                 "misconception": "thinks each drip needs its own copy of the rule"

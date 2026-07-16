@@ -1438,7 +1438,7 @@
             "concept": "nested-loops",
             "level": "recognize",
             "objective": "Knows a nested loop is a loop inside another loop",
-            "caption": "A nested loop is best described as?",
+            "caption": "What is a nested loop?",
             "teacherNote": "Warm-up recall of the definition. 'Side by side' means the inside relationship is missing; show a repeat placed inside another repeat.",
             "options": [
               {
@@ -1492,19 +1492,19 @@
             "concept": "nested-loops",
             "level": "apply",
             "objective": "Maps the number of rows to the outer loop and row height to the inner loop",
-            "caption": "Climb 3 rows, each 2 leaves tall. The loops are?",
+            "caption": "Climb 2 rows, each 3 leaves tall. The loops are?",
             "teacherNote": "Checks the rows/cols mapping: outer = how many rows, inner = row height. 'Outer 2, inner 3' swaps the two numbers; ask which number counts the rows.",
             "options": [
               {
                 "label": "Outer 3, inner 2",
-                "correct": true,
-                "feedback": "Right! Outer is how many rows, inner is how tall each row is."
+                "correct": false,
+                "feedback": "Not quite! There are 2 rows, so the outer loop is 2.",
+                "misconception": "swaps the number of rows with the row height"
               },
               {
                 "label": "Outer 2, inner 3",
-                "correct": false,
-                "feedback": "Not quite! There are 3 rows, so the outer loop is 3.",
-                "misconception": "swaps the number of rows with the row height"
+                "correct": true,
+                "feedback": "Right! 2 rows, so outer is 2; each is 3 tall, so inner is 3."
               },
               {
                 "label": "One loop of 6",
