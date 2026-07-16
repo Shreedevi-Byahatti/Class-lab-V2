@@ -15,8 +15,15 @@
       "Combine aim and power to beat the keeper",
       "Win a best-of-five penalty shootout"
     ],
-    "concepts": ["Variables", "Events", "Loops", "Conditionals"],
-    "tools": ["BlockLab"]
+    "concepts": [
+      "Variables",
+      "Events",
+      "Loops",
+      "Conditionals"
+    ],
+    "tools": [
+      "BlockLab"
+    ]
   },
   "tasks": [
     {
@@ -25,7 +32,9 @@
       "stepType": "story",
       "track": "core",
       "estimatedMinutes": 3,
-      "conceptIds": ["variables"],
+      "conceptIds": [
+        "variables"
+      ],
       "instructions": "Watch the story.",
       "stageType": "teach",
       "theory": {
@@ -51,7 +60,12 @@
             "explainer": {
               "term": "Aim and power are **variables** 🎯💪",
               "text": "A **variable** is something the game remembers. **Aim** is a choice box (left, centre, right). **Power** is a number box you can set and change. Kick firm and your power lands in the green band, too soft is caught, too hard flies over.",
-              "points": ["Aim is a choice box", "Power is a number box", "Kick firm for the green band", "Set them, then shoot"]
+              "points": [
+                "Aim is a choice box",
+                "Power is a number box",
+                "Kick firm for the green band",
+                "Set them, then shoot"
+              ]
             },
             "teacherNote": "Read the card aloud, point at each bold word; this is the concept the puzzles need."
           }
@@ -65,9 +79,14 @@
       "track": "core",
       "difficulty": "easy",
       "estimatedMinutes": 5,
-      "conceptIds": ["variables", "loops"],
+      "conceptIds": [
+        "variables",
+        "loops"
+      ],
       "introducesConcept": "variables",
-      "facets": ["hold-a-value"],
+      "facets": [
+        "hold-a-value"
+      ],
       "toolbox": "shootout-1",
       "instructions": "Score 3 penalties! Start at ⚡, use 💪 set power to 3, then ⚽ shoot 3 times (try a 🔁 repeat 3). A soft tap gets caught.",
       "success": "You score 3 firm penalties and win the round.",
@@ -88,7 +107,11 @@
             "explainer": {
               "term": "Set a number box 💪",
               "text": "**Set power to 3** puts the number 3 in the power box. A firm kick lands in the green band and beats the keeper; a soft kick is caught.",
-              "points": ["Set power to a firm number", "Watch the green band on the meter", "Then shoot 3 times"]
+              "points": [
+                "Set power to a firm number",
+                "Watch the green band on the meter",
+                "Then shoot 3 times"
+              ]
             },
             "teacherNote": "Point at the power meter and the green band; the kick must land inside it."
           }
@@ -98,16 +121,62 @@
       "stageConfig": {
         "winMode": "tally",
         "goalTarget": 3,
-        "keeper": { "cover": "none", "minPower": 2, "maxPower": 5 },
+        "keeper": {
+          "cover": "none",
+          "minPower": 2,
+          "maxPower": 5
+        },
         "powerMax": 5,
         "keeperName": "Keeper Kova",
-        "requireBlockType": ["shootout_set_power", "shootout_shoot"],
+        "requireBlockType": [
+          "shootout_set_power",
+          "shootout_shoot"
+        ],
         "forcingHint": "A soft tap gets caught! Use 💪 set power to 3, then ⚽ shoot 3 times."
       },
       "starterBlocks": {
         "blocks": {
           "languageVersion": 0,
-          "blocks": [{ "type": "event_when_flag_clicked", "id": "flag", "x": 32, "y": 32 }]
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flag",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "shootout_set_power",
+                  "id": "tp1",
+                  "fields": {
+                    "POWER": "3"
+                  },
+                  "next": {
+                    "block": {
+                      "type": "controls_repeat_ext",
+                      "id": "tr1",
+                      "inputs": {
+                        "TIMES": {
+                          "shadow": {
+                            "type": "math_number",
+                            "id": "tr1n",
+                            "fields": {
+                              "NUM": 3
+                            }
+                          }
+                        },
+                        "DO": {
+                          "block": {
+                            "type": "shootout_shoot",
+                            "id": "ts1"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
         }
       }
     },
@@ -118,8 +187,12 @@
       "track": "core",
       "difficulty": "easy",
       "estimatedMinutes": 5,
-      "conceptIds": ["variables"],
-      "facets": ["hold-a-value"],
+      "conceptIds": [
+        "variables"
+      ],
+      "facets": [
+        "hold-a-value"
+      ],
       "toolbox": "shootout-2",
       "instructions": "A DEFENDER in red is blocking the middle! Use 🎯 set aim to a side (left or right), 💪 set power to 3, then ⚽ shoot 3 times. Aim where he ISN'T!",
       "success": "You aim to a side, around the defender, and score 3 times.",
@@ -146,7 +219,11 @@
             "explainer": {
               "term": "Set a choice box 🎯",
               "text": "**Set aim to left** points your kick to the left. Aim is a CHOICE box, it holds left, centre, or right. The defender blocks the middle, so pick a side and the ball rolls past him.",
-              "points": ["Aim is a choice box: left / centre / right", "The defender blocks the middle", "Aim to a side to score"]
+              "points": [
+                "Aim is a choice box: left / centre / right",
+                "The defender blocks the middle",
+                "Aim to a side to score"
+              ]
             },
             "teacherNote": "Introduce aim as a second kind of variable (a choice box) next to power (a number box). Point at the red defender in the middle, then aim to a side."
           }
@@ -156,17 +233,77 @@
       "stageConfig": {
         "winMode": "tally",
         "goalTarget": 3,
-        "keeper": { "cover": "none", "minPower": 2, "maxPower": 5 },
-        "defenders": [{ "lane": "centre" }],
+        "keeper": {
+          "cover": "none",
+          "minPower": 2,
+          "maxPower": 5
+        },
+        "defenders": [
+          {
+            "lane": "centre"
+          }
+        ],
         "powerMax": 5,
         "keeperName": "Keeper Kova",
-        "requireBlockType": ["shootout_set_aim", "shootout_set_power", "shootout_shoot"],
+        "requireBlockType": [
+          "shootout_set_aim",
+          "shootout_set_power",
+          "shootout_shoot"
+        ],
         "forcingHint": "The defender blocks the middle! 🎯 set aim to left, 💪 set power to 3, then ⚽ shoot."
       },
       "starterBlocks": {
         "blocks": {
           "languageVersion": 0,
-          "blocks": [{ "type": "event_when_flag_clicked", "id": "flagPK", "x": 32, "y": 32 }]
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flagPK",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "shootout_set_aim",
+                  "id": "ta2",
+                  "fields": {
+                    "AIM": "left"
+                  },
+                  "next": {
+                    "block": {
+                      "type": "shootout_set_power",
+                      "id": "tp2",
+                      "fields": {
+                        "POWER": "3"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "controls_repeat_ext",
+                          "id": "tr2",
+                          "inputs": {
+                            "TIMES": {
+                              "shadow": {
+                                "type": "math_number",
+                                "id": "tr2n",
+                                "fields": {
+                                  "NUM": 3
+                                }
+                              }
+                            },
+                            "DO": {
+                              "block": {
+                                "type": "shootout_shoot",
+                                "id": "ts2"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
         }
       }
     },
@@ -176,7 +313,9 @@
       "stepType": "checkpoint",
       "track": "core",
       "estimatedMinutes": 3,
-      "conceptIds": ["variables"],
+      "conceptIds": [
+        "variables"
+      ],
       "instructions": "Coach has three quick questions. Tap the right answer to move on.",
       "stageType": "teach",
       "theory": {
@@ -250,8 +389,13 @@
       "track": "core",
       "difficulty": "hard",
       "estimatedMinutes": 7,
-      "conceptIds": ["variables", "loops"],
-      "facets": ["change-value"],
+      "conceptIds": [
+        "variables",
+        "loops"
+      ],
+      "facets": [
+        "change-value"
+      ],
       "toolbox": "shootout-3",
       "instructions": "The keeper jumps higher each kick! Your power starts at 1. Inside the 🔁 repeat 3, put ⚽ shoot, then 💪 change power by 1, so it climbs 1, 2, 3.",
       "success": "Your power climbs 1, 2, 3 and you beat the rising keeper three times.",
@@ -284,7 +428,11 @@
             "explainer": {
               "term": "Change a number box 💪",
               "text": "**Change power by 1** adds 1 to the power box each kick, so it climbs 1, 2, 3. Because the box remembers, one rule keeps up with the rising keeper.",
-              "points": ["Start power at 1", "Change by 1 each loop", "Watch the meter climb the band"]
+              "points": [
+                "Start power at 1",
+                "Change by 1 each loop",
+                "Watch the meter climb the band"
+              ]
             },
             "teacherNote": "Point at the climbing green band on the meter; the power must ride up with it."
           },
@@ -293,7 +441,11 @@
             "explainer": {
               "term": "Repeat a pattern 🔁",
               "text": "The **🔁 repeat 3** does the whole little pattern — ⚽ shoot, then 💪 change power — three times over. One loop beats stacking six blocks, and it's what makes your power climb 1, 2, 3 on its own.",
-              "points": ["A loop repeats what's inside it", "Here it repeats a PATTERN: shoot, then change", "One loop beats a big stack of blocks"]
+              "points": [
+                "A loop repeats what's inside it",
+                "Here it repeats a PATTERN: shoot, then change",
+                "One loop beats a big stack of blocks"
+              ]
             },
             "teacherNote": "Contrast with the first shot's repeat (repeat ONE thing); here the loop repeats a two-step PATTERN. This is the loops concept — repeat a pattern, fewer blocks."
           }
@@ -303,10 +455,18 @@
       "stageConfig": {
         "winMode": "tally",
         "goalTarget": 3,
-        "keeper": { "cover": "centre", "minPower": 1, "maxPower": 2, "climb": 1 },
+        "keeper": {
+          "cover": "centre",
+          "minPower": 1,
+          "maxPower": 2,
+          "climb": 1
+        },
         "powerMax": 5,
         "keeperName": "Keeper Kova",
-        "requireBlockType": ["shootout_change_power", "shootout_shoot"],
+        "requireBlockType": [
+          "shootout_change_power",
+          "shootout_shoot"
+        ],
         "forcingHint": "The keeper jumps higher each kick! Start with 💪 set power to 1, then loop ⚽ shoot and 💪 change power by 1 so it climbs 1, 2, 3."
       },
       "starterBlocks": {
@@ -322,17 +482,54 @@
                 "block": {
                   "type": "shootout_set_aim",
                   "id": "aim0",
-                  "fields": { "AIM": "left" },
+                  "fields": {
+                    "AIM": "left"
+                  },
                   "next": {
                     "block": {
                       "type": "shootout_set_power",
                       "id": "pow0",
-                      "fields": { "POWER": "1" },
+                      "fields": {
+                        "POWER": "1"
+                      },
                       "next": {
                         "block": {
                           "type": "controls_repeat_ext",
                           "id": "rep0",
-                          "inputs": { "TIMES": { "shadow": { "type": "math_number", "id": "nrep", "fields": { "NUM": 3 } } } }
+                          "inputs": {
+                            "TIMES": {
+                              "shadow": {
+                                "type": "math_number",
+                                "id": "nrep",
+                                "fields": {
+                                  "NUM": 3
+                                }
+                              }
+                            },
+                            "DO": {
+                              "block": {
+                                "type": "shootout_shoot",
+                                "id": "tS3",
+                                "next": {
+                                  "block": {
+                                    "type": "shootout_change_power",
+                                    "id": "tC3",
+                                    "inputs": {
+                                      "NUM": {
+                                        "shadow": {
+                                          "type": "math_number",
+                                          "id": "tN3",
+                                          "fields": {
+                                            "NUM": 1
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
                         }
                       }
                     }
@@ -351,7 +548,9 @@
       "track": "core",
       "difficulty": "hard",
       "estimatedMinutes": 7,
-      "conceptIds": ["variables"],
+      "conceptIds": [
+        "variables"
+      ],
       "toolbox": "shootout-4",
       "instructions": "Beat the rival! Keeper Kova guards the middle. 🎯 aim to a side, 💪 set a firm power, and ⚽ shoot all 5 (use a 🔁 repeat 5).",
       "success": "You out-score the rival across five kicks and win the shootout.",
@@ -379,7 +578,11 @@
             "explainer": {
               "term": "One rule, five kicks 🎯💪🔁",
               "text": "Set your **aim** to a side and your **power** firm, then **repeat 5** around **shoot**. The same good rule, five times, out-scores the rival.",
-              "points": ["Aim to a side", "Set a firm power", "Repeat 5 shoots"]
+              "points": [
+                "Aim to a side",
+                "Set a firm power",
+                "Repeat 5 shoots"
+              ]
             },
             "teacherNote": "The kid combines aim + power + a loop under a real best-of-five with a live rival scoreboard."
           }
@@ -389,19 +592,81 @@
       "stageConfig": {
         "winMode": "shootout",
         "totalRounds": 5,
-        "keeper": { "cover": "centre", "minPower": 2, "maxPower": 4 },
+        "keeper": {
+          "cover": "centre",
+          "minPower": 2,
+          "maxPower": 4
+        },
         "powerMax": 5,
-        "rivalPlan": [true, true, true, false, false],
+        "rivalPlan": [
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
         "rivalSuddenDeathScores": false,
         "suddenDeath": true,
         "keeperName": "Keeper Kova",
-        "requireBlockType": ["shootout_set_aim", "shootout_set_power", "shootout_shoot"],
+        "requireBlockType": [
+          "shootout_set_aim",
+          "shootout_set_power",
+          "shootout_shoot"
+        ],
         "forcingHint": "Beat the rival! Keeper Kova guards the middle, 🎯 aim to a side, 💪 set a firm power, and ⚽ shoot all 5."
       },
       "starterBlocks": {
         "blocks": {
           "languageVersion": 0,
-          "blocks": [{ "type": "event_when_flag_clicked", "id": "flag", "x": 32, "y": 32 }]
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flag",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "shootout_set_aim",
+                  "id": "ta6",
+                  "fields": {
+                    "AIM": "left"
+                  },
+                  "next": {
+                    "block": {
+                      "type": "shootout_set_power",
+                      "id": "tp6",
+                      "fields": {
+                        "POWER": "3"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "controls_repeat_ext",
+                          "id": "tr6",
+                          "inputs": {
+                            "TIMES": {
+                              "shadow": {
+                                "type": "math_number",
+                                "id": "tr6n",
+                                "fields": {
+                                  "NUM": 5
+                                }
+                              }
+                            },
+                            "DO": {
+                              "block": {
+                                "type": "shootout_shoot",
+                                "id": "ts6"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
         }
       }
     },
@@ -412,7 +677,9 @@
       "track": "core",
       "difficulty": "medium",
       "estimatedMinutes": 6,
-      "conceptIds": ["events"],
+      "conceptIds": [
+        "events"
+      ],
       "toolbox": "shootout-5",
       "instructions": "Let the ref run it! Put 💪 set power to 3 and ⚽ shoot inside 🕭 when the whistle blows, and keep ⚽ take your penalties under the green flag.",
       "success": "The referee blows the whistle, your rule fires, and you score.",
@@ -446,7 +713,11 @@
             "explainer": {
               "term": "Kick inside the whistle 🕭⚽",
               "text": "The referee blows the whistle, then fires your **when the whistle blows** rule. Put **set power** and **shoot** inside it, and **take your penalties** under the flag.",
-              "points": ["Kick goes inside the whistle hat", "take your penalties starts the ref", "The ref fires it each round"]
+              "points": [
+                "Kick goes inside the whistle hat",
+                "take your penalties starts the ref",
+                "The ref fires it each round"
+              ]
             },
             "teacherNote": "The kick outside the whistle handler never fires, point at where the blocks must go."
           }
@@ -459,18 +730,60 @@
         "winMode": "tally",
         "goalTarget": 1,
         "totalRounds": 1,
-        "keeper": { "cover": "none", "minPower": 2, "maxPower": 5 },
+        "keeper": {
+          "cover": "none",
+          "minPower": 2,
+          "maxPower": 5
+        },
         "powerMax": 5,
         "keeperName": "Keeper Vasa",
-        "requireBlockType": ["shootout_play", "event_when_whistle", "shootout_set_power", "shootout_shoot"],
+        "requireBlockType": [
+          "shootout_play",
+          "event_when_whistle",
+          "shootout_set_power",
+          "shootout_shoot"
+        ],
         "forcingHint": "The referee runs the match now. Put your kick inside 🕭 when the whistle blows, and keep ⚽ take your penalties under the green flag."
       },
       "starterBlocks": {
         "blocks": {
           "languageVersion": 0,
           "blocks": [
-            { "type": "event_when_flag_clicked", "id": "flag5", "x": 24, "y": 24, "next": { "block": { "type": "shootout_play", "id": "play5" } } },
-            { "type": "event_when_whistle", "id": "wh5", "x": 24, "y": 150 }
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flag5",
+              "x": 24,
+              "y": 24,
+              "next": {
+                "block": {
+                  "type": "shootout_play",
+                  "id": "play5"
+                }
+              }
+            },
+            {
+              "type": "event_when_whistle",
+              "id": "wh5",
+              "x": 24,
+              "y": 150,
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "shootout_set_power",
+                    "id": "tp5",
+                    "fields": {
+                      "POWER": "3"
+                    },
+                    "next": {
+                      "block": {
+                        "type": "shootout_shoot",
+                        "id": "ts5"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           ]
         }
       }
@@ -482,7 +795,10 @@
       "track": "core",
       "difficulty": "hard",
       "estimatedMinutes": 7,
-      "conceptIds": ["events", "conditionals"],
+      "conceptIds": [
+        "events",
+        "conditionals"
+      ],
       "toolbox": "shootout-marker",
       "instructions": "This defender MOVES, he follows wherever you last kicked! Inside 🕭 when the whistle blows: ask 🛡️ is a defender on the left? If YES, 🎯 aim right. If NO, 🎯 aim left. Then 💪 power 3 and ⚽ shoot. Score 3!",
       "success": "You read the moving defender each round and aim where he isn't, three times.",
@@ -509,7 +825,11 @@
             "explainer": {
               "term": "Ask, then decide 🛡️🧩",
               "text": "**Is a defender on the left?** asks the pitch a yes/no question. Put it inside an **if**: IF he's on the left, aim right. ELSE, aim left. Your code READS the defender and DECIDES, every single round.",
-              "points": ["🛡️ asks: is he on the left?", "IF yes → aim right", "ELSE → aim left"]
+              "points": [
+                "🛡️ asks: is he on the left?",
+                "IF yes → aim right",
+                "ELSE → aim left"
+              ]
             },
             "teacherNote": "The defenderBlocking sensor only fits inside an if (it answers yes/no). This is read-and-react: the same skill the mirror keeper will demand next."
           }
@@ -522,19 +842,107 @@
         "winMode": "tally",
         "goalTarget": 3,
         "totalRounds": 5,
-        "keeper": { "cover": "none", "minPower": 2, "maxPower": 4 },
-        "defenders": [{ "lane": "centre", "move": true }],
+        "keeper": {
+          "cover": "none",
+          "minPower": 2,
+          "maxPower": 4
+        },
+        "defenders": [
+          {
+            "lane": "centre",
+            "move": true
+          }
+        ],
         "powerMax": 5,
         "keeperName": "Keeper Vasa",
-        "requireBlockType": ["shootout_play", "event_when_whistle", "shootout_defender_blocking", "controls_if", "shootout_set_aim", "shootout_set_power", "shootout_shoot"],
+        "requireBlockType": [
+          "shootout_play",
+          "event_when_whistle",
+          "shootout_defender_blocking",
+          "controls_if",
+          "shootout_set_aim",
+          "shootout_set_power",
+          "shootout_shoot"
+        ],
         "forcingHint": "He follows your kicks! Ask 🛡️ is a defender on the left? inside an if: YES → aim right, NO → aim left. Then 💪 power 3 and ⚽ shoot."
       },
       "starterBlocks": {
         "blocks": {
           "languageVersion": 0,
           "blocks": [
-            { "type": "event_when_flag_clicked", "id": "flagM", "x": 24, "y": 24, "next": { "block": { "type": "shootout_play", "id": "playM" } } },
-            { "type": "event_when_whistle", "id": "whM", "x": 24, "y": 150 }
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flagM",
+              "x": 24,
+              "y": 24,
+              "next": {
+                "block": {
+                  "type": "shootout_play",
+                  "id": "playM"
+                }
+              }
+            },
+            {
+              "type": "event_when_whistle",
+              "id": "whM",
+              "x": 24,
+              "y": 150,
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "controls_if",
+                    "id": "tifM",
+                    "extraState": {
+                      "hasElse": true
+                    },
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "shootout_defender_blocking",
+                          "id": "tdbM",
+                          "fields": {
+                            "LANE": "left"
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "shootout_set_aim",
+                          "id": "taRM",
+                          "fields": {
+                            "AIM": "right"
+                          }
+                        }
+                      },
+                      "ELSE": {
+                        "block": {
+                          "type": "shootout_set_aim",
+                          "id": "taLM",
+                          "fields": {
+                            "AIM": "left"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "shootout_set_power",
+                        "id": "tpM",
+                        "fields": {
+                          "POWER": "3"
+                        },
+                        "next": {
+                          "block": {
+                            "type": "shootout_shoot",
+                            "id": "tsM"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
           ]
         }
       }
@@ -545,7 +953,10 @@
       "stepType": "checkpoint",
       "track": "core",
       "estimatedMinutes": 3,
-      "conceptIds": ["events", "conditionals"],
+      "conceptIds": [
+        "events",
+        "conditionals"
+      ],
       "instructions": "Coach has three quick questions about the knockouts.",
       "stageType": "teach",
       "theory": {
@@ -619,7 +1030,9 @@
       "track": "core",
       "difficulty": "hard",
       "estimatedMinutes": 8,
-      "conceptIds": ["conditionals"],
+      "conceptIds": [
+        "conditionals"
+      ],
       "toolbox": "shootout-9",
       "instructions": "Keeper Mira copies your last kick! The if is wired for you, fill the THEN branch: when she's on the left, 🎯 set aim right. Then score 3.",
       "success": "You read Mira every kick and aim to the open side, three goals.",
@@ -653,7 +1066,11 @@
             "explainer": {
               "term": "if, then, else 🧩",
               "text": "An **if** makes a choice. **if 🧤 keeper on the left? then aim right, else aim left.** Your code decides fresh every kick, so it always aims to the open side.",
-              "points": ["if checks the keeper", "then aim one way", "else aim the other"]
+              "points": [
+                "if checks the keeper",
+                "then aim one way",
+                "else aim the other"
+              ]
             },
             "teacherNote": "The puzzle pre-wires the if, the kid fills the aim-away branch."
           },
@@ -662,7 +1079,11 @@
             "explainer": {
               "term": "Fill the aim-away branch 🧩🎯",
               "text": "The if checks **is the keeper on the left?** If YES she's on the left, so aim **right**. The else (she's not on the left) already aims left. Then set power and shoot.",
-              "points": ["if left → aim right (the then)", "else → aim left (done for you)", "then set power + shoot"]
+              "points": [
+                "if left → aim right (the then)",
+                "else → aim left (done for you)",
+                "then set power + shoot"
+              ]
             },
             "teacherNote": "One decision: aim away from where she is. Point at the empty then branch."
           }
@@ -675,17 +1096,40 @@
         "winMode": "tally",
         "goalTarget": 3,
         "totalRounds": 5,
-        "keeper": { "cover": "mirror", "minPower": 2, "maxPower": 4 },
+        "keeper": {
+          "cover": "mirror",
+          "minPower": 2,
+          "maxPower": 4
+        },
         "powerMax": 5,
         "keeperName": "Keeper Mira",
-        "requireBlockType": ["shootout_play", "event_when_whistle", "shootout_keeper_diving", "controls_if", "shootout_set_aim", "shootout_set_power", "shootout_shoot"],
+        "requireBlockType": [
+          "shootout_play",
+          "event_when_whistle",
+          "shootout_keeper_diving",
+          "controls_if",
+          "shootout_set_aim",
+          "shootout_set_power",
+          "shootout_shoot"
+        ],
         "forcingHint": "Keeper Mira copies your last kick! Inside 🕭 when the whistle: 🧩 if 🧤 keeper on the left? then 🎯 aim right, else 🎯 aim left; then 💪 set power 3 and ⚽ shoot."
       },
       "starterBlocks": {
         "blocks": {
           "languageVersion": 0,
           "blocks": [
-            { "type": "event_when_flag_clicked", "id": "flag9", "x": 24, "y": 24, "next": { "block": { "type": "shootout_play", "id": "play9" } } },
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flag9",
+              "x": 24,
+              "y": 24,
+              "next": {
+                "block": {
+                  "type": "shootout_play",
+                  "id": "play9"
+                }
+              }
+            },
             {
               "type": "event_when_whistle",
               "id": "wh9",
@@ -696,17 +1140,51 @@
                   "block": {
                     "type": "controls_if",
                     "id": "if9",
-                    "extraState": { "hasElse": true },
+                    "extraState": {
+                      "hasElse": true
+                    },
                     "inputs": {
-                      "IF0": { "block": { "type": "shootout_keeper_diving", "id": "kd9", "fields": { "LANE": "left" } } },
-                      "ELSE": { "block": { "type": "shootout_set_aim", "id": "aimL9", "fields": { "AIM": "left" } } }
+                      "IF0": {
+                        "block": {
+                          "type": "shootout_keeper_diving",
+                          "id": "kd9",
+                          "fields": {
+                            "LANE": "left"
+                          }
+                        }
+                      },
+                      "ELSE": {
+                        "block": {
+                          "type": "shootout_set_aim",
+                          "id": "aimL9",
+                          "fields": {
+                            "AIM": "left"
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "shootout_set_aim",
+                          "id": "taR9",
+                          "fields": {
+                            "AIM": "right"
+                          }
+                        }
+                      }
                     },
                     "next": {
                       "block": {
                         "type": "shootout_set_power",
                         "id": "pow9",
-                        "fields": { "POWER": "3" },
-                        "next": { "block": { "type": "shootout_shoot", "id": "shoot9" } }
+                        "fields": {
+                          "POWER": "3"
+                        },
+                        "next": {
+                          "block": {
+                            "type": "shootout_shoot",
+                            "id": "shoot9"
+                          }
+                        }
                       }
                     }
                   }
@@ -724,7 +1202,9 @@
       "track": "core",
       "difficulty": "hard",
       "estimatedMinutes": 8,
-      "conceptIds": ["conditionals"],
+      "conceptIds": [
+        "conditionals"
+      ],
       "toolbox": "shootout-10",
       "instructions": "THE GAME! Keeper Mira reads your kicks AND a red defender camps on the RIGHT. You have 5 lives. Fill both branches: if 🧤 keeper on the left → 🎯 aim centre, else → 🎯 aim left. Then 💪 power 3, ⚽ shoot. Beat the rival over 5!",
       "success": "You read Mira every kick, dodge the defender, and out-score the rival across five, with lives to spare.",
@@ -745,7 +1225,11 @@
             "explainer": {
               "term": "Both branches aim away 🧩",
               "text": "Fill **then aim centre** (she's on the left, and the defender owns the right!) and **else aim left** (she's not). Then **set power** and **shoot**. The referee runs all five, so one good decision beats the rival.",
-              "points": ["then → aim right", "else → aim left", "then set power + shoot, ×5"]
+              "points": [
+                "then → aim right",
+                "else → aim left",
+                "then set power + shoot, ×5"
+              ]
             },
             "teacherNote": "The culmination: read + a full if/else under a best-of-five with a live rival."
           }
@@ -757,22 +1241,55 @@
         "keeperReacts": true,
         "winMode": "shootout",
         "totalRounds": 5,
-        "keeper": { "cover": "mirror", "minPower": 2, "maxPower": 4 },
-        "defenders": [{ "lane": "right" }],
+        "keeper": {
+          "cover": "mirror",
+          "minPower": 2,
+          "maxPower": 4
+        },
+        "defenders": [
+          {
+            "lane": "right"
+          }
+        ],
         "lives": 5,
         "powerMax": 5,
-        "rivalPlan": [true, true, true, false, false],
+        "rivalPlan": [
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
         "rivalSuddenDeathScores": false,
         "suddenDeath": true,
         "keeperName": "Keeper Mira",
-        "requireBlockType": ["shootout_play", "event_when_whistle", "shootout_keeper_diving", "controls_if", "shootout_set_aim", "shootout_set_power", "shootout_shoot"],
+        "requireBlockType": [
+          "shootout_play",
+          "event_when_whistle",
+          "shootout_keeper_diving",
+          "controls_if",
+          "shootout_set_aim",
+          "shootout_set_power",
+          "shootout_shoot"
+        ],
         "forcingHint": "THE GAME! Mira reads every kick and the defender owns the RIGHT. 🧩 if 🧤 keeper on the left? aim centre, else aim left; 💪 power 3; ⚽ shoot. Out-score the rival over 5!"
       },
       "starterBlocks": {
         "blocks": {
           "languageVersion": 0,
           "blocks": [
-            { "type": "event_when_flag_clicked", "id": "flag10", "x": 24, "y": 24, "next": { "block": { "type": "shootout_play", "id": "play10" } } },
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flag10",
+              "x": 24,
+              "y": 24,
+              "next": {
+                "block": {
+                  "type": "shootout_play",
+                  "id": "play10"
+                }
+              }
+            },
             {
               "type": "event_when_whistle",
               "id": "wh10",
@@ -783,9 +1300,52 @@
                   "block": {
                     "type": "controls_if",
                     "id": "if10",
-                    "extraState": { "hasElse": true },
+                    "extraState": {
+                      "hasElse": true
+                    },
                     "inputs": {
-                      "IF0": { "block": { "type": "shootout_keeper_diving", "id": "kd10", "fields": { "LANE": "left" } } }
+                      "IF0": {
+                        "block": {
+                          "type": "shootout_keeper_diving",
+                          "id": "kd10",
+                          "fields": {
+                            "LANE": "left"
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "shootout_set_aim",
+                          "id": "taC10",
+                          "fields": {
+                            "AIM": "centre"
+                          }
+                        }
+                      },
+                      "ELSE": {
+                        "block": {
+                          "type": "shootout_set_aim",
+                          "id": "taL10",
+                          "fields": {
+                            "AIM": "left"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "shootout_set_power",
+                        "id": "tp10",
+                        "fields": {
+                          "POWER": "3"
+                        },
+                        "next": {
+                          "block": {
+                            "type": "shootout_shoot",
+                            "id": "ts10"
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -802,7 +1362,10 @@
       "track": "core",
       "difficulty": "medium",
       "estimatedMinutes": 5,
-      "conceptIds": ["variables", "operators"],
+      "conceptIds": [
+        "variables",
+        "operators"
+      ],
       "toolbox": "shootout-final",
       "instructions": "The shootout is over — the scores are on the board! The ref hands YOU the check: build ⚽ my score ▷ 🧤 rival score inside the 🧩 if, then put 🏆 lift the cup! inside. If your score is bigger, the cup is yours!",
       "success": "Your code compares the two scores and lifts the cup because yours is bigger.",
@@ -829,7 +1392,11 @@
             "explainer": {
               "term": "Compare two number boxes ▷",
               "text": "**my score ▷ rival score** asks: is the first box BIGGER than the second? It reads both boxes and answers true or false. If it's true, your 🏆 lift counts. That little ▷ is an **operator** — it compares two things.",
-              "points": ["Read BOTH score boxes", "▷ asks: is mine bigger?", "True → your lift counts"]
+              "points": [
+                "Read BOTH score boxes",
+                "▷ asks: is mine bigger?",
+                "True → your lift counts"
+              ]
             },
             "teacherNote": "This is the first time they READ variables instead of writing them. Point at the two boxes on the board, then the ▷ in the palette: set/change was WRITING a box; this is READING two and comparing."
           }
@@ -841,13 +1408,62 @@
         "startMyScore": 5,
         "startRivalScore": 3,
         "keeperName": "Keeper Mira",
-        "requireBlockType": ["shootout_my_score", "shootout_rival_score", "logic_compare", "shootout_lift_cup"],
+        "requireBlockType": [
+          "shootout_my_score",
+          "shootout_rival_score",
+          "logic_compare",
+          "shootout_lift_cup"
+        ],
         "forcingHint": "The ref wants PROOF! Build ⚽ my score ▷ 🧤 rival score inside the 🧩 if, and put 🏆 lift the cup! inside it."
       },
       "starterBlocks": {
         "blocks": {
           "languageVersion": 0,
-          "blocks": [{ "type": "event_when_flag_clicked", "id": "flagF", "x": 32, "y": 32 }]
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flagF",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "controls_if",
+                  "id": "tifF",
+                  "inputs": {
+                    "IF0": {
+                      "block": {
+                        "type": "logic_compare",
+                        "id": "tcmpF",
+                        "fields": {
+                          "OP": "GT"
+                        },
+                        "inputs": {
+                          "A": {
+                            "block": {
+                              "type": "shootout_my_score",
+                              "id": "tmsF"
+                            }
+                          },
+                          "B": {
+                            "block": {
+                              "type": "shootout_rival_score",
+                              "id": "trsF"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "DO0": {
+                      "block": {
+                        "type": "shootout_lift_cup",
+                        "id": "tlcF"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
         }
       }
     },
@@ -857,7 +1473,9 @@
       "stepType": "celebrate",
       "track": "core",
       "estimatedMinutes": 2,
-      "conceptIds": ["conditionals"],
+      "conceptIds": [
+        "conditionals"
+      ],
       "instructions": "Take a bow, champion, what a run!",
       "stageType": "teach",
       "theory": {
@@ -876,7 +1494,11 @@
             "explainer": {
               "term": "You mastered **if** decisions 🧩",
               "text": "You **set and changed** variables, let the ref's **events** run your rules, **read** defenders and keepers with **if**, and **compared** two scores to lift the cup. That's a whole coder's toolkit. One last thing, champions get their own kit. Let's design yours!",
-              "points": ["Read the world", "Decide with an if", "React the smart way"]
+              "points": [
+                "Read the world",
+                "Decide with an if",
+                "React the smart way"
+              ]
             },
             "teacherNote": "Bridge to the P4 capstone: the AI kit designer (the next, final task)."
           }
@@ -889,7 +1511,9 @@
       "stepType": "create",
       "track": "core",
       "estimatedMinutes": 5,
-      "conceptIds": ["conditionals"],
+      "conceptIds": [
+        "conditionals"
+      ],
       "toolbox": "shootout-kit",
       "instructions": "Champions get their own kit! Drag the 🎨 design blocks (colours, pattern, badge) under the green flag, then a 🏷️ print my name block to put YOUR name + number on the shirt. Press Play, and the AI designs your kit!",
       "success": "You design your colours, pattern and badge, and print your own name + number, for a one-of-a-kind champion kit.",
@@ -909,7 +1533,11 @@
             "explainer": {
               "term": "You describe, the AI draws 🎨",
               "text": "Describe your **colours**, a **pattern**, and a **badge**, and the computer draws them into ONE football shirt. Then 🏷️ print YOUR name and number on it, in real letters. You designed a kit with words!",
-              "points": ["🎨 design: colours, pattern, badge", "🏷️ print your name + number", "One kit, one of a kind"]
+              "points": [
+                "🎨 design: colours, pattern, badge",
+                "🏷️ print your name + number",
+                "One kit, one of a kind"
+              ]
             },
             "teacherNote": "The three descriptions stitch into one jersey image; press Play to (re)generate."
           },
@@ -925,13 +1553,94 @@
       "stageConfig": {
         "scene": "workshop",
         "theme": "kit",
-        "requiredSlots": ["nose", "body", "fins"],
+        "requiredSlots": [
+          "nose",
+          "body",
+          "fins"
+        ],
         "goalHint": "Paint 3 things: colours, pattern, badge"
       },
       "starterBlocks": {
         "blocks": {
           "languageVersion": 0,
-          "blocks": [{ "type": "event_when_flag_clicked", "id": "flagkit", "x": 24, "y": 24 }]
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flagkit",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "workshop_paint_kit",
+                  "id": "tk1",
+                  "fields": {
+                    "SLOT": "nose"
+                  },
+                  "inputs": {
+                    "PROMPT": {
+                      "shadow": {
+                        "type": "text",
+                        "id": "tt1",
+                        "fields": {
+                          "TEXT": "red and gold stripes"
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "workshop_paint_kit",
+                      "id": "tk2",
+                      "fields": {
+                        "SLOT": "body"
+                      },
+                      "inputs": {
+                        "PROMPT": {
+                          "shadow": {
+                            "type": "text",
+                            "id": "tt2",
+                            "fields": {
+                              "TEXT": "white lightning bolts"
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "workshop_paint_kit",
+                          "id": "tk3",
+                          "fields": {
+                            "SLOT": "fins"
+                          },
+                          "inputs": {
+                            "PROMPT": {
+                              "shadow": {
+                                "type": "text",
+                                "id": "tt3",
+                                "fields": {
+                                  "TEXT": "a golden star"
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "workshop_kit_name",
+                              "id": "tk4",
+                              "fields": {
+                                "NAME": "STAR",
+                                "NUMBER": 10
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
         }
       }
     }
