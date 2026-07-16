@@ -121,10 +121,13 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
     setBand(sim.currentBand);
     setWon(sim.forcingSatisfied());
     setKeeperLane(sim.lastKeeperLane); // the reactive keeper dove here
-    // Fly the ball to the goal (unless the shot was a no-op outside a round).
-    if (sim.lastOutcome !== "none") {
-      setShot(ballFlightTarget(sim.aim, sim.lastOutcome));
-    }
+    // A suppressed shot has no outcome (a no-op fired outside a world round, or a
+    // 2nd shoot in the same round). Skip the ball flight AND the flash entirely —
+    // otherwise the flash ternary below falls through to "soft" and lies with a
+    // "Too soft — caught!" banner about a kick that never actually happened.
+    if (sim.lastOutcome === "none") return;
+    // Fly the ball to the goal.
+    setShot(ballFlightTarget(sim.aim, sim.lastOutcome));
     if (sim.lastOutcome === "goal") {
       setBulge(true);
       if (bulgeTimer.current) clearTimeout(bulgeTimer.current);
@@ -246,7 +249,10 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         // kick firmer), leaving the task incomplete — never celebrating a cheat.
         const sim = simRef.current;
         if (sim.forcingSatisfied()) return "win";
-        if (sim.won || sim.matchOver) return "unforced";
+        // A finished match OR a stalled sudden death (a flat program that tied in
+        // regulation and ran out of kicks) is decided → show the forcingHint, not
+        // the bland "still going" nudge.
+        if (sim.won || sim.matchOver || sim.inSuddenDeath) return "unforced";
         return "running";
       },
       // eslint-disable-next-line react-hooks/exhaustive-deps

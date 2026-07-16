@@ -116,6 +116,7 @@ const AIMS = ["left", "centre", "right"];
 // the sim stays the single source of truth — same discipline as halt-on-win). ──
 function makeEventRt(sim) {
   const when = new Map();
+  let driverRounds = 0; // (SD-termination gate) how many rounds the driver ran
   const registerWhen = (m, fn) => {
     const a = when.get(m) ?? [];
     a.push(fn);
@@ -143,19 +144,20 @@ function makeEventRt(sim) {
       for (let g = 0; g < 64; g++) {
         const { message, done } = sim.beginRound();
         if (done) break;
+        driverRounds = g + 1;
         for (const h of when.get(message) ?? []) await h();
         if (sim.endRound().over) break;
       }
     },
   };
-  return { rt, registerWhen };
+  return { rt, registerWhen, getRounds: () => driverRounds };
 }
 
 // Run an Act-2 program: `flag(rt, reg)` is the flag-hat body (registers its when
 // handlers, then calls playShootout). Returns the sim result after halt-on-win.
 async function runEvent(flag, config) {
   const sim = createShootoutSim(config);
-  const { rt, registerWhen } = makeEventRt(sim);
+  const { rt, registerWhen, getRounds } = makeEventRt(sim);
   try {
     await flag(rt, registerWhen);
   } catch (e) {
@@ -167,6 +169,8 @@ async function runEvent(flag, config) {
     rivalScore: sim.rivalScore,
     won: sim.won,
     matchOver: sim.matchOver,
+    inSuddenDeath: sim.inSuddenDeath,
+    driverRounds: getRounds(),
     forcingSatisfied: sim.forcingSatisfied(),
   };
 }
@@ -436,6 +440,29 @@ async function selfCheck() {
     await rt.playShootout();
   }, TIE3);
   check("mirror tie 5–5 → sudden death via read+react → won + forced", tie3.won && tie3.forcingSatisfied);
+
+  // ── SD TERMINATION (regression gate for the 64-round spin bug) ──
+  // A worldDriven best-of-5 that ties 0–0 in regulation (soft kicks never score,
+  // rival scores 0), then the SAME rule fires every sudden-death round and never
+  // resolves it → the rival can't score in SD either → every SD round is a tie.
+  // PRE-FIX: the driver span to its 64-round guard, matchOver stayed false, and
+  // getResult was stuck on "running" (the bland nudge) instead of the forcingHint.
+  // POST-FIX: the SD budget in endRound() ends it as a clean loss within 2×rounds.
+  console.log("\nSudden-death termination (a never-resolving SD must END, bounded — not spin to the 64-round cap)");
+  const SD_STALL = {
+    worldDriven: true, winMode: "shootout", totalRounds: 5,
+    keeper: { cover: "none", minPower: 4, maxPower: 9 },
+    rivalPlan: [false, false, false, false, false],
+    rivalSuddenDeathScores: false, suddenDeath: true,
+  };
+  const sdStall = await runEvent(async (rt, reg) => {
+    reg("whistle", async () => { await rt.setPower(3); await rt.shoot(); }); // soft → 0–0 → SD stall
+    await rt.playShootout();
+  }, SD_STALL);
+  check("never-resolving SD ENDS as a clean loss (matchOver, not won, not forced → getResult 'unforced', not 'running')",
+    sdStall.matchOver && !sdStall.won && !sdStall.forcingSatisfied && sdStall.inSuddenDeath);
+  check(`  → terminated in ${sdStall.driverRounds} rounds (bounded ≤ 2×totalRounds=10; the 64-round spin is gone)`,
+    sdStall.driverRounds <= 10);
 
   console.log(`\n${failures === 0 ? "✓ ALL PASS" : `✗ ${failures} FAILURE(S)`}`);
   return failures;

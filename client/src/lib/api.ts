@@ -42,12 +42,38 @@ async function authHeader(): Promise<Record<string, string>> {
   return jwt ? { Authorization: `Bearer ${jwt}` } : {};
 }
 
+/** A hung request — most dangerously a stalled AI image generation — used to
+ *  freeze a kid's Run forever (there was no client-side timeout; the worker's
+ *  startup watchdog is cleared on the first RPC). This aborts after `timeoutMs`
+ *  and normalises the abort into a clear, retry-able error so every AI + API
+ *  surface fails loud instead of silent. Generous by default (AI images can take
+ *  ~20s); ordinary calls finish in well under a second. */
+const DEFAULT_TIMEOUT_MS = 45_000;
+export async function fetchWithTimeout(
+  path: string,
+  init: RequestInit,
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(path, { ...init, signal: controller.signal });
+  } catch (e) {
+    if (e instanceof DOMException && e.name === "AbortError") {
+      throw new Error(`Request timed out after ${Math.round(timeoutMs / 1000)}s — please try again`);
+    }
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     ...(await authHeader()),
   };
-  const r = await fetch(path, {
+  const r = await fetchWithTimeout(path, {
     method,
     headers,
     body: body !== undefined ? JSON.stringify(body) : undefined,
@@ -351,7 +377,7 @@ export type PlayProgress = {
 
 async function playRequest<T>(method: string, path: string, body?: unknown): Promise<T> {
   const token = getStudentToken();
-  const r = await fetch(path, {
+  const r = await fetchWithTimeout(path, {
     method,
     headers: {
       "Content-Type": "application/json",

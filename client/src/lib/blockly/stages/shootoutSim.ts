@@ -107,6 +107,9 @@ export type ShootoutSim = {
   // match flow:
   readonly won: boolean;
   readonly matchOver: boolean;
+  /** (shootout) true once a regulation tie has gone to sudden death. Surfaced so
+   *  the stage can treat a stalled SD as match-decided (not "still running"). */
+  readonly inSuddenDeath: boolean;
   readonly lastOutcome: Outcome;
   readonly saveReason: SaveReason;
   /** === myScore by construction (the forward-compat brace). */
@@ -253,6 +256,9 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
     },
     get matchOver() {
       return matchOver;
+    },
+    get inSuddenDeath() {
+      return inSuddenDeath;
     },
     get lastOutcome() {
       return lastOutcome;
@@ -433,6 +439,16 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
       // SD handoff (SD is set inside shoot() in the SAME driver iteration → play
       // on); in tally mode inSuddenDeath is never set, so tally is byte-identical.
       if (worldDriven && !matchOver && !inSuddenDeath && roundsOpened >= totalRounds) {
+        matchOver = true;
+      }
+      // Sudden-death budget. A deterministic worldDriven handler fires the SAME
+      // rule every SD round, so one that never resolves SD (mis-aims every kick,
+      // or a config where the rival always ties) would spin the driver to its
+      // guard cap with getResult stuck on "running" (the reported bug). SD can
+      // only legitimately resolve by the kid scoring (the rival can't out-score a
+      // scoring kid mid-SD), so a correct reader wins the FIRST SD round; cap SD
+      // at `totalRounds` extra rounds and map any stalemate to a clean loss.
+      else if (worldDriven && !matchOver && inSuddenDeath && roundsOpened >= totalRounds * 2) {
         matchOver = true;
       }
       return { over: matchOver };

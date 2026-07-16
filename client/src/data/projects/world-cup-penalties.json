@@ -3,7 +3,7 @@
   "title": "World Cup: Penalty Shootout",
   "subtitle": "It's going to penalties, code the aim and power that beats the keeper.",
   "ageBand": "3-5",
-  "estimatedMinutes": 55,
+  "estimatedMinutes": 68,
   "stage": "shootout",
   "toolbox": "shootout-1",
   "sidebarMode": "stepFocus",
@@ -98,7 +98,6 @@
         "winMode": "tally",
         "goalTarget": 3,
         "keeper": { "cover": "none", "minPower": 4, "maxPower": 10 },
-        "goalSide": "right",
         "keeperName": "Keeper Kova",
         "requireBlockType": ["shootout_set_power", "shootout_shoot"],
         "forcingHint": "A soft tap gets caught! Use 💪 set power to 5, then ⚽ shoot 3 times."
@@ -152,8 +151,8 @@
                 "feedback": "Right! Power is a variable, a number you set and can change."
               },
               {
-                "label": "A picture of the keeper",
-                "feedback": "Not quite, power is a NUMBER, how hard you kick. Try again."
+                "label": "The number of goals you've scored",
+                "feedback": "That's your SCORE — a different number box. Power is how hard you kick, a number you set. Try again."
               }
             ]
           },
@@ -217,7 +216,6 @@
         "winMode": "tally",
         "goalTarget": 3,
         "keeper": { "cover": "centre", "minPower": 3, "maxPower": 5, "climb": 2 },
-        "goalSide": "left",
         "keeperName": "Keeper Kova",
         "requireBlockType": ["shootout_change_power", "shootout_shoot"],
         "forcingHint": "The keeper jumps higher each kick! Start with 💪 set power to 3, then loop ⚽ shoot and 💪 change power by 2 so it climbs 3, 5, 7."
@@ -306,7 +304,6 @@
         "rivalPlan": [true, true, true, false, false],
         "rivalSuddenDeathScores": false,
         "suddenDeath": true,
-        "goalSide": "bottom",
         "keeperName": "Keeper Kova",
         "requireBlockType": ["shootout_set_aim", "shootout_set_power", "shootout_shoot"],
         "forcingHint": "Beat the rival! Keeper Kova guards the middle, 🎯 aim to a side, 💪 set a firm power, and ⚽ shoot all 5."
@@ -405,7 +402,6 @@
         "goalTarget": 1,
         "totalRounds": 1,
         "keeper": { "cover": "none", "minPower": 4, "maxPower": 10 },
-        "goalSide": "right",
         "keeperName": "Keeper Vasa",
         "requireBlockType": ["shootout_play", "event_when_whistle", "shootout_set_power", "shootout_shoot"],
         "forcingHint": "The referee runs the match now. Put your kick inside 🕭 when the whistle blows, and keep ⚽ take your penalties under the green flag."
@@ -469,7 +465,6 @@
         "goalTarget": 3,
         "totalRounds": 3,
         "keeper": { "cover": "none", "minPower": 4, "maxPower": 9 },
-        "goalSide": "left",
         "keeperName": "Keeper Vasa",
         "requireBlockType": ["shootout_play", "event_when_whistle", "shootout_broadcast", "event_when_receive", "shootout_set_power", "shootout_shoot"],
         "forcingHint": "A defender is on you, you can't shoot yet! 🕭 when whistle → 📣 pass to your winger; and 📨 when I get the pass → 💪 set power, ⚽ shoot."
@@ -581,7 +576,6 @@
         "goalTarget": 3,
         "totalRounds": 5,
         "keeper": { "cover": "mirror", "minPower": 4, "maxPower": 9 },
-        "goalSide": "right",
         "keeperName": "Keeper Mira",
         "requireBlockType": ["shootout_play", "event_when_whistle", "shootout_keeper_diving", "controls_if", "shootout_set_aim", "shootout_set_power", "shootout_shoot"],
         "forcingHint": "Keeper Mira copies your last kick! Inside 🕭 when the whistle: 🧩 if 🧤 keeper on the left? then 🎯 aim right, else 🎯 aim left; then 💪 set power 6 and ⚽ shoot."
@@ -726,7 +720,6 @@
         "rivalPlan": [true, true, true, false, false],
         "rivalSuddenDeathScores": false,
         "suddenDeath": true,
-        "goalSide": "bottom",
         "keeperName": "Keeper Mira",
         "requireBlockType": ["shootout_play", "event_when_whistle", "shootout_keeper_diving", "controls_if", "shootout_set_aim", "shootout_set_power", "shootout_shoot"],
         "forcingHint": "The decider! Keeper Mira reads every kick, 🧩 if 🧤 keeper on the left? aim right, else aim left; 💪 firm power; ⚽ shoot. Out-score the rival over 5."

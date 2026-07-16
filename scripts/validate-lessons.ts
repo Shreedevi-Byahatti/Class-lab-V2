@@ -113,6 +113,19 @@ function main(): number {
     if (project.id !== slug) {
       warnings.push(`project id "${project.id}" != registry slug "${slug}"`);
     }
+    // The header estimate should roughly match the sum of the task estimates, so a
+    // teacher planning a period isn't misled (drift a class over the bell). Soft —
+    // a small delta is fine; flag only a real gap.
+    const headerMins = (project as { estimatedMinutes?: number }).estimatedMinutes;
+    const taskMins = project.tasks.reduce(
+      (n, t) => n + ((t as { estimatedMinutes?: number }).estimatedMinutes ?? 0),
+      0,
+    );
+    if (typeof headerMins === "number" && taskMins > 0 && Math.abs(headerMins - taskMins) > 5) {
+      warnings.push(
+        `estimatedMinutes ${headerMins} != sum of task estimates ${taskMins} (off by ${Math.abs(headerMins - taskMins)})`,
+      );
+    }
 
     if (warnings.length) {
       console.log(`${YELLOW("⚠")} ${slug}  ${DIM(`${project.tasks.length} tasks, ok with warnings`)}`);
