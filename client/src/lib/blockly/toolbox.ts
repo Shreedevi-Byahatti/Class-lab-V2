@@ -497,7 +497,7 @@ export const TOOLBOX_ROBOT_HOME_COMBINE = {
       name: "🚦 Decisions",
       colour: "#FF6680",
       contents: [
-        { kind: "block", type: "sensor_cat_looking" }, // re-skinned as the garden owl
+        { kind: "block", type: "sensor_owl_looking" }, // L8's own owl sensor (L5 keeps sensor_cat_looking)
         { kind: "block", type: "controls_if", extraState: { hasElse: true } },
       ],
     },

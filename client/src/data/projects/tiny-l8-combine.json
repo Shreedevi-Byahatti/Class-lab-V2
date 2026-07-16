@@ -303,7 +303,7 @@
           },
           {
             "type": "demo",
-            "scene": "count-your-turn",
+            "scene": "l8-count-your-turn",
             "caption": "**Your turn!** Loop and count.",
             "say": "Watch: put Move up AND 🍞 add 1 to Crumbs inside ONE loop. Each turn Tiny steps to a crumb and the Box climbs. Now YOU try it on the right, fill the Box to 5!",
             "teacherNote": "Hand over. Watch for kids who put only Move inside and forget the count, point at the Box still on 0."
@@ -520,7 +520,7 @@
         "beats": [
           {
             "type": "concept",
-            "scene": "loops-count",
+            "scene": "l8-loops-count",
             "caption": "Count, then loop 🔢",
             "say": "This stretch is longer, with more crumbs! Same two powers: loop the step and the count together. Count the crumbs first, then set your loop to that number.",
             "teacherNote": "Count together, out loud, pointing at each crumb. The count IS the loop number AND the number the gate needs."
@@ -759,7 +759,7 @@
         },
         "requireBlockType": [
           "controls_if",
-          "sensor_cat_looking"
+          "sensor_owl_looking"
         ],
         "forcingHint": "You got there! Now do it the SAFE way: keep going + an if/else that checks the owl 👀 (hold still when it looks, move when its eyes are shut).",
         "assets": {
@@ -784,14 +784,14 @@
           },
           {
             "type": "concept",
-            "scene": "dec-look",
+            "scene": "l8-dec-look",
             "caption": "An owl is watching! 🦉",
             "say": "This stretch has a guard, a big owl! Its eyes blink open and shut, and you can never guess when. First SENSE: is the owl looking?",
             "teacherNote": "The owl is the cat re-skinned. SENSE first, ask the yes or no question, is the owl looking?"
           },
           {
             "type": "demo",
-            "scene": "dec-ifelse",
+            "scene": "l8-dec-ifelse",
             "caption": "Sneak and move 🙈➡️",
             "say": "Two powers again: sneaking and moving. Inside 🔁 keep going: if the owl is looking, hold still. Else, move. Check every single step and creep past to the gate!",
             "teacherNote": "IF looking, hold still (freeze). ELSE, move. Put it in keep going so Tiny checks the owl every step, however it blinks."

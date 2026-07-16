@@ -126,6 +126,22 @@ javascriptGenerator.forBlock["sensor_cat_looking"] = function () {
   return [`(await rt.catLooking())`, 1 /* Order.ATOMIC */];
 };
 
+// L8 "The Great Stairs" re-skins the L5 cat as a garden owl, so it needs its own
+// SENSOR labelled "owl" (not "cat"). Same runtime as sensor_cat_looking — the
+// stage's gaze sensor is guard-generic — so this reuses rt.catLooking() and adds
+// no stage/worker change. Kept separate from sensor_cat_looking so L5 is untouched.
+Blockly.Blocks["sensor_owl_looking"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("👀  owl is looking");
+    this.setOutput(true, "Boolean");
+    this.setColour(COLOR_DECISIONS);
+    this.setTooltip("True while the owl's eyes are open. Moving now gets you caught!");
+  },
+};
+javascriptGenerator.forBlock["sensor_owl_looking"] = function () {
+  return [`(await rt.catLooking())`, 1 /* Order.ATOMIC */];
+};
+
 Blockly.Blocks["tiny_wait"] = {
   init(this: Blockly.Block) {
     this.appendDummyInput().appendField("🙈  hold still");

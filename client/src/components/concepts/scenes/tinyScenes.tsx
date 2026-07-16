@@ -2162,6 +2162,75 @@ const LoopShape = () => (
   </div>
 );
 
+// ═══ Lesson 8 · "The Great Stairs" (combine 2) — forked scenes so L8 owns its
+// story (owl guard, not L5's cat; a loop that BOTH steps and counts) without
+// touching L3's count scenes or L5's cat scenes. ═══
+// L8 Stretch A · your turn: ONE loop that both moves AND counts (combine 2)
+const L8CountYourTurn = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold"><span style={{ color: "#8839ef" }}>Your turn!</span> Loop the step AND the count</div>
+    <div className="flex items-center gap-6">
+      <div className="rounded-lg px-3 py-2 text-white font-extrabold text-[13px]" style={{ background: "#0FBD8C" }}>🔁 repeat <span style={{ background: "#fff", color: "#0FBD8C", borderRadius: 6, padding: "0 6px" }}>5</span>
+        <div className="mt-1 rounded px-2 py-0.5 text-white text-[11px]" style={{ background: "#4EA1FF" }}>⬆️ Move up</div>
+        <div className="mt-0.5 rounded px-2 py-0.5 text-white text-[11px]" style={{ background: "#F59E0B" }}>🍞 add 1 to Crumbs</div>
+      </div>
+      <div className="flex flex-col items-center gap-1" style={{ fontSize: 20 }}>
+        <span style={{ display: "inline-block", animation: "l8c-pop 3s ease-in-out infinite" }}>🐭</span>
+        <span className="rounded px-2 py-0.5 text-white font-extrabold text-[12px]" style={{ background: "#8839ef" }}>Box 5 / 5</span>
+      </div>
+    </div>
+    <div className="text-center text-[13px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Both powers go INSIDE one loop: each turn Tiny steps up AND the Box climbs by 1. Fill it to 5!</div>
+    <style>{`@keyframes l8c-pop{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}`}</style>
+  </div>
+);
+// L8 Stretch A (longer) · count the crumbs first, then loop the step+count together
+const L8LoopsCount = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">Count the <span style={{ color: "#F59E0B" }}>crumbs</span>, then loop both</div>
+    <div className="flex items-center gap-6">
+      <div className="flex flex-col items-center gap-1">
+        <div className="flex gap-0.5" style={{ fontSize: 16 }}>{[1, 2, 3, 4, 5].map((n) => (<span key={n} style={{ display: "inline-block", animation: `l8lc-pop 3s ease-in-out ${n * 0.18}s infinite` }}>🍞</span>))}</div>
+        <span className="text-[11px] font-extrabold" style={{ color: "#64748b" }}>count them: 5</span>
+      </div>
+      <span className="text-[16px]" style={{ color: "#94a3b8" }}>→</span>
+      <div className="rounded-lg px-3 py-2 text-white font-extrabold text-[13px]" style={{ background: "#0FBD8C" }}>🔁 repeat <span style={{ background: "#fff", color: "#0FBD8C", borderRadius: 6, padding: "0 6px" }}>5</span>
+        <div className="mt-1 rounded px-2 py-0.5 text-white text-[11px]" style={{ background: "#4EA1FF" }}>⬆️ Move up</div>
+        <div className="mt-0.5 rounded px-2 py-0.5 text-white text-[11px]" style={{ background: "#F59E0B" }}>🍞 add 1</div>
+      </div>
+    </div>
+    <div className="text-center text-[13px] font-semibold max-w-[450px]" style={{ color: "#475569" }}>Count the crumbs first, then set the loop to that number. The same two powers, step and count, ride together.</div>
+    <style>{`@keyframes l8lc-pop{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}`}</style>
+  </div>
+);
+// L8 Stretch C · SENSE first — is the owl looking? (owl re-skins L5's cat)
+const L8DecLook = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">First, <span style={{ color: "#7c3aed" }}>sense</span>: is the owl looking?</div>
+    <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+      <span style={{ fontSize: 60 }}>🐭</span>
+      <span style={{ fontSize: 30, animation: "tn-look 1.3s ease-in-out infinite" }}>👀</span>
+      <span style={{ fontSize: 66 }}>🦉</span>
+      <span style={{ fontSize: 34 }}>❓</span>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Tiny asks a yes-or-no question before he moves: is the owl looking?</div>
+  </div>
+);
+// L8 Stretch C · IF owl looking → hold still, ELSE → move
+const L8DecIfElse = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">Ask, then <span style={{ color: "#ec4899" }}>decide</span>!</div>
+    <div className="flex flex-col gap-1.5 rounded-xl px-3 py-2.5" style={{ background: "#fce7f3", border: "2px solid #ec4899" }}>
+      <span className="rounded px-3 py-1 text-white font-extrabold text-[12px] self-start" style={{ background: "#ec4899" }}>❓ IF owl looking</span>
+      <span className="ml-3 rounded px-3 py-0.5 text-white font-bold text-[11px] self-start" style={{ background: "#f59e0b" }}>🙈 Hold still</span>
+      <span className="rounded px-3 py-1 text-white font-extrabold text-[12px] self-start" style={{ background: "#ec4899" }}>ELSE</span>
+      <span className="ml-3 rounded px-3 py-0.5 text-white font-bold text-[11px] self-start" style={{ background: "#4EA1FF" }}>➡️ Move right</span>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[450px]" style={{ color: "#475569" }}>
+      IF the owl looks, hold still (freeze, stay put). ELSE, move on!
+    </div>
+  </div>
+);
+
 export const TINY_SCENES: Record<string, React.ComponentType> = {
   // Lesson 3 · loops cheese-trail scenes
   "l3-room": L3Room,
@@ -2250,6 +2319,12 @@ export const TINY_SCENES: Record<string, React.ComponentType> = {
   // Your-turn drags for lessons reusing existing concept scenes
   "tiny-loop-your-turn": LoopYourTurn,
   "tiny-nest-your-turn": NestYourTurn,
+  // Lesson 8 · "The Great Stairs" forks (owl guard + loop-that-counts) — L8-only,
+  // so L3's count scenes and L5's cat scenes stay untouched
+  "l8-count-your-turn": L8CountYourTurn,
+  "l8-loops-count": L8LoopsCount,
+  "l8-dec-look": L8DecLook,
+  "l8-dec-ifelse": L8DecIfElse,
   // T1 · What is a command?
   "cmd-what": CmdWhat,
   "cmd-blocks": CmdBlocks,

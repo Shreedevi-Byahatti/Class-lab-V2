@@ -55,6 +55,7 @@ export const BLOCK_LABELS: Record<string, string> = {
   logic_negate:                  "!   not",
   logic_boolean:                 "✓   true / false",
   sensor_cat_looking:            "👀  cat is looking",
+  sensor_owl_looking:            "👀  owl is looking",
   tiny_wait:                     "🙈  hold still",
 
   // 🔁 Loops
