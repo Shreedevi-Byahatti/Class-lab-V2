@@ -3,7 +3,7 @@
   "title": "World Cup: Penalty Shootout",
   "subtitle": "It's going to penalties, code the aim and power that beats the keeper.",
   "ageBand": "3-5",
-  "estimatedMinutes": 68,
+  "estimatedMinutes": 73,
   "stage": "shootout",
   "toolbox": "shootout-1",
   "sidebarMode": "stepFocus",
@@ -190,7 +190,6 @@
       "difficulty": "hard",
       "estimatedMinutes": 7,
       "conceptIds": ["variables", "loops"],
-      "introducesConcept": "loops",
       "toolbox": "shootout-3",
       "instructions": "The keeper jumps higher each kick! Your power starts at 3. Inside the 🔁 repeat 3, put ⚽ shoot, then 💪 change power by 2, so it climbs 3, 5, 7.",
       "success": "Your power climbs 3, 5, 7 and you beat the rising keeper three times.",
@@ -775,6 +774,62 @@
               }
             }
           ]
+        }
+      }
+    },
+    {
+      "id": "lift-the-cup",
+      "title": "Lift the cup!",
+      "stepType": "guided",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 5,
+      "conceptIds": ["variables", "operators"],
+      "toolbox": "shootout-final",
+      "instructions": "The shootout is over — the scores are on the board! The ref hands YOU the check: build ⚽ my score ▷ 🧤 rival score inside the 🧩 if, then put 🏆 lift the cup! inside. If your score is bigger, the cup is yours!",
+      "success": "Your code compares the two scores and lifts the cup because yours is bigger.",
+      "intendedSolution": "when 🟢 flag → if ( ⚽ my score > 🧤 rival score ) → 🏆 lift the cup!. The compare reads BOTH score boxes; it's true (5 > 3), so the lift counts and the cup is yours.",
+      "commonError": "Lifting the cup without the compare (the ref won't count it — the if with my score > rival score is the proof), or comparing the wrong way round (my score < rival score is false, so the cup never lifts).",
+      "teacherNote": "The operators payoff — the child READS two variables and COMPARES them. Forcing (proven in shootout-playtest.mjs claim cases): winMode 'claim' — liftCup() wins ONLY if myScore > rivalScore in the sim, and requireBlockType statically demands my_score + rival_score + logic_compare + lift_cup all in the program (masteryStars counts value-input descendants). The reporters are GoalCount-typed: they physically can't plug into a loop count or power input, ONLY into the compare. startMyScore 5 / startRivalScore 3 carries the-decider's final tally onto the board.",
+      "hints": [
+        "Grab the 🧩 if block, then the ▷ compare block goes in its slot.",
+        "Put ⚽ my score on one side of the compare and 🧤 rival score on the other — pick ▷ (greater than).",
+        "Inside the if: 🏆 lift the cup! The ref only counts a lift your compare proves."
+      ],
+      "theory": {
+        "title": "Compare two boxes",
+        "body": "Who lifts the cup? The code that COMPARES the scores knows.",
+        "beats": [
+          {
+            "type": "story",
+            "teacherNote": "Set the trophy-ceremony scene: the match is over, the board is frozen at 5-3, and the referee wants PROOF in code.",
+            "caption": "The board says 5 – 3. Prove it! 🏆",
+            "say": "The shootout is over and the big board is frozen: you 5, rival 3. The ref taps the scoreboard: 'Show me your check — WHO lifts the cup?' Time to answer with code."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Compare two number boxes ▷",
+              "text": "**my score ▷ rival score** asks: is the first box BIGGER than the second? It reads both boxes and answers true or false. If it's true, your 🏆 lift counts. That little ▷ is an **operator** — it compares two things.",
+              "points": ["Read BOTH score boxes", "▷ asks: is mine bigger?", "True → your lift counts"]
+            },
+            "teacherNote": "This is the first time they READ variables instead of writing them. Point at the two boxes on the board, then the ▷ in the palette: set/change was WRITING a box; this is READING two and comparing."
+          }
+        ]
+      },
+      "stageType": "shootout",
+      "stageConfig": {
+        "winMode": "claim",
+        "startMyScore": 5,
+        "startRivalScore": 3,
+        "keeperName": "Keeper Mira",
+        "requireBlockType": ["shootout_my_score", "shootout_rival_score", "logic_compare", "shootout_lift_cup"],
+        "forcingHint": "The ref wants PROOF! Build ⚽ my score ▷ 🧤 rival score inside the 🧩 if, and put 🏆 lift the cup! inside it."
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [{ "type": "event_when_flag_clicked", "id": "flagF", "x": 32, "y": 32 }]
         }
       }
     },

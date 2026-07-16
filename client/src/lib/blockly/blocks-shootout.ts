@@ -105,6 +105,24 @@ javascriptGenerator.forBlock["shootout_shoot"] = function () {
   return `await rt.shoot();\n`;
 };
 
+// ── The Final's claim (the compare payoff) ──────────────────────────────────
+// "🏆 lift the cup!" — wins ONLY if my score > rival score (sim-checked). Lives
+// inside the child's `if my score > rival score` so the COMPARE is the winning
+// move; requireBlockType forces logic_compare + this block statically.
+Blockly.Blocks["shootout_lift_cup"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("🏆  lift the cup!");
+    this.setInputsInline(true);
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour(COLOR_SHOOT);
+    this.setTooltip("Claim the trophy — it only counts if your score beats the rival's!");
+  },
+};
+javascriptGenerator.forBlock["shootout_lift_cup"] = function () {
+  return `await rt.liftCup();\n`;
+};
+
 // ── Read-only reporters (GoalCount) — defined for P2/P3, not surfaced in P1 ──
 function reporter(opcode: string, label: string, verb: string, tooltip: string) {
   Blockly.Blocks[opcode] = {

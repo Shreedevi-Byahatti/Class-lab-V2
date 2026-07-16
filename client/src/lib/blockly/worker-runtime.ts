@@ -122,6 +122,9 @@ const rt = {
   setPower: (n: number) => rpc("setPower", { n }),
   changePower: (n: number) => rpc("changePower", { n }),
   shoot: () => rpc("shoot"),
+  // Shootout FINAL — claim the trophy; the sim wins it only if my score > rival
+  // score (the compare the kid wrote). The 🏆 block of the compare-Final.
+  liftCup: () => rpc("liftCup"),
   // Shootout REPORTERS (defined for P2/P3, not surfaced in P1) — read-only
   // scoreboard/state numbers, awaited in the generated expression.
   myScore: () => rpc<number>("myScore"),

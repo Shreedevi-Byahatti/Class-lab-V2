@@ -107,6 +107,9 @@ export type StageHandlers = {
   /** Shootout verb (ShootoutStage) — take the penalty (resolve goal/save/miss +
    *  the rival's kick). The ONLY verb that can win → halts on win. No-op safe. */
   shoot?(): Promise<void>;
+  /** Shootout verb (ShootoutStage, the Final) — claim the trophy. Wins ONLY if
+   *  my score > rival score (the compare-Final); halts on win. No-op safe. */
+  liftCup?(): Promise<void>;
   /** Shootout REPORTERS (P2/P3) — read-only sim numbers. Synchronous reads;
    *  stages without a shootout return 0. */
   myScore?(): number;
@@ -523,6 +526,13 @@ export class AppLabRun {
             // Shootout — take the penalty. The ONLY verb that can win → halt on win
             // (the winning shot's mutation lands, later blocks are skipped).
             if (typeof stage.shoot === "function") await stage.shoot();
+            if (stage.isSolved?.()) { worker.postMessage({ type: "stop" }); return; }
+            return reply();
+          }
+          case "liftCup": {
+            // Shootout Final — claim the trophy. The sim only grants it when
+            // my score > rival score (the compare the child authored). Halt on win.
+            if (typeof stage.liftCup === "function") await stage.liftCup();
             if (stage.isSolved?.()) { worker.postMessage({ type: "stop" }); return; }
             return reply();
           }

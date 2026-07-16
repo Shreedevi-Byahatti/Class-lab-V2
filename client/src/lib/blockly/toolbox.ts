@@ -1055,6 +1055,21 @@ export const TOOLBOX_SHOOTOUT_10 = {
   ],
 };
 
+/** Shootout FINAL (the compare step) — the child READS the two score variables
+ *  and COMPARES them to lift the cup: `if my score > rival score → 🏆 lift`.
+ *  This is where the GoalCount reporters finally surface (they're typed so they
+ *  can ONLY feed logic_compare — never a loop count or power input) and where
+ *  Operators become distinct. No shoot verbs: the shootout is already over. */
+export const TOOLBOX_SHOOTOUT_FINAL = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    { kind: "category", name: "📦 Scores", colour: "#FF8C1A", contents: [{ kind: "block", type: "shootout_my_score" }, { kind: "block", type: "shootout_rival_score" }] },
+    { kind: "category", name: "🧩 Decide", colour: "#FF6680", contents: [{ kind: "block", type: "logic_compare" }, { kind: "block", type: "controls_if" }] },
+    { kind: "category", name: "🏆 Win", colour: "#2f9e44", contents: [{ kind: "block", type: "shootout_lift_cup" }] },
+  ],
+};
+
 /** P4 — the champion-kit designer (a workshop paint task). Green flag + THREE
  *  drags of the 🎨 paint block (colours / pattern / badge) → one AI kit image. */
 export const TOOLBOX_SHOOTOUT_KIT = {
@@ -1100,6 +1115,7 @@ const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> =
   "shootout-8": TOOLBOX_SHOOTOUT_8,
   "shootout-9": TOOLBOX_SHOOTOUT_9,
   "shootout-10": TOOLBOX_SHOOTOUT_10,
+  "shootout-final": TOOLBOX_SHOOTOUT_FINAL,
   "shootout-kit": TOOLBOX_SHOOTOUT_KIT,
   "generic": TOOLBOX,
 };

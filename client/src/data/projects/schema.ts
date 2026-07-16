@@ -385,9 +385,13 @@ const PitchConfig = z
  *  deterministic `rivalPlan`, with sudden death). */
 const ShootoutConfig = z
   .object({
-    winMode: z.enum(["tally", "shootout"]).optional(),
+    winMode: z.enum(["tally", "shootout", "claim"]).optional(),
     goalTarget: z.number().int().positive().optional(),
     totalRounds: z.number().int().positive().optional(),
+    /** ("claim" — the compare-Final) the finished shootout tally shown on the
+     *  board; the child lifts the cup only if `my score > rival score`. */
+    startMyScore: z.number().int().nonnegative().optional(),
+    startRivalScore: z.number().int().nonnegative().optional(),
     /** The deterministic keeper — the concept-forcing knob. `cover` = the lane
      *  defended ("none" = open goal; "mirror" is P2, unused in P1). `minPower`/
      *  `maxPower` = the scoring band; `climb` = how much it rises each kick. */
@@ -430,10 +434,19 @@ const ShootoutConfig = z
     { message: "shootout mode needs `rivalPlan` of length `totalRounds`", path: ["rivalPlan"] },
   )
   // tally mode needs an explicit goalTarget (don't lean on the sim default).
-  .refine((d) => d.winMode === "shootout" || d.goalTarget !== undefined, {
+  .refine((d) => d.winMode === "shootout" || d.winMode === "claim" || d.goalTarget !== undefined, {
     message: "tally mode needs an explicit `goalTarget`",
     path: ["goalTarget"],
   })
+  // claim mode (the compare-Final) needs the finished tally spelled out, and the
+  // child must genuinely be AHEAD — a claim step where the compare can't win
+  // would soft-lock the level.
+  .refine(
+    (d) =>
+      d.winMode !== "claim" ||
+      (d.startMyScore !== undefined && d.startRivalScore !== undefined && d.startMyScore > d.startRivalScore),
+    { message: "claim mode needs `startMyScore` > `startRivalScore` (the compare must be winnable)", path: ["startMyScore"] },
+  )
   // the scoring band must be non-empty.
   .refine((d) => (d.keeper?.minPower ?? 4) <= (d.keeper?.maxPower ?? 9), {
     message: "keeper `minPower` must be <= `maxPower`",

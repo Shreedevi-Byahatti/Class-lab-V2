@@ -58,7 +58,7 @@ check('set_power + change_power NUM inputs use .setCheck("Number") (>=2)', numbe
 // 4. Every playable task's requireBlockType is present in its toolbox.
 console.log("\nworld-cup-penalties.json × toolbox.ts:");
 const toolboxRegion = (name) => {
-  const n = String(name).split("-")[1];
+  const n = String(name).split("-")[1].toUpperCase(); // "9"→"9", "final"→"FINAL"
   const key = `TOOLBOX_SHOOTOUT_${n}`;
   const start = toolboxSrc.indexOf(`export const ${key} = {`);
   if (start < 0) return null;
@@ -112,6 +112,28 @@ for (const tb of ["shootout-9", "shootout-10"]) {
   const region = toolboxRegion(tb);
   check(`${tb}: has shootout_keeper_diving + controls_if`, !!region && region.includes('"shootout_keeper_diving"') && region.includes('"controls_if"'));
   if (region) for (const b of bannedOracles) check(`  ${tb}: no ${b} (single-oracle)`, !region.includes(`"${b}"`));
+}
+
+// ── (Final) compare-step static invariants ──
+// The Final is the ONE place the score reporters + logic_compare surface (they're
+// GoalCount-typed so they can only feed the compare). It must hold the full
+// compare kit and NO kick verbs (the match is over — a stray shoot would muddy
+// the single intended solution).
+console.log("\nFinal (shootout-final) compare-step invariants:");
+{
+  const region = toolboxRegion("shootout-final");
+  check("shootout-final region found", !!region);
+  if (region) {
+    for (const b of ["shootout_my_score", "shootout_rival_score", "logic_compare", "controls_if", "shootout_lift_cup"]) {
+      check(`  shootout-final: has ${b}`, region.includes(`"${b}"`));
+    }
+    for (const b of ["shootout_shoot", "shootout_set_power", "shootout_change_power", "shootout_set_aim", "controls_repeat_ext"]) {
+      check(`  shootout-final: no ${b} (match is over)`, !region.includes(`"${b}"`));
+    }
+  }
+  // The sim's liftCup must gate on the compare's truth (myScore > rivalScore) —
+  // the semantic half of the forcing (the harness proves it dynamically too).
+  check("shootoutSim liftCup gates on myScore > rivalScore", /liftCup\(\)[\s\S]{0,600}myScore > rivalScore/.test(simSrc));
 }
 
 console.log(`\n${failures === 0 ? "✓ ALL PASS" : `✗ ${failures} FAILURE(S)`}`);

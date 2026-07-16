@@ -85,6 +85,10 @@ export const BLOCK_LABELS: Record<string, string> = {
   event_when_saved:              "🧤  when the keeper saves",
   event_when_goal:               "⚽  when I score",
   shootout_keeper_diving:        "🧤  is the keeper on the left?",
+  // The compare-Final (read + compare two score variables → claim the cup)
+  shootout_my_score:             "⚽  my score",
+  shootout_rival_score:          "🧤  rival score",
+  shootout_lift_cup:             "🏆  lift the cup!",
 };
 
 /** Fallback for any block type without an explicit label. */

@@ -78,6 +78,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
   ]);
 
   const shootoutMode = config.winMode === "shootout";
+  const claimMode = config.winMode === "claim"; // the compare-Final (trophy ceremony)
   const powerMax = Math.max(1, Math.floor(config.powerMax ?? 10));
   const totalRounds = Math.max(1, Math.floor(config.totalRounds ?? 5));
   const goalTarget = Math.max(1, Math.floor(config.goalTarget ?? 3));
@@ -172,6 +173,13 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
       shoot: async () => {
         simRef.current.shoot();
         await syncFromShot();
+      },
+      // The Final's claim — the sim grants the win only if my score > rival score
+      // (the child's compare made this call). Sync the won state either way.
+      liftCup: async () => {
+        simRef.current.liftCup();
+        setWon(simRef.current.forcingSatisfied());
+        await sleep(STEP_MS);
       },
       // Reporters (P2/P3) — synchronous reads.
       myScore: () => simRef.current.myScore,
@@ -419,7 +427,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         >
           <span aria-hidden>⚽</span>
           <span>You {myScore}</span>
-          {shootoutMode && (
+          {(shootoutMode || claimMode) && (
             <>
               <span style={{ opacity: 0.5 }}>·</span>
               <span aria-hidden>🧤</span>
@@ -427,9 +435,10 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
             </>
           )}
         </div>
-        {/* round pips */}
+        {/* round pips (hidden in claim mode — the match is over; the frozen
+            two-score board above IS the lesson) */}
         <div className="flex items-center gap-1" aria-hidden>
-          {Array.from({ length: roundsToShow }, (_, i) => (
+          {!claimMode && Array.from({ length: roundsToShow }, (_, i) => (
             <span
               key={i}
               style={{
@@ -596,7 +605,11 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
       {won && (
         <div className="absolute z-30" style={{ left: "50%", bottom: "6%", transform: "translateX(-50%)" }}>
           <div className="px-4 py-2 rounded-full font-extrabold animate-fab-pop" style={{ background: "rgba(255,255,255,0.94)", color: "#2b8a3e" }}>
-            {shootoutMode ? `Shootout won — you beat ${keeperName}! 🏆` : "You scored the goals! 🏆"}
+            {claimMode
+              ? "Your compare proved it — you lift the cup! 🏆"
+              : shootoutMode
+                ? `Shootout won — you beat ${keeperName}! 🏆`
+                : "You scored the goals! 🏆"}
           </div>
         </div>
       )}
