@@ -59,6 +59,10 @@ export async function runProgram(programFn, config = {}) {
       sim.shoot();
       haltIfWon();
     },
+    liftCup: async () => {
+      sim.liftCup();
+      haltIfWon();
+    },
     // reporters (defined for P2/P3; a program may read them) — plain sync reads:
     myScore: () => sim.myScore,
     rivalScore: () => sim.rivalScore,
@@ -282,6 +286,31 @@ async function selfCheck() {
     await rt.shoot(); // varied SD kick, scores
   }, TIE);
   check("tie 3–3 → sudden death engages, SD goal → won + forced", tie.won && tie.forcingSatisfied);
+
+  // ── FINAL · CLAIM the cup by COMPARING two variables (winMode "claim") ──
+  // The board shows a finished tally; the child authors `if my score > rival score
+  // → lift the cup`. Operators become distinct here. The compare BLOCK is forced
+  // statically (requireBlockType logic_compare + shootout_lift_cup); the sim proves
+  // the SEMANTICS: lifting when ahead wins, lifting when behind is a clean loss.
+  console.log("\nFinal · lift-the-cup (compare my score vs rival score)");
+  const CLAIM_WIN = { winMode: "claim", startMyScore: 4, startRivalScore: 3 };
+  const claimWin = await runProgram(async (rt) => {
+    if ((await rt.myScore()) > (await rt.rivalScore())) await rt.liftCup();
+  }, CLAIM_WIN);
+  check("intended (if my score > rival score → lift) at 4–3 → won + forced", claimWin.won && claimWin.forcingSatisfied);
+  const claimWrong = await runProgram(async (rt) => {
+    if ((await rt.myScore()) < (await rt.rivalScore())) await rt.liftCup(); // wrong direction
+  }, CLAIM_WIN);
+  check("cheat: wrong compare (my < rival) at 4–3 → never lifts → NOT won", !claimWrong.won && !claimWrong.forcingSatisfied);
+  const CLAIM_LOSE = { winMode: "claim", startMyScore: 3, startRivalScore: 4 };
+  const claimBehind = await runProgram(async (rt) => {
+    await rt.liftCup(); // unconditional lift while BEHIND
+  }, CLAIM_LOSE);
+  check("cheat: unconditional lift while behind (3–4) → clean loss (matchOver, not won)", claimBehind.matchOver && !claimBehind.won && !claimBehind.forcingSatisfied);
+  const claimHonest = await runProgram(async (rt) => {
+    if ((await rt.myScore()) > (await rt.rivalScore())) await rt.liftCup();
+  }, CLAIM_LOSE);
+  check("correct compare in a 3–4 loss → if is false → doesn't lift → not won (honest)", !claimHonest.won);
 
   // ════════════ ACT 2 (P2) — the event runtime ════════════
 

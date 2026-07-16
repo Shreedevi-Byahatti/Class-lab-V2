@@ -57,10 +57,16 @@ export type ShootoutKeeper = {
 /** The `shootout` stage config, kept in lockstep with `ShootoutConfig` in
  *  `client/src/data/projects/schema.ts`. */
 export type ShootoutConfig = {
-  /** "tally" (reach N goals) or "shootout" (best-of-N vs a rival). Default "tally". */
-  winMode?: "tally" | "shootout";
+  /** "tally" (reach N goals), "shootout" (best-of-N vs a rival), or "claim" (the
+   *  compare-Final: the board shows a finished tally and the child lifts the cup
+   *  only if `my score > rival score`). Default "tally". */
+  winMode?: "tally" | "shootout" | "claim";
   /** ("tally") goals needed to win. Default 3. */
   goalTarget?: number;
+  /** ("claim") the finished shootout tally shown on the board for the compare-
+   *  Final. The child compares these two and lifts the cup only if ahead. */
+  startMyScore?: number;
+  startRivalScore?: number;
   /** ("shootout") regulation length. Default 5. */
   totalRounds?: number;
   /** The deterministic keeper. */
@@ -128,6 +134,8 @@ export type ShootoutSim = {
   setPower(n: number): void;
   changePower(n: number): void;
   shoot(): void;
+  /** (Final) claim the trophy — wins only if my score > rival score. */
+  liftCup(): void;
   reset(): void;
   isSolved(): boolean;
   forcingSatisfied(): boolean;
@@ -159,8 +167,11 @@ function toAim(dir: string): Aim {
  * so a mis-authored `0` can never make the match start already decided.
  */
 export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
-  const winMode = config.winMode === "shootout" ? "shootout" : "tally";
+  const winMode =
+    config.winMode === "shootout" ? "shootout" : config.winMode === "claim" ? "claim" : "tally";
   const goalTarget = Math.max(1, toInt(config.goalTarget ?? 3));
+  const startMyScore = Math.max(0, toInt(config.startMyScore ?? 0));
+  const startRivalScore = Math.max(0, toInt(config.startRivalScore ?? 0));
   const totalRounds = Math.max(1, toInt(config.totalRounds ?? 5));
   const powerMax = Math.max(1, toInt(config.powerMax ?? 10));
   const suddenDeath = config.suddenDeath !== false; // default true
@@ -182,9 +193,9 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
   let aim: Aim = "centre"; // un-aimed ⇒ dead centre
   let power = 0; // un-powered ⇒ soft (caught)
   // sim-owned state:
-  let myScore = 0;
-  let genuineGoals = 0;
-  let rivalScore = 0;
+  let myScore = winMode === "claim" ? startMyScore : 0;
+  let genuineGoals = winMode === "claim" ? startMyScore : 0;
+  let rivalScore = winMode === "claim" ? startRivalScore : 0;
   let round = 0; // kicks taken (0-based; the board shows round+1)
   let saves = 0;
   let won = false;
@@ -293,6 +304,7 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
     },
     shoot() {
       if (matchOver) return; // over-long loops are safe no-ops
+      if (winMode === "claim") return; // the compare-Final has no kicks
       // (P2) a shot fired outside a world-opened round is a silent no-op — the
       // event hat is load-bearing (a bare `shoot` under the flag cannot win).
       if (worldDriven && !roundActive) {
@@ -372,12 +384,21 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
         }
       }
     },
+    liftCup() {
+      // (Final) the child claims the trophy after comparing the two scores. Wins
+      // ONLY if genuinely ahead — an unconditional lift while behind is a clean
+      // loss. The COMPARE is forced statically (requireBlockType logic_compare +
+      // shootout_lift_cup), the same discipline as change_power in L3.
+      if (matchOver) return;
+      if (myScore > rivalScore) won = true;
+      matchOver = true;
+    },
     reset() {
       aim = "centre";
       power = 0;
-      myScore = 0;
-      genuineGoals = 0;
-      rivalScore = 0;
+      myScore = winMode === "claim" ? startMyScore : 0;
+      genuineGoals = winMode === "claim" ? startMyScore : 0;
+      rivalScore = winMode === "claim" ? startRivalScore : 0;
       round = 0;
       saves = 0;
       won = false;
@@ -398,7 +419,7 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
       return won;
     },
     forcingSatisfied() {
-      if (winMode === "shootout") return won && genuineGoals === myScore;
+      if (winMode === "shootout" || winMode === "claim") return won && genuineGoals === myScore;
       return myScore >= goalTarget && genuineGoals === myScore;
     },
     // ── (P2) event-runtime methods — no-ops / trivial when worldDriven is false ──
