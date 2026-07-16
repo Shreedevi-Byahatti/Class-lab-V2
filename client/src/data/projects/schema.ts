@@ -492,9 +492,22 @@ const TheoryBeat = z.object({
         label: z.string(),
         correct: z.boolean().optional(),
         feedback: z.string().optional(),
+        /** For a WRONG option, the misconception the pick reveals (e.g.
+         *  "confuses counting with repeating"). Powers per-distractor teacher
+         *  insight in the quiz report. */
+        misconception: z.string().optional(),
       }),
     )
     .optional(),
+  /** ASSESSMENT METADATA (question beats). `concept`: the ONE registry concept
+   *  this item checks (mastery attribution). `level`: cognitive demand,
+   *  recognize (recall) < apply (use it) < reason (debug/predict/choose).
+   *  `objective`: the learning goal in plain words. Optional today; eval-lesson
+   *  enforces registry membership + coverage, and they become required once all
+   *  lessons are migrated (expand → migrate → contract). */
+  concept: z.string().optional(),
+  level: z.enum(["recognize", "apply", "reason"]).optional(),
+  objective: z.string().optional(),
   /** When set, this beat is a hands-on micro-interaction in the slide canvas
    *  (e.g. "tiny-step", tap a command, watch Tiny obey). Advancing is gated
    *  until the child completes it. */

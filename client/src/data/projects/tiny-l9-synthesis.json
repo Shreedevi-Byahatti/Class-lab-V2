@@ -622,10 +622,10 @@
       "estimatedMinutes": 3,
       "conceptIds": [
         "loops",
-        "conditionals",
-        "nested-loops"
+        "variables-count",
+        "conditionals"
       ],
-      "instructions": "Two quick thinks before the last push! Tap the right answer.",
+      "instructions": "Quick thinks before the last push! Tap the right answer.",
       "stageType": "teach",
       "theory": {
         "title": "Quick Check",
@@ -633,68 +633,84 @@
         "beats": [
           {
             "type": "question",
-            "teacherNote": "Vote by hand, then tap. The key idea, match the power to the part.",
-            "caption": "You reach a wide, open stretch of roof. Which power crosses it fast?",
+            "concept": "loops",
+            "level": "recognize",
+            "objective": "Knows a loop repeats one action many times",
+            "caption": "Which block does the same move again and again?",
             "options": [
               {
-                "label": "A loop, repeat one move",
+                "label": "A loop",
                 "correct": true,
-                "feedback": "Yes! A loop dashes across with one little block."
+                "feedback": "Yes! A loop repeats one move over and over."
               },
               {
-                "label": "Add 1 to a box",
+                "label": "A counting box",
                 "correct": false,
-                "feedback": "Not quite! A box counts things. For a straight dash, a loop is best."
+                "feedback": "Not quite! A box counts. A loop repeats.",
+                "misconception": "confuses counting with repeating"
               },
               {
-                "label": "Do nothing",
+                "label": "An if block",
                 "correct": false,
-                "feedback": "Not quite! A loop is the fast way across."
+                "feedback": "Not quite! An if block chooses. A loop repeats.",
+                "misconception": "confuses deciding with repeating"
               }
-            ]
+            ],
+            "teacherNote": "Checks the loop idea: one action, repeated. A \"counting box\" pick means they are mixing up counting and repeating, point back to the repeat block."
           },
           {
             "type": "question",
-            "teacherNote": "Vote. This is the whole lesson, combine powers when a part needs more than one.",
-            "caption": "The owl is awake near a little climb. Which powers do you pick?",
+            "concept": "variables-count",
+            "level": "recognize",
+            "objective": "Knows the counting box holds a number that grows by one",
+            "caption": "What does the Crumbs box do?",
             "options": [
               {
-                "label": "Sneak with if, else, AND climb right and up",
+                "label": "It counts, one at a time",
                 "correct": true,
-                "feedback": "Yes! Mix your powers, sneak past the owl and climb."
+                "feedback": "Yes! The box keeps the count as it grows."
               },
               {
-                "label": "Only a loop, no checking",
+                "label": "It makes Tiny jump",
                 "correct": false,
-                "feedback": "Not quite! A loop alone will not watch the owl. You need if, else too."
+                "feedback": "Not quite! The box counts, it does not move Tiny.",
+                "misconception": "thinks the counter is an action"
               },
               {
-                "label": "Only add 1 to a box",
+                "label": "It opens the door",
                 "correct": false,
-                "feedback": "Not quite! Counting will not sneak you past the owl."
+                "feedback": "Not quite! Filling the box to the number opens the door. The box just counts.",
+                "misconception": "confuses the counter with the goal"
               }
-            ]
+            ],
+            "teacherNote": "Checks what the counter does. \"Opens the door\" confuses the counter with the goal, the box just counts, filling it to the number opens the door."
           },
           {
             "type": "question",
-            "caption": "You cross a row of planks, adding one for each. Which powers do you use?",
+            "concept": "conditionals",
+            "level": "apply",
+            "objective": "Applies the if-rule: hold still when the owl looks",
+            "caption": "The owl is looking. What should Tiny do?",
             "options": [
               {
-                "label": "A loop AND a counting box",
+                "label": "Hold still",
                 "correct": true,
-                "feedback": "Yes! Loop the step and the count together."
+                "feedback": "Right! Freeze while the owl watches."
               },
               {
-                "label": "Only a loop, no box",
+                "label": "Move right",
                 "correct": false,
-                "feedback": "Not quite! Without the box you never count. Use both."
+                "feedback": "Not quite! Moving while it looks gets Tiny caught.",
+                "misconception": "ignores the condition"
               },
               {
-                "label": "Only sneak",
+                "label": "Climb up",
                 "correct": false,
-                "feedback": "Not quite! Sneaking is for the owl. Here you loop and count."
+                "feedback": "Not quite! Any move while it looks gets caught. Hold still.",
+                "misconception": "ignores the condition"
               }
-            ]
+            ],
+            "teacherNote": "Checks the if-rule in the clearest case. Any \"move\" answer means they are ignoring the condition, ask them: is the owl looking right now?"
           }
         ]
       }
@@ -998,7 +1014,7 @@
         "nested-loops",
         "debugging"
       ],
-      "instructions": "You mixed all your powers! Four quick thinks, tap the right answer.",
+      "instructions": "You mixed all your powers! Tap the right answer for each.",
       "stageType": "teach",
       "theory": {
         "title": "Big Check",
@@ -1006,112 +1022,138 @@
         "beats": [
           {
             "type": "question",
-            "teacherNote": "Counting to the gate.",
-            "caption": "The gap has 6 planks. Your loop should add 1 to your Crumbs box…",
+            "concept": "loops",
+            "level": "recognize",
+            "objective": "Knows when to choose a loop",
+            "caption": "A loop is best when you want to…",
+            "options": [
+              {
+                "label": "do the same thing many times",
+                "correct": true,
+                "feedback": "Yes! One loop does the work of many."
+              },
+              {
+                "label": "do one thing once",
+                "correct": false,
+                "feedback": "Not quite! For just once, you do not need a loop.",
+                "misconception": "thinks a loop is for single actions"
+              },
+              {
+                "label": "stop moving",
+                "correct": false,
+                "feedback": "Not quite! A loop repeats, it does not stop.",
+                "misconception": "confuses loop with stop"
+              }
+            ],
+            "teacherNote": "When is a loop the right tool? Recall: for doing one thing many times, not once."
+          },
+          {
+            "type": "question",
+            "concept": "variables-count",
+            "level": "apply",
+            "objective": "Maps a count to the number of add-one steps",
+            "caption": "There are 6 crumbs. How many times do you add 1 to the box?",
             "options": [
               {
                 "label": "6 times",
                 "correct": true,
-                "feedback": "Perfect! Fill the box to exactly 6."
+                "feedback": "Perfect! One add for each crumb, up to 6."
               },
               {
                 "label": "1 time",
                 "correct": false,
-                "feedback": "Not quite! One add makes only 1. The best answer is 6 times."
+                "feedback": "Not quite! One add makes only 1. You need 6.",
+                "misconception": "adds once instead of once per item"
               },
               {
                 "label": "Any number is fine",
                 "correct": false,
-                "feedback": "Not quite! It must reach 6. The best answer is 6 times."
+                "feedback": "Not quite! It must reach exactly 6.",
+                "misconception": "no sense of the target number"
               }
-            ]
+            ],
+            "teacherNote": "Count-to-number mapping. \"1 time\" means they add once instead of once per crumb, count the crumbs together out loud."
           },
           {
             "type": "question",
-            "teacherNote": "The core sneak rule.",
-            "caption": "The owl is LOOKING. What should Tiny do?",
+            "concept": "conditionals",
+            "level": "recognize",
+            "objective": "Knows an if/else lets the program choose",
+            "caption": "What does an if / else block let Tiny do?",
             "options": [
               {
-                "label": "Hold still, freeze and stay put",
+                "label": "Choose what to do",
                 "correct": true,
-                "feedback": "Right! Freeze while the owl watches."
+                "feedback": "Yes! If this, do that, else do the other."
               },
               {
-                "label": "Move right",
+                "label": "Count crumbs",
                 "correct": false,
-                "feedback": "Not quite! Moving while it looks gets Tiny caught."
+                "feedback": "Not quite! Counting is the box job.",
+                "misconception": "confuses deciding with counting"
               },
               {
-                "label": "Climb up",
+                "label": "Draw a shape",
                 "correct": false,
-                "feedback": "Not quite! Any move while it looks gets Tiny caught. Hold still."
+                "feedback": "Not quite! That is not what if/else is for.",
+                "misconception": "no idea of conditional purpose"
               }
-            ]
+            ],
+            "teacherNote": "What if/else is for: choosing. \"Count crumbs\" confuses deciding with counting."
           },
           {
             "type": "question",
-            "teacherNote": "Nested loops for a big climb.",
-            "caption": "To climb the chimney stacks, up, up, up, step, and again, you use…",
+            "concept": "nested-loops",
+            "level": "apply",
+            "objective": "Chooses a loop inside a loop for a repeated pattern",
+            "caption": "You go up, up, up, then step, again and again. What do you use?",
             "options": [
               {
                 "label": "A loop inside a loop",
                 "correct": true,
-                "feedback": "Yes! A nested loop, a repeat inside a repeat."
+                "feedback": "Yes! The inside loop climbs, the outside repeats it."
               },
               {
                 "label": "One move block",
                 "correct": false,
-                "feedback": "Not quite! One move is not enough for a big climb. Use a loop inside a loop."
+                "feedback": "Not quite! One move is not enough for a big climb.",
+                "misconception": "underestimates the repetition"
               },
               {
-                "label": "Add 1 to a box",
+                "label": "A counting box",
                 "correct": false,
-                "feedback": "Not quite! Counting will not climb. Use a loop inside a loop."
+                "feedback": "Not quite! Counting does not climb. Use a nested loop.",
+                "misconception": "confuses counting with looping"
               }
-            ]
+            ],
+            "teacherNote": "A repeated pattern (up, up, up, step) needs a loop inside a loop. \"One move\" underestimates the repetition."
           },
           {
             "type": "question",
-            "teacherNote": "Debugging the backwards branch.",
-            "caption": "Tiny keeps moving right into the owl's stare. What is the bug?",
+            "concept": "debugging",
+            "level": "reason",
+            "objective": "Recognizes debugging: find and fix the mistake",
+            "caption": "Tiny keeps getting caught by the owl. What do you do first?",
             "options": [
               {
-                "label": "The branches are backwards, swap them",
+                "label": "Find the mistake and fix it",
                 "correct": true,
-                "feedback": "Yes! Hold still when it looks, move when its eyes are shut."
+                "feedback": "Yes! Look at the rule, find the bug, fix it."
               },
               {
-                "label": "Tiny is too slow",
+                "label": "Give up",
                 "correct": false,
-                "feedback": "Not quite! It is the rule, not the speed. Swap the branches."
+                "feedback": "Not quite! Coders do not give up, they find the bug.",
+                "misconception": "avoids debugging"
               },
               {
-                "label": "The owl is too fast",
+                "label": "Go faster",
                 "correct": false,
-                "feedback": "Not quite! The rule is backwards. Swap the branches."
+                "feedback": "Not quite! Speed is not the problem, the rule is. Find the bug.",
+                "misconception": "blames speed not the logic"
               }
-            ]
-          },
-          {
-            "type": "question",
-            "caption": "You finished the whole last stretch! What made it work?",
-            "options": [
-              {
-                "label": "Picking the right power for each part",
-                "correct": true,
-                "feedback": "Exactly! That is what a coder does, mix and match your powers."
-              },
-              {
-                "label": "Using only loops",
-                "correct": false,
-                "feedback": "Not quite! One power cannot do every part. You picked the right one each time."
-              },
-              {
-                "label": "Guessing",
-                "correct": false,
-                "feedback": "Not quite! You looked at each part and chose on purpose. That is real coding."
-              }
-            ]
+            ],
+            "teacherNote": "The debugging habit: find and fix, do not give up or \"go faster\". Ask: what is the rule doing wrong?"
           }
         ]
       }
