@@ -1164,12 +1164,13 @@ const OneMore = () => (
   </div>
 );
 // ═══ Lesson 9 · "The Last Stretch" (synthesis) ═══
+// L9-only · the final create step, dawn over the rooftops (was a night-garden palette)
 const LastStretch = () => (
-  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ background: "linear-gradient(160deg,#1e293b,#0f2818)", color: "#e2e8f0" }}>
-    <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#14532d", color: "#bbf7d0" }}>🌙 The last stretch</span>
-    <div className="flex items-center gap-2"><span style={{ fontSize: 36 }}>🐭</span><span style={{ fontSize: 30 }}>🐦</span><span style={{ fontSize: 20, margin: "0 12px" }}>🌿🌿</span><span style={{ fontSize: 28 }}>🏡</span></div>
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ background: "linear-gradient(160deg,#f6d4ac,#e58a63)", color: "#3a2418" }}>
+    <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#fde4c8", color: "#b45309" }}>🌅 The last stretch</span>
+    <div className="flex items-center gap-2"><span style={{ fontSize: 36 }}>🐭</span><span style={{ fontSize: 30 }}>🐦</span><span style={{ fontSize: 20, margin: "0 12px" }}>🏘️</span><span style={{ fontSize: 28 }}>🏡</span></div>
     <div className="text-center text-[18px] font-extrabold">So close to home</div>
-    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#94a3b8" }}>Just one stretch left, but each part needs TWO powers working together.</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#7c4a2a" }}>Just one stretch of rooftops left, and you build the whole sneak yourself.</div>
   </div>
 );
 const TwoPowers = () => (
@@ -2231,6 +2232,80 @@ const L8DecIfElse = () => (
   </div>
 );
 
+// ═══ Lesson 9 · "The Last Stretch" (synthesis, dawn rooftops) — forked scenes so
+// L9 shows the RIGHT direction (move right, not L3/L8's move up), the RIGHT count
+// (6, not 5), and rooftop wording, without touching L3/L8's shared scenes. ═══
+// Leg 1 · loop your-turn: drop Move RIGHT into Repeat 6 (was L3's Move up / Repeat 4)
+const L9LoopYourTurn = () => <TinyDrag container="🔁 Repeat 6" containerColor="#0FBD8C" containerDark="#0a8f6a" piece="➡️ Move right" pieceColor="#4EA1FF" pieceDark="#2f7fd6" indent caption="Your turn! Drop ➡️ Move right inside Repeat" />;
+// Leg 2 · cross-the-gap your-turn: loop Move RIGHT + count to 6 (was L8's up / 5)
+const L9CrossYourTurn = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold"><span style={{ color: "#8839ef" }}>Your turn!</span> Loop the step AND the count</div>
+    <div className="flex items-center gap-6">
+      <div className="rounded-lg px-3 py-2 text-white font-extrabold text-[13px]" style={{ background: "#0FBD8C" }}>🔁 repeat <span style={{ background: "#fff", color: "#0FBD8C", borderRadius: 6, padding: "0 6px" }}>6</span>
+        <div className="mt-1 rounded px-2 py-0.5 text-white text-[11px]" style={{ background: "#4EA1FF" }}>➡️ Move right</div>
+        <div className="mt-0.5 rounded px-2 py-0.5 text-white text-[11px]" style={{ background: "#F59E0B" }}>🍞 add 1 to Crumbs</div>
+      </div>
+      <div className="flex flex-col items-center gap-1" style={{ fontSize: 20 }}>
+        <span style={{ display: "inline-block", animation: "l9c-pop 3s ease-in-out infinite" }}>🐭</span>
+        <span className="rounded px-2 py-0.5 text-white font-extrabold text-[12px]" style={{ background: "#8839ef" }}>Box 6 / 6</span>
+      </div>
+    </div>
+    <div className="text-center text-[13px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Both powers go INSIDE one loop: each plank, Tiny steps right AND the Box climbs by 1. Fill it to 6!</div>
+    <style>{`@keyframes l9c-pop{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}`}</style>
+  </div>
+);
+// Leg 2 · cross-the-gap concept: count 6 crumbs, then loop Move RIGHT + count (was up / 5)
+const L9CrossCount = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">Count the <span style={{ color: "#F59E0B" }}>crumbs</span>, then loop both</div>
+    <div className="flex items-center gap-6">
+      <div className="flex flex-col items-center gap-1">
+        <div className="flex gap-0.5" style={{ fontSize: 16 }}>{[1, 2, 3, 4, 5, 6].map((n) => (<span key={n} style={{ display: "inline-block", animation: `l9lc-pop 3s ease-in-out ${n * 0.15}s infinite` }}>🍞</span>))}</div>
+        <span className="text-[11px] font-extrabold" style={{ color: "#64748b" }}>count them: 6</span>
+      </div>
+      <span className="text-[16px]" style={{ color: "#94a3b8" }}>→</span>
+      <div className="rounded-lg px-3 py-2 text-white font-extrabold text-[13px]" style={{ background: "#0FBD8C" }}>🔁 repeat <span style={{ background: "#fff", color: "#0FBD8C", borderRadius: 6, padding: "0 6px" }}>6</span>
+        <div className="mt-1 rounded px-2 py-0.5 text-white text-[11px]" style={{ background: "#4EA1FF" }}>➡️ Move right</div>
+        <div className="mt-0.5 rounded px-2 py-0.5 text-white text-[11px]" style={{ background: "#F59E0B" }}>🍞 add 1</div>
+      </div>
+    </div>
+    <div className="text-center text-[13px] font-semibold max-w-[450px]" style={{ color: "#475569" }}>Count the crumbs first, then set the loop to that number. The same two powers, step and count, ride together.</div>
+    <style>{`@keyframes l9lc-pop{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}`}</style>
+  </div>
+);
+// Unplugged · toolkit of powers L9 actually uses (no dodge), rooftop wording, pick the RIGHT one
+const L9Powers = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#ede9fe", color: "#6d28d9" }}>🎒 Every power you have learned</span>
+    <div className="flex flex-wrap items-center justify-center gap-2 text-[13px] font-extrabold max-w-[440px]">
+      <span className="rounded-lg px-2.5 py-1 text-white" style={{ background: "#0FBD8C" }}>🔁 loop</span>
+      <span className="rounded-lg px-2.5 py-1 text-white" style={{ background: "#F59E0B" }}>🍞 count</span>
+      <span className="rounded-lg px-2.5 py-1 text-white" style={{ background: "#a855f7" }}>👀 sneak</span>
+      <span className="rounded-lg px-2.5 py-1 text-white" style={{ background: "#14b8a6" }}>🌀 nest</span>
+    </div>
+    <div className="text-center text-[18px] font-extrabold">Pick the RIGHT power for each part</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>The last rooftops test every trick. Look at each part, choose the power that fits, and snap it together!</div>
+  </div>
+);
+// Leg 4 · nested demo worded for chimney stacks (was L8's stairs / up the trail)
+const L9TwoLoops = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">A loop <span style={{ color: "#8839ef" }}>inside</span> a loop</div>
+    <div className="rounded-xl p-2 flex flex-col gap-1" style={{ background: "#e2e8f0", border: "2px solid #94a3b8" }}>
+      <span className="rounded px-3 py-1 text-white font-extrabold text-[12px] self-start" style={{ background: "#0FBD8C" }}>🔁 Repeat 2</span>
+      <div className="ml-4 rounded-lg p-1.5 flex flex-col gap-1" style={{ background: "#cbd5e1", border: "2px dashed #64748b" }}>
+        <span className="rounded px-3 py-0.5 text-white font-extrabold text-[11px] self-start" style={{ background: "#14b8a6" }}>🔁 Repeat 3</span>
+        <span className="ml-3 rounded px-3 py-0.5 text-white font-bold text-[11px] self-start" style={{ background: "#4EA1FF" }}>⬆️ Move up</span>
+      </div>
+      <span className="ml-4 rounded px-3 py-0.5 text-white font-bold text-[11px] self-start" style={{ background: "#4EA1FF" }}>➡️ Move right</span>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[450px]" style={{ color: "#475569" }}>
+      The <b style={{ color: "#14b8a6" }}>inside</b> loop climbs one chimney stack. The <b style={{ color: "#0FBD8C" }}>outside</b> loop repeats it up the stacks!
+    </div>
+  </div>
+);
+
 export const TINY_SCENES: Record<string, React.ComponentType> = {
   // Lesson 3 · loops cheese-trail scenes
   "l3-room": L3Room,
@@ -2325,6 +2400,12 @@ export const TINY_SCENES: Record<string, React.ComponentType> = {
   "l8-loops-count": L8LoopsCount,
   "l8-dec-look": L8DecLook,
   "l8-dec-ifelse": L8DecIfElse,
+  // Lesson 9 · "The Last Stretch" forks (move-right, count 6, rooftop wording)
+  "l9-loop-your-turn": L9LoopYourTurn,
+  "l9-cross-your-turn": L9CrossYourTurn,
+  "l9-cross-count": L9CrossCount,
+  "l9-powers": L9Powers,
+  "l9-two-loops": L9TwoLoops,
   // T1 · What is a command?
   "cmd-what": CmdWhat,
   "cmd-blocks": CmdBlocks,

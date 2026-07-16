@@ -394,20 +394,20 @@ const THEMES: Record<ThemeName, ThemeStyle> = {
     robotShadowIdle:
       "0 8px 16px rgba(0,0,0,0.5), inset 0 -3px 0 rgba(190,170,210,0.30)",
   },
-  // L9 "The Last Stretch" — dawn over a sleeping town's rooftops. A warm
-  // rose→gold sky wrapper; light cells so the roof-tile floor + dashed grid read
-  // clearly, like the other bright outdoor boards.
+  // L9 "The Last Stretch" — grey-slate rooftops at first light. A soft, LIGHT
+  // cool morning-sky wrapper and bright cells so the slate floor + dashed grid
+  // read clearly, like the other bright outdoor boards (not a dark red wash).
   rooftop: {
     wrapperBg:
-      "radial-gradient(ellipse at 50% 0%, #FFE7D6 0%, #FDC29C 55%, #F79B6E 100%)",
-    frameBg: "linear-gradient(180deg, #FFE0CC 0%, #FBB489 100%)",
+      "radial-gradient(ellipse at 50% 0%, #EEF1F6 0%, #CFD7E4 58%, #B4BFD1 100%)",
+    frameBg: "linear-gradient(180deg, #E4E9F1 0%, #C2CCDC 100%)",
     frameBorder: "6px solid white",
-    cellBg: "rgba(255,255,255,0.72)",
-    cellDots: "radial-gradient(rgba(234,88,12,0.22) 1px, transparent 1px)",
-    cellShadow: "inset 0 -2px 0 rgba(180,83,9,0.10)",
-    wallBg: "rgba(124,45,18,0.50)",
+    cellBg: "rgba(255,255,255,0.78)",
+    cellDots: "radial-gradient(rgba(71,85,105,0.22) 1px, transparent 1px)",
+    cellShadow: "inset 0 -2px 0 rgba(51,65,85,0.10)",
+    wallBg: "rgba(71,85,105,0.45)",
     robotShadowIdle:
-      "0 8px 16px rgba(124,45,18,0.35), inset 0 -3px 0 rgba(249,115,22,0.25)",
+      "0 8px 16px rgba(51,65,85,0.32), inset 0 -3px 0 rgba(100,116,139,0.25)",
   },
   // Warm moonlit kitchen floor — a CHECKERBOARD of two wood tones under cool
   // window-light, so the board reads like a cosy game floor instead of the flat
@@ -695,6 +695,10 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
     // SceneBackdrop. The wall is uniform, so the walkable route needs a warm "lit
     // path" tint (below) — otherwise a kid can't see WHERE to climb.
     const isClimb = themeName === "leaf-wall" || themeName === "stone-stairs";
+    // The dashed tile grid must sit ABOVE the floor art (z-12, darker stroke) on
+    // climb boards AND on the rooftop board, so the grid is clearly visible on
+    // those dense-art floors. L1-6 (neither) keep prod's behind-floor faint grid.
+    const gridOnTop = isClimb || themeName === "rooftop";
 
     // ── Robo micro-animations state ───────────────────────────────────
     // Wired further down (after collectiblesRef is declared) — we just
@@ -1354,7 +1358,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
               <svg
                 aria-hidden
                 className="absolute inset-0 pointer-events-none"
-                style={{ zIndex: isClimb ? 12 : undefined }}
+                style={{ zIndex: gridOnTop ? 12 : undefined }}
                 width="100%"
                 height="100%"
                 preserveAspectRatio="none"
@@ -1366,7 +1370,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                     y1="0%"
                     x2={`${(100 * (i + 1)) / gridSize.cols}%`}
                     y2="100%"
-                    stroke={isClimb ? "rgba(13,11,20,0.72)" : "rgba(13,11,20,0.55)"}
+                    stroke={gridOnTop ? "rgba(13,11,20,0.72)" : "rgba(13,11,20,0.55)"}
                     strokeWidth="1.5"
                     strokeDasharray="6 6"
                   />
@@ -1378,7 +1382,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                     y1={`${(100 * (i + 1)) / gridSize.rows}%`}
                     x2="100%"
                     y2={`${(100 * (i + 1)) / gridSize.rows}%`}
-                    stroke={isClimb ? "rgba(13,11,20,0.72)" : "rgba(13,11,20,0.55)"}
+                    stroke={gridOnTop ? "rgba(13,11,20,0.72)" : "rgba(13,11,20,0.55)"}
                     strokeWidth="1.5"
                     strokeDasharray="6 6"
                   />

@@ -1,7 +1,7 @@
 {
   "id": "tiny-l9-synthesis",
   "title": "Lesson 9 · The Last Stretch",
-  "subtitle": "Mix all your powers to cross the last garden path home.",
+  "subtitle": "Mix all your powers to cross the last stretch of rooftops home.",
   "ageBand": "1-2",
   "estimatedMinutes": 45,
   "stage": "maze",
@@ -82,35 +82,17 @@
         "beats": [
           {
             "type": "unplugged",
-            "teacherNote": "Trace a pretend path on the floor or board. Point at each part and ask the room, 'what is here? what power fits?' Plan first, build second. This is the whole lesson in one habit.",
-            "caption": "Plan the WHOLE path first 🗺️",
-            "say": "Stand up and look around your room! Make a little path: tiptoe past a sleepy toy, take three big steps across the floor, then step up over a cushion. Now walk your path!",
             "scene": "two-powers",
-            "explainer": {
-              "term": "Walk your path 🚶",
-              "text": "Give each part of the path the right move.",
-              "points": [
-                "Tiptoe past the sleepy toy, that is sneaking.",
-                "Three big steps across, that is a loop.",
-                "Step up over the cushion, that is climbing."
-              ]
-            }
+            "caption": "One journey, many powers 🚶",
+            "say": "Stand up! Cross your room like it is the last stretch home. Part ONE is a long open floor, so MARCH six big steps in a row: step, step, step, step, step, step. Doing one thing over and over is a LOOP!",
+            "teacherNote": "Everyone marches 4 steps on the spot, chanting the count. Name it: a loop repeats ONE action many times."
           },
           {
             "type": "unplugged",
-            "teacherNote": "Name the four powers out loud and have the class count them on their fingers. Great coders keep every tool ready and choose the best one for each job.",
-            "caption": "Then build it, part by part 🧩",
-            "say": "You have four powers now: loops, a counting box, sneaking, and a loop inside a loop. For each part of the path, pick the BEST one. Plan the whole way first, then go part by part.",
-            "scene": "powers",
-            "explainer": {
-              "term": "Pick the best power 🧩",
-              "text": "One path, many parts, a power for each.",
-              "points": [
-                "Look at the whole path first.",
-                "Ask what each part needs.",
-                "Pick the best power and do it, part by part."
-              ]
-            }
+            "scene": "l9-powers",
+            "caption": "Each part, its own power 🧩",
+            "say": "Part TWO is a gap, so HOP and COUNT each plank: one, two, three, four, five, six! Part THREE, a sleepy OWL is watching, so FREEZE when it looks and tiptoe when it looks away. Part FOUR is the chimney stacks: up, up, up, then step. Four parts, four different powers, and YOU picked each one!",
+            "teacherNote": "Do all four with your bodies. That is synthesis: look at each part, then choose the right power for it. No single power does the whole journey."
           }
         ]
       }
@@ -203,18 +185,17 @@
         "beats": [
           {
             "type": "concept",
-            "caption": "Choose your power 💪",
-            "say": "The first stretch is open roof, all the same step. What power does the same thing again and again? A loop! Dash across with one little repeat.",
-            "teacherNote": "Land the choosing idea, they pick the tool, no scaffold names it. Same step over and over means a loop.",
-            "explainer": {
-              "term": "Pick the right power 💪",
-              "text": "For each part of the path, choose the tool that fits.",
-              "points": [
-                "A long straight walk, use a loop.",
-                "Crumbs to count, use add 1.",
-                "A guard to pass, use sneak."
-              ]
-            }
+            "scene": "loops-stack",
+            "caption": "One loop, many steps 🔁",
+            "say": "The first stretch is open roof, the SAME step over and over. What power repeats one thing many times? A LOOP! One little repeat does the whole dash.",
+            "teacherNote": "Recap: a loop repeats one block. Ask what the repeated action is here (move right)."
+          },
+          {
+            "type": "demo",
+            "scene": "l9-loop-your-turn",
+            "caption": "Your turn! 🔁",
+            "say": "Count the steps to the far edge, then put that number in your repeat. One loop dashes Tiny all the way across.",
+            "teacherNote": "Hand over. They count the cells, set repeat N, and run it."
           }
         ]
       },
@@ -360,16 +341,23 @@
           {
             "type": "story",
             "image": "/tiny/l9/gap.jpg",
-            "caption": "the gap 🌊",
-            "say": "planks across a gap, a crumb on each. Loop and count your way over.",
-            "teacherNote": "A quick story beat to keep the journey alive before the puzzle."
+            "caption": "The gap 🌉",
+            "say": "Planks across a gap, a crumb on each. Loop AND count your way over.",
+            "teacherNote": "Set the scene: this stretch needs TWO powers at once, a loop and a counting box."
           },
           {
             "type": "concept",
-            "scene": "l8-loops-count",
+            "scene": "l9-cross-count",
             "caption": "Count as you cross 🔢",
             "say": "Pib dropped a crumb on each plank. Hop across and add 1 to your Box at every crumb. Fill it to 6 and the far bank is yours.",
-            "teacherNote": "Two powers together, a loop to hop and a box to count. Both blocks go inside the one loop, step then count."
+            "teacherNote": "The loop repeats move AND add-1 together, one crumb per plank."
+          },
+          {
+            "type": "demo",
+            "scene": "l9-cross-your-turn",
+            "caption": "Your turn! 🔢",
+            "say": "Put move right AND add 1 to the Box inside ONE loop. Every plank, step and count together. Fill the Box to 6!",
+            "teacherNote": "Watch for kids who put only move inside and forget the count, point at the Box still on 0."
           }
         ]
       },
@@ -404,13 +392,13 @@
       ],
       "toolbox": "robot-home-combine",
       "instructions": "A sleepy owl on the ridge! 🦉 Keep going: hold still if it looks, else move right past it to the far edge.",
-      "success": "Tiny weaves up and right past the owl to the far side of the chimneys.",
+      "success": "Tiny sneaks right past the owl to the far edge of the ridge.",
       "intendedSolution": "keep going [ if the owl is looking, hold still, else move right ] — sneak along the ridge, freezing whenever it watches.",
-      "commonError": "Moves while the owl is looking (caught), or only moves right and never up.",
-      "teacherNote": "Sneak plus climb. the chimneys carves one open path, right, up, right, up. The gaze is random, so a plain move loses when the eyes open. Check the owl, hold if it looks, else take the stair-step. Blank start, the child builds the whole thing.",
+      "commonError": "Moves while the owl is looking and gets caught.",
+      "teacherNote": "A straight sneak, no climbing. The ridge is one path to the right. The gaze is random, so a plain move loses whenever the eyes open. Check the owl: hold still if it looks, else move right. Blank start, the child builds the whole thing.",
       "hints": [
         "Inside 🔁 keep going: if 👀 the owl looks, 🙈 hold still.",
-        "else, ➡️ move right, then ⬆️ move up. Follow the open path."
+        "else, ➡️ move right past the owl to the far edge."
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -457,22 +445,29 @@
         "forcingHint": "Do it the SAFE way: keep going + an if/else that checks the owl 👀 (hold still when it looks, move when its eyes are shut)."
       },
       "theory": {
-        "title": "Under the chimneys",
-        "body": "Sneak past the owl, then climb.",
+        "title": "Past the owl",
+        "body": "Sneak right past the owl, one step at a time.",
         "beats": [
           {
             "type": "story",
             "image": "/tiny/l9/choose.jpg",
             "caption": "You choose the tools 🧠",
-            "say": "No hints tell you which power now. Look at each part of the path, and you pick the one it needs.",
-            "teacherNote": "A quick story beat to keep the journey alive before the puzzle."
+            "say": "No hints tell you which power now. Look at each part of the path, and YOU pick the one it needs.",
+            "teacherNote": "This stretch has a guard. Which power looks and decides? if/else."
           },
           {
             "type": "concept",
+            "scene": "l8-dec-look",
+            "caption": "First, sense 👀",
+            "say": "A sleepy owl is on watch on the ridge. Before every step, ASK a yes-or-no question: is the owl looking?",
+            "teacherNote": "SENSE first. The owl gaze is random, so a fixed move-plan gets caught."
+          },
+          {
+            "type": "demo",
             "scene": "l8-dec-ifelse",
-            "caption": "Look, then step 👀",
-            "say": "A sleepy owl is on watch by the chimneys. Keep going, and each step, if the owl looks, hold still, else move right and up. Sneak and climb to safety.",
-            "teacherNote": "The safe step here is two moves, right then up. Check the owl first, hold if it looks, else take the stair-step."
+            "caption": "Then decide 🙈➡️",
+            "say": "Keep going, and each step: if the owl looks, hold still. Else, move right. Check every step and sneak to the door.",
+            "teacherNote": "IF looking hold still, ELSE move right. Put it in keep going so it checks the owl every step."
           }
         ]
       },
@@ -543,8 +538,26 @@
         },
         "obstacles": [
           {
-            "x": 1,
-            "y": 6,
+            "x": 0,
+            "y": 0,
+            "emoji": "",
+            "asset": "/tiny/assets/pib-prop-chimney.png"
+          },
+          {
+            "x": 0,
+            "y": 1,
+            "emoji": "",
+            "asset": "/tiny/assets/pib-prop-chimney.png"
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "emoji": "",
+            "asset": "/tiny/assets/pib-prop-chimney.png"
+          },
+          {
+            "x": 2,
+            "y": 4,
             "emoji": "",
             "asset": "/tiny/assets/pib-prop-chimney.png"
           },
@@ -555,26 +568,8 @@
             "asset": "/tiny/assets/pib-prop-chimney.png"
           },
           {
-            "x": 0,
-            "y": 3,
-            "emoji": "",
-            "asset": "/tiny/assets/pib-prop-chimney.png"
-          },
-          {
-            "x": 2,
-            "y": 3,
-            "emoji": "",
-            "asset": "/tiny/assets/pib-prop-chimney.png"
-          },
-          {
-            "x": 0,
-            "y": 0,
-            "emoji": "",
-            "asset": "/tiny/assets/pib-prop-chimney.png"
-          },
-          {
             "x": 1,
-            "y": 0,
+            "y": 5,
             "emoji": "",
             "asset": "/tiny/assets/pib-prop-chimney.png"
           }
@@ -591,10 +586,17 @@
         "beats": [
           {
             "type": "concept",
-            "scene": "great-stairs",
+            "scene": "loop-inside-loop",
             "caption": "A loop inside a loop 🪜",
-            "say": "The chimney stacks make a tall staircase. Climb up each post, then step to the next, again and again. A loop inside a loop does the whole climb.",
-            "teacherNote": "Inner loop climbs one post, outer loop repeats it for every post. Say it slowly, a repeat inside a repeat."
+            "say": "The chimney stacks make a tall climb. Go up, up, up one stack, then step to the next, again and again. A loop INSIDE a loop does the whole climb.",
+            "teacherNote": "Nested loops: the inside loop climbs one stack, the outside loop repeats it for every stack."
+          },
+          {
+            "type": "demo",
+            "scene": "l9-two-loops",
+            "caption": "Build the nest 🔁🔁",
+            "say": "Put repeat 3 move up INSIDE repeat 2. The inside loop climbs one stack, the outside loop does it for every stack.",
+            "teacherNote": "Have them build the inner loop first, then wrap it in the outer loop."
           }
         ]
       },
@@ -715,7 +717,7 @@
                         "inputs": {
                           "IF0": {
                             "block": {
-                              "type": "sensor_cat_looking",
+                              "type": "sensor_owl_looking",
                               "id": "s1"
                             }
                           },
@@ -741,7 +743,7 @@
           ]
         }
       },
-      "instructions": "Press ▶. Tiny keeps stepping into the owl’s stare and gets caught! 🙀 Find the bug and fix it.",
+      "instructions": "Press ▶. Tiny keeps stepping into the owl’s stare and gets caught! 😱 Find the bug and fix it.",
       "success": "Fixed! Tiny holds still when the owl looks and moves when its eyes are shut.",
       "intendedSolution": "swap the branches: if the owl looks, hold still, else move right. It was moving right into the owl’s stare.",
       "commonError": "Changes the sensor instead of swapping the branches, or deletes the loop.",
@@ -801,24 +803,16 @@
           {
             "type": "story",
             "image": "/tiny/l9/debug.jpg",
-            "caption": "Caught again! 🙀",
-            "say": "Tiny keeps stepping right into the owl's stare. Swap the branches so he holds still when watched.",
-            "teacherNote": "Story image for the debug step."
+            "caption": "Caught again! 😱",
+            "say": "Tiny keeps stepping right into the owl’s stare. Swap the branches so he holds still when watched.",
+            "teacherNote": "Run it first, watch him get caught, THEN find the backwards rule."
           },
           {
             "type": "concept",
+            "scene": "l8-dec-ifelse",
             "caption": "Look, then step 👀",
             "say": "Check the owl every step. If it looks, hold still. If it looks away, step. Check EVERY step, not just once.",
-            "teacherNote": "The if/else is backwards, it moves on look and holds on shut. Run it first, let them see the catch, then swap the two branches. Keep the loop.",
-            "explainer": {
-              "term": "Look, THEN step 👀",
-              "text": "Check the owl every step before you move.",
-              "points": [
-                "If the owl looks, hold still.",
-                "If it looks away, step.",
-                "Check EVERY step, not just once."
-              ]
-            }
+            "teacherNote": "The fix: swap the branches, hold still WHEN the owl looks."
           }
         ]
       }
@@ -946,7 +940,7 @@
           {
             "type": "question",
             "teacherNote": "Counting to the gate.",
-            "caption": "the gap has 6 planks. Your loop should add 1 to your box…",
+            "caption": "The gap has 6 planks. Your loop should add 1 to your box…",
             "options": [
               {
                 "label": "6 times",
