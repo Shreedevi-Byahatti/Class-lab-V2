@@ -224,6 +224,27 @@ async function selfCheck() {
     check("sweep aim×power: forced iff power ∈ [4,10] (aim irrelevant)", bandOk);
   }
 
+  // ── L2 (cliff-smoother) · SET AIM past a centre keeper (no climb yet). ──
+  console.log("\nL2 · past-the-keeper (SET aim; keeper guards centre, band [4,10])");
+  const L2 = { winMode: "tally", goalTarget: 3, keeper: { cover: "centre", minPower: 4, maxPower: 10 } };
+  const l2 = await runProgram(async (rt) => {
+    await rt.setAim("left");
+    await rt.setPower(5);
+    for (let i = 0; i < 3; i++) await rt.shoot();
+  }, L2);
+  check("intended (aim left; power 5; ×3 shoot) → 3 goals + forced", l2.myScore === 3 && l2.forcingSatisfied);
+  const l2centre = await runProgram(async (rt) => {
+    await rt.setPower(5); // no aim → default centre, straight at the keeper
+    for (let i = 0; i < 3; i++) await rt.shoot();
+  }, L2);
+  check("cheat: no aim (default centre) → keeper guards centre → 0", l2centre.myScore === 0 && !l2centre.forcingSatisfied);
+  const l2right = await runProgram(async (rt) => {
+    await rt.setAim("right"); // the OTHER side also works (keeper is centre)
+    await rt.setPower(5);
+    for (let i = 0; i < 3; i++) await rt.shoot();
+  }, L2);
+  check("either side scores (aim right; power 5) → 3 goals + forced", l2right.myScore === 3 && l2right.forcingSatisfied);
+
   // ── L3 · CHANGE a number. Band climbs +2: [3,5],[5,7],[7,9]. ──
   console.log("\nL3 · raise-your-game (CHANGE power; climbing band)");
   const l3 = await runProgram(async (rt) => {

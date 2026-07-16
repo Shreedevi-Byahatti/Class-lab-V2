@@ -3,7 +3,7 @@
   "title": "World Cup: Penalty Shootout",
   "subtitle": "It's going to penalties, code the aim and power that beats the keeper.",
   "ageBand": "3-5",
-  "estimatedMinutes": 73,
+  "estimatedMinutes": 78,
   "stage": "shootout",
   "toolbox": "shootout-1",
   "sidebarMode": "stepFocus",
@@ -106,6 +106,56 @@
         "blocks": {
           "languageVersion": 0,
           "blocks": [{ "type": "event_when_flag_clicked", "id": "flag", "x": 32, "y": 32 }]
+        }
+      }
+    },
+    {
+      "id": "past-the-keeper",
+      "title": "Place it past the keeper",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "easy",
+      "estimatedMinutes": 5,
+      "conceptIds": ["variables"],
+      "toolbox": "shootout-2",
+      "instructions": "Now there's a keeper, and she guards the MIDDLE! Use 🎯 set aim to a side (left or right), 💪 set power to 5, then ⚽ shoot 3 times. Aim away from her!",
+      "success": "You aim to a side, away from the keeper, and score 3 times.",
+      "intendedSolution": "when 🟢 flag → 🎯 set aim to left (or right), 💪 set power to 5, then ⚽ shoot 3 times. The keeper guards the centre, so any firm kick aimed to a side beats her.",
+      "commonError": "Leaves the aim in the middle (the default), so the keeper, who guards the centre, catches every kick.",
+      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs): keeper cover 'centre', band [4,10]. A default (centre) kick is blocked, so the child MUST 🎯 set aim to a side, introducing the aim VARIABLE on its own, one rung before raise-your-game adds CHANGE + a climbing band (smooths the old easy→hard jump). requireBlockType demands set_aim + set_power + shoot.",
+      "hints": [
+        "The keeper guards the middle, so 🎯 set aim to left or right to go around her.",
+        "Keep your 💪 power firm (5) so it still reaches the net.",
+        "Faster: one ⚽ shoot inside a 🔁 repeat 3."
+      ],
+      "theory": {
+        "title": "Aim to a side",
+        "body": "The keeper guards one spot. Aim your kick somewhere else!",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Set a choice box 🎯",
+              "text": "**Set aim to left** points your kick to the left. Aim is a CHOICE box, it holds left, centre, or right. The keeper guards the middle, so pick a side and she can't reach it.",
+              "points": ["Aim is a choice box: left / centre / right", "The keeper guards the middle", "Aim to a side to score"]
+            },
+            "teacherNote": "Introduce aim as a second kind of variable (a choice box) next to power (a number box). Point at the keeper in the middle, then aim to a side."
+          }
+        ]
+      },
+      "stageType": "shootout",
+      "stageConfig": {
+        "winMode": "tally",
+        "goalTarget": 3,
+        "keeper": { "cover": "centre", "minPower": 4, "maxPower": 10 },
+        "keeperName": "Keeper Kova",
+        "requireBlockType": ["shootout_set_aim", "shootout_set_power", "shootout_shoot"],
+        "forcingHint": "The keeper guards the middle! 🎯 set aim to left, 💪 set power to 5, then ⚽ shoot."
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [{ "type": "event_when_flag_clicked", "id": "flagPK", "x": 32, "y": 32 }]
         }
       }
     },
