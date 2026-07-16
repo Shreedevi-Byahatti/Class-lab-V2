@@ -20,7 +20,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 
 type ThemeName =
   | 'garden' | 'garden-night' | 'forest' | 'meadow' | 'kitchen' | 'livingroom'
-  | 'livingroom-night';
+  | 'livingroom-night' | 'leaf-wall' | 'stone-stairs';
 
 const THEMES: Record<ThemeName, {
   floor: string; dressing: string[]; night?: boolean; water?: boolean;
@@ -48,17 +48,20 @@ const THEMES: Record<ThemeName, {
     dressing:['pib-prop-plant.png','pib-prop-lamp.png','pib-target-yarn.png'],
     sets:[ [['pib-prop-couch.png',0,0],['pib-prop-table.png',0,1],['pib-wall-sofa.png',1,1]],
            [['pib-prop-tv.png',0,0],['pib-wall-shelf.png',1,0]] ] },
+  // L7 "Through the Leaves" — a lush FOREST level (top-down, like the overworld):
+  // bright grass base, a dense scatter of two tree + two bush variants, blooms,
+  // clover, sprouts, mushrooms + tufts, so it reads as a living wood the mouse
+  // threads a trail through. The walkable trail is painted per-cell in MazeStage.
+  'leaf-wall':    { floor:'pib-floor-grass.png', water:false,
+    dressing:['pib-wall-tree.png','pib-wall-tree2.png','pib-wall-bush.png','pib-wall-bush2.png','pib-prop-flower.png','pib-detail-clover.png','pib-detail-sprout.png','pib-target-mushroom.png','pib-detail-tuft.png'] },
+  // L8 "The Great Stairs" — a rocky MOUNTAINSIDE level: grass base with a dense
+  // scatter of boulders, ferns, pebbles + lanterns, the mouse climbing a stone
+  // trail up through them.
+  'stone-stairs': { floor:'pib-floor-grass.png',
+    dressing:['pib-prop-rock.png','pib-prop-plant.png','pib-detail-pebble.png','pib-prop-lamp.png','pib-wall-bush.png','pib-detail-sprout.png'] },
 };
 // sprites that cast light pools at night
 const GLOWING = new Set(['pib-target-mushroom.png', 'pib-prop-lamp.png']);
-
-// CLIMB themes render as a full-bleed, face-on VERTICAL wall you climb UP (moving
-// up the grid = climbing higher), instead of a top-down tiled floor. The image
-// carries the whole scene, so the floor/props/night dressing is skipped.
-const CLIMB: Record<string, string> = {
-  'leaf-wall': 'pib-climb-leafwall.jpg',
-  'stone-stairs': 'pib-climb-stonestairs.jpg',
-};
 
 // deterministic, well-distributed on small integer grids
 const noise = (x: number, y: number) => {
@@ -71,7 +74,7 @@ export default function SceneBackdrop({
   // maxCell tuned to the gallery reference (~44-52px): a small grid (2×2) must
   // NOT zoom to fill the panel — leftover space becomes cropped world, so the
   // playfield stays a small centred island in a dense scene.
-  minCell = 40, maxCell = 52, children,
+  minCell = 30, maxCell = 52, children,
 }: {
   cols: number; rows: number; theme?: ThemeName; assetBase?: string;
   pad?: number; minCell?: number; maxCell?: number; children?: React.ReactNode;
@@ -89,7 +92,6 @@ export default function SceneBackdrop({
   }, []);
 
   const th = THEMES[theme] ?? THEMES.garden;
-  const climbSrc = CLIMB[theme as string];
   // Biggest square cell that leaves the dressing ring — but CAPPED, so a
   // small grid (2×2) in a big panel doesn't blow the 16px sprites up to 250px.
   // Leftover space becomes MORE world tiles (outC/outR), never bigger pixels.
@@ -115,7 +117,7 @@ export default function SceneBackdrop({
   // ponds (outdoor themes, when there's room), then prop dressing
   const ponds = new Set<string>();
   const props: { x: number; y: number; img: string }[] = [];
-  if (cell && !climbSrc) {
+  if (cell) {
     // Decorative ponds DISABLED (mirrors the studio): fake water in the
     // dressing reads as gameplay water to kids ("why is there a pond in my
     // lesson?"). Water should only ever come from the lesson's own grid.
@@ -158,16 +160,11 @@ export default function SceneBackdrop({
     <div ref={ref} style={{ position: 'relative', width: '100%', height: '100%',
       overflow: 'hidden', background: '#0d0b14' }}>
       {cell > 0 && <>
-        {climbSrc
-          ? /* CLIMB: full-bleed face-on wall (bottom = ground, top = goal). */
-            <div style={{ position: 'absolute', inset: 0,
-              backgroundImage: `url(${assetBase}/${climbSrc})`,
-              backgroundSize: 'cover', backgroundPosition: 'center top' }} />
-          : /* floor, tiled at cell size, aligned to the lattice */
-            <div style={{ position: 'absolute', inset: 0,
-              backgroundImage: `url(${assetBase}/${th.floor})`,
-              backgroundSize: `${cell}px ${cell}px`,
-              backgroundPosition: `${x0}px ${y0}px`, imageRendering: 'pixelated' }} />}
+        {/* floor — a PIXEL tile repeated at cell size, aligned to the lattice. */}
+        <div style={{ position: 'absolute', inset: 0,
+          backgroundImage: `url(${assetBase}/${th.floor})`,
+          backgroundSize: `${cell}px ${cell}px`,
+          backgroundPosition: `${x0}px ${y0}px`, imageRendering: 'pixelated' }} />
         {/* ponds */}
         {[...ponds].map(k => {
           const [x, y] = k.split(',').map(Number);

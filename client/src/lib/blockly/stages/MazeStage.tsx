@@ -1326,13 +1326,15 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
               placeContent: "center",
             }}
           >
-            {/* Dressed boards: thin dashed internal grid (matches the studio
-             *  engine's ui.grid) so cells stay countable on art floors. Under
-             *  the cells so sprites draw over it. */}
+            {/* Dressed boards: dashed internal grid (matches the studio engine's
+             *  ui.grid) so EVERY tile stays clearly bounded + countable, even on
+             *  dense-art boards. Sits ABOVE the floor + prop sprites (z-12, below
+             *  the mouse/badges at z-30) so trees/rocks can't hide it. */}
             {dressed && (
               <svg
                 aria-hidden
                 className="absolute inset-0 pointer-events-none"
+                style={{ zIndex: 12 }}
                 width="100%"
                 height="100%"
                 preserveAspectRatio="none"
@@ -1344,7 +1346,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                     y1="0%"
                     x2={`${(100 * (i + 1)) / gridSize.cols}%`}
                     y2="100%"
-                    stroke="rgba(13,11,20,0.55)"
+                    stroke="rgba(13,11,20,0.72)"
                     strokeWidth="1.5"
                     strokeDasharray="6 6"
                   />
@@ -1356,7 +1358,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                     y1={`${(100 * (i + 1)) / gridSize.rows}%`}
                     x2="100%"
                     y2={`${(100 * (i + 1)) / gridSize.rows}%`}
-                    stroke="rgba(13,11,20,0.55)"
+                    stroke="rgba(13,11,20,0.72)"
                     strokeWidth="1.5"
                     strokeDasharray="6 6"
                   />
@@ -1415,22 +1417,29 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                 // trail/draw-target, AND walls — so the drawn line and the wall
                 // clutter both just overlay the floor (see the layers below).
                 const floorImg = !dark && !dressed && assets?.floor;
+                // Climb boards are "dressed" (SceneBackdrop paints the dark tiled
+                // wall backdrop), so the normal floorImg is off. Paint the BRIGHT
+                // walkable path tile (assets.floor) on non-wall cells HERE, so the
+                // climbable route reads clearly over the dark wall; wall cells stay
+                // transparent → the dark wall shows through as the barrier.
+                const climbPathImg = isClimb && !wall && !dark ? assets?.floor : undefined;
                 const wallSprite = !dark && wall && wallAssetHere; // clutter sits ON the floor
                 const wallOnlyBg = !!(wallSprite && !assets?.floor); // no floor art → wall fills cell
-                const anyImg = !!(floorImg || wallOnlyBg);
+                const anyImg = !!(floorImg || wallOnlyBg || climbPathImg);
                 return (
                   <div
                     key={i}
                     className={`${seamless ? "" : "rounded-2xl"} flex items-center justify-center relative`}
                     style={{
-                      backgroundColor: dressed ? (onTrail ? "rgba(136,57,239,0.32)" : onDrawTarget ? "rgba(136,57,239,0.16)" : isClimb && !wall ? "rgba(255,236,168,0.18)" : "transparent") : dark ? "rgba(8,11,24,0.92)" : seamless ? floorBgColor : onTrail ? "rgba(136,57,239,0.32)" : onDrawTarget ? "rgba(136,57,239,0.16)" : wall ? TH.wallBg : floorBg,
+                      backgroundColor: dressed ? (onTrail ? "rgba(136,57,239,0.32)" : onDrawTarget ? "rgba(136,57,239,0.16)" : "transparent") : dark ? "rgba(8,11,24,0.92)" : seamless ? floorBgColor : onTrail ? "rgba(136,57,239,0.32)" : onDrawTarget ? "rgba(136,57,239,0.16)" : wall ? TH.wallBg : floorBg,
                       // (drawTarget dash lives in an overlay span below — the
                       // cell outline hides under floor art + the night tint)
                       // Real-art textures when the lesson ships PNGs (a missing
                       // file silently falls back to the themed colour); otherwise
                       // the subtle dot pattern so the grid reads as a board.
                       backgroundImage:
-                        floorImg ? `url(${assets!.floor})`
+                        climbPathImg ? `url(${climbPathImg})`
+                        : floorImg ? `url(${assets!.floor})`
                         : wallOnlyBg ? `url(${wallAssetHere})`
                         : (dressed && !drawing) || dark || wall ? "none" : TH.cellDots,
                       backgroundSize: anyImg ? "100% 100%" : "8px 8px",

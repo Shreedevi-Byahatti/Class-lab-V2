@@ -1,7 +1,7 @@
 {
   "id": "tiny-l7-nested",
   "title": "Lesson 7 · Through the Leaves",
-  "subtitle": "Use a loop inside a loop to climb the giant wall of leaves, row by row.",
+  "subtitle": "Use a loop inside a loop to follow the leafy trail to the gate, row by row.",
   "ageBand": "1-2",
   "estimatedMinutes": 45,
   "stage": "maze",
@@ -37,20 +37,20 @@
       "stageType": "teach",
       "theory": {
         "title": "The Wall of Leaves",
-        "body": "A giant wall of leaves blocks the whole path home.",
+        "body": "A thick band of leafy trees crowds across the trail home.",
         "beats": [
           {
             "type": "story",
-            "teacherNote": "Set the SCALE. To a tiny mouse this hedge is a skyscraper of leaves. Sweep your hand up and up to show how tall. Build wonder, not fear.",
-            "caption": "So tall! A giant wall of leaves. 🌿",
-            "say": "Deeper in the garden, Tiny and Pib stop still. A giant wall of leaves rises up in front of them, taller than a tree! It blocks the whole way home.",
+            "teacherNote": "Set the SCENE. The trail home ducks into thick, leafy trees. Sweep your hand across to show the wide band of leaves. Build wonder, not fear.",
+            "caption": "So many leaves across the trail! 🌿",
+            "say": "Deeper in the garden, Tiny and Pib stop still. Thick leafy trees crowd across the winding trail! Green leaves fill the path up to the gate.",
             "image": "/tiny/l7/hook.jpg"
           },
           {
             "type": "story",
-            "teacherNote": "Point out the ROWS. Leaves are stacked in neat rows, like stairs. Ask: how do we climb a wall this big without a hundred blocks? Plant the idea of a pattern that repeats.",
+            "teacherNote": "Point out the ROWS. The leaves line up in neat rows along the trail. Ask: how do we pass so many leaves without a hundred blocks? Plant the idea of a pattern that repeats.",
             "caption": "Rows and rows of leaves. 🍃",
-            "say": "Look closely! The leaves grow in rows, one row on top of another, like green stairs. Tiny must climb up a row, step across, and climb up again, over and over, to get to the top.",
+            "say": "Look closely! The leaves grow in rows along the trail, one row after another. Tiny must pass one row, step over, and pass the next, over and over, to reach the gate.",
             "image": "/tiny/l7/rows.jpg"
           }
         ]
@@ -147,51 +147,63 @@
         "obstacles": [
           {
             "x": 0,
-            "y": 0
+            "y": 0,
+            "asset": "/tiny/assets/pib-wall-tree.png"
           },
           {
             "x": 0,
-            "y": 1
+            "y": 1,
+            "asset": "/tiny/assets/pib-wall-tree2.png"
           },
           {
             "x": 0,
-            "y": 2
+            "y": 2,
+            "asset": "/tiny/assets/pib-wall-bush.png"
           },
           {
             "x": 1,
-            "y": 4
+            "y": 4,
+            "asset": "/tiny/assets/pib-wall-bush2.png"
           },
           {
             "x": 1,
-            "y": 5
+            "y": 5,
+            "asset": "/tiny/assets/pib-wall-tree.png"
           },
           {
             "x": 1,
-            "y": 6
+            "y": 6,
+            "asset": "/tiny/assets/pib-wall-tree2.png"
           },
           {
             "x": 2,
-            "y": 1
+            "y": 1,
+            "asset": "/tiny/assets/pib-wall-bush.png"
           },
           {
             "x": 2,
-            "y": 2
+            "y": 2,
+            "asset": "/tiny/assets/pib-wall-bush2.png"
           },
           {
             "x": 2,
-            "y": 3
+            "y": 3,
+            "asset": "/tiny/assets/pib-wall-tree.png"
           },
           {
             "x": 2,
-            "y": 4
+            "y": 4,
+            "asset": "/tiny/assets/pib-wall-tree2.png"
           },
           {
             "x": 2,
-            "y": 5
+            "y": 5,
+            "asset": "/tiny/assets/pib-wall-bush.png"
           },
           {
             "x": 2,
-            "y": 6
+            "y": 6,
+            "asset": "/tiny/assets/pib-wall-bush2.png"
           }
         ],
         "crashOnWall": true,
@@ -200,26 +212,26 @@
           "controls_repeat_ext"
         ],
         "robotEmoji": "🐭",
-        "targetEmoji": "🍄",
+        "targetEmoji": "",
         "counterLabel": "Leaves",
         "theme": "leaf-wall",
         "solvedTheme": "meadow",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
-          "target": "/tiny/assets/pib-target-mushroom.png",
-          "pib": "/tiny/assets/pib-pib-bird.png"
+          "target": "/tiny/assets/pib-target-gate.png",
+          "pib": "/tiny/assets/pib-pib-bird.png",
+          "floor": "/tiny/assets/pib-floor-dirt.png",
+          "part": "/tiny/assets/pib-collect-leaf.png"
         },
         "collectibles": [
           {
             "x": 0,
-            "y": 4,
-            "emoji": "🍃"
+            "y": 4
           },
           {
             "x": 1,
-            "y": 2,
-            "emoji": "🍃"
+            "y": 2
           }
         ],
         "wallEmoji": ""
@@ -267,7 +279,7 @@
     },
     {
       "id": "climb-taller-rows",
-      "title": "Taller Rows",
+      "title": "Lesson 7 · Along the Branch",
       "stepType": "practice",
       "track": "core",
       "difficulty": "medium",
@@ -280,93 +292,191 @@
         "loop-in-loop"
       ],
       "toolbox": "robot-home-loops",
-      "instructions": "Taller rows! Use a Repeat inside a Repeat to climb each row and step across. 🌿",
-      "success": "Tiny climbs the taller leaf rows with a loop inside a loop.",
-      "intendedSolution": "Put a Move up loop inside a Move right loop: repeat 2 times [ repeat 4 times Move up, then Move right ]. Each flight climbs four, then one step over.",
-      "commonError": "Sets the inner climb to 3 instead of 4, so Tiny stops short of each row top.",
-      "teacherNote": "Same nest, a taller inner climb. Change ONLY the inner number to 4. Have them read the wall: how tall is one row? Four leaves. The inner loop is the row height.",
+      "instructions": "Along the branch! Loop a loop: step across a whole stretch, then up one, again and again. 🌿",
+      "success": "Tiny nests a loop to step three along the branch, three times, and reach the gate.",
+      "intendedSolution": "repeat 3 [ repeat 3 [ Move right ], Move up ], the inside loop steps THREE along the branch, then Move up, and the outside loop repeats it three times to reach the gate.",
+      "commonError": "Sets the inner loop to 2 instead of 3, so Tiny stops short before the branch ends.",
+      "teacherNote": "Same nest, but the inner loop steps ACROSS now. Have them read the branch: how far across is one branch? Three leaves. The inner loop is the branch length, the outer loop steps up.",
       "hints": [
-        "The little climb loop now needs to be 4, one row is four leaves tall.",
-        "Keep the big outer Repeat at 2. Inside it: repeat Move up 4, then Move right."
+        "The branch runs sideways. The inside loop must step all 3 across BEFORE the Move up.",
+        "Outer Repeat is 3. Inside it: Move right 3 times, then one Move up."
       ],
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
-          "cols": 3,
-          "rows": 9
+          "cols": 10,
+          "rows": 4
         },
         "startPos": {
           "x": 0,
-          "y": 8
+          "y": 3
         },
         "targetPos": {
-          "x": 2,
+          "x": 9,
           "y": 0
         },
         "obstacles": [
           {
             "x": 0,
-            "y": 0
+            "y": 0,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree.png"
           },
           {
             "x": 0,
-            "y": 1
+            "y": 1,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree2.png"
           },
           {
             "x": 0,
-            "y": 2
-          },
-          {
-            "x": 0,
-            "y": 3
-          },
-          {
-            "x": 1,
-            "y": 5
+            "y": 2,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush.png"
           },
           {
             "x": 1,
-            "y": 6
+            "y": 0,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
           },
           {
             "x": 1,
-            "y": 7
+            "y": 1,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree.png"
           },
           {
             "x": 1,
-            "y": 8
+            "y": 2,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree2.png"
           },
           {
             "x": 2,
-            "y": 1
+            "y": 0,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush.png"
           },
           {
             "x": 2,
-            "y": 2
+            "y": 1,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
           },
           {
             "x": 2,
-            "y": 3
+            "y": 2,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree.png"
           },
           {
-            "x": 2,
-            "y": 4
+            "x": 3,
+            "y": 0,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree2.png"
           },
           {
-            "x": 2,
-            "y": 5
+            "x": 3,
+            "y": 1,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush.png"
           },
           {
-            "x": 2,
-            "y": 6
+            "x": 4,
+            "y": 0,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
           },
           {
-            "x": 2,
-            "y": 7
+            "x": 4,
+            "y": 1,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree.png"
           },
           {
-            "x": 2,
-            "y": 8
+            "x": 4,
+            "y": 3,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree2.png"
+          },
+          {
+            "x": 5,
+            "y": 0,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 5,
+            "y": 1,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
+          },
+          {
+            "x": 5,
+            "y": 3,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree.png"
+          },
+          {
+            "x": 6,
+            "y": 0,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree2.png"
+          },
+          {
+            "x": 6,
+            "y": 3,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 7,
+            "y": 0,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
+          },
+          {
+            "x": 7,
+            "y": 2,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree.png"
+          },
+          {
+            "x": 7,
+            "y": 3,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree2.png"
+          },
+          {
+            "x": 8,
+            "y": 0,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush.png"
+          },
+          {
+            "x": 8,
+            "y": 2,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
+          },
+          {
+            "x": 8,
+            "y": 3,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree.png"
+          },
+          {
+            "x": 9,
+            "y": 2,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree2.png"
+          },
+          {
+            "x": 9,
+            "y": 3,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush.png"
           }
         ],
         "crashOnWall": true,
@@ -375,58 +485,57 @@
           "controls_repeat_ext"
         ],
         "robotEmoji": "🐭",
-        "targetEmoji": "🍄",
+        "targetEmoji": "",
         "counterLabel": "Leaves",
         "theme": "leaf-wall",
         "solvedTheme": "meadow",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
-          "target": "/tiny/assets/pib-target-mushroom.png",
-          "pib": "/tiny/assets/pib-pib-bird.png"
+          "target": "/tiny/assets/pib-target-gate.png",
+          "pib": "/tiny/assets/pib-pib-bird.png",
+          "floor": "/tiny/assets/pib-floor-dirt.png",
+          "part": "/tiny/assets/pib-collect-leaf.png"
         },
         "collectibles": [
           {
-            "x": 0,
-            "y": 6,
-            "emoji": "🍃"
+            "x": 2,
+            "y": 3
           },
           {
-            "x": 1,
-            "y": 3,
-            "emoji": "🍃"
+            "x": 5,
+            "y": 2
           },
           {
-            "x": 1,
-            "y": 1,
-            "emoji": "🍃"
+            "x": 8,
+            "y": 1
           }
         ],
         "wallEmoji": ""
       },
       "theory": {
-        "title": "Taller Rows",
-        "body": "The inner loop is the row height. Make it taller.",
+        "title": "Along the Branch",
+        "body": "The inner loop steps across the branch. The outer loop steps up.",
         "beats": [
           {
             "type": "story",
             "image": "/tiny/l7/climb.jpg",
-            "caption": "Higher and higher 🌿",
-            "say": "The leaves climb higher now. A loop inside a loop can reach all the way up.",
+            "caption": "Along the branch 🌿",
+            "say": "The trail runs along a branch now. A loop inside a loop can step all the way across.",
             "teacherNote": "A quick story beat to keep the journey alive before the puzzle."
           },
           {
             "type": "concept",
-            "caption": "The **inner** loop sets the row height. 🍃",
-            "say": "These rows are taller, four leaves each! The little inside loop is what climbs one row, so make it repeat 4. The big outside loop still climbs all the rows.",
-            "teacherNote": "Point at the two numbers: inner = how tall a row is, outer = how many rows. Only the inner changes here.",
+            "caption": "The **inner** loop steps across the branch. 🍃",
+            "say": "This branch runs three leaves across! The little inside loop steps across one branch, so make it repeat 3. The big outside loop steps up to the next branch.",
+            "teacherNote": "Point at the two numbers: inner = how far across a branch, outer = how many branches up. The inner loop runs sideways here.",
             "explainer": {
-              "term": "A taller wall 🌿",
-              "text": "More rows, same trick.",
+              "term": "Along the branch 🌿",
+              "text": "Step across, then up, same trick.",
               "points": [
-                "The inside loop makes one row.",
-                "The outside loop repeats it for every row.",
-                "A taller wall just needs more rows."
+                "The inside loop steps across one branch.",
+                "The outside loop steps up to the next branch.",
+                "Step across, then up, again and again."
               ]
             }
           }
@@ -448,7 +557,7 @@
     },
     {
       "id": "three-rows-across",
-      "title": "Three Rows Across",
+      "title": "Lesson 7 · Down the Vines",
       "stepType": "practice",
       "track": "core",
       "difficulty": "medium",
@@ -461,137 +570,125 @@
         "rows-cols"
       ],
       "toolbox": "robot-home-loops",
-      "instructions": "Three rows to climb! A loop inside a loop climbs a row, steps over, and repeats. 🌿",
-      "success": "Tiny climbs three rows of leaves with a loop inside a loop.",
-      "intendedSolution": "Loop the whole staircase pattern: repeat 3 times [ repeat 3 times Move up, then Move right ]. Three flights of three, climbing up and to the side.",
-      "commonError": "Sets the outer loop to 2 instead of 3, so Tiny stops one row short of the top.",
-      "teacherNote": "Now the OUTER number is the star. The inner climb is 3, but there are THREE rows, so the outer Repeat is 3. Have them count the rows first: the outer number is how many rows.",
+      "instructions": "Down the vines! Loop a loop: slide down a whole vine, then step over, and again. 🌿",
+      "success": "Tiny nests a loop to slide four down each vine, twice, and reach the gate.",
+      "intendedSolution": "repeat 2 [ repeat 4 [ Move down ], Move right ], the inside loop slides FOUR down a vine, then Move right, and the outside loop repeats it twice to reach the gate.",
+      "commonError": "Sets the inner slide to 3 instead of 4, so Tiny stops short of the vine bottom.",
+      "teacherNote": "Now the vines hang DOWN. The inner slide is 4 down each vine, and there are TWO vines, so the outer Repeat is 2. Have them count the vines first: the outer number is how many vines.",
       "hints": [
-        "Count the rows of leaves. How many? Three! That is the big outer Repeat number.",
-        "Inside the big Repeat: repeat Move up 3, then Move right. Set the outer one to 3."
+        "The vines hang down. The inside loop must slide all 4 down BEFORE the Move right.",
+        "Outer Repeat is 2. Inside it: Move down 4 times, then one Move right."
       ],
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
-          "cols": 4,
-          "rows": 10
+          "cols": 3,
+          "rows": 9
         },
         "startPos": {
           "x": 0,
-          "y": 9
+          "y": 0
         },
         "targetPos": {
-          "x": 3,
-          "y": 0
+          "x": 2,
+          "y": 8
         },
         "obstacles": [
           {
             "x": 0,
-            "y": 0
+            "y": 5,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree.png"
           },
           {
             "x": 0,
-            "y": 1
+            "y": 6,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree2.png"
           },
           {
             "x": 0,
-            "y": 2
+            "y": 7,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush.png"
           },
           {
             "x": 0,
-            "y": 3
-          },
-          {
-            "x": 0,
-            "y": 4
-          },
-          {
-            "x": 0,
-            "y": 5
+            "y": 8,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
           },
           {
             "x": 1,
-            "y": 0
+            "y": 0,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree.png"
           },
           {
             "x": 1,
-            "y": 1
+            "y": 1,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree2.png"
           },
           {
             "x": 1,
-            "y": 2
+            "y": 2,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush.png"
           },
           {
             "x": 1,
-            "y": 7
-          },
-          {
-            "x": 1,
-            "y": 8
-          },
-          {
-            "x": 1,
-            "y": 9
+            "y": 3,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
           },
           {
             "x": 2,
-            "y": 4
+            "y": 0,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree.png"
           },
           {
             "x": 2,
-            "y": 5
+            "y": 1,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree2.png"
           },
           {
             "x": 2,
-            "y": 6
+            "y": 2,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush.png"
           },
           {
             "x": 2,
-            "y": 7
+            "y": 3,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
           },
           {
             "x": 2,
-            "y": 8
+            "y": 4,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree.png"
           },
           {
             "x": 2,
-            "y": 9
+            "y": 5,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree2.png"
           },
           {
-            "x": 3,
-            "y": 1
+            "x": 2,
+            "y": 6,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush.png"
           },
           {
-            "x": 3,
-            "y": 2
-          },
-          {
-            "x": 3,
-            "y": 3
-          },
-          {
-            "x": 3,
-            "y": 4
-          },
-          {
-            "x": 3,
-            "y": 5
-          },
-          {
-            "x": 3,
-            "y": 6
-          },
-          {
-            "x": 3,
-            "y": 7
-          },
-          {
-            "x": 3,
-            "y": 8
-          },
-          {
-            "x": 3,
-            "y": 9
+            "x": 2,
+            "y": 7,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
           }
         ],
         "crashOnWall": true,
@@ -600,52 +697,51 @@
           "controls_repeat_ext"
         ],
         "robotEmoji": "🐭",
-        "targetEmoji": "🍄",
+        "targetEmoji": "",
         "counterLabel": "Leaves",
         "theme": "leaf-wall",
         "solvedTheme": "meadow",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
-          "target": "/tiny/assets/pib-target-mushroom.png",
-          "pib": "/tiny/assets/pib-pib-bird.png"
+          "target": "/tiny/assets/pib-target-gate.png",
+          "pib": "/tiny/assets/pib-pib-bird.png",
+          "floor": "/tiny/assets/pib-floor-dirt.png",
+          "part": "/tiny/assets/pib-collect-leaf.png"
         },
         "collectibles": [
           {
             "x": 0,
-            "y": 7,
-            "emoji": "🍃"
+            "y": 2
           },
           {
             "x": 1,
-            "y": 5,
-            "emoji": "🍃"
+            "y": 5
           },
           {
-            "x": 2,
-            "y": 1,
-            "emoji": "🍃"
+            "x": 1,
+            "y": 7
           }
         ],
         "wallEmoji": ""
       },
       "theory": {
-        "title": "Three Rows Across",
+        "title": "Down the Vines",
         "graphic": "nested-loops",
-        "body": "The outer loop is how many rows. The inner loop is one row.",
+        "body": "The outer loop is how many vines. The inner loop slides down one vine.",
         "beats": [
           {
             "type": "concept",
-            "caption": "The **outer** loop is how many rows. 🔁",
-            "say": "Count the rows of leaves: one, two, three! The big outside loop repeats a whole row that many times. Inner loop makes ONE row, outer loop makes ALL the rows.",
-            "teacherNote": "Rows and columns: inner loop is a row, outer loop stacks the rows. Count the rows to set the outer number.",
+            "caption": "The **outer** loop is how many vines. 🔁",
+            "say": "Count the vines: one, two! The big outside loop slides down a whole vine that many times. Inner loop slides down ONE vine, outer loop does ALL the vines.",
+            "teacherNote": "The vines hang down: inner loop slides down one vine, outer loop does each vine. Count the vines to set the outer number.",
             "explainer": {
-              "term": "Wider rows 🍃",
-              "text": "Longer rows, still a loop inside a loop.",
+              "term": "Down the vines 🍃",
+              "text": "Long vines, still a loop inside a loop.",
               "points": [
-                "Inside loop, the leaves across one row.",
-                "Outside loop, the rows going up.",
-                "Set both numbers to fit the wall."
+                "Inside loop, slide down one vine.",
+                "Outside loop, do each vine.",
+                "Set both numbers to reach the gate."
               ]
             }
           }
@@ -681,173 +777,125 @@
         "inner-finishes-first"
       ],
       "toolbox": "robot-home-loops",
-      "instructions": "The biggest wall yet! Loop a loop: climb a whole row before each step over. 🌿",
-      "success": "Tiny nests a loop in a loop to climb three tall rows of four and reach the top.",
-      "intendedSolution": "repeat 3 [ repeat 4 [ Move up ], Move right ], the inside loop climbs FOUR leaves up, then Move right, and the outside loop repeats the tall stair three times to the top.",
+      "instructions": "A tall leaf wall! Loop a loop: climb a whole row before each step over. 🌿",
+      "success": "Tiny nests a loop in a loop to climb two tall rows of four and reach the top.",
+      "intendedSolution": "repeat 2 [ repeat 4 [ Move up ], Move right ], the inside loop climbs FOUR leaves up, then Move right, and the outside loop repeats the tall row twice to the top.",
       "commonError": "Steps right before the inner climb is done, so Tiny cuts a row short and hits a leaf.",
-      "teacherNote": "The key idea of inner-finishes-first. Run it slow: the inner loop climbs ALL 3 up, THEN the outer loop takes its one step right, THEN the whole row happens again. Inside finishes before outside moves on. Watch for kids who mix Move right into the climb.",
+      "teacherNote": "The key idea is inner-finishes-first. Run it slow: the inner loop climbs ALL 4 up, THEN the outer loop takes its one step right, THEN the whole row happens again. Inside finishes before outside moves on. Watch for kids who mix Move right into the climb.",
       "hints": [
-        "This wall is taller, the rows are 4 leaves high. The inside loop must finish all 4 climbs BEFORE the Move right.",
-        "Big outer Repeat is 3. Inside it: Move up 4 times, then one Move right."
+        "This wall is 4 leaves high. The inside loop must finish all 4 climbs BEFORE the Move right.",
+        "Outer Repeat is 2. Inside it: Move up 4 times, then one Move right."
       ],
       "stageType": "maze",
       "stageConfig": {
         "gridSize": {
-          "cols": 4,
-          "rows": 13
+          "cols": 3,
+          "rows": 9
         },
         "startPos": {
           "x": 0,
-          "y": 12
+          "y": 8
         },
         "targetPos": {
-          "x": 3,
+          "x": 2,
           "y": 0
         },
         "obstacles": [
           {
             "x": 0,
-            "y": 0
+            "y": 0,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree.png"
           },
           {
             "x": 0,
-            "y": 1
+            "y": 1,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree2.png"
           },
           {
             "x": 0,
-            "y": 2
+            "y": 2,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush.png"
           },
           {
             "x": 0,
-            "y": 3
-          },
-          {
-            "x": 0,
-            "y": 4
-          },
-          {
-            "x": 0,
-            "y": 5
-          },
-          {
-            "x": 0,
-            "y": 6
-          },
-          {
-            "x": 0,
-            "y": 7
+            "y": 3,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
           },
           {
             "x": 1,
-            "y": 0
+            "y": 5,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree.png"
           },
           {
             "x": 1,
-            "y": 1
+            "y": 6,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree2.png"
           },
           {
             "x": 1,
-            "y": 2
+            "y": 7,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush.png"
           },
           {
             "x": 1,
-            "y": 3
-          },
-          {
-            "x": 1,
-            "y": 9
-          },
-          {
-            "x": 1,
-            "y": 10
-          },
-          {
-            "x": 1,
-            "y": 11
-          },
-          {
-            "x": 1,
-            "y": 12
+            "y": 8,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
           },
           {
             "x": 2,
-            "y": 5
+            "y": 1,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree.png"
           },
           {
             "x": 2,
-            "y": 6
+            "y": 2,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree2.png"
           },
           {
             "x": 2,
-            "y": 7
+            "y": 3,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush.png"
           },
           {
             "x": 2,
-            "y": 8
+            "y": 4,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
           },
           {
             "x": 2,
-            "y": 9
+            "y": 5,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree.png"
           },
           {
             "x": 2,
-            "y": 10
+            "y": 6,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-tree2.png"
           },
           {
             "x": 2,
-            "y": 11
+            "y": 7,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush.png"
           },
           {
             "x": 2,
-            "y": 12
-          },
-          {
-            "x": 3,
-            "y": 1
-          },
-          {
-            "x": 3,
-            "y": 2
-          },
-          {
-            "x": 3,
-            "y": 3
-          },
-          {
-            "x": 3,
-            "y": 4
-          },
-          {
-            "x": 3,
-            "y": 5
-          },
-          {
-            "x": 3,
-            "y": 6
-          },
-          {
-            "x": 3,
-            "y": 7
-          },
-          {
-            "x": 3,
-            "y": 8
-          },
-          {
-            "x": 3,
-            "y": 9
-          },
-          {
-            "x": 3,
-            "y": 10
-          },
-          {
-            "x": 3,
-            "y": 11
-          },
-          {
-            "x": 3,
-            "y": 12
+            "y": 8,
+            "emoji": "🌳",
+            "asset": "/tiny/assets/pib-wall-bush2.png"
           }
         ],
         "crashOnWall": true,
@@ -856,31 +904,30 @@
           "controls_repeat_ext"
         ],
         "robotEmoji": "🐭",
-        "targetEmoji": "🍄",
+        "targetEmoji": "",
         "counterLabel": "Leaves",
         "theme": "leaf-wall",
         "solvedTheme": "meadow",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
-          "target": "/tiny/assets/pib-target-mushroom.png",
-          "pib": "/tiny/assets/pib-pib-bird.png"
+          "target": "/tiny/assets/pib-target-gate.png",
+          "pib": "/tiny/assets/pib-pib-bird.png",
+          "floor": "/tiny/assets/pib-floor-dirt.png",
+          "part": "/tiny/assets/pib-collect-leaf.png"
         },
         "collectibles": [
           {
             "x": 0,
-            "y": 10,
-            "emoji": "🍃"
+            "y": 6
           },
           {
             "x": 1,
-            "y": 6,
-            "emoji": "🍃"
+            "y": 3
           },
           {
-            "x": 2,
-            "y": 2,
-            "emoji": "🍃"
+            "x": 1,
+            "y": 1
           }
         ],
         "wallEmoji": ""
@@ -894,7 +941,7 @@
             "type": "story",
             "image": "/tiny/l7/bigwall.jpg",
             "caption": "The big wall 🍃",
-            "say": "The TALLEST wall yet, rows and rows, each one four leaves high. Nested loops make short work of it!",
+            "say": "Two tall rows of leaves, each four high. Nested loops make short work of them!",
             "teacherNote": "A quick story beat to keep the journey alive before the puzzle."
           },
           {
@@ -903,12 +950,12 @@
             "say": "Watch closely! The inside loop climbs all FOUR leaves of a row first, then one step over, and the outside loop does the whole tall stair again.",
             "teacherNote": "Run it slowly and narrate: up, up, up (inner done), then right (outer step), then the next row. Inside always finishes first.",
             "explainer": {
-              "term": "The biggest wall 🌳",
-              "text": "The tallest, widest wall yet, same nested loop, bigger numbers.",
+              "term": "A tall row, twice 🌳",
+              "text": "Two tall rows of leaves, same loop inside a loop.",
               "points": [
                 "Inside loop: climb 4 leaves up (a tall row).",
                 "Then Move right, one step over.",
-                "Outside loop: repeat the tall stair 3 times to the top."
+                "Outside loop: repeat the tall row 2 times to reach the gate."
               ]
             }
           }
@@ -1067,51 +1114,63 @@
         "obstacles": [
           {
             "x": 0,
-            "y": 0
+            "y": 0,
+            "asset": "/tiny/assets/pib-wall-tree.png"
           },
           {
             "x": 0,
-            "y": 1
+            "y": 1,
+            "asset": "/tiny/assets/pib-wall-tree2.png"
           },
           {
             "x": 0,
-            "y": 2
+            "y": 2,
+            "asset": "/tiny/assets/pib-wall-bush.png"
           },
           {
             "x": 1,
-            "y": 4
+            "y": 4,
+            "asset": "/tiny/assets/pib-wall-bush2.png"
           },
           {
             "x": 1,
-            "y": 5
+            "y": 5,
+            "asset": "/tiny/assets/pib-wall-tree.png"
           },
           {
             "x": 1,
-            "y": 6
+            "y": 6,
+            "asset": "/tiny/assets/pib-wall-tree2.png"
           },
           {
             "x": 2,
-            "y": 1
+            "y": 1,
+            "asset": "/tiny/assets/pib-wall-bush.png"
           },
           {
             "x": 2,
-            "y": 2
+            "y": 2,
+            "asset": "/tiny/assets/pib-wall-bush2.png"
           },
           {
             "x": 2,
-            "y": 3
+            "y": 3,
+            "asset": "/tiny/assets/pib-wall-tree.png"
           },
           {
             "x": 2,
-            "y": 4
+            "y": 4,
+            "asset": "/tiny/assets/pib-wall-tree2.png"
           },
           {
             "x": 2,
-            "y": 5
+            "y": 5,
+            "asset": "/tiny/assets/pib-wall-bush.png"
           },
           {
             "x": 2,
-            "y": 6
+            "y": 6,
+            "asset": "/tiny/assets/pib-wall-bush2.png"
           }
         ],
         "crashOnWall": true,
@@ -1120,26 +1179,26 @@
           "controls_repeat_ext"
         ],
         "robotEmoji": "🐭",
-        "targetEmoji": "🍄",
+        "targetEmoji": "",
         "counterLabel": "Leaves",
         "theme": "leaf-wall",
         "solvedTheme": "meadow",
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
-          "target": "/tiny/assets/pib-target-mushroom.png",
-          "pib": "/tiny/assets/pib-pib-bird.png"
+          "target": "/tiny/assets/pib-target-gate.png",
+          "pib": "/tiny/assets/pib-pib-bird.png",
+          "floor": "/tiny/assets/pib-floor-dirt.png",
+          "part": "/tiny/assets/pib-collect-leaf.png"
         },
         "collectibles": [
           {
             "x": 0,
-            "y": 4,
-            "emoji": "🍃"
+            "y": 4
           },
           {
             "x": 1,
-            "y": 1,
-            "emoji": "🍃"
+            "y": 1
           }
         ],
         "wallEmoji": ""
@@ -1224,8 +1283,9 @@
         "assets": {
           "robot": "/tiny/assets/pib-robot-mouse.png",
           "robotSheet": "/tiny/assets/char/mouse-sheet.png",
-          "target": "/tiny/assets/pib-target-mushroom.png",
-          "pib": "/tiny/assets/pib-pib-bird.png"
+          "target": "/tiny/assets/pib-target-gate.png",
+          "pib": "/tiny/assets/pib-pib-bird.png",
+          "floor": "/tiny/assets/pib-floor-dirt.png"
         },
         "drawTarget": [
           {
@@ -1479,24 +1539,24 @@
       "conceptIds": [
         "nested-loops"
       ],
-      "instructions": "You climbed the giant wall of leaves!",
+      "instructions": "You followed the leafy trail to the gate!",
       "stageType": "teach",
       "theory": {
         "title": "You did it!",
-        "body": "Row by row, Tiny and Pib reach the top of the leaf wall.",
+        "body": "Row by row, Tiny and Pib reach the gate at the trail's end.",
         "beats": [
           {
             "type": "celebrate",
-            "teacherNote": "Cheer! Two little loops climbed a giant wall. Point at the top, they made it.",
-            "caption": "Up and over, row by row! 🎉",
-            "say": "Row by row, loop inside loop, Tiny climbs all the way up and pops out at the top of the leaf wall! Pib cheers and flutters up beside him.",
+            "teacherNote": "Cheer! Two little loops carried them through all the leaves. Point at the gate, they made it.",
+            "caption": "Through the leaves, row by row! 🎉",
+            "say": "Row by row, loop inside loop, Tiny weaves through the last leaves and reaches the gate! Pib cheers and flutters up beside him.",
             "image": "/tiny/l7/over.jpg"
           },
           {
             "type": "cliffhanger",
-            "teacherNote": "Lower your voice for wonder. Set up the next lesson's giant stone stairs.",
-            "caption": "A giant flight of stone steps. 🪨",
-            "say": "But over the top of the leaves, something huge waits. A giant flight of stone steps rises up and up into the mist! How will they ever climb THAT? (Next time!)",
+            "teacherNote": "Lower your voice for wonder. Set up the next lesson's long stone trail up the mountain.",
+            "caption": "A long stone trail up the mountain. 🪨",
+            "say": "But past the leaves, something huge waits. A long stone trail winds up the misty mountain, farther than they can see! How will they ever climb THAT? (Next time!)",
             "image": "/tiny/l7/cliff.jpg"
           }
         ]
