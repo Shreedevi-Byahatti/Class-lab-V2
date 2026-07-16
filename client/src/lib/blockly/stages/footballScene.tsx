@@ -9,8 +9,10 @@ type FbSheet = { src: string; cols: number; rows: number; cellW: number; cellH: 
 const FB_SHEETS = {
   // keeper.png sliced → 3×2 (6 poses): row0 [set, dive-left, gloves-up], row1 [arms-up, dive-right, caught].
   keeper: { src: "/tiny/footballsheet/keeper_packed.png", cols: 3, rows: 2, cellW: 314, cellH: 388 },
-  // striker.png sliced → 3×2 (5 poses; (2,0) is empty): row0 [idle, run], row1 [kick, follow, celebrate].
-  striker: { src: "/tiny/footballsheet/striker_packed.png", cols: 3, rows: 2, cellW: 321, cellH: 366 },
+  // striker.png (6-pose regen) sliced → 3×2: row0 [plant/idle, run, stride], row1 [kick, follow, celebrate].
+  striker: { src: "/tiny/footballsheet/striker_packed.png", cols: 3, rows: 2, cellW: 270, cellH: 343 },
+  // defender.png (red rival kit) sliced → 4×1: [ready, shuffle-left, shuffle-right, jump].
+  defender: { src: "/tiny/footballsheet/defender_packed.png", cols: 4, rows: 1, cellW: 253, cellH: 323 },
 } satisfies Record<string, FbSheet>;
 
 export type FbSheetKey = keyof typeof FB_SHEETS;
@@ -27,9 +29,18 @@ export const KEEPER_POSE = {
 export const STRIKER_POSE = {
   idle: [0, 0],
   run: [1, 0],
+  stride: [2, 0],
   kick: [0, 1],
   follow: [1, 1],
   celebrate: [2, 1],
+} as const;
+
+/** Rival defender poses (red kit) — lane-blockers for the game escalation. */
+export const DEFENDER_POSE = {
+  ready: [0, 0],
+  shuffleLeft: [1, 0],
+  shuffleRight: [2, 0],
+  jump: [3, 0],
 } as const;
 
 export function FootballSprite({

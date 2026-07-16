@@ -130,6 +130,31 @@ Blockly.Blocks["shootout_keeper_diving"] = {
     this.setTooltip("She's standing where you kicked last time. Kick the OTHER way.");
   },
 };
+// (game) The DEFENDER read sensor — the twin of keeper_diving for the outfield
+// blockers. Same Boolean-only typing (feeds an `if`, never a number input), so a
+// moving defender is beatable ONLY by reading it and aiming away.
+Blockly.Blocks["shootout_defender_blocking"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput()
+      .appendField("🛡️  is a defender on the")
+      .appendField(
+        new Blockly.FieldDropdown([
+          ["◀ left", "left"],
+          ["right ▶", "right"],
+        ]),
+        "LANE",
+      )
+      .appendField("?");
+    this.setOutput(true, "Boolean");
+    this.setColour(COLOR_DECISIONS);
+    this.setTooltip("A defender blocks that lane this round. Aim where they AREN'T.");
+  },
+};
+javascriptGenerator.forBlock["shootout_defender_blocking"] = function (block) {
+  const lane = block.getFieldValue("LANE") || "left";
+  return [`(await rt.defenderBlocking("${lane}"))`, 1 /* Order.ATOMIC */];
+};
+
 javascriptGenerator.forBlock["shootout_keeper_diving"] = function (block) {
   const lane = block.getFieldValue("LANE") || "left";
   return [`(await rt.keeperDiving("${lane}"))`, 1 /* Order.ATOMIC */];

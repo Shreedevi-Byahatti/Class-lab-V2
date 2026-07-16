@@ -85,6 +85,7 @@ export const BLOCK_LABELS: Record<string, string> = {
   event_when_saved:              "🧤  when the keeper saves",
   event_when_goal:               "⚽  when I score",
   shootout_keeper_diving:        "🧤  is the keeper on the left?",
+  shootout_defender_blocking:    "🛡️  is a defender on the left?",
   // The compare-Final (read + compare two score variables → claim the cup)
   shootout_my_score:             "⚽  my score",
   shootout_rival_score:          "🧤  rival score",

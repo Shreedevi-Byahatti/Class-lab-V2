@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 import { createShootoutSim, type Aim, type ShootoutConfig, type ShootoutSim } from "./shootoutSim";
-import { FootballSprite, KEEPER_POSE, STRIKER_POSE } from "./footballScene";
+import { DEFENDER_POSE, FootballSprite, KEEPER_POSE, STRIKER_POSE } from "./footballScene";
 
 /**
  * ShootoutStage — the "World Cup: Penalty Shootout" stage (variables, G3-5).
@@ -94,6 +94,12 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
   const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // (P2) the lane the keeper dove to (for the reactive dive) + a brief whistle beat.
   const [keeperLane, setKeeperLane] = useState<"none" | "left" | "centre" | "right">("none");
+  // (game) outfield defender lanes (the escalation) + which lane's defender is
+  // mid-JUMP because it just blocked a shot. A moving defender slides lanes via
+  // the CSS left transition; the sim decides the lanes, we only draw them.
+  const [defLanes, setDefLanes] = useState<Aim[]>(() => simRef.current.defenderLanes);
+  const [defJumpLane, setDefJumpLane] = useState<Aim | null>(null);
+  const [livesLeft, setLivesLeft] = useState(() => simRef.current.livesLeft);
   const [whistle, setWhistle] = useState(false);
   const whistleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // The ball's FLIGHT target on a shot (null = at rest by the striker). Set on
@@ -112,8 +118,10 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
     setAim(sim.aim);
     setBand(sim.currentBand);
   };
-  // Push everything AND flash the outcome of a shot.
-  const syncFromShot = async () => {
+  // Push everything AND flash the outcome of a shot. `lanesBefore` = the defender
+  // lanes at the MOMENT of the kick (a moving defender shifts after it), so we can
+  // tell a defender block from a keeper block and fire the right JUMP animation.
+  const syncFromShot = async (lanesBefore?: Aim[]) => {
     const sim = simRef.current;
     setMyScore(sim.myScore);
     setRivalScore(sim.rivalScore);
@@ -122,6 +130,14 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
     setBand(sim.currentBand);
     setWon(sim.forcingSatisfied());
     setKeeperLane(sim.lastKeeperLane); // the reactive keeper dove here
+    setDefLanes(sim.defenderLanes); // a moving defender slides to its next lane
+    setLivesLeft(sim.livesLeft);
+    // A blocked shot into a defender's pre-kick lane (and NOT the keeper's) = the
+    // DEFENDER made the stop → it jumps for the block.
+    if (sim.saveReason === "blocked" && lanesBefore?.includes(sim.aim) && sim.lastKeeperLane !== sim.aim) {
+      setDefJumpLane(sim.aim);
+      setTimeout(() => setDefJumpLane(null), FLASH_MS);
+    }
     // A suppressed shot has no outcome (a no-op fired outside a world round, or a
     // 2nd shoot in the same round). Skip the ball flight AND the flash entirely —
     // otherwise the flash ternary below falls through to "soft" and lies with a
@@ -171,8 +187,9 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
       },
       // The action — resolve the penalty (+ rival) and flash the outcome.
       shoot: async () => {
+        const lanesBefore = simRef.current.defenderLanes; // pre-kick (movers shift after)
         simRef.current.shoot();
-        await syncFromShot();
+        await syncFromShot(lanesBefore);
       },
       // The Final's claim — the sim grants the win only if my score > rival score
       // (the child's compare made this call). Sync the won state either way.
@@ -204,6 +221,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         // read-and-react cause/effect is only legible this way). Other keepers
         // reset to centre before the kid's routine.
         setKeeperLane(config.keeper?.cover === "mirror" ? simRef.current.nextKeeperLane : "none");
+        setDefLanes(simRef.current.defenderLanes); // movers pre-position as the whistle blows
         if (whistleTimer.current) clearTimeout(whistleTimer.current);
         setWhistle(true); // the ref blows the whistle + the striker steps to the spot
         whistleTimer.current = setTimeout(() => setWhistle(false), 450);
@@ -216,6 +234,8 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
       },
       // (Act 3) the read-and-react sensor.
       keeperDiving: (lane: string) => simRef.current.keeperDiving(lane),
+      // (game) the defender read sensor — twin of keeperDiving.
+      defenderBlocking: (lane: string) => simRef.current.defenderBlocking(lane),
       isSolved: () => simRef.current.won,
       // Required StageHandlers this stage doesn't use — safe no-ops.
       say: async () => {},
@@ -250,6 +270,9 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         setKeeperLane("none");
         setWhistle(false);
         setShot(null);
+        setDefLanes(simRef.current.defenderLanes);
+        setDefJumpLane(null);
+        setLivesLeft(simRef.current.livesLeft);
       },
       getResult() {
         // Forcing is the only win. An honest loss (matchOver && !won) → "unforced"
@@ -316,6 +339,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
   const goalH = Math.max(66, Math.round(h * 0.23));  // goalposts height (px)
   const keeperH = Math.max(40, Math.round(h * 0.17));
   const strikerH = Math.max(64, Math.round(h * 0.32));
+  const defenderH = Math.max(48, Math.round(h * 0.21)); // between keeper (far) and striker (near)
 
   // Goal — far end, dead centre; its BASE rests on the goal-line at GOAL_MOUTH_Y.
   const goalPlacement: CSSProperties = {
@@ -359,7 +383,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
   // sitting on the penalty spot. On a shot he switches to the ball-less FOLLOW-
   // THROUGH and our ball flies from the foot to the goal — so exactly ONE ball is
   // ever on screen (no more sprite-ball + game-ball doubling).
-  const strikerW = (strikerH * 321) / 366; // striker sprite px width
+  const strikerW = (strikerH * 270) / 343; // striker sprite px width (packed cell 270×343)
   const ballRestX = 43 + (boxW > 0 ? ((strikerW * 0.16) / boxW) * 100 : 5);
   const ballRestY = 82 - (strikerH / (boxH > 0 ? boxH : h)) * 100 * 0.1;
   const BALL_REST = { x: ballRestX, y: ballRestY };
@@ -451,6 +475,15 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
           ))}
         </div>
         {/* aim chip — which lane you'll shoot at */}
+        {/* (game) LIVES — misses left, like the reference's ball-icon lives row. */}
+        {typeof config.lives === "number" && config.lives > 0 && (
+          <div className="flex items-center gap-1 px-2 py-0.5 rounded-full font-bold whitespace-nowrap" style={{ background: "rgba(17,17,27,0.55)", color: "#fff", fontSize: smallFont }}>
+            <span>LIVES</span>
+            {Array.from({ length: config.lives }, (_, i) => (
+              <span key={i} aria-hidden style={{ opacity: i < livesLeft ? 1 : 0.22, filter: i < livesLeft ? undefined : "grayscale(1)" }}>⚽</span>
+            ))}
+          </div>
+        )}
         <div className="px-2 py-0.5 rounded-full font-bold whitespace-nowrap" style={{ background: "rgba(17,17,27,0.55)", color: "#fff", fontSize: smallFont }}>
           🎯 {aim === "left" ? "◀ left" : aim === "right" ? "right ▶" : "⏺ centre"}
         </div>
@@ -501,6 +534,31 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
           <FootballSprite sheet="keeper" pose={keeperPoseCells} height={keeperH} />
         </div>
       )}
+
+      {/* (game) Outfield DEFENDERS — red rival kit, between the spot and the goal,
+          each covering its lane. A moving defender SLIDES to its next lane (CSS
+          left transition — the kid literally watches it move); the one that just
+          blocked a shot JUMPS for the stop. */}
+      {defLanes.map((lane, i) => (
+        <div
+          key={i}
+          aria-hidden
+          className="absolute z-10 flex items-end justify-center"
+          style={{
+            left: `${laneX(lane) + (i > 0 ? (i % 2 ? 7 : -7) : 0)}%`,
+            top: "62%",
+            transform: "translate(-50%,-100%)",
+            transition: "left 260ms ease-out",
+            filter: defJumpLane === lane ? "drop-shadow(0 4px 10px rgba(0,0,0,0.4))" : undefined,
+          }}
+        >
+          <FootballSprite
+            sheet="defender"
+            pose={defJumpLane === lane ? DEFENDER_POSE.jump : DEFENDER_POSE.ready}
+            height={defenderH}
+          />
+        </div>
+      ))}
 
       {/* (P2) Whistle beat — the referee fires the kid's handler each round, so
           even an empty handler shows the round happening (legibility, W5). */}

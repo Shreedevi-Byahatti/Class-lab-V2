@@ -141,6 +141,9 @@ const rt = {
   // Shootout Act 3 (read-and-react) — is the keeper diving to `lane` this round?
   // A pure read (reporter-shaped), awaited in the generated `if` condition.
   keeperDiving: (lane: string) => rpc<boolean>("keeperDiving", { lane }),
+  // Shootout game — is an outfield DEFENDER covering `lane` this round? The twin
+  // read for the moving-defender escalation.
+  defenderBlocking: (lane: string) => rpc<boolean>("defenderBlocking", { lane }),
   broadcast: async (msg: string) => {
     await rpc("enterReceiver", { msg });
     try {

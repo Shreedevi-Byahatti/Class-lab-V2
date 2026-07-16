@@ -128,6 +128,9 @@ export type StageHandlers = {
   /** Shootout Act 3 (read-and-react) — is the (mirror) keeper diving to `lane`
    *  this round? Synchronous read; false on non-shootout stages. */
   keeperDiving?(lane: string): boolean;
+  /** Shootout game — is an outfield defender covering `lane` this round? The
+   *  twin read for the moving-defender escalation. */
+  defenderBlocking?(lane: string): boolean;
   /** Artist verbs (L3, TurtleStage) — `forward` draws a line one step in the
    *  brush's heading; `turn` rotates the brush by `deg` degrees. No-op safe. */
   forward?(): Promise<void>;
@@ -585,6 +588,11 @@ export class AppLabRun {
             // Shootout Act 3 — the read-and-react sensor (reporter-shaped: returns
             // a value, NEVER halts). false if no shootout stage owns it.
             const v = typeof stage.keeperDiving === "function" ? stage.keeperDiving(String(msg.lane ?? "left")) : false;
+            return reply(v);
+          }
+          case "defenderBlocking": {
+            // Shootout game — the defender read sensor (twin of keeperDiving).
+            const v = typeof stage.defenderBlocking === "function" ? stage.defenderBlocking(String(msg.lane ?? "left")) : false;
             return reply(v);
           }
           case "forward": {
