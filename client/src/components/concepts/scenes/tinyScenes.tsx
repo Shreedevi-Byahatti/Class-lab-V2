@@ -908,30 +908,20 @@ const LoopsCount = () => (
   </div>
 );
 
-// L3 · efficiency for loops, 12 stacked vs one loop
+// L8 landing-b · nested-loop demo (a loop inside a loop, on the stone trail)
 const TwoLoops = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
-    <div className="text-center text-[18px] font-extrabold">Two ways up, <span style={{ color: "#8839ef" }}>one cliff</span></div>
-    <div className="flex items-end gap-7">
-      <span className="text-[26px]">🧀</span>
-      <div className="flex flex-col items-center gap-1.5">
-        <div className="flex flex-col gap-0.5">
-          {Array.from({ length: 12 }).map((_, i) => (
-            <span key={i} className="rounded px-2 text-white font-bold text-[8px]" style={{ background: "#f59e0b" }}>⬆️</span>
-          ))}
-        </div>
-        <span className="text-[11px] font-extrabold" style={{ color: "#b45309" }}>the long way</span>
+    <div className="text-center text-[18px] font-extrabold">A loop <span style={{ color: "#8839ef" }}>inside</span> a loop</div>
+    <div className="rounded-xl p-2 flex flex-col gap-1" style={{ background: "#e2e8f0", border: "2px solid #94a3b8" }}>
+      <span className="rounded px-3 py-1 text-white font-extrabold text-[12px] self-start" style={{ background: "#0FBD8C" }}>🔁 Repeat 2</span>
+      <div className="ml-4 rounded-lg p-1.5 flex flex-col gap-1" style={{ background: "#cbd5e1", border: "2px dashed #64748b" }}>
+        <span className="rounded px-3 py-0.5 text-white font-extrabold text-[11px] self-start" style={{ background: "#14b8a6" }}>🔁 Repeat 3</span>
+        <span className="ml-3 rounded px-3 py-0.5 text-white font-bold text-[11px] self-start" style={{ background: "#4EA1FF" }}>⬆️ Move up</span>
       </div>
-      <div className="flex flex-col items-center gap-1.5">
-        <div className="flex flex-col items-center gap-0.5 rounded-lg px-2 py-1.5" style={{ background: "#dcfce7", border: "2px solid #10b981" }}>
-          <span className="rounded px-2 py-0.5 text-white font-extrabold text-[10px]" style={{ background: "#0FBD8C" }}>🔁 Repeat 12</span>
-          <span className="rounded px-2 py-0.5 text-white font-bold text-[10px]" style={{ background: "#4EA1FF" }}>⬆️</span>
-        </div>
-        <span className="text-[11px] font-extrabold" style={{ color: "#15803d" }}>the short way ✓</span>
-      </div>
+      <span className="ml-4 rounded px-3 py-0.5 text-white font-bold text-[11px] self-start" style={{ background: "#4EA1FF" }}>➡️ Move right</span>
     </div>
     <div className="text-center text-[14px] font-semibold max-w-[450px]" style={{ color: "#475569" }}>
-      Both reach the top, but the <b style={{ color: "#10b981" }}>loop</b> uses far fewer blocks.
+      The <b style={{ color: "#14b8a6" }}>inside</b> loop climbs one stretch of stairs. The <b style={{ color: "#0FBD8C" }}>outside</b> loop repeats it up the trail!
     </div>
   </div>
 );
@@ -1014,15 +1004,15 @@ const LoopInsideLoop = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
     <div className="text-center text-[18px] font-extrabold">Put a loop <span style={{ color: "#8839ef" }}>inside</span> a loop!</div>
     <div className="rounded-xl p-2 flex flex-col gap-1" style={{ background: "#dcfce7", border: "2px solid #10b981" }}>
-      <span className="rounded px-3 py-1 text-white font-extrabold text-[12px] self-start" style={{ background: "#0FBD8C" }}>🔁 Repeat 3</span>
+      <span className="rounded px-3 py-1 text-white font-extrabold text-[12px] self-start" style={{ background: "#0FBD8C" }}>🔁 Repeat 2</span>
       <div className="ml-4 rounded-lg p-1.5 flex flex-col gap-1" style={{ background: "#bbf7d0", border: "2px dashed #0d9488" }}>
-        <span className="rounded px-3 py-0.5 text-white font-extrabold text-[11px] self-start" style={{ background: "#14b8a6" }}>🔁 Repeat 2</span>
+        <span className="rounded px-3 py-0.5 text-white font-extrabold text-[11px] self-start" style={{ background: "#14b8a6" }}>🔁 Repeat 3</span>
         <span className="ml-3 rounded px-3 py-0.5 text-white font-bold text-[11px] self-start" style={{ background: "#4EA1FF" }}>⬆️ Move up</span>
       </div>
       <span className="ml-4 rounded px-3 py-0.5 text-white font-bold text-[11px] self-start" style={{ background: "#4EA1FF" }}>➡️ Move right</span>
     </div>
     <div className="text-center text-[14px] font-semibold max-w-[460px]" style={{ color: "#475569" }}>
-      The <b style={{ color: "#14b8a6" }}>inside</b> loop climbs one step. The <b style={{ color: "#0FBD8C" }}>outside</b> loop does every step!
+      The <b style={{ color: "#14b8a6" }}>inside</b> loop does one whole row. The <b style={{ color: "#0FBD8C" }}>outside</b> loop repeats it!
     </div>
   </div>
 );
@@ -1087,7 +1077,7 @@ const TinyDrag: React.FC<{
 // L3 · drop Move up INSIDE a Repeat (no flag — events come in L4)
 const LoopYourTurn = () => <TinyDrag container="🔁 Repeat 4" containerColor="#0FBD8C" containerDark="#0a8f6a" piece="⬆️ Move up" pieceColor="#4EA1FF" pieceDark="#2f7fd6" indent caption="Your turn! Drop ⬆️ Move up inside Repeat" />;
 // L7 · drop a Repeat INSIDE a Repeat
-const NestYourTurn = () => <TinyDrag container="🔁 Repeat 3" containerColor="#0FBD8C" containerDark="#0a8f6a" piece="🔁 Repeat 2" pieceColor="#14b8a6" pieceDark="#0d9488" indent caption="Your turn! Drop a Repeat inside the Repeat" />;
+const NestYourTurn = () => <TinyDrag container="🔁 Repeat 2" containerColor="#0FBD8C" containerDark="#0a8f6a" piece="🔁 Repeat 3" pieceColor="#14b8a6" pieceDark="#0d9488" indent caption="Your turn! Drop a Repeat inside the Repeat" />;
 // L7 story · a giant wall of leaves blocks the way home
 const JungleWide = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ background: "linear-gradient(160deg,#14532d,#052e16)", color: "#e2e8f0" }}>
@@ -1102,12 +1092,12 @@ const LeafRows = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
     <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#dcfce7", color: "#166534" }}>🌿 Row by row</span>
     <div className="flex flex-col items-center gap-1 text-[13px] font-extrabold" style={{ color: "#166534" }}>
-      <span>⬆️ climb the row · ➡️ step across</span>
-      <span>⬆️ climb the row · ➡️ step across</span>
-      <span>⬆️ climb the row · ➡️ step across</span>
+      <span>🍂 clear a row · ➡️ step over</span>
+      <span>🍂 clear a row · ➡️ step over</span>
+      <span>🍂 clear a row · ➡️ step over</span>
     </div>
     <div className="text-center text-[18px] font-extrabold">The same thing, every row</div>
-    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Climb a row, step across, again and again. A loop inside a loop does it all!</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>Clear a row, step over, again and again. A loop inside a loop does it all!</div>
   </div>
 );
 // L7 celebrate · up and over the whole leaf-wall
@@ -1117,20 +1107,24 @@ const ThroughLeaves = () => (
     <div className="flex items-center gap-2">
       <span style={{ fontSize: 46, display: "inline-block", animation: "tl-climb 1s ease-in-out infinite" }}>🐭</span>
       <span style={{ fontSize: 38, display: "inline-block", animation: "tl-climb 1s ease-in-out infinite .1s" }}>🐦</span>
-      <span style={{ fontSize: 24, marginLeft: 4 }}>🌿</span>
+      <span style={{ fontSize: 24, marginLeft: 4 }}>🚪</span>
     </div>
-    <div className="text-center text-[18px] font-extrabold">Over the whole wall!</div>
-    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#3f6212" }}>One little nested loop climbed every single row. Tiny and Pib are through!</div>
+    <div className="text-center text-[18px] font-extrabold">Through to the gate!</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#3f6212" }}>One little nested loop wound along every row of the trail. Tiny and Pib reached the gate!</div>
     <style>{`@keyframes tl-climb{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}`}</style>
   </div>
 );
-// L7 cliffhanger · the Great Stairs ahead, into L8
+// L8 your-landing (create) · your own loop + count, up the trail to the gate
 const GreatStairs = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ background: "linear-gradient(160deg,#1e293b,#334155)", color: "#e2e8f0" }}>
-    <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#334155", color: "#c7d2fe" }}>🪜 The Great Stairs</span>
-    <div className="text-[26px] leading-none">🪜<br /><span style={{ marginLeft: 24 }}>🪜</span><br /><span style={{ marginLeft: 48 }}>🪜</span></div>
-    <div className="flex items-center gap-2"><span style={{ fontSize: 30 }}>🐭</span><span style={{ fontSize: 24 }}>🐦</span></div>
-    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#94a3b8" }}>Beyond the leaves, one last giant staircase home, and it will take EVERY power. Next time!</div>
+    <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#334155", color: "#c7d2fe" }}>🚪 The last stretch, your way</span>
+    <div className="flex items-center gap-3 text-[24px]">
+      <span>🐭</span>
+      <span className="rounded-lg px-3 py-1 text-[13px] font-extrabold" style={{ background: "#7c2fce", color: "#fff" }}>🍞 4 / 4</span>
+      <span>🚪</span>
+    </div>
+    <div className="text-center text-[18px] font-extrabold">Climb it your way!</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#94a3b8" }}>Put a loop and the crumb count together to fill the Box to 4, then walk the trail up to the gate.</div>
   </div>
 );
 // ═══ Lesson 8 · "The Great Stairs" (combine) ═══
@@ -1144,8 +1138,8 @@ const PowersToolkit = () => (
       <span className="rounded-lg px-2.5 py-1 text-white" style={{ background: "#F59E0B" }}>🍞 count</span>
       <span className="rounded-lg px-2.5 py-1 text-white" style={{ background: "#14b8a6" }}>🌀 nest</span>
     </div>
-    <div className="text-center text-[18px] font-extrabold">Pick the RIGHT one each landing</div>
-    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>The Great Stairs test every trick. Each landing, choose the power that fits!</div>
+    <div className="text-center text-[18px] font-extrabold">Pick the RIGHT two each stretch</div>
+    <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>The stone trail tests every trick. Each stretch, choose the two powers that fit and snap them together!</div>
   </div>
 );
 const AtTheDoor = () => (

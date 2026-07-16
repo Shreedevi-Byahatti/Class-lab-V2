@@ -46,7 +46,7 @@ function MaybeScene({ dressed, cols, rows, theme, children }: {
 }) {
   if (!dressed) return <>{children}</>;
   return (
-    <SceneBackdrop cols={cols} rows={rows} theme={theme as never} assetBase="/tiny/assets">
+    <SceneBackdrop cols={cols} rows={rows} theme={theme as never} assetBase="/tiny/assets" minCell={theme === "leaf-wall" || theme === "stone-stairs" ? 30 : undefined}>
       {children}
     </SceneBackdrop>
   );
@@ -211,7 +211,9 @@ export type ThemeName =
   | "garden-night"
   | "livingroom"
   | "livingroom-night"
-  | "bookshelf";
+  | "bookshelf"
+  | "leaf-wall"
+  | "stone-stairs";
 
 type ThemeStyle = {
   wrapperBg: string;
@@ -354,6 +356,33 @@ const THEMES: Record<ThemeName, ThemeStyle> = {
   // to the floor), so the board reads as height, not a flat grid. Walls are
   // warm stone LEDGES jutting from the cool rock face.
   cliff: {
+    wrapperBg: "linear-gradient(180deg, #5b5478 0%, #3a3454 45%, #1a1626 100%)",
+    frameBg: "linear-gradient(180deg, #3a3454 0%, #1a1626 100%)",
+    frameBorder: "6px solid rgba(190,170,210,0.55)",
+    cellBg: "rgba(150,140,178,0.14)",
+    cellDots: "radial-gradient(rgba(205,195,225,0.16) 1px, transparent 1px)",
+    cellShadow: "inset 0 -2px 0 rgba(0,0,0,0.32)",
+    wallBg: "rgba(110,95,76,0.88)",
+    robotShadowIdle:
+      "0 8px 16px rgba(0,0,0,0.5), inset 0 -3px 0 rgba(190,170,210,0.30)",
+  },
+  // Vertical CLIMB themes (L7 leaf wall, L8 stone stairs). Dressed boards render
+  // these via SceneBackdrop's climb branch (a full-bleed face-on wall you climb
+  // UP); these style blocks are only the non-dressed fallback, so they reuse
+  // forest/cliff looks.
+  "leaf-wall": {
+    wrapperBg:
+      "radial-gradient(ellipse at 50% 0%, #DCFCE7 0%, #BBF7D0 60%, #86EFAC 100%)",
+    frameBg: "linear-gradient(180deg, #BBF7D0 0%, #86EFAC 100%)",
+    frameBorder: "6px solid white",
+    cellBg: "rgba(255,255,255,0.74)",
+    cellDots: "radial-gradient(rgba(34,197,94,0.30) 1px, transparent 1px)",
+    cellShadow: "inset 0 -2px 0 rgba(22,163,74,0.10)",
+    wallBg: "rgba(21,128,61,0.45)",
+    robotShadowIdle:
+      "0 8px 16px rgba(20,83,45,0.30), inset 0 -3px 0 rgba(34,197,94,0.25)",
+  },
+  "stone-stairs": {
     wrapperBg: "linear-gradient(180deg, #5b5478 0%, #3a3454 45%, #1a1626 100%)",
     frameBg: "linear-gradient(180deg, #3a3454 0%, #1a1626 100%)",
     frameBorder: "6px solid rgba(190,170,210,0.55)",
@@ -646,6 +675,10 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
       finished && config.solvedTheme ? config.solvedTheme : baseTheme;
     const TH = THEMES[themeName] ?? THEMES.garden;
     const space = themeName === "space";
+    // CLIMB themes (leaf wall, stone stairs) render as a face-on VERTICAL wall via
+    // SceneBackdrop. The wall is uniform, so the walkable route needs a warm "lit
+    // path" tint (below) — otherwise a kid can't see WHERE to climb.
+    const isClimb = themeName === "leaf-wall" || themeName === "stone-stairs";
 
     // ── Robo micro-animations state ───────────────────────────────────
     // Wired further down (after collectiblesRef is declared) — we just
@@ -1092,7 +1125,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
     return (
       <div
         ref={wrapRef}
-        className="h-full w-full flex items-center justify-center p-3 overflow-hidden"
+        className="relative h-full w-full flex items-center justify-center p-3 overflow-hidden"
         style={{
           // In seamless mode, match the surround to the ground colour so the
           // field blends edge-to-edge instead of sitting in a dark frame.
@@ -1104,6 +1137,87 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
           // ResizeObserver — see cellPx/squarePx — so it can't collapse.)
         }}
       >
+        {/* Crumbs / gateCount counter — pinned to the PANEL top-centre. This
+         *  wrapper fills the whole maze panel, so anchoring the badge HERE (not
+         *  on the inner playfield) clears the dressing ring the same way on
+         *  every board, instead of riding the grid top at a board-dependent
+         *  offset. Single line, with top padding, identical for every gateCount
+         *  puzzle. (The old `left:50% + translateX(-50%)` with no `nowrap`
+         *  collapsed the shrink-to-fit width to 50% of the panel and stacked
+         *  "0 / 3" into digits — `whiteSpace:nowrap` + fit-content fixes that.) */}
+        {gateCount != null && (
+          <div
+            className="absolute z-40 flex items-center gap-1.5 px-3 py-1 rounded-full pointer-events-none"
+            style={{
+              top: 10,
+              left: "50%",
+              transform: "translateX(-50%)",
+              width: "fit-content",
+              whiteSpace: "nowrap",
+              background: "white",
+              boxShadow: "0 6px 14px rgba(124,45,206,0.28), 0 0 0 2px #e9d5ff",
+            }}
+          >
+            <span className="text-[13px]" aria-hidden>🍞</span>
+            <span className="text-[10px] font-extrabold uppercase tracking-wide" style={{ color: "#7c2fce" }}>
+              {config.varLabel ?? "Crumbs"}
+            </span>
+            <span className="text-[15px] font-extrabold leading-none tabular-nums" style={{ color: "#7c2fce" }}>
+              {varValue} / {gateCount}
+            </span>
+            <span className="text-[13px]" aria-hidden>{varValue >= gateCount ? "🔓" : "🔒"}</span>
+          </div>
+        )}
+        {/* Parts / collectible counter — SAME panel-top slot as the Crumbs
+         *  counter above, so EVERY collection badge sits in the identical place
+         *  on every lesson (L1-5 parts, L7 leaves). The gateCount counter
+         *  replaces it on L6/L8. Panel-anchored + nowrap like Crumbs, not the
+         *  old board-relative -34px that drifted per board and could wrap. */}
+        {collectibles.length > 0 && gateCount == null && (
+          <div
+            className="absolute z-40 flex items-center gap-1.5 px-3 py-1 rounded-full pointer-events-none"
+            style={{
+              top: 10,
+              left: "50%",
+              transform: "translateX(-50%)",
+              width: "fit-content",
+              whiteSpace: "nowrap",
+              background: "white",
+              boxShadow: "0 6px 14px rgba(30,58,138,0.25), 0 0 0 2px #BFDBFE",
+            }}
+          >
+            <span className="text-[10px] font-extrabold uppercase tracking-wide" style={{ color: "#1E3A8A" }}>
+              {config.counterLabel ?? "Parts"}
+            </span>
+            {config.counterLabel && (
+              <span className="text-[15px] font-extrabold leading-none tabular-nums" style={{ color: "#1E3A8A" }}>
+                {collected.size}
+              </span>
+            )}
+            {collectibles.map((c, ci) => {
+              const got = collected.has(`${c.x},${c.y}`);
+              return (
+                <span
+                  key={ci}
+                  className="text-[13px] leading-none transition-all"
+                  style={{
+                    filter: got ? "none" : "grayscale(1) opacity(0.4)",
+                    transform: got ? "scale(1.1)" : "scale(0.9)",
+                    ...(assets?.part ? {
+                      width: 14, height: 14, display: "inline-block",
+                      backgroundImage: `url(${assets.part})`,
+                      backgroundSize: "contain", backgroundRepeat: "no-repeat",
+                      backgroundPosition: "center", imageRendering: "pixelated",
+                    } : {}),
+                  }}
+                  aria-hidden
+                >
+                  {assets?.part ? null : (c.emoji ?? "⭐")}
+                </span>
+              );
+            })}
+          </div>
+        )}
         {/* The maze frame. Plain boards: a px square (largest that fits the
          *  panel, from the ResizeObserver above). Dressed boards: fill the
          *  SceneBackdrop playfield (100%×100%) so cells align to the gold
@@ -1190,30 +1304,9 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
               <span>Solved</span>
             </div>
           )}
-          {/* Crumbs counter + door lock (L6 variable). The child's `add 1`
-           *  blocks drive this value; the home door opens only at gateCount. */}
-          {gateCount != null && (
-            <div
-              className="absolute left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-2.5 py-1 rounded-full pointer-events-none"
-              style={{
-                // Lift above the grid on dressed boards (into the dressing ring),
-                // exactly like the parts tracker did, so the Crumbs counter never
-                // sits on top of the crumbs/cells. Plain boards keep it at 6px.
-                top: dressed ? "-34px" : "6px",
-                background: "white",
-                boxShadow: "0 6px 14px rgba(124,45,206,0.28), 0 0 0 2px #e9d5ff",
-              }}
-            >
-              <span className="text-[13px]" aria-hidden>🍞</span>
-              <span className="text-[10px] font-extrabold uppercase tracking-wide" style={{ color: "#7c2fce" }}>
-                {config.varLabel ?? "Crumbs"}
-              </span>
-              <span className="text-[15px] font-extrabold leading-none tabular-nums" style={{ color: "#7c2fce" }}>
-                {varValue} / {gateCount}
-              </span>
-              <span className="text-[13px]" aria-hidden>{varValue >= gateCount ? "🔓" : "🔒"}</span>
-            </div>
-          )}
+          {/* (Crumbs / gateCount counter is rendered at the PANEL level above,
+           *  pinned to the panel top — not here on the playfield — so its
+           *  position is identical across boards regardless of dressing.) */}
           {/* STEALTH danger telegraph (L5) — the whole board flushes red the
            *  instant the cat's eyes open, so "don't move now!" is unmissable. */}
           {stealth && gazeOpen && (
@@ -1223,55 +1316,9 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
               style={{ boxShadow: "inset 0 0 0 3px rgba(239,68,68,0.95), inset 0 0 44px rgba(239,68,68,0.4)" }}
             />
           )}
-          {/* Parts tracker — floats above the grid's top-left when the
-           *  level has collectibles. Shows each part as a chip that lights
-           *  up when picked up, so the kid sees "2 of 3 parts" at a glance
-           *  and knows they still have one to grab. Hidden on VARIABLE-gate
-           *  lessons (gateCount, e.g. L6 Crumbs): there the "N / gateCount"
-           *  counter above IS the tracker, so the parts chips would double it. */}
-          {collectibles.length > 0 && gateCount == null && (
-            <div
-              className="absolute left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-2.5 py-1 rounded-full pointer-events-none"
-              style={{
-                // Dressed boards fill the playfield edge-to-edge, so the pill
-                // lifts into the sacrificial dressing ring above it.
-                top: dressed ? "-34px" : "6px",
-                background: "white",
-                boxShadow: "0 6px 14px rgba(30,58,138,0.25), 0 0 0 2px #BFDBFE",
-              }}
-            >
-              <span className="text-[10px] font-extrabold uppercase tracking-wide" style={{ color: "#1E3A8A" }}>
-                {config.counterLabel ?? "Parts"}
-              </span>
-              {config.counterLabel && (
-                <span className="text-[15px] font-extrabold leading-none tabular-nums" style={{ color: "#1E3A8A" }}>
-                  {collected.size}
-                </span>
-              )}
-              {collectibles.map((c, ci) => {
-                const got = collected.has(`${c.x},${c.y}`);
-                return (
-                  <span
-                    key={ci}
-                    className="text-[13px] leading-none transition-all"
-                    style={{
-                      filter: got ? "none" : "grayscale(1) opacity(0.4)",
-                      transform: got ? "scale(1.1)" : "scale(0.9)",
-                      ...(assets?.part ? {
-                        width: 14, height: 14, display: "inline-block",
-                        backgroundImage: `url(${assets.part})`,
-                        backgroundSize: "contain", backgroundRepeat: "no-repeat",
-                        backgroundPosition: "center", imageRendering: "pixelated",
-                      } : {}),
-                    }}
-                    aria-hidden
-                  >
-                    {assets?.part ? null : (c.emoji ?? "⭐")}
-                  </span>
-                );
-              })}
-            </div>
-          )}
+          {/* (Parts / collectible counter is rendered at the PANEL level above,
+           *  in the SAME panel-top slot as the Crumbs counter — not here on the
+           *  playfield — so every collection badge sits identically everywhere.) */}
           <div
             className={`relative grid ${seamless ? "gap-0" : "gap-1.5"}`}
             style={{
@@ -1283,13 +1330,15 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
               placeContent: "center",
             }}
           >
-            {/* Dressed boards: thin dashed internal grid (matches the studio
-             *  engine's ui.grid) so cells stay countable on art floors. Under
-             *  the cells so sprites draw over it. */}
+            {/* Dressed boards: dashed internal grid (matches the studio engine's
+             *  ui.grid) so EVERY tile stays clearly bounded + countable, even on
+             *  dense-art boards. Sits ABOVE the floor + prop sprites (z-12, below
+             *  the mouse/badges at z-30) so trees/rocks can't hide it. */}
             {dressed && (
               <svg
                 aria-hidden
                 className="absolute inset-0 pointer-events-none"
+                style={{ zIndex: isClimb ? 12 : undefined }}
                 width="100%"
                 height="100%"
                 preserveAspectRatio="none"
@@ -1301,7 +1350,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                     y1="0%"
                     x2={`${(100 * (i + 1)) / gridSize.cols}%`}
                     y2="100%"
-                    stroke="rgba(13,11,20,0.55)"
+                    stroke={isClimb ? "rgba(13,11,20,0.72)" : "rgba(13,11,20,0.55)"}
                     strokeWidth="1.5"
                     strokeDasharray="6 6"
                   />
@@ -1313,7 +1362,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                     y1={`${(100 * (i + 1)) / gridSize.rows}%`}
                     x2="100%"
                     y2={`${(100 * (i + 1)) / gridSize.rows}%`}
-                    stroke="rgba(13,11,20,0.55)"
+                    stroke={isClimb ? "rgba(13,11,20,0.72)" : "rgba(13,11,20,0.55)"}
                     strokeWidth="1.5"
                     strokeDasharray="6 6"
                   />
@@ -1372,9 +1421,15 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                 // trail/draw-target, AND walls — so the drawn line and the wall
                 // clutter both just overlay the floor (see the layers below).
                 const floorImg = !dark && !dressed && assets?.floor;
+                // Climb boards are "dressed" (SceneBackdrop paints the dark tiled
+                // wall backdrop), so the normal floorImg is off. Paint the BRIGHT
+                // walkable path tile (assets.floor) on non-wall cells HERE, so the
+                // climbable route reads clearly over the dark wall; wall cells stay
+                // transparent → the dark wall shows through as the barrier.
+                const climbPathImg = isClimb && !wall && !dark ? assets?.floor : undefined;
                 const wallSprite = !dark && wall && wallAssetHere; // clutter sits ON the floor
                 const wallOnlyBg = !!(wallSprite && !assets?.floor); // no floor art → wall fills cell
-                const anyImg = !!(floorImg || wallOnlyBg);
+                const anyImg = !!(floorImg || wallOnlyBg || climbPathImg);
                 return (
                   <div
                     key={i}
@@ -1387,7 +1442,8 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                       // file silently falls back to the themed colour); otherwise
                       // the subtle dot pattern so the grid reads as a board.
                       backgroundImage:
-                        floorImg ? `url(${assets!.floor})`
+                        climbPathImg ? `url(${climbPathImg})`
+                        : floorImg ? `url(${assets!.floor})`
                         : wallOnlyBg ? `url(${wallAssetHere})`
                         : (dressed && !drawing) || dark || wall ? "none" : TH.cellDots,
                       backgroundSize: anyImg ? "100% 100%" : "8px 8px",

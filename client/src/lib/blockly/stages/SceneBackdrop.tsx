@@ -20,7 +20,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 
 type ThemeName =
   | 'garden' | 'garden-night' | 'forest' | 'meadow' | 'kitchen' | 'livingroom'
-  | 'livingroom-night';
+  | 'livingroom-night' | 'leaf-wall' | 'stone-stairs';
 
 const THEMES: Record<ThemeName, {
   floor: string; dressing: string[]; night?: boolean; water?: boolean;
@@ -48,6 +48,17 @@ const THEMES: Record<ThemeName, {
     dressing:['pib-prop-plant.png','pib-prop-lamp.png','pib-target-yarn.png'],
     sets:[ [['pib-prop-couch.png',0,0],['pib-prop-table.png',0,1],['pib-wall-sofa.png',1,1]],
            [['pib-prop-tv.png',0,0],['pib-wall-shelf.png',1,0]] ] },
+  // L7 "Through the Leaves" — a lush FOREST level (top-down, like the overworld):
+  // bright grass base, a dense scatter of two tree + two bush variants, blooms,
+  // clover, sprouts, mushrooms + tufts, so it reads as a living wood the mouse
+  // threads a trail through. The walkable trail is painted per-cell in MazeStage.
+  'leaf-wall':    { floor:'pib-floor-grass.png', water:false,
+    dressing:['pib-wall-tree.png','pib-wall-tree2.png','pib-wall-bush.png','pib-wall-bush2.png','pib-prop-flower.png','pib-detail-clover.png','pib-detail-sprout.png','pib-target-mushroom.png','pib-detail-tuft.png'] },
+  // L8 "The Great Stairs" — a rocky MOUNTAINSIDE level: grass base with a dense
+  // scatter of boulders, ferns, pebbles + lanterns, the mouse climbing a stone
+  // trail up through them.
+  'stone-stairs': { floor:'pib-floor-grass.png',
+    dressing:['pib-prop-rock.png','pib-prop-plant.png','pib-detail-pebble.png','pib-prop-lamp.png','pib-wall-bush.png','pib-detail-sprout.png'] },
 };
 // sprites that cast light pools at night
 const GLOWING = new Set(['pib-target-mushroom.png', 'pib-prop-lamp.png']);
@@ -149,7 +160,7 @@ export default function SceneBackdrop({
     <div ref={ref} style={{ position: 'relative', width: '100%', height: '100%',
       overflow: 'hidden', background: '#0d0b14' }}>
       {cell > 0 && <>
-        {/* floor, tiled at cell size, aligned to the lattice */}
+        {/* floor — a PIXEL tile repeated at cell size, aligned to the lattice. */}
         <div style={{ position: 'absolute', inset: 0,
           backgroundImage: `url(${assetBase}/${th.floor})`,
           backgroundSize: `${cell}px ${cell}px`,

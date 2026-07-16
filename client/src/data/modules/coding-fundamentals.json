@@ -97,12 +97,12 @@
       "title": "Through the Leaves",
       "concept": "Nested Loops",
       "wing": "Pattern",
-      "summary": "PLACEHOLDER, Weave through rows and rows of giant leaves on the windowsill. A loop inside a loop makes the pattern.",
+      "summary": "A giant leaf wall blocks the way home. Climb it row by row with a loop inside a loop, the pattern that beats a wall.",
       "objectives": [
         "Nest one loop inside another",
         "Make a repeating pattern"
       ],
-      "status": "placeholder",
+      "status": "open",
       "projectId": "tiny-l7-nested"
     },
     {
@@ -110,12 +110,12 @@
       "title": "The Great Stairs",
       "concept": "Apply (combine)",
       "wing": "Adventurer",
-      "summary": "PLACEHOLDER, The last big climb home, using everything: loops, choices and order together.",
+      "summary": "Great stone stairs climb the garden wall. On each landing, put two powers together, loop and count, to reach the top.",
       "objectives": [
-        "Combine several concepts in one project",
-        "Plan before you build"
+        "Combine two concepts in one program",
+        "Pick the right pair for each step"
       ],
-      "status": "placeholder",
+      "status": "open",
       "projectId": "tiny-l8-combine"
     },
     {
