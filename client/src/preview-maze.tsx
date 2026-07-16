@@ -16,6 +16,7 @@ import { MazeStage } from "@/lib/blockly/stages/MazeStage";
 import L6 from "@/data/projects/tiny-l6-variables.json";
 import L7 from "@/data/projects/tiny-l7-nested.json";
 import L8 from "@/data/projects/tiny-l8-combine.json";
+import L3 from "@/data/projects/tiny-l3-loops.json";
 
 type AnyTask = { id: string; title?: string; stageType?: string; stageConfig?: Record<string, unknown> };
 
@@ -70,6 +71,7 @@ function App() {
         note="Top-down forest levels: a dirt trail winds through dense trees to a wooden gate; pixel leaves on the trail; clear dashed grid."
         boards={mazeBoards(L7)}
       />
+      <Section title="L3 · Loops (LIVE — Parts badge must now match panel-top)" note="The Parts tracker should sit in the SAME panel-top slot as CRUMBS." boards={mazeBoards(L3)} />
       <Section
         title="L8 · The Great Stairs — top-down mountainside trail + CRUMBS badge"
         note="Top-down mountainside: a stone trail winds up through boulders to a gate; the loop+count stretches show the panel-top CRUMBS badge."

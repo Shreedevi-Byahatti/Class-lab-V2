@@ -1168,6 +1168,56 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
             <span className="text-[13px]" aria-hidden>{varValue >= gateCount ? "🔓" : "🔒"}</span>
           </div>
         )}
+        {/* Parts / collectible counter — SAME panel-top slot as the Crumbs
+         *  counter above, so EVERY collection badge sits in the identical place
+         *  on every lesson (L1-5 parts, L7 leaves). The gateCount counter
+         *  replaces it on L6/L8. Panel-anchored + nowrap like Crumbs, not the
+         *  old board-relative -34px that drifted per board and could wrap. */}
+        {collectibles.length > 0 && gateCount == null && (
+          <div
+            className="absolute z-40 flex items-center gap-1.5 px-3 py-1 rounded-full pointer-events-none"
+            style={{
+              top: 10,
+              left: "50%",
+              transform: "translateX(-50%)",
+              width: "fit-content",
+              whiteSpace: "nowrap",
+              background: "white",
+              boxShadow: "0 6px 14px rgba(30,58,138,0.25), 0 0 0 2px #BFDBFE",
+            }}
+          >
+            <span className="text-[10px] font-extrabold uppercase tracking-wide" style={{ color: "#1E3A8A" }}>
+              {config.counterLabel ?? "Parts"}
+            </span>
+            {config.counterLabel && (
+              <span className="text-[15px] font-extrabold leading-none tabular-nums" style={{ color: "#1E3A8A" }}>
+                {collected.size}
+              </span>
+            )}
+            {collectibles.map((c, ci) => {
+              const got = collected.has(`${c.x},${c.y}`);
+              return (
+                <span
+                  key={ci}
+                  className="text-[13px] leading-none transition-all"
+                  style={{
+                    filter: got ? "none" : "grayscale(1) opacity(0.4)",
+                    transform: got ? "scale(1.1)" : "scale(0.9)",
+                    ...(assets?.part ? {
+                      width: 14, height: 14, display: "inline-block",
+                      backgroundImage: `url(${assets.part})`,
+                      backgroundSize: "contain", backgroundRepeat: "no-repeat",
+                      backgroundPosition: "center", imageRendering: "pixelated",
+                    } : {}),
+                  }}
+                  aria-hidden
+                >
+                  {assets?.part ? null : (c.emoji ?? "⭐")}
+                </span>
+              );
+            })}
+          </div>
+        )}
         {/* The maze frame. Plain boards: a px square (largest that fits the
          *  panel, from the ResizeObserver above). Dressed boards: fill the
          *  SceneBackdrop playfield (100%×100%) so cells align to the gold
@@ -1266,55 +1316,9 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
               style={{ boxShadow: "inset 0 0 0 3px rgba(239,68,68,0.95), inset 0 0 44px rgba(239,68,68,0.4)" }}
             />
           )}
-          {/* Parts tracker — floats above the grid's top-left when the
-           *  level has collectibles. Shows each part as a chip that lights
-           *  up when picked up, so the kid sees "2 of 3 parts" at a glance
-           *  and knows they still have one to grab. Hidden on VARIABLE-gate
-           *  lessons (gateCount, e.g. L6 Crumbs): there the "N / gateCount"
-           *  counter above IS the tracker, so the parts chips would double it. */}
-          {collectibles.length > 0 && gateCount == null && (
-            <div
-              className="absolute left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-2.5 py-1 rounded-full pointer-events-none"
-              style={{
-                // Dressed boards fill the playfield edge-to-edge, so the pill
-                // lifts into the sacrificial dressing ring above it.
-                top: dressed ? "-34px" : "6px",
-                background: "white",
-                boxShadow: "0 6px 14px rgba(30,58,138,0.25), 0 0 0 2px #BFDBFE",
-              }}
-            >
-              <span className="text-[10px] font-extrabold uppercase tracking-wide" style={{ color: "#1E3A8A" }}>
-                {config.counterLabel ?? "Parts"}
-              </span>
-              {config.counterLabel && (
-                <span className="text-[15px] font-extrabold leading-none tabular-nums" style={{ color: "#1E3A8A" }}>
-                  {collected.size}
-                </span>
-              )}
-              {collectibles.map((c, ci) => {
-                const got = collected.has(`${c.x},${c.y}`);
-                return (
-                  <span
-                    key={ci}
-                    className="text-[13px] leading-none transition-all"
-                    style={{
-                      filter: got ? "none" : "grayscale(1) opacity(0.4)",
-                      transform: got ? "scale(1.1)" : "scale(0.9)",
-                      ...(assets?.part ? {
-                        width: 14, height: 14, display: "inline-block",
-                        backgroundImage: `url(${assets.part})`,
-                        backgroundSize: "contain", backgroundRepeat: "no-repeat",
-                        backgroundPosition: "center", imageRendering: "pixelated",
-                      } : {}),
-                    }}
-                    aria-hidden
-                  >
-                    {assets?.part ? null : (c.emoji ?? "⭐")}
-                  </span>
-                );
-              })}
-            </div>
-          )}
+          {/* (Parts / collectible counter is rendered at the PANEL level above,
+           *  in the SAME panel-top slot as the Crumbs counter — not here on the
+           *  playfield — so every collection badge sits identically everywhere.) */}
           <div
             className={`relative grid ${seamless ? "gap-0" : "gap-1.5"}`}
             style={{
