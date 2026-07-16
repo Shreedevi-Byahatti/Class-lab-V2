@@ -743,9 +743,9 @@
           ]
         }
       },
-      "instructions": "Press ▶. Tiny keeps stepping into the owl’s stare and gets caught! 😱 Find the bug and fix it.",
+      "instructions": "Press ▶. Tiny keeps stepping into the owl's stare and gets caught! 😱 Find the bug and fix it.",
       "success": "Fixed! Tiny holds still when the owl looks and moves when its eyes are shut.",
-      "intendedSolution": "swap the branches: if the owl looks, hold still, else move right. It was moving right into the owl’s stare.",
+      "intendedSolution": "swap the branches: if the owl looks, hold still, else move right. It was moving right into the owl's stare.",
       "commonError": "Changes the sensor instead of swapping the branches, or deletes the loop.",
       "teacherNote": "Debug the long plan. The starter has a backwards if/else in a keep going loop, it moves right when the owl looks and loses. Run it, watch him get caught, then swap the branches. Keep the loop.",
       "hints": [
@@ -804,7 +804,7 @@
             "type": "story",
             "image": "/tiny/l9/debug.jpg",
             "caption": "Caught again! 😱",
-            "say": "Tiny keeps stepping right into the owl’s stare. Swap the branches so he holds still when watched.",
+            "say": "Tiny keeps stepping right into the owl's stare. Swap the branches so he holds still when watched.",
             "teacherNote": "Run it first, watch him get caught, THEN find the backwards rule."
           },
           {
@@ -1008,7 +1008,7 @@
           {
             "type": "question",
             "teacherNote": "Debugging the backwards branch.",
-            "caption": "Tiny keeps moving right into the owl’s stare. What is the bug?",
+            "caption": "Tiny keeps moving right into the owl's stare. What is the bug?",
             "options": [
               {
                 "label": "The branches are backwards, swap them",
@@ -1042,7 +1042,7 @@
         "conditionals",
         "nested-loops"
       ],
-      "instructions": "Let’s think back on the whole stretch.",
+      "instructions": "Let's think back on the whole stretch.",
       "stageType": "teach",
       "theory": {
         "title": "What we learned",
