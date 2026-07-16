@@ -2346,6 +2346,24 @@ const L9LoopsSquash = () => (
   </div>
 );
 
+// Leg 6 (finale) demo · "put it all together" - the full weave program, matching
+// the demo-card format every other leg ends on (was a plain story card).
+const L9WeaveDemo = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">Put it <span style={{ color: "#8839ef" }}>all</span> together 🧩</div>
+    <div className="rounded-xl p-2 flex flex-col gap-1" style={{ background: "#dcfce7", border: "2px solid #10b981" }}>
+      <span className="rounded px-3 py-1 text-white font-extrabold text-[12px] self-start" style={{ background: "#0FBD8C" }}>🔁 keep going</span>
+      <div className="ml-4 flex flex-col gap-1 rounded-lg px-2 py-1.5" style={{ background: "#fce7f3", border: "2px solid #ec4899" }}>
+        <span className="rounded px-2.5 py-0.5 text-white font-extrabold text-[11px] self-start" style={{ background: "#ec4899" }}>❓ if 👀 owl looking</span>
+        <span className="ml-3 rounded px-2.5 py-0.5 text-white font-bold text-[10px] self-start" style={{ background: "#f59e0b" }}>🙈 hold still</span>
+        <span className="rounded px-2.5 py-0.5 text-white font-extrabold text-[11px] self-start" style={{ background: "#ec4899" }}>else</span>
+        <span className="ml-3 rounded px-2.5 py-0.5 text-white font-bold text-[10px] self-start" style={{ background: "#4EA1FF" }}>➡️ move right, ⬆️ move up</span>
+      </div>
+    </div>
+    <div className="text-center text-[13px] font-semibold max-w-[450px]" style={{ color: "#475569" }}>Sense the owl, decide, and weave right and up, all your powers in one program. You build it!</div>
+  </div>
+);
+
 export const TINY_SCENES: Record<string, React.ComponentType> = {
   // Lesson 3 · loops cheese-trail scenes
   "l3-room": L3Room,
@@ -2448,6 +2466,7 @@ export const TINY_SCENES: Record<string, React.ComponentType> = {
   "l9-two-loops": L9TwoLoops,
   "l9-loop-inside-stack": L9LoopInsideStack,
   "l9-loops-squash": L9LoopsSquash,
+  "l9-weave-demo": L9WeaveDemo,
   // T1 · What is a command?
   "cmd-what": CmdWhat,
   "cmd-blocks": CmdBlocks,

@@ -158,13 +158,13 @@
             "x": 6,
             "y": 0,
             "emoji": "",
-            "asset": "/tiny/assets/pib-prop-chimney.png"
+            "asset": "/tiny/assets/pib-prop-skylight.png"
           },
           {
             "x": 0,
             "y": 2,
             "emoji": "",
-            "asset": "/tiny/assets/pib-prop-chimney.png"
+            "asset": "/tiny/assets/pib-prop-dormer.png"
           },
           {
             "x": 6,
@@ -277,13 +277,13 @@
             "x": 7,
             "y": 0,
             "emoji": "",
-            "asset": "/tiny/assets/pib-prop-chimney.png"
+            "asset": "/tiny/assets/pib-prop-skylight.png"
           },
           {
             "x": 0,
             "y": 2,
             "emoji": "",
-            "asset": "/tiny/assets/pib-prop-chimney.png"
+            "asset": "/tiny/assets/pib-prop-dormer.png"
           },
           {
             "x": 7,
@@ -547,13 +547,13 @@
             "x": 0,
             "y": 1,
             "emoji": "",
-            "asset": "/tiny/assets/pib-prop-chimney.png"
+            "asset": "/tiny/assets/pib-prop-skylight.png"
           },
           {
             "x": 2,
             "y": 2,
             "emoji": "",
-            "asset": "/tiny/assets/pib-prop-chimney.png"
+            "asset": "/tiny/assets/pib-prop-dormer.png"
           },
           {
             "x": 2,
@@ -565,13 +565,13 @@
             "x": 2,
             "y": 6,
             "emoji": "",
-            "asset": "/tiny/assets/pib-prop-chimney.png"
+            "asset": "/tiny/assets/pib-prop-dormer.png"
           },
           {
             "x": 1,
             "y": 5,
             "emoji": "",
-            "asset": "/tiny/assets/pib-prop-chimney.png"
+            "asset": "/tiny/assets/pib-prop-skylight.png"
           }
         ],
         "crashOnWall": true,
@@ -672,6 +672,27 @@
                 "label": "Only add 1 to a box",
                 "correct": false,
                 "feedback": "Not quite! Counting will not sneak you past the owl."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "You cross a row of planks, adding one for each. Which powers do you use?",
+            "options": [
+              {
+                "label": "A loop AND a counting box",
+                "correct": true,
+                "feedback": "Yes! Loop the step and the count together."
+              },
+              {
+                "label": "Only a loop, no box",
+                "correct": false,
+                "feedback": "Not quite! Without the box you never count. Use both."
+              },
+              {
+                "label": "Only sneak",
+                "correct": false,
+                "feedback": "Not quite! Sneaking is for the owl. Here you loop and count."
               }
             ]
           }
@@ -867,7 +888,50 @@
           "x": 4,
           "y": 0
         },
-        "obstacles": [],
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 3,
+            "emoji": "",
+            "asset": "/tiny/assets/pib-prop-chimney.png"
+          },
+          {
+            "x": 2,
+            "y": 4,
+            "emoji": "",
+            "asset": "/tiny/assets/pib-prop-skylight.png"
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "emoji": "",
+            "asset": "/tiny/assets/pib-prop-dormer.png"
+          },
+          {
+            "x": 3,
+            "y": 3,
+            "emoji": "",
+            "asset": "/tiny/assets/pib-prop-chimney.png"
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "emoji": "",
+            "asset": "/tiny/assets/pib-prop-dormer.png"
+          },
+          {
+            "x": 4,
+            "y": 2,
+            "emoji": "",
+            "asset": "/tiny/assets/pib-prop-skylight.png"
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "emoji": "",
+            "asset": "/tiny/assets/pib-prop-chimney.png"
+          }
+        ],
         "stealth": {
           "guard": {
             "x": 2,
@@ -884,7 +948,8 @@
           "controls_if",
           "sensor_owl_looking"
         ],
-        "forcingHint": "Build the whole weave: keep going + if the owl looks hold still, else move right and up to the door."
+        "forcingHint": "Build the whole weave: keep going + if the owl looks hold still, else move right and up to the door.",
+        "crashOnWall": true
       },
       "theory": {
         "title": "The Last Stretch",
@@ -899,7 +964,7 @@
           },
           {
             "type": "story",
-            "scene": "last-stretch",
+            "scene": "l9-weave-demo",
             "caption": "The big finish! 🏁",
             "say": "This is it, the last stretch to the door. Keep going, and each step, if the owl looks, hold still, else move right and up. Weave all the way home!",
             "teacherNote": "Open build and the finish. They wire the full weave from a blank start, loop, if/else, right and up. Cheer the whole path coming together."
@@ -1024,6 +1089,27 @@
                 "label": "The owl is too fast",
                 "correct": false,
                 "feedback": "Not quite! The rule is backwards. Swap the branches."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "You finished the whole last stretch! What made it work?",
+            "options": [
+              {
+                "label": "Picking the right power for each part",
+                "correct": true,
+                "feedback": "Exactly! That is what a coder does, mix and match your powers."
+              },
+              {
+                "label": "Using only loops",
+                "correct": false,
+                "feedback": "Not quite! One power cannot do every part. You picked the right one each time."
+              },
+              {
+                "label": "Guessing",
+                "correct": false,
+                "feedback": "Not quite! You looked at each part and chose on purpose. That is real coding."
               }
             ]
           }

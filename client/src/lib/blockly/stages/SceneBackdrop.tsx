@@ -59,11 +59,12 @@ const THEMES: Record<ThemeName, {
   // trail up through them.
   'stone-stairs': { floor:'pib-floor-grass.png',
     dressing:['pib-prop-rock.png','pib-prop-plant.png','pib-detail-pebble.png','pib-prop-lamp.png','pib-wall-bush.png','pib-detail-sprout.png'] },
-  // L9 "The Last Stretch", dawn over the town rooftops: a terracotta shingle
-  // floor tiled across the whole roof, with chimneys, roof lamps + potted plants
-  // scattered as the clutter the mouse threads between on the way home.
+  // L9 "The Last Stretch", dawn over the town rooftops: a grey slate floor tiled
+  // across the whole roof, dressed with a varied rooftop skyline, brick chimneys,
+  // glass skylights, little dormer windows, a weathervane, roof lamps + potted
+  // plants, so it reads as a lived-in town rooftop, not a bare tile field.
   'rooftop': { floor:'pib-floor-roof.png',
-    dressing:['pib-prop-chimney.png','pib-prop-lamp.png','pib-prop-plant.png','pib-prop-chimney.png'] },
+    dressing:['pib-prop-chimney.png','pib-prop-skylight.png','pib-prop-dormer.png','pib-prop-chimney.png','pib-prop-weathervane.png','pib-prop-lamp.png','pib-prop-plant.png'] },
 };
 // sprites that cast light pools at night
 const GLOWING = new Set(['pib-target-mushroom.png', 'pib-prop-lamp.png']);
