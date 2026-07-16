@@ -23,7 +23,7 @@ export const TINY_L9_SLIDES: RoboSlide[] = [
   },
   {
     image: "/tiny/l9/obstacles.jpg",
-    caption: "A gap and a sleepy owl",
+    caption: "A gap and a watchful owl",
     narration:
       "But the last path is tricky: a gap between roofs to cross, an owl watching close by, and tall chimney stacks to climb.",
     emoji: "🌉",

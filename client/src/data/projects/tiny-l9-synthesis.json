@@ -56,7 +56,7 @@
             "type": "story",
             "teacherNote": "Name the three obstacles, a gap, the chimney stacks, a sleepy owl, and the ticking clock. Make it feel urgent. Every power they know has to work together now.",
             "caption": "A gap, an owl, then the stacks ⏳",
-            "say": "But this last path is tricky. A little gap to cross, a sleepy owl on watch, and tall chimney stacks to climb. Morning is coming fast, so every power you know must work together.",
+            "say": "But this last path is tricky. A little gap to cross, an owl on watch, and tall chimney stacks to climb. Morning is coming fast, so every power you know must work together.",
             "image": "/tiny/l9/obstacles.jpg"
           }
         ]
@@ -231,13 +231,13 @@
       ],
       "toolbox": "robot-home-combine",
       "instructions": "A rooftop gap! 🌉 Loop across the planks, adding 1 each time to fill the Crumbs box to 6.",
-      "success": "Tiny loops move and add 1 to fill the Crumbs box to 6, then steps to the far bank.",
+      "success": "Tiny loops move and add 1 to fill the Crumbs box to 6, then steps to the far roof.",
       "intendedSolution": "repeat 6 [ move right, add 1 to Crumbs ], then one more move right to the far roof. The box fills to 6 and you cross.",
       "commonError": "Puts only move inside the loop and forgets add 1, so the box never fills.",
       "teacherNote": "Two blocks inside one loop, step to a crumb AND add 1. The box must reach 6 for the planks to hold. A long stack overflows the block budget, so the loop must appear.",
       "hints": [
         "Put TWO blocks inside Repeat: move right, then 🍞 add 1 to Crumbs.",
-        "Set the loop to 6, then one more move right to reach the bank."
+        "Set the loop to 6, then one more move right to reach the far roof."
       ],
       "stageType": "maze",
       "stageConfig": {
@@ -349,7 +349,7 @@
             "type": "concept",
             "scene": "l9-cross-count",
             "caption": "Count as you cross 🔢",
-            "say": "Pib dropped a crumb on each plank. Hop across and add 1 to your Crumbs box at every crumb. Fill it to 6 and the far bank is yours.",
+            "say": "Pib dropped a crumb on each plank. Hop across and add 1 to your Crumbs box at every crumb. Fill it to 6 and the far roof is yours.",
             "teacherNote": "The loop repeats move AND add-1 together, one crumb per plank."
           },
           {
