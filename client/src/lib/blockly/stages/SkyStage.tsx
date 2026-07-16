@@ -3,9 +3,9 @@ import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 
 /**
- * Sky / Cliff climb-stage — a vertical climb, now with optional GAPS to jump.
+ * Sky / Cliff climb-stage, a vertical climb, now with optional GAPS to jump.
  *
- * The kid stacks `Move up` (+1) and `Jump over` (+2) — ideally inside a
+ * The kid stacks `Move up` (+1) and `Jump over` (+2), ideally inside a
  * `repeat` loop. Win = land on the GOAL height exactly without falling.
  *   - "sky": blue sky + clouds + ⭐ (Robo's cloud climb). Pure flap-count.
  *   - "cliff": a night rock wall with COUNTABLE stone ledges + a 🧀 at the top,
@@ -21,7 +21,7 @@ export type SkyConfig = {
   targetFlaps?: number;
   /** Free-play: any height ≥1 wins; no fixed goal. */
   free?: boolean;
-  /** (cliff) Heights with NO ledge — a Move-up that lands here = fall; you
+  /** (cliff) Heights with NO ledge, a Move-up that lands here = fall; you
    *  must Jump (+2) OVER them. The goal height must NOT be a gap. */
   gaps?: number[];
   robotEmoji?: string;
@@ -33,14 +33,14 @@ export type SkyConfig = {
   /** (stairs) A generated staircase ARTWORK to climb ON. When set + loadable,
    *  the stage renders this image full-bleed and positions the mouse/goal on
    *  the art's steps (geometry below). Falls back to the CSS staircase if the
-   *  image is missing — so the lesson works before the art is generated. */
+   *  image is missing, so the lesson works before the art is generated. */
   bgImage?: string;
-  /** (stairs) An illustrated tread PNG tiled onto every computed step —
+  /** (stairs) An illustrated tread PNG tiled onto every computed step ,
    *  game-like art with robust placement (no coordinate-tuning). CSS tread if
    *  missing. */
   stepSprite?: string;
   /** (stairs) A SEAMLESS back-wall tile that repeats to fill any screen height
-   *  (resolution-independent — never stretches/crops like a full-bleed bg).
+   *  (resolution-independent, never stretches/crops like a full-bleed bg).
    *  Falls back to the CSS gradient wall if missing. */
   bgTile?: string;
   /** (stairs) A non-interactive sleeping cat beside a step (story only in L3).
@@ -60,7 +60,7 @@ export const SkyStage = forwardRef<MazeStageRef, { config: SkyConfig; solved?: b
     const stairs = config.theme === "stairs" || config.theme === "cliff";
     const robot = config.robotEmoji ?? (stairs ? "🐭" : "🐲");
     const robotImage = config.robotImage;
-    // The climber glyph — a PNG sprite when provided, the emoji otherwise; 😵 on a fall.
+    // The climber glyph, a PNG sprite when provided, the emoji otherwise; 😵 on a fall.
     const climber = (size: number, filter: string) =>
       crashed ? (
         <span style={{ fontSize: size, display: "inline-block", filter }}>😵</span>
@@ -131,12 +131,12 @@ export const SkyStage = forwardRef<MazeStageRef, { config: SkyConfig; solved?: b
     const won = !crashed && (solved || (!free && height === target && height > 0));
     const overshot = !crashed && !free && height > target;
     const status = crashed
-      ? (stairs ? "Oh no — a broken step! Jump over it." : "Oh no, fell in the gap! Jump over it.")
+      ? (stairs ? "Oh no, a broken step! Jump over it." : "Oh no, fell in the gap! Jump over it.")
       : won ? (stairs ? "🎉 You made it to the top!" : "⭐ You reached the star!")
       : overshot ? (stairs ? "Too far! No step there. Try fewer." : "Too high! Try fewer.")
       : height > 0 ? (stairs ? `Climbing… step ${height}` : "Spark is flapping… ✨")
-      : free ? "Free climb — add steps and press ▶ Play!"
-      : (stairs ? "Press ▶ Play to climb the stairs." : "Spark is on the ground — press ▶ Play.");
+      : free ? "Free climb, add steps and press ▶ Play!"
+      : (stairs ? "Press ▶ Play to climb the stairs." : "Spark is on the ground, press ▶ Play.");
     const statusColor = won ? "#0a8f5f" : (crashed || overshot) ? "#b91c1c" : "#475569";
     const statusDot = won ? "#10b981" : (crashed || overshot) ? "#ef4444" : "#94a3b8";
 
@@ -151,7 +151,7 @@ export const SkyStage = forwardRef<MazeStageRef, { config: SkyConfig; solved?: b
       // newer tiled render (below) owns layout and just shows bgImage behind it.
       const art = config.bgImage;
       if (art && !bgError && !stepSprite) {
-        const SX0 = 24, SDX = 5.0, SY0 = 12, SDY = 7.2; // % — tuned to the art
+        const SX0 = 24, SDX = 5.0, SY0 = 12, SDY = 7.2; // %, tuned to the art
         const sx = (k: number) => SX0 + k * SDX;
         const syb = (k: number) => SY0 + k * SDY;
         const topK = free ? 10 : target;
@@ -165,7 +165,7 @@ export const SkyStage = forwardRef<MazeStageRef, { config: SkyConfig; solved?: b
                 <span style={{ fontSize: 26, filter: "drop-shadow(0 0 9px rgba(255,205,90,0.85))" }}>{goalEmoji}</span>
               </div>
             )}
-            {/* broken steps — a crack the kid must Jump over */}
+            {/* broken steps, a crack the kid must Jump over */}
             {Array.from(gaps).map((g) => (
               <div key={g} className="absolute" style={{ left: `${sx(g)}%`, bottom: `${syb(g)}%`, transform: "translate(-50%,0)" }}>
                 <span style={{ fontSize: 18, filter: "drop-shadow(0 0 6px rgba(239,68,68,0.8))" }}>💥</span>
@@ -188,7 +188,7 @@ export const SkyStage = forwardRef<MazeStageRef, { config: SkyConfig; solved?: b
         );
       }
 
-      // Illustrated staircase — the CSS scene shown until a real `bgImage`
+      // Illustrated staircase, the CSS scene shown until a real `bgImage`
       // (generated art) is dropped in. Chunky lit wood treads ascending, a
       // juicy hopping Tiny, a live counter + height meter, Pib chirping at the
       // top, and broken steps drawn CRACKED so the kid sees them BEFORE jumping.
@@ -205,7 +205,7 @@ export const SkyStage = forwardRef<MazeStageRef, { config: SkyConfig; solved?: b
         : "Up here! cheep!";
       return (
         <div className="relative w-full h-full overflow-hidden" style={{ background: "radial-gradient(120% 100% at 78% 12%, #3a2f5a 0%, #241d3d 55%, #191430 100%)" }}>
-          {/* Back wall behind the tiled treads — a SEAMLESS tile that repeats to
+          {/* Back wall behind the tiled treads, a SEAMLESS tile that repeats to
               fill any screen height (never stretches/crops, unlike a full-bleed
               backdrop). Falls back to the gradient above when no tile is set. */}
           {stepSprite && config.bgTile && !bgError && (
@@ -233,7 +233,7 @@ export const SkyStage = forwardRef<MazeStageRef, { config: SkyConfig; solved?: b
               </div>
             );
           })}
-          {/* Sleeping cat beside a step (story) — climb past it quietly. */}
+          {/* Sleeping cat beside a step (story), climb past it quietly. */}
           {cat && (
             <div className="absolute flex items-end" style={{ left: `${Math.max(3, cx(cat.step) - stepW * 0.85)}%`, bottom: `${cyTop(cat.step) + stepH * 0.5}%`, transform: "translate(-50%,0)" }}>
               {cat.image ? (

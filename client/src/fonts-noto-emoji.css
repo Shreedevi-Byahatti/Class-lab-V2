@@ -27,7 +27,7 @@
  * Noto Color Emoji only because the font carries invisible base glyphs
  * meant for keycap composition (e.g. "1️⃣" = U+31 U+FE0F U+20E3). With Noto
  * higher in the cascade than Helvetica/Arial, browsers picked Noto for
- * standalone digits — Chrome's COLRv1 shaper rendered them as visible
+ * standalone digits, Chrome's COLRv1 shaper rendered them as visible
  * digits, Safari rendered them as empty glyphs (digits across the app
  * went invisible: "STEP OF", "Need help? ( / )", crew/concept tallies).
  * We don't use any keycap emoji in content (audited 2026-06-16), so

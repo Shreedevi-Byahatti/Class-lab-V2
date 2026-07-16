@@ -157,7 +157,7 @@ function FilePane({
           {file ? "Replace file" : "Click or drop a file here"}
         </div>
         <div className="text-xs mt-1">
-          Images, videos, audio, PDFs — anything goes into Assets
+          Images, videos, audio, PDFs, anything goes into Assets
         </div>
         <input
           id="upload-file-input"
@@ -311,7 +311,7 @@ function WebcamPane({
               playsInline
               muted
               className="w-full h-full object-cover"
-              style={{ transform: "scaleX(-1)" /* mirror — feels natural for selfies */ }}
+              style={{ transform: "scaleX(-1)" /* mirror, feels natural for selfies */ }}
             />
             {(starting || !streamReady) && (
               <div
@@ -351,7 +351,7 @@ function WebcamPane({
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
- * UploadWizard — guided 2-step flow (default).
+ * UploadWizard, guided 2-step flow (default).
  * Step 1: pick source (device or webcam) → produces a File
  * Step 2: confirm + name → upload
  * ─────────────────────────────────────────────────────────────────────────── */
@@ -411,7 +411,7 @@ function UploadWizard({ projectId, onClose }: { projectId: string; onClose: () =
       isValid: () => !!file,
       render: () => (
         <div className="space-y-4">
-          {/* Source picker — two big cards */}
+          {/* Source picker, two big cards */}
           <div className="grid grid-cols-2 gap-3">
             <SourceCard
               active={mode === "file"}
@@ -497,7 +497,7 @@ function UploadWizard({ projectId, onClose }: { projectId: string; onClose: () =
               </div>
             </div>
             <p className="text-[12px]" style={{ color: "var(--ctp-overlay1)" }}>
-              Lands in your Assets folder and your Library — reusable in any future project.
+              Lands in your Assets folder and your Library, reusable in any future project.
             </p>
           </div>
         );
@@ -585,7 +585,7 @@ function FilePickerPane({
         <div className="text-[13px] font-bold" style={{ color: "var(--ctp-text)" }}>
           {file ? "Replace file" : "Click or drop a file here"}
         </div>
-        <div className="text-[11px] mt-1">Images, videos, audio, PDFs — anything works.</div>
+        <div className="text-[11px] mt-1">Images, videos, audio, PDFs, anything works.</div>
         <input
           id="upload-wizard-input"
           type="file"

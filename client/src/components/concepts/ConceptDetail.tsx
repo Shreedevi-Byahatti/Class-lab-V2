@@ -8,7 +8,7 @@ import { Markdown, renderInline } from "@/lib/markdown";
  *
  * `alwaysOpen` lets the in-workspace medallions / theory popup suppress the
  * "Coming soon" lock screen even for concepts that aren't taught by any
- * shipped project yet — so the student can read freely within an active
+ * shipped project yet, so the student can read freely within an active
  * lesson without bumping into a global lock.
  */
 export function ConceptDetail({

@@ -1,13 +1,13 @@
 /**
- * Workshop blocks — used by WorkshopStage steps (Robo's rocket-building).
+ * Workshop blocks, used by WorkshopStage steps (Robo's rocket-building).
  *
  * One block: `workshop_paint_part`.
  *   1. Takes a kid-typed PROMPT string ("a tiger with sunglasses")
  *   2. Takes a SLOT dropdown (nose / body / fins)
  *   3. Emits `await rt.paintPart("<slot>", <prompt>);`
  *
- * The kid drags THREE of these — one for the nose, one for the body, one for
- * the fins — and types a short description into each. That keeps the
+ * The kid drags THREE of these, one for the nose, one for the body, one for
+ * the fins, and types a short description into each. That keeps the
  * composing-a-program feel (three parts → three blocks). The three prompts
  * are NOT generated separately, though: the worker BUFFERS all three
  * paintPart calls and, when the program finishes, stitches them into ONE
@@ -24,7 +24,7 @@ import * as Blockly from "blockly/core";
 import { javascriptGenerator } from "blockly/javascript";
 import { Order } from "blockly/javascript";
 
-const COLOR_WORKSHOP = "#22D3EE"; // cyan — matches WorkshopStage accent
+const COLOR_WORKSHOP = "#22D3EE"; // cyan, matches WorkshopStage accent
 
 const SLOT_DROPDOWN: [string, string][] = [
   ["🔺 nose", "nose"],
@@ -42,7 +42,7 @@ Blockly.Blocks["workshop_paint_part"] = {
       .appendField("like");
     // External (not-inline) inputs put the "like [____]" on its own row, so
     // the block stays NARROW even when the kid types a long prompt. Inline
-    // made the block grow far off the right edge — opening its dropdown then
+    // made the block grow far off the right edge, opening its dropdown then
     // scrolled the whole canvas to bring the block into view, which read as
     // a jarring "shift right" every time you touched the dropdown.
     this.setInputsInline(false);

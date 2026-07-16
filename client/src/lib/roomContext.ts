@@ -1,11 +1,11 @@
-// Room context — when set, the teacher's workspace is scoped to a room
+// Room context, when set, the teacher's workspace is scoped to a room
 // instead of her sandbox. Set by clicking "Enter room"; cleared by
 // "Leave room" / logging out / clicking the project from the home page.
 //
 // We use the same pattern as studentSession: localStorage + a full page
 // reload on transition, because zustand's persist key is captured at
 // module load. That way the store boots cleanly under the right
-// namespace (sandbox vs. room A vs. room B) — no entanglement.
+// namespace (sandbox vs. room A vs. room B), no entanglement.
 
 const ROOM_KEY = "classlab_room_id";
 
@@ -28,7 +28,7 @@ export function isInRoom(): boolean {
   return !!getRoomContext();
 }
 
-// Dev escape hatches — paste these in the console:
+// Dev escape hatches, paste these in the console:
 //   classlabExitRoom()              leave the current room → home
 //   classlabResetProject("id")      wipe progress for one project (current
 //                                   namespace = whichever the teacher is in:
@@ -45,7 +45,7 @@ if (typeof window !== "undefined") {
 
   // Reset the per-project slice in zustand. Clears completedTaskIds,
   // wonTaskIds, checkpointsSeen, currentTaskId, the App Lab blocks/pet,
-  // workshop fills, rescued friends — everything keyed under that
+  // workshop fills, rescued friends, everything keyed under that
   // projectId. Whatever namespace the teacher is in (sandbox vs a room
   // vs a student session) is the one that gets wiped, because the
   // store persist key is computed at module load from the current

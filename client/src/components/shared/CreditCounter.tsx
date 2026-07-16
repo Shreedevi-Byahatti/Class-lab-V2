@@ -62,7 +62,7 @@ export function CreditCounter() {
               </tbody>
             </table>
 
-            {/* No manual refill — spent is spent. Teacher wallets refresh
+            {/* No manual refill, spent is spent. Teacher wallets refresh
              *  automatically each day; student-demo wallets are one-time. */}
             <div className="mt-3 text-[10.5px] font-semibold" style={{ color: "var(--ctp-subtext0)" }}>
               {credits.mode === "daily"

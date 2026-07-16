@@ -54,7 +54,7 @@ function LegacyGenerateVideoModal({ projectId, onClose }: { projectId: string; o
     if (!imageUrl) { setErr("Pick a source image (videos here are image→video)."); return; }
     if (!prompt.trim()) { setErr("Describe the motion you want."); return; }
     if (!spendCredits(op)) {
-      setErr(`Not enough credits — this costs ${opCost}. Refresh from the 💎 pill in the top nav.`);
+      setErr(`Not enough credits, this costs ${opCost}. Refresh from the 💎 pill in the top nav.`);
       return;
     }
     setBusy(true);
@@ -78,7 +78,7 @@ function LegacyGenerateVideoModal({ projectId, onClose }: { projectId: string; o
           }
         }
       }
-      throw new Error("polling timeout — video may still finish; check Library later");
+      throw new Error("polling timeout, video may still finish; check Library later");
     } catch (e: any) {
       refundCredits(op, "Video gen failed");
       setErr(e?.message ?? "video failed");
@@ -121,11 +121,11 @@ function LegacyGenerateVideoModal({ projectId, onClose }: { projectId: string; o
               className="rounded px-3 py-3 text-[12px]"
               style={{ backgroundColor: "var(--ctp-crust)", color: "var(--ctp-subtext0)" }}
             >
-              Generate or upload an image first — videos need a starting frame.
+              Generate or upload an image first, videos need a starting frame.
             </div>
           ) : (
             <select className="input" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)}>
-              <option value="">— pick an image —</option>
+              <option value="">, pick an image ,</option>
               {projectImages.map((a) => (
                 <option key={a.id} value={a.public_url}>{a.filename}</option>
               ))}
@@ -178,7 +178,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
- * VideoWizard — guided step-by-step flow (default).
+ * VideoWizard, guided step-by-step flow (default).
  * Steps: Source image → Motion prompt → Length → Review + Generate.
  * Model auto-selects the cheapest fast option (veo-3.1-fast); power users
  * pick the legacy modal in Settings to choose a different model.
@@ -214,7 +214,7 @@ function VideoWizard({ projectId, onClose }: { projectId: string; onClose: () =>
     if (!imageUrl) { setErr("Pick a source image first."); return; }
     if (!prompt.trim()) { setErr("Describe what you want to happen."); return; }
     if (!spendCredits(op)) {
-      setErr(`Not enough credits — this costs ${opCost}. Refresh from the 💎 pill.`);
+      setErr(`Not enough credits, this costs ${opCost}. Refresh from the 💎 pill.`);
       return;
     }
     setBusy(true);
@@ -238,7 +238,7 @@ function VideoWizard({ projectId, onClose }: { projectId: string; onClose: () =>
           }
         }
       }
-      throw new Error("polling timeout — video may still finish; check Library later");
+      throw new Error("polling timeout, video may still finish; check Library later");
     } catch (e: any) {
       refundCredits(op, "Video gen failed");
       setErr(e?.message ?? "video failed");
@@ -253,7 +253,7 @@ function VideoWizard({ projectId, onClose }: { projectId: string; onClose: () =>
       id: "source",
       label: "Image",
       iconUrl: "/icons/wizard/step-image.png",
-      subtitle: "Pick the first frame — videos start from a still image.",
+      subtitle: "Pick the first frame, videos start from a still image.",
       isValid: () => !!imageUrl,
       render: () => (
         <div className="space-y-3">
@@ -266,7 +266,7 @@ function VideoWizard({ projectId, onClose }: { projectId: string; onClose: () =>
               <p className="text-[13px] font-semibold mb-1" style={{ color: "var(--ctp-text)" }}>
                 No images in this project yet
               </p>
-              <p className="text-[12px]">Generate or upload an image first — videos need a starting frame.</p>
+              <p className="text-[12px]">Generate or upload an image first, videos need a starting frame.</p>
             </div>
           ) : (
             <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
@@ -308,7 +308,7 @@ function VideoWizard({ projectId, onClose }: { projectId: string; onClose: () =>
       subtitle: "Tell the AI what should happen on screen.",
       isValid: () => prompt.trim().length > 0,
       render: () => (
-        <Field label="What's the motion?" hint="Verbs help — e.g. 'rises into the sky', 'turns to face the camera', 'rain falls behind them'.">
+        <Field label="What's the motion?" hint="Verbs help, e.g. 'rises into the sky', 'turns to face the camera', 'rain falls behind them'.">
           <textarea
             value={prompt}
             onChange={(e) => {
@@ -399,7 +399,7 @@ function VideoWizard({ projectId, onClose }: { projectId: string; onClose: () =>
               </Field>
             </div>
           </div>
-          <Field label="Motion prompt" hint="Tweak if you'd like — this is sent to the AI.">
+          <Field label="Motion prompt" hint="Tweak if you'd like, this is sent to the AI.">
             <textarea
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}

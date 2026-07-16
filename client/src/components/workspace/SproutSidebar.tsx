@@ -23,22 +23,22 @@ function isOrderStep(task: LessonTask | undefined): boolean {
   return task?.stageType === "pizza" && !!scene && scene !== "ambient";
 }
 /** The rail is ALWAYS the same building cutaway. On an order/puzzle step we don't
- *  swap to a separate interior — we ZOOM this same building in (see railFocusFor)
+ *  swap to a separate interior, we ZOOM this same building in (see railFocusFor)
  *  so the first floor (Nonna working) + the ground-floor counter (the waiting
  *  customer) fill the frame. One world, just closer. */
 function railFocusFor(task: LessonTask | undefined): RailFocus {
   return isOrderStep(task) ? "order" : "wide";
 }
 
-/** Time of day for the rail — the lesson runs morning → night across the steps,
+/** Time of day for the rail, the lesson runs morning → night across the steps,
  *  so the pizzeria feels like one full day (Grand Opening at dawn, Town Saved at
  *  night). Derived from the step's position in the lesson. */
 function railTimeFor(_idx: number, _total: number): RailTime {
-  // Day only — the day→night progression was removed by request.
+  // Day only, the day→night progression was removed by request.
   return "day";
 }
 
-/** Which cast is staged this step — customers waiting for an order, a busy rush,
+/** Which cast is staged this step, customers waiting for an order, a busy rush,
  *  a party, or SliceBot lurking for the showdown. Derived from the activity /
  *  step id so the scene matches the story. */
 function railCastFor(task: LessonTask | undefined): RailCast {
@@ -51,7 +51,7 @@ function railCastFor(task: LessonTask | undefined): RailCast {
   return "quiet";
 }
 
-/** Which STORY customer waits at the counter this step — mapped from the step id
+/** Which STORY customer waits at the counter this step, mapped from the step id
  *  so the sprite MATCHES the story-slide identity the child just met (the Rossi
  *  twins, the Chen family, the picky brother …). Undefined → the generic
  *  customer (showdown steps keep SliceBot; birthday/capstone fall back). */
@@ -65,7 +65,7 @@ function railCustomerFor(task: LessonTask | undefined): string | undefined {
   return undefined;
 }
 
-/** The current order's fraction for the rail's café chalkboard — the one element
+/** The current order's fraction for the rail's café chalkboard, the one element
  *  that re-anchors the child to the math. Null on compare/capstone/teach steps
  *  (no single clean fraction). */
 function railChalkFor(task: LessonTask | undefined): { num: number; den: number } | null {
@@ -79,7 +79,7 @@ function railChalkFor(task: LessonTask | undefined): { num: number; den: number 
   }
 }
 
-/** How many fair orders have been served — the count of WON interactive steps.
+/** How many fair orders have been served, the count of WON interactive steps.
  *  Derived from persisted `wonTaskIds` so the window stays full across reloads. */
 function railSeatsFor(tasks: LessonTask[], wonSet: Set<string>): number {
   return tasks.filter((t) => {
@@ -125,7 +125,7 @@ export function SproutSidebar({
   onSelectTask: (taskId: string) => void;
   onMarkDone: (taskId: string) => void;
   onUnmark: (taskId: string) => void;
-  /** Tap on the 🆕 NEW pill — opens the active step's theory inside the
+  /** Tap on the 🆕 NEW pill, opens the active step's theory inside the
    *  LabConcepts tab (not as a modal). The parent owns tab state. */
   onOpenConcept: (task: LessonTask) => void;
   /** Routed when the bottom CTA replaces "I did it!" (e.g. the final-step
@@ -134,7 +134,7 @@ export function SproutSidebar({
   onCtaAction?: (action: string, task: LessonTask) => void;
   /** Re-opens the story onboarding overlay (Robo projects). Renders a 📖
    *  icon next to Learn/read-aloud so kids (and devs checking new art)
-   *  can re-watch the intro anytime — the auto-splash only plays once. */
+   *  can re-watch the intro anytime, the auto-splash only plays once. */
   onReplayStory?: () => void;
 }) {
   const ps = useStore((s) => s.projects[lesson.id]);
@@ -149,7 +149,7 @@ export function SproutSidebar({
   const rescued = new Set(
     ps?.appLabProjects?.[lesson.id]?.rescuedFriends ?? [],
   );
-  // Expandable timeline drawer — click the title row's chevron (or any of
+  // Expandable timeline drawer, click the title row's chevron (or any of
   // the progress dots) to reveal the full step list with status icons +
   // jump-to-step navigation. Collapsed by default so the active step gets
   // all the focus.
@@ -172,7 +172,7 @@ export function SproutSidebar({
     celebrate: { emoji: "🎉", label: "Celebrate", color: "#3b82f6" },
     teach: { emoji: "💡", label: "Learn", color: "#eab308" },
   };
-  // ONE shared list — used on a theory step (fills the rail) AND inside the dots
+  // ONE shared list, used on a theory step (fills the rail) AND inside the dots
   // dropdown (tap to navigate). White cards; per-step icon + category + a
   // 3-state XP pill (earned green · active blue · locked/pending gray). Lessons
   // whose tasks carry no stepType (e.g. Robo) fall back to a numbered badge.
@@ -237,11 +237,11 @@ export function SproutSidebar({
   useEffect(() => {
     const live = !!currentTask && won.has(currentTask.id) && mazeStageRef.current?.getResult?.() === "win";
     if (lesson.stage === "pizza") {
-      // PIZZA: reflect the LIVE result every render — true on a fresh win, back to
+      // PIZZA: reflect the LIVE result every render, true on a fresh win, back to
       // false when the board resets (tap-to-redo) so the rail customer returns to WAITING.
       setWonHere((prev) => (prev === live ? prev : live));
     } else if (live) {
-      // Live L1-L5/robo: prod's STICKY-true — once won this step, "I did it!" stays
+      // Live L1-L5/robo: prod's STICKY-true, once won this step, "I did it!" stays
       // enabled (prod never flipped it back to false). 0 production disturbance.
       setWonHere(true);
     }
@@ -253,9 +253,9 @@ export function SproutSidebar({
     ? lesson.tasks[currentIdx + 1]
     : null;
 
-  // Finale card — shown for the wrap task (no stageConfig) and as a
+  // Finale card, shown for the wrap task (no stageConfig) and as a
   // fallback when no known stage type matches. Reused below in the embedded
-  // stage switch. Rendered as a "home planet" reveal — animated starfield,
+  // stage switch. Rendered as a "home planet" reveal, animated starfield,
   // a glowing planet sticker, and the kid's count of rescued friends. This
   // is the screenshot parents send to grandma.
   const renderFinaleCard = () => (
@@ -356,7 +356,7 @@ export function SproutSidebar({
        *  progress DOT is its own button: hovering shows a hover state +
        *  the step title tooltip, clicking jumps straight to that step.
        *  (Earlier the whole row was one button and the dots were inert
-       *  spans — clicking a dot just opened the drawer.) */}
+       *  spans, clicking a dot just opened the drawer.) */}
       <div
         className="h-11 shrink-0 px-4 flex items-center justify-between gap-3 w-full"
         style={{
@@ -368,7 +368,7 @@ export function SproutSidebar({
           Step {currentIdx + 1} <span style={{ color: "#8839ef", fontWeight: 800 }}>of {lesson.tasks.length}</span>
         </h2>
         <div className="flex items-center gap-2 shrink-0">
-          {/* Dots — a bare jump-to-step indicator (no container), separate from the CTA. */}
+          {/* Dots, a bare jump-to-step indicator (no container), separate from the CTA. */}
           <div className="flex items-center gap-1.5 pr-1">
             {lesson.tasks.map((t, i) => {
               const done = completed.has(t.id);
@@ -401,7 +401,7 @@ export function SproutSidebar({
               );
             })}
           </div>
-          {/* Separate arrow CTA — opens/closes the whole-lesson list in the body. */}
+          {/* Separate arrow CTA, opens/closes the whole-lesson list in the body. */}
           <button
             type="button"
             onClick={() => setTimelineOpen((v) => !v)}
@@ -423,9 +423,9 @@ export function SproutSidebar({
       </div>
 
       {/* The arrow-CTA opens the whole-lesson list in the BODY (below), not as a
-       *  floating overlay — see the `timelineOpen` branch in the stage area. */}
+       *  floating overlay, see the `timelineOpen` branch in the stage area. */}
 
-      {/* ── Title + Learn + instruction — sits ABOVE the stage ─────────
+      {/* ── Title + Learn + instruction, sits ABOVE the stage ─────────
        *  Hidden for the math (pizza) project ONLY: there the interactive board
        *  in the centre already shows the title + order ticket + its own Learn
        *  tab, so this rail header just duplicated it. Every other project keeps
@@ -454,14 +454,14 @@ export function SproutSidebar({
         </div>
       )}
 
-      {/* ── Crew rail — rescued-friends roster, in the CHROME above the stage
+      {/* ── Crew rail, rescued-friends roster, in the CHROME above the stage
        *  (not an overlay), so it never collides with the in-stage Parts pill. ── */}
       {lesson.crew && lesson.crew.length > 0 && !timelineOpen
         && (currentTask?.stageType ?? lesson.stage) !== "teach" && (
         <CrewRail crew={lesson.crew} rescued={rescued} />
       )}
 
-      {/* ── Stage — full-bleed game viewport (sky / maze / teach prompt).
+      {/* ── Stage, full-bleed game viewport (sky / maze / teach prompt).
        *  Step title + instruction sit ABOVE; dock below. ── */}
       <div
         className={`relative flex-1 min-h-0 ${["sky", "maze", "toyroom", "turtle", "sink", "pizza"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" ? "" : "flex items-center justify-center p-4"}`}
@@ -483,10 +483,10 @@ export function SproutSidebar({
           }
           // "teach" steps (story / concept / unplugged / checkpoint / celebrate)
           // play their beats BIG in the center (LabConcepts, driven by the
-          // parent). The rail just points there + "I did it!" — no duplicate.
+          // parent). The rail just points there + "I did it!", no duplicate.
           if (activeStageType === "teach") {
             // Fraction Pizzeria: keep the living pizzeria RUNNING in the rail even
-            // on a story/teach step (ambient scene) so the world is never static —
+            // on a story/teach step (ambient scene) so the world is never static ,
             // the stage IS the game surface here, not BlockLab. The teach beats
             // still play BIG in the center; this just keeps the world alive.
             if (lesson.stage === "pizza") {
@@ -494,7 +494,7 @@ export function SproutSidebar({
               // The rail gently zooms toward this step's focus + day→night + cast.
               return <PizzaStage config={{ scene: "ambient", railFocus: railFocusFor(currentTask), railTime: railTimeFor(currentIdx, lesson.tasks.length), railReaction: "idle", railCast: railCastFor(currentTask), railChalk: railChalkFor(currentTask), railSeats: railSeatsFor(lesson.tasks, won), railCustomer: railCustomerFor(currentTask) }} />;
             }
-            // Other lessons: no game on a teach step — the beats play BIG in the
+            // Other lessons: no game on a teach step, the beats play BIG in the
             // center panel. Fill the rail with the whole-lesson list.
             return (
               <div className="w-full h-full overflow-y-auto p-3 space-y-2.5 thin-scroll" style={{ background: "#fff" }}>
@@ -570,7 +570,7 @@ export function SproutSidebar({
             // Fraction Pizzeria (G4-5): the INTERACTIVE board (cut / top / serve)
             // now lives on the big CENTRE stage (ProjectWorkspacePage) where the
             // win-bearing mazeStageRef is wired. The rail runs the living STORY
-            // scene alongside it — so no ref here (the centre board owns it).
+            // scene alongside it, so no ref here (the centre board owns it).
             return (
               <PizzaStage
                 key={`story-${currentTask.id}`}
@@ -578,7 +578,7 @@ export function SproutSidebar({
                   scene: "ambient",
                   railFocus: railFocusFor(currentTask),
                   railTime: railTimeFor(currentIdx, lesson.tasks.length),
-                  // LIVE win (this attempt), NOT the persisted flag — so re-entering
+                  // LIVE win (this attempt), NOT the persisted flag, so re-entering
                   // a solved order shows the customer WAITING again (they only cheer
                   // + leave when the child solves it here + now; redo resets them).
                   railReaction: wonHere ? "cheer" : "watch",
@@ -640,7 +640,7 @@ export function SproutSidebar({
           </button>
           {isTeach ? (
             // Teach steps: the ONE call-to-action is the slides' "Continue" in
-            // the center. The rail shows only a hint — no competing button.
+            // the center. The rail shows only a hint, no competing button.
             <div className="flex-1 py-3 text-center text-[13px] font-bold" style={{ color: "var(--ctp-subtext0)" }}>
               👈 {(currentTask?.stageConfig as { kind?: string } | undefined)?.kind === "checkpoint" ? "Answer" : "Read"}, then <span style={{ color: "var(--ctp-mauve)" }}>Continue</span>
             </div>
@@ -666,7 +666,7 @@ export function SproutSidebar({
               <span>{currentTask.cta.label} →</span>
             </button>
           ) : isDone ? (
-            // Bold confident "Done" pill — solid green, dark text. Visually
+            // Bold confident "Done" pill, solid green, dark text. Visually
             // celebrates the accomplishment instead of looking like a
             // disabled state. Click un-marks; hover hint says so. The check
             // is a clean white-circle SVG, not the clashy ✅ box emoji.
@@ -686,7 +686,7 @@ export function SproutSidebar({
               <span className="hidden group-hover:inline">Tap to redo</span>
             </button>
           ) : (() => {
-            // 'I did it!' gating — only enabled when the task has actually
+            // 'I did it!' gating, only enabled when the task has actually
             // been won (stage emitted 'win') or has no stage to win (theory
             // / wrap / pick-pet style tasks). Stops kids + adults from
             // toggling completion + collecting XP without doing the work.
@@ -746,7 +746,7 @@ export function SproutSidebar({
  * a white disc that reads well on the green gradient.
  */
 /**
- * Crew RAIL — the rescued-friends collection indicator. Lives in the rail
+ * Crew RAIL, the rescued-friends collection indicator. Lives in the rail
  * CHROME (above the stage), NOT as a stage overlay, so it never collides with
  * the in-stage Parts tracker. Shows freed/total + each friend's emoji: lit when
  * rescued, dimmed + grayscale when not. (Collectible "parts" stay as the stage
@@ -779,7 +779,7 @@ function CrewRail({ crew, rescued }: { crew: Array<{ id: string; name: string; e
                 filter: got ? "none" : "grayscale(1)",
                 transform: got ? "scale(1)" : "scale(0.85)",
               }}
-              title={got ? `${c.name} — rescued!` : `${c.name} — not yet rescued`}
+              title={got ? `${c.name}, rescued!` : `${c.name}, not yet rescued`}
               aria-label={got ? `${c.name} rescued` : `${c.name} not yet rescued`}
             >
               {c.emoji ?? "❔"}
@@ -817,7 +817,7 @@ function CheckCircle() {
 }
 
 /**
- * Inline 🔊 Read aloud — icon-only circular button. Concy speaks the
+ * Inline 🔊 Read aloud, icon-only circular button. Concy speaks the
  * current step. Sits top-right next to the 📚 Learn button.
  */
 function ReadAloudButton({ text }: { text: string }) {
@@ -853,7 +853,7 @@ function ReadAloudButton({ text }: { text: string }) {
 }
 
 /**
- * Progressive hints — the same gated "Need help? (n/N) → reveal next"
+ * Progressive hints, the same gated "Need help? (n/N) → reveal next"
  * disclosure as the original LessonSidebar. Kids think first; hints reveal
  * one at a time on demand, so they don't eat space until asked for.
  */

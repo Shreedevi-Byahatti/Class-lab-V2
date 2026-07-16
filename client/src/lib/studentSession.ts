@@ -1,5 +1,5 @@
 // Student play-link session. A kid who opens /play/<token> gets these two
-// localStorage keys; from then on this browser IS that student — no
+// localStorage keys; from then on this browser IS that student, no
 // Supabase account, no login screen. Clearing them returns the browser
 // to normal teacher auth.
 export type StudentInfo = {

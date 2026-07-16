@@ -3,7 +3,7 @@
  *
  * Design notes:
  * - Standard categories (Logic, Loops, Math, Variables, Text, Functions) come
- *   from Blockly's stdlib — imported in the AppLabPanel's setup, NOT redefined
+ *   from Blockly's stdlib, imported in the AppLabPanel's setup, NOT redefined
  *   here. We only define ClassLab-specific blocks: events, looks, sound, AI,
  *   game UI, ecosystem.
  * - Each block has:
@@ -17,18 +17,18 @@
  *   to round-trip a message to the main thread.
  *
  * Categories (color):
- * - Events  (#FFAB19) — yellow
- * - Looks   (#9966FF) — purple
- * - Sound   (#CF63CF) — pink
- * - AI      (#0FBD8C) — green
- * - Game UI (#FF6680) — coral
- * - ClassLab (#5CB1D6) — blue
+ * - Events  (#FFAB19), yellow
+ * - Looks   (#9966FF), purple
+ * - Sound   (#CF63CF), pink
+ * - AI      (#0FBD8C), green
+ * - Game UI (#FF6680), coral
+ * - ClassLab (#5CB1D6), blue
  */
 
 import * as Blockly from "blockly/core";
 import { javascriptGenerator, Order } from "blockly/javascript";
 
-/** Default sprite picker option — replaced at runtime by the picked pet. */
+/** Default sprite picker option, replaced at runtime by the picked pet. */
 export const SPRITES = [
   ["my pet", "MY_PET"],
   ["nothing", "NONE"],
@@ -89,12 +89,12 @@ javascriptGenerator.forBlock["event_when_character_tapped"] = function () {
   return "";
 };
 
-// L4 EVENTS — a real, wired tap hat. Unlike the legacy `_character_tapped`
+// L4 EVENTS, a real, wired tap hat. Unlike the legacy `_character_tapped`
 // (a no-op next-stack hat kept for the Magic Pet toolbox), this is a C-shape
 // whose body is captured and registered against the runtime's onTap: tapping
 // the toy on the ToyRoomStage fires it. `registerTap` is injected into the
 // kid-code scope by worker-runtime. This is the block that makes "when the
-// toy is tapped, DO something" actually happen — the whole point of L4.
+// toy is tapped, DO something" actually happen, the whole point of L4.
 Blockly.Blocks["event_when_toy_tapped"] = {
   init(this: Blockly.Block) {
     this.appendDummyInput().appendField("👆  when toy tapped");
@@ -109,21 +109,21 @@ javascriptGenerator.forBlock["event_when_toy_tapped"] = function (block) {
   return "registerTap(async () => {\n" + body + "});\n";
 };
 
-// L4 EVENTS — the action a toy makes when tapped: a noise that lures the cat.
+// L4 EVENTS, the action a toy makes when tapped: a noise that lures the cat.
 Blockly.Blocks["toy_noise"] = {
   init(this: Blockly.Block) {
     this.appendDummyInput().appendField("🔔  make a noise");
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setColour(COLOR.sound);
-    this.setTooltip("The toy makes a noise — the cat runs over to look!");
+    this.setTooltip("The toy makes a noise, the cat runs over to look!");
   },
 };
 javascriptGenerator.forBlock["toy_noise"] = function () {
   return "await rt.noise();\n";
 };
 
-// L4 EVENTS — "Dodge the Drips". A generic tap hat (tap TINY to react) + the
+// L4 EVENTS, "Dodge the Drips". A generic tap hat (tap TINY to react) + the
 // dodge action. Same registerTap plumbing as the toy-tap hat.
 Blockly.Blocks["event_when_tapped"] = {
   init(this: Blockly.Block) {
@@ -138,14 +138,14 @@ javascriptGenerator.forBlock["event_when_tapped"] = function (block) {
   return "registerTap(async () => {\n" + body + "});\n";
 };
 
-// The dodge action — Tiny hops aside for a moment, safe from a falling drip.
+// The dodge action, Tiny hops aside for a moment, safe from a falling drip.
 Blockly.Blocks["tiny_dodge"] = {
   init(this: Blockly.Block) {
     this.appendDummyInput().appendField("🤸  hop aside");
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setColour(COLOR.looks);
-    this.setTooltip("Tiny hops aside — dodging a drip if one is falling right now!");
+    this.setTooltip("Tiny hops aside, dodging a drip if one is falling right now!");
   },
 };
 javascriptGenerator.forBlock["tiny_dodge"] = function () {
@@ -153,7 +153,7 @@ javascriptGenerator.forBlock["tiny_dodge"] = function () {
 };
 
 /* ─────────────────────────────────────────────────────────────────────────────
- * L4 EVENTS v2 — "The Sink-Top Dash" (world-triggered)
+ * L4 EVENTS v2, "The Sink-Top Dash" (world-triggered)
  * The WORLD fires the events, not the kid: Tiny auto-walks, and when he reaches a
  * hazard the stage looks up the rule the kid REGISTERED for it and plays that
  * reaction. No tapping, no timing. Each `when <hazard>` hat compiles to a
@@ -162,7 +162,7 @@ javascriptGenerator.forBlock["tiny_dodge"] = function () {
  * before the walk starts.
  * ─────────────────────────────────────────────────────────────────────────── */
 
-// Tiny's walk across the counter — one action under the green flag.
+// Tiny's walk across the counter, one action under the green flag.
 Blockly.Blocks["tiny_walk"] = {
   init(this: Blockly.Block) {
     this.appendDummyInput().appendField("➡️  walk");
@@ -178,7 +178,7 @@ javascriptGenerator.forBlock["tiny_walk"] = function () {
 
 // One step across the counter. The kid stacks ONE per tile under the green flag,
 // so the block count must match the distance to the door (a 6-tile lane needs 6
-// moves). Reuses the same coordinate model as the maze `move` — each step reacts
+// moves). Reuses the same coordinate model as the maze `move`, each step reacts
 // to whatever hazard sits on the tile it lands on, via the registered rule.
 Blockly.Blocks["tiny_step"] = {
   init(this: Blockly.Block) {
@@ -230,7 +230,7 @@ Blockly.Blocks["event_when_drip"] = {
     this.appendDummyInput().appendField("💧  when a drip");
     this.appendStatementInput("DO");
     this.setColour(COLOR.events);
-    this.setTooltip("When Tiny reaches a falling drip, do this — every drip, on its own.");
+    this.setTooltip("When Tiny reaches a falling drip, do this, every drip, on its own.");
   },
 };
 javascriptGenerator.forBlock["event_when_drip"] = function (block) {
@@ -244,7 +244,7 @@ Blockly.Blocks["event_when_clutter"] = {
     this.appendDummyInput().appendField("🪥  when clutter");
     this.appendStatementInput("DO");
     this.setColour(COLOR.events);
-    this.setTooltip("When Tiny reaches clutter in the path, do this — every time.");
+    this.setTooltip("When Tiny reaches clutter in the path, do this, every time.");
   },
 };
 javascriptGenerator.forBlock["event_when_clutter"] = function (block) {
@@ -252,9 +252,9 @@ javascriptGenerator.forBlock["event_when_clutter"] = function (block) {
   return a ? `await rt.registerHazard("clutter", "${a}");\n` : "";
 };
 
-// L6 VARIABLES — "Crumbs for the Road". A child-authored counter: each block
+// L6 VARIABLES, "Crumbs for the Road". A child-authored counter: each block
 // adds 1 to the Crumbs value the stage tracks. The home door only opens once
-// the value reaches the level's gateCount, so the child MUST place these — the
+// the value reaches the level's gateCount, so the child MUST place these, the
 // variable's value is load-bearing, not decorative.
 Blockly.Blocks["var_change_crumbs"] = {
   init(this: Blockly.Block) {
@@ -366,7 +366,7 @@ Blockly.Blocks["ai_ask_concy_text"] = {
       .appendField(new Blockly.FieldDropdown(ASK_CONCY_PRESETS), "PRESET");
     this.setOutput(true, "String");
     this.setColour(COLOR.ai);
-    this.setTooltip("Get text from Concy AI — a joke, hello, fun fact, etc.");
+    this.setTooltip("Get text from Concy AI, a joke, hello, fun fact, etc.");
   },
 };
 javascriptGenerator.forBlock["ai_ask_concy_text"] = function (block) {
@@ -403,7 +403,7 @@ Blockly.Blocks["ai_generate_sticker"] = {
     this.setInputsInline(true);
     this.setOutput(true, "String"); // returns the image URL
     this.setColour(COLOR.ai);
-    this.setTooltip("AI draws a sticker and returns its URL — use with 'set background'.");
+    this.setTooltip("AI draws a sticker and returns its URL, use with 'set background'.");
   },
 };
 javascriptGenerator.forBlock["ai_generate_sticker"] = function (block) {
@@ -439,7 +439,7 @@ javascriptGenerator.forBlock["gameui_show_answer_buttons"] = function (block) {
 };
 
 /**
- * 🏆 Win-Prize macro — one block that bundles the entire victory sequence.
+ * 🏆 Win-Prize macro, one block that bundles the entire victory sequence.
  *
  * Authored as a single block (not a 3-block compose) because Grade 1-3 kids
  * struggle with nested drag-drop. They just drag this ONE block into the
@@ -466,7 +466,7 @@ Blockly.Blocks["gameui_win_prize"] = {
     this.appendValueInput("PROMPT")
       .setCheck("String")
       .appendField("then WIN with prize");
-    // Multi-line — was setInputsInline(true) but with 3 value inputs the
+    // Multi-line, was setInputsInline(true) but with 3 value inputs the
     // single-row layout balloons to ~700px wide. With the new continuous-
     // toolbox palette (always-open, sized to the widest block), one wide
     // block was squeezing the whole workspace out of view. Stacking the
@@ -530,7 +530,7 @@ javascriptGenerator.forBlock["classlab_mark_task_done"] = function () {
  * appears in the toolbox (kid can add it, then pick after generating).
  */
 export function refreshAssetPicker(assetFilenames: string[]): void {
-  // Blockly dropdowns are populated lazily via the validator — easiest hook
+  // Blockly dropdowns are populated lazily via the validator, easiest hook
   // is to redefine the block. For the small block-counts here this is cheap.
   const opts: [string, string][] = assetFilenames.length === 0
     ? [["(none yet)", ""]]
@@ -548,7 +548,7 @@ export function refreshAssetPicker(assetFilenames: string[]): void {
       this.setTooltip("Returns the public URL of an asset in your project's Assets folder.");
     },
   };
-  // Suppress unused-var warning — `prior` retained in case we ever want to
+  // Suppress unused-var warning, `prior` retained in case we ever want to
   // restore the unfiltered list.
   void prior;
 }

@@ -3,7 +3,7 @@ import { xpProgress } from "@/lib/profile";
 
 /**
  * Compact level + XP bar that lives in the TopNav next to ProfileWidget.
- * Click → opens the full profile card (or just toggles ProfileWidget — for
+ * Click → opens the full profile card (or just toggles ProfileWidget, for
  * simplicity, it's currently inert and ProfileWidget handles the popover).
  */
 export function LevelPill() {

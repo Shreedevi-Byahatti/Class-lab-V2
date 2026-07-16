@@ -9,7 +9,7 @@ import { canReportBugs } from "@/lib/roles";
  * Report-a-problem. The rail button opens a small, on-brand modal: pick the
  * ONE area that's wrong (lesson text / picture / blocks / app / other), add an
  * optional note, send. Areas are plain-language and tuned to what actually
- * breaks in a ClassLab lesson — no generic-LMS sub-reason trees.
+ * breaks in a ClassLab lesson, no generic-LMS sub-reason trees.
  *
  * Every report silently carries a reproducibility snapshot (lesson + step +
  * open beat, recent console errors, the kid's block program, run result, and
@@ -86,7 +86,7 @@ export function BugReportButton({
           area_label: area.label,
           active_tab: activeTab ?? null,
           run_result: taskId ? (won ? "won" : completed ? "completed" : "not-solved") : null,
-          // The kid's current block program — lets us re-run the exact failure.
+          // The kid's current block program, lets us re-run the exact failure.
           program: program ?? null,
         },
       });
@@ -97,7 +97,7 @@ export function BugReportButton({
     window.setTimeout(close, 1200);
   }
 
-  // Role gate — the reporter is for teachers/admins, hidden from students
+  // Role gate, the reporter is for teachers/admins, hidden from students
   // (see lib/roles.ts). Hooks above always run; only the render is gated.
   if (!canReportBugs()) return null;
 
@@ -134,7 +134,7 @@ export function BugReportButton({
             aria-label="Report a problem"
             className="w-full max-w-[528px] max-h-[88vh] overflow-y-auto thin-scroll rounded-[24px] animate-fab-pop"
             // colorScheme:light stops macOS dark mode from tinting the textarea
-            // (and any control) dark-gray — the modal is always a light surface.
+            // (and any control) dark-gray, the modal is always a light surface.
             style={{ background: "#ffffff", boxShadow: "0 24px 64px rgba(28,18,55,0.34)", colorScheme: "light" }}
           >
             {state === "done" ? (
@@ -144,7 +144,7 @@ export function BugReportButton({
                     <path d="M5 13l4 4L19 7" />
                   </svg>
                 </span>
-                <div className="mt-3 text-[18px] font-extrabold" style={{ color: "#2f2546" }}>Thanks — sent!</div>
+                <div className="mt-3 text-[18px] font-extrabold" style={{ color: "#2f2546" }}>Thanks, sent!</div>
                 <div className="mt-1 text-[13px]" style={{ color: "#8b93a7" }}>We got your note and the page details.</div>
               </div>
             ) : (
@@ -163,7 +163,7 @@ export function BugReportButton({
                 </div>
                 <p className="text-center text-[13px] font-semibold mb-4" style={{ color: "#8b8aa0" }}>What's wrong on this step?</p>
 
-                {/* Area grid — one tap. 2 columns keep the modal short; the
+                {/* Area grid, one tap. 2 columns keep the modal short; the
                  *  catch-all spans the bottom row. */}
                 <div className="grid grid-cols-2 gap-2">
                   {AREAS.map((a) => {

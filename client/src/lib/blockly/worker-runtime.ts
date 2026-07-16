@@ -16,7 +16,7 @@
  *
  * Errors during run are posted as {type: 'error', message}. Cancellation
  * (when main posts {type: 'stop'}) sets a flag the runtime checks at every
- * await point — we can't kill arbitrary JS mid-tick in a Worker, but we can
+ * await point, we can't kill arbitrary JS mid-tick in a Worker, but we can
  * abort at the next message round-trip.
  */
 
@@ -60,40 +60,40 @@ const rt = {
     rpc("winPrize", { score, target, prompt }),
   // Maze / grid movement
   move: (direction: "up" | "down" | "left" | "right") => rpc("move", { direction }),
-  // Tiny-world verbs — leap a gap, call for Pib
+  // Tiny-world verbs, leap a gap, call for Pib
   jump: () => rpc("jump"),
   call: () => rpc("call"),
-  // Maze / grid sensor — returns true if the next tile in that direction
+  // Maze / grid sensor, returns true if the next tile in that direction
   // is in-bounds + not a wall. Used by Decisions blocks (if path clear …).
   pathClear: (direction: "up" | "down" | "left" | "right") =>
     rpc<boolean>("pathClear", { direction }),
-  // Stealth (L5) — is the guard cat's gaze on Tiny right now? Moving while
+  // Stealth (L5), is the guard cat's gaze on Tiny right now? Moving while
   // this is true = caught. `wait` freezes Tiny for one gaze beat (safe).
   catLooking: () => rpc<boolean>("catLooking"),
   wait: () => rpc("wait"),
-  // Stealth (L5) — does the next board ahead creak? Stepping on it wakes the
+  // Stealth (L5), does the next board ahead creak? Stepping on it wakes the
   // cat = caught; `jump` hops over it safely.
   boardCreaky: () => rpc<boolean>("boardCreaky"),
-  // Events (L4) — the toy makes a noise; the ToyRoomStage cat dashes to it,
+  // Events (L4), the toy makes a noise; the ToyRoomStage cat dashes to it,
   // clearing Tiny's path. Fired from inside a `when toy tapped` handler.
   noise: () => rpc("noise"),
-  // Artist (L3) — TurtleStage pen. `forward` draws a line one step; `turn`
+  // Artist (L3), TurtleStage pen. `forward` draws a line one step; `turn`
   // rotates the brush by a number of degrees. Loops draw whole shapes.
   forward: () => rpc("forward"),
   turn: (deg: string) => rpc("turn", { deg }),
-  // Events (L4, SinkStage) — Tiny hops aside; if a drip is falling right now,
+  // Events (L4, SinkStage), Tiny hops aside; if a drip is falling right now,
   // it's dodged. Fired from inside a `when tapped` handler.
   dodge: () => rpc("dodge"),
-  // Events v2 (L4 "Sink-Top Dash", SinkStage) — WORLD-triggered events.
+  // Events v2 (L4 "Sink-Top Dash", SinkStage), WORLD-triggered events.
   // `registerHazard` runs once up-front from each `when <hazard>` hat, telling
   // the stage which hazards the kid handled + how (hop/jump). `walk` then walks
   // Tiny across; the stage reacts at each hazard using those registrations.
   registerHazard: (hazard: string, action: string) => rpc("registerHazard", { hazard, action }),
   walk: () => rpc("walk"),
-  // Variables (L6) — add to the child-authored Crumbs counter the stage
+  // Variables (L6), add to the child-authored Crumbs counter the stage
   // tracks. The home door opens only when the value reaches gateCount.
   changeVar: (n: number) => rpc("changeVar", { n }),
-  // WorkshopStage — record the kid's description for one rocket part
+  // WorkshopStage, record the kid's description for one rocket part
   // (nose / body / fins). The worker BUFFERS these and, when the program
   // finishes, stitches all three into ONE prompt → ONE AI image → ONE credit.
   paintPart: (slot: string, prompt: string) =>
@@ -115,7 +115,7 @@ self.addEventListener("message", (e: MessageEvent) => {
     return;
   }
   if (msg?.type === "tap") {
-    // Character-tapped event — fire each registered handler.
+    // Character-tapped event, fire each registered handler.
     onTap?.(msg.spriteId ?? "MY_PET");
     return;
   }
@@ -156,7 +156,7 @@ self.addEventListener("message", (e: MessageEvent) => {
 async function runProgram(code: string) {
   // Build a function that has `rt` + `onTap` in scope. CRITICAL: the
   // factory must RETURN the async IIFE's promise so runProgram can await
-  // it — without the `return`, the factory exits as soon as the IIFE
+  // it, without the `return`, the factory exits as soon as the IIFE
   // STARTS, runProgram's .finally fires immediately, and we post 'done'
   // before any RPC reply has time to arrive. The Worker then terminates
   // with all in-flight async work orphaned.

@@ -1,5 +1,5 @@
 /**
- * Lesson 5 (Conditionals) onboarding — same shape as TINY_SLIDES so the shared
+ * Lesson 5 (Conditionals) onboarding, same shape as TINY_SLIDES so the shared
  * onboarding overlay renders it. Images live at client/public/tiny/l5/onb-*.png
  * (generated, Pixar-style, consistent with the L5 "past the cat" story art).
  * Until an image lands the overlay falls back to the emoji + gradient.

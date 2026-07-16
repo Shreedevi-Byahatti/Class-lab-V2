@@ -22,7 +22,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
   return (
     <Modal title="Settings" onClose={onClose} size="lg">
       <div className="space-y-5">
-        {/* Profile header — just shows who's signed in. */}
+        {/* Profile header, just shows who's signed in. */}
         {me && (
           <div
             className="rounded-lg p-4 flex items-center gap-3"
@@ -53,20 +53,20 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
           </div>
         )}
 
-        {/* Theme picker — always rendered (works without an API call). */}
+        {/* Theme picker, always rendered (works without an API call). */}
         <ThemePicker />
 
-        {/* UI density — root-level zoom for "make everything bigger". */}
+        {/* UI density, root-level zoom for "make everything bigger". */}
         <DensityPicker />
 
         {/* Behavior toggles */}
         <BehaviorToggles />
 
-        {/* Admin-only — invite / track teachers. Self-hides when whoami
+        {/* Admin-only, invite / track teachers. Self-hides when whoami
          *  reports isAdmin=false. */}
         <ManageTeachersSection />
 
-        {/* Danger zone — destructive actions. Only renders when there's a
+        {/* Danger zone, destructive actions. Only renders when there's a
          *  current project to reset (i.e. inside the workspace). */}
         <DangerZone onAfterReset={onClose} />
       </div>
@@ -90,13 +90,13 @@ function BehaviorToggles() {
           on={useLegacy}
           onToggle={() => setUseLegacy(!useLegacy)}
           title="Use full-screen popups for theory + quizzes"
-          hint={<>Default off — theory + quizzes render inside the <b>LabConcepts</b> tab so you keep editor context. Turn on for the classic modal flow.</>}
+          hint={<>Default off, theory + quizzes render inside the <b>LabConcepts</b> tab so you keep editor context. Turn on for the classic modal flow.</>}
         />
         <BehaviorToggle
           on={useLegacyGen}
           onToggle={() => setUseLegacyGen(!useLegacyGen)}
           title="Use the raw single-page generation modals"
-          hint={<>Default off — Image / Video / Code / Upload open a guided step-by-step wizard. Turn on if you'd rather see every field on one screen.</>}
+          hint={<>Default off, Image / Video / Code / Upload open a guided step-by-step wizard. Turn on if you'd rather see every field on one screen.</>}
         />
       </div>
     </div>
@@ -147,9 +147,9 @@ function DensityPicker() {
   const density = useStore((s) => s.profile.density) ?? "compact";
   const setDensity = useStore((s) => s.setDensity);
   const options: { id: "compact" | "standard" | "comfortable"; label: string; emoji: string; hint: string; scale: string }[] = [
-    { id: "compact",     label: "Compact",     emoji: "🔬", hint: "Fits the most on screen — best on small laptops & Chromebooks.", scale: "1.0×" },
-    { id: "standard",    label: "Standard",    emoji: "📏", hint: "A bit roomier — everything 10% bigger.",                          scale: "1.1×" },
-    { id: "comfortable", label: "Comfortable", emoji: "🛋️", hint: "Largest — text + spacing 20% bigger. Easy on the eyes.",         scale: "1.2×" },
+    { id: "compact",     label: "Compact",     emoji: "🔬", hint: "Fits the most on screen, best on small laptops & Chromebooks.", scale: "1.0×" },
+    { id: "standard",    label: "Standard",    emoji: "📏", hint: "A bit roomier, everything 10% bigger.",                          scale: "1.1×" },
+    { id: "comfortable", label: "Comfortable", emoji: "🛋️", hint: "Largest, text + spacing 20% bigger. Easy on the eyes.",         scale: "1.2×" },
   ];
   return (
     <div>
@@ -197,9 +197,9 @@ function ThemePicker() {
   const theme = useStore((s) => s.profile.theme);
   const setTheme = useStore((s) => s.setTheme);
   const options: { id: "light" | "dark" | "vibe"; label: string; emoji: string; hint: string; swatch: string[] }[] = [
-    { id: "light", label: "Light", emoji: "☀️", hint: "Bright, calm — Catppuccin Latte", swatch: ["#eff1f5", "#8839ef", "#1e66f5", "#FF2D87"] },
-    { id: "dark",  label: "Dark",  emoji: "🌙", hint: "Cozy, low-glare — Catppuccin Mocha (default)", swatch: ["#1e1e2e", "#cba6f7", "#89b4fa", "#FF2D87"] },
-    { id: "vibe",  label: "Vibe",  emoji: "🎉", hint: "Snap-style neon — deeper base, electric accents", swatch: ["#0a0a14", "#c084fc", "#FFFC00", "#FF1F7A"] },
+    { id: "light", label: "Light", emoji: "☀️", hint: "Bright, calm, Catppuccin Latte", swatch: ["#eff1f5", "#8839ef", "#1e66f5", "#FF2D87"] },
+    { id: "dark",  label: "Dark",  emoji: "🌙", hint: "Cozy, low-glare, Catppuccin Mocha (default)", swatch: ["#1e1e2e", "#cba6f7", "#89b4fa", "#FF2D87"] },
+    { id: "vibe",  label: "Vibe",  emoji: "🎉", hint: "Snap-style neon, deeper base, electric accents", swatch: ["#0a0a14", "#c084fc", "#FFFC00", "#FF1F7A"] },
   ];
   return (
     <div>
@@ -246,7 +246,7 @@ function ThemePicker() {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
- * Danger zone — Reset project.
+ * Danger zone, Reset project.
  * Only renders when Settings is opened from inside a project workspace
  * (route /projects/:projectId). Otherwise the reset has no project to act on.
  * Two-step confirmation: button → modal with red destructive CTA.
@@ -286,7 +286,7 @@ function DangerZone({ onAfterReset }: { onAfterReset: () => void }) {
             Reset this project
           </div>
           <div className="text-[11.5px] mt-0.5" style={{ color: "var(--ctp-subtext0)" }}>
-            Wipes everything you made here — assets, code, snapshots, notes, completed steps. Your XP and unlocked Concept cards stay.
+            Wipes everything you made here, assets, code, snapshots, notes, completed steps. Your XP and unlocked Concept cards stay.
           </div>
         </div>
         <button
@@ -395,7 +395,7 @@ function ResetConfirmModal({
             className="rounded-lg px-3 py-2 text-[11.5px]"
             style={{ background: "var(--ctp-base)", borderLeft: "3px solid var(--snap-yellow)", color: "var(--ctp-subtext1)" }}
           >
-            💎 Your <b>XP</b> and <b>Concept cards</b> stay — you keep what you've already learned. Generated images already in your <b>Library</b> stay too.
+            💎 Your <b>XP</b> and <b>Concept cards</b> stay, you keep what you've already learned. Generated images already in your <b>Library</b> stay too.
           </div>
           <div className="pt-1">
             <label className="block text-[11px] uppercase tracking-wide font-bold mb-1.5" style={{ color: "var(--ctp-subtext0)" }}>
@@ -453,7 +453,7 @@ function Bullet({ label, value }: { label: string; value: number | string }) {
 
 
 /* ────────────────────────────────────────────────────────────────────
- * Manage teachers — admin-only invite + roster, in a popup. No email
+ * Manage teachers, admin-only invite + roster, in a popup. No email
  * is sent: minting an invite returns an activation link the admin
  * copies and shares manually. The roster shows live activation status.
  * Self-hides for non-admins. */
@@ -521,7 +521,7 @@ function ManageTeachersDialog({ onClose }: { onClose: () => void }) {
       void refresh();
     } catch (err: any) {
       // Server gates re-mints for already-activated teachers behind an
-      // explicit confirm (HTTP 409 + needsConfirm) — surface that as a native
+      // explicit confirm (HTTP 409 + needsConfirm), surface that as a native
       // confirm prompt rather than a silent error. Branch on status/flag,
       // falling back to message text for safety.
       const msg = String(err?.message ?? "");
@@ -532,13 +532,13 @@ function ManageTeachersDialog({ onClose }: { onClose: () => void }) {
         msg.toLowerCase().includes("already sign");
       if (needsConfirm) {
         const ok = window.confirm(
-          `${target} is already signed up. Re-issuing this link sends them through set-password again — anyone with the link could take over the account.\n\nAre you sure you want to mint a new link?`,
+          `${target} is already signed up. Re-issuing this link sends them through set-password again, anyone with the link could take over the account.\n\nAre you sure you want to mint a new link?`,
         );
         if (ok) {
           setBusyEmail(null);
           return mintLink(target, { confirmReissue: true });
         }
-        setError("Cancelled — no new link minted.");
+        setError("Cancelled, no new link minted.");
       } else {
         setError(err?.message ?? "Failed to create invite link");
       }
@@ -560,7 +560,7 @@ function ManageTeachersDialog({ onClose }: { onClose: () => void }) {
     <Modal title="Manage teacher invites" onClose={onClose} size="lg">
       <div className="space-y-4">
         <div className="text-[12px]" style={{ color: "var(--ctp-subtext0)" }}>
-          Creates an activation link — copy it and share it with the teacher
+          Creates an activation link, copy it and share it with the teacher
           yourself (no email is sent). They open it, set a password, and they're in.
         </div>
 
@@ -595,7 +595,7 @@ function ManageTeachersDialog({ onClose }: { onClose: () => void }) {
             }}
           >
             <div className="text-[11px] font-bold mb-1.5" style={{ color: "var(--ctp-green)" }}>
-              ✓ Activation link for {lastLink.email} — copy it now:
+              ✓ Activation link for {lastLink.email}, copy it now:
             </div>
             <div className="flex gap-2">
               <input

@@ -8,7 +8,7 @@ import { renderInline } from "@/lib/markdown";
  *   - in-progress  → yellow progress ring with `X/N` count inside
  *   - mastered     → gold ring with ★ X/N
  *
- * The ring is rendered with conic-gradient (single SVG-free div) — calm
+ * The ring is rendered with conic-gradient (single SVG-free div), calm
  * on the eye, scales with the count, gives a glance-level read of how far
  * the kid is from mastering this concept across the whole system.
  */
@@ -29,7 +29,7 @@ export function ConceptCard({
   const isInProgress = status === "in-progress";
   const isMastered = status === "mastered";
 
-  // Card chrome — NEW gets the pink ring of attention; mastered gets a soft
+  // Card chrome, NEW gets the pink ring of attention; mastered gets a soft
   // gold tint; otherwise calm surface0 border.
   const borderColor = isNew
     ? "var(--snap-pink)"
@@ -122,7 +122,7 @@ export function ConceptCard({
   );
 }
 
-/** Conic-gradient progress ring — yellow when in-progress, gold when
+/** Conic-gradient progress ring, yellow when in-progress, gold when
  *  mastered. The count sits inside the ring (e.g. "2/3", or "★ 3/3" when
  *  mastered) so the affordance is both visual and numerical. */
 function ProgressRing({

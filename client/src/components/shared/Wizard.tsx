@@ -1,7 +1,7 @@
 import { ReactNode, useEffect, useState } from "react";
 
 export type WizardStep = {
-  /** Stable id — used as React key on the step content. */
+  /** Stable id, used as React key on the step content. */
   id: string;
   /** Short label shown in the breadcrumb (e.g. "Source", "Idea", "Style"). */
   label: string;
@@ -58,7 +58,7 @@ export function Wizard({
   const step = steps[stepIdx];
   const canAdvance = step.isValid();
 
-  // Escape closes (unless busy — don't yank the modal mid-generation).
+  // Escape closes (unless busy, don't yank the modal mid-generation).
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape" && !busy) onClose();
@@ -85,7 +85,7 @@ export function Wizard({
         role="dialog"
         aria-modal="true"
       >
-        {/* Header — bold title + close */}
+        {/* Header, bold title + close */}
         <div className="px-6 pt-5 pb-3 flex items-start justify-between shrink-0">
           <div className="min-w-0">
             <div
@@ -121,14 +121,14 @@ export function Wizard({
           </button>
         </div>
 
-        {/* Breadcrumb — clickable for completed steps so students can jump back */}
+        {/* Breadcrumb, clickable for completed steps so students can jump back */}
         <Breadcrumb
           steps={steps}
           currentIdx={stepIdx}
           onJump={(idx) => { if (!busy && idx <= stepIdx) setStepIdx(idx); }}
         />
 
-        {/* Body — owns the actual step UI */}
+        {/* Body, owns the actual step UI */}
         <div className="px-6 py-5 overflow-y-auto flex-1" style={{ color: "var(--ctp-subtext1)" }}>
           <div key={step.id} className="animate-fade-in">
             {step.render()}
@@ -147,7 +147,7 @@ export function Wizard({
           )}
         </div>
 
-        {/* Footer — Back / Next or Submit */}
+        {/* Footer, Back / Next or Submit */}
         <div
           className="px-6 py-4 flex items-center justify-between gap-3 shrink-0"
           style={{ background: "var(--ctp-crust)", borderTop: "1px solid var(--ctp-surface0)" }}
@@ -232,7 +232,7 @@ function Breadcrumb({
         const isCurrent = i === currentIdx;
         const isDone = i < currentIdx;
         const isFuture = i > currentIdx;
-        // Color scheme — icon already conveys "what step", so we drop the
+        // Color scheme, icon already conveys "what step", so we drop the
         // numbered circle and let the pill background tell the story:
         //   current  → mauve  (where you are)
         //   done     → green  (you cleared this)

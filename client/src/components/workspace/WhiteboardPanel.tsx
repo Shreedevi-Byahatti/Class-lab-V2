@@ -6,7 +6,7 @@ import { useStore } from "@/store";
  * the store, which auto-pastes the image into the current task's Notes so
  * the sketch shows up in the bottom panel without the student copy-pasting.
  *
- * Deliberately not Excalidraw — Excalidraw is 300KB+ and we just need pen,
+ * Deliberately not Excalidraw, Excalidraw is 300KB+ and we just need pen,
  * color, eraser, clear, snap.
  */
 const PALETTE = ["#cdd6f4", "#f38ba8", "#f9e2af", "#a6e3a1", "#89b4fa", "#cba6f7", "#fab387"] as const;

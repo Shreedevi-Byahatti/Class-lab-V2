@@ -1,7 +1,7 @@
 /**
  * Central capture for "Report a problem". Two jobs:
  *  1. Keep a rolling buffer of recent runtime errors (window errors,
- *     unhandled rejections, console.error) — the gold for pinpointing tech bugs.
+ *     unhandled rejections, console.error), the gold for pinpointing tech bugs.
  *  2. Track the currently-open concept BEAT so a content report says exactly
  *     which slide is wrong.
  * `getReportContext()` snapshots these + the display environment (viewport,

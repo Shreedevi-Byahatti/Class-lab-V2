@@ -1,4 +1,4 @@
-// Room presence — joins `room:<roomId>` on Supabase Realtime, broadcasts
+// Room presence, joins `room:<roomId>` on Supabase Realtime, broadcasts
 // our identity + current step, returns the live map of who else is in
 // the channel. Both teachers and students subscribe.
 //
@@ -71,7 +71,7 @@ export function useRoomPresence(args: {
       void supabase.removeChannel(ch);
       channelRef.current = null;
     };
-    // We intentionally key the effect on roomId + identity only — task
+    // We intentionally key the effect on roomId + identity only, task
     // changes are re-tracked by the second effect below without forcing a
     // resubscribe (which would flap presence).
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -104,7 +104,7 @@ export function subscribeStudentProgress(
     total_elapsed_ms: number;
     blocks_json: unknown | null;
     blocks_by_task?: Record<string, unknown> | null;
-    // Full state blob (incl. AI images) — postgres_changes sends the whole
+    // Full state blob (incl. AI images), postgres_changes sends the whole
     // row, so this rides along and the peek panel updates creations live.
     extra?: Record<string, unknown> | null;
     updated_at: string;
@@ -129,7 +129,7 @@ export function subscribeStudentProgress(
   return () => { void supabase.removeChannel(ch); };
 }
 
-/** Live room-wide progress — ONE channel for the whole room, filtered by
+/** Live room-wide progress, ONE channel for the whole room, filtered by
  *  student_progress.room_id (migration 013). Replaces N per-student
  *  subscriptions: O(1) in class size, so the teacher's live view scales the
  *  same at 2, 5, or 20+ students. Fires `onChange` per changed student. RLS is
@@ -166,7 +166,7 @@ export function subscribeRoomProgress(
 
 /** Live quiz-answer events for the peek panel. student_events is append-only,
  *  so we subscribe to INSERTs (the table is already in the supabase_realtime
- *  publication — 001_classroom.sql). Each new `quiz_answer` row's payload is
+ *  publication, 001_classroom.sql). Each new `quiz_answer` row's payload is
  *  handed to `onAnswer` so the teacher's checkpoint review updates as the child
  *  submits, instead of freezing at the snapshot taken when the panel opened. */
 export function subscribeStudentQuizEvents(

@@ -9,7 +9,7 @@ const HAT_BLOCKS = [
   "event_when_character_tapped",
   "event_when_toy_tapped",
   "event_when_tapped",
-  // Events v2 (L4 "Sink-Top Dash") — world-triggered hazard hats. They compile
+  // Events v2 (L4 "Sink-Top Dash"), world-triggered hazard hats. They compile
   // to `registerHazard(...)` and (like the tap hats) sort BEFORE the flag hat,
   // so the stage knows the handlers before the `walk` under the flag runs.
   "event_when_drip",
@@ -21,11 +21,11 @@ const HAT_BLOCKS = [
  * `when green flag clicked` hat (+ any tap handlers) and IGNORE loose /
  * disconnected top-level blocks.
  *
- * Blockly's `workspaceToCode` runs EVERY top block — which caused live bugs:
+ * Blockly's `workspaceToCode` runs EVERY top block, which caused live bugs:
  * a stray disconnected stack executed, and a program with no flag ran anyway
  * (the green flag was cosmetic). This makes the flag load-bearing.
  *
- * `strict` (default true): with NO hat present, run nothing — the flag is
+ * `strict` (default true): with NO hat present, run nothing, the flag is
  * required. Pass `strict:false` for Robo, whose live programs may predate the
  * flag and must keep running via `workspaceToCode`.
  */
@@ -41,7 +41,7 @@ export function generateRunCode(
   // an AWAITED, long-running program; the tap hats emit `registerTap(...)`
   // (instant, non-blocking). If the flag hat is compiled first (it's the seeded
   // block at the top), its walk runs to completion before registerTap ever
-  // executes — so a tap DURING the walk (the whole L4 dodge mechanic) hits a
+  // executes, so a tap DURING the walk (the whole L4 dodge mechanic) hits a
   // null handler and does nothing. Emit the flag hat LAST so onTap is set first.
   const ordered = hats
     .slice()

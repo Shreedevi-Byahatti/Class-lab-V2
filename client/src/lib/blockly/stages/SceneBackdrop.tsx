@@ -1,8 +1,8 @@
 /**
- * SceneBackdrop — wraps a ClassLab maze board in a game-like dressed scene.
+ * SceneBackdrop, wraps a ClassLab maze board in a game-like dressed scene.
  *
  * The world (tiled floor + themed props + ponds + night light) fills whatever
- * container this is mounted in — any width, any height. The board (children)
+ * container this is mounted in, any width, any height. The board (children)
  * is centered in a framed "playfield" sized so cells stay square and maximal
  * with a guaranteed dressing ring around them. Fill + safe-area, like games.
  *
@@ -20,7 +20,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 
 type ThemeName =
   | 'garden' | 'garden-night' | 'forest' | 'meadow' | 'kitchen' | 'livingroom'
-  | 'livingroom-night' | 'leaf-wall' | 'stone-stairs';
+  | 'livingroom-night' | 'leaf-wall' | 'stone-stairs' | 'rooftop';
 
 const THEMES: Record<ThemeName, {
   floor: string; dressing: string[]; night?: boolean; water?: boolean;
@@ -48,17 +48,23 @@ const THEMES: Record<ThemeName, {
     dressing:['pib-prop-plant.png','pib-prop-lamp.png','pib-target-yarn.png'],
     sets:[ [['pib-prop-couch.png',0,0],['pib-prop-table.png',0,1],['pib-wall-sofa.png',1,1]],
            [['pib-prop-tv.png',0,0],['pib-wall-shelf.png',1,0]] ] },
-  // L7 "Through the Leaves" — a lush FOREST level (top-down, like the overworld):
+  // L7 "Through the Leaves", a lush FOREST level (top-down, like the overworld):
   // bright grass base, a dense scatter of two tree + two bush variants, blooms,
   // clover, sprouts, mushrooms + tufts, so it reads as a living wood the mouse
   // threads a trail through. The walkable trail is painted per-cell in MazeStage.
   'leaf-wall':    { floor:'pib-floor-grass.png', water:false,
     dressing:['pib-wall-tree.png','pib-wall-tree2.png','pib-wall-bush.png','pib-wall-bush2.png','pib-prop-flower.png','pib-detail-clover.png','pib-detail-sprout.png','pib-target-mushroom.png','pib-detail-tuft.png'] },
-  // L8 "The Great Stairs" — a rocky MOUNTAINSIDE level: grass base with a dense
+  // L8 "The Great Stairs", a rocky MOUNTAINSIDE level: grass base with a dense
   // scatter of boulders, ferns, pebbles + lanterns, the mouse climbing a stone
   // trail up through them.
   'stone-stairs': { floor:'pib-floor-grass.png',
     dressing:['pib-prop-rock.png','pib-prop-plant.png','pib-detail-pebble.png','pib-prop-lamp.png','pib-wall-bush.png','pib-detail-sprout.png'] },
+  // L9 "The Last Stretch", dawn over the town rooftops: a grey slate floor tiled
+  // across the whole roof, dressed with a varied rooftop skyline, brick chimneys,
+  // glass skylights, little dormer windows, a weathervane, roof lamps + potted
+  // plants, so it reads as a lived-in town rooftop, not a bare tile field.
+  'rooftop': { floor:'pib-floor-roof.png',
+    dressing:['pib-prop-chimney.png','pib-prop-skylight.png','pib-prop-dormer.png','pib-prop-chimney.png','pib-prop-weathervane.png','pib-prop-lamp.png','pib-prop-plant.png'] },
 };
 // sprites that cast light pools at night
 const GLOWING = new Set(['pib-target-mushroom.png', 'pib-prop-lamp.png']);
@@ -72,7 +78,7 @@ const noise = (x: number, y: number) => {
 export default function SceneBackdrop({
   cols, rows, theme = 'garden', assetBase = '/tiny/assets', pad = 1,
   // maxCell tuned to the gallery reference (~44-52px): a small grid (2×2) must
-  // NOT zoom to fill the panel — leftover space becomes cropped world, so the
+  // NOT zoom to fill the panel, leftover space becomes cropped world, so the
   // playfield stays a small centred island in a dense scene.
   minCell = 40, maxCell = 52, children,
 }: {
@@ -92,7 +98,7 @@ export default function SceneBackdrop({
   }, []);
 
   const th = THEMES[theme] ?? THEMES.garden;
-  // Biggest square cell that leaves the dressing ring — but CAPPED, so a
+  // Biggest square cell that leaves the dressing ring, but CAPPED, so a
   // small grid (2×2) in a big panel doesn't blow the 16px sprites up to 250px.
   // Leftover space becomes MORE world tiles (outC/outR), never bigger pixels.
   const rawCell = box.w && box.h
@@ -101,7 +107,7 @@ export default function SceneBackdrop({
   // PLAYFIELD IS THE ANCHOR. `ceil` ⇒ the world always covers every pixel of
   // the panel; parity padding ⇒ the surround ring is EQUAL on both sides, so
   // the field sits dead-centre and the world overflow-crops symmetrically.
-  // x0/y0 go NEGATIVE on the cropped axis — that's the crop, do NOT clamp to 0.
+  // x0/y0 go NEGATIVE on the cropped axis, that's the crop, do NOT clamp to 0.
   let outC = cell ? Math.max(cols + 2 * pad, Math.ceil(box.w / cell)) : 0;
   let outR = cell ? Math.max(rows + 2 * pad, Math.ceil(box.h / cell)) : 0;
   if (cell) {
@@ -121,7 +127,7 @@ export default function SceneBackdrop({
     // Decorative ponds DISABLED (mirrors the studio): fake water in the
     // dressing reads as gameplay water to kids ("why is there a pond in my
     // lesson?"). Water should only ever come from the lesson's own grid.
-    // Composed furniture sets first — scanned from alternating corners so
+    // Composed furniture sets first, scanned from alternating corners so
     // the groups spread out instead of piling up in one region.
     const used = new Set<string>();
     const inIsland = (x: number, y: number) =>
@@ -160,7 +166,7 @@ export default function SceneBackdrop({
     <div ref={ref} style={{ position: 'relative', width: '100%', height: '100%',
       overflow: 'hidden', background: '#0d0b14' }}>
       {cell > 0 && <>
-        {/* floor — a PIXEL tile repeated at cell size, aligned to the lattice. */}
+        {/* floor, a PIXEL tile repeated at cell size, aligned to the lattice. */}
         <div style={{ position: 'absolute', inset: 0,
           backgroundImage: `url(${assetBase}/${th.floor})`,
           backgroundSize: `${cell}px ${cell}px`,

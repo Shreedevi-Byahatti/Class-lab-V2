@@ -16,7 +16,7 @@ export type EditorTab = {
   language: "python" | "javascript" | "html" | "p5js";
 };
 
-/** Reserved pseudo-tab ids — peer-level with file tabs in the top strip but
+/** Reserved pseudo-tab ids, peer-level with file tabs in the top strip but
  *  rendered by external panels instead of CodeMirror. */
 export const PSEUDO_TAB = {
   chatbot: "__chatbot__",
@@ -83,7 +83,7 @@ export function EditorTabs({
   const isOnPseudo = isPseudo(activeTabId);
   const activeFile = tabs.find((t) => t.id === activeTabId);
   const value = activeFile ? project?.codeBuffers[activeFile.id] ?? "" : "";
-  // Build the unified tab list — Chatbot + Whiteboard always present, then files.
+  // Build the unified tab list, Chatbot + Whiteboard always present, then files.
   const allTabs: { id: string; label: string; kind: "pseudo" | "file" }[] = [
     ...(chatbotPanel    ? [{ id: PSEUDO_TAB.chatbot,    label: "💬 LabChat",     kind: "pseudo" as const }] : []),
     ...(whiteboardPanel ? [{ id: PSEUDO_TAB.whiteboard, label: "🎨 LabBoard",    kind: "pseudo" as const }] : []),
@@ -92,7 +92,7 @@ export function EditorTabs({
     ...tabs.map((t) => ({ id: t.id, label: t.filename, kind: "file" as const })),
   ];
 
-  // Line-icons for the 4 pseudo-tabs — GLOBAL (the tab strip is already white
+  // Line-icons for the 4 pseudo-tabs, GLOBAL (the tab strip is already white
   // app-wide, so swapping emoji for line-icons is theme-safe everywhere). File
   // tabs keep their filename label.
   const PSEUDO_META: Record<string, { text: string; icon: React.ReactNode; tint: string }> = {
@@ -108,7 +108,7 @@ export function EditorTabs({
   const [aiBusy, setAiBusy] = useState(false);
   const [aiErr, setAiErr] = useState<string | null>(null);
 
-  // Right-click context menu over the editor — appears when the student
+  // Right-click context menu over the editor, appears when the student
   // selects text and right-clicks. Powered by the global window selection so
   // it works against CodeMirror's native rendered DOM without reaching into
   // the EditorView API.
@@ -135,7 +135,7 @@ export function EditorTabs({
     const prompts: Record<Exclude<EditorMenuAction, "copy">, string> = {
       explain:  `Help me understand this code${fileLabel}:\n\`\`\`${lang}\n${text}\n\`\`\``,
       debug:    `Help me debug this code${fileLabel}. What might be wrong or could break?\n\`\`\`${lang}\n${text}\n\`\`\``,
-      simplify: `Show me a simpler version of this code${fileLabel} — same result, easier to read.\n\`\`\`${lang}\n${text}\n\`\`\``,
+      simplify: `Show me a simpler version of this code${fileLabel}, same result, easier to read.\n\`\`\`${lang}\n${text}\n\`\`\``,
       comment:  `Walk me through this code${fileLabel} line by line in plain English.\n\`\`\`${lang}\n${text}\n\`\`\``,
     };
     requestChatPrefill(projectId, prompts[id], true);
@@ -145,7 +145,7 @@ export function EditorTabs({
   async function aiGenerate() {
     if (!aiPrompt.trim() || !activeFile) return;
     if (!spendCredits("ai-code")) {
-      setAiErr(`Not enough credits — AI code costs ${CREDIT_COST["ai-code"]}.`);
+      setAiErr(`Not enough credits, AI code costs ${CREDIT_COST["ai-code"]}.`);
       return;
     }
     setAiBusy(true); setAiErr(null);
@@ -167,7 +167,7 @@ export function EditorTabs({
   }
 
   // If the unified tab list is empty AND no pseudo panel is provided, nothing
-  // to render (an edge case — workspace page should always pass chatbotPanel).
+  // to render (an edge case, workspace page should always pass chatbotPanel).
   if (allTabs.length === 0) {
     return (
       <div className="flex-1 grid place-items-center text-muted text-sm">
@@ -178,7 +178,7 @@ export function EditorTabs({
 
   return (
     <div className="flex-1 min-h-0 flex flex-col">
-      {/* Tab strip — flat, Gmail-style: icon + label, a colored underline marks
+      {/* Tab strip, flat, Gmail-style: icon + label, a colored underline marks
        *  the active tab; no boxes. One brand accent for the active state. */}
       <div
         className="flex items-stretch shrink-0 h-11 overflow-x-auto thin-scroll px-1"
@@ -235,14 +235,14 @@ export function EditorTabs({
                   </svg>
                 </button>
               )}
-              {/* active underline — thin line under the filled selected tab */}
+              {/* active underline, thin line under the filled selected tab */}
               {isActive && (
                 <span className="absolute left-0 right-0 bottom-0" style={{ height: 2.5, background: ACCENT }} />
               )}
             </div>
           );
         })}
-        {/* Report-a-problem — pushed to the right end of the rail. */}
+        {/* Report-a-problem, pushed to the right end of the rail. */}
         <BugReportButton
           projectId={projectId}
           taskId={project?.currentTaskId}
@@ -255,7 +255,7 @@ export function EditorTabs({
         />
       </div>
 
-      {/* AI assist panel — matches LabChat pill pattern */}
+      {/* AI assist panel, matches LabChat pill pattern */}
       {!isOnPseudo && aiOpen && (
         <div
           className="px-3 py-3 space-y-2 shrink-0"
@@ -348,7 +348,7 @@ export function EditorTabs({
             />
           )}
 
-          {/* Floating action bar — Run + Generate-with-AI live inside the
+          {/* Floating action bar, Run + Generate-with-AI live inside the
            *  code area (like a typical IDE), not jammed into the tab strip. */}
           <div
             className="absolute top-2 right-3 z-10 flex items-center gap-1.5"

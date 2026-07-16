@@ -94,7 +94,7 @@ function matches(row, { col, op, val }) {
   }
 }
 
-/** Parse a PostgREST select string into { embeds: [{name}] } — we always
+/** Parse a PostgREST select string into { embeds: [{name}] }, we always
  *  return all scalar columns; only embeds need real handling. */
 function parseEmbeds(select) {
   const embeds = [];

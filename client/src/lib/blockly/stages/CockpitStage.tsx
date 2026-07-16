@@ -4,7 +4,7 @@ import type { MazeStageRef } from "./MazeStage";
 import { playLaunchSfx, playAsteroidWhoosh } from "@/lib/sfx";
 
 /**
- * Cockpit-view stage — first-person from inside Robo's rocket. Starfield
+ * Cockpit-view stage, first-person from inside Robo's rocket. Starfield
  * scrolls past the window; asteroids drift in from the right; the kid
  * programs the rocket to dodge them (and eventually to navigate to the
  * home planet).
@@ -16,20 +16,20 @@ import { playLaunchSfx, playAsteroidWhoosh } from "@/lib/sfx";
  */
 
 export type CockpitConfig = {
-  /** Emoji shown as the destination at the right edge — e.g. "🪐" for home,
+  /** Emoji shown as the destination at the right edge, e.g. "🪐" for home,
    *  "🌍" for Earth, "⭐" for a waystation. Defaults to "🪐". */
   destinationEmoji?: string;
-  /** Label drawn under the destination — e.g. "HOME". */
+  /** Label drawn under the destination, e.g. "HOME". */
   destinationLabel?: string;
   /** Number of asteroids drifting across the screen at any time. Defaults
-   *  to 4 — enough to feel active without obstructing the kid's view. */
+   *  to 4, enough to feel active without obstructing the kid's view. */
   asteroidCount?: number;
   /** Speed multiplier for the starfield / asteroid scroll. 1 = default. */
   speed?: number;
   /** Hint text shown in the bottom-left of the cockpit. */
   goalHint?: string;
   /** How many moves (lane shifts) the kid needs to "dodge" before the
-   *  rocket launches and the level counts as a win. Defaults to 4 —
+   *  rocket launches and the level counts as a win. Defaults to 4 ,
    *  enough to feel like a sequence, short enough not to bore. */
   movesToWin?: number;
 };
@@ -74,7 +74,7 @@ export const CockpitStage = forwardRef<
     // Reuse the path-stage `move` primitive. "up" / "down" shifts the
     // rocket between three lanes; left/right is a cosmetic asteroid-pass
     // whoosh. Each successful lane shift counts toward the launch
-    // threshold — once the kid has moved enough times, the rocket
+    // threshold, once the kid has moved enough times, the rocket
     // automatically launches toward the home planet and the level wins.
     move: async (direction: string) => {
       if (direction === "up") {
@@ -89,7 +89,7 @@ export const CockpitStage = forwardRef<
         playAsteroidWhoosh();
       }
       moveCountRef.current += 1;
-      // After enough lane-shifts the rocket has "dodged its way home" —
+      // After enough lane-shifts the rocket has "dodged its way home" ,
       // trigger the launch animation. Fires once per run.
       if (
         !launchedRef.current &&
@@ -124,7 +124,7 @@ export const CockpitStage = forwardRef<
       },
       getResult() {
         // Win only if the kid moved enough to trigger launch. Otherwise
-        // they need to stack more move blocks — reset asks for it.
+        // they need to stack more move blocks, reset asks for it.
         return launchedRef.current ? "win" : "lose";
       },
     }),
@@ -137,7 +137,7 @@ export const CockpitStage = forwardRef<
   // Cross-browser frame sizing: largest 16/11 rectangle that fits the panel.
   // The cq form collapses to 0 on Safari/Firefox (size containment needs a
   // definite height); measure the content box in JS px. Mirror of the
-  // WorkshopStage fix. (Not used by any live lesson yet — untested, mechanical.)
+  // WorkshopStage fix. (Not used by any live lesson yet, untested, mechanical.)
   const outerRef = useRef<HTMLDivElement | null>(null);
   const [frameW, setFrameW] = useState(0);
   useLayoutEffect(() => {
@@ -168,7 +168,7 @@ export const CockpitStage = forwardRef<
       <div
         className="relative rounded-3xl overflow-hidden border-4 border-white shadow-2xl"
         style={{
-          // Largest 16/11 rectangle that fits — measured in JS px (frameW); the
+          // Largest 16/11 rectangle that fits, measured in JS px (frameW); the
           // cq form is only a pre-measure fallback (collapses to 0 on Safari/FF).
           aspectRatio: "16 / 11",
           width: frameW > 0 ? `${frameW}px` : "min(100cqw, calc(100cqh * 16 / 11))",
@@ -195,7 +195,7 @@ export const CockpitStage = forwardRef<
           </div>
         )}
 
-        {/* Starfield — many tiny scrolling dots */}
+        {/* Starfield, many tiny scrolling dots */}
         <StarField />
 
         {/* Destination planet glowing at the right edge */}
@@ -230,7 +230,7 @@ export const CockpitStage = forwardRef<
 
         {/* Asteroids drifting right→left. The earlier version animated
          *  `transform: translateX(-700%)` which is % of the asteroid's
-         *  OWN width (22-54px) — total travel was only ~150-380px and
+         *  OWN width (22-54px), total travel was only ~150-380px and
          *  asteroids barely crept onto the screen. Now we animate `left`
          *  directly (% of the CONTAINER) from 110% → -15%. Each asteroid
          *  has its own per-cycle CSS keyframe so randomized vertical
@@ -252,7 +252,7 @@ export const CockpitStage = forwardRef<
           </span>
         ))}
 
-        {/* Rocket — bottom-left of cockpit window, lane-positioned. When
+        {/* Rocket, bottom-left of cockpit window, lane-positioned. When
          *  the launch phase fires, the rocket translates right toward the
          *  planet on a long ease, exits the right edge, and the planet
          *  flashes a "ARRIVED" indicator. */}
@@ -309,7 +309,7 @@ export const CockpitStage = forwardRef<
           </div>
         </div>
 
-        {/* Cockpit dashboard chrome — bottom strip with rounded corners
+        {/* Cockpit dashboard chrome, bottom strip with rounded corners
          *  framing the lower edge of the "window." */}
         <div
           className="absolute left-0 right-0 bottom-0 pointer-events-none"
@@ -352,7 +352,7 @@ export const CockpitStage = forwardRef<
         )}
       </div>
 
-      {/* Local keyframes — co-located so the stage is self-contained. */}
+      {/* Local keyframes, co-located so the stage is self-contained. */}
       <style>{`
         @keyframes cockpit-asteroid {
           0%   { left: 110%; transform: translate(-50%, -50%) rotate(0deg); }
@@ -380,7 +380,7 @@ function sleep(ms: number): Promise<void> {
 }
 
 /**
- * Procedural starfield — three parallax layers of tiny scrolling dots.
+ * Procedural starfield, three parallax layers of tiny scrolling dots.
  * All CSS, no canvas. Deterministic positions so the field doesn't twinkle
  * differently every render.
  */

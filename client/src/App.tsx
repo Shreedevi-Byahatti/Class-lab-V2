@@ -35,7 +35,7 @@ export default function App() {
 
   // Density → root-level zoom. CSS `zoom` is non-standard but supported in
   // Chrome/Safari/Edge (which is what the kids are on). Scales text, padding,
-  // borders, icons, panels uniformly — same as the user pressing Cmd+ in
+  // borders, icons, panels uniformly, same as the user pressing Cmd+ in
   // their browser. Default "compact" keeps the existing 1:1 layout.
   useEffect(() => {
     const scale = density === "comfortable" ? "1.2"
@@ -59,7 +59,7 @@ export default function App() {
   // session changes (play-link login / exit) reload the app, re-running this.
   useEffect(() => { syncRoleCredits(); }, [syncRoleCredits]);
 
-  // Student liveness heartbeat — pings /api/play/ping every ~15s while a
+  // Student liveness heartbeat, pings /api/play/ping every ~15s while a
   // student session is active + the tab is visible, keeping students.last_seen_at
   // fresh. The teacher's live view derives "active" from last_seen_at, so a
   // working student stays visible even when the realtime WebSocket drops (Safari/
@@ -78,14 +78,14 @@ export default function App() {
 
   return (
     <Routes>
-      {/* Public read-only share player — no auth, no TopNav, no Onboarding.
+      {/* Public read-only share player, no auth, no TopNav, no Onboarding.
        *  Anyone with the URL can play the kid's app on any device. */}
       <Route path="/u/:handle/a/:slug" element={<AppPlayerPage />} />
-      {/* Auth-action landing (teacher invites + password resets) — must be
+      {/* Auth-action landing (teacher invites + password resets), must be
        *  OUTSIDE AuthGate: the visitor has no usable session until the
        *  link's hash tokens are exchanged on this page. */}
       <Route path="/auth/welcome" element={<AuthWelcomePage />} />
-      {/* Student play link — validates the token, stores the student
+      {/* Student play link, validates the token, stores the student
        *  session, reloads into the full app. No auth, no chrome. */}
       <Route path="/play/:token" element={<PlayPage />} />
       {/* Everything else lives inside the auth gate + main chrome. */}

@@ -4,7 +4,7 @@
  * Two halves:
  *   1. Custom ClassLab categories (the ones authored in `blocks.ts`)
  *   2. Blockly's standard library (Logic, Loops, Math, Variables, Text,
- *      Functions) — imported via opcode references; we don't redefine those.
+ *      Functions), imported via opcode references; we don't redefine those.
  *
  * Why kid-friendly emoji + colors per category: K-2 kids can't read category
  * names like "Operators." They CAN read 🎬 "Looks" + the color → they
@@ -13,7 +13,7 @@
 
 // PARKED: this is the magic-pet-era generic toolbox. It remains the
 // fallback for unlisted projects (toolboxForProject), but no catalog
-// project uses it today — Robo uses TOOLBOX_ROBO_BIG_DAY_OUT below.
+// project uses it today, Robo uses TOOLBOX_ROBO_BIG_DAY_OUT below.
 // See data/projects/PARKED.md before deleting anything here.
 export const TOOLBOX = {
   kind: "categoryToolbox",
@@ -105,7 +105,7 @@ export const TOOLBOX = {
       ],
     },
     { kind: "sep" },
-    // ── Blockly's standard library — comes free, kids get loops/math/etc. ──
+    // ── Blockly's standard library, comes free, kids get loops/math/etc. ──
     {
       kind: "category",
       name: "🧮 Math",
@@ -166,12 +166,12 @@ export const TOOLBOX = {
 };
 
 /**
- * Robot Home toolbox — Sprout-tier (UKG / G1 / G2).
+ * Robot Home toolbox, Sprout-tier (UKG / G1 / G2).
  *
  * Deliberately tiny. Just Events (the green-flag hat) + Move (4 cardinal-
  * direction blocks). No loops, no AI, no math, no variables. Adding a
  * single block category before a kid is ready to use it is decision
- * paralysis — the palette gates the lesson, not the other way around.
+ * paralysis, the palette gates the lesson, not the other way around.
  */
 export const TOOLBOX_ROBOT_HOME = {
   kind: "categoryToolbox",
@@ -204,7 +204,7 @@ export const TOOLBOX_ROBOT_HOME = {
  * L1 progressive-disclosure palettes. Jump (⤴️) and Call (📣) are "new command"
  * reveals in L1, so the early steps must NOT expose them: MOVES = Start + the 4
  * arrows only; JUMP = + ⤴️ Jump. call-for-pib and big-crossing use the full
- * TOOLBOX_ROBOT_HOME (which adds Call). Keep TOOLBOX_ROBOT_HOME untouched — 5
+ * TOOLBOX_ROBOT_HOME (which adds Call). Keep TOOLBOX_ROBOT_HOME untouched, 5
  * other lessons depend on it.
  */
 export const TOOLBOX_ROBOT_HOME_MOVES = {
@@ -234,10 +234,10 @@ export const TOOLBOX_ROBOT_HOME_JUMP = {
 };
 
 /**
- * Robo's Big Day Out toolbox — Robot Home's Start + Move primitives PLUS
+ * Robo's Big Day Out toolbox, Robot Home's Start + Move primitives PLUS
  * a 🔁 Loops category (Blockly's stdlib `controls_repeat_ext`). The loops
  * category unlocks the canonical CS aha moment ("I typed 6 blocks; this
- * one block does the same thing"). Same simple palette feel — just three
+ * one block does the same thing"). Same simple palette feel, just three
  * categories total instead of two.
  */
 export const TOOLBOX_ROBO_BIG_DAY_OUT = {
@@ -311,10 +311,10 @@ export const TOOLBOX_ROBO_BIG_DAY_OUT = {
 };
 
 /**
- * Robot Home + Loops toolbox — Sprout-tier with the 🔁 Loops category unlocked.
+ * Robot Home + Loops toolbox, Sprout-tier with the 🔁 Loops category unlocked.
  * Used by the climb lesson (Counter Cliffs), where stacking many Move-up blocks
  * is the felt problem and `repeat` is the reveal. Identical to Robot Home plus
- * Blockly's stdlib `controls_repeat_ext`; deliberately NO Decisions/AI/math —
+ * Blockly's stdlib `controls_repeat_ext`; deliberately NO Decisions/AI/math ,
  * the palette gates the lesson to exactly Commands + Loops.
  */
 export const TOOLBOX_ROBOT_HOME_LOOPS = {
@@ -358,7 +358,7 @@ export const TOOLBOX_ROBOT_HOME_LOOPS = {
 };
 
 /**
- * Variables toolbox (L6 "Crumbs for the Road") — Start / Move / Loops PLUS a
+ * Variables toolbox (L6 "Crumbs for the Road"), Start / Move / Loops PLUS a
  * Variables category with the `🍞 add 1 to Crumbs` counter block. The child
  * builds the count that unlocks the home door (gateCount), so the variable is
  * actually authored, not decorative.
@@ -405,9 +405,9 @@ export const TOOLBOX_ROBOT_HOME_VARS = {
 };
 
 /**
- * Climb toolbox — for the SkyStage cliff climb, with the blocks a student has
+ * Climb toolbox, for the SkyStage cliff climb, with the blocks a student has
  * EARNED by Lesson 3 that apply to a vertical climb: ⬆️ Move up, ⤴️ Jump over
- * (learned in L1 — now used to clear ledge GAPS), and 🔁 Loops. Horizontal
+ * (learned in L1, now used to clear ledge GAPS), and 🔁 Loops. Horizontal
  * moves / Call are omitted only because a 1-wide cliff has no place for them
  * (they'd be dead blocks); everything cumulative that *can* act here is enabled.
  */
@@ -445,7 +445,7 @@ export const TOOLBOX_CLIMB_LOOPS = {
 };
 
 /**
- * Combine toolbox — L8 "The Great Stairs" (synthesis, combine 2) and reused by
+ * Combine toolbox, L8 "The Great Stairs" (synthesis, combine 2) and reused by
  * L9. The UNION palette of everything earned by L7: Move + 🙈 hold still, Loops
  * (repeat-N + `keep going`), 🍞 Crumbs (add-1 counter), and 🚦 Decisions (the
  * stealth sensor re-skinned as the garden owl + if…else). Each L8 landing forces
@@ -497,7 +497,7 @@ export const TOOLBOX_ROBOT_HOME_COMBINE = {
       name: "🚦 Decisions",
       colour: "#FF6680",
       contents: [
-        { kind: "block", type: "sensor_cat_looking" }, // re-skinned as the garden owl
+        { kind: "block", type: "sensor_owl_looking" }, // L8's own owl sensor (L5 keeps sensor_cat_looking)
         { kind: "block", type: "controls_if", extraState: { hasElse: true } },
       ],
     },
@@ -505,7 +505,7 @@ export const TOOLBOX_ROBOT_HOME_COMBINE = {
 };
 
 /**
- * Sneak / Stealth toolbox — L5 "Sneak Past the Cat" (conditionals). Everything
+ * Sneak / Stealth toolbox, L5 "Sneak Past the Cat" (conditionals). Everything
  * earned by L5 that acts in a stealth maze: Move, Loops, and a 🚦 Decisions
  * category with the stealth sensor (`cat is looking`), `hold still`, `if…else`.
  * This is the palette that makes `if cat looking → hold still, else → move`
@@ -554,10 +554,10 @@ export const TOOLBOX_ROBOT_HOME_STEALTH = {
 };
 
 /**
- * Sneak WEAVE toolbox — the L5 finale ("Free Pib!") and its warm-up. Same
+ * Sneak WEAVE toolbox, the L5 finale ("Free Pib!") and its warm-up. Same
  * stealth palette, but Move gains ⬆️ move up so the sneak becomes a 2-D
  * staircase: `keep going [ if cat looking → hold still, else → move right, move
- * up ]`. No creaky board / jump here — the hazard is purely the watching cat,
+ * up ]`. No creaky board / jump here, the hazard is purely the watching cat,
  * and the child combines L3's up+right weave with L5's if/else.
  */
 export const TOOLBOX_ROBOT_HOME_WEAVE = {
@@ -598,10 +598,10 @@ export const TOOLBOX_ROBOT_HOME_WEAVE = {
 };
 
 /**
- * Toy Room / Events toolbox — L4 "The Toy Room" (events). Two hats: 🟢 when
+ * Toy Room / Events toolbox, L4 "The Toy Room" (events). Two hats: 🟢 when
  * green flag (Tiny's walk) and 👆 when toy tapped (the reactive rule), plus
  * Move, 🔁 Loops, and the 🔔 make-a-noise action. This is the palette that
- * makes "when the toy is tapped, make a noise" expressible — the wiring that
+ * makes "when the toy is tapped, make a noise" expressible, the wiring that
  * distracts the cat.
  */
 export const TOOLBOX_ROBOT_HOME_EVENTS = {
@@ -652,7 +652,7 @@ export const TOOLBOX_ROBOT_HOME_EVENTS = {
 };
 
 /**
- * Artist toolbox — L3 "draw with a loop" (TurtleStage). Start + the two pen
+ * Artist toolbox, L3 "draw with a loop" (TurtleStage). Start + the two pen
  * blocks (✏️ draw forward, ↪️ turn) + 🔁 Loops. `repeat 4 [draw forward, turn
  * a corner]` draws a square; `repeat 8 [draw forward, turn a little]` a sun.
  */
@@ -690,9 +690,9 @@ export const TOOLBOX_ROBOT_HOME_ARTIST = {
 };
 
 /**
- * Dodge toolbox — L4 "Dodge the Drips" (events, SinkStage). 🟢 when-flag (the
+ * Dodge toolbox, L4 "Dodge the Drips" (events, SinkStage). 🟢 when-flag (the
  * walk) + 💧 when-a-drip / 🪥 when-clutter (the dodge rules) + Move + 🔁 Loops
- * + 🤸 hop-aside / jump. Makes "when a drip → hop aside" expressible — the world
+ * + 🤸 hop-aside / jump. Makes "when a drip → hop aside" expressible, the world
  * fires each hazard and the rule reacts on its own (no tapping, no timing).
  */
 export const TOOLBOX_ROBOT_HOME_DODGE = {
@@ -701,7 +701,7 @@ export const TOOLBOX_ROBOT_HOME_DODGE = {
     { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
     { kind: "category", name: "🏃 Move", colour: "#4EA1FF", contents: [{ kind: "block", type: "tiny_step" }] },
     {
-      // World-triggered event hats — the sink fires these; the kid's rule reacts.
+      // World-triggered event hats, the sink fires these; the kid's rule reacts.
       kind: "category", name: "💥 Events", colour: "#FFAB19",
       contents: [
         { kind: "block", type: "event_when_drip" },
@@ -719,14 +719,14 @@ export const TOOLBOX_ROBOT_HOME_DODGE = {
 };
 
 /** True for any variant of the Robo's Big Day Out project (v1, v2, …).
- *  All Robo-specific behavior — toolbox, seed, category locking, the
- *  story onboarding overlay — keys off this so experiment clones behave
+ *  All Robo-specific behavior, toolbox, seed, category locking, the
+ *  story onboarding overlay, keys off this so experiment clones behave
  *  identically without sprinkling id lists across the codebase. */
 export function isRoboProject(projectId: string): boolean {
   return projectId.startsWith("robo-big-day-out");
 }
 
-/** Named toolboxes a lesson can request via its `toolbox` JSON field — so a new
+/** Named toolboxes a lesson can request via its `toolbox` JSON field, so a new
  *  project picks its palette from DATA instead of needing a hardcoded id branch
  *  here. Add a key, reference it from the lesson; no code change per project. */
 const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> = {
@@ -761,7 +761,7 @@ export function toolboxForProject(projectId: string, toolboxName?: string) {
  *
  * The kid sees ALL categories at all times (so they can see what's coming),
  * but categories LOCK until the step that introduces them. Once a category
- * unlocks it stays unlocked — we gray + disable the locked ones via the DOM
+ * unlocks it stays unlocked, we gray + disable the locked ones via the DOM
  * (AppLabPanel) rather than trimming the toolbox, so the rail never reshuffles.
  *
  * Order of the Robo steps + which category each unlocks:
@@ -794,7 +794,7 @@ const ROBO_CATEGORY_UNLOCK_STEP: Record<string, string> = {
  * Given the current step + the set of completed steps, return the category
  * labels that are still LOCKED. A category is unlocked once the kid has
  * REACHED the step that introduces it (current step or any completed step
- * further along — so it stays unlocked when navigating back).
+ * further along, so it stays unlocked when navigating back).
  */
 export function roboLockedCategoryLabels(
   currentTaskId: string | undefined,

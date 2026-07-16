@@ -13,7 +13,7 @@ import type { StageHandlers } from "./worker";
  *   - confetti + fanfare on celebrate()
  *
  * Audio: Web Audio API for short SFX (ding on correct, buzz on wrong, fanfare
- * on win). No assets needed — synthesized on the fly so they load instantly
+ * on win). No assets needed, synthesized on the fly so they load instantly
  * and work offline. (TTS speech still uses speechSynthesis via voice.ts.)
  */
 
@@ -27,7 +27,7 @@ export type StagePreviewRef = {
 export const StagePreview = forwardRef<
   StagePreviewRef,
   {
-    /** Pet sprite URL (e.g. /pets/dragon.png). Optional — if absent, character_show blocks resolve to a placeholder. */
+    /** Pet sprite URL (e.g. /pets/dragon.png). Optional, if absent, character_show blocks resolve to a placeholder. */
     petUrl?: string;
     /** Fired when the kid taps the character sprite. AppLabPanel forwards this to AppLabRun.tap(). */
     onCharacterTap?(spriteId: string): void;
@@ -61,7 +61,7 @@ export const StagePreview = forwardRef<
     return audioCtxRef.current;
   }
 
-  // Quick synth helpers — no asset files, all generated.
+  // Quick synth helpers, no asset files, all generated.
   function playBeep(freq: number, durMs: number, type: OscillatorType = "sine", vol = 0.18): void {
     const ctx = getAudio();
     if (!ctx) return;
@@ -136,7 +136,7 @@ export const StagePreview = forwardRef<
     showAnswerButtons: (problem) =>
       new Promise<boolean>((resolve) => {
         setAnswerPanel({ ...problem, flashIndex: null, resolve: (correct) => {
-          // Resolve closure replaced by the click handler — see handleAnswerTap.
+          // Resolve closure replaced by the click handler, see handleAnswerTap.
           resolve(correct);
         }});
       }),
@@ -149,7 +149,7 @@ export const StagePreview = forwardRef<
         }
         setWinBanner(message ?? "YOU WIN!");
         playFanfare();
-        // Confetti burst — 60 emoji pieces, randomized
+        // Confetti burst, 60 emoji pieces, randomized
         const pieces = Array.from({ length: 60 }, (_, i) => ({
           id: i,
           emoji: ["🎉","⭐","🌟","🎊","💖","✨"][i % 6],

@@ -13,12 +13,12 @@ import { useEffect, useRef } from "react";
  *
  * Constrained between minPx and maxPx.
  *
- * Usage (horizontal — bottom panel height):
+ * Usage (horizontal, bottom panel height):
  *   <TopPanel />
  *   <ResizeHandle onResize={setH} value={h} minPx={120} maxPx={500} />
  *   <BottomPanel style={{ height: h }} />
  *
- * Usage (vertical — right panel width):
+ * Usage (vertical, right panel width):
  *   <LeftPanel />
  *   <ResizeHandle direction="vertical" onResize={setW} value={w} minPx={240} maxPx={800} />
  *   <RightPanel style={{ width: w }} />
@@ -71,11 +71,11 @@ export function ResizeHandle({
     document.body.style.userSelect = "none";
   }
 
-  // Hit area is 10px wide — comfortable to grab with mouse OR finger.
+  // Hit area is 10px wide, comfortable to grab with mouse OR finger.
   // Background uses --ctp-surface0 (a mid-tone) instead of crust (near-
   // black) so it reads as an intentional divider, not an ugly artifact.
   // A persistent center grip-pill makes the affordance obvious even
-  // without hovering — pre-readers see "this is draggable" at a glance.
+  // without hovering, pre-readers see "this is draggable" at a glance.
   const baseStyle: React.CSSProperties = isVertical
     ? { width: 10, cursor: "col-resize", backgroundColor: "var(--ctp-surface0)" }
     : { height: 10, cursor: "row-resize", backgroundColor: "var(--ctp-surface0)" };
@@ -89,7 +89,7 @@ export function ResizeHandle({
       aria-orientation={isVertical ? "vertical" : "horizontal"}
       title={isVertical ? "Drag to resize columns" : "Drag to resize panel height"}
     >
-      {/* Persistent grip pill — always visible, brightens on hover. */}
+      {/* Persistent grip pill, always visible, brightens on hover. */}
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
         <div
           className="rounded-full transition-all group-hover:scale-110"

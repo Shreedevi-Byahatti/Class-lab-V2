@@ -1,16 +1,16 @@
 // Tiny, dependency-free inline markdown renderer for concept bodies and
-// theory popups. Intentionally minimal — only the patterns that appear
+// theory popups. Intentionally minimal, only the patterns that appear
 // in our content:
 //
-//   • paragraph breaks   — blank lines (\n\n+) OR a new block-type line
-//   • ## heading         — section heading on its own line
-//   • ## In <Project>    — RECOGNIZED as a project chip (icon + title)
+//   • paragraph breaks  , blank lines (\n\n+) OR a new block-type line
+//   • ## heading        , section heading on its own line
+//   • ## In <Project>   , RECOGNIZED as a project chip (icon + title)
 //                          instead of a plain heading. Forward-compatible:
 //                          new projects just need an entry in PROJECT_CHIPS.
-//   • **bold**           — strong emphasis inline
-//   • `code`             — monospace inline
-//   • bullet lines       — lines starting with •, *, or - become a <ul>
-//   • image paragraph    — a lone ![alt](url) renders a <figure>
+//   • **bold**          , strong emphasis inline
+//   • `code`            , monospace inline
+//   • bullet lines      , lines starting with •, *, or - become a <ul>
+//   • image paragraph   , a lone ![alt](url) renders a <figure>
 //
 // Renderer is line-oriented (not paragraph-oriented) so a heading followed
 // directly by body text (single \n between) still emits a real heading +
@@ -185,7 +185,7 @@ export function Markdown({
 }
 
 /** Inline pass: **bold**, *italic*, and `code`. Plain text otherwise.
- *  Alternation order matters — bold MUST come before italic so `**foo**`
+ *  Alternation order matters, bold MUST come before italic so `**foo**`
  *  is consumed by the bold rule, not as two adjacent italic delimiters.
  *  Italic requires a non-space, non-* character right after the opener so
  *  a stray `*` in prose (e.g. "2 * 3") doesn't accidentally start a span. */
@@ -196,7 +196,7 @@ export function renderInline(text: string): ReactNode[] {
   let last = 0;
   let m: RegExpExecArray | null;
   let key = 0;
-  // Reset lastIndex — INLINE_RE is module-scoped and used across calls.
+  // Reset lastIndex, INLINE_RE is module-scoped and used across calls.
   INLINE_RE.lastIndex = 0;
   while ((m = INLINE_RE.exec(text)) !== null) {
     if (m.index > last) out.push(text.slice(last, m.index));

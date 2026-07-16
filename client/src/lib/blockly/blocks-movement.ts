@@ -1,7 +1,7 @@
 /**
  * Movement blocks for grid-based projects (MazeStage).
  *
- * Four cardinal-direction blocks — UP / DOWN / LEFT / RIGHT — that emit
+ * Four cardinal-direction blocks, UP / DOWN / LEFT / RIGHT, that emit
  * `await rt.move("<dir>")` and are picked up by the worker's `case "move"`
  * dispatch, which forwards to the active stage's `move(direction)` handler.
  *
@@ -41,7 +41,7 @@ for (const { dir, opcode, label, emoji } of DIRS) {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
- * 🦘 TINY-WORLD VERBS — jump (leap forward over a gap/twig) and call (call
+ * 🦘 TINY-WORLD VERBS, jump (leap forward over a gap/twig) and call (call
  * for Pib). Emit `await rt.jump()` / `await rt.call()`, handled by the
  * stage's jump()/call(). Stages without them no-op safely.
  * ───────────────────────────────────────────────────────────────────── */
@@ -65,7 +65,7 @@ Blockly.Blocks["tiny_call"] = {
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setColour("#ff9f43");
-    this.setTooltip("Call out — Pib calls back!");
+    this.setTooltip("Call out, Pib calls back!");
   },
 };
 javascriptGenerator.forBlock["tiny_call"] = function () {
@@ -73,7 +73,7 @@ javascriptGenerator.forBlock["tiny_call"] = function () {
 };
 
 /* ─────────────────────────────────────────────────────────────────────────
- * 🚦 DECISIONS — sensor block that asks the stage "is the path clear in
+ * 🚦 DECISIONS, sensor block that asks the stage "is the path clear in
  * direction X?" Returns true/false. Pairs with Blockly's stdlib
  * controls_if for "if path clear then …" branches.
  * ───────────────────────────────────────────────────────────────────── */
@@ -101,12 +101,12 @@ javascriptGenerator.forBlock["sensor_path_clear"] = function (block) {
   const dir = block.getFieldValue("DIR") || "up";
   return [
     `(await rt.pathClear(${JSON.stringify(dir)}))`,
-    1, // Order.ATOMIC — safe for use anywhere
+    1, // Order.ATOMIC, safe for use anywhere
   ];
 };
 
 /* ─────────────────────────────────────────────────────────────────────────
- * 🐈 STEALTH — the L5 "sneak past the cat" primitives. `sensor_cat_looking`
+ * 🐈 STEALTH, the L5 "sneak past the cat" primitives. `sensor_cat_looking`
  * asks the stage "is the guard cat looking right now?" (true/false) so the
  * kid can branch: `if cat looking → hold still, else → move`. `tiny_wait` (the
  * "hold still" action) FREEZES for one beat and does not move, so the child
@@ -126,34 +126,50 @@ javascriptGenerator.forBlock["sensor_cat_looking"] = function () {
   return [`(await rt.catLooking())`, 1 /* Order.ATOMIC */];
 };
 
+// L8 "The Great Stairs" re-skins the L5 cat as a garden owl, so it needs its own
+// SENSOR labelled "owl" (not "cat"). Same runtime as sensor_cat_looking, the
+// stage's gaze sensor is guard-generic, so this reuses rt.catLooking() and adds
+// no stage/worker change. Kept separate from sensor_cat_looking so L5 is untouched.
+Blockly.Blocks["sensor_owl_looking"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("👀  owl is looking");
+    this.setOutput(true, "Boolean");
+    this.setColour(COLOR_DECISIONS);
+    this.setTooltip("True while the owl's eyes are open. Moving now gets you caught!");
+  },
+};
+javascriptGenerator.forBlock["sensor_owl_looking"] = function () {
+  return [`(await rt.catLooking())`, 1 /* Order.ATOMIC */];
+};
+
 Blockly.Blocks["tiny_wait"] = {
   init(this: Blockly.Block) {
     this.appendDummyInput().appendField("🙈  hold still");
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setColour(COLOR_MOVE);
-    this.setTooltip("Freeze — stay right where you are, safe while the cat watches. You won't move, so MOVE on the safe steps!");
+    this.setTooltip("Freeze, stay right where you are, safe while the cat watches. You won't move, so MOVE on the safe steps!");
   },
 };
 javascriptGenerator.forBlock["tiny_wait"] = function () {
   return `await rt.wait();\n`;
 };
 
-// 🎵 board is creaky? — true if the next tile ahead squeaks. Step on it and the
+// 🎵 board is creaky?, true if the next tile ahead squeaks. Step on it and the
 // cat wakes (caught); the answer lets the kid branch `if creaky → hop, else → move`.
 Blockly.Blocks["sensor_board_creaky"] = {
   init(this: Blockly.Block) {
     this.appendDummyInput().appendField("🎵  board is creaky");
     this.setOutput(true, "Boolean");
     this.setColour(COLOR_DECISIONS);
-    this.setTooltip("True if the next board creaks. Step on it and the cat wakes — hop over it!");
+    this.setTooltip("True if the next board creaks. Step on it and the cat wakes, hop over it!");
   },
 };
 javascriptGenerator.forBlock["sensor_board_creaky"] = function () {
   return [`(await rt.boardCreaky())`, 1 /* Order.ATOMIC */];
 };
 
-// 🔁 keep going — loop the decision until Tiny reaches Pib. The random cat means
+// 🔁 keep going, loop the decision until Tiny reaches Pib. The random cat means
 // you can't pre-count turns, so instead of "repeat N" the kid says "keep going"
 // and Tiny stops the instant he arrives. Bounded (the worker halts on the goal;
 // a program that never advances safely ends instead of looping forever).
@@ -173,10 +189,10 @@ javascriptGenerator.forBlock["tiny_keep_going"] = function (block) {
 };
 
 /* ─────────────────────────────────────────────────────────────────────────
- * ✏️ ARTIST — the L3 "draw with a loop" primitives (TurtleStage). A pen that
+ * ✏️ ARTIST, the L3 "draw with a loop" primitives (TurtleStage). A pen that
  * moves forward drawing a line, plus a turn. `repeat 4 [draw forward, turn a
  * corner]` makes a square; `repeat 8 [draw forward, turn a little]` makes a
- * sun. The loop is what turns a few blocks into a whole shape — code.org's
+ * sun. The loop is what turns a few blocks into a whole shape, code.org's
  * Artist model, re-themed as Tiny's glowing brush (the L1 signal brush,
  * returning to light the dark way to Pib).
  * ───────────────────────────────────────────────────────────────────── */

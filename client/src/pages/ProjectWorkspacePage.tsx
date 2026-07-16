@@ -34,7 +34,7 @@ import { isK2AgeBand } from "@/lib/gradeMode";
 import { isRoboProject } from "@/lib/blockly/toolbox";
 import projectIndex from "@/data/projects/index.json";
 
-/** Only catalog-listed projects are loadable — parked projects keep their
+/** Only catalog-listed projects are loadable, parked projects keep their
  *  code + JSON in the repo (see data/projects/PARKED.md) but can't be
  *  reached by direct URL. */
 const VISIBLE_PROJECT_IDS = new Set(projectIndex as string[]);
@@ -102,18 +102,18 @@ export function ProjectWorkspacePage() {
   const spendCredits = useStore((s) => s.spendCredits);
   const canAfford = useStore((s) => s.canAfford);
 
-  // Default top-tab is the Chatbot — students land in conversation mode, not
+  // Default top-tab is the Chatbot, students land in conversation mode, not
   // staring at a CodeMirror buffer.
   const [activeTabId, setActiveTabId] = useState<string>(PSEUDO_TAB.chatbot);
   // For Sprout-tier projects (sidebarMode "stepFocus") the MazeStage is
-  // mounted inside SproutSidebar — this ref is shared with AppLabPanel so
+  // mounted inside SproutSidebar, this ref is shared with AppLabPanel so
   // AppLabRun can still read the stage's handlers at run time.
   const mazeStageRef = useRef<MazeStageRef | null>(null);
-  // Shared tap fn — AppLabPanel points this at its run.tap so a stage embedded
+  // Shared tap fn, AppLabPanel points this at its run.tap so a stage embedded
   // in the sidebar (e.g. L4 ToyRoomStage toy) can fire taps into the worker.
   const characterTapRef = useRef<((spriteId: string) => void) | null>(null);
   const onCharacterTap = useCallback((spriteId: string) => characterTapRef.current?.(spriteId), []);
-  // Which code files are currently open as tabs. Closed by default — student
+  // Which code files are currently open as tabs. Closed by default, student
   // opens a file by clicking it in the left Files panel (or via the lesson
   // sidebar's "Open …" CTA).
   const [openTabIds, setOpenTabIds] = useState<string[]>([]);
@@ -132,7 +132,7 @@ export function ProjectWorkspacePage() {
 
   // First-time unlock: deduct a few credits when the student opens a project
   // they've never started. Returning to an existing project is free.
-  // K-2 lessons (ageBand "1-*", "2-*", "K-2") skip the toll entirely — credits
+  // K-2 lessons (ageBand "1-*", "2-*", "K-2") skip the toll entirely, credits
   // are an abstract concept first-graders can't recover from, and a wallet-
   // empty wall of text is the lethal stretch we explicitly avoid.
   const [unlockBlocked, setUnlockBlocked] = useState(false);
@@ -141,7 +141,7 @@ export function ProjectWorkspacePage() {
     const exists = !!useStore.getState().projects[projectId];
     if (exists) { setUnlockBlocked(false); return; }
     // Peek at the lesson JSON for ageBand without waiting on the full mount
-    // sequence — Vite caches the dynamic import so the lesson load below
+    // sequence, Vite caches the dynamic import so the lesson load below
     // re-uses this fetch.
     let cancelled = false;
     void import(`@/data/projects/${projectId}.json`)
@@ -170,7 +170,7 @@ export function ProjectWorkspacePage() {
     // Track when project state has actually loaded (server for students,
     // local/room for teachers). The onboarding gate waits for this so it
     // doesn't flash the overlay open on optimistic "fresh" state and then
-    // yank it shut a second later when real progress arrives — the Safari
+    // yank it shut a second later when real progress arrives, the Safari
     // student-view flash. settle on both success and failure (the store
     // falls back to local state on network error, so it's still "ready").
     setStateReady(false);
@@ -180,9 +180,9 @@ export function ProjectWorkspacePage() {
     // real LibraryAsset rows (needed for FilesPanel + image-source picker).
     // TEACHER-ONLY: library_assets is written exclusively by the teacher
     // tools/* paths; the student play path never writes it (see
-    // api/_utils/limits.ts — the two sources are disjoint). Students have no
+    // api/_utils/limits.ts, the two sources are disjoint). Students have no
     // Supabase JWT, so calling this for a student session always 401s with
-    // "missing Bearer token". Skip it entirely for students — there's nothing
+    // "missing Bearer token". Skip it entirely for students, there's nothing
     // to list, and it just adds a guaranteed-failing request on every load.
     if (!isStudentSession()) {
       apiListLibrary({ projectId })
@@ -201,14 +201,14 @@ export function ProjectWorkspacePage() {
           startTimer(projectId, l.tasks[0].id);
         }
         // K-2 routing on mount: never sit on the LabChat default (kids can't
-        // discover the tab strip). Land on the current step's OWN panel —
+        // discover the tab strip). Land on the current step's OWN panel ,
         // BlockLab if it's a coding step, else its LabConcepts story/concept
         // slide. A FRESH arrival's first tab is decided by the intro overlay's
         // "Let's start" (onLetsStart, also step-aware); this governs RETURNING
         // students (reload mid-lesson). For Tiny (has teach steps) the
         // step-change effect below then makes every step-entry concept-first;
         // Robo (no teach steps) is NOT touched by that effect, so this mount
-        // must keep Robo on BlockLab — hence step-aware, not always-concepts.
+        // must keep Robo on BlockLab, hence step-aware, not always-concepts.
         const k2 = isK2AgeBand(l.ageBand);
         const usesBlockLab = !!l.stage || l.tasks.some((t) => t.cta?.action === "applab");
         if (k2 && usesBlockLab) {
@@ -244,7 +244,7 @@ export function ProjectWorkspacePage() {
     return [...taskTabs, ...freeTabs];
   }, [lesson, project?.codeBuffers]);
 
-  // Files that are CURRENTLY OPEN as tabs in the top strip — a subset of
+  // Files that are CURRENTLY OPEN as tabs in the top strip, a subset of
   // allFiles, ordered by user open-action.
   const tabs: EditorTab[] = useMemo(
     () => openTabIds.map((id) => allFiles.find((f) => f.id === id)).filter((t): t is EditorTab => !!t),
@@ -273,7 +273,7 @@ export function ProjectWorkspacePage() {
   // switch tabs (LabChat / Whiteboard / file) or the lesson sidebar's
   // "Open …" CTA does it via handleTaskCta. Earlier we re-ran this effect on
   // every activeTabId change and immediately yanked clicks on the LabChat
-  // tab back to the current code task — which felt broken.
+  // tab back to the current code task, which felt broken.
 
   // Eagerly initialize starter code for EVERY code task, so switching tabs
   // (or running before opening a task) doesn't show an empty editor.
@@ -320,7 +320,7 @@ export function ProjectWorkspacePage() {
           ...c,
           {
             kind: "stderr",
-            text: `Runtime "${activeTab.language}" is in v2 — only Python is wired in v1.`,
+            text: `Runtime "${activeTab.language}" is in v2, only Python is wired in v1.`,
             ts: Date.now(),
           },
         ]);
@@ -409,7 +409,7 @@ export function ProjectWorkspacePage() {
     }
   }
 
-  // Quick-action modal state — shared between the FAB and the per-step CTA
+  // Quick-action modal state, shared between the FAB and the per-step CTA
   // buttons rendered by LessonSidebar.
   const [fabOpen, setFabOpen] = useState<"image" | "video" | "code" | "upload" | null>(null);
   const [quizTask, setQuizTask] = useState<LessonTask | null>(null);
@@ -421,13 +421,13 @@ export function ProjectWorkspacePage() {
       case "upload": setFabOpen("upload"); return;
       case "code":   setFabOpen("code"); return;
       case "applab":
-        // App Lab pseudo-tab — Blockly-based projects (Grade 1-3+).
+        // App Lab pseudo-tab, Blockly-based projects (Grade 1-3+).
         // Routed to PSEUDO_TAB.applab once the engine ships in Phase 1.
         setActiveTabId(PSEUDO_TAB.applab);
         return;
       case "design":
       case "whiteboard":
-        // V2 — open coming-soon modal
+        // V2, open coming-soon modal
         return;
       case "watch-video":
         if (!task.cta?.videoUrl) return;
@@ -475,7 +475,7 @@ export function ProjectWorkspacePage() {
       case "visit-portfolio": {
         // Final-step CTA: mark the step done + the whole project as shipped
         // (so it appears in /portfolio with completedAt set), then route.
-        // CRITICAL: await saveProject before navigating — otherwise the
+        // CRITICAL: await saveProject before navigating, otherwise the
         // PortfolioPage's apiListStates() fetch races the 500ms debounced
         // save and the kid lands on an empty portfolio.
         stopTimer(projectId, task.id);
@@ -488,7 +488,7 @@ export function ProjectWorkspacePage() {
     }
   }
 
-  // Console / Notes panel height — draggable via ResizeHandle. COLLAPSED by
+  // Console / Notes panel height, draggable via ResizeHandle. COLLAPSED by
   // default: only the bottom tab strip shows; the kid (or older student)
   // expands it by clicking a tab or dragging the handle. Just 32px so the
   // tab strip is visible but the content area is hidden until wanted.
@@ -517,7 +517,7 @@ export function ProjectWorkspacePage() {
     }
   };
 
-  // First-time intro overlay — driven by project.introSeen, which is
+  // First-time intro overlay, driven by project.introSeen, which is
   // PER NAMESPACE (sandbox vs each room vs each student). A teacher who
   // saw the story in sandbox still gets it when she enters a new room.
   // Reset by resetProject() so the project's Refresh CTA replays it.
@@ -529,7 +529,7 @@ export function ProjectWorkspacePage() {
   // arrived.
   const [stateReady, setStateReady] = useState(false);
   useEffect(() => {
-    // Wait until the real project state is loaded before deciding — otherwise
+    // Wait until the real project state is loaded before deciding, otherwise
     // we'd open on optimistic "fresh" state and flash closed when the server
     // says the student already saw it.
     if (!project || !stateReady) return;
@@ -542,7 +542,7 @@ export function ProjectWorkspacePage() {
     if (fresh) setIntroOpen(true);
   }, [project?.introSeen, project?.completedTaskIds?.length, project, stateReady]);
   // Manual story replay (📖 in SproutSidebar OR 🎬 button in the TopNav next
-  // to the lesson title) — bypasses the once-only gate above so the intro can
+  // to the lesson title), bypasses the once-only gate above so the intro can
   // be re-watched at any point of progress. The TopNav button writes to the
   // store's ephemeral replayIntroFor; we mirror it into the local flag so the
   // existing mount condition / onClose plumbing keeps working unchanged.
@@ -582,7 +582,7 @@ export function ProjectWorkspacePage() {
 
   // Keep LabConcepts IN SYNC with the active step. When the kid moves to a
   // step that has theory, the LabConcepts tab auto-loads that step's
-  // concept — so switching to the tab always shows the concept for the
+  // concept, so switching to the tab always shows the concept for the
   // step you're on (no more stale empty state). Only swaps when the
   // concept actually differs, so it doesn't fight the kid scrolling a
   // video/quiz within the same task.
@@ -591,8 +591,8 @@ export function ProjectWorkspacePage() {
     if (!lesson || !currentTaskIdForSync) return;
     const t = lesson.tasks.find((x) => x.id === currentTaskIdForSync);
     if (!t) return;
-    // Always keep a LabConcepts entry for the current step — real beats if it
-    // has them, else a simple title slide (title + what-to-do) — so the
+    // Always keep a LabConcepts entry for the current step, real beats if it
+    // has them, else a simple title slide (title + what-to-do), so the
     // LabConcepts "of N" count always matches the step count.
     setLabConcepts((prev) => {
       if (prev && prev.taskId === t.id) return prev; // already in sync
@@ -609,7 +609,7 @@ export function ProjectWorkspacePage() {
       };
     });
     // Every Tiny step plays its LabConcepts beats first in the center; the
-    // last beat's "Let's try!" then switches to BlockLab — teaching and
+    // last beat's "Let's try!" then switches to BlockLab, teaching and
     // activity live in ONE step (the Robo model).
     // Gated to lessons that use teach steps so Robo (no teach steps) is
     // untouched and keeps its own no-auto-sync flow.
@@ -618,7 +618,7 @@ export function ProjectWorkspacePage() {
       // concept), so the child reads the beat before coding; the beat's
       // "Let's try!" then hands off to BlockLab. Teachers reported that on step
       // complete the page opened BlockLab (empty canvas) instead of the next
-      // step's concept — this makes every step concept-first. This effect fires
+      // step's concept, this makes every step concept-first. This effect fires
       // only on step change (deps below), NOT on tab clicks, so it never yanks
       // the kid off BlockLab mid-step.
       browsingConceptsRef.current = false;
@@ -627,7 +627,7 @@ export function ProjectWorkspacePage() {
   }, [lesson, currentTaskIdForSync, projectId]);
 
 
-  // auto-complete the `pick-pet` task. They did the work — the lesson should
+  // auto-complete the `pick-pet` task. They did the work, the lesson should
   // reflect it without an extra "I did it" tap. If pick-pet is the active
   // task, advance to the next task too.
   const petSpriteUrl = project?.appLabProjects?.[projectId]?.petSpriteUrl;
@@ -665,7 +665,7 @@ export function ProjectWorkspacePage() {
     const tid = useStore.getState().projects[projectId]?.currentTaskId;
     if (!tid) return;
     setWonStars(stars ?? 3);
-    // Stamp the task as 'genuinely solved' — unlocks the 'I did it!' CTA
+    // Stamp the task as 'genuinely solved', unlocks the 'I did it!' CTA
     // for this taskId so the kid can't fake completion without actually
     // running their code to a win state.
     markTaskWon(projectId, tid);
@@ -683,7 +683,7 @@ export function ProjectWorkspacePage() {
     // handleSidebarMarkDone below.
     if (winTask?.stageType === "workshop") return;
     // Math (pizza): NO "you did it" popup. The story customer collecting their
-    // pizza and walking out of the rail IS the celebration — a splash on top
+    // pizza and walking out of the rail IS the celebration, a splash on top
     // would talk over it. The win is already recorded (markTaskWon above), so
     // the rail flips to cheer and the "I did it!" CTA unlocks all the same.
     if (winTask?.stageType === "pizza" || lesson?.stage === "pizza") return;
@@ -698,9 +698,9 @@ export function ProjectWorkspacePage() {
       stopTimer(projectId, mazeWinTaskId);
       setCurrentTask(projectId, nextTask.id);
       startTimer(projectId, nextTask.id);
-      // Land back on the LabConcept after finishing a puzzle — in EVERY project.
+      // Land back on the LabConcept after finishing a puzzle, in EVERY project.
       // Completing an activity returns to the next step's concept (its teaching);
-      // its "Let's try! →" then re-enters BlockLab — never straight puzzle→puzzle.
+      // its "Let's try! →" then re-enters BlockLab, never straight puzzle→puzzle.
       // This is a view switch only: the kid keeps their winning program (no board
       // reset), so it's still there when they re-enter BlockLab.
       setActiveTabId(PSEUDO_TAB.concepts);
@@ -744,8 +744,8 @@ export function ProjectWorkspacePage() {
 
   // ── Panel nodes built ONCE and shared by both layouts: EditorTabs
   //    (stepList / stepFocus) and WorkspaceShell (the new "shell" mode).
-  //    Same real panels — ChatPanel, WhiteboardPanel, LabConceptsPanel (the
-  //    beat-slide player), AppLabPanel (real Blockly + its own stage) — just
+  //    Same real panels, ChatPanel, WhiteboardPanel, LabConceptsPanel (the
+  //    beat-slide player), AppLabPanel (real Blockly + its own stage), just
   //    arranged differently. Nothing is faked. ──
   const chatbotNode = (
     <ChatPanel
@@ -821,7 +821,7 @@ export function ProjectWorkspacePage() {
           // (story/check) advances to the next step.
           const cur = labConcepts ? lesson.tasks.find((x) => x.id === labConcepts.taskId) : undefined;
           if (cur && cur.stageType && cur.stageType !== "teach") {
-            // Math has no BlockLab — its activity IS the pizza kitchen, so name
+            // Math has no BlockLab, its activity IS the pizza kitchen, so name
             // it plainly ("Make the pizza") instead of the generic "Let's try".
             return cur.stageType === "pizza" ? "🍕 Make the pizza! →" : "Let's try! →";
           }
@@ -864,7 +864,7 @@ export function ProjectWorkspacePage() {
   // MATH stages (e.g. "pizza") have no BlockLab, so the big CENTRE board hosts
   // the INTERACTIVE activity itself (drag to cut / drag toppings). It reuses the
   // App-Lab pseudo-tab slot: on a teach step the centre shows the beats, then
-  // "Let's try!" flips the centre to this board — while the RIGHT rail runs the
+  // "Let's try!" flips the centre to this board, while the RIGHT rail runs the
   // story scene. The win-bearing mazeStageRef lives HERE (not in the rail).
   const isMathStage = lesson.stage === "pizza";
   const mathBoardTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
@@ -916,7 +916,7 @@ export function ProjectWorkspacePage() {
           lesson.tasks.find((t) => t.id === project?.currentTaskId)?.starterBlocks
         }
         // Per-task retention is the DEFAULT for every BlockLab lesson: each step
-        // (puzzle) keeps its OWN canvas and never goes blank — Tiny AND Robo,
+        // (puzzle) keeps its OWN canvas and never goes blank, Tiny AND Robo,
         // whose steps are independent mazes. A lesson that genuinely wants one
         // shared/cumulative program can opt out with `sharedWorkspace: true`.
         perTaskRetain={(lesson as { sharedWorkspace?: boolean }).sharedWorkspace !== true}
@@ -931,7 +931,7 @@ export function ProjectWorkspacePage() {
 
   return (
     <div className="h-full flex">
-      {/* Files sidebar hides ENTIRELY on the BlockLab tab — the kid said
+      {/* Files sidebar hides ENTIRELY on the BlockLab tab, the kid said
        *  they didn't want the Files+Assets column duplicating space next
        *  to the continuous-toolbox category rail + palette. So BlockLab
        *  becomes its OWN leftmost panel (categories + palette acts as
@@ -970,7 +970,7 @@ export function ProjectWorkspacePage() {
             appLabTab={isMathStage ? { label: "🍕 Nonna's Pizza", text: "Nonna's Pizza", tint: "#e8853a" } : undefined}
           />
         </div>
-        {/* Notes/Console rail — hidden entirely on the BlockLab tab (kids
+        {/* Notes/Console rail, hidden entirely on the BlockLab tab (kids
          *  dropping blocks don't need a stdout log or notes pad, and the
          *  reclaimed height lets the Blockly workspace breathe). On every
          *  other tab it's an OVERLAY drawer: the tab strip stays pinned in
@@ -978,7 +978,7 @@ export function ProjectWorkspacePage() {
          *  over the LabConcepts content instead of squeezing it. */}
         {activeTabId !== PSEUDO_TAB.applab && (
           <div className="shrink-0 relative" style={{ zIndex: 20 }}>
-            {/* Expanded body — absolute, anchored directly above the strip
+            {/* Expanded body, absolute, anchored directly above the strip
              *  (bottom-full). Out of flow, so it overlays the content rather
              *  than shrinking it. Collapse by clicking the open tab. */}
             {consoleHeight > 80 && (
@@ -1032,7 +1032,7 @@ export function ProjectWorkspacePage() {
                 )}
               </div>
             )}
-            {/* Tab strip — always in flow at the bottom. Click a tab to open the
+            {/* Tab strip, always in flow at the bottom. Click a tab to open the
              *  drawer; click the already-open tab to close it. */}
             <div
               className="flex items-center shrink-0 gap-1.5"
@@ -1110,7 +1110,7 @@ export function ProjectWorkspacePage() {
             if (t?.conceptIds) unlockConcepts(t.conceptIds, projectId, taskId);
             // Workshop / AI tasks: the auto-splash was suppressed in
             // handleMazeWin so the kid could admire their painted rocket.
-            // The "Done!" tap is the kid's deliberate move to advance —
+            // The "Done!" tap is the kid's deliberate move to advance ,
             // pop the celebration splash NOW so they get a proper "next
             // step" handoff.
             if (t?.stageType === "workshop") setMazeWinTaskId(taskId);
@@ -1172,7 +1172,7 @@ export function ProjectWorkspacePage() {
 
       {(() => {
         // Per-project story onboarding (storyboard slider + narration + chips),
-        // driven by the registry — Robo, Tiny, and any future lesson with an
+        // driven by the registry, Robo, Tiny, and any future lesson with an
         // entry. Also opened on demand via the 📖 replay button (storyReplay).
         const ob = getOnboarding(projectId);
         if (!((introOpen || storyReplay) && ob)) return null;
@@ -1193,8 +1193,8 @@ export function ProjectWorkspacePage() {
             onLetsStart={() => {
               // Land where the FIRST step wants: a story/teach step (no BlockLab
               // puzzle) opens on its LabConcepts story; a coding step opens on
-              // BlockLab. (Was: always BlockLab, so a story first-step — e.g. L4
-              // "The Dripping Sink" — opened the empty canvas instead of the
+              // BlockLab. (Was: always BlockLab, so a story first-step, e.g. L4
+              // "The Dripping Sink", opened the empty canvas instead of the
               // story. This fires AFTER the mount tab-routing, so it, not the
               // mount, decides the first tab. Report 8cb889f4.)
               const usesBlockLab = lesson.tasks.some((t) => t.cta?.action === "applab") || !!lesson.stage;
@@ -1246,7 +1246,7 @@ export function ProjectWorkspacePage() {
       )}
 
       {(() => {
-        // Chapter checkpoint — fires AFTER the per-step LevelCompleteSplash
+        // Chapter checkpoint, fires AFTER the per-step LevelCompleteSplash
         // has been dismissed AND the kid has advanced from sparkys-cave to
         // the next step. Gating on currentTaskId (rather than just winTask
         // being null) avoids a race where this splash flashes for one frame
@@ -1272,10 +1272,10 @@ export function ProjectWorkspacePage() {
           <ChapterCompleteSplash
             partLabel="Part 1 complete"
             title={safeLine}
-            story="At the back of the cave, Sparky pressed a gift into your hand — a tiny flashlight. Glimmer's meadow is dark and tangled. We'll need light to find her."
+            story="At the back of the cave, Sparky pressed a gift into your hand, a tiny flashlight. Glimmer's meadow is dark and tangled. We'll need light to find her."
             crew={lesson.crew ?? []}
             rescuedIds={rescuedIds}
-            reward={{ emoji: "🔦", label: "Flashlight — look before you leap" }}
+            reward={{ emoji: "🔦", label: "Flashlight, look before you leap" }}
             onKeepGoing={() => markCheckpointSeen(projectId, CHECKPOINT_TASK)}
             onTakeBreak={() => markCheckpointSeen(projectId, CHECKPOINT_TASK)}
           />

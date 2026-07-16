@@ -1,4 +1,4 @@
-// "New room" dialog — the dialog the teacher fills in to spin up a live
+// "New room" dialog, the dialog the teacher fills in to spin up a live
 // class. Tokens are minted in one shot when she hits "Create room" (so
 // nothing leaks if she changes her mind and cancels), but the resulting
 // links are visible IN the dialog and copy-to-clipboard right there.
@@ -9,7 +9,7 @@ import { buildPlayLinkShare } from "@/lib/playLink";
 
 const GRADES = GRADE_OPTIONS;
 
-// Project picker — only Robo today, but the field exists in the schema
+// Project picker, only Robo today, but the field exists in the schema
 // so future projects (different grade bands) drop in without migrations.
 const PROJECTS = [
   { id: "robo-big-day-out", label: "🚀 Robo's Big Day Out", grades: "Grades 1–2" },

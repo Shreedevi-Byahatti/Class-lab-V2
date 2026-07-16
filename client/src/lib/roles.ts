@@ -11,7 +11,7 @@ export function currentRole(): AppRole {
 }
 
 // ── Feature gating by role ───────────────────────────────────────────
-// The in-app bug reporter is for TEACHERS and ADMINS — hidden from students.
+// The in-app bug reporter is for TEACHERS and ADMINS, hidden from students.
 // To change who sees it, edit this set (e.g. add "student" to open it up).
 export const REPORT_ENABLED_ROLES: ReadonlySet<AppRole> = new Set<AppRole>(["teacher", "admin"]);
 

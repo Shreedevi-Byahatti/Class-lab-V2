@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* ═══════════════════════════════════════════════════════════════════
-   ClassLab — Catppuccin Mocha theme (https://github.com/catppuccin/discord)
+   ClassLab, Catppuccin Mocha theme (https://github.com/catppuccin/discord)
    - Surfaces: base #1e1e2e, mantle #181825, crust #11111b, surface0 #313244
    - Accent: mauve #cba6f7 (primary), blue #89b4fa (links), lavender #b4befe
    - Text: text #cdd6f4, subtext0 #a6adc8, subtext1 #bac2de
@@ -49,7 +49,7 @@
   --panel-bg:     var(--ctp-base);
 }
 
-/* Vibe mode: full Snap-style remix — deeper near-black base, purple-tinted
+/* Vibe mode: full Snap-style remix, deeper near-black base, purple-tinted
  * surfaces, electric violet / cyan / neon-green accents. Every chip pops. */
 html[data-theme="vibe"] {
   --ctp-base:     #0a0a14;
@@ -76,7 +76,7 @@ html[data-theme="vibe"] {
   --snap-flame:   #FF5722;
 }
 
-/* Light mode: Catppuccin Latte palette — same variable names, light values. */
+/* Light mode: Catppuccin Latte palette, same variable names, light values. */
 html[data-theme="light"] {
   --ctp-base:     #eff1f5;
   --ctp-mantle:   #e6e9ef;
@@ -110,14 +110,14 @@ html[data-theme="light"] {
   body {
     background-color: var(--ctp-base);
     color: var(--ctp-text);
-    /* NO "Noto Color Emoji" in the stack — let each OS use its native emoji
+    /* NO "Noto Color Emoji" in the stack, let each OS use its native emoji
      * font (Apple Color Emoji on Mac/iPad, Segoe on Windows, system Noto on
      * ChromeOS). We bundled Noto for cross-device consistency, but Safari
-     * FAILS to render our self-hosted COLRv1 Noto subsets — and because no
+     * FAILS to render our self-hosted COLRv1 Noto subsets, and because no
      * font earlier in the stack carries emoji glyphs, Safari reached Noto for
      * every emoji char and drew NOTHING (maze sprites, onboarding concept
      * chips, toolbox/concept-card icons all went invisible on Safari/iPad).
-     * Putting Noto "last" didn't help — "last" still gets reached. Removing
+     * Putting Noto "last" didn't help, "last" still gets reached. Removing
      * it entirely lets Safari's last-resort matching fall to Apple Color
      * Emoji, which renders. Visibility > cross-device consistency (the
      * pixel-identical-emoji goal is a separate SVG-icon workstream). */
@@ -144,7 +144,7 @@ html[data-theme="light"] {
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   COMPONENT LAYER — Catppuccin surfaces + controls
+   COMPONENT LAYER, Catppuccin surfaces + controls
    ═══════════════════════════════════════════════════════════════════ */
 
 @layer components {
@@ -262,7 +262,7 @@ html[data-theme="light"] {
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   NATIVE form controls — Catppuccin dark treatment
+   NATIVE form controls, Catppuccin dark treatment
    ═══════════════════════════════════════════════════════════════════ */
 
 select:not(.select-bare) {
@@ -286,7 +286,7 @@ select:not(.select-bare):focus { outline: none !important; border-color: var(--c
 select option { background: var(--ctp-mantle); color: var(--ctp-text); padding: 0.5rem; }
 
 /* Opt-out for compact in-panel dropdowns (e.g. NotesPanel step picker)
- * — keeps inline font-size / padding / colors. */
+ *, keeps inline font-size / padding / colors. */
 .select-bare {
   -webkit-appearance: menulist;
   appearance: menulist;
@@ -345,7 +345,7 @@ input[type="checkbox"], input[type="radio"] {
 
 /* Slim scrollbars that only appear on hover. Applied broadly to common
  * Tailwind overflow utility classes so we don't need to sprinkle a class
- * on every scroll container. (CodeMirror keeps its own styles — its
+ * on every scroll container. (CodeMirror keeps its own styles, its
  * internals use specific class names like .cm-scroller.) */
 .overflow-auto, .overflow-y-auto, .overflow-x-auto, .thin-scroll, body, html {
   scrollbar-width: thin;
@@ -393,7 +393,7 @@ a:not([class]) { color: var(--ctp-blue); }
 a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #74c7ec); }
 
 /* NOTE: intentionally NO global `@media (prefers-reduced-motion: reduce)`
- * animation/transition reset here. ClassLab is a motion-based learning tool —
+ * animation/transition reset here. ClassLab is a motion-based learning tool ,
  * the robot stepping through the maze, the idle breathe, and the ConceptBeats
  * demos ARE the teaching content, not decoration. A blanket reduced-motion
  * reset broke that two ways on machines with reduce-motion enabled (e.g.
@@ -405,13 +405,13 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
  * Our animations are deliberately gentle (slow 2.4s breathe, 600ms steps), so
  * they read as calm, not jarring, on every device. If we ever need to honor
  * reduced-motion for genuinely decorative effects (aurora drift, confetti),
- * scope it to THOSE classes — never a global `*` reset. */
+ * scope it to THOSE classes, never a global `*` reset. */
 
 /* ═══════════════════════════════════════════════════════════════════
-   SNAP-INSPIRED EXTRAS — hero text, fire, FAB, confetti, NEW pulse
+   SNAP-INSPIRED EXTRAS, hero text, fire, FAB, confetti, NEW pulse
    ═══════════════════════════════════════════════════════════════════ */
 
-/* Hero gradient text — for big punchy headlines */
+/* Hero gradient text, for big punchy headlines */
 .hero-text {
   background: linear-gradient(135deg, var(--ctp-mauve) 0%, var(--snap-pink) 60%, var(--snap-yellow) 110%);
   -webkit-background-clip: text;
@@ -422,7 +422,7 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   letter-spacing: -0.02em;
 }
 
-/* Streak fire — small wiggle so it feels alive */
+/* Streak fire, small wiggle so it feels alive */
 @keyframes fire-wiggle {
   0%, 100% { transform: rotate(-6deg) scale(1); filter: drop-shadow(0 0 6px rgba(255,45,135,0.4)); }
   50%      { transform: rotate(6deg) scale(1.1); filter: drop-shadow(0 0 10px rgba(255,107,53,0.6)); }
@@ -477,7 +477,7 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
 }
 .celebration-glow { animation: celebration-glow 1.8s ease-out infinite; }
 
-/* Animated aurora backdrop (Linear/Stripe-style) — 3 drifting blurred blobs.
+/* Animated aurora backdrop (Linear/Stripe-style), 3 drifting blurred blobs.
    Use on a position:relative container with overflow:hidden. */
 @keyframes aurora-drift-1 {
   0%, 100% { transform: translate(0, 0)        scale(1);   }
@@ -529,7 +529,7 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
 .aurora-bg > .aurora-content { position: relative; z-index: 1; }
 
 /* ── Lab ornament loops ──────────────────────────────────────────────
-   Used by components/lab/LabOrnaments.tsx — pure-CSS infinite loops
+   Used by components/lab/LabOrnaments.tsx, pure-CSS infinite loops
    that read as "alive" without being distracting.
    ─────────────────────────────────────────────────────────────────── */
 @keyframes lab-bubble-rise {
@@ -562,14 +562,14 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
    We define a Blockly theme in AppLabPanel.tsx, but Blockly's CSS-set
    chrome (toolbox category buttons, tree row hover, trashcan glow,
    flyout scrollbar) ignores theme.componentStyles. These overrides
-   make the toolbox feel ClassLab-native — gradient hover row, rounded
+   make the toolbox feel ClassLab-native, gradient hover row, rounded
    selected pill, mauve scroll thumb, soft drop shadow on the flyout.
    ─────────────────────────────────────────────────────────────────── */
 .blocklyToolbox {
   border-right: 1px solid var(--ctp-surface0) !important;
   box-shadow: 2px 0 14px rgba(0,0,0,0.18);
 }
-/* v1.7+: continuous-toolbox layout — category rail + always-open palette
+/* v1.7+: continuous-toolbox layout, category rail + always-open palette
  * as the leftmost edge of BlockLab, workspace + stage to the right. */
 .applab-merged-toolbox .blocklyToolbox {
   background-color: #ffffff !important;
@@ -583,7 +583,7 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   box-sizing: border-box !important;
 }
 /* Lay each category out as a vertical, centered stack: bubble on top,
- * label below — and let the label use the full rail width so it never
+ * label below, and let the label use the full rail width so it never
  * clips at the edge. */
 .applab-merged-toolbox .blocklyToolboxCategory {
   margin: 3px auto !important;
@@ -621,7 +621,7 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   width: 100% !important;
   display: block !important;
 }
-/* Selected category — subtle pill, not a heavy gradient. */
+/* Selected category, subtle pill, not a heavy gradient. */
 .applab-merged-toolbox .blocklyToolboxCategory.blocklyToolboxSelected {
   background: rgba(136,57,239,0.10) !important;
   box-shadow: inset 0 0 0 1.5px rgba(136,57,239,0.22) !important;
@@ -629,7 +629,7 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
 
 .applab-merged-toolbox .blocklyFlyout {
   background-color: #f7f8fc !important;
-  /* Hard cap on flyout width — continuous-toolbox sizes the palette to
+  /* Hard cap on flyout width, continuous-toolbox sizes the palette to
    * the widest block; cap at 300px and let wider blocks scroll
    * horizontally inside instead of eating the workspace. */
   max-width: 300px;
@@ -637,7 +637,7 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
 .applab-merged-toolbox .blocklyFlyoutBackground {
   fill: #f7f8fc !important;
 }
-/* Hide every visible scrollbar in the BlockLab area — keep scroll
+/* Hide every visible scrollbar in the BlockLab area, keep scroll
  * BEHAVIOR (needed by Blockly for pan + flyout scrolling) but suppress
  * the visible bar. The bar would bleed across the seam from palette
  * into workspace. */
@@ -651,7 +651,7 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   opacity: 0 !important;
   pointer-events: none !important;
 }
-/* Hover/selected backgrounds only — DO NOT add padding/margin/transform to
+/* Hover/selected backgrounds only, DO NOT add padding/margin/transform to
  * .blocklyToolboxCategory. Blockly's color indicator stripes are rendered
  * as separate inline elements that don't inherit those rules; resizing the
  * row visually drifts the stripes out of alignment with the text. */
@@ -666,7 +666,7 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   box-shadow: inset 0 0 0 1px rgba(245,194,231,0.35);
   border-radius: 999px;
 }
-/* Force toolbox category labels to bright Mocha text — Blockly's theme
+/* Force toolbox category labels to bright Mocha text, Blockly's theme
  * componentStyles.toolboxForegroundColour is ignored by the v12 toolbox
  * renderer (it only paints the SVG flyout text, not the HTML rows), so
  * the rows fall back to a near-invisible dark grey on our dark mantle
@@ -685,7 +685,7 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   opacity: 1 !important;
   text-shadow: 0 1px 0 rgba(0,0,0,0.35);
 }
-/* Selected pill keeps the SAME bright Mocha text — do NOT invert to dark.
+/* Selected pill keeps the SAME bright Mocha text, do NOT invert to dark.
  * The selected background is a translucent mauve gradient (~32% opacity)
  * over the dark mantle, which reads as a dark-mauve pill, so dark text
  * on it disappears. Bright text + a softer shadow keeps it readable. */
@@ -695,7 +695,7 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   text-shadow: 0 1px 2px rgba(0,0,0,0.5);
 }
 /* Flyout chrome: rendered as a PERMANENT palette panel beside the toolbox
- * (Scratch-style), not a transient popup. So no drop shadow — kids should
+ * (Scratch-style), not a transient popup. So no drop shadow, kids should
  * read the palette as "always there", carved out of the workspace, not
  * as a floating menu that might disappear. */
 .blocklyFlyoutBackground {
@@ -718,7 +718,7 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
 }
 
 /* ────────────────────────────────────────────────────────────────────
-   BlockLab — palette category labels
+   BlockLab, palette category labels
    The continuous-toolbox renders category headings ("Start", "Move",
    …) inside the always-open flyout as plain SVG <text> at a low-
    contrast color that disappears against a light surface. Bump
@@ -734,23 +734,23 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
   letter-spacing: 0.02em !important;
 }
 /* The flyout's category-label background that the continuous-toolbox
- * plugin uses — give it a small surface tint so the heading reads as
+ * plugin uses, give it a small surface tint so the heading reads as
  * a heading, not as floating text. */
 .blocklyFlyoutLabelBackground {
   fill: rgba(203, 166, 247, 0.10) !important;
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   SPROUT SIDEBAR (K-2 step-focus rail) — responsive sizing
+   SPROUT SIDEBAR (K-2 step-focus rail), responsive sizing
    The rail embeds the level stage (maze) beneath fixed chrome: header,
    step info, crew strip, nav footer. On short or DPI-scaled viewports
    (e.g. a 125%-scaled Windows laptop has far fewer logical pixels than
    a Mac at 100%) the fixed-px chrome used to crush the stage to ~170px
-   — too small for kids to read the grid.
+  , too small for kids to read the grid.
 
-   Two levers, NO rail scrollbar (intentionally — a scrollbar here hides
+   Two levers, NO rail scrollbar (intentionally, a scrollbar here hides
    the footer "I did it!" button):
-     1. Fluid rail width — a bigger stage on desktop/iMac, and never
+     1. Fluid rail width, a bigger stage on desktop/iMac, and never
         wider than needed on small laptops / iPad (frees the middle
         workspace column).
      2. Compress the chrome's vertical padding as the viewport gets
@@ -761,7 +761,7 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
    NOTE: this is the targeted fix for the crushed-stage symptom. The
    complete cross-device answer (so a Windows laptop renders the SAME
    proportions as a Mac, not just an un-crushed stage) is fluid root
-   typography — a larger rem-conversion refactor tracked separately.
+   typography, a larger rem-conversion refactor tracked separately.
    ═══════════════════════════════════════════════════════════════════ */
 .sprout-rail { width: clamp(380px, 27vw, 500px); }
 @media (max-height: 780px) {

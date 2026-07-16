@@ -7,7 +7,7 @@ import { Link, useParams } from "react-router-dom";
  * overview: the story, what the kid builds, skills, concepts, tools, the
  * full lesson-by-lesson journey, and (when present) the crew of characters.
  *
- * Designed to stand on its own — a parent could open this link without
+ * Designed to stand on its own, a parent could open this link without
  * ever having seen the app, read it once, and understand exactly what
  * their kid is about to do for the next ~45 minutes.
  */
@@ -506,7 +506,7 @@ function ClosingCta({ projectId }: { projectId: string }) {
         Let's start the adventure
       </h3>
       <p className="text-[13px] mb-6 max-w-md mx-auto" style={{ color: "var(--ctp-subtext1)" }}>
-        Everything saves automatically. Pause anytime, come back later — the project picks up right where you left off.
+        Everything saves automatically. Pause anytime, come back later, the project picks up right where you left off.
       </p>
       <Link
         to={`/projects/${projectId}`}

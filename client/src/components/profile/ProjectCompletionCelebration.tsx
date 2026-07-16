@@ -9,7 +9,7 @@ import { Confetti } from "./Confetti";
  * unless the user closes sooner.
  *
  * "Once per completion" is tracked by a PERSISTED, per-namespace flag
- * (`celebratedCompletionAt` on the project state) rather than in-memory state —
+ * (`celebratedCompletionAt` on the project state) rather than in-memory state ,
  * so it never re-fires on reload, navigating back, or re-entering the SAME
  * room. Because localStorage is namespaced per context (sandbox / each room /
  * each student token), every distinct context still celebrates its own
@@ -27,7 +27,7 @@ export function ProjectCompletionCelebration() {
 
   // Detect a not-yet-celebrated completion and persist that we've shown it
   // immediately, so a reload mid-celebration won't replay it. Marking mutates
-  // `projects`, re-running this effect — which then finds no match and stops.
+  // `projects`, re-running this effect, which then finds no match and stops.
   useEffect(() => {
     for (const [id, p] of Object.entries(projects)) {
       // Guard: a genuine completion always has completed steps. Requiring
@@ -57,8 +57,8 @@ export function ProjectCompletionCelebration() {
   const project = projects[celebrating];
   if (!project) return null;
 
-  // Hero: show what the KID actually made. The signature creation — the
-  // painted rocket — lives in workshopFills (NOT in assets/outputs), which
+  // Hero: show what the KID actually made. The signature creation, the
+  // painted rocket, lives in workshopFills (NOT in assets/outputs), which
   // is why the finale used to fall back to a lonely 🏆. Prefer that, then
   // any image output, then the trophy.
   const rocketUrl = (() => {
@@ -80,7 +80,7 @@ export function ProjectCompletionCelebration() {
 
   const minutes = Math.floor(project.totalElapsedMs / 60000);
   const completedTasks = project.completedTaskIds.length;
-  // Crew rescued — the meaningful "what did I save" stat, replacing the
+  // Crew rescued, the meaningful "what did I save" stat, replacing the
   // $-spent figure (cost is hidden from everyone by product decision).
   const crew = project.appLabProjects?.[project.projectId]?.rescuedFriends?.length ?? 0;
 
@@ -122,7 +122,7 @@ export function ProjectCompletionCelebration() {
               <h1 className="hero-text text-3xl mt-1">You did it!</h1>
             </div>
 
-            {/* Hero — the kid's own creation when we have it; a compact
+            {/* Hero, the kid's own creation when we have it; a compact
                 trophy when we don't (no more giant empty square). */}
             {heroUrl ? (
               <div
@@ -163,7 +163,7 @@ export function ProjectCompletionCelebration() {
               </span>
             </div>
 
-            {/* Stats — cost is intentionally NOT shown (hidden from everyone).
+            {/* Stats, cost is intentionally NOT shown (hidden from everyone).
                 Crew rescued takes its place when the project has a crew. */}
             <div className={`grid gap-2 mb-5 ${crew > 0 ? "grid-cols-3" : "grid-cols-2"}`}>
               <Stat label="Steps" value={String(completedTasks)} />

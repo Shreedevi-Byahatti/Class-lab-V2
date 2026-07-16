@@ -245,7 +245,7 @@ function Section({
   const [collapsed, setCollapsed] = useState(false);
   return (
     <div className="mb-1">
-      {/* Header row — disclosure (left) + count (auto-margin) + extras (right) */}
+      {/* Header row, disclosure (left) + count (auto-margin) + extras (right) */}
       <div
         className="w-full px-2 py-1 flex items-center gap-1 transition-colors"
         style={{ color: "var(--ctp-subtext0)" }}
@@ -296,7 +296,7 @@ function Section({
   );
 }
 
-/** A row for an in-flight generation — shimmer dot + filename + tiny label. */
+/** A row for an in-flight generation, shimmer dot + filename + tiny label. */
 function PendingRow({ pending }: { pending: { filename: string; error?: string } }) {
   const failed = !!pending.error;
   return (

@@ -18,26 +18,26 @@
       "Debug by changing one block when the robot bonks"
     ],
     "concepts": [
-      "Sequencing — the order of blocks matters",
-      "Decomposition — breaking 'go home' into single steps",
-      "Debugging — when it fails, fix one block at a time"
+      "Sequencing, the order of blocks matters",
+      "Decomposition, breaking 'go home' into single steps",
+      "Debugging, when it fails, fix one block at a time"
     ],
     "tools": [
       "ClassLab BlockLab (Blockly)",
-      "MazeStage — grid-based runtime"
+      "MazeStage, grid-based runtime"
     ]
   },
   "tasks": [
     {
       "id": "level-1",
       "title": "Level 1 · The First Steps",
-      "whatYoullLearn": "Sequencing — order matters",
+      "whatYoullLearn": "Sequencing, order matters",
       "conceptIds": ["events"],
       "instructions": "Robo is two tiles below his house. Drag two ⬆️ Move up blocks under the green flag, then press Play!",
       "estimatedMinutes": 8,
       "hints": [
         "From the Move category, drag the ⬆️ Move up block under the green flag.",
-        "You need to drag it TWICE — once for each tile.",
+        "You need to drag it TWICE, once for each tile.",
         "Press the green Play button at the top to run your code."
       ],
       "stageConfig": {
@@ -61,7 +61,7 @@
       "estimatedMinutes": 10,
       "hints": [
         "Look at the maze first. Plan the path in your head.",
-        "You'll need 2 up moves and 2 right moves — but the ORDER matters.",
+        "You'll need 2 up moves and 2 right moves, but the ORDER matters.",
         "If Robo bonks, the green flash means a wall. Reset and try a different sequence."
       ],
       "stageConfig": {
@@ -73,7 +73,7 @@
       },
       "theory": {
         "title": "Plan before you build",
-        "body": "Before adding blocks, look at the maze and trace the path with your finger. Coders do this too — they think first, then code.\n\nIf Robo bonks a wall, that's not a mistake — that's **feedback**. Reset, change one block, try again."
+        "body": "Before adding blocks, look at the maze and trace the path with your finger. Coders do this too, they think first, then code.\n\nIf Robo bonks a wall, that's not a mistake, that's **feedback**. Reset, change one block, try again."
       }
     },
     {
@@ -81,7 +81,7 @@
       "title": "🎉 You Brought Robo Home!",
       "whatYoullLearn": "You shipped your first maze game",
       "conceptIds": ["shipping-mindset"],
-      "instructions": "You did it! Click 'Visit my Portfolio' below — your game is saved there forever.",
+      "instructions": "You did it! Click 'Visit my Portfolio' below, your game is saved there forever.",
       "estimatedMinutes": 2,
       "cta": {
         "action": "next",
@@ -89,7 +89,7 @@
       },
       "theory": {
         "title": "What you just did",
-        "body": "Look at all of this. You:\n\n• Read a maze and planned a path 🗺️\n• Wrote real code with blocks 🧩\n• Debugged when Robo bonked a wall 🔧\n• Brought Robo home — TWICE 🏠\n\nThat's not playing pretend. That's **real coding**. Same skills the people who built this app use every day.\n\nYou just joined them."
+        "body": "Look at all of this. You:\n\n• Read a maze and planned a path 🗺️\n• Wrote real code with blocks 🧩\n• Debugged when Robo bonked a wall 🔧\n• Brought Robo home, TWICE 🏠\n\nThat's not playing pretend. That's **real coding**. Same skills the people who built this app use every day.\n\nYou just joined them."
       }
     }
   ]

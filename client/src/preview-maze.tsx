@@ -1,8 +1,8 @@
 /**
  * Standalone LOCAL preview harness for the maze board, the CRUMBS/gateCount
  * counter badge, and the L7/L8 vertical CLIMB view. Renders the REAL
- * <MazeStage> with real lesson configs and real assets — NO auth, NO Supabase,
- * NO API — so a visual change can be eyeballed locally before it ships.
+ * <MazeStage> with real lesson configs and real assets, NO auth, NO Supabase,
+ * NO API, so a visual change can be eyeballed locally before it ships.
  * Open at /preview-maze.html.
  *
  * Standing rule: every UI change is reviewed running locally, not just via
@@ -55,10 +55,10 @@ function App() {
   const l6 = mazeBoards(L6);
   return (
     <div className="wrap">
-      <h1>ClassLab — maze / badge / climb preview (real MazeStage + real assets)</h1>
+      <h1>ClassLab, maze / badge / climb preview (real MazeStage + real assets)</h1>
       <Section
-        title="L6 · CRUMBS badge — panel-top, padded, single line, every gateCount board"
-        note="The counter must sit pinned to the TOP-CENTRE of each panel with top padding, on ONE line (e.g. “🍞 CRUMBS 0 / 3 🔒”), never wrapping or overlapping cells — including the narrow panel (the case that used to stack “0 / 3”)."
+        title="L6 · CRUMBS badge, panel-top, padded, single line, every gateCount board"
+        note="The counter must sit pinned to the TOP-CENTRE of each panel with top padding, on ONE line (e.g. “🍞 CRUMBS 0 / 3 🔒”), never wrapping or overlapping cells, including the narrow panel (the case that used to stack “0 / 3”)."
         boards={l6}
       />
       {l6[0] && (
@@ -67,13 +67,13 @@ function App() {
         </div>
       )}
       <Section
-        title="L7 · Through the Leaves — top-down forest trail"
+        title="L7 · Through the Leaves, top-down forest trail"
         note="Top-down forest levels: a dirt trail winds through dense trees to a wooden gate; pixel leaves on the trail; clear dashed grid."
         boards={mazeBoards(L7)}
       />
-      <Section title="L3 · Loops (LIVE — Parts badge must now match panel-top)" note="The Parts tracker should sit in the SAME panel-top slot as CRUMBS." boards={mazeBoards(L3)} />
+      <Section title="L3 · Loops (LIVE, Parts badge must now match panel-top)" note="The Parts tracker should sit in the SAME panel-top slot as CRUMBS." boards={mazeBoards(L3)} />
       <Section
-        title="L8 · The Great Stairs — top-down mountainside trail + CRUMBS badge"
+        title="L8 · The Great Stairs, top-down mountainside trail + CRUMBS badge"
         note="Top-down mountainside: a stone trail winds up through boulders to a gate; the loop+count stretches show the panel-top CRUMBS badge."
         boards={mazeBoards(L8)}
       />

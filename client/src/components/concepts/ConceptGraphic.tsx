@@ -1,5 +1,5 @@
 /**
- * ConceptGraphic — a small, lively "Concept Stage" panel for a LabConcepts
+ * ConceptGraphic, a small, lively "Concept Stage" panel for a LabConcepts
  * slide. Placed centered AFTER the body text. Vertical layout:
  *
  *   ┌────────────────────────────────────────────┐
@@ -16,7 +16,7 @@
  *   └────────────────────────────────────────────┘
  *
  * Slate-50 background, grid pattern, rounded with shadow-inner. Pure inline
- * SVG + emoji + CSS keyframes — no asset files, no new deps. Add a new
+ * SVG + emoji + CSS keyframes, no asset files, no new deps. Add a new
  * illustration by adding a case to ART.
  */
 
@@ -34,7 +34,7 @@ export function ConceptGraphic({ id, className = "" }: { id?: string; className?
         minHeight: 260,
       }}
     >
-      {/* Faint grid backdrop — gives the stage a "diagram" feel. */}
+      {/* Faint grid backdrop, gives the stage a "diagram" feel. */}
       <div
         aria-hidden
         className="absolute inset-0 pointer-events-none"
@@ -53,7 +53,7 @@ export function ConceptGraphic({ id, className = "" }: { id?: string; className?
         {art.result}
       </div>
 
-      {/* Bottom chip row — three keyword captions. */}
+      {/* Bottom chip row, three keyword captions. */}
       {art.chips && art.chips.length > 0 && (
         <div className="relative z-10 mt-4 flex items-center justify-center gap-3 text-[10px] font-extrabold uppercase tracking-widest"
              style={{ color: "#94A3B8" }}>
@@ -134,7 +134,7 @@ function PlayDisc({ size = 64, color = "#10B981" }: { size?: number; color?: str
       <svg width={size * 0.42} height={size * 0.42} viewBox="0 0 24 24" fill="white">
         <path d="M 8 5 L 19 12 L 8 19 Z" />
       </svg>
-      {/* Clean arrow cursor — pure triangle + tail, no tangled paths. */}
+      {/* Clean arrow cursor, pure triangle + tail, no tangled paths. */}
       <svg
         viewBox="0 0 32 32"
         width={20}
@@ -244,7 +244,7 @@ const ART: Record<string, Art> = {
   },
 };
 
-/* Trigger variant — kid types a prompt into an input. */
+/* Trigger variant, kid types a prompt into an input. */
 function PromptCard({ text }: { text: string }) {
   return (
     <div
@@ -264,7 +264,7 @@ function PromptCard({ text }: { text: string }) {
   );
 }
 
-/* Trigger variant — a "Done" checkbox / completion. */
+/* Trigger variant, a "Done" checkbox / completion. */
 function DoneCheck() {
   return (
     <div
@@ -286,7 +286,7 @@ function DoneCheck() {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
- *  SEQUENCING — a different layout from the trigger→result stage:
+ *  SEQUENCING, a different layout from the trigger→result stage:
  *  a numbered mini-program that lights up block-by-block, top to bottom,
  *  then the result card glows. Renders full-width below the text.
  * ───────────────────────────────────────────────────────────────────────── */
@@ -294,7 +294,7 @@ function DoneCheck() {
 export function SequencingGraphic({ className = "" }: { className?: string }) {
   // Cycle length: 4 blocks × 600ms + 600ms result. The active block is
   // computed from CSS keyframes (cascading delays) so React doesn't re-
-  // render on every tick — pure CSS animation.
+  // render on every tick, pure CSS animation.
   const STEP_MS = 600;
   const blocks = [
     { tone: "#F59E0B", dark: "#B45309", glyph: "🟢", label: "when ▶️ clicked" },
@@ -347,7 +347,7 @@ export function SequencingGraphic({ className = "" }: { className?: string }) {
         {/* Divider */}
         <div className="w-[260px] h-px my-2" style={{ background: "#E2E8F0" }} />
 
-        {/* Result card — glows on the last beat of the cycle. */}
+        {/* Result card, glows on the last beat of the cycle. */}
         <div
           className="flex items-center gap-3 px-3.5 py-2 rounded-xl bg-white w-[260px]"
           style={{
@@ -374,7 +374,7 @@ export function SequencingGraphic({ className = "" }: { className?: string }) {
         </div>
       </div>
 
-      {/* Chip row — names the pattern the kid just watched. */}
+      {/* Chip row, names the pattern the kid just watched. */}
       <div className="relative z-10 mt-4 flex items-center justify-center gap-2 text-[10px] font-extrabold uppercase tracking-widest" style={{ color: "#94A3B8" }}>
         <span>First</span>
         <span aria-hidden style={{ color: "#CBD5E1" }}>→</span>
@@ -385,7 +385,7 @@ export function SequencingGraphic({ className = "" }: { className?: string }) {
 
       <style>{`
         /* Each block "fires" for the first ~12% of its cycle (≈360ms of a
-           3000ms cycle) — a quick scale + bright white ring — then sits
+           3000ms cycle), a quick scale + bright white ring, then sits
            dim for the rest while the cursor passes the next blocks. With
            per-block animation-delay = i × STEP_MS, the firing cascades
            top-to-bottom. */
@@ -404,7 +404,7 @@ export function SequencingGraphic({ className = "" }: { className?: string }) {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
- *  EXHAUSTING STACK — Park Patrol (step 4). Five Move-up blocks stacked
+ *  EXHAUSTING STACK, Park Patrol (step 4). Five Move-up blocks stacked
  *  with a tired "😅" pip beside them, setting up the desire for Loops in
  *  step 5. Same horizontal/below-the-text layout as Sequencing.
  * ───────────────────────────────────────────────────────────────────────── */
@@ -484,7 +484,7 @@ export function ExhaustingStackGraphic({ className = "" }: { className?: string 
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
- *  LOOPS — the "one block + repeat 5 = same as five stacked" reveal.
+ *  LOOPS, the "one block + repeat 5 = same as five stacked" reveal.
  *  Side-by-side: wrapper on the left, "=" sign, five faded blocks on the
  *  right. Horizontal/below-the-text. The wrapper pulses; the five expanded
  *  blocks light up in cascade.
@@ -582,7 +582,7 @@ export function LoopsGraphic({ className = "" }: { className?: string }) {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
- *  DECISIONS — IF / THEN fork. A diamond branches into two outcome cards.
+ *  DECISIONS, IF / THEN fork. A diamond branches into two outcome cards.
  *  Horizontal/below-the-text. The diamond pulses; the two branches glow
  *  alternately (TRUE first, then FALSE) so the kid sees both paths exist.
  * ───────────────────────────────────────────────────────────────────────── */
@@ -637,7 +637,7 @@ export function DecisionsGraphic({ className = "" }: { className?: string }) {
 
         {/* Two outcomes */}
         <div className="flex items-center justify-center gap-4">
-          {/* TRUE branch — Move */}
+          {/* TRUE branch, Move */}
           <div
             className="rounded-xl px-3 py-2 flex items-center gap-2"
             style={{
@@ -660,7 +660,7 @@ export function DecisionsGraphic({ className = "" }: { className?: string }) {
             </div>
           </div>
 
-          {/* FALSE branch — Turn */}
+          {/* FALSE branch, Turn */}
           <div
             className="rounded-xl px-3 py-2 flex items-center gap-2"
             style={{

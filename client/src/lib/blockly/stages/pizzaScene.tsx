@@ -1,7 +1,7 @@
-/* ── pizzaScene — the living idle-game layer for the pizzeria stage ───────────
+/* ── pizzaScene, the living idle-game layer for the pizzeria stage ───────────
  *  A tiny scene engine: each character is an AGENT with a behaviour that runs on
  *  a requestAnimationFrame loop. Everything is anchored to the building IMAGE's
- *  coordinate space (fractions of building.png) — feet sit on a painted FLOOR
+ *  coordinate space (fractions of building.png), feet sit on a painted FLOOR
  *  line and size scales with the scene, so no character can ever float, at any
  *  container size. SceneAgents renders INSIDE the pinned image rect, so its
  *  `%` positions are image fractions. `paused` freezes the whole loop.
@@ -13,7 +13,7 @@
 import { useEffect, useRef, useState } from "react";
 import { playSettleJingle, playServedSfx } from "@/lib/sfx";
 
-/** The filling window: up to this many seated guests along the storefront —
+/** The filling window: up to this many seated guests along the storefront ,
  *  kept small + well-spaced so the storefront never looks crammed. */
 const MAX_SEATS = 5;
 /** Evenly-spaced seat-slot x (% of building width) along the storefront window. */
@@ -32,7 +32,7 @@ type Sheet = {
   walkCols: number[];
   sideFaces: "left" | "right" | null;
   /** Some AI sheets draw the WALK frames facing the opposite way from the idle
-   *  frame in the same side row — set this to flip the walk frames back in sync. */
+   *  frame in the same side row, set this to flip the walk frames back in sync. */
   invertWalkFlip?: boolean;
 };
 
@@ -41,7 +41,7 @@ const SHEETS: Record<string, Sheet> = {
   chefkid: {
     src: "/tiny/pizzasheet/chefkid_packed.png",
     cols: 5, rows: 3, cellW: 166, cellH: 311,
-    // row 2 is the SIDE row and the native art faces LEFT — so sideFaces:"left"
+    // row 2 is the SIDE row and the native art faces LEFT, so sideFaces:"left"
     // (dir "left" = unflipped, dir "right" = mirrored). The chef must always read
     // as a clean profile when ferrying a pizza, never front-on to the screen.
     dirRow: { down: 0, up: 1, right: 2, left: 2 },
@@ -87,7 +87,7 @@ const SHEETS: Record<string, Sheet> = {
     dirRow: { down: 0, up: 0, left: 0, right: 0 },
     idleCol: 0, walkCols: [1, 2], sideFaces: "right",
   },
-  // two more townsfolk designs for VARIETY (not more bodies) — side walkers
+  // two more townsfolk designs for VARIETY (not more bodies), side walkers
   townB: {
     src: "/tiny/pizzasheet/townB_packed.png",
     cols: 3, rows: 2, cellW: 224, cellH: 400,
@@ -100,7 +100,7 @@ const SHEETS: Record<string, Sheet> = {
     dirRow: { down: 0, up: 0, left: 0, right: 0 },
     idleCol: 0, walkCols: [1, 2], sideFaces: "right",
   },
-  // ── STORY customers (group sprites, 2×2) — each waits at the counter and MATCHES
+  // ── STORY customers (group sprites, 2×2), each waits at the counter and MATCHES
   //    the story-slide identity. Each CELL holds the whole party; CUST_POSE picks
   //    the waiting cell vs the cheering cell. Keyed feet-flush (green-screen). ──
   "cust-twins": {
@@ -159,7 +159,7 @@ const FLOORS_EXT = {
 } as const;
 const FLOORS_INT = {
   // building-cutaway.png is EDITED FROM building.png (kitchen preserved), so its
-  // floor lines match the exterior — the kitchen sits at the same height.
+  // floor lines match the exterior, the kitchen sits at the same height.
   kitchen: 0.635, // Nonna + Chef on the kitchen floor
   storefront: 0.92, // the customer on the terracotta in front of the counter
   pavement: 0.95,
@@ -191,7 +191,7 @@ function Sprite({ k, row, col, flip, height }: { k: string; row: number; col: nu
 /** How Nonna responds to the child's puzzle: idle (tosses dough), watch (stops
  *  to nod along while they solve), cheer (celebrates a win). */
 export type RailReaction = "idle" | "watch" | "cheer";
-/** Which cast is staged this step — a scripted scene, not random movers. */
+/** Which cast is staged this step, a scripted scene, not random movers. */
 export type RailCast = "quiet" | "order" | "rush" | "showdown" | "party";
 
 type Kind = "patrol" | "cross" | "toss" | "roll" | "wait" | "lurk" | "deliver" | "prep" | "bake";
@@ -218,13 +218,13 @@ const FRAME_DT = 0.14;
 // ── The living kitchen (Fable-style, producer → consumer). Nonna PLACES raw
 //    pizzas on the counter (they can stack); the Chef ferries each to the oven,
 //    bakes it (fire), and returns the baked pizza to the counter where it's served
-//    after a beat. The characters stay put / walk on the floor — the PIZZAS are the
+//    after a beat. The characters stay put / walk on the floor, the PIZZAS are the
 //    moving part (the Fable lesson). Nonna does NOT throw. ──
 const NONNA_X = 30; // Nonna's prep spot (left of the counter)
 const COUNTER_X = 50; // the chef's idle/pickup spot (right end of the prep table)
 const STACK_X = 53; // raw pizzas stack at the RIGHT corner of the table (right edges flush)
 const OVEN_X = 63; // the brick oven mouth (right)
-const CHEF_SPEED = 17; // %/s — CONSTANT (no randomness), same every trip
+const CHEF_SPEED = 17; // %/s, CONSTANT (no randomness), same every trip
 const MAX_RAW = 3; // raw pizzas can stack this high on the counter
 const NONNA_EVERY = 3.6; // s between Nonna's placements (a touch faster than a chef cycle → a small stack forms)
 const BAKE_TIME = 3.2; // s the pizza VISIBLY cooks inside the oven (the chef waits + watches)
@@ -234,7 +234,7 @@ const EMERGE_TIME = 1.3; // s the baked pizza appears OUT OF THE FIRE, then vani
 // dough) → TOSS it up (pose 4 hands-up + the dough flies + spins overhead) → catch → loop.
 // WAIT = idle-clasped (empty hands) during an unsolved puzzle; CHEER = arms up on a win.
 const N_WORK = 2, N_TOSS = 4, N_CHEER = 3, N_WAIT = 0;
-const NONNA_CYCLE = 3.2; // s — one full hold→toss→catch moment
+const NONNA_CYCLE = 3.2; // s, one full hold→toss→catch moment
 const TOSS_START = 1.9, TOSS_END = 2.9; // the dough is up in the AIR during this window
 
 type Kitchen = { raw: number; oven: number; emerge: number; carry: "none" | "raw"; nonnaT: number; nonnaCycle: number };
@@ -242,7 +242,7 @@ const newKitchen = (): Kitchen => ({ raw: 0, oven: 0, emerge: 0, carry: "none", 
 
 /** One tick of the kitchen loop. The chef carries a RAW pizza to the oven, slides
  *  it into the fire, watches it bake, and once it's done the baked pizza EMERGES
- *  from the fire and VANISHES (served) — the chef never carries a baked pizza back.
+ *  from the fire and VANISHES (served), the chef never carries a baked pizza back.
  *  He walks back empty-handed and fetches the next raw one. Deterministic + constant
  *  speed. `active` gates Nonna re-stocking the raw pile. */
 function tickKitchen(kit: Kitchen, chef: Agent | undefined, dt: number, paused: boolean, active: boolean) {
@@ -280,23 +280,23 @@ function tickKitchen(kit: Kitchen, chef: Agent | undefined, dt: number, paused: 
 
 const nonnaAgent = (): Agent => ({ id: "nonna", sheet: "nonna", kind: "prep", floor: "kitchen", heightPct: 15, x: NONNA_X, dir: "down", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: 0.4, timer: 0 });
 const chefkidAgent = (): Agent => ({ id: "chefkid", sheet: "chefkid", kind: "bake", floor: "kitchen", heightPct: 13, x: COUNTER_X, dir: "right", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: FRAME_DT, timer: 0, phase: "idle" });
-/** The customer AT THE COUNTER placing the order — the STORY party (twins /
+/** The customer AT THE COUNTER placing the order, the STORY party (twins /
  *  family / picky brother …) matched to this step. Waits, then cheers + collects
  *  the pizza + walks out on the win (driven by `reaction` + the lifecycle FSM). */
 const counterCustomer = (sheet = "customer"): Agent => ({ id: "customer", sheet, kind: "wait", floor: "storefront", heightPct: (CUST_POSE[sheet] ?? CUST_POSE.customer).h, x: 48, dir: "down", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: 0.4, timer: 0 });
 const crosser = (id: string, x: number, dir: Dir, speed: number, h: number, t: number, sheet = "townsperson"): Agent => ({ id, sheet, kind: "cross", floor: "pavement", heightPct: h, x, dir, state: "walk", speed, min: -15, max: 115, frame: 0, frameT: FRAME_DT, timer: t });
 const botAgent = (prominent: boolean): Agent => ({ id: "slicebot", sheet: "slicebot", kind: prominent ? "lurk" : "roll", floor: "street", heightPct: prominent ? 12 : 9, x: prominent ? 66 : 120, dir: "left", state: "idle", speed: 9, min: -16, max: 118, frame: 0, frameT: FRAME_DT, timer: prominent ? 0 : 4 });
 /** The pizza delivery guy: walks in from the left, pauses at the shop to collect
- *  a pizza, then heads off to the right — then respawns after a long beat. */
+ *  a pizza, then heads off to the right, then respawns after a long beat. */
 const deliveryAgent = (): Agent => ({ id: "delivery", sheet: "delivery", kind: "deliver", floor: "pavement", heightPct: 15, x: -14, dir: "right", state: "walk", speed: 8, min: -18, max: 40, frame: 0, frameT: FRAME_DT, timer: 6, phase: "in" });
 
-/** Stage the cast for THIS step — Nonna + Chef-Kid always in the kitchen, plus a
+/** Stage the cast for THIS step, Nonna + Chef-Kid always in the kitchen, plus a
  *  scripted crowd: customers waiting at the counter for an order, a busy rush,
  *  a party, or SliceBot lurking front-and-centre for the showdown. */
 function makeAgents(cast: RailCast, custSheet = "customer"): Agent[] {
   const list: Agent[] = [nonnaAgent(), chefkidAgent()];
   // ORDER-type steps ZOOM into the kitchen + counter (RAIL_FOCI.order), so the
-  // street (SliceBot / walkers) would only show as cropped ankles — we stage a
+  // street (SliceBot / walkers) would only show as cropped ankles, we stage a
   // CLEAN interior: Nonna working upstairs + the customer waiting at the counter
   // (a little extra bustle on the busiest orders). 'quiet' (story steps, NOT
   // zoomed) keeps the full street life so the whole building reads alive.
@@ -307,7 +307,7 @@ function makeAgents(cast: RailCast, custSheet = "customer"): Agent[] {
       list.push(counterCustomer(custSheet));
       break;
     case "showdown":
-      // the rival IS the story here ("which slice is bigger?") — SliceBot lurks
+      // the rival IS the story here ("which slice is bigger?"), SliceBot lurks
       // front-and-centre at the counter so the child faces him while comparing.
       list.push(counterCustomer(custSheet), botAgent(true));
       break;
@@ -392,13 +392,13 @@ function frameOf(a: Agent): { row: number; col: number; flip: boolean } {
   // Nonna (kind 'toss') picks her own row+col from the pose cell in the render.
   const col = a.state === "walk" ? s.walkCols[a.frame % s.walkCols.length] : s.idleCol;
   let flip = s.sideFaces !== null && a.dir !== s.sideFaces && (a.dir === "left" || a.dir === "right");
-  // this sheet's walk frames are drawn facing the opposite way from its idle frame —
+  // this sheet's walk frames are drawn facing the opposite way from its idle frame ,
   // flip the walk frames back so a walking character faces the way it moves.
   if (s.invertWalkFlip && a.state === "walk") flip = !flip;
   return { row, col, flip };
 }
 
-/** A FACE-UP pizza — flat, bold, Duolingo-ish: a solid crust ring, a flat cheese
+/** A FACE-UP pizza, flat, bold, Duolingo-ish: a solid crust ring, a flat cheese
  *  (baked) or pale-dough (raw) face, a warm sauce ring + flat pepperoni when baked.
  *  Top-down so the child sees the pizza's FACE (its toppings), not an edge. */
 function PizzaBit({ baked, size, style }: { baked: boolean; size: number; style?: React.CSSProperties }) {
@@ -430,7 +430,7 @@ function PizzaBit({ baked, size, style }: { baked: boolean; size: number; style?
   );
 }
 
-/** A SIDE-VIEW stack of pizzas/dough on the counter — piled like plates so N reads
+/** A SIDE-VIEW stack of pizzas/dough on the counter, piled like plates so N reads
  *  as "a stack" (edge-on ellipses), not N coins facing the screen. Grows upward. */
 function PizzaStack({ n, w, baked, style }: { n: number; w: number; baked: boolean; style?: React.CSSProperties }) {
   const discH = w * 0.24; // each disc's side-on height (thin → clearly edge-on)
@@ -452,7 +452,7 @@ function PizzaStack({ n, w, baked, style }: { n: number; w: number; baked: boole
   );
 }
 
-/** The brick-oven fire — a living flame: a hot glow, three dancing flame tongues
+/** The brick-oven fire, a living flame: a hot glow, three dancing flame tongues
  *  (red→orange→yellow), and sparks flying up. Bigger + faster while a pizza bakes. */
 function OvenFire({ baking, x, bottom, size, play }: { baking: boolean; x: number; bottom: number; size: number; play: string }) {
   const boost = baking ? 1.28 : 1;
@@ -487,7 +487,7 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
 
   // The filling window: a served guest arrives on each new fair order. The
   // arriving seat plays the Cross-Over for its full duration (a state that holds
-  // ~2.6s, NOT a per-frame flag — the rAF tick would otherwise cut it after one
+  // ~2.6s, NOT a per-frame flag, the rAF tick would otherwise cut it after one
   // frame). Guests already seated eat happily.
   const prevSeats = useRef(seats);
   const [arriving, setArriving] = useState(-1);
@@ -535,7 +535,7 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
       for (const a of agentsRef.current) step(a, dt);
       // Production runs ALWAYS so the kitchen stays alive on the zoomed order view
       // (chef ferrying + baking, stacks flowing). Nonna's POSE still switches to
-      // "waiting" during an unsolved puzzle (handled in the render) — she watches
+      // "waiting" during an unsolved puzzle (handled in the render), she watches
       // the child while the shop keeps working around her.
       tickKitchen(kitchen.current, agentsRef.current.find((a) => a.id === "chefkid"), dt, paused, true);
       setTick((n) => n + 1);
@@ -554,10 +554,10 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
 
   // The window fills with served guests on STORY steps (wide view). On an active
   // order the rail zooms to the counter, where seated diners would overlap the
-  // waiting customer and read as clones — so we show them only on the wide 'quiet'
+  // waiting customer and read as clones, so we show them only on the wide 'quiet'
   // cast and keep the order view a clean kitchen + one customer.
   // The old "filling window" cloned ONE diner sprite across MAX_SEATS slots and
-  // floated them over the facade (same person, in the air) — removed. Served-guest
+  // floated them over the facade (same person, in the air), removed. Served-guest
   // celebration now lives in the per-order customer collect-and-leave sequence.
   const seated = 0;
 
@@ -591,7 +591,7 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
                 animation: isArriving ? "pz-lampin 2.6s ease-out 0.9s both" : undefined,
               }}
             />
-            {/* the seated guest — Cross-Over on arrival, then a gentle EATING bob
+            {/* the seated guest, Cross-Over on arrival, then a gentle EATING bob
                 (staggered so the diners aren't in lockstep) so nobody's a still */}
             <div
               className="absolute"
@@ -613,12 +613,12 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
         const isNonna = a.id === "nonna";
         const isCustomer = a.id === "customer";
         // Nonna WORKS (her toss moment) UNLESS a puzzle is open + unsolved (then she
-        // WAITS). On completion (cheer) she resumes tossing — her usual movement.
+        // WAITS). On completion (cheer) she resumes tossing, her usual movement.
         const nonnaWorking = isNonna && reaction !== "watch";
         const nonnaInToss = nonnaWorking && kitchen.current.nonnaCycle >= TOSS_START && kitchen.current.nonnaCycle < TOSS_END;
         let row = f.row, col = f.col;
         if (isNonna) {
-          // WAIT (unsolved puzzle — pauses + watches) else her toss MOMENT: HOLD the
+          // WAIT (unsolved puzzle, pauses + watches) else her toss MOMENT: HOLD the
           // dough → TOSS it up → catch. 2×3 grid → row/col.
           const cell = reaction === "watch" ? N_WAIT : nonnaInToss ? N_TOSS : N_WORK;
           row = cell < 3 ? 0 : 1;
@@ -634,20 +634,20 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
         if (isNonna) {
           // WAIT = a slow attentive nod (unsolved puzzle); otherwise she works +
           // TOSSES (including on completion). Planted during the toss (only the dough
-          // flies — no jumping); a gentle working rock while she holds the dough.
+          // flies, no jumping); a gentle working rock while she holds the dough.
           if (reaction === "watch") anim = "pz-nod 2.8s ease-in-out infinite";
           else anim = nonnaInToss ? undefined : "pz-nonna-work 1.7s ease-in-out infinite";
         } else if (isCustomer) {
           // LIFECYCLE: WAIT (unsolved) → on completion, CELEBRATE and STAY celebrating
           // (a joyful bounce + the pizza handed to them) until the child moves to the
-          // next step. No auto-leave — they keep celebrating.
+          // next step. No auto-leave, they keep celebrating.
           if (reaction === "cheer") anim = "pz-party 0.62s ease-in-out infinite";
           else anim = "pz-idlebob 2.8s ease-in-out infinite";
         } else if (a.id === "chefkid" && a.state === "walk") {
           anim = "pz-walkbob 0.4s ease-in-out infinite"; // a little bounce as he hustles
         }
         // SliceBot's gentle decline: as Nonna's window fills, the rival dims,
-        // greys out and droops a little — a calm power-down, never a lonely loser.
+        // greys out and droops a little, a calm power-down, never a lonely loser.
         const botDim = a.id === "slicebot" ? Math.min(seated / MAX_SEATS, 1) : 0;
         return (
           <div
@@ -667,18 +667,18 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
             }}
           >
             <Sprite k={a.sheet} row={row} col={col} flip={f.flip} height={(rectH * a.heightPct) / 100} />
-            {/* the chef's carried pizza — raw (pale) on the way to the oven, baked
+            {/* the chef's carried pizza, raw (pale) on the way to the oven, baked
                 (golden) on the way back. Held at his hands as he walks. */}
             {a.id === "chefkid" && kitchen.current.carry === "raw" && (() => {
               const cw = (rectH * a.heightPct) / 100 * 0.42; // carried on a peel → SIDE-VIEW (edge-on), not face-up
               return <PizzaStack n={1} w={cw} baked={false} style={{ position: "absolute", left: "64%", bottom: (rectH * a.heightPct) / 100 * 0.34, marginLeft: -cw / 2 }} />;
             })()}
-            {/* Nonna's tossed dough — flies UP + spins overhead while she's in the
+            {/* Nonna's tossed dough, flies UP + spins overhead while she's in the
                 hands-up toss pose, then comes back down to be caught. */}
             {nonnaInToss && (
               <PizzaBit baked={false} size={(rectH * a.heightPct) / 100 * 0.3} style={{ position: "absolute", left: "50%", bottom: (rectH * a.heightPct) / 100 * 0.52, marginLeft: -((rectH * a.heightPct) / 100 * 0.15), animation: "pz-nonna-toss 1s ease-in-out", zIndex: 6 }} />
             )}
-            {/* the finished pizza the child made, handed to the party on completion —
+            {/* the finished pizza the child made, handed to the party on completion ,
                 it rises into their hands and they hold it while they celebrate. */}
             {isCustomer && reaction === "cheer" && (
               <PizzaBit baked size={(rectH * a.heightPct) / 100 * 0.3} style={{ position: "absolute", left: "50%", bottom: (rectH * a.heightPct) / 100 * 0.4, marginLeft: -((rectH * a.heightPct) / 100 * 0.15), animation: "pz-serve-rise 1.1s ease-out both", zIndex: 6 }} />
@@ -687,7 +687,7 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
         );
       })}
 
-      {/* ── the living kitchen: FACE-UP pizzas — Nonna's raw stack on the counter,
+      {/* ── the living kitchen: FACE-UP pizzas, Nonna's raw stack on the counter,
           the pizza COOKING inside the oven, the baked one the chef brought back
           (served after a beat), + the oven fire (hot while a pizza cooks). ── */}
       {(() => {
@@ -699,11 +699,11 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
         const ovenBottom = bottomPct("kitchen") + 8.5; // the oven mouth, up inside the arch
         return (
           <>
-            {/* raw pizzas Nonna made — a SIDE-VIEW pile at the RIGHT corner of the table */}
+            {/* raw pizzas Nonna made, a SIDE-VIEW pile at the RIGHT corner of the table */}
             {kit.raw > 0 && (
               <PizzaStack n={kit.raw} w={pizH} baked={false} style={{ left: `${STACK_X}%`, bottom: `${counterBottom}%`, marginLeft: -pizH / 2, zIndex: 3 }} />
             )}
-            {/* while baking, the pizza is deep in the fire (not shown face-up) — only
+            {/* while baking, the pizza is deep in the fire (not shown face-up), only
                 the FIRE burns hot; the finished pizza then rises OUT of the flames. */}
             {/* the finished pizza APPEARS OUT OF THE FIRE (side-view, on the peel), then vanishes */}
             {kit.emerge > 0 && (
@@ -755,7 +755,7 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
           100% { transform: translateX(85%) translateY(0); opacity: 0; }
         }
         @keyframes pz-serve-rise { 0% { transform: translateY(16px) scale(0.3); opacity: 0; } 45% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-2px) scale(1); opacity: 1; } }
-        /* the customer celebrating in place — a joyful, endless little bounce. */
+        /* the customer celebrating in place, a joyful, endless little bounce. */
         @keyframes pz-party { 0%,100% { transform: translateY(0) rotate(0deg); } 40% { transform: translateY(-10px) rotate(-3deg); } 72% { transform: translateY(-2px) rotate(3deg); } }
       `}</style>
 

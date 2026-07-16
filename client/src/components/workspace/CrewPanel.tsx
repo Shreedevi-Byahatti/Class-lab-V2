@@ -1,14 +1,14 @@
 import type { LessonCrewMember } from "./LessonSidebar";
 
 /**
- * Robo's Crew — the persistent collectible strip for rescue-arc projects.
+ * Robo's Crew, the persistent collectible strip for rescue-arc projects.
  * One card per friend defined in lesson.crew; the card flips from
  * "silhouette" → "rescued!" when the kid completes the rescuesFriend task
  * for that member.
  *
  * Pedagogy: makes progress tangible and persistent. The Crew survives
  * across sessions (stored in appLabProjects[projectId].rescuedFriends),
- * so the kid sees the same row half-filled the next time they log in —
+ * so the kid sees the same row half-filled the next time they log in ,
  * an itch to come back and complete it.
  */
 export function CrewPanel({
@@ -59,7 +59,7 @@ export function CrewPanel({
                 border: `1px solid ${isRescued ? "rgba(166,227,161,0.45)" : "var(--ctp-surface0)"}`,
                 boxShadow: isRescued ? "0 4px 12px rgba(166,227,161,0.20)" : "none",
               }}
-              title={isRescued ? `${member.name} — rescued!` : `${member.name} — not yet rescued`}
+              title={isRescued ? `${member.name}, rescued!` : `${member.name}, not yet rescued`}
             >
               <span
                 className="text-[24px] leading-none transition-all"

@@ -2,7 +2,7 @@
 //
 // PERSISTENCE KEY: student sessions (play links) get their own localStorage
 // namespace per token, so a teacher's dev state and two siblings sharing
-// one iPad never collide. Computed once at module load — /play/:token does
+// one iPad never collide. Computed once at module load, /play/:token does
 // a full page reload after setting the session for exactly this reason.
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
@@ -33,8 +33,8 @@ export type ConceptUnlock = {
 };
 
 export type Profile = {
-  handle: string;       // student-chosen, sanitized — e.g. "paul"
-  tag: string;          // 4-digit discriminator — e.g. "4711"
+  handle: string;       // student-chosen, sanitized, e.g. "paul"
+  tag: string;          // 4-digit discriminator, e.g. "4711"
   avatarId: AvatarId | null;  // null until onboarded
   status: Status;
   customStatus: string;
@@ -43,19 +43,19 @@ export type Profile = {
   streakDays: number;
   lastActiveDay: string;       // YYYY-MM-DD
   onboarded: boolean;          // true once they've picked an avatar
-  /** Concept mastery map — keys are concept IDs from data/concepts/registry.json.
+  /** Concept mastery map, keys are concept IDs from data/concepts/registry.json.
    *  Absence = LOCKED. Present + seenAt=null = NEW. Present + seenAt set = UNLOCKED. */
   concepts: Record<string, ConceptUnlock>;
   /** Credit wallet. balance starts at `starter` and ticks down with each AI
    *  call (cost table in lib/credits.ts). Used as both a soft budget for
-   *  students and a teaching surface — they SEE every call cost something. */
-  /** mode: "lifetime" (student-demo — granted once, never refills) or "daily"
-   *  (teacher/admin — resets each calendar day). cycleDate is the YYYY-MM-DD the
+   *  students and a teaching surface, they SEE every call cost something. */
+  /** mode: "lifetime" (student-demo, granted once, never refills) or "daily"
+   *  (teacher/admin, resets each calendar day). cycleDate is the YYYY-MM-DD the
    *  daily wallet was last reset on. Set by syncRoleCredits() on app load. */
   credits: { balance: number; starter: number; mode?: "lifetime" | "daily"; cycleDate?: string };
   /** Visual theme. Toggleable in Settings. */
   theme: "light" | "dark" | "vibe";
-  /** UI density — controls a root-level CSS zoom that scales every spatial
+  /** UI density, controls a root-level CSS zoom that scales every spatial
    *  property uniformly (text, padding, borders, panels). Compact = 1.0
    *  (default, matches existing kids' screens), Standard = 1.1, Comfortable
    *  = 1.2. Toggleable in Settings. */
@@ -119,7 +119,7 @@ export type ProjectStateLocal = {
    *  show a celebration overlay once and never again on reload. */
   checkpointsSeen: string[];
   /** Tasks whose stage has actually emitted a 'win' at least once in this
-   *  project session — i.e. the kid actually solved it, vs. just clicked
+   *  project session, i.e. the kid actually solved it, vs. just clicked
    *  'I did it!' to fake the toggle. The 'I did it!' CTA is disabled
    *  until the task's id lands here (for tasks that have a stage at all;
    *  theory-only tasks have no win condition and stay clickable). */
@@ -135,7 +135,7 @@ export type ProjectStateLocal = {
    *  still gets the onboarding when she enters a new room. Reset by
    *  resetProject() so the project's refresh CTA replays the story too. */
   introSeen: boolean;
-  /** Per-project App Lab state — the kid's Blockly workspace + their picked
+  /** Per-project App Lab state, the kid's Blockly workspace + their picked
    *  pet sprite. Keyed by projectId. `blocks` is a small JSON tree (KB-scale)
    *  produced by `Blockly.serialization.workspaces.save()` and rehydrated on
    *  load. `petSpriteUrl` is the static `/pets/<id>.png` they picked (or a
@@ -154,7 +154,7 @@ export type ProjectStateLocal = {
       /** Rescue-style projects (Robo's Big Day Out) accumulate friend ids
        *  here. Persists across sessions so the kid's Crew never resets. */
       rescuedFriends?: string[];
-      /** Workshop stage state — per-slot fills (AI URL or fallback emoji).
+      /** Workshop stage state, per-slot fills (AI URL or fallback emoji).
        *  Persists so the kid can navigate away from a paint task and come
        *  back to see their rocket instead of an empty silhouette. */
       workshopFills?: Record<string, { imageUrl?: string; emoji?: string; prompt?: string; error?: string }>;
@@ -169,7 +169,7 @@ export type ProjectStateLocal = {
    *  re-entering the same room. Compared against `completedAt`: equal → already
    *  celebrated; different (incl. after a Refresh→redo, which mints a new
    *  completedAt) → fire once more. Per-namespace + reset by resetProject(),
-   *  same as introSeen — so each room (cohort) celebrates its own completion. */
+   *  same as introSeen, so each room (cohort) celebrates its own completion. */
   celebratedCompletionAt: number | null;
   totalCostCents: number;
 };
@@ -185,7 +185,7 @@ export type StoreState = {
   // toast queue (in-memory, not persisted)
   toasts: ToastEntry[];
 
-  // assets indexed by id — populated from /api/library and on tool returns
+  // assets indexed by id, populated from /api/library and on tool returns
   assets: Record<string, LibraryAsset>;
 
   // per-project local state
@@ -232,7 +232,7 @@ export type StoreState = {
    *  unlocked are just appended-to (no re-NEW). Safe to call with []. */
   unlockConcepts(conceptIds: string[], projectId: string, taskId: string): void;
   /** Introduces a concept via free-form exploration in the Concepts tab. No
-   *  XP, no mastery bump — just flips the sticker from locked to introduced
+   *  XP, no mastery bump, just flips the sticker from locked to introduced
    *  and marks it seen. No-op if already known. */
   introduceConceptByExploration(conceptId: string): void;
   /** Acknowledges every concept currently in the NEW state (clears the badge). */
@@ -242,16 +242,16 @@ export type StoreState = {
   /** Returns true if the student has enough credits for this op. */
   canAfford(op: CreditOp): boolean;
   /** Deducts the op's credit cost (no-op if cost is 0). Returns true on success,
-   *  false if insufficient — callers MUST check first and offer a top-up flow. */
+   *  false if insufficient, callers MUST check first and offer a top-up flow. */
   spendCredits(op: CreditOp, reasonOverride?: string): boolean;
   /** Refund credits when an upstream generation fails. */
   refundCredits(op: CreditOp, reasonOverride?: string): void;
-  /** Reset wallet to starter — for debug / teacher hand-out flow. */
+  /** Reset wallet to starter, for debug / teacher hand-out flow. */
   resetCredits(starter?: number): void;
   /** Reconcile the wallet to the current role: student-demo → 25 once
    *  (lifetime, never refilled); teacher/admin → 600/day (auto-resets on a new
    *  calendar day). Call on app load. Never restores spent credits within a
-   *  lifetime/day — "what's deducted is deducted". */
+   *  lifetime/day, "what's deducted is deducted". */
   syncRoleCredits(): void;
 
   // toasts
@@ -283,12 +283,12 @@ export type StoreState = {
   resetProject(projectId: string): void;
   markTaskComplete(projectId: string, taskId: string): void;
   /** Undo a task completion (removes from completedTaskIds). XP + concept
-   *  unlocks already earned stay — you did it, you're just toggling the
+   *  unlocks already earned stay, you did it, you're just toggling the
    *  visual state. */
   unmarkTaskComplete(projectId: string, taskId: string): void;
   setCode(projectId: string, taskId: string, code: string): void;
   /** Delete a user-created code file (`code:` prefix). Lesson-default tasks
-   *  cannot be deleted via this action — the lesson template owns those. */
+   *  cannot be deleted via this action, the lesson template owns those. */
   deleteCodeFile(projectId: string, taskId: string): void;
   /** Per-task notes (debounce externally if needed). */
   setNotes(projectId: string, taskId: string, notes: string): void;
@@ -336,7 +336,7 @@ export type StoreState = {
   clearChat(projectId: string): void;
   /** Upload a whiteboard snapshot PNG to Storage and attach its public URL
    *  to the project state (optionally tied to a task). Async because the
-   *  Storage round-trip blocks the local state write — the snapshot only
+   *  Storage round-trip blocks the local state write, the snapshot only
    *  appears in the UI once the URL is back. Errors push a toast and no-op. */
   addWhiteboardSnapshot(projectId: string, dataUrl: string, taskId?: string): Promise<void>;
   addAssetToProject(projectId: string, assetId: string): void;
@@ -426,7 +426,7 @@ function writeGlobalAppearance(patch: GlobalAppearance): void {
   try {
     const cur = readGlobalAppearance();
     window.localStorage.setItem(APPEARANCE_KEY, JSON.stringify({ ...cur, ...patch }));
-  } catch { /* localStorage unavailable — preference is in-memory only */ }
+  } catch { /* localStorage unavailable, preference is in-memory only */ }
 }
 
 const todayStr = () => new Date().toISOString().slice(0, 10);
@@ -560,7 +560,7 @@ export const useStore = create<StoreState>()(
 
       introduceConceptByExploration: (conceptId) =>
         set((s) => {
-          if (s.profile.concepts?.[conceptId]) return s; // already known — no-op
+          if (s.profile.concepts?.[conceptId]) return s; // already known, no-op
           const now = Date.now();
           return {
             profile: {
@@ -569,7 +569,7 @@ export const useStore = create<StoreState>()(
                 ...s.profile.concepts,
                 [conceptId]: {
                   firstUnlockedAt: now,
-                  // Already viewed (they opened it) — skip the NEW pulse.
+                  // Already viewed (they opened it), skip the NEW pulse.
                   seenAt: now,
                   projectIds: [],
                   taskIds: [],
@@ -656,7 +656,7 @@ export const useStore = create<StoreState>()(
         set((cur) => {
           const c = cur.profile.credits;
           if (isStudentSession()) {
-            // student-demo: 25, lifetime. Granted once — never refilled. Migrate
+            // student-demo: 25, lifetime. Granted once, never refilled. Migrate
             // an older/larger wallet down to 25 but keep any lower balance
             // (spent stays spent); after that this is a no-op.
             const starter = STUDENT_LIFETIME_CREDITS;
@@ -672,11 +672,11 @@ export const useStore = create<StoreState>()(
           const starter = TEACHER_DAILY_CREDITS;
           const today = todayStr();
           if (c.mode === "daily" && c.cycleDate === today) {
-            // Same day — preserve balance (spent stays spent), just ensure starter.
+            // Same day, preserve balance (spent stays spent), just ensure starter.
             if (c.starter === starter) return cur;
             return { profile: { ...cur.profile, credits: { ...c, starter } } };
           }
-          // New day (or first run as teacher) — grant the full daily budget.
+          // New day (or first run as teacher), grant the full daily budget.
           return {
             profile: {
               ...cur.profile,
@@ -784,7 +784,7 @@ export const useStore = create<StoreState>()(
 
       resetProject: (projectId) => {
         // Replace project state with a fresh one. Also scrub every
-        // profile.concepts entry that this project introduced — without
+        // profile.concepts entry that this project introduced, without
         // this, the global Concepts page kept claiming the kid had
         // 'introduced' events / sequencing / loops / etc. through Robo
         // even after she Refreshed her sandbox Robo to a clean slate,
@@ -819,7 +819,7 @@ export const useStore = create<StoreState>()(
           };
         });
         // Quick-check answers live in their own localStorage bucket (not the
-        // store), so clear them here too — otherwise a reset lesson's quiz
+        // store), so clear them here too, otherwise a reset lesson's quiz
         // stays answered and its XP can't be re-earned.
         clearQuizProgress(projectId);
         // Flush immediately (not just via the debounced subscribe) so the
@@ -1242,7 +1242,7 @@ export const useStore = create<StoreState>()(
         // Always ensure local row exists first so persisted state survives.
         get().ensureProject(projectId);
         // ── Student session: progress lives in student_progress.extra
-        // (full state blob), keyed by the play token — not /api/state.
+        // (full state blob), keyed by the play token, not /api/state.
         const roomCtx = getRoomContext();
         if (roomCtx && !isStudentSession()) {
           try {
@@ -1351,7 +1351,7 @@ export const useStore = create<StoreState>()(
               // to re-watch the splash on every reload). Refresh CTA bypasses
               // this via resetProject() which reverts to a brand-new slice.
               introSeen: !!(local?.introSeen || serverState.introSeen),
-              // App Lab state stays local-first — the server copy is also
+              // App Lab state stays local-first, the server copy is also
               // valid (it's URLs + small JSON, not heavy), but if both exist
               // prefer the local copy to avoid clobbering an in-flight edit.
               appLabProjects: local?.appLabProjects ?? serverState.appLabProjects ?? {},
@@ -1359,7 +1359,7 @@ export const useStore = create<StoreState>()(
             return { projects: { ...s.projects, [projectId]: merged } };
           });
         } catch (e) {
-          // Network/auth failure — local persisted state is already in place.
+          // Network/auth failure, local persisted state is already in place.
           console.warn("[store] loadProject network failed, using local:", e);
         }
       },
@@ -1367,7 +1367,7 @@ export const useStore = create<StoreState>()(
       saveProject: async (projectId) => {
         const p = get().projects[projectId];
         if (!p) return;
-        // Keep the server payload small — caps + defensive strips to stay
+        // Keep the server payload small, caps + defensive strips to stay
         // well under Vercel's ~4.5 MB function body limit even after 100s
         // of projects accumulate. Snapshots are now URLs (tiny). Chat is
         // capped at the last 30 turns (old turns stay in localStorage).
@@ -1413,7 +1413,7 @@ export const useStore = create<StoreState>()(
     {
       name: (() => {
         const stu = getStudentToken();
-        // Use the FULL token — never a prefix. Truncating risks two students
+        // Use the FULL token, never a prefix. Truncating risks two students
         // sharing a localStorage bucket (cross-student data leak on a shared
         // classroom device). The token is already the localStorage value, so
         // there's no length concern.
@@ -1458,7 +1458,7 @@ export const useStore = create<StoreState>()(
                 };
               }
             }
-          } catch { /* sandbox key absent or unparseable — fall through */ }
+          } catch { /* sandbox key absent or unparseable, fall through */ }
         }
         const merged = { ...current, ...(effective as Partial<StoreState>) };
         if (merged.profile) {
@@ -1484,8 +1484,8 @@ export const useStore = create<StoreState>()(
           }
           // One-time cleanup: drop concept entries that were unlocked via
           // the old 'click-to-introduce' path on the Concepts page (those
-          // have projectIds: []). That path is now removed — concepts only
-          // unlock by completing project tasks — so any leftover
+          // have projectIds: []). That path is now removed, concepts only
+          // unlock by completing project tasks, so any leftover
           // exploration-introduced entries are misleading carryover state.
           if (merged.profile.concepts) {
             const cleaned: typeof merged.profile.concepts = {};
@@ -1510,7 +1510,7 @@ export const useStore = create<StoreState>()(
         if (merged.projects && merged.projects["robo-big-day-out-v2"]) {
           const fromOld = merged.projects["robo-big-day-out-v2"];
           const existingNew = merged.projects["robo-big-day-out"];
-          // Prefer whichever has more completed tasks if both exist — be
+          // Prefer whichever has more completed tasks if both exist, be
           // safe against a partial migration (highly unlikely but cheap).
           const winner =
             (existingNew?.completedTaskIds?.length ?? 0) >
@@ -1532,7 +1532,7 @@ export const useStore = create<StoreState>()(
                 notesPerTask: p?.notesPerTask ?? {},
                 chatMessages: p?.chatMessages ?? [],
                 // Snapshots migrated to URL-only refs (the dataUrl variant
-                // never synced to BE — 413 — so dropping legacy entries here
+                // never synced to BE, 413, so dropping legacy entries here
                 // costs nothing the server ever knew about). Keep entries
                 // that already have a `url`; drop the rest.
                 whiteboardSnapshots: (p?.whiteboardSnapshots ?? []).filter(
@@ -1549,7 +1549,7 @@ export const useStore = create<StoreState>()(
                 // suddenly find every previously-done step blocked.
                 wonTaskIds: p?.wonTaskIds ?? (p?.completedTaskIds ?? []),
                 // Existing in-progress projects should not pop the intro
-                // again — only fresh project state (after reset / first
+                // again, only fresh project state (after reset / first
                 // time entering a new namespace) plays it.
                 introSeen: p?.introSeen ?? (p?.completedTaskIds?.length ?? 0) > 0,
                 appLabProjects: p?.appLabProjects ?? {},
@@ -1585,7 +1585,7 @@ function flushPendingSaves() {
   }
 }
 
-// Flush any pending saves before the tab closes — best-effort.
+// Flush any pending saves before the tab closes, best-effort.
 if (typeof window !== "undefined") {
   window.addEventListener("beforeunload", () => {
     if (saveTimer) clearTimeout(saveTimer);

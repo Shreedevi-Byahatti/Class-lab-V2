@@ -1,4 +1,4 @@
-// Room detail — the teacher's view of a single room. Two zones:
+// Room detail, the teacher's view of a single room. Two zones:
 //   • Roster overview (everyone's current step + last-active)
 //   • Click a student → read-only Blockly mirror of their workspace
 // The "Enter room" button puts the teacher INTO the project, scoped to
@@ -60,7 +60,7 @@ export function RoomDetailPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomId]);
 
-  // Live progress — ONE room-scoped realtime channel (migration 013) merges
+  // Live progress, ONE room-scoped realtime channel (migration 013) merges
   // each student's latest progress instantly, on top of the ~9s poll floor. One
   // channel for the whole room, so it costs the same at 2 or 20 students.
   useEffect(() => {
@@ -147,7 +147,7 @@ export function RoomDetailPage() {
                     style={{ color: "var(--ctp-blue)" }}>
               ← All rooms
             </button>
-            {/* Plain h1 — matches Portfolio / Library / Concepts. No more
+            {/* Plain h1, matches Portfolio / Library / Concepts. No more
                 hero-text gradient title. */}
             <h1 className="text-2xl font-bold" style={{ color: "var(--ctp-text)" }}>
               {data.room.name}
@@ -160,7 +160,7 @@ export function RoomDetailPage() {
             {data.room.type === "paid" && (
               <LessonSelector room={data.room} onChanged={() => void refresh()} />
             )}
-            {/* Demo rooms only — a paid classroom is school-provisioned, so the
+            {/* Demo rooms only, a paid classroom is school-provisioned, so the
                 teacher can't delete it (mirrors the hidden add-student form). */}
             {data.room.type !== "paid" && (
               <DeleteRoomButton roomId={data.room.id} onDeleted={() => navigate("/rooms")} />
@@ -218,7 +218,7 @@ export function RoomDetailPage() {
                   />
                 );
               })}
-              {/* Paid classrooms are rostered from the backend — the teacher
+              {/* Paid classrooms are rostered from the backend, the teacher
                   cannot add students; only demo rooms mint their own. */}
               {data.room.type !== "paid" && (
                 <AddStudentForm roomId={data.room.id} onAdded={refresh} />
@@ -364,7 +364,7 @@ function StudentRow({
   //   green  = Completed (everything done)
   //   yellow = In progress (the vibrant orange-yellow you see on Portfolio's
   //            "IN PROGRESS" pill)
-  //   muted  = Not started (overlay1 — visible enough to read, not loud)
+  //   muted  = Not started (overlay1, visible enough to read, not loud)
   const status = completed >= total && total > 0
     ? { color: "var(--ctp-green)",    label: "Completed" }
     : completed > 0
@@ -391,7 +391,7 @@ function StudentRow({
       onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; }}
       onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "var(--ctp-mantle)"; }}
     >
-      {/* Status pill (dot + 10px uppercase label) — Portfolio pattern. The
+      {/* Status pill (dot + 10px uppercase label), Portfolio pattern. The
           label takes the status color so the status reads visually FIRST. */}
       <div className="flex items-center gap-1.5 mb-1">
         <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: status.color }} />
@@ -436,13 +436,13 @@ function StudentRow({
         </button>
       </div>
 
-      {/* Step label — muted (overlay0) so the name dominates, exact same
+      {/* Step label, muted (overlay0) so the name dominates, exact same
           token Portfolio uses for "Shipped … · Cost $X.XX". */}
       <div className="text-[11px] mb-1.5 truncate" style={{ color: "var(--ctp-overlay0)" }}>
         {labelForTask(taskTitles, taskOrder, progress?.current_task_id ?? null)}
       </div>
 
-      {/* Progress bar — calm mauve fill, surface0 track, muted counters. */}
+      {/* Progress bar, calm mauve fill, surface0 track, muted counters. */}
       <div className="flex items-center gap-2">
         <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: "var(--ctp-surface0)" }}>
           <div
@@ -463,7 +463,7 @@ function StudentRow({
   );
 }
 
-/** Add a student to an existing room — for the common case where a kid
+/** Add a student to an existing room, for the common case where a kid
  *  joins late. Collapsed to a dashed "+ Add student" button; expands to the
  *  same name + grade pair used in the create-room dialog, so the experience
  *  matches. On success the parent refetches so the new student appears in
@@ -577,10 +577,10 @@ function humanAge(d: Date): string {
 }
 
 /** Two-click delete: first click arms it, second click archives the room.
- *  Archiving kills every play link instantly — the token resolver rejects
- *  students whose room has archived_at set — and hides the room from the
+ *  Archiving kills every play link instantly, the token resolver rejects
+ *  students whose room has archived_at set, and hides the room from the
  *  teacher's list. Data (progress, events) is retained server-side. */
-/** The classroom curriculum — one row per lesson in the module, in order.
+/** The classroom curriculum, one row per lesson in the module, in order.
  *  Placeholders (L6-L10) render disabled until their content ships. */
 const MODULE_LESSONS = (codingFundamentals as {
   lessons: { n: number; title: string; concept: string; projectId?: string; status: string }[];
@@ -654,7 +654,7 @@ function LessonSelector({
   function pick(l: (typeof MODULE_LESSONS)[number], status: LessonStatus) {
     if (!l.projectId) return;
     if (status === "locked") {
-      // first time — this unlocks it permanently, so confirm
+      // first time, this unlocks it permanently, so confirm
       setConfirming({ n: l.n, title: l.title, projectId: l.projectId });
     } else {
       void setLesson(l.projectId);
@@ -742,7 +742,7 @@ function LessonSelector({
               Start teaching this lesson?
             </div>
             <p className="text-[13px] mb-4" style={{ color: "var(--ctp-subtext0)" }}>
-              This unlocks <b style={{ color: "var(--ctp-text)" }}>Lesson {confirming.n} · {confirming.title}</b> for this room and makes it live for <b>every student</b> now. Unlocking is permanent — after this you can switch between unlocked lessons freely.
+              This unlocks <b style={{ color: "var(--ctp-text)" }}>Lesson {confirming.n} · {confirming.title}</b> for this room and makes it live for <b>every student</b> now. Unlocking is permanent, after this you can switch between unlocked lessons freely.
             </p>
             <div className="flex items-center justify-end gap-2">
               <button

@@ -1,7 +1,7 @@
 /**
  * Per-project onboarding registry. Maps a projectId to the data the shared
  * onboarding overlay needs (slides + chips + lesson-specific labels). Adding a
- * lesson's onboarding is now just a registry entry — no overlay code changes.
+ * lesson's onboarding is now just a registry entry, no overlay code changes.
  */
 import { ROBO_SLIDES, ROBO_CONCEPT_CHIPS, type RoboSlide } from "./robo-big-day-out-slides";
 import { TINY_SLIDES, TINY_CONCEPT_CHIPS } from "./tiny-l1-signal-slides";
@@ -12,6 +12,7 @@ import { TINY_L5_SLIDES, TINY_L5_CONCEPT_CHIPS } from "./tiny-l5-conditionals-sl
 import { TINY_L6_SLIDES, TINY_L6_CONCEPT_CHIPS } from "./tiny-l6-variables-slides";
 import { TINY_L7_SLIDES, TINY_L7_CONCEPT_CHIPS } from "./tiny-l7-nested-slides";
 import { TINY_L8_SLIDES, TINY_L8_CONCEPT_CHIPS } from "./tiny-l8-combine-slides";
+import { TINY_L9_SLIDES, TINY_L9_CONCEPT_CHIPS } from "./tiny-l9-synthesis-slides";
 import { PIZZA_SLIDES, PIZZA_CONCEPT_CHIPS } from "./pizza-fractions-slides";
 import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverlay";
 
@@ -105,6 +106,15 @@ const TINY_L8: Onboarding = {
   ctaLabel: "Let's combine our powers! 🐭",
 };
 
+const TINY_L9: Onboarding = {
+  slides: TINY_L9_SLIDES,
+  chips: TINY_L9_CONCEPT_CHIPS,
+  titleEmoji: "🐭",
+  kicker: "New Lesson",
+  storyLabel: "The Last Stretch",
+  ctaLabel: "Let's finish the journey! 🐭",
+};
+
 const PIZZA: Onboarding = {
   slides: PIZZA_SLIDES,
   chips: PIZZA_CONCEPT_CHIPS,
@@ -125,6 +135,7 @@ export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "tiny-l6-variables") return TINY_L6;
   if (projectId === "tiny-l7-nested") return TINY_L7;
   if (projectId === "tiny-l8-combine") return TINY_L8;
+  if (projectId === "tiny-l9-synthesis") return TINY_L9;
   if (projectId === "pizza-fractions") return PIZZA;
   return null;
 }

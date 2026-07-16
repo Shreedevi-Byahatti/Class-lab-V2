@@ -4,7 +4,7 @@
  * Encodes the game template the kid sees the first time they open App Lab
  * for this project. They can hit ▶ right away and play; tasks 3 + 4 ask
  * them to TWEAK one block and ADD one block respectively (not build from
- * scratch — way too much for Grade 1 in 30 min).
+ * scratch, way too much for Grade 1 in 30 min).
  *
  * The shape mirrors `Blockly.serialization.workspaces.save()` output so we
  * can feed it straight to `Blockly.serialization.workspaces.load(seed, ws)`.
@@ -114,7 +114,7 @@ export const MAGIC_PET_SEED = {
 };
 
 /**
- * Robot Home seed — just the green-flag hat block, sitting empty. The kid
+ * Robot Home seed, just the green-flag hat block, sitting empty. The kid
  * adds movement blocks under it. "Modify, don't build from scratch" doesn't
  * apply here: this lesson IS the build-from-scratch one (5 blocks total),
  * and giving them a pre-filled program would defeat the whole point of
@@ -139,14 +139,14 @@ export const ROBOT_HOME_SEED = {
  * first-open when nothing is saved yet.
  */
 export const SEED_BY_PROJECT: Record<string, unknown> = {
-  // PARKED: magic-pet — project hidden from the catalog (see
+  // PARKED: magic-pet, project hidden from the catalog (see
   // data/projects/PARKED.md). Restore this entry to re-enable its seed.
   // "magic-pet": MAGIC_PET_SEED,
   "robot-home": ROBOT_HOME_SEED,
-  // Robo's Big Day Out uses the same empty-canvas seed as Robot Home —
+  // Robo's Big Day Out uses the same empty-canvas seed as Robot Home ,
   // a fresh green-flag hat per level so the kid builds from scratch.
   "robo-big-day-out": ROBOT_HOME_SEED,
-  // Tiny (L1-L10) — every coding step opens on a lone green-flag hat so the
+  // Tiny (L1-L10), every coding step opens on a lone green-flag hat so the
   // child drags blocks UNDER the flag (steps with `starterBlocks` overwrite this
   // via the starterBlocks effect). Without this, a hatless step opens blank and
   // Reset wipes to blank; strict hat semantics then make the canvas un-winnable.
@@ -162,6 +162,6 @@ export const SEED_BY_PROJECT: Record<string, unknown> = {
   "tiny-l10-capstone": ROBOT_HOME_SEED,
 };
 
-// Keep TS happy while the entry above is parked — MAGIC_PET_SEED stays
+// Keep TS happy while the entry above is parked, MAGIC_PET_SEED stays
 // exported for the day magic-pet returns to the catalog.
 void MAGIC_PET_SEED;

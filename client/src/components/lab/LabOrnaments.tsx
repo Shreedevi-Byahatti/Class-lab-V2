@@ -1,12 +1,12 @@
 /**
- * Decorative animated SVG "lab" ornaments — used as corner garnishes on the
+ * Decorative animated SVG "lab" ornaments, used as corner garnishes on the
  * LandingPage hero to reinforce the wild-lab Gen-Z theme. Pure CSS animations,
  * infinite loops, GPU-friendly.
  *
  * Patterns (all loop forever):
- *  • BubblingBeaker — bubbles drift up through colored liquid
- *  • Flame         — Bunsen-burner flame that breathes
- *  • OrbitSparkles — three sparkles orbiting a center
+ *  • BubblingBeaker, bubbles drift up through colored liquid
+ *  • Flame        , Bunsen-burner flame that breathes
+ *  • OrbitSparkles, three sparkles orbiting a center
  *
  * All ornaments use the .lab-* keyframes registered in index.css.
  */
@@ -20,7 +20,7 @@ export function BubblingBeaker({
     <svg width={size} height={size * 1.2} viewBox="0 0 60 72" fill="none" aria-hidden>
       <defs>
         <clipPath id="beakerClip">
-          {/* Inside-beaker shape — bubbles get clipped here */}
+          {/* Inside-beaker shape, bubbles get clipped here */}
           <path d="M14 20 L14 56 Q14 64 22 64 L38 64 Q46 64 46 56 L46 20 Z" />
         </clipPath>
       </defs>
@@ -40,7 +40,7 @@ export function BubblingBeaker({
         {/* Wavy top of liquid */}
         <path d="M14 38 Q22 34 30 38 T46 38 L46 42 L14 42 Z" fill={liquid} />
       </g>
-      {/* Bubbles — three offset and looping */}
+      {/* Bubbles, three offset and looping */}
       <g clipPath="url(#beakerClip)" style={{ filter: `drop-shadow(0 0 4px ${glow})` }}>
         <circle cx="22" cy="62" r="2.4" fill="rgba(255,255,255,0.85)" className="lab-bubble" style={{ animationDelay: "0s" }} />
         <circle cx="30" cy="62" r="1.8" fill="rgba(255,255,255,0.85)" className="lab-bubble" style={{ animationDelay: "0.7s" }} />

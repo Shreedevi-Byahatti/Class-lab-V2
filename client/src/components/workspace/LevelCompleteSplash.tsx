@@ -5,7 +5,7 @@ import * as Blockly from "blockly/core";
  * Fullscreen "level complete" celebration that pops over the workspace
  * when a maze-stage task is won. Confetti rain + a synthesized 4-note
  * triumphant arpeggio (C-E-G-C) over a warm bass drone, with a sparkle
- * harmonic layer on top. No asset files — all audio synthesized via
+ * harmonic layer on top. No asset files, all audio synthesized via
  * Web Audio API so it works offline and starts instantly.
  *
  * Mounting the splash counts as a user gesture, so iOS Safari's audio
@@ -43,7 +43,7 @@ export function LevelCompleteSplash({
   useEffect(() => {
     // Belt-and-suspenders: force-close any open Blockly field editor the moment
     // this splash mounts. The editor's <input> lives in a body-appended
-    // WidgetDiv at z-index 99999 — above this splash — so if one is open (e.g.
+    // WidgetDiv at z-index 99999, above this splash, so if one is open (e.g.
     // a kid clicked a field while the rocket was generating) its text floats on
     // top of the celebration. WidgetDiv.hide() is the unconditional force-close
     // (hideChaff()'s owner-scoped hide does NOT work in our setup).
@@ -52,7 +52,7 @@ export function LevelCompleteSplash({
       Blockly.DropDownDiv.hideWithoutAnimation();
     } catch { /* Blockly not mounted; nothing to hide */ }
     playWinJingle(audioCtxRef);
-    // Friend voice line — fired ~700 ms after the jingle so the two
+    // Friend voice line, fired ~700 ms after the jingle so the two
     // don't fight for the kid's ear. Lazy-imported so the voice helper
     // tree-shakes for non-rescue projects.
     let cancelled = false;
@@ -104,7 +104,7 @@ export function LevelCompleteSplash({
         WebkitBackdropFilter: "blur(8px)",
       }}
     >
-      {/* Confetti rain — emoji glyphs falling top → bottom with rotation. */}
+      {/* Confetti rain, emoji glyphs falling top → bottom with rotation. */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden>
         {pieces.map((p, i) => (
           <span
@@ -145,7 +145,7 @@ export function LevelCompleteSplash({
           <h1 className="hero-text text-4xl mb-2 leading-tight">
             {rescuedFriend ? `You saved ${rescuedFriend.name}!` : "You did it!"}
           </h1>
-          {/* Mastery stars — 3 gold for the smart way, else 2 + a gentle nudge
+          {/* Mastery stars, 3 gold for the smart way, else 2 + a gentle nudge
            *  toward the concept (a loop / fewer blocks). Kids WANT all 3. */}
           <div className="flex items-center justify-center gap-1 mb-1.5" aria-label={`${stars} of 3 stars`}>
             {[1, 2, 3].map((n) => (
@@ -156,7 +156,7 @@ export function LevelCompleteSplash({
           </div>
           {stars < 3 && (
             <div className="text-[13px] font-bold mb-4" style={{ color: "var(--ctp-subtext0)" }}>
-              You made it! Can you do it the <span style={{ color: "var(--ctp-mauve)" }}>smart way</span> — with a loop / fewer blocks — for ⭐⭐⭐?
+              You made it! Can you do it the <span style={{ color: "var(--ctp-mauve)" }}>smart way</span>, with a loop / fewer blocks, for ⭐⭐⭐?
             </div>
           )}
           {rescuedFriend?.voiceLine ? (
@@ -174,7 +174,7 @@ export function LevelCompleteSplash({
             </div>
           ) : (
             <p className="text-[15px] mb-7" style={{ color: "var(--ctp-subtext1)" }}>
-              {taskTitle} — complete!
+              {taskTitle}, complete!
             </p>
           )}
           <button

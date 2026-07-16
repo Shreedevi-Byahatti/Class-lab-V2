@@ -3,12 +3,12 @@ import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 
 /**
- * Toy Room stage — the L4 EVENTS lesson ("distract the cat"). A cozy room
+ * Toy Room stage, the L4 EVENTS lesson ("distract the cat"). A cozy room
  * seen side-on: Tiny walks left → right to the door 🚪, but a cat sits on a
  * chokepoint tile and pounces if Tiny steps onto it. A TAPPABLE toy sits in
  * the room; tapping it fires the kid's `when toy tapped → make a noise`
  * handler, which lands here as `noise()` and makes the cat dash to the toy for
- * a few seconds — clearing Tiny's path.
+ * a few seconds, clearing Tiny's path.
  *
  * The whole point of the lesson is the WIRING: if the kid hasn't connected
  * `make a noise` inside `when toy tapped`, tapping does nothing (no handler is
@@ -16,7 +16,7 @@ import type { MazeStageRef } from "./MazeStage";
  *
  * Lifecycle note: task completion is read from getResult() at program END, so
  * the WIN (reaching the door) must happen while the `when green flag` walk is
- * running — which it does. The tap-distract just has to fire mid-walk.
+ * running, which it does. The tap-distract just has to fire mid-walk.
  */
 export type ToyRoomConfig = {
   /** Lane length in tiles. Tiny starts at 0, the door is at length-1. */
@@ -39,7 +39,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 type Props = {
   config: ToyRoomConfig;
-  /** Called when the kid taps the toy — the panel routes it to run.tap(). */
+  /** Called when the kid taps the toy, the panel routes it to run.tap(). */
   onToyTap?: (spriteId: string) => void;
 };
 
@@ -152,7 +152,7 @@ export const ToyRoomStage = forwardRef<MazeStageRef, Props>(function ToyRoomStag
       setCatAtToy(false);
       setToyPing(false);
       setFlash("none");
-      // NOTE: `tapped` stays — the "tap me" hint only needs to teach once.
+      // NOTE: `tapped` stays, the "tap me" hint only needs to teach once.
     },
     getResult() {
       if (caughtRef.current) return "lose";
@@ -174,7 +174,7 @@ export const ToyRoomStage = forwardRef<MazeStageRef, Props>(function ToyRoomStag
   // on a container-type:size root, which collapse to 0 on Safari/Firefox (size
   // containment needs a definite height). Pin a measured px height so they
   // resolve everywhere. Mirror of the verified SinkStage fix. (This stage is
-  // not used by any live lesson yet — fix is untested in-browser, mechanical.)
+  // not used by any live lesson yet, fix is untested in-browser, mechanical.)
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [boxH, setBoxH] = useState(0);
   useLayoutEffect(() => {
@@ -241,7 +241,7 @@ export const ToyRoomStage = forwardRef<MazeStageRef, Props>(function ToyRoomStag
         )}
       </button>
 
-      {/* The cat — slides between its post and the toy when lured */}
+      {/* The cat, slides between its post and the toy when lured */}
       {cat && (
         <div
           className="absolute flex items-center justify-center"

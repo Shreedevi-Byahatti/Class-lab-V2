@@ -14,7 +14,7 @@
  *   - Same engine Scratch / Khan Academy / Code.org use for sandboxed code.
  *
  * The `eval` happens inside the Worker (`new Function(code)`) over JS that
- * Blockly itself generated from kid blocks. Kids cannot type raw JS — each
+ * Blockly itself generated from kid blocks. Kids cannot type raw JS, each
  * block emits a known-shape snippet from our code generators in `blocks.ts`.
  */
 
@@ -32,7 +32,7 @@ export type StageHandlers = {
   showCharacter(which: string): Promise<void>;
   /** Hide the current character. */
   hideCharacter(): Promise<void>;
-  /** Set the stage background — color name, hex, or image URL. */
+  /** Set the stage background, color name, hex, or image URL. */
   setBackground(value: string): Promise<void>;
   /** Render 3 answer buttons for the given math problem. Resolves true iff kid taps the correct one. */
   showAnswerButtons(problem: { question: string; options: string[]; correctIndex: number }): Promise<boolean>;
@@ -45,42 +45,42 @@ export type StageHandlers = {
   /** Grid-stage primitive (MazeStage). Move the robot one tile in the given
    *  cardinal direction. Stages that don't implement movement no-op safely. */
   move?(direction: "up" | "down" | "left" | "right"): Promise<void>;
-  /** Tiny-world verb — leap forward (over a gap/twig). No-ops safely. */
+  /** Tiny-world verb, leap forward (over a gap/twig). No-ops safely. */
   jump?(): Promise<void>;
-  /** Tiny-world verb — call for Pib; Pib calls back. No-ops safely. */
+  /** Tiny-world verb, call for Pib; Pib calls back. No-ops safely. */
   call?(): Promise<void>;
-  /** Grid-stage sensor — true if the next tile in the direction is in-
+  /** Grid-stage sensor, true if the next tile in the direction is in-
    *  bounds and not a wall. Used by Decisions blocks. */
   pathClear?(direction: "up" | "down" | "left" | "right"): Promise<boolean>;
-  /** Stealth sensor (L5) — true while the guard cat's gaze is on Tiny.
+  /** Stealth sensor (L5), true while the guard cat's gaze is on Tiny.
    *  Moving while true = caught. Stages without it return false. */
   catLooking?(): Promise<boolean>;
-  /** Stealth sensor (L5) — true if the board ahead creaks (stepping on it wakes
+  /** Stealth sensor (L5), true if the board ahead creaks (stepping on it wakes
    *  the cat; hop over it instead). Stages without it return false. */
   boardCreaky?(): Promise<boolean>;
-  /** Stealth verb (L5) — Tiny holds still for one gaze beat (advances the
+  /** Stealth verb (L5), Tiny holds still for one gaze beat (advances the
    *  gaze so a stealth level never deadlocks). No-ops safely. */
   wait?(): Promise<void>;
-  /** Events verb (L4) — toy makes a noise; the ToyRoomStage cat dashes to
+  /** Events verb (L4), toy makes a noise; the ToyRoomStage cat dashes to
    *  the toy, clearing Tiny's path for a window. No-ops safely. */
   noise?(): Promise<void>;
-  /** Events verb (L4, SinkStage) — Tiny hops aside; if a drip is falling now,
+  /** Events verb (L4, SinkStage), Tiny hops aside; if a drip is falling now,
    *  it's dodged. Opens a short safe window. No-ops safely. */
   dodge?(): Promise<void>;
-  /** Events v2 (L4 Sink-Top Dash, SinkStage) — a `when <hazard>` rule registers
+  /** Events v2 (L4 Sink-Top Dash, SinkStage), a `when <hazard>` rule registers
    *  up-front that a hazard type is handled + how (hop/jump). No-op safe. */
   registerHazard?(hazard: string, action: string): Promise<void>;
-  /** Events v2 — Tiny walks across the sink, reacting at each hazard using the
+  /** Events v2, Tiny walks across the sink, reacting at each hazard using the
    *  registered rules; an unhandled hazard fails. No-op safe. */
   walk?(): Promise<void>;
-  /** Variables verb (L6, MazeStage) — add `n` to the child-authored Crumbs
+  /** Variables verb (L6, MazeStage), add `n` to the child-authored Crumbs
    *  counter; the home door opens once it reaches gateCount. No-op safe. */
   changeVar?(n: number): Promise<void>;
-  /** Artist verbs (L3, TurtleStage) — `forward` draws a line one step in the
+  /** Artist verbs (L3, TurtleStage), `forward` draws a line one step in the
    *  brush's heading; `turn` rotates the brush by `deg` degrees. No-op safe. */
   forward?(): Promise<void>;
   turn?(deg: number): Promise<void>;
-  /** Grid-stage query — true once the win condition is met (robot on the
+  /** Grid-stage query, true once the win condition is met (robot on the
    *  target with every collectible grabbed, and not crashed). When a move
    *  lands in a solved state the worker HALTS the program immediately, so a
    *  loop that keeps iterating after the goal is reached (e.g. a guarded
@@ -88,7 +88,7 @@ export type StageHandlers = {
   isSolved?(): boolean;
   /** WorkshopStage primitive. Attach a part to a named rocket slot. The
    *  worker has already attempted AI image gen; `imageUrl` is the result
-   *  (empty if AI failed or wasn't tried — the stage falls back to a
+   *  (empty if AI failed or wasn't tried, the stage falls back to a
    *  slot-default emoji so the kid always sees their part land).
    *  `error` is set when AI failed so the stage can show a notice
    *  instead of pretending the emoji is the kid's AI output. */
@@ -142,14 +142,14 @@ export function warmRuntimeWorker(): void {
 export class AppLabRun {
   private worker: Worker | null;
   private onStatus?: RunOpts["onStatus"];
-  // Fires if the worker never sends a single message back — see below.
+  // Fires if the worker never sends a single message back, see below.
   private watchdog: ReturnType<typeof setTimeout> | null = null;
   // Buffered rocket-part descriptions. The kid drags THREE paint blocks
   // (nose / body / fins); each `await rt.paintPart(slot, prompt)` lands here
   // instead of firing its own AI request. When the program finishes, the
   // `done` handler stitches all three into ONE prompt → ONE AI image → ONE
   // credit (flushRocketPaint). Three blocks of input, one rocket out, one
-  // charge — instead of three separate images and three charges.
+  // charge, instead of three separate images and three charges.
   private paintBuffer: { slot: string; prompt: string }[] = [];
 
   constructor(generatedCode: string, opts: RunOpts) {
@@ -160,7 +160,7 @@ export class AppLabRun {
     const { stage, ecosystem } = opts;
 
     // A Worker that fails to LOAD (bad bundle, transform error, stale dev
-    // cache, unsupported in the browser) fires an `error` event — NOT a
+    // cache, unsupported in the browser) fires an `error` event, NOT a
     // `message`. Without this listener that failure was completely silent:
     // the UI flipped to "running" (below) and hung there forever because no
     // `done` ever arrived. Surface it as a real error instead.
@@ -168,7 +168,7 @@ export class AppLabRun {
       if (this.watchdog) { clearTimeout(this.watchdog); this.watchdog = null; }
       // Technical detail to the console for debugging; kid-friendly text on screen.
       console.error("[AppLab] worker failed to load:", ev.message || ev);
-      this.onStatus?.("error", "Oops — that didn't load. Tap Play to try again! 🐢");
+      this.onStatus?.("error", "Oops, that didn't load. Tap Play to try again! 🐢");
       try { worker.terminate(); } catch { /* already gone */ }
       this.worker = null;
     });
@@ -188,7 +188,7 @@ export class AppLabRun {
       // load); kid-friendly text on screen. Timeout is generous (15s) so a cold
       // worker cold-start on prod doesn't false-trip this on the first Play.
       console.warn(
-        "[AppLab] worker sent no message within 15s — likely a worker chunk " +
+        "[AppLab] worker sent no message within 15s, likely a worker chunk " +
           "load failure or (in dev) a stale build. Hard-refresh; clear node_modules/.vite if local.",
       );
       this.onStatus?.("error", "That took too long to start. Tap Play to try again! 🐢");
@@ -220,7 +220,7 @@ export class AppLabRun {
         this.worker = null;
         return;
       }
-      // RPC dispatch — each branch handles ONE block type and replies with
+      // RPC dispatch, each branch handles ONE block type and replies with
       // the request id so the Worker's awaiting promise resolves.
       const id = msg.id as number;
       const reply = (result?: unknown) => worker.postMessage({ type: "rpc-reply", id, result });
@@ -269,7 +269,7 @@ export class AppLabRun {
             try {
               // Auto-speak the question before rendering the answer bubbles.
               // Pedagogical default: Grade 1-3 pre-readers always hear the
-              // problem out loud — no extra `speak` block to wire. We don't
+              // problem out loud, no extra `speak` block to wire. We don't
               // await here in parallel because we WANT speech to start first
               // (so they hear "What is two plus three?" before tapping).
               const q = msg.problem?.question;
@@ -304,15 +304,15 @@ export class AppLabRun {
                 aspectRatio: "1:1",
               });
               await stage.celebrate(r.asset.public_url, "YOU WIN!");
-              // Tell the worker to halt cleanly — same path as user-pressed Stop.
+              // Tell the worker to halt cleanly, same path as user-pressed Stop.
               worker.postMessage({ type: "stop" });
-              return; // do NOT reply — the worker will tear down
+              return; // do NOT reply, the worker will tear down
             } catch (e) {
               return fail((e as Error).message);
             }
           }
           case "move": {
-            // Maze / grid stages — direction is "up" | "down" | "left" | "right".
+            // Maze / grid stages, direction is "up" | "down" | "left" | "right".
             // Stages that don't support movement silently no-op so a stray
             // movement block in a sprite project doesn't crash.
             if (typeof stage.move === "function") {
@@ -323,12 +323,12 @@ export class AppLabRun {
             // count) doesn't keep stepping after the robot already won.
             if (stage.isSolved?.()) {
               worker.postMessage({ type: "stop" });
-              return; // don't reply — the worker tears down on STOP
+              return; // don't reply, the worker tears down on STOP
             }
             return reply();
           }
           case "jump": {
-            // Tiny-world — leap forward over a gap/twig. No-op on stages
+            // Tiny-world, leap forward over a gap/twig. No-op on stages
             // without it. Halts on win like move.
             if (typeof stage.jump === "function") {
               await stage.jump();
@@ -340,14 +340,14 @@ export class AppLabRun {
             return reply();
           }
           case "call": {
-            // Tiny-world — call for Pib (a flavor/heart beat). No-op safe.
+            // Tiny-world, call for Pib (a flavor/heart beat). No-op safe.
             if (typeof stage.call === "function") {
               await stage.call();
             }
             return reply();
           }
           case "pathClear": {
-            // Maze sensor — replies with a boolean. Stages without the
+            // Maze sensor, replies with a boolean. Stages without the
             // sensor return true so any stray `if path-clear` block in a
             // non-maze project at least runs the THEN branch (better than
             // throwing).
@@ -358,7 +358,7 @@ export class AppLabRun {
             return reply(clear);
           }
           case "catLooking": {
-            // Stealth sensor (L5) — replies true while the guard cat's gaze is
+            // Stealth sensor (L5), replies true while the guard cat's gaze is
             // on Tiny. Stages without it return false (never "caught") so a
             // stray block in a non-stealth project runs the ELSE branch.
             const looking = typeof stage.catLooking === "function"
@@ -367,7 +367,7 @@ export class AppLabRun {
             return reply(looking);
           }
           case "boardCreaky": {
-            // Stealth sensor (L5) — true if the board ahead creaks. Stages
+            // Stealth sensor (L5), true if the board ahead creaks. Stages
             // without it return false (never creaky) → the ELSE branch runs.
             const cr = typeof stage.boardCreaky === "function"
               ? await stage.boardCreaky()
@@ -375,54 +375,54 @@ export class AppLabRun {
             return reply(cr);
           }
           case "wait": {
-            // Stealth (L5) — "tiptoe": Tiny waits out the cat's stare, then
-            // steps one tile. Halt on win — a tiptoe can be the final step,
+            // Stealth (L5), "tiptoe": Tiny waits out the cat's stare, then
+            // steps one tile. Halt on win, a tiptoe can be the final step,
             // else Tiny keeps looping at the door. No-op safe on other stages.
             if (typeof stage.wait === "function") await stage.wait();
             if (stage.isSolved?.()) { worker.postMessage({ type: "stop" }); return; }
             return reply();
           }
           case "noise": {
-            // Events (L4) — toy noise lures the ToyRoomStage cat. No-op safe.
+            // Events (L4), toy noise lures the ToyRoomStage cat. No-op safe.
             if (typeof stage.noise === "function") await stage.noise();
             return reply();
           }
           case "dodge": {
-            // Events (L4) — SinkStage: Tiny hops aside to dodge a drip. No-op safe.
+            // Events (L4), SinkStage: Tiny hops aside to dodge a drip. No-op safe.
             if (typeof stage.dodge === "function") await stage.dodge();
             return reply();
           }
           case "registerHazard": {
-            // Events v2 (L4 Sink-Top Dash) — a `when <hazard>` rule registers,
+            // Events v2 (L4 Sink-Top Dash), a `when <hazard>` rule registers,
             // up-front, that a hazard type is handled + how. No-op safe.
             if (typeof stage.registerHazard === "function")
               await stage.registerHazard(String(msg.hazard ?? ""), String(msg.action ?? "hop"));
             return reply();
           }
           case "walk": {
-            // Events v2 — Tiny walks across, reacting at each hazard. Halts on win.
+            // Events v2, Tiny walks across, reacting at each hazard. Halts on win.
             if (typeof stage.walk === "function") await stage.walk();
             if (stage.isSolved?.()) { worker.postMessage({ type: "stop" }); return; }
             return reply();
           }
           case "changeVar": {
-            // Variables (L6) — MazeStage: add to the Crumbs counter. No-op safe.
+            // Variables (L6), MazeStage: add to the Crumbs counter. No-op safe.
             if (typeof stage.changeVar === "function") await stage.changeVar(Number(msg.n ?? 1));
             return reply();
           }
           case "forward": {
-            // Artist (L3) — TurtleStage pen draws forward. Halts on solve.
+            // Artist (L3), TurtleStage pen draws forward. Halts on solve.
             if (typeof stage.forward === "function") await stage.forward();
             if (stage.isSolved?.()) { worker.postMessage({ type: "stop" }); return; }
             return reply();
           }
           case "turn": {
-            // Artist (L3) — TurtleStage pen turns by `deg` degrees. No-op safe.
+            // Artist (L3), TurtleStage pen turns by `deg` degrees. No-op safe.
             if (typeof stage.turn === "function") await stage.turn(Number(msg.deg ?? 90));
             return reply();
           }
           case "paintPart": {
-            // Workshop primitive — the kid's `paint the nose like "a tiger"`
+            // Workshop primitive, the kid's `paint the nose like "a tiger"`
             // block. We DON'T generate here: we record the part description
             // and light up that part's slot with the "painting…" shimmer.
             // All three parts are stitched into ONE image when the program
@@ -466,7 +466,7 @@ export class AppLabRun {
    * ONE prompt, generate ONE AI image, spend ONE credit, and hand the result
    * to the stage's "rocket" composite slot (the single big image filling the
    * viewport). Called once from the `done` handler after the kid's program
-   * finishes — so three paint blocks of input become one rocket, one charge.
+   * finishes, so three paint blocks of input become one rocket, one charge.
    */
   private async flushRocketPaint(stage: StageHandlers): Promise<void> {
     const buffered = this.paintBuffer;
@@ -486,7 +486,7 @@ export class AppLabRun {
       try {
         // ONE combined prompt. Each described part drops into a single
         // sentence about one upright rocket, so the AI returns a single
-        // coherent ship showing all three features — not three loose stickers.
+        // coherent ship showing all three features, not three loose stickers.
         const STYLE =
           `Centered, standing upright, transparent background, kid-friendly, ` +
           `bright saturated colors, thick playful outline, no text, no watermark.`;
@@ -506,11 +506,11 @@ export class AppLabRun {
         url = r.asset.public_url;
       } catch (e: any) {
         console.error("[paint-rocket] AI gen failed:", e);
-        errorMsg = String(e?.message ?? "AI couldn't paint that — try again");
+        errorMsg = String(e?.message ?? "AI couldn't paint that, try again");
         refundCredits("image-basic", "🚀 paint rocket (failed)");
       }
     } else {
-      errorMsg = "Out of credits — refresh in the 💎 menu";
+      errorMsg = "Out of credits, refresh in the 💎 menu";
     }
 
     if (typeof stage.paintPart === "function") {
@@ -557,7 +557,7 @@ async function fetchMathProblem(level: string): Promise<{
       const parsed = safeParseProblem(r.reply);
       if (parsed) return parsed;
     } catch {
-      // network error — fall through to next attempt
+      // network error, fall through to next attempt
     }
   }
   return synthesizeFallbackProblem(level);
@@ -592,7 +592,7 @@ function safeParseProblem(raw: string): { question: string; options: string[]; c
 }
 
 function synthesizeFallbackProblem(level: string): { question: string; options: string[]; correctIndex: number } {
-  // Always-available fallback — Math.random isn't available in some plan-mode
+  // Always-available fallback, Math.random isn't available in some plan-mode
   // contexts but is fine here in a Worker / browser.
   const max = level === "hard" ? 50 : level === "medium" ? 20 : 9;
   const a = 1 + Math.floor(Math.random() * max);

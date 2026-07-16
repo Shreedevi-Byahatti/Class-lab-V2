@@ -123,12 +123,12 @@
       "title": "The Last Stretch",
       "concept": "Apply (synthesis)",
       "wing": "Ace",
-      "summary": "PLACEHOLDER, One tricky hallway before dawn. Mix every skill to get Tiny and Pib through in time.",
+      "summary": "Dawn breaks over the town rooftops and home is one last stretch away. Choose the right power for every part, loop, count, sneak and climb, and get Tiny and Pib home.",
       "objectives": [
         "Use the right concept for each part",
         "Solve a multi-step challenge"
       ],
-      "status": "placeholder",
+      "status": "open",
       "projectId": "tiny-l9-synthesis"
     },
     {

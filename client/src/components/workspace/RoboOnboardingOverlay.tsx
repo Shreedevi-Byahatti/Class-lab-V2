@@ -16,20 +16,20 @@ function estimateNarrationMs(text: string): number {
 }
 
 /**
- * Robo-specific onboarding splash — two-phase flow inspired by Magic Pet's
+ * Robo-specific onboarding splash, two-phase flow inspired by Magic Pet's
  * intro card pattern, evolved for Robo's storyboard:
  *
- *   PHASE A — Intro card
+ *   PHASE A, Intro card
  *     ┌──────────────────────────────────────────────────────┐
  *     │  🚀 Robo's Big Day Out                               │
  *     │  one-line subtitle (the spaceship story)             │
- *     │  🎯 What you'll learn today — 4 concept chips        │
+ *     │  🎯 What you'll learn today, 4 concept chips        │
  *     │  ⏱ Grade 1-2 · ~25 min · 12 steps                    │
  *     │  [ ▶ Begin the story ]                               │
  *     │   Skip story →                                       │
  *     └──────────────────────────────────────────────────────┘
  *
- *   PHASE B — Storyboard (the auto-advancing 6-slide deck)
+ *   PHASE B, Storyboard (the auto-advancing 6-slide deck)
  *     ┌──────────────────────────────────────────────────────┐
  *     │ ▓▓▓▓░░░░░░  ← per-slide progress bar (5.2s fill)     │
  *     │ ┌──────────────────────────────────────────────────┐ │
@@ -42,7 +42,7 @@ function estimateNarrationMs(text: string): number {
  *
  * The intro card answers "what's this lesson about?" before throwing the
  * kid into immersion. The progress bar on the storyboard makes the auto-
- * advance visible — earlier builds advanced silently and kids/parents
+ * advance visible, earlier builds advanced silently and kids/parents
  * thought the slider was static.
  *
  * Slide narration via voice.ts plays during storyboard phase only.
@@ -73,7 +73,7 @@ export function RoboOnboardingOverlay({
   const [closing, setClosing] = useState(false);
   const [idx, setIdx] = useState(0);
   const [paused, setPaused] = useState(false);
-  // Smooth progress tracker for the per-slide bar — 0 → 100 over the
+  // Smooth progress tracker for the per-slide bar, 0 → 100 over the
   // narration's estimated duration. requestAnimationFrame so it looks
   // continuous; resets whenever the slide changes.
   const [progress, setProgress] = useState(0);
@@ -89,7 +89,7 @@ export function RoboOnboardingOverlay({
   // visual: each slide holds for SLIDE_MS, the progress bar fills over
   // SLIDE_MS, then we step. Voice is still imported below so when it's
   // restored (sub in real speak() in voice.ts) the narration plays
-  // alongside — but does NOT control timing.
+  // alongside, but does NOT control timing.
   const SLIDE_MS = 4000;
   useEffect(() => {
     if (phase !== "story" || closing || paused) {
@@ -99,7 +99,7 @@ export function RoboOnboardingOverlay({
     let cancelled = false;
     const narration = slides[idx].narration;
 
-    // Progress bar — fill over the slide's dwell time.
+    // Progress bar, fill over the slide's dwell time.
     setProgress(0);
     const start = performance.now();
     let raf = window.requestAnimationFrame(function tick(now) {
@@ -114,7 +114,7 @@ export function RoboOnboardingOverlay({
       if (!cancelled) setIdx((i) => (i + 1) % total);
     }, SLIDE_MS);
 
-    // Voice (silent today since voice.ts is stubbed) — fire-and-forget.
+    // Voice (silent today since voice.ts is stubbed), fire-and-forget.
     void import("@/lib/voice").then(({ speak, cancel }) => {
       if (cancelled) return;
       cancel();
@@ -151,7 +151,7 @@ export function RoboOnboardingOverlay({
     setIdx(0);
   }
 
-  // Trimmed to 4 chips for the intro pane — the other ideas surface inline
+  // Trimmed to 4 chips for the intro pane, the other ideas surface inline
   // as the kid plays the levels that introduce them.
   // Show ALL the project's concepts so the "What you'll learn" chips match
   // the "Concepts unlocked: n/6" count exactly.
@@ -216,7 +216,7 @@ export function RoboOnboardingOverlay({
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
- * PHASE A — Intro card (Magic Pet style, K-2 tight)
+ * PHASE A, Intro card (Magic Pet style, K-2 tight)
  * ───────────────────────────────────────────────────────────────────────── */
 
 function IntroCard({
@@ -266,7 +266,7 @@ function IntroCard({
         {project.subtitle}
       </p>
 
-      {/* "What you'll learn today" — 4 chips max, big enough to read at a glance */}
+      {/* "What you'll learn today", 4 chips max, big enough to read at a glance */}
       <div className="mb-7">
         <div
           className="text-[10px] font-extrabold uppercase tracking-widest mb-3"
@@ -303,7 +303,7 @@ function IntroCard({
         </div>
       </div>
 
-      {/* CTAs — primary big "Begin the story", secondary subtle "Skip story" */}
+      {/* CTAs, primary big "Begin the story", secondary subtle "Skip story" */}
       <div className="flex flex-col gap-2.5">
         <button
           onClick={onBegin}
@@ -336,7 +336,7 @@ function IntroCard({
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
- * PHASE B — Storyboard slider with visible progress bar
+ * PHASE B, Storyboard slider with visible progress bar
  * ───────────────────────────────────────────────────────────────────────── */
 
 function StoryCard({
@@ -385,7 +385,7 @@ function StoryCard({
         </button>
       </div>
 
-      {/* Slider frame — centered. Keeps a 16/9 ratio, caps height at 50vh,
+      {/* Slider frame, centered. Keeps a 16/9 ratio, caps height at 50vh,
        *  and `mx-auto` + width-from-height centers it horizontally when the
        *  height cap kicks in (instead of hugging the left edge). */}
       <div
@@ -402,7 +402,7 @@ function StoryCard({
         onFocus={onPause}
         onBlur={onResume}
       >
-        {/* Per-slide progress bar — fills 0→100 over the narration's
+        {/* Per-slide progress bar, fills 0→100 over the narration's
          *  estimated length so it tracks the voice. Same gradient as the
          *  dots/CTA for visual cohesion. */}
         <div
@@ -422,7 +422,7 @@ function StoryCard({
 
         <SlideCanvas slide={slide} />
 
-        {/* Caption — compact glass card pinned to the bottom of the
+        {/* Caption, compact glass card pinned to the bottom of the
          *  illustration. Storybook-style: text-centered, tight padding,
          *  no border, single-line. Captions are designed short for KG-2
          *  reading level so whitespace-nowrap is safe; max-width caps at

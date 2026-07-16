@@ -14,26 +14,26 @@ import { GAME_MAKER_SCENES } from "./scenes/gameMakerScenes";
 import { TINY_SCENES, BeatCaptionContext } from "./scenes/tinyScenes";
 
 /**
- * ConceptBeats — the K-2 "picture story" player for LabConcepts slides.
+ * ConceptBeats, the K-2 "picture story" player for LabConcepts slides.
  *
  * Beat grammar (2–5 beats per slide). Learn comes BEFORE doing, so beats
- * are forward-framed — they demonstrate, they never claim "you did X"
+ * are forward-framed, they demonstrate, they never claim "you did X"
  * unless X happened in a PREVIOUS, completed step:
  *
- *   1. SET-UP  — the problem / state of the world ("code waits…"), or a
+ *   1. SET-UP , the problem / state of the world ("code waits…"), or a
  *                recap of the previous step when it motivates this one
- *   2. WATCH   — demo of the concept happening (representational)
- *   3. ANCHOR  — real-life pictograms + the NAME badge, revealed last
- *   4. YOUR TURN — the bridge to the task: the exact first move the kid
+ *   2. WATCH  , demo of the concept happening (representational)
+ *   3. ANCHOR , real-life pictograms + the NAME badge, revealed last
+ *   4. YOUR TURN, the bridge to the task: the exact first move the kid
  *                is about to make (drag → snap → Play), then hand over
  *
  * Rules the player enforces by design:
  *   - one caption line per beat (≤ 12 words), with ONE **signal** word
  *   - narration via TTS on every beat (modality principle)
- *   - tap-to-advance — the kid controls pacing (segmenting principle)
+ *   - tap-to-advance, the kid controls pacing (segmenting principle)
  *   - scenes are animated, not static; each restarts when its beat opens
  *
- * Scenes are pure SVG/emoji/CSS — same visual language as ConceptGraphic.
+ * Scenes are pure SVG/emoji/CSS, same visual language as ConceptGraphic.
  * Register new scenes in SCENES below.
  */
 
@@ -51,15 +51,15 @@ export function ConceptBeatsPlayer({
   /** Immersive layout: the board fills the panel and the caption + dots +
    *  Next button overlay the bottom over a scrim (more room for content). */
   immersive?: boolean;
-  /** Lesson + task ids — used to tag persisted quiz-answer telemetry. */
+  /** Lesson + task ids, used to tag persisted quiz-answer telemetry. */
   projectId?: string;
   taskId?: string;
-  /** Fill mode: the player stretches to its parent's height — the canvas
+  /** Fill mode: the player stretches to its parent's height, the canvas
    *  flex-grows (its size frozen by the panel, identical on every beat)
    *  and caption + dots + Next pin to the bottom band, no scrolling. */
   fill?: boolean;
   className?: string;
-  /** Called when the kid taps the finish button on the LAST beat — the parent
+  /** Called when the kid taps the finish button on the LAST beat, the parent
    *  advances the step (to BlockLab if the next step is a puzzle, else on). */
   onFinish?: () => void;
   /** Label for that finish button. "Let's try! →" when the next step is a
@@ -73,7 +73,7 @@ export function ConceptBeatsPlayer({
   // Bump this when a question is answered so the panel re-reads durable state.
   const [, forceSync] = useState(0);
 
-  // One MCQ pick. Persist the selection to telemetry (student sessions only —
+  // One MCQ pick. Persist the selection to telemetry (student sessions only ,
   // a teacher reviewing in sandbox shouldn't pollute the kid's data), record
   // durable per-question state, and award 5 XP the FIRST time this exact
   // question is ever answered correctly (idempotent across remounts/reloads).
@@ -119,7 +119,7 @@ export function ConceptBeatsPlayer({
     });
     forceSync((n) => n + 1);
   };
-  // Reset to the first beat when the source array changes — otherwise
+  // Reset to the first beat when the source array changes, otherwise
   // navigating from a step with N beats to a step with fewer beats can
   // leave idx out of range and the player renders nothing.
   useEffect(() => { setIdx(0); }, [beats]);
@@ -131,7 +131,7 @@ export function ConceptBeatsPlayer({
   const isInteraction = !!beat?.interaction;
   // Beats that must be completed before "Next" (question OR hands-on).
   const gated = (isQuestion || isInteraction) && !solved;
-  // Re-lock the gate whenever the beat changes — but a question that was
+  // Re-lock the gate whenever the beat changes, but a question that was
   // already resolved on a previous visit (correct, or answer revealed) stays
   // unlocked, so paging back and forth doesn't trap the child.
   useEffect(() => {
@@ -146,7 +146,7 @@ export function ConceptBeatsPlayer({
   }, [safeIdx, beat]);
   useEffect(() => () => clearCurrentBeat(), []);
 
-  // Pacing is entirely tap-driven — the child/teacher advances each beat with
+  // Pacing is entirely tap-driven, the child/teacher advances each beat with
   // the Next button (or a dot). No auto-advance timer: beats never move on
   // their own, so nobody loses a slide before they're ready to read/watch it.
 
@@ -163,7 +163,7 @@ export function ConceptBeatsPlayer({
   if (!beat) return null;
   const Scene = beat.scene ? SCENES[beat.scene] : undefined;
 
-  // ── IMMERSIVE (opt-in, per project): the "board" was only a container — drop
+  // ── IMMERSIVE (opt-in, per project): the "board" was only a container, drop
   //    its card chrome + size caps so the beat CONTENT (scenes / images) lands
   //    directly on the LabConcepts canvas and grows to fill it. The title, ‹ ›
   //    nav and the bottom dots+Next stay exactly where they are. Classic layout
@@ -172,7 +172,7 @@ export function ConceptBeatsPlayer({
     <div
       className={`select-none ${fill ? "flex flex-col items-center" : ""} ${className}`}
     >
-      {/* Stage — key on idx so the scene unmounts/remounts and its CSS
+      {/* Stage, key on idx so the scene unmounts/remounts and its CSS
        *  animations restart from zero every time the beat opens. Classic mode
        *  caps it to a card-like footprint; immersive fills the canvas. */}
       <div
@@ -204,7 +204,7 @@ export function ConceptBeatsPlayer({
           />
         )}
         {/* Subtle "tap an answer" nudge, top-centre, only while a question is
-         *  still unanswered — quiet by design (the answers below are the focus). */}
+         *  still unanswered, quiet by design (the answers below are the focus). */}
         {isQuestion && gated && (
           <div className="absolute top-2 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
             <span
@@ -249,7 +249,7 @@ export function ConceptBeatsPlayer({
         </div>
       </div>
 
-      {/* Caption — one big line, one highlighted signal word. FIXED height
+      {/* Caption, one big line, one highlighted signal word. FIXED height
        *  so a wrapping caption can never resize the canvas above it. Hidden
        *  when the slide owns its own text (a rich self-contained scene with
        *  caption: "" ), so there's no thin duplicate line under the slide. */}
@@ -261,7 +261,7 @@ export function ConceptBeatsPlayer({
         >
           {renderCaption(beat.caption)}
         </p>
-        {/* [voice-ui] "Hear it again" speaker — hidden while voice is
+        {/* [voice-ui] "Hear it again" speaker, hidden while voice is
             globally disabled. To restore: un-comment this block + restore
             the real voice.ts implementation. */}
         {/*
@@ -292,7 +292,7 @@ export function ConceptBeatsPlayer({
        *  Dots hidden for a single-slide step (nothing to page through). */}
       <div className="mt-2 h-14 shrink-0 flex items-center justify-center gap-4">
         {beats.length > 1 && (isQuestion ? (
-          /* QUESTION pagination — numbered, tappable pills (a real tap target,
+          /* QUESTION pagination, numbered, tappable pills (a real tap target,
            *  not a 9px dot) with an answered ✓ state, so jumping between
            *  questions is easy and legible for a 6-year-old. */
           <div className="flex items-center gap-1.5">
@@ -398,12 +398,12 @@ function renderCaption(text: string): React.ReactNode[] {
   );
 }
 
-/** Inline MCQ for a question beat — renders in the slide canvas (no popup).
+/** Inline MCQ for a question beat, renders in the slide canvas (no popup).
  *  Tap an option → its feedback shows. A correct pick locks the panel, awards
  *  XP (via onAnswer) and unlocks "Next" (via onResolved). The child gets ONE
  *  retry: after a second wrong pick we reveal the right answer (highlighted)
- *  and unlock "Next" anyway, so a 6-year-old is never trapped. Every pick —
- *  right or wrong — is reported to onAnswer for persistence. */
+ *  and unlock "Next" anyway, so a 6-year-old is never trapped. Every pick ,
+ *  right or wrong, is reported to onAnswer for persistence. */
 const MAX_TRIES = 2; // first attempt + one retry
 
 function QuestionPanel({
@@ -421,7 +421,7 @@ function QuestionPanel({
   onResolved: () => void;
 }) {
   // Seed from durable state so a revisited question shows the prior answer
-  // (locked) instead of resetting — the panel remounts per beat (canvas is
+  // (locked) instead of resetting, the panel remounts per beat (canvas is
   // keyed on idx), so this initializer runs fresh for each question.
   const [chosen, setChosen] = useState<number | null>(saved ? saved.picked : null);
   const [wrongCount, setWrongCount] = useState(saved ? (saved.correct ? saved.attempts - 1 : saved.attempts) : 0);
@@ -430,7 +430,7 @@ function QuestionPanel({
 
   const opts = beat.options ?? [];
   // Deterministic per-question display order so the correct answer isn't always
-  // first — every checkpoint key is authored at index 0, so without this a kid
+  // first, every checkpoint key is authored at index 0, so without this a kid
   // taps the top option and passes every Quiz Check. Seeded by the question
   // text → STABLE across revisits, so `saved.picked` (an ORIGINAL index) stays
   // valid. Correctness is keyed off opts[i].correct (not position), so only the
@@ -489,7 +489,7 @@ function QuestionPanel({
           // so pick/chosen/reveal/correct logic is unchanged.
           const o = opts[i];
           // After the retry is spent, highlight the correct answer even if the
-          // child never tapped it — so they see what the answer was.
+          // child never tapped it, so they see what the answer was.
           const showState = chosen === i || (revealed && o.correct);
           const bg = !showState ? "#ffffff" : o.correct ? "#dcfce7" : "#fee2e2";
           const border = !showState ? "#e2e8f0" : o.correct ? "#22c55e" : "#ef4444";
@@ -536,7 +536,7 @@ function UnequalPizza({ size = 96 }: { size?: number }) {
   const C = 50, Ru = 44, cutX = 66; // chord well off-centre → lopsided pieces
   const half = Math.sqrt(Ru * Ru - (cutX - C) * (cutX - C));
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label="unequal pieces — not a fraction">
+    <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label="unequal pieces, not a fraction">
       <circle cx={C} cy={C} r={Ru + 4} fill={FD.crust} />
       <circle cx={C} cy={C} r={Ru + 1.5} fill={FD.rim} />
       <circle cx={C} cy={C} r={Ru} fill={FD.cheese1} stroke={FD.line} strokeWidth="1.2" />
@@ -547,7 +547,7 @@ function UnequalPizza({ size = 96 }: { size?: number }) {
 
 /** Text-forward teaching slide in the app's native beat style (matches the
  *  QuestionPanel look: centred, light card, ctp text + #b45309/#b91c1c accents
- *  — no coloured "infographic" boxes). Optional coded visuals: a `model` (area
+ * , no coloured "infographic" boxes). Optional coded visuals: a `model` (area
  *  pizza + number line), a stepped `example`, and a `counter` non-example (❌).
  *  Content must FIT the 420px card, so a dense concept is authored as TWO beats
  *  (definition+model, then example+counter) rather than one scrolling slide. */
@@ -580,7 +580,7 @@ function ExplainerSlide({
         <p className="font-semibold max-w-[560px]" style={{ fontSize: 15.5, lineHeight: 1.5, color: "var(--ctp-text)" }}>{renderCaption(text)}</p>
       ) : null}
 
-      {/* the coded model — area pizza + number line + symbol (no box) */}
+      {/* the coded model, area pizza + number line + symbol (no box) */}
       {model ? (
         <div className="flex items-center justify-center gap-5">
           <EqualPartsPizza n={model.n} shaded={mm} size={108} labelParts />
@@ -639,7 +639,7 @@ function ExplainerSlide({
   );
 }
 
-/** Full-bleed story image with the caption overlaid — image slides a teacher
+/** Full-bleed story image with the caption overlaid, image slides a teacher
  *  narrates (like the onboarding storyboard). Falls back if the image 404s. */
 function ImageSlide({ src, caption }: { src: string; caption?: string }) {
   const [broken, setBroken] = useState(false);
@@ -651,7 +651,7 @@ function ImageSlide({ src, caption }: { src: string; caption?: string }) {
     <div className="absolute inset-0 overflow-hidden rounded-2xl">
       {broken ? (
         /* No art yet → a clean, FULL-BLEED slide showing the beat's text (same
-         *  full-bleed treatment as the L1 unplugged beats — no floating card /
+         *  full-bleed treatment as the L1 unplugged beats, no floating card /
          *  dashed box), so a story beat reads as an intentional "art goes here"
          *  slide instead of a random bordered box. */
         <div
@@ -668,7 +668,7 @@ function ImageSlide({ src, caption }: { src: string; caption?: string }) {
       ) : (
         /* object-cover: the 16:9 story art FILLS the LabConcepts board edge-to-edge
          *  (matches production). The card is slightly wider than 16:9, so a few px
-         *  crop off top/bottom — the subject is centred + the caption sits over the
+         *  crop off top/bottom, the subject is centred + the caption sits over the
          *  bottom strip, so nothing important is lost. */
         <img src={src} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} onError={() => setBroken(true)} />
       )}
@@ -683,7 +683,7 @@ function ImageSlide({ src, caption }: { src: string; caption?: string }) {
 
 /** Hands-on micro-interaction in the slide canvas. The child's FIRST command:
  *  tap "➡️ step" and Tiny obeys, one square at a time, until it reaches the 🍄
- *  — then onDone() unlocks the finish button. (kind reserved for future
+ * , then onDone() unlocks the finish button. (kind reserved for future
  *  interactions; only "tiny-step" exists today.) */
 export function InteractionPanel({ onDone }: { kind: string; onDone: () => void }) {
   const COLS = 2;
@@ -754,13 +754,13 @@ const SCENES: Record<string, React.ComponentType> = {
   "dodge-tree": DodgeTreeScene,
   "mix-trace": MixTraceScene,
   "mix-your-turn": MixYourTurnScene,
-  // Park pain (slide 4) — reuses LoopsStackScene but with the engine
+  // Park pain (slide 4), reuses LoopsStackScene but with the engine
   // emoji at the top of the climb track to match step 4's '🔧 on the
   // tall shelf' refactor (NOT the dog from step 5's Beep rescue).
   "count-five": CountFiveScene,
   "stack-sweat": () => <LoopsStackScene topEmoji="🔧" />,
   "gift-tease": GiftTeaseScene,
-  // Loops (slide 5) — the recap beats look BACK at the park (step 4), whose
+  // Loops (slide 5), the recap beats look BACK at the park (step 4), whose
   // target was the 🔧 engine, so they show 🔧 (not step 5's own Beep 🐶).
   "loops-stack": () => <LoopsStackScene topEmoji="🔧" />,
   "loops-squash": LoopsSquashScene,
@@ -794,11 +794,11 @@ const SCENES: Record<string, React.ComponentType> = {
   "party-crew": PartyCrewScene,
   "journey-map": JourneyMapScene,
   "ship-life": ShipLifeScene,
-  // Coding Fundamentals · Lesson 1 (Commands) — animated beat scenes.
+  // Coding Fundamentals · Lesson 1 (Commands), animated beat scenes.
   ...COMMANDS_SCENES,
-  // Game Maker · Module 1 — clean emoji/CSS beat scenes.
+  // Game Maker · Module 1, clean emoji/CSS beat scenes.
   ...GAME_MAKER_SCENES,
-  // Tiny & the Giant World · Module 1 — clean emoji/CSS beat scenes.
+  // Tiny & the Giant World · Module 1, clean emoji/CSS beat scenes.
   ...TINY_SCENES,
 };
 
@@ -862,7 +862,7 @@ function ClimbTrack({ cycle, climbAnim, topEmoji = "🐶" }: { cycle: number; cl
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
- *  BEAT 1 — CONCRETE: "You just did this."
+ *  BEAT 1, CONCRETE: "You just did this."
  *  Five Move-up blocks fire one by one; Robo climbs a tile per block; a
  *  sweat-drop pops at the end. Loops forever so the kid can just watch.
  * ───────────────────────────────────────────────────────────────────────── */
@@ -935,7 +935,7 @@ function LoopsStackScene({ topEmoji = "🐶" }: { topEmoji?: string } = {}) {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
- *  BEAT 2 — REPRESENTATIONAL: the trick. The five blocks SQUASH into one
+ *  BEAT 2, REPRESENTATIONAL: the trick. The five blocks SQUASH into one
  *  green "repeat 5 times" block, which then pulses 5× with a live counter
  *  while Robo does the exact same climb.
  * ───────────────────────────────────────────────────────────────────────── */
@@ -1011,7 +1011,7 @@ function LoopsSquashScene() {
           ))}
         </div>
 
-        {/* The green repeat block — pops in at the stack's center */}
+        {/* The green repeat block, pops in at the stack's center */}
         <div
           className="absolute flex items-center gap-2 rounded-xl px-3.5 py-2.5"
           style={{
@@ -1084,8 +1084,8 @@ function LoopsSquashScene() {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
- *  BEAT 3 — ANCHOR + NAME: loops live in real life (brush, clap, jump),
- *  then the big reveal badge — "It's called a LOOP!" — pops in LAST.
+ *  BEAT 3, ANCHOR + NAME: loops live in real life (brush, clap, jump),
+ *  then the big reveal badge, "It's called a LOOP!", pops in LAST.
  * ───────────────────────────────────────────────────────────────────────── */
 function LoopsLifeScene() {
   const CYCLE = 8000;
@@ -1129,7 +1129,7 @@ function LoopsLifeScene() {
         ))}
       </div>
 
-      {/* The reveal — concept named LAST, as the reward. */}
+      {/* The reveal, concept named LAST, as the reward. */}
       <div
         className="flex items-center gap-3 rounded-full px-6 py-3"
         style={{
@@ -1169,14 +1169,14 @@ function LoopsLifeScene() {
 }
 
 /* ═════════════════════════════════════════════════════════════════════════
- *  EVENTS SCENES — slide 1 ("Wake up, Robo!")
+ *  EVENTS SCENES, slide 1 ("Wake up, Robo!")
  * ═══════════════════════════════════════════════════════════════════════ */
 
 const EVENT_AMBER = "#F59E0B";
 const EVENT_AMBER_DARK = "#B45309";
 
 /* ─────────────────────────────────────────────────────────────────────────
- *  BEAT 1 — CONCRETE: "You tapped Play — Robo woke up!" A finger taps the
+ *  BEAT 1, CONCRETE: "You tapped Play, Robo woke up!" A finger taps the
  *  green Play disc, a signal travels down, Robo springs awake under a sun.
  * ───────────────────────────────────────────────────────────────────────── */
 function EventsTapScene() {
@@ -1302,8 +1302,8 @@ function EventsTapScene() {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
- *  BEAT 2 — REPRESENTATIONAL: code WAITS. The green-flag block snoozes
- *  (💤) until the tap lands — then it lights and the blocks below fire.
+ *  BEAT 2, REPRESENTATIONAL: code WAITS. The green-flag block snoozes
+ *  (💤) until the tap lands, then it lights and the blocks below fire.
  * ───────────────────────────────────────────────────────────────────────── */
 function EventsWaitScene() {
   const CYCLE = 5600;
@@ -1433,7 +1433,7 @@ function EventsWaitScene() {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
- *  BEAT 3 — ANCHOR + NAME: events in real life (doorbell → bark, tap →
+ *  BEAT 3, ANCHOR + NAME: events in real life (doorbell → bark, tap →
  *  app opens, alarm → wake up), then the badge: "It's called an EVENT!"
  * ───────────────────────────────────────────────────────────────────────── */
 function EventsLifeScene() {
@@ -1489,7 +1489,7 @@ function EventsLifeScene() {
         ))}
       </div>
 
-      {/* The reveal badge — named LAST. */}
+      {/* The reveal badge, named LAST. */}
       <div
         className="flex items-center gap-3 rounded-full px-6 py-3"
         style={{
@@ -1534,10 +1534,10 @@ function EventsLifeScene() {
 }
 
 /* ═════════════════════════════════════════════════════════════════════════
- *  "YOUR TURN" SCENES — the final beat of every concept slide. Bridges
+ *  "YOUR TURN" SCENES, the final beat of every concept slide. Bridges
  *  Learn → Do: demonstrates the exact first move the kid is about to
  *  make (drag the block into the slot under the green flag, tap Play),
- *  then hands over. Forward-framed by design — the kid has NOT acted yet.
+ *  then hands over. Forward-framed by design, the kid has NOT acted yet.
  * ═══════════════════════════════════════════════════════════════════════ */
 
 function DragSnapScene({
@@ -1553,9 +1553,9 @@ function DragSnapScene({
 }) {
   const CYCLE = 6000;
   // Timeline (% of cycle):
-  //   0–10   idle — dashed slot blinks under the hat
+  //   0–10   idle, dashed slot blinks under the hat
   //   10–42  block + finger glide from bottom-right into the slot
-  //   42–50  SNAP — flash ring, slot turns solid
+  //   42–50  SNAP, flash ring, slot turns solid
   //   55–72  finger hops to the Play disc and taps it
   //   72–95  GO! pulse + sparkle, hold
   return (
@@ -1820,7 +1820,7 @@ function AnchorNameScene({ cards, badgeEmoji, badgeText, badgeColor }: {
   const CYCLE = 8000;
   const SPAN = 14;
   // Badge appears just after the cards finish their wiggle (~45% in) and
-  // stays for the rest of the cycle — previously it waited until 70%,
+  // stays for the rest of the cycle, previously it waited until 70%,
   // leaving the bottom half empty for 5+ seconds and reading as "off
   // centre / nothing there".
   const badgeAt = Math.min(cards.length * SPAN + 4, 48);
@@ -1981,7 +1981,7 @@ function DecideYourTurnScene() {
 function AiYourTurnScene() {
   return <DragSnapScene blockEmoji="🎨" blockLabel="paint the nose like…" blockColor={AI_ORANGE} blockDark={AI_DARK} />;
 }
-// Step 8's "your turn" — unlike step 7 (drag ONE if-block), here the kid
+// Step 8's "your turn", unlike step 7 (drag ONE if-block), here the kid
 // assembles a 🔁 repeat with TWO checks inside. Showing a single dragged
 // block (the shared DecideYourTurnScene) contradicted the "two checks inside
 // a repeat" caption, so this scene draws the actual target structure.
@@ -2034,7 +2034,7 @@ function SmartYourTurnScene() {
 }
 
 /* ═════════════════════════════════════════════════════════════════════════
- *  SLIDE 3 — MIXING DIRECTIONS (recap)
+ *  SLIDE 3, MIXING DIRECTIONS (recap)
  * ═══════════════════════════════════════════════════════════════════════ */
 
 const GRID_CELL = 52;
@@ -2180,7 +2180,7 @@ function MixTraceScene() {
 }
 
 /* ═════════════════════════════════════════════════════════════════════════
- *  SLIDE 4 — PARK PAIN (count, sweat, tease)
+ *  SLIDE 4, PARK PAIN (count, sweat, tease)
  * ═══════════════════════════════════════════════════════════════════════ */
 
 function CountFiveScene() {
@@ -2198,7 +2198,7 @@ function CountFiveScene() {
             }}
           >
             {/* Step 4 was reframed from 'find Beep' to '🔧 engine on the
-                tall shelf' — top emoji follows the refactor so the
+                tall shelf', top emoji follows the refactor so the
                 animation matches the lesson title + caption. */}
             {i === 0 && <span className="text-[18px]">🔧</span>}
             {i === 5 && <span className="text-[18px]">🤖</span>}
@@ -2266,7 +2266,7 @@ function GiftTeaseScene() {
 }
 
 /* ═════════════════════════════════════════════════════════════════════════
- *  SLIDE 6 — SPARKY'S CAVE (mix tools, code diet)
+ *  SLIDE 6, SPARKY'S CAVE (mix tools, code diet)
  * ═══════════════════════════════════════════════════════════════════════ */
 
 function MixBlocksScene() {
@@ -2354,7 +2354,7 @@ function CodeDietScene() {
 }
 
 /* ═════════════════════════════════════════════════════════════════════════
- *  SLIDE 7 — DECISIONS (problem, check, if-then)
+ *  SLIDE 7, DECISIONS (problem, check, if-then)
  * ═══════════════════════════════════════════════════════════════════════ */
 
 function DecideProblemScene() {
@@ -2387,7 +2387,7 @@ function DecideCheckScene() {
   return (
     <div className="h-full flex items-center justify-center py-4" style={{ minHeight: 260 }}>
       <div className="relative rounded-2xl px-10 py-8 flex items-end gap-8" style={{ background: "#1E293B" }}>
-        {/* Left cell — beam reveals a rock, ✗ */}
+        {/* Left cell, beam reveals a rock, ✗ */}
         <div className="relative rounded-lg flex items-center justify-center" style={{ width: 52, height: 52, background: "rgba(255,255,255,0.08)" }} aria-hidden>
           <span className="text-[22px]" style={{ animation: `dc-rock ${CYCLE}ms linear infinite`, opacity: 0.2 }}>🪨</span>
           <span className="absolute -top-3 -right-2 text-[18px]" style={{ animation: `dc-x ${CYCLE}ms linear infinite`, opacity: 0 }}>❌</span>
@@ -2397,7 +2397,7 @@ function DecideCheckScene() {
           <span className="text-[20px] mb-1" style={{ animation: `dc-torch ${CYCLE}ms ease-in-out infinite`, display: "inline-block" }}>🔦</span>
           <span className="text-[34px]">🤖</span>
         </div>
-        {/* Right cell — beam reveals clear, ✓ */}
+        {/* Right cell, beam reveals clear, ✓ */}
         <div className="relative rounded-lg flex items-center justify-center" style={{ width: 52, height: 52, background: "rgba(255,255,255,0.08)" }} aria-hidden>
           <span className="absolute -top-3 -right-2 text-[18px]" style={{ animation: `dc-check ${CYCLE}ms linear infinite`, opacity: 0 }}>✅</span>
           <span className="absolute inset-0 rounded-lg" style={{ background: "rgba(253,224,71,0.25)", animation: `dc-beam-r ${CYCLE}ms linear infinite`, opacity: 0 }} />
@@ -2503,7 +2503,7 @@ function DecideIfThenScene() {
 }
 
 /* ═════════════════════════════════════════════════════════════════════════
- *  SLIDE 8 — SMART CODE (brain loop, auto robot)
+ *  SLIDE 8, SMART CODE (brain loop, auto robot)
  * ═══════════════════════════════════════════════════════════════════════ */
 
 function BrainLoopScene() {
@@ -2557,7 +2557,7 @@ function BrainLoopScene() {
 
 function AutoRoboScene() {
   // The REAL smart-code program (the same blocks the kid builds on this level)
-  // next to a robot taking DISCRETE cardinal steps — right when the path is
+  // next to a robot taking DISCRETE cardinal steps, right when the path is
   // clear, UP when right is blocked by a boulder. Every walk keyframe shares
   // one axis with its neighbour, so a move is never diagonal: it's always a
   // single clean hop, with a hold between, then the next decision.
@@ -2644,7 +2644,7 @@ function AutoRoboScene() {
 }
 
 /* ═════════════════════════════════════════════════════════════════════════
- *  EXTRA SCAFFOLDING for the harder steps (3 & 6) — concrete grid walks that
+ *  EXTRA SCAFFOLDING for the harder steps (3 & 6), concrete grid walks that
  *  show the ACTUAL level move (go around the tree; loop up then across),
  *  plus a "your turn" bridge, so these steps match the 4-beat rhythm of the
  *  steps that already land well. All hops are discrete + cardinal.
@@ -2666,7 +2666,7 @@ function gridWalkKf(path: number[][], cycle: number, step: number, start: number
 const cellMid = (i: number) => i * (GRID_CELL + GRID_GAP) + GRID_CELL / 2;
 
 function DodgeTreeScene() {
-  // Step 3: a 🌳 blocks the way — Robo hops UP, RIGHT, RIGHT, DOWN around it
+  // Step 3: a 🌳 blocks the way, Robo hops UP, RIGHT, RIGHT, DOWN around it
   // to Whiskers. Never diagonal; the detour is the whole point.
   const CYCLE = 6400, STEP = 950, START = 700;
   const walk = gridWalkKf([[0, 2], [0, 1], [1, 1], [2, 1], [2, 2]], CYCLE, STEP, START);
@@ -2684,7 +2684,7 @@ function DodgeTreeScene() {
 
 function LoopClimbScene() {
   // Step 6: one loop carries Robo UP the wall (repeat ⬆️), a second loop
-  // carries him ACROSS (repeat ➡️) to Sparky — the cave's loop+turn idea,
+  // carries him ACROSS (repeat ➡️) to Sparky, the cave's loop+turn idea,
   // with each loop block lighting up as its run runs.
   const CYCLE = 6800, STEP = 900, START = 800;
   const walk = gridWalkKf([[0, 2], [0, 1], [0, 0], [1, 0], [2, 0]], CYCLE, STEP, START);
@@ -2736,7 +2736,7 @@ function CaveYourTurnScene() {
 }
 
 /* ═════════════════════════════════════════════════════════════════════════
- *  SLIDE 9 — AI AS TOOL (magic prompt, clearer words)
+ *  SLIDE 9, AI AS TOOL (magic prompt, clearer words)
  * ═══════════════════════════════════════════════════════════════════════ */
 
 function AiMagicScene() {
@@ -2818,7 +2818,7 @@ function AiClearScene() {
 }
 
 /* ═════════════════════════════════════════════════════════════════════════
- *  SLIDE 10 — LAUNCH (timing, loop motion)
+ *  SLIDE 10, LAUNCH (timing, loop motion)
  * ═══════════════════════════════════════════════════════════════════════ */
 
 function DodgeTimingScene() {
@@ -2907,7 +2907,7 @@ function LoopMotionScene() {
 }
 
 /* ═════════════════════════════════════════════════════════════════════════
- *  SLIDES 11 & 12 — PARTY + WRAP
+ *  SLIDES 11 & 12, PARTY + WRAP
  * ═══════════════════════════════════════════════════════════════════════ */
 
 function PartyCrewScene() {
