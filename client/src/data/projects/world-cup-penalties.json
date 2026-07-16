@@ -3,7 +3,7 @@
   "title": "World Cup: Penalty Shootout",
   "subtitle": "It's going to penalties, code the aim and power that beats the keeper.",
   "ageBand": "3-5",
-  "estimatedMinutes": 78,
+  "estimatedMinutes": 81,
   "stage": "shootout",
   "toolbox": "shootout-1",
   "sidebarMode": "stepFocus",
@@ -554,6 +554,62 @@
             { "type": "event_when_receive", "id": "rc7", "x": 24, "y": 260 }
           ]
         }
+      }
+    },
+    {
+      "id": "knockout-check",
+      "title": "Quick check, coach's questions",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": ["events"],
+      "instructions": "Coach has two quick questions about how the ref runs the match.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Coach's Quick Check",
+        "body": "Two questions about events before the big final.",
+        "beats": [
+          {
+            "type": "question",
+            "teacherNote": "Events checkpoint (the concept had no check). Q1 tests inversion of control: WHO fires the rule.",
+            "caption": "What makes your 'when the whistle blows' code run?",
+            "say": "In the knockouts, what actually makes the code under 🕭 when the whistle blows run?",
+            "options": [
+              {
+                "label": "The referee's whistle, every round",
+                "correct": true,
+                "feedback": "Yes! The ref blows the whistle and your rule fires. The world calls your code."
+              },
+              {
+                "label": "You press the ⚽ shoot block yourself",
+                "feedback": "Not this time, you don't call it. The whistle (the event) fires it for you. Try again."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "teacherNote": "Q2 tests that ONLY blocks under a when-hat run when the event fires.",
+            "caption": "A ⚽ shoot is left OUTSIDE any 'when' hat. Does it fire on the whistle?",
+            "say": "If a shoot block is just floating on the canvas, not under a when-hat, does it run when the whistle blows?",
+            "options": [
+              {
+                "label": "No, only blocks under a when-hat run",
+                "correct": true,
+                "feedback": "Right! Only the blocks INSIDE a when-hat fire on the event. A loose block is ignored."
+              },
+              {
+                "label": "Yes, every block always runs",
+                "feedback": "Not quite, only blocks under a when-hat fire on the event. A loose one is skipped. Try again."
+              }
+            ]
+          },
+          {
+            "type": "recap",
+            "teacherNote": "Bridge to Act 3: events mastered; next they read the keeper and decide with an if.",
+            "caption": "You've got **events**! ⚡",
+            "say": "Two for two! The ref fires your rule, and only blocks under a when-hat run. One test left, the keeper who reads your mind!"
+          }
+        ]
       }
     },
     {
