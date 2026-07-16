@@ -1,5 +1,5 @@
 /**
- * Lesson/project schema — the contract every project JSON in this folder must
+ * Lesson/project schema, the contract every project JSON in this folder must
  * satisfy. Today a project is a ~1,000-line hand-authored JSON whose `stageConfig`
  * is an opaque blob: a typo like `gridSize.col` (instead of `cols`) silently ships
  * a broken level to a live classroom. This schema turns those mistakes into a
@@ -8,14 +8,14 @@
  * Design: lenient where the format is still evolving (top-level project/task fields
  * are stripped, not rejected, so adding a field later doesn't require a schema bump),
  * strict where we know the full field set (the per-stage `stageConfig` objects are
- * `.strict()`, so an unknown/misspelled key IS an error — that's the whole point).
+ * `.strict()`, so an unknown/misspelled key IS an error, that's the whole point).
  *
  * Stage config shapes are kept in lockstep with the engine's TypeScript types:
  *   - MazeConfig      → lib/blockly/stages/MazeStage.tsx
  *   - WorkshopConfig  → lib/blockly/stages/WorkshopStage.tsx
  *   - ScavengeConfig  → lib/blockly/stages/ScavengeStage.tsx
  *   - CockpitConfig   → lib/blockly/stages/CockpitStage.tsx
- * If you add a field or a theme there, add it here too — keeping them in sync is
+ * If you add a field or a theme there, add it here too, keeping them in sync is
  * the feature, not the friction.
  */
 import { z } from "zod";
@@ -33,7 +33,7 @@ const GridSize = z
   .object({ cols: z.number().int().positive(), rows: z.number().int().positive() })
   .strict();
 
-/** Maze theme names — keep in sync with `ThemeName` in MazeStage.tsx. */
+/** Maze theme names, keep in sync with `ThemeName` in MazeStage.tsx. */
 const ThemeName = z.enum([
   "garden",
   "forest",
@@ -54,17 +54,17 @@ const ThemeName = z.enum([
   "rooftop",
 ]);
 
-/** Workshop slot ids — keep in sync with `WorkshopSlotId` in WorkshopStage.tsx. */
+/** Workshop slot ids, keep in sync with `WorkshopSlotId` in WorkshopStage.tsx. */
 const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "decal"]);
 
-/** Scavenge scenes — keep in sync with `ScavengeScene` in ScavengeStage.tsx. */
+/** Scavenge scenes, keep in sync with `ScavengeScene` in ScavengeStage.tsx. */
 const ScavengeScene = z.enum(["meadow", "cave", "forest", "rocky", "night"]);
 
 export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza"] as const;
 export const StageType = z.enum(STAGE_TYPES);
 
 // ---------------------------------------------------------------------------
-// Per-stage config (strict — unknown keys are errors)
+// Per-stage config (strict, unknown keys are errors)
 // ---------------------------------------------------------------------------
 
 const MazeConfig = z
@@ -86,7 +86,7 @@ const MazeConfig = z
     crashOnWall: z.boolean().optional(),
     fogOfWar: z.boolean().optional(),
     visionRadius: z.number().int().positive().optional(),
-    /** VARIABLE (L6) — a child-authored counter that gates the win. The
+    /** VARIABLE (L6), a child-authored counter that gates the win. The
      *  `🍞 add 1 to Crumbs` block calls `changeVar`; when `gateCount` is set the
      *  home door stays LOCKED until `varValue >= gateCount`. Forces the child to
      *  actually build the value, not just walk. `varLabel` names the badge. */
@@ -103,12 +103,12 @@ const MazeConfig = z
     maxBlocks: z.number().int().positive().optional(),
     requireBlockType: z.array(z.string()).optional(),
     forcingHint: z.string().optional(),
-    /** STEALTH (L5) — a guard cat whose gaze swings. `pattern` (true=looking)
+    /** STEALTH (L5), a guard cat whose gaze swings. `pattern` (true=looking)
      *  cycles one beat per Tiny action; `move` while looking = caught. Winning
      *  program: `if cat looking → hold still, else → move`. When `random` is
      *  set, a FRESH gaze schedule is rolled each run (probability
      *  `lookProbability`, default 0.5) so a hardcoded move/hold sequence can't
-     *  survive — only the sensor does. `pattern` is then optional. */
+     *  survive, only the sensor does. `pattern` is then optional. */
     stealth: z
       .object({
         guard: Cell.extend({
@@ -122,10 +122,10 @@ const MazeConfig = z
         pattern: z.array(z.boolean()).min(1).optional(),
         random: z.boolean().optional(),
         lookProbability: z.number().min(0).max(1).optional(),
-        /** Creaky floorboards — x-positions on the crossing row that squeak.
+        /** Creaky floorboards, x-positions on the crossing row that squeak.
          *  Stepping onto one wakes the cat (caught); `jump` hops over it. */
         creakyX: z.array(z.number()).optional(),
-        /** Weave step (the L5 finale) — a 2-D staircase where one safe step is
+        /** Weave step (the L5 finale), a 2-D staircase where one safe step is
          *  two moves (right + up), with the gaze sampled once per turn so the
          *  two-move else stays fair. */
         weaveStep: z.boolean().optional(),
@@ -135,9 +135,9 @@ const MazeConfig = z
     theme: ThemeName.optional(),
     solvedTheme: ThemeName.optional(),
     trail: z.boolean().optional(),
-    /** Artist DRAW puzzle — tiles of the target shape to trace (win = all drawn). */
+    /** Artist DRAW puzzle, tiles of the target shape to trace (win = all drawn). */
     drawTarget: z.array(z.object({ x: z.number(), y: z.number() })).optional(),
-    /** Free-draw artifact — no target; win once a few tiles are drawn. */
+    /** Free-draw artifact, no target; win once a few tiles are drawn. */
     drawFree: z.boolean().optional(),
     /** When true, the level is only solved if a Call for Pib command was run
      *  (in addition to reaching the target). Makes the Call step require Call. */
@@ -145,7 +145,7 @@ const MazeConfig = z
     /** Where Pib waits on the board (gives "Call for Pib" a visible target). */
     pibPos: z.object({ x: z.number(), y: z.number() }).optional(),
     /** Non-interactive story landmark (e.g. the sleeping cat) rendered large
-     *  on a cell. Not a wall — just the scene's stakes, visible on the board. */
+     *  on a cell. Not a wall, just the scene's stakes, visible on the board. */
     landmark: z.object({
       x: z.number(), y: z.number(), emoji: z.string(),
       /** Sprite that replaces the emoji on the board (emoji stays the fallback). */
@@ -162,7 +162,7 @@ const MazeConfig = z
       /** Sprite sheet (4 cols x 7 rows, 32px cells) animating the robot:
        *  idle / walk x4 dirs / celebrate / bonk / jump. Falls back to `robot`. */
       robotSheet: z.string().optional(),
-      /** Sprite for collectible parts — replaces each collectible's emoji on
+      /** Sprite for collectible parts, replaces each collectible's emoji on
        *  the board so crumbs share the goal's art style. */
       part: z.string().optional(),
     }).strict().optional(),
@@ -189,7 +189,7 @@ const WorkshopConfig = z
       .optional(),
     goalHint: z.string().optional(),
     scene: z.enum(["workshop", "launchpad"]).optional(),
-    /** Build theme — "rocket" (Robo). */
+    /** Build theme, "rocket" (Robo). */
     theme: z.enum(["rocket"]).optional(),
   })
   .strict();
@@ -218,12 +218,12 @@ const CockpitConfig = z
   })
   .strict();
 
-/** The sprite stage (parked Magic Pet) has no grounded config type yet — accept
+/** The sprite stage (parked Magic Pet) has no grounded config type yet, accept
  *  any object rather than fabricate constraints we can't verify. */
 const SpriteConfig = z.object({}).passthrough();
 
 /** The "teach" stage renders the step's beats (story / concept / unplugged /
- *  checkpoint / celebrate) — no Blockly, no win. Config is optional metadata. */
+ *  checkpoint / celebrate), no Blockly, no win. Config is optional metadata. */
 const TeachConfig = z
   .object({
     kind: z.enum(["story", "concept", "unplugged", "checkpoint", "celebrate"]).optional(),
@@ -231,7 +231,7 @@ const TeachConfig = z
   })
   .strict();
 
-/** The "sky" stage — vertical climb. Win = land on `targetFlaps` exactly. In
+/** The "sky" stage, vertical climb. Win = land on `targetFlaps` exactly. In
  *  "cliff" theme, `gaps` are missing ledges you must Jump (+2) over. */
 const SkyConfig = z
   .object({
@@ -249,13 +249,13 @@ const SkyConfig = z
     /** (stairs) A seamless back-wall tile that repeats to fill any screen
      *  height (resolution-independent). CSS gradient wall if missing. */
     bgTile: z.string().optional(),
-    /** A non-interactive sleeping cat beside a step — story only in L3 (the
+    /** A non-interactive sleeping cat beside a step, story only in L3 (the
      *  real cat interaction is L5). `image` overrides the emoji. */
     cat: z.object({ step: z.number().int().nonnegative(), image: z.string().optional() }).strict().optional(),
   })
   .strict();
 
-/** ToyRoomStage (L4 events) — a horizontal room: Tiny walks to the door, a
+/** ToyRoomStage (L4 events), a horizontal room: Tiny walks to the door, a
  *  cat blocks a chokepoint, a tappable toy lures it via `when toy tapped →
  *  make a noise`. See ToyRoomStage.tsx. */
 const ToyRoomConfig = z
@@ -272,7 +272,7 @@ const ToyRoomConfig = z
   })
   .strict();
 
-/** TurtleStage (L3 Artist) — draw shapes with a loop. A level declares the
+/** TurtleStage (L3 Artist), draw shapes with a loop. A level declares the
  *  intended shape as `targetShape { sides, turn }` (the outline `repeat sides
  *  [forward, turn]` traces), or `free` for a free-draw canvas. */
 const TurtleConfig = z
@@ -291,7 +291,7 @@ const TurtleConfig = z
     robotEmoji: z.string().optional(),
     /** Real-art sprites: `robot` (Tiny at the pen), `pib` (the bird the light
      *  is for), `dressing` (night-silhouette furniture ring around the canvas
-     *  edge). All graceful — missing files fall back to the emoji/plain dark. */
+     *  edge). All graceful, missing files fall back to the emoji/plain dark. */
     assets: z.object({
       robot: z.string().optional(),
       pib: z.string().optional(),
@@ -304,13 +304,13 @@ const TurtleConfig = z
   })
   .strict();
 
-/** SinkStage (L4 events) — Tiny walks a sink lane; drips fall on `drips` tiles;
+/** SinkStage (L4 events), Tiny walks a sink lane; drips fall on `drips` tiles;
  *  tap Tiny to `dodge`. See SinkStage.tsx. */
 const SinkConfig = z
   .object({
     length: z.number().int().min(2),
     drips: z.array(z.number().int().nonnegative()).optional(),
-    /** Events v2 — tiles with clutter in the path (needs a `when 🪥` rule). */
+    /** Events v2, tiles with clutter in the path (needs a `when 🪥` rule). */
     clutter: z.array(z.number().int().nonnegative()).optional(),
     dodgeWindowMs: z.number().int().positive().optional(),
     robotEmoji: z.string().optional(),
@@ -338,41 +338,41 @@ const SinkConfig = z
 
 
 /** The "pizza" stage (Fraction Pizzeria, G4-5). A SCENE ROUTER: the same rail
- *  stage transforms per activity. `scene` picks the playable area — "ambient"
+ *  stage transforms per activity. `scene` picks the playable area, "ambient"
  *  (a living pizzeria that just runs on teach/story steps) or an interactive
  *  scene (slicing / topping / serving) the child works in. The interactive
  *  scenes carry their own fraction target + report getResult/onWin. */
 const PizzaConfig = z
   .object({
-    /** Which playable area. Default "ambient" (no interaction — the world is
+    /** Which playable area. Default "ambient" (no interaction, the world is
      *  alive while the child reads the story on the left). */
     scene: z.enum(["ambient", "slicing", "topping", "serving", "compare", "capstone", "array", "groups"]).optional(),
-    /** Slicing scene — cut the pizza into this many EQUAL parts (the whole). */
+    /** Slicing scene, cut the pizza into this many EQUAL parts (the whole). */
     slices: z.number().int().positive().optional(),
-    /** Topping scene — a set of `spots`; cover `topNumerator/topDenominator`
+    /** Topping scene, a set of `spots`; cover `topNumerator/topDenominator`
      *  of them (fraction of a COLLECTION). `topping` = the emoji/name. */
     spots: z.number().int().positive().optional(),
     topNumerator: z.number().int().nonnegative().optional(),
     topDenominator: z.number().int().positive().optional(),
     topping: z.string().optional(),
-    /** Serving scene — share the (pre-sliced) pizza among this many guests. */
+    /** Serving scene, share the (pre-sliced) pizza among this many guests. */
     serveGuests: z.number().int().positive().optional(),
-    /** Compare scene — pick the BIGGER of two fractions (unit fractions if m omitted). */
+    /** Compare scene, pick the BIGGER of two fractions (unit fractions if m omitted). */
     compareA: z.object({ n: z.number().int().positive(), m: z.number().int().positive().optional() }).optional(),
     compareB: z.object({ n: z.number().int().positive(), m: z.number().int().positive().optional() }).optional(),
-    /** Capstone scene — several topping orders, each a fraction of the `spots`;
+    /** Capstone scene, several topping orders, each a fraction of the `spots`;
      *  the child builds one signature pizza (the fractions combine to a whole). */
     orders: z
       .array(z.object({ topping: z.string(), num: z.number().int().positive(), den: z.number().int().positive() }))
       .optional(),
-    /** Array scene (multiplication) — a rectangular tray of `rows` × `cols`.
+    /** Array scene (multiplication), a rectangular tray of `rows` × `cols`.
      *  Placement is ROW-ATOMIC (a tap fills a whole row of `cols`), so unequal
      *  rows are unbuildable; `total` (optional) is validated to equal rows*cols. */
     rows: z.number().int().positive().optional(),
     cols: z.number().int().positive().optional(),
-    /** Groups scene (multiplication / division) — `mode` picks the model:
+    /** Groups scene (multiplication / division), `mode` picks the model:
      *  build (G equal groups of K), fix (equalize SliceBot's ragged groups),
-     *  share (partition ÷ — deal `total` among `groups`), group (measurement ÷ —
+     *  share (partition ÷, deal `total` among `groups`), group (measurement ÷ ,
      *  pack `total` into boxes of `perGroup`). Placement is GROUP-ATOMIC. */
     groups: z.number().int().positive().optional(),
     perGroup: z.number().int().positive().optional(),
@@ -418,7 +418,7 @@ const PizzaConfig = z
     },
     { message: "capstone: each order's `den` must divide `spots`, `num` ≤ `den`, and the fractions must sum to ≤ one whole", path: ["orders"] },
   )
-  // ── Multiplication/division (array + groups) — the STATIC forcing guards that
+  // ── Multiplication/division (array + groups), the STATIC forcing guards that
   //    stop an impossible / soft-locking config from ever shipping to a live kid
   //    (mirrors the slicing/topping/capstone refines above). ──
   // Array: fits the board AND (if `total` is stated) equals rows*cols exactly.
@@ -434,7 +434,7 @@ const PizzaConfig = z
   )
   // Groups: `mode` is required, and each mode's numbers must be feasible/divisible
   // AND non-degenerate (else validate:lessons waves through a soft-lock or an
-  // already-solved board — the exact footguns these refines exist to stop).
+  // already-solved board, the exact footguns these refines exist to stop).
   .refine(
     (d) => {
       if (d.scene !== "groups") return true;
@@ -442,7 +442,7 @@ const PizzaConfig = z
       switch (d.mode) {
         case "build": // G equal groups of K
           return g >= 2 && k >= 1 && g * k <= 30 && (t === 0 || t === g * k);
-        case "fix": // equalize a ragged split — needs ≥2 groups AND ≥2 per group to BE ragged
+        case "fix": // equalize a ragged split, needs ≥2 groups AND ≥2 per group to BE ragged
           return g >= 2 && k >= 2 && g * k <= 30 && (t === 0 || t === g * k);
         case "share": // partition ÷ : deal `total` fairly among `groups`
           return t >= 1 && t <= 30 && g >= 2 && t % g === 0;
@@ -477,14 +477,14 @@ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> =
 const TheoryBeat = z.object({
   scene: z.string().optional(),
   image: z.string().optional(),
-  /** Art spec / alt text for an `image` beat — what the illustration should
+  /** Art spec / alt text for an `image` beat, what the illustration should
    *  depict (for the art pipeline + accessibility). Authored even when the PNG
    *  is still a placeholder. */
   imageDescription: z.string().optional(),
   caption: z.string().optional(),
   say: z.string().optional(),
   /** When present, this beat is an inline MCQ (a knowledge-check STEP that
-   *  renders in the LabConcepts slide — not a popup). The kid taps an answer,
+   *  renders in the LabConcepts slide, not a popup). The kid taps an answer,
    *  sees feedback, and can only advance once the correct option is chosen. */
   options: z
     .array(
@@ -496,7 +496,7 @@ const TheoryBeat = z.object({
     )
     .optional(),
   /** When set, this beat is a hands-on micro-interaction in the slide canvas
-   *  (e.g. "tiny-step" — tap a command, watch Tiny obey). Advancing is gated
+   *  (e.g. "tiny-step", tap a command, watch Tiny obey). Advancing is gated
    *  until the child completes it. */
   interaction: z.string().optional(),
   /** A text-forward DEFINITION / explainer slide (no visual scene) for ideas
@@ -544,7 +544,7 @@ const TheoryBeat = z.object({
         .optional(),
     })
     .optional(),
-  /** Teacher "cheat note" for THIS beat — what to say / do / ask aloud while
+  /** Teacher "cheat note" for THIS beat, what to say / do / ask aloud while
    *  it's on screen (e.g. "actually clap 5 together; then ask: did we say clap
    *  five times, or clap-5?"). Facilitator-only; never shown to the child. */
   teacherNote: z.string().optional(),
@@ -586,13 +586,13 @@ const Task = z
      *  `eval:lesson` for coverage (did the lesson teach the whole concept?)
      *  and variety (is one facet drilled to death?). */
     facets: z.array(z.string()).optional(),
-    /** Estimated challenge of a coding step — validated later vs telemetry. */
+    /** Estimated challenge of a coding step, validated later vs telemetry. */
     difficulty: z.enum(["easy", "medium", "hard"]).optional(),
     /** core = everyone · bonus = Challenge-Bank (fast finishers). */
     track: z.enum(["core", "bonus"]).optional(),
     /** The win condition in words (coding steps). */
     success: z.string().optional(),
-    /** The target program in words/pseudo (coding steps) — also the auto-playtest oracle. */
+    /** The target program in words/pseudo (coding steps), also the auto-playtest oracle. */
     intendedSolution: z.string().optional(),
     /** The predictable mistake this step anticipates (informs hints + debug). */
     commonError: z.string().optional(),
@@ -600,10 +600,10 @@ const Task = z
      *  stacking) so it isn't "fixed" as a cumulative-palette bug later. */
     paletteGate: z.boolean().optional(),
     /** Teacher "cheat note" for a CODING step (facilitator guidance for the
-     *  activity — how to run it, what to watch for). Never shown to the child. */
+     *  activity, how to run it, what to watch for). Never shown to the child. */
     teacherNote: z.string().optional(),
     /** Teach steps only: a hands-on micro-activity rendered in the RIGHT-rail
-     *  stage (e.g. "tiny-step" — tap a command, watch Tiny obey), while the
+     *  stage (e.g. "tiny-step", tap a command, watch Tiny obey), while the
      *  center teaches. Keeps "doing" on the right where activities live. */
     interaction: z.string().optional(),
     rescuesFriend: z.string().optional(),
@@ -617,7 +617,7 @@ const Task = z
     // Validated against the right per-stage schema in `.superRefine` below.
     stageConfig: z.unknown().optional(),
     /** Optional pre-loaded BlockLab program (Blockly workspace-save JSON), e.g.
-     *  a broken plan for a debugging step. Opaque blob — loaded by AppLabPanel. */
+     *  a broken plan for a debugging step. Opaque blob, loaded by AppLabPanel. */
     starterBlocks: z.unknown().optional(),
     theory: Theory.optional(),
     cta: z
@@ -630,7 +630,7 @@ const Task = z
   })
   .superRefine((task, ctx) => {
     if (!task.stageType) {
-      // No stage (e.g. a CTA/wrap task) — a stray stageConfig is a likely mistake.
+      // No stage (e.g. a CTA/wrap task), a stray stageConfig is a likely mistake.
       if (task.stageConfig !== undefined) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,

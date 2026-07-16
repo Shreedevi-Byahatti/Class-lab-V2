@@ -28,7 +28,7 @@ export function ChatPanel({
    *  so it can answer questions like "what does my game do?" with awareness
    *  of the actual blocks, not just the lesson task title. */
   currentBlocksJson?: unknown;
-  /** Titles of tasks the student has finished — so Concy knows what's done. */
+  /** Titles of tasks the student has finished, so Concy knows what's done. */
   completedTaskTitles?: string[];
   /** Asset filenames in the project. */
   assetFilenames?: string[];
@@ -73,7 +73,7 @@ export function ChatPanel({
     const trimmed = (textOverride ?? input).trim();
     if (!trimmed || busy) return;
     if (!spendCredits("ai-chat")) {
-      setErr(`Not enough credits — chat costs ${CREDIT_COST["ai-chat"]}.`);
+      setErr(`Not enough credits, chat costs ${CREDIT_COST["ai-chat"]}.`);
       return;
     }
     setErr(null);
@@ -84,7 +84,7 @@ export function ChatPanel({
     setBusy(true);
     try {
       // Stuff project context into the chat call so Concy knows what the
-      // student has touched (assets, completed steps, open files) — without
+      // student has touched (assets, completed steps, open files), without
       // this it'll happily explain step 5 to someone still on step 1.
       const contextLines: string[] = [];
       if (completedTaskTitles && completedTaskTitles.length > 0) {
@@ -97,7 +97,7 @@ export function ChatPanel({
         contextLines.push(`Open code files: ${openFileNames.join(", ")}`);
       }
       if (currentBlocksJson) {
-        // App Lab project — pass the raw Blockly workspace JSON. Concy is
+        // App Lab project, pass the raw Blockly workspace JSON. Concy is
         // smart enough to parse it; that's cheaper than us pre-summarizing
         // and risks losing the structure the AI needs to answer "what does
         // my code do?" precisely.
@@ -110,7 +110,7 @@ export function ChatPanel({
             contextLines.push(`This is an App Lab (Blockly) project. Workspace is ${json.length} chars (too large to include); answer at a high level.`);
           }
         } catch {
-          // ignore — workspace JSON malformed; just skip the context
+          // ignore, workspace JSON malformed; just skip the context
         }
       }
       const extraContext = contextLines.length > 0 ? contextLines.join("\n") : undefined;
@@ -156,7 +156,7 @@ export function ChatPanel({
     const { text, autoSend } = chatPrefill;
     consumeChatPrefill();
     if (autoSend) {
-      // Fire send directly — don't touch input state so the user sees the
+      // Fire send directly, don't touch input state so the user sees the
       // message land as a chat bubble rather than a long pre-fill.
       void sendRef.current?.(text);
     } else {
@@ -172,11 +172,11 @@ export function ChatPanel({
 
   return (
     <div className="flex-1 min-h-0 relative" style={{ background: "var(--ctp-base)" }}>
-      {/* Centered chat column — like ChatGPT/Claude, messages don't span
+      {/* Centered chat column, like ChatGPT/Claude, messages don't span
        *  edge-to-edge. Scroll area takes the full panel height; the floating
        *  composer overlays the bottom so the column appears uninterrupted. */}
       <div ref={scrollerRef} className="h-full overflow-y-auto thin-scroll">
-        {/* Top-right floating "Start over" — replaces the old header strip */}
+        {/* Top-right floating "Start over", replaces the old header strip */}
         {messages.length > 0 && (
           <button
             onClick={() => clearChat(projectId)}
@@ -225,7 +225,7 @@ export function ChatPanel({
         style={{ background: "linear-gradient(to top, var(--ctp-base) 30%, transparent)" }}
       />
 
-      {/* Floating composer — rounded rectangle (NOT pill) so multi-line text
+      {/* Floating composer, rounded rectangle (NOT pill) so multi-line text
        *  doesn't break the shape. Send button anchored bottom-right of the
        *  textarea so it stays put no matter how tall the input gets. */}
       <div className="absolute left-1/2 -translate-x-1/2 bottom-4 w-full max-w-[680px] px-4 pointer-events-none">
@@ -319,8 +319,8 @@ function EmptyState({
       </div>
       <div className="text-[13px] mb-5 max-w-md mx-auto" style={{ color: "var(--ctp-subtext0)" }}>
         {currentTaskTitle
-          ? <>You're on <span style={{ color: "var(--ctp-text)", fontWeight: 600 }}>{currentTaskTitle}</span> — ask me anything.</>
-          : "I see what task you're on and what's in your editor. Ask me anything — I won't grade you."}
+          ? <>You're on <span style={{ color: "var(--ctp-text)", fontWeight: 600 }}>{currentTaskTitle}</span>, ask me anything.</>
+          : "I see what task you're on and what's in your editor. Ask me anything, I won't grade you."}
       </div>
       <div className="flex flex-wrap gap-1.5 justify-center max-w-md mx-auto">
         {suggestions.map((s) => (

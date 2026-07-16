@@ -19,7 +19,7 @@ const WIDE_GRAPHICS = ["sequencing", "exhausting-stack", "loops", "decisions"];
 /**
  * In-tab replacement for TheoryPopup / QuizModal. Renders inside the top
  * panel area when the LabConcepts tab is active. Same content as the legacy
- * modals but without the full-screen overlay — student keeps their code +
+ * modals but without the full-screen overlay, student keeps their code +
  * files visible underneath via the tab strip.
  */
 export type LabConceptsContent =
@@ -57,7 +57,7 @@ export function LabConceptsPanel({
   onClose?: () => void;
   /** Beats slides: finish button on the final beat → advance the step. */
   onLetsTry?: () => void;
-  /** Label for that finish button — "Let's try! →" vs "Next →" vs "Finish →". */
+  /** Label for that finish button, "Let's try! →" vs "Next →" vs "Finish →". */
   finishLabel?: string;
 }) {
   if (!content) {
@@ -79,7 +79,7 @@ export function LabConceptsPanel({
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
- * ACTIVITY INTRO — the branded "template" slide for a step that's a pure
+ * ACTIVITY INTRO, the branded "template" slide for a step that's a pure
  * activity (no teaching beats). One identifiable look per activity type, with
  * a single "Let's try!" CTA that drops the kid into BlockLab. Same fixed-width
  * container + header as the beats slides, so nothing shifts between slides.
@@ -132,7 +132,7 @@ function ActivityIntro({
           <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
         </div>
 
-        {/* The board — branded template card, same footprint as a beat canvas. */}
+        {/* The board, branded template card, same footprint as a beat canvas. */}
         <div
           className="relative rounded-2xl border overflow-hidden w-full flex-1 min-h-0 mt-3 grid place-items-center"
           style={{ background: T.bg, borderColor: T.ring, minHeight: 260, maxHeight: 420, maxWidth: 820, boxShadow: "inset 0 2px 4px rgba(15,23,42,0.04)" }}
@@ -152,7 +152,7 @@ function ActivityIntro({
           <style>{`@keyframes ai-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}`}</style>
         </div>
 
-        {/* CTA band — mirrors the beat player's button row height. */}
+        {/* CTA band, mirrors the beat player's button row height. */}
         <div className="mt-2 h-14 shrink-0 flex items-center justify-center">
           <button
             type="button"
@@ -373,7 +373,7 @@ function EmptyState() {
 }
 
 /* ─────────────────────────────────────────────────────────────────
- *  Theory body — same layout as the old TheoryPopup, sans modal chrome
+ *  Theory body, same layout as the old TheoryPopup, sans modal chrome
  * ───────────────────────────────────────────────────────────────── */
 function TheoryBody({
   theory,
@@ -416,15 +416,15 @@ function TheoryBody({
   // passive (the panel auto-syncs to the current step), and unlocking on
   // every passive view inflated the "concepts unlocked" count to full
   // before the student had actually progressed. Unlocks now fire only on
-  // DELIBERATE actions — clicking "Learn the concept" / the 🆕 pill, or
-  // completing the step — wired in ProjectWorkspacePage + the sidebars.
+  // DELIBERATE actions, clicking "Learn the concept" / the 🆕 pill, or
+  // completing the step, wired in ProjectWorkspacePage + the sidebars.
 
   // ── K-2 picture-story mode ───────────────────────────────────────────
   // Full-height, NO-SCROLL layout with a SINGLE header band:
   //
   //   [medallion] Title                          1 of 12  ‹ ›
   //
-  // The medallion is the slide's primary concept — tinted circle + icon,
+  // The medallion is the slide's primary concept, tinted circle + icon,
   // tappable to peek the ConceptDetail drawer. It wears a NEW pip only
   // when this slide INTRODUCES the concept; on recap slides it renders
   // plain, and on slides with no concepts it disappears entirely. This
@@ -465,7 +465,7 @@ function TheoryBody({
               progress={conceptProgress(completedTaskIds, c.id)}
               meta={categoryMeta(c.category)}
               onClose={() => setOpenConceptId(null)}
-              // Inside the active project workspace — read-ahead is fine,
+              // Inside the active project workspace, read-ahead is fine,
               // suppress the global Concepts page's lock screen.
               alwaysOpen
             />
@@ -511,11 +511,11 @@ function TheoryBody({
           <RelatedConcepts ids={conceptIds} onPick={setOpenConceptId} />
         )}
 
-        {/* Concept Stage — two layout families:
+        {/* Concept Stage, two layout families:
          *   • COMPACT, RIGHT-FLOATED (text wraps): events, ai-as-tool,
-         *     shipping-mindset — short trigger→result stages.
+         *     shipping-mindset, short trigger→result stages.
          *   • WIDE, BELOW THE TEXT: sequencing, exhausting-stack, loops,
-         *     decisions — diagrams that need the full row.
+         *     decisions, diagrams that need the full row.
          *  Compact must render BEFORE the body so float-right pulls the
          *  prose around it; wide renders AFTER. */}
         {theory.graphic && WIDE_GRAPHICS.indexOf(theory.graphic) === -1 && (
@@ -561,7 +561,7 @@ function TheoryBody({
         )}
       </div>
 
-      {/* Concept detail drawer — floats over when a kid taps an unlocked
+      {/* Concept detail drawer, floats over when a kid taps an unlocked
        *  concept card above. Same component the Concepts page uses. */}
       {openConceptId && (() => {
         const c = getConcept(openConceptId);
@@ -580,7 +580,7 @@ function TheoryBody({
 }
 
 /* ─────────────────────────────────────────────────────────────────
- *  Concept medallion — the beats-mode header badge. A tinted circle
+ *  Concept medallion, the beats-mode header badge. A tinted circle
  *  with the concept's icon, sitting left of the slide title. Tapping
  *  peeks the ConceptDetail drawer. Wears a NEW pip only on the slide
  *  that INTRODUCES the concept; recap slides get the plain medallion.
@@ -599,8 +599,8 @@ function ConceptMedallion({
     <button
       type="button"
       onClick={onPick}
-      title={`${concept.title} — tap to peek`}
-      aria-label={`${concept.title}${isNew ? " (new concept)" : ""} — open details`}
+      title={`${concept.title}, tap to peek`}
+      aria-label={`${concept.title}${isNew ? " (new concept)" : ""}, open details`}
       className="relative shrink-0 press-bounce"
     >
       <span
@@ -633,7 +633,7 @@ function ConceptMedallion({
 }
 
 /* ─────────────────────────────────────────────────────────────────
- *  "Concept cards you just unlocked" — the celebratory row of cards
+ *  "Concept cards you just unlocked", the celebratory row of cards
  *  shown above the theory body. Tapping one opens its full detail.
  * ───────────────────────────────────────────────────────────────── */
 function RelatedConcepts({ ids, onPick }: { ids: string[]; onPick: (id: string) => void }) {
@@ -743,7 +743,7 @@ function renderInline(text: string): React.ReactNode[] {
 }
 
 /* ─────────────────────────────────────────────────────────────────
- *  Quiz body — same flow as QuizModal, inline.
+ *  Quiz body, same flow as QuizModal, inline.
  * ───────────────────────────────────────────────────────────────── */
 function QuizBody({
   quiz,

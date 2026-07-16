@@ -6,7 +6,7 @@
 // Every step is a clickable row: the active step shows the LIVE mirror
 // (updates as the kid drags blocks); completed steps show the frozen
 // snapshot from when the student was on them (blocks_by_task), so the
-// teacher can review how any step was solved — or where it went wrong.
+// teacher can review how any step was solved, or where it went wrong.
 import { useEffect, useState } from "react";
 import { apiGetRoomStudent } from "@/lib/api";
 import { subscribeStudentProgress, subscribeStudentQuizEvents } from "@/lib/realtime/roomPresence";
@@ -22,7 +22,7 @@ type PeekData = {
     total_elapsed_ms: number;
     blocks_json: unknown | null;
     blocks_by_task?: Record<string, unknown> | null;
-    /** Full state blob — holds the student's AI-generated images. Loaded
+    /** Full state blob, holds the student's AI-generated images. Loaded
      *  by apiGetRoomStudent and kept fresh by the realtime row updates. */
     extra?: Record<string, unknown> | null;
     updated_at: string;
@@ -47,7 +47,7 @@ type QuizEventPayload = {
 type TaskTiming = { startedAt?: number; completedAt?: number | null; elapsedMs?: number };
 
 function fmtDuration(ms: number | undefined): string {
-  if (!ms || ms < 1000) return ms ? "<1s" : "—";
+  if (!ms || ms < 1000) return ms ? "<1s" : ",";
   const s = Math.round(ms / 1000);
   if (s < 60) return `${s}s`;
   const m = Math.floor(s / 60);
@@ -80,7 +80,7 @@ export function PeekPanel({
     return () => { cancelled = true; };
   }, [roomId, studentId]);
 
-  // Live updates — every store-debounce-tick on the student's side
+  // Live updates, every store-debounce-tick on the student's side
   // becomes a realtime row update here.
   useEffect(() => {
     const unsub = subscribeStudentProgress(studentId, (row) => {
@@ -91,7 +91,7 @@ export function PeekPanel({
     return unsub;
   }, [studentId]);
 
-  // Live quiz answers — the initial fetch is a snapshot, so without this the
+  // Live quiz answers, the initial fetch is a snapshot, so without this the
   // checkpoint review would freeze at panel-open time. Append each new
   // quiz_answer as the child submits (matches the {payload} shape from the
   // /rooms/:id/students/:id fetch).
@@ -130,7 +130,7 @@ export function PeekPanel({
     ? progress?.blocks_json ?? null
     : (progress?.blocks_by_task as Record<string, unknown> | null)?.[selectedTaskId ?? ""] ?? null;
 
-  // AI images the student has made so far — so the teacher can see the
+  // AI images the student has made so far, so the teacher can see the
   // output live during class without leaving to the room-detail page.
   // Updates live: the realtime row update carries `extra` too.
   const aiImages = extractAiImages(progress?.extra, progress?.project_id ?? "");
@@ -215,7 +215,7 @@ export function PeekPanel({
         <div className="p-4 text-[13px]" style={{ color: "var(--ctp-red)" }}>{error}</div>
       ) : (
         <div className="flex-1 min-h-0 flex">
-          {/* Step rail — every step, vertical, clickable. */}
+          {/* Step rail, every step, vertical, clickable. */}
           <div
             className="w-[190px] shrink-0 overflow-y-auto py-2"
             style={{ borderRight: "1px solid var(--ctp-surface0)", background: "var(--ctp-mantle)" }}
@@ -280,7 +280,7 @@ export function PeekPanel({
             })}
           </div>
 
-          {/* Mirror — live for the active step, frozen snapshot otherwise. */}
+          {/* Mirror, live for the active step, frozen snapshot otherwise. */}
           <div className="flex-1 min-w-0 flex flex-col p-3 overflow-y-auto">
             <div className="flex items-center gap-2 mb-2 shrink-0">
               <span
@@ -294,7 +294,7 @@ export function PeekPanel({
                 {isLiveView ? "● Live" : "Snapshot"}
               </span>
               <span className="text-[12px] font-bold truncate" style={{ color: "var(--ctp-text)" }}>
-                {selectedTaskId ? taskTitles[selectedTaskId] ?? selectedTaskId : "—"}
+                {selectedTaskId ? taskTitles[selectedTaskId] ?? selectedTaskId : ","}
               </span>
               {selectedTaskId && timings[selectedTaskId]?.elapsedMs ? (
                 <span className="text-[11px] tabular-nums shrink-0" style={{ color: "var(--ctp-subtext0)" }}>
@@ -321,7 +321,7 @@ export function PeekPanel({
                 />
                 {!isLiveView && mirrorBlocks == null && (
                   <div className="text-[11px] mt-2" style={{ color: "var(--ctp-overlay0)" }}>
-                    No snapshot for this step — the student hasn't worked on it yet
+                    No snapshot for this step, the student hasn't worked on it yet
                     (snapshots are kept from this point forward).
                   </div>
                 )}
@@ -372,14 +372,14 @@ function labelForTask(titles: Record<string, string>, order: string[], id: strin
   return idx >= 0 ? `Step ${idx + 1}: ${title}` : title;
 }
 
-/** Per-student checkpoint review — the child's final answer to each question:
+/** Per-student checkpoint review, the child's final answer to each question:
  *  what they picked (✓/✗), the correct answer when wrong, and how they got
  *  there (first try / retry / revealed). */
 function QuizReview({ answers }: { answers: ({ beatIndex: number } & QuizEventPayload["payload"])[] }) {
   if (answers.length === 0) {
     return (
       <div className="text-[12px] italic mt-2" style={{ color: "var(--ctp-overlay0)" }}>
-        No answers yet — the student hasn't taken this Quiz Check.
+        No answers yet, the student hasn't taken this Quiz Check.
       </div>
     );
   }
@@ -404,7 +404,7 @@ function QuizReview({ answers }: { answers: ({ beatIndex: number } & QuizEventPa
           <div className="flex items-center gap-1.5 text-[12px]">
             <span aria-hidden>{a.correct ? "✅" : "❌"}</span>
             <span style={{ color: a.correct ? "var(--ctp-green)" : "var(--ctp-red)" }}>
-              {a.optionLabel || "—"}
+              {a.optionLabel || ","}
             </span>
           </div>
           {!a.correct && a.correctLabel ? (

@@ -1,5 +1,5 @@
 /**
- * pizzaSim — the PURE game logic for the multiplication/division pizza scenes
+ * pizzaSim, the PURE game logic for the multiplication/division pizza scenes
  * ("Nonna's Pizza Trays", G3-4). Single source of truth for the win condition,
  * imported by BOTH the on-screen scenes (`PizzaStage.tsx` ArrayScene/GroupsScene)
  * AND the headless proof (`scripts/pizza-playtest.mjs`, via Node's native TS type
@@ -8,13 +8,13 @@
  * THE FORCING IS BY CONSTRUCTION, not by a checked predicate. The models expose
  * ONLY structure-preserving mutators, so a wrong (ragged / unequal / one-by-one)
  * state is UNREPRESENTABLE:
- *   • Tray (array, rows×cols): the only placement op is `placeRow()` — it appends
+ *   • Tray (array, rows×cols): the only placement op is `placeRow()`, it appends
  *     a WHOLE row of `cols`. There is NO placeCell/placeAt. State is a single
  *     integer `filledRows`; `total = filledRows*cols` is ALWAYS a multiple of
  *     `cols`, so unequal rows and one-by-one counting cannot exist. A `{rows:3,
- *     cols:4}` order can never become 6×2 — the tray width is fixed at `cols` and
+ *     cols:4}` order can never become 6×2, the tray width is fixed at `cols` and
  *     the height caps at `rows`.
- *   • Groups (build): a tap fills a whole box with `perGroup` (group-atomic) — a
+ *   • Groups (build): a tap fills a whole box with `perGroup` (group-atomic), a
  *     box only ever holds 0 or `perGroup`, so an unequal group is unrepresentable.
  *   • Groups (share, partition ÷): `dealRound()` gives +1 to EVERY plate at once,
  *     so plates are always equal; the win is "pile empty", and the quotient
@@ -26,8 +26,8 @@
  *     the child moves whole units; total is conserved, so the ONLY solved state is
  *     every box === `perGroup`.
  *
- * Deliberately NO TS-only runtime syntax (no enums/namespaces/param-properties) —
- * only erasable type annotations — so `node scripts/pizza-playtest.mjs` can strip
+ * Deliberately NO TS-only runtime syntax (no enums/namespaces/param-properties) ,
+ * only erasable type annotations, so `node scripts/pizza-playtest.mjs` can strip
  * the types and import it directly (Node v22.18+/v23.6+/v24).
  */
 
@@ -41,7 +41,7 @@ function toInt(n: number): number {
 
 export type TrayConfig = { rows: number; cols: number };
 
-/** A rows×cols tray filled ROW-ATOMICALLY. `placeRow` is the ONLY placement op —
+/** A rows×cols tray filled ROW-ATOMICALLY. `placeRow` is the ONLY placement op ,
  *  there is intentionally no `placeCell`, which is what makes unequal rows and
  *  one-by-one counting unrepresentable (the forcing lives in the missing API). */
 export type TraySim = {
@@ -49,7 +49,7 @@ export type TraySim = {
   readonly cols: number;
   /** Rows placed so far (0..rows). */
   readonly filledRows: number;
-  /** Pizzas on the tray = filledRows * cols — ALWAYS a multiple of `cols`. */
+  /** Pizzas on the tray = filledRows * cols, ALWAYS a multiple of `cols`. */
   readonly total: number;
   /** Fill the next empty row (a whole row of `cols`). Caps at `rows`. */
   placeRow(): void;
@@ -58,7 +58,7 @@ export type TraySim = {
   reset(): void;
   /** The Confirm gate: exactly `rows` equal rows placed (⇒ total === rows*cols). */
   orderSatisfied(): boolean;
-  /** Alias — for the array, structure IS the forcing (there is no other path). */
+  /** Alias, for the array, structure IS the forcing (there is no other path). */
   forcingSatisfied(): boolean;
 };
 
@@ -123,7 +123,7 @@ export type GroupsSim = {
   emptyBox(i: number): void;
   /** fix: move ONE unit from box `from` to box `to` (redistribute; total conserved). */
   move(from: number, to: number): void;
-  /** share (partition ÷): deal +1 to EVERY plate — a full fair round. */
+  /** share (partition ÷): deal +1 to EVERY plate, a full fair round. */
   dealRound(): void;
   /** group (measurement ÷): pack `perGroup` from the pile into a new box. */
   packBox(): void;
@@ -138,7 +138,7 @@ export function createGroupsSim(config: GroupsConfig): GroupsSim {
   const perGroup = Math.max(1, toInt(config.perGroup ?? 0));
   const total = toInt(config.total ?? 0);
 
-  // Deterministic RAGGED start for "fix" (pizza has no starterBlocks — the wrong
+  // Deterministic RAGGED start for "fix" (pizza has no starterBlocks, the wrong
   // layout is scene-generated): all `perGroup`, then +1 to the first box, -1 to the
   // last, e.g. {groups:3, perGroup:4} → [5,4,3]. Sum stays groups*perGroup.
   const raggedStart = (): number[] => {

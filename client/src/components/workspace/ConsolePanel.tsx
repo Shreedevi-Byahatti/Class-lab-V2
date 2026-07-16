@@ -43,7 +43,7 @@ export function ConsolePanel({ entries, onClear, light = false }: { entries: Con
       <div className="h-full overflow-y-auto py-2 px-3 space-y-1">
         {entries.length === 0 ? (
           <div className="text-[12px] italic py-2" style={{ color: "var(--ctp-overlay0)" }}>
-            No output yet — click ▶️ Run on the editor to execute Python.
+            No output yet, click ▶️ Run on the editor to execute Python.
           </div>
         ) : (
           entries.map((e, i) => <MessageBubble key={i} entry={e} />)

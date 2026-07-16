@@ -4,7 +4,7 @@ import type { MazeStageRef } from "./MazeStage";
 /**
  * Side-scrolling natural-scene stage. Same tile-grid math under the hood as
  * MazeStage (so worker dispatch + the `move`/`pathClear` handlers are
- * identical), but the visible UI is a continuous landscape — sky gradient
+ * identical), but the visible UI is a continuous landscape, sky gradient
  * on top, ground texture on the bottom, scene-appropriate obstacle sprites
  * scattered along the path. The grid is INVISIBLE; tiles only exist as
  * positioning anchors for sprites.
@@ -16,7 +16,7 @@ import type { MazeStageRef } from "./MazeStage";
  *     into a 280×400 sidebar. The scene scales freely; sprites position via
  *     percentages, so the robot is always on-screen on any device.
  *   - Per-scene background gradients (meadow / cave / forest / rocky) give
- *     each step its own atmosphere — same code primitives, brand-new feel.
+ *     each step its own atmosphere, same code primitives, brand-new feel.
  *
  * Pedagogical pacing is identical to MazeStage (600 ms per step). Win/lose
  * model is identical: reach target = win, run off the board / into an
@@ -26,21 +26,21 @@ import type { MazeStageRef } from "./MazeStage";
 export type ScavengeScene = "meadow" | "cave" | "forest" | "rocky" | "night";
 
 export type ScavengeConfig = {
-  /** Tile grid (cols × rows). Same axes as MazeStage — origin top-left,
+  /** Tile grid (cols × rows). Same axes as MazeStage, origin top-left,
    *  +x right, +y down. The grid is invisible; tiles position sprites. */
   gridSize: { cols: number; rows: number };
   startPos: { x: number; y: number };
   targetPos: { x: number; y: number };
   /** Obstacles Robo can't step on. Each carries an optional emoji to render
-   *  at that tile — defaults to the scene's default obstacle glyph. */
+   *  at that tile, defaults to the scene's default obstacle glyph. */
   obstacles?: { x: number; y: number; emoji?: string }[];
   /** Visual theme. Drives sky gradient + ground texture + default obstacle
    *  glyph. Defaults to "meadow". */
   scene?: ScavengeScene;
   robotEmoji?: string;
   targetEmoji?: string;
-  /** Hint text drawn in the bottom corner of the scene — e.g. "Walk to
-   *  the cat" — so kids can re-read the goal without scrolling back to
+  /** Hint text drawn in the bottom corner of the scene, e.g. "Walk to
+   *  the cat", so kids can re-read the goal without scrolling back to
    *  the step description. Optional. */
   goalHint?: string;
 };
@@ -209,7 +209,7 @@ export const ScavengeStage = forwardRef<
   }, [pos, targetPos]);
 
   // Tile → percentage. Sprites position by % of stage width/height so the
-  // scene scales freely with the parent — no fixed cell size to outgrow.
+  // scene scales freely with the parent, no fixed cell size to outgrow.
   function tilePct(x: number, y: number): { left: string; top: string } {
     const left = ((x + 0.5) / gridSize.cols) * 100;
     const top = ((y + 0.5) / gridSize.rows) * 100;
@@ -224,7 +224,7 @@ export const ScavengeStage = forwardRef<
   // fits the panel. The cq form (min(100cqw, 100cqh*AR)) collapses to 0 on
   // Safari/Firefox (size containment needs a definite height); measure the
   // content box in JS px instead. Mirror of the WorkshopStage fix. (Not used by
-  // any live lesson yet — untested, mechanical.)
+  // any live lesson yet, untested, mechanical.)
   const arC = Math.max(gridSize.cols, 3), arR = Math.max(gridSize.rows, 2);
   const outerRef = useRef<HTMLDivElement | null>(null);
   const [frameW, setFrameW] = useState(0);
@@ -256,7 +256,7 @@ export const ScavengeStage = forwardRef<
       <div
         className="relative rounded-3xl overflow-hidden border-4 border-white shadow-2xl"
         style={{
-          // Largest rectangle of (cols/rows) aspect that fits the parent —
+          // Largest rectangle of (cols/rows) aspect that fits the parent ,
           // measured in JS px (frameW); the cq form is only a pre-measure
           // fallback (it collapses to 0 on Safari/Firefox).
           aspectRatio: `${arC} / ${arR}`,
@@ -268,7 +268,7 @@ export const ScavengeStage = forwardRef<
             : "0 18px 36px rgba(0,0,0,0.32)",
         }}
       >
-        {/* "Solved" badge — appears on revisit. */}
+        {/* "Solved" badge, appears on revisit. */}
         {solved && (
           <div
             className="absolute -top-3 -right-3 z-30 px-2.5 py-1 rounded-full text-[11px] font-extrabold flex items-center gap-1 pointer-events-none"
@@ -283,7 +283,7 @@ export const ScavengeStage = forwardRef<
           </div>
         )}
 
-        {/* Ground strip — bottom slab covering the bottom half/third. Gives
+        {/* Ground strip, bottom slab covering the bottom half/third. Gives
          *  the scene a horizon line so Robo isn't "floating in the sky." */}
         <div
           className="absolute left-0 right-0 bottom-0"
@@ -294,7 +294,7 @@ export const ScavengeStage = forwardRef<
           }}
         />
 
-        {/* Ambient scatter — a few decorative glyphs (flowers / crystals /
+        {/* Ambient scatter, a few decorative glyphs (flowers / crystals /
          *  stars) to fill empty visual space. Purely cosmetic; doesn't
          *  affect movement. Positions are deterministic per gridSize so the
          *  scene doesn't shuffle on every render. */}
@@ -361,7 +361,7 @@ export const ScavengeStage = forwardRef<
           );
         })()}
 
-        {/* Robot — animated translate via tilePct, smooth ease. */}
+        {/* Robot, animated translate via tilePct, smooth ease. */}
         {(() => {
           const p = tilePct(pos.x, pos.y);
           return (
@@ -400,7 +400,7 @@ export const ScavengeStage = forwardRef<
           );
         })()}
 
-        {/* Optional goal hint — glass card pinned in the corner OPPOSITE
+        {/* Optional goal hint, glass card pinned in the corner OPPOSITE
          *  the robot's starting tile, so it can never overlap the sprite
          *  on small grids (the 2×2 step-1 case had robot-on-badge). For
          *  robot starting in the bottom half we drop to top-left; in the
@@ -430,7 +430,7 @@ export const ScavengeStage = forwardRef<
         })()}
       </div>
 
-      {/* Pulse keyframes — co-located here so the stage is self-contained
+      {/* Pulse keyframes, co-located here so the stage is self-contained
        *  and we don't pollute the global stylesheet. */}
       <style>{`
         @keyframes scavenge-pulse {
@@ -447,10 +447,10 @@ function sleep(ms: number): Promise<void> {
 }
 
 /**
- * Deterministic ambient scatter — sprinkles a handful of decorative glyphs
+ * Deterministic ambient scatter, sprinkles a handful of decorative glyphs
  * (flowers / crystals / stars) over tiles that aren't the start, target, or
  * an obstacle. Positions hash from (col, row) so they don't reshuffle on
- * every render — the scene feels stable across animations.
+ * every render, the scene feels stable across animations.
  */
 function AmbientScatter({
   glyph,
@@ -473,7 +473,7 @@ function AmbientScatter({
     `${targetPos.x},${targetPos.y}`,
     ...obstacles.map((o) => `${o.x},${o.y}`),
   ]);
-  // Pick up to ~one glyph per 4 free tiles, capped at 8 — enough to feel
+  // Pick up to ~one glyph per 4 free tiles, capped at 8, enough to feel
   // alive without crowding the path.
   const slots: { x: number; y: number; size: number }[] = [];
   for (let y = 0; y < rows; y++) {

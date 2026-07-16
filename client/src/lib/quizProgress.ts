@@ -1,13 +1,13 @@
 /**
  * Durable per-question quiz state for the Quick-check (checkpoint) beats.
  *
- * The beats player is component state — it's wiped whenever the panel
+ * The beats player is component state, it's wiped whenever the panel
  * remounts (leaving + returning to the step, a reload, or paging back to an
  * answered question via the dots). That made answered state vanish and let
  * the 5-XP-per-question reward be farmed again on every revisit.
  *
  * This is the single source of truth for "has this exact question been
- * answered, with what, and was XP already paid for it" — keyed by
+ * answered, with what, and was XP already paid for it", keyed by
  * project::task::beat and persisted to localStorage. The bucket is namespaced
  * by session (play token / room / default) the SAME way the main store is, so
  * two students on a shared classroom device never share quiz state.
@@ -24,11 +24,11 @@ export type QuizAnswer = {
   attempts: number;
   /** The retry was spent without a correct pick → answer was revealed. */
   revealed: boolean;
-  /** 5 XP has already been awarded for this question — never pay twice. */
+  /** 5 XP has already been awarded for this question, never pay twice. */
   awarded: boolean;
 };
 
-// Session-scoped bucket — mirrors the store's persist-key isolation so a
+// Session-scoped bucket, mirrors the store's persist-key isolation so a
 // play-token student's quiz answers never bleed into another student's (or a
 // teacher's) on the same device.
 function storageKey(): string {
@@ -53,7 +53,7 @@ function writeAll(map: Record<string, QuizAnswer>): void {
   try {
     localStorage.setItem(storageKey(), JSON.stringify(map));
   } catch {
-    /* quota / private-mode — answered state just won't persist, no crash */
+    /* quota / private-mode, answered state just won't persist, no crash */
   }
 }
 
@@ -71,7 +71,7 @@ export function saveQuizAnswer(key: string, answer: QuizAnswer): void {
   writeAll(map);
 }
 
-/** Wipe every saved answer for a project — so Refreshing a lesson replays its
+/** Wipe every saved answer for a project, so Refreshing a lesson replays its
  *  Quick-check from scratch (answers cleared, XP re-earnable). */
 export function clearQuizProgress(projectId: string): void {
   const map = readAll();

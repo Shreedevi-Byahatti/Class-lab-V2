@@ -39,7 +39,7 @@ export function ProjectIntroOverlay({
   }
 
   // K-2 splash carries the project's first video task INLINE (no separate
-  // "watch the tour" step on the LabConcepts tab) — keeps the journey linear:
+  // "watch the tour" step on the LabConcepts tab), keeps the journey linear:
   // splash → game.
   if (k2) {
     const firstVideoTask = project.tasks.find((t) => t.cta?.videoUrl) ?? null;
@@ -92,7 +92,7 @@ export function ProjectIntroOverlay({
                 />
               </div>
             )}
-            {/* "You'll learn:" concept chips — the missing class-intro
+            {/* "You'll learn:" concept chips, the missing class-intro
              *  preview. Pulled from project.outcomes.concepts (first 4)
              *  so parents + kids see what's actually going to be taught
              *  before clicking in. */}
@@ -115,7 +115,7 @@ export function ProjectIntroOverlay({
                         border: "1px solid rgba(203,166,247,0.30)",
                       }}
                     >
-                      {c.split(" — ")[0]}
+                      {c.split(", ")[0]}
                     </span>
                   ))}
                 </div>
@@ -188,7 +188,7 @@ export function ProjectIntroOverlay({
             {project.subtitle}
           </p>
 
-          {/* Learning outcomes — curated when project.outcomes exists, otherwise
+          {/* Learning outcomes, curated when project.outcomes exists, otherwise
               inferred from per-task fields as a fallback. */}
           {project.outcomes ? (
             <CuratedOutcomes outcomes={project.outcomes} />
@@ -244,7 +244,7 @@ export function ProjectIntroOverlay({
 }
 
 /**
- * Curated learning outcomes — three clearly-labeled sections so a parent
+ * Curated learning outcomes, three clearly-labeled sections so a parent
  * skimming the screen instantly sees what their kid will do, understand,
  * and use. Authored in lesson JSON (project.outcomes), not inferred.
  */
@@ -382,7 +382,7 @@ function derivePillsFromTasks(tasks: LessonTask[]) {
     }
   }
   if (pills.length >= 3) return pills;
-  // Fallback — synthesize from task titles
+  // Fallback, synthesize from task titles
   const fallback = tasks
     .filter((t) => t.title.length < 40)
     .slice(0, 5)

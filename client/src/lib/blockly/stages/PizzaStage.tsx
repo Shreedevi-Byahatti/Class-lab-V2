@@ -12,14 +12,14 @@ import { playRailTick, playSlice, playPlaceTopping, playDing, playOrderComplete,
 const pingRail = (kind: "fairCut" | "place" | "mistake" | "orderDone") => useStore.getState().pulseRail(kind);
 
 /**
- * PizzaStage — the "Fraction Pizzeria" (G3-4). A SCENE ROUTER: the same right-
+ * PizzaStage, the "Fraction Pizzeria" (G3-4). A SCENE ROUTER: the same right-
  * rail stage transforms per activity. Unlike the coding stages, the KID engages
- * IN the stage itself (drag to slice) — the stage IS the game.
+ * IN the stage itself (drag to slice), the stage IS the game.
  *
- *  • scene "ambient"  — the COMPLETE pizza-shop world (a flat-vector building
+ *  • scene "ambient" , the COMPLETE pizza-shop world (a flat-vector building
  *    with the kitchen, oven, storefront, city) that runs on its own with subtle
  *    life while the child reads the story on the left. Never gates completion.
- *  • scene "slicing"  — the cut-line board: drag across the pizza to cut it into
+ *  • scene "slicing" , the cut-line board: drag across the pizza to cut it into
  *    EQUAL parts. The game keeps every cut fair (unlike SliceBot), so the child
  *    learns "N equal parts → each is 1/N". Solving calls onWin + getResult win.
  *  (topping / serving scenes land next.)
@@ -36,7 +36,7 @@ export type PizzaSceneConfig = {
   /** Compare scene: the two fractions to pick the bigger of (unit fractions if m omitted). */
   compareA?: { n: number; m?: number };
   compareB?: { n: number; m?: number };
-  /** Capstone scene: several topping orders, each a fraction of the N spots —
+  /** Capstone scene: several topping orders, each a fraction of the N spots ,
    *  the child builds one signature pizza (e.g. 1/2 pepperoni + 1/4 mushroom +
    *  1/4 olive → the fractions add to one whole). */
   orders?: { topping: string; num: number; den: number }[];
@@ -58,19 +58,19 @@ export type PizzaSceneConfig = {
  *  that STILL keeps the kitchen (Nonna + Chef) + the storefront counter in frame
  *  while the child works an order. */
 export type RailFocus = "wide" | "order";
-// `order` zooms the SAME building into its lower two floors — the first-floor
+// `order` zooms the SAME building into its lower two floors, the first-floor
 // kitchen (Nonna working, floor 0.635) + the ground-floor counter (the waiting
 // customer, floor 0.9). transformOrigin sits low (near the counter) so the street
 // crops away and the kitchen rises to mid-frame. Calibrated from a screenshot.
 const RAIL_FOCI: Record<RailFocus, { cx: number; cy: number; scale: number }> = {
   wide: { cx: 0.5, cy: 0.5, scale: 1.0 },
-  // The inside/order view (interior cutaway) zooms onto the TWO lower floors —
-  // the kitchen (Nonna working) + the counter (the customer) — cropping the roof +
+  // The inside/order view (interior cutaway) zooms onto the TWO lower floors ,
+  // the kitchen (Nonna working) + the counter (the customer), cropping the roof +
   // upper facade while keeping both floors fully in frame.
   order: { cx: 0.5, cy: 0.82, scale: 1.55 },
 };
 
-/** Time of day — the lesson runs morning → night across the 14 steps, so the
+/** Time of day, the lesson runs morning → night across the 14 steps, so the
  *  world feels like one day. `overlay` tints the sky/scene; `lamp` lights the
  *  shop windows at dusk/night. */
 export type RailTime = "dawn" | "day" | "dusk" | "night";
@@ -80,7 +80,7 @@ const TIME_SKY: Record<RailTime, { overlay: string; lamp: number; stars?: boolea
   dusk: { overlay: "linear-gradient(180deg, rgba(255,108,52,0.5) 0%, rgba(150,70,120,0.34) 46%, rgba(46,32,76,0.28) 100%)", lamp: 0.6, stars: true },
   night: { overlay: "linear-gradient(180deg, rgba(10,15,58,0.8) 0%, rgba(18,17,54,0.72) 45%, rgba(6,6,26,0.6) 100%)", lamp: 1, stars: true },
 };
-// deterministic little star field (no RNG — positions fixed) for the night sky.
+// deterministic little star field (no RNG, positions fixed) for the night sky.
 const STARS = [
   [8, 6], [16, 12], [24, 4], [33, 9], [44, 5], [58, 11], [67, 4], [76, 9], [88, 6], [93, 13],
   [12, 20], [30, 18], [50, 22], [72, 19], [84, 22], [5, 15], [40, 15], [62, 15], [90, 19], [20, 8],
@@ -88,7 +88,7 @@ const STARS = [
 
 export type PizzaConfig = PizzaSceneConfig & {
   /** A CHAINED order (the cook-off): the child flows through these stations in
-   *  turn on one canvas — solving each advances to the next; the last wins. */
+   *  turn on one canvas, solving each advances to the next; the last wins. */
   sequence?: PizzaSceneConfig[];
   forcingHint?: string;
   /** Which part of the pizzeria the ambient rail zooms toward this step. */
@@ -97,19 +97,19 @@ export type PizzaConfig = PizzaSceneConfig & {
   railTime?: RailTime;
   railReaction?: RailReaction;
   railCast?: RailCast;
-  /** The current order's fraction, shown on the rail's little café chalkboard —
+  /** The current order's fraction, shown on the rail's little café chalkboard ,
    *  the one element that re-anchors the child to the math. Null on non-order steps. */
   railChalk?: { num: number; den: number } | null;
-  /** How many fair orders have been served so far (won interactive steps) — the
+  /** How many fair orders have been served so far (won interactive steps), the
    *  window fills + warms with this count. */
   railSeats?: number;
-  /** Which STORY customer sprite waits at the counter this step — matches the
+  /** Which STORY customer sprite waits at the counter this step, matches the
    *  step's story-slide identity (cust-twins / cust-family / cust-picky …).
    *  Undefined → the generic customer. */
   railCustomer?: string;
 };
 
-/** The required StageHandlers, all no-ops — a pizza scene is direct-manipulation,
+/** The required StageHandlers, all no-ops, a pizza scene is direct-manipulation,
  *  not worker-driven, so no block RPC ever calls these. */
 const NOOP: StageHandlers = {
   say: async () => {},
@@ -133,7 +133,7 @@ export const PizzaStage = forwardRef<MazeStageRef, { config: PizzaConfig; onWin?
       if (wonRef.current) return;
       wonRef.current = true;
       setWon(true);
-      playOrderComplete(); // the happy "order complete" chime — puzzles only
+      playOrderComplete(); // the happy "order complete" chime, puzzles only
       onWin?.();
     }, [onWin]);
 
@@ -184,7 +184,7 @@ export const PizzaStage = forwardRef<MazeStageRef, { config: PizzaConfig; onWin?
  *  image fills the box (may exceed it), centred horizontally and BOTTOM-biased
  *  vertically so the ground stays glued to the floor and only the sky/roof clips
  *  at the top. Ported from MazeStage's measure + rAF-retry so it survives
- *  first-paint 0-boxes and any resize — JS px, NOT CSS container-query units
+ *  first-paint 0-boxes and any resize, JS px, NOT CSS container-query units
  *  (those collapse in Safari/FF under indefinite flex height, per CLAUDE.md). */
 function useCoverRect<T extends HTMLElement>(ref: React.RefObject<T | null>, aspect: number) {
   const [rect, setRect] = useState({ left: 0, top: 0, w: 0, h: 0 });
@@ -221,7 +221,7 @@ function useCoverRect<T extends HTMLElement>(ref: React.RefObject<T | null>, asp
   return rect;
 }
 
-/** Calibration flag — draws floor guide lines + feet dots. Off for the clean scene. */
+/** Calibration flag, draws floor guide lines + feet dots. Off for the clean scene. */
 const PIZZA_DEBUG = false;
 
 /* ── Ambient: the pizza-shop as a LIVE GAME STAGE ────────────────────────────
@@ -229,10 +229,10 @@ const PIZZA_DEBUG = false;
  *  rect (fills the rail, bottom-biased so the ground stays glued and only the
  *  sky clips). The living cast is driven by the scene engine (`pizzaScene.tsx`),
  *  each grounded on a painted FLOOR line so nothing floats at any size:
- *    • Nonna     — tosses dough at the counter (kitchen)
- *    • Chef-Kid  — patrols the kitchen floor (4-directional walk)
- *    • townsfolk — two walk the pavement at different speeds
- *    • SliceBot  — the rival robot rolls past on the street
+ *    • Nonna    , tosses dough at the counter (kitchen)
+ *    • Chef-Kid , patrols the kitchen floor (4-directional walk)
+ *    • townsfolk, two walk the pavement at different speeds
+ *    • SliceBot , the rival robot rolls past on the street
  *  Plus the "Nonna's Pizza" sign and ambient FX (clouds, oven-glow, chimney
  *  smoke). `paused` freezes every animation. */
 function AmbientScene({ paused = false, focus = "wide", time = "day", reaction = "idle", cast = "quiet", chalk = null, seats = 0, customer }: { paused?: boolean; focus?: RailFocus; time?: RailTime; reaction?: RailReaction; cast?: RailCast; chalk?: { num: number; den: number } | null; seats?: number; customer?: string }) {
@@ -246,7 +246,7 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
 
   // LIVE mid-puzzle acks: the centre puzzle pings `railPulse` on each fair action;
   // the rail answers with a soft tick + a firefly wink at the window. Deliberately
-  // tiny + peripheral (mistakes get NO rail reaction — never punishing).
+  // tiny + peripheral (mistakes get NO rail reaction, never punishing).
   const pulse = useStore((s) => s.railPulse);
   const lastPulse = useRef(0);
   const [wink, setWink] = useState(0);
@@ -258,9 +258,9 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
 
   return (
     <div ref={wrapRef} className="relative w-full h-full overflow-hidden" style={{ background: "#bfe6ff" }} data-pizza-stage data-seats={seats}>
-      {/* the pinned 3:4 STAGE rect — building maps 1:1, sprites ground to floor baselines */}
+      {/* the pinned 3:4 STAGE rect, building maps 1:1, sprites ground to floor baselines */}
       <div className="absolute overflow-hidden" style={{ left: rect.left, top: rect.top, width: rect.w, height: rect.h }}>
-        {/* the ZOOM layer — a gentle per-step push toward the focus area; the
+        {/* the ZOOM layer, a gentle per-step push toward the focus area; the
             spotlight vignette below sits OUTSIDE it so it stays a stable highlight */}
         <div
           className="absolute inset-0"
@@ -270,12 +270,12 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
             transition: "transform 0.85s cubic-bezier(.4,0,.2,1)",
           }}
         >
-        {/* the EMPTY building cutaway — always the same world; order steps ZOOM in
+        {/* the EMPTY building cutaway, always the same world; order steps ZOOM in
             (RAIL_FOCI.order) rather than swapping to a separate scene. rect IS 3:4
             so it fills with no crop; sprites ground to the painted floor lines. */}
         <img src={inside ? "/tiny/pizzaworld/building-cutaway.png" : "/tiny/pizzaworld/building.png"} alt="" draggable={false} className="absolute inset-0 w-full h-full" />
 
-        {/* "Nonna's Pizza" shop sign — crisp CSS wordmark on the storefront (the
+        {/* "Nonna's Pizza" shop sign, crisp CSS wordmark on the storefront (the
             story shop name; baked AI text garbles, so we overlay it). rect.w drives
             the size so it scales with the stage. Position tuned from a screenshot. */}
         {!inside && rect.w > 0 && (
@@ -374,7 +374,7 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
           />
         ))}
         </div>
-        {/* stable spotlight vignette — gently darkens the periphery so the
+        {/* stable spotlight vignette, gently darkens the periphery so the
             focused area reads as highlighted (only when zoomed in) */}
         {f.scale > 1.02 && (
           <div
@@ -386,11 +386,11 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
             }}
           />
         )}
-        {/* time-of-day tint — the lesson runs morning → night across the steps */}
+        {/* time-of-day tint, the lesson runs morning → night across the steps */}
         {sky.overlay !== "transparent" && (
           <div aria-hidden className="absolute inset-0 pointer-events-none" style={{ background: sky.overlay, transition: "background 1s ease" }} />
         )}
-        {/* NIGHT sky — a glowing moon + a twinkling star field, drawn OVER the dark tint */}
+        {/* NIGHT sky, a glowing moon + a twinkling star field, drawn OVER the dark tint */}
         {sky.stars && (
           <>
             <div aria-hidden className="absolute pointer-events-none" style={{ left: "80%", top: "5%", width: "10%", aspectRatio: "1", borderRadius: "50%", background: "radial-gradient(circle at 38% 38%, #fff8e6, #ffe9b0 55%, rgba(255,233,176,0.25) 80%, transparent)", boxShadow: "0 0 26px rgba(255,236,180,0.55)", opacity: sky.lamp }} />
@@ -399,7 +399,7 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
             ))}
           </>
         )}
-        {/* LIT-SHOP glow at dusk/night — the interior, windows + oven glow WARM and
+        {/* LIT-SHOP glow at dusk/night, the interior, windows + oven glow WARM and
             punch through the dark (screen blend) so the shop reads as lit, not just dim */}
         {sky.lamp > 0 && (
           <>
@@ -409,7 +409,7 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
           </>
         )}
         {/* WARMTH-AS-SCORE: the shop glows warmer from the storefront as the
-            window fills (each served guest adds warmth) — the light IS the score */}
+            window fills (each served guest adds warmth), the light IS the score */}
         {seats > 0 && (
           <div
             aria-hidden
@@ -419,7 +419,7 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
         )}
       </div>
 
-      {/* ── the café chalkboard — "today's order" as a fraction, the one element
+      {/* ── the café chalkboard, "today's order" as a fraction, the one element
           that re-anchors the child to the math. Stable (unzoomed) so it's always
           readable; a little sandwich-board on the pavement. ── */}
       {chalk && (
@@ -476,7 +476,7 @@ const VB_SPAN = 520;
 /* ── The game-stage shell: warm card + a DOT progress counter + a single-line
  *  order ticket + a green confirm button. Every scene renders inside it. ── */
 
-/** Order-progress dots — "3 / 6 done": one dot per unit of the task, filled as
+/** Order-progress dots, "3 / 6 done": one dot per unit of the task, filled as
  *  the child progresses. Replaces the old station icon. */
 function DotCounter({ done, total }: { done: number; total: number }) {
   const shown = Math.min(total, 12);
@@ -524,7 +524,7 @@ function Confetti() {
   );
 }
 
-/** TOP-DOWN view of Nonna's prep table — you're the chef looking down at your
+/** TOP-DOWN view of Nonna's prep table, you're the chef looking down at your
  *  work. A warm wooden table surface (top-down planks + grain), an overhead
  *  light + depth vignette, a flour dusting, and a few top-down props (pizza
  *  cutter, basil, a checkered napkin corner) framing the board. The interactive
@@ -533,7 +533,7 @@ function KitchenBackdrop() {
   return (
     <div aria-hidden className="absolute inset-0 z-0 overflow-hidden">
       {/* the real TOP-DOWN Nonna's-table art (flour, cutter, tomatoes, cheese,
-          pepperoni, basil, checkered napkin — clear floured centre for the pizza) */}
+          pepperoni, basil, checkered napkin, clear floured centre for the pizza) */}
       <img src="/tiny/pizzatable/table.png" alt="" draggable={false} className="absolute inset-0 w-full h-full" style={{ objectFit: "cover" }} />
       {/* gentle overhead warm light on the centre + a soft depth vignette so the
           pizza (drawn on its board) pops in the middle */}
@@ -543,7 +543,7 @@ function KitchenBackdrop() {
   );
 }
 
-/** The cutting board the pizza sits on — a wooden round board drawn INSIDE a
+/** The cutting board the pizza sits on, a wooden round board drawn INSIDE a
  *  scene's SVG (viewBox 0 0 400 400) so it scales with the pizza. Tags the pizza's
  *  spot on the table so it never looks random. */
 function CuttingBoard() {
@@ -644,7 +644,7 @@ function MuteButton() {
       onClick={() => setMuted(toggleMuted())}
       className="absolute top-2 right-2 z-20 w-9 h-9 rounded-full flex items-center justify-center text-[16px] press-bounce"
       style={{ background: "rgba(255,247,230,0.92)", border: "2px solid rgba(0,0,0,0.12)", boxShadow: "0 2px 6px rgba(0,0,0,0.2)" }}
-      title={muted ? "Sound off — tap for sound" : "Sound on — tap to mute"}
+      title={muted ? "Sound off, tap for sound" : "Sound on, tap to mute"}
       aria-label={muted ? "Turn sound on" : "Turn sound off"}
     >
       <span aria-hidden>{muted ? "🔇" : "🔊"}</span>
@@ -655,7 +655,7 @@ function MuteButton() {
 /* ── Real pizza-cutting geometry ─────────────────────────────────────────────
  *  The pizza is a POLYGON (≈circle). Each cut is the straight line the child
  *  drags, and it SPLITS every piece it crosses into real polygons. Pieces can be
- *  UNEQUAL — the game measures their true areas, so a sloppy cut makes uneven
+ *  UNEQUAL, the game measures their true areas, so a sloppy cut makes uneven
  *  slices and only a genuinely FAIR (equal) cut wins. No snapping. */
 type Pt = { x: number; y: number };
 function circlePolygon(sides = 120): Pt[] {
@@ -709,7 +709,7 @@ function splitPoly(poly: Pt[], A: Pt, B: Pt): Pt[][] {
   }
   // Split only when BOTH parts are real polygons carrying real area. This drops
   // the old `crossed` flag, which stayed FALSE when a cut crossed EXACTLY on a
-  // vertex — which is precisely what a clean diameter through the 120-gon does,
+  // vertex, which is precisely what a clean diameter through the 120-gon does,
   // so fair cuts were wrongly rejected as "cut all the way across". It also drops
   // the zero-area sliver a cut sheds where several pieces meet at the centre (each
   // shared centre vertex lies on the line), which used to fail the WHOLE cut. A
@@ -721,7 +721,7 @@ function splitPoly(poly: Pt[], A: Pt, B: Pt): Pt[][] {
   return [left, right];
 }
 const polyPath = (poly: Pt[]) => poly.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ") + " Z";
-/** Two pepperoni positions inside a piece (deterministic — from its centroid). */
+/** Two pepperoni positions inside a piece (deterministic, from its centroid). */
 function piecePeps(poly: Pt[], big: boolean): Pt[] {
   const c = polyCentroid(poly);
   if (!big) return [c];
@@ -732,7 +732,7 @@ function piecePeps(poly: Pt[], big: boolean): Pt[] {
 }
 
 /* ── Slicing: cut the pizza for REAL ─────────────────────────────────────────
- *  Drag a straight line across the pizza and it slices EXACTLY there — no snap,
+ *  Drag a straight line across the pizza and it slices EXACTLY there, no snap,
  *  no auto-correct. Cut unevenly and you get uneven pieces; the game measures
  *  the areas and only equal parts win. Faint guides show where fair cuts go, a
  *  "start over" button resets. Teaches: N EQUAL parts → each is 1/N. */
@@ -755,7 +755,7 @@ function SlicingScene({
   const [flash, setFlash] = useState(0);
   const svgRef = useRef<SVGSVGElement | null>(null);
   // the first cut sets the orientation; later cuts SNAP to fair diameters off it, so
-  // a kid can't be asked to free-hand N equal cuts — every cut lands fair + equal.
+  // a kid can't be asked to free-hand N equal cuts, every cut lands fair + equal.
   const baseAngleRef = useRef<number | null>(null);
 
   const reset = () => { setPieces([circlePolygon()]); setCuts(0); setHint(null); baseAngleRef.current = null; };
@@ -781,7 +781,7 @@ function SlicingScene({
 
   const onDown = (e: React.PointerEvent) => {
     if (won) return;
-    // Start a cut from ANYWHERE on the board — even outside the pizza — so a kid
+    // Start a cut from ANYWHERE on the board, even outside the pizza, so a kid
     // never has to grab the exact edge. The drawn line still slices where it
     // crosses the pizza.
     dragRef.current = toLocal(e);
@@ -813,7 +813,7 @@ function SlicingScene({
     const A = { x: CX - RAD * Math.cos(ang), y: CY - RAD * Math.sin(ang) };
     const B = { x: CX + RAD * Math.cos(ang), y: CY + RAD * Math.sin(ang) };
     const next = pieces.flatMap((pc) => splitPoly(pc, A, B));
-    if (next.length === pieces.length) { setHint("Try a fresh angle — that cut's already there ✂️"); pingRail("mistake"); return; }
+    if (next.length === pieces.length) { setHint("Try a fresh angle, that cut's already there ✂️"); pingRail("mistake"); return; }
     if (Math.min(...next.map(polyArea)) < total * 0.02) { setHint("Cut through the pizza, not the very edge."); pingRail("mistake"); return; }
     setPieces(next);
     setCuts((c) => c + 1);
@@ -845,7 +845,7 @@ function SlicingScene({
         ) : pieces.length === target ? (
           <div className="text-[15px] font-extrabold" style={{ color: "#c0392b" }}>Nearly! Make every slice the same size 📏</div>
         ) : pieces.length > target ? (
-          <div className="text-[15px] font-extrabold" style={{ color: "#c0392b" }}>Too many pieces — tap ↺ Start over.</div>
+          <div className="text-[15px] font-extrabold" style={{ color: "#c0392b" }}>Too many pieces, tap ↺ Start over.</div>
         ) : (
           <div className="text-[16px] font-bold" style={{ color: "#7a3b12" }}>Cut the pizza into <b>{target}</b> equal slices ✂️</div>
         )
@@ -889,7 +889,7 @@ function SlicingScene({
             );
           })}
 
-        {/* the real pieces — filled polygons split exactly where you cut */}
+        {/* the real pieces, filled polygons split exactly where you cut */}
         {pieces.map((poly, i) => {
           const c = polyCentroid(poly);
           const dir = { x: c.x - CX, y: c.y - CY };
@@ -911,7 +911,7 @@ function SlicingScene({
           );
         })}
 
-        {/* GUIDING DEMO — before the first cut, a finger sweeps across the pizza
+        {/* GUIDING DEMO, before the first cut, a finger sweeps across the pizza
             showing "drag to cut" (loops until the child cuts). */}
         {cuts === 0 && !won && !preview && (
           <g style={{ pointerEvents: "none" }}>
@@ -928,7 +928,7 @@ function SlicingScene({
         {flash > 0 && <circle key={flash} cx={CX} cy={CY} r={R + 8} fill="none" stroke="#fff" strokeWidth="6" style={{ animation: "pz-cutflash 0.45s ease-out forwards" }} />}
       </svg>
       </div>
-      {/* fixed-height control row — ALWAYS reserved so the pizza above never
+      {/* fixed-height control row, ALWAYS reserved so the pizza above never
           resizes when the number-line / Start-over button appear on first cut */}
       <div className="shrink-0 flex items-center justify-center gap-3" style={{ height: 44 }}>
         {isCorrect && (
@@ -1018,7 +1018,7 @@ function ToppingIcon({ x, y, kind, rot = 0, r = 13 }: { x: number; y: number; ki
 
 /* ── Assemble: fraction of a COLLECTION (the Cuemath model, story-wrapped) ────
  *  The pizza has N topping SPOTS. The order asks for a fraction (num/den) of
- *  them topped — tap M = num/den × N spots. Teaches: numerator/denominator of a
+ *  them topped, tap M = num/den × N spots. Teaches: numerator/denominator of a
  *  set + the operator routine (split N by the denominator, take the numerator).
  *  Fair-share framing, corrective feedback, "M of N = num/den" readout. */
 function AssembleScene({
@@ -1053,7 +1053,7 @@ function AssembleScene({
   const cols = N <= 4 ? N : N <= 6 ? 3 : 4;
   const rows = Math.ceil(N / cols);
 
-  // ring positions on the PIZZA — the first `count` fill in order as toppings land
+  // ring positions on the PIZZA, the first `count` fill in order as toppings land
   const ring = useMemo(() => {
     const pts: { x: number; y: number }[] = [];
     if (N <= 8) {
@@ -1087,18 +1087,18 @@ function AssembleScene({
       celebrating={won}
       readout={
         won ? (
-          <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>🎉 That's {fracLabel} — {num}/{den} of the pizza!</div>
+          <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>🎉 That's {fracLabel}, {num}/{den} of the pizza!</div>
         ) : isCorrect ? (
           <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>That's {fracLabel}! Press Confirm ✅</div>
         ) : count > target ? (
-          <div className="text-[15px] font-extrabold" style={{ color: "#c0392b" }}>Too many — take a few off.</div>
+          <div className="text-[15px] font-extrabold" style={{ color: "#c0392b" }}>Too many, take a few off.</div>
         ) : (
           <div className="text-[16px] font-bold" style={{ color: "#7a3b12" }}>Put <b>{fracLabel}</b> of the {topping} on the pizza 🍕</div>
         )
       }
     >
       <div className="w-full h-full flex items-stretch justify-center gap-4 md:gap-7 overflow-hidden">
-        {/* SUPPLY crate — the collection of N toppings (crisp Cuemath crate) */}
+        {/* SUPPLY crate, the collection of N toppings (crisp Cuemath crate) */}
         <div className="flex-1 min-w-0 h-full flex flex-col items-center justify-center gap-2">
           <div className="flex items-center justify-between w-full max-w-[94%] px-1 text-[11px] font-extrabold uppercase tracking-wider" style={{ color: "#ffe0b0" }}>
             <span>Supply</span>
@@ -1157,8 +1157,8 @@ function AssembleScene({
 }
 
 /* ── Capstone: build YOUR signature pizza (several fractions on one pizza) ────
- *  The pizza has N spots. Each order is a fraction of them — e.g. 1/2 pepperoni
- *  + 1/4 mushroom + 1/4 olive — and the fractions add to one whole pizza. Pick a
+ *  The pizza has N spots. Each order is a fraction of them, e.g. 1/2 pepperoni
+ *  + 1/4 mushroom + 1/4 olive, and the fractions add to one whole pizza. Pick a
  *  topping, tap spots to place it; match every fraction to serve. Teaches:
  *  several fractions of the SAME set, and that they combine to a whole. */
 function CapstoneScene({ config, won, onSolved }: { config: PizzaConfig; won: boolean; onSolved: () => void }) {
@@ -1243,7 +1243,7 @@ function CapstoneScene({ config, won, onSolved }: { config: PizzaConfig; won: bo
             ))}
           </svg>
         </div>
-        {/* topping palette — each shows its fraction + placed/target progress */}
+        {/* topping palette, each shows its fraction + placed/target progress */}
         <div className="shrink-0 flex items-center justify-center gap-2 flex-wrap px-2">
           {orders.map((o) => {
             const c = countOf(o.topping);
@@ -1274,7 +1274,7 @@ function CapstoneScene({ config, won, onSolved }: { config: PizzaConfig; won: bo
   );
 }
 
-/* ── Compare: "which slice is bigger?" — kills the bigger-denominator myth ────
+/* ── Compare: "which slice is bigger?", kills the bigger-denominator myth ────
  *  Two fractions shown as a pizza wedge AND a bar; the child taps the bigger and
  *  confirms. Correct → "fewer cuts = bigger pieces". The number-line/area pairing
  *  is exactly what the research (Siegler) says builds fraction magnitude. */
@@ -1325,10 +1325,10 @@ function CompareScene({ config, won, onSolved }: { config: PizzaConfig; won: boo
         won ? (
           <div className="text-[16px] font-extrabold" style={{ color: "#3a2417" }}>
             <span style={{ color: "#16a34a" }}>🎉 Right!</span>{" "}
-            <span style={{ color: "#c2681a" }}>{label(bigger === "A" ? A.n : B.n, bigger === "A" ? mA : mB)}</span> is bigger — <b>{bothUnit ? "fewer cuts = bigger pieces." : "look at the shaded lengths."}</b>
+            <span style={{ color: "#c2681a" }}>{label(bigger === "A" ? A.n : B.n, bigger === "A" ? mA : mB)}</span> is bigger, <b>{bothUnit ? "fewer cuts = bigger pieces." : "look at the shaded lengths."}</b>
           </div>
         ) : wrong ? (
-          <div className="text-[15px] font-extrabold" style={{ color: "#c0392b" }}>{bothUnit ? "More cuts make smaller pieces — look at the bars again!" : "Look at the shaded lengths — pick the longer one!"}</div>
+          <div className="text-[15px] font-extrabold" style={{ color: "#c0392b" }}>{bothUnit ? "More cuts make smaller pieces, look at the bars again!" : "Look at the shaded lengths, pick the longer one!"}</div>
         ) : (
           <div className="text-[14px] font-bold" style={{ color: "#7a3b12" }}>Tap the <b>bigger</b> slice, then press the button.</div>
         )
@@ -1343,7 +1343,7 @@ function CompareScene({ config, won, onSolved }: { config: PizzaConfig; won: boo
   );
 }
 
-/* ── Serve: give each guest a FAIR (equal) share — distribution ──────────────
+/* ── Serve: give each guest a FAIR (equal) share, distribution ──────────────
  *  A pizza cut into `guests` equal slices; tap each guest to hand them their
  *  slice. When everyone has one, each guest has exactly 1/guests. Teaches fair
  *  distribution + "each share is 1/N". */
@@ -1417,7 +1417,7 @@ function ServeScene({ config, won, onSolved }: { config: PizzaConfig; won: boole
 }
 
 /* ── Array (multiplication as rows × cols) ────────────────────────────────────
- *  A rectangular tray of rows×cols pizza slots. Placement is ROW-ATOMIC — a tap
+ *  A rectangular tray of rows×cols pizza slots. Placement is ROW-ATOMIC, a tap
  *  fills the NEXT empty row (a whole row of `cols`), so unequal rows and one-by-
  *  one counting are impossible (the forcing lives in `pizzaSim.createTraySim`,
  *  which exposes no per-cell op). The readout builds the fact 4 · 8 · 12 as the
@@ -1425,7 +1425,7 @@ function ServeScene({ config, won, onSolved }: { config: PizzaConfig; won: boole
 function ArrayScene({ config, won, onSolved }: { config: PizzaConfig; won: boolean; onSolved: () => void }) {
   const rows = Math.max(1, config.rows ?? 3);
   const cols = Math.max(1, config.cols ?? 4);
-  // Authoritative game state lives in a ref (created once per mount) — NOT a
+  // Authoritative game state lives in a ref (created once per mount), NOT a
   // useMemo, which React is free to discard + recompute, wiping progress. The
   // scene remounts per task (PizzaStage key) + per reset (resetKey), so a fresh
   // sim per mount is correct.
@@ -1548,14 +1548,14 @@ function GroupsPlate({ count, target, selected, disabled, onClick }: { count: nu
 }
 
 /* ── Groups (equal groups × / partition ÷ / measurement ÷) ────────────────────
- *  `mode` picks the model — all placement is GROUP-ATOMIC (see pizzaSim):
+ *  `mode` picks the model, all placement is GROUP-ATOMIC (see pizzaSim):
  *    build : tap an empty plate → it fills with `perGroup` (G groups of K = total).
  *    fix   : SliceBot's plates start ragged; tap a full plate then a short one to
  *            move ONE slice; win when every plate holds `perGroup`.
  *    share : deal a fair round (+1 to EVERY plate) until the pile empties
- *            (partition ÷ — the quotient total/groups is DISCOVERED).
+ *            (partition ÷, the quotient total/groups is DISCOVERED).
  *    group : pack a box of `perGroup` from the pile until empty
- *            (measurement ÷ — the number of boxes total/perGroup is DISCOVERED). */
+ *            (measurement ÷, the number of boxes total/perGroup is DISCOVERED). */
 function GroupsScene({ config, won, onSolved }: { config: PizzaConfig; won: boolean; onSolved: () => void }) {
   const mode = config.mode ?? "build";
   const groups = Math.max(1, config.groups ?? 3);
@@ -1642,7 +1642,7 @@ function GroupsScene({ config, won, onSolved }: { config: PizzaConfig; won: bool
     ) : done ? (
       <b style={{ color: "#16a34a" }}>{groups} × {perGroup} = {groups * perGroup}. Press Confirm ✅</b>
     ) : (
-      <span style={{ color: "#7a3b12" }}>Tap each plate to add <b>{perGroup}</b> — make <b>{groups}</b> equal plates 🍕</span>
+      <span style={{ color: "#7a3b12" }}>Tap each plate to add <b>{perGroup}</b>, make <b>{groups}</b> equal plates 🍕</span>
     );
   } else if (mode === "fix") {
     progressDone = boxes.filter((b) => b === perGroup).length;
@@ -1652,7 +1652,7 @@ function GroupsScene({ config, won, onSolved }: { config: PizzaConfig; won: bool
     ) : done ? (
       <b style={{ color: "#16a34a" }}>Every plate has {perGroup}. Press Confirm ✅</b>
     ) : pick === null ? (
-      <span style={{ color: "#7a3b12" }}>Tap a plate with too many, then one with too few — make every plate <b>{perGroup}</b></span>
+      <span style={{ color: "#7a3b12" }}>Tap a plate with too many, then one with too few, make every plate <b>{perGroup}</b></span>
     ) : (
       <span style={{ color: "#7a3b12" }}>Now tap the plate that needs more 🍕</span>
     );
@@ -1664,7 +1664,7 @@ function GroupsScene({ config, won, onSolved }: { config: PizzaConfig; won: bool
     ) : done ? (
       <b style={{ color: "#16a34a" }}>{total} ÷ {groups} = {quotient} each. Press Confirm ✅</b>
     ) : (
-      <span style={{ color: "#7a3b12" }}>Deal fair rounds — share <b>{total}</b> among <b>{groups}</b>. <b style={{ color: "#b45309" }}>{pile}</b> left</span>
+      <span style={{ color: "#7a3b12" }}>Deal fair rounds, share <b>{total}</b> among <b>{groups}</b>. <b style={{ color: "#b45309" }}>{pile}</b> left</span>
     );
   } else {
     progressDone = total - pile;
@@ -1712,7 +1712,7 @@ function GroupsScene({ config, won, onSolved }: { config: PizzaConfig; won: bool
             <GroupsPlate key={i} count={c} target={quotient} disabled />
           ))}
           {mode === "group" && (boxes.length === 0
-            ? <span className="text-[13px] font-bold" style={{ color: "#ffe0b0" }}>No boxes yet — pack one from the pile!</span>
+            ? <span className="text-[13px] font-bold" style={{ color: "#ffe0b0" }}>No boxes yet, pack one from the pile!</span>
             : boxes.map((c, i) => <GroupsPlate key={i} count={c} target={perGroup} disabled />))}
         </div>
         {mode === "share" && !won && (

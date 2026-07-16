@@ -1,15 +1,15 @@
-/* Self-hosted UI + mono fonts — zero external font-CDN dependency.
+/* Self-hosted UI + mono fonts, zero external font-CDN dependency.
  *
  * Why self-hosted: we previously hotlinked "gg sans" from discord.com's CDN
  * (a ToS violation that began returning 403 everywhere, hard 403 on Safari)
  * and loaded Inter + JetBrains Mono from Google Fonts. Both are external
  * dependencies that break behind strict school firewalls or during a CDN
- * outage — and a failed UI-font load drops the app to an unintended system
+ * outage, and a failed UI-font load drops the app to an unintended system
  * fallback. Bundling the fonts in /public/fonts makes typography identical
  * and reliable on every device, online or not. (Noto Color Emoji is already
  * self-hosted in fonts-noto-emoji.css; this completes the set.)
  *
- * Inter replaces gg sans as the primary UI face — a humanist sans with very
+ * Inter replaces gg sans as the primary UI face, a humanist sans with very
  * similar metrics, so the visual change is minimal. Files from rsms/inter;
  * JetBrains Mono from the official JetBrains/JetBrainsMono repo.
  */

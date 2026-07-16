@@ -176,7 +176,7 @@ export function ProfileWidget({ onOpenSettings }: { onOpenSettings?: () => void 
                       opacity: earned ? 1 : 0.25,
                       filter: earned ? "none" : "grayscale(100%)",
                     }}
-                    title={`${b.name} — ${b.description}`}
+                    title={`${b.name}, ${b.description}`}
                   >
                     <img
                       src={`/badges/${id}.png`}
@@ -243,7 +243,7 @@ export function ProfileWidget({ onOpenSettings }: { onOpenSettings?: () => void 
                     clearStudentSession();
                     await supabase.auth.signOut();
                   } catch {
-                    /* ignore — we redirect regardless */
+                    /* ignore, we redirect regardless */
                   }
                   window.location.href = "/auth/welcome";
                 }}

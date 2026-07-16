@@ -14,10 +14,10 @@ type Member = {
   kind: "teacher" | "student";
   id: string;
   name: string;
-  /** From the roster — null until presence updates. */
+  /** From the roster, null until presence updates. */
   currentTaskId?: string | null;
   completedCount?: number;
-  /** Durable last-activity (teacher roster only) — the online-dot fallback when
+  /** Durable last-activity (teacher roster only), the online-dot fallback when
    *  the realtime socket has dropped. */
   lastSeenAt?: string | null;
 };
@@ -33,7 +33,7 @@ export function RoomAvatarStrip() {
 
   // ── Roster (the "all members always shown" baseline) ──
   const [roster, setRoster] = useState<Member[] | null>(null);
-  // The room's actual project (for the teacher's self-progress lookup) — was
+  // The room's actual project (for the teacher's self-progress lookup), was
   // hardcoded to robo, which showed wrong progress in a Tiny/paid room.
   const [roomProjectId, setRoomProjectId] = useState<string | null>(null);
   useEffect(() => {
@@ -47,7 +47,7 @@ export function RoomAvatarStrip() {
       ]);
       return;
     }
-    // Teacher: load + poll every 15s so `last_seen_at` stays fresh — the online
+    // Teacher: load + poll every 15s so `last_seen_at` stays fresh, the online
     // dot falls back to it when a student's realtime socket has dropped.
     let stop = false;
     const load = () => {
@@ -106,7 +106,7 @@ export function RoomAvatarStrip() {
     };
   });
 
-  // Drop the avatar for *me* — TopNav already shows the user's profile.
+  // Drop the avatar for *me*, TopNav already shows the user's profile.
   const peerList = merged.filter((m) => !(m.kind === me.kind && m.id === me.id));
   if (peerList.length === 0) return null;
 
@@ -151,7 +151,7 @@ function AvatarPip({
     ? "linear-gradient(135deg, var(--snap-yellow), var(--snap-pink))"
     : "linear-gradient(135deg, var(--ctp-mauve), var(--ctp-blue))";
   const tooltip = `${member.name}${member.kind === "teacher" ? " (teacher)" : ""}` +
-    (member.currentTaskId ? ` — currently on a step` : "");
+    (member.currentTaskId ? `, currently on a step` : "");
 
   return (
     <button

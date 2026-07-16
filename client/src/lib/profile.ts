@@ -20,7 +20,7 @@ export const AVATARS: { id: AvatarId; name: string; emoji: string }[] = [
 
 /**
  * Inline-styles to render a single avatar by clipping the 3x3 sprite.
- * Use on a square div of any size — the sprite scales to 300% so each
+ * Use on a square div of any size, the sprite scales to 300% so each
  * cell shows full.
  */
 export function avatarStyle(id: AvatarId): React.CSSProperties {
@@ -35,7 +35,7 @@ export function avatarStyle(id: AvatarId): React.CSSProperties {
 }
 
 // ── Sticker icon sprite (3x3 grid) ────────────────────────────────
-// Generated via fal.ai nano-banana-pro — Gen-Z claymorphic 3D icons.
+// Generated via fal.ai nano-banana-pro, Gen-Z claymorphic 3D icons.
 // Order: 0=code 1=image 2=video 3=design 4=info 5=ship 6=upload 7=chat 8=settings
 export type StickerSlot =
   | "code" | "image" | "video"

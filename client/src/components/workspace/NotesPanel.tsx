@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/store";
 
 /**
- * Per-task scratchpad. No bordered header — the Step dropdown + Clear button
+ * Per-task scratchpad. No bordered header, the Step dropdown + Clear button
  * float in the top-right of the textarea area so we save vertical space.
  * Whiteboard snapshots get appended as `![…](data:image/png;base64,…)` blocks;
  * since the textarea can't render images inline, the markdown stays as text
@@ -20,14 +20,14 @@ export function NotesPanel({
   const project = useStore((s) => s.projects[projectId]);
   const setNotes = useStore((s) => s.setNotes);
   // The Notes dropdown is independent from the lesson sidebar's currentTaskId
-  // — the student might be browsing notes for an earlier step without leaving
+  //, the student might be browsing notes for an earlier step without leaving
   // the task they're working on.
   const [selectedTaskId, setSelectedTaskId] = useState<string>(
     defaultTaskId ?? tasks[0]?.id ?? "",
   );
   useEffect(() => {
     if (defaultTaskId && defaultTaskId !== selectedTaskId) setSelectedTaskId(defaultTaskId);
-    // intentionally only react to defaultTaskId — picking from the dropdown
+    // intentionally only react to defaultTaskId, picking from the dropdown
     // shouldn't yank you back when the lesson task changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [defaultTaskId]);

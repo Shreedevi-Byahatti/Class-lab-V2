@@ -1,6 +1,6 @@
-// Credits cost table — 1 credit ≈ $0.01 of real upstream spend (internal
+// Credits cost table, 1 credit ≈ $0.01 of real upstream spend (internal
 // figure only; never shown to students). Image gen costs ~4¢ so it's 4 credits;
-// an AI chat message is ~1¢ so it's 1 credit — the proportion reflects real
+// an AI chat message is ~1¢ so it's 1 credit, the proportion reflects real
 // cost. The starter wallet (25) covers a project's worth of AI use (≈3 paint
 // generations = 12 credits, plus chat). Pedagogy helpers (prompt assist,
 // explain-error) stay FREE so students aren't disincentivized from learning.
@@ -32,8 +32,8 @@ export type CreditOp =
   // LLM-backed assists
   | "ai-chat"         // chatbot reply
   | "ai-code"         // ✨ AI code-gen
-  | "ai-prompt"       // ✨ AI prompt assist (FREE — encourages good prompts)
-  | "ai-explain"      // ✨ AI explain-error (FREE — encourages debugging)
+  | "ai-prompt"       // ✨ AI prompt assist (FREE, encourages good prompts)
+  | "ai-explain"      // ✨ AI explain-error (FREE, encourages debugging)
   // Project-level
   | "project-unlock"; // one-time when a student first opens a new project
 

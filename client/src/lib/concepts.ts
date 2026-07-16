@@ -1,6 +1,6 @@
 // Concept registry helpers. The registry is a static JSON bundled into the
 // client; live concept progress is DERIVED from the store's completed-task
-// state — no concept progress is persisted on its own. Refresh-project
+// state, no concept progress is persisted on its own. Refresh-project
 // resets fall through naturally because resetProject() already clears that
 // project's completedTaskIds.
 //
@@ -10,10 +10,10 @@
 //     across the WHOLE system (global aggregate). So mastery stays honest
 //     as more projects come online that teach the same concept.
 //   • Status thresholds:
-//        locked       — no project yet teaches it (catalog preview)
-//        new          — taught, but kid has completed 0 teaching tasks
-//        in-progress  — completed ≥ 1, < MASTERY_PCT
-//        mastered     — completed ÷ total ≥ MASTERY_PCT
+//        locked      , no project yet teaches it (catalog preview)
+//        new         , taught, but kid has completed 0 teaching tasks
+//        in-progress , completed ≥ 1, < MASTERY_PCT
+//        mastered    , completed ÷ total ≥ MASTERY_PCT
 //   • Refresh project → resetProject() clears that project's
 //     completedTaskIds → the concept's count drops naturally for the
 //     student. No extra wiring.
@@ -58,7 +58,7 @@ const BY_ID: Record<string, Concept> = Object.fromEntries(CONCEPTS.map((c) => [c
 // Eagerly imports every project JSON in data/projects/, then keeps ONLY the
 // ones listed in index.json (the SHIPPED catalog). Parked/legacy/future
 // project files (magic-pet, robot-home, the v1 robo-big-day-out, the WIP
-// superhero-comic) live in the repo but are NOT visible to students — they
+// superhero-comic) live in the repo but are NOT visible to students, they
 // must not inflate the concept catalog either, or kids see NEW badges for
 // concepts no shipped project actually teaches.
 type ProjectShape = {
@@ -76,7 +76,7 @@ const CONCEPTS_IN_SYSTEM = new Set<string>();
 const TEACHING_TASKS_BY_CONCEPT: Record<string, Set<string>> = {};
 for (const [path, mod] of Object.entries(PROJECT_MODULES)) {
   const proj = mod.default;
-  // index.json is itself globbed (it ends in .json) but isn't a project —
+  // index.json is itself globbed (it ends in .json) but isn't a project ,
   // skip it. Otherwise gate on the project's id matching the shipped list,
   // falling back to the filename when the JSON omits an id field.
   if (path.endsWith("/index.json")) continue;
@@ -89,7 +89,7 @@ for (const [path, mod] of Object.entries(PROJECT_MODULES)) {
       CONCEPTS_IN_SYSTEM.add(cid);
       // Qualify by project so identically-named tasks in different lessons
       // (e.g. both Tiny L1 and L2 have `quick-check`/`big-check`/`you-did-it`)
-      // don't collide — a bare id would leak L2's mastery credit to an L1-only
+      // don't collide, a bare id would leak L2's mastery credit to an L1-only
       // kid and undercount denominators.
       (TEACHING_TASKS_BY_CONCEPT[cid] ??= new Set()).add(`${projectId}::${task.id}`);
     }
@@ -117,7 +117,7 @@ export function isConceptInSystem(id: string): boolean {
 // ── Completed-task set, derived from the store's projects slice ──────────
 
 /** Flatten every project's completedTaskIds into one Set, qualified by
- *  projectId (`${projectId}::${taskId}`) to match TEACHING_TASKS_BY_CONCEPT —
+ *  projectId (`${projectId}::${taskId}`) to match TEACHING_TASKS_BY_CONCEPT ,
  *  so a completed task only credits the concept in ITS OWN lesson, never a
  *  same-named task in another. Compute once per render (useMemo on
  *  `state.projects`) and pass it to the helpers below. */
@@ -214,7 +214,7 @@ export function categoryProgress(completedTaskIds: Set<string>) {
   return { byCat, overall };
 }
 
-/** TopNav pulse badge — counts NEW concepts (concept available, kid hasn't
+/** TopNav pulse badge, counts NEW concepts (concept available, kid hasn't
  *  started any teaching task yet). In-progress and mastered don't pulse. */
 export function newConceptCount(completedTaskIds: Set<string>): number {
   let n = 0;

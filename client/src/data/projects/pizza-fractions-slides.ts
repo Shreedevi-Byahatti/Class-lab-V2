@@ -62,7 +62,7 @@ export const PIZZA_SLIDES: RoboSlide[] = [
   },
 ];
 
-/** "What you'll learn" chips for the intro card — mirror the lesson's core ideas
+/** "What you'll learn" chips for the intro card, mirror the lesson's core ideas
  *  (equal parts, halves, fourths, fair share). */
 export const PIZZA_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "🍕", label: "Equal parts" },

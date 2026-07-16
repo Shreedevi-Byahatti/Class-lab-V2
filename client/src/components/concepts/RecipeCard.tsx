@@ -1,4 +1,4 @@
-/* ── RecipeCard — "Nonna's Secret" concept card (the theory content design) ──
+/* ── RecipeCard, "Nonna's Secret" concept card (the theory content design) ──
  *  The constant theme for every theory slide in the pizza lesson: a warm cream
  *  recipe card with a red-white checkered strip, "Nonna's Secret #N", the concept
  *  name, the CODED fraction diagram + the triple (pizza · bar · word · symbol),
@@ -50,7 +50,7 @@ function DiagramTriple({ diagram, word, symbol }: { diagram?: RecipeDiagram; wor
       </div>
     );
   }
-  // pizza — the full triple: pizza (area) + bar (linear) + symbol + word
+  // pizza, the full triple: pizza (area) + bar (linear) + symbol + word
   const shaded = diagram.shaded ?? 0;
   return (
     <div className="flex items-center justify-center gap-4 my-2 flex-wrap">

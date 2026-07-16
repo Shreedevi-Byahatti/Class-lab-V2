@@ -7,7 +7,7 @@
  *  - Pre-readers benefit from emoji prefixes
  *  - The block definitions in blocks.ts use `appendField` strings that
  *    don't always map cleanly to a one-line accordion label
- *  - We want consistent visual rhythm across the category — every label
+ *  - We want consistent visual rhythm across the category, every label
  *    starts with an emoji + 1-3 word noun phrase
  */
 export const BLOCK_LABELS: Record<string, string> = {

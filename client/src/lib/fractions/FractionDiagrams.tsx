@@ -1,12 +1,12 @@
-/* ── Fraction diagram kit — CODED, accurate, shared ─────────────────────────
+/* ── Fraction diagram kit, CODED, accurate, shared ─────────────────────────
  *  One visual language for fractions across the whole class: concept cards,
  *  quizzes, and the puzzle boards all use these SAME components, so a G3–4 child
  *  sees the identical representation everywhere. Math must be exact, so these are
  *  drawn in code (never AI): every part is truly equal.
  *
- *    • EqualPartsPizza — a pizza in exactly n EQUAL wedges (area model)
- *    • FractionBar     — a 0→1 bar in n equal segments, m shaded (linear / number-line model)
- *    • CompareRow      — two bars stacked to compare magnitudes ("which is bigger?")
+ *    • EqualPartsPizza, a pizza in exactly n EQUAL wedges (area model)
+ *    • FractionBar    , a 0→1 bar in n equal segments, m shaded (linear / number-line model)
+ *    • CompareRow     , two bars stacked to compare magnitudes ("which is bigger?")
  *
  *  Shared palette (matches the pizza board + kitchen theme). */
 
@@ -60,7 +60,7 @@ export function EqualPartsPizza({
   };
   const mid = (i: number) => START + (i + 0.5) * (TAU / n);
 
-  // a pepperoni disc — flat + bold (Duolingo-style)
+  // a pepperoni disc, flat + bold (Duolingo-style)
   const pep = (px: number, py: number, r: number, key: string) => (
     <circle key={key} cx={px.toFixed(1)} cy={py.toFixed(1)} r={r.toFixed(1)} fill={FD.pep} stroke={FD.pepLine} strokeWidth="0.5" />
   );
@@ -96,7 +96,7 @@ export function EqualPartsPizza({
   );
 }
 
-/** A 0→1 bar partitioned into `n` equal segments with the first `m` shaded —
+/** A 0→1 bar partitioned into `n` equal segments with the first `m` shaded ,
  *  the linear / number-line model (fraction as a length/magnitude). */
 export function FractionBar({
   n,
@@ -133,7 +133,7 @@ export function FractionBar({
   );
 }
 
-/** Two fraction bars stacked so the child can SEE which is bigger — the antidote
+/** Two fraction bars stacked so the child can SEE which is bigger, the antidote
  *  to "bigger denominator = bigger fraction". */
 export function CompareRow({ a, b, width = 240 }: { a: { n: number; m?: number }; b: { n: number; m?: number }; width?: number }) {
   const rows = [a, b];

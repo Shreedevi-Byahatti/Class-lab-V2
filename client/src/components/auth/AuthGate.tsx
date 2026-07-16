@@ -9,14 +9,14 @@ import { apiWhoami } from "@/lib/api";
 import { useStore } from "@/store";
 import { getStudentInfo, clearStudentSession } from "@/lib/studentSession";
 
-// Auth bypass — three triggers, in this order of precedence:
+// Auth bypass, three triggers, in this order of precedence:
 //   1. URL ?bypass=on  → set localStorage flag, persist, reload clean
 //   2. URL ?bypass=off → clear flag, persist, reload clean
 //   3. localStorage classlab_bypass="1" → bypass auth on this device
 //   4. Dev mode (import.meta.env.DEV) → bypass unless explicitly opted out
 //
 // Bypass is per-device (localStorage), so toggling it in your browser doesn't
-// open the app for everyone — only for you. Production builds only honor it
+// open the app for everyone, only for you. Production builds only honor it
 // if the server also has CLASSLAB_BYPASS_USER_ID set (it must not).
 function computeBypass(): boolean {
   if (typeof window === "undefined") return false;
@@ -31,7 +31,7 @@ function computeBypass(): boolean {
     return true;
   }
   if (flag === "off") {
-    // Clear BOTH triggers: the explicit flag AND dev-mode auto-bypass —
+    // Clear BOTH triggers: the explicit flag AND dev-mode auto-bypass ,
     // otherwise the reload below re-engages rule 4 and ?bypass=off is a
     // no-op in dev, making the real login screen unreachable.
     window.localStorage.removeItem("classlab_bypass");
@@ -54,14 +54,14 @@ const DEV_BYPASS = computeBypass();
 // previously held a play-link student token, the student token would
 // otherwise hijack the gate and hide all teacher UI (My Rooms, Create
 // room, Admin). The hardening on /auth/welcome clears the student
-// session before redirecting, so this case is already handled — but
+// session before redirecting, so this case is already handled, but
 // we ALSO check for a live Supabase session below and force-clear if
 // both exist, as a belt-and-suspenders against any other leak path.
 const STUDENT_RAW = getStudentInfo();
 if (STUDENT_RAW && typeof window !== "undefined") {
   // Fire-and-forget: if there's also a Supabase session, the teacher
-  // just signed in — wipe the stale student token. This is async but
-  // doesn't need to await — the next AuthGate render after a navigation
+  // just signed in, wipe the stale student token. This is async but
+  // doesn't need to await, the next AuthGate render after a navigation
   // will pick up the cleared state.
   void supabase.auth.getSession().then(({ data }) => {
     if (data.session?.user) {
@@ -81,7 +81,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   const setUser = useStore((s) => s.setUser);
   // Once a user passes the whoami gate, remember who: Supabase re-emits
   // auth events on every tab refocus (token refresh), and re-running the
-  // gate would unmount the whole app — losing in-flight workspace state.
+  // gate would unmount the whole app, losing in-flight workspace state.
   const verifiedUserId = useRef<string | null>(null);
 
   useEffect(() => {
@@ -102,7 +102,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
           setGate("login");
         }
       } catch (err) {
-        // Network down at boot, Supabase unreachable — don't hang on
+        // Network down at boot, Supabase unreachable, don't hang on
         // 'Loading…' forever. Drop the user at the login screen so they
         // can retry instead of being stuck behind a non-interactive spinner.
         console.error("[auth] initial session fetch failed:", err);

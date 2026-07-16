@@ -41,7 +41,7 @@ export function ModulePage() {
   const projects = useStore((s) => s.projects);
   const mod = moduleId ? MODULES[moduleId] : undefined;
   if (!mod) return <Navigate to="/projects" replace />;
-  // Paid curriculum modules are teacher + admin only — students reach paid
+  // Paid curriculum modules are teacher + admin only, students reach paid
   // lessons via a backend-scheduled room, never by browsing the module page.
   if (isStudentSession()) return <Navigate to="/projects" replace />;
 
@@ -161,7 +161,7 @@ function LessonRow({ lesson, done }: { lesson: Lesson; done: boolean }) {
           {lesson.summary?.replace(/^PLACEHOLDER\s*,?\s*/, "")}
         </p>
       </div>
-      {/* right column — wing badge + Play stacked & right-aligned so they line up */}
+      {/* right column, wing badge + Play stacked & right-aligned so they line up */}
       <div className="shrink-0 self-center flex flex-col items-end gap-2">
         <span
           className="text-[11px] px-2 py-0.5 rounded font-bold"

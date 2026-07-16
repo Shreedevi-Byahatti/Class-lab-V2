@@ -1,7 +1,7 @@
 /**
  * Per-project onboarding registry. Maps a projectId to the data the shared
  * onboarding overlay needs (slides + chips + lesson-specific labels). Adding a
- * lesson's onboarding is now just a registry entry — no overlay code changes.
+ * lesson's onboarding is now just a registry entry, no overlay code changes.
  */
 import { ROBO_SLIDES, ROBO_CONCEPT_CHIPS, type RoboSlide } from "./robo-big-day-out-slides";
 import { TINY_SLIDES, TINY_CONCEPT_CHIPS } from "./tiny-l1-signal-slides";

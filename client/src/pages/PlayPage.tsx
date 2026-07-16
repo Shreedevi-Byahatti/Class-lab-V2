@@ -1,4 +1,4 @@
-// /play/:token — the student's permanent magic link. Validates the token,
+// /play/:token, the student's permanent magic link. Validates the token,
 // stores the student session on this device, then HARD-reloads into the
 // normal app ("/") so the store boots with the student's own persistence
 // key (separate from any teacher/dev state on the same browser).

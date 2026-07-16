@@ -1,5 +1,5 @@
 /**
- * Text-to-speech is currently DISABLED across the app — every export is a
+ * Text-to-speech is currently DISABLED across the app, every export is a
  * no-op stub. Teachers requested no auto-narration so they could lead the
  * read-aloud themselves.
  *

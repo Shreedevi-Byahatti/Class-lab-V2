@@ -26,22 +26,22 @@ export type LessonTaskCta = {
   hint?: string;
   /** For action="external" */
   url?: string;
-  /** For action="watch-video" — public URL of the MP4 (e.g. /project-videos/x.mp4) */
+  /** For action="watch-video", public URL of the MP4 (e.g. /project-videos/x.mp4) */
   videoUrl?: string;
-  /** For action="watch-video" — optional poster image */
+  /** For action="watch-video", optional poster image */
   videoPoster?: string;
 };
 
 export type LessonTaskQuiz = {
   /** Headline shown in the quiz modal */
   title?: string;
-  /** Ordered list of MCQs — student must answer them all to clear the quiz */
+  /** Ordered list of MCQs, student must answer them all to clear the quiz */
   questions: {
     q: string;
     options: string[];
     /** 0-based index into options */
     correctIndex: number;
-    /** Shown after the student answers — works for both right and wrong */
+    /** Shown after the student answers, works for both right and wrong */
     explain: string;
   }[];
   /** XP bonus when completed; defaults to 15 */
@@ -55,12 +55,12 @@ export type LessonTaskTheory = {
   body: string;
   /** Optional resource links shown at the bottom */
   references?: { label: string; url: string }[];
-  /** Optional video that can be played from inside this theory view — when
+  /** Optional video that can be played from inside this theory view, when
    *  present, a "▶ Watch …" button appears above the body. */
   videoUrl?: string;
   videoLabel?: string;
   /** Optional id of a colorful hero illustration (ConceptGraphic) shown at
-   *  the top of the LabConcepts reading column — e.g. "events", "loops". */
+   *  the top of the LabConcepts reading column, e.g. "events", "loops". */
   graphic?: string;
   /** K-2 "picture story" mode: when present, LabConcepts renders the
    *  tap-to-advance beat player INSTEAD of the prose body. Each beat is an
@@ -74,7 +74,7 @@ export type LessonTheoryBeat = {
   /** Scene id registered in ConceptBeats.tsx, e.g. "loops-stack". Omitted on
    *  question beats (the MCQ panel replaces the scene). */
   scene?: string;
-  /** Full-bleed story image (public path) — when set, the beat renders the
+  /** Full-bleed story image (public path), when set, the beat renders the
    *  image (object-cover) with the caption overlaid, like the onboarding
    *  storyboard. Lets a step open with image slides the teacher narrates. */
   image?: string;
@@ -131,20 +131,20 @@ export type LessonTask = {
   validator?: string;
   /** Primary call-to-action shown in the NOW panel */
   cta?: LessonTaskCta;
-  /** Optional theory popover — "📚 Learn the concept" button */
+  /** Optional theory popover, "📚 Learn the concept" button */
   theory?: LessonTaskTheory;
-  /** Optional MCQ quiz — paired with a CTA action: "quiz" to open it */
+  /** Optional MCQ quiz, paired with a CTA action: "quiz" to open it */
   quiz?: LessonTaskQuiz;
   /** Concept IDs unlocked when this task is marked complete. Resolved against
    *  client/src/data/concepts/registry.json. Order doesn't matter; duplicates
    *  across tasks/projects are de-duped in the store. */
   conceptIds?: string[];
   /** Stage configuration for the active stage type. Shape is opaque to the
-   *  platform — each stage component knows how to read it (MazeStage reads
+   *  platform, each stage component knows how to read it (MazeStage reads
    *  gridSize/startPos/targetPos/obstacles; SpriteStage ignores this). */
   stageConfig?: Record<string, unknown>;
   /** Optional pre-loaded BlockLab program (a Blockly workspace-save JSON) that
-   *  loads when the child ARRIVES at this task and hasn't solved it yet — e.g.
+   *  loads when the child ARRIVES at this task and hasn't solved it yet, e.g.
    *  a BROKEN plan for a debugging step to fix. No-op for tasks without it. */
   starterBlocks?: object;
   /** Optional per-task override for which Stage component to mount. When
@@ -162,7 +162,7 @@ export type LessonTask = {
   rescuesFriend?: string;
   /** Concept id (from data/concepts/registry.json) that this task is
    *  the FIRST to introduce. Tasks that reinforce a concept already
-   *  taught earlier in the project shouldn't set this — only the
+   *  taught earlier in the project shouldn't set this, only the
    *  introducing task. SproutSidebar renders a "🆕 NEW" badge inline
    *  in the step block so the kid sees what they're about to learn. */
   introducesConcept?: string;
@@ -171,7 +171,7 @@ export type LessonTask = {
   interaction?: string;
 };
 
-/** A collectible friend on a rescue-arc project — declared at the lesson
+/** A collectible friend on a rescue-arc project, declared at the lesson
  *  level (LessonProject.crew) and referenced by task.rescuesFriend. */
 export type LessonCrewMember = {
   id: string;
@@ -182,13 +182,13 @@ export type LessonCrewMember = {
 };
 
 export type LessonOutcomes = {
-  /** What the student can DO after finishing — actionable verbs.
+  /** What the student can DO after finishing, actionable verbs.
    *  e.g. "Crop and stitch images with Python (PIL)" */
   skills: string[];
-  /** What the student UNDERSTANDS — conceptual takeaways.
+  /** What the student UNDERSTANDS, conceptual takeaways.
    *  e.g. "Why one multi-panel image is cheaper than four single ones" */
   concepts: string[];
-  /** Concrete tech / tools used — name-droppable on a college app.
+  /** Concrete tech / tools used, name-droppable on a college app.
    *  e.g. "Python", "Pillow (PIL)", "fal.ai Nano Banana 2" */
   tools: string[];
 };
@@ -200,7 +200,7 @@ export type LessonProject = {
   estimatedMinutes: number;
   tasks: LessonTask[];
   suggestedTools?: { tool: string; label: string; promptTemplate?: string; saveAs?: string }[];
-  /** Curated learning outcomes — used by ProjectIntroOverlay and (later)
+  /** Curated learning outcomes, used by ProjectIntroOverlay and (later)
    *  by parent-facing portfolio summaries. Authored, not inferred. */
   outcomes?: LessonOutcomes;
   /** Grade band string e.g. "9-12", "1-3". Drives age-appropriate UI
@@ -219,9 +219,9 @@ export type LessonProject = {
    *  blocks) for a maze lesson. Omit to fall back to the legacy per-id mapping. */
   toolbox?: string;
   /** Right-rail layout for this project. "stepList" (default) shows the
-   *  full task list with the active task expanded — good for older grades
+   *  full task list with the active task expanded, good for older grades
    *  who can navigate a checklist. "stepFocus" shows ONE step at a time
-   *  with prev/next arrows and the stage embedded in the same column —
+   *  with prev/next arrows and the stage embedded in the same column ,
    *  good for K-2 projects (Robot Home). Drives whether
    *  ProjectWorkspacePage mounts LessonSidebar or SproutSidebar. "shell"
    *  is the next-gen layout: a stable shell (boards-in-one-container with
@@ -255,7 +255,7 @@ export function LessonSidebar({
    *  what to do (open a tool modal, focus an editor tab, mark complete, etc.). */
   onCtaAction?: (action: LessonTaskCta["action"], task: LessonTask) => void;
   /** Fired when the secondary "📚 Learn the concept" button is clicked.
-   *  If provided, the parent (workspace) handles surfacing the theory —
+   *  If provided, the parent (workspace) handles surfacing the theory ,
    *  e.g. routing to the LabConcepts tab. If not, the sidebar falls back
    *  to opening TheoryPopup as a modal in-place. */
   onTheoryOpen?: (task: LessonTask) => void;
@@ -269,11 +269,11 @@ export function LessonSidebar({
   const unlockConcepts = useStore((s) => s.unlockConcepts);
   // K-2 mode strips time pressure, swaps the dense `0/7` counter for a star
   // row, hides per-row timers, and surfaces a giant "I did it! 🎉" button in
-  // the active task's detail panel. Same data — friendlier surfacing.
+  // the active task's detail panel. Same data, friendlier surfacing.
   const k2 = isK2AgeBand(project.ageBand);
 
   // Tick every second for live timers. K-2 mode HIDES per-row timers, so the
-  // tick is pure waste there — and because the maze stage renders inside this
+  // tick is pure waste there, and because the maze stage renders inside this
   // sidebar, a 1s re-render mid-run interrupts Robo's step/breathe animations
   // and reads as lag. Only run the timer where a timer is actually shown.
   const [, force] = useState(0);
@@ -434,7 +434,7 @@ function TaskDetail({
   onCtaAction?: (action: LessonTaskCta["action"], task: LessonTask) => void;
   onTheoryOpen?: (task: LessonTask) => void;
 }) {
-  // 🔊 Read aloud — only surfaces in K-2 lessons. Grade 1 kids can't
+  // 🔊 Read aloud, only surfaces in K-2 lessons. Grade 1 kids can't
   // reliably read; Concy speaking the instruction is the difference between
   // an inaccessible and an independent experience.
   const showReadAloud = k2 && !!task.instructions;
@@ -443,7 +443,7 @@ function TaskDetail({
       className="px-3 py-3 mx-1 mt-2 mb-2 space-y-2 rounded-md animate-fade-in"
       style={{ backgroundColor: "var(--ctp-crust)" }}
     >
-      {/* "What you'll learn" eyebrow is meta-info — useful for older students
+      {/* "What you'll learn" eyebrow is meta-info, useful for older students
        *  and parents, noise for a 6-year-old. Hide in K-2. */}
       {task.whatYoullLearn && !k2 && (
         <div className="flex items-start gap-1.5 text-[11px]" style={{ color: "var(--ctp-overlay2)" }}>
@@ -462,7 +462,7 @@ function TaskDetail({
           >
             {task.instructions}
           </p>
-          {/* [voice-ui] 🔊 Read aloud — hidden while voice is globally
+          {/* [voice-ui] 🔊 Read aloud, hidden while voice is globally
               disabled. To restore: un-comment + restore voice.ts. */}
           {/*
           {showReadAloud && (
@@ -519,7 +519,7 @@ function TaskDetail({
 
 /**
  * Small inline button that speaks the given text via browser SpeechSynthesis.
- * Mounted only for K-2 lessons by TaskDetail. Stateful — turns into a "Stop"
+ * Mounted only for K-2 lessons by TaskDetail. Stateful, turns into a "Stop"
  * button while speech is in-flight so kids can cancel by tapping again.
  */
 function ReadAloudButton({ text }: { text: string }) {
@@ -589,7 +589,7 @@ function TaskActions({
 
   // K-2 gates: skip the theory pill entirely (auto-narration covers it),
   // and skip the primary CTA when its action is "applab" (Sprout-tier
-  // students land on BlockLab automatically — the button does nothing).
+  // students land on BlockLab automatically, the button does nothing).
   const showTheoryPill = !k2 && !!task.theory;
   const showCta = !!task.cta && !(k2 && task.cta.action === "applab");
 
@@ -702,7 +702,7 @@ function TaskRow({
   const fg = isCurrent ? "var(--ctp-text)" : isDone ? "var(--ctp-subtext0)" : "var(--ctp-subtext0)";
   return (
     // Use a div (with role=button) instead of a real <button>: the dot inside
-    // is itself a button, and nesting buttons is invalid HTML — browsers
+    // is itself a button, and nesting buttons is invalid HTML, browsers
     // dispatch hover events inconsistently which caused a zoom flicker loop.
     <div
       role="button"
@@ -762,7 +762,7 @@ function DoneDot({ onUnmark }: { onUnmark?: () => void }) {
       title={onUnmark ? "Click to mark not done" : "Done"}
       aria-label={onUnmark ? "Mark step not done" : "Done"}
       style={{
-        // Fixed box size — only the VISUAL changes on hover (transform doesn't
+        // Fixed box size, only the VISUAL changes on hover (transform doesn't
         // trigger layout, so the cursor never falls outside its own bounds).
         width: 18,
         height: 18,
@@ -961,7 +961,7 @@ function formatMs(ms: number): string {
 }
 
 /**
- * K-2 task counter — one star per task, filled when complete. Replaces the
+ * K-2 task counter, one star per task, filled when complete. Replaces the
  * fraction `0/7` style, which six-year-olds don't parse as progress.
  */
 function StarRow({ done, total, className = "" }: { done: number; total: number; className?: string }) {

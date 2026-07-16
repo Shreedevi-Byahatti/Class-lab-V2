@@ -20,7 +20,7 @@ const L9_SCENES: { key: string; must: string }[] = [
   { key: "l8-dec-look", must: "Leg 3 concept: is the OWL looking? (owl, not cat)" },
   { key: "l8-dec-ifelse", must: "Leg 3 demo: IF owl looking hold still, else move right" },
   { key: "loop-inside-loop", must: "Leg 4 concept: a loop inside a loop" },
-  { key: "l9-two-loops", must: "Leg 4 demo: Repeat 2[Repeat 3 up], move right — CHIMNEY STACKS wording" },
+  { key: "l9-two-loops", must: "Leg 4 demo: Repeat 2[Repeat 3 up], move right, CHIMNEY STACKS wording" },
   { key: "last-stretch", must: "Leg 6 story: DAWN rooftop (not moon/night garden)" },
 ];
 
@@ -38,7 +38,7 @@ function Cell({ sceneKey, must }: { sceneKey: string; must: string }) {
 function App() {
   return (
     <div className="wrap">
-      <h1>ClassLab — Lesson 9 concept scenes (forked: move-right, count 6, rooftop)</h1>
+      <h1>ClassLab, Lesson 9 concept scenes (forked: move-right, count 6, rooftop)</h1>
       <p className="sub">Each card must match its board: right direction, count 6, owl (not cat), chimney stacks (not stairs), dawn (not night).</p>
       {L9_SCENES.map((s) => (
         <div className="row" key={s.key} style={{ gridTemplateColumns: "1fr" }}>

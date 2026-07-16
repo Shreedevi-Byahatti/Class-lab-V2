@@ -55,7 +55,7 @@ export const TINY_L9_SLIDES: RoboSlide[] = [
   },
 ];
 
-/** "What you'll learn" chips — the powers L9 mixes (mirrors the tracked concepts). */
+/** "What you'll learn" chips, the powers L9 mixes (mirrors the tracked concepts). */
 export const TINY_L9_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "⭐", label: "Put it together" },
   { icon: "🔁", label: "Loops" },

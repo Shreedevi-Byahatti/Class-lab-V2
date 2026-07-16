@@ -1,4 +1,4 @@
-// Chapter-complete overlay — fires at narrative checkpoints inside a
+// Chapter-complete overlay, fires at narrative checkpoints inside a
 // project. Currently used at "Into Sparky's cave" (step 6) in Robo's
 // Big Day Out: Whiskers + Beep + Sparky are safe, and Robo has earned
 // the flashlight he'll need for the dark second half.
@@ -81,7 +81,7 @@ export function ChapterCompleteSplash({
         }
       `}</style>
 
-      {/* Confetti — purely decorative, capped at ~24 pieces. */}
+      {/* Confetti, purely decorative, capped at ~24 pieces. */}
       <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
         {Array.from({ length: 24 }).map((_, i) => {
           const left = (i * 7 + 3) % 100;
@@ -289,6 +289,6 @@ function playChapterJingle(ref: React.MutableRefObject<AudioContext | null>) {
       o.stop(t + 0.75);
     });
   } catch {
-    /* audio not available — splash still works silently */
+    /* audio not available, splash still works silently */
   }
 }

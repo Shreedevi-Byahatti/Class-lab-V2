@@ -12,10 +12,10 @@ import { StagePreview, type StagePreviewRef } from "@/lib/blockly/StagePreview";
  *
  * Route: /u/:handle/a/:projectId
  *
- * - No editor — just the stage + a big green ▶ button.
+ * - No editor, just the stage + a big green ▶ button.
  * - Fetches the blocks + pet sprite from /api/applab/:handle/:projectId.
  * - Re-uses the same Blockly JS code generator + Worker runtime as the
- *   editor — kid's game runs IDENTICALLY here.
+ *   editor, kid's game runs IDENTICALLY here.
  */
 export function AppPlayerPage() {
   const { handle, slug } = useParams<{ handle: string; slug: string }>();
@@ -159,7 +159,7 @@ export function AppPlayerPage() {
         </div>
       </div>
 
-      {/* Stage — fills remaining vertical space */}
+      {/* Stage, fills remaining vertical space */}
       <div className="flex-1 min-h-0" style={{ minHeight: 0 }}>
         <StagePreview
           ref={stageRef}
@@ -175,7 +175,7 @@ export function AppPlayerPage() {
       )}
 
       <div className="px-4 py-2 text-center text-[11px] shrink-0" style={{ background: "var(--ctp-mantle)", color: "var(--ctp-overlay1)" }}>
-        Made with <a href="/" style={{ color: "var(--ctp-mauve)" }}>ClassLab</a> — build your own AI-powered apps.
+        Made with <a href="/" style={{ color: "var(--ctp-mauve)" }}>ClassLab</a>, build your own AI-powered apps.
       </div>
     </div>
   );

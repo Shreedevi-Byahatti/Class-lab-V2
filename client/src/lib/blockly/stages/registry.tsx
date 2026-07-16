@@ -1,11 +1,11 @@
 /**
- * Stage registry — maps `lesson.stage` (or per-task `stageType`) strings to
+ * Stage registry, maps `lesson.stage` (or per-task `stageType`) strings to
  * React components.
  *
  * Today:
- *   "sprite"   — pet + answer buttons (Magic Pet)
- *   "maze"     — grid + robot (Robot Home)
- *   "scavenge" — side-scrolling natural scene + robot (Robo's Big Day Out
+ *   "sprite"  , pet + answer buttons (Magic Pet)
+ *   "maze"    , grid + robot (Robot Home)
+ *   "scavenge", side-scrolling natural scene + robot (Robo's Big Day Out
  *                path-walking steps). Same `move`/`pathClear` handlers as
  *                MazeStage so worker dispatch is identical; only the visual
  *                treatment differs (continuous landscape instead of a
@@ -13,7 +13,7 @@
  *
  * New stages drop in by adding an entry here + a new component implementing
  * the same imperative ref contract (`handlers`, `reset`, optionally
- * `getResult`). Each stage owns the shape of its `config` payload — the
+ * `getResult`). Each stage owns the shape of its `config` payload, the
  * platform passes it through opaquely from `task.stageConfig` in lesson
  * JSON.
  */
@@ -59,7 +59,7 @@ export function isPathStage(s: StageType | undefined): boolean {
 
 /** Stages that report a getResult() so the AppLabRun loop can mark the
  *  task complete at program end. Includes path stages plus the build/flight
- *  stages — anything but the legacy "sprite" stage which uses implicit
+ *  stages, anything but the legacy "sprite" stage which uses implicit
  *  run-success completion. */
 export function hasGetResult(s: StageType | undefined): boolean {
   return s === "maze" || s === "scavenge" || s === "workshop" || s === "cockpit" || s === "sky" || s === "toyroom" || s === "turtle" || s === "sink" || s === "pizza";

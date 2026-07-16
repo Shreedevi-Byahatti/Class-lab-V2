@@ -3,17 +3,17 @@ import type { StageHandlers } from "../worker";
 import type { MazeConfig, MazeStageRef } from "./MazeStage";
 
 /**
- * PixelMazeStage — a SPIKE: the same maze logic as MazeStage, but rendered as a
+ * PixelMazeStage, a SPIKE: the same maze logic as MazeStage, but rendered as a
  * tile-based **pixel world** on a <canvas> instead of emoji-in-divs.
  *
- * - Logical layer: the MazeConfig grid (start/target/obstacles/collectibles) —
+ * - Logical layer: the MazeConfig grid (start/target/obstacles/collectibles) ,
  *   identical to MazeStage, so existing lesson stageConfigs work unchanged.
  * - Render layer: a requestAnimationFrame loop, imageSmoothing OFF (crisp
  *   pixels), tiles + procedural pixel-art sprites (robot / tree / home / star),
  *   character tweens tile-to-tile with a walk bob.
  * - Contract: implements MazeStageRef (handlers.move/pathClear/isSolved, reset,
  *   getResult) exactly like MazeStage, so it plugs into the worker drive with no
- *   changes — mounted in place of MazeStage only for the test-copy project.
+ *   changes, mounted in place of MazeStage only for the test-copy project.
  *
  * Modeled on the MIT `pixel-agents` office engine (logical grid → canvas tiles
  * → data sprites). This is a comparison spike, not the final art.

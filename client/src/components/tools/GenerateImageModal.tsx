@@ -32,7 +32,7 @@ function LegacyGenerateImageModal({
   const [prompt, setPrompt] = useState("");
   const [style, setStyle] = useState<typeof STYLES[number]>("comic-book");
   const [model, setModel] = useState(MODELS[0].id);
-  // Dynamic filename — unique per modal open so generations don't overwrite
+  // Dynamic filename, unique per modal open so generations don't overwrite
   // each other. Auto-updates from shortDesc as the student types (until they
   // edit the filename themselves).
   const [filename, setFilename] = useState(() => `image-${shortStamp()}.png`);
@@ -93,14 +93,14 @@ function LegacyGenerateImageModal({
       return;
     }
     if (!spendCredits(op)) {
-      setErr(`Not enough credits — this costs ${opCost}. Refresh from the 💎 pill in the top nav.`);
+      setErr(`Not enough credits, this costs ${opCost}. Refresh from the 💎 pill in the top nav.`);
       return;
     }
     setBusy(true);
     setErr(null);
     // Optimistic placeholder so the Assets folder shows a shimmer right away.
     const tempId = startGeneration({ projectId, filename, kind: "image" });
-    // Close the modal immediately — the placeholder + final asset both
+    // Close the modal immediately, the placeholder + final asset both
     // surface in the left Assets folder so the student watches it happen.
     onClose();
     try {
@@ -120,7 +120,7 @@ function LegacyGenerateImageModal({
       refundCredits(op, "Image gen failed");
       failGeneration(tempId, e?.message ?? "Generation failed");
       // After a few seconds, also remove the failed placeholder so it
-      // doesn't sit forever — student can retry from the modal.
+      // doesn't sit forever, student can retry from the modal.
       setTimeout(() => finishGeneration(tempId), 6000);
     } finally {
       setBusy(false);
@@ -153,7 +153,7 @@ function LegacyGenerateImageModal({
       }
     >
       <div className="space-y-5">
-        {/* SOURCE IMAGE PICKER — pick existing project images, or upload/webcam new ones */}
+        {/* SOURCE IMAGE PICKER, pick existing project images, or upload/webcam new ones */}
         <SourceImageSection
           projectId={projectId}
           projectImages={projectImages}
@@ -194,7 +194,7 @@ function LegacyGenerateImageModal({
           </div>
         </Field>
 
-        <Field label="Detailed prompt" hint="Sent to the model — edit as needed">
+        <Field label="Detailed prompt" hint="Sent to the model, edit as needed">
           <textarea
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
@@ -258,7 +258,7 @@ function LegacyGenerateImageModal({
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
- * Source image picker — thumbnails of project images, plus upload + webcam.
+ * Source image picker, thumbnails of project images, plus upload + webcam.
  * Selected images become `imageUrls` on the generate call, which switches the
  * model to image→image (Nano Banana 2 Edit).
  * ─────────────────────────────────────────────────────────────────────────── */
@@ -408,7 +408,7 @@ function UploadPane({
 
   async function handle(file: File) {
     if (!file.type.startsWith("image/")) {
-      setErr("That doesn't look like an image — pick a PNG/JPG/WebP.");
+      setErr("That doesn't look like an image, pick a PNG/JPG/WebP.");
       return;
     }
     setBusy(true);
@@ -432,7 +432,7 @@ function UploadPane({
 
   // <label htmlFor="..."> + inner sr-only <input> handles click natively, AND
   // we add drag-and-drop on the label. NEVER call inputRef.click() explicitly
-  // — that double-triggers and some browsers silently cancel the picker.
+  //, that double-triggers and some browsers silently cancel the picker.
   return (
     <div className="space-y-2">
       <label
@@ -604,7 +604,7 @@ function shortStamp(): string {
   return `${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
 }
 
-/** Lowercase, alphanum-or-dash, max ~32 chars — safe to use as a filename. */
+/** Lowercase, alphanum-or-dash, max ~32 chars, safe to use as a filename. */
 function slugifyForFile(text: string): string {
   return text
     .toLowerCase()
@@ -628,7 +628,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
- * ImageWizard — guided step-by-step flow (default).
+ * ImageWizard, guided step-by-step flow (default).
  * Steps: Source → Idea → Style → Review + Generate.
  * Reuses SourceImageSection / Field / slugifyForFile from the legacy modal.
  * ─────────────────────────────────────────────────────────────────────────── */
@@ -659,7 +659,7 @@ function ImageWizard({
   const [aiBusy, setAiBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
-  // Model auto-selects from source presence — kept simple for kids. Power
+  // Model auto-selects from source presence, kept simple for kids. Power
   // users can toggle the legacy modal in Settings for full model control.
   const model = sourceUrls.length > 0 ? "nano-banana-2-edit" : "nano-banana-2";
 
@@ -714,7 +714,7 @@ function ImageWizard({
       return;
     }
     if (!spendCredits(op)) {
-      setErr(`Not enough credits — this costs ${opCost}. Refresh from the 💎 pill in the top nav.`);
+      setErr(`Not enough credits, this costs ${opCost}. Refresh from the 💎 pill in the top nav.`);
       return;
     }
     setBusy(true);
@@ -768,8 +768,8 @@ function ImageWizard({
             style={{ background: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)", color: "var(--ctp-subtext1)" }}
           >
             {sourceUrls.length === 0
-              ? <>💡 No source image picked — AI will draw from your idea alone. That's totally fine!</>
-              : <>✨ {sourceUrls.length} source image{sourceUrls.length === 1 ? "" : "s"} picked — AI will <b>remix</b> instead of starting from scratch.</>
+              ? <>💡 No source image picked, AI will draw from your idea alone. That's totally fine!</>
+              : <>✨ {sourceUrls.length} source image{sourceUrls.length === 1 ? "" : "s"} picked, AI will <b>remix</b> instead of starting from scratch.</>
             }
           </div>
         </div>
@@ -779,11 +779,11 @@ function ImageWizard({
       id: "idea",
       label: "Idea",
       iconUrl: "/icons/wizard/step-idea.png",
-      subtitle: "Type a short idea — Concy will turn it into a full prompt.",
+      subtitle: "Type a short idea, Concy will turn it into a full prompt.",
       isValid: () => shortDesc.trim().length > 0 || prompt.trim().length > 0,
       render: () => (
         <div className="space-y-4">
-          <Field label="Your short idea" hint="Just the rough idea — a few words is enough.">
+          <Field label="Your short idea" hint="Just the rough idea, a few words is enough.">
             <textarea
               value={shortDesc}
               onChange={(e) => setShortDescAndSync(e.target.value)}
@@ -877,7 +877,7 @@ function ImageWizard({
       id: "review",
       label: "Review",
       iconUrl: "/icons/wizard/step-review.png",
-      subtitle: "Last look — tweak and ship.",
+      subtitle: "Last look, tweak and ship.",
       isValid: () => (prompt.trim().length > 0 || shortDesc.trim().length > 0),
       render: () => {
         const effectivePrompt = prompt || shortDesc;

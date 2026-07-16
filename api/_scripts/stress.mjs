@@ -221,7 +221,7 @@ async function main() {
     console.log(op.padEnd(16), String(s.n).padStart(5), String(s.avg).padStart(6),
       String(s.p50).padStart(6), String(s.p95).padStart(6), String(s.max).padStart(6));
   }
-  console.log(failures === 0 ? "\n✅ STRESS PASSED — 0 failures\n" : `\n❌ ${failures} FAILURES\n`);
+  console.log(failures === 0 ? "\n✅ STRESS PASSED, 0 failures\n" : `\n❌ ${failures} FAILURES\n`);
   process.exit(failures === 0 ? 0 : 1);
 }
 

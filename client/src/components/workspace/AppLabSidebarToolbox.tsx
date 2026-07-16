@@ -6,8 +6,8 @@ import { TOOLBOX } from "@/lib/blockly/toolbox";
 /**
  * AppLab's block library, rendered as an accordion INSIDE the left
  * sidebar (above the Assets section). Each expanded category shows the
- * ACTUAL Blockly-rendered blocks (full visual fidelity — shape, color,
- * inputs, dropdowns) — NOT text approximations.
+ * ACTUAL Blockly-rendered blocks (full visual fidelity, shape, color,
+ * inputs, dropdowns), NOT text approximations.
  *
  * How real Blockly blocks end up in our sidebar:
  *
@@ -24,7 +24,7 @@ import { TOOLBOX } from "@/lib/blockly/toolbox";
  *   │    inlined so the visual survives outside the workspace SVG.    │
  *   │                                                                 │
  *   │ 4. The accordion pills render that SVG string via               │
- *   │    dangerouslySetInnerHTML — the kid sees the actual block.     │
+ *   │    dangerouslySetInnerHTML, the kid sees the actual block.     │
  *   │                                                                 │
  *   │ 5. Click on the pill = Blockly.serialization.blocks.append on   │
  *   │    the MAIN workspace, preserving shadow defaults from TOOLBOX. │
@@ -34,7 +34,7 @@ import { TOOLBOX } from "@/lib/blockly/toolbox";
  *   - Pre-readers / touch users struggle with precise drag from a small
  *     sidebar pill into a large workspace
  *   - Cross-workspace drag in Blockly requires re-wiring its internal
- *     drag manager — significantly more code and brittle to upgrades
+ *     drag manager, significantly more code and brittle to upgrades
  *   - One tap → block appears + is selected at the workspace top-left
  *     → kid drags it around IN the workspace (Blockly's native
  *     well-tested drag affordance still works)
@@ -167,7 +167,7 @@ function useBlockPreviews(): Map<string, BlockPreview> {
           block.dispose(false);
         } catch (e) {
           // Skip blocks that fail to render (e.g. ones that need workspace
-          // context we don't have offscreen — Procedures dropdowns etc).
+          // context we don't have offscreen, Procedures dropdowns etc).
           // The accordion will fall back to a text label for those.
           if (typeof console !== "undefined") {
             console.warn("[AppLab preview] failed for", cfg.type, e);
@@ -200,7 +200,7 @@ export function AppLabSidebarToolbox({
 
   /** Sync Blockly's flyout to the given category. We no longer DISPLAY
    *  the flyout (hidden via CSS) but Blockly still tracks the "current
-   *  category" — keeping the sidebar selection synced with Blockly is
+   *  category", keeping the sidebar selection synced with Blockly is
    *  good hygiene in case other code reads it (e.g. validators). */
   function syncFlyoutToCategory(catIdx: number) {
     const ws = workspaceRef.current;

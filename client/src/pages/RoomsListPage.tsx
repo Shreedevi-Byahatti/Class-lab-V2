@@ -1,4 +1,4 @@
-// Rooms — the teacher's live-class cockpit. Lives on its own page (not the
+// Rooms, the teacher's live-class cockpit. Lives on its own page (not the
 // learner home) so "run my classes" and "learn/build a project" don't fight
 // for the same screen. Teacher-only: students live in the /play flow and the
 // nav item that points here is gated, so they never see it.
@@ -8,7 +8,7 @@
 //   • optional 3-stat row at the top (small cards, colored-dot label)
 //   • cards = rounded-lg p-4, mantle bg, surface0 border, hover swaps bg to
 //     surface0. NO shadow lifts, NO pink card glow, NO per-card "Enter →"
-//     CTA — clicking the whole card IS the action (Portfolio pattern).
+//     CTA, clicking the whole card IS the action (Portfolio pattern).
 //   • pink/yellow gradient reserved for ONE page-level primary (Create room).
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -31,7 +31,7 @@ function useProjectTitle(projectId: string): string | null {
   return title;
 }
 
-/** Fallback label while the title loads — drops the -v2 version suffix so the
+/** Fallback label while the title loads, drops the -v2 version suffix so the
  *  internal versioning never shows to a teacher. */
 function prettyProject(projectId: string): string {
   return projectId.replace(/-v\d+$/, "").replace(/-/g, " ");
@@ -67,7 +67,7 @@ export function RoomsListPage() {
   return (
     <div className="h-full overflow-y-auto" style={{ backgroundColor: "var(--ctp-base)" }}>
       <div className="max-w-5xl mx-auto px-10 py-8">
-        {/* Header — same shape as Portfolio / Library / Concepts: a plain
+        {/* Header, same shape as Portfolio / Library / Concepts: a plain
             h1 (no hero gradient), a short informational subtitle, and the
             page-level primary CTA on the right. */}
         <div className="flex items-start justify-between gap-4 mb-6">
@@ -77,7 +77,7 @@ export function RoomsListPage() {
             </h1>
             <p className="text-[13px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>
               {tab === "classrooms"
-                ? "Classrooms are your recurring classes — long-term groups you teach a curriculum to, lesson by lesson."
+                ? "Classrooms are your recurring classes, long-term groups you teach a curriculum to, lesson by lesson."
                 : "Each room is a live class. Share the play links with your students, then hop in and teach together."}
             </p>
           </div>
@@ -94,7 +94,7 @@ export function RoomsListPage() {
           </button>
         </div>
 
-        {/* Rooms / Classrooms toggle — segmented control; only shown once there
+        {/* Rooms / Classrooms toggle, segmented control; only shown once there
             are rooms to split between. "paid" rooms are the recurring classrooms. */}
         {rooms && rooms.length > 0 && (
           <div
@@ -106,7 +106,7 @@ export function RoomsListPage() {
           </div>
         )}
 
-        {/* Stat row — Portfolio's 3-small-card pattern, scoped to the tab. */}
+        {/* Stat row, Portfolio's 3-small-card pattern, scoped to the tab. */}
         {rooms && rooms.length > 0 && (
           <div className="grid grid-cols-3 gap-3 mb-6">
             <Stat label={tab === "classrooms" ? "Classrooms" : "Demo Room"} value={shown.length}                  color="var(--ctp-green)" />
@@ -129,7 +129,7 @@ export function RoomsListPage() {
               className="text-center py-12 rounded-lg text-[13px]"
               style={{ backgroundColor: "var(--ctp-mantle)", border: "1px dashed var(--ctp-surface0)", color: "var(--ctp-subtext0)" }}
             >
-              No rooms yet — create one above.
+              No rooms yet, create one above.
             </div>
           )
         ) : (
@@ -151,7 +151,7 @@ export function RoomsListPage() {
   );
 }
 
-/** Identical to Portfolio's Stat — kept inline (rather than imported) so the
+/** Identical to Portfolio's Stat, kept inline (rather than imported) so the
  *  rooms page stays self-contained, but the visual spec is the same. */
 function Stat({ label, value, color }: { label: string; value: React.ReactNode; color: string }) {
   return (
@@ -204,7 +204,7 @@ function TabPill({
   );
 }
 
-/** A recurring Classroom card — same calm shell as RoomCard, but surfaces the
+/** A recurring Classroom card, same calm shell as RoomCard, but surfaces the
  *  classroom facts: recurring + student count, the curriculum, and lesson
  *  progress. Whole card enters the room; "View progress" opens the detail. */
 function ClassroomCard({ room }: { room: RoomRow }) {
@@ -254,7 +254,7 @@ function ClassroomCard({ room }: { room: RoomRow }) {
               style={{ color: "var(--ctp-mauve)" }}
               onMouseEnter={(e) => { e.currentTarget.style.textDecoration = "underline"; }}
               onMouseLeave={(e) => { e.currentTarget.style.textDecoration = "none"; }}
-              title="Manage this classroom — lessons, students, progress"
+              title="Manage this classroom, lessons, students, progress"
             >
               View progress
             </Link>
@@ -295,7 +295,7 @@ function RoomCard({ room }: { room: RoomRow }) {
       onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "var(--ctp-mantle)"; }}
     >
       <div className="flex items-start gap-3">
-        {/* Icon block on the left — matches Portfolio's icon-on-left layout.
+        {/* Icon block on the left, matches Portfolio's icon-on-left layout.
             A small project-tinted rocket tile reads as "this room is THIS
             project" at a glance. */}
         <div
@@ -306,7 +306,7 @@ function RoomCard({ room }: { room: RoomRow }) {
           🚀
         </div>
         <div className="flex-1 min-w-0">
-          {/* Status pill (colored dot + small uppercase label) — Portfolio
+          {/* Status pill (colored dot + small uppercase label), Portfolio
               uses this for status; on a room it's "READY" with the kid count
               tucked in, or "EMPTY" if no students yet. */}
           <div className="flex items-center gap-1.5 mb-0.5">
@@ -328,8 +328,8 @@ function RoomCard({ room }: { room: RoomRow }) {
             {room.name}
           </div>
           {/* Meta row: project · created · View progress. All inline 11px
-              overlay0, dot-separated. View progress is a quiet mauve link —
-              not a pill, not pink — same weight as the meta. */}
+              overlay0, dot-separated. View progress is a quiet mauve link ,
+              not a pill, not pink, same weight as the meta. */}
           <div className="text-[11px] mt-1 flex items-center gap-2 flex-wrap" style={{ color: "var(--ctp-overlay0)" }}>
             <span className="truncate">{title ?? prettyProject(room.projectId)}</span>
             <span>·</span>
@@ -354,7 +354,7 @@ function RoomCard({ room }: { room: RoomRow }) {
 }
 
 /** Empty state for the Classrooms tab. Unlike demo Rooms, a teacher does NOT
- *  create classrooms — they're provisioned by the school (with students +
+ *  create classrooms, they're provisioned by the school (with students +
  *  curriculum) and assigned. So there is no CTA here, just an explanation of
  *  where they come from. */
 function ClassroomEmptyState() {
@@ -368,7 +368,7 @@ function ClassroomEmptyState() {
         No classrooms yet
       </div>
       <div className="text-[13px] max-w-sm mx-auto leading-relaxed" style={{ color: "var(--ctp-subtext0)" }}>
-        Classrooms are recurring classes your school sets up and assigns to you — with the students and curriculum already in place. One shows up here as soon as you're added to it.
+        Classrooms are recurring classes your school sets up and assigns to you, with the students and curriculum already in place. One shows up here as soon as you're added to it.
       </div>
     </div>
   );

@@ -1040,10 +1040,10 @@ const NextSink = () => (
   </div>
 );
 
-// Animated "drag THIS block into place" — the precise your-turn handover.
+// Animated "drag THIS block into place", the precise your-turn handover.
 // A stationary CONTAINER (a hat, or a block with a slot) waits; the PIECE the
 // child must drag glides in with a 👆 and SNAPS home. Mirrors the child's exact
-// first move — no character, just the blocks, like the workspace they're about
+// first move, no character, just the blocks, like the workspace they're about
 // to touch. `indent` = the piece nests INSIDE the container (a loop / an if);
 // otherwise it snaps UNDER it (a hat).
 const TinyDrag: React.FC<{
@@ -1074,7 +1074,7 @@ const TinyDrag: React.FC<{
     </div>
   );
 };
-// L3 · drop Move up INSIDE a Repeat (no flag — events come in L4)
+// L3 · drop Move up INSIDE a Repeat (no flag, events come in L4)
 const LoopYourTurn = () => <TinyDrag container="🔁 Repeat 4" containerColor="#0FBD8C" containerDark="#0a8f6a" piece="⬆️ Move up" pieceColor="#4EA1FF" pieceDark="#2f7fd6" indent caption="Your turn! Drop ⬆️ Move up inside Repeat" />;
 // L7 · drop a Repeat INSIDE a Repeat
 const NestYourTurn = () => <TinyDrag container="🔁 Repeat 2" containerColor="#0FBD8C" containerDark="#0a8f6a" piece="🔁 Repeat 3" pieceColor="#14b8a6" pieceDark="#0d9488" indent caption="Your turn! Drop a Repeat inside the Repeat" />;
@@ -1087,7 +1087,7 @@ const JungleWide = () => (
     <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#a7f3d0" }}>A giant plant blocks the way home, rows and rows and rows of leaves.</div>
   </div>
 );
-// L7 story · climb ONE row, then across, over and over — the nested pattern
+// L7 story · climb ONE row, then across, over and over, the nested pattern
 const LeafRows = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
     <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#dcfce7", color: "#166534" }}>🌿 Row by row</span>
@@ -1244,7 +1244,7 @@ const KeepCoding = () => (
 );
 
 // ═══ Lesson 4 · "Dodge the Drips" (events) ═══
-// The green flag is the GO signal — code tucked under it runs.
+// The green flag is the GO signal, code tucked under it runs.
 const EvFlag = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
     <div className="text-center text-[20px] font-extrabold leading-snug">The green flag is a <span style={{ color: "#10b981" }}>when</span> 🟢</div>
@@ -1271,7 +1271,7 @@ const EvTap = () => (
     <style>{`@keyframes tn-tap{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}@keyframes tn-hopaside{0%,100%{transform:translateX(0)}50%{transform:translateX(14px) rotate(8deg)}}`}</style>
   </div>
 );
-// L4 · a SECOND event — when clutter, jump over it (a new signal, its own rule)
+// L4 · a SECOND event, when clutter, jump over it (a new signal, its own rule)
 const EvClutter = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
     <div className="text-center text-[20px] font-extrabold leading-snug">A second event: <span style={{ color: "#f59e0b" }}>when 🪥 clutter</span></div>
@@ -1301,9 +1301,9 @@ const EvLife = () => (
 );
 // L4 · snap Move UNDER the green-flag hat (events introduced here)
 const EvYourTurn = () => <TinyDrag container="when 🟢 clicked" containerColor="#ff9f43" containerDark="#e07f1e" piece="➡️ move" pieceColor="#4EA1FF" pieceDark="#2f7fd6" caption="Your turn! Stack ➡️ move blocks to the flag" />;
-// L4 · attach a SEPARATE 'when tapped' rule — drop hop aside under the tap hat
+// L4 · attach a SEPARATE 'when tapped' rule, drop hop aside under the tap hat
 const EvTapYourTurn = () => <TinyDrag container="💧 when a drip" containerColor="#ff9f43" containerDark="#e07f1e" piece="🤸 hop aside" pieceColor="#06b6d4" pieceDark="#0891b2" caption="Your turn! Drop 🤸 hop aside in when 💧 a drip" />;
-// L4 · the mental model — an event = WHEN this happens → DO that
+// L4 · the mental model, an event = WHEN this happens → DO that
 const EvRule = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
     <div className="text-center text-[20px] font-extrabold leading-snug">An event = <span style={{ color: "#ff9f43" }}>when this</span> → <span style={{ color: "#4EA1FF" }}>do that</span></div>
@@ -1363,7 +1363,7 @@ const EvEverywhere = () => (
   </div>
 );
 // L4 story · Tiny climbs the stairs and finds the leaky sink (the L3 drip!)
-// Interim CSS setting-scene — bathroom wall → wooden counter → basin, filling
+// Interim CSS setting-scene, bathroom wall → wooden counter → basin, filling
 // the whole card so it reads as a place, not scattered emoji. (Art candidate.)
 const SinkArrive = () => (
   <Frame bg="#e6f2fb">
@@ -1415,7 +1415,7 @@ const ClapJump = () => (
     <style>{`@keyframes cj-clap{0%,45%{transform:scale(1)}55%{transform:scale(1.2)}70%,100%{transform:scale(1)}}@keyframes cj-jump{0%,55%{transform:translateY(0)}72%{transform:translateY(-16px)}88%,100%{transform:translateY(0)}}`}</style>
   </div>
 );
-// L4 create · you build BOTH rules — the flag walk AND the tap dodge
+// L4 create · you build BOTH rules, the flag walk AND the tap dodge
 const EvBuildBoth = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
     <div className="text-center text-[20px] font-extrabold leading-snug">Build <span style={{ color: "#4f46e5" }}>BOTH</span> rules yourself!</div>
@@ -1462,7 +1462,7 @@ const CatShadow = () => (
 );
 
 // ═══ Lesson 5 · "Past the Cat" (conditionals) ═══
-// look first — is the cat watching?
+// look first, is the cat watching?
 const DecLook = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
     <div className="text-center text-[18px] font-extrabold">First, <span style={{ color: "#7c3aed" }}>sense</span>: is the cat looking?</div>
@@ -1491,7 +1491,7 @@ const DecIfElse = () => (
     </div>
   </div>
 );
-// L5 · the creaky-board decision — if the board squeaks, hop it; else step
+// L5 · the creaky-board decision, if the board squeaks, hop it; else step
 const DecCreaky = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6" style={{ color: "#1e293b" }}>
     <div className="text-center text-[18px] font-extrabold">Listen for the <span style={{ color: "#ec4899" }}>creak</span>!</div>
@@ -1506,7 +1506,7 @@ const DecCreaky = () => (
     </div>
   </div>
 );
-// L5 · the weave decision — safe step goes right, then up (2-D staircase)
+// L5 · the weave decision, safe step goes right, then up (2-D staircase)
 const DecWeave = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6" style={{ color: "#1e293b" }}>
     <div className="text-center text-[18px] font-extrabold">Sneak up <span style={{ color: "#ec4899" }}>and</span> across ↗️</div>
@@ -1582,7 +1582,7 @@ const RedLight = () => (
     <style>{`@keyframes rl-red{0%,45%{opacity:1;transform:scale(1.12)}55%,100%{opacity:.25;transform:scale(1)}}@keyframes rl-green{0%,45%{opacity:.25;transform:scale(1)}55%,100%{opacity:1;transform:scale(1.12)}}@keyframes rl-kid{0%,45%{transform:translateX(0)}55%,100%{transform:translateX(10px)}}`}</style>
   </div>
 );
-// L5 · loop the decision — if/else inside a repeat, checks every step
+// L5 · loop the decision, if/else inside a repeat, checks every step
 const DecLoop = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6" style={{ color: "#1e293b" }}>
     <div className="text-center text-[18px] font-extrabold">Loop the <span style={{ color: "#4f46e5" }}>decision</span>, every step</div>
@@ -1673,7 +1673,7 @@ const VarLife = () => (
     </div>
   </div>
 );
-// L6 · snap "🍞 add 1 to Crumbs" after Move right — the guided step's first
+// L6 · snap "🍞 add 1 to Crumbs" after Move right, the guided step's first
 // build (the loop comes later, in loop-to-gather)
 const VarYourTurn = () => <TinyDrag container="➡️ Move right" containerColor="#4EA1FF" containerDark="#2b6cb0" piece="🍞 add 1 to Crumbs" pieceColor="#a855f7" pieceDark="#7c2fce" caption="Your turn! Snap 🍞 add 1 to Crumbs after Move right" />;
 // L6 story · Tiny + Pib set out across the vast garden, a hedgehog blocks the gate
@@ -1691,7 +1691,7 @@ const GardenWide = () => (
     <style>{`@keyframes gw-walk{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}`}</style>
   </div>
 );
-// L6 story · crumbs feed the gate-keeper — add 1 per crumb to feed it enough
+// L6 story · crumbs feed the gate-keeper, add 1 per crumb to feed it enough
 const CrumbsEnergy = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
     <span className="rounded-full px-4 py-1 text-[12px] font-bold" style={{ background: "#fef3c7", color: "#92400e" }}>🍞 Crumbs feed the gate-keeper</span>
@@ -1735,9 +1735,9 @@ const LeafJungle = () => (
   </div>
 );
 
-// ─── Lesson 1 · non-image slides that were bare text — now designed scenes ───
+// ─── Lesson 1 · non-image slides that were bare text, now designed scenes ───
 // L1 story · the giant house with ONE lit window, the only light to follow.
-// (Replaces slide-2.png, whose art shows Pib waiting at a door — contradicts
+// (Replaces slide-2.png, whose art shows Pib waiting at a door, contradicts
 // the "Pib is lost, follow the light" premise. No Pib visible here.)
 const HouseLight = () => (
   <Frame bg="#141a2e">
@@ -1862,7 +1862,7 @@ const SignalCelebrate = () => (
   </div>
 );
 
-// big-crossing (step 8) · COMBINE Move + Jump + Call in order — distinct from
+// big-crossing (step 8) · COMBINE Move + Jump + Call in order, distinct from
 // step 7's Call-intro scenes (cmd-call / cmd-call-demo).
 const CmdCombine = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
@@ -1910,7 +1910,7 @@ const CmdCombineDemo = () => (
   </div>
 );
 
-// ─── Lesson 2 · non-image slides that were bare text — now designed scenes ───
+// ─── Lesson 2 · non-image slides that were bare text, now designed scenes ───
 
 // kitchen-arrival story beat · "To cross, Tiny needs a plan"
 const KitchenPlan = () => (
@@ -1958,7 +1958,7 @@ const TracePlan = () => (
   </div>
 );
 
-// what-is-a-plan (step 3) · "your turn" demo — plan the path OVER the fork
+// what-is-a-plan (step 3) · "your turn" demo, plan the path OVER the fork
 const PlanYourTurn = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
     <div className="text-center text-[18px] font-extrabold"><span style={{ color: "#8839ef" }}>Your turn!</span> Plan the path over the fork 🍴</div>
@@ -1977,7 +1977,7 @@ const PlanYourTurn = () => (
     `}</style>
   </div>
 );
-// order-the-path (step 4) · "your turn" demo — order the whole path around cookies
+// order-the-path (step 4) · "your turn" demo, order the whole path around cookies
 const TwoRoutesYourTurn = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
     <div className="text-center text-[18px] font-extrabold"><span style={{ color: "#8839ef" }}>Your turn!</span> Order the whole path around the cookies 🍪</div>
@@ -2007,7 +2007,7 @@ const CrossTrail = () => (
           {[0, 1, 2, 3, 4, 5].map((c) => {
             const path = [[0, 3], [1, 3], [1, 2], [2, 2], [2, 1], [3, 1], [3, 0], [5, 0]].some(([px, py]) => px === c && py === r);
             const cheese = [[2, 2], [3, 1]].some(([px, py]) => px === c && py === r);
-            // the maze's actual bread walls (stageConfig.obstacles) — drawn so
+            // the maze's actual bread walls (stageConfig.obstacles), drawn so
             // this diagram visibly IS the board the child plays next. (4,0) is the
             // loaf you JUMP over at the end, so it's a wall here, not path.
             const bread = [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [2, 0], [2, 3], [3, 2], [3, 3], [4, 0], [4, 1], [4, 2], [4, 3], [5, 1], [5, 2], [5, 3]].some(([px, py]) => px === c && py === r);
@@ -2149,7 +2149,7 @@ const BuildStairsTurn = () => (
   </div>
 );
 
-// step 8 · turtle "Draw with loops" — a loop draws a shape (pen forward + turn)
+// step 8 · turtle "Draw with loops", a loop draws a shape (pen forward + turn)
 const LoopShape = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6 py-4" style={{ color: "#1e293b" }}>
     <div className="text-center text-[18px] font-extrabold">Loop <span style={{ color: "#9B6DFF" }}>forward + turn</span> to draw a shape ✨</div>
@@ -2163,7 +2163,7 @@ const LoopShape = () => (
   </div>
 );
 
-// ═══ Lesson 8 · "The Great Stairs" (combine 2) — forked scenes so L8 owns its
+// ═══ Lesson 8 · "The Great Stairs" (combine 2), forked scenes so L8 owns its
 // story (owl guard, not L5's cat; a loop that BOTH steps and counts) without
 // touching L3's count scenes or L5's cat scenes. ═══
 // L8 Stretch A · your turn: ONE loop that both moves AND counts (combine 2)
@@ -2203,7 +2203,7 @@ const L8LoopsCount = () => (
     <style>{`@keyframes l8lc-pop{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}`}</style>
   </div>
 );
-// L8 Stretch C · SENSE first — is the owl looking? (owl re-skins L5's cat)
+// L8 Stretch C · SENSE first, is the owl looking? (owl re-skins L5's cat)
 const L8DecLook = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
     <div className="text-center text-[18px] font-extrabold">First, <span style={{ color: "#7c3aed" }}>sense</span>: is the owl looking?</div>
@@ -2232,7 +2232,7 @@ const L8DecIfElse = () => (
   </div>
 );
 
-// ═══ Lesson 9 · "The Last Stretch" (synthesis, dawn rooftops) — forked scenes so
+// ═══ Lesson 9 · "The Last Stretch" (synthesis, dawn rooftops), forked scenes so
 // L9 shows the RIGHT direction (move right, not L3/L8's move up), the RIGHT count
 // (6, not 5), and rooftop wording, without touching L3/L8's shared scenes. ═══
 // Leg 1 · loop your-turn: drop Move RIGHT into Repeat 6 (was L3's Move up / Repeat 4)
@@ -2434,7 +2434,7 @@ export const TINY_SCENES: Record<string, React.ComponentType> = {
   // Your-turn drags for lessons reusing existing concept scenes
   "tiny-loop-your-turn": LoopYourTurn,
   "tiny-nest-your-turn": NestYourTurn,
-  // Lesson 8 · "The Great Stairs" forks (owl guard + loop-that-counts) — L8-only,
+  // Lesson 8 · "The Great Stairs" forks (owl guard + loop-that-counts), L8-only,
   // so L3's count scenes and L5's cat scenes stay untouched
   "l8-count-your-turn": L8CountYourTurn,
   "l8-loops-count": L8LoopsCount,

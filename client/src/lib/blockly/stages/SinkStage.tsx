@@ -3,15 +3,15 @@ import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 
 /**
- * Sink stage — the L4 EVENTS lesson ("The Sink-Top Dash"). A slippery sink seen
+ * Sink stage, the L4 EVENTS lesson ("The Sink-Top Dash"). A slippery sink seen
  * side-on: Tiny walks left → right to the exit 🚪 under a `when 🟢 flag → walk`
- * program. Along the counter sit hazards — 💧 drips and 🪥 clutter.
+ * program. Along the counter sit hazards, 💧 drips and 🪥 clutter.
  *
  * WORLD-TRIGGERED events (no tapping, no timing): each `when <hazard>` hat the
  * kid builds runs ONCE up-front and calls `registerHazard(type, action)`, so the
  * stage learns which hazards are handled + how (hop / jump). Then `walk` walks
  * Tiny across; at each hazard the stage looks up the registered reaction and
- * plays it — a handled hazard is crossed safely, an UNHANDLED one fails there.
+ * plays it, a handled hazard is crossed safely, an UNHANDLED one fails there.
  * One rule fires at EVERY matching hazard: that's the events lesson.
  *
  * Completion reads getResult() at program end; the win (reaching the exit)
@@ -20,9 +20,9 @@ import type { MazeStageRef } from "./MazeStage";
 export type SinkConfig = {
   /** Lane length in tiles. Tiny starts at 0, exit at length-1. */
   length: number;
-  /** Tiles (x) with a falling drip — needs a `when 💧 drip → hop` rule. */
+  /** Tiles (x) with a falling drip, needs a `when 💧 drip → hop` rule. */
   drips?: number[];
-  /** Tiles (x) with clutter in the path — needs a `when 🪥 clutter → jump` rule. */
+  /** Tiles (x) with clutter in the path, needs a `when 🪥 clutter → jump` rule. */
   clutter?: number[];
   robotEmoji?: string;
   dripEmoji?: string;
@@ -64,7 +64,7 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
   const posRef = useRef(0);
   const wonRef = useRef(false);
   const failedRef = useRef(false);
-  const passedRef = useRef(0); // hazards handled so far — a strict win needs ALL of them
+  const passedRef = useRef(0); // hazards handled so far, a strict win needs ALL of them
   // Rules the kid registered this run: { drip?: "hop"|"jump", clutter?: ... }
   const handlersRef = useRef<Record<string, string>>({});
 
@@ -94,7 +94,7 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
     if (hz) {
       // handled → play the registered reaction as he crosses the hazard tile.
       // DELIBERATELY forgiving on WHICH dodge (hop vs jump): the L4 concept is
-      // EVENTS — register a handler and the world fires it — which is forced by
+      // EVENTS, register a handler and the world fires it, which is forced by
       // requiring a handler at all (an unhandled hazard fails above). The
       // hop/jump pairing is narrative flavor, not the concept; enforcing it
       // would test memory of an arbitrary pairing, not events, and unfairly
@@ -108,7 +108,7 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
       posRef.current = nx; setPos(nx);
       await sleep(STEP_MS);
     }
-    // STRICT win: reach the door AND handle EVERY hazard on the way — no more
+    // STRICT win: reach the door AND handle EVERY hazard on the way, no more
     // "Safe 0/2" passes. With one-tile moves the kid must also stack enough of
     // them to arrive, so the block count has to match the distance to the door.
     if (nx === lastX && !failedRef.current && passedRef.current === hazardCount) { wonRef.current = true; setWon(true); }
@@ -139,7 +139,7 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
       await stepOnto(nx);
       setMoving(false);
     },
-    dodge: async () => {}, // legacy tap action — no-op in v2
+    dodge: async () => {}, // legacy tap action, no-op in v2
     isSolved: () => wonRef.current,
     say: async () => {},
     showCharacter: async () => {},
@@ -170,7 +170,7 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
   // root is h-full inside a flex ancestor whose height is indefinite, so on
   // Safari/Firefox the cq units resolve to 0 → every sprite collapses → blank
   // sink. Fix: measure a real pixel height (JS) and pin it on the root, which
-  // makes the cq units resolve everywhere. We measure the PARENT — with size
+  // makes the cq units resolve everywhere. We measure the PARENT, with size
   // containment the root's OWN box can collapse to 0 on Safari, but the parent
   // isn't contained, so it keeps a real height. Same rAF-retry + ResizeObserver
   // pattern as MazeStage so it can never stay 0 on first paint.
@@ -195,7 +195,7 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
     return () => { cancelAnimationFrame(raf); ro.disconnect(); };
   }, []);
 
-  // Full-width walk lane (the cracked pipe is the water source — no tap).
+  // Full-width walk lane (the cracked pipe is the water source, no tap).
   const LANE_L = 0;
   const laneW = 100 - LANE_L;
   const xPct = (x: number) => LANE_L + ((x + 0.5) / length) * laneW;
@@ -208,7 +208,7 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
       {A?.wall && (
         <div aria-hidden className="absolute inset-x-0 top-0" style={{ height: "56%", backgroundImage: `url(${A.wall})`, backgroundSize: "11cqmin 11cqmin", imageRendering: "pixelated", opacity: 0.9 }} />
       )}
-      {/* the leaky supply pipe — the water's SOURCE, wall-to-wall at
+      {/* the leaky supply pipe, the water's SOURCE, wall-to-wall at
        *  attached-plumbing height; a leak clamp above every drip tile */}
       {A?.pipe && drips.size > 0 && (
         <div aria-hidden className="absolute" style={{ left: 0, right: 0, bottom: "56%", height: "5.5cqmin", backgroundImage: `url(${A.pipe})`, backgroundSize: "auto 100%", backgroundRepeat: "repeat-x", imageRendering: "pixelated", filter: "drop-shadow(0 3px 4px rgba(0,0,0,0.22))" }} />
@@ -216,12 +216,12 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
       {A?.leak && [...drips].map((x) => (
         <div key={`leak${x}`} aria-hidden className="absolute" style={{ left: `${xPct(x)}%`, bottom: "50.5%", transform: "translateX(-50%)", width: "9cqmin", height: "11cqmin", backgroundImage: `url(${A.leak})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center top", imageRendering: "pixelated", zIndex: 1 }} />
       ))}
-      {/* wall décor above the pipe — the wall is a place, not empty tile */}
+      {/* wall décor above the pipe, the wall is a place, not empty tile */}
       {(A?.wallDecor ?? []).slice(0, 2).map((img, i) => (
         <div key={`wd${i}`} aria-hidden className="absolute" style={{ left: i === 0 ? "26%" : "60%", top: i === 0 ? "8%" : "10%", width: "10cqmin", height: "10cqmin", backgroundImage: `url(${img})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center top", imageRendering: "pixelated", filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.18))" }} />
       ))}
 
-      {/* Safe counter — how many hazards Tiny's rules handled */}
+      {/* Safe counter, how many hazards Tiny's rules handled */}
       {hazardCount > 0 && (
         <div className="absolute z-30 flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-extrabold" style={{ right: "5%", top: "5%", background: "rgba(255,255,255,0.92)", color: "#2f6fb3", boxShadow: "0 2px 6px rgba(0,0,0,0.15)" }}>
           <span aria-hidden>✅</span>
@@ -235,7 +235,7 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
       <div aria-hidden className="absolute inset-x-0 bottom-0" style={{ height: "20%", ...(A?.cabinet ? { backgroundImage: `url(${A.cabinet})`, backgroundSize: "13cqmin 13cqmin", imageRendering: "pixelated" } : { background: "linear-gradient(180deg,#8a5a34,#6f4526)" }) }}>
         <div className="absolute inset-x-0 top-0" style={{ height: 4, background: "rgba(40,24,12,0.5)" }} />
       </div>
-      {/* walk-lane tile grid — ONLY on the wooden counter-top strip where Tiny
+      {/* walk-lane tile grid, ONLY on the wooden counter-top strip where Tiny
        *  walks (the cabinet front below keeps its own texture, no grid over
        *  it). Drip tiles wash blue, clutter amber, exit gold. */}
       {Array.from({ length }, (_, x) => {
@@ -252,10 +252,10 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
         );
       })}
 
-      {/* (no décor on the lane — props mid-view read as fake hazards; the
+      {/* (no décor on the lane, props mid-view read as fake hazards; the
        *  faucet, pipe, and cabinet carry the scene) */}
 
-      {/* falling drips — they form at the leaks and land on the counter top */}
+      {/* falling drips, they form at the leaks and land on the counter top */}
       {[...drips].map((x) => (
         <div key={`drip${x}`} className="absolute" style={{ left: `${xPct(x)}%`, bottom: "49%", transform: "translateX(-50%)", ...(A?.drip ? { width: "5cqmin", height: "5cqmin", backgroundImage: `url(${A.drip})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", imageRendering: "pixelated" } : { fontSize: "clamp(16px,5cqh,26px)" }), animation: "sink-drip 1.3s ease-in infinite", filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.15))" }}>
           {A?.drip ? null : dripEmoji}
@@ -268,12 +268,12 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
         </div>
       ))}
 
-      {/* Exit — standing on the counter top like everything else */}
+      {/* Exit, standing on the counter top like everything else */}
       <div className="absolute flex items-center justify-center" style={{ left: `min(${xPct(lastX)}%, 100% - 7cqmin)`, bottom: "41%", transform: "translateX(-50%)", ...(A?.exit ? { width: "13cqmin", height: "13cqmin", backgroundImage: `url(${A.exit})`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center bottom", imageRendering: "pixelated" } : { fontSize: "clamp(26px,9cqh,48px)" }), filter: won ? "drop-shadow(0 0 14px rgba(255,205,120,0.9))" : "drop-shadow(0 3px 6px rgba(0,0,0,0.35))" }}>
         {A?.exit ? null : exitEmoji}
       </div>
 
-      {/* Tiny — glides along a FIXED ground line; hops/jumps are a parabolic
+      {/* Tiny, glides along a FIXED ground line; hops/jumps are a parabolic
        *  arc (keyframes with squash + landing) on an inner wrapper, and the
        *  sprite sheet supplies real poses: walk cycle while moving, the jump
        *  frame mid-air, idle (with a blink) when standing. */}
@@ -307,7 +307,7 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
       )}
       <style>{`
         @keyframes sink-drip{0%{transform:translate(-50%,0);opacity:.3}45%{opacity:1}100%{transform:translate(-50%,26px);opacity:0}}
-        /* sheet poses — same 4x7 layout as the maze (rows: idle/walk-right/
+        /* sheet poses, same 4x7 layout as the maze (rows: idle/walk-right/
            walk-up/walk-down/celebrate/bonk/jump) */
         .sinkm { background-repeat: no-repeat; background-position: 0% 0%; }
         .sinkm--idle { animation: sinkm-idle 3.4s infinite; }

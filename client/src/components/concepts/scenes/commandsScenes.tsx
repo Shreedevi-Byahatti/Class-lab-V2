@@ -1,7 +1,7 @@
 import React from "react";
 
 /**
- * Animated beat scenes for Coding Fundamentals — Lesson 1 (Commands).
+ * Animated beat scenes for Coding Fundamentals, Lesson 1 (Commands).
  * Same style as ConceptBeats' built-in scenes: emoji + inline CSS keyframes on
  * the light beats canvas. Only ONE scene mounts at a time (the player keys on
  * the beat), so fixed keyframe names are safe. Exported as COMMANDS_SCENES and
@@ -48,7 +48,7 @@ function Caption({ children }: { children: React.ReactNode }) {
 type Pt = { x: number; y: number };
 type Dir = "up" | "down" | "left" | "right";
 
-/** Workhorse — Spark glides through `dirs` to the target on a faint grid. */
+/** Workhorse, Spark glides through `dirs` to the target on a faint grid. */
 function SparkPath({ dirs, target = "⭐", cols = 4, rows = 4, start, obstacles = [], collectibles = [] }: {
   dirs: Dir[]; target?: string; cols?: number; rows?: number; start?: Pt; obstacles?: Pt[]; collectibles?: Pt[];
 }) {

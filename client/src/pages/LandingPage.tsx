@@ -16,7 +16,7 @@ type ProjectListEntry = {
   concept?: string;
 };
 
-/** Kid/teacher-friendly core concept per project — surfaced as a badge so it's
+/** Kid/teacher-friendly core concept per project, surfaced as a badge so it's
  *  clear what each lesson TEACHES, not just its story. Sourced from the module's
  *  authored concept labels; Robo (the multi-concept flagship) gets a general tag. */
 const CONCEPT_BY_PROJECT: Record<string, string> = {
@@ -45,7 +45,7 @@ export function LandingPage() {
   }, []);
 
   // Students see only THEIR OWN type's projects; teachers/admins see all.
-  //   • demo student  → demo project(s) only (non-tiny, e.g. robo) — always open
+  //   • demo student  → demo project(s) only (non-tiny, e.g. robo), always open
   //   • paid student  → their paid curriculum (tiny-*), with lock state
   //   • teacher/admin → everything
   // (coding-fundamentals* are stray ids, never listed.)
@@ -53,7 +53,7 @@ export function LandingPage() {
   // the kid's tab is open) only reaches the client via /hello, which is
   // otherwise called once at link-open. Re-hello on landing so a reload / re-nav
   // to the grid refreshes the persisted `unlocked[]` + `type`. On failure we
-  // keep the last-known session (already seeded into state) — no flicker/lockout.
+  // keep the last-known session (already seeded into state), no flicker/lockout.
   const [student, setStudent] = useState<StudentInfo | null>(() =>
     isStudentSession() ? getStudentInfo() : null,
   );
@@ -77,7 +77,7 @@ export function LandingPage() {
         setStudent(info);
       })
       .catch(() => {
-        /* offline / transient — keep the last-known session */
+        /* offline / transient, keep the last-known session */
       });
   }, []);
   const isPaidStudent = student?.type === "paid";
@@ -92,7 +92,7 @@ export function LandingPage() {
   const isLocked = (id: string) => isPaidStudent && !unlockedSet.has(id);
 
   // Split by ACTUAL progress (not merely "has an entry"): a freshly Refreshed
-  // project keeps a clean entry — zero completed/won tasks — and should read as
+  // project keeps a clean entry, zero completed/won tasks, and should read as
   // New again, exactly like a never-opened one. So "new" = no progress, not
   // "no entry".
   const hasProgress = (id: string) => {
@@ -123,7 +123,7 @@ export function LandingPage() {
       className="h-full overflow-hidden relative"
       style={{ backgroundColor: "var(--ctp-base)" }}
     >
-      {/* Lab-scene backdrop — a FIXED layer that never scrolls. Full WIDTH at
+      {/* Lab-scene backdrop, a FIXED layer that never scrolls. Full WIDTH at
           natural height (w-full h-auto), pinned to the BOTTOM so the scene's
           foot/shelf stays aligned to the bottom edge; if the art is taller than
           the view it crops from the TOP. No fade. Only the inner content layer
@@ -141,7 +141,7 @@ export function LandingPage() {
         <source src="/home-backdrop.mp4" type="video/mp4" />
       </video>
 
-      {/* SVG lab ornaments — motion accents up top. */}
+      {/* SVG lab ornaments, motion accents up top. */}
       <div aria-hidden className="absolute pointer-events-none" style={{ top: "10vh", left: "4vw", opacity: 0.85 }}>
         <OrbitSparkles size={70} />
       </div>
@@ -149,7 +149,7 @@ export function LandingPage() {
         <Flame size={32} />
       </div>
 
-      {/* Scrolling content layer — the backdrop above stays fixed full-height;
+      {/* Scrolling content layer, the backdrop above stays fixed full-height;
           only this layer scrolls, so the scene never moves. */}
       <div className="absolute inset-0 overflow-y-auto">
         <div className="relative max-w-6xl mx-auto px-10 py-10">
@@ -178,7 +178,7 @@ export function LandingPage() {
         {/* Pick up where you left off */}
         {mostRecent && <ContinueHero project={mostRecent} state={projects[mostRecent.id]} />}
 
-        {/* ── SINGLE TRAY — every other project. Each card carries its own
+        {/* ── SINGLE TRAY, every other project. Each card carries its own
             status (✨ New / In Progress / Completed), so one tray replaces the
             old three sections and grows downward as lessons are added. ── */}
         {allProjects.length === 0 ? (
@@ -189,7 +189,7 @@ export function LandingPage() {
           </Section>
         ) : gridItems.length > 0 ? (
           // Only render the tray when there's something OTHER than the featured
-          // "continue" project — otherwise it's a bare heading over an empty grid.
+          // "continue" project, otherwise it's a bare heading over an empty grid.
           <Section title="All projects" subtitle="Jump back in, or start something new">
             <Grid items={gridItems} statusOf={statusOf} isLocked={isLocked} />
           </Section>
@@ -463,7 +463,7 @@ function Tag({ children }: { children: React.ReactNode }) {
 /* ── My Rooms ─────────────────────────────────────────────────────────
  * Teacher's classroom container. Each room has a name, picks a project,
  * holds a roster, and tracks per-student progress. Students never see
- * this section — they're not authenticated and the API call 401s. */
+ * this section, they're not authenticated and the API call 401s. */
 
 import { isStudentSession, getStudentInfo, getStudentToken, setStudentSession, type StudentInfo } from "@/lib/studentSession";
 import { getRoomContext, leaveRoom } from "@/lib/roomContext";
@@ -471,11 +471,11 @@ import { apiPlayHello } from "@/lib/api";
 
 /** Clicking a project from the home page means "open my sandbox version"
  *  even if I was previously inside a room. If room context is still set
- *  (we never explicitly left), clear it and reload — the persist key
+ *  (we never explicitly left), clear it and reload, the persist key
  *  flips back to the sandbox namespace so the workspace renders the
  *  teacher's own state, not the room's. */
 function projectClickClearsRoom(e: React.MouseEvent, path: string) {
-  if (!getRoomContext()) return; // sandbox already — let Link handle it
+  if (!getRoomContext()) return; // sandbox already, let Link handle it
   e.preventDefault();
   leaveRoom(path);
 }

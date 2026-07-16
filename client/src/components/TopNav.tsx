@@ -44,7 +44,7 @@ export function TopNav() {
     return () => { cancelled = true; };
   }, [projectId]);
 
-  // Count concepts the student has unlocked THROUGH THIS PROJECT — not
+  // Count concepts the student has unlocked THROUGH THIS PROJECT, not
   // globally. profile.concepts is a global mastery map, but a concept
   // mastered in another project (e.g. "events" from Magic Pet) shouldn't
   // show as already-earned progress in Robo. We check projectIds so the
@@ -61,7 +61,7 @@ export function TopNav() {
       className="h-14 flex items-center px-3 gap-2 shrink-0"
       style={{ backgroundColor: "#ffffff", borderBottom: "1px solid #ece9f4" }}
     >
-      {/* Brand — AI-generated logo with subtle glow on hover */}
+      {/* Brand, AI-generated logo with subtle glow on hover */}
       <Link to="/" className="flex items-center gap-2 group shrink-0">
         <img
           src="/logo.png"
@@ -110,7 +110,7 @@ export function TopNav() {
           )}
         </div>
       ) : (
-        /* Centred global nav links — only on non-workspace pages */
+        /* Centred global nav links, only on non-workspace pages */
         <div className="flex-1 flex items-center justify-center gap-1">
           {/* Teacher-only: Rooms holds both paid classes and demos behind a
            *  toggle. Students never see it. */}
@@ -126,15 +126,15 @@ export function TopNav() {
         </div>
       )}
 
-      {/* Right cluster — credits wallet + XP/level. We deliberately do NOT
+      {/* Right cluster, credits wallet + XP/level. We deliberately do NOT
        *  show a dollar figure (cost is internal-only). The "+" free-form
        *  generate menu (Image / Video / Design / Code / Upload) is HIDDEN
-       *  FROM EVERYONE — it lets you generate outside any lesson, which has
+       *  FROM EVERYONE, it lets you generate outside any lesson, which has
        *  no pedagogical purpose and would unbalance the daily credit cap.
        *  Generation happens inside lessons (e.g. paint-rocket) or not at all. */}
       <CreditCounter />
       <div className="h-6 w-px mx-1" style={{ backgroundColor: "var(--ctp-crust)" }} />
-      {/* In-room presence avatars — only renders when the user is in a
+      {/* In-room presence avatars, only renders when the user is in a
        *  workspace AND that workspace is room-scoped. Self-hides for the
        *  sandbox. Teacher can click a student avatar to live-peek. */}
       {inWorkspace && <RoomAvatarStrip />}
@@ -157,7 +157,7 @@ function NavSep() {
  *  account. If a Supabase login exists underneath the student session, show
  *  a one-click way back. Real students never have a login, so they never
  *  see this. */
-/** Visible-while-in-a-room pill. Teachers only — students don't have a
+/** Visible-while-in-a-room pill. Teachers only, students don't have a
  *  room context flag (their identity comes from the play-link token). One
  *  click clears the room flag and returns to home / sandbox. */
 function LeaveRoomPill() {
@@ -451,7 +451,7 @@ function ComingSoonModal({ title, onClose }: { title: string; onClose: () => voi
         <div className="px-4 py-4">
           <div className="text-base font-semibold mb-1" style={{ color: "var(--ctp-text)" }}>{title}</div>
           <div className="text-sm" style={{ color: "var(--ctp-subtext0)" }}>
-            Coming in v2. The platform tool registry is wired and ready — adding the modal is a small follow-up.
+            Coming in v2. The platform tool registry is wired and ready, adding the modal is a small follow-up.
           </div>
         </div>
         <div className="px-4 py-3 flex justify-end" style={{ backgroundColor: "var(--ctp-mantle)" }}>
@@ -554,7 +554,7 @@ function IconGear() {
 }
 
 /** 🎬 Replay the project's story onboarding overlay on demand. Sits next to
- *  the lesson title in the in-workspace nav. Anyone can use it any time —
+ *  the lesson title in the in-workspace nav. Anyone can use it any time ,
  *  doesn't reset progress, doesn't change introSeen, just re-mounts the
  *  overlay this once. */
 function ReplayStoryButton({ projectId }: { projectId: string }) {
@@ -575,7 +575,7 @@ function ReplayStoryButton({ projectId }: { projectId: string }) {
       onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(203,166,247,0.10)"; }}
     >
       <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        {/* Play-in-frame icon — reads as "watch the intro again" */}
+        {/* Play-in-frame icon, reads as "watch the intro again" */}
         <path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5zm6 3.5v7l6-3.5-6-3.5z" />
       </svg>
     </button>

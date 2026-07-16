@@ -39,7 +39,7 @@ export function QuizModal({
       setStep(step + 1);
       setPicked(null);
     } else {
-      // Quiz finished — award XP, flip to done state
+      // Quiz finished, award XP, flip to done state
       awardXp(bonus, "Quiz cleared");
       setDone(true);
       onCompleted?.();

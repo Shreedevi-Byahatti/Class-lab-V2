@@ -4,7 +4,7 @@
 //
 // Path: extra.appLabProjects[projectId].workshopFills[slot].imageUrl
 // (the paint-rocket flow writes the same combined image to each slot, so
-// we dedupe by URL). Defensive about every hop — partial/old blobs happen.
+// we dedupe by URL). Defensive about every hop, partial/old blobs happen.
 
 export type StudentAiImage = { url: string; prompt?: string; slot: string };
 

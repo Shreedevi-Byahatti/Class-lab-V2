@@ -61,7 +61,7 @@ const CLASSLAB_THEME = Blockly.Theme.defineTheme("classlab", {
 Blockly.setLocale(En as unknown as Record<string, string>);
 
 /**
- * Built-in pet roster — the kid picks one as their character on first open
+ * Built-in pet roster, the kid picks one as their character on first open
  * of a `magic-pet` (or similar) project. PNGs are pre-generated transparent
  * sprites in /public/pets/.
  */
@@ -114,7 +114,7 @@ function masteryStars(
   const maxBlocks = typeof cfg?.maxBlocks === "number" ? cfg.maxBlocks : undefined;
   const require = Array.isArray(cfg?.requireBlockType) ? (cfg.requireBlockType as string[]) : [];
   if (maxBlocks == null && require.length === 0) return 3;
-  // Count only blocks that are part of the RUN program — i.e. descendants of a
+  // Count only blocks that are part of the RUN program, i.e. descendants of a
   // hat (green flag / when-drip / …). A stray or disconnected block on the
   // canvas neither counts toward the budget nor satisfies a `requireBlockType`,
   // so the forcing gate can't be gamed by a loose block that never runs.
@@ -148,13 +148,13 @@ export function AppLabPanel({
    *  is used unchanged. */
   perTaskRetain?: boolean;
   /** Optional pre-loaded program for the CURRENT task (a Blockly workspace-save
-   *  JSON) — e.g. a broken plan to debug. Loaded when the child arrives at the
+   *  JSON), e.g. a broken plan to debug. Loaded when the child arrives at the
    *  task and hasn't solved it. Undefined for every task without it (a no-op). */
   starterBlocks?: object;
   /** Lesson-declared toolbox name (data-driven palette). Falls back to the
    *  legacy id-based mapping in toolboxForProject when omitted. */
   toolboxName?: string;
-  /** The current step's hints — surfaced as a 💡 Hint button in the toolbar
+  /** The current step's hints, surfaced as a 💡 Hint button in the toolbar
    *  (progressive popover) so the lesson rail stays clean. */
   hints?: string[];
   /** Which Stage component to mount. Defaults to "sprite" (the Magic Pet
@@ -165,17 +165,17 @@ export function AppLabPanel({
   stageConfig?: Record<string, unknown>;
   /** Fired AFTER the active maze task is marked complete on a successful
    *  run. `stars` is 3 for a mastery solution (within `maxBlocks` + using any
-   *  `requireBlockType`) or 2 for a brute-force win — the parent shows it on the
+   *  `requireBlockType`) or 2 for a brute-force win, the parent shows it on the
    *  celebration splash. Undefined ⇒ no forcing declared (treated as 3). */
   onWin?: (stars?: number) => void;
   /** Optional out-ref so a parent (e.g. ProjectWorkspacePage) can read the
-   *  Blockly workspace and drive it from elsewhere — currently used by the
+   *  Blockly workspace and drive it from elsewhere, currently used by the
    *  AppLabSidebarToolbox so toolbox-category clicks in the left sidebar
    *  can call selectItemByPosition on this workspace. */
   workspaceRefOut?: React.MutableRefObject<Blockly.WorkspaceSvg | null>;
   /** Sprout-tier projects (sidebarMode "stepFocus") move the stage out of
    *  this panel and into SproutSidebar. When `embeddedStage` is true, this
-   *  component skips rendering the stage column entirely — the Blockly
+   *  component skips rendering the stage column entirely, the Blockly
    *  editor expands to fill the freed space. */
   embeddedStage?: boolean;
   /** When `embeddedStage` is true, MazeStage is mounted by the parent
@@ -201,22 +201,22 @@ export function AppLabPanel({
   const workspaceRef = useRef<Blockly.WorkspaceSvg | null>(null);
   // We carry refs for BOTH stage shapes; only one is mounted at a time per
   // stageType. For maze stages, the parent may own the ref (when SproutSidebar
-  // mounts MazeStage out-of-tree) — fall back to a local ref otherwise.
+  // mounts MazeStage out-of-tree), fall back to a local ref otherwise.
   const spriteStageRef = useRef<StagePreviewRef | null>(null);
   const localMazeStageRef = useRef<MazeStageRef | null>(null);
   const mazeStageRef = externalMazeStageRef ?? localMazeStageRef;
   const runRef = useRef<AppLabRun | null>(null);
-  // The task whose blocks are CURRENTLY on the canvas — set by the per-task
+  // The task whose blocks are CURRENTLY on the canvas, set by the per-task
   // load effect right before it swaps the canvas. The autosave stamps
   // blocksByTask under THIS, not the live currentTaskId: during a step switch
   // currentTaskId flips to the new step a few ms before the canvas is swapped,
   // so a stray Blockly event (e.g. the view-reset auto-scroll) in that window
-  // would otherwise write the OLD step's blocks under the NEW step's key — the
+  // would otherwise write the OLD step's blocks under the NEW step's key, the
   // "new step opens with the previous step's blocks / won't reset" bug.
   const loadedTaskRef = useRef<string | undefined>(undefined);
   function activeStageRef(): StagePreviewRef | MazeStageRef | null {
     // All non-sprite stages route their ref through mazeStageRef (the name
-    // is historical — it's really the path/build/cockpit stage slot).
+    // is historical, it's really the path/build/cockpit stage slot).
     return hasGetResult(stageType) ? mazeStageRef.current : spriteStageRef.current;
   }
 
@@ -229,9 +229,9 @@ export function AppLabPanel({
   // a non-empty prompt. The set of missing slots drives a friendly modal.
   const [missingPaintSlots, setMissingPaintSlots] = useState<string[] | null>(null);
   // Set when the kid hits the per-step try cap. { cap, isAi } drives the
-  // friendly "out of tries — ask your teacher" modal.
+  // friendly "out of tries, ask your teacher" modal.
   const [outOfTries, setOutOfTries] = useState<{ cap: number; isAi: boolean } | null>(null);
-  // Bin / trashcan hover tooltip — position is captured from the trashcan
+  // Bin / trashcan hover tooltip, position is captured from the trashcan
   // SVG's bounding rect on mouseenter so the bubble follows wherever
   // Blockly anchored it (bottom-right by default).
   const [trashHover, setTrashHover] = useState<{ x: number; y: number } | null>(null);
@@ -243,7 +243,7 @@ export function AppLabPanel({
     if (typeof window === "undefined") return 360;
     // Smaller default than v1.2 (was 42% of viewport). The continuous-
     // toolbox palette eats ~280-360px from the left edge of the BlockLab
-    // area, so the workspace itself needs more room by default — give
+    // area, so the workspace itself needs more room by default, give
     // the stage 28% (clamped 260–440) instead of 42%.
     return Math.min(440, Math.max(260, Math.round(window.innerWidth * 0.28)));
   });
@@ -254,7 +254,7 @@ export function AppLabPanel({
   // projects (Robot Home) have a fixed protagonist drawn by the stage.
   // PARKED: pet picker belongs to magic-pet (sprite stage). No catalog
   // project uses the sprite stage today, so this is always false.
-  // Toolbar hint popover — progressive reveal, resets per step.
+  // Toolbar hint popover, progressive reveal, resets per step.
   const [hintOpen, setHintOpen] = useState(false);
   const [hintRevealed, setHintRevealed] = useState(0);
   useEffect(() => { setHintRevealed(0); setHintOpen(false); }, [hints]);
@@ -286,13 +286,13 @@ export function AppLabPanel({
       // (blocks too small to drop) or 2× (blocks fall off-screen) and
       // can't get back. By locking startScale=1 with no controls/wheel/
       // pinch, the block geometry is always what the kid sees in the
-      // palette — no surprise resizing mid-drag.
+      // palette, no surprise resizing mid-drag.
       zoom: { controls: false, wheel: false, pinch: false, startScale: 1.0, minScale: 1.0, maxScale: 1.0 },
-      // scrollbars: true is REQUIRED for grab-and-pan to work — Blockly
+      // scrollbars: true is REQUIRED for grab-and-pan to work, Blockly
       // tracks pan position via the scrollbar machinery even when the
       // scrollbar itself is hidden via CSS. With scrollbars: false the
       // workspace becomes panless (drag becomes a no-op past viewport
-      // edges). We hide the visible bar via CSS instead — see index.css.
+      // edges). We hide the visible bar via CSS instead, see index.css.
       move: { scrollbars: true, drag: true, wheel: true },
       sounds: false,
       // Swap in the continuous-toolbox components by their REGISTERED
@@ -311,11 +311,11 @@ export function AppLabPanel({
     if (workspaceRefOut) workspaceRefOut.current = ws;
 
     // continuous-toolbox is already always-open + auto-selects the first
-    // category — no extra wiring needed here.
+    // category, no extra wiring needed here.
 
     // Shrink the flyout's render scale so more blocks fit in view + the
     // overall palette feels less massive next to the workspace. Workspace
-    // scale stays at 1.0 (locked above) — only the flyout scales down.
+    // scale stays at 1.0 (locked above), only the flyout scales down.
     try {
       const flyout = ws.getFlyout();
       const flyoutWs = (flyout as { getWorkspace?: () => Blockly.WorkspaceSvg } | null)?.getWorkspace?.();
@@ -328,7 +328,7 @@ export function AppLabPanel({
 
     // Load any saved blocks for this project. If nothing's saved, fall back
     // to the lesson's seed workspace (a pre-wired template the kid can run
-    // right away — pedagogy: play first, modify second).
+    // right away, pedagogy: play first, modify second).
     // In per-task retention mode the per-task load effect owns the canvas (it
     // loads this step's own blocks → debug starter → seed on every step, mount
     // included), so skip the legacy shared load here to avoid a double-load.
@@ -364,14 +364,14 @@ export function AppLabPanel({
     // Persist on every change (debounced via the existing project-state save).
     const handler = (event?: Blockly.Events.Abstract) => {
       // Ignore pure UI events (viewport scroll, block select, click, drag
-      // highlight): they don't change the program, and — critically — the
+      // highlight): they don't change the program, and, critically, the
       // view-reset auto-scroll fires one on every step change while the canvas
       // still holds the PREVIOUS step's blocks, which would otherwise persist
       // them under the new step.
       if (event?.isUiEvent) return;
       const json = Blockly.serialization.workspaces.save(ws);
       // Per-task retention: stamp the step whose blocks are ACTUALLY on the
-      // canvas (loadedTaskRef), NOT the live currentTaskId — the two differ for
+      // canvas (loadedTaskRef), NOT the live currentTaskId, the two differ for
       // a few ms during a step switch, and using the live id leaks the old
       // step's blocks into the new step's snapshot. Legacy projects (Robo) that
       // opt out of retention keep saving one shared buffer.
@@ -391,7 +391,7 @@ export function AppLabPanel({
     requestAnimationFrame(() => Blockly.svgResize(ws));
 
     // Warm the Web Worker chunk now (on workspace mount) so the kid's first
-    // Play doesn't pay cold-start latency — that cold fetch used to false-trip
+    // Play doesn't pay cold-start latency, that cold fetch used to false-trip
     // the run watchdog with a scary "didn't start" error on a healthy first run.
     warmRuntimeWorker();
 
@@ -440,7 +440,7 @@ export function AppLabPanel({
       workspaceRef.current = null;
       if (workspaceRefOut) workspaceRefOut.current = null;
     };
-    // Intentionally only run once per mount — we don't want to recreate the
+    // Intentionally only run once per mount, we don't want to recreate the
     // workspace when assets change (that would dump the kid's blocks).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId]);
@@ -458,7 +458,7 @@ export function AppLabPanel({
       ws.updateToolbox(
         toolboxForProject(projectId, toolboxName) as unknown as Blockly.utils.toolbox.ToolboxDefinition,
       );
-      // updateToolbox rebuilds the flyout — re-apply our shrunk flyout scale.
+      // updateToolbox rebuilds the flyout, re-apply our shrunk flyout scale.
       const flyout = ws.getFlyout();
       const flyoutWs = (flyout as { getWorkspace?: () => Blockly.WorkspaceSvg } | null)?.getWorkspace?.();
       if (flyoutWs) flyoutWs.setScale(0.85);
@@ -476,7 +476,7 @@ export function AppLabPanel({
     // Blockly renders the text-field editor as an HTML <input> in a WidgetDiv
     // appended to <body> at z-index 99999; if a kid taps Play while a field is
     // still open, that input survives and floats on top of the celebration
-    // splash. NOTE: Blockly.hideChaff() does NOT work here — in v12 it only
+    // splash. NOTE: Blockly.hideChaff() does NOT work here, in v12 it only
     // hides the widget "if owner is in workspace", and that check fails in our
     // setup, so the widget stays open. WidgetDiv.hide() is the unconditional
     // force-close (display:none + dispose + clear). blur() commits the value.
@@ -485,7 +485,7 @@ export function AppLabPanel({
     Blockly.DropDownDiv.hideWithoutAnimation();
     // Workshop pre-Play validation: every requiredSlot must have a paint
     // block with a non-empty prompt. Otherwise we'd kick off the AI for
-    // some slots and silently leave the rest blank — the kid would not
+    // some slots and silently leave the rest blank, the kid would not
     // understand why the rocket didn't fully paint. Block Play and show
     // a friendly modal listing what's missing.
     const required = ((stageConfig?.requiredSlots as string[] | undefined) ?? []);
@@ -496,7 +496,7 @@ export function AppLabPanel({
         return;
       }
     }
-    // Per-step try cap. ONLY the AI step (paint/AI-image) is hard-capped —
+    // Per-step try cap. ONLY the AI step (paint/AI-image) is hard-capped ,
     // it costs real money per run, so 3 tries then "ask your teacher."
     // Free maze runs are NEVER blocked: a maze run costs nothing, and a
     // lockout punishes the most normal part of coding (run → see → fix →
@@ -518,7 +518,7 @@ export function AppLabPanel({
     stage.reset();
     stage.handlers.resetScore?.();
     // Hat semantics: the flag is required (only the flag/tap stacks run, loose
-    // blocks are ignored) — EXCEPT Robo, whose live programs may predate it.
+    // blocks are ignored), EXCEPT Robo, whose live programs may predate it.
     const code = generateRunCode(workspaceRef.current, { strict: !isRoboProject(projectId) });
     setErrorMsg(null);
     const ecosystem: EcosystemHandlers = {
@@ -547,7 +547,7 @@ export function AppLabPanel({
           if (hasGetResult(stageType)) {
             const result = mazeStageRef.current?.getResult();
             if (result === "win") {
-              // MASTERY STAR — 3★ if the solution respects the lesson's forcing
+              // MASTERY STAR, 3★ if the solution respects the lesson's forcing
               // budget (`maxBlocks` / `requireBlockType` on stageConfig); 2★ for
               // a brute-force win. No forcing declared ⇒ 3★.
               const stars = masteryStars(workspaceRef.current, stageConfig);
@@ -555,7 +555,7 @@ export function AppLabPanel({
               const forced = !!cfg && (cfg.maxBlocks != null || Array.isArray(cfg.requireBlockType));
               if (forced && stars < 3) {
                 // STRICT forcing: reached the goal, but a lesson whose whole
-                // point is the loop / if-else was brute-forced. Don't pass —
+                // point is the loop / if-else was brute-forced. Don't pass ,
                 // the win-glow already showed, so nudge the tidy way and leave
                 // the task incomplete (no markTaskComplete / onWin). Fires on
                 // levels that DECLARE forcing (L3 loops, L5 conditionals). The
@@ -577,7 +577,7 @@ export function AppLabPanel({
             } else {
               // Non-win finish (fell short, forgot a block, under-counted,
               // stopped early in the sink). Previously SILENT on non-crash
-              // levels — the kid saw nothing and the "I did it" button stayed
+              // levels, the kid saw nothing and the "I did it" button stayed
               // locked. Give a kind, recoverable nudge.
               setStatus("notyet");
               setErrorMsg("Not there yet, press ▶ to try again!");
@@ -685,7 +685,7 @@ export function AppLabPanel({
   }, [projectId, currentTaskId, completedTaskIds]);
 
   /* ── Reset the canvas view on every task change ───────────────────────
-   *  The program should always START in the same place — top-left — when a
+   *  The program should always START in the same place, top-left, when a
    *  step opens, instead of wherever the previous step left the scroll
    *  (which is why the green-flag block kept appearing off on the right).
    *  VIEW-ONLY: we scroll so the top-most block sits at a fixed top-left
@@ -699,7 +699,7 @@ export function AppLabPanel({
         const top = ws.getTopBlocks(true)[0];
         if (top) {
           const rel = top.getRelativeToSurfaceXY();
-          // Place the top block ~24px from the workspace's top-left —
+          // Place the top block ~24px from the workspace's top-left ,
           // scroll only, blocks stay exactly where the kid put them.
           ws.scroll(24 - rel.x * ws.scale, 24 - rel.y * ws.scale);
         } else {
@@ -716,8 +716,8 @@ export function AppLabPanel({
 
   /* ── Stage state reset on step change ─────────────────────────────────────
    *  stage.reset() otherwise only runs on Run/Reset, so ENTERING a new step
-   *  left the PREVIOUS puzzle's stage state on screen — stale "Safe 4/1"
-   *  counters and even its "you won" overlay — until the kid pressed Run.
+   *  left the PREVIOUS puzzle's stage state on screen, stale "Safe 4/1"
+   *  counters and even its "you won" overlay, until the kid pressed Run.
    *  Zero the stage's own position/score/win state on every step change so a
    *  fresh puzzle always opens clean. */
   useEffect(() => {
@@ -727,11 +727,11 @@ export function AppLabPanel({
 
   /* ── Per-task workspace load ───────────────────────────────────────────
    *  perTaskRetain (teach lessons): entering a step loads THAT step's own
-   *  canvas — its saved blocks → its debug starter (until solved) → the seed
-   *  green-flag hat — and never a blank canvas. Each step keeps its own work,
+   *  canvas, its saved blocks → its debug starter (until solved) → the seed
+   *  green-flag hat, and never a blank canvas. Each step keeps its own work,
    *  and `blocks` (mirrored to the server) always reflects the current step,
    *  so the teacher's per-level review (blocks_by_task) stays clean.
-   *  Legacy (Robo etc.): the original behaviour — load a `starterBlocks`
+   *  Legacy (Robo etc.): the original behaviour, load a `starterBlocks`
    *  debug program on arrival until solved; a no-op for tasks without one. */
   useEffect(() => {
     const ws = workspaceRef.current;
@@ -741,16 +741,16 @@ export function AppLabPanel({
     if (perTaskRetain) {
       if (!currentTaskId) return;
       // Read the saved map FRESH (not via a hook dep) so this effect doesn't
-      // re-fire — and reload the canvas — on every keystroke-save.
+      // re-fire, and reload the canvas, on every keystroke-save.
       const st = useStore.getState().projects[projectId]?.appLabProjects?.[projectId];
       const map = st?.blocksByTask;
       // THIS step's own saved work ONLY. Never fall back to the shared `blocks`
-      // blob — it mirrors whatever step was last touched, so using it here leaks
+      // blob, it mirrors whatever step was last touched, so using it here leaks
       // one puzzle's program into another (blocks "retained" across puzzles).
       const savedForTask = map?.[currentTaskId];
       // A debug step ALWAYS shows its broken program until solved (a clean slate
       // to fix; Reset also restores it). Otherwise: retain THIS step's own saved
-      // work, else open on THIS step's own starter/seed — never another step's.
+      // work, else open on THIS step's own starter/seed, never another step's.
       const restore =
         starterBlocks && !isDone
           ? starterBlocks
@@ -794,20 +794,20 @@ export function AppLabPanel({
       // applab-merged-toolbox: CSS hook in index.css hides Blockly's HTML
       // toolbox column inside this scope, since the categories are rendered
       // in the left sidebar (AppLabSidebarToolbox) instead. The flyout is
-      // unaffected — Blockly renders it as a child of the workspace SVG,
+      // unaffected, Blockly renders it as a child of the workspace SVG,
       // not the toolbox HTML.
       className="h-full w-full flex flex-col applab-merged-toolbox"
       style={{ background: "var(--ctp-base)" }}
     >
       {/* Body: Blockly editor (left) + draggable divider + Stage (right).
-       *  The top toolbar strip is gone — Play / Reset / Share now float
+       *  The top toolbar strip is gone, Play / Reset / Share now float
        *  inside the dark code canvas at top-left (mockup-style), so
        *  vertical space goes to the actual workspace.
        *
        *  CRITICAL: `overflow: hidden` on BOTH columns. Without it, the
        *  Blockly SVG renders its vertical scrollbar at the *visible* right
-       *  edge of the SVG — which can sit a few px past the column boundary
-       *  if the SVG hasn't redrawn for the new width yet — visibly leaking
+       *  edge of the SVG, which can sit a few px past the column boundary
+       *  if the SVG hasn't redrawn for the new width yet, visibly leaking
        *  a thick grey vertical bar into the stage area. Clipping each
        *  column to its own box hides any overflow before it ever paints. */}
       <div className="flex min-h-0" style={{ flex: 1, minHeight: 0 }}>
@@ -825,7 +825,7 @@ export function AppLabPanel({
             style={{ background: "var(--ctp-base)" }}
           />
 
-          {/* Floating action cluster — Play / Reset / Share. Anchored to the
+          {/* Floating action cluster, Play / Reset / Share. Anchored to the
            *  TOP-RIGHT of the workspace canvas: the seed "when green flag
            *  clicked" hat block always spawns at the top-LEFT, so right-
            *  aligning the buttons keeps them off the block instead of
@@ -835,7 +835,7 @@ export function AppLabPanel({
           <div
             className="absolute top-3 right-3 z-20 flex items-center gap-3 pointer-events-none"
           >
-            {/* Play / Reset / Hint — all icon-only, name shown on hover. */}
+            {/* Play / Reset / Hint, all icon-only, name shown on hover. */}
             <button
               onClick={status === "running" ? onStop : onRun}
               disabled={showPetPicker}
@@ -900,7 +900,7 @@ export function AppLabPanel({
                 )}
               </div>
             )}
-            {/* [share-ui] Share button hidden — the /u/<handle>/a/<projectId>
+            {/* [share-ui] Share button hidden, the /u/<handle>/a/<projectId>
                 share flow isn't built yet. To restore: un-comment this
                 block. The supporting state (shareFlash, handle lookup) and
                 the AppPlayerPage route are left intact. */}
@@ -919,7 +919,7 @@ export function AppLabPanel({
                     setTimeout(() => setShareFlash(null), 4000);
                   },
                   () => {
-                    setShareFlash("Copy failed — long-press to copy manually");
+                    setShareFlash("Copy failed, long-press to copy manually");
                     setTimeout(() => setShareFlash(null), 2400);
                   },
                 );
@@ -939,7 +939,7 @@ export function AppLabPanel({
             */}
           </div>
 
-          {/* Flash toast — share-link feedback OR error message. Bottom-
+          {/* Flash toast, share-link feedback OR error message. Bottom-
            *  center of the canvas so it never collides with the action
            *  cluster (now top-right). Slides in, auto-dismisses. */}
           {(shareFlash || ((status === "error" || status === "notyet") && errorMsg)) && (
@@ -958,7 +958,7 @@ export function AppLabPanel({
               {shareFlash ?? errorMsg}
             </div>
           )}
-          {/* Workshop pre-Play modal — "you need a prompt for these parts
+          {/* Workshop pre-Play modal, "you need a prompt for these parts
            *  before Play". Centered over the canvas, kid-friendly tone,
            *  one-click dismiss. */}
           {missingPaintSlots && (
@@ -975,7 +975,7 @@ export function AppLabPanel({
             />
           )}
         </div>
-        {/* When embedded mode is on, the stage lives in SproutSidebar — skip
+        {/* When embedded mode is on, the stage lives in SproutSidebar, skip
          *  the resize handle + stage column here entirely so the Blockly
          *  editor stretches to fill the freed space. */}
         {!embeddedStage && <><ResizeHandle
@@ -998,7 +998,7 @@ export function AppLabPanel({
               "linear-gradient(180deg, rgba(203,166,247,0.06) 0%, var(--ctp-mantle) 26%, var(--ctp-mantle) 100%)",
           }}
         >
-          {/* Decorative left edge — a soft gradient bar instead of a plain
+          {/* Decorative left edge, a soft gradient bar instead of a plain
            *  1px border. Reads as "the stage is a special zone." */}
           <div
             aria-hidden
@@ -1012,7 +1012,7 @@ export function AppLabPanel({
               pointerEvents: "none",
             }}
           />
-          {/* WOW header — gradient pill with arcade vibe, not a flat caption. */}
+          {/* WOW header, gradient pill with arcade vibe, not a flat caption. */}
           <div
             className="shrink-0 px-3 py-2 flex items-center justify-between"
             style={{ borderBottom: "1px solid var(--ctp-surface0)" }}
@@ -1037,7 +1037,7 @@ export function AppLabPanel({
             </span>
           </div>
           <div className="flex-1 min-h-0 px-2 pb-2">
-            {/* Inner stage frame — rounded chrome + soft gradient border so
+            {/* Inner stage frame, rounded chrome + soft gradient border so
              *  the live area pops like a real arcade screen. */}
             <div
               className="h-full w-full rounded-2xl overflow-hidden relative"
@@ -1133,7 +1133,7 @@ export function AppLabPanel({
  * project that hasn't picked a pet yet. 4 big cards + a tiny "✨ Make my own"
  * link that opens the existing Image wizard for adventurous older kids.
  *
- * (The "Make my own" path is wired in Phase 2 — for now it shows a hint.)
+ * (The "Make my own" path is wired in Phase 2, for now it shows a hint.)
  */
 function PetPicker({ onPick }: { onPick: (src: string) => void }) {
   return (
@@ -1183,7 +1183,7 @@ function PetPicker({ onPick }: { onPick: (src: string) => void }) {
  *  blocks and taps Play again. */
 /** Shown when a kid hits the per-step try cap (AI: 3, non-AI: 5). Friendly,
  *  kid-readable, points them to their teacher. For the demo this is a soft
- *  dead-end — the unlock is a teacher project-reset. */
+ *  dead-end, the unlock is a teacher project-reset. */
 function OutOfTriesModal({
   cap,
   isAi,
@@ -1217,7 +1217,7 @@ function OutOfTriesModal({
         </h2>
         <p className="text-[13px] mb-5 leading-snug" style={{ color: "var(--ctp-subtext0)" }}>
           {isAi
-            ? `You've used all ${cap} of your paint tries for this step. Keep your favorite rocket — or ask your teacher to unlock more! 💛`
+            ? `You've used all ${cap} of your paint tries for this step. Keep your favorite rocket, or ask your teacher to unlock more! 💛`
             : `You've used all ${cap} of your tries for this level. Ask your teacher to help you out! 💛`}
         </p>
         <button
@@ -1330,8 +1330,8 @@ function findMissingPaintSlots(
     if (blk.type !== "workshop_paint_part" || blk.isInsertionMarker()) continue;
     const slot = String(blk.getFieldValue("SLOT") ?? "");
     if (!slot) continue;
-    // PROMPT is a value input — read the connected text block, OR a shadow
-    // text block (the default seed) — and trim. Empty / whitespace-only
+    // PROMPT is a value input, read the connected text block, OR a shadow
+    // text block (the default seed), and trim. Empty / whitespace-only
     // counts as missing.
     const target = blk.getInput("PROMPT")?.connection?.targetBlock();
     const rawText =

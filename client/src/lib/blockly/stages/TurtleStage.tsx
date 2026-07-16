@@ -3,14 +3,14 @@ import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 
 /**
- * Turtle / Artist stage — the L3 "draw with a loop" lesson. Tiny holds a
+ * Turtle / Artist stage, the L3 "draw with a loop" lesson. Tiny holds a
  * glowing brush (the L1 signal brush, returning). `draw forward` extends a
  * line in the brush's heading; `turn` rotates it. A loop turns a few blocks
  * into a whole SHAPE: `repeat 4 [draw forward, turn a corner]` → a square;
  * `repeat 8 [draw forward, turn a little]` → a sun. The kid keeps the picture.
  *
- * Story: upstairs is dark and Pib is scared. Tiny draws LIGHT — a trail, a
- * lantern, a star, a sun — to find the way and comfort Pib (Act-I reunion).
+ * Story: upstairs is dark and Pib is scared. Tiny draws LIGHT, a trail, a
+ * lantern, a star, a sun, to find the way and comfort Pib (Act-I reunion).
  *
  * Win model: a level declares the intended shape as `{ sides, turn }`; the
  * stage computes the exact outline `repeat sides [forward, turn]` would trace
@@ -27,7 +27,7 @@ export type TurtleConfig = {
   step?: number;
   /** The shape to trace: `repeat sides [forward, turn]`. Omit for free-draw. */
   targetShape?: { sides: number; turn: number; step?: number };
-  /** Free-draw canvas — no target; win once `minSegments` lines are drawn. */
+  /** Free-draw canvas, no target; win once `minSegments` lines are drawn. */
   free?: boolean;
   minSegments?: number;
   /** Pen colour. Default warm gold (drawing light in the dark). */
@@ -37,7 +37,7 @@ export type TurtleConfig = {
   robotEmoji?: string;
   /** Real-art sprites: `robot` (Tiny at the pen), `pib` (the bird the light is
    *  for), `dressing` (night-silhouette furniture ring around the canvas edge).
-   *  All graceful — missing entries fall back to the emoji / plain dark. */
+   *  All graceful, missing entries fall back to the emoji / plain dark. */
   assets?: { robot?: string; pib?: string; dressing?: string[] };
 };
 
@@ -125,7 +125,7 @@ export const TurtleStage = forwardRef<MazeStageRef, Props>(function TurtleStage(
     } else if (target) {
       // BIDIRECTIONAL coverage @ a tight tol: the drawing must cover the
       // target AND stay on it. A tight tol is fine because the pen is
-      // deterministic — a correct `repeat sides [forward, turn]` traces the
+      // deterministic, a correct `repeat sides [forward, turn]` traces the
       // outline exactly (distance 0). This rejects a single line OR a wrong
       // shape (e.g. a square where a triangle was asked) while a correct
       // drawing scores ~1.0. (Verified by simulation.)
@@ -191,7 +191,7 @@ export const TurtleStage = forwardRef<MazeStageRef, Props>(function TurtleStage(
 
   // How much light the kid has drawn (0→1): free mode counts segments toward
   // minSegments, guided mode approximates by the target's side count. Drives
-  // the room "warming up" and Pib brightening — the drawing lights the house.
+  // the room "warming up" and Pib brightening, the drawing lights the house.
   const lit = won ? 1 : Math.min(1, (path.length - 1) / (config.free ? minSegments : (config.targetShape?.sides ?? 8)));
   const assets = config.assets;
   // Night-silhouette furniture ring: fixed edge slots, filled from the
@@ -207,7 +207,7 @@ export const TurtleStage = forwardRef<MazeStageRef, Props>(function TurtleStage(
   // Cross-browser sizing: sprites use cqmin/cqh on a container-type:size root,
   // which collapse to 0 on Safari/Firefox (size containment needs a definite
   // height). Pin a measured px height so they resolve everywhere. Mirror of the
-  // verified SinkStage fix. (Not used by any live lesson yet — untested,
+  // verified SinkStage fix. (Not used by any live lesson yet, untested,
   // mechanical.)
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [boxH, setBoxH] = useState(0);
@@ -232,13 +232,13 @@ export const TurtleStage = forwardRef<MazeStageRef, Props>(function TurtleStage(
 
   return (
     <div ref={rootRef} className="relative w-full h-full overflow-hidden rounded-[18px]" style={{ background: bg, containerType: "size", height: boxH > 0 ? `${boxH}px` : undefined }}>
-      {/* faint floorboards — the dark room is still a ROOM */}
+      {/* faint floorboards, the dark room is still a ROOM */}
       <div className="absolute inset-0" style={{ backgroundImage: "repeating-linear-gradient(90deg, rgba(255,255,255,0.030) 0 1px, transparent 1px 12.5%)" }} />
       {/* faint sparkles for the dark room */}
       <div className="absolute inset-0" style={{ backgroundImage: "radial-gradient(1.5px 1.5px at 20% 30%, rgba(255,255,255,0.25), transparent), radial-gradient(1.5px 1.5px at 70% 20%, rgba(255,255,255,0.18), transparent), radial-gradient(1.5px 1.5px at 85% 60%, rgba(255,255,255,0.2), transparent), radial-gradient(1.5px 1.5px at 35% 75%, rgba(255,255,255,0.16), transparent), radial-gradient(1.5px 1.5px at 60% 55%, rgba(255,255,255,0.14), transparent)" }} />
       {/* the room warms up as light gets drawn */}
       <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(90% 80% at 50% 65%, rgba(255,190,110,0.30) 0%, rgba(255,190,110,0.10) 45%, transparent 75%)", opacity: lit, transition: "opacity .6s ease" }} />
-      {/* night-silhouette furniture hugging the edges — brightens with the room */}
+      {/* night-silhouette furniture hugging the edges, brightens with the room */}
       {(assets?.dressing ?? []).slice(0, SLOTS.length).map((img, i) => (
         <div
           key={i}
@@ -279,7 +279,7 @@ export const TurtleStage = forwardRef<MazeStageRef, Props>(function TurtleStage(
         />
       </svg>
 
-      {/* Pib waiting up top — the reason for the light. Starts huddled and dim
+      {/* Pib waiting up top, the reason for the light. Starts huddled and dim
        *  in the dark; every segment of light comforts him a little more. */}
       <div
         className="absolute"
@@ -312,7 +312,7 @@ export const TurtleStage = forwardRef<MazeStageRef, Props>(function TurtleStage(
         style={{
           left: `${pos.x}%`,
           top: `${pos.y}%`,
-          // sprite Tiny stays upright (a rotating mouse reads wrong) — the
+          // sprite Tiny stays upright (a rotating mouse reads wrong), the
           // glowing brush-tip dot below carries the heading instead
           transform: `translate(-50%,-50%)${assets?.robot ? "" : ` rotate(${head}deg)`}`,
           ...(assets?.robot ? { width: "10cqmin", height: "10cqmin" } : { fontSize: "clamp(16px,5cqh,26px)" }),

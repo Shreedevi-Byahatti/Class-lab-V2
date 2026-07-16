@@ -1,4 +1,4 @@
-// Single source of truth for "is this a K-2 lesson?" — every chrome decision
+// Single source of truth for "is this a K-2 lesson?", every chrome decision
 // for grade 1-2 students flows from deriveGradeMode(lesson).
 //
 // The signal is `lesson.ageBand` in the project JSON ("1-3", "1-2", "K-2"…).

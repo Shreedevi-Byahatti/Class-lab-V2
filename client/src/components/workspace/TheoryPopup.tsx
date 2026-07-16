@@ -21,14 +21,14 @@ export function TheoryPopup({
    *  cards; clicking one opens its detail drawer in place (no navigation). */
   conceptIds?: string[];
   /** Project + task that own this theory popup. When provided, opening the
-   *  popup auto-unlocks the linked concepts at the "introduced" tier — so
+   *  popup auto-unlocks the linked concepts at the "introduced" tier, so
    *  the student gets mastery credit for reading. */
   projectId?: string;
   taskId?: string;
   onClose: () => void;
 }) {
   // With the simpler concept model (project-level, no per-step gating),
-  // opening the theory popup no longer needs to mutate any store — every
+  // opening the theory popup no longer needs to mutate any store, every
   // concept this project teaches is already readable, and the NEW badge
   // falls off naturally when the kid completes a teaching task. The
   // projectId / taskId props stay in the signature for compatibility but
@@ -159,7 +159,7 @@ export function TheoryPopup({
         </div>
       </div>
 
-      {/* Local concept detail overlay — opens on top of this theory popup
+      {/* Local concept detail overlay, opens on top of this theory popup
        *  instead of navigating to /concepts. */}
       {openConceptId && (() => {
         const c = getConcept(openConceptId);
@@ -170,7 +170,7 @@ export function TheoryPopup({
             progress={conceptProgress(completedTaskIds, c.id)}
             meta={categoryMeta(c.category)}
             onClose={() => setOpenConceptId(null)}
-            // In-workspace theory popup — read-ahead allowed; suppress lock.
+            // In-workspace theory popup, read-ahead allowed; suppress lock.
             alwaysOpen
           />
         );

@@ -1,4 +1,4 @@
-// Landing page for Supabase auth-action links — teacher INVITES and
+// Landing page for Supabase auth-action links, teacher INVITES and
 // PASSWORD RESETS both redirect here. The link carries tokens in the URL
 // hash; supabase-js (detectSessionInUrl) turns them into a session
 // automatically, after which this page lets the teacher set a password
@@ -20,20 +20,20 @@ export function AuthWelcomePage() {
   const navigate = useNavigate();
 
   // Anyone landing on /auth/welcome is by definition a teacher claiming
-  // an invite — never a student. Wipe any leftover play-link state from
+  // an invite, never a student. Wipe any leftover play-link state from
   // earlier testing in the same browser so AuthGate doesn't short-circuit
   // them into student mode and hide the teacher UI (My Rooms, Create
   // room, Settings/Admin). Same for any stale room-context flag.
   useEffect(() => {
     clearStudentSession();
     if (getRoomContext()) {
-      // leaveRoom() also reloads — but we're about to redirect anyway,
+      // leaveRoom() also reloads, but we're about to redirect anyway,
       // so just remove the localStorage flag without the assign.
       window.localStorage.removeItem("classlab_room_id");
     }
   }, []);
 
-  // The hash tokens can take a moment to be exchanged for a session —
+  // The hash tokens can take a moment to be exchanged for a session ,
   // poll briefly before declaring the link dead.
   useEffect(() => {
     let cancelled = false;

@@ -1,7 +1,7 @@
 import React from "react";
 
 /**
- * Game Maker — Module 1 beat scenes (clean emoji + CSS, NOT pixel art).
+ * Game Maker, Module 1 beat scenes (clean emoji + CSS, NOT pixel art).
  *
  * Each renders BIG in the LabConcepts center for a teach step's beat. The
  * caption/say text comes from the lesson JSON; this is just the picture.
@@ -43,7 +43,7 @@ const PipFrozen = () => (
   <Frame bg="#dfe6f5">
     <div style={{ fontSize: 64, filter: "grayscale(1)", opacity: 0.6 }}>🤖</div>
     <div style={{ position: "absolute", top: 28, right: 64, fontSize: 30 }}>❓</div>
-    <Caption>Pip — frozen</Caption>
+    <Caption>Pip, frozen</Caption>
   </Frame>
 );
 
@@ -74,7 +74,7 @@ const CmdMore = () => (
   </Frame>
 );
 
-// 5 · your turn — Pip waiting, a finger pointing to Play
+// 5 · your turn, Pip waiting, a finger pointing to Play
 const CmdTurn = () => (
   <Frame>
     <div style={{ position: "relative", display: "grid", placeItems: "center" }}>
@@ -86,7 +86,7 @@ const CmdTurn = () => (
   </Frame>
 );
 
-// 6 · cabinet lights up — Pip celebrates
+// 6 · cabinet lights up, Pip celebrates
 const CabinetLit = () => (
   <Frame bg="#eafff3">
     <div style={{ position: "absolute", top: 18, left: 0, right: 0, textAlign: "center", fontSize: 30 }}>🎉 🎮 🎉</div>

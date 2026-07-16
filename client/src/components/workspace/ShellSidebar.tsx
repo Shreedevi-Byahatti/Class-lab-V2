@@ -9,7 +9,7 @@ import { CrewPanel } from "./CrewPanel";
 import type { LessonProject, LessonTask } from "./LessonSidebar";
 
 /**
- * ShellSidebar — the next-gen right rail (sidebarMode "shell").
+ * ShellSidebar, the next-gen right rail (sidebarMode "shell").
  *
  * The body is a clean 2-section layout: the horizontal EditorTabs surface on
  * the left, and THIS rail on the right. The rail is:
@@ -59,7 +59,7 @@ export function ShellSidebar({
   const isDone = currentTask ? completed.has(currentTask.id) : false;
   const prevTask = safeIdx > 0 ? lesson.tasks[safeIdx - 1] : null;
   const nextTask = safeIdx < lesson.tasks.length - 1 ? lesson.tasks[safeIdx + 1] : null;
-  // The character the kid controls — used as the avatar that "speaks" the
+  // The character the kid controls, used as the avatar that "speaks" the
   // instruction, so it reads in-world instead of as a paragraph they skip.
   const heroEmoji = (currentTask?.stageConfig as { robotEmoji?: string } | undefined)?.robotEmoji ?? "🐲";
 
@@ -156,7 +156,7 @@ export function ShellSidebar({
 }
 
 /** The hero "speaks" the step instruction in a speech bubble pinned to the top
- *  of the stage — short, first-person, in-world (Code.org's Scrat pattern). The
+ *  of the stage, short, first-person, in-world (Code.org's Scrat pattern). The
  *  kid reads it where their eyes already are, not a paragraph in a side panel. */
 function HeroBubble({ emoji, text }: { emoji: string; text: string }) {
   return (

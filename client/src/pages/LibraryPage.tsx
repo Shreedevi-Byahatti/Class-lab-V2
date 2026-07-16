@@ -146,7 +146,7 @@ function EmptyState() {
         Nothing here yet
       </div>
       <div className="text-[13px]" style={{ color: "var(--ctp-subtext0)" }}>
-        Generate or upload something in any project — it'll show up here forever.
+        Generate or upload something in any project, it'll show up here forever.
       </div>
     </div>
   );

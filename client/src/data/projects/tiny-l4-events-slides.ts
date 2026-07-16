@@ -1,5 +1,5 @@
 /**
- * Lesson 4 (Events) onboarding — same shape as TINY_SLIDES so the shared
+ * Lesson 4 (Events) onboarding, same shape as TINY_SLIDES so the shared
  * onboarding overlay renders it. Images live at client/public/tiny/l4/onb-*.png
  * (generated, Pixar-style, consistent with the L4 story art). Until an image
  * lands the overlay falls back to the emoji + gradient, so the flow ships today.

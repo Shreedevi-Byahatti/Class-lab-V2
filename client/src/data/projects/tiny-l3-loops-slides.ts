@@ -6,7 +6,7 @@
  * Narration is drawn 1:1 from the real lesson beats (tiny-l3-loops.json):
  * Tiny follows Pib's cheese-crumb trail through a giant, furniture-packed living
  * room, weaving PAST A SLEEPING CAT, all the way across to a little door
- * — and one loop, repeating a whole up/right pattern, carries him through and
+ *, and one loop, repeating a whole up/right pattern, carries him through and
  * even draws a "path of light."
  *
  * Images: drop the 5 frames into `client/public/tiny/l3/slide-1.jpg … slide-5.jpg`.
@@ -58,7 +58,7 @@ export const TINY_L3_SLIDES: RoboSlide[] = [
   },
 ];
 
-/** "What you'll learn" chips — mirror Lesson 3's tracked concepts. */
+/** "What you'll learn" chips, mirror Lesson 3's tracked concepts. */
 export const TINY_L3_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "🔁", label: "Loops" },
   { icon: "🧮", label: "Counting" },

@@ -5,9 +5,9 @@ import { useStore } from "@/store";
 
 const LANGS: { id: "python" | "javascript" | "html" | "p5js"; label: string; emoji: string; icon: string; ext: string; tagline: string }[] = [
   { id: "python",     label: "Python",     emoji: "🐍", icon: "/icons/wizard/code-python.png",     ext: "py",   tagline: "Great for code that crunches data, images, files." },
-  { id: "javascript", label: "JavaScript", emoji: "🟨", icon: "/icons/wizard/code-javascript.png", ext: "js",   tagline: "The language of the web — quick scripts + logic." },
-  { id: "html",       label: "HTML / CSS", emoji: "🌐", icon: "/icons/wizard/code-html.png",       ext: "html", tagline: "Build a webpage — text, images, layout." },
-  { id: "p5js",       label: "p5.js",      emoji: "🎨", icon: "/icons/wizard/code-p5.png",         ext: "js",   tagline: "Creative coding — drawings, animations, games." },
+  { id: "javascript", label: "JavaScript", emoji: "🟨", icon: "/icons/wizard/code-javascript.png", ext: "js",   tagline: "The language of the web, quick scripts + logic." },
+  { id: "html",       label: "HTML / CSS", emoji: "🌐", icon: "/icons/wizard/code-html.png",       ext: "html", tagline: "Build a webpage, text, images, layout." },
+  { id: "p5js",       label: "p5.js",      emoji: "🎨", icon: "/icons/wizard/code-p5.png",         ext: "js",   tagline: "Creative coding, drawings, animations, games." },
 ];
 
 const STARTERS: Record<string, (name: string) => string> = {
@@ -103,7 +103,7 @@ function LegacyNewCodeFileModal({
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
- * CodeFileWizard — guided 2-step flow for kids (default).
+ * CodeFileWizard, guided 2-step flow for kids (default).
  * Steps: Language picker → Name + preview.
  * ─────────────────────────────────────────────────────────────────────────── */
 
@@ -174,7 +174,7 @@ function CodeFileWizard({ projectId, onClose }: { projectId: string; onClose: ()
       id: "name",
       label: "Name",
       iconUrl: "/icons/wizard/step-name.png",
-      subtitle: "Give your file a name — you'll see it in the editor tabs.",
+      subtitle: "Give your file a name, you'll see it in the editor tabs.",
       isValid: () => name.trim().length > 0,
       render: () => (
         <div className="space-y-4">

@@ -6,32 +6,32 @@ import { useStore } from "@/store";
 
 /**
  * Rocket-building workshop scene. The kid is building Robo's spaceship piece
- * by piece — each block their program runs attaches a part to one of five
+ * by piece, each block their program runs attaches a part to one of five
  * named slots (nose / body / fins / window / decal). Slots start as ghosted
  * outlines and fill in with either an emoji (cheap, instant) or an AI-
  * generated sticker URL (when a paint-part block runs with an AI prompt).
  *
  * For v1 (this commit) the stage is mountable, takes a config + filledSlots
  * map, and exposes a stub StageRef. Win condition is "all required slots
- * filled" — kids can run a sequence of fill-slot blocks (added in a later
+ * filled", kids can run a sequence of fill-slot blocks (added in a later
  * phase) or the stage can be seeded with pre-filled slots for demo steps.
  */
 
-/** Slot ids. The kid describes three parts via three paint blocks — nose,
- *  body, fins — which show as guide rings in the viewport. Those three
+/** Slot ids. The kid describes three parts via three paint blocks, nose,
+ *  body, fins, which show as guide rings in the viewport. Those three
  *  descriptions are stitched into ONE prompt and the single AI image lands
  *  in the "rocket" COMPOSITE slot, which fills the whole viewport (one image,
  *  one credit). window / decal are kept for possible future steps. */
 export type WorkshopSlotId = "rocket" | "nose" | "body" | "fins" | "window" | "decal";
 
 export type WorkshopSlotFill = {
-  /** Emoji to render in the slot. Cheap path — no API call. */
+  /** Emoji to render in the slot. Cheap path, no API call. */
   emoji?: string;
   /** Image URL (e.g. from AI sticker generation). Overrides emoji if set. */
   imageUrl?: string;
   /** The kid-typed prompt for this slot, used to caption the reveal. */
   prompt?: string;
-  /** Server error from AI gen — when set, the slot renders an explicit
+  /** Server error from AI gen, when set, the slot renders an explicit
    *  ⚠️ + "AI couldn't paint that" instead of a fallback emoji, so the
    *  kid doesn't mistake the fallback for the AI's actual output. */
   error?: string;
@@ -43,14 +43,14 @@ export type WorkshopSlotLoading = { prompt: string };
 
 export type WorkshopConfig = {
   /** Which slots this step expects the kid to fill. Win-condition compares
-   *  against this list — others render as decoration. */
+   *  against this list, others render as decoration. */
   requiredSlots?: WorkshopSlotId[];
-  /** Pre-filled slots — useful for demo/wrap steps where the rocket should
+  /** Pre-filled slots, useful for demo/wrap steps where the rocket should
    *  appear partially assembled before the kid even runs anything. */
   filledSlots?: Partial<Record<WorkshopSlotId, WorkshopSlotFill>>;
   /** Hint text shown in the bottom-left of the workshop scene. */
   goalHint?: string;
-  /** Background scene — defaults to a workshop interior gradient. */
+  /** Background scene, defaults to a workshop interior gradient. */
   scene?: "workshop" | "launchpad";
 };
 
@@ -72,7 +72,7 @@ const SCENES = {
 };
 
 /** Layout each slot relative to the rocket silhouette (percent-of-stage).
- *  The "rocket" virtual slot takes the whole stage — when it is filled,
+ *  The "rocket" virtual slot takes the whole stage, when it is filled,
  *  the rocket silhouette + per-part slot rings are hidden and just the
  *  one big AI image renders centered. */
 const SLOT_LAYOUT: Record<
@@ -118,7 +118,7 @@ export const WorkshopStage = forwardRef<
   );
 
   // Local in-stage fills. Worker can extend via the `paintPart` handler
-  // (stubbed today — Phase 3 wires actual blocks). Seeded from config so
+  // (stubbed today, Phase 3 wires actual blocks). Seeded from config so
   // pre-filled slots show up immediately.
   const [fills, setFills] = useState<
     Partial<Record<WorkshopSlotId, WorkshopSlotFill>>
@@ -126,9 +126,9 @@ export const WorkshopStage = forwardRef<
   const [loading, setLoading] = useState<
     Partial<Record<WorkshopSlotId, WorkshopSlotLoading>>
   >({});
-  // Brief celebratory state — fires when the last required slot fills.
+  // Brief celebratory state, fires when the last required slot fills.
   const [revealing, setRevealing] = useState(false);
-  // Visible error banner — surfaces AI failures so a fallback emoji
+  // Visible error banner, surfaces AI failures so a fallback emoji
   // doesn't get mistaken for the kid's actual AI output. Persistent
   // (only dismissed by the kid) so a parent/teacher can read the actual
   // server error if there's a config issue.
@@ -143,7 +143,7 @@ export const WorkshopStage = forwardRef<
     setRevealing(false);
   }, [initialFills]);
 
-  // Detect the moment the rocket comes together — that's the kid's payoff.
+  // Detect the moment the rocket comes together, that's the kid's payoff.
   // For the paint step this is the single combined "rocket" composite image
   // landing; for any future multi-slot step it's all required slots filled.
   // Trigger a short reveal animation so the moment lands with a "this is
@@ -171,10 +171,10 @@ export const WorkshopStage = forwardRef<
       if (!isKnownSlot(slot)) return;
       setLoading((prev) => ({ ...prev, [slot]: { prompt } }));
     },
-    // Workshop primitive — the kid's `paint nose with "a tiger"` block
+    // Workshop primitive, the kid's `paint nose with "a tiger"` block
     // routes through here. Worker has already tried AI; `imageUrl` may be
     // empty if the call failed. Fall back to the slot's default emoji so
-    // the kid ALWAYS sees something land — silent failures are the worst.
+    // the kid ALWAYS sees something land, silent failures are the worst.
     paintPart: async (slot: string, imageUrl: string, prompt: string, error?: string) => {
       if (!isKnownSlot(slot)) return;
       // The fill carries everything the kid (and parent) should know
@@ -188,7 +188,7 @@ export const WorkshopStage = forwardRef<
           : { emoji: SLOT_LAYOUT[slot].fallbackEmoji, prompt };
       setFills((prev) => ({ ...prev, [slot]: fill }));
       setLoading((prev) => {
-        // The "rocket" composite is the single combined image — it replaces
+        // The "rocket" composite is the single combined image, it replaces
         // ALL the per-part shimmer at once, so clear every loading slot, not
         // just one. (The nose/body/fins rings were each shimmering while the
         // one image generated.)
@@ -205,7 +205,7 @@ export const WorkshopStage = forwardRef<
       }
       if (error) {
         setErrorBanner(error);
-        // Persistent banner — only dismissed by the kid (or by a
+        // Persistent banner, only dismissed by the kid (or by a
         // subsequent successful paint, see further down).
       }
       playPaintSfx();
@@ -218,7 +218,7 @@ export const WorkshopStage = forwardRef<
     // the toolbox might leak from earlier steps).
     move: async () => {},
     pathClear: async () => true,
-    // Sprite-stage no-ops — same defensive pattern as MazeStage.
+    // Sprite-stage no-ops, same defensive pattern as MazeStage.
     say: async () => {},
     showCharacter: async () => {},
     hideCharacter: async () => {},
@@ -237,7 +237,7 @@ export const WorkshopStage = forwardRef<
         // Called on every Play. Drop the previous combined rocket so the
         // guide rings + "painting…" loading show again for the fresh run
         // (the persisted rocket is still restored on a fresh mount, so
-        // navigating away and back keeps the kid's last rocket — only a
+        // navigating away and back keeps the kid's last rocket, only a
         // deliberate rerun clears it).
         const { rocket: _drop, ...rest } = initialFills;
         void _drop;
@@ -247,7 +247,7 @@ export const WorkshopStage = forwardRef<
       },
       getResult() {
         // Win when the single combined rocket image has landed (and didn't
-        // error). The three nose/body/fins blocks are just INPUT — they all
+        // error). The three nose/body/fins blocks are just INPUT, they all
         // collapse into the one "rocket" composite, so that's what we grade.
         // An errored composite counts as 'lose' so the kid reruns (the error
         // banner has surfaced what to fix) instead of getting "Built ✓" on a
@@ -272,7 +272,7 @@ export const WorkshopStage = forwardRef<
 
   // ── Cross-browser square sizing ─────────────────────────────────────────
   // The frame is the largest square that fits the panel. It used to be
-  // width: min(100cqw,100cqh) on a container-type:size box — which collapses to
+  // width: min(100cqw,100cqh) on a container-type:size box, which collapses to
   // 0 on Safari/Firefox (size containment needs a definite height). Measure the
   // content box in JS px and take min(W,H); rAF-retry + ResizeObserver so it
   // can't stay 0 on first paint (same pattern as MazeStage).
@@ -306,11 +306,11 @@ export const WorkshopStage = forwardRef<
       <div
         className="relative rounded-3xl overflow-hidden border-4 border-white shadow-2xl"
         style={{
-          // Fill the box — square frame like the maze, so the rocket gets
+          // Fill the box, square frame like the maze, so the rocket gets
           // the whole viewport instead of a cramped portrait sliver. The square
           // side is measured in JS px (squarePx); the min(100cqw,100cqh) is only
           // a pre-measure fallback, because that cq form collapses to 0 on
-          // Safari/Firefox (size containment needs a definite height) — the same
+          // Safari/Firefox (size containment needs a definite height), the same
           // blank-stage bug the maze had.
           aspectRatio: "1 / 1",
           width: squarePx > 0 ? `${squarePx}px` : "min(100cqw, 100cqh)",
@@ -357,7 +357,7 @@ export const WorkshopStage = forwardRef<
           aria-hidden
         >💡</span>
 
-        {/* Rocket silhouette — large + centered, fills most of the box. The
+        {/* Rocket silhouette, large + centered, fills most of the box. The
          *  kid's nose / body / fins guide rings sit on top of it so empty
          *  slots read as "places to describe parts of THIS rocket". Once the
          *  single combined AI image lands (the "rocket" composite), the
@@ -416,7 +416,7 @@ export const WorkshopStage = forwardRef<
                           return { ...prev, [slotId]: { error: "couldn't load the painted sticker", prompt: cur.prompt } };
                         });
                         setErrorBanner(
-                          "A painted sticker couldn't load — make sure the 'class-lab' storage bucket exists and is set to Public.",
+                          "A painted sticker couldn't load, make sure the 'class-lab' storage bucket exists and is set to Public.",
                         );
                       }}
                     />
@@ -449,7 +449,7 @@ export const WorkshopStage = forwardRef<
                     </span>
                   </div>
                 ) : isLoading ? (
-                  // Shimmering skeleton — no rotating emoji. A soft moving
+                  // Shimmering skeleton, no rotating emoji. A soft moving
                   // light sweep across the slot reads as "AI is working".
                   // Clean and calm, scales nicely to multiple slots
                   // loading at once. The big "rocket" slot uses a softer
@@ -499,7 +499,7 @@ export const WorkshopStage = forwardRef<
             );
           })}
 
-        {/* Combined rocket — the kid's three part descriptions stitched into
+        {/* Combined rocket, the kid's three part descriptions stitched into
          *  ONE AI image. The PNG is transparent, so we mount it on a white
          *  card that fills the box (an art-print on an easel), instead of a
          *  small cut-off sticker floating over the dark workshop. */}
@@ -525,7 +525,7 @@ export const WorkshopStage = forwardRef<
                       return { ...prev, rocket: { error: "couldn't load the painted rocket", prompt: cur.prompt } };
                     });
                     setErrorBanner(
-                      "The painted rocket couldn't load — make sure the 'class-lab' storage bucket exists and is set to Public.",
+                      "The painted rocket couldn't load, make sure the 'class-lab' storage bucket exists and is set to Public.",
                     );
                   }}
                 />
@@ -537,13 +537,13 @@ export const WorkshopStage = forwardRef<
                 title={`AI couldn't paint "${fills.rocket.prompt ?? "your rocket"}"`}
               >
                 <span className="text-[40px]" aria-hidden>⚠️</span>
-                <span className="text-[13px] font-extrabold">AI couldn't paint that — press Play to try again</span>
+                <span className="text-[13px] font-extrabold">AI couldn't paint that, press Play to try again</span>
               </div>
             ) : null}
           </div>
         )}
 
-        {/* Reveal overlay — fires once when the last required slot fills.
+        {/* Reveal overlay, fires once when the last required slot fills.
             Dim the surrounding workshop chrome, sparkle the rocket, and
             flash a 'YOUR ROCKET!' banner so the moment LANDS. The wins
             for the kid are: I typed words → AI drew them → here's MY
@@ -598,11 +598,11 @@ export const WorkshopStage = forwardRef<
           </>
         )}
 
-        {/* AI failure banner — persistent so a parent/teacher can read the
+        {/* AI failure banner, persistent so a parent/teacher can read the
             actual server error (the kid sees the per-slot ⚠️). Dismiss via
             the × on the right. Anchored to the top so it doesn't fight the
             goal hint at the bottom. */}
-        {/* "Painting your rocket…" — shows while the single combined AI image
+        {/* "Painting your rocket…", shows while the single combined AI image
          *  generates. Kept deliberately simple: one line, a gently waving
          *  brush, and three bouncing dots. (It's ONE image, so no count.) */}
         {Object.keys(loading).length > 0 && !fills.rocket && (
@@ -648,7 +648,7 @@ export const WorkshopStage = forwardRef<
           >
             <span aria-hidden className="text-[14px] leading-none mt-[1px]">⚠️</span>
             <span className="flex-1 break-words leading-snug">
-              AI couldn't paint that — {errorBanner}
+              AI couldn't paint that, {errorBanner}
             </span>
             <button
               type="button"
@@ -731,7 +731,7 @@ function sleep(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-/** Rocket silhouette — a stylized rocket shape drawn with SVG. Sits behind
+/** Rocket silhouette, a stylized rocket shape drawn with SVG. Sits behind
  *  the slot overlays so empty slots feel like "places to put parts on the
  *  rocket" and filled slots feel like "the part attached to the rocket". */
 function RocketSilhouette({ accent }: { accent: string }) {

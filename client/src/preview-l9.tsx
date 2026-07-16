@@ -1,5 +1,5 @@
 /**
- * LOCAL look-preview for Lesson 9 "The Last Stretch" — dawn town rooftops.
+ * LOCAL look-preview for Lesson 9 "The Last Stretch", dawn town rooftops.
  * Renders the real <MazeStage> for all 6 authored L9 boards straight from the
  * lesson JSON, so the forcing geometry + rooftop theme + owl/chimney/crumb
  * assets can be eyeballed. Dev-only, client-only (no auth / DB).
@@ -27,7 +27,7 @@ function Board({ label, cfg }: { label: string; cfg: Record<string, unknown> }) 
 function App() {
   return (
     <div className="wrap">
-      <h1>ClassLab — L9 "The Last Stretch" · all 6 rooftop boards (from lesson JSON)</h1>
+      <h1>ClassLab, L9 "The Last Stretch" · all 6 rooftop boards (from lesson JSON)</h1>
       <p className="sub">Each leg forces a different power: loop · loop+count · owl-conditional · nested loop · debug · synthesis weave. Check forcing geometry reads, chimneys/owl/crumbs/gate sit clean, dashed grid visible.</p>
       <div className="grid">
         {boards.map((t) => (

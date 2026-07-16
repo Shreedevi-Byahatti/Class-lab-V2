@@ -7,11 +7,11 @@
 // students → tokens → progress states) is explorable WITHOUT touching prod.
 //
 // SAFETY: gated on `import.meta.env.DEV`, which is statically false in any
-// production build — Vite tree-shakes this whole path out, so it can never
+// production build, Vite tree-shakes this whole path out, so it can never
 // run against real data or ship. Toggle off in dev with:
 //   localStorage.setItem("classlab_rooms_mock", "off")  // then reload
 //
-// State lives in memory only — a page reload resets to the seed below.
+// State lives in memory only, a page reload resets to the seed below.
 
 import type {
   RoomRow,
@@ -37,7 +37,7 @@ type MockStudent = {
   completed_task_ids: string[];
   total_elapsed_ms: number;
   lessons_done: number;
-  /** Per-project completion %, keyed by projectId — powers the room's
+  /** Per-project completion %, keyed by projectId, powers the room's
    *  module → project → per-student progress matrix. */
   projectPct: Record<string, number>;
   /** Engagement metrics (mock) for the group rail + student drill-down. */
@@ -53,7 +53,7 @@ type MockStudent = {
   /** Per-lesson stats for the drill-down table, keyed by projectId. */
   lessonStats?: Record<string, { timeMin: number; attempts: number; firstTry: boolean }>;
   /** Rich peek-panel review data (dev preview): per-step block snapshots,
-   *  per-step time, and Quiz Check answers — so the teacher view for a
+   *  per-step time, and Quiz Check answers, so the teacher view for a
    *  quiz lesson is visible locally without any prod data. */
   blocks_by_task?: Record<string, unknown>;
   task_timings?: Record<string, { startedAt?: number; completedAt?: number | null; elapsedMs?: number }>;
@@ -76,7 +76,7 @@ type MockRoom = {
   modules?: string[];
   unlocked?: string[];
   /** Lessons the TEACHER has marked complete in this room (room-level
-   *  progress — drives the classroom ordering "new → most completed"). */
+   *  progress, drives the classroom ordering "new → most completed"). */
   completed?: string[];
 };
 
@@ -126,7 +126,7 @@ function mkStudent(
 
 // ── Quiz-review demo (Lesson 1) ─────────────────────────────────────────
 // A dev-only group mapped to tiny-l1-signal with students who have per-step
-// time, per-step block snapshots, and Quiz Check answers — so the teacher
+// time, per-step block snapshots, and Quiz Check answers, so the teacher
 // peek panel's quiz review + timings render locally without any prod data.
 type MoveOpcode = "movement_up" | "movement_down" | "movement_left" | "movement_right" | "movement_jump" | "tiny_call";
 function flagProgram(moves: MoveOpcode[]): unknown {
@@ -319,7 +319,7 @@ const rooms: MockRoom[] = [
     name: "Ishaan · 1:1",
     type: "paid",
     projectId: "tiny-l2-kitchen",
-    scheduledAt: inDays(-2, 17, 0), // 2 days ago — class run, not yet re-scheduled
+    scheduledAt: inDays(-2, 17, 0), // 2 days ago, class run, not yet re-scheduled
     createdAt: ago(60 * 24 * 22),
     students: [ishaan],
     sessions: [ses(2, "tiny-l2-kitchen", [ishaan.id]), ses(9, "tiny-l1-signal", [ishaan.id])],
@@ -548,7 +548,7 @@ export const devRooms = {
     return { ok: true, unlocked: clone(r?.unlocked ?? []) };
   },
   // Set the ACTIVE lesson the whole room works on (what students open). Also
-  // unlocks it one-way — unlocking is permanent, so switching back among
+  // unlocks it one-way, unlocking is permanent, so switching back among
   // already-unlocked lessons is free (no re-confirm on the teacher side).
   setLesson(roomId: string, projectId: string) {
     const r = rooms.find((x) => x.id === roomId);
