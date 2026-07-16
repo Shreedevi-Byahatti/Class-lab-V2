@@ -74,7 +74,7 @@ export const BLOCK_LABELS: Record<string, string> = {
   football_win:                  "🏆  win the match",
   // ⚽ Penalty Shootout (shootout stage) — P1 variables + P2 events
   shootout_set_aim:              "🎯  set aim to left",
-  shootout_set_power:            "💪  set power to 5",
+  shootout_set_power:            "💪  set power to 3",
   shootout_change_power:         "💪  change power by 1",
   shootout_shoot:                "⚽  shoot!",
   shootout_play:                 "⚽  take your penalties",

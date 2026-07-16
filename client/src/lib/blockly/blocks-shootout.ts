@@ -59,18 +59,32 @@ javascriptGenerator.forBlock["shootout_set_aim"] = function (block) {
 };
 
 // ── SET a number box (power) ────────────────────────────────────────────────
+// A DROPDOWN of the 5 real levels (not a free number input): every choice is a
+// legal kick, nothing to typo, and "power" reads as one of five meter bars the
+// kid can SEE — the box still holds a number, the lesson is unchanged.
 Blockly.Blocks["shootout_set_power"] = {
   init(this: Blockly.Block) {
-    this.appendValueInput("NUM").setCheck("Number").appendField("💪  set power to");
+    this.appendDummyInput()
+      .appendField("💪  set power to")
+      .appendField(
+        new Blockly.FieldDropdown([
+          ["1", "1"],
+          ["2", "2"],
+          ["3", "3"],
+          ["4", "4"],
+          ["5", "5"],
+        ]),
+        "POWER",
+      );
     this.setInputsInline(true);
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setColour(COLOR_SHOOT);
-    this.setTooltip("Set how hard you kick. Too soft is caught, too hard flies over!");
+    this.setTooltip("Set how hard you kick (1-5). Too soft is caught, too hard flies over!");
   },
 };
 javascriptGenerator.forBlock["shootout_set_power"] = function (block) {
-  const n = javascriptGenerator.valueToCode(block, "NUM", Order.NONE) || "0";
+  const n = Number(block.getFieldValue("POWER") ?? 0) || 0;
   return `await rt.setPower(${n});\n`;
 };
 

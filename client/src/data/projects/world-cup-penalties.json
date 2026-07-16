@@ -69,13 +69,13 @@
       "introducesConcept": "variables",
       "facets": ["hold-a-value"],
       "toolbox": "shootout-1",
-      "instructions": "Score 3 penalties! Start at ⚡, use 💪 set power to 5, then ⚽ shoot 3 times (try a 🔁 repeat 3). A soft tap gets caught.",
+      "instructions": "Score 3 penalties! Start at ⚡, use 💪 set power to 3, then ⚽ shoot 3 times (try a 🔁 repeat 3). A soft tap gets caught.",
       "success": "You score 3 firm penalties and win the round.",
-      "intendedSolution": "when 🟢 flag → 💪 set power to 6, then ⚽ shoot 3 times (or one shoot inside a 🔁 repeat 3). Any power in the green band scores; the goal is open so aim does not matter yet.",
+      "intendedSolution": "when 🟢 flag → 💪 set power to 3, then ⚽ shoot 3 times (or one shoot inside a 🔁 repeat 3). Any power in the green band scores; the goal is open so aim does not matter yet.",
       "commonError": "Never sets power, so every kick is too soft and the keeper gathers it.",
-      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs): keeper cover is 'none' (open goal) with band [4,10], so the ONLY way to score is 💪 set power to a number in the band. requireBlockType demands set_power + shoot. A kick with no power (0) is below the band and is saved. maxPower is 10, so there is no miss ceiling in the first lesson and the hint is always true. Aim is absent from shootout-1.",
+      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs): keeper cover is 'none' (open goal) with band [2,5], so the ONLY way to score is 💪 set power to a number in the band. requireBlockType demands set_power + shoot. A kick with no power (0) is below the band and is saved. maxPower is 5 = the power cap, so there is no miss ceiling in the first lesson and the hint is always true. Aim is absent from shootout-1.",
       "hints": [
-        "Kick off with 💪 set power to 5 under the green flag.",
+        "Kick off with 💪 set power to 3 under the green flag.",
         "Then ⚽ shoot! You need 3 goals.",
         "Faster: drop one ⚽ shoot inside a 🔁 repeat 3."
       ],
@@ -87,7 +87,7 @@
             "type": "concept",
             "explainer": {
               "term": "Set a number box 💪",
-              "text": "**Set power to 5** puts the number 5 in the power box. A firm kick lands in the green band and beats the keeper; a soft kick is caught.",
+              "text": "**Set power to 3** puts the number 3 in the power box. A firm kick lands in the green band and beats the keeper; a soft kick is caught.",
               "points": ["Set power to a firm number", "Watch the green band on the meter", "Then shoot 3 times"]
             },
             "teacherNote": "Point at the power meter and the green band; the kick must land inside it."
@@ -98,10 +98,11 @@
       "stageConfig": {
         "winMode": "tally",
         "goalTarget": 3,
-        "keeper": { "cover": "none", "minPower": 4, "maxPower": 10 },
+        "keeper": { "cover": "none", "minPower": 2, "maxPower": 5 },
+        "powerMax": 5,
         "keeperName": "Keeper Kova",
         "requireBlockType": ["shootout_set_power", "shootout_shoot"],
-        "forcingHint": "A soft tap gets caught! Use 💪 set power to 5, then ⚽ shoot 3 times."
+        "forcingHint": "A soft tap gets caught! Use 💪 set power to 3, then ⚽ shoot 3 times."
       },
       "starterBlocks": {
         "blocks": {
@@ -120,14 +121,14 @@
       "conceptIds": ["variables"],
       "facets": ["hold-a-value"],
       "toolbox": "shootout-2",
-      "instructions": "Now there's a keeper, and she guards the MIDDLE! Use 🎯 set aim to a side (left or right), 💪 set power to 5, then ⚽ shoot 3 times. Aim away from her!",
+      "instructions": "Now there's a keeper, and she guards the MIDDLE! Use 🎯 set aim to a side (left or right), 💪 set power to 3, then ⚽ shoot 3 times. Aim away from her!",
       "success": "You aim to a side, away from the keeper, and score 3 times.",
-      "intendedSolution": "when 🟢 flag → 🎯 set aim to left (or right), 💪 set power to 5, then ⚽ shoot 3 times. The keeper guards the centre, so any firm kick aimed to a side beats her.",
+      "intendedSolution": "when 🟢 flag → 🎯 set aim to left (or right), 💪 set power to 3, then ⚽ shoot 3 times. The keeper guards the centre, so any firm kick aimed to a side beats her.",
       "commonError": "Leaves the aim in the middle (the default), so the keeper, who guards the centre, catches every kick.",
-      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs): keeper cover 'centre', band [4,10]. A default (centre) kick is blocked, so the child MUST 🎯 set aim to a side, introducing the aim VARIABLE on its own, one rung before raise-your-game adds CHANGE + a climbing band (smooths the old easy→hard jump). requireBlockType demands set_aim + set_power + shoot.",
+      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs): keeper cover 'centre', band [2,5]. A default (centre) kick is blocked, so the child MUST 🎯 set aim to a side, introducing the aim VARIABLE on its own, one rung before raise-your-game adds CHANGE + a climbing band (smooths the old easy→hard jump). requireBlockType demands set_aim + set_power + shoot.",
       "hints": [
         "The keeper guards the middle, so 🎯 set aim to left or right to go around her.",
-        "Keep your 💪 power firm (5) so it still reaches the net.",
+        "Keep your 💪 power firm (3) so it still reaches the net.",
         "Faster: one ⚽ shoot inside a 🔁 repeat 3."
       ],
       "theory": {
@@ -149,10 +150,11 @@
       "stageConfig": {
         "winMode": "tally",
         "goalTarget": 3,
-        "keeper": { "cover": "centre", "minPower": 4, "maxPower": 10 },
+        "keeper": { "cover": "centre", "minPower": 2, "maxPower": 5 },
+        "powerMax": 5,
         "keeperName": "Keeper Kova",
         "requireBlockType": ["shootout_set_aim", "shootout_set_power", "shootout_shoot"],
-        "forcingHint": "The keeper guards the middle! 🎯 set aim to left, 💪 set power to 5, then ⚽ shoot."
+        "forcingHint": "The keeper guards the middle! 🎯 set aim to left, 💪 set power to 3, then ⚽ shoot."
       },
       "starterBlocks": {
         "blocks": {
@@ -244,15 +246,15 @@
       "conceptIds": ["variables", "loops"],
       "facets": ["change-value"],
       "toolbox": "shootout-3",
-      "instructions": "The keeper jumps higher each kick! Your power starts at 3. Inside the 🔁 repeat 3, put ⚽ shoot, then 💪 change power by 2, so it climbs 3, 5, 7.",
-      "success": "Your power climbs 3, 5, 7 and you beat the rising keeper three times.",
-      "intendedSolution": "The 🔁 repeat 3 holds ⚽ shoot then 💪 change power by 2. Power starts at 3 (kick in [3,5]), climbs to 5 (kick in [5,7]), then 7 (kick in [7,9]). One changing variable clears all three windows.",
+      "instructions": "The keeper jumps higher each kick! Your power starts at 1. Inside the 🔁 repeat 3, put ⚽ shoot, then 💪 change power by 1, so it climbs 1, 2, 3.",
+      "success": "Your power climbs 1, 2, 3 and you beat the rising keeper three times.",
+      "intendedSolution": "The 🔁 repeat 3 holds ⚽ shoot then 💪 change power by 1. Power starts at 1 (kick in [1,2]), climbs to 2 (kick in [2,3]), then 3 (kick in [3,4]). One changing variable clears all three windows.",
       "commonError": "Uses one fixed power for all three kicks; no single number fits all three rising windows.",
-      "teacherNote": "Forcing (proven in shootout-playtest.mjs): keeper cover 'centre', band CLIMBS +2 each kick: [3,5], [5,7], [7,9]. No fixed power clears all three (the windows do not overlap), so the child MUST change power between kicks. requireBlockType demands shootout_change_power. An unrolled set power 3, 5, 7 would score at the sim but is blocked STATICALLY (no change_power block present, so 2 stars, task stays incomplete). maxBlocks is intentionally absent so the 5-block loop solution earns 3 stars. Starter blocks pre-place set aim left + set power to 3 + an empty repeat 3.",
+      "teacherNote": "Forcing (proven in shootout-playtest.mjs): keeper cover 'centre', band CLIMBS +1 each kick: [1,2], [2,3], [3,4]. No fixed power clears all three (the windows do not overlap), so the child MUST change power between kicks. requireBlockType demands shootout_change_power. An unrolled set power 1, 2, 3 would score at the sim but is blocked STATICALLY (no change_power block present, so 2 stars, task stays incomplete). maxBlocks is intentionally absent so the 5-block loop solution earns 3 stars. Starter blocks pre-place set aim left + set power to 1 + an empty repeat 3.",
       "hints": [
-        "Your power starts at 3, already set for you.",
-        "Inside the 🔁 repeat 3, put ⚽ shoot, then 💪 change power by 2.",
-        "The meter should climb 3, then 5, then 7, riding the green band up."
+        "Your power starts at 1, already set for you.",
+        "Inside the 🔁 repeat 3, put ⚽ shoot, then 💪 change power by 1.",
+        "The meter should climb 1, then 2, then 3, riding the green band up."
       ],
       "theory": {
         "title": "Change your power each kick",
@@ -267,15 +269,15 @@
           {
             "type": "concept",
             "caption": "The box remembers 💪",
-            "say": "The power box REMEMBERS its number between kicks. If power is 3 and you change it by 2, it becomes 5, then 7. Change ADDS to what's there, it never starts over.",
-            "teacherNote": "Show the meter climbing 3, then 5, then 7 as change power runs each loop. This is the difference from set."
+            "say": "The power box REMEMBERS its number between kicks. If power is 1 and you change it by 1, it becomes 2, then 3. Change ADDS to what's there, it never starts over.",
+            "teacherNote": "Show the meter climbing 1, then 2, then 3 as change power runs each loop. This is the difference from set."
           },
           {
             "type": "concept",
             "explainer": {
               "term": "Change a number box 💪",
-              "text": "**Change power by 2** adds 2 to the power box each kick, so it climbs 3, 5, 7. Because the box remembers, one rule keeps up with the rising keeper.",
-              "points": ["Start power at 3", "Change by 2 each loop", "Watch the meter climb the band"]
+              "text": "**Change power by 1** adds 1 to the power box each kick, so it climbs 1, 2, 3. Because the box remembers, one rule keeps up with the rising keeper.",
+              "points": ["Start power at 1", "Change by 1 each loop", "Watch the meter climb the band"]
             },
             "teacherNote": "Point at the climbing green band on the meter; the power must ride up with it."
           },
@@ -283,7 +285,7 @@
             "type": "concept",
             "explainer": {
               "term": "Repeat a pattern 🔁",
-              "text": "The **🔁 repeat 3** does the whole little pattern — ⚽ shoot, then 💪 change power — three times over. One loop beats stacking six blocks, and it's what makes your power climb 3, 5, 7 on its own.",
+              "text": "The **🔁 repeat 3** does the whole little pattern — ⚽ shoot, then 💪 change power — three times over. One loop beats stacking six blocks, and it's what makes your power climb 1, 2, 3 on its own.",
               "points": ["A loop repeats what's inside it", "Here it repeats a PATTERN: shoot, then change", "One loop beats a big stack of blocks"]
             },
             "teacherNote": "Contrast with the first shot's repeat (repeat ONE thing); here the loop repeats a two-step PATTERN. This is the loops concept — repeat a pattern, fewer blocks."
@@ -294,10 +296,11 @@
       "stageConfig": {
         "winMode": "tally",
         "goalTarget": 3,
-        "keeper": { "cover": "centre", "minPower": 3, "maxPower": 5, "climb": 2 },
+        "keeper": { "cover": "centre", "minPower": 1, "maxPower": 2, "climb": 1 },
+        "powerMax": 5,
         "keeperName": "Keeper Kova",
         "requireBlockType": ["shootout_change_power", "shootout_shoot"],
-        "forcingHint": "The keeper jumps higher each kick! Start with 💪 set power to 3, then loop ⚽ shoot and 💪 change power by 2 so it climbs 3, 5, 7."
+        "forcingHint": "The keeper jumps higher each kick! Start with 💪 set power to 1, then loop ⚽ shoot and 💪 change power by 1 so it climbs 1, 2, 3."
       },
       "starterBlocks": {
         "blocks": {
@@ -317,7 +320,7 @@
                     "block": {
                       "type": "shootout_set_power",
                       "id": "pow0",
-                      "inputs": { "NUM": { "shadow": { "type": "math_number", "id": "npow", "fields": { "NUM": 3 } } } },
+                      "fields": { "POWER": "1" },
                       "next": {
                         "block": {
                           "type": "controls_repeat_ext",
@@ -345,12 +348,12 @@
       "toolbox": "shootout-4",
       "instructions": "Beat the rival! Keeper Kova guards the middle. 🎯 aim to a side, 💪 set a firm power, and ⚽ shoot all 5 (use a 🔁 repeat 5).",
       "success": "You out-score the rival across five kicks and win the shootout.",
-      "intendedSolution": "when 🟢 flag → 🎯 set aim to left, 💪 set power to 6, then a 🔁 repeat 5 around ⚽ shoot. Every kick beats the centre keeper, so you score 5 and the rival scores 3, you win.",
+      "intendedSolution": "when 🟢 flag → 🎯 set aim to left, 💪 set power to 3, then a 🔁 repeat 5 around ⚽ shoot. Every kick beats the centre keeper, so you score 5 and the rival scores 3, you win.",
       "commonError": "Aims centre or leaves power soft, so the keeper saves and the rival's 3 goals win.",
-      "teacherNote": "Forcing (proven in shootout-playtest.mjs): winMode 'shootout', best of 5 vs rivalPlan [true,true,true,false,false] (rival scores 3). Keeper cover 'centre', band [4,9]. The intended aim-left + power-6 + repeat-5 scores 5 and clinches on kick 5. Every cheat loses: centre aim gives 5 saves (1-3 loss), soft/over-power gives saves/misses. A loss maps to getResult 'unforced' so the forcingHint shows. NO maxBlocks (both the loop and an unrolled 5-shoot solve must complete, the correct-solution-must-win rule). Sudden death is proven by the harness only; the intended solve wins in regulation.",
+      "teacherNote": "Forcing (proven in shootout-playtest.mjs): winMode 'shootout', best of 5 vs rivalPlan [true,true,true,false,false] (rival scores 3). Keeper cover 'centre', band [2,4]. The intended aim-left + power-3 + repeat-5 scores 5 and clinches on kick 5. Every cheat loses: centre aim gives 5 saves (1-3 loss), soft/over-power gives saves/misses. A loss maps to getResult 'unforced' so the forcingHint shows. NO maxBlocks (both the loop and an unrolled 5-shoot solve must complete, the correct-solution-must-win rule). Sudden death is proven by the harness only; the intended solve wins in regulation.",
       "hints": [
         "Keeper Kova guards the middle, so 🎯 set aim to left.",
-        "Add 💪 set power to 6 so every kick is firm.",
+        "Add 💪 set power to 3 so every kick is firm.",
         "Then 🔁 repeat 5 around ⚽ shoot, one good rule beats the rival's 3."
       ],
       "theory": {
@@ -379,7 +382,8 @@
       "stageConfig": {
         "winMode": "shootout",
         "totalRounds": 5,
-        "keeper": { "cover": "centre", "minPower": 4, "maxPower": 9 },
+        "keeper": { "cover": "centre", "minPower": 2, "maxPower": 4 },
+        "powerMax": 5,
         "rivalPlan": [true, true, true, false, false],
         "rivalSuddenDeathScores": false,
         "suddenDeath": true,
@@ -435,14 +439,14 @@
       "estimatedMinutes": 6,
       "conceptIds": ["events"],
       "toolbox": "shootout-5",
-      "instructions": "Let the ref run it! Put 💪 set power to 5 and ⚽ shoot inside 🕭 when the whistle blows, and keep ⚽ take your penalties under the green flag.",
+      "instructions": "Let the ref run it! Put 💪 set power to 3 and ⚽ shoot inside 🕭 when the whistle blows, and keep ⚽ take your penalties under the green flag.",
       "success": "The referee blows the whistle, your rule fires, and you score.",
-      "intendedSolution": "when 🟢 flag → ⚽ take your penalties. Separately: 🕭 when the whistle blows → 💪 set power to 6; ⚽ shoot. The ref fires your handler and you score the open goal.",
+      "intendedSolution": "when 🟢 flag → ⚽ take your penalties. Separately: 🕭 when the whistle blows → 💪 set power to 3; ⚽ shoot. The ref fires your handler and you score the open goal.",
       "commonError": "Puts the kick under the green flag instead of inside the whistle handler, so the ref never fires it.",
-      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, L5): worldDriven, 1 round, open goal band [4,10]. The kick MUST live inside the whistle handler, a shot outside a world-opened round is a no-op, and with no whistle handler the ref fires nobody so the round budget runs out (clean loss). requireBlockType demands shootout_play + event_when_whistle + set_power + shoot. Starter pre-places flag+play and an empty whistle hat.",
+      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, L5): worldDriven, 1 round, open goal band [2,5]. The kick MUST live inside the whistle handler, a shot outside a world-opened round is a no-op, and with no whistle handler the ref fires nobody so the round budget runs out (clean loss). requireBlockType demands shootout_play + event_when_whistle + set_power + shoot. Starter pre-places flag+play and an empty whistle hat.",
       "hints": [
         "The green flag already has ⚽ take your penalties, that starts the ref.",
-        "Put 💪 set power to 5 then ⚽ shoot INSIDE 🕭 when the whistle blows.",
+        "Put 💪 set power to 3 then ⚽ shoot INSIDE 🕭 when the whistle blows.",
         "The ref fires your whistle rule, so you write the kick just once."
       ],
       "theory": {
@@ -480,7 +484,8 @@
         "winMode": "tally",
         "goalTarget": 1,
         "totalRounds": 1,
-        "keeper": { "cover": "none", "minPower": 4, "maxPower": 10 },
+        "keeper": { "cover": "none", "minPower": 2, "maxPower": 5 },
+        "powerMax": 5,
         "keeperName": "Keeper Vasa",
         "requireBlockType": ["shootout_play", "event_when_whistle", "shootout_set_power", "shootout_shoot"],
         "forcingHint": "The referee runs the match now. Put your kick inside 🕭 when the whistle blows, and keep ⚽ take your penalties under the green flag."
@@ -504,14 +509,14 @@
       "estimatedMinutes": 7,
       "conceptIds": ["events"],
       "toolbox": "shootout-7",
-      "instructions": "A defender is on you, you can't shoot yet! 🕭 when whistle → 📣 pass to your winger. And 📨 when I get the pass → 💪 set power to 5, ⚽ shoot.",
+      "instructions": "A defender is on you, you can't shoot yet! 🕭 when whistle → 📣 pass to your winger. And 📨 when I get the pass → 💪 set power to 3, ⚽ shoot.",
       "success": "You pass, the winger returns it, and you shoot three times.",
-      "intendedSolution": "🕭 when the whistle blows → 📣 pass to your winger. Separately: 📨 when I get the pass → 💪 set power to 6; ⚽ shoot. The pass opens the shot; a kick without the pass is tackled.",
+      "intendedSolution": "🕭 when the whistle blows → 📣 pass to your winger. Separately: 📨 when I get the pass → 💪 set power to 3; ⚽ shoot. The pass opens the shot; a kick without the pass is tackled.",
       "commonError": "Shoots inside the whistle rule (no pass), so the defender tackles it; or leaves the when-I-get-the-pass rule empty.",
       "teacherNote": "Forcing (proven in shootout-playtest.mjs, L7): worldDriven + requirePass. A shot only scores while inside a broadcast's receiver window, so the shoot MUST sit inside the when-I-get-the-pass rule. The P0 decoy (broadcast then inline shoot + empty receiver) is tackled, proven required-to-fail in the harness. requireBlockType demands broadcast + when_receive + set_power + shoot. Starter pre-places flag+play, an empty whistle hat, and an empty when-I-get-the-pass hat.",
       "hints": [
         "Inside 🕭 when the whistle, put 📣 pass to your winger (don't shoot here).",
-        "Inside 📨 when I get the pass, put 💪 set power to 5 then ⚽ shoot.",
+        "Inside 📨 when I get the pass, put 💪 set power to 3 then ⚽ shoot.",
         "A kick without a pass gets tackled, so shoot only after the pass."
       ],
       "theory": {
@@ -543,7 +548,8 @@
         "winMode": "tally",
         "goalTarget": 3,
         "totalRounds": 3,
-        "keeper": { "cover": "none", "minPower": 4, "maxPower": 9 },
+        "keeper": { "cover": "none", "minPower": 2, "maxPower": 4 },
+        "powerMax": 5,
         "keeperName": "Keeper Vasa",
         "requireBlockType": ["shootout_play", "event_when_whistle", "shootout_broadcast", "event_when_receive", "shootout_set_power", "shootout_shoot"],
         "forcingHint": "A defender is on you, you can't shoot yet! 🕭 when whistle → 📣 pass to your winger; and 📨 when I get the pass → 💪 set power, ⚽ shoot."
@@ -568,14 +574,14 @@
       "estimatedMinutes": 6,
       "conceptIds": ["events"],
       "toolbox": "shootout-6",
-      "instructions": "Bonus! This keeper dives where you LOOK. Inside 🕭 when the whistle blows, 👀 sell the dummy to one side, 💪 set power to 5, then ⚽ shoot. She'll buy the fake!",
+      "instructions": "Bonus! This keeper dives where you LOOK. Inside 🕭 when the whistle blows, 👀 sell the dummy to one side, 💪 set power to 3, then ⚽ shoot. She'll buy the fake!",
       "success": "You sell a dummy to one side, the keeper follows, and your kick rolls straight past her.",
-      "intendedSolution": "when 🟢 flag → ⚽ take your penalties. when 🕭 whistle → 👀 sell the dummy to the left (or right); 💪 set power to 5; ⚽ shoot. The keeper dives to your dummy, so your straight kick beats her.",
+      "intendedSolution": "when 🟢 flag → ⚽ take your penalties. when 🕭 whistle → 👀 sell the dummy to the left (or right); 💪 set power to 3; ⚽ shoot. The keeper dives to your dummy, so your straight kick beats her.",
       "commonError": "Shoots without selling a dummy, so the keeper, who dives where you look, reads the straight kick and saves it.",
       "teacherNote": "Bonus stretch (proven in scripts/shootout-playtest.mjs). Reclaims the orphaned shootout-6 feint + the 'reader' keeper mode (she dives to the kid's feint, or their aim if none). No set_aim in the palette, so the shot goes straight; the child MUST 👀 sell the dummy to a side to send the keeper the wrong way. requireBlockType demands play + when_whistle + feint + set_power + shoot.",
       "hints": [
         "The keeper dives where you LOOK, so 👀 sell the dummy to a side.",
-        "Then 💪 set power to 5 and ⚽ shoot, your kick goes straight while she dives away.",
+        "Then 💪 set power to 3 and ⚽ shoot, your kick goes straight while she dives away.",
         "Put it all inside 🕭 when the whistle blows."
       ],
       "theory": {
@@ -606,10 +612,11 @@
         "winMode": "tally",
         "goalTarget": 3,
         "totalRounds": 3,
-        "keeper": { "cover": "reader", "minPower": 4, "maxPower": 9 },
+        "keeper": { "cover": "reader", "minPower": 2, "maxPower": 4 },
+        "powerMax": 5,
         "keeperName": "Keeper Vasa",
         "requireBlockType": ["shootout_play", "event_when_whistle", "shootout_feint", "shootout_set_power", "shootout_shoot"],
-        "forcingHint": "The keeper dives where you look! Inside 🕭 when the whistle blows, 👀 sell the dummy to a side, then 💪 set power to 5 and ⚽ shoot."
+        "forcingHint": "The keeper dives where you look! Inside 🕭 when the whistle blows, 👀 sell the dummy to a side, then 💪 set power to 3 and ⚽ shoot."
       },
       "starterBlocks": {
         "blocks": {
@@ -720,7 +727,7 @@
       "toolbox": "shootout-9",
       "instructions": "Keeper Mira copies your last kick! The if is wired for you, fill the THEN branch: when she's on the left, 🎯 set aim right. Then score 3.",
       "success": "You read Mira every kick and aim to the open side, three goals.",
-      "intendedSolution": "Inside 🕭 when the whistle: 🧩 if 🧤 keeper on the left? then 🎯 set aim right, else 🎯 set aim left; then 💪 set power 6 and ⚽ shoot. The keeper dives where you last kicked, so you always aim away.",
+      "intendedSolution": "Inside 🕭 when the whistle: 🧩 if 🧤 keeper on the left? then 🎯 set aim right, else 🎯 set aim left; then 💪 set power 3 and ⚽ shoot. The keeper dives where you last kicked, so you always aim away.",
       "commonError": "Leaves the then branch empty (aims left both ways), so once Mira copies left she saves it.",
       "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, L9): worldDriven mirror keeper (dives to your last aim). shotThisRound means one shot per round, so the handler is stateless per round: a constant aim is copied and saved from round 1, and the ONLY per-round-varying input in the palette is 🧤 keeper diving (a Boolean that only feeds the if). So reading + the if is the only winning path. Starter pre-wires flag+play + the if/else with keeper_diving pre-plugged and the else pre-filled set aim left; the kid fills only the THEN (set aim right). requireBlockType demands keeper_diving + controls_if. No maxBlocks.",
       "hints": [
@@ -772,10 +779,11 @@
         "winMode": "tally",
         "goalTarget": 3,
         "totalRounds": 5,
-        "keeper": { "cover": "mirror", "minPower": 4, "maxPower": 9 },
+        "keeper": { "cover": "mirror", "minPower": 2, "maxPower": 4 },
+        "powerMax": 5,
         "keeperName": "Keeper Mira",
         "requireBlockType": ["shootout_play", "event_when_whistle", "shootout_keeper_diving", "controls_if", "shootout_set_aim", "shootout_set_power", "shootout_shoot"],
-        "forcingHint": "Keeper Mira copies your last kick! Inside 🕭 when the whistle: 🧩 if 🧤 keeper on the left? then 🎯 aim right, else 🎯 aim left; then 💪 set power 6 and ⚽ shoot."
+        "forcingHint": "Keeper Mira copies your last kick! Inside 🕭 when the whistle: 🧩 if 🧤 keeper on the left? then 🎯 aim right, else 🎯 aim left; then 💪 set power 3 and ⚽ shoot."
       },
       "starterBlocks": {
         "blocks": {
@@ -801,7 +809,7 @@
                       "block": {
                         "type": "shootout_set_power",
                         "id": "pow9",
-                        "inputs": { "NUM": { "shadow": { "type": "math_number", "id": "n9", "fields": { "NUM": 6 } } } },
+                        "fields": { "POWER": "3" },
                         "next": { "block": { "type": "shootout_shoot", "id": "shoot9" } }
                       }
                     }
@@ -882,14 +890,14 @@
       "estimatedMinutes": 8,
       "conceptIds": ["conditionals"],
       "toolbox": "shootout-10",
-      "instructions": "The decider vs Keeper Mira! The if is started, fill BOTH branches (then 🎯 aim right, else 🎯 aim left), then add 💪 set power 6 and ⚽ shoot. Beat the rival over 5.",
+      "instructions": "The decider vs Keeper Mira! The if is started, fill BOTH branches (then 🎯 aim right, else 🎯 aim left), then add 💪 set power 3 and ⚽ shoot. Beat the rival over 5.",
       "success": "You read Mira every kick and out-score the rival across five.",
-      "intendedSolution": "Inside 🕭 when the whistle: 🧩 if 🧤 keeper on the left? then 🎯 set aim right, else 🎯 set aim left; then 💪 set power 6 and ⚽ shoot. Score all 5 vs the rival's 3.",
+      "intendedSolution": "Inside 🕭 when the whistle: 🧩 if 🧤 keeper on the left? then 🎯 set aim right, else 🎯 set aim left; then 💪 set power 3 and ⚽ shoot. Score all 5 vs the rival's 3.",
       "commonError": "Leaves a branch empty or aims into the keeper, so Mira saves and the rival wins.",
       "teacherNote": "Forcing (proven in shootout-playtest.mjs, L10): worldDriven shootout, mirror keeper, best of 5 vs rivalPlan [true,true,true,false,false] (rival 3). Same read-and-react forcing as L9 (shotThisRound + the Boolean sensor as the only per-round-varying input). A fixed aim is copied and saved, the rival's 3 wins (loss maps to unforced). Starter pre-wires flag+play + the if/else with keeper_diving pre-plugged but BOTH branches empty; the kid fills both aims + set power + shoot. Sudden death is harness-proven. No maxBlocks.",
       "hints": [
         "The if asks 🧤 is the keeper on the left? , fill the THEN with 🎯 set aim right.",
-        "Fill the ELSE with 🎯 set aim left, then add 💪 set power 6 and ⚽ shoot after the if.",
+        "Fill the ELSE with 🎯 set aim left, then add 💪 set power 3 and ⚽ shoot after the if.",
         "Aim away from Mira every kick and one good rule beats the rival's 3."
       ],
       "theory": {
@@ -913,7 +921,8 @@
         "keeperReacts": true,
         "winMode": "shootout",
         "totalRounds": 5,
-        "keeper": { "cover": "mirror", "minPower": 4, "maxPower": 9 },
+        "keeper": { "cover": "mirror", "minPower": 2, "maxPower": 4 },
+        "powerMax": 5,
         "rivalPlan": [true, true, true, false, false],
         "rivalSuddenDeathScores": false,
         "suddenDeath": true,

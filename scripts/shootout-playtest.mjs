@@ -98,18 +98,18 @@ export async function runProgram(programFn, config = {}) {
 }
 
 // ── Lesson configs (must stay in lockstep with world-cup-penalties.json §D) ──
-const L1 = { winMode: "tally", goalTarget: 3, keeper: { cover: "none", minPower: 4, maxPower: 10 } };
-const L3 = { winMode: "tally", goalTarget: 3, keeper: { cover: "centre", minPower: 3, maxPower: 5, climb: 2 } };
+const L1 = { winMode: "tally", goalTarget: 3, keeper: { cover: "none", minPower: 2, maxPower: 5 } };
+const L3 = { winMode: "tally", goalTarget: 3, keeper: { cover: "centre", minPower: 1, maxPower: 2, climb: 1 } };
 const L4 = {
   winMode: "shootout", totalRounds: 5,
-  keeper: { cover: "centre", minPower: 4, maxPower: 9 },
+  keeper: { cover: "centre", minPower: 2, maxPower: 4 },
   rivalPlan: [true, true, true, false, false],
   suddenDeath: true, rivalSuddenDeathScores: false,
 };
 // A regulation TIE that goes to sudden death (proves the SD branch — finding #18).
 const TIE = {
   winMode: "shootout", totalRounds: 3,
-  keeper: { cover: "centre", minPower: 4, maxPower: 9 },
+  keeper: { cover: "centre", minPower: 2, maxPower: 4 },
   rivalPlan: [true, true, true],
   suddenDeath: true, rivalSuddenDeathScores: false,
 };
@@ -182,13 +182,13 @@ async function runEvent(flag, config) {
 }
 
 // ── Act-2 (event) lesson configs (lockstep with world-cup-penalties.json Act 2) ──
-const L5 = { worldDriven: true, winMode: "tally", goalTarget: 1, totalRounds: 1, keeper: { cover: "none", minPower: 4, maxPower: 10 } };
-const L7 = { worldDriven: true, requirePass: true, winMode: "tally", goalTarget: 3, totalRounds: 3, keeper: { cover: "none", minPower: 4, maxPower: 9 } };
+const L5 = { worldDriven: true, winMode: "tally", goalTarget: 1, totalRounds: 1, keeper: { cover: "none", minPower: 2, maxPower: 5 } };
+const L7 = { worldDriven: true, requirePass: true, winMode: "tally", goalTarget: 3, totalRounds: 3, keeper: { cover: "none", minPower: 2, maxPower: 4 } };
 
 // ── Act-3 (read-and-react) configs — the mirror keeper "Keeper Mira" ──
-const L9 = { worldDriven: true, keeperReacts: true, winMode: "tally", goalTarget: 3, totalRounds: 5, keeper: { cover: "mirror", minPower: 4, maxPower: 9 } };
-const L10 = { worldDriven: true, keeperReacts: true, winMode: "shootout", totalRounds: 5, keeper: { cover: "mirror", minPower: 4, maxPower: 9 }, rivalPlan: [true, true, true, false, false], rivalSuddenDeathScores: false, suddenDeath: true };
-const TIE3 = { worldDriven: true, keeperReacts: true, winMode: "shootout", totalRounds: 5, keeper: { cover: "mirror", minPower: 4, maxPower: 9 }, rivalPlan: [true, true, true, true, true], rivalSuddenDeathScores: false, suddenDeath: true };
+const L9 = { worldDriven: true, keeperReacts: true, winMode: "tally", goalTarget: 3, totalRounds: 5, keeper: { cover: "mirror", minPower: 2, maxPower: 4 } };
+const L10 = { worldDriven: true, keeperReacts: true, winMode: "shootout", totalRounds: 5, keeper: { cover: "mirror", minPower: 2, maxPower: 4 }, rivalPlan: [true, true, true, false, false], rivalSuddenDeathScores: false, suddenDeath: true };
+const TIE3 = { worldDriven: true, keeperReacts: true, winMode: "shootout", totalRounds: 5, keeper: { cover: "mirror", minPower: 2, maxPower: 4 }, rivalPlan: [true, true, true, true, true], rivalSuddenDeathScores: false, suddenDeath: true };
 
 // ── Self-check ─────────────────────────────────────────────────────────────
 async function selfCheck() {
@@ -200,67 +200,67 @@ async function selfCheck() {
   };
 
   // ── L1 · SET a number. Open goal (cover none): win iff power in [4,10]. ──
-  console.log("\nL1 · first-firm-shot (SET power; open goal, band [4,10])");
+  console.log("\nL1 · first-firm-shot (SET power; open goal, band [2,5])");
   const l1 = await runProgram(async (rt) => {
-    await rt.setPower(6);
+    await rt.setPower(3);
     for (let i = 0; i < 3; i++) await rt.shoot();
   }, L1);
-  check("intended (set power 6; ×3 shoot) → 3 goals + forced", l1.myScore === 3 && l1.forcingSatisfied);
+  check("intended (set power 1; ×3 shoot) → 3 goals + forced", l1.myScore === 3 && l1.forcingSatisfied);
   const l1noPower = await runProgram(async (rt) => {
     for (let i = 0; i < 3; i++) await rt.shoot();
   }, L1);
   check("cheat: never set power → 0 goals, NOT forced", l1noPower.myScore === 0 && !l1noPower.forcingSatisfied);
   {
     let bandOk = true;
-    for (let p = 0; p <= 10; p++) {
+    for (let p = 0; p <= 5; p++) {
       for (const a of AIMS) {
         const r = await runProgram(async (rt) => {
           await rt.setAim(a);
           await rt.setPower(p);
           for (let i = 0; i < 3; i++) await rt.shoot();
         }, L1);
-        const shouldWin = p >= 4; // maxPower 10 = no miss ceiling; aim irrelevant (cover none)
+        const shouldWin = p >= 2; // maxPower 5 = no miss ceiling; aim irrelevant (cover none)
         if (r.forcingSatisfied !== shouldWin) bandOk = false;
       }
     }
-    check("sweep aim×power: forced iff power ∈ [4,10] (aim irrelevant)", bandOk);
+    check("sweep aim×power: forced iff power ∈ [2,5] (aim irrelevant)", bandOk);
   }
 
   // ── L2 (cliff-smoother) · SET AIM past a centre keeper (no climb yet). ──
-  console.log("\nL2 · past-the-keeper (SET aim; keeper guards centre, band [4,10])");
-  const L2 = { winMode: "tally", goalTarget: 3, keeper: { cover: "centre", minPower: 4, maxPower: 10 } };
+  console.log("\nL2 · past-the-keeper (SET aim; keeper guards centre, band [2,5])");
+  const L2 = { winMode: "tally", goalTarget: 3, keeper: { cover: "centre", minPower: 2, maxPower: 5 } };
   const l2 = await runProgram(async (rt) => {
     await rt.setAim("left");
-    await rt.setPower(5);
+    await rt.setPower(3);
     for (let i = 0; i < 3; i++) await rt.shoot();
   }, L2);
   check("intended (aim left; power 5; ×3 shoot) → 3 goals + forced", l2.myScore === 3 && l2.forcingSatisfied);
   const l2centre = await runProgram(async (rt) => {
-    await rt.setPower(5); // no aim → default centre, straight at the keeper
+    await rt.setPower(3); // no aim → default centre, straight at the keeper
     for (let i = 0; i < 3; i++) await rt.shoot();
   }, L2);
   check("cheat: no aim (default centre) → keeper guards centre → 0", l2centre.myScore === 0 && !l2centre.forcingSatisfied);
   const l2right = await runProgram(async (rt) => {
     await rt.setAim("right"); // the OTHER side also works (keeper is centre)
-    await rt.setPower(5);
+    await rt.setPower(3);
     for (let i = 0; i < 3; i++) await rt.shoot();
   }, L2);
-  check("either side scores (aim right; power 5) → 3 goals + forced", l2right.myScore === 3 && l2right.forcingSatisfied);
+  check("either side scores (aim right; power 3) → 3 goals + forced", l2right.myScore === 3 && l2right.forcingSatisfied);
 
-  // ── L3 · CHANGE a number. Band climbs +2: [3,5],[5,7],[7,9]. ──
+  // ── L3 · CHANGE a number. Band climbs +1: [1,2],[2,3],[3,4]. ──
   console.log("\nL3 · raise-your-game (CHANGE power; climbing band)");
   const l3 = await runProgram(async (rt) => {
     await rt.setAim("left");
-    await rt.setPower(3);
+    await rt.setPower(1);
     for (let i = 0; i < 3; i++) {
       await rt.shoot();
-      await rt.changePower(2);
+      await rt.changePower(1);
     }
   }, L3);
-  check("intended (power 3; ×3 [shoot; change +2]) → 3 goals + forced", l3.myScore === 3 && l3.forcingSatisfied);
+  check("intended (power 1; ×3 [shoot; change +1]) → 3 goals + forced", l3.myScore === 3 && l3.forcingSatisfied);
   {
     let noFixedWins = true;
-    for (let k = 0; k <= 10; k++) {
+    for (let k = 0; k <= 5; k++) {
       const r = await runProgram(async (rt) => {
         await rt.setAim("left"); // off-centre, so the BAND (not the lane) is what fails
         await rt.setPower(k);
@@ -268,42 +268,42 @@ async function selfCheck() {
       }, L3);
       if (r.myScore >= 3 || r.forcingSatisfied) noFixedWins = false;
     }
-    check("cheat sweep: NO fixed power (0..10) clears all three climbing bands", noFixedWins);
+    check("cheat sweep: NO fixed power (0..5) clears all three climbing bands", noFixedWins);
   }
 
   // ── L4 · COMBINE + best-of-5 vs a deterministic rival (scores 3/5). ──
   console.log("\nL4 · qualify (best-of-5; keeper centre, rival 3/5)");
   const l4 = await runProgram(async (rt) => {
     await rt.setAim("left");
-    await rt.setPower(6);
+    await rt.setPower(3);
     for (let i = 0; i < 5; i++) await rt.shoot();
   }, L4);
-  check("intended (aim left; power 6; ×5 shoot) → won + forced", l4.won && l4.forcingSatisfied);
+  check("intended (aim left; power 3; ×5 shoot) → won + forced", l4.won && l4.forcingSatisfied);
   check("  → final my 5, rival 3", l4.myScore === 5 && l4.rivalScore === 3);
   const l4centre = await runProgram(async (rt) => {
     await rt.setAim("centre");
-    await rt.setPower(6);
+    await rt.setPower(3);
     for (let i = 0; i < 5; i++) await rt.shoot();
   }, L4);
   check("cheat: centre aim → keeper saves all → LOSS (not won)", !l4centre.won && l4centre.matchOver);
   const l4soft = await runProgram(async (rt) => {
     await rt.setAim("left");
-    await rt.setPower(3);
+    await rt.setPower(1);
     for (let i = 0; i < 5; i++) await rt.shoot();
   }, L4);
-  check("cheat: soft power (3) → saves → LOSS", !l4soft.won && l4soft.matchOver);
+  check("cheat: soft power (1) → saves → LOSS", !l4soft.won && l4soft.matchOver);
   const l4hard = await runProgram(async (rt) => {
     await rt.setAim("left");
-    await rt.setPower(10);
+    await rt.setPower(5);
     for (let i = 0; i < 5; i++) await rt.shoot();
   }, L4);
-  check("cheat: over-power (10) → miss → LOSS", !l4hard.won && l4hard.matchOver);
+  check("cheat: over-power (5) → miss → LOSS", !l4hard.won && l4hard.matchOver);
 
   // ── Sudden death branch (sim-only; finding #18) ──
   console.log("\nSudden death (regulation tie → SD kick wins)");
   const tie = await runProgram(async (rt) => {
     await rt.setAim("left");
-    await rt.setPower(6);
+    await rt.setPower(3);
     for (let i = 0; i < 3; i++) await rt.shoot(); // 3–3 → SD
     await rt.setAim("right");
     await rt.shoot(); // varied SD kick, scores
@@ -339,21 +339,21 @@ async function selfCheck() {
   // A defender covers a lane just like the keeper does; the kid must aim to the ONE
   // open lane. This is the "+1 static defender" rung (0 → 1 static → 1 moving → 2).
   console.log("\nGame · one static defender (aim to the open lane)");
-  const DEF_C = { winMode: "tally", goalTarget: 3, keeper: { cover: "none", minPower: 4, maxPower: 9 }, defenders: [{ lane: "centre" }] };
+  const DEF_C = { winMode: "tally", goalTarget: 3, keeper: { cover: "none", minPower: 2, maxPower: 4 }, defenders: [{ lane: "centre" }] };
   const defOpen = await runProgram(async (rt) => {
-    await rt.setAim("left"); await rt.setPower(6);
+    await rt.setAim("left"); await rt.setPower(3);
     for (let i = 0; i < 3; i++) await rt.shoot();
   }, DEF_C);
-  check("intended (defender centre; aim left; power 6) → 3 goals + forced", defOpen.myScore === 3 && defOpen.forcingSatisfied);
+  check("intended (defender centre; aim left; power 3) → 3 goals + forced", defOpen.myScore === 3 && defOpen.forcingSatisfied);
   const defInto = await runProgram(async (rt) => {
-    await rt.setAim("centre"); await rt.setPower(6); // straight into the defender
+    await rt.setAim("centre"); await rt.setPower(3); // straight into the defender
     for (let i = 0; i < 3; i++) await rt.shoot();
   }, DEF_C);
   check("cheat: aim into the defender (centre) → blocked → 0", defInto.myScore === 0 && !defInto.forcingSatisfied);
   // keeper + defender cover two lanes → exactly ONE open lane (centre).
-  const DEF_KD = { winMode: "tally", goalTarget: 3, keeper: { cover: "left", minPower: 4, maxPower: 9 }, defenders: [{ lane: "right" }] };
+  const DEF_KD = { winMode: "tally", goalTarget: 3, keeper: { cover: "left", minPower: 2, maxPower: 4 }, defenders: [{ lane: "right" }] };
   const kdOpen = await runProgram(async (rt) => {
-    await rt.setAim("centre"); await rt.setPower(6);
+    await rt.setAim("centre"); await rt.setPower(3);
     for (let i = 0; i < 3; i++) await rt.shoot();
   }, DEF_KD);
   check("intended (keeper left + defender right; aim centre) → 3 goals + forced", kdOpen.myScore === 3 && kdOpen.forcingSatisfied);
@@ -361,7 +361,7 @@ async function selfCheck() {
     let onlyCentreWins = true;
     for (const a of AIMS) {
       const r = await runProgram(async (rt) => {
-        await rt.setAim(a); await rt.setPower(6);
+        await rt.setAim(a); await rt.setPower(3);
         for (let i = 0; i < 3; i++) await rt.shoot();
       }, DEF_KD);
       const shouldWin = a === "centre"; // left=keeper, right=defender, centre=open
@@ -373,12 +373,12 @@ async function selfCheck() {
   // A MOVING defender covers where you LAST aimed → you must READ it + aim away
   // (airtight, exactly like the mirror keeper). The "+1 moving defender" rung.
   console.log("\nGame · one MOVING defender (read it, aim away)");
-  const DEF_MOVE = { worldDriven: true, keeperReacts: true, winMode: "tally", goalTarget: 3, totalRounds: 5, keeper: { cover: "none", minPower: 4, maxPower: 9 }, defenders: [{ lane: "centre", move: true }] };
+  const DEF_MOVE = { worldDriven: true, keeperReacts: true, winMode: "tally", goalTarget: 3, totalRounds: 5, keeper: { cover: "none", minPower: 2, maxPower: 4 }, defenders: [{ lane: "centre", move: true }] };
   const defMove = await runEvent(async (rt, reg) => {
     reg("whistle", async () => {
       if (await rt.defenderBlocking("left")) await rt.setAim("right");
       else await rt.setAim("left");
-      await rt.setPower(6);
+      await rt.setPower(3);
       await rt.shoot();
     });
     await rt.playShootout();
@@ -388,7 +388,7 @@ async function selfCheck() {
     let allLose = true;
     for (const a of AIMS) {
       const r = await runEvent(async (rt, reg) => {
-        reg("whistle", async () => { await rt.setAim(a); await rt.setPower(6); await rt.shoot(); });
+        reg("whistle", async () => { await rt.setAim(a); await rt.setPower(3); await rt.shoot(); });
         await rt.playShootout();
       }, DEF_MOVE);
       if (r.forcingSatisfied) allLose = false;
@@ -398,21 +398,21 @@ async function selfCheck() {
 
   // ── GAME MODE · 5 lives (a miss costs a life; 0 = game over) ──
   console.log("\nGame · 5 lives (a miss costs a life; 0 = game over)");
-  const LIVES = { winMode: "tally", goalTarget: 3, lives: 5, keeper: { cover: "centre", minPower: 4, maxPower: 9 } };
+  const LIVES = { winMode: "tally", goalTarget: 3, lives: 5, keeper: { cover: "centre", minPower: 2, maxPower: 4 } };
   const outOfLives = await runProgram(async (rt) => {
-    await rt.setAim("centre"); await rt.setPower(6); // straight into the centre keeper → saved every time
+    await rt.setAim("centre"); await rt.setPower(3); // straight into the centre keeper → saved every time
     for (let i = 0; i < 8; i++) await rt.shoot();
   }, LIVES);
   check("5 misses → game over (matchOver, not won), livesLeft 0", outOfLives.matchOver && !outOfLives.won && outOfLives.livesLeft === 0);
   const scoreWin = await runProgram(async (rt) => {
-    await rt.setAim("left"); await rt.setPower(6); // open lane → goals
+    await rt.setAim("left"); await rt.setPower(3); // open lane → goals
     for (let i = 0; i < 3; i++) await rt.shoot();
   }, LIVES);
   check("score 3 with no misses → won + forced, all 5 lives intact", scoreWin.won && scoreWin.forcingSatisfied && scoreWin.livesLeft === 5);
   const teachNoLives = await runProgram(async (rt) => {
-    await rt.setAim("centre"); await rt.setPower(6); // teaching step: lives unset → unlimited retries in-run
+    await rt.setAim("centre"); await rt.setPower(3); // teaching step: lives unset → unlimited retries in-run
     for (let i = 0; i < 8; i++) await rt.shoot();
-  }, { winMode: "tally", goalTarget: 3, keeper: { cover: "centre", minPower: 4, maxPower: 9 } });
+  }, { winMode: "tally", goalTarget: 3, keeper: { cover: "centre", minPower: 2, maxPower: 4 } });
   check("lives UNSET (teaching step) → no game-over from misses (livesLeft 0 = unlimited)", !teachNoLives.matchOver && teachNoLives.livesLeft === 0);
 
   // ════════════ ACT 2 (P2) — the event runtime ════════════
@@ -420,34 +420,34 @@ async function selfCheck() {
   // ── L5 · the world fires your handler once ──
   console.log("\nL5 · when-the-whistle-blows (world fires your handler once)");
   const l5 = await runEvent(async (rt, reg) => {
-    reg("whistle", async () => { await rt.setPower(6); await rt.shoot(); });
+    reg("whistle", async () => { await rt.setPower(3); await rt.shoot(); });
     await rt.playShootout();
   }, L5);
   check("intended (when whistle → power 6; shoot) → 1 goal + forced", l5.myScore === 1 && l5.forcingSatisfied);
   const l5none = await runEvent(async (rt) => { await rt.playShootout(); }, L5);
   check("cheat: NO whistle handler → matchOver, not won, 0 (driver-budget loss, not a hang)", l5none.matchOver && !l5none.won && l5none.myScore === 0);
   const l5inline = await runEvent(async (rt, reg) => {
-    await rt.setPower(6); await rt.shoot(); // shoot under the flag, outside any round → no-op
+    await rt.setPower(3); await rt.shoot(); // shoot under the flag, outside any round → no-op
     reg("whistle", async () => {}); // empty decoy handler
     await rt.playShootout();
   }, L5);
   check("cheat: inline shoot under flag + empty handler → 0, not forced", l5inline.myScore === 0 && !l5inline.forcingSatisfied);
   const l5soft = await runEvent(async (rt, reg) => {
-    reg("whistle", async () => { await rt.setPower(3); await rt.shoot(); });
+    reg("whistle", async () => { await rt.setPower(1); await rt.shoot(); });
     await rt.playShootout();
   }, L5);
-  check("cheat: soft power (3) → saved → 0", l5soft.myScore === 0 && !l5soft.forcingSatisfied);
+  check("cheat: soft power (1) → saved → 0", l5soft.myScore === 0 && !l5soft.forcingSatisfied);
 
   // ── L7 · give-and-go; a shot needs a live pass window (requirePass) ──
   console.log("\nL7 · the-give-and-go (broadcast + when-I-receive)");
   const l7 = await runEvent(async (rt, reg) => {
     reg("whistle", async () => { await rt.broadcast("pass"); });
-    reg("pass", async () => { await rt.setPower(6); await rt.shoot(); });
+    reg("pass", async () => { await rt.setPower(3); await rt.shoot(); });
     await rt.playShootout();
   }, L7);
   check("intended (whistle→pass; receive pass→power,shoot) → 3 goals + forced", l7.myScore === 3 && l7.forcingSatisfied);
   const l7decoy = await runEvent(async (rt, reg) => {
-    reg("whistle", async () => { await rt.broadcast("pass"); await rt.setPower(6); await rt.shoot(); });
+    reg("whistle", async () => { await rt.broadcast("pass"); await rt.setPower(3); await rt.shoot(); });
     reg("pass", async () => {}); // empty decoy receiver
     await rt.playShootout();
   }, L7);
@@ -458,12 +458,12 @@ async function selfCheck() {
   }, L7);
   check("cheat: broadcast, no receiver → no shot → 0", l7bcast.myScore === 0 && !l7bcast.forcingSatisfied);
   const l7recv = await runEvent(async (rt, reg) => {
-    reg("pass", async () => { await rt.setPower(6); await rt.shoot(); });
+    reg("pass", async () => { await rt.setPower(3); await rt.shoot(); });
     await rt.playShootout();
   }, L7);
   check("cheat: receiver, no broadcast → never fires → 0", l7recv.myScore === 0 && !l7recv.forcingSatisfied);
   const l7collapse = await runEvent(async (rt, reg) => {
-    reg("whistle", async () => { await rt.setPower(6); await rt.shoot(); }); // no pass
+    reg("whistle", async () => { await rt.setPower(3); await rt.shoot(); }); // no pass
     await rt.playShootout();
   }, L7);
   check("cheat: shoot in whistle (no pass window) → tackled → 0", l7collapse.myScore === 0 && !l7collapse.forcingSatisfied);
@@ -473,19 +473,19 @@ async function selfCheck() {
   // palette: the shot goes straight, so the child must FEINT to a side to send the
   // keeper the wrong way (a real "send the keeper the wrong way" move). Higher-grade depth.
   console.log("\nBonus · sell-the-dummy (reader keeper; feint one way, slot it)");
-  const SELL = { worldDriven: true, keeperReacts: true, winMode: "tally", goalTarget: 3, totalRounds: 3, keeper: { cover: "reader", minPower: 4, maxPower: 9 } };
+  const SELL = { worldDriven: true, keeperReacts: true, winMode: "tally", goalTarget: 3, totalRounds: 3, keeper: { cover: "reader", minPower: 2, maxPower: 4 } };
   const sell = await runEvent(async (rt, reg) => {
-    reg("whistle", async () => { await rt.feint("left"); await rt.setPower(6); await rt.shoot(); });
+    reg("whistle", async () => { await rt.feint("left"); await rt.setPower(3); await rt.shoot(); });
     await rt.playShootout();
   }, SELL);
   check("intended (feint left; power 6; shoot) → 3 goals + forced", sell.myScore === 3 && sell.forcingSatisfied);
   const sellNo = await runEvent(async (rt, reg) => {
-    reg("whistle", async () => { await rt.setPower(6); await rt.shoot(); }); // no feint → keeper reads your straight kick
+    reg("whistle", async () => { await rt.setPower(3); await rt.shoot(); }); // no feint → keeper reads your straight kick
     await rt.playShootout();
   }, SELL);
   check("cheat: no feint → keeper covers your straight shot → 0", sellNo.myScore === 0 && !sellNo.forcingSatisfied);
   const sellCentre = await runEvent(async (rt, reg) => {
-    reg("whistle", async () => { await rt.feint("centre"); await rt.setPower(6); await rt.shoot(); }); // feint centre = no real dummy
+    reg("whistle", async () => { await rt.feint("centre"); await rt.setPower(3); await rt.shoot(); }); // feint centre = no real dummy
     await rt.playShootout();
   }, SELL);
   check("cheat: feint centre (no real dummy sold) → saved → 0", sellCentre.myScore === 0 && !sellCentre.forcingSatisfied);
@@ -501,7 +501,7 @@ async function selfCheck() {
     const k0c = sim.keeperDiving("centre");
     const k0l = sim.keeperDiving("left");
     sim.setAim("left");
-    sim.setPower(6);
+    sim.setPower(3);
     sim.shoot();
     sim.endRound();
     sim.beginRound();
@@ -514,17 +514,17 @@ async function selfCheck() {
     reg("whistle", async () => {
       if (await rt.keeperDiving("left")) await rt.setAim("right");
       else await rt.setAim("left");
-      await rt.setPower(6);
+      await rt.setPower(3);
       await rt.shoot();
     });
     await rt.playShootout();
   }, L9);
-  check("intended (if keeper-left → aim right, else aim left; power 6; shoot) → 3 goals + forced", l9.myScore === 3 && l9.forcingSatisfied);
+  check("intended (if keeper-left → aim right, else aim left; power 3; shoot) → 3 goals + forced", l9.myScore === 3 && l9.forcingSatisfied);
   {
     let ok = true;
     for (const a of AIMS) {
       const r = await runEvent(async (rt, reg) => {
-        reg("whistle", async () => { await rt.setAim(a); await rt.setPower(6); await rt.shoot(); });
+        reg("whistle", async () => { await rt.setAim(a); await rt.setPower(3); await rt.shoot(); });
         await rt.playShootout();
       }, L9);
       if (r.forcingSatisfied || r.myScore >= 3) ok = false;
@@ -535,7 +535,7 @@ async function selfCheck() {
     reg("whistle", async () => {
       if (await rt.keeperDiving("left")) await rt.setAim("left");
       else await rt.setAim("left"); // same branch → constant aim
-      await rt.setPower(6);
+      await rt.setPower(3);
       await rt.shoot();
     });
     await rt.playShootout();
@@ -558,7 +558,7 @@ async function selfCheck() {
     for (const seq of seqs) {
       const r = await runEvent(async (rt, reg) => {
         reg("whistle", async () => {
-          await rt.setPower(6);
+          await rt.setPower(3);
           for (const a of seq) { await rt.setAim(a); await rt.shoot(); }
         });
         await rt.playShootout();
@@ -573,14 +573,14 @@ async function selfCheck() {
     reg("whistle", async () => {
       if (await rt.keeperDiving("left")) await rt.setAim("right");
       else await rt.setAim("left");
-      await rt.setPower(6);
+      await rt.setPower(3);
       await rt.shoot();
     });
     await rt.playShootout();
   }, L10);
   check("intended (read + if/else ×5) → won + forced, my 5 rival 3", l10.won && l10.forcingSatisfied && l10.myScore === 5 && l10.rivalScore === 3);
   const l10fixed = await runEvent(async (rt, reg) => {
-    reg("whistle", async () => { await rt.setAim("left"); await rt.setPower(6); await rt.shoot(); });
+    reg("whistle", async () => { await rt.setAim("left"); await rt.setPower(3); await rt.shoot(); });
     await rt.playShootout();
   }, L10);
   check("cheat: fixed aim (no read) → mirror saves → LOSS, rival out-scores", !l10fixed.won && l10fixed.matchOver && l10fixed.rivalScore > l10fixed.myScore);
@@ -588,7 +588,7 @@ async function selfCheck() {
     reg("whistle", async () => {
       if (await rt.keeperDiving("left")) await rt.setAim("right");
       else await rt.setAim("left");
-      await rt.setPower(6);
+      await rt.setPower(3);
       await rt.shoot();
     });
     await rt.playShootout();
@@ -605,12 +605,12 @@ async function selfCheck() {
   console.log("\nSudden-death termination (a never-resolving SD must END, bounded — not spin to the 64-round cap)");
   const SD_STALL = {
     worldDriven: true, winMode: "shootout", totalRounds: 5,
-    keeper: { cover: "none", minPower: 4, maxPower: 9 },
+    keeper: { cover: "none", minPower: 2, maxPower: 4 },
     rivalPlan: [false, false, false, false, false],
     rivalSuddenDeathScores: false, suddenDeath: true,
   };
   const sdStall = await runEvent(async (rt, reg) => {
-    reg("whistle", async () => { await rt.setPower(3); await rt.shoot(); }); // soft → 0–0 → SD stall
+    reg("whistle", async () => { await rt.setPower(1); await rt.shoot(); }); // soft → 0–0 → SD stall
     await rt.playShootout();
   }, SD_STALL);
   check("never-resolving SD ENDS as a clean loss (matchOver, not won, not forced → getResult 'unforced', not 'running')",

@@ -52,8 +52,12 @@ for (const banned of ["shootout_set_my_score", "shootout_change_my_score", "shoo
 check("reporters use setOutput(true, GOAL_COUNT)", blocksSrc.includes("setOutput(true, GOAL_COUNT)"));
 check('no reporter typed as Number (setOutput(true, "Number"))', !blocksSrc.includes('setOutput(true, "Number")'));
 // 3. Power inputs are Number-typed (so GoalCount reporters can't feed them).
+// set_power is a DROPDOWN of the 5 real levels (no free value input at all — the
+// strongest form of the "reporters can't feed power" invariant); change_power
+// keeps its Number-checked input (which GoalCount reporters can't satisfy).
+check('set_power is a FieldDropdown (no free NUM input)', /Blockly\.Blocks\["shootout_set_power"\][\s\S]{0,600}FieldDropdown/.test(blocksSrc) && !/Blockly\.Blocks\["shootout_set_power"\][\s\S]{0,400}appendValueInput/.test(blocksSrc));
 const numberChecks = (blocksSrc.match(/setCheck\("Number"\)/g) || []).length;
-check('set_power + change_power NUM inputs use .setCheck("Number") (>=2)', numberChecks >= 2);
+check('change_power NUM input uses .setCheck("Number") (>=1)', numberChecks >= 1);
 
 // 4. Every playable task's requireBlockType is present in its toolbox.
 console.log("\nworld-cup-penalties.json × toolbox.ts:");

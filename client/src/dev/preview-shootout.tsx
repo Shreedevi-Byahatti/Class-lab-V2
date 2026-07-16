@@ -12,8 +12,8 @@ const SCENARIOS: Array<{ title: string; config: ShootoutConfig }> = [
   {
     title: "1 STATIC defender (centre) + open keeper — aim a side",
     config: {
-      winMode: "tally", goalTarget: 3, lives: 5,
-      keeper: { cover: "none", minPower: 4, maxPower: 9 },
+      winMode: "tally", goalTarget: 3, lives: 5, powerMax: 5,
+      keeper: { cover: "none", minPower: 2, maxPower: 4 },
       defenders: [{ lane: "centre" }],
       keeperName: "Keeper Vasa",
     },
@@ -21,8 +21,8 @@ const SCENARIOS: Array<{ title: string; config: ShootoutConfig }> = [
   {
     title: "keeper LEFT + defender RIGHT — only centre is open",
     config: {
-      winMode: "tally", goalTarget: 3, lives: 5,
-      keeper: { cover: "left", minPower: 4, maxPower: 9 },
+      winMode: "tally", goalTarget: 3, lives: 5, powerMax: 5,
+      keeper: { cover: "left", minPower: 2, maxPower: 4 },
       defenders: [{ lane: "right" }],
       keeperName: "Keeper Vasa",
     },
@@ -30,8 +30,8 @@ const SCENARIOS: Array<{ title: string; config: ShootoutConfig }> = [
   {
     title: "1 MOVING defender (mirrors your last aim) — read + react",
     config: {
-      winMode: "tally", goalTarget: 3, lives: 5, totalRounds: 5,
-      keeper: { cover: "none", minPower: 4, maxPower: 9 },
+      winMode: "tally", goalTarget: 3, lives: 5, powerMax: 5, totalRounds: 5,
+      keeper: { cover: "none", minPower: 2, maxPower: 4 },
       defenders: [{ lane: "centre", move: true }],
       keeperName: "Keeper Vasa",
     },
@@ -39,8 +39,8 @@ const SCENARIOS: Array<{ title: string; config: ShootoutConfig }> = [
   {
     title: "2 defenders (static left + MOVING) + keeper — the wall",
     config: {
-      winMode: "tally", goalTarget: 3, lives: 5, totalRounds: 5,
-      keeper: { cover: "centre", minPower: 4, maxPower: 9 },
+      winMode: "tally", goalTarget: 3, lives: 5, powerMax: 5, totalRounds: 5,
+      keeper: { cover: "centre", minPower: 2, maxPower: 4 },
       defenders: [{ lane: "left" }, { lane: "right", move: true }],
       keeperName: "Keeper Vasa",
     },
@@ -66,7 +66,7 @@ function Panel({ title, config }: { title: string; config: ShootoutConfig }) {
       </div>
       <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
         {(["left", "centre", "right"] as const).map((a) => (
-          <button key={a} onClick={() => drive(a, 6)} style={{ font: "600 12px system-ui", padding: "4px 10px", borderRadius: 8 }}>
+          <button key={a} onClick={() => drive(a, 3)} style={{ font: "600 12px system-ui", padding: "4px 10px", borderRadius: 8 }}>
             shoot {a}
           </button>
         ))}

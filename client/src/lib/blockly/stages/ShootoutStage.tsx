@@ -106,6 +106,12 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
   // shoot so the ball visibly flies to the goal, shifted by aim, with power +
   // outcome deciding the reach (soft = short, in-band = net, over = past it).
   const [shot, setShot] = useState<{ x: number; y: number } | null>(null);
+  // (C4) the cinematic kick — the striker RUNS UP (run → big stride), STRIKES,
+  // then follows through while the ball flies. Pure theatre over the same sim.
+  const [kickPhase, setKickPhase] = useState<"runup" | "strike" | null>(null);
+  const [runFrame, setRunFrame] = useState(0);
+  // (C4) strike EFFECTS — an impact burst at the boot + a 2px screen punch.
+  const [kickFlash, setKickFlash] = useState(false);
   // Net RIPPLE — the ball hitting the net on a goal (G0 celebration).
   const [bulge, setBulge] = useState(false);
   const bulgeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -178,17 +184,34 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
       setPower: async (n: number) => {
         simRef.current.setPower(n);
         syncQuiet();
-        await sleep(STEP_MS);
+        // Let the meter CHARGE bar-by-bar to the chosen level before the next
+        // block runs (the staggered light-up is ~70ms per bar) — the kid watches
+        // their number become bars, then the kick happens.
+        await sleep(Math.max(STEP_MS, 160 + simRef.current.power * 75));
       },
       changePower: async (n: number) => {
         simRef.current.changePower(n);
         syncQuiet();
         await sleep(STEP_MS);
       },
-      // The action — resolve the penalty (+ rival) and flash the outcome.
+      // The action — the CINEMATIC kick: run-up (run → big stride) → strike at
+      // the ball → the sim resolves → follow-through while the ball flies and
+      // the keeper dives. The theatre never touches the outcome (sim decides).
       shoot: async () => {
         const lanesBefore = simRef.current.defenderLanes; // pre-kick (movers shift after)
+        if (!simRef.current.matchOver) {
+          setKickPhase("runup");
+          setRunFrame(0);
+          await sleep(180);
+          setRunFrame(1); // big stride
+          await sleep(170);
+          setKickPhase("strike"); // boot meets ball
+          setKickFlash(true); // impact burst + screen punch
+          setTimeout(() => setKickFlash(false), 300);
+          await sleep(130);
+        }
         simRef.current.shoot();
+        setKickPhase(null);
         await syncFromShot(lanesBefore);
       },
       // The Final's claim — the sim grants the win only if my score > rival score
@@ -273,6 +296,8 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         setDefLanes(simRef.current.defenderLanes);
         setDefJumpLane(null);
         setLivesLeft(simRef.current.livesLeft);
+        setKickPhase(null);
+        setRunFrame(0);
       },
       getResult() {
         // Forcing is the only win. An honest loss (matchOver && !won) → "unforced"
@@ -389,7 +414,11 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
   const BALL_REST = { x: ballRestX, y: ballRestY };
   const strikerPoseCells = won
     ? STRIKER_POSE.celebrate
-    : shot ? STRIKER_POSE.follow : STRIKER_POSE.idle;
+    : kickPhase === "strike"
+      ? STRIKER_POSE.kick
+      : kickPhase === "runup"
+        ? (runFrame ? STRIKER_POSE.stride : STRIKER_POSE.run)
+        : shot ? STRIKER_POSE.follow : STRIKER_POSE.idle;
 
   // The ball is HIDDEN at rest (the striker's sprite shows it at his foot) and
   // flies from the foot (BALL_REST) to the flight target on a shot.
@@ -419,17 +448,21 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
       style={{
         height: boxH > 0 ? `${boxH}px` : undefined,
         background: "linear-gradient(180deg,#8ec9ff 0%,#bfe0ff 30%,#dff2e6 42%,#57b85a 47%,#3d9a42 72%,#2c7a31 100%)",
+        // (C4) a 2px screen PUNCH on the strike — impact you can feel.
+        animation: kickFlash ? "so-punch 240ms ease-out" : undefined,
       }}
     >
-      {/* Stadium backdrop (G1) — sky + stands + floodlights ONLY, cropped to the
-          top of the image so its own pitch is cut off (no "second field" behind
-          the goal); the coded pitch below is the single ground. */}
+      {/* Stadium backdrop (D3) — a stands-ONLY image (crowd tiers + floodlights +
+          a blank blue/white barrier wall at its bottom edge; NO pitch exists in
+          the image at all), so the coded pitch below is the SINGLE ground and no
+          "second field" can ever leak behind the goal. Anchored bottom so the
+          barrier wall sits right on the goal line. */}
       <img
-        src="/tiny/footballbg/stadium.png"
+        src="/tiny/footballbg/stands.png"
         alt=""
         draggable={false}
         className="absolute inset-x-0 top-0 w-full"
-        style={{ height: `${GOAL_MOUTH_Y + 2}%`, objectFit: "cover", objectPosition: "center top" }}
+        style={{ height: `${GOAL_MOUTH_Y + 2}%`, objectFit: "cover", objectPosition: "center bottom" }}
       />
       {/* Perspective pitch — a CODED green field (mown stripes + a real penalty
           area) drawn in pixel space so nothing stretches. The single ground. */}
@@ -489,36 +522,34 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         </div>
       </div>
 
-      {/* POWER METER (the load-bearing pedagogy) — current power vs the live band */}
+      {/* POWER METER (the load-bearing pedagogy) — FIVE discrete bars. The kid's
+          set-power dropdown picks a level 1-5; the bars LIGHT UP one by one to the
+          chosen level (staggered transition = the meter "charges"), and the green
+          rings mark the live scoring band, so soft/in-band/over reads at a glance. */}
       <div className="absolute z-30 flex flex-col items-center gap-1" style={{ left: 12, top: "50%", transform: "translateY(-50%)" }}>
         <span aria-hidden style={{ fontSize: chromeFont }}>💪</span>
-        <div
-          className="relative rounded-full overflow-hidden"
-          style={{ width: meterW, height: meterH, background: "rgba(17,17,27,0.5)", border: "2px solid rgba(255,255,255,0.5)" }}
-        >
-          {/* the scoring band (green target window) */}
-          <div
-            aria-hidden
-            className="absolute left-0 right-0"
-            style={{
-              bottom: `${pct(band.lo) * 100}%`,
-              height: `${(pct(band.hi) - pct(band.lo)) * 100}%`,
-              background: "rgba(64,192,87,0.65)",
-              boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.4)",
-            }}
-          />
-          {/* current power fill */}
-          <div
-            aria-hidden
-            className="absolute left-0 right-0 bottom-0"
-            style={{ height: `${pct(power) * 100}%`, background: "rgba(255,224,102,0.5)", transition: "height 120ms" }}
-          />
-          {/* current power marker line */}
-          <div
-            aria-hidden
-            className="absolute left-0 right-0"
-            style={{ bottom: `${pct(power) * 100}%`, height: 2, background: "#ffe066", transition: "bottom 120ms" }}
-          />
+        <div className="flex flex-col-reverse" style={{ width: meterW + 8, height: meterH, gap: 4 }}>
+          {Array.from({ length: powerMax }, (_, i) => {
+            const level = i + 1; // flex-col-reverse → level 1 at the bottom
+            const lit = level <= power;
+            const inBand = level >= band.lo && level <= band.hi;
+            return (
+              <div
+                key={level}
+                aria-hidden
+                style={{
+                  flex: 1,
+                  borderRadius: 5,
+                  background: lit ? "#ffe066" : "rgba(17,17,27,0.5)",
+                  border: inBand ? "2px solid rgba(64,192,87,0.95)" : "2px solid rgba(255,255,255,0.4)",
+                  boxShadow: lit ? "0 0 10px rgba(255,224,102,0.6)" : undefined,
+                  transition: "background 180ms ease-out, box-shadow 180ms ease-out",
+                  // charge UP bar-by-bar; drain instantly
+                  transitionDelay: lit ? `${level * 70}ms` : "0ms",
+                }}
+              />
+            );
+          })}
         </div>
         <span className="font-extrabold tabular-nums" style={{ color: "#fff", fontSize: Math.max(11, Math.round(h * 0.045)) }}>{power}</span>
       </div>
@@ -611,7 +642,20 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         className="absolute z-10"
         style={{ ...strikerPlacement, display: "flex", alignItems: "flex-end" }}
       >
-        <FootballSprite sheet="striker" pose={strikerPoseCells} height={strikerH} flip={false} />
+        {/* inner wrapper carries the run-up / strike animation so the outer
+            translate(-50%,-100%) placement is never fought by keyframes */}
+        <div
+          style={{
+            animation:
+              kickPhase === "runup"
+                ? "so-runup 350ms ease-in both"
+                : kickPhase === "strike"
+                  ? "shootout-kick 240ms ease-out both"
+                  : undefined,
+          }}
+        >
+          <FootballSprite sheet="striker" pose={strikerPoseCells} height={strikerH} flip={false} />
+        </div>
       </div>
 
       {/* The BALL — HIDDEN at rest (the striker's sprite shows it at his foot);
@@ -639,10 +683,45 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
             animation: shot ? "so-ball-shadow 0.5s ease-out" : undefined,
           }}
         />
+        {/* (C4) motion TRAIL — a fading swoosh behind the flying ball */}
+        {shot && (
+          <div
+            aria-hidden
+            style={{
+              position: "absolute", left: "50%", top: "50%",
+              width: ballSize * 2.6, height: ballSize * 0.5,
+              transform: `translate(-50%,-50%) rotate(${Math.round((Math.atan2(shot.y - BALL_REST.y, shot.x - BALL_REST.x) * 180) / Math.PI)}deg) translateX(${-ballSize * 1.4}px)`,
+              borderRadius: "50%",
+              background: "linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.55) 100%)",
+              filter: "blur(1px)",
+              animation: "so-trail 0.5s ease-out both",
+            }}
+          />
+        )}
         <div style={{ transform: "translate(-50%,-50%)", animation: shot ? "so-ball-arc 0.5s ease-out" : undefined }}>
           <SoccerBall size={ballSize} spinning={!!shot} />
         </div>
       </div>
+
+      {/* (C4) IMPACT BURST — flat radiating sparks at the boot on the strike */}
+      {kickFlash && (
+        <div aria-hidden className="absolute z-20" style={{ left: `${BALL_REST.x}%`, top: `${BALL_REST.y}%` }}>
+          {Array.from({ length: 6 }, (_, i) => (
+            <div
+              key={i}
+              style={{
+                position: "absolute", left: 0, top: 0,
+                width: Math.max(10, ballSize * 0.9), height: 3,
+                borderRadius: 2,
+                background: i % 2 ? "#ffe066" : "#ffffff",
+                transform: `rotate(${i * 60}deg) translateX(${ballSize * 0.4}px)`,
+                transformOrigin: "0 50%",
+                animation: "so-burst 0.28s ease-out both",
+              }}
+            />
+          ))}
+        </div>
+      )}
 
 
       {/* Outcome flash (four-way — says WHICH variable failed) */}
@@ -674,11 +753,15 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
 
       <style>{`
         @keyframes shootout-kick { 0% { transform: translate(0,0); } 50% { transform: ${kickVec}; } 100% { transform: translate(0,0); } }
+        @keyframes so-runup { 0% { transform: translate(-30px, 0); } 55% { transform: translate(-16px, -3px); } 100% { transform: translate(0, 0); } }
         @keyframes so-ball-arc { 0% { transform: translate(-50%,-50%) translateY(0); } 45% { transform: translate(-50%,-50%) translateY(-26px); } 100% { transform: translate(-50%,-50%) translateY(0); } }
         @keyframes so-ball-spin { to { transform: rotate(360deg); } }
         @keyframes so-ball-shadow { 0% { opacity: 0.3; } 45% { opacity: 0.13; } 100% { opacity: 0.3; } }
         @keyframes so-net-flash { 0% { opacity: 0.9; } 100% { opacity: 0; } }
         @keyframes so-confetti { 0% { top: -6%; transform: rotate(0); opacity: 1; } 100% { top: 110%; transform: rotate(560deg); opacity: 0.85; } }
+        @keyframes so-burst { 0% { opacity: 1; scale: 0.4; } 100% { opacity: 0; scale: 1.7; } }
+        @keyframes so-trail { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+        @keyframes so-punch { 0% { transform: translate(0,0); } 30% { transform: translate(2px,1px); } 60% { transform: translate(-2px,0); } 100% { transform: translate(0,0); } }
       `}</style>
     </div>
   );

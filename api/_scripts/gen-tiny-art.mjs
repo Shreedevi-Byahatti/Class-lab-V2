@@ -209,6 +209,9 @@ const F = {
   // ── G1 stadium BACKDROP (full-bleed, empty pitch) ──
   footballbg: {
     "stadium": ["", "", "A football stadium backdrop: rising tiers of packed stands full of tiny colourful cheering fans, tall glowing floodlight pylons at the top corners, a bright blue sky with fluffy white clouds and warm golden light, colourful hanging banners. The LOWER third is an EMPTY flat green pitch with no players, no goal and no ball. Cheerful, vibrant, alive."],
+    // stands-ONLY backdrop (fixes the "double pitch": the coded pitch is the sole
+    // ground, so the image must contain NO field at all — crowd wall to the edge).
+    "stands": ["", "", "A football stadium CROWD BACKDROP seen from the pitch: rising tiers of stands PACKED with tiny colourful cheering flat-vector fans filling the image from the BOTTOM EDGE up to the sky, tall glowing floodlight pylons, a bright blue sky with a few fluffy clouds at the top, colourful bunting strung between the tiers. Along the very BOTTOM EDGE runs a low clean perimeter barrier wall of flat solid colour panels (plain blocks of blue and white, absolutely BLANK panels). ABSOLUTELY NO pitch, NO grass, NO green field, NO goal, NO net, NO players, NO ball anywhere in the image — ONLY the crowd stands, the barrier wall at the bottom edge, floodlights and sky. Cheerful, vibrant, alive."],
   },
   pizza: {
     "nonna-apron": [NONNA + " " + SLICEBOT, PIZZERIA, "Scene: a warm establishing shot at dusk. Kindly Nonna stands in the glowing doorway of her cozy old family pizzeria, holding out her white apron toward the viewer with a hopeful, passing-the-torch smile. Across a rainy street her rival's cold blue robot pizza shop glows harshly, SliceBot's kiosk pulling a little line of customers drifting toward its neon. Warm golden light versus cold blue across the street. Mood: a beloved shop needs a new hero."],
