@@ -20,7 +20,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 
 type ThemeName =
   | 'garden' | 'garden-night' | 'forest' | 'meadow' | 'kitchen' | 'livingroom'
-  | 'livingroom-night' | 'leaf-wall' | 'stone-stairs';
+  | 'livingroom-night' | 'leaf-wall' | 'stone-stairs' | 'rooftop';
 
 const THEMES: Record<ThemeName, {
   floor: string; dressing: string[]; night?: boolean; water?: boolean;
@@ -59,6 +59,11 @@ const THEMES: Record<ThemeName, {
   // trail up through them.
   'stone-stairs': { floor:'pib-floor-grass.png',
     dressing:['pib-prop-rock.png','pib-prop-plant.png','pib-detail-pebble.png','pib-prop-lamp.png','pib-wall-bush.png','pib-detail-sprout.png'] },
+  // L9 "The Last Stretch" — dawn over the town rooftops: a terracotta shingle
+  // floor tiled across the whole roof, with chimneys, roof lamps + potted plants
+  // scattered as the clutter the mouse threads between on the way home.
+  'rooftop': { floor:'pib-floor-roof.png',
+    dressing:['pib-prop-chimney.png','pib-prop-lamp.png','pib-prop-plant.png','pib-prop-chimney.png'] },
 };
 // sprites that cast light pools at night
 const GLOWING = new Set(['pib-target-mushroom.png', 'pib-prop-lamp.png']);

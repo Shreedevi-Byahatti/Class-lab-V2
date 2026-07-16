@@ -213,7 +213,8 @@ export type ThemeName =
   | "livingroom-night"
   | "bookshelf"
   | "leaf-wall"
-  | "stone-stairs";
+  | "stone-stairs"
+  | "rooftop";
 
 type ThemeStyle = {
   wrapperBg: string;
@@ -392,6 +393,21 @@ const THEMES: Record<ThemeName, ThemeStyle> = {
     wallBg: "rgba(110,95,76,0.88)",
     robotShadowIdle:
       "0 8px 16px rgba(0,0,0,0.5), inset 0 -3px 0 rgba(190,170,210,0.30)",
+  },
+  // L9 "The Last Stretch" — dawn over a sleeping town's rooftops. A warm
+  // rose→gold sky wrapper; light cells so the roof-tile floor + dashed grid read
+  // clearly, like the other bright outdoor boards.
+  rooftop: {
+    wrapperBg:
+      "radial-gradient(ellipse at 50% 0%, #FFE7D6 0%, #FDC29C 55%, #F79B6E 100%)",
+    frameBg: "linear-gradient(180deg, #FFE0CC 0%, #FBB489 100%)",
+    frameBorder: "6px solid white",
+    cellBg: "rgba(255,255,255,0.72)",
+    cellDots: "radial-gradient(rgba(234,88,12,0.22) 1px, transparent 1px)",
+    cellShadow: "inset 0 -2px 0 rgba(180,83,9,0.10)",
+    wallBg: "rgba(124,45,18,0.50)",
+    robotShadowIdle:
+      "0 8px 16px rgba(124,45,18,0.35), inset 0 -3px 0 rgba(249,115,22,0.25)",
   },
   // Warm moonlit kitchen floor — a CHECKERBOARD of two wood tones under cool
   // window-light, so the board reads like a cosy game floor instead of the flat

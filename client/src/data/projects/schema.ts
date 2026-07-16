@@ -51,6 +51,7 @@ const ThemeName = z.enum([
   "bookshelf",
   "leaf-wall",
   "stone-stairs",
+  "rooftop",
 ]);
 
 /** Workshop slot ids — keep in sync with `WorkshopSlotId` in WorkshopStage.tsx. */
