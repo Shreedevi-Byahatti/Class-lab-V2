@@ -74,7 +74,7 @@ export default function SceneBackdrop({
   // maxCell tuned to the gallery reference (~44-52px): a small grid (2×2) must
   // NOT zoom to fill the panel — leftover space becomes cropped world, so the
   // playfield stays a small centred island in a dense scene.
-  minCell = 30, maxCell = 52, children,
+  minCell = 40, maxCell = 52, children,
 }: {
   cols: number; rows: number; theme?: ThemeName; assetBase?: string;
   pad?: number; minCell?: number; maxCell?: number; children?: React.ReactNode;

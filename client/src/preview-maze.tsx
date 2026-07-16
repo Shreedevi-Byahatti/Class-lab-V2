@@ -66,13 +66,13 @@ function App() {
         </div>
       )}
       <Section
-        title="L7 · Through the Leaves — vertical CLIMB view (leaf wall)"
-        note="Boards should render as a full-bleed, face-on LEAF WALL you climb UP (bottom = ground, top = goal), with the walkable route lit — not a flat top-down floor."
+        title="L7 · Through the Leaves — top-down forest trail"
+        note="Top-down forest levels: a dirt trail winds through dense trees to a wooden gate; pixel leaves on the trail; clear dashed grid."
         boards={mazeBoards(L7)}
       />
       <Section
-        title="L8 · The Great Stairs — CLIMB view (stone stairs) + CRUMBS badge"
-        note="Stone-stairs climb wall; the loop+count landings also show the panel-top CRUMBS badge — same treatment as L6."
+        title="L8 · The Great Stairs — top-down mountainside trail + CRUMBS badge"
+        note="Top-down mountainside: a stone trail winds up through boulders to a gate; the loop+count stretches show the panel-top CRUMBS badge."
         boards={mazeBoards(L8)}
       />
     </div>

@@ -46,7 +46,7 @@ function MaybeScene({ dressed, cols, rows, theme, children }: {
 }) {
   if (!dressed) return <>{children}</>;
   return (
-    <SceneBackdrop cols={cols} rows={rows} theme={theme as never} assetBase="/tiny/assets">
+    <SceneBackdrop cols={cols} rows={rows} theme={theme as never} assetBase="/tiny/assets" minCell={theme === "leaf-wall" || theme === "stone-stairs" ? 30 : undefined}>
       {children}
     </SceneBackdrop>
   );
@@ -1334,7 +1334,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
               <svg
                 aria-hidden
                 className="absolute inset-0 pointer-events-none"
-                style={{ zIndex: 12 }}
+                style={{ zIndex: isClimb ? 12 : undefined }}
                 width="100%"
                 height="100%"
                 preserveAspectRatio="none"
@@ -1346,7 +1346,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                     y1="0%"
                     x2={`${(100 * (i + 1)) / gridSize.cols}%`}
                     y2="100%"
-                    stroke="rgba(13,11,20,0.72)"
+                    stroke={isClimb ? "rgba(13,11,20,0.72)" : "rgba(13,11,20,0.55)"}
                     strokeWidth="1.5"
                     strokeDasharray="6 6"
                   />
@@ -1358,7 +1358,7 @@ export const MazeStage = forwardRef<MazeStageRef, { config: MazeConfig; solved?:
                     y1={`${(100 * (i + 1)) / gridSize.rows}%`}
                     x2="100%"
                     y2={`${(100 * (i + 1)) / gridSize.rows}%`}
-                    stroke="rgba(13,11,20,0.72)"
+                    stroke={isClimb ? "rgba(13,11,20,0.72)" : "rgba(13,11,20,0.55)"}
                     strokeWidth="1.5"
                     strokeDasharray="6 6"
                   />
