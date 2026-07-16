@@ -612,9 +612,10 @@
       "track": "core",
       "estimatedMinutes": 2,
       "conceptIds": [
-        "conditionals"
+        "conditionals",
+        "loops"
       ],
-      "instructions": "Duck behind the sofa a moment, three quick thinks!",
+      "instructions": "Duck behind the sofa a moment, Quick thinks!",
       "stageType": "teach",
       "theory": {
         "title": "Quick Check",
@@ -622,67 +623,82 @@
         "beats": [
           {
             "type": "question",
-            "teacherNote": "Vote.",
-            "caption": "To sneak past the cat, what does Tiny do FIRST?",
+            "concept": "conditionals",
+            "level": "recognize",
+            "objective": "Knows you sense (look) first, before you decide to move.",
+            "caption": "Before Tiny moves, what must he do first?",
+            "teacherNote": "Checks the sense-first habit. A 'run' or 'close eyes' pick means the child acts before looking; remind them to LOOK, then decide, every step.",
             "options": [
               {
-                "label": "LOOK, is the cat watching?",
+                "label": "Look, is the cat watching?",
                 "correct": true,
-                "feedback": "Yes! Sense first, always look."
+                "feedback": "Yes! Sense first, always look before you move."
               },
               {
                 "label": "Run as fast as he can",
                 "correct": false,
-                "feedback": "He would run right into the cat's stare!"
+                "feedback": "Not quite! He would run right into the cat's stare.",
+                "misconception": "acts before sensing, skips the look step"
               },
               {
                 "label": "Close his eyes",
                 "correct": false,
-                "feedback": "Then he cannot see the cat at all!"
+                "feedback": "Not quite! Then he cannot see the cat at all.",
+                "misconception": "cannot sense, so cannot decide safely"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Vote.",
-            "caption": "The cat is LOOKING. What should Tiny do?",
+            "concept": "conditionals",
+            "level": "apply",
+            "objective": "Applies the if-rule: hold still when the cat is looking.",
+            "caption": "The cat is looking. What should Tiny do?",
+            "teacherNote": "Checks the if-branch in the clearest case. Any 'move' answer means the child ignores the condition; ask, is the cat looking right now?",
             "options": [
               {
-                "label": "Hold still, freeze and stay put",
+                "label": "Hold still",
                 "correct": true,
-                "feedback": "Right! Hold still while the eyes are open."
+                "feedback": "Right! Freeze while the eyes are open."
               },
               {
-                "label": "Move, walk straight on",
+                "label": "Move ahead",
                 "correct": false,
-                "feedback": "Walk while it looks and Tiny is caught!"
+                "feedback": "Not quite! Moving while it looks gets Tiny caught.",
+                "misconception": "ignores the condition, moves when watched"
               },
               {
                 "label": "Meow back",
                 "correct": false,
-                "feedback": "That would give Tiny away!"
+                "feedback": "Not quite! A meow would give Tiny away.",
+                "misconception": "ignores the rule, picks a random action"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Vote.",
-            "caption": "Why put your check inside 🔁 keep going?",
+            "concept": "loops",
+            "level": "apply",
+            "objective": "Uses the keep going loop so the check runs on every step.",
+            "caption": "How does Tiny check the cat every step?",
+            "teacherNote": "Checks why the decision lives in the loop: to re-check every step. 'Once' means the child misses the changing gaze; 'faster' confuses speed with looping.",
             "options": [
               {
-                "label": "So it checks EVERY step",
+                "label": "Put the check inside keep going",
                 "correct": true,
-                "feedback": "Yes! The cat blinks a new way each time."
+                "feedback": "Yes! The loop runs the check again and again."
               },
               {
-                "label": "To go faster",
+                "label": "Check just once at the start",
                 "correct": false,
-                "feedback": "It is about checking, not speed."
+                "feedback": "Not quite! The cat blinks a new way each step.",
+                "misconception": "checks once, misses that the gaze keeps changing"
               },
               {
-                "label": "It does not matter",
+                "label": "Move faster",
                 "correct": false,
-                "feedback": "Without the loop, Tiny checks only once!"
+                "feedback": "Not quite! Speed does not check the cat, the loop does.",
+                "misconception": "confuses going faster with repeating the check"
               }
             ]
           }
@@ -1017,7 +1033,10 @@
       "track": "core",
       "estimatedMinutes": 2,
       "conceptIds": [
-        "conditionals"
+        "conditionals",
+        "loops",
+        "sequencing",
+        "debugging"
       ],
       "instructions": "Last check, decider!",
       "stageType": "teach",
@@ -1027,89 +1046,136 @@
         "beats": [
           {
             "type": "question",
-            "teacherNote": "Vote.",
-            "caption": "Where does 'move right' go?",
+            "concept": "conditionals",
+            "level": "recognize",
+            "objective": "Knows an if / else block lets the program choose what to do.",
+            "caption": "What does an if / else block let Tiny do?",
+            "teacherNote": "Checks what if / else is for: choosing. 'Repeat one move' confuses deciding with looping; point back to the two branches.",
+            "options": [
+              {
+                "label": "Choose what to do",
+                "correct": true,
+                "feedback": "Yes! If this, do that, else do the other."
+              },
+              {
+                "label": "Repeat one move",
+                "correct": false,
+                "feedback": "Not quite! Repeating is the loop's job.",
+                "misconception": "confuses deciding with repeating"
+              },
+              {
+                "label": "Go faster",
+                "correct": false,
+                "feedback": "Not quite! If / else decides, it does not change speed.",
+                "misconception": "no idea of the conditional's purpose"
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "loops",
+            "level": "recognize",
+            "objective": "Identifies the loop as the block that repeats the check.",
+            "caption": "Which block makes Tiny check the cat again and again?",
+            "teacherNote": "Checks that the loop is what repeats. Picking if / else or the sensor means the child has not separated deciding or sensing from repeating.",
+            "options": [
+              {
+                "label": "The keep going loop",
+                "correct": true,
+                "feedback": "Yes! The loop repeats the check every step."
+              },
+              {
+                "label": "The if / else block",
+                "correct": false,
+                "feedback": "Not quite! If / else decides, it does not repeat.",
+                "misconception": "confuses deciding with repeating"
+              },
+              {
+                "label": "The sensor",
+                "correct": false,
+                "feedback": "Not quite! The sensor looks, the loop repeats the look.",
+                "misconception": "confuses sensing with repeating"
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "sequencing",
+            "level": "apply",
+            "objective": "Builds a safe step as an ordered pair: move right, then move up.",
+            "caption": "Pib is up in the corner. What is one safe step?",
+            "teacherNote": "Checks that a safe step is a SEQUENCE of two moves, right then up. A single-move pick shows the child is missing part of the ordered step (the tasks 5 and 6 weave).",
+            "options": [
+              {
+                "label": "Move right, then move up",
+                "correct": true,
+                "feedback": "Yes! Two moves in order climb the stair-step."
+              },
+              {
+                "label": "Move right only",
+                "correct": false,
+                "feedback": "Not quite! Right alone never climbs up to Pib.",
+                "misconception": "does one move, drops the rest of the sequence"
+              },
+              {
+                "label": "Move up only",
+                "correct": false,
+                "feedback": "Not quite! Up alone never crosses over to Pib.",
+                "misconception": "does one move, drops the rest of the sequence"
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "conditionals",
+            "level": "apply",
+            "objective": "Places move in the else branch so Tiny moves only when clear.",
+            "caption": "Where does the move block go?",
+            "teacherNote": "Checks branch placement: move belongs in else. Picking the if branch is the classic backwards rule, the exact bug from the debug step.",
             "options": [
               {
                 "label": "In the else, so he moves when the eyes are shut",
                 "correct": true,
-                "feedback": "Yes! If it looks, hold still; else, move."
+                "feedback": "Yes! If it looks, hold still, else, move."
               },
               {
-                "label": "Inside the if, so he only moves when the cat looks",
+                "label": "In the if, so he moves when the cat looks",
                 "correct": false,
-                "feedback": "That moves him right into the stare!"
+                "feedback": "Not quite! That moves him right into the stare.",
+                "misconception": "swaps the branches, moves when watched"
               },
               {
-                "label": "He doesn't need to move",
+                "label": "He never needs to move",
                 "correct": false,
-                "feedback": "Then he never reaches Pib!"
+                "feedback": "Not quite! Then he never reaches Pib.",
+                "misconception": "forgets Tiny must still make progress"
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Vote.",
-            "caption": "The cat's eyes are SHUT. Tiny should…",
-            "options": [
-              {
-                "label": "Move",
-                "correct": true,
-                "feedback": "Right! Safe to creep forward."
-              },
-              {
-                "label": "Hold still",
-                "correct": false,
-                "feedback": "He would never reach Pib!"
-              },
-              {
-                "label": "Go back",
-                "correct": false,
-                "feedback": "Forward, toward Pib!"
-              }
-            ]
-          },
-          {
-            "type": "question",
-            "teacherNote": "Vote.",
-            "caption": "Can Tiny remember the blinks?",
-            "options": [
-              {
-                "label": "No, they change, so LOOK every step",
-                "correct": true,
-                "feedback": "Exactly! Sense and decide each step."
-              },
-              {
-                "label": "Yes, always the same",
-                "correct": false,
-                "feedback": "The gaze is random every run."
-              },
-              {
-                "label": "The cat never blinks",
-                "correct": false,
-                "feedback": "It blinks all the time!"
-              }
-            ]
-          },
-          {
-            "type": "question",
-            "teacherNote": "Vote.",
-            "caption": "Tiny keeps getting caught moving while the cat is looking. The bug?",
+            "concept": "debugging",
+            "level": "reason",
+            "objective": "Diagnoses a backwards rule and fixes it by swapping the branches.",
+            "caption": "Tiny moves while the cat looks and gets caught. Why?",
+            "teacherNote": "Checks the debugging habit: find the backwards rule and fix it. 'Too slow' or 'too fast' means the child blames speed; ask, what is the rule doing wrong?",
             "options": [
               {
                 "label": "The rule is backwards, swap the branches",
                 "correct": true,
-                "feedback": "Yes! Hold when looking, move when shut."
+                "feedback": "Yes! Hold still when it looks, move when shut."
               },
               {
                 "label": "Tiny is too slow",
                 "correct": false,
-                "feedback": "It is the rule, not the speed."
+                "feedback": "Not quite! It is the rule, not the speed.",
+                "misconception": "blames speed, not the logic"
               },
               {
                 "label": "The cat is too fast",
                 "correct": false,
-                "feedback": "The rule is backwards!"
+                "feedback": "Not quite! The branches are swapped, fix the rule.",
+                "misconception": "blames the cat, not the backwards rule"
               }
             ]
           }

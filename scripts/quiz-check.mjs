@@ -82,10 +82,14 @@ for (const id of lessons) {
     if (words(stem) > 12) warn(`${step}: stem is ${words(stem)} words (want <=12): "${stem.slice(0, 50)}"`);
   }
 
-  // 6. coverage: every codeable outcomes.concept is checked in Big Check
+  // 6. coverage (uses VALIDATED ids, not outcomes.concepts prose). Pragmatic:
+  //    the PRIMARY concept (introducesConcept) MUST be assessed in Big Check;
+  //    secondary taught concepts SHOULD be (warn only — don't force filler).
   const bigConcepts = new Set(questionsOf(big || {}).map((b) => b.concept).filter(Boolean));
-  const taught = (j.outcomes?.concepts ?? []).map(toId).filter(Boolean);
-  for (const c of new Set(taught)) if (!bigConcepts.has(c)) (strict ? fail : warn)(`Big Check does NOT assess taught concept "${c}"`);
+  const primary = [...new Set((j.tasks || []).map((t) => t.introducesConcept).filter(Boolean))];
+  const taughtCoding = [...new Set((j.tasks || []).filter((t) => !isCheck(t)).flatMap((t) => t.conceptIds || []))].filter((c) => CONCEPTS.has(c));
+  for (const c of primary) if (!bigConcepts.has(c)) (strict ? fail : warn)(`Big Check does NOT assess PRIMARY concept "${c}"`);
+  for (const c of taughtCoding) if (!primary.includes(c) && !bigConcepts.has(c)) warn(`Big Check does not assess taught concept "${c}" (pragmatic — ok if barely touched)`);
   // 7. level ladder
   const bigLevels = new Set(questionsOf(big || {}).map((b) => b.level).filter(Boolean));
   if (big && questionsOf(big).every((b) => b.level) && !bigLevels.has("reason")) warn(`Big Check has no "reason" question (all recall/apply)`);
