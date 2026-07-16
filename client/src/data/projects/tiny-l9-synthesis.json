@@ -82,10 +82,10 @@
         "beats": [
           {
             "type": "unplugged",
-            "scene": "two-powers",
+            "scene": "loops-squash",
             "caption": "One journey, many powers 🚶",
             "say": "Stand up! Cross your room like it is the last stretch home. Part ONE is a long open floor, so MARCH six big steps in a row: step, step, step, step, step, step. Doing one thing over and over is a LOOP!",
-            "teacherNote": "Everyone marches 4 steps on the spot, chanting the count. Name it: a loop repeats ONE action many times."
+            "teacherNote": "Everyone marches 6 steps on the spot, chanting the count. Name it: a loop repeats ONE action many times."
           },
           {
             "type": "unplugged",
@@ -114,7 +114,7 @@
       "toolbox": "robot-home-combine",
       "instructions": "First light! ☀️ Use one loop to dash across the open roof to the far edge.",
       "success": "Tiny loops move right across the roof to the far edge.",
-      "intendedSolution": "repeat 6 [ move right ] — one loop dashes across the open rooftop to the far edge.",
+      "intendedSolution": "repeat 6 [ move right ], one loop dashes across the open rooftop to the far edge.",
       "commonError": "Stacks single move blocks instead of using one loop.",
       "teacherNote": "The gentle warm-up, pick the loop power. A stack of moves overflows the block budget, so one repeat is the smart way. This is the first of several powers they will choose.",
       "hints": [
@@ -185,7 +185,7 @@
         "beats": [
           {
             "type": "concept",
-            "scene": "loops-stack",
+            "scene": "loops-squash",
             "caption": "One loop, many steps 🔁",
             "say": "The first stretch is open roof, the SAME step over and over. What power repeats one thing many times? A LOOP! One little repeat does the whole dash.",
             "teacherNote": "Recap: a loop repeats one block. Ask what the repeated action is here (move right)."
@@ -393,7 +393,7 @@
       "toolbox": "robot-home-combine",
       "instructions": "A sleepy owl on the ridge! 🦉 Keep going: hold still if it looks, else move right past it to the far edge.",
       "success": "Tiny sneaks right past the owl to the far edge of the ridge.",
-      "intendedSolution": "keep going [ if the owl is looking, hold still, else move right ] — sneak along the ridge, freezing whenever it watches.",
+      "intendedSolution": "keep going [ if the owl is looking, hold still, else move right ], sneak along the ridge, freezing whenever it watches.",
       "commonError": "Moves while the owl is looking and gets caught.",
       "teacherNote": "A straight sneak, no climbing. The ridge is one path to the right. The gaze is random, so a plain move loses whenever the eyes open. Check the owl: hold still if it looks, else move right. Blank start, the child builds the whole thing.",
       "hints": [
@@ -452,7 +452,7 @@
             "type": "story",
             "image": "/tiny/l9/choose.jpg",
             "caption": "You choose the tools 🧠",
-            "say": "No hints tell you which power now. Look at each part of the path, and YOU pick the one it needs.",
+            "say": "This part has a guard, a sleepy owl on the ridge. Look at it first, then pick the power that watches and decides.",
             "teacherNote": "This stretch has a guard. Which power looks and decides? if/else."
           },
           {
@@ -466,7 +466,7 @@
             "type": "demo",
             "scene": "l8-dec-ifelse",
             "caption": "Then decide 🙈➡️",
-            "say": "Keep going, and each step: if the owl looks, hold still. Else, move right. Check every step and sneak to the door.",
+            "say": "Keep going, and each step: if the owl looks, hold still. Else, move right. Check every step and sneak past the owl to the far edge.",
             "teacherNote": "IF looking hold still, ELSE move right. Put it in keep going so it checks the owl every step."
           }
         ]
@@ -502,8 +502,8 @@
       ],
       "toolbox": "robot-home-combine",
       "instructions": "Chimney stacks! 🧱 Use a loop inside a loop to climb each stack, then step to the next.",
-      "success": "Tiny climbs each chimney stack and reaches the top of the chimneys line.",
-      "intendedSolution": "repeat 2 [ repeat 3 [ move up ], move right ] — climb up each chimney stack, then step to the next.",
+      "success": "Tiny climbs each chimney stack and reaches the top of the stacks.",
+      "intendedSolution": "repeat 2 [ repeat 3 [ move up ], move right ], climb up each chimney stack, then step to the next.",
       "commonError": "Uses one flat loop, or forgets the step right between posts.",
       "teacherNote": "Nested climb. the stacks make a tall staircase, up 3, right 1, again. The inner loop climbs one post, the outer loop repeats it. The block budget is tight, so a flat stack of ups will not fit, the loop inside a loop is the tidy way.",
       "hints": [
@@ -586,7 +586,7 @@
         "beats": [
           {
             "type": "concept",
-            "scene": "loop-inside-loop",
+            "scene": "l9-loop-inside-stack",
             "caption": "A loop inside a loop 🪜",
             "say": "The chimney stacks make a tall climb. Go up, up, up one stack, then step to the next, again and again. A loop INSIDE a loop does the whole climb.",
             "teacherNote": "Nested loops: the inside loop climbs one stack, the outside loop repeats it for every stack."
@@ -834,7 +834,7 @@
       "toolbox": "robot-home-combine",
       "instructions": "The last stretch home! 🏡 Build it all: sneak past the owl and weave right and up to the door.",
       "success": "You wove the whole last stretch! Tiny and Pib reach the little round door.",
-      "intendedSolution": "keep going [ if the owl is looking, hold still, else move right, move up ] — the whole last weave, built from scratch.",
+      "intendedSolution": "keep going [ if the owl is looking, hold still, else move right, move up ], the whole last weave, built from scratch.",
       "commonError": "Forgets to move up, or moves without checking the owl first.",
       "teacherNote": "The peak and the finish. The biggest weave, a long staircase past the owl to the door. The child builds the whole thing, loop, if/else, right and up, from a blank start. Random gaze, so only genuine sense-and-decide reaches the door.",
       "hints": [
@@ -877,7 +877,8 @@
             "assetShut": "/tiny/assets/pib-prop-owl.png"
           },
           "random": true,
-          "lookProbability": 0.5
+          "lookProbability": 0.5,
+          "weaveStep": true
         },
         "requireBlockType": [
           "controls_if",
@@ -1006,7 +1007,7 @@
           {
             "type": "question",
             "teacherNote": "Debugging the backwards branch.",
-            "caption": "Tiny keeps moving right into the owl's stare. What is the bug?",
+            "caption": "Tiny keeps moving right into the owl’s stare. What is the bug?",
             "options": [
               {
                 "label": "The branches are backwards, swap them",
@@ -1055,7 +1056,7 @@
               "term": "You mixed your powers! 💪",
               "text": "You chose loops, counts, and sneaks all on your own.",
               "points": [
-                "No hints this time.",
+                "Fewer hints now, you pick the powers.",
                 "You picked the right tool for each part.",
                 "That is what real coders do!"
               ]
@@ -1102,7 +1103,7 @@
             "type": "story",
             "teacherNote": "Cheer! Every power worked together and the last stretch is done. The sun is up, home is in view.",
             "caption": "Home, just ahead! 🏡",
-            "say": "Tiny and Pib cross the last of the rooftops as the sun comes up. There it is, the little round door of home, just ahead!",
+            "say": "Tiny and Pib cross the last of the rooftops as the sun comes up. There it is, the warm round window of home glowing, just ahead!",
             "image": "/tiny/l9/almost.jpg"
           },
           {

@@ -2288,6 +2288,23 @@ const L9Powers = () => (
     <div className="text-center text-[14px] font-semibold max-w-[440px]" style={{ color: "#475569" }}>The last rooftops test every trick. Look at each part, choose the power that fits, and snap it together!</div>
   </div>
 );
+// Leg 4 · nested CONCEPT worded for a vertical chimney STACK (was L7/L8's "row")
+const L9LoopInsideStack = () => (
+  <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
+    <div className="text-center text-[18px] font-extrabold">Put a loop <span style={{ color: "#8839ef" }}>inside</span> a loop!</div>
+    <div className="rounded-xl p-2 flex flex-col gap-1" style={{ background: "#dcfce7", border: "2px solid #10b981" }}>
+      <span className="rounded px-3 py-1 text-white font-extrabold text-[12px] self-start" style={{ background: "#0FBD8C" }}>🔁 Repeat 2</span>
+      <div className="ml-4 rounded-lg p-1.5 flex flex-col gap-1" style={{ background: "#bbf7d0", border: "2px dashed #0d9488" }}>
+        <span className="rounded px-3 py-0.5 text-white font-extrabold text-[11px] self-start" style={{ background: "#14b8a6" }}>🔁 Repeat 3</span>
+        <span className="ml-3 rounded px-3 py-0.5 text-white font-bold text-[11px] self-start" style={{ background: "#4EA1FF" }}>⬆️ Move up</span>
+      </div>
+      <span className="ml-4 rounded px-3 py-0.5 text-white font-bold text-[11px] self-start" style={{ background: "#4EA1FF" }}>➡️ Move right</span>
+    </div>
+    <div className="text-center text-[14px] font-semibold max-w-[460px]" style={{ color: "#475569" }}>
+      The <b style={{ color: "#14b8a6" }}>inside</b> loop climbs one whole stack. The <b style={{ color: "#0FBD8C" }}>outside</b> loop repeats it!
+    </div>
+  </div>
+);
 // Leg 4 · nested demo worded for chimney stacks (was L8's stairs / up the trail)
 const L9TwoLoops = () => (
   <div className="h-full w-full flex flex-col items-center justify-center gap-4 px-6" style={{ color: "#1e293b" }}>
@@ -2406,6 +2423,7 @@ export const TINY_SCENES: Record<string, React.ComponentType> = {
   "l9-cross-count": L9CrossCount,
   "l9-powers": L9Powers,
   "l9-two-loops": L9TwoLoops,
+  "l9-loop-inside-stack": L9LoopInsideStack,
   // T1 · What is a command?
   "cmd-what": CmdWhat,
   "cmd-blocks": CmdBlocks,

@@ -41,7 +41,7 @@ export const TINY_L9_SLIDES: RoboSlide[] = [
     image: "/tiny/l9/choose.jpg",
     caption: "You choose the tools 🧠",
     narration:
-      "No hints tell you which power to use now. YOU look at each part, and YOU pick the right blocks. You are the coder!",
+      "Fewer hints now. YOU look at each part and pick the right blocks. You are the coder! A hint is there if you get stuck.",
     emoji: "🧠",
     bg: "linear-gradient(180deg, #222848 0%, #414a70 50%, #6a5a90 110%)",
   },
@@ -55,10 +55,10 @@ export const TINY_L9_SLIDES: RoboSlide[] = [
   },
 ];
 
-/** "What you'll learn" chips, mirror Lesson 9's tracked concepts. */
+/** "What you'll learn" chips — the powers L9 mixes (mirrors the tracked concepts). */
 export const TINY_L9_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "⭐", label: "Put it together" },
-  { icon: "🌉", label: "Cross" },
+  { icon: "🔁", label: "Loops" },
+  { icon: "🍞", label: "Count" },
   { icon: "🦉", label: "Sneak" },
-  { icon: "🏡", label: "Almost home" },
 ];
