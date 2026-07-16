@@ -409,6 +409,8 @@ const ShootoutConfig = z
     defenders: z
       .array(z.object({ lane: z.enum(["left", "centre", "right"]).optional(), move: z.boolean().optional() }).strict())
       .optional(),
+    /** (game mode) misses allowed before game over (the arcade/challenge endgame). */
+    lives: z.number().int().positive().optional(),
     /** ("shootout") the deterministic opponent — one boolean per regulation kick. */
     rivalPlan: z.array(z.boolean()).optional(),
     rivalSuddenDeathScores: z.boolean().optional(),

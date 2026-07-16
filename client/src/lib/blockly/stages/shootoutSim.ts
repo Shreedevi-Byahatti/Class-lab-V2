@@ -75,6 +75,10 @@ export type ShootoutConfig = {
    *  (0 → 1 static → 1 moving → 2 moving). `move:true` patrols a shifting lane the
    *  kid must READ via the defenderBlocking sensor; static holds `lane`. */
   defenders?: Array<{ lane?: Aim; move?: boolean }>;
+  /** (game mode) misses allowed before game over (e.g. 5). Unset = unlimited (the
+   *  teaching steps stay retry-friendly); set on the arcade/challenge endgame where
+   *  the score is the payoff. */
+  lives?: number;
   /** ("shootout") the deterministic opponent — one boolean per regulation kick. */
   rivalPlan?: boolean[];
   /** ("shootout") whether the rival scores in sudden death. Default false (winnable). */
@@ -114,6 +118,8 @@ export type ShootoutSim = {
   readonly rivalScore: number;
   readonly round: number;
   readonly saves: number;
+  /** (game mode) misses left before game over; 0 when lives are unset (unlimited). */
+  readonly livesLeft: number;
   // match flow:
   readonly won: boolean;
   readonly matchOver: boolean;
@@ -193,6 +199,8 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
   const climb = Math.max(0, toInt(config.keeper?.climb ?? 0));
   // (game mode) outfield defenders that also block a lane (the escalation).
   const defenders = Array.isArray(config.defenders) ? config.defenders : [];
+  const livesEnabled = typeof config.lives === "number" && config.lives > 0;
+  const startLives = livesEnabled ? toInt(config.lives ?? 0) : 0;
   // (P2) event-runtime flags. When `worldDriven` is false the whole P2 layer is
   // inert and the sim behaves byte-identically to P1.
   const worldDriven = config.worldDriven === true;
@@ -209,6 +217,7 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
   let rivalScore = winMode === "claim" ? startRivalScore : 0;
   let round = 0; // kicks taken (0-based; the board shows round+1)
   let saves = 0;
+  let livesLeft = startLives;
   let won = false;
   let matchOver = false;
   let lastOutcome: Outcome = "none";
@@ -285,6 +294,9 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
     },
     get saves() {
       return saves;
+    },
+    get livesLeft() {
+      return livesLeft;
     },
     get won() {
       return won;
@@ -368,6 +380,12 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
         saves += 1;
       }
       round += 1;
+      // (game mode) a miss or save costs a life; running out ends the game as a
+      // loss (won stays false). A goal never costs a life. Unset lives = unlimited.
+      if (livesEnabled && r.outcome !== "goal") {
+        livesLeft -= 1;
+        if (livesLeft <= 0) matchOver = true;
+      }
 
       if (winMode === "tally") {
         if (myScore >= goalTarget) {
@@ -428,6 +446,7 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
       rivalScore = winMode === "claim" ? startRivalScore : 0;
       round = 0;
       saves = 0;
+      livesLeft = startLives;
       won = false;
       matchOver = false;
       lastOutcome = "none";

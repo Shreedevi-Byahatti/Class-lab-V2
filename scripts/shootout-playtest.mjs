@@ -90,6 +90,7 @@ export async function runProgram(programFn, config = {}) {
     round: sim.round,
     won: sim.won,
     matchOver: sim.matchOver,
+    livesLeft: sim.livesLeft,
     forcingSatisfied: sim.forcingSatisfied(),
     halted,
     error,
@@ -394,6 +395,25 @@ async function selfCheck() {
     }
     check("cheat: constant aim (no read) → the defender mirrors it → every one LOSES", allLose);
   }
+
+  // ── GAME MODE · 5 lives (a miss costs a life; 0 = game over) ──
+  console.log("\nGame · 5 lives (a miss costs a life; 0 = game over)");
+  const LIVES = { winMode: "tally", goalTarget: 3, lives: 5, keeper: { cover: "centre", minPower: 4, maxPower: 9 } };
+  const outOfLives = await runProgram(async (rt) => {
+    await rt.setAim("centre"); await rt.setPower(6); // straight into the centre keeper → saved every time
+    for (let i = 0; i < 8; i++) await rt.shoot();
+  }, LIVES);
+  check("5 misses → game over (matchOver, not won), livesLeft 0", outOfLives.matchOver && !outOfLives.won && outOfLives.livesLeft === 0);
+  const scoreWin = await runProgram(async (rt) => {
+    await rt.setAim("left"); await rt.setPower(6); // open lane → goals
+    for (let i = 0; i < 3; i++) await rt.shoot();
+  }, LIVES);
+  check("score 3 with no misses → won + forced, all 5 lives intact", scoreWin.won && scoreWin.forcingSatisfied && scoreWin.livesLeft === 5);
+  const teachNoLives = await runProgram(async (rt) => {
+    await rt.setAim("centre"); await rt.setPower(6); // teaching step: lives unset → unlimited retries in-run
+    for (let i = 0; i < 8; i++) await rt.shoot();
+  }, { winMode: "tally", goalTarget: 3, keeper: { cover: "centre", minPower: 4, maxPower: 9 } });
+  check("lives UNSET (teaching step) → no game-over from misses (livesLeft 0 = unlimited)", !teachNoLives.matchOver && teachNoLives.livesLeft === 0);
 
   // ════════════ ACT 2 (P2) — the event runtime ════════════
 
