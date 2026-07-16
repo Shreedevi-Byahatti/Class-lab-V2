@@ -49,15 +49,15 @@
             "type": "story",
             "teacherNote": "Build the epic morning mood. They have journeyed far across many lessons. The sky is turning pink, home is finally in view. This is the last big push.",
             "caption": "First light, one stretch to go 🌅",
-            "say": "The sky turns pink. Tiny and Pib have come so far! Across one last stretch of garden, home is finally in sight.",
-            "image": "/tiny/l9/hook.png"
+            "say": "The sky turns pink. Tiny and Pib have come so far! Across one last stretch of rooftops, home is finally in sight.",
+            "image": "/tiny/l9/hook.jpg"
           },
           {
             "type": "story",
-            "teacherNote": "Name the three obstacles, a gap, a fence, a sleepy owl, and the ticking clock. Make it feel urgent. Every power they know has to work together now.",
-            "caption": "A gap, a fence, a clock ticking ⏳",
-            "say": "But this last path is tricky. A little gap to cross, a fence to duck under, and a sleepy owl on watch. Morning is coming fast, so every power you know must work together.",
-            "image": "/tiny/l9/obstacles.png"
+            "teacherNote": "Name the three obstacles, a gap, the chimney stacks, a sleepy owl, and the ticking clock. Make it feel urgent. Every power they know has to work together now.",
+            "caption": "A gap, the stacks, an owl on watch ⏳",
+            "say": "But this last path is tricky. A little gap to cross, tall chimney stacks to climb, and a sleepy owl on watch. Morning is coming fast, so every power you know must work together.",
+            "image": "/tiny/l9/obstacles.jpg"
           }
         ]
       }
@@ -359,7 +359,7 @@
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/l9/gap.png",
+            "image": "/tiny/l9/gap.jpg",
             "caption": "the gap 🌊",
             "say": "planks across a gap, a crumb on each. Loop and count your way over.",
             "teacherNote": "A quick story beat to keep the journey alive before the puzzle."
@@ -462,7 +462,7 @@
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/l9/choose.png",
+            "image": "/tiny/l9/choose.jpg",
             "caption": "You choose the tools 🧠",
             "say": "No hints tell you which power now. Look at each part of the path, and you pick the one it needs.",
             "teacherNote": "A quick story beat to keep the journey alive before the puzzle."
@@ -800,7 +800,7 @@
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/l9/debug.png",
+            "image": "/tiny/l9/debug.jpg",
             "caption": "Caught again! 🙀",
             "say": "Tiny keeps stepping right into the owl's stare. Swap the branches so he holds still when watched.",
             "teacherNote": "Story image for the debug step."
@@ -897,7 +897,7 @@
         "beats": [
           {
             "type": "story",
-            "image": "/tiny/l9/create.png",
+            "image": "/tiny/l9/create.jpg",
             "caption": "The final stretch! 🏁",
             "say": "Home is right there. Build the whole last stretch yourself, every power working together.",
             "teacherNote": "Story image for the create step."
@@ -1109,14 +1109,14 @@
             "teacherNote": "Cheer! Every power worked together and the last stretch is done. The sun is up, home is in view.",
             "caption": "Home, just ahead! 🏡",
             "say": "Tiny and Pib cross the last of the rooftops as the sun comes up. There it is, the little round door of home, just ahead!",
-            "image": "/tiny/l9/almost.png"
+            "image": "/tiny/l9/almost.jpg"
           },
           {
             "type": "cliffhanger",
             "teacherNote": "Lower your voice for the hook. They are one step from home, set up the front door for next time.",
             "caption": "The little round door 🚪",
             "say": "One last step and they will be home. Tiny reaches for the little round door, right there in front of them. What waits inside? Next time!",
-            "image": "/tiny/l9/cliff.png"
+            "image": "/tiny/l9/cliff.jpg"
           }
         ]
       }
