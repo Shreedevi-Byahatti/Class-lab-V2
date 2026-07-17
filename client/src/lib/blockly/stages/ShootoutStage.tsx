@@ -83,8 +83,11 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
   const totalRounds = Math.max(1, Math.floor(config.totalRounds ?? 5));
   const goalTarget = Math.max(1, Math.floor(config.goalTarget ?? 3));
 
-  const [myScore, setMyScore] = useState(0);
-  const [rivalScore, setRivalScore] = useState(0);
+  // Initialise from the SIM, not 0 — claim mode starts with the frozen final
+  // score on the board (5-3); a 0-0 board under a "the board says 5-3" story
+  // was the reported step-12 incoherence.
+  const [myScore, setMyScore] = useState(() => simRef.current.myScore);
+  const [rivalScore, setRivalScore] = useState(() => simRef.current.rivalScore);
   const [roundNum, setRoundNum] = useState(0);
   const [power, setPower] = useState(0);
   const [aim, setAim] = useState<Aim>("centre");
@@ -286,8 +289,8 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         simRef.current.reset();
         if (flashTimer.current) clearTimeout(flashTimer.current);
         if (whistleTimer.current) clearTimeout(whistleTimer.current);
-        setMyScore(0);
-        setRivalScore(0);
+        setMyScore(simRef.current.myScore); // claim restores its frozen 5-3
+        setRivalScore(simRef.current.rivalScore);
         setRoundNum(0);
         setPower(0);
         setAim("centre");
@@ -363,12 +366,17 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
   const keeperName = config.keeperName ?? "Keeper";
 
   const h = boxH > 0 ? boxH : 320;
-  const ballSize = Math.max(13, Math.round(h * 0.06));
-  const goalW = Math.max(150, Math.round(h * 0.62)); // goal mouth width (px)
-  const goalH = Math.max(66, Math.round(h * 0.23));  // goalposts height (px)
-  const keeperH = Math.max(40, Math.round(h * 0.17));
-  const strikerH = Math.max(64, Math.round(h * 0.32));
-  const defenderH = Math.max(48, Math.round(h * 0.21)); // between keeper (far) and striker (near)
+  // WORLD scale: on the tall lesson rail, height-driven sizing ballooned the
+  // characters (reported: "a little too big — zoom out to match"). Scale the
+  // world (goal, sprites, ball) by the SMALLER of height and ~3/4 width, so a
+  // narrow-tall panel renders the same proportions as a wide one.
+  const base = Math.min(h, Math.round((boxW > 0 ? boxW : h) * 0.72));
+  const ballSize = Math.max(13, Math.round(base * 0.06));
+  const goalW = Math.max(150, Math.round(base * 0.62)); // goal mouth width (px)
+  const goalH = Math.max(66, Math.round(base * 0.23));  // goalposts height (px)
+  const keeperH = Math.max(40, Math.round(base * 0.17));
+  const strikerH = Math.max(64, Math.round(base * 0.32));
+  const defenderH = Math.max(48, Math.round(base * 0.21)); // between keeper (far) and striker (near)
 
   // Goal — far end, dead centre; its BASE rests on the goal-line at GOAL_MOUTH_Y.
   const goalPlacement: CSSProperties = {
@@ -521,9 +529,12 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
             ))}
           </div>
         )}
-        <div className="px-2 py-0.5 rounded-full font-bold whitespace-nowrap" style={{ background: "rgba(17,17,27,0.55)", color: "#fff", fontSize: smallFont }}>
-          🎯 {aim === "left" ? "◀ left" : aim === "right" ? "right ▶" : "⏺ centre"}
-        </div>
+        {/* aim chip — kick chrome, hidden in the claim ceremony (no kicking) */}
+        {!claimMode && (
+          <div className="px-2 py-0.5 rounded-full font-bold whitespace-nowrap" style={{ background: "rgba(17,17,27,0.55)", color: "#fff", fontSize: smallFont }}>
+            🎯 {aim === "left" ? "◀ left" : aim === "right" ? "right ▶" : "⏺ centre"}
+          </div>
+        )}
       </div>
 
       {/* POWER METER (the load-bearing pedagogy) — FIVE discrete bars. The kid's
@@ -532,7 +543,10 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
           rings mark the live scoring band, so soft/in-band/over reads at a glance. */}
       {/* On a DARK backing panel: green band rings on green grass were invisible
           (reported bug) — the panel separates the meter from the pitch, unlit
-          bars go neutral, and the scoring band glows bright green at all times. */}
+          bars go neutral, and the scoring band glows bright green at all times.
+          Hidden entirely in the claim CEREMONY (step 12): no kicking, so a power
+          meter + target band there read as random chrome (reported). */}
+      {!claimMode && (
       <div
         className="absolute z-30 flex flex-col items-center gap-1"
         style={{
@@ -575,6 +589,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         </div>
         <span className="font-extrabold tabular-nums" style={{ color: "#fff", fontSize: Math.max(11, Math.round(h * 0.045)) }}>{power}</span>
       </div>
+      )}
 
       {/* Goal — posts + crossbar + a real net that RIPPLES on a goal (G0) */}
       <div aria-hidden className="absolute" style={{ ...goalPlacement, border: "none", background: "none" }}>

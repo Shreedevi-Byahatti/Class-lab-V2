@@ -45,6 +45,13 @@ const SCENARIOS: Array<{ title: string; config: ShootoutConfig }> = [
       keeperName: "Keeper Vasa",
     },
   },
+  {
+    title: "the CEREMONY — claim (board must read 5-3, NO kick chrome)",
+    config: {
+      winMode: "claim", startMyScore: 5, startRivalScore: 3,
+      keeperName: "Keeper Mira",
+    },
+  },
 ];
 
 function Panel({ title, config }: { title: string; config: ShootoutConfig }) {
