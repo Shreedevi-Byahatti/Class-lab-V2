@@ -100,15 +100,9 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
   const [defLanes, setDefLanes] = useState<Aim[]>(() => simRef.current.defenderLanes);
   const [defJumpLane, setDefJumpLane] = useState<Aim | null>(null);
   // (game) MOVING defenders visibly PATROL side-to-side while play is live (the
-  // sim still decides the covered lane; this is liveliness, not position). The
-  // ticker flips their shuffle pose in step with the sway.
-  const hasMover = (config.defenders ?? []).some((d) => d?.move);
-  const [patrolFlip, setPatrolFlip] = useState(false);
-  useEffect(() => {
-    if (!hasMover) return;
-    const t = setInterval(() => setPatrolFlip((v) => !v), 750);
-    return () => clearInterval(t);
-  }, [hasMover]);
+  // sim still decides the covered lane; this is liveliness, not position). Same
+  // open-arms READY pose as a static defender — only the position sways (user:
+  // stride poses mid-sway looked random).
   const [livesLeft, setLivesLeft] = useState(() => simRef.current.livesLeft);
   const [whistle, setWhistle] = useState(false);
   const whistleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -625,13 +619,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
             >
               <FootballSprite
                 sheet="defender"
-                pose={
-                  jumping
-                    ? DEFENDER_POSE.jump
-                    : mover
-                      ? (patrolFlip ? DEFENDER_POSE.shuffleRight : DEFENDER_POSE.shuffleLeft)
-                      : DEFENDER_POSE.ready
-                }
+                pose={jumping ? DEFENDER_POSE.jump : DEFENDER_POSE.ready}
                 height={defenderH}
               />
             </div>
