@@ -13,6 +13,13 @@ const FB_SHEETS = {
   striker: { src: "/tiny/footballsheet/striker_packed.png", cols: 3, rows: 2, cellW: 270, cellH: 343 },
   // defender.png (red rival kit) sliced → 4×1: [ready, shuffle-left, shuffle-right, jump].
   defender: { src: "/tiny/footballsheet/defender_packed.png", cols: 4, rows: 1, cellW: 253, cellH: 323 },
+  // keeper-mira.png — MIRA, the mind-reader: a GIRL keeper (ponytail, black kit,
+  // teal trim + gloves, matching her story art) sliced → 5×1:
+  // [set, dive-left, gloves-up, dive-right, caught].
+  keeperMira: { src: "/tiny/footballsheet/keeper-mira_packed.png", cols: 5, rows: 1, cellW: 265, cellH: 359 },
+  // defender2.png — the SECOND rival (taller, red kit with white sleeves) so a
+  // two-man wall isn't identical twins; sliced → 3×2, we use ready + jump.
+  defender2: { src: "/tiny/footballsheet/defender2_packed.png", cols: 3, rows: 2, cellW: 340, cellH: 426 },
 } satisfies Record<string, FbSheet>;
 
 export type FbSheetKey = keyof typeof FB_SHEETS;
@@ -41,6 +48,21 @@ export const DEFENDER_POSE = {
   shuffleLeft: [1, 0],
   shuffleRight: [2, 0],
   jump: [3, 0],
+} as const;
+
+/** Mira's poses (the girl keeper sheet, 5×1). */
+export const KEEPER_MIRA_POSE = {
+  set: [0, 0],
+  diveLeft: [1, 0],
+  centre: [2, 0],
+  diveRight: [3, 0],
+  caught: [4, 0],
+} as const;
+
+/** The second rival defender (white sleeves), 3×2 — ready + jump used. */
+export const DEFENDER2_POSE = {
+  ready: [0, 0],
+  jump: [2, 1],
 } as const;
 
 export function FootballSprite({

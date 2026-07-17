@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 import { createShootoutSim, type Aim, type ShootoutConfig, type ShootoutSim } from "./shootoutSim";
-import { DEFENDER_POSE, FootballSprite, KEEPER_POSE, STRIKER_POSE } from "./footballScene";
+import { DEFENDER2_POSE, DEFENDER_POSE, FootballSprite, KEEPER_MIRA_POSE, KEEPER_POSE, STRIKER_POSE } from "./footballScene";
 
 /**
  * ShootoutStage — the "World Cup: Penalty Shootout" stage (variables, G3-5).
@@ -410,12 +410,14 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
 
   // Sprite poses (G1) — a reactive keeper dives to its committed lane; a static
   // keeper holds SET; the striker idles / kicks / celebrates.
+  const isMira = keeperName.includes("Mira");
+  const KP = isMira ? KEEPER_MIRA_POSE : KEEPER_POSE; // Mira has her own girl-keeper sheet
   const keeperPoseCells = !config.keeperReacts
-    ? KEEPER_POSE.set
-    : keeperLane === "left" ? KEEPER_POSE.diveLeft
-      : keeperLane === "right" ? KEEPER_POSE.diveRight
-        : keeperLane === "centre" ? KEEPER_POSE.centre
-          : KEEPER_POSE.set;
+    ? KP.set
+    : keeperLane === "left" ? KP.diveLeft
+      : keeperLane === "right" ? KP.diveRight
+        : keeperLane === "centre" ? KP.centre
+          : KP.set;
   // The striker's OWN foot-ball IS the penalty ball (his idle sprite carries it),
   // sitting on the penalty spot. On a shot he switches to the ball-less FOLLOW-
   // THROUGH and our ball flies from the foot to the goal — so exactly ONE ball is
@@ -604,18 +606,18 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         <div aria-hidden className="absolute z-10 flex flex-col items-center" style={keeperPlacement}>
           <div
             style={{
-              filter: keeperName.includes("Mira")
+              filter: isMira
                 ? "drop-shadow(0 0 7px rgba(58,227,180,0.85)) drop-shadow(0 0 2px rgba(58,227,180,0.9))"
                 : undefined,
             }}
           >
-            <FootballSprite sheet="keeper" pose={keeperPoseCells} height={keeperH} />
+            <FootballSprite sheet={isMira ? "keeperMira" : "keeper"} pose={keeperPoseCells} height={keeperH} />
           </div>
           <span
             className="px-1.5 rounded-full font-extrabold"
             style={{
-              background: keeperName.includes("Mira") ? "rgba(9,40,35,0.85)" : "rgba(17,17,27,0.7)",
-              color: keeperName.includes("Mira") ? "#3ae3b4" : "#fff",
+              background: isMira ? "rgba(9,40,35,0.85)" : "rgba(17,17,27,0.7)",
+              color: isMira ? "#3ae3b4" : "#fff",
               fontSize: Math.max(8, Math.round(base * 0.032)),
               lineHeight: 1.6,
               marginTop: 1,
@@ -663,8 +665,8 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
               }}
             >
               <FootballSprite
-                sheet="defender"
-                pose={jumping ? DEFENDER_POSE.jump : DEFENDER_POSE.ready}
+                sheet={mover ? "defender2" : "defender"}
+                pose={mover ? (jumping ? DEFENDER2_POSE.jump : DEFENDER2_POSE.ready) : (jumping ? DEFENDER_POSE.jump : DEFENDER_POSE.ready)}
                 height={defenderH}
               />
             </div>
