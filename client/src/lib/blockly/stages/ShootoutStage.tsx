@@ -587,7 +587,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
             );
           })}
         </div>
-        <span className="font-extrabold tabular-nums" style={{ color: "#fff", fontSize: Math.max(11, Math.round(h * 0.045)) }}>{power}</span>
+        <span className="font-extrabold tabular-nums" style={{ color: "#fff", fontSize: Math.min(16, Math.max(11, Math.round(base * 0.045))) }}>{power}</span>
       </div>
       )}
 
@@ -677,7 +677,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
       {whistle && (
         <div
           className="absolute z-30 left-1/2 -translate-x-1/2 flex items-center gap-1 px-2.5 py-1 rounded-full font-extrabold animate-fab-pop"
-          style={{ top: "58%", background: "rgba(17,17,27,0.82)", color: "#ffe066", fontSize: Math.max(12, Math.round(h * 0.05)) }}
+          style={{ top: "58%", background: "rgba(17,17,27,0.82)", color: "#ffe066", fontSize: Math.min(17, Math.max(12, Math.round(base * 0.05))) }}
         >
           <span aria-hidden>🕭</span>
           <span>Whistle!</span>
@@ -809,8 +809,8 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
       {flash && (
         <div className="absolute inset-0 z-20 flex items-center justify-center animate-fade-in" style={{ background: flash === "goal" ? "rgba(255,224,102,0.18)" : "rgba(17,17,27,0.12)", pointerEvents: "none" }}>
           <div
-            className="px-4 py-2 rounded-full font-extrabold animate-fab-pop"
-            style={{ background: "rgba(17,17,27,0.9)", color: flash === "goal" ? "#ffe066" : "#ffa8a8", fontSize: Math.max(15, Math.round(h * 0.07)) }}
+            className="px-4 py-2 rounded-full font-extrabold animate-fab-pop whitespace-nowrap"
+            style={{ background: "rgba(17,17,27,0.9)", color: flash === "goal" ? "#ffe066" : "#ffa8a8", fontSize: Math.min(22, Math.max(15, Math.round(base * 0.07))) }}
           >
             {FLASH_LABEL[flash]}
           </div>
