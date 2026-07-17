@@ -364,19 +364,6 @@
                 "feedback": "That works, but a 🔁 repeat 3 does the same job with fewer blocks. That's a loop's power. Try again."
               }
             ]
-          },
-          {
-            "type": "recap",
-            "teacherNote": "Bridge to the climbing keeper: they've mastered SET; next they CHANGE a variable between kicks.",
-            "explainer": {
-              "term": "You can SET aim and power ✅",
-              "text": "Three for three! Two boxes mastered: **aim** (a choice) and **power** (a number) — and the tidy 🔁 loop way to kick. Next, the keeper starts jumping HIGHER every kick, so you'll learn to **CHANGE** your power along the way.",
-              "points": [
-                "Set a choice box: aim",
-                "Set a number box: power",
-                "Next: CHANGE the number"
-              ]
-            }
           }
         ]
       }
@@ -386,7 +373,7 @@
       "title": "Raise your game",
       "stepType": "practice",
       "track": "core",
-      "difficulty": "hard",
+      "difficulty": "medium",
       "estimatedMinutes": 7,
       "conceptIds": [
         "variables",
@@ -408,59 +395,52 @@
       ],
       "theory": {
         "title": "Change your power each kick",
-        "body": "One changing variable beats a keeper who climbs.",
+        "body": "The keeper climbs. Your number climbs with her.",
         "beats": [
           {
-            "type": "concept",
-            "teacherNote": "Explains the pre-placed set aim block, and folds the aim-away idea: the keeper guards one lane, so aim to a different one.",
-            "explainer": {
-              "term": "Your aim is set for you 🎯",
-              "text": "The keeper guards the middle, so your **aim** is already pointed to a side, away from her. That's your choice box, aim. Your job this time is the **power**.",
-              "points": [
-                "Aim is already set to a side",
-                "The keeper guards the middle",
-                "You handle the power"
-              ]
-            }
-          },
-          {
-            "type": "concept",
-            "teacherNote": "Show the meter climbing 1, then 2, then 3 as change power runs each loop. This is the difference from set.",
-            "explainer": {
-              "term": "The box remembers 💪",
-              "text": "The power box **REMEMBERS** its number between kicks. If power is 1 and you **change it by 1**, it becomes 2, then 3. Change ADDS to what's there, it never starts over.",
-              "points": [
-                "The box keeps its number",
-                "Change ADDS to it",
-                "1 → 2 → 3, kick by kick"
-              ]
-            }
+            "type": "story",
+            "caption": "The gaffer's call: **raise your game**! 📣",
+            "say": "Coach pulls you aside. 'Kova watched your three goals, kid. Now she JUMPS higher after every kick. One power won't cut it anymore, your number has to CLIMB with her.'",
+            "image": "/tiny/football/gaffer-call.png",
+            "teacherNote": "The bridge from the quiz (the recap card moved here as the hook): SET is mastered, now the keeper climbs each kick, so the power must CHANGE. Point at the climbing green band on the meter during the run."
           },
           {
             "type": "concept",
             "explainer": {
               "term": "Change a number box 💪",
-              "text": "**Change power by 1** adds 1 to the power box each kick, so it climbs 1, 2, 3. Because the box remembers, one rule keeps up with the rising keeper.",
+              "text": "The power box **REMEMBERS** its number between kicks. **Change power by 1** ADDS 1 to what's there, it never starts over. Start at 1 and it climbs 1, 2, 3, kick by kick, right up with the keeper.",
               "points": [
-                "Start power at 1",
-                "Change by 1 each loop",
-                "Watch the meter climb the band"
+                "The box remembers its number",
+                "Change ADDS to it",
+                "1 → 2 → 3, climbing with her"
               ]
             },
-            "teacherNote": "Point at the climbing green band on the meter; the power must ride up with it."
+            "teacherNote": "SET puts a number in; CHANGE adds to what's there. Show the meter climbing 1, then 2, then 3 as change power runs each loop."
           },
           {
             "type": "concept",
             "explainer": {
-              "term": "Repeat a pattern 🔁",
-              "text": "The **🔁 repeat 3** does the whole little pattern — ⚽ shoot, then 💪 change power — three times over. One loop beats stacking six blocks, and it's what makes your power climb 1, 2, 3 on its own.",
+              "term": "Repeat the pattern 🔁",
+              "text": "The **🔁 repeat 3** does the whole little pattern, ⚽ shoot then 💪 change power, three times over. One loop runs the pattern; the changing box does the climbing.",
               "points": [
-                "A loop repeats what's inside it",
-                "Here it repeats a PATTERN: shoot, then change",
-                "One loop beats a big stack of blocks"
+                "Shoot, then change power",
+                "The loop repeats the pattern ×3",
+                "One loop + one changing box"
               ]
             },
-            "teacherNote": "Contrast with the first shot's repeat (repeat ONE thing); here the loop repeats a two-step PATTERN. This is the loops concept — repeat a pattern, fewer blocks."
+            "teacherNote": "The loop from last step levels up: it now repeats a two-block PATTERN, not just one block."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Your aim is set for you 🎯",
+              "text": "One less job: your **aim** is already pointed to a side, away from the keeper. Today is all about the **power**.",
+              "points": [
+                "Aim: already set to a side",
+                "Your job: the climbing power"
+              ]
+            },
+            "teacherNote": "Housekeeping for the starter blocks: aim-left and power-1 are pre-placed; the child adds shoot + change inside the loop."
           }
         ]
       },
