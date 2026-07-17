@@ -53,7 +53,7 @@
             "teacherNote": "Introduce the two variables in LESSON ORDER: power first (step 2, empty goal), aim next (step 3, when the keeper arrives).",
             "caption": "Your code controls **power** and **aim**.",
             "say": "Every penalty, your code sets things the game remembers: your POWER, how hard you kick, and later your AIM, which side you kick to. First job: one perfect kick into an empty goal.",
-            "image": "/tiny/football/gaffer-call.png"
+            "image": "/tiny/football/stadium-debut.png"
           },
           {
             "type": "concept",
@@ -545,39 +545,52 @@
         "variables"
       ],
       "toolbox": "shootout-4",
-      "instructions": "Beat the rival! Keeper Kova guards the middle. 🎯 aim to a side, 💪 set a firm power, and ⚽ shoot all 5 (use a 🔁 repeat 5).",
-      "success": "You out-score the rival across five kicks and win the shootout.",
-      "intendedSolution": "when 🟢 flag → 🎯 set aim to left, 💪 set power to 3, then a 🔁 repeat 5 around ⚽ shoot. Every kick beats the centre keeper, so you score 5 and the rival scores 3, you win.",
-      "commonError": "Aims centre or leaves power soft, so the keeper saves and the rival's 3 goals win.",
-      "teacherNote": "Forcing (proven in shootout-playtest.mjs): winMode 'shootout', best of 5 vs rivalPlan [true,true,true,false,false] (rival scores 3). Keeper cover 'centre', band [2,4]. The intended aim-left + power-3 + repeat-5 scores 5 and clinches on kick 5. Every cheat loses: centre aim gives 5 saves (1-3 loss), soft/over-power gives saves/misses. A loss maps to getResult 'unforced' so the forcingHint shows. NO maxBlocks (both the loop and an unrolled 5-shoot solve must complete, the correct-solution-must-win rule). Sudden death is proven by the harness only; the intended solve wins in regulation.",
+      "instructions": "Beat the Rivals! 🎯 aim to a side, 💪 set power to 3 (their crossbar is LOW, too hard flies OVER!), then ⚽ shoot all 5 with a 🔁 repeat 5.",
+      "success": "You keep five kicks in the sweet spot, out-score the Rivals, and qualify.",
+      "intendedSolution": "when 🟢 flag → 🎯 set aim to left, 💪 set power to 3, then a 🔁 repeat 5 around ⚽ shoot. Power 3 sits in the green band (2-4): past the keeper, under the bar. You score 5, the Rivals score 3.",
+      "commonError": "Blasts power 5, every kick flies over the LOW crossbar, or aims centre into the keeper; the Rivals' 3 goals win.",
+      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, L4): best-of-5 vs rivalPlan [t,t,t,f,f] (rival scores 3), keeper centre, band [2,4] under cap 5 — the NEW idea: power now has a SWEET SPOT. Too soft (1) is caught, too hard (5) flies over the bar, so 'always max power' finally fails. The sweep proves centre-aim, soft (1) and over-power (5) all LOSE; aim-side + power 2-4 wins 5-3. This completes the power triad: soft / sweet spot / over.",
       "hints": [
-        "Keeper Kova guards the middle, so 🎯 set aim to left.",
-        "Add 💪 set power to 3 so every kick is firm.",
-        "Then 🔁 repeat 5 around ⚽ shoot, one good rule beats the rival's 3."
+        "Their crossbar is LOW! 💪 power 5 flies OVER, keep it in the green band (3 is perfect).",
+        "Keeper Kova still guards the middle, so 🎯 set aim to left.",
+        "Then 🔁 repeat 5 around ⚽ shoot, one good rule beats their 3."
       ],
       "theory": {
-        "title": "Win the shootout",
-        "body": "Combine your aim and power in a best-of-five to beat the rival.",
+        "title": "The qualifier",
+        "body": "Five kicks each. Keep yours in the sweet spot and out-score them.",
         "beats": [
           {
-            "type": "concept",
-            "caption": "Best of five ⚽🧤",
-            "say": "A shootout is best of five. You take five penalties, the rival takes five. Two scoreboards now, yours and theirs. Score more than the rival to lift the cup.",
+            "type": "story",
+            "caption": "The **qualifier**, five kicks each! ⚽🆚",
+            "say": "This is it, the group-stage decider against the Rivals! A real shootout: you take five, they take five, and the most goals qualifies. One warning from the gaffer, their crossbar sits LOW. Blast it too hard and the ball flies OVER!",
             "image": "/tiny/football/semifinal.png",
-            "teacherNote": "Point at both scoreboards and the five round pips. If you both tie after five, it goes to sudden death."
+            "teacherNote": "Two new stakes in one story: (1) a real best-of-5 with TWO scoreboards — watch the rival's pips fill after each of your kicks; (2) the LOW crossbar plants 'too hard flies over' before they meet it."
           },
           {
             "type": "concept",
             "explainer": {
-              "term": "One rule, five kicks 🎯💪🔁",
-              "text": "Set your **aim** to a side and your **power** firm, then **repeat 5** around **shoot**. The same good rule, five times, out-scores the rival.",
+              "term": "The sweet spot 💪🎯",
+              "text": "Power has a **sweet spot** now. Too soft (1) is caught... and too HARD (5) flies **over the low bar**! Watch the **green band** on the meter, that's where goals live. Today: 2, 3 or 4.",
               "points": [
-                "Aim to a side",
-                "Set a firm power",
-                "Repeat 5 shoots"
+                "Too soft = caught",
+                "Too hard = over the bar!",
+                "The green band = the sweet spot"
               ]
             },
-            "teacherNote": "The kid combines aim + power + a loop under a real best-of-five with a live rival scoreboard."
+            "teacherNote": "The power triad completes: soft / sweet spot / over. The green band on the meter is now load-bearing — the band is [2,4] here, so 5 (fine in earlier steps!) misses. Say it out loud before they run."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "One rule, five kicks 🔁",
+              "text": "Set your **aim** to a side and your **power** to the band, then **repeat 5** around **shoot**. The same good rule five times over, while both scoreboards fill, out-scores the Rivals' 3.",
+              "points": [
+                "Aim to a side + power in the band",
+                "Repeat 5 around shoot",
+                "Score more than their 3"
+              ]
+            },
+            "teacherNote": "Combine everything so far: set choice + set number + the loop, five times. The rival's goals arrive on THEIR scoreboard after each round — point at it."
           }
         ]
       },
