@@ -747,7 +747,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
               : shootoutMode
                 ? `Shootout won — you beat ${keeperName}! 🏆`
                 : goalTarget === 1
-                  ? "GOOOAL — your first penalty! 🏆"
+                  ? "GOOOAL — what a strike! 🏆"
                   : "You scored the goals! 🏆"}
           </div>
         </div>

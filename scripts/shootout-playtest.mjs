@@ -182,7 +182,7 @@ async function runEvent(flag, config) {
 }
 
 // ── Act-2 (event) lesson configs (lockstep with world-cup-penalties.json Act 2) ──
-const L5 = { worldDriven: true, winMode: "tally", goalTarget: 1, totalRounds: 1, keeper: { cover: "none", minPower: 2, maxPower: 5 } };
+const L5 = { worldDriven: true, winMode: "tally", goalTarget: 1, totalRounds: 1, keeper: { cover: "none", minPower: 2, maxPower: 4 } };
 const L7 = { worldDriven: true, requirePass: true, winMode: "tally", goalTarget: 3, totalRounds: 3, keeper: { cover: "none", minPower: 2, maxPower: 4 } };
 
 // ── Act-3 (read-and-react) configs — the mirror keeper "Keeper Mira" ──

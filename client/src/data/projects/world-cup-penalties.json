@@ -691,7 +691,7 @@
       "success": "The referee blows the whistle, your rule fires, and you score.",
       "intendedSolution": "when 🟢 flag → ⚽ take your penalties. Separately: 🕭 when the whistle blows → 💪 set power to 3; ⚽ shoot. The ref fires your handler and you score the open goal.",
       "commonError": "Puts the kick under the green flag instead of inside the whistle handler, so the ref never fires it.",
-      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, L5): worldDriven, 1 round, open goal band [2,5]. The kick MUST live inside the whistle handler, a shot outside a world-opened round is a no-op, and with no whistle handler the ref fires nobody so the round budget runs out (clean loss). requireBlockType demands shootout_play + event_when_whistle + set_power + shoot. Starter pre-places flag+play and an empty whistle hat.",
+      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, L5): worldDriven — the DRIVER (⚽ take your penalties) opens ONE round and fires the kid's when-whistle rule; a shoot outside the rule is a no-op (roundActive gate). Band [2,4] — tournament regulation from the qualifier on, so the sweet-spot lesson holds. requireBlockType demands play + when_whistle + set_power + shoot.",
       "hints": [
         "The green flag already has ⚽ take your penalties, that starts the ref.",
         "Put 💪 set power to 3 then ⚽ shoot INSIDE 🕭 when the whistle blows.",
@@ -710,29 +710,29 @@
           },
           {
             "type": "concept",
-            "teacherNote": "One handler, fired every round, this replaces the Act-1 repeat, the world loops for you.",
             "explainer": {
               "term": "An event is a when-this-happens rule 🕭",
-              "text": "An **event** runs your blocks WHEN something happens. Put your kick inside **when the whistle blows**, and the referee fires it every round, so you write the kick just once.",
+              "text": "An **event** runs your blocks WHEN something happens. Put your kick inside **when the whistle blows**, and every time the referee blows it, your rule fires.",
               "points": [
                 "When X happens → run my blocks",
-                "The ref fires it every round",
-                "Write the kick once"
+                "The ref blows it, your rule fires",
+                "Write the rule once"
               ]
-            }
+            },
+            "teacherNote": "The event concept itself: a rule that waits for its moment. The whistle is the moment."
           },
           {
             "type": "concept",
             "explainer": {
-              "term": "Kick inside the whistle 🕭⚽",
-              "text": "The referee blows the whistle, then fires your **when the whistle blows** rule. Put **set power** and **shoot** inside it, and **take your penalties** under the flag.",
+              "term": "Your loop retires 🔁→🕭",
+              "text": "Until now YOU repeated the kicks with a **🔁 loop**. From now on the **REF** runs the rounds, blow, kick, blow, kick. You don't call your kick anymore, you hand the ref your rule and ⚽ take your penalties starts the match.",
               "points": [
-                "Kick goes inside the whistle hat",
-                "take your penalties starts the ref",
-                "The ref fires it each round"
+                "Before: your loop repeated kicks",
+                "Now: the ref fires your rule",
+                "⚽ take your penalties starts the match"
               ]
             },
-            "teacherNote": "The kick outside the whistle handler never fires, point at where the blocks must go."
+            "teacherNote": "THE INVERSION — the hardest leap in the lesson: control moves from the child's program to the world. Say it plainly: 'you used to repeat the kick; now the ref calls each round and runs YOUR rule.'"
           }
         ]
       },
@@ -746,7 +746,7 @@
         "keeper": {
           "cover": "none",
           "minPower": 2,
-          "maxPower": 5
+          "maxPower": 4
         },
         "powerMax": 5,
         "keeperName": "Keeper Vasa",
@@ -837,15 +837,28 @@
           {
             "type": "concept",
             "explainer": {
+              "term": "if, then, else 🧩",
+              "text": "An **if** makes a choice, fresh every round. **IF** 🛡️ a defender is on the left? **THEN** do one thing. **ELSE** (he's not there), do the other. Two branches, one decision.",
+              "points": [
+                "IF asks a yes/no question",
+                "THEN = when it's YES",
+                "ELSE = when it's NO"
+              ]
+            },
+            "teacherNote": "The FIRST if/else the child ever builds — teach the shape here (it was previously taught two steps too late). The sensor block only fits in the IF slot."
+          },
+          {
+            "type": "concept",
+            "explainer": {
               "term": "Ask, then decide 🛡️🧩",
-              "text": "**Is a defender on the left?** asks the pitch a yes/no question. Put it inside an **if**: IF he's on the left, aim right. ELSE, aim left. Your code READS the defender and DECIDES, every single round.",
+              "text": "**Is a defender on the left?** asks the pitch a yes/no question. IF he's on the left, aim right. ELSE, aim left. Your code READS the pitch and DECIDES, every single round, that's how you beat a mover.",
               "points": [
                 "🛡️ asks: is he on the left?",
                 "IF yes → aim right",
                 "ELSE → aim left"
               ]
             },
-            "teacherNote": "The defenderBlocking sensor only fits inside an if (it answers yes/no). This is read-and-react: the same skill the mirror keeper will demand next."
+            "teacherNote": "Read-and-react: the question block goes INSIDE the if. A constant aim loses to a mover — only reading wins (the forcing proves it)."
           }
         ]
       },
@@ -997,8 +1010,8 @@
           {
             "type": "question",
             "teacherNote": "Q2 tests that ONLY blocks under a when-hat run when the event fires.",
-            "caption": "A ⚽ shoot is left OUTSIDE any 'when' hat. Does it fire on the whistle?",
-            "say": "If a shoot block is just floating on the canvas, not under a when-hat, does it run when the whistle blows?",
+            "caption": "A ⚽ shoot sits OUTSIDE the 🕭 when-the-whistle-blows rule. Does it kick?",
+            "say": "A shoot block is just floating on the canvas, not inside your when-the-whistle-blows rule. Does it run when the whistle goes?",
             "options": [
               {
                 "label": "No, only blocks under a when-hat run",
@@ -1027,19 +1040,6 @@
                 "feedback": "He watched that kick! He's standing on the left now, waiting. Read him, then aim the OTHER way. Try again."
               }
             ]
-          },
-          {
-            "type": "recap",
-            "teacherNote": "Bridge to Act 3: events + reading mastered; next the KEEPER reads them back (mirror), then the big game.",
-            "explainer": {
-              "term": "Events + the read ✅",
-              "text": "Three for three! The **ref fires your rule**, only blocks under a when-hat run, and you can **out-read a moving defender**. One test left: a KEEPER who reads your mind right back!",
-              "points": [
-                "The event fires your rule",
-                "Only when-hat blocks run",
-                "Read, then aim away"
-              ]
-            }
           }
         ]
       }
@@ -1071,49 +1071,36 @@
         "beats": [
           {
             "type": "story",
-            "caption": "Keeper Mira reads your mind! 🧤",
-            "say": "One more challenge. Keeper Mira has watched every kick you take, and she dives to the corner you used last time. Kick the same way twice and she's already there. To beat her, WATCH her and kick the OTHER way.",
-            "image": "/tiny/football/gaffer-call.png",
-            "teacherNote": "The mind-reader dives to the corner you just used. A fixed aim scores once, then she copies it. The kid must read her and aim away."
-          },
-          {
-            "type": "concept",
-            "teacherNote": "Against the mind-reader, read her side and aim away, never kick where she is.",
-            "explainer": {
-              "term": "Read her, aim the OTHER side 🧩",
-              "text": "Never kick the same corner twice, she's already there! **Read her side** and kick the OTHER side: if she's on the left you go right, if she's not, you go left.",
-              "points": [
-                "She stands where you LAST kicked",
-                "IF she's left → aim right",
-                "ELSE → aim left"
-              ]
-            }
+            "caption": "Keeper **Mira** reads your mind! 🧤✨",
+            "say": "The semifinal. Keeper Mira has watched every kick you've ever taken, and she dives to the corner you used LAST time. Sound familiar? She plays the same trick as your marker, but she's IN the goal. Your if/else already knows how to beat her.",
+            "image": "/tiny/football/mind-reader.png",
+            "teacherNote": "Transfer, not a new mechanic: Mira mirrors the last aim exactly like the marker did. The child should say it themselves: 'same trick — read her, aim away.'"
           },
           {
             "type": "concept",
             "explainer": {
-              "term": "if, then, else 🧩",
-              "text": "An **if** makes a choice. **if 🧤 keeper on the left? then aim right, else aim left.** Your code decides fresh every kick, so it always aims to the open side.",
+              "term": "Same pattern, new opponent 🧩",
+              "text": "Your **if/else** doesn't care WHO follows your last kick, a marker on the pitch or a keeper in the goal. Swap the question: 🛡️ becomes **🧤 is the keeper on the left?** Read her, aim the OTHER side, never the same corner twice.",
               "points": [
-                "if checks the keeper",
-                "then aim one way",
-                "else aim the other"
+                "Same read-and-react pattern",
+                "New question block: 🧤 the keeper",
+                "Never the same corner twice"
               ]
             },
-            "teacherNote": "The puzzle pre-wires the if, the kid fills the aim-away branch."
+            "teacherNote": "The big idea of this step is TRANSFER: one pattern, many opponents. That's what makes it coding, not memorising."
           },
           {
             "type": "concept",
             "explainer": {
               "term": "Fill the aim-away branch 🧩🎯",
-              "text": "The if checks **is the keeper on the left?** If YES she's on the left, so aim **right**. The else (she's not on the left) already aims left. Then set power and shoot.",
+              "text": "The if is wired for you and checks **is the keeper on the left?** If YES she's on the left, so aim **right**. The else (she's not on the left) already aims **left**. One branch to fill.",
               "points": [
-                "if left → aim right (the then)",
-                "else → aim left (done for you)",
-                "then set power + shoot"
+                "IF yes → set aim right",
+                "ELSE already aims left",
+                "Then power 3 and shoot"
               ]
             },
-            "teacherNote": "One decision: aim away from where she is. Point at the empty then branch."
+            "teacherNote": "Starter-housekeeping: the else + power/shoot are pre-placed; the child fills the THEN branch (the one decision that matters)."
           }
         ]
       },
