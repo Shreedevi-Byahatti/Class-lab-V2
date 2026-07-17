@@ -251,7 +251,7 @@ function IntroCard({
           className="text-[11px] font-medium"
           style={{ color: "var(--ctp-subtext0)" }}
         >
-          Grade 1–2 · ⏱ {project.estimatedMinutes} min · {project.tasks.length} steps
+          Grade {(project.ageBand ?? "1-2").replace("-", "–")} · ⏱ {project.estimatedMinutes} min · {project.tasks.length} steps
         </span>
       </div>
 
