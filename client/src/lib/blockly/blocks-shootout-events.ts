@@ -49,7 +49,7 @@ function whenHat(opcode: string, label: string, msg: string, tooltip: string) {
 // ── The driver (under the flag) ─────────────────────────────────────────────
 Blockly.Blocks["shootout_play"] = {
   init(this: Blockly.Block) {
-    this.appendDummyInput().appendField("⚽  take your penalties");
+    this.appendDummyInput().appendField("⚽  start the shootout");
     this.setInputsInline(true);
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);

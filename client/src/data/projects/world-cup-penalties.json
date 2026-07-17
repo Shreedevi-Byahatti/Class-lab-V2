@@ -1,7 +1,7 @@
 {
   "id": "world-cup-penalties",
-  "title": "World Cup: Penalty Shootout",
-  "subtitle": "It's going to penalties, code the aim and power that beats the keeper.",
+  "title": "World Cup Shootout",
+  "subtitle": "Code every kick, beat the keeper, the defenders and the Rivals, win the World Cup.",
   "ageBand": "3-5",
   "estimatedMinutes": 72,
   "stage": "shootout",
@@ -655,13 +655,13 @@
         "events"
       ],
       "toolbox": "shootout-5",
-      "instructions": "Let the ref run it! Put 💪 set power to 3 and ⚽ shoot inside 🕭 when the whistle blows, and keep ⚽ take your penalties under the green flag.",
+      "instructions": "Let the ref run it! Put 💪 set power to 3 and ⚽ shoot inside 🕭 when the whistle blows, and keep ⚽ start the shootout under the green flag.",
       "success": "The referee blows the whistle, your rule fires, and you score.",
-      "intendedSolution": "when 🟢 flag → ⚽ take your penalties. Separately: 🕭 when the whistle blows → 💪 set power to 3; ⚽ shoot. The ref fires your handler and you score the open goal.",
+      "intendedSolution": "when 🟢 flag → ⚽ start the shootout. Separately: 🕭 when the whistle blows → 💪 set power to 3; ⚽ shoot. The ref fires your handler and you score the open goal.",
       "commonError": "Puts the kick under the green flag instead of inside the whistle handler, so the ref never fires it.",
-      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, L5): worldDriven — the DRIVER (⚽ take your penalties) opens ONE round and fires the kid's when-whistle rule; a shoot outside the rule is a no-op (roundActive gate). Keeper Vasa stands on the LEFT (a keeper is always visible in goal) while the palette has no aim block — the default centre kick sails past her, so the event is the only thing being taught. Band [2,4], tournament regulation. requireBlockType demands play + when_whistle + set_power + shoot.",
+      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, L5): worldDriven — the DRIVER (⚽ start the shootout) opens ONE round and fires the kid's when-whistle rule; a shoot outside the rule is a no-op (roundActive gate). Keeper Vasa stands on the LEFT (a keeper is always visible in goal) while the palette has no aim block — the default centre kick sails past her, so the event is the only thing being taught. Band [2,4], tournament regulation. requireBlockType demands play + when_whistle + set_power + shoot.",
       "hints": [
-        "The green flag already has ⚽ take your penalties, that starts the ref.",
+        "The green flag already has ⚽ start the shootout, that starts the ref.",
         "Put 💪 set power to 3 then ⚽ shoot INSIDE 🕭 when the whistle blows.",
         "The ref fires your whistle rule, so you write the kick just once."
       ],
@@ -693,11 +693,11 @@
             "type": "concept",
             "explainer": {
               "term": "Your loop retires 🔁→🕭",
-              "text": "Until now YOU repeated the kicks with a **🔁 loop**. From now on the **REF** runs the rounds, blow, kick, blow, kick. You don't call your kick anymore, you hand the ref your rule and ⚽ take your penalties starts the match.",
+              "text": "Until now YOU repeated the kicks with a **🔁 loop**. From now on the **REF** runs the rounds, blow, kick, blow, kick. You don't call your kick anymore, you hand the ref your rule and ⚽ start the shootout starts the match.",
               "points": [
                 "Before: your loop repeated kicks",
                 "Now: the ref fires your rule",
-                "⚽ take your penalties starts the match"
+                "⚽ start the shootout starts the match"
               ]
             },
             "teacherNote": "THE INVERSION — the hardest leap in the lesson: control moves from the child's program to the world. Say it plainly: 'you used to repeat the kick; now the ref calls each round and runs YOUR rule.'"
@@ -724,7 +724,7 @@
           "shootout_set_power",
           "shootout_shoot"
         ],
-        "forcingHint": "The referee runs the match now. Put your kick inside 🕭 when the whistle blows, and keep ⚽ take your penalties under the green flag."
+        "forcingHint": "The referee runs the match now. Put your kick inside 🕭 when the whistle blows, and keep ⚽ start the shootout under the green flag."
       },
       "starterBlocks": {
         "blocks": {
@@ -783,7 +783,7 @@
       "toolbox": "shootout-marker",
       "instructions": "This defender MOVES, he follows wherever you last kicked! Inside 🕭 when the whistle blows: ask 🛡️ is a defender on the left? If YES, 🎯 aim right. If NO, 🎯 aim left. Then 💪 power 3 and ⚽ shoot. Score 3!",
       "success": "You read the moving defender each round and aim where he isn't, three times.",
-      "intendedSolution": "when 🟢 flag → ⚽ take your penalties. when 🕭 whistle → if 🛡️ defender on the left? then 🎯 aim right, else 🎯 aim left; 💪 set power to 3; ⚽ shoot. He copies your LAST kick, so reading him each round always finds the open side.",
+      "intendedSolution": "when 🟢 flag → ⚽ start the shootout. when 🕭 whistle → if 🛡️ defender on the left? then 🎯 aim right, else 🎯 aim left; 💪 set power to 3; ⚽ shoot. He copies your LAST kick, so reading him each round always finds the open side.",
       "commonError": "Aims the same way every round, but the defender moves to wherever you last kicked, so every kick after the first is blocked.",
       "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, the moving-defender cases): the defender MIRRORS the child's last aim (kick 0 he starts centre), so a CONSTANT aim is always blocked after the first kick — the 🛡️ read + if/else is the only winning path. Keeper Vasa HOLDS THE MIDDLE (always visible in goal); the intended left/right alternation never aims centre, so she never interferes with a reading program — she only punishes lazy centre kicks. worldDriven; requireBlockType demands play + when_whistle + defender_blocking + controls_if + set_aim + set_power + shoot.",
       "hints": [
@@ -1023,11 +1023,11 @@
         "conditionals"
       ],
       "toolbox": "shootout-9",
-      "instructions": "Keeper Mira copies your last kick! The if is wired for you, fill the THEN branch: when she's on the left, 🎯 set aim right. Then score 3.",
+      "instructions": "Keeper Mira copies your last kick, and they've parked a defender in the MIDDLE! The if is wired for you, fill the THEN branch: when she's on the left, 🎯 set aim right. Score 3.",
       "success": "You read Mira every kick and aim to the open side, three goals.",
       "intendedSolution": "Inside 🕭 when the whistle: 🧩 if 🧤 keeper on the left? then 🎯 set aim right, else 🎯 set aim left; then 💪 set power 3 and ⚽ shoot. The keeper dives where you last kicked, so you always aim away.",
       "commonError": "Leaves the then branch empty (aims left both ways), so once Mira copies left she saves it.",
-      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, L9): worldDriven mirror keeper (dives to your last aim). shotThisRound means one shot per round, so the handler is stateless per round: a constant aim is copied and saved from round 1, and the ONLY per-round-varying input in the palette is 🧤 keeper diving (a Boolean that only feeds the if). So reading + the if is the only winning path. Starter pre-wires flag+play + the if/else with keeper_diving pre-plugged and the else pre-filled set aim left; the kid fills only the THEN (set aim right). requireBlockType demands keeper_diving + controls_if. No maxBlocks.",
+      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, L9): mirror keeper + a STATIC centre defender. The intended read alternates left/right, so the centre defender never blocks a reading program — he only walls off lazy centre kicks (and gives the static defender its own visible rung in the escalation: 1 mover → keeper+static → the wall). requireBlockType unchanged.",
       "hints": [
         "The if already asks 🧤 is the keeper on the left? and the else aims left.",
         "Fill the THEN branch: 🎯 set aim right (aim AWAY from her).",
@@ -1040,7 +1040,7 @@
           {
             "type": "story",
             "caption": "Keeper **Mira** reads your mind! 🧤✨",
-            "say": "The semifinal. Keeper Mira has watched every kick you've ever taken, and she dives to the corner you used LAST time. Sound familiar? She plays the same trick as your marker, but she's IN the goal. Your if/else already knows how to beat her.",
+            "say": "The semifinal. Keeper Mira has watched every kick you've ever taken, and she dives to the corner you used LAST time. Sound familiar? She plays the same trick as your marker. And this time the defence came too, a defender parked in the middle. Your if/else already knows the way past all of them.",
             "image": "/tiny/football/mind-reader.png",
             "teacherNote": "Transfer, not a new mechanic: Mira mirrors the last aim exactly like the marker did. The child should say it themselves: 'same trick — read her, aim away.'"
           },
@@ -1095,7 +1095,12 @@
           "shootout_set_power",
           "shootout_shoot"
         ],
-        "forcingHint": "Keeper Mira copies your last kick! Inside 🕭 when the whistle: 🧩 if 🧤 keeper on the left? then 🎯 aim right, else 🎯 aim left; then 💪 set power 3 and ⚽ shoot."
+        "forcingHint": "Keeper Mira copies your last kick! Inside 🕭 when the whistle: 🧩 if 🧤 keeper on the left? then 🎯 aim right, else 🎯 aim left; then 💪 set power 3 and ⚽ shoot.",
+        "defenders": [
+          {
+            "lane": "centre"
+          }
+        ]
       },
       "starterBlocks": {
         "blocks": {
@@ -1189,7 +1194,7 @@
         "conditionals"
       ],
       "toolbox": "shootout-10",
-      "instructions": "THE GAME! Keeper Mira reads your kicks AND a red defender camps on the RIGHT. You have 5 lives. Fill both branches: if 🧤 keeper on the left → 🎯 aim centre, else → 🎯 aim left. Then 💪 power 3, ⚽ shoot. Beat the rival over 5!",
+      "instructions": "THE GAME! Mira reads your kicks, a defender camps on the RIGHT, and your old marker is BACK, shadowing every kick. 5 lives. Fill both branches: if 🧤 keeper on the left → 🎯 aim centre, else → 🎯 aim left. Then 💪 power 3, ⚽ shoot. Beat the rival over 5!",
       "success": "You read Mira every kick, dodge the defender, and out-score the rival across five, with lives to spare.",
       "intendedSolution": "Inside 🕭 when the whistle: 🧩 if 🧤 keeper on the left? then 🎯 set aim centre, else 🎯 set aim left; then 💪 set power 3 and ⚽ shoot. The defender owns the right lane, so centre/left is always the open door. Score all 5 vs the rival's 3.",
       "commonError": "Aims right (straight into the defender) or leaves a branch empty, so the stops pile up, the lives drain, and the rival wins.",
@@ -1205,10 +1210,10 @@
         "beats": [
           {
             "type": "story",
-            "caption": "THE FINAL, everything on the line! 🏆",
-            "say": "This is the World Cup final, and it comes down to the decider. Mira is in goal reading your every kick. Their defender has parked himself on the RIGHT lane. And the ref shows you five footballs, your five LIVES. Miss five times and it's over. Ready?",
+            "caption": "THE FINAL, against the WALL! 🏆",
+            "say": "This is the World Cup final, and they brought a WALL. Mira in goal, reading your every kick. A defender camped on the RIGHT lane. And your old marker is back, shadowing wherever you kicked last. The ref shows you five footballs, your five LIVES. Ready?",
             "image": "/tiny/football/the-decider.png",
-            "teacherNote": "The climax composes everything: the mirror keeper (step 10's read), a lane-blocking defender (steps 3/8), the best-of-5 vs the rival (step 6), and the NEW stake — lives. Let the stakes land before the mechanics."
+            "teacherNote": "The climax composes EVERYTHING: the mirror keeper (step 10), a static lane-blocker AND the moving marker (step 8) — the full 2-defender wall — plus best-of-5 and lives. The marker mirrors your last kick, exactly like Mira, so the same read beats both; the right defender walls his lane. Let the stakes land before the mechanics."
           },
           {
             "type": "concept",
@@ -1227,7 +1232,7 @@
             "type": "concept",
             "explainer": {
               "term": "Both branches aim away 🧩",
-              "text": "Fill **then aim centre** (she's on the left, and the defender owns the right!) and **else aim left** (she's not). Then **set power** and **shoot**. The referee runs all five, so one good decision beats the rival.",
+              "text": "Fill **then aim centre** (she's on the left, and the right is walled off!) and **else aim left** (she's not). Then **set power** and **shoot**. Your marker chases your LAST kick, so he's always a step behind a reading program, just like Mira.",
               "points": [
                 "then → aim right",
                 "else → aim left",
@@ -1252,6 +1257,10 @@
         "defenders": [
           {
             "lane": "right"
+          },
+          {
+            "lane": "centre",
+            "move": true
           }
         ],
         "lives": 5,

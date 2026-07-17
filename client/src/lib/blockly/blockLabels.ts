@@ -77,7 +77,7 @@ export const BLOCK_LABELS: Record<string, string> = {
   shootout_set_power:            "💪  set power to 3",
   shootout_change_power:         "💪  change power by 1",
   shootout_shoot:                "⚽  shoot!",
-  shootout_play:                 "⚽  take your penalties",
+  shootout_play:                 "⚽  start the shootout",
   shootout_feint:                "👀  sell the dummy",
   shootout_broadcast:            "📣  pass to your winger!",
   event_when_whistle:            "🕭  when the whistle blows",

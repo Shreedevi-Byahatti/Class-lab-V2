@@ -186,7 +186,7 @@ const L5 = { worldDriven: true, winMode: "tally", goalTarget: 1, totalRounds: 1,
 const L7 = { worldDriven: true, requirePass: true, winMode: "tally", goalTarget: 3, totalRounds: 3, keeper: { cover: "none", minPower: 2, maxPower: 4 } };
 
 // ── Act-3 (read-and-react) configs — the mirror keeper "Keeper Mira" ──
-const L9 = { worldDriven: true, keeperReacts: true, winMode: "tally", goalTarget: 3, totalRounds: 5, keeper: { cover: "mirror", minPower: 2, maxPower: 4 } };
+const L9 = { worldDriven: true, keeperReacts: true, winMode: "tally", goalTarget: 3, totalRounds: 5, keeper: { cover: "mirror", minPower: 2, maxPower: 4 }, defenders: [{ lane: "centre" }] };
 const L10 = { worldDriven: true, keeperReacts: true, winMode: "shootout", totalRounds: 5, keeper: { cover: "mirror", minPower: 2, maxPower: 4 }, rivalPlan: [true, true, true, false, false], rivalSuddenDeathScores: false, suddenDeath: true };
 const TIE3 = { worldDriven: true, keeperReacts: true, winMode: "shootout", totalRounds: 5, keeper: { cover: "mirror", minPower: 2, maxPower: 4 }, rivalPlan: [true, true, true, true, true], rivalSuddenDeathScores: false, suddenDeath: true };
 
@@ -403,7 +403,7 @@ async function selfCheck() {
   const GAME = {
     worldDriven: true, keeperReacts: true, winMode: "shootout", totalRounds: 5,
     keeper: { cover: "mirror", minPower: 2, maxPower: 4 },
-    defenders: [{ lane: "right" }], lives: 5,
+    defenders: [{ lane: "right" }, { lane: "centre", move: true }], lives: 5,
     rivalPlan: [true, true, true, false, false], rivalSuddenDeathScores: false, suddenDeath: true,
   };
   const game = await runEvent(async (rt, reg) => {
