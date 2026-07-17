@@ -1233,8 +1233,28 @@
       ],
       "theory": {
         "title": "The decider",
-        "body": "Read Mira and aim away, five kicks, beat the rival.",
+        "body": "Mira. A defender. Five lives. Everything you've learned, one match.",
         "beats": [
+          {
+            "type": "story",
+            "caption": "THE FINAL, everything on the line! 🏆",
+            "say": "This is the World Cup final, and it comes down to the decider. Mira is in goal reading your every kick. Their defender has parked himself on the RIGHT lane. And the ref shows you five footballs, your five LIVES. Miss five times and it's over. Ready?",
+            "image": "/tiny/football/the-decider.png",
+            "teacherNote": "The climax composes everything: the mirror keeper (step 10's read), a lane-blocking defender (steps 3/8), the best-of-5 vs the rival (step 6), and the NEW stake — lives. Let the stakes land before the mechanics."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Five lives ⚽⚽⚽⚽⚽",
+              "text": "New rule for the final: every save or miss costs one **LIFE**. Run out of lives and the match is lost, no retries mid-game. Watch the **LIVES row** at the top, a clean read keeps all five.",
+              "points": [
+                "A save or miss costs a life",
+                "0 lives = the final is lost",
+                "A good rule never misses"
+              ]
+            },
+            "teacherNote": "The lives mechanic debuts HERE (the arcade stake). It punishes guessing and rewards the read — exactly the skill the arc built. The LIVES row is top-right on the pitch."
+          },
           {
             "type": "concept",
             "explainer": {
@@ -1503,12 +1523,12 @@
             "teacherNote": "Celebrate the conditional they mastered: reading the keeper and deciding with an if to aim away.",
             "caption": "CHAMPIONS of the world! 🏆",
             "say": "What a run! You beat a parked defender, shook off a marker who copied your every kick, out-read Mira the mind-reader with five lives on the line, and PROVED the win by comparing the scores. Your code did all of it, kick after kick.",
-            "image": "/tiny/football/hat-trick.png"
+            "image": "/tiny/football/gold-trophy.png"
           },
           {
             "type": "concept",
             "explainer": {
-              "term": "You mastered **if** decisions 🧩",
+              "term": "A whole coder's toolkit 🧰",
               "text": "You **set and changed** variables, let the ref's **events** run your rules, **read** defenders and keepers with **if**, and **compared** two scores to lift the cup. That's a whole coder's toolkit. One last thing, champions get their own kit. Let's design yours!",
               "points": [
                 "Read the world",
@@ -1541,7 +1561,7 @@
             "type": "story",
             "caption": "Champions get a **custom kit**! 🎨👕",
             "say": "Every champion team has its own kit, and you're the designer! Use three paint blocks to describe your kit: the COLOURS, a PATTERN, and a BADGE. Type an idea in each, press Play, and the computer draws your very own football shirt.",
-            "image": "/tiny/football/silver-trophy.png",
+            "image": "/tiny/football/kit-studio.png",
             "teacherNote": "P4 capstone (AI). Reuses the WorkshopStage paint mechanic in a 'kit' theme: THREE paint blocks (colours/pattern/badge) buffer into ONE AI image = one credit, behind the per-teacher daily spend cap. Keep prompts short + kid-appropriate."
           },
           {
