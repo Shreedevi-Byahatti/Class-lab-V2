@@ -899,8 +899,9 @@ export const TOOLBOX_ROBOT_HOME_COMBINE = {
 // new block per playable step; byte-pattern-identical to the football toolboxes.
 // ⚡ Start (green-flag hat) + 🎯 Shoot (the aim/power verbs) + 🔁 Loops.
 
-/** Shootout 1 (L1 · first-firm-shot) — SET a number. 💪 set power + ⚽ shoot!.
- *  Aim is L2's reveal, so no set_aim yet. */
+/** Shootout 1 (L1 · your-first-kick) — SET a number, ONE kick on an empty goal.
+ *  💪 set power + ⚽ shoot, nothing else: the simplest possible program. Aim is
+ *  L2's reveal and the 🔁 loop debuts there too (L1 needs only one kick). */
 export const TOOLBOX_SHOOTOUT_1 = {
   kind: "categoryToolbox",
   contents: [
@@ -914,7 +915,6 @@ export const TOOLBOX_SHOOTOUT_1 = {
         { kind: "block", type: "shootout_shoot" },
       ],
     },
-    { kind: "category", name: "🔁 Loops", colour: "#0FBD8C", contents: [{ kind: "block", type: "controls_repeat_ext", inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 3 } } } } }] },
   ],
 };
 

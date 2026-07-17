@@ -98,7 +98,7 @@ export async function runProgram(programFn, config = {}) {
 }
 
 // ── Lesson configs (must stay in lockstep with world-cup-penalties.json §D) ──
-const L1 = { winMode: "tally", goalTarget: 3, keeper: { cover: "none", minPower: 2, maxPower: 5 } };
+const L1 = { winMode: "tally", goalTarget: 1, keeper: { cover: "none", minPower: 2, maxPower: 5 } };
 const L3 = { winMode: "tally", goalTarget: 3, keeper: { cover: "centre", minPower: 1, maxPower: 2, climb: 1 } };
 const L4 = {
   winMode: "shootout", totalRounds: 5,
@@ -199,15 +199,15 @@ async function selfCheck() {
     if (!ok) failures++;
   };
 
-  // ── L1 · SET a number. Open goal (cover none): win iff power in [4,10]. ──
-  console.log("\nL1 · first-firm-shot (SET power; open goal, band [2,5])");
+  // ── L1 · SET a number. ONE kick, EMPTY goal (cover none): win iff power in band. ──
+  console.log("\nL1 · your-first-kick (SET power; ONE kick, empty goal, band [2,5])");
   const l1 = await runProgram(async (rt) => {
     await rt.setPower(3);
-    for (let i = 0; i < 3; i++) await rt.shoot();
+    await rt.shoot();
   }, L1);
-  check("intended (set power 1; ×3 shoot) → 3 goals + forced", l1.myScore === 3 && l1.forcingSatisfied);
+  check("intended (set power 3; shoot once) → 1 goal + forced", l1.myScore === 1 && l1.forcingSatisfied);
   const l1noPower = await runProgram(async (rt) => {
-    for (let i = 0; i < 3; i++) await rt.shoot();
+    await rt.shoot();
   }, L1);
   check("cheat: never set power → 0 goals, NOT forced", l1noPower.myScore === 0 && !l1noPower.forcingSatisfied);
   {
@@ -217,13 +217,13 @@ async function selfCheck() {
         const r = await runProgram(async (rt) => {
           await rt.setAim(a);
           await rt.setPower(p);
-          for (let i = 0; i < 3; i++) await rt.shoot();
+          await rt.shoot();
         }, L1);
-        const shouldWin = p >= 2; // maxPower 5 = no miss ceiling; aim irrelevant (cover none)
+        const shouldWin = p >= 2; // maxPower 5 = no miss ceiling; aim irrelevant (empty goal)
         if (r.forcingSatisfied !== shouldWin) bandOk = false;
       }
     }
-    check("sweep aim×power: forced iff power ∈ [2,5] (aim irrelevant)", bandOk);
+    check("sweep aim×power: forced iff power ∈ [2,5] (aim irrelevant, one kick)", bandOk);
   }
 
   // ── L2 (cliff-smoother) · SET AIM past a centre keeper (no climb yet). ──

@@ -3,7 +3,7 @@
   "title": "World Cup: Penalty Shootout",
   "subtitle": "It's going to penalties, code the aim and power that beats the keeper.",
   "ageBand": "3-5",
-  "estimatedMinutes": 74,
+  "estimatedMinutes": 73,
   "stage": "shootout",
   "toolbox": "shootout-1",
   "sidebarMode": "stepFocus",
@@ -74,29 +74,28 @@
     },
     {
       "id": "first-firm-shot",
-      "title": "Your first firm shot",
+      "title": "Your first kick",
       "stepType": "practice",
       "track": "core",
       "difficulty": "easy",
-      "estimatedMinutes": 5,
+      "estimatedMinutes": 4,
       "conceptIds": [
-        "variables",
-        "loops"
+        "variables"
       ],
       "introducesConcept": "variables",
       "facets": [
         "hold-a-value"
       ],
       "toolbox": "shootout-1",
-      "instructions": "Score 3 penalties! Start at ⚡, use 💪 set power to 3, then ⚽ shoot 3 times (try a 🔁 repeat 3). A soft tap gets caught.",
-      "success": "You score 3 firm penalties and win the round.",
-      "intendedSolution": "when 🟢 flag → 💪 set power to 3, then ⚽ shoot 3 times (or one shoot inside a 🔁 repeat 3). Any power in the green band scores; the goal is open so aim does not matter yet.",
-      "commonError": "Never sets power, so every kick is too soft and the keeper gathers it.",
-      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs): keeper cover is 'none' (open goal) with band [2,5], so the ONLY way to score is 💪 set power to a number in the band. requireBlockType demands set_power + shoot. A kick with no power (0) is below the band and is saved. maxPower is 5 = the power cap, so there is no miss ceiling in the first lesson and the hint is always true. Aim is absent from shootout-1.",
+      "instructions": "Score your first penalty! Start at ⚡, use 💪 set power to 3, then ⚽ shoot! A soft tap gets caught.",
+      "success": "You set your power and bury your first penalty in an empty goal.",
+      "intendedSolution": "when 🟢 flag → 💪 set power to 3 → ⚽ shoot. One firm kick, one goal: any power in the green band scores (the goal is empty).",
+      "commonError": "Never sets power, so the kick is too soft and rolls short.",
+      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs): an EMPTY goal (keeper cover 'none'), goalTarget 1, band [2,5]. The ONLY way to score is 💪 set power to a number in the band — a kick with no power (0) is below the band and rolls short. requireBlockType demands set_power + shoot. ONE kick only: the simplest possible program (flag → set → shoot), no loop, no aim — those arrive in the next steps.",
       "hints": [
         "Kick off with 💪 set power to 3 under the green flag.",
-        "Then ⚽ shoot! You need 3 goals.",
-        "Faster: drop one ⚽ shoot inside a 🔁 repeat 3."
+        "Then ⚽ shoot! One firm kick is all it takes.",
+        "Watch the meter: your kick must land in the GREEN band."
       ],
       "theory": {
         "title": "Set your power",
@@ -110,7 +109,7 @@
               "points": [
                 "Set power to a firm number",
                 "Watch the green band on the meter",
-                "Then shoot 3 times"
+                "Then shoot!"
               ]
             },
             "teacherNote": "Point at the power meter and the green band; the kick must land inside it."
@@ -120,7 +119,7 @@
       "stageType": "shootout",
       "stageConfig": {
         "winMode": "tally",
-        "goalTarget": 3,
+        "goalTarget": 1,
         "keeper": {
           "cover": "none",
           "minPower": 2,
@@ -132,7 +131,7 @@
           "shootout_set_power",
           "shootout_shoot"
         ],
-        "forcingHint": "A soft tap gets caught! Use 💪 set power to 3, then ⚽ shoot 3 times."
+        "forcingHint": "A soft tap rolls short! Use 💪 set power to 3, then ⚽ shoot."
       },
       "starterBlocks": {
         "blocks": {
@@ -152,25 +151,8 @@
                   },
                   "next": {
                     "block": {
-                      "type": "controls_repeat_ext",
-                      "id": "tr1",
-                      "inputs": {
-                        "TIMES": {
-                          "shadow": {
-                            "type": "math_number",
-                            "id": "tr1n",
-                            "fields": {
-                              "NUM": 3
-                            }
-                          }
-                        },
-                        "DO": {
-                          "block": {
-                            "type": "shootout_shoot",
-                            "id": "ts1"
-                          }
-                        }
-                      }
+                      "type": "shootout_shoot",
+                      "id": "ts1"
                     }
                   }
                 }
@@ -182,51 +164,65 @@
     },
     {
       "id": "past-the-keeper",
-      "title": "Beat the defender",
+      "title": "Place it past the keeper",
       "stepType": "practice",
       "track": "core",
       "difficulty": "easy",
       "estimatedMinutes": 5,
       "conceptIds": [
-        "variables"
+        "variables",
+        "loops"
       ],
       "facets": [
         "hold-a-value"
       ],
       "toolbox": "shootout-2",
-      "instructions": "A DEFENDER in red is blocking the middle! Use 🎯 set aim to a side (left or right), 💪 set power to 3, then ⚽ shoot 3 times. Aim where he ISN'T!",
-      "success": "You aim to a side, around the defender, and score 3 times.",
-      "intendedSolution": "when 🟢 flag → 🎯 set aim to left (or right), 💪 set power to 3, then ⚽ shoot 3 times. The defender blocks the centre, so any firm kick aimed to a side rolls past him.",
-      "commonError": "Leaves the aim in the middle (the default), so the defender standing in the centre blocks every kick.",
-      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, the static-defender cases): a RED defender holds the centre lane (keeper cover 'none', band [2,5]). A default (centre) kick is blocked by the defender, so the child MUST 🎯 set aim to a side, introducing the aim VARIABLE on its own, one rung before raise-your-game adds CHANGE + a climbing band. requireBlockType demands set_aim + set_power + shoot. This is the escalation's first opponent: 1 STATIC defender.",
+      "instructions": "Now a KEEPER guards the goal, and she stands in the MIDDLE! Use 🎯 set aim to a side (left or right), 💪 set power to 3, then ⚽ shoot 3 times (try a 🔁 repeat 3). Aim away from her!",
+      "success": "You aim to a side, away from the keeper, and score 3 times.",
+      "intendedSolution": "when 🟢 flag → 🎯 set aim to left (or right), 💪 set power to 3, then one ⚽ shoot inside a 🔁 repeat 3. The keeper guards the centre, so any firm kick aimed to a side beats her.",
+      "commonError": "Leaves the aim in the middle (the default), so the keeper standing in the centre catches every kick.",
+      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs): keeper cover 'centre', band [2,5]. A default (centre) kick is caught, so the child MUST 🎯 set aim to a side — the aim VARIABLE gets its own rung. This is also where the 🔁 loop earns its place: 3 kicks = one shoot inside repeat 3 (one loop beats a big stack). requireBlockType demands set_aim + set_power + shoot.",
       "hints": [
-        "The defender blocks the middle, so 🎯 set aim to left or right to go around him.",
+        "The keeper guards the middle, so 🎯 set aim to left or right to go around her.",
         "Keep your 💪 power firm (3) so it still reaches the net.",
-        "Faster: one ⚽ shoot inside a 🔁 repeat 3."
+        "Kick 3 times the tidy way: ONE ⚽ shoot inside a 🔁 repeat 3."
       ],
       "theory": {
         "title": "Aim to a side",
-        "body": "A defender blocks one spot. Aim your kick somewhere else!",
+        "body": "A keeper guards one spot. Aim your kick somewhere else, three times!",
         "beats": [
           {
             "type": "story",
-            "caption": "The rival team sent a **defender**! 🔴",
-            "say": "Uh oh, the rival team sent a defender, and he's parked right in the MIDDLE of your shooting lane. He blocks anything down the centre. But he can't be everywhere...",
-            "teacherNote": "The first opponent escalation: a static defender in the centre lane. Point at him on the pitch — he blocks the middle, so the aim variable finally matters.",
-            "image": "/tiny/football/first-goal.png"
+            "caption": "A **keeper** strides into the goal! 🧤",
+            "say": "Your first goal woke them up, the other team sent out Keeper Kova, and she plants herself right in the MIDDLE of the goal. Anything down the centre, she catches. But she can't cover everywhere...",
+            "image": "/tiny/football/first-goal.png",
+            "teacherNote": "The first opponent: a static keeper in the centre. Point at her on the pitch — she owns the middle, so the aim variable finally matters."
           },
           {
             "type": "concept",
             "explainer": {
               "term": "Set a choice box 🎯",
-              "text": "**Set aim to left** points your kick to the left. Aim is a CHOICE box, it holds left, centre, or right. The defender blocks the middle, so pick a side and the ball rolls past him.",
+              "text": "**Set aim to left** points your kick to the left. Aim is a CHOICE box, it holds left, centre, or right. The keeper guards the middle, so pick a side and she can't reach it.",
               "points": [
                 "Aim is a choice box: left / centre / right",
-                "The defender blocks the middle",
+                "The keeper guards the middle",
                 "Aim to a side to score"
               ]
             },
-            "teacherNote": "Introduce aim as a second kind of variable (a choice box) next to power (a number box). Point at the red defender in the middle, then aim to a side."
+            "teacherNote": "Introduce aim as a second kind of variable (a choice box) next to power (a number box). Point at the keeper in the middle, then aim to a side."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Kick 3 times, the tidy way 🔁",
+              "text": "You need THREE goals. You could stack ⚽ shoot, ⚽ shoot, ⚽ shoot... or drop ONE ⚽ shoot inside a **🔁 repeat 3**. One loop beats a big stack of blocks!",
+              "points": [
+                "3 goals to win",
+                "One shoot inside repeat 3",
+                "One loop beats a big stack"
+              ]
+            },
+            "teacherNote": "Loops (registry: loops) — this is the loop's debut rung: same block, repeated by the loop, not by copy-paste."
           }
         ]
       },
@@ -235,15 +231,10 @@
         "winMode": "tally",
         "goalTarget": 3,
         "keeper": {
-          "cover": "none",
+          "cover": "centre",
           "minPower": 2,
           "maxPower": 5
         },
-        "defenders": [
-          {
-            "lane": "centre"
-          }
-        ],
         "powerMax": 5,
         "keeperName": "Keeper Kova",
         "requireBlockType": [
@@ -251,7 +242,7 @@
           "shootout_set_power",
           "shootout_shoot"
         ],
-        "forcingHint": "The defender blocks the middle! 🎯 set aim to left, 💪 set power to 3, then ⚽ shoot."
+        "forcingHint": "The keeper guards the middle! 🎯 set aim to left, 💪 set power to 3, then ⚽ shoot 3 times."
       },
       "starterBlocks": {
         "blocks": {
@@ -325,18 +316,18 @@
         "beats": [
           {
             "type": "question",
-            "teacherNote": "Set aim + set power together. If they miss it, point at the red defender on the pitch and the green band on the meter.",
-            "caption": "A defender blocks the MIDDLE. How do you score?",
-            "say": "A red defender is parked in the middle of your lane. How do you get the ball past him?",
+            "teacherNote": "Set aim + set power together. If they miss it, point at the keeper on the pitch and the green band on the meter.",
+            "caption": "The keeper guards the MIDDLE. How do you score?",
+            "say": "Keeper Kova is standing in the middle. How do you get the ball past her?",
             "options": [
               {
                 "label": "🎯 set aim to a side, and 💪 keep power in the band",
                 "correct": true,
-                "feedback": "Yes! Aim where he ISN'T and kick firm — both variables working together."
+                "feedback": "Yes! Aim where she ISN'T and kick firm — both variables working together."
               },
               {
-                "label": "💪 set power to 1 and kick straight at him",
-                "feedback": "A soft kick straight into the defender is blocked twice over. Aim to a side and kick firm. Try again."
+                "label": "💪 set power to 1 and kick straight at her",
+                "feedback": "A soft kick straight into the keeper is caught twice over. Aim to a side and kick firm. Try again."
               }
             ]
           },
@@ -846,7 +837,7 @@
           {
             "type": "story",
             "caption": "This defender **moves**! 🔴🏃",
-            "say": "The knockout teams are smarter. This defender WATCHES your kicks, and after every shot he runs to the side you just aimed at. Kick left, he camps on the left. So... where should the NEXT kick go?",
+            "say": "The knockout teams brought something new, a DEFENDER! And he's smart: he WATCHES your kicks, and after every shot he runs to the side you just aimed at. Kick left, he camps on the left. So... where should the NEXT kick go?",
             "teacherNote": "The moving defender mirrors the child's last aim. Let them say it out loud: 'wherever I just kicked, he'll be, so I kick the OTHER way.'",
             "image": "/tiny/football/beat-clock.png"
           },
