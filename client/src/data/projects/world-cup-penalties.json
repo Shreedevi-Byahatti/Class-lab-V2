@@ -86,7 +86,7 @@
         "hold-a-value"
       ],
       "toolbox": "shootout-1",
-      "instructions": "Score your first penalty! Start at ⚡, use 💪 set power to 3, then ⚽ shoot! A soft tap rolls short.",
+      "instructions": "Score your first penalty! 💪 set power to 3, then ⚽ shoot. A soft tap rolls short.",
       "success": "You set your power and bury your first penalty in an empty goal.",
       "intendedSolution": "when 🟢 flag → 💪 set power to 3 → ⚽ shoot. One firm kick, one goal: any power in the green band scores (the goal is empty).",
       "commonError": "Never sets power, so the kick is too soft and rolls short.",
@@ -175,7 +175,7 @@
         "hold-a-value"
       ],
       "toolbox": "shootout-2",
-      "instructions": "A KEEPER guards the goal, and she stands in the MIDDLE! Take ONE penalty: 🎯 set aim to a side (left or right), 💪 set power to 3, then ⚽ shoot. Aim where she isn't!",
+      "instructions": "She guards the MIDDLE! 🎯 set aim to left or right, 💪 power 3, ⚽ shoot. One placed kick!",
       "success": "You aim to a side, away from the keeper, and place your penalty past her.",
       "intendedSolution": "when 🟢 flag → 🎯 set aim to left (or right), 💪 set power to 3 → ⚽ shoot. One kick: the keeper guards the centre, so a firm kick aimed to a side beats her.",
       "commonError": "Leaves the aim in the middle (the default), so the keeper standing in the centre catches the kick.",
@@ -351,7 +351,7 @@
         "change-value"
       ],
       "toolbox": "shootout-3",
-      "instructions": "The keeper jumps higher each kick! Your power starts at 1. Inside the 🔁 repeat 3, put ⚽ shoot, then 💪 change power by 1, so it climbs 1, 2, 3.",
+      "instructions": "She jumps higher each kick! In the 🔁 repeat 3: ⚽ shoot, then 💪 change power by 1, it climbs 1, 2, 3.",
       "success": "Your power climbs 1, 2, 3 and you beat the rising keeper three times.",
       "intendedSolution": "The 🔁 repeat 3 holds ⚽ shoot then 💪 change power by 1. Power starts at 1 (kick in [1,2]), climbs to 2 (kick in [2,3]), then 3 (kick in [3,4]). One changing variable clears all three windows.",
       "commonError": "Uses one fixed power for all three kicks; no single number fits all three rising windows.",
@@ -513,7 +513,7 @@
         "variables"
       ],
       "toolbox": "shootout-4",
-      "instructions": "Beat the Rivals! 🎯 aim to a side, 💪 set power to 3 (their crossbar is LOW, too hard flies OVER!), then ⚽ shoot all 5 with a 🔁 repeat 5.",
+      "instructions": "Beat the Rivals over 5! 🎯 aim to a side, 💪 power 3 (5 flies over their LOW bar!), 🔁 repeat 5 the ⚽ shoot.",
       "success": "You keep five kicks in the sweet spot, out-score the Rivals, and qualify.",
       "intendedSolution": "when 🟢 flag → 🎯 set aim to left, 💪 set power to 3, then a 🔁 repeat 5 around ⚽ shoot. Power 3 sits in the green band (2-4): past the keeper, under the bar. You score 5, the Rivals score 3.",
       "commonError": "Blasts power 5, every kick flies over the LOW crossbar, or aims centre into the keeper; the Rivals' 3 goals win.",
@@ -655,7 +655,7 @@
         "events"
       ],
       "toolbox": "shootout-5",
-      "instructions": "Let the ref run it! Put 💪 set power to 3 and ⚽ shoot inside 🕭 when the whistle blows, and keep ⚽ start the shootout under the green flag.",
+      "instructions": "Put 💪 power 3 + ⚽ shoot inside 🕭 when the whistle blows. ⚽ start the shootout runs the match!",
       "success": "The referee blows the whistle, your rule fires, and you score.",
       "intendedSolution": "when 🟢 flag → ⚽ start the shootout. Separately: 🕭 when the whistle blows → 💪 set power to 3; ⚽ shoot. The ref fires your handler and you score the open goal.",
       "commonError": "Puts the kick under the green flag instead of inside the whistle handler, so the ref never fires it.",
@@ -781,7 +781,7 @@
         "conditionals"
       ],
       "toolbox": "shootout-marker",
-      "instructions": "This defender MOVES, he follows wherever you last kicked! Inside 🕭 when the whistle blows: ask 🛡️ is a defender on the left? If YES, 🎯 aim right. If NO, 🎯 aim left. Then 💪 power 3 and ⚽ shoot. Score 3!",
+      "instructions": "He chases your last kick! In 🕭: if 🛡️ defender on the left? → 🎯 aim right, else 🎯 aim left. 💪 3, ⚽ shoot!",
       "success": "You read the moving defender each round and aim where he isn't, three times.",
       "intendedSolution": "when 🟢 flag → ⚽ start the shootout. when 🕭 whistle → if 🛡️ defender on the left? then 🎯 aim right, else 🎯 aim left; 💪 set power to 3; ⚽ shoot. He copies your LAST kick, so reading him each round always finds the open side.",
       "commonError": "Aims the same way every round, but the defender moves to wherever you last kicked, so every kick after the first is blocked.",
@@ -1023,7 +1023,7 @@
         "conditionals"
       ],
       "toolbox": "shootout-9",
-      "instructions": "Keeper Mira copies your last kick, and they've parked a defender in the MIDDLE! The if is wired for you, fill the THEN branch: when she's on the left, 🎯 set aim right. Score 3.",
+      "instructions": "Mira copies your LAST kick! Fill the THEN branch: she's on the left → 🎯 aim right. Score 3.",
       "success": "You read Mira every kick and aim to the open side, three goals.",
       "intendedSolution": "Inside 🕭 when the whistle: 🧩 if 🧤 keeper on the left? then 🎯 set aim right, else 🎯 set aim left; then 💪 set power 3 and ⚽ shoot. The keeper dives where you last kicked, so you always aim away.",
       "commonError": "Leaves the then branch empty (aims left both ways), so once Mira copies left she saves it.",
@@ -1194,7 +1194,7 @@
         "conditionals"
       ],
       "toolbox": "shootout-10",
-      "instructions": "THE GAME! Mira reads your kicks, a defender camps on the RIGHT, and your old marker is BACK, shadowing every kick. 5 lives. Fill both branches: if 🧤 keeper on the left → 🎯 aim centre, else → 🎯 aim left. Then 💪 power 3, ⚽ shoot. Beat the rival over 5!",
+      "instructions": "THE FINAL, 5 lives! Fill both branches: 🧤 left? → 🎯 aim centre, else → 🎯 aim left. 💪 3, ⚽ shoot!",
       "success": "You read Mira every kick, dodge the defender, and out-score the rival across five, with lives to spare.",
       "intendedSolution": "Inside 🕭 when the whistle: 🧩 if 🧤 keeper on the left? then 🎯 set aim centre, else 🎯 set aim left; then 💪 set power 3 and ⚽ shoot. The defender owns the right lane, so centre/left is always the open door. Score all 5 vs the rival's 3.",
       "commonError": "Aims right (straight into the defender) or leaves a branch empty, so the stops pile up, the lives drain, and the rival wins.",
@@ -1379,7 +1379,7 @@
         "operators"
       ],
       "toolbox": "shootout-final",
-      "instructions": "The shootout is over — the scores are on the board! The ref hands YOU the check: build ⚽ my score ▷ 🧤 rival score inside the 🧩 if, then put 🏆 lift the cup! inside. If your score is bigger, the cup is yours!",
+      "instructions": "Prove it! Build ⚽ my score ▷ 🧤 rival score inside the 🧩 if, then put 🏆 lift the cup! inside.",
       "success": "Your code compares the two scores and lifts the cup because yours is bigger.",
       "intendedSolution": "when 🟢 flag → if ( ⚽ my score > 🧤 rival score ) → 🏆 lift the cup!. The compare reads BOTH score boxes; it's true (5 > 3), so the lift counts and the cup is yours.",
       "commonError": "Lifting the cup without the compare (the ref won't count it — the if with my score > rival score is the proof), or comparing the wrong way round (my score < rival score is false, so the cup never lifts).",
@@ -1528,7 +1528,7 @@
         "conditionals"
       ],
       "toolbox": "shootout-kit",
-      "instructions": "Champions get their own kit! Drag the 🎨 design blocks (colours, pattern, badge) under the green flag, then a 🏷️ print my name block to put YOUR name + number on the shirt. Press Play, and the AI designs your kit!",
+      "instructions": "Champions get a kit! 🎨 design colours, pattern + badge, 🏷️ print your name, then press Play!",
       "success": "You design your colours, pattern and badge, and print your own name + number, for a one-of-a-kind champion kit.",
       "theory": {
         "title": "Design your champion kit!",

@@ -864,6 +864,20 @@ export const useStore = create<StoreState>()(
         if (awardXpThisCall) get().awardXp(XP_AWARDS.taskComplete, "Task complete");
         if (firstCode) get().unlockBadge("first-code");
         get().tickStreak();
+        // LabConcepts unlock — the stepFocus/BlockLab completion path never
+        // called unlockConcepts (only the code-runner + shell sidebar did), so
+        // "Concepts unlocked" sat at 0 through whole lessons (reported bug).
+        // Centralised: ANY completed task unlocks its conceptIds. Idempotent and
+        // XP-free (double-unlock is a no-op), so the paths that already unlock
+        // stay correct. Same dynamic import TopNav uses; Vite caches it.
+        import(`@/data/projects/${projectId}.json`)
+          .then((m) => {
+            const t = ((m.default?.tasks ?? []) as Array<{ id?: string; conceptIds?: string[] }>).find(
+              (x) => x.id === taskId,
+            );
+            if (t?.conceptIds?.length) get().unlockConcepts(t.conceptIds, projectId, taskId);
+          })
+          .catch(() => {});
       },
 
       unmarkTaskComplete: (projectId, taskId) =>

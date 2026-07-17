@@ -596,10 +596,34 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         <GoalNet won={won} bulge={bulge} />
       </div>
 
-      {/* Keeper (G1 sprite) — dives to its covered/committed lane; hidden on an open goal */}
+      {/* Keeper (G1 sprite) — dives to its covered/committed lane; hidden on an
+          open goal. IDENTITY (reported: "a new keeper should look new on the
+          pitch"): a name pill under every keeper, and Mira — the mind-reader —
+          carries her teal AURA from the story art. */}
       {cover !== "none" && (
-        <div aria-hidden className="absolute z-10 flex items-end justify-center" style={keeperPlacement}>
-          <FootballSprite sheet="keeper" pose={keeperPoseCells} height={keeperH} />
+        <div aria-hidden className="absolute z-10 flex flex-col items-center" style={keeperPlacement}>
+          <div
+            style={{
+              filter: keeperName.includes("Mira")
+                ? "drop-shadow(0 0 7px rgba(58,227,180,0.85)) drop-shadow(0 0 2px rgba(58,227,180,0.9))"
+                : undefined,
+            }}
+          >
+            <FootballSprite sheet="keeper" pose={keeperPoseCells} height={keeperH} />
+          </div>
+          <span
+            className="px-1.5 rounded-full font-extrabold"
+            style={{
+              background: keeperName.includes("Mira") ? "rgba(9,40,35,0.85)" : "rgba(17,17,27,0.7)",
+              color: keeperName.includes("Mira") ? "#3ae3b4" : "#fff",
+              fontSize: Math.max(8, Math.round(base * 0.032)),
+              lineHeight: 1.6,
+              marginTop: 1,
+              letterSpacing: 0.5,
+            }}
+          >
+            {keeperName.replace(/^Keeper\s+/i, "").toUpperCase()}
+          </span>
         </div>
       )}
 
@@ -610,14 +634,20 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
       {defLanes.map((lane, i) => {
         const mover = !!config.defenders?.[i]?.move;
         const jumping = defJumpLane === lane;
+        // OVERLAP GUARD (reported): when two defenders occupy the same lane
+        // (the mover mirrors into the static's lane), push them apart on x and
+        // stagger their depth so both stay readable.
+        const sharedLane = defLanes.filter((l) => l === lane).length > 1;
+        const xOff = sharedLane ? (i % 2 ? 9 : -9) : i > 0 ? (i % 2 ? 7 : -7) : 0;
+        const depth = 62 + (i % 2) * 5; // alternate rows: 62% / 67%
         return (
           <div
             key={i}
             aria-hidden
             className="absolute z-10 flex items-end justify-center"
             style={{
-              left: `${laneX(lane) + (i > 0 ? (i % 2 ? 7 : -7) : 0)}%`,
-              top: "62%",
+              left: `${laneX(lane) + xOff}%`,
+              top: `${depth}%`,
               transform: "translate(-50%,-100%)",
               transition: "left 260ms ease-out",
               filter: jumping ? "drop-shadow(0 4px 10px rgba(0,0,0,0.4))" : undefined,
@@ -815,7 +845,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         @keyframes so-burst { 0% { opacity: 1; scale: 0.4; } 100% { opacity: 0; scale: 1.7; } }
         @keyframes so-trail { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
         @keyframes so-punch { 0% { transform: translate(0,0); } 30% { transform: translate(2px,1px); } 60% { transform: translate(-2px,0); } 100% { transform: translate(0,0); } }
-        @keyframes so-patrol { 0% { transform: translateX(-34px); } 100% { transform: translateX(34px); } }
+        @keyframes so-patrol { 0% { transform: translateX(-24px); } 100% { transform: translateX(24px); } }
       `}</style>
     </div>
   );
