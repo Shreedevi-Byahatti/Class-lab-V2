@@ -99,6 +99,16 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
   // the CSS left transition; the sim decides the lanes, we only draw them.
   const [defLanes, setDefLanes] = useState<Aim[]>(() => simRef.current.defenderLanes);
   const [defJumpLane, setDefJumpLane] = useState<Aim | null>(null);
+  // (game) MOVING defenders visibly PATROL side-to-side while play is live (the
+  // sim still decides the covered lane; this is liveliness, not position). The
+  // ticker flips their shuffle pose in step with the sway.
+  const hasMover = (config.defenders ?? []).some((d) => d?.move);
+  const [patrolFlip, setPatrolFlip] = useState(false);
+  useEffect(() => {
+    if (!hasMover) return;
+    const t = setInterval(() => setPatrolFlip((v) => !v), 750);
+    return () => clearInterval(t);
+  }, [hasMover]);
   const [livesLeft, setLivesLeft] = useState(() => simRef.current.livesLeft);
   const [whistle, setWhistle] = useState(false);
   const whistleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -588,26 +598,46 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
           each covering its lane. A moving defender SLIDES to its next lane (CSS
           left transition — the kid literally watches it move); the one that just
           blocked a shot JUMPS for the stop. */}
-      {defLanes.map((lane, i) => (
-        <div
-          key={i}
-          aria-hidden
-          className="absolute z-10 flex items-end justify-center"
-          style={{
-            left: `${laneX(lane) + (i > 0 ? (i % 2 ? 7 : -7) : 0)}%`,
-            top: "62%",
-            transform: "translate(-50%,-100%)",
-            transition: "left 260ms ease-out",
-            filter: defJumpLane === lane ? "drop-shadow(0 4px 10px rgba(0,0,0,0.4))" : undefined,
-          }}
-        >
-          <FootballSprite
-            sheet="defender"
-            pose={defJumpLane === lane ? DEFENDER_POSE.jump : DEFENDER_POSE.ready}
-            height={defenderH}
-          />
-        </div>
-      ))}
+      {defLanes.map((lane, i) => {
+        const mover = !!config.defenders?.[i]?.move;
+        const jumping = defJumpLane === lane;
+        return (
+          <div
+            key={i}
+            aria-hidden
+            className="absolute z-10 flex items-end justify-center"
+            style={{
+              left: `${laneX(lane) + (i > 0 ? (i % 2 ? 7 : -7) : 0)}%`,
+              top: "62%",
+              transform: "translate(-50%,-100%)",
+              transition: "left 260ms ease-out",
+              filter: jumping ? "drop-shadow(0 4px 10px rgba(0,0,0,0.4))" : undefined,
+            }}
+          >
+            {/* inner wrapper: a MOVING defender visibly PATROLS side-to-side
+                (reported: "the defender is not moving") — pure liveliness; the
+                sim's covered lane is unchanged, and he settles to jump on a block. */}
+            <div
+              style={{
+                animation: mover && !jumping ? "so-patrol 1.5s ease-in-out infinite alternate" : undefined,
+                animationDelay: mover ? `${i * 0.4}s` : undefined,
+              }}
+            >
+              <FootballSprite
+                sheet="defender"
+                pose={
+                  jumping
+                    ? DEFENDER_POSE.jump
+                    : mover
+                      ? (patrolFlip ? DEFENDER_POSE.shuffleRight : DEFENDER_POSE.shuffleLeft)
+                      : DEFENDER_POSE.ready
+                }
+                height={defenderH}
+              />
+            </div>
+          </div>
+        );
+      })}
 
       {/* (P2) Whistle beat — the referee fires the kid's handler each round, so
           even an empty handler shows the round happening (legibility, W5). */}
@@ -782,6 +812,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         @keyframes so-burst { 0% { opacity: 1; scale: 0.4; } 100% { opacity: 0; scale: 1.7; } }
         @keyframes so-trail { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
         @keyframes so-punch { 0% { transform: translate(0,0); } 30% { transform: translate(2px,1px); } 60% { transform: translate(-2px,0); } 100% { transform: translate(0,0); } }
+        @keyframes so-patrol { 0% { transform: translateX(-34px); } 100% { transform: translateX(34px); } }
       `}</style>
     </div>
   );

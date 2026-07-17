@@ -182,7 +182,7 @@ async function runEvent(flag, config) {
 }
 
 // ── Act-2 (event) lesson configs (lockstep with world-cup-penalties.json Act 2) ──
-const L5 = { worldDriven: true, winMode: "tally", goalTarget: 1, totalRounds: 1, keeper: { cover: "none", minPower: 2, maxPower: 4 } };
+const L5 = { worldDriven: true, winMode: "tally", goalTarget: 1, totalRounds: 1, keeper: { cover: "left", minPower: 2, maxPower: 4 } };
 const L7 = { worldDriven: true, requirePass: true, winMode: "tally", goalTarget: 3, totalRounds: 3, keeper: { cover: "none", minPower: 2, maxPower: 4 } };
 
 // ── Act-3 (read-and-react) configs — the mirror keeper "Keeper Mira" ──
@@ -373,7 +373,7 @@ async function selfCheck() {
   // A MOVING defender covers where you LAST aimed → you must READ it + aim away
   // (airtight, exactly like the mirror keeper). The "+1 moving defender" rung.
   console.log("\nGame · one MOVING defender (read it, aim away)");
-  const DEF_MOVE = { worldDriven: true, keeperReacts: true, winMode: "tally", goalTarget: 3, totalRounds: 5, keeper: { cover: "none", minPower: 2, maxPower: 4 }, defenders: [{ lane: "centre", move: true }] };
+  const DEF_MOVE = { worldDriven: true, keeperReacts: true, winMode: "tally", goalTarget: 3, totalRounds: 5, keeper: { cover: "centre", minPower: 2, maxPower: 4 }, defenders: [{ lane: "centre", move: true }] };
   const defMove = await runEvent(async (rt, reg) => {
     reg("whistle", async () => {
       if (await rt.defenderBlocking("left")) await rt.setAim("right");

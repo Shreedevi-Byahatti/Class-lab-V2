@@ -659,7 +659,7 @@
       "success": "The referee blows the whistle, your rule fires, and you score.",
       "intendedSolution": "when 🟢 flag → ⚽ take your penalties. Separately: 🕭 when the whistle blows → 💪 set power to 3; ⚽ shoot. The ref fires your handler and you score the open goal.",
       "commonError": "Puts the kick under the green flag instead of inside the whistle handler, so the ref never fires it.",
-      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, L5): worldDriven — the DRIVER (⚽ take your penalties) opens ONE round and fires the kid's when-whistle rule; a shoot outside the rule is a no-op (roundActive gate). Band [2,4] — tournament regulation from the qualifier on, so the sweet-spot lesson holds. requireBlockType demands play + when_whistle + set_power + shoot.",
+      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, L5): worldDriven — the DRIVER (⚽ take your penalties) opens ONE round and fires the kid's when-whistle rule; a shoot outside the rule is a no-op (roundActive gate). Keeper Vasa stands on the LEFT (a keeper is always visible in goal) while the palette has no aim block — the default centre kick sails past her, so the event is the only thing being taught. Band [2,4], tournament regulation. requireBlockType demands play + when_whistle + set_power + shoot.",
       "hints": [
         "The green flag already has ⚽ take your penalties, that starts the ref.",
         "Put 💪 set power to 3 then ⚽ shoot INSIDE 🕭 when the whistle blows.",
@@ -712,7 +712,7 @@
         "goalTarget": 1,
         "totalRounds": 1,
         "keeper": {
-          "cover": "none",
+          "cover": "left",
           "minPower": 2,
           "maxPower": 4
         },
@@ -785,11 +785,11 @@
       "success": "You read the moving defender each round and aim where he isn't, three times.",
       "intendedSolution": "when 🟢 flag → ⚽ take your penalties. when 🕭 whistle → if 🛡️ defender on the left? then 🎯 aim right, else 🎯 aim left; 💪 set power to 3; ⚽ shoot. He copies your LAST kick, so reading him each round always finds the open side.",
       "commonError": "Aims the same way every round, but the defender moves to wherever you last kicked, so every kick after the first is blocked.",
-      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, the moving-defender cases): the defender MIRRORS the child's last aim (kick 0 he starts centre), so a CONSTANT aim is always blocked after the first kick — the 🛡️ read + if/else is the only winning path (the constant-aim sweep loses every time). worldDriven; requireBlockType demands play + when_whistle + defender_blocking + controls_if + set_aim + set_power + shoot. The escalation's second opponent: 1 MOVING defender.",
+      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, the moving-defender cases): the defender MIRRORS the child's last aim (kick 0 he starts centre), so a CONSTANT aim is always blocked after the first kick — the 🛡️ read + if/else is the only winning path. Keeper Vasa HOLDS THE MIDDLE (always visible in goal); the intended left/right alternation never aims centre, so she never interferes with a reading program — she only punishes lazy centre kicks. worldDriven; requireBlockType demands play + when_whistle + defender_blocking + controls_if + set_aim + set_power + shoot.",
       "hints": [
         "He follows your kicks! Ask 🛡️ is a defender on the left? every round.",
         "If YES → 🎯 aim right. If NO → 🎯 aim left. Then 💪 power 3, ⚽ shoot.",
-        "It all goes INSIDE 🕭 when the whistle blows, the ref runs the rounds."
+        "It all goes INSIDE 🕭 when the whistle blows. (Keeper Vasa holds the middle, your battle is with the marker!)"
       ],
       "theory": {
         "title": "Read the moving defender",
@@ -838,7 +838,7 @@
         "goalTarget": 3,
         "totalRounds": 5,
         "keeper": {
-          "cover": "none",
+          "cover": "centre",
           "minPower": 2,
           "maxPower": 4
         },
