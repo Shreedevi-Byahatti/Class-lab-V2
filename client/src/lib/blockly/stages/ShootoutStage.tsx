@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 import { createShootoutSim, type Aim, type ShootoutConfig, type ShootoutSim } from "./shootoutSim";
-import { DEFENDER2_POSE, DEFENDER_POSE, FootballSprite, KEEPER_MIRA_POSE, KEEPER_POSE, STRIKER_POSE } from "./footballScene";
+import { DEFENDER_POSE, FootballSprite, KEEPER_MIRA_POSE, KEEPER_POSE, STRIKER_POSE } from "./footballScene";
 
 /**
  * ShootoutStage — the "World Cup: Penalty Shootout" stage (variables, G3-5).
@@ -401,10 +401,15 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
   // a reactive keeper (P2) DIVES to the lane it committed to (keeperLane).
   const laneX = (l: string) => (l === "left" ? 36 : l === "right" ? 64 : 50);
   const keeperX = config.keeperReacts ? laneX(keeperLane) : laneX(cover);
+  // Feet ON the goal line (reported: "goal keeper should not be in the air").
+  // Every sheet packs feet flush with the cell bottom (measured pad 0.000), so
+  // anchoring the sprite bottom to the goal's base plants him exactly; the name
+  // pill hangs below out-of-flow so it can't lift the sprite.
+  const goalLineY = Math.round(h * (GOAL_MOUTH_Y / 100) + goalH * 0.12);
   const keeperPlacement: CSSProperties = {
     left: `${keeperX}%`,
-    top: `${GOAL_MOUTH_Y + 1}%`,
-    transform: "translate(-50%,-82%)",
+    top: goalLineY,
+    transform: "translate(-50%,-100%)",
     transition: "left 220ms ease-out",
   };
 
@@ -616,12 +621,17 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
           <span
             className="px-1.5 rounded-full font-extrabold"
             style={{
+              position: "absolute",
+              top: "100%",
+              left: "50%",
+              transform: "translateX(-50%)",
               background: isMira ? "rgba(9,40,35,0.85)" : "rgba(17,17,27,0.7)",
               color: isMira ? "#3ae3b4" : "#fff",
               fontSize: Math.max(8, Math.round(base * 0.032)),
               lineHeight: 1.6,
               marginTop: 1,
               letterSpacing: 0.5,
+              whiteSpace: "nowrap",
             }}
           >
             {keeperName.replace(/^Keeper\s+/i, "").toUpperCase()}
@@ -665,9 +675,9 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
               }}
             >
               <FootballSprite
-                sheet={mover ? "defender2" : "defender"}
-                pose={mover ? (jumping ? DEFENDER2_POSE.jump : DEFENDER2_POSE.ready) : (jumping ? DEFENDER_POSE.jump : DEFENDER_POSE.ready)}
-                height={mover ? Math.round(defenderH * 1.1) : defenderH}
+                sheet="defender"
+                pose={jumping ? DEFENDER_POSE.jump : DEFENDER_POSE.ready}
+                height={defenderH}
               />
             </div>
           </div>

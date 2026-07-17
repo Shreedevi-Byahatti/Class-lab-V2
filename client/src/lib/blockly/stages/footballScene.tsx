@@ -12,17 +12,15 @@ const FB_SHEETS = {
   // striker.png (6-pose regen) sliced → 3×2: row0 [plant/idle, run, stride], row1 [kick, follow, celebrate].
   striker: { src: "/tiny/footballsheet/striker_packed.png", cols: 3, rows: 2, cellW: 270, cellH: 343 },
   // defender.png (red rival kit) sliced → 4×1: [ready, shuffle-left, shuffle-right, jump].
+  // The SAME sheet renders EVERY defender — a two-man wall is twins by design.
+  // (A second AI-generated look drifted in size + kit and read as a different
+  // team; one consistent rival beats variety. Reported: "new defender looks
+  // minute… jersey looks different — use the old one, twice if required".)
   defender: { src: "/tiny/footballsheet/defender_packed.png", cols: 4, rows: 1, cellW: 253, cellH: 323 },
   // keeper-mira.png — MIRA, the mind-reader: a GIRL keeper (ponytail, black kit,
   // teal trim + gloves, matching her story art) sliced → 5×1:
   // [set, dive-left, gloves-up, dive-right, caught].
   keeperMira: { src: "/tiny/footballsheet/keeper-mira_packed.png", cols: 5, rows: 1, cellW: 265, cellH: 359 },
-  // defender2.png — the SECOND rival (taller, red kit with white sleeves) so a
-  // two-man wall isn't identical twins; sliced → 3×2, we use ready + jump.
-  // NOTE figure fills 0.87 of the cell (his jump pose stretched it) vs the
-  // original defender's 0.96 — render sites compensate ×1.10 so standing
-  // figures match. Measured: keeper .80, keeperMira .79, striker .99.
-  defender2: { src: "/tiny/footballsheet/defender2_packed.png", cols: 3, rows: 2, cellW: 340, cellH: 426 },
 } satisfies Record<string, FbSheet>;
 
 export type FbSheetKey = keyof typeof FB_SHEETS;
@@ -60,12 +58,6 @@ export const KEEPER_MIRA_POSE = {
   centre: [2, 0],
   diveRight: [3, 0],
   caught: [4, 0],
-} as const;
-
-/** The second rival defender (white sleeves), 3×2 — ready + jump used. */
-export const DEFENDER2_POSE = {
-  ready: [0, 0],
-  jump: [2, 1],
 } as const;
 
 export function FootballSprite({
