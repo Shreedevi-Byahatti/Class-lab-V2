@@ -607,9 +607,20 @@ export function AppLabPanel({
               // Non-win finish (fell short, forgot a block, under-counted,
               // stopped early in the sink). Previously SILENT on non-crash
               // levels — the kid saw nothing and the "I did it" button stayed
-              // locked. Give a kind, recoverable nudge.
+              // locked. Give a kind, recoverable nudge. SHOOTOUT steps write
+              // their forcingHint as FULL coaching ("start with power 1, then
+              // loop shoot + change…"), so surface it here too — a kid whose
+              // set-power sat inside the loop (power stuck at 2) was getting
+              // the bland generic instead of the hint that untangles exactly
+              // that (reported bug). Maze hints presume the goal was reached
+              // ("now do it the tidy way"), so they keep the generic message.
+              const cfg = stageConfig as { forcingHint?: string } | undefined;
               setStatus("notyet");
-              setErrorMsg("Not there yet, press ▶ to try again!");
+              setErrorMsg(
+                stageType === "shootout" && cfg?.forcingHint
+                  ? cfg.forcingHint
+                  : "Not there yet, press ▶ to try again!",
+              );
             }
           }
         }

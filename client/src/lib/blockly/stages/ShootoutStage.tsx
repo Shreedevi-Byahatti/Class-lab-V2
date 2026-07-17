@@ -526,7 +526,21 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
           set-power dropdown picks a level 1-5; the bars LIGHT UP one by one to the
           chosen level (staggered transition = the meter "charges"), and the green
           rings mark the live scoring band, so soft/in-band/over reads at a glance. */}
-      <div className="absolute z-30 flex flex-col items-center gap-1" style={{ left: 12, top: "50%", transform: "translateY(-50%)" }}>
+      {/* On a DARK backing panel: green band rings on green grass were invisible
+          (reported bug) — the panel separates the meter from the pitch, unlit
+          bars go neutral, and the scoring band glows bright green at all times. */}
+      <div
+        className="absolute z-30 flex flex-col items-center gap-1"
+        style={{
+          left: 10,
+          top: "50%",
+          transform: "translateY(-50%)",
+          background: "rgba(17,17,27,0.62)",
+          borderRadius: 12,
+          padding: "6px 6px",
+          boxShadow: "0 2px 8px rgba(0,0,0,0.25)",
+        }}
+      >
         <span aria-hidden style={{ fontSize: chromeFont }}>💪</span>
         <div className="flex flex-col-reverse" style={{ width: meterW + 8, height: meterH, gap: 4 }}>
           {Array.from({ length: powerMax }, (_, i) => {
@@ -540,9 +554,13 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
                 style={{
                   flex: 1,
                   borderRadius: 5,
-                  background: lit ? "#ffe066" : "rgba(17,17,27,0.5)",
-                  border: inBand ? "2px solid rgba(64,192,87,0.95)" : "2px solid rgba(255,255,255,0.4)",
-                  boxShadow: lit ? "0 0 10px rgba(255,224,102,0.6)" : undefined,
+                  background: lit ? "#ffe066" : "rgba(255,255,255,0.16)",
+                  border: inBand ? "2.5px solid #3ae374" : "2px solid rgba(255,255,255,0.30)",
+                  boxShadow: lit
+                    ? "0 0 10px rgba(255,224,102,0.6)"
+                    : inBand
+                      ? "0 0 7px rgba(58,227,116,0.75)"
+                      : undefined,
                   transition: "background 180ms ease-out, box-shadow 180ms ease-out",
                   // charge UP bar-by-bar; drain instantly
                   transitionDelay: lit ? `${level * 70}ms` : "0ms",

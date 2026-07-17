@@ -58,13 +58,12 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Power and aim are **variables** 💪🎯",
-              "text": "A **variable** is something the game remembers. **Power** is a number box you can set and change. **Aim** is a choice box (left, centre, right). Kick firm and your power lands in the green band, too soft rolls short, too hard flies over.",
+              "term": "Variables, boxes that remember 📦",
+              "text": "In coding, a **variable** is a box with a name where a program keeps a value. The program can **look inside**, **put a value in**, or **change** it, and the box REMEMBERS. In your game you'll use two: **power** (a number box) and **aim** (a choice box).",
               "points": [
-                "Power is a number box",
-                "Aim is a choice box",
-                "Kick firm for the green band",
-                "Set them, then shoot"
+                "A variable is a named box for a value",
+                "Programs read it, set it, change it",
+                "Yours: power (number) + aim (choice)"
               ]
             },
             "teacherNote": "Read the card aloud, point at each bold word; this is the concept the puzzles need."
@@ -104,12 +103,12 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Set a number box 💪",
-              "text": "**Set power to 3** puts the number 3 in the power box. A firm kick lands in the green band and flies into the empty net; a soft kick rolls short of the line.",
+              "term": "SET, put a value in the box 💪",
+              "text": "**Set** puts a value INTO a variable, whatever was inside before is gone, the new value stays. **Set power to 3** puts 3 in the power box. In your game: 3 is a firm kick that flies into the empty net; no set means power 0, too soft.",
               "points": [
-                "Set power to a firm number",
-                "Watch the green band on the meter",
-                "Then shoot!"
+                "SET replaces what's in the box",
+                "The box keeps it until you change it",
+                "In your game: set power to 3, then shoot"
               ]
             },
             "teacherNote": "Point at the power meter and the green band; the kick must land inside it."
@@ -200,12 +199,12 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Set a choice box 🎯",
-              "text": "**Set aim to left** points your kick to the left. Aim is a CHOICE box, it holds left, centre, or right. The keeper guards the middle, so pick a side and she can't reach it.",
+              "term": "Boxes can hold CHOICES too 🎯",
+              "text": "Variables don't only hold numbers, they can hold a **choice**. **Aim** holds one of: left, centre, right. **Set aim to left** puts 'left' in the box, and the program kicks wherever the box points. In your game: the keeper guards the middle, so set your box to a side.",
               "points": [
-                "Aim is a choice box: left / centre / right",
-                "The keeper guards the middle",
-                "Aim to a side to score"
+                "A choice box holds one option",
+                "Set aim to left → the box holds 'left'",
+                "In your game: pick the side she isn't"
               ]
             },
             "teacherNote": "Introduce aim as a second kind of variable (a choice box) next to power (a number box). Point at the keeper in the middle, then aim to a side."
@@ -285,18 +284,18 @@
         "beats": [
           {
             "type": "question",
-            "teacherNote": "Set aim + set power together. If they miss it, point at the keeper on the pitch and the green band on the meter.",
-            "caption": "The keeper guards the MIDDLE. How do you score?",
-            "say": "Keeper Kova is standing in the middle. How do you get the ball past her?",
+            "teacherNote": "SET semantics: it stores a value in the variable. It does NOT kick — shoot does. The classic mix-up is thinking blocks 'do the action' rather than 'set the memory'.",
+            "caption": "What does 💪 set power to 3 do?",
+            "say": "Coach asks: when your program runs 💪 set power to 3, what actually happens?",
             "options": [
               {
-                "label": "🎯 set aim to a side, and 💪 keep power in the band",
+                "label": "It puts the number 3 into the power box",
                 "correct": true,
-                "feedback": "Yes! Aim where she ISN'T and kick firm — both variables working together."
+                "feedback": "Exactly! Set stores a value in the box. The kick only happens when ⚽ shoot runs, using whatever the box holds."
               },
               {
-                "label": "💪 set power to 1 and kick straight at her",
-                "feedback": "A soft kick straight into the keeper is caught twice over. Aim to a side and kick firm. Try again."
+                "label": "It kicks the ball 3 times",
+                "feedback": "Not quite — set only fills the BOX. Kicking is ⚽ shoot's job, and it kicks once, as hard as the box says. Try again."
               }
             ]
           },
@@ -376,12 +375,12 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Change a number box 💪",
-              "text": "The power box **REMEMBERS** its number between kicks. **Change power by 1** ADDS 1 to what's there, it never starts over. Start at 1 and it climbs 1, 2, 3, kick by kick, right up with the keeper.",
+              "term": "CHANGE, add to what's in the box 💪",
+              "text": "**Change** doesn't replace the box, it ADDS to what's already inside. The box remembers between kicks, so **change power by 1** turns 1 into 2, then 2 into 3. SET replaces, CHANGE adds, that's the whole difference. In your game: your power climbs with the keeper.",
               "points": [
-                "The box remembers its number",
-                "Change ADDS to it",
-                "1 → 2 → 3, climbing with her"
+                "SET replaces, CHANGE adds",
+                "The box remembers between kicks",
+                "In your game: 1 → 2 → 3, up with her"
               ]
             },
             "teacherNote": "SET puts a number in; CHANGE adds to what's there. Show the meter climbing 1, then 2, then 3 as change power runs each loop."
@@ -390,11 +389,11 @@
             "type": "concept",
             "explainer": {
               "term": "Meet the 🔁 loop",
-              "text": "Three kicks, but don't stack shoot, shoot, shoot... a **🔁 repeat 3** runs whatever is INSIDE it three times. Put ⚽ shoot then 💪 change power inside, one loop, the whole pattern, three times over.",
+              "text": "A **loop** runs the instructions inside it again and again, so you write them ONCE. **Repeat 3** runs its inside 3 times, in order, every time. In your game: put ⚽ shoot then 💪 change power inside, three kicks, one loop, no stacking.",
               "points": [
                 "A loop repeats what's inside",
-                "Shoot, then change power",
-                "One loop beats a big stack"
+                "Write once, run many times",
+                "In your game: shoot + change, ×3"
               ]
             },
             "teacherNote": "The loop's DEBUT (one kick per step until now). It arrives exactly when stacking would hurt: three kicks × two blocks. Registry: loops."
@@ -538,12 +537,12 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "The sweet spot 💪🎯",
-              "text": "Power has a **sweet spot** now. Too soft (1) is caught... and too HARD (5) flies **over the low bar**! Watch the **green band** on the meter, that's where goals live. Today: 2, 3 or 4.",
+              "term": "The VALUE in the box matters 💪🎯",
+              "text": "Same blocks, different value, different result! A program does exactly what its variables say: power 1, 3 and 5 are three different kicks. In your game the goals live in the **green band** on the meter (2, 3 or 4), too soft (1) is caught, too hard (5) flies over the low bar.",
               "points": [
-                "Too soft = caught",
-                "Too hard = over the bar!",
-                "The green band = the sweet spot"
+                "Same blocks + new value = new result",
+                "Pick values that fit the job",
+                "In your game: the green band = 2, 3, 4"
               ]
             },
             "teacherNote": "The power triad completes: soft / sweet spot / over. The green band on the meter is now load-bearing — the band is [2,4] here, so 5 (fine in earlier steps!) misses. Say it out loud before they run."
@@ -551,12 +550,12 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "One rule, five kicks 🔁",
-              "text": "Set your **aim** to a side and your **power** to the band, then **repeat 5** around **shoot**. The same good rule five times over, while both scoreboards fill, out-scores the Rivals' 3.",
+              "term": "One program, many runs 🔁",
+              "text": "Good programs are written once and run many times. Your rule, aim to a side, power in the band, shoot, runs five times in the **repeat 5**, and both scoreboards fill as it goes. In your game: five good kicks out-score the Rivals' 3.",
               "points": [
-                "Aim to a side + power in the band",
-                "Repeat 5 around shoot",
-                "Score more than their 3"
+                "Write the rule once",
+                "The loop runs it five times",
+                "In your game: beat their 3"
               ]
             },
             "teacherNote": "Combine everything so far: set choice + set number + the loop, five times. The rival's goals arrive on THEIR scoreboard after each round — point at it."
@@ -674,18 +673,18 @@
             "type": "story",
             "caption": "The knockouts, the ref runs the match! 🕭",
             "say": "You made the knockouts! Now the referee runs the shootout. You don't repeat the kicks yourself, you tell the ref what to do WHEN the whistle blows, and the ref fires your rule every round.",
-            "image": "/tiny/football/gaffer-call.png",
+            "image": "/tiny/football/ref-whistle.png",
             "teacherNote": "The shift: in Act 1 the kid repeated the kicks. Now the world (the referee) runs the rounds and fires the kid's rule."
           },
           {
             "type": "concept",
             "explainer": {
               "term": "An event is a when-this-happens rule 🕭",
-              "text": "An **event** runs your blocks WHEN something happens. Put your kick inside **when the whistle blows**, and every time the referee blows it, your rule fires.",
+              "text": "An **event** runs your blocks WHEN something happens. Computers do this all day: when a message arrives → ding! When you tap → the app opens. You write the rule once; the world decides when it runs. In your game: when the whistle blows → your kick runs.",
               "points": [
                 "When X happens → run my blocks",
-                "The ref blows it, your rule fires",
-                "Write the rule once"
+                "The world decides WHEN",
+                "In your game: the whistle fires your kick"
               ]
             },
             "teacherNote": "The event concept itself: a rule that waits for its moment. The whistle is the moment."
@@ -807,11 +806,11 @@
             "type": "concept",
             "explainer": {
               "term": "if, then, else 🧩",
-              "text": "An **if** makes a choice, fresh every round. **IF** 🛡️ a defender is on the left? **THEN** do one thing. **ELSE** (he's not there), do the other. Two branches, one decision.",
+              "text": "An **if** asks a yes/no question and picks a path: **THEN** runs when the answer is YES, **ELSE** runs when it's NO. One question, two branches, one choice, and computers make choices like this millions of times a second. In your game: is the defender on the left? YES → aim right. NO → aim left.",
               "points": [
                 "IF asks a yes/no question",
-                "THEN = when it's YES",
-                "ELSE = when it's NO"
+                "YES → THEN branch, NO → ELSE branch",
+                "In your game: aim where he ISN'T"
               ]
             },
             "teacherNote": "The FIRST if/else the child ever builds — teach the shape here (it was previously taught two steps too late). The sensor block only fits in the IF slot."
@@ -819,12 +818,12 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Ask, then decide 🛡️🧩",
-              "text": "**Is a defender on the left?** asks the pitch a yes/no question. IF he's on the left, aim right. ELSE, aim left. Your code READS the pitch and DECIDES, every single round, that's how you beat a mover.",
+              "term": "Programs can READ the world 🛡️",
+              "text": "A **sensor block** asks the world a question and answers true or false. **Is a defender on the left?** reads the pitch, fresh, every single round. Put the sensor inside your if and your program reacts to what it SEES, not what you guessed.",
               "points": [
-                "🛡️ asks: is he on the left?",
-                "IF yes → aim right",
-                "ELSE → aim left"
+                "Sensors answer yes/no questions",
+                "Read fresh every round",
+                "React to what IS, not what you guessed"
               ]
             },
             "teacherNote": "Read-and-react: the question block goes INSIDE the if. A constant aim loses to a mover — only reading wins (the forcing proves it)."
@@ -995,18 +994,18 @@
           },
           {
             "type": "question",
-            "teacherNote": "Read-and-react (from the marker step): the mover copies your LAST kick, so the next kick goes the OTHER way.",
-            "caption": "The defender runs to where you LAST kicked. You just scored on the LEFT. Where now?",
-            "say": "Your marker sprints to wherever your last kick went. You just scored on the left, so where should the next kick go?",
+            "teacherNote": "Branch semantics: YES → THEN, NO → ELSE. Exactly one branch runs per check.",
+            "caption": "Your if asks: defender on the left? The answer is YES. Which branch runs?",
+            "say": "Your if asks 'is a defender on the left?' and this round the answer is YES. Which branch does the program run?",
             "options": [
               {
-                "label": "🎯 The other way, he's camping on the left now",
+                "label": "The THEN branch (aim right)",
                 "correct": true,
-                "feedback": "Exactly! He copies your last kick, so you READ him and aim where he isn't. That's read-and-react."
+                "feedback": "Right! YES runs THEN, so you aim right, away from him. On a NO, the ELSE would run instead."
               },
               {
-                "label": "🎯 Left again, it worked last time",
-                "feedback": "He watched that kick! He's standing on the left now, waiting. Read him, then aim the OTHER way. Try again."
+                "label": "Both branches, one after the other",
+                "feedback": "An if picks exactly ONE path each time: YES → then, NO → else. Never both. Try again."
               }
             ]
           }
@@ -1395,12 +1394,12 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Compare two number boxes ▷",
-              "text": "**my score ▷ rival score** asks: is the first box BIGGER than the second? It reads both boxes and answers true or false. If it's true, your 🏆 lift counts. That little ▷ is an **operator** — it compares two things.",
+              "term": "Compare, a question about two values ▷",
+              "text": "**▷ (bigger than?)** asks a question about two values and answers **true or false**. It READS both boxes to decide, and programs use that answer to choose what happens. In your game: **my score ▷ rival score** reads 5 and 3, answers true, and your if lets you lift the cup!",
               "points": [
-                "Read BOTH score boxes",
-                "▷ asks: is mine bigger?",
-                "True → your lift counts"
+                "A compare answers true or false",
+                "It reads the boxes to decide",
+                "In your game: 5 ▷ 3 → lift the cup"
               ]
             },
             "teacherNote": "This is the first time they READ variables instead of writing them. Point at the two boxes on the board, then the ▷ in the palette: set/change was WRITING a box; this is READING two and comparing."
