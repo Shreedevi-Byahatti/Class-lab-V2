@@ -46,6 +46,15 @@ const SCENARIOS: Array<{ title: string; config: ShootoutConfig }> = [
     },
   },
   {
+    title: "MIRA (mirror) — girl keeper, dives to your LAST aim; feet must stay on the line",
+    config: {
+      winMode: "tally", goalTarget: 3, powerMax: 5, totalRounds: 5,
+      keeperReacts: true,
+      keeper: { cover: "mirror", minPower: 2, maxPower: 4 },
+      keeperName: "Keeper Mira",
+    },
+  },
+  {
     title: "the CEREMONY — claim (board must read 5-3, NO kick chrome)",
     config: {
       winMode: "claim", startMyScore: 5, startRivalScore: 3,
