@@ -934,7 +934,7 @@ export const TOOLBOX_SHOOTOUT_2 = {
         { kind: "block", type: "shootout_shoot" },
       ],
     },
-    { kind: "category", name: "🔁 Loops", colour: "#0FBD8C", contents: [{ kind: "block", type: "controls_repeat_ext", inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 3 } } } } }] },
+    // no Loops: ONE placed penalty (aim's own rung) — the 🔁 loop debuts in L3.
   ],
 };
 

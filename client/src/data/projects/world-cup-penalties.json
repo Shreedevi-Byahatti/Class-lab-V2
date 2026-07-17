@@ -3,7 +3,7 @@
   "title": "World Cup: Penalty Shootout",
   "subtitle": "It's going to penalties, code the aim and power that beats the keeper.",
   "ageBand": "3-5",
-  "estimatedMinutes": 73,
+  "estimatedMinutes": 72,
   "stage": "shootout",
   "toolbox": "shootout-1",
   "sidebarMode": "stepFocus",
@@ -168,28 +168,27 @@
       "stepType": "practice",
       "track": "core",
       "difficulty": "easy",
-      "estimatedMinutes": 5,
+      "estimatedMinutes": 4,
       "conceptIds": [
-        "variables",
-        "loops"
+        "variables"
       ],
       "facets": [
         "hold-a-value"
       ],
       "toolbox": "shootout-2",
-      "instructions": "Now a KEEPER guards the goal, and she stands in the MIDDLE! Use 🎯 set aim to a side (left or right), 💪 set power to 3, then ⚽ shoot 3 times (try a 🔁 repeat 3). Aim away from her!",
-      "success": "You aim to a side, away from the keeper, and score 3 times.",
-      "intendedSolution": "when 🟢 flag → 🎯 set aim to left (or right), 💪 set power to 3, then one ⚽ shoot inside a 🔁 repeat 3. The keeper guards the centre, so any firm kick aimed to a side beats her.",
-      "commonError": "Leaves the aim in the middle (the default), so the keeper standing in the centre catches every kick.",
-      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs): keeper cover 'centre', band [2,5]. A default (centre) kick is caught, so the child MUST 🎯 set aim to a side — the aim VARIABLE gets its own rung. This is also where the 🔁 loop earns its place: 3 kicks = one shoot inside repeat 3 (one loop beats a big stack). requireBlockType demands set_aim + set_power + shoot.",
+      "instructions": "A KEEPER guards the goal, and she stands in the MIDDLE! Take ONE penalty: 🎯 set aim to a side (left or right), 💪 set power to 3, then ⚽ shoot. Aim where she isn't!",
+      "success": "You aim to a side, away from the keeper, and place your penalty past her.",
+      "intendedSolution": "when 🟢 flag → 🎯 set aim to left (or right), 💪 set power to 3 → ⚽ shoot. One kick: the keeper guards the centre, so a firm kick aimed to a side beats her.",
+      "commonError": "Leaves the aim in the middle (the default), so the keeper standing in the centre catches the kick.",
+      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, L2): keeper cover 'centre', band [2,5], goalTarget 1. A default (centre) kick is caught, so the child MUST 🎯 set aim to a side — the aim VARIABLE gets its own rung with ONE kick (mirrors step 2's one-kick shape; the 🔁 loop debuts at raise-your-game). requireBlockType demands set_aim + set_power + shoot.",
       "hints": [
         "The keeper guards the middle, so 🎯 set aim to left or right to go around her.",
         "Keep your 💪 power firm (3) so it still reaches the net.",
-        "Kick 3 times the tidy way: ONE ⚽ shoot inside a 🔁 repeat 3."
+        "Then ⚽ shoot, one perfectly placed penalty!"
       ],
       "theory": {
         "title": "Aim to a side",
-        "body": "A keeper guards one spot. Aim your kick somewhere else, three times!",
+        "body": "A keeper guards one spot. Aim your one kick somewhere else!",
         "beats": [
           {
             "type": "story",
@@ -210,26 +209,13 @@
               ]
             },
             "teacherNote": "Introduce aim as a second kind of variable (a choice box) next to power (a number box). Point at the keeper in the middle, then aim to a side."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Kick 3 times, the tidy way 🔁",
-              "text": "You need THREE goals. You could stack ⚽ shoot, ⚽ shoot, ⚽ shoot... or drop ONE ⚽ shoot inside a **🔁 repeat 3**. One loop beats a big stack of blocks!",
-              "points": [
-                "3 goals to win",
-                "One shoot inside repeat 3",
-                "One loop beats a big stack"
-              ]
-            },
-            "teacherNote": "Loops (registry: loops) — this is the loop's debut rung: same block, repeated by the loop, not by copy-paste."
           }
         ]
       },
       "stageType": "shootout",
       "stageConfig": {
         "winMode": "tally",
-        "goalTarget": 3,
+        "goalTarget": 1,
         "keeper": {
           "cover": "centre",
           "minPower": 2,
@@ -242,7 +228,7 @@
           "shootout_set_power",
           "shootout_shoot"
         ],
-        "forcingHint": "The keeper guards the middle! 🎯 set aim to left, 💪 set power to 3, then ⚽ shoot 3 times."
+        "forcingHint": "The keeper guards the middle! 🎯 set aim to left, 💪 set power to 3, then ⚽ shoot."
       },
       "starterBlocks": {
         "blocks": {
@@ -269,25 +255,8 @@
                       },
                       "next": {
                         "block": {
-                          "type": "controls_repeat_ext",
-                          "id": "tr2",
-                          "inputs": {
-                            "TIMES": {
-                              "shadow": {
-                                "type": "math_number",
-                                "id": "tr2n",
-                                "fields": {
-                                  "NUM": 3
-                                }
-                              }
-                            },
-                            "DO": {
-                              "block": {
-                                "type": "shootout_shoot",
-                                "id": "ts2"
-                              }
-                            }
-                          }
+                          "type": "shootout_shoot",
+                          "id": "ts2"
                         }
                       }
                     }
@@ -350,18 +319,18 @@
           },
           {
             "type": "question",
-            "teacherNote": "Loops (registry: loops) — one loop beats a big stack. They met 'repeat 3' as the tidy way in the first shot.",
-            "caption": "You need to shoot 3 times. What's the tidiest way?",
-            "say": "Coach asks: you want to shoot three times. What's the neatest way to do it?",
+            "teacherNote": "Aim is the CHOICE box (left/centre/right), power is the NUMBER box — the two variable kinds from steps 2-3.",
+            "caption": "What is 'aim' in your game?",
+            "say": "Coach asks: what IS aim?",
             "options": [
               {
-                "label": "🔁 repeat 3 with one ⚽ shoot inside",
+                "label": "A choice box: left, centre or right",
                 "correct": true,
-                "feedback": "Yes! One loop repeats the shoot 3 times — fewer blocks than stacking three."
+                "feedback": "Right! Aim is a variable that holds a CHOICE, and your kick goes where it points."
               },
               {
-                "label": "Stack ⚽ shoot, ⚽ shoot, ⚽ shoot",
-                "feedback": "That works, but a 🔁 repeat 3 does the same job with fewer blocks. That's a loop's power. Try again."
+                "label": "How hard you kick",
+                "feedback": "That's POWER, the number box! Aim is the CHOICE box that picks a side. Try again."
               }
             ]
           }
@@ -420,15 +389,15 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Repeat the pattern 🔁",
-              "text": "The **🔁 repeat 3** does the whole little pattern, ⚽ shoot then 💪 change power, three times over. One loop runs the pattern; the changing box does the climbing.",
+              "term": "Meet the 🔁 loop",
+              "text": "Three kicks, but don't stack shoot, shoot, shoot... a **🔁 repeat 3** runs whatever is INSIDE it three times. Put ⚽ shoot then 💪 change power inside, one loop, the whole pattern, three times over.",
               "points": [
+                "A loop repeats what's inside",
                 "Shoot, then change power",
-                "The loop repeats the pattern ×3",
-                "One loop + one changing box"
+                "One loop beats a big stack"
               ]
             },
-            "teacherNote": "The loop from last step levels up: it now repeats a two-block PATTERN, not just one block."
+            "teacherNote": "The loop's DEBUT (one kick per step until now). It arrives exactly when stacking would hurt: three kicks × two blocks. Registry: loops."
           },
           {
             "type": "concept",
