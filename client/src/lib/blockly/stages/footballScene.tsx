@@ -19,6 +19,9 @@ const FB_SHEETS = {
   keeperMira: { src: "/tiny/footballsheet/keeper-mira_packed.png", cols: 5, rows: 1, cellW: 265, cellH: 359 },
   // defender2.png — the SECOND rival (taller, red kit with white sleeves) so a
   // two-man wall isn't identical twins; sliced → 3×2, we use ready + jump.
+  // NOTE figure fills 0.87 of the cell (his jump pose stretched it) vs the
+  // original defender's 0.96 — render sites compensate ×1.10 so standing
+  // figures match. Measured: keeper .80, keeperMira .79, striker .99.
   defender2: { src: "/tiny/footballsheet/defender2_packed.png", cols: 3, rows: 2, cellW: 340, cellH: 426 },
 } satisfies Record<string, FbSheet>;
 

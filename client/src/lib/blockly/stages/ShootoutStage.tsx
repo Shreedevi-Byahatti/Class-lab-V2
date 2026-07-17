@@ -667,7 +667,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
               <FootballSprite
                 sheet={mover ? "defender2" : "defender"}
                 pose={mover ? (jumping ? DEFENDER2_POSE.jump : DEFENDER2_POSE.ready) : (jumping ? DEFENDER_POSE.jump : DEFENDER_POSE.ready)}
-                height={defenderH}
+                height={mover ? Math.round(defenderH * 1.1) : defenderH}
               />
             </div>
           </div>
