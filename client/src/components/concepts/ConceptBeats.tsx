@@ -573,7 +573,9 @@ function ExplainerSlide({
       {term ? (
         <div className="flex items-center justify-center gap-2">
           <span style={{ fontSize: 22 }} aria-hidden>📖</span>
-          <span className="font-extrabold leading-tight" style={{ fontSize: 20, color: "var(--ctp-mauve)" }}>{term}</span>
+          {/* renderCaption: a term like "Aim and power are **variables**" must
+              render the bold, not the literal asterisks (reported on-screen). */}
+          <span className="font-extrabold leading-tight" style={{ fontSize: 20, color: "var(--ctp-mauve)" }}>{renderCaption(term)}</span>
         </div>
       ) : null}
       {text ? (

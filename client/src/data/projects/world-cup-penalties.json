@@ -43,26 +43,26 @@
         "beats": [
           {
             "type": "story",
-            "teacherNote": "Set the stakes: the crowd, the keeper, the shootout. YOU take the penalties, and your CODE aims and powers every kick.",
+            "teacherNote": "Set the stakes: the crowd, the shootout, and the twist — the CODE takes the kicks. Opponents arrive one step at a time (empty goal first, then the keeper).",
             "caption": "The World Cup is tied, it's **penalties**! ⚽",
-            "say": "The whole World Cup is tied. It all comes down to a penalty shootout, and you are taking the kicks. But the keeper is quick, so your code must aim and power every shot.",
+            "say": "The whole World Cup is tied. It all comes down to a penalty shootout, and YOU are taking the kicks. But you won't kick with your foot, you'll kick with your CODE.",
             "image": "/tiny/football/the-final.png"
           },
           {
             "type": "concept",
-            "teacherNote": "Introduce the two variables: aim (a choice box) and power (a number box). The keeper guesses a side, so you must choose your aim AND how hard you kick.",
-            "caption": "You control **aim** and **power**.",
-            "say": "Every penalty, you set two things: your AIM, left, centre, or right, and your POWER, how hard you kick. Get both right and the ball flies past the keeper.",
+            "teacherNote": "Introduce the two variables in LESSON ORDER: power first (step 2, empty goal), aim next (step 3, when the keeper arrives).",
+            "caption": "Your code controls **power** and **aim**.",
+            "say": "Every penalty, your code sets things the game remembers: your POWER, how hard you kick, and later your AIM, which side you kick to. First job: one perfect kick into an empty goal.",
             "image": "/tiny/football/gaffer-call.png"
           },
           {
             "type": "concept",
             "explainer": {
-              "term": "Aim and power are **variables** 🎯💪",
-              "text": "A **variable** is something the game remembers. **Aim** is a choice box (left, centre, right). **Power** is a number box you can set and change. Kick firm and your power lands in the green band, too soft is caught, too hard flies over.",
+              "term": "Power and aim are **variables** 💪🎯",
+              "text": "A **variable** is something the game remembers. **Power** is a number box you can set and change. **Aim** is a choice box (left, centre, right). Kick firm and your power lands in the green band, too soft rolls short, too hard flies over.",
               "points": [
-                "Aim is a choice box",
                 "Power is a number box",
+                "Aim is a choice box",
                 "Kick firm for the green band",
                 "Set them, then shoot"
               ]
@@ -87,7 +87,7 @@
         "hold-a-value"
       ],
       "toolbox": "shootout-1",
-      "instructions": "Score your first penalty! Start at ⚡, use 💪 set power to 3, then ⚽ shoot! A soft tap gets caught.",
+      "instructions": "Score your first penalty! Start at ⚡, use 💪 set power to 3, then ⚽ shoot! A soft tap rolls short.",
       "success": "You set your power and bury your first penalty in an empty goal.",
       "intendedSolution": "when 🟢 flag → 💪 set power to 3 → ⚽ shoot. One firm kick, one goal: any power in the green band scores (the goal is empty).",
       "commonError": "Never sets power, so the kick is too soft and rolls short.",
@@ -105,7 +105,7 @@
             "type": "concept",
             "explainer": {
               "term": "Set a number box 💪",
-              "text": "**Set power to 3** puts the number 3 in the power box. A firm kick lands in the green band and beats the keeper; a soft kick is caught.",
+              "text": "**Set power to 3** puts the number 3 in the power box. A firm kick lands in the green band and flies into the empty net; a soft kick rolls short of the line.",
               "points": [
                 "Set power to a firm number",
                 "Watch the green band on the meter",
