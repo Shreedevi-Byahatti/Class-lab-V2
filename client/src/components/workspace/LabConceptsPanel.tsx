@@ -23,10 +23,10 @@ const WIDE_GRAPHICS = ["sequencing", "exhausting-stack", "loops", "decisions"];
  * files visible underneath via the tab strip.
  */
 export type LabConceptsContent =
-  | { kind: "theory"; theory: LessonTaskTheory; conceptIds?: string[]; introducesConcept?: string; projectId: string; taskId: string }
+  | { kind: "theory"; theory: LessonTaskTheory; conceptIds?: string[]; introducesConcept?: string; whatYoullLearn?: string; projectId: string; taskId: string }
   | { kind: "quiz";   quiz: LessonTaskQuiz; conceptIds?: string[]; projectId: string; taskId: string; onCompleted?: () => void }
   | { kind: "video";  title: string; videoUrl: string; projectId: string; taskId: string; poster?: string }
-  | { kind: "activity"; activityType: "puzzle" | "draw" | "create"; title: string; instructions?: string; projectId: string; taskId: string }
+  | { kind: "activity"; activityType: "puzzle" | "draw" | "create"; title: string; instructions?: string; whatYoullLearn?: string; projectId: string; taskId: string }
   | null;
 
 export function LabConceptsPanel({
@@ -97,6 +97,7 @@ function ActivityIntro({
   activityType,
   title,
   instructions,
+  whatYoullLearn,
   onPrev,
   onNext,
   position,
@@ -106,6 +107,8 @@ function ActivityIntro({
   activityType: "puzzle" | "draw" | "create";
   title: string;
   instructions?: string;
+  /** The step's learning objective — same one-liner as the beats header. */
+  whatYoullLearn?: string;
   onPrev?: () => void;
   onNext?: () => void;
   position?: { index: number; total: number };
@@ -131,6 +134,12 @@ function ActivityIntro({
           </div>
           <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
         </div>
+        {whatYoullLearn && (
+          <div className="shrink-0 mt-1.5 flex items-center gap-1.5 text-[12px] font-bold truncate" style={{ color: "var(--ctp-mauve)" }}>
+            <span aria-hidden>🎯</span>
+            <span className="truncate">{whatYoullLearn}</span>
+          </div>
+        )}
 
         {/* The board — branded template card, same footprint as a beat canvas. */}
         <div
@@ -379,6 +388,7 @@ function TheoryBody({
   theory,
   conceptIds,
   introducesConcept,
+  whatYoullLearn,
   projectId,
   taskId,
   onPrev,
@@ -396,6 +406,9 @@ function TheoryBody({
   /** Concept id this slide INTRODUCES (vs. merely references). Drives the
    *  NEW pip on the beats-mode medallion. */
   introducesConcept?: string;
+  /** The step's learning objective — one reviewer-readable line under the
+   *  title (team feedback: the learning was never NAMED on screen). */
+  whatYoullLearn?: string;
   projectId: string;
   taskId: string;
   onPrev?: () => void;
@@ -454,6 +467,14 @@ function TheoryBody({
             </div>
             <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
           </div>
+          {/* The step's learning objective — one truncated line so the fixed
+              no-scroll beats canvas gives up ~20px, never gains a scrollbar. */}
+          {whatYoullLearn && (
+            <div className="shrink-0 mt-1.5 flex items-center gap-1.5 text-[12px] font-bold truncate" style={{ color: "var(--ctp-mauve)" }}>
+              <span aria-hidden>🎯</span>
+              <span className="truncate">{whatYoullLearn}</span>
+            </div>
+          )}
           <ConceptBeatsPlayer immersive={immersive} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="flex-1 min-h-0 mt-3" onFinish={onLetsTry} finishLabel={finishLabel} />
         </div>
         {openConceptId && (() => {
@@ -487,6 +508,12 @@ function TheoryBody({
               <span>📚</span><span>Quick theory</span>
             </div>
             <h2 className="hero-text text-2xl leading-tight">{theory.title}</h2>
+            {whatYoullLearn && (
+              <div className="mt-1 flex items-center gap-1.5 text-[12px] font-bold" style={{ color: "var(--ctp-mauve)" }}>
+                <span aria-hidden>🎯</span>
+                <span>{whatYoullLearn}</span>
+              </div>
+            )}
           </div>
           <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
         </div>
@@ -601,7 +628,7 @@ function ConceptMedallion({
       onClick={onPick}
       title={`${concept.title} — tap to peek`}
       aria-label={`${concept.title}${isNew ? " (new concept)" : ""} — open details`}
-      className="relative shrink-0 press-bounce"
+      className="relative shrink-0 press-bounce flex items-center gap-2"
     >
       <span
         className="w-11 h-11 rounded-full flex items-center justify-center text-[20px]"
@@ -616,16 +643,18 @@ function ConceptMedallion({
       >
         {concept.icon}
       </span>
+      {/* A debut says the concept's NAME, not just a pip — "NEW: Loops" is the
+          unlock moment an onlooker can read (team feedback: learning unnamed). */}
       {isNew && (
         <span
-          className="absolute -top-1.5 -right-2 px-1.5 py-0.5 rounded-full text-[8px] font-extrabold uppercase tracking-wider"
+          className="px-2 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider whitespace-nowrap"
           style={{
             background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
             color: "#11111b",
             boxShadow: "0 2px 8px rgba(255,45,135,0.5)",
           }}
         >
-          New
+          New: {concept.title}
         </span>
       )}
     </button>

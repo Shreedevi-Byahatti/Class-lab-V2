@@ -446,6 +446,15 @@ export function SproutSidebar({
               📚 Learn
             </button>
           </div>
+          {/* The step's LEARNING OBJECTIVE — the one line that answers "what is
+              this step teaching?" for any onlooker (team feedback: the learning
+              was never named on screen). Persistent through beats AND play. */}
+          {currentTask.whatYoullLearn && (
+            <div className="flex items-start gap-1.5 mb-1 text-[11.5px] font-bold leading-snug" style={{ color: "#8839ef" }}>
+              <span aria-hidden>🎯</span>
+              <span className="min-w-0">{currentTask.whatYoullLearn}</span>
+            </div>
+          )}
           {currentTask.instructions && (
             <div className="text-[13.5px] leading-relaxed" style={{ color: "#3a3f55" }}>{renderInstr(currentTask.instructions)}</div>
           )}
