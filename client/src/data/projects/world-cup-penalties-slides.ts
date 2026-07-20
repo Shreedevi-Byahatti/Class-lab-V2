@@ -5,9 +5,9 @@
  *
  * Narration is drawn 1:1 from the real lesson beats (world-cup-penalties.json):
  * the World Cup is tied and YOUR CODE takes the kicks — first an empty net,
- * then keepers, climbing keepers, the Rivals, a marker who chases your last
- * kick, Mira the mind-reader, and finally the WALL with five lives — until the
- * compare block proves the win and the gold cup is yours (plus a champion kit).
+ * then keepers, climbing keepers, the Rivals, keepers who LEAP for a corner as
+ * the whistle blows, Mira the mind-reader, and the final with five lives — until
+ * the compare block proves the win and the gold cup is yours (plus a champion kit).
  *
  * Images: the lesson's own bespoke teach-beat art — the onboarding is the
  * trailer, so reusing the arc's key frames here is intentional.
@@ -34,9 +34,9 @@ export const WORLDCUP_SLIDES: RoboSlide[] = [
   },
   {
     image: "/tiny/football/mind-reader.png",
-    caption: "The opponents get smarter 🧤✨",
+    caption: "The keepers get smarter 🧤✨",
     narration:
-      "Then it gets tricky. Defenders park in your lanes. A marker chases wherever you last kicked. And keeper Mira READS YOUR MIND, she dives to the corner you used last time. Your if-else knows the way past all of them.",
+      "Then it gets tricky. The keepers LEAP for a corner the moment the whistle blows — a different one every round. Mira, the mind-reader, is the quickest of them all. Your if-else reads every leap and aims where she isn't.",
     emoji: "🧤",
     bg: "linear-gradient(180deg, #101838 0%, #143c3a 55%, #0f5e4a 110%)",
   },
@@ -44,7 +44,7 @@ export const WORLDCUP_SLIDES: RoboSlide[] = [
     image: "/tiny/football/the-decider.png",
     caption: "The FINAL, five lives 🏆",
     narration:
-      "The final is a WALL. Mira in goal, defenders left and right, five kicks each, and only five lives. One good rule, read, decide, shoot, beats them all.",
+      "The final is ALL Mira. Five rounds, five lives, and a tie is a loss. One good rule — read her leap, decide, shoot — beats her every single time.",
     emoji: "🔥",
     bg: "linear-gradient(180deg, #0a0f26 0%, #241a3f 55%, #14532d 110%)",
   },
@@ -52,7 +52,7 @@ export const WORLDCUP_SLIDES: RoboSlide[] = [
     image: "/tiny/football/gold-trophy.png",
     caption: "Prove it, lift the cup! 🏆",
     narration:
-      "And when the board says five three, your compare block PROVES the win, the gold cup goes up, and champions design their own kit. Ready? The ref is waiting.",
+      "And when the board says five four, your compare block PROVES the win, the gold cup goes up, and champions design their own kit. Ready? The ref is waiting.",
     emoji: "🏆",
     bg: "linear-gradient(180deg, #1a1433 0%, #4a3a12 60%, #8a6d1a 110%)",
   },

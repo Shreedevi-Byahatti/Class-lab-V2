@@ -224,13 +224,17 @@ function evalLesson(id) {
     if (t.stepType && !EMPTY_RAIL_OK.has(t.stepType) && (!t.stageType || t.stageType === "teach"))
       add("FAIL", `${where}: a "${t.stepType}" step has an EMPTY right rail (stageType "${t.stageType ?? "none"}") — only story/checkpoint/celebrate may. It must end on a guided demo the child then attempts.`);
 
-    // INTERACTIVE DEMO — a step that INTRODUCES a concept must show the
-    // "Let's try!" guided demonstration: at least one theory beat with a
-    // `scene` (an interactive ConceptBeats animation). Without a scene the
-    // concept panel falls back to a floating-placeholder + talking slide —
-    // NOT a demonstration. Ideally the LAST such scene is a "-your-turn"
-    // bridge that mirrors the child's first block before they attempt.
-    if (t.introducesConcept && (t.theory?.beats?.length)) {
+    // INTERACTIVE DEMO — a step that INTRODUCES a concept must offer an
+    // interactive demonstration. A step with a LIVE stage already has one:
+    // the rail runs the guided demo the child then attempts (that's exactly
+    // what the EMPTY-RAIL rule above requires of it), so the stage IS the
+    // "Let's try". Only a TEACH-only debut (no stage) must instead carry at
+    // least one `scene` beat (an interactive ConceptBeats animation) —
+    // otherwise the concept panel falls back to a floating-placeholder +
+    // talking slide, which is NOT a demonstration. Ideally the LAST such
+    // scene is a "-your-turn" bridge that mirrors the child's first block.
+    const hasLiveStage = t.stageType && t.stageType !== "teach";
+    if (t.introducesConcept && !hasLiveStage && (t.theory?.beats?.length)) {
       const scenes = (t.theory.beats).map((b) => b.scene).filter(Boolean);
       if (scenes.length === 0)
         add("FAIL", `${where}: introduces "${t.introducesConcept}" but has NO interactive \`scene\` demo beat (renders as a placeholder, not a "Let's try" demonstration).`);
