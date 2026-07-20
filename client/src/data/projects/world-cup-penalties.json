@@ -780,10 +780,10 @@
         "events",
         "conditionals"
       ],
-      "toolbox": "shootout-marker",
+      "toolbox": "shootout-9",
       "instructions": "He chases your last kick! In 🕭: if 🛡️ defender on the left? → 🎯 aim right, else 🎯 aim left. 💪 3, ⚽ shoot!",
       "success": "You read the moving defender each round and aim where he isn't, three times.",
-      "intendedSolution": "when 🟢 flag → ⚽ start the shootout. when 🕭 whistle → if 🛡️ defender on the left? then 🎯 aim right, else 🎯 aim left; 💪 set power to 3; ⚽ shoot. He copies your LAST kick, so reading him each round always finds the open side.",
+      "intendedSolution": "when 🟢 flag → ⚽ start the shootout. when 🕭 whistle → 🧩 if 🧤 keeper diving left? then 🎯 aim right, else 🎯 aim left; 💪 set power 3; ⚽ shoot. She commits as the whistle blows — read her each round and the open side is always there. Score all 3.",
       "commonError": "Aims the same way every round, but the defender moves to wherever you last kicked, so every kick after the first is blocked.",
       "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, the moving-defender cases): the defender MIRRORS the child's last aim (kick 0 he starts centre), so a CONSTANT aim is always blocked after the first kick — the 🛡️ read + if/else is the only winning path. Keeper Vasa HOLDS THE MIDDLE (always visible in goal); the intended left/right alternation never aims centre, so she never interferes with a reading program — she only punishes lazy centre kicks. worldDriven; requireBlockType demands play + when_whistle + defender_blocking + controls_if + set_aim + set_power + shoot.",
       "hints": [
@@ -836,30 +836,29 @@
         "keeperReacts": true,
         "winMode": "tally",
         "goalTarget": 3,
-        "totalRounds": 5,
+        "totalRounds": 3,
         "keeper": {
-          "cover": "centre",
+          "cover": "telegraph",
+          "plan": [
+            "left",
+            "centre",
+            "right"
+          ],
           "minPower": 2,
           "maxPower": 4
         },
-        "defenders": [
-          {
-            "lane": "centre",
-            "move": true
-          }
-        ],
         "powerMax": 5,
         "keeperName": "Keeper Vasa",
         "requireBlockType": [
           "shootout_play",
           "event_when_whistle",
-          "shootout_defender_blocking",
+          "shootout_keeper_diving",
           "controls_if",
           "shootout_set_aim",
           "shootout_set_power",
           "shootout_shoot"
         ],
-        "forcingHint": "He follows your kicks! Ask 🛡️ is a defender on the left? inside an if: YES → aim right, NO → aim left. Then 💪 power 3 and ⚽ shoot."
+        "forcingHint": "She leaps EARLY! Ask 🧤 is the keeper diving left? in the 🧩 if: YES → 🎯 aim right, NO → 🎯 aim left. 💪 3, ⚽ shoot!"
       },
       "starterBlocks": {
         "blocks": {
@@ -893,7 +892,7 @@
                     "inputs": {
                       "IF0": {
                         "block": {
-                          "type": "shootout_defender_blocking",
+                          "type": "shootout_keeper_diving",
                           "id": "tdbM",
                           "fields": {
                             "LANE": "left"
@@ -1025,7 +1024,7 @@
       "toolbox": "shootout-9",
       "instructions": "Mira copies your LAST kick! Fill the THEN branch: she's on the left → 🎯 aim right. Score 3.",
       "success": "You read Mira every kick and aim to the open side, three goals.",
-      "intendedSolution": "Inside 🕭 when the whistle: 🧩 if 🧤 keeper on the left? then 🎯 set aim right, else 🎯 set aim left; then 💪 set power 3 and ⚽ shoot. The keeper dives where you last kicked, so you always aim away.",
+      "intendedSolution": "when 🟢 flag → ⚽ start the shootout. when 🕭 whistle → 🧩 if 🧤 keeper on the left? then 🎯 aim right, else 🎯 aim left; 💪 set power 3; ⚽ shoot. Mira hops corners on a plan — the read wins every round (her centre rounds leave your left open too). All 5.",
       "commonError": "Leaves the then branch empty (aims left both ways), so once Mira copies left she saves it.",
       "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, L9): mirror keeper + a STATIC centre defender. The intended read alternates left/right, so the centre defender never blocks a reading program — he only walls off lazy centre kicks (and gives the static defender its own visible rung in the escalation: 1 mover → keeper+static → the wall). requireBlockType unchanged.",
       "hints": [
@@ -1077,10 +1076,17 @@
         "worldDriven": true,
         "keeperReacts": true,
         "winMode": "tally",
-        "goalTarget": 3,
+        "goalTarget": 5,
         "totalRounds": 5,
         "keeper": {
-          "cover": "mirror",
+          "cover": "telegraph",
+          "plan": [
+            "centre",
+            "left",
+            "right",
+            "left",
+            "centre"
+          ],
           "minPower": 2,
           "maxPower": 4
         },
@@ -1095,12 +1101,7 @@
           "shootout_set_power",
           "shootout_shoot"
         ],
-        "forcingHint": "Keeper Mira copies your last kick! Inside 🕭 when the whistle: 🧩 if 🧤 keeper on the left? then 🎯 aim right, else 🎯 aim left; then 💪 set power 3 and ⚽ shoot.",
-        "defenders": [
-          {
-            "lane": "centre"
-          }
-        ]
+        "forcingHint": "Mira switches corner EVERY round! Inside 🕭: 🧩 if 🧤 keeper on the left? → 🎯 aim right, else → 🎯 aim left. 💪 3 — score all 5!"
       },
       "starterBlocks": {
         "blocks": {
@@ -1196,7 +1197,7 @@
       "toolbox": "shootout-10",
       "instructions": "THE FINAL, 5 lives! Fill both branches: 🧤 left? → 🎯 aim centre, else → 🎯 aim left. 💪 3, ⚽ shoot!",
       "success": "You read Mira every kick, dodge the defender, and out-score the rival across five, with lives to spare.",
-      "intendedSolution": "Inside 🕭 when the whistle: 🧩 if 🧤 keeper on the left? then 🎯 set aim centre, else 🎯 set aim left; then 💪 set power 3 and ⚽ shoot. The defender owns the right lane, so centre/left is always the open door. Score all 5 vs the rival's 3.",
+      "intendedSolution": "Inside 🕭 when the whistle: 🧩 if 🧤 keeper on the left? then 🎯 aim right, else 🎯 aim left; 💪 set power 3; ⚽ shoot. The rival bags 4 and a tie is a LOSS — only reading Mira all five rounds wins it 5–4.",
       "commonError": "Aims right (straight into the defender) or leaves a branch empty, so the stops pile up, the lives drain, and the rival wins.",
       "teacherNote": "Forcing (proven in shootout-playtest.mjs, L10): worldDriven shootout, mirror keeper, best of 5 vs rivalPlan [true,true,true,false,false] (rival 3). Same read-and-react forcing as L9 (shotThisRound + the Boolean sensor as the only per-round-varying input). A fixed aim is copied and saved, the rival's 3 wins (loss maps to unforced). Starter pre-wires flag+play + the if/else with keeper_diving pre-plugged but BOTH branches empty; the kid fills both aims + set power + shoot. Sudden death is harness-proven. No maxBlocks.",
       "hints": [
@@ -1250,30 +1251,28 @@
         "winMode": "shootout",
         "totalRounds": 5,
         "keeper": {
-          "cover": "mirror",
+          "cover": "telegraph",
+          "plan": [
+            "left",
+            "right",
+            "centre",
+            "left",
+            "right"
+          ],
           "minPower": 2,
           "maxPower": 4
         },
-        "defenders": [
-          {
-            "lane": "right"
-          },
-          {
-            "lane": "centre",
-            "move": true
-          }
-        ],
         "lives": 5,
         "powerMax": 5,
         "rivalPlan": [
           true,
           true,
           true,
-          false,
+          true,
           false
         ],
         "rivalSuddenDeathScores": false,
-        "suddenDeath": true,
+        "suddenDeath": false,
         "keeperName": "Keeper Mira",
         "requireBlockType": [
           "shootout_play",
@@ -1284,7 +1283,7 @@
           "shootout_set_power",
           "shootout_shoot"
         ],
-        "forcingHint": "THE GAME! Mira reads every kick and the defender owns the RIGHT. 🧩 if 🧤 keeper on the left? aim centre, else aim left; 💪 power 3; ⚽ shoot. Out-score the rival over 5!"
+        "forcingHint": "THE FINAL! Read Mira every round: 🧩 if 🧤 left? → 🎯 aim right, else → 🎯 aim left; 💪 3; ⚽ shoot. A tie LOSES — perfect 5 beats their 4!"
       },
       "starterBlocks": {
         "blocks": {
@@ -1330,7 +1329,7 @@
                           "type": "shootout_set_aim",
                           "id": "taC10",
                           "fields": {
-                            "AIM": "centre"
+                            "AIM": "right"
                           }
                         }
                       },
@@ -1419,7 +1418,7 @@
       "stageConfig": {
         "winMode": "claim",
         "startMyScore": 5,
-        "startRivalScore": 3,
+        "startRivalScore": 4,
         "keeperName": "Keeper Mira",
         "requireBlockType": [
           "shootout_my_score",

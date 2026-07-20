@@ -176,6 +176,7 @@ async function runEvent(flag, config) {
     won: sim.won,
     matchOver: sim.matchOver,
     inSuddenDeath: sim.inSuddenDeath,
+    livesLeft: sim.livesLeft,
     driverRounds: getRounds(),
     forcingSatisfied: sim.forcingSatisfied(),
   };
@@ -185,10 +186,26 @@ async function runEvent(flag, config) {
 const L5 = { worldDriven: true, winMode: "tally", goalTarget: 1, totalRounds: 1, keeper: { cover: "left", minPower: 2, maxPower: 4 } };
 const L7 = { worldDriven: true, requirePass: true, winMode: "tally", goalTarget: 3, totalRounds: 3, keeper: { cover: "none", minPower: 2, maxPower: 4 } };
 
-// ── Act-3 (read-and-react) configs — the mirror keeper "Keeper Mira" ──
+// ── Act-3 (read-and-react) ENGINE configs — the mirror keeper (kept as an engine
+// feature + preview harness; the LESSON's read steps are now telegraph, below) ──
 const L9 = { worldDriven: true, keeperReacts: true, winMode: "tally", goalTarget: 3, totalRounds: 5, keeper: { cover: "mirror", minPower: 2, maxPower: 4 }, defenders: [{ lane: "centre" }] };
 const L10 = { worldDriven: true, keeperReacts: true, winMode: "shootout", totalRounds: 5, keeper: { cover: "mirror", minPower: 2, maxPower: 4 }, rivalPlan: [true, true, true, false, false], rivalSuddenDeathScores: false, suddenDeath: true };
 const TIE3 = { worldDriven: true, keeperReacts: true, winMode: "shootout", totalRounds: 5, keeper: { cover: "mirror", minPower: 2, maxPower: 4 }, rivalPlan: [true, true, true, true, true], rivalSuddenDeathScores: false, suddenDeath: true };
+
+// ── TELEGRAPH lockstep configs (world-cup-penalties.json steps 8 / 10 / 11) —
+// the defenderless arc: the keeper COMMITS to plan[round] at the whistle (the
+// kid sees the lean, reads 🧤, aims away). Forcing math: a sensor-less whistle
+// handler aims the SAME lane every round (one-shot-per-round rule), so each plan
+// covers every constant lane often enough that no constant reaches the win
+// threshold, while the 2-branch read (left→right, else→left) scores EVERY round
+// (her centre rounds leave the else's left open too). ──
+const T8 = { worldDriven: true, keeperReacts: true, winMode: "tally", goalTarget: 3, totalRounds: 3, keeper: { cover: "telegraph", plan: ["left", "centre", "right"], minPower: 2, maxPower: 4 }, powerMax: 5 };
+const T10 = { worldDriven: true, keeperReacts: true, winMode: "tally", goalTarget: 5, totalRounds: 5, keeper: { cover: "telegraph", plan: ["centre", "left", "right", "left", "centre"], minPower: 2, maxPower: 4 }, powerMax: 5 };
+const TGAME = {
+  worldDriven: true, keeperReacts: true, winMode: "shootout", totalRounds: 5,
+  keeper: { cover: "telegraph", plan: ["left", "right", "centre", "left", "right"], minPower: 2, maxPower: 4 },
+  rivalPlan: [true, true, true, true, false], rivalSuddenDeathScores: false, suddenDeath: false, lives: 5, powerMax: 5,
+};
 
 // ── Self-check ─────────────────────────────────────────────────────────────
 async function selfCheck() {
@@ -396,10 +413,10 @@ async function selfCheck() {
     check("cheat: constant aim (no read) → the defender mirrors it → every one LOSES", allLose);
   }
 
-  // ── THE GAME (the-decider, lockstep with world-cup-penalties.json) ──
-  // Mirror keeper + a STATIC right-lane defender + 5 lives, best-of-5 vs the rival.
-  // Intended: if keeper-left → aim CENTRE (the defender owns right!), else aim left.
-  console.log("\nTHE GAME · the-decider (mirror keeper + right defender + 5 lives)");
+  // ── ENGINE COMPOSITE — mirror keeper + defenders + lives together. (No longer
+  // the lesson's decider — that is TGAME in the TELEGRAPH section — but this keeps
+  // the full defender machinery proven for the preview harness + challenge mode.) ──
+  console.log("\nENGINE COMPOSITE · mirror keeper + right defender + mover + 5 lives");
   const GAME = {
     worldDriven: true, keeperReacts: true, winMode: "shootout", totalRounds: 5,
     keeper: { cover: "mirror", minPower: 2, maxPower: 4 },
@@ -524,7 +541,7 @@ async function selfCheck() {
 
   // ════════════ ACT 3 (read-and-react conditionals) — the mirror keeper ════════════
 
-  console.log("\nL9 · read-the-keeper (mirror keeper Mira; read + conditional)");
+  console.log("\nL9 · ENGINE mirror keeper (read + conditional mechanism; preview harness)");
   // Sensor read-correctness (no off-by-one): kick 0 the keeper is centre; after a
   // left kick, the NEXT kick she's on the left.
   {
@@ -600,7 +617,7 @@ async function selfCheck() {
     check(`multi-shoot NON-READING sweep (${seqs.length} handlers, no keeperDiving) → every one LOSES [the P0 gate]`, allLose);
   }
 
-  console.log("\nL10 · the-decider (mirror keeper; best-of-5)");
+  console.log("\nL10 · ENGINE mirror keeper best-of-5 (mechanism)");
   const l10 = await runEvent(async (rt, reg) => {
     reg("whistle", async () => {
       if (await rt.keeperDiving("left")) await rt.setAim("right");
@@ -626,6 +643,99 @@ async function selfCheck() {
     await rt.playShootout();
   }, TIE3);
   check("mirror tie 5–5 → sudden death via read+react → won + forced", tie3.won && tie3.forcingSatisfied);
+
+  // ════════════ TELEGRAPH (the defenderless lesson arc: steps 8 / 10 / 11) ════════════
+  // The keeper commits to plan[round] AT THE WHISTLE; 🧤 reads the commitment.
+  const READ_HANDLER = (rt) => async () => {
+    if (await rt.keeperDiving("left")) await rt.setAim("right");
+    else await rt.setAim("left");
+    await rt.setPower(3);
+    await rt.shoot();
+  };
+  // The full non-reading handler space under the one-shot-per-round rule: every
+  // unrolled aim/shoot sequence up to length 5 (2nd+ shoots are no-ops, so each
+  // collapses to a constant aim — but we sweep the raw space anyway).
+  const NON_READING_SEQS = (() => {
+    const aims = ["left", "centre", "right"];
+    const seqs = [];
+    const gen = (prefix) => {
+      if (prefix.length >= 1) seqs.push(prefix.slice());
+      if (prefix.length >= 5) return;
+      for (const a of aims) { prefix.push(a); gen(prefix); prefix.pop(); }
+    };
+    gen([]);
+    return seqs;
+  })();
+  const sweepNonReading = async (cfg) => {
+    for (const seq of NON_READING_SEQS) {
+      const r = await runEvent(async (rt, reg) => {
+        reg("whistle", async () => {
+          await rt.setPower(3);
+          for (const a of seq) { await rt.setAim(a); await rt.shoot(); }
+        });
+        await rt.playShootout();
+      }, cfg);
+      if (r.forcingSatisfied || r.won) return false;
+    }
+    return true;
+  };
+
+  console.log("\nT8 · shake-the-marker (telegraph Kova: plan L-C-R, score all 3)");
+  {
+    // Sensor reads the WHISTLE-TIME commitment, round by round, before any shot.
+    const sim = createShootoutSim(T8);
+    sim.beginRound();
+    const r0 = sim.keeperDiving("left") && !sim.keeperDiving("centre");
+    sim.setAim("right"); sim.setPower(3); sim.shoot(); sim.endRound();
+    sim.beginRound();
+    const r1 = sim.keeperDiving("centre") && !sim.keeperDiving("left");
+    check("sensor: round0 reads plan[0]=left, round1 reads plan[1]=centre (pre-shot, no off-by-one)", r0 && r1);
+  }
+  const t8 = await runEvent(async (rt, reg) => { reg("whistle", READ_HANDLER(rt)); await rt.playShootout(); }, T8);
+  check("intended read → PERFECT 3 of 3 + forced", t8.won && t8.forcingSatisfied && t8.myScore === 3);
+  {
+    let allLose = true;
+    for (const a of AIMS) {
+      const r = await runEvent(async (rt, reg) => {
+        reg("whistle", async () => { await rt.setAim(a); await rt.setPower(3); await rt.shoot(); });
+        await rt.playShootout();
+      }, T8);
+      if (r.won || r.forcingSatisfied || r.myScore >= 3) allLose = false;
+    }
+    check("cheat: every constant lane is saved once by the plan → max 2 of 3, all LOSE", allLose);
+  }
+  check(`multi-shoot NON-READING sweep (${NON_READING_SEQS.length} handlers) on T8 → every one LOSES`, await sweepNonReading(T8));
+
+  console.log("\nT10 · read-the-keeper (telegraph Mira: plan C-L-R-L-C, score all 5)");
+  const t10 = await runEvent(async (rt, reg) => { reg("whistle", READ_HANDLER(rt)); await rt.playShootout(); }, T10);
+  check("intended read → PERFECT 5 of 5 + forced (her centre rounds leave the else's left open)", t10.won && t10.forcingSatisfied && t10.myScore === 5);
+  {
+    let allLose = true;
+    for (const a of AIMS) {
+      const r = await runEvent(async (rt, reg) => {
+        reg("whistle", async () => { await rt.setAim(a); await rt.setPower(3); await rt.shoot(); });
+        await rt.playShootout();
+      }, T10);
+      if (r.won || r.forcingSatisfied) allLose = false;
+    }
+    check("cheat: constants max 4 of 5 (best lane covered once) → all LOSE vs goalTarget 5", allLose);
+  }
+  check(`multi-shoot NON-READING sweep on T10 → every one LOSES`, await sweepNonReading(T10));
+
+  console.log("\nTGAME · the-decider (telegraph Mira + 5 lives; rival bags 4; a tie is a LOSS)");
+  const tg = await runEvent(async (rt, reg) => { reg("whistle", READ_HANDLER(rt)); await rt.playShootout(); }, TGAME);
+  check("intended read → won 5–4 + forced + NO lives lost", tg.won && tg.forcingSatisfied && tg.myScore === 5 && tg.rivalScore === 4 && tg.livesLeft === 5);
+  {
+    // The strongest blind line: constant-centre is saved only on round 3 → 4–4.
+    // suddenDeath is OFF, so the tie ENDS the match as a loss (no SD lifeline
+    // where a cycling plan would eventually gift a blind handler the win).
+    const r = await runEvent(async (rt, reg) => {
+      reg("whistle", async () => { await rt.setAim("centre"); await rt.setPower(3); await rt.shoot(); });
+      await rt.playShootout();
+    }, TGAME);
+    check("cheat: best constant (centre) ties 4–4 → matchOver, NOT won (tie = loss, no sudden death)", r.matchOver && !r.won && r.myScore === 4 && r.rivalScore === 4);
+  }
+  check(`multi-shoot NON-READING sweep on TGAME → every one LOSES`, await sweepNonReading(TGAME));
 
   // ── SD TERMINATION (regression gate for the 64-round spin bug) ──
   // A worldDriven best-of-5 that ties 0–0 in regulation (soft kicks never score,

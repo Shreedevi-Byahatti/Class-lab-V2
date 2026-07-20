@@ -44,8 +44,16 @@ export type SaveReason = "soft" | "blocked" | "tackled" | null;
 export type ShootoutKeeper = {
   /** Which lane is defended. "none" = open goal (only power matters). "mirror"
    *  copies the kid's previous aim. "reader" (P2) dives to the kid's feint (or aim
-   *  if no feint). "telegraph" (P2, reserved) dives to a seeded lane. */
+   *  if no feint). "telegraph" commits to `plan[round]` as the whistle blows — the
+   *  kid SEES the lean, reads it with the 🧤 sensor, and aims away. */
   cover?: "none" | "left" | "centre" | "right" | "mirror" | "reader" | "telegraph";
+  /** ("telegraph") the per-round committed lanes, cycled past the end. Authored
+   *  per step and harness-proven: under the one-shot-per-round rule a sensor-less
+   *  whistle handler aims the SAME lane every round, so a plan only has to cover
+   *  each constant lane often enough that no constant reaches the win threshold.
+   *  (Without a plan, telegraph falls back to the seeded parity lane — which
+   *  ALTERNATES, is blind-beatable, and must never ship in a lesson.) */
+  plan?: Aim[];
   /** Scoring band floor (default 4). A power below `lo` is caught ("too soft"). */
   minPower?: number;
   /** Scoring band ceiling (default 9). A power above `hi` sails over ("miss"). */
@@ -244,7 +252,11 @@ export function createShootoutSim(config: ShootoutConfig): ShootoutSim {
     // (P2) the reader keeper dives to the kid's feint if they sold one, else to
     // their aim — so ONLY a side feint (aim stays centre) sends the keeper wrong.
     if (cover === "reader") return lastCommit ?? aim;
-    if (cover === "telegraph") return seededLane(kickIndex); // reserved (no P2 lesson)
+    if (cover === "telegraph") {
+      const plan = config.keeper?.plan;
+      if (plan && plan.length > 0) return toAim(plan[kickIndex % plan.length]);
+      return seededLane(kickIndex); // fallback only — alternates, never ship in a lesson
+    }
     return cover;
   };
 

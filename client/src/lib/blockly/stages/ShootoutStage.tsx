@@ -97,6 +97,10 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
   const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // (P2) the lane the keeper dove to (for the reactive dive) + a brief whistle beat.
   const [keeperLane, setKeeperLane] = useState<"none" | "left" | "centre" | "right">("none");
+  // Whether the keeper has actually DIVED this round. Position and pose split:
+  // at the whistle she STANDS (set pose) in her committed lane — the telegraph
+  // tell — and only the shot flips her into the dive cell for that lane.
+  const [keeperDove, setKeeperDove] = useState(false);
   // (game) outfield defender lanes (the escalation) + which lane's defender is
   // mid-JUMP because it just blocked a shot. A moving defender slides lanes via
   // the CSS left transition; the sim decides the lanes, we only draw them.
@@ -143,6 +147,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
     setBand(sim.currentBand);
     setWon(sim.forcingSatisfied());
     setKeeperLane(sim.lastKeeperLane); // the reactive keeper dove here
+    setKeeperDove(sim.lastKeeperLane !== "none"); // …and shows the dive cell
     setDefLanes(sim.defenderLanes); // a moving defender slides to its next lane
     setLivesLeft(sim.livesLeft);
     // A blocked shot into a defender's pre-kick lane (and NOT the keeper's) = the
@@ -246,11 +251,15 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
       beginRound: () => {
         const r = simRef.current.beginRound();
         setRoundNum(simRef.current.round);
-        // (Act 3) pre-position the MIRROR keeper onto the kid's last lane as the
-        // whistle blows, so the child SEES Mira copy the previous kick (the
-        // read-and-react cause/effect is only legible this way). Other keepers
-        // reset to centre before the kid's routine.
-        setKeeperLane(config.keeper?.cover === "mirror" ? simRef.current.nextKeeperLane : "none");
+        // Pre-position the keeper onto her committed lane as the whistle blows:
+        // MIRROR shows her copying the previous kick, TELEGRAPH shows her leap
+        // for this round's planned corner, and a static cover finally STANDS in
+        // the lane the story says she guards (she used to idle at centre until
+        // the first dive). The read-and-react cause/effect is only legible this
+        // way. The READER stays hidden — her lane depends on what the kid does
+        // THIS round, so leaning early would leak a lie.
+        setKeeperLane(config.keeper?.cover === "reader" ? "none" : simRef.current.nextKeeperLane);
+        setKeeperDove(false); // standing in the lane, not diving — the tell, not the save
         setDefLanes(simRef.current.defenderLanes); // movers pre-position as the whistle blows
         if (whistleTimer.current) clearTimeout(whistleTimer.current);
         setWhistle(true); // the ref blows the whistle + the striker steps to the spot
@@ -298,6 +307,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         setWon(false);
         setFlash(null);
         setKeeperLane("none");
+        setKeeperDove(false);
         setWhistle(false);
         setShot(null);
         setDefLanes(simRef.current.defenderLanes);
@@ -413,11 +423,12 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
     transition: "left 220ms ease-out",
   };
 
-  // Sprite poses (G1) — a reactive keeper dives to its committed lane; a static
-  // keeper holds SET; the striker idles / kicks / celebrates.
+  // Sprite poses (G1) — position and pose are SPLIT: at the whistle the keeper
+  // STANDS (set pose) in her committed lane — the telegraph tell the kid reads —
+  // and only an actual shot (keeperDove) flips her into that lane's dive cell.
   const isMira = keeperName.includes("Mira");
   const KP = isMira ? KEEPER_MIRA_POSE : KEEPER_POSE; // Mira has her own girl-keeper sheet
-  const keeperPoseCells = !config.keeperReacts
+  const keeperPoseCells = !config.keeperReacts || !keeperDove
     ? KP.set
     : keeperLane === "left" ? KP.diveLeft
       : keeperLane === "right" ? KP.diveRight

@@ -393,11 +393,16 @@ const ShootoutConfig = z
     startMyScore: z.number().int().nonnegative().optional(),
     startRivalScore: z.number().int().nonnegative().optional(),
     /** The deterministic keeper — the concept-forcing knob. `cover` = the lane
-     *  defended ("none" = open goal; "mirror" is P2, unused in P1). `minPower`/
+     *  defended ("none" = open goal; "mirror" is P2, unused in P1; "telegraph"
+     *  commits to `plan[round]` at the whistle — the readable tell). `minPower`/
      *  `maxPower` = the scoring band; `climb` = how much it rises each kick. */
     keeper: z
       .object({
         cover: z.enum(["none", "left", "centre", "right", "mirror", "reader", "telegraph"]).optional(),
+        /** ("telegraph") per-round committed lanes, cycled. REQUIRED for a shipped
+         *  telegraph step (the seeded fallback alternates and is blind-beatable);
+         *  each config must be harness-proven in shootout-playtest. */
+        plan: z.array(z.enum(["left", "centre", "right"])).nonempty().optional(),
         minPower: z.number().int().optional(),
         maxPower: z.number().int().optional(),
         climb: z.number().int().nonnegative().optional(),
@@ -476,6 +481,12 @@ const ShootoutConfig = z
   .refine((d) => !d.worldDriven || d.totalRounds !== undefined, {
     message: "worldDriven needs an explicit `totalRounds` (the driver's round budget)",
     path: ["totalRounds"],
+  })
+  // a telegraph keeper must author her per-round plan — the seeded fallback
+  // ALTERNATES lanes, which a blind pattern beats (forcing would silently die).
+  .refine((d) => d.keeper?.cover !== "telegraph" || (d.keeper?.plan?.length ?? 0) > 0, {
+    message: 'a "telegraph" keeper needs an explicit `keeper.plan` (the seeded fallback is blind-beatable)',
+    path: ["keeper", "plan"],
   })
   // (P2) requirePass (the give-and-go window) only makes sense under the driver.
   .refine((d) => !d.requirePass || d.worldDriven === true, {
