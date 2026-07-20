@@ -330,6 +330,20 @@ function IntroCard({
         >
           Skip story →
         </button>
+        {/* The one guaranteed adult-attention moment: a quiet link to the
+            step-by-step learning map (ProjectBriefPage). New tab, so the
+            kid's overlay and introSeen state stay untouched. */}
+        <a
+          href={`/projects/${project.id}/brief`}
+          target="_blank"
+          rel="noreferrer"
+          className="self-center text-[11px] font-semibold py-0.5 px-2 rounded-full transition-colors"
+          style={{ color: "var(--ctp-overlay1)" }}
+          onMouseEnter={(e) => { e.currentTarget.style.color = "var(--ctp-text)"; }}
+          onMouseLeave={(e) => { e.currentTarget.style.color = "var(--ctp-overlay1)"; }}
+        >
+          For grown-ups: what this lesson teaches →
+        </a>
       </div>
     </div>
   );

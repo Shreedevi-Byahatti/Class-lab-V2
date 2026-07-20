@@ -5,6 +5,7 @@ import { TopNav } from "./components/TopNav";
 import { LandingPage } from "./pages/LandingPage";
 import { ModulePage } from "./pages/ModulePage";
 import { ProjectWorkspacePage } from "./pages/ProjectWorkspacePage";
+import { ProjectBriefPage } from "./pages/ProjectBriefPage";
 import { LibraryPage } from "./pages/LibraryPage";
 import { PortfolioPage } from "./pages/PortfolioPage";
 import { ConceptsPage } from "./pages/ConceptsPage";
@@ -112,6 +113,8 @@ export default function App() {
                   <Route path="/modules/:moduleId" element={<ModulePage />} />
                   <Route path="/rooms" element={<RoomsListPage />} />
                   <Route path="/projects/:projectId" element={<ProjectWorkspacePage />} />
+                  {/* The grown-ups' learning map — what the lesson teaches, step by step. */}
+                  <Route path="/projects/:projectId/brief" element={<ProjectBriefPage />} />
                   <Route path="/library" element={<LibraryPage />} />
                   <Route path="/concepts" element={<ConceptsPage />} />
                   <Route path="/portfolio" element={<PortfolioPage />} />

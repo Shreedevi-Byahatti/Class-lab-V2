@@ -44,6 +44,9 @@ const CONCEPT_META: Record<string, { label: string; color: string; icon: string;
   decisions:          { label: "Decisions",        color: "var(--ctp-yellow)",   icon: "🚦", tagline: "IF this, THEN that" },
   "ai-as-tool":       { label: "AI as a tool",     color: "var(--ctp-peach)",    icon: "🤖", tagline: "Type a prompt, get a result" },
   "shipping-mindset": { label: "Shipping mindset", color: "var(--ctp-red)",      icon: "🚀", tagline: "Build it, share it, ship it" },
+  variables:          { label: "Variables",        color: "var(--ctp-teal)",     icon: "📦", tagline: "A named box that remembers a value" },
+  conditionals:       { label: "Conditionals",     color: "var(--ctp-sky)",      icon: "🧩", tagline: "IF this, THEN that, ELSE the other" },
+  operators:          { label: "Operators",        color: "var(--ctp-sapphire)", icon: "▷", tagline: "Compare values — true or false decides" },
 };
 
 function conceptOf(id: string) {
