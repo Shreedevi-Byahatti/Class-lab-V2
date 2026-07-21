@@ -49,7 +49,7 @@ function whenHat(opcode: string, label: string, msg: string, tooltip: string) {
 // ── The driver (under the flag) ─────────────────────────────────────────────
 Blockly.Blocks["shootout_play"] = {
   init(this: Blockly.Block) {
-    this.appendDummyInput().appendField("⚽  start the shootout");
+    this.appendDummyInput().appendField("🏁  start the shootout");
     this.setInputsInline(true);
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
@@ -62,7 +62,7 @@ javascriptGenerator.forBlock["shootout_play"] = function () {
 };
 
 // ── The event hats ──────────────────────────────────────────────────────────
-whenHat("event_when_whistle", "🕭  when the whistle blows", "whistle", "Runs the blocks inside each time the referee blows the whistle for a penalty.");
+whenHat("event_when_whistle", "🔔  when the whistle blows", "whistle", "Runs the blocks inside each time the referee blows the whistle for a penalty.");
 whenHat("event_when_receive", "📨  when I get the pass", "pass", "Runs the blocks inside when your winger passes the ball back to you.");
 // Defined for P3, surfaced in NO P2 toolbox (no forced non-scoring job yet):
 whenHat("event_when_saved", "🧤  when the keeper saves", "saved", "Runs the blocks inside whenever the keeper stops your shot.");
@@ -127,7 +127,7 @@ Blockly.Blocks["shootout_keeper_diving"] = {
       .appendField("?");
     this.setOutput(true, "Boolean");
     this.setColour(COLOR_DECISIONS);
-    this.setTooltip("She's standing where you kicked last time. Kick the OTHER way.");
+    this.setTooltip("The keeper is on that side right now. Kick the OTHER way.");
   },
 };
 // (game) The DEFENDER read sensor — the twin of keeper_diving for the outfield

@@ -702,7 +702,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
           className="absolute z-30 left-1/2 -translate-x-1/2 flex items-center gap-1 px-2.5 py-1 rounded-full font-extrabold animate-fab-pop"
           style={{ top: "58%", background: "rgba(17,17,27,0.82)", color: "#ffe066", fontSize: Math.min(17, Math.max(12, Math.round(base * 0.05))) }}
         >
-          <span aria-hidden>🕭</span>
+          <span aria-hidden>🔔</span>
           <span>Whistle!</span>
         </div>
       )}
@@ -849,7 +849,12 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
             {claimMode
               ? "Your compare proved it — you lift the cup! 🏆"
               : shootoutMode
-                ? `Shootout won — you beat ${keeperName}! 🏆`
+                ? config.lives
+                  // The lesson's LAST match (only the final sets lives) gets a
+                  // final-sized banner — the qualifier and the World Cup must
+                  // not share the same one-liner (engagement QA).
+                  ? "WORLD CHAMPIONS! 🏆🎉"
+                  : `Shootout won — you beat ${keeperName}! 🏆`
                 : goalTarget === 1
                   ? "GOOOAL — what a strike! 🏆"
                   : "You scored the goals! 🏆"}

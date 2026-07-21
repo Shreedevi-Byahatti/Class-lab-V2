@@ -1,7 +1,7 @@
 {
   "id": "world-cup-penalties",
   "title": "World Cup Shootout",
-  "subtitle": "Code every kick, read the keeper, beat the Rivals, win the World Cup.",
+  "subtitle": "Code every kick. Beat the keeper. Win the World Cup.",
   "ageBand": "3-5",
   "estimatedMinutes": 68,
   "stage": "shootout",
@@ -52,22 +52,15 @@
             "type": "concept",
             "explainer": {
               "term": "Your road to the cup 🗺️",
-              "text": "Each round brings a new problem. Each problem falls to one coding idea. Learn all four and the cup is yours.",
+              "text": "Each round brings a new problem. One coding idea beats each problem. Learn all four and the cup is yours.",
               "points": [
                 "🏟️ Group stage — power and aim (📦 variables)",
                 "🎫 Qualifier — five kicks, one rule (🔁 loops)",
-                "🕭 Knockouts — the ref runs it (⚡ events)",
+                "🔔 Knockouts — the ref runs it (⚡ events)",
                 "🏆 The final — read the keeper (🧩 if/else)"
               ]
             },
             "teacherNote": "The contract slide — the world AND the syllabus in one. Point at each line: 'that's a coding idea with a real name; you'll earn all five.' Come back here whenever a kid asks why we're learning this."
-          },
-          {
-            "type": "concept",
-            "teacherNote": "Introduce the two variables in LESSON ORDER: power first (step 2, empty goal), aim next (step 3, when the keeper arrives).",
-            "caption": "Your code controls **power** and **aim**.",
-            "say": "Your code controls two things. POWER: how hard you kick. AIM: which side. First job: one perfect kick into an empty goal.",
-            "image": "/tiny/football/stadium-debut.png"
           },
           {
             "type": "concept",
@@ -101,8 +94,8 @@
         "hold-a-value"
       ],
       "toolbox": "shootout-1",
-      "instructions": "Score your first penalty! 💪 set power to 3, then ⚽ shoot. A soft tap rolls short.",
-      "success": "You set your power and bury your first penalty in an empty goal.",
+      "instructions": "Score your first penalty! 💪 set power to 3, then ⚽ shoot.",
+      "success": "You set your power and score your first penalty in an empty goal.",
       "intendedSolution": "when 🟢 flag → 💪 set power to 3 → ⚽ shoot. One firm kick, one goal: any power in the green band scores (the goal is empty).",
       "commonError": "Never sets power, so the kick is too soft and rolls short.",
       "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs): an EMPTY goal (keeper cover 'none'), goalTarget 1, band [2,5]. The ONLY way to score is 💪 set power to a number in the band — a kick with no power (0) is below the band and rolls short. requireBlockType demands set_power + shoot. ONE kick only: the simplest possible program (flag → set → shoot), no loop, no aim — those arrive in the next steps.",
@@ -140,7 +133,6 @@
           "maxPower": 5
         },
         "powerMax": 5,
-        "keeperName": "Keeper Kova",
         "requireBlockType": [
           "shootout_set_power",
           "shootout_shoot"
@@ -191,13 +183,13 @@
         "hold-a-value"
       ],
       "toolbox": "shootout-2",
-      "instructions": "She guards the MIDDLE! 🎯 set aim to left or right, 💪 power 3, ⚽ shoot. One placed kick!",
-      "success": "You aim to a side, away from the keeper, and place your penalty past her.",
-      "intendedSolution": "when 🟢 flag → 🎯 set aim to left (or right), 💪 set power to 3 → ⚽ shoot. One kick: the keeper guards the centre, so a firm kick aimed to a side beats her.",
+      "instructions": "Keeper Kova guards the CENTRE! 🎯 aim left or right, 💪 power 3, ⚽ shoot.",
+      "success": "You aim to a side, away from the keeper, and place your penalty past him.",
+      "intendedSolution": "when 🟢 flag → 🎯 set aim to left (or right), 💪 set power to 3 → ⚽ shoot. One kick: the keeper guards the centre, so a firm kick aimed to a side beats him.",
       "commonError": "Leaves the aim in the middle (the default), so the keeper standing in the centre catches the kick.",
       "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, L2): keeper cover 'centre', band [2,5], goalTarget 1. A default (centre) kick is caught, so the child MUST 🎯 set aim to a side — the aim VARIABLE gets its own rung with ONE kick (mirrors step 2's one-kick shape; the 🔁 loop debuts at raise-your-game). requireBlockType demands set_aim + set_power + shoot.",
       "hints": [
-        "The keeper guards the middle, so 🎯 set aim to left or right to go around her.",
+        "The keeper guards the centre. 🎯 set aim to left or right to go around him.",
         "Keep your 💪 power firm (3) so it still reaches the net.",
         "Then ⚽ shoot, one perfectly placed penalty!"
       ],
@@ -207,8 +199,8 @@
         "beats": [
           {
             "type": "story",
-            "caption": "A **keeper** strides into the goal! 🧤",
-            "say": "Your goal woke them up! The other team sent Keeper Kova. She stands in the MIDDLE of the goal. Anything down the centre, she grabs. But she can't cover everywhere... Time to fill your SECOND box: aim.",
+            "caption": "A **keeper** steps into the goal! 🧤",
+            "say": "The other team saw your goal. They sent Keeper Kova. He stands in the CENTRE of the goal. Anything down the middle, he grabs. But he cannot cover every side. Time to fill your SECOND box: aim.",
             "image": "/tiny/football/first-goal.png",
             "teacherNote": "The first opponent: a static keeper in the centre. Point at her on the pitch — she owns the middle, so the aim variable finally matters."
           },
@@ -220,7 +212,7 @@
               "points": [
                 "A choice box holds one option",
                 "Set aim to left → the box holds 'left'",
-                "Pick the side she is NOT on"
+                "Pick the side he is NOT on"
               ]
             },
             "teacherNote": "Introduce aim as a second kind of variable (a choice box) next to power (a number box). Point at the keeper in the middle, then aim to a side."
@@ -369,7 +361,7 @@
         "change-value"
       ],
       "toolbox": "shootout-3",
-      "instructions": "She jumps higher each kick! In 🔁 repeat 3: ⚽ shoot, then 💪 change power by 1.",
+      "instructions": "Kova jumps higher each kick! In 🔁 repeat 3: ⚽ shoot, then 💪 change power by 1.",
       "success": "Your power climbs 1, 2, 3 and you beat the rising keeper three times.",
       "intendedSolution": "The 🔁 repeat 3 holds ⚽ shoot then 💪 change power by 1. Power starts at 1 (kick in [1,2]), climbs to 2 (kick in [2,3]), then 3 (kick in [3,4]). One changing variable clears all three windows.",
       "commonError": "Uses one fixed power for all three kicks; no single number fits all three rising windows.",
@@ -377,37 +369,24 @@
       "hints": [
         "Your aim is already set to a side. You handle the power.",
         "Put ⚽ shoot then 💪 change power by 1 INSIDE the 🔁 repeat 3.",
-        "Power climbs 1, 2, 3. Watch the meter climb with her."
+        "Power climbs 1, 2, 3. Watch the meter climb with him."
       ],
       "theory": {
         "title": "Change your power each kick",
-        "body": "The keeper climbs. Your number climbs with her.",
+        "body": "The keeper climbs. Your number climbs with him.",
         "beats": [
           {
             "type": "story",
-            "caption": "The gaffer's call: **raise your game**! 📣",
-            "say": "Coach pulls you aside. 'Kova jumps higher after every kick. One power won't work. Your number must CLIMB with her. One 🔁 loop, three kicks. One CHANGE each time.'",
+            "caption": "Coach's call: **raise your game**! 📣",
+            "say": "Coach pulls you aside. 'Kova jumps higher after every kick. One power will not work. Your number must CLIMB with him. CHANGE adds 1 to the box each kick: 1, 2, 3. One 🔁 loop takes all three kicks.'",
             "image": "/tiny/football/gaffer-call.png",
             "teacherNote": "The bridge from the quiz (the recap card moved here as the hook): SET is mastered, now the keeper climbs each kick, so the power must CHANGE. Point at the climbing green band on the meter during the run."
           },
           {
             "type": "concept",
             "explainer": {
-              "term": "CHANGE, add to what's in the box 💪",
-              "text": "**Set** replaces what's in the box. **Change** ADDS to it. The box remembers between kicks. So change power by 1 turns 1 into 2. Then 2 into 3. Your power climbs with her.",
-              "points": [
-                "SET replaces, CHANGE adds",
-                "The box remembers between kicks",
-                "1 → 2 → 3, up with her"
-              ]
-            },
-            "teacherNote": "SET puts a number in; CHANGE adds to what's there. Show the meter climbing 1, then 2, then 3 as change power runs each loop."
-          },
-          {
-            "type": "concept",
-            "explainer": {
               "term": "Meet the 🔁 loop",
-              "text": "A **loop** repeats the blocks inside it. You write them ONCE. **Repeat 3** runs its inside 3 times. Put ⚽ shoot and 💪 change inside. Three kicks, one loop.",
+              "text": "A **loop** repeats the blocks inside it. You write them ONCE. **Repeat 3** runs its inside 3 times. Put ⚽ shoot and 💪 change power inside. Three kicks, one loop. And CHANGE? It ADDS to the box: set replaces, change adds.",
               "points": [
                 "A loop repeats what's inside",
                 "Write once, run many times",
@@ -434,7 +413,7 @@
           "shootout_change_power",
           "shootout_shoot"
         ],
-        "forcingHint": "The keeper jumps higher each kick! Start with 💪 set power to 1, then loop ⚽ shoot and 💪 change power by 1 so it climbs 1, 2, 3."
+        "forcingHint": "Power already starts at 1! Put ⚽ shoot then 💪 change power by 1 INSIDE 🔁 repeat 3. It climbs 1, 2, 3."
       },
       "starterBlocks": {
         "blocks": {
@@ -523,23 +502,23 @@
       ],
       "toolbox": "shootout-4",
       "instructions": "Beat the Rivals! 🎯 aim to a side, 💪 power 3 (their bar is LOW), 🔁 repeat 5 with ⚽ shoot inside.",
-      "success": "You keep five kicks in the sweet spot, out-score the Rivals, and qualify.",
+      "success": "You keep five kicks in the green band and score more than the Rivals.",
       "intendedSolution": "when 🟢 flag → 🎯 set aim to left, 💪 set power to 3, then a 🔁 repeat 5 around ⚽ shoot. Power 3 sits in the green band (2-4): past the keeper, under the bar. You score 5, the Rivals score 3.",
       "commonError": "Blasts power 5, every kick flies over the LOW crossbar, or aims centre into the keeper; the Rivals' 3 goals win.",
       "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, L4): best-of-5 vs rivalPlan [t,t,t,f,f] (rival scores 3), keeper centre, band [2,4] under cap 5 — the NEW idea: power now has a SWEET SPOT. Too soft (1) is caught, too hard (5) flies over the bar, so 'always max power' finally fails. The sweep proves centre-aim, soft (1) and over-power (5) all LOSE; aim-side + power 2-4 wins 5-3. This completes the power triad: soft / sweet spot / over.",
       "hints": [
-        "Their crossbar is LOW! 💪 power 5 flies OVER, keep it in the green band (3 is perfect).",
-        "Keeper Kova still guards the middle, so 🎯 set aim to left.",
-        "Then 🔁 repeat 5 around ⚽ shoot, one good rule beats their 3."
+        "Call it first: what happens at power 5? It flies OVER their low bar!",
+        "Keeper Kova guards the centre. 🎯 set aim to left.",
+        "🔁 repeat 5 with ⚽ shoot inside. Beat their 3!"
       ],
       "theory": {
         "title": "The qualifier",
-        "body": "Five kicks each. Keep yours in the sweet spot and out-score them.",
+        "body": "Five kicks each. Stay in the green band and beat their 3.",
         "beats": [
           {
             "type": "story",
             "caption": "The **qualifier**, five kicks each! ⚽🆚",
-            "say": "The group-stage decider against the Rivals! Five kicks each. Most goals wins. One warning: their crossbar sits LOW. Kick too hard and the ball flies OVER. Write your rule once. Your 🔁 repeat runs it five times.",
+            "say": "The last group match against the Rivals! Win it and you go through. Five kicks each. Most goals wins. One warning: their crossbar sits LOW. Kick too hard and the ball flies OVER. Write your rule once. Your 🔁 repeat runs it five times.",
             "image": "/tiny/football/semifinal.png",
             "teacherNote": "Two new stakes in one story: (1) a real best-of-5 with TWO scoreboards — watch the rival's pips fill after each of your kicks; (2) the LOW crossbar plants 'too hard flies over' before they meet it."
           },
@@ -547,7 +526,7 @@
             "type": "concept",
             "explainer": {
               "term": "The VALUE in the box matters 💪🎯",
-              "text": "Same blocks, new value, new result. Power 5 flies over their low bar. Power 3 fits under it. The green band on the meter shows the sweet spot: 2, 3 or 4.",
+              "text": "Same blocks, new value, new result. Power 5 flies over their low bar. Power 3 fits under it. The green band on the meter shows where the goals live: 2, 3 or 4.",
               "points": [
                 "Same blocks + new value = new result",
                 "Pick the value that fits",
@@ -555,19 +534,6 @@
               ]
             },
             "teacherNote": "The power triad completes: soft / sweet spot / over. The green band on the meter is now load-bearing — the band is [2,4] here, so 5 (fine in earlier steps!) misses. Say it out loud before they run."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "One program, many runs 🔁",
-              "text": "Write the rule once: aim, power, shoot. The **repeat 5** runs it five times. The scoreboard fills as it goes. Five good kicks beat their 3.",
-              "points": [
-                "Write the rule once",
-                "The loop runs it five times",
-                "Beat their 3"
-              ]
-            },
-            "teacherNote": "Combine everything so far: set choice + set number + the loop, five times. The rival's goals arrive on THEIR scoreboard after each round — point at it."
           }
         ]
       },
@@ -596,7 +562,7 @@
           "shootout_set_power",
           "shootout_shoot"
         ],
-        "forcingHint": "Beat the rival! Keeper Kova guards the middle, 🎯 aim to a side, 💪 set a firm power, and ⚽ shoot all 5."
+        "forcingHint": "Beat the Rivals! Kova guards the middle. 🎯 aim to a side, 💪 power 2, 3 or 4 (5 flies over!), ⚽ shoot all 5."
       },
       "starterBlocks": {
         "blocks": {
@@ -665,52 +631,39 @@
         "events"
       ],
       "toolbox": "shootout-5",
-      "instructions": "Put 💪 power 3 + ⚽ shoot inside 🕭 when the whistle blows. ⚽ start the shootout runs the match!",
-      "success": "The referee blows the whistle, your rule fires, and you score.",
-      "intendedSolution": "when 🟢 flag → ⚽ start the shootout. Separately: 🕭 when the whistle blows → 💪 set power to 3; ⚽ shoot. The ref fires your handler and you score the open goal.",
+      "instructions": "Put 💪 power 3 + ⚽ shoot inside 🔔 when the whistle blows. 🏁 start the shootout is under the flag!",
+      "success": "The referee runs your rule two rounds in a row. Two whistles, two goals.",
+      "intendedSolution": "when 🟢 flag → 🏁 start the shootout. Separately: 🔔 when the whistle blows → 💪 set power to 3; ⚽ shoot. The ref fires your handler and you score the open goal.",
       "commonError": "Puts the kick under the green flag instead of inside the whistle handler, so the ref never fires it.",
-      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, L5): worldDriven — the DRIVER (⚽ start the shootout) opens ONE round and fires the kid's when-whistle rule; a shoot outside the rule is a no-op (roundActive gate). Keeper Vasa stands on the LEFT (a keeper is always visible in goal) while the palette has no aim block — the default centre kick sails past her, so the event is the only thing being taught. Band [2,4], tournament regulation. requireBlockType demands play + when_whistle + set_power + shoot.",
+      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, L5): worldDriven — the DRIVER (🏁 start the shootout) opens each round and fires the kid's when-whistle rule; a shoot outside the rule is a no-op (roundActive gate). Keeper Vasa stands on the LEFT (a keeper is always visible in goal) while the palette has no aim block — the default centre kick sails past him, so the event is the only thing being taught. Band [2,4], tournament regulation. requireBlockType demands play + when_whistle + set_power + shoot.",
       "hints": [
-        "The green flag already has ⚽ start the shootout, that starts the ref.",
-        "Put 💪 set power to 3 then ⚽ shoot INSIDE 🕭 when the whistle blows.",
+        "🏁 start the shootout is already under the green flag. It calls the referee.",
+        "The ref runs your whistle rule. You write the kick just once.",
         "The ref fires your whistle rule, so you write the kick just once."
       ],
       "theory": {
         "title": "Let the ref run it",
-        "body": "Your kick lives inside the whistle rule; the ref fires it.",
+        "body": "Your kick lives inside the whistle rule. The ref runs it, round after round.",
         "beats": [
           {
             "type": "story",
-            "caption": "The knockouts, the ref runs the match! 🕭",
-            "say": "You made the knockouts! Now the referee runs the game. You don't repeat kicks any more. You tell the ref what to do WHEN the whistle blows. The ref fires your rule every round. Coders call that an EVENT.",
+            "caption": "The knockouts, the ref runs the match! 🔔",
+            "say": "You are in the knockouts! Now the referee runs the game. You do not repeat kicks any more. You tell the ref what to do WHEN the whistle blows. The ref runs your rule every round. Coders call that an EVENT.",
             "image": "/tiny/football/ref-whistle.png",
             "teacherNote": "The shift: in Act 1 the kid repeated the kicks. Now the world (the referee) runs the rounds and fires the kid's rule."
           },
           {
             "type": "concept",
             "explainer": {
-              "term": "An event is a when-this-happens rule 🕭",
-              "text": "An **event** is a when-this-happens rule. When X happens → run my blocks. The world decides WHEN. In your game: the whistle fires your kick.",
+              "term": "An event is a when-this-happens rule 🔔",
+              "text": "An **event** is a when-this-happens rule. When X happens → run my blocks. The world decides WHEN. In your game: the whistle runs your kick, round after round. Your old loop? It takes a rest.",
               "points": [
                 "When X happens → run my blocks",
                 "The world decides WHEN",
-                "In your game: the whistle fires your kick"
+                "In your game: the whistle runs your kick"
               ]
             },
             "teacherNote": "The event concept itself: a rule that waits for its moment. The whistle is the moment."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Your loop retires 🔁→🕭",
-              "text": "Before: your loop repeated the kicks. Now: the ref fires your rule instead. ⚽ start the shootout starts the match.",
-              "points": [
-                "Before: your loop repeated kicks",
-                "Now: the ref fires your rule",
-                "⚽ start the shootout starts the match"
-              ]
-            },
-            "teacherNote": "THE INVERSION — the hardest leap in the lesson: control moves from the child's program to the world. Say it plainly: 'you used to repeat the kick; now the ref calls each round and runs YOUR rule.'"
           }
         ]
       },
@@ -719,8 +672,8 @@
         "worldDriven": true,
         "keeperReacts": true,
         "winMode": "tally",
-        "goalTarget": 1,
-        "totalRounds": 1,
+        "goalTarget": 2,
+        "totalRounds": 2,
         "keeper": {
           "cover": "left",
           "minPower": 2,
@@ -734,7 +687,7 @@
           "shootout_set_power",
           "shootout_shoot"
         ],
-        "forcingHint": "The referee runs the match now. Put your kick inside 🕭 when the whistle blows, and keep ⚽ start the shootout under the green flag."
+        "forcingHint": "The referee runs the match now. Put your kick inside 🔔 when the whistle blows, and keep 🏁 start the shootout under the green flag."
       },
       "starterBlocks": {
         "blocks": {
@@ -782,7 +735,7 @@
     },
     {
       "id": "shake-the-marker",
-      "title": "Read her leap",
+      "title": "Read his jump",
       "whatYoullLearn": "IF asks a yes/no question, then picks a path.",
       "stepType": "practice",
       "track": "core",
@@ -793,52 +746,39 @@
         "events"
       ],
       "toolbox": "shootout-9",
-      "instructions": "She leaps EARLY! In 🕭: 🧩 if 🧤 keeper diving left? → 🎯 aim right, else → 🎯 aim left. 💪 3, ⚽ shoot!",
-      "success": "You read the keeper's early leap each round and aim where she isn't, three times.",
-      "intendedSolution": "when 🟢 flag → ⚽ start the shootout. when 🕭 whistle → 🧩 if 🧤 keeper diving left? then 🎯 aim right, else 🎯 aim left; 💪 set power 3; ⚽ shoot. She commits as the whistle blows — read her each round and the open side is always there. Score all 3.",
-      "commonError": "Aims the same way every round — but she leaps somewhere new each kick, so one of the three is always saved.",
+      "instructions": "Vasa jumps EARLY! 🧩 if 🧤 keeper on the left? → 🎯 aim right, else aim left. 💪 3. Score all 3!",
+      "success": "You read the keeper's early jump each round and aim where he isn't. Three goals.",
+      "intendedSolution": "when 🟢 flag → 🏁 start the shootout. when 🔔 whistle → 🧩 if 🧤 is the keeper on the left? then 🎯 aim right, else 🎯 aim left; 💪 set power 3; ⚽ shoot. He commits as the whistle blows — read him each round and the open side is always there. Score all 3.",
+      "commonError": "Aims the same way every round. But he jumps somewhere new each kick, so one of the three is always saved.",
       "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, T8): the telegraph keeper commits to plan [left, centre, right] as each whistle blows; a constant aim is saved exactly once → max 2 of 3, and only the 🧤 read + if/else scores all three. requireBlockType demands play + when_whistle + keeper_diving + controls_if + set_aim + set_power + shoot.",
       "hints": [
-        "She commits BEFORE your kick — watch her lean as the whistle blows.",
-        "Ask 🧤 is the keeper diving left? every round — fresh.",
+        "He picks his corner BEFORE your kick. Watch him move when the whistle blows.",
+        "Ask 🧤 is the keeper on the left? again every round.",
         "YES → 🎯 aim right. NO → 🎯 aim left. Then 💪 3 and ⚽ shoot."
       ],
       "theory": {
-        "title": "Read the keeper's leap",
-        "body": "She leaps early. Ask where, then aim away.",
+        "title": "Read the keeper's jump",
+        "body": "He jumps early. Ask where, then aim away.",
         "beats": [
           {
             "type": "story",
-            "caption": "Keeper Vasa leaps EARLY! 🧤⚡",
-            "say": "Keeper Vasa is TOO eager. When the whistle blows, she jumps for a corner right away. A different corner every round. So watch her first. Then kick somewhere else. Time for your code to CHOOSE.",
-            "teacherNote": "The telegraph: she commits at the whistle, visibly, on a fixed plan. Let them say the counter out loud: 'wherever she leaps, I aim somewhere ELSE.'",
+            "caption": "Keeper Vasa jumps EARLY! 🧤⚡",
+            "say": "Keeper Vasa is TOO eager. When the whistle blows, he jumps for a corner right away. A different corner every round. So watch him first. Then kick somewhere else. Time for your code to CHOOSE.",
+            "teacherNote": "The tell: he commits at the whistle, visibly, on a fixed plan. Let them say the counter out loud: 'wherever he jumps, I aim somewhere ELSE.'",
             "image": "/tiny/football/keeper-leap.png"
           },
           {
             "type": "concept",
             "explainer": {
               "term": "if, then, else 🧩",
-              "text": "An **if** asks a yes/no question. YES → the THEN blocks run. NO → the ELSE blocks run. One question, two paths, one choice. In your game: is she diving left? YES → aim right. NO → aim left.",
+              "text": "An **if** asks a yes/no question. YES → the THEN blocks run. NO → the ELSE blocks run. In your game: 🧤 is the keeper on the left? YES → aim right. NO → aim left. The 🧤 block is a sensor. It looks at the pitch, fresh, every round.",
               "points": [
                 "IF asks a yes/no question",
                 "YES → THEN branch, NO → ELSE branch",
-                "In your game: aim where she ISN'T"
+                "Aim where he ISN'T"
               ]
             },
             "teacherNote": "The FIRST if/else the child ever builds — teach the shape here (it was previously taught two steps too late). The sensor block only fits in the IF slot."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Programs can READ the world 🧤",
-              "text": "A **sensor** asks the world a question. It answers true or false. **Is the keeper diving left?** looks at the pitch, fresh, every round. Put it inside your if. Now your code reacts to what it SEES.",
-              "points": [
-                "A sensor answers yes or no",
-                "It looks fresh, every round",
-                "React to what IS there"
-              ]
-            },
-            "teacherNote": "Read-and-react: the question block goes INSIDE the if. A constant aim loses to a mover — only reading wins (the forcing proves it)."
           }
         ]
       },
@@ -870,7 +810,7 @@
           "shootout_set_power",
           "shootout_shoot"
         ],
-        "forcingHint": "She leaps EARLY! Ask 🧤 is the keeper diving left? in the 🧩 if: YES → 🎯 aim right, NO → 🎯 aim left. 💪 3, ⚽ shoot!"
+        "forcingHint": "He jumps EARLY! Ask 🧤 is the keeper on the left? in the 🧩 if: YES → 🎯 aim right, NO → 🎯 aim left. 💪 3. Score all 3!"
       },
       "starterBlocks": {
         "blocks": {
@@ -966,43 +906,26 @@
         "conditionals",
         "loops"
       ],
-      "instructions": "Coach has four quick questions before the final.",
+      "instructions": "Coach has three quick questions before the final.",
       "stageType": "teach",
       "theory": {
         "title": "Coach's Quick Check",
-        "body": "Four questions before the big final.",
+        "body": "Three questions before the big final.",
         "beats": [
           {
             "type": "question",
-            "teacherNote": "Events checkpoint (the concept had no check). Q1 tests inversion of control: WHO fires the rule.",
-            "caption": "What makes your 'when the whistle blows' code run?",
-            "say": "In the knockouts, what actually makes the code under 🕭 when the whistle blows run?",
-            "options": [
-              {
-                "label": "The referee's whistle, every round",
-                "correct": true,
-                "feedback": "Yes! The ref blows the whistle and your rule fires. The world calls your code."
-              },
-              {
-                "label": "You press the ⚽ shoot block yourself",
-                "feedback": "Not this time, you don't call it. The whistle (the event) fires it for you. Try again."
-              }
-            ]
-          },
-          {
-            "type": "question",
             "teacherNote": "Q2 tests that ONLY blocks under a when-hat run when the event fires.",
-            "caption": "A ⚽ shoot sits OUTSIDE the 🕭 when-the-whistle-blows rule. Does it kick?",
+            "caption": "A ⚽ shoot sits OUTSIDE the 🔔 when-the-whistle-blows rule. Does it kick?",
             "say": "A shoot block is just floating on the canvas, not inside your when-the-whistle-blows rule. Does it run when the whistle goes?",
             "options": [
               {
-                "label": "No, only blocks under a when-hat run",
+                "label": "No, only blocks inside a WHEN block run",
                 "correct": true,
-                "feedback": "Right! Only the blocks INSIDE a when-hat fire on the event. A loose block is ignored."
+                "feedback": "Right! Only the blocks INSIDE a WHEN block fire on the event. A loose block is ignored."
               },
               {
                 "label": "Yes, every block always runs",
-                "feedback": "Not quite, only blocks under a when-hat fire on the event. A loose one is skipped. Try again."
+                "feedback": "Not quite, only blocks under a WHEN block fire on the event. A loose one is skipped. Try again."
               }
             ]
           },
@@ -1026,8 +949,8 @@
           {
             "type": "question",
             "teacherNote": "Branch semantics: YES → THEN, NO → ELSE. Exactly one branch runs per check.",
-            "caption": "Your if asks: is the keeper diving left? The answer is YES. Which branch runs?",
-            "say": "Your if asks 'is the keeper diving left?' and this round the answer is YES. Which branch does the program run?",
+            "caption": "Your if asks: is the keeper on the left? The answer is YES. Which branch runs?",
+            "say": "Your if asks 'is the keeper on the left?' and this round the answer is YES. Which branch does the program run?",
             "options": [
               {
                 "label": "The THEN branch (aim right)",
@@ -1055,19 +978,20 @@
         "conditionals"
       ],
       "toolbox": "shootout-9",
-      "instructions": "Mira switches corners EVERY round! Fill the THEN: she's left → 🎯 aim right. Read her, score all 5.",
-      "success": "You read Mira's leap all five rounds and aim to the open side — five goals.",
-      "intendedSolution": "when 🟢 flag → ⚽ start the shootout. when 🕭 whistle → 🧩 if 🧤 keeper on the left? then 🎯 aim right, else 🎯 aim left; 💪 set power 3; ⚽ shoot. Mira hops corners on a plan — the read wins every round (her centre rounds leave your left open too). All 5.",
+      "instructions": "Mira switches corners EVERY round! Fill the THEN: she is ON the left → 🎯 aim right. Score all 5.",
+      "success": "You read Mira's jump all five rounds and aim to the open side. Five goals.",
+      "intendedSolution": "when 🟢 flag → 🏁 start the shootout. when 🔔 whistle → 🧩 if 🧤 keeper on the left? then 🎯 aim right, else 🎯 aim left; 💪 set power 3; ⚽ shoot. Mira hops corners on a plan — the read wins every round (her centre rounds leave your left open too). All 5.",
       "commonError": "Aims one way every round — Mira's plan covers every corner, so the saves pile up short of five.",
       "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, T10): telegraph plan [centre, left, right, left, centre] with goalTarget 5 of 5 — the best constant lane is covered once (max 4), only the read is perfect. Her centre rounds leave the else's left open, so the wired 2-branch if wins every round.",
       "hints": [
         "The if already asks 🧤 is the keeper on the left? and the else aims left.",
         "Fill the THEN branch: 🎯 set aim right (aim AWAY from her).",
-        "Her centre rounds can't stop you — the else's left is open then too. All five!"
+        "Her middle jumps can't stop you. The else's left is open then too. All five!",
+        "Saved twice in a row? Your ELSE may aim INTO her. Check both branches."
       ],
       "theory": {
         "title": "Read the keeper",
-        "body": "Mira covers every corner. Same read, same rule, five perfect kicks.",
+        "body": "Watch, then aim away. Same rule, five perfect kicks.",
         "beats": [
           {
             "type": "story",
@@ -1080,7 +1004,7 @@
             "type": "concept",
             "explainer": {
               "term": "Same pattern, new opponent 🧩",
-              "text": "You know this pattern: read, then decide. It works on every keeper. That is why patterns matter. Mira covers all three corners. Your two branches still win. She is left → go right. Anything else → go left.",
+              "text": "You know this pattern: watch, then decide. It works on every keeper. That is why patterns matter. Mira covers all three corners. Your two branches still win. She is ON the left → go right. Anything else → go left.",
               "points": [
                 "Same pattern: read, then decide",
                 "New keeper, tougher moves",
@@ -1134,7 +1058,7 @@
           "shootout_set_power",
           "shootout_shoot"
         ],
-        "forcingHint": "Mira switches corner EVERY round! Inside 🕭: 🧩 if 🧤 keeper on the left? → 🎯 aim right, else → 🎯 aim left. 💪 3 — score all 5!"
+        "forcingHint": "Mira switches corners EVERY round! Inside 🔔: 🧩 if 🧤 keeper on the left? → 🎯 aim right, else → 🎯 aim left. 💪 3. Score all 5!"
       },
       "starterBlocks": {
         "blocks": {
@@ -1219,7 +1143,7 @@
     },
     {
       "id": "the-decider",
-      "title": "The decider",
+      "title": "The final",
       "whatYoullLearn": "Use both branches. Your rule has an answer every round.",
       "stepType": "guided",
       "track": "core",
@@ -1230,17 +1154,18 @@
       ],
       "toolbox": "shootout-10",
       "instructions": "THE FINAL, 5 lives! Both branches: 🧤 left? → 🎯 aim right, else → 🎯 aim left. 💪 3, ⚽ shoot!",
-      "success": "You read Mira all five rounds and win the final 5–4 with every life intact.",
-      "intendedSolution": "Inside 🕭 when the whistle: 🧩 if 🧤 keeper on the left? then 🎯 aim right, else 🎯 aim left; 💪 set power 3; ⚽ shoot. The rival bags 4 and a tie is a LOSS — only reading Mira all five rounds wins it 5–4.",
+      "success": "You read Mira all five rounds, win 5–4, and keep all five lives.",
+      "intendedSolution": "Inside 🔔 when the whistle: 🧩 if 🧤 keeper on the left? then 🎯 aim right, else 🎯 aim left; 💪 set power 3; ⚽ shoot. The rival bags 4 and a tie is a LOSS — only reading Mira all five rounds wins it 5–4.",
       "commonError": "Leaves a branch empty or aims one way every round — Mira saves it, the rival ties you, and a tie is a loss.",
       "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, TGAME): telegraph plan [left, right, centre, left, right], rival bags 4 of 5, suddenDeath OFF — the best blind line (constant centre) ties 4–4 and a tie is a LOSS; only five perfect reads win 5–4. Lives add stakes, not slack: the intended run loses none.",
       "hints": [
-        "Mira leaps at the whistle — read 🧤 before you aim, every round.",
+        "Mira jumps at the whistle. Read 🧤 before you aim, every round.",
         "Fill BOTH branches: left? → 🎯 aim right; else → 🎯 aim left.",
-        "A tie is a LOSS — five perfect reads at 💪 3 wins it 5–4."
+        "A tie is a LOSS. Five perfect kicks at 💪 3 wins it 5–4.",
+        "Lost a life? One branch aims INTO her jump. Check both branches."
       ],
       "theory": {
-        "title": "The decider",
+        "title": "The final: all Mira",
         "body": "Mira. Five lives. A tie is a loss. Everything you've learned, one match.",
         "beats": [
           {
@@ -1254,7 +1179,7 @@
             "type": "concept",
             "explainer": {
               "term": "Five lives ⚽⚽⚽⚽⚽",
-              "text": "Every save or miss costs one **LIFE**. Zero lives, the final is lost. Watch the LIVES row at the top. A clean read keeps all five.",
+              "text": "Every save or miss costs one **LIFE**. Zero lives, the final is lost. Watch the LIVES row at the top. Watch her right and you keep all five.",
               "points": [
                 "A save or miss costs a life",
                 "0 lives = the final is lost",
@@ -1267,7 +1192,7 @@
             "type": "concept",
             "explainer": {
               "term": "Both branches aim away 🧩",
-              "text": "This time YOU build the whole rule. If she is left → aim right. Else → aim left. Whatever corner Mira picks, your kick has an answer.",
+              "text": "This time YOU build the whole rule. If she is ON the left → aim right. Else → aim left. Whatever corner Mira picks, your kick has an answer.",
               "points": [
                 "then → aim right",
                 "else → aim left",
@@ -1413,7 +1338,7 @@
         "events",
         "conditionals"
       ],
-      "instructions": "Take a bow, champion, what a run!",
+      "instructions": "You did it, champion! Watch your story.",
       "stageType": "teach",
       "theory": {
         "title": "Champions — and coders!",
@@ -1423,7 +1348,7 @@
             "type": "story",
             "teacherNote": "Victory lap first — let it land. The next slide names each of those match moments as a concept.",
             "caption": "CHAMPIONS of the world! 🏆",
-            "say": "What a run! You beat the parked keeper. You out-climbed Kova. You let the ref run the match. You read every jump with five lives on the line. The board froze at 5–4. Your code did all of it, kick after kick.",
+            "say": "What a match! You beat Kova in the centre. You climbed higher than him. You let the ref run the game. You read every jump with five lives on the line. The board froze at 5–4. Your code did it all, kick after kick.",
             "image": "/tiny/football/gold-trophy.png"
           },
           {
@@ -1434,7 +1359,7 @@
               "points": [
                 "📦 Variables — you set power and aim, and changed power to climb",
                 "🔁 Loops — one repeat took all five qualifier kicks",
-                "⚡ Events — the whistle fired your rule, round after round",
+                "🔔 Events — the whistle ran your rule, round after round",
                 "🧩 If / else — you read every jump and aimed away"
               ]
             },
@@ -1453,7 +1378,7 @@
               },
               {
                 "label": "Stack 8 clap blocks",
-                "feedback": "That works... but it is 8 blocks! A loop does it with 2. Coders love the short way. Try again."
+                "feedback": "That works! But it is 8 blocks. A loop needs only 2. Coders love the short way. Try again."
               }
             ]
           },
@@ -1461,7 +1386,7 @@
             "type": "celebrate",
             "explainer": {
               "term": "Champions get a kit 🎁",
-              "text": "All match, your blocks told the computer what to DO. One last job: tell it what to DRAW. Describe your kit in words. The computer makes it. Clear words are instructions too. Let's design yours!",
+              "text": "The whole match, your blocks told the computer what to DO. One last job: tell it what to DRAW. Describe your kit in words. The computer makes it. Clear words are instructions too. Let's design yours!",
               "points": [
                 "You describe, the computer does",
                 "Clear words in, champion kit out"
@@ -1484,7 +1409,7 @@
       ],
       "toolbox": "shootout-kit",
       "instructions": "Champions get a kit! 🎨 design colours, pattern + badge, 🏷️ print your name, then press Play!",
-      "success": "You design your colours, pattern and badge, and print your own name + number, for a one-of-a-kind champion kit.",
+      "success": "You design your kit: colours, pattern and badge. Then you print your name and number. No one else has this kit.",
       "theory": {
         "title": "Design your champion kit!",
         "body": "You won the cup, now make the kit your own.",
@@ -1617,7 +1542,7 @@
       "hints": [
         "Type what you IMAGINE — colours, a pattern, a badge — one idea per 🎨 block.",
         "🏷️ print your name and number so the kit is truly yours.",
-        "Not what you pictured? Change your WORDS and press Play again — that's debugging a prompt."
+        "Not what you imagined? Change your WORDS and press Play again."
       ],
       "intendedSolution": "Three 🎨 paint blocks describe the kit (colours / pattern / badge), 🏷️ prints the name, and Play sends the description to the AI — clear words in, champion kit out. Any thoughtful description wins; there is no single right answer.",
       "teacherNote": "The capstone reframes prompting as coding: precise instructions to a computer. Have each kid read their prompt aloud before Play — 'would a stranger draw what you imagine from these words?' Iterating on the words IS debugging. One AI credit per Play, so one thoughtful run beats five spams."

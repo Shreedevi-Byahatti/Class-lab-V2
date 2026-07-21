@@ -20,7 +20,7 @@ export const WORLDCUP_SLIDES: RoboSlide[] = [
     image: "/tiny/football/the-final.png",
     caption: "It's going to penalties! ⚽",
     narration:
-      "The whole World Cup is tied. It all comes down to a shootout, and YOU take the kicks. But you won't kick with your foot, you'll kick with your CODE.",
+      "The World Cup is tied. One shootout will decide it, and YOU take the kicks. Not with your foot. With your CODE.",
     emoji: "⚽",
     bg: "linear-gradient(180deg, #0d1330 0%, #1c2a55 55%, #1f5e33 110%)",
   },
@@ -60,7 +60,7 @@ export const WORLDCUP_SLIDES: RoboSlide[] = [
 
 export const WORLDCUP_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "📦", label: "Variables" },
-  { icon: "🔔", label: "Events" },
   { icon: "🔁", label: "Loops" },
+  { icon: "🔔", label: "Events" },
   { icon: "🧩", label: "If / else" },
 ];

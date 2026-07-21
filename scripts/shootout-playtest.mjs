@@ -183,7 +183,7 @@ async function runEvent(flag, config) {
 }
 
 // ── Act-2 (event) lesson configs (lockstep with world-cup-penalties.json Act 2) ──
-const L5 = { worldDriven: true, winMode: "tally", goalTarget: 1, totalRounds: 1, keeper: { cover: "left", minPower: 2, maxPower: 4 } };
+const L5 = { worldDriven: true, winMode: "tally", goalTarget: 2, totalRounds: 2, keeper: { cover: "left", minPower: 2, maxPower: 4 } };
 const L7 = { worldDriven: true, requirePass: true, winMode: "tally", goalTarget: 3, totalRounds: 3, keeper: { cover: "none", minPower: 2, maxPower: 4 } };
 
 // ── Act-3 (read-and-react) ENGINE configs — the mirror keeper (kept as an engine
@@ -332,7 +332,7 @@ async function selfCheck() {
   // → lift the cup`. Operators become distinct here. The compare BLOCK is forced
   // statically (requireBlockType logic_compare + shootout_lift_cup); the sim proves
   // the SEMANTICS: lifting when ahead wins, lifting when behind is a clean loss.
-  console.log("\nFinal · lift-the-cup (compare my score vs rival score)");
+  console.log("\nENGINE claim mode · liftCup compare gate (no lesson step since the compare cut)");
   const CLAIM_WIN = { winMode: "claim", startMyScore: 4, startRivalScore: 3 };
   const claimWin = await runProgram(async (rt) => {
     if ((await rt.myScore()) > (await rt.rivalScore())) await rt.liftCup();
@@ -466,13 +466,13 @@ async function selfCheck() {
 
   // ════════════ ACT 2 (P2) — the event runtime ════════════
 
-  // ── L5 · the world fires your handler once ──
-  console.log("\nL5 · when-the-whistle-blows (world fires your handler once)");
+  // ── L5 · the world runs your handler EVERY round (2 rounds, lockstep with step 7) ──
+  console.log("\nL5 · when-the-whistle-blows (the ref runs your rule every round — 2 rounds)");
   const l5 = await runEvent(async (rt, reg) => {
     reg("whistle", async () => { await rt.setPower(3); await rt.shoot(); });
     await rt.playShootout();
   }, L5);
-  check("intended (when whistle → power 6; shoot) → 1 goal + forced", l5.myScore === 1 && l5.forcingSatisfied);
+  check("intended (when whistle → power 3; shoot) → 2 goals over 2 rounds + forced", l5.myScore === 2 && l5.forcingSatisfied);
   const l5none = await runEvent(async (rt) => { await rt.playShootout(); }, L5);
   check("cheat: NO whistle handler → matchOver, not won, 0 (driver-budget loss, not a hang)", l5none.matchOver && !l5none.won && l5none.myScore === 0);
   const l5inline = await runEvent(async (rt, reg) => {

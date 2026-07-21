@@ -1343,7 +1343,7 @@
       "level": "basic",
       "icon": "⚡",
       "summary": "Code sleeps, until an event wakes it up and runs it.",
-      "body": "Some blocks just sit there. They are asleep. They wait for something to start them up.\n\nThat something is called an **event**. A tap. A click. The green flag.\n\nWhen the event happens, the blocks wake up and run.\n\n## In the game\nThe `🟢 when green flag clicked` block is an event — you tap Play and the blocks underneath wake up (that's how Robo starts his day!). In the shootout, `🕭 when the whistle blows` is an event too: the referee fires your kick rule every single round.\n\n## See it everywhere\n- A doorbell **rings** → someone opens the door\n- An alarm **buzzes** → you wake up\n- You tap an app → it opens\n\n## Watch out\nBlocks that are not under an event never run. Make sure your blocks snap under the green flag."
+      "body": "Some blocks just sit there. They are asleep. They wait for something to start them up.\n\nThat something is called an **event**. A tap. A click. The green flag.\n\nWhen the event happens, the blocks wake up and run.\n\n## In the game\nThe `🟢 when green flag clicked` block is an event — you tap Play and the blocks underneath wake up (that's how Robo starts his day!). In the shootout, `🔔 when the whistle blows` is an event too: the referee runs your kick rule every single round.\n\n## See it everywhere\n- A doorbell **rings** → someone opens the door\n- An alarm **buzzes** → you wake up\n- You tap an app → it opens\n\n## Watch out\nBlocks that are not under an event never run. Make sure your blocks snap under the green flag."
     },
     {
       "id": "decisions",
