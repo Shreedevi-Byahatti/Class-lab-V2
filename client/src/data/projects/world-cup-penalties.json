@@ -58,7 +58,8 @@
                 "🎫 Qualifier — five kicks, one rule (🔁 loops)",
                 "🔔 Knockouts — the ref runs it (⚡ events)",
                 "🏆 The final — read the keeper (🧩 if/else)"
-              ]
+              ],
+              "pointsLayout": "journey"
             },
             "teacherNote": "The contract slide — the world AND the syllabus in one. Point at each line: 'that's a coding idea with a real name; you'll earn all five.' Come back here whenever a kid asks why we're learning this."
           },
@@ -1829,13 +1830,14 @@
               "term": "Four ideas won the cup 🧰",
               "text": "Every big moment was a coding idea doing its job. Say them out loud. These are the real names. They work in every program, not just football.",
               "points": [
-                "📦 Variables — you set power and aim, and changed power to climb",
-                "🔁 Loops — one repeat took all five qualifier kicks",
-                "🔔 Events — the whistle ran your rule, round after round",
-                "🧩 If / else — you read every jump and aimed away"
-              ]
+                "📦 Variables — you set power and aim",
+                "🔁 Loops — one repeat, five kicks",
+                "🔔 Events — the whistle ran your rule",
+                "🧩 If / else — read the jump, aim away"
+              ],
+              "pointsLayout": "journey"
             },
-            "teacherNote": "The arc close. Point at each line and ask 'where did we use this?' — kids answer with the match moment (Kova climbing, the qualifier, the whistle, Mira's leap, the frozen scoreboard)."
+            "teacherNote": "The arc close. Point at each stop and ask 'where did we use this?' — kids answer with the match moment (Kova climbing, the qualifier, the whistle, Mira's leap, the frozen scoreboard)."
           },
           {
             "type": "question",

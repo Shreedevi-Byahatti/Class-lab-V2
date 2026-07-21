@@ -87,6 +87,10 @@ export type LessonTheoryBeat = {
     term?: string;
     text: string;
     points?: string[];
+    /** "journey" renders `points` as a horizontal road of stops instead of the
+     *  ✓ checklist. Each point is authored "ICON Title — sub (chip)"; the
+     *  trailing (chip) is optional. */
+    pointsLayout?: "list" | "journey";
     model?: { n: number; m?: number; word?: string };
     example?: { title?: string; steps: { n: number; shaded?: number; label: string }[] };
     counter?: { label: string; n?: number };

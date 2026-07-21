@@ -666,6 +666,10 @@ const TheoryBeat = z.object({
       term: z.string().optional(),
       text: z.string(),
       points: z.array(z.string()).optional(),
+      /** "journey": render `points` as a horizontal road of stops (authored
+       *  "ICON Title — sub (chip)", chip optional) — the 4-idea map slides.
+       *  Default/absent: the ✓ checklist. */
+      pointsLayout: z.enum(["list", "journey"]).optional(),
       /** CODED teaching visuals so the "learn" moment SHOWS the idea:
        *  a `model` (area pizza + number line), a stepped worked `example`
        *  ("watch me"), and a `counter` non-example (marked ✗). All optional. */

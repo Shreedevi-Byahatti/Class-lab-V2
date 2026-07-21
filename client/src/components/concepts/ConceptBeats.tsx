@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as voice from "@/lib/voice";
 import { setCurrentBeat, clearCurrentBeat } from "@/lib/reportContext";
 import { useStore } from "@/store";
@@ -653,6 +653,7 @@ function ExplainerSlide({
   term,
   text,
   points,
+  pointsLayout,
   model,
   example,
   counter,
@@ -660,6 +661,7 @@ function ExplainerSlide({
   term?: string;
   text: string;
   points?: string[];
+  pointsLayout?: "list" | "journey";
   model?: { n: number; m?: number; word?: string };
   example?: { title?: string; steps: { n: number; shaded?: number; label: string }[] };
   counter?: { label: string; n?: number };
@@ -729,15 +731,81 @@ function ExplainerSlide({
       ) : null}
 
       {points && points.length ? (
-        <ul className="flex flex-col gap-1.5 m-0 p-0 text-left" style={{ listStyle: "none" }}>
-          {points.map((p, i) => (
-            <li key={i} className="flex items-start gap-2" style={{ fontSize: 14.5, color: "var(--ctp-subtext1)" }}>
-              <span style={{ color: "var(--ctp-green)", fontWeight: 800 }}>✓</span>
-              <span>{renderCaption(p)}</span>
-            </li>
-          ))}
-        </ul>
+        pointsLayout === "journey" ? (
+          <JourneyStrip points={points} />
+        ) : (
+          <ul className="flex flex-col gap-1.5 m-0 p-0 text-left" style={{ listStyle: "none" }}>
+            {points.map((p, i) => (
+              <li key={i} className="flex items-start gap-2" style={{ fontSize: 14.5, color: "var(--ctp-subtext1)" }}>
+                <span style={{ color: "var(--ctp-green)", fontWeight: 800 }}>✓</span>
+                <span>{renderCaption(p)}</span>
+              </li>
+            ))}
+          </ul>
+        )
       ) : null}
+    </div>
+  );
+}
+
+/** `points` as a horizontal ROAD (pointsLayout "journey") — each point parses
+ *  as "ICON Title — sub (chip)" into a stop: icon disc, name, one-liner, and
+ *  an optional concept pill; stops join with dashed road segments and the last
+ *  stop (the cup) gets the gold treatment. Fixed stop widths so the strip fits
+ *  the 4:3 worst-case card (~500px of content width for four stops) and only
+ *  ever scales via the deck's uniform contentScale — it must never wrap. */
+function JourneyStrip({ points }: { points: string[] }) {
+  const stops = points.map((p) => {
+    const m = p.match(/^(\S+)\s+(.+?)\s+—\s+(.+?)(?:\s*\((.+)\))?$/);
+    return m
+      ? { icon: m[1], title: m[2], sub: m[3], chip: m[4] ?? "" }
+      : { icon: "✦", title: p, sub: "", chip: "" };
+  });
+  const last = stops.length - 1;
+  return (
+    // Road segments FLEX between fixed-width stops: they stretch into a real
+    // dashed road on a wide card and compress (min 12) at the 4:3 floor.
+    <div className="flex items-start justify-center" style={{ width: "100%", maxWidth: 620 }}>
+      {stops.map((s, i) => (
+        <Fragment key={i}>
+          {i > 0 ? (
+            <div
+              aria-hidden
+              style={{ flex: "1 1 16px", minWidth: 12, maxWidth: 52, marginTop: 22, borderTop: "3px dashed var(--ctp-overlay1)", opacity: 0.55 }}
+            />
+          ) : null}
+          <div className="flex flex-col items-center gap-1" style={{ width: 112 }}>
+            <div
+              className="grid place-items-center rounded-full shrink-0"
+              style={{
+                width: 46,
+                height: 46,
+                fontSize: 24,
+                background: i === last ? "linear-gradient(160deg,#fef3c7,#fde68a)" : "rgba(136,57,239,0.09)",
+                boxShadow: i === last ? "0 0 0 2.5px rgba(245,158,11,0.35)" : "inset 0 0 0 1.5px rgba(136,57,239,0.22)",
+              }}
+            >
+              <span aria-hidden>{s.icon}</span>
+            </div>
+            <span className="font-extrabold leading-tight" style={{ fontSize: 12.5, color: i === last ? "#b45309" : "var(--ctp-text)" }}>
+              {s.title}
+            </span>
+            {s.sub ? (
+              <span className="font-semibold leading-snug" style={{ fontSize: 11, color: "var(--ctp-subtext1)" }}>
+                {s.sub}
+              </span>
+            ) : null}
+            {s.chip ? (
+              <span
+                className="font-bold rounded-full whitespace-nowrap"
+                style={{ fontSize: 10.5, padding: "2px 8px", color: "var(--ctp-mauve)", background: "rgba(136,57,239,0.10)" }}
+              >
+                {s.chip}
+              </span>
+            ) : null}
+          </div>
+        </Fragment>
+      ))}
     </div>
   );
 }
