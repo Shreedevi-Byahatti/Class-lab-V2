@@ -119,7 +119,7 @@ function ActivityIntro({
   return (
     <div className="flex-1 min-h-0 flex flex-col" style={{ background: "var(--ctp-base)" }}>
       <div className="h-1 shrink-0" style={{ background: "linear-gradient(90deg, var(--ctp-mauve), var(--snap-pink), var(--snap-yellow))" }} />
-      <div className="flex-1 min-h-0 w-full max-w-[820px] mx-auto px-6 py-4 flex flex-col">
+      <div className="flex-1 min-h-0 w-full max-w-[1100px] mx-auto px-6 py-4 flex flex-col">
         {/* Same header shape as the beats slides: title left, nav right. */}
         <div className="shrink-0 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -141,10 +141,12 @@ function ActivityIntro({
           </div>
         )}
 
-        {/* The board — branded template card, same footprint as a beat canvas. */}
+        {/* The board — branded template card. No fixed maxHeight: it fills the
+            panel like the beats card (content centres, gradient scales), so no
+            dead band below on tall screens. */}
         <div
           className="relative rounded-2xl border overflow-hidden w-full flex-1 min-h-0 mt-3 grid place-items-center"
-          style={{ background: T.bg, borderColor: T.ring, minHeight: 260, maxHeight: 420, maxWidth: 820, boxShadow: "inset 0 2px 4px rgba(15,23,42,0.04)" }}
+          style={{ background: T.bg, borderColor: T.ring, minHeight: 260, boxShadow: "inset 0 2px 4px rgba(15,23,42,0.04)" }}
         >
           <div className="text-center px-6">
             <div style={{ fontSize: 72, animation: "ai-bob 1.8s ease-in-out infinite", filter: "drop-shadow(0 10px 18px rgba(0,0,0,0.12))" }} aria-hidden>{T.icon}</div>
@@ -453,7 +455,9 @@ function TheoryBody({
         <div className="h-1 shrink-0" style={{ background: "linear-gradient(90deg, var(--ctp-mauve), var(--snap-pink), var(--snap-yellow))" }} />
         {/* Immersive drops the 820px cap so the beat content uses the full
          *  canvas width; title / nav / dots keep their classic positions. */}
-        <div className={`flex-1 min-h-0 w-full ${immersive ? "" : "max-w-[820px]"} mx-auto px-6 py-4 flex flex-col`}>
+        {/* 1100px (was 820): the beats card now FITS the panel (useFitBox), so
+            wide screens get a genuinely bigger board instead of dead margins. */}
+        <div className={`flex-1 min-h-0 w-full ${immersive ? "" : "max-w-[1100px]"} mx-auto px-6 py-4 flex flex-col`}>
           <div className="shrink-0 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               {primaryConcept && (

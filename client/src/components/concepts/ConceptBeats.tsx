@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as voice from "@/lib/voice";
 import { setCurrentBeat, clearCurrentBeat } from "@/lib/reportContext";
 import { useStore } from "@/store";
@@ -36,6 +36,35 @@ import { TINY_SCENES, BeatCaptionContext } from "./scenes/tinyScenes";
  * Scenes are pure SVG/emoji/CSS — same visual language as ConceptGraphic.
  * Register new scenes in SCENES below.
  */
+
+/** Largest RATIO-box that fits the observed container. The classic beats card
+ *  used FIXED caps (maxWidth 820 / maxHeight 420) inside a flex-grown panel —
+ *  a small card floating in dead space on big screens, an overflowing one on
+ *  small screens (reported: "the whole board does not resize properly, on all
+ *  devices"). Measured px sizing on purpose — NOT cq units (the repo's Safari/
+ *  Firefox blank-stage gotcha, see ShootoutStage). */
+function useFitBox(ratio: number) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [box, setBox] = useState<{ w: number; h: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      if (r.width < 4 || r.height < 4) return;
+      const w = Math.min(r.width, r.height * ratio);
+      setBox((prev) => {
+        const next = { w: Math.round(w), h: Math.round(w / ratio) };
+        return prev && prev.w === next.w && prev.h === next.h ? prev : next;
+      });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ratio]);
+  return { ref, box };
+}
 
 export function ConceptBeatsPlayer({
   beats,
@@ -160,6 +189,11 @@ export function ConceptBeatsPlayer({
     return () => voice.cancel();
   }, [safeIdx, beat]);
 
+  // Classic fill mode sizes the card to the panel (see useFitBox). Called
+  // unconditionally — hooks — but only drives layout when fill && !immersive.
+  const { ref: fitRef, box: fitBox } = useFitBox(16 / 9);
+  const classicFit = fill && !immersive;
+
   if (!beat) return null;
   const Scene = beat.scene ? SCENES[beat.scene] : undefined;
 
@@ -168,19 +202,29 @@ export function ConceptBeatsPlayer({
   //    directly on the LabConcepts canvas and grows to fill it. The title, ‹ ›
   //    nav and the bottom dots+Next stay exactly where they are. Classic layout
   //    is unchanged when immersive is off.
-  return (
-    <div
-      className={`select-none ${fill ? "flex flex-col items-center" : ""} ${className}`}
-    >
-      {/* Stage — key on idx so the scene unmounts/remounts and its CSS
-       *  animations restart from zero every time the beat opens. Classic mode
-       *  caps it to a card-like footprint; immersive fills the canvas. */}
+  const stage = (
       <div
         key={safeIdx}
-        className={`relative overflow-hidden w-full ${immersive ? "" : "rounded-2xl border"} ${fill ? "flex-1 min-h-0" : ""}`}
+        className={`relative overflow-hidden ${classicFit ? "" : "w-full"} ${immersive ? "" : "rounded-2xl border"} ${fill && !classicFit ? "flex-1 min-h-0" : ""}`}
         style={immersive ? {
           background: "transparent",
           minHeight: 260,
+        } : classicFit ? {
+          // The measured largest-16:9 card that FITS the panel — scales up on
+          // big screens (no more dead space below the board) and down on small
+          // ones (no overflow). ABSOLUTE inside the measurer so the card can
+          // never prop its own container open (the shrink feedback loop) —
+          // the measurer always reports the true available box.
+          background: "#F8FAFC",
+          borderColor: "#E2E8F0",
+          boxShadow:
+            "inset 0 2px 4px rgba(15,23,42,0.05), 0 4px 18px rgba(15,23,42,0.06)",
+          position: "absolute",
+          left: "50%",
+          top: "50%",
+          transform: "translate(-50%,-50%)",
+          width: fitBox ? fitBox.w : "100%",
+          height: fitBox ? fitBox.h : "100%",
         } : {
           background: "#F8FAFC",
           borderColor: "#E2E8F0",
@@ -248,6 +292,23 @@ export function ConceptBeatsPlayer({
           )}
         </div>
       </div>
+  );
+
+  return (
+    <div
+      className={`select-none ${fill ? "flex flex-col items-center" : ""} ${className}`}
+    >
+      {/* Stage — keyed on idx (inside `stage`) so scene animations restart per
+       *  beat. Classic fill mode: a measurer eats ALL the leftover panel space
+       *  and centres the fitted card in it — the dots band below always pins to
+       *  the panel bottom, so the board can never strand dead space under it. */}
+      {classicFit ? (
+        <div ref={fitRef} className="relative w-full flex-1 min-h-0 min-w-0 overflow-hidden">
+          {stage}
+        </div>
+      ) : (
+        stage
+      )}
 
       {/* Caption — one big line, one highlighted signal word. FIXED height
        *  so a wrapping caption can never resize the canvas above it. Hidden
