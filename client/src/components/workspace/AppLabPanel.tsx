@@ -934,11 +934,15 @@ export function AppLabPanel({
                 <button
                   onClick={() => setShowTeacherKey((v) => !v)}
                   aria-label="Teacher key — the intended solution"
-                  className="group relative w-11 h-11 rounded-full inline-flex items-center justify-center text-[17px] press-bounce transition-all"
+                  className="group relative w-11 h-11 rounded-full inline-flex items-center justify-center press-bounce transition-all"
                   style={{
-                    background: showTeacherKey ? "rgba(136,57,239,0.9)" : "rgba(136,57,239,0.15)",
-                    color: showTeacherKey ? "#fff" : "#c4b5fd",
-                    border: "1px solid rgba(136,57,239,0.35)",
+                    fontSize: 19,
+                    background: "linear-gradient(135deg, #8b5cf6, #7c3aed)",
+                    color: "white",
+                    border: "3px solid white",
+                    boxShadow: showTeacherKey
+                      ? "0 0 0 3px rgba(124,58,237,0.4), 0 6px 18px rgba(124,58,237,0.5), inset 0 -3px 0 rgba(0,0,0,0.18)"
+                      : "0 6px 18px rgba(124,58,237,0.5), inset 0 -3px 0 rgba(0,0,0,0.18)",
                   }}
                 >
                   <span aria-hidden>🗝️</span>
