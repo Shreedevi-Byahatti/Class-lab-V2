@@ -277,7 +277,7 @@
     },
     {
       "id": "group-check",
-      "title": "Quick check, coach's questions",
+      "title": "Coach's check: your two boxes",
       "whatYoullLearn": "Check: what SET does, and what power and aim remember.",
       "stepType": "checkpoint",
       "track": "core",
@@ -288,7 +288,7 @@
       "instructions": "Coach has three quick questions. Tap the right answer to move on.",
       "stageType": "teach",
       "theory": {
-        "title": "Coach's Quick Check",
+        "title": "Coach's check: your two boxes",
         "body": "Three questions before the keeper gets harder.",
         "beats": [
           {
@@ -635,7 +635,7 @@
       "success": "The referee runs your rule two rounds in a row. Two whistles, two goals.",
       "intendedSolution": "when 🟢 flag → 🏁 start the shootout. Separately: 🔔 when the whistle blows → 💪 set power to 3; ⚽ shoot. The ref fires your handler and you score the open goal.",
       "commonError": "Puts the kick under the green flag instead of inside the whistle handler, so the ref never fires it.",
-      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, L5): worldDriven — the DRIVER (🏁 start the shootout) opens each round and fires the kid's when-whistle rule; a shoot outside the rule is a no-op (roundActive gate). Keeper Vasa stands on the LEFT (a keeper is always visible in goal) while the palette has no aim block — the default centre kick sails past him, so the event is the only thing being taught. Band [2,4], tournament regulation. requireBlockType demands play + when_whistle + set_power + shoot.",
+      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, L5): worldDriven — the DRIVER (🏁 start the shootout) opens each round and fires the kid's when-whistle rule; a shoot outside the rule is a no-op (roundActive gate). Keeper Kova stands on the LEFT (a keeper is always visible in goal) while the palette has no aim block — the default centre kick sails past him, so the event is the only thing being taught. Band [2,4], tournament regulation. requireBlockType demands play + when_whistle + set_power + shoot.",
       "hints": [
         "🏁 start the shootout is already under the green flag. It calls the referee.",
         "The ref runs your whistle rule. You write the kick just once.",
@@ -680,7 +680,7 @@
           "maxPower": 4
         },
         "powerMax": 5,
-        "keeperName": "Keeper Vasa",
+        "keeperName": "Keeper Kova",
         "requireBlockType": [
           "shootout_play",
           "event_when_whistle",
@@ -746,7 +746,7 @@
         "events"
       ],
       "toolbox": "shootout-9",
-      "instructions": "Vasa jumps EARLY! 🧩 if 🧤 keeper on the left? → 🎯 aim right, else aim left. 💪 3. Score all 3!",
+      "instructions": "Kova jumps EARLY! 🧩 if 🧤 keeper on the left? → 🎯 aim right, else aim left. 💪 3. Score all 3!",
       "success": "You read the keeper's early jump each round and aim where he isn't. Three goals.",
       "intendedSolution": "when 🟢 flag → 🏁 start the shootout. when 🔔 whistle → 🧩 if 🧤 is the keeper on the left? then 🎯 aim right, else 🎯 aim left; 💪 set power 3; ⚽ shoot. He commits as the whistle blows — read him each round and the open side is always there. Score all 3.",
       "commonError": "Aims the same way every round. But he jumps somewhere new each kick, so one of the three is always saved.",
@@ -762,8 +762,8 @@
         "beats": [
           {
             "type": "story",
-            "caption": "Keeper Vasa jumps EARLY! 🧤⚡",
-            "say": "Keeper Vasa is TOO eager. When the whistle blows, he jumps for a corner right away. A different corner every round. So watch him first. Then kick somewhere else. Time for your code to CHOOSE.",
+            "caption": "Kova jumps EARLY! 🧤⚡",
+            "say": "Keeper Kova followed you into the knockouts. And now he is TOO eager. When the whistle blows, he jumps for a corner right away. A different corner every round. So watch him first. Then kick somewhere else. Time for your code to CHOOSE.",
             "teacherNote": "The tell: he commits at the whistle, visibly, on a fixed plan. Let them say the counter out loud: 'wherever he jumps, I aim somewhere ELSE.'",
             "image": "/tiny/football/keeper-leap.png"
           },
@@ -800,7 +800,7 @@
           "maxPower": 4
         },
         "powerMax": 5,
-        "keeperName": "Keeper Vasa",
+        "keeperName": "Keeper Kova",
         "requireBlockType": [
           "shootout_play",
           "event_when_whistle",
@@ -896,7 +896,7 @@
     },
     {
       "id": "knockout-check",
-      "title": "Quick check, coach's questions",
+      "title": "Coach's check: before the final",
       "whatYoullLearn": "Check: loops, events and if/else.",
       "stepType": "checkpoint",
       "track": "core",
@@ -909,7 +909,7 @@
       "instructions": "Coach has three quick questions before the final.",
       "stageType": "teach",
       "theory": {
-        "title": "Coach's Quick Check",
+        "title": "Coach's check: before the final",
         "body": "Three questions before the big final.",
         "beats": [
           {
@@ -998,7 +998,7 @@
             "caption": "Keeper **Mira** reads your mind! 🧤✨",
             "say": "The semifinal. They call Keeper Mira the MIND-READER. She tries to guess your corner. But Mira has a habit too. When the whistle blows, she jumps right away. Left, right, even the middle. A new corner every round. So don't guess. WATCH her, then aim away.",
             "image": "/tiny/football/mind-reader.png",
-            "teacherNote": "The transfer beat: same telegraph read as Vasa, quicker and over every corner. Ask: 'what stays the same? what changed?' (Same rule; more corners, five perfect rounds needed.)"
+            "teacherNote": "The transfer beat: same telegraph read as Kova, quicker and over every corner. Ask: 'what stays the same? what changed?' (Same rule; more corners, five perfect rounds needed.)"
           },
           {
             "type": "concept",

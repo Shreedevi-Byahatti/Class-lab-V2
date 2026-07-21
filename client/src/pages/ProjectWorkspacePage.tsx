@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LevelCompleteSplash } from "@/components/workspace/LevelCompleteSplash";
-import { getConcept } from "@/lib/concepts";
 import { ChapterCompleteSplash } from "@/components/workspace/ChapterCompleteSplash";
 import { useNavigate, useParams } from "react-router-dom";
 import { useStore } from "@/store";
@@ -924,6 +923,7 @@ export function ProjectWorkspacePage() {
             ?? lesson.toolbox
         }
         hints={lesson.tasks.find((t) => t.id === project?.currentTaskId)?.hints}
+        teacherSolution={lesson.tasks.find((t) => t.id === project?.currentTaskId)?.intendedSolution}
         stageType={
           lesson.tasks.find((t) => t.id === project?.currentTaskId)?.stageType
             ?? lesson.stage
@@ -1371,18 +1371,12 @@ export function ProjectWorkspacePage() {
         const friend = rescuedId
           ? lesson?.crew?.find((m) => m.id === rescuedId)
           : undefined;
-        // Name the learning AT the win — ONLY on a step that INTRODUCES its
-        // concept. Repeating "You just used Variables!" on every practice step
-        // turns the reward into wallpaper; scarcity keeps the unlock special.
-        const learnedId = winTask.introducesConcept;
-        const learned = learnedId ? getConcept(learnedId) : undefined;
         return (
           <LevelCompleteSplash
             taskTitle={winTask.title}
             isLastLevel={isLastMazeLevel}
             stars={wonStars}
             onNext={handleMazeNext}
-            learnedLine={learned ? `You just used ${learned.icon} ${learned.title}!` : undefined}
             rescuedFriend={friend ? {
               name: friend.name,
               emoji: friend.emoji,

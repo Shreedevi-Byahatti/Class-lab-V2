@@ -15,7 +15,7 @@ const SCENARIOS: Array<{ title: string; config: ShootoutConfig }> = [
       winMode: "tally", goalTarget: 3, lives: 5, powerMax: 5,
       keeper: { cover: "none", minPower: 2, maxPower: 4 },
       defenders: [{ lane: "centre" }],
-      keeperName: "Keeper Vasa",
+      keeperName: "Keeper Kova",
     },
   },
   {
@@ -24,7 +24,7 @@ const SCENARIOS: Array<{ title: string; config: ShootoutConfig }> = [
       winMode: "tally", goalTarget: 3, lives: 5, powerMax: 5,
       keeper: { cover: "left", minPower: 2, maxPower: 4 },
       defenders: [{ lane: "right" }],
-      keeperName: "Keeper Vasa",
+      keeperName: "Keeper Kova",
     },
   },
   {
@@ -33,7 +33,7 @@ const SCENARIOS: Array<{ title: string; config: ShootoutConfig }> = [
       winMode: "tally", goalTarget: 3, lives: 5, powerMax: 5, totalRounds: 5,
       keeper: { cover: "centre", minPower: 2, maxPower: 4 },
       defenders: [{ lane: "centre", move: true }],
-      keeperName: "Keeper Vasa",
+      keeperName: "Keeper Kova",
     },
   },
   {
@@ -42,7 +42,7 @@ const SCENARIOS: Array<{ title: string; config: ShootoutConfig }> = [
       winMode: "tally", goalTarget: 3, lives: 5, powerMax: 5, totalRounds: 5,
       keeper: { cover: "centre", minPower: 2, maxPower: 4 },
       defenders: [{ lane: "left" }, { lane: "right", move: true }],
-      keeperName: "Keeper Vasa",
+      keeperName: "Keeper Kova",
     },
   },
   {

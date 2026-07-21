@@ -29,7 +29,6 @@ export function LevelCompleteSplash({
   onNext,
   rescuedFriend,
   stars = 3,
-  learnedLine,
 }: {
   taskTitle: string;
   isLastLevel: boolean;
@@ -38,9 +37,6 @@ export function LevelCompleteSplash({
   /** Mastery star (2 or 3). 2 = a brute-force win → gently nudge toward the
    *  smart way (a loop / fewer blocks). Default 3 (no forcing). */
   stars?: number;
-  /** Names the learning at the win ("You just used 🔁 Loops!") — the win is
-   *  when the concept sticks. Absent = today's splash, pixel for pixel. */
-  learnedLine?: string;
 }) {
   const audioCtxRef = useRef<AudioContext | null>(null);
 
@@ -161,18 +157,6 @@ export function LevelCompleteSplash({
           {stars < 3 && (
             <div className="text-[13px] font-bold mb-4" style={{ color: "var(--ctp-subtext0)" }}>
               You made it! Can you do it the <span style={{ color: "var(--ctp-mauve)" }}>smart way</span> — with a loop / fewer blocks — for ⭐⭐⭐?
-            </div>
-          )}
-          {learnedLine && (
-            <div
-              className="inline-block mb-3 px-3.5 py-1.5 rounded-full text-[13px] font-extrabold"
-              style={{
-                background: "rgba(203,166,247,0.12)",
-                border: "1px solid rgba(203,166,247,0.35)",
-                color: "var(--ctp-mauve)",
-              }}
-            >
-              {learnedLine}
             </div>
           )}
           {rescuedFriend?.voiceLine ? (

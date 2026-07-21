@@ -10,6 +10,7 @@ import * as En from "blockly/msg/en";
 import { registerContinuousToolbox } from "@blockly/continuous-toolbox";
 registerContinuousToolbox();
 import { useStore } from "@/store";
+import { isStudentSession } from "@/lib/studentSession";
 import "@/lib/blockly/blocks"; // registers custom blocks + JS generators
 import { toolboxForProject, roboLockedCategoryLabels, isRoboProject } from "@/lib/blockly/toolbox";
 import "@/lib/blockly/blocks-movement"; // registers movement_up/down/left/right + JS generators
@@ -150,6 +151,7 @@ export function AppLabPanel({
   externalTapRef,
   toolboxName,
   hints,
+  teacherSolution,
   perTaskRetain = false,
   onShareCreation,
 }: {
@@ -170,6 +172,10 @@ export function AppLabPanel({
   /** The current step's hints — surfaced as a 💡 Hint button in the toolbar
    *  (progressive popover) so the lesson rail stays clean. */
   hints?: string[];
+  /** TEACHER KEY — the step's intended solution in plain words (the lesson's
+   *  `intendedSolution`). Renders a 🗝️ button next to Play for facilitators;
+   *  hidden for /play student sessions and when the step has no key. */
+  teacherSolution?: string;
   /** Which Stage component to mount. Defaults to "sprite" (the Magic Pet
    *  flow) so existing projects work unchanged. "maze" mounts MazeStage. */
   stageType?: StageType;
@@ -214,6 +220,8 @@ export function AppLabPanel({
   const bumpTaskAttempt = useStore((s) => s.bumpTaskAttempt);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
+  // Teacher key popover (🗝️ next to Play) — facilitators only.
+  const [showTeacherKey, setShowTeacherKey] = useState(false);
   const workspaceRef = useRef<Blockly.WorkspaceSvg | null>(null);
   // We carry refs for BOTH stage shapes; only one is mounted at a time per
   // stageType. For maze stages, the parent may own the ref (when SproutSidebar
@@ -274,6 +282,7 @@ export function AppLabPanel({
   const [hintOpen, setHintOpen] = useState(false);
   const [hintRevealed, setHintRevealed] = useState(0);
   useEffect(() => { setHintRevealed(0); setHintOpen(false); }, [hints]);
+  useEffect(() => { setShowTeacherKey(false); }, [teacherSolution]);
 
   const showPetPicker = stageType === "sprite" && !petUrl;
 
@@ -881,6 +890,36 @@ export function AppLabPanel({
             className="absolute top-3 right-3 z-20 flex items-center gap-3 pointer-events-none"
           >
             {/* Play / Reset / Hint — all icon-only, name shown on hover. */}
+            {/* TEACHER KEY (🗝️, facilitators only — never /play students):
+                the step's intended solution as a cheat-sheet popover, so a
+                teacher can check what this step expects and at least run it.
+                Same progressive-popover shape as the 💡 Hint button. */}
+            {teacherSolution && !isStudentSession() && (
+              <div className="pointer-events-auto relative">
+                <button
+                  onClick={() => setShowTeacherKey((v) => !v)}
+                  aria-label="Teacher key — the intended solution"
+                  className="group relative w-11 h-11 rounded-full inline-flex items-center justify-center text-[17px] press-bounce transition-all"
+                  style={{
+                    background: showTeacherKey ? "rgba(136,57,239,0.9)" : "rgba(136,57,239,0.15)",
+                    color: showTeacherKey ? "#fff" : "#c4b5fd",
+                    border: "1px solid rgba(136,57,239,0.35)",
+                  }}
+                >
+                  <span aria-hidden>🗝️</span>
+                  <ToolbarTip>Teacher key</ToolbarTip>
+                </button>
+                {showTeacherKey && (
+                  <div className="absolute right-0 top-full mt-2 w-80 rounded-2xl p-3 text-left z-30" style={{ background: "#fff", border: "1px solid #ddd0f7", boxShadow: "0 16px 36px rgba(90,40,180,0.22)" }}>
+                    <div className="text-[13px] font-extrabold mb-1.5" style={{ color: "#7c3aed" }}>🗝️ Teacher key — intended solution</div>
+                    <p className="text-[13px] leading-snug whitespace-pre-wrap" style={{ color: "#3f3356" }}>{teacherSolution}</p>
+                    <div className="flex items-center justify-end mt-3">
+                      <button onClick={() => setShowTeacherKey(false)} className="text-[12px] font-extrabold" style={{ color: "#8a7aa8" }}>Got it</button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
             <button
               onClick={status === "running" ? onStop : onRun}
               disabled={showPetPicker}
