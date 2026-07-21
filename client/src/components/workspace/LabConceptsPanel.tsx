@@ -426,6 +426,10 @@ function TheoryBody({
   const projects = useStore((s) => s.projects);
   const completedTaskIds = completedTaskIdSet(projects);
   const [openConceptId, setOpenConceptId] = useState<string | null>(null);
+  // Fitted board width, reported by the beats player — the header chrome
+  // (medallion / title / nav) and the learning line clamp to it so they stay
+  // aligned with the board's left and right edges at every panel size.
+  const [boardW, setBoardW] = useState<number | null>(null);
 
   // NOTE: unlocking does NOT happen here anymore. Viewing theory can be
   // passive (the panel auto-syncs to the current step), and unlocking on
@@ -458,7 +462,10 @@ function TheoryBody({
         {/* 1100px (was 820): the beats card now FITS the panel (useFitBox), so
             wide screens get a genuinely bigger board instead of dead margins. */}
         <div className={`flex-1 min-h-0 w-full ${immersive ? "" : "max-w-[1100px]"} mx-auto px-6 py-4 flex flex-col`}>
-          <div className="shrink-0 flex items-center justify-between gap-3">
+          {/* Header + learning line clamp to the FITTED board width (reported
+              by the player) so the medallion/title and the ‹ › nav sit exactly
+              on the board's left and right edges, like the old fixed card. */}
+          <div className="shrink-0 flex items-center justify-between gap-3 w-full mx-auto" style={!immersive && boardW ? { maxWidth: boardW } : undefined}>
             <div className="flex items-center gap-3 min-w-0">
               {primaryConcept && (
                 <ConceptMedallion
@@ -474,12 +481,12 @@ function TheoryBody({
           {/* The step's learning objective — one truncated line so the fixed
               no-scroll beats canvas gives up ~20px, never gains a scrollbar. */}
           {whatYoullLearn && (
-            <div className="shrink-0 mt-1.5 flex items-center gap-1.5 text-[12px] font-bold truncate" style={{ color: "var(--ctp-mauve)" }}>
+            <div className="shrink-0 mt-1.5 flex items-center gap-1.5 text-[12px] font-bold truncate w-full mx-auto" style={{ color: "var(--ctp-mauve)", ...(!immersive && boardW ? { maxWidth: boardW } : null) }}>
               <span aria-hidden>🎯</span>
               <span className="truncate">{whatYoullLearn}</span>
             </div>
           )}
-          <ConceptBeatsPlayer immersive={immersive} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="flex-1 min-h-0 mt-3" onFinish={onLetsTry} finishLabel={finishLabel} />
+          <ConceptBeatsPlayer immersive={immersive} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="flex-1 min-h-0 mt-3" onFinish={onLetsTry} finishLabel={finishLabel} onBoardWidth={setBoardW} />
         </div>
         {openConceptId && (() => {
           const c = getConcept(openConceptId);

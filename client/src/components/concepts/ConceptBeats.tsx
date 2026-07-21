@@ -43,7 +43,7 @@ import { TINY_SCENES, BeatCaptionContext } from "./scenes/tinyScenes";
  *  small screens (reported: "the whole board does not resize properly, on all
  *  devices"). Measured px sizing on purpose — NOT cq units (the repo's Safari/
  *  Firefox blank-stage gotcha, see ShootoutStage). */
-function useFitBox(ratio: number) {
+function useFitBox(minRatio: number, maxRatio: number) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [box, setBox] = useState<{ w: number; h: number } | null>(null);
   useLayoutEffect(() => {
@@ -52,9 +52,13 @@ function useFitBox(ratio: number) {
     const measure = () => {
       const r = el.getBoundingClientRect();
       if (r.width < 4 || r.height < 4) return;
-      const w = Math.min(r.width, r.height * ratio);
+      // Largest box whose ratio lands BETWEEN minRatio and maxRatio: wide
+      // panels get the cinematic maxRatio card; tall-narrow panels flex down
+      // to minRatio instead of stranding a small strip in empty space.
+      const w = Math.min(r.width, r.height * maxRatio);
+      const h = Math.min(r.height, w / minRatio);
       setBox((prev) => {
-        const next = { w: Math.round(w), h: Math.round(w / ratio) };
+        const next = { w: Math.round(w), h: Math.round(h) };
         return prev && prev.w === next.w && prev.h === next.h ? prev : next;
       });
     };
@@ -62,7 +66,7 @@ function useFitBox(ratio: number) {
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [ratio]);
+  }, [minRatio, maxRatio]);
   return { ref, box };
 }
 
@@ -75,6 +79,7 @@ export function ConceptBeatsPlayer({
   className = "",
   onFinish,
   finishLabel = "Let's try! →",
+  onBoardWidth,
 }: {
   beats: LessonTheoryBeat[];
   /** Immersive layout: the board fills the panel and the caption + dots +
@@ -94,6 +99,9 @@ export function ConceptBeatsPlayer({
   /** Label for that finish button. "Let's try! →" when the next step is a
    *  BlockLab puzzle; "Next →" / "Finish →" when it isn't. */
   finishLabel?: string;
+  /** Reports the fitted board's width (classic fill mode) so the parent can
+   *  align its header chrome — medallion, title, nav — with the board edges. */
+  onBoardWidth?: (w: number) => void;
 }) {
   const [idx, setIdx] = useState(0);
   // Question beats gate "Next" until the correct option is tapped.
@@ -191,8 +199,13 @@ export function ConceptBeatsPlayer({
 
   // Classic fill mode sizes the card to the panel (see useFitBox). Called
   // unconditionally — hooks — but only drives layout when fill && !immersive.
-  const { ref: fitRef, box: fitBox } = useFitBox(16 / 9);
+  const { ref: fitRef, box: fitBox } = useFitBox(4 / 3, 16 / 9);
   const classicFit = fill && !immersive;
+  // Let the parent align its header chrome (medallion / title / nav) with the
+  // fitted board's edges — the header lives outside this component.
+  useEffect(() => {
+    if (classicFit && fitBox && onBoardWidth) onBoardWidth(fitBox.w);
+  }, [classicFit, fitBox, onBoardWidth]);
 
   if (!beat) return null;
   const Scene = beat.scene ? SCENES[beat.scene] : undefined;
@@ -219,10 +232,13 @@ export function ConceptBeatsPlayer({
           borderColor: "#E2E8F0",
           boxShadow:
             "inset 0 2px 4px rgba(15,23,42,0.05), 0 4px 18px rgba(15,23,42,0.06)",
+          // Top-anchored, horizontally centred: in a tall-narrow panel the
+          // board stays grouped with its header instead of drifting to the
+          // vertical middle; in wide panels it fills the height anyway.
           position: "absolute",
           left: "50%",
-          top: "50%",
-          transform: "translate(-50%,-50%)",
+          top: 0,
+          transform: "translateX(-50%)",
           width: fitBox ? fitBox.w : "100%",
           height: fitBox ? fitBox.h : "100%",
         } : {
