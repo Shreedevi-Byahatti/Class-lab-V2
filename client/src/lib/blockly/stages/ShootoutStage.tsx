@@ -4,6 +4,7 @@ import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 import { createShootoutSim, type Aim, type ShootoutConfig, type ShootoutSim } from "./shootoutSim";
 import { DEFENDER_POSE, FootballSprite, KEEPER_MIRA_POSE, KEEPER_POSE, STRIKER_POSE } from "./footballScene";
+import { isMuted, playChampionsFanfare, playCrowdAww, playCrowdRoar, playKickThwack, playWhistleSfx, toggleMuted } from "@/lib/sfx";
 
 /**
  * ShootoutStage — the "World Cup: Penalty Shootout" stage (variables, G3-5).
@@ -93,6 +94,14 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
   // Every await-crossing handler captures the generation at entry and aborts
   // if reset() has bumped it since.
   const genRef = useRef(0);
+  // (W1/W3) finale fanfare fires exactly once, on the won false→true edge.
+  const wonRef = useRef(false);
+  // (W2) the rival's kicks were invisible — the chip just ticked. Track the
+  // score to banner every rival kick ("The Rivals step up… GOAL/SAVED").
+  const prevRivalRef = useRef(simRef.current.rivalScore);
+  const [rivalFlash, setRivalFlash] = useState<"goal" | "save" | null>(null);
+  // (W1) stage-local mirror of the global mute, for the speaker toggle.
+  const [sfxOn, setSfxOn] = useState(() => !isMuted());
   const [myScore, setMyScore] = useState(() => simRef.current.myScore);
   const [rivalScore, setRivalScore] = useState(() => simRef.current.rivalScore);
   const [roundNum, setRoundNum] = useState(0);
@@ -201,9 +210,30 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
     if (flashTimer.current) clearTimeout(flashTimer.current);
     setFlash(kind);
     flashTimer.current = setTimeout(() => setFlash(null), FLASH_MS);
+    // (W1) the stadium answers the kick.
+    if (kind === "goal") playCrowdRoar();
+    else playCrowdAww();
+    // (W1/W3) the FINAL's win (only the decider sets lives) gets the fanfare —
+    // once, on the edge, so replays of the splash don't re-blast it.
+    const nowWon = sim.forcingSatisfied();
+    if (nowWon && !wonRef.current && config.lives) playChampionsFanfare();
+    wonRef.current = nowWon;
     await sleep(FLASH_MS);
     if (gen !== genRef.current) return; // a new run owns the stage now
     setShot(null); // roll the ball back to the striker for the next kick
+    // (W2) the rival's answer — every shootout round the rival kicks right
+    // after ours; banner it so the duel is legible ("the chip just ticked").
+    if (shootoutMode && !sim.won) {
+      const rivalScored = sim.rivalScore > prevRivalRef.current;
+      prevRivalRef.current = sim.rivalScore;
+      setRivalFlash(rivalScored ? "goal" : "save");
+      if (rivalScored) playCrowdAww();
+      else playCrowdRoar();
+      await sleep(680);
+      if (gen === genRef.current) setRivalFlash(null);
+    } else {
+      prevRivalRef.current = sim.rivalScore;
+    }
   };
 
   const handlers: StageHandlers = useMemo(
@@ -241,6 +271,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
           await sleep(170);
           setKickPhase("strike"); // boot meets ball
           setKickFlash(true); // impact burst + screen punch
+          playKickThwack();
           setTimeout(() => setKickFlash(false), 300);
           await sleep(190); // hold the strike pose long enough to READ
         }
@@ -286,6 +317,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         setDefLanes(simRef.current.defenderLanes); // movers pre-position as the whistle blows
         if (whistleTimer.current) clearTimeout(whistleTimer.current);
         setWhistle(true); // the ref blows the whistle + the striker steps to the spot
+        playWhistleSfx();
         whistleTimer.current = setTimeout(() => setWhistle(false), 450);
         return r;
       },
@@ -332,6 +364,9 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         setWon(false);
         setFlash(null);
         genRef.current += 1; // orphan any in-flight cinematic handlers
+        wonRef.current = false;
+        prevRivalRef.current = simRef.current.rivalScore;
+        setRivalFlash(null);
         setKeeperLane(config.keeper?.cover === "reader" ? "none" : simRef.current.nextKeeperLane);
         setKeeperDove(false);
         setWhistle(false);
@@ -517,11 +552,15 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
           "second field" can ever leak behind the goal. Anchored bottom so the
           barrier wall sits right on the goal line. */}
       <img
+        data-stands
         src="/tiny/footballbg/stands.png"
         alt=""
         draggable={false}
         className="absolute inset-x-0 top-0 w-full"
-        style={{ height: `${GOAL_MOUTH_Y + 2}%`, objectFit: "cover", objectPosition: "center bottom" }}
+        style={{ height: `${GOAL_MOUTH_Y + 2}%`, objectFit: "cover", objectPosition: "center bottom",
+          filter: flash === "goal" || (won && !!config.lives) ? "brightness(1.22) saturate(1.25)" : "none",
+          transition: "filter 300ms ease-out",
+        }}
       />
       {/* Perspective pitch — a CODED green field (mown stripes + a real penalty
           area) drawn in pixel space so nothing stretches. The single ground. */}
@@ -547,7 +586,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
             <>
               <span style={{ opacity: 0.5 }}>·</span>
               <span aria-hidden>🧤</span>
-              <span>Rival {rivalScore}</span>
+              <span key={rivalScore} className="inline-block animate-fab-pop">Rival {rivalScore}</span>
             </>
           )}
         </div>
@@ -869,27 +908,115 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         </div>
       )}
 
+      {/* (W2) the rival's kick, made visible — banner right after ours clears */}
+      {rivalFlash && (
+        <div className="absolute z-30 left-1/2 -translate-x-1/2 animate-fab-pop" style={{ top: "34%" }}>
+          <div
+            className="px-3.5 py-1.5 rounded-full font-extrabold whitespace-nowrap"
+            style={{
+              fontSize: Math.min(17, Math.max(12, Math.round(base * 0.055))),
+              background: rivalFlash === "goal" ? "rgba(190,32,50,0.92)" : "rgba(43,138,62,0.92)",
+              color: "#fff",
+              boxShadow: "0 6px 18px rgba(0,0,0,0.35)",
+            }}
+          >
+            {rivalFlash === "goal" ? "The Rivals step up… GOAL 😬" : "The Rivals step up… SAVED! 🙌"}
+          </div>
+        </div>
+      )}
+
       {/* GOOOAL confetti burst (G0) */}
       {flash === "goal" && <GoalConfetti />}
 
-      {won && (
+      {/* (W3) THE FINAL won — a champion-sized celebration (the small pill
+          undersold the lesson's climax vs a routine goal). Gold double
+          confetti + trophy rays + the title; the fanfare fires in sync. */}
+      {won && !!config.lives && (
+        <>
+          <GoalConfetti gold />
+          <GoalConfetti gold count={30} />
+          <div className="absolute inset-0 z-40 grid place-items-center pointer-events-none" style={{ background: "radial-gradient(ellipse at 50% 42%, rgba(20,26,48,0.18) 0%, rgba(10,13,26,0.62) 100%)" }}>
+            <div className="flex flex-col items-center animate-fab-pop">
+              <div className="relative grid place-items-center">
+                <div
+                  aria-hidden
+                  className="absolute rounded-full"
+                  style={{
+                    width: base * 0.9, height: base * 0.9,
+                    background: "conic-gradient(from 0deg, rgba(255,214,90,0.0) 0deg, rgba(255,214,90,0.35) 20deg, rgba(255,214,90,0.0) 40deg, rgba(255,214,90,0.35) 60deg, rgba(255,214,90,0.0) 80deg, rgba(255,214,90,0.35) 100deg, rgba(255,214,90,0.0) 120deg, rgba(255,214,90,0.35) 140deg, rgba(255,214,90,0.0) 160deg, rgba(255,214,90,0.35) 180deg, rgba(255,214,90,0.0) 200deg, rgba(255,214,90,0.35) 220deg, rgba(255,214,90,0.0) 240deg, rgba(255,214,90,0.35) 260deg, rgba(255,214,90,0.0) 280deg, rgba(255,214,90,0.35) 300deg, rgba(255,214,90,0.0) 320deg, rgba(255,214,90,0.35) 340deg, rgba(255,214,90,0.0) 360deg)",
+                    animation: "so-rays 9s linear infinite",
+                    maskImage: "radial-gradient(circle, black 30%, transparent 68%)",
+                    WebkitMaskImage: "radial-gradient(circle, black 30%, transparent 68%)",
+                  }}
+                />
+                <span aria-hidden style={{ fontSize: base * 0.3, lineHeight: 1, filter: "drop-shadow(0 8px 22px rgba(0,0,0,0.5))", animation: "so-trophy 1.6s ease-in-out infinite alternate" }}>🏆</span>
+              </div>
+              <div
+                className="font-black tracking-[0.08em] text-center"
+                style={{
+                  fontSize: Math.max(20, Math.round(base * 0.085)),
+                  background: "linear-gradient(180deg, #fff7d6 0%, #ffd54a 55%, #e8a412 100%)",
+                  WebkitBackgroundClip: "text",
+                  backgroundClip: "text",
+                  color: "transparent",
+                  textShadow: "0 3px 14px rgba(0,0,0,0.35)",
+                  marginTop: 6,
+                }}
+              >
+                WORLD CHAMPIONS!
+              </div>
+              <div className="font-extrabold" style={{ color: "rgba(255,255,255,0.92)", fontSize: Math.max(12, Math.round(base * 0.045)), marginTop: 2 }}>
+                {myScore}–{rivalScore} · you read every jump 🧤
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* Small win pill — only where the W3 champion overlay (any lives
+          config) doesn't already own the moment. */}
+      {won && !config.lives && (
         <div className="absolute z-30" style={{ left: "50%", bottom: "6%", transform: "translateX(-50%)" }}>
           <div className="px-4 py-2 rounded-full font-extrabold animate-fab-pop" style={{ background: "rgba(255,255,255,0.94)", color: "#2b8a3e" }}>
             {claimMode
               ? "Your compare proved it — you lift the cup! 🏆"
               : shootoutMode
-                ? config.lives
-                  // The lesson's LAST match (only the final sets lives) gets a
-                  // final-sized banner — the qualifier and the World Cup must
-                  // not share the same one-liner (engagement QA).
-                  ? "WORLD CHAMPIONS! 🏆🎉"
-                  : `Shootout won — you beat ${keeperName}! 🏆`
+                ? `Shootout won — you beat ${keeperName}! 🏆`
                 : goalTarget === 1
                   ? "GOOOAL — what a strike! 🏆"
                   : "You scored the goals! 🏆"}
           </div>
         </div>
       )}
+
+      {/* (W1) sound toggle — bottom-right, out of the play area. */}
+      <button
+        type="button"
+        aria-label={sfxOn ? "Mute sounds" : "Unmute sounds"}
+        onClick={() => setSfxOn(!toggleMuted())}
+        className="absolute z-30 grid place-items-center rounded-full"
+        style={{
+          right: 8, bottom: 8, width: 30, height: 30,
+          background: "rgba(17,17,27,0.55)", color: "#fff",
+          border: "1px solid rgba(255,255,255,0.3)",
+          opacity: 0.85,
+        }}
+      >
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M11 5 6.5 9H3v6h3.5L11 19V5z" fill="currentColor" stroke="none" />
+          {sfxOn ? (
+            <>
+              <path d="M15.5 8.8a4.4 4.4 0 0 1 0 6.4" />
+              <path d="M18.4 6a8.4 8.4 0 0 1 0 12" />
+            </>
+          ) : (
+            <>
+              <path d="M15 9.5 21 15.5" />
+              <path d="M21 9.5 15 15.5" />
+            </>
+          )}
+        </svg>
+      </button>
 
       <style>{`
         @keyframes shootout-kick { 0% { transform: translate(0,0); } 50% { transform: ${kickVec}; } 100% { transform: translate(0,0); } }
@@ -903,6 +1030,8 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         @keyframes so-trail { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
         @keyframes so-punch { 0% { transform: translate(0,0); } 30% { transform: translate(2px,1px); } 60% { transform: translate(-2px,0); } 100% { transform: translate(0,0); } }
         @keyframes so-patrol { 0% { transform: translateX(-24px); } 100% { transform: translateX(24px); } }
+        @keyframes so-rays { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes so-trophy { from { transform: translateY(0) scale(1); } to { transform: translateY(-7px) scale(1.05); } }
       `}</style>
     </div>
   );
@@ -1003,11 +1132,13 @@ function SoccerBall({ size, spinning }: { size: number; spinning: boolean }) {
 }
 
 /** A quick confetti burst on a goal (G0). */
-function GoalConfetti() {
-  const cols = ["#ff5252", "#ffd54a", "#7CFC98", "#54a0ff", "#ff8c42", "#ffffff"];
+function GoalConfetti({ gold = false, count = 44 }: { gold?: boolean; count?: number } = {}) {
+  const cols = gold
+    ? ["#ffd54a", "#ffe28a", "#fff3c4", "#f8b500", "#ffffff", "#ffcc33"]
+    : ["#ff5252", "#ffd54a", "#7CFC98", "#54a0ff", "#ff8c42", "#ffffff"];
   return (
     <div aria-hidden className="absolute inset-0 z-40 pointer-events-none overflow-hidden">
-      {Array.from({ length: 44 }).map((_, i) => (
+      {Array.from({ length: count }).map((_, i) => (
         <span
           key={i}
           className="absolute"

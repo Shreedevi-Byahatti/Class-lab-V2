@@ -191,6 +191,72 @@ export function playTideSwell(): void {
 //   Decoded once into AudioBuffers on the shared ctx, so cuts/pops fire instantly
 //   and can overlap. All respect the global MUTE toggle.
 
+/* ── Shootout (World Cup) — the match soundscape. Synth-only, mute-aware. ── */
+
+/** Referee pea-whistle: two short high square chirps. ~270 ms. */
+export function playWhistleSfx(): void {
+  if (isMuted()) return;
+  const c = getCtx();
+  if (!c) return;
+  try {
+    note(c, 2350, 110, 0, "square", 0.09);
+    note(c, 2100, 60, 40, "square", 0.045);
+    note(c, 2350, 150, 150, "square", 0.09);
+    note(c, 2100, 80, 190, "square", 0.045);
+  } catch { /* fire-and-forget */ }
+}
+
+/** The boot meets the ball — a deep thump + leather click. ~100 ms. */
+export function playKickThwack(): void {
+  if (isMuted()) return;
+  const c = getCtx();
+  if (!c) return;
+  try {
+    sweep(c, 180, 55, 95, 0, "sine", 0.3);
+    note(c, 1200, 30, 0, "square", 0.05);
+  } catch { /* fire-and-forget */ }
+}
+
+/** Stadium ROAR on a goal — three detuned swells + a bright cheer ping. */
+export function playCrowdRoar(): void {
+  if (isMuted()) return;
+  const c = getCtx();
+  if (!c) return;
+  try {
+    sweep(c, 190, 850, 700, 0, "sawtooth", 0.07);
+    sweep(c, 240, 980, 760, 80, "sawtooth", 0.06);
+    sweep(c, 160, 720, 820, 160, "sawtooth", 0.055);
+    note(c, 1568, 220, 240, "triangle", 0.05);
+  } catch { /* fire-and-forget */ }
+}
+
+/** The crowd's falling "awww" on a save or miss. */
+export function playCrowdAww(): void {
+  if (isMuted()) return;
+  const c = getCtx();
+  if (!c) return;
+  try {
+    sweep(c, 520, 210, 620, 0, "triangle", 0.1);
+    sweep(c, 640, 260, 620, 60, "triangle", 0.065);
+  } catch { /* fire-and-forget */ }
+}
+
+/** WORLD CHAMPIONS — a brass-y C-E-G-C fanfare over a bass drone. ~1.6 s. */
+export function playChampionsFanfare(): void {
+  if (isMuted()) return;
+  const c = getCtx();
+  if (!c) return;
+  try {
+    note(c, 130.81, 1500, 0, "triangle", 0.12);
+    note(c, 523.25, 260, 0, "sawtooth", 0.1);
+    note(c, 659.25, 260, 220, "sawtooth", 0.1);
+    note(c, 783.99, 260, 440, "sawtooth", 0.1);
+    note(c, 1046.5, 700, 660, "sawtooth", 0.12);
+    note(c, 2093, 240, 900, "sine", 0.06);
+    note(c, 1567.98, 500, 1000, "triangle", 0.07);
+  } catch { /* fire-and-forget */ }
+}
+
 const MUTE_KEY = "pizzaAudioMuted";
 let muted: boolean | null = null;
 export function isMuted(): boolean {

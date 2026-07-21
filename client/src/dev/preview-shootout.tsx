@@ -61,6 +61,21 @@ const SCENARIOS: Array<{ title: string; config: ShootoutConfig }> = [
       keeperName: "Keeper Mira",
     },
   },
+  {
+    // Mirrors the-decider's shipping stageConfig (lesson step 11) so the W2
+    // rival banner + W3 champion overlay can be driven outside the lesson.
+    // Win line at power 3: right, left, left, right, left → 5–4.
+    title: "THE FINAL — telegraph Mira + rival bags 4, tie is a LOSS (win → champion overlay)",
+    config: {
+      winMode: "shootout", totalRounds: 5, lives: 5, powerMax: 5,
+      keeperReacts: true,
+      keeper: { cover: "telegraph", plan: ["left", "right", "centre", "left", "right"], minPower: 2, maxPower: 4 },
+      rivalPlan: [true, true, true, true, false],
+      rivalSuddenDeathScores: false,
+      suddenDeath: false,
+      keeperName: "Keeper Mira",
+    },
+  },
 ];
 
 function Panel({ title, config }: { title: string; config: ShootoutConfig }) {
