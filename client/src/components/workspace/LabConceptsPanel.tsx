@@ -118,7 +118,6 @@ function ActivityIntro({
   const T = ACTIVITY_TEMPLATES[activityType];
   return (
     <div className="flex-1 min-h-0 flex flex-col" style={{ background: "var(--ctp-base)" }}>
-      <div className="h-1 shrink-0" style={{ background: "linear-gradient(90deg, var(--ctp-mauve), var(--snap-pink), var(--snap-yellow))" }} />
       <div className="flex-1 min-h-0 w-full max-w-[1100px] mx-auto px-6 py-4 flex flex-col">
         {/* Same header shape as the beats slides: title left, nav right. */}
         <div className="shrink-0 flex items-center justify-between gap-3">
@@ -456,8 +455,7 @@ function TheoryBody({
     const primaryConcept = primaryConceptId ? getConcept(primaryConceptId) : undefined;
     return (
       <div className="flex-1 min-h-0 flex flex-col" style={{ background: "var(--ctp-base)" }}>
-        <div className="h-1 shrink-0" style={{ background: "linear-gradient(90deg, var(--ctp-mauve), var(--snap-pink), var(--snap-yellow))" }} />
-        {/* Immersive drops the 820px cap so the beat content uses the full
+          {/* Immersive drops the 820px cap so the beat content uses the full
          *  canvas width; title / nav / dots keep their classic positions. */}
         {/* 1100px (was 820): the beats card now FITS the panel (useFitBox), so
             wide screens get a genuinely bigger board instead of dead margins. */}
@@ -510,7 +508,6 @@ function TheoryBody({
   return (
     <div className="flex-1 min-h-0 overflow-y-auto" style={{ background: "var(--ctp-base)" }}>
       {/* Top stripe to keep the celebratory feel */}
-      <div className="h-1" style={{ background: "linear-gradient(90deg, var(--ctp-mauve), var(--snap-pink), var(--snap-yellow))" }} />
 
       <div className="max-w-[820px] mx-auto px-6 py-6">
         <div className="flex items-start justify-between gap-3 mb-4">
@@ -831,7 +828,6 @@ function QuizBody({
 
   return (
     <div className="flex-1 min-h-0 overflow-y-auto" style={{ background: "var(--ctp-base)" }}>
-      <div className="h-1" style={{ background: "linear-gradient(90deg, var(--ctp-mauve), var(--snap-pink), var(--snap-yellow))" }} />
       <div className="max-w-[820px] mx-auto px-6 py-6">
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex-1 min-w-0">

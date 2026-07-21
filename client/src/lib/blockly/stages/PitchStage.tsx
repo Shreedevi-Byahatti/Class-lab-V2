@@ -168,8 +168,11 @@ export const PitchStage = forwardRef<MazeStageRef, Props>(function PitchStage({ 
     const parent = el.parentElement;
     let raf = 0, tries = 0;
     const measure = (): boolean => {
-      const selfH = el.getBoundingClientRect().height;
-      const h = selfH > 0 ? selfH : (parent?.getBoundingClientRect().height ?? 0);
+      // Parent-first, same fix as ShootoutStage: we pin our own height below,
+      // so self-measurement feeds the pinned px back and freezes the stage at
+      // an early-small first measure.
+      const parentH = parent?.getBoundingClientRect().height ?? 0;
+      const h = parentH > 0 ? parentH : el.getBoundingClientRect().height;
       if (h > 0) { setBoxH(h); return true; }
       return false;
     };

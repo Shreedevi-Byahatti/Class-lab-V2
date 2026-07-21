@@ -646,7 +646,10 @@ function ExplainerSlide({
   const mm = model ? model.m ?? 1 : 1;
   const word = model?.word ?? (mm === 1 ? FRACTION_WORDS[model?.n ?? 0] : undefined);
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center text-center gap-3 px-6 py-5 overflow-hidden">
+    // overflow-y-auto (was hidden): in a squeezed panel the fitted card can
+    // get small — text must SCROLL as the worst case, never clip mid-word.
+    // `safe center` degrades to flex-start on old Safari (still scrollable).
+    <div className="absolute inset-0 flex flex-col items-center text-center gap-3 px-6 py-5 overflow-y-auto thin-scroll [justify-content:safe_center]">
       {term ? (
         <div className="flex items-center justify-center gap-2">
           <span style={{ fontSize: 22 }} aria-hidden>📖</span>

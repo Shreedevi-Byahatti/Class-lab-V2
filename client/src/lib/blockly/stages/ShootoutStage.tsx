@@ -344,12 +344,15 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
     let raf = 0,
       tries = 0;
     const measure = (): boolean => {
-      const rect = el.getBoundingClientRect();
-      const h = rect.height > 0 ? rect.height : (parent?.getBoundingClientRect().height ?? 0);
-      const w = rect.width > 0 ? rect.width : (parent?.getBoundingClientRect().width ?? 0);
-      if (h > 0) {
-        setBoxH(h);
-        setBoxW(w);
+      // Measure the PARENT slot, never this element: we PIN our own height
+      // below, so reading ourselves feeds the pinned px back and the stage
+      // could never grow past an early-small first measure (reported: the
+      // rail stage froze as a short strip with a white void under it).
+      const pr = parent?.getBoundingClientRect();
+      const rect = pr && pr.height > 0 ? pr : el.getBoundingClientRect();
+      if (rect.height > 0) {
+        setBoxH(rect.height);
+        setBoxW(rect.width);
         return true;
       }
       return false;
