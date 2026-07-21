@@ -201,6 +201,12 @@ export function ConceptBeatsPlayer({
   // unconditionally — hooks — but only drives layout when fill && !immersive.
   const { ref: fitRef, box: fitBox } = useFitBox(4 / 3, 16 / 9);
   const classicFit = fill && !immersive;
+  // Slides are authored at the old ~420px-tall card. Scale content with the
+  // fitted card so a big board means BIG teaching, not a small slide floating
+  // in grid paper; slightly under 1 on squeezed panels so text fits sooner.
+  const contentScale = classicFit && fitBox
+    ? Math.round(Math.min(1.6, Math.max(0.85, fitBox.h / 420)) * 100) / 100
+    : 1;
   // Let the parent align its header chrome (medallion / title / nav) with the
   // fitted board's edges — the header lives outside this component.
   useEffect(() => {
@@ -275,7 +281,22 @@ export function ConceptBeatsPlayer({
             </span>
           </div>
         )}
-        <div className="relative z-10 h-full">
+        {/* CONTENT SCALE — the fitted card grows with the panel, but slides
+            (text, scenes, question buttons) are authored at a ~420px-tall
+            design size, so on a big screen they floated small in an empty
+            board (reported: "can't see any changes"). Scale the whole slide
+            with the card: transform-scale a wrapper sized inversely, so
+            layout stays exact and everything inside grows/shrinks together.
+            (transform, NOT css zoom — the repo's Blockly zoom gotcha.) */}
+        <div
+          className="relative z-10"
+          style={contentScale !== 1 ? {
+            width: `${100 / contentScale}%`,
+            height: `${100 / contentScale}%`,
+            transform: `scale(${contentScale})`,
+            transformOrigin: "top left",
+          } : { height: "100%" }}
+        >
           {isInteraction ? (
             <InteractionPanel kind={beat.interaction as string} onDone={() => setSolved(true)} />
           ) : isQuestion ? (
