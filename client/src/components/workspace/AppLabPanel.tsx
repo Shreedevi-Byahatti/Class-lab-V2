@@ -113,6 +113,51 @@ function TeacherKeyBlocks({ blocks }: { blocks: object }) {
   return <div ref={hostRef} style={{ width: "100%", height: 300, borderRadius: 12, overflow: "hidden", background: "var(--ctp-base)" }} />;
 }
 
+/** Action-cluster icon set — one consistent stroked/filled SVG family
+ *  (24-grid, round caps) instead of platform emojis, which render
+ *  differently per OS and read as stickers next to real controls. */
+function IconPlay() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden>
+      <path d="M8.2 5.9v12.2c0 1.17 1.27 1.88 2.26 1.27l9.9-6.1a1.5 1.5 0 0 0 0-2.55l-9.9-6.1A1.5 1.5 0 0 0 8.2 5.9z" />
+    </svg>
+  );
+}
+function IconStop() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden>
+      <rect x="6" y="6" width="12" height="12" rx="2.5" />
+    </svg>
+  );
+}
+function IconReset() {
+  return (
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M3 12a9 9 0 1 0 2.64-6.36L3 8" />
+      <path d="M3 3v5h5" />
+    </svg>
+  );
+}
+function IconBulb() {
+  return (
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M9.5 17.5h5" />
+      <path d="M10.5 20.5h3" />
+      <path d="M12 3.5a5.5 5.5 0 0 1 3.3 9.9c-.55.43-.92 1.05-1.02 1.74l-.08.56h-4.4l-.08-.56c-.1-.69-.47-1.31-1.02-1.74A5.5 5.5 0 0 1 12 3.5z" />
+    </svg>
+  );
+}
+function IconKey() {
+  return (
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <circle cx="7.5" cy="16.5" r="4" />
+      <path d="M10.3 13.7 21 3" />
+      <path d="m15.5 8.5 3 3" />
+      <path d="m18.5 5.5 2.5 2.5" />
+    </svg>
+  );
+}
+
 function ToolbarTip({ children }: { children: React.ReactNode }) {
   return (
     <span
@@ -945,7 +990,7 @@ export function AppLabPanel({
                       : "0 6px 18px rgba(124,58,237,0.5), inset 0 -3px 0 rgba(0,0,0,0.18)",
                   }}
                 >
-                  <span aria-hidden>🗝️</span>
+                  <IconKey />
                   <ToolbarTip>Teacher key</ToolbarTip>
                 </button>
                 {showTeacherKey && (
@@ -979,23 +1024,21 @@ export function AppLabPanel({
                   : "0 6px 18px rgba(0,200,83,0.5), inset 0 -3px 0 rgba(0,0,0,0.18)",
               }}
             >
-              <span aria-hidden>{status === "running" ? "⏹" : "▶️"}</span>
+              {status === "running" ? <IconStop /> : <IconPlay />}
               <ToolbarTip>{status === "running" ? "Stop" : "Play"}</ToolbarTip>
             </button>
             <button
               onClick={onReset}
               disabled={showPetPicker || status === "running"}
               aria-label="Reset"
-              className="group pointer-events-auto relative w-11 h-11 rounded-full inline-flex items-center justify-center text-[18px] press-bounce transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+              className="group pointer-events-auto relative w-11 h-11 rounded-full inline-flex items-center justify-center press-bounce transition-all disabled:opacity-40 disabled:cursor-not-allowed"
               style={{
-                background: "rgba(255,255,255,0.12)",
-                color: "white",
-                border: "2px solid rgba(255,255,255,0.25)",
-                backdropFilter: "blur(4px)",
-                WebkitBackdropFilter: "blur(4px)",
+                background: "rgba(100,116,139,0.12)",
+                color: "#475569",
+                border: "1px solid rgba(100,116,139,0.30)",
               }}
             >
-              <span aria-hidden>↺</span>
+              <IconReset />
               <ToolbarTip>Reset</ToolbarTip>
             </button>
             {hints && hints.length > 0 && (
@@ -1006,7 +1049,7 @@ export function AppLabPanel({
                   className="group relative w-11 h-11 rounded-full inline-flex items-center justify-center text-[18px] press-bounce transition-all"
                   style={{ background: "rgba(251,191,36,0.15)", color: "#fcd34d", border: "1px solid rgba(251,191,36,0.30)" }}
                 >
-                  <span aria-hidden>💡</span>
+                  <IconBulb />
                   {hintRevealed < hints.length && (
                     <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full text-[9px] font-extrabold inline-flex items-center justify-center" style={{ background: "#d97706", color: "#fff", border: "1.5px solid #1e1e2e" }}>{hints.length - hintRevealed}</span>
                   )}
