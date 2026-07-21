@@ -57,8 +57,13 @@ function writeAll(map: Record<string, QuizAnswer>): void {
   }
 }
 
-export function quizKey(projectId: string | undefined, taskId: string | undefined, beatIndex: number): string {
-  return `${projectId ?? "?"}::${taskId ?? "?"}::${beatIndex}`;
+export function quizKey(projectId: string | undefined, taskId: string | undefined, beatIndex: number, salt?: string): string {
+  // `salt` = a slug of the question text. Without it, editing a step's
+  // question LIST (insert/remove/reorder) silently re-attached old saved
+  // answers to different questions by index — a stale ✓ on a question the
+  // child never saw. With the salt, edited questions simply start fresh.
+  const slug = salt ? `::${salt.replace(/[^a-z0-9]/gi, "").slice(0, 24).toLowerCase()}` : "";
+  return `${projectId ?? "?"}::${taskId ?? "?"}::${beatIndex}${slug}`;
 }
 
 export function getQuizAnswer(key: string): QuizAnswer | null {

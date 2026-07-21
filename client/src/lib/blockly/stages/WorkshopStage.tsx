@@ -369,19 +369,19 @@ export const WorkshopStage = forwardRef<
           className="absolute select-none pointer-events-none opacity-40"
           style={{ left: "12%", top: "10%", fontSize: "min(5vh, 26px)" }}
           aria-hidden
-        >🔧</span>
+        >{kit ? "⚽" : "🔧"}</span>
         <span
           className="absolute select-none pointer-events-none opacity-40"
           style={{ right: "12%", top: "12%", fontSize: "min(5vh, 26px)" }}
           aria-hidden
-        >💡</span>
+        >{kit ? "🏆" : "💡"}</span>
 
         {/* Rocket silhouette — large + centered, fills most of the box. The
          *  kid's nose / body / fins guide rings sit on top of it so empty
          *  slots read as "places to describe parts of THIS rocket". Once the
          *  single combined AI image lands (the "rocket" composite), the
          *  silhouette is hidden so the painted rocket has the spotlight. */}
-        {!fills.rocket && (kit ? <JerseySilhouette accent={scene.accent} /> : <RocketSilhouette accent={scene.accent} />)}
+        {!fills.rocket && (kit ? <KitTemplateCanvas fills={fills} loading={loading} /> : <RocketSilhouette accent={scene.accent} />)}
 
         {/* Per-part guide rings (nose / body / fins). They show while the kid
          *  is describing parts + while the one combined image generates. Once
@@ -390,6 +390,7 @@ export const WorkshopStage = forwardRef<
          *  never renders in this loop. */}
         {(Object.keys(SLOT_LAYOUT) as WorkshopSlotId[])
           .filter((slotId) => {
+            if (kit) return false;                 // kit mode: KitTemplateCanvas chips own the slot states
             if (slotId === "rocket") return false; // composite renders separately
             if (fills.rocket) return false;        // composite present → hide rings
             if (required.length === 0) return true;
@@ -527,15 +528,30 @@ export const WorkshopStage = forwardRef<
             {fills.rocket.imageUrl ? (
               <div
                 className="relative w-full h-full rounded-2xl overflow-hidden flex items-center justify-center"
-                style={{
+                style={kit ? {
+                  // KIT reveal: the transparent shirt hangs in a spotlit
+                  // dressing room, not on a white easel card (wow audit).
+                  background: "radial-gradient(ellipse at 50% 26%, #33406b 0%, #1a2038 62%, #12172a 100%)",
+                  boxShadow: "0 14px 32px rgba(0,0,0,0.45), inset 0 0 60px rgba(80,110,220,0.25)",
+                } : {
                   background: "#ffffff",
                   boxShadow: "0 14px 32px rgba(0,0,0,0.45), inset 0 0 0 3px rgba(255,255,255,0.9)",
                 }}
               >
+                {kit && (
+                  <div
+                    aria-hidden
+                    className="absolute left-1/2 -translate-x-1/2 pointer-events-none"
+                    style={{
+                      top: "-12%", width: "70%", height: "58%",
+                      background: "radial-gradient(ellipse at 50% 0%, rgba(255,244,200,0.5) 0%, transparent 68%)",
+                    }}
+                  />
+                )}
                 <img
                   src={fills.rocket.imageUrl}
                   alt={kit ? "Your kit" : "Your painted rocket"}
-                  className="w-full h-full object-contain"
+                  className={kit ? "h-[78%] w-auto object-contain relative" : "w-full h-full object-contain"}
                   draggable={false}
                   onError={() => {
                     setFills((prev) => {
@@ -550,35 +566,22 @@ export const WorkshopStage = forwardRef<
                 />
                 {kit && kitPrint && (!!kitPrint.name || kitPrint.number > 0) && (
                   <div
-                    className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center"
-                    style={{ transform: "translateY(3%)", gap: (squarePx || 320) * 0.008 }}
+                    className="absolute left-1/2 -translate-x-1/2 pointer-events-none flex items-baseline gap-2 px-5 py-2 rounded-2xl animate-fab-pop"
+                    style={{
+                      bottom: "4%",
+                      background: "rgba(255,255,255,0.94)",
+                      border: "2px solid rgba(255,215,90,0.9)",
+                      boxShadow: "0 10px 26px rgba(0,0,0,0.45)",
+                    }}
                   >
                     {kitPrint.name && (
-                      <span
-                        style={{
-                          fontWeight: 900,
-                          letterSpacing: "0.1em",
-                          fontSize: (squarePx || 320) * 0.058,
-                          color: "#fff",
-                          WebkitTextStroke: `${Math.max(1, (squarePx || 320) * 0.004)}px rgba(0,0,0,0.62)`,
-                          textShadow: "0 2px 8px rgba(0,0,0,0.45)",
-                        }}
-                      >
+                      <span style={{ fontWeight: 900, letterSpacing: "0.12em", fontSize: (squarePx || 320) * 0.045, color: "#1e2440" }}>
                         {kitPrint.name}
                       </span>
                     )}
                     {kitPrint.number > 0 && (
-                      <span
-                        style={{
-                          fontWeight: 900,
-                          lineHeight: 0.9,
-                          fontSize: (squarePx || 320) * 0.16,
-                          color: "#fff",
-                          WebkitTextStroke: `${Math.max(1.5, (squarePx || 320) * 0.007)}px rgba(0,0,0,0.62)`,
-                          textShadow: "0 3px 10px rgba(0,0,0,0.45)",
-                        }}
-                      >
-                        {kitPrint.number}
+                      <span style={{ fontWeight: 900, fontSize: (squarePx || 320) * 0.055, color: "#b47f11" }}>
+                        Nº {kitPrint.number}
                       </span>
                     )}
                   </div>
@@ -843,6 +846,131 @@ function RocketSilhouette({ accent }: { accent: string }) {
 /** Jersey silhouette (P4 "kit" theme) — a stylized short-sleeved football shirt,
  *  front view, drawn with SVG. Sits behind the colours/pattern/badge guide rings
  *  so empty slots read as "parts of THIS kit". Hidden once the AI kit lands. */
+/** KIT DESIGNER canvas (owner feedback: "could have been a jersey image with
+ *  labels") — a real blank-jersey TEMPLATE image as the board, with three
+ *  labeled callout chips wired to their zones by leader lines:
+ *    🎨 Colours → the whole shirt   🧵 Pattern → the torso   🛡️ Badge → the chest
+ *  Chips live-track the slot states (empty → pulsing "describe it!", loading →
+ *  shimmer, filled → the kid's own words, error → red). Replaces the old
+ *  rocket-geometry rings + ghost wireframe. */
+function KitTemplateCanvas({
+  fills,
+  loading,
+}: {
+  fills: Partial<Record<WorkshopSlotId, WorkshopSlotFill>>;
+  loading: Partial<Record<WorkshopSlotId, WorkshopSlotLoading>>;
+}) {
+  const ZONES: {
+    id: WorkshopSlotId;
+    icon: string;
+    label: string;
+    /** chip centre + the point on the shirt its leader line touches (% space) */
+    chip: { x: number; y: number };
+    target: { x: number; y: number };
+  }[] = [
+    { id: "nose", icon: "🎨", label: "Colours", chip: { x: 15, y: 24 }, target: { x: 36, y: 33 } },
+    { id: "fins", icon: "🛡️", label: "Badge",   chip: { x: 15, y: 62 }, target: { x: 42, y: 42 } },
+    { id: "body", icon: "🧵", label: "Pattern", chip: { x: 85, y: 40 }, target: { x: 60, y: 52 } },
+  ];
+  return (
+    <div className="absolute inset-0" aria-hidden>
+      {/* the blank template — the canvas the kid's words will fill. Hand-drawn
+          SVG (not AI art): deterministic, crisp at any size, true alpha, and
+          it matches the flat-vector sprite family. */}
+      <svg
+        viewBox="0 0 200 190"
+        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 select-none"
+        style={{ height: "66%", filter: "drop-shadow(0 12px 26px rgba(0,0,0,0.45))" }}
+        aria-hidden
+      >
+        {/* body + sleeves, one silhouette */}
+        <path
+          d="M63 22 L84 12 Q100 20 116 12 L137 22 L172 40 Q178 44 176 52 L166 76 Q164 83 156 81 L142 74 L142 158 Q142 168 132 168 L68 168 Q58 168 58 158 L58 74 L44 81 Q36 83 34 76 L24 52 Q22 44 28 40 Z"
+          fill="#f7f9fc"
+          stroke="#2b3350"
+          strokeWidth="6"
+          strokeLinejoin="round"
+        />
+        {/* crew collar */}
+        <path d="M84 12 Q100 30 116 12 Q100 22 84 12 Z" fill="#dde4f0" stroke="#2b3350" strokeWidth="4.5" strokeLinejoin="round" />
+        {/* sleeve cuffs */}
+        <path d="M162 66 L172 42" stroke="#c9d3e6" strokeWidth="4" strokeLinecap="round" />
+        <path d="M38 66 L28 42" stroke="#c9d3e6" strokeWidth="4" strokeLinecap="round" />
+        {/* soft fold hints */}
+        <path d="M74 92 Q80 120 76 148" stroke="#dbe2ef" strokeWidth="4" strokeLinecap="round" fill="none" />
+        <path d="M126 92 Q120 120 124 148" stroke="#dbe2ef" strokeWidth="4" strokeLinecap="round" fill="none" />
+      </svg>
+      {/* leader lines, chip → zone */}
+      <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
+        {ZONES.map((z) => (
+          <line
+            key={z.id}
+            x1={z.chip.x} y1={z.chip.y} x2={z.target.x} y2={z.target.y}
+            stroke="rgba(255,255,255,0.55)" strokeWidth="0.35" strokeDasharray="1.4 1.1"
+          />
+        ))}
+      </svg>
+      {/* zone dots on the shirt */}
+      {ZONES.map((z) => (
+        <span
+          key={`dot-${z.id}`}
+          className="absolute rounded-full"
+          style={{
+            left: `${z.target.x}%`, top: `${z.target.y}%`, width: 10, height: 10,
+            transform: "translate(-50%,-50%)",
+            background: "#fff", border: "2.5px solid #22d3ee",
+            boxShadow: "0 0 8px rgba(34,211,238,0.8)",
+          }}
+        />
+      ))}
+      {/* callout chips with live slot state */}
+      {ZONES.map((z) => {
+        const fill = fills[z.id];
+        const isLoading = !!loading[z.id];
+        const done = !!(fill?.emoji || fill?.imageUrl || fill?.prompt) && !fill?.error;
+        const failed = !!fill?.error;
+        return (
+          <div
+            key={`chip-${z.id}`}
+            className="absolute flex flex-col items-center gap-0.5 text-center"
+            style={{
+              left: `${z.chip.x}%`, top: `${z.chip.y}%`,
+              transform: "translate(-50%,-50%)", width: "24%", minWidth: 92,
+            }}
+          >
+            <div
+              className="w-full px-2 py-1.5 rounded-xl overflow-hidden relative"
+              style={{
+                background: failed ? "rgba(239,68,68,0.24)" : done ? "rgba(34,197,94,0.20)" : "rgba(17,17,27,0.62)",
+                border: failed ? "2px solid #f87171" : done ? "2px solid #4ade80" : "2px dashed rgba(34,211,238,0.9)",
+                animation: !done && !failed && !isLoading ? "ws-slot-pulse 1.8s ease-in-out infinite" : undefined,
+                backdropFilter: "blur(3px)",
+              }}
+            >
+              {isLoading && (
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background: "linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.35) 50%, transparent 70%)",
+                    backgroundSize: "200% 100%",
+                    animation: "ws-shimmer 1.4s linear infinite",
+                  }}
+                />
+              )}
+              <div className="relative text-[11px] font-extrabold uppercase tracking-wider" style={{ color: failed ? "#fecaca" : done ? "#bbf7d0" : "#67e8f9" }}>
+                {z.icon} {z.label}
+              </div>
+              <div className="relative text-[10.5px] font-bold leading-tight truncate" style={{ color: "rgba(255,255,255,0.92)" }}>
+                {failed ? "AI could not draw it — try again" : done ? `“${(fill?.prompt ?? "").slice(0, 26)}”` : isLoading ? "painting…" : "describe it in BlockLab!"}
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function JerseySilhouette({ accent }: { accent: string }) {
   return (
     <svg

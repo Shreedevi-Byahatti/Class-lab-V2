@@ -1114,6 +1114,7 @@ export function AppLabPanel({
            *  one-click dismiss. */}
           {missingPaintSlots && (
             <MissingPromptsModal
+              kit={(stageConfig as { theme?: string } | undefined)?.theme === "kit"}
               missing={missingPaintSlots}
               onClose={() => setMissingPaintSlots(null)}
             />
@@ -1407,12 +1408,24 @@ function OutOfTriesModal({
 
 function MissingPromptsModal({
   missing,
+  kit = false,
   onClose,
 }: {
   missing: string[];
+  /** Kit-designer step: slot ids are legacy rocket names, but the child sees
+   *  Colours/Pattern/Badge — the modal must speak THEIR words (a football kid
+   *  was told "Nose needs a prompt", reported by the wow audit). */
+  kit?: boolean;
   onClose: () => void;
 }) {
-  const labels: Record<string, { icon: string; name: string }> = {
+  const labels: Record<string, { icon: string; name: string }> = kit ? {
+    rocket: { icon: "👕", name: "Kit" },
+    nose:   { icon: "🎨", name: "Colours" },
+    body:   { icon: "🧵", name: "Pattern" },
+    fins:   { icon: "🛡️", name: "Badge" },
+    window: { icon: "👕", name: "Sleeves" },
+    decal:  { icon: "⭐", name: "Star" },
+  } : {
     rocket: { icon: "🚀", name: "Rocket" },
     nose:   { icon: "🔺", name: "Nose" },
     body:   { icon: "🚀", name: "Body" },

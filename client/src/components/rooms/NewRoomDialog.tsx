@@ -13,6 +13,7 @@ const GRADES = GRADE_OPTIONS;
 // so future projects (different grade bands) drop in without migrations.
 const PROJECTS = [
   { id: "robo-big-day-out", label: "🚀 Robo's Big Day Out", grades: "Grades 1–2" },
+  { id: "world-cup-penalties", label: "⚽ World Cup Shootout", grades: "Grades 3–5" },
 ] as const;
 
 type Draft = { id: number; name: string; grade: number | null };

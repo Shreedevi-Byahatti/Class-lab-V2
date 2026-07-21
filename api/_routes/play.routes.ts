@@ -21,7 +21,7 @@ import { audit } from "../_utils/audit.js";
 
 const HOUR = 60 * 60 * 1000;
 // Kid-friendly cap message — the worker surfaces `error` to the stage.
-const CAP_MESSAGE = "Robo's paint is drying! Ask your teacher for more art time.";
+const CAP_MESSAGE = "The art studio is taking a little break! Ask your teacher for more art time.";
 
 const router = Router();
 

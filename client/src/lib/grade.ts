@@ -8,7 +8,7 @@
 // rendering correctly via `gradeLabel`; they just can't be re-selected.
 
 /** The grades a user can pick in any dropdown today. */
-export const GRADE_OPTIONS = [0, 1, 2] as const;
+export const GRADE_OPTIONS = [0, 1, 2, 3, 4, 5] as const;
 
 /** Human-readable label for a grade value. Used by every UI that displays a
  *  grade — dropdowns, roster cards, peek panels — so "Kindergarten" vs

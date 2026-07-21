@@ -86,6 +86,13 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
   // Initialise from the SIM, not 0 — claim mode starts with the frozen final
   // score on the board (5-3); a 0-0 board under a "the board says 5-3" story
   // was the reported step-12 incoherence.
+  // RUN GENERATION token (P0 ghost-kick fix): the shoot handler sleeps ~540ms
+  // of cinematic beats BEFORE touching the sim, and Stop / double-Play resets
+  // the sim in place — the stale handler then fired a phantom centre/power-0
+  // kick into the fresh run (rival phantom goals, a burned life on the final).
+  // Every await-crossing handler captures the generation at entry and aborts
+  // if reset() has bumped it since.
+  const genRef = useRef(0);
   const [myScore, setMyScore] = useState(() => simRef.current.myScore);
   const [rivalScore, setRivalScore] = useState(() => simRef.current.rivalScore);
   const [roundNum, setRoundNum] = useState(0);
@@ -96,7 +103,11 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
   const [flash, setFlash] = useState<FlashKind | null>(null);
   const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // (P2) the lane the keeper dove to (for the reactive dive) + a brief whistle beat.
-  const [keeperLane, setKeeperLane] = useState<"none" | "left" | "centre" | "right">("none");
+  const [keeperLane, setKeeperLane] = useState<"none" | "left" | "centre" | "right">(
+    // Pre-run truth (P1: she rendered CENTRE while the sim guarded LEFT): a
+    // reactive keeper stands in her round-0 committed lane from the start.
+    () => (config.keeper?.cover === "reader" ? "none" : simRef.current.nextKeeperLane),
+  );
   // Whether the keeper has actually DIVED this round. Position and pose split:
   // at the whistle she STANDS (set pose) in her committed lane — the telegraph
   // tell — and only the shot flips her into the dive cell for that lane.
@@ -126,6 +137,14 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
   // Net RIPPLE — the ball hitting the net on a goal (G0 celebration).
   const [bulge, setBulge] = useState(false);
   const bulgeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Unmount hygiene: kill every pending timer + orphan in-flight handlers so
+  // a step switch mid-run can't fire setState on a disposed stage.
+  useEffect(() => () => {
+    genRef.current += 1;
+    if (flashTimer.current) clearTimeout(flashTimer.current);
+    if (whistleTimer.current) clearTimeout(whistleTimer.current);
+    if (bulgeTimer.current) clearTimeout(bulgeTimer.current);
+  }, []);
 
   // Push the sim's state into React (no flash) — used by set/change so the meter
   // + aim marker move as the kid's program runs.
@@ -139,6 +158,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
   // lanes at the MOMENT of the kick (a moving defender shifts after it), so we can
   // tell a defender block from a keeper block and fire the right JUMP animation.
   const syncFromShot = async (lanesBefore?: Aim[]) => {
+    const gen = genRef.current;
     const sim = simRef.current;
     setMyScore(sim.myScore);
     setRivalScore(sim.rivalScore);
@@ -182,6 +202,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
     setFlash(kind);
     flashTimer.current = setTimeout(() => setFlash(null), FLASH_MS);
     await sleep(FLASH_MS);
+    if (gen !== genRef.current) return; // a new run owns the stage now
     setShot(null); // roll the ball back to the striker for the next kick
   };
 
@@ -210,6 +231,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
       // the ball → the sim resolves → follow-through while the ball flies and
       // the keeper dives. The theatre never touches the outcome (sim decides).
       shoot: async () => {
+        const gen = genRef.current;
         const lanesBefore = simRef.current.defenderLanes; // pre-kick (movers shift after)
         if (!simRef.current.matchOver) {
           setKickPhase("runup");
@@ -222,6 +244,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
           setTimeout(() => setKickFlash(false), 300);
           await sleep(190); // hold the strike pose long enough to READ
         }
+        if (gen !== genRef.current) return; // reset/new run happened mid-cinematic
         simRef.current.shoot();
         setKickPhase(null);
         await syncFromShot(lanesBefore);
@@ -298,6 +321,8 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         simRef.current.reset();
         if (flashTimer.current) clearTimeout(flashTimer.current);
         if (whistleTimer.current) clearTimeout(whistleTimer.current);
+        if (bulgeTimer.current) clearTimeout(bulgeTimer.current);
+        setBulge(false);
         setMyScore(simRef.current.myScore); // claim restores its frozen 5-3
         setRivalScore(simRef.current.rivalScore);
         setRoundNum(0);
@@ -306,7 +331,8 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         setBand(simRef.current.currentBand);
         setWon(false);
         setFlash(null);
-        setKeeperLane("none");
+        genRef.current += 1; // orphan any in-flight cinematic handlers
+        setKeeperLane(config.keeper?.cover === "reader" ? "none" : simRef.current.nextKeeperLane);
         setKeeperDove(false);
         setWhistle(false);
         setShot(null);

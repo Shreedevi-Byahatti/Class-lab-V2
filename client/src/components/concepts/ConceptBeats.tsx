@@ -142,7 +142,7 @@ export function ConceptBeatsPlayer({
         revealed,
       }).catch(() => {});
     }
-    const key = quizKey(projectId, taskId, beatIndex);
+    const key = quizKey(projectId, taskId, beatIndex, beats[beatIndex]?.caption);
     const prev = getQuizAnswer(key);
     const alreadyAwarded = !!prev?.awarded;
     const payNow = correct && !alreadyAwarded;
@@ -172,7 +172,7 @@ export function ConceptBeatsPlayer({
   // already resolved on a previous visit (correct, or answer revealed) stays
   // unlocked, so paging back and forth doesn't trap the child.
   useEffect(() => {
-    const saved = isQuestion ? getQuizAnswer(quizKey(projectId, taskId, safeIdx)) : null;
+    const saved = isQuestion ? getQuizAnswer(quizKey(projectId, taskId, safeIdx, beat.caption)) : null;
     setSolved(!!saved && (saved.correct || saved.revealed));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [safeIdx, beats, isQuestion, projectId, taskId]);
@@ -303,7 +303,7 @@ export function ConceptBeatsPlayer({
             <QuestionPanel
               beat={beat}
               beatIndex={safeIdx}
-              saved={getQuizAnswer(quizKey(projectId, taskId, safeIdx))}
+              saved={getQuizAnswer(quizKey(projectId, taskId, safeIdx, beat.caption))}
               onAnswer={handleAnswer}
               onResolved={() => setSolved(true)}
             />
@@ -395,7 +395,7 @@ export function ConceptBeatsPlayer({
            *  questions is easy and legible for a 6-year-old. */
           <div className="flex items-center gap-1.5">
             {beats.map((_, i) => {
-              const ans = getQuizAnswer(quizKey(projectId, taskId, i));
+              const ans = getQuizAnswer(quizKey(projectId, taskId, i, beats[i]?.caption));
               const done = !!ans && (ans.correct || ans.revealed);
               const cur = i === safeIdx;
               return (
