@@ -129,6 +129,9 @@ export type LessonTask = {
   /** Facilitator-only: the step's intended solution in plain words — the
    *  teacher key AppLabPanel shows next to Play (never for /play students). */
   intendedSolution?: string;
+  /** Facilitator-only: the FULL intended solution as Blockly workspace JSON —
+   *  rendered as real read-only blocks in the 🗝️ teacher-key popover. */
+  solutionBlocks?: object;
   starterCode?: string;
   language?: "python" | "javascript" | "html" | "p5js";
   validator?: string;

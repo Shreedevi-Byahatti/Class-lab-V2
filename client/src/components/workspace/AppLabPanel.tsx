@@ -82,6 +82,37 @@ const DEFAULT_PETS: { id: string; label: string; emoji: string; src: string }[] 
 
 /** Hover label for the icon-only toolbar buttons. Parent button must carry
  *  the `group` class; this fades in on hover. */
+/** REAL-BLOCKS teacher key: a tiny read-only Blockly canvas with the SAME
+ *  renderer/theme as the main workspace, loaded with the step's
+ *  `solutionBlocks` and zoomed to fit — the finished build a facilitator can
+ *  compare a child's canvas against at a glance. */
+function TeacherKeyBlocks({ blocks }: { blocks: object }) {
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    const ws = Blockly.inject(host, {
+      readOnly: true,
+      renderer: "zelos",
+      theme: CLASSLAB_THEME,
+      zoom: { controls: false, wheel: false, pinch: false, startScale: 0.62 },
+      move: { scrollbars: false, drag: false, wheel: false },
+      sounds: false,
+    });
+    try {
+      Blockly.serialization.workspaces.load(blocks as never, ws);
+      ws.zoomToFit();
+      // zoomToFit can overshoot on tiny programs — cap so blocks stay readable.
+      if (ws.scale > 0.9) ws.setScale(0.9);
+      Blockly.svgResize(ws);
+    } catch {
+      /* malformed solution JSON → leave the canvas empty; the text below still teaches */
+    }
+    return () => ws.dispose();
+  }, [blocks]);
+  return <div ref={hostRef} style={{ width: "100%", height: 300, borderRadius: 12, overflow: "hidden", background: "var(--ctp-base)" }} />;
+}
+
 function ToolbarTip({ children }: { children: React.ReactNode }) {
   return (
     <span
@@ -152,6 +183,7 @@ export function AppLabPanel({
   toolboxName,
   hints,
   teacherSolution,
+  teacherSolutionBlocks,
   perTaskRetain = false,
   onShareCreation,
 }: {
@@ -176,6 +208,9 @@ export function AppLabPanel({
    *  `intendedSolution`). Renders a 🗝️ button next to Play for facilitators;
    *  hidden for /play student sessions and when the step has no key. */
   teacherSolution?: string;
+  /** TEACHER KEY (blocks) — the step's full solution as Blockly workspace
+   *  JSON, rendered as REAL read-only blocks in the popover. */
+  teacherSolutionBlocks?: object;
   /** Which Stage component to mount. Defaults to "sprite" (the Magic Pet
    *  flow) so existing projects work unchanged. "maze" mounts MazeStage. */
   stageType?: StageType;
@@ -282,7 +317,7 @@ export function AppLabPanel({
   const [hintOpen, setHintOpen] = useState(false);
   const [hintRevealed, setHintRevealed] = useState(0);
   useEffect(() => { setHintRevealed(0); setHintOpen(false); }, [hints]);
-  useEffect(() => { setShowTeacherKey(false); }, [teacherSolution]);
+  useEffect(() => { setShowTeacherKey(false); }, [teacherSolution, teacherSolutionBlocks]);
 
   const showPetPicker = stageType === "sprite" && !petUrl;
 
@@ -894,7 +929,7 @@ export function AppLabPanel({
                 the step's intended solution as a cheat-sheet popover, so a
                 teacher can check what this step expects and at least run it.
                 Same progressive-popover shape as the 💡 Hint button. */}
-            {teacherSolution && !isStudentSession() && (
+            {(teacherSolutionBlocks || teacherSolution) && !isStudentSession() && (
               <div className="pointer-events-auto relative">
                 <button
                   onClick={() => setShowTeacherKey((v) => !v)}
@@ -910,10 +945,13 @@ export function AppLabPanel({
                   <ToolbarTip>Teacher key</ToolbarTip>
                 </button>
                 {showTeacherKey && (
-                  <div className="absolute right-0 top-full mt-2 w-80 rounded-2xl p-3 text-left z-30" style={{ background: "#fff", border: "1px solid #ddd0f7", boxShadow: "0 16px 36px rgba(90,40,180,0.22)" }}>
-                    <div className="text-[13px] font-extrabold mb-1.5" style={{ color: "#7c3aed" }}>🗝️ Teacher key — intended solution</div>
-                    <p className="text-[13px] leading-snug whitespace-pre-wrap" style={{ color: "#3f3356" }}>{teacherSolution}</p>
-                    <div className="flex items-center justify-end mt-3">
+                  <div className="absolute right-0 top-full mt-2 w-[26rem] max-w-[80vw] rounded-2xl p-3 text-left z-30" style={{ background: "#fff", border: "1px solid #ddd0f7", boxShadow: "0 16px 36px rgba(90,40,180,0.22)" }}>
+                    <div className="text-[13px] font-extrabold mb-2" style={{ color: "#7c3aed" }}>🗝️ Teacher key — the finished build</div>
+                    {teacherSolutionBlocks ? <TeacherKeyBlocks blocks={teacherSolutionBlocks} /> : null}
+                    {teacherSolution ? (
+                      <p className="text-[12.5px] leading-snug whitespace-pre-wrap mt-2" style={{ color: "#3f3356" }}>{teacherSolution}</p>
+                    ) : null}
+                    <div className="flex items-center justify-end mt-2">
                       <button onClick={() => setShowTeacherKey(false)} className="text-[12px] font-extrabold" style={{ color: "#8a7aa8" }}>Got it</button>
                     </div>
                   </div>

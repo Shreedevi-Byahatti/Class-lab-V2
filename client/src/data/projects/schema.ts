@@ -778,6 +778,11 @@ const Task = z
     /** Optional pre-loaded BlockLab program (Blockly workspace-save JSON), e.g.
      *  a broken plan for a debugging step. Opaque blob — loaded by AppLabPanel. */
     starterBlocks: z.unknown().optional(),
+    /** TEACHER KEY — the step's FULL intended solution as Blockly workspace
+     *  JSON. Rendered as real read-only blocks in the 🗝️ popover next to Play
+     *  (facilitators only). Survives the scaffold revert: starterBlocks become
+     *  the child's starting scaffold, solutionBlocks stay the finished build. */
+    solutionBlocks: z.unknown().optional(),
     theory: Theory.optional(),
     cta: z
       .object({

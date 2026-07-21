@@ -166,6 +166,34 @@
             }
           ]
         }
+      },
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flag",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "shootout_set_power",
+                  "id": "tp1",
+                  "fields": {
+                    "POWER": "3"
+                  },
+                  "next": {
+                    "block": {
+                      "type": "shootout_shoot",
+                      "id": "ts1"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
       }
     },
     {
@@ -238,6 +266,43 @@
         "forcingHint": "The keeper guards the middle! 🎯 set aim to left, 💪 set power to 3, then ⚽ shoot."
       },
       "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flagPK",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "shootout_set_aim",
+                  "id": "ta2",
+                  "fields": {
+                    "AIM": "left"
+                  },
+                  "next": {
+                    "block": {
+                      "type": "shootout_set_power",
+                      "id": "tp2",
+                      "fields": {
+                        "POWER": "3"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "shootout_shoot",
+                          "id": "ts2"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "solutionBlocks": {
         "blocks": {
           "languageVersion": 0,
           "blocks": [
@@ -486,6 +551,77 @@
           ]
         }
       },
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flag",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "shootout_set_aim",
+                  "id": "aim0",
+                  "fields": {
+                    "AIM": "left"
+                  },
+                  "next": {
+                    "block": {
+                      "type": "shootout_set_power",
+                      "id": "pow0",
+                      "fields": {
+                        "POWER": "1"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "controls_repeat_ext",
+                          "id": "rep0",
+                          "inputs": {
+                            "TIMES": {
+                              "shadow": {
+                                "type": "math_number",
+                                "id": "nrep",
+                                "fields": {
+                                  "NUM": 3
+                                }
+                              }
+                            },
+                            "DO": {
+                              "block": {
+                                "type": "shootout_shoot",
+                                "id": "tS3",
+                                "next": {
+                                  "block": {
+                                    "type": "shootout_change_power",
+                                    "id": "tC3",
+                                    "inputs": {
+                                      "NUM": {
+                                        "shadow": {
+                                          "type": "math_number",
+                                          "id": "tN3",
+                                          "fields": {
+                                            "NUM": 1
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
       "introducesConcept": "loops"
     },
     {
@@ -565,6 +701,60 @@
         "forcingHint": "Beat the Rivals! Kova guards the middle. 🎯 aim to a side, 💪 power 2, 3 or 4 (5 flies over!), ⚽ shoot all 5."
       },
       "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flag",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "shootout_set_aim",
+                  "id": "ta6",
+                  "fields": {
+                    "AIM": "left"
+                  },
+                  "next": {
+                    "block": {
+                      "type": "shootout_set_power",
+                      "id": "tp6",
+                      "fields": {
+                        "POWER": "3"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "controls_repeat_ext",
+                          "id": "tr6",
+                          "inputs": {
+                            "TIMES": {
+                              "shadow": {
+                                "type": "math_number",
+                                "id": "tr6n",
+                                "fields": {
+                                  "NUM": 5
+                                }
+                              }
+                            },
+                            "DO": {
+                              "block": {
+                                "type": "shootout_shoot",
+                                "id": "ts6"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "solutionBlocks": {
         "blocks": {
           "languageVersion": 0,
           "blocks": [
@@ -731,6 +921,48 @@
           ]
         }
       },
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flag5",
+              "x": 24,
+              "y": 24,
+              "next": {
+                "block": {
+                  "type": "shootout_play",
+                  "id": "play5"
+                }
+              }
+            },
+            {
+              "type": "event_when_whistle",
+              "id": "wh5",
+              "x": 24,
+              "y": 150,
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "shootout_set_power",
+                    "id": "tp5",
+                    "fields": {
+                      "POWER": "3"
+                    },
+                    "next": {
+                      "block": {
+                        "type": "shootout_shoot",
+                        "id": "ts5"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
       "introducesConcept": "events"
     },
     {
@@ -813,6 +1045,86 @@
         "forcingHint": "He jumps EARLY! Ask 🧤 is the keeper on the left? in the 🧩 if: YES → 🎯 aim right, NO → 🎯 aim left. 💪 3. Score all 3!"
       },
       "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flagM",
+              "x": 24,
+              "y": 24,
+              "next": {
+                "block": {
+                  "type": "shootout_play",
+                  "id": "playM"
+                }
+              }
+            },
+            {
+              "type": "event_when_whistle",
+              "id": "whM",
+              "x": 24,
+              "y": 150,
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "controls_if",
+                    "id": "tifM",
+                    "extraState": {
+                      "hasElse": true
+                    },
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "shootout_keeper_diving",
+                          "id": "tdbM",
+                          "fields": {
+                            "LANE": "left"
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "shootout_set_aim",
+                          "id": "taRM",
+                          "fields": {
+                            "AIM": "right"
+                          }
+                        }
+                      },
+                      "ELSE": {
+                        "block": {
+                          "type": "shootout_set_aim",
+                          "id": "taLM",
+                          "fields": {
+                            "AIM": "left"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "shootout_set_power",
+                        "id": "tpM",
+                        "fields": {
+                          "POWER": "3"
+                        },
+                        "next": {
+                          "block": {
+                            "type": "shootout_shoot",
+                            "id": "tsM"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "solutionBlocks": {
         "blocks": {
           "languageVersion": 0,
           "blocks": [
@@ -1139,6 +1451,86 @@
             }
           ]
         }
+      },
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flag9",
+              "x": 24,
+              "y": 24,
+              "next": {
+                "block": {
+                  "type": "shootout_play",
+                  "id": "play9"
+                }
+              }
+            },
+            {
+              "type": "event_when_whistle",
+              "id": "wh9",
+              "x": 24,
+              "y": 160,
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "controls_if",
+                    "id": "if9",
+                    "extraState": {
+                      "hasElse": true
+                    },
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "shootout_keeper_diving",
+                          "id": "kd9",
+                          "fields": {
+                            "LANE": "left"
+                          }
+                        }
+                      },
+                      "ELSE": {
+                        "block": {
+                          "type": "shootout_set_aim",
+                          "id": "aimL9",
+                          "fields": {
+                            "AIM": "left"
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "shootout_set_aim",
+                          "id": "taR9",
+                          "fields": {
+                            "AIM": "right"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "shootout_set_power",
+                        "id": "pow9",
+                        "fields": {
+                          "POWER": "3"
+                        },
+                        "next": {
+                          "block": {
+                            "type": "shootout_shoot",
+                            "id": "shoot9"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
       }
     },
     {
@@ -1245,6 +1637,86 @@
         "forcingHint": "THE FINAL! Read Mira every round: 🧩 if 🧤 left? → 🎯 aim right, else → 🎯 aim left; 💪 3; ⚽ shoot. A tie LOSES — perfect 5 beats their 4!"
       },
       "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flag10",
+              "x": 24,
+              "y": 24,
+              "next": {
+                "block": {
+                  "type": "shootout_play",
+                  "id": "play10"
+                }
+              }
+            },
+            {
+              "type": "event_when_whistle",
+              "id": "wh10",
+              "x": 24,
+              "y": 160,
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "controls_if",
+                    "id": "if10",
+                    "extraState": {
+                      "hasElse": true
+                    },
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "shootout_keeper_diving",
+                          "id": "kd10",
+                          "fields": {
+                            "LANE": "left"
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "shootout_set_aim",
+                          "id": "taC10",
+                          "fields": {
+                            "AIM": "right"
+                          }
+                        }
+                      },
+                      "ELSE": {
+                        "block": {
+                          "type": "shootout_set_aim",
+                          "id": "taL10",
+                          "fields": {
+                            "AIM": "left"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "shootout_set_power",
+                        "id": "tp10",
+                        "fields": {
+                          "POWER": "3"
+                        },
+                        "next": {
+                          "block": {
+                            "type": "shootout_shoot",
+                            "id": "ts10"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "solutionBlocks": {
         "blocks": {
           "languageVersion": 0,
           "blocks": [
@@ -1455,6 +1927,89 @@
         "goalHint": "Paint 3 things: colours, pattern, badge"
       },
       "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flagkit",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "workshop_paint_kit",
+                  "id": "tk1",
+                  "fields": {
+                    "SLOT": "nose"
+                  },
+                  "inputs": {
+                    "PROMPT": {
+                      "shadow": {
+                        "type": "text",
+                        "id": "tt1",
+                        "fields": {
+                          "TEXT": "red and gold stripes"
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "workshop_paint_kit",
+                      "id": "tk2",
+                      "fields": {
+                        "SLOT": "body"
+                      },
+                      "inputs": {
+                        "PROMPT": {
+                          "shadow": {
+                            "type": "text",
+                            "id": "tt2",
+                            "fields": {
+                              "TEXT": "white lightning bolts"
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "workshop_paint_kit",
+                          "id": "tk3",
+                          "fields": {
+                            "SLOT": "fins"
+                          },
+                          "inputs": {
+                            "PROMPT": {
+                              "shadow": {
+                                "type": "text",
+                                "id": "tt3",
+                                "fields": {
+                                  "TEXT": "a golden star"
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "workshop_kit_name",
+                              "id": "tk4",
+                              "fields": {
+                                "NAME": "STAR",
+                                "NUMBER": 10
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "solutionBlocks": {
         "blocks": {
           "languageVersion": 0,
           "blocks": [

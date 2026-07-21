@@ -924,6 +924,7 @@ export function ProjectWorkspacePage() {
         }
         hints={lesson.tasks.find((t) => t.id === project?.currentTaskId)?.hints}
         teacherSolution={lesson.tasks.find((t) => t.id === project?.currentTaskId)?.intendedSolution}
+        teacherSolutionBlocks={lesson.tasks.find((t) => t.id === project?.currentTaskId)?.solutionBlocks}
         stageType={
           lesson.tasks.find((t) => t.id === project?.currentTaskId)?.stageType
             ?? lesson.stage
