@@ -802,7 +802,9 @@ function JourneyStrip({ points }: { points: string[] }) {
               {s.title}
             </span>
             {s.sub ? (
-              <span className="font-semibold leading-snug" style={{ fontSize: 11, color: "var(--ctp-subtext1)" }}>
+              // minHeight reserves two sub lines so a lone two-line stop
+              // doesn't push its concept pill below the others' row.
+              <span className="font-semibold leading-snug" style={{ fontSize: 11, color: "var(--ctp-subtext1)", minHeight: 28 }}>
                 {s.sub}
               </span>
             ) : null}

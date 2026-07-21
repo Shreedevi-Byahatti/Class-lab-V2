@@ -54,27 +54,27 @@
               "term": "Your road to the cup 🗺️",
               "text": "Each round brings a new problem. One coding idea beats each problem. Learn all four and the cup is yours.",
               "points": [
-                "🏟️ Group stage — power and aim (📦 variables)",
+                "🏟️ Group stage — set power and aim (📦 variables)",
                 "🎫 Qualifier — five kicks, one rule (🔁 loops)",
-                "🔔 Knockouts — the ref runs it (⚡ events)",
+                "🔔 Knockouts — the whistle starts your kick (⚡ events)",
                 "🏆 The final — read the keeper (🧩 if/else)"
               ],
               "pointsLayout": "journey"
             },
-            "teacherNote": "The contract slide — the world AND the syllabus in one. Point at each line: 'that's a coding idea with a real name; you'll earn all five.' Come back here whenever a kid asks why we're learning this."
+            "teacherNote": "The contract slide — the world AND the syllabus in one. At each stop say the PROBLEM first, then point at the purple pill: 'that's a real coding idea, with its real name.' Four ideas win the cup; if a kid asks why the top counter says 5, the fifth (AI as a tool) arrives with the champion kit at the very end. Come back here whenever a kid asks why we're learning this."
           },
           {
             "type": "concept",
             "explainer": {
               "term": "Variables, boxes that remember 📦",
-              "text": "A **variable** is a box with a name. A program keeps a value inside. It can look in the box, put a value in, or change it. The box remembers. You get two boxes: **power** (a number) and **aim** (a side).",
+              "text": "A **variable** is a box with a name. The program keeps something inside — a number or a word — and the box remembers it. You get two boxes: **power** (a number) and **aim** (a side).",
               "points": [
-                "A variable is a box with a name",
-                "The box remembers its value",
-                "Yours: power (number) + aim (side)"
+                "💪 set power to 3 → the power box holds 3",
+                "🎯 aim left → the aim box holds left",
+                "Set it again → the box remembers the **new** value"
               ]
             },
-            "teacherNote": "Read the card aloud, point at each bold word; this is the concept the puzzles need."
+            "teacherNote": "Draw two boxes on the board, labelled power and aim. Act it out: 'set power to 3' PUTS 3 in the power box. Then say 'set power to 5' and ERASE the 3 — one box holds one value, always the newest. Catch the classic wrong idea now: 'set power to 3' does NOT kick 3 times — it fills a box (the step-4 quiz checks exactly this). These two boxes are all the next two puzzles need."
           }
         ]
       }
