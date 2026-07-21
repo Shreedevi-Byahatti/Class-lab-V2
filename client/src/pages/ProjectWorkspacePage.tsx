@@ -617,14 +617,13 @@ export function ProjectWorkspacePage() {
     setLabConcepts((prev) => {
       if (prev && prev.taskId === t.id) return prev; // already in sync
       if (isActivityStep(t)) {
-        return { kind: "activity", activityType: activityTypeOf(t), title: t.title, instructions: t.instructions, whatYoullLearn: t.whatYoullLearn, projectId, taskId: t.id };
+        return { kind: "activity", activityType: activityTypeOf(t), title: t.title, instructions: t.instructions, projectId, taskId: t.id };
       }
       return {
         kind: "theory",
         theory: t.theory ?? { title: t.title, body: t.instructions ?? "" },
         conceptIds: t.conceptIds,
         introducesConcept: t.introducesConcept,
-        whatYoullLearn: t.whatYoullLearn,
         projectId,
         taskId: t.id,
       };
@@ -807,14 +806,13 @@ export function ProjectWorkspacePage() {
       selectTask(n.task.id);
       setActiveTabId(PSEUDO_TAB.concepts);
       if (n.kind === "activity") {
-        setLabConcepts({ kind: "activity", activityType: activityTypeOf(n.task), title: n.task.title, instructions: n.task.instructions, whatYoullLearn: n.task.whatYoullLearn, projectId, taskId: n.task.id });
+        setLabConcepts({ kind: "activity", activityType: activityTypeOf(n.task), title: n.task.title, instructions: n.task.instructions, projectId, taskId: n.task.id });
       } else if (n.kind === "theory") {
         setLabConcepts({
           kind: "theory",
           theory: n.task.theory ?? titleTheory(n.task),
           conceptIds: n.task.conceptIds,
           introducesConcept: n.task.introducesConcept,
-          whatYoullLearn: n.task.whatYoullLearn,
           projectId,
           taskId: n.task.id,
         });
@@ -1112,7 +1110,6 @@ export function ProjectWorkspacePage() {
               theory: task.theory,
               conceptIds: task.conceptIds,
               introducesConcept: task.introducesConcept,
-              whatYoullLearn: task.whatYoullLearn,
               projectId,
               taskId: task.id,
             });
@@ -1160,7 +1157,6 @@ export function ProjectWorkspacePage() {
               theory: task.theory,
               conceptIds: task.conceptIds,
               introducesConcept: task.introducesConcept,
-              whatYoullLearn: task.whatYoullLearn,
               projectId,
               taskId: task.id,
             });
@@ -1183,7 +1179,6 @@ export function ProjectWorkspacePage() {
               theory: task.theory,
               conceptIds: task.conceptIds,
               introducesConcept: task.introducesConcept,
-              whatYoullLearn: task.whatYoullLearn,
               projectId,
               taskId: task.id,
             });
