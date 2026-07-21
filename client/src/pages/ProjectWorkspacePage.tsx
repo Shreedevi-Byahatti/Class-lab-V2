@@ -1376,10 +1376,10 @@ export function ProjectWorkspacePage() {
         const friend = rescuedId
           ? lesson?.crew?.find((m) => m.id === rescuedId)
           : undefined;
-        // Name the learning AT the win — the debut concept if this step has
-        // one, else its primary concept. Steps without conceptIds get today's
-        // splash untouched.
-        const learnedId = winTask.introducesConcept ?? winTask.conceptIds?.[0];
+        // Name the learning AT the win — ONLY on a step that INTRODUCES its
+        // concept. Repeating "You just used Variables!" on every practice step
+        // turns the reward into wallpaper; scarcity keeps the unlock special.
+        const learnedId = winTask.introducesConcept;
         const learned = learnedId ? getConcept(learnedId) : undefined;
         return (
           <LevelCompleteSplash

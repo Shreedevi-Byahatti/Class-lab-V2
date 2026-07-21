@@ -3,24 +3,22 @@
   "title": "World Cup Shootout",
   "subtitle": "Code every kick, read the keeper, beat the Rivals, win the World Cup.",
   "ageBand": "3-5",
-  "estimatedMinutes": 73,
+  "estimatedMinutes": 68,
   "stage": "shootout",
   "toolbox": "shootout-1",
   "sidebarMode": "stepFocus",
   "outcomes": {
     "skills": [
-      "Set and change variables — power and aim — to control every kick",
-      "Run one rule many times with a repeat loop",
-      "Hand control to an event: when the whistle blows, your code runs",
-      "Branch with if/else — read the keeper's leap and aim where she isn't",
-      "Compare two values — my score ▷ rival score — to prove the win"
+      "Set and change variables: power and aim",
+      "Use a loop to repeat your kicks",
+      "Run code on an event: the whistle",
+      "Use if/else to read the keeper and pick a side"
     ],
     "concepts": [
       "Variables",
       "Loops",
       "Events",
-      "Conditionals",
-      "Operators"
+      "Conditionals"
     ],
     "tools": [
       "BlockLab"
@@ -30,7 +28,7 @@
     {
       "id": "kickoff",
       "title": "It's going to penalties!",
-      "whatYoullLearn": "Variables: programs remember values in named boxes — power and aim will decide every kick.",
+      "whatYoullLearn": "Variables are boxes that remember. Power and aim are your two boxes.",
       "stepType": "story",
       "track": "core",
       "estimatedMinutes": 3,
@@ -47,20 +45,19 @@
             "type": "story",
             "teacherNote": "Set the stakes: the crowd, the shootout, and the twist — the CODE takes the kicks. Opponents arrive one step at a time (empty goal first, then the keeper).",
             "caption": "The World Cup is tied, it's **penalties**! ⚽",
-            "say": "The whole World Cup is tied. It all comes down to a penalty shootout, and YOU are taking the kicks. But you won't kick with your foot, you'll kick with your CODE.",
+            "say": "The World Cup is tied. It all ends in a penalty shootout. YOU take the kicks. But not with your foot. With your CODE.",
             "image": "/tiny/football/the-final.png"
           },
           {
             "type": "concept",
             "explainer": {
               "term": "Your road to the cup 🗺️",
-              "text": "Every round of this World Cup throws a NEW problem at you — and every problem falls to one coding idea. Win them all and the cup is yours.",
+              "text": "Each round brings a new problem. Each problem falls to one coding idea. Learn all four and the cup is yours.",
               "points": [
-                "🏟️ Group stage — set your power and aim (📦 variables)",
+                "🏟️ Group stage — power and aim (📦 variables)",
                 "🎫 Qualifier — five kicks, one rule (🔁 loops)",
-                "🕭 Knockouts — the ref runs the match (⚡ events)",
-                "🧤 Semis — keepers who leap early (🧩 if/else)",
-                "🏆 The final — prove the win on the board (▷ compare)"
+                "🕭 Knockouts — the ref runs it (⚡ events)",
+                "🏆 The final — read the keeper (🧩 if/else)"
               ]
             },
             "teacherNote": "The contract slide — the world AND the syllabus in one. Point at each line: 'that's a coding idea with a real name; you'll earn all five.' Come back here whenever a kid asks why we're learning this."
@@ -69,18 +66,18 @@
             "type": "concept",
             "teacherNote": "Introduce the two variables in LESSON ORDER: power first (step 2, empty goal), aim next (step 3, when the keeper arrives).",
             "caption": "Your code controls **power** and **aim**.",
-            "say": "Every penalty, your code sets things the game remembers: your POWER, how hard you kick, and later your AIM, which side you kick to. First job: one perfect kick into an empty goal.",
+            "say": "Your code controls two things. POWER: how hard you kick. AIM: which side. First job: one perfect kick into an empty goal.",
             "image": "/tiny/football/stadium-debut.png"
           },
           {
             "type": "concept",
             "explainer": {
               "term": "Variables, boxes that remember 📦",
-              "text": "In coding, a **variable** is a box with a name where a program keeps a value. The program can **look inside**, **put a value in**, or **change** it, and the box REMEMBERS. In your game you'll use two: **power** (a number box) and **aim** (a choice box).",
+              "text": "A **variable** is a box with a name. A program keeps a value inside. It can look in the box, put a value in, or change it. The box remembers. You get two boxes: **power** (a number) and **aim** (a side).",
               "points": [
-                "A variable is a named box for a value",
-                "Programs read it, set it, change it",
-                "Yours: power (number) + aim (choice)"
+                "A variable is a box with a name",
+                "The box remembers its value",
+                "Yours: power (number) + aim (side)"
               ]
             },
             "teacherNote": "Read the card aloud, point at each bold word; this is the concept the puzzles need."
@@ -91,7 +88,7 @@
     {
       "id": "first-firm-shot",
       "title": "Your first kick",
-      "whatYoullLearn": "Variables: SET puts a value in the box — set power to 3 and the kick uses whatever the box holds.",
+      "whatYoullLearn": "SET puts a number in the box. The kick uses what the box holds.",
       "stepType": "practice",
       "track": "core",
       "difficulty": "easy",
@@ -122,11 +119,11 @@
             "type": "concept",
             "explainer": {
               "term": "SET, put a value in the box 💪",
-              "text": "**Set** puts a value INTO a variable, whatever was inside before is gone, the new value stays. **Set power to 3** puts 3 in the power box. In your game: 3 is a firm kick that flies into the empty net; no set means power 0, too soft.",
+              "text": "**Set** puts a value in the box. The old value is gone. The new value stays. **Set power to 3** puts 3 in the power box. Then ⚽ shoot uses it: 3 is a firm kick. No set means power 0. Too soft.",
               "points": [
-                "SET replaces what's in the box",
-                "The box keeps it until you change it",
-                "In your game: set power to 3, then shoot"
+                "SET puts a value in the box",
+                "The box keeps it",
+                "Set power to 3, then shoot"
               ]
             },
             "teacherNote": "Point at the power meter and the green band; the kick must land inside it."
@@ -182,7 +179,7 @@
     {
       "id": "past-the-keeper",
       "title": "Place it past the keeper",
-      "whatYoullLearn": "Variables: boxes hold choices too — set aim to a side and the kick goes where the box points.",
+      "whatYoullLearn": "Boxes hold choices too. Set aim to pick a side.",
       "stepType": "practice",
       "track": "core",
       "difficulty": "easy",
@@ -211,7 +208,7 @@
           {
             "type": "story",
             "caption": "A **keeper** strides into the goal! 🧤",
-            "say": "Your first goal woke them up, the other team sent out Keeper Kova, and she plants herself right in the MIDDLE of the goal. Anything down the centre, she catches. But she can't cover everywhere... Time to fill your SECOND box: aim.",
+            "say": "Your goal woke them up! The other team sent Keeper Kova. She stands in the MIDDLE of the goal. Anything down the centre, she grabs. But she can't cover everywhere... Time to fill your SECOND box: aim.",
             "image": "/tiny/football/first-goal.png",
             "teacherNote": "The first opponent: a static keeper in the centre. Point at her on the pitch — she owns the middle, so the aim variable finally matters."
           },
@@ -219,11 +216,11 @@
             "type": "concept",
             "explainer": {
               "term": "Boxes can hold CHOICES too 🎯",
-              "text": "Variables don't only hold numbers, they can hold a **choice**. **Aim** holds one of: left, centre, right. **Set aim to left** puts 'left' in the box, and the program kicks wherever the box points. In your game: the keeper guards the middle, so set your box to a side.",
+              "text": "Some boxes hold a CHOICE, not a number. **Aim** holds left, centre or right. **Set aim to left** puts 'left' in the box. The kick goes where the box points.",
               "points": [
                 "A choice box holds one option",
                 "Set aim to left → the box holds 'left'",
-                "In your game: pick the side she isn't"
+                "Pick the side she is NOT on"
               ]
             },
             "teacherNote": "Introduce aim as a second kind of variable (a choice box) next to power (a number box). Point at the keeper in the middle, then aim to a side."
@@ -289,7 +286,7 @@
     {
       "id": "group-check",
       "title": "Quick check, coach's questions",
-      "whatYoullLearn": "Check: variables — what SET does, and what the power and aim boxes each hold.",
+      "whatYoullLearn": "Check: what SET does, and what power and aim remember.",
       "stepType": "checkpoint",
       "track": "core",
       "estimatedMinutes": 3,
@@ -359,7 +356,7 @@
     {
       "id": "raise-your-game",
       "title": "Raise your game",
-      "whatYoullLearn": "Loops: write it once, run it 3 times — one repeat block takes all three kicks while CHANGE climbs the power.",
+      "whatYoullLearn": "CHANGE adds to the box. A loop repeats your blocks.",
       "stepType": "practice",
       "track": "core",
       "difficulty": "medium",
@@ -372,15 +369,15 @@
         "change-value"
       ],
       "toolbox": "shootout-3",
-      "instructions": "She jumps higher each kick! In the 🔁 repeat 3: ⚽ shoot, then 💪 change power by 1, it climbs 1, 2, 3.",
+      "instructions": "She jumps higher each kick! In 🔁 repeat 3: ⚽ shoot, then 💪 change power by 1.",
       "success": "Your power climbs 1, 2, 3 and you beat the rising keeper three times.",
       "intendedSolution": "The 🔁 repeat 3 holds ⚽ shoot then 💪 change power by 1. Power starts at 1 (kick in [1,2]), climbs to 2 (kick in [2,3]), then 3 (kick in [3,4]). One changing variable clears all three windows.",
       "commonError": "Uses one fixed power for all three kicks; no single number fits all three rising windows.",
       "teacherNote": "Forcing (proven in shootout-playtest.mjs): keeper cover 'centre', band CLIMBS +1 each kick: [1,2], [2,3], [3,4]. No fixed power clears all three (the windows do not overlap), so the child MUST change power between kicks. requireBlockType demands shootout_change_power. An unrolled set power 1, 2, 3 would score at the sim but is blocked STATICALLY (no change_power block present, so 2 stars, task stays incomplete). maxBlocks is intentionally absent so the 5-block loop solution earns 3 stars. Starter blocks pre-place set aim left + set power to 1 + an empty repeat 3.",
       "hints": [
-        "Your power starts at 1, already set for you.",
-        "Inside the 🔁 repeat 3, put ⚽ shoot, then 💪 change power by 1.",
-        "The meter should climb 1, then 2, then 3, riding the green band up."
+        "Your aim is already set to a side. You handle the power.",
+        "Put ⚽ shoot then 💪 change power by 1 INSIDE the 🔁 repeat 3.",
+        "Power climbs 1, 2, 3. Watch the meter climb with her."
       ],
       "theory": {
         "title": "Change your power each kick",
@@ -389,7 +386,7 @@
           {
             "type": "story",
             "caption": "The gaffer's call: **raise your game**! 📣",
-            "say": "Coach pulls you aside. 'Kova watched your three goals, kid. Now she JUMPS higher after every kick. One power won't cut it anymore, your number has to CLIMB with her. One 🔁 loop, three kicks — one CHANGE each time.'",
+            "say": "Coach pulls you aside. 'Kova jumps higher after every kick. One power won't work. Your number must CLIMB with her. One 🔁 loop, three kicks. One CHANGE each time.'",
             "image": "/tiny/football/gaffer-call.png",
             "teacherNote": "The bridge from the quiz (the recap card moved here as the hook): SET is mastered, now the keeper climbs each kick, so the power must CHANGE. Point at the climbing green band on the meter during the run."
           },
@@ -397,11 +394,11 @@
             "type": "concept",
             "explainer": {
               "term": "CHANGE, add to what's in the box 💪",
-              "text": "**Change** doesn't replace the box, it ADDS to what's already inside. The box remembers between kicks, so **change power by 1** turns 1 into 2, then 2 into 3. SET replaces, CHANGE adds, that's the whole difference. In your game: your power climbs with the keeper.",
+              "text": "**Set** replaces what's in the box. **Change** ADDS to it. The box remembers between kicks. So change power by 1 turns 1 into 2. Then 2 into 3. Your power climbs with her.",
               "points": [
                 "SET replaces, CHANGE adds",
                 "The box remembers between kicks",
-                "In your game: 1 → 2 → 3, up with her"
+                "1 → 2 → 3, up with her"
               ]
             },
             "teacherNote": "SET puts a number in; CHANGE adds to what's there. Show the meter climbing 1, then 2, then 3 as change power runs each loop."
@@ -410,26 +407,14 @@
             "type": "concept",
             "explainer": {
               "term": "Meet the 🔁 loop",
-              "text": "A **loop** runs the instructions inside it again and again, so you write them ONCE. **Repeat 3** runs its inside 3 times, in order, every time. In your game: put ⚽ shoot then 💪 change power inside, three kicks, one loop, no stacking.",
+              "text": "A **loop** repeats the blocks inside it. You write them ONCE. **Repeat 3** runs its inside 3 times. Put ⚽ shoot and 💪 change inside. Three kicks, one loop.",
               "points": [
                 "A loop repeats what's inside",
                 "Write once, run many times",
-                "In your game: shoot + change, ×3"
+                "Shoot + change, ×3"
               ]
             },
             "teacherNote": "The loop's DEBUT (one kick per step until now). It arrives exactly when stacking would hurt: three kicks × two blocks. Registry: loops."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Your aim is set for you 🎯",
-              "text": "One less job: your **aim** is already pointed to a side, away from the keeper. Today is all about the **power**.",
-              "points": [
-                "Aim: already set to a side",
-                "Your job: the climbing power"
-              ]
-            },
-            "teacherNote": "Housekeeping for the starter blocks: aim-left and power-1 are pre-placed; the child adds shoot + change inside the loop."
           }
         ]
       },
@@ -527,7 +512,7 @@
     {
       "id": "qualify",
       "title": "Win the shootout",
-      "whatYoullLearn": "Variables + loops: the VALUE decides the result — power 3 scores where 5 flies over; one loop takes all 5.",
+      "whatYoullLearn": "One loop can take all five kicks. The value in the box matters.",
       "stepType": "guided",
       "track": "core",
       "difficulty": "hard",
@@ -537,7 +522,7 @@
         "loops"
       ],
       "toolbox": "shootout-4",
-      "instructions": "Beat the Rivals over 5! 🎯 aim to a side, 💪 power 3 (5 flies over their LOW bar!), 🔁 repeat 5 the ⚽ shoot.",
+      "instructions": "Beat the Rivals! 🎯 aim to a side, 💪 power 3 (their bar is LOW), 🔁 repeat 5 with ⚽ shoot inside.",
       "success": "You keep five kicks in the sweet spot, out-score the Rivals, and qualify.",
       "intendedSolution": "when 🟢 flag → 🎯 set aim to left, 💪 set power to 3, then a 🔁 repeat 5 around ⚽ shoot. Power 3 sits in the green band (2-4): past the keeper, under the bar. You score 5, the Rivals score 3.",
       "commonError": "Blasts power 5, every kick flies over the LOW crossbar, or aims centre into the keeper; the Rivals' 3 goals win.",
@@ -554,7 +539,7 @@
           {
             "type": "story",
             "caption": "The **qualifier**, five kicks each! ⚽🆚",
-            "say": "This is it, the group-stage decider against the Rivals! A real shootout: you take five, they take five, and the most goals qualifies. One warning from the gaffer, their crossbar sits LOW. Blast it too hard and the ball flies OVER! Write your rule once — your 🔁 repeat runs it five times.",
+            "say": "The group-stage decider against the Rivals! Five kicks each. Most goals wins. One warning: their crossbar sits LOW. Kick too hard and the ball flies OVER. Write your rule once. Your 🔁 repeat runs it five times.",
             "image": "/tiny/football/semifinal.png",
             "teacherNote": "Two new stakes in one story: (1) a real best-of-5 with TWO scoreboards — watch the rival's pips fill after each of your kicks; (2) the LOW crossbar plants 'too hard flies over' before they meet it."
           },
@@ -562,11 +547,11 @@
             "type": "concept",
             "explainer": {
               "term": "The VALUE in the box matters 💪🎯",
-              "text": "Same blocks, different value, different result! A program does exactly what its variables say: power 1, 3 and 5 are three different kicks. In your game the goals live in the **green band** on the meter (2, 3 or 4), too soft (1) is caught, too hard (5) flies over the low bar.",
+              "text": "Same blocks, new value, new result. Power 5 flies over their low bar. Power 3 fits under it. The green band on the meter shows the sweet spot: 2, 3 or 4.",
               "points": [
                 "Same blocks + new value = new result",
-                "Pick values that fit the job",
-                "In your game: the green band = 2, 3, 4"
+                "Pick the value that fits",
+                "The green band = 2, 3, 4"
               ]
             },
             "teacherNote": "The power triad completes: soft / sweet spot / over. The green band on the meter is now load-bearing — the band is [2,4] here, so 5 (fine in earlier steps!) misses. Say it out loud before they run."
@@ -575,11 +560,11 @@
             "type": "concept",
             "explainer": {
               "term": "One program, many runs 🔁",
-              "text": "Good programs are written once and run many times. Your rule, aim to a side, power in the band, shoot, runs five times in the **repeat 5**, and both scoreboards fill as it goes. In your game: five good kicks out-score the Rivals' 3.",
+              "text": "Write the rule once: aim, power, shoot. The **repeat 5** runs it five times. The scoreboard fills as it goes. Five good kicks beat their 3.",
               "points": [
                 "Write the rule once",
                 "The loop runs it five times",
-                "In your game: beat their 3"
+                "Beat their 3"
               ]
             },
             "teacherNote": "Combine everything so far: set choice + set number + the loop, five times. The rival's goals arrive on THEIR scoreboard after each round — point at it."
@@ -671,7 +656,7 @@
     {
       "id": "when-the-whistle-blows",
       "title": "Let the ref run it",
-      "whatYoullLearn": "Events: code waits for its moment — the ref's whistle fires your kick rule, round after round.",
+      "whatYoullLearn": "An event runs your code when something happens. Like the whistle.",
       "stepType": "practice",
       "track": "core",
       "difficulty": "medium",
@@ -697,7 +682,7 @@
           {
             "type": "story",
             "caption": "The knockouts, the ref runs the match! 🕭",
-            "say": "You made the knockouts! Now the referee runs the shootout. You don't repeat the kicks yourself, you tell the ref what to do WHEN the whistle blows, and the ref fires your rule every round. Coders call that an EVENT.",
+            "say": "You made the knockouts! Now the referee runs the game. You don't repeat kicks any more. You tell the ref what to do WHEN the whistle blows. The ref fires your rule every round. Coders call that an EVENT.",
             "image": "/tiny/football/ref-whistle.png",
             "teacherNote": "The shift: in Act 1 the kid repeated the kicks. Now the world (the referee) runs the rounds and fires the kid's rule."
           },
@@ -705,7 +690,7 @@
             "type": "concept",
             "explainer": {
               "term": "An event is a when-this-happens rule 🕭",
-              "text": "An **event** runs your blocks WHEN something happens. Computers do this all day: when a message arrives → ding! When you tap → the app opens. You write the rule once; the world decides when it runs. In your game: when the whistle blows → your kick runs.",
+              "text": "An **event** is a when-this-happens rule. When X happens → run my blocks. The world decides WHEN. In your game: the whistle fires your kick.",
               "points": [
                 "When X happens → run my blocks",
                 "The world decides WHEN",
@@ -718,7 +703,7 @@
             "type": "concept",
             "explainer": {
               "term": "Your loop retires 🔁→🕭",
-              "text": "Until now YOU repeated the kicks with a **🔁 loop**. From now on the **REF** runs the rounds, blow, kick, blow, kick. You don't call your kick anymore, you hand the ref your rule and ⚽ start the shootout starts the match.",
+              "text": "Before: your loop repeated the kicks. Now: the ref fires your rule instead. ⚽ start the shootout starts the match.",
               "points": [
                 "Before: your loop repeated kicks",
                 "Now: the ref fires your rule",
@@ -798,7 +783,7 @@
     {
       "id": "shake-the-marker",
       "title": "Read her leap",
-      "whatYoullLearn": "Conditionals: IF asks a yes/no question and picks a path — read the keeper's leap, aim where she isn't.",
+      "whatYoullLearn": "IF asks a yes/no question, then picks a path.",
       "stepType": "practice",
       "track": "core",
       "difficulty": "hard",
@@ -825,7 +810,7 @@
           {
             "type": "story",
             "caption": "Keeper Vasa leaps EARLY! 🧤⚡",
-            "say": "The knockout keepers have a tell: Vasa is so eager that she LEAPS for a corner the moment the whistle blows — a different one every round. Left… centre… right… Watch her first, THEN pick your corner. Time for your code to CHOOSE.",
+            "say": "Keeper Vasa is TOO eager. When the whistle blows, she jumps for a corner right away. A different corner every round. So watch her first. Then kick somewhere else. Time for your code to CHOOSE.",
             "teacherNote": "The telegraph: she commits at the whistle, visibly, on a fixed plan. Let them say the counter out loud: 'wherever she leaps, I aim somewhere ELSE.'",
             "image": "/tiny/football/keeper-leap.png"
           },
@@ -833,7 +818,7 @@
             "type": "concept",
             "explainer": {
               "term": "if, then, else 🧩",
-              "text": "An **if** asks a yes/no question and picks a path: **THEN** runs when the answer is YES, **ELSE** runs when it's NO. One question, two branches, one choice, and computers make choices like this millions of times a second. In your game: is the keeper diving left? YES → aim right. NO → aim left.",
+              "text": "An **if** asks a yes/no question. YES → the THEN blocks run. NO → the ELSE blocks run. One question, two paths, one choice. In your game: is she diving left? YES → aim right. NO → aim left.",
               "points": [
                 "IF asks a yes/no question",
                 "YES → THEN branch, NO → ELSE branch",
@@ -846,11 +831,11 @@
             "type": "concept",
             "explainer": {
               "term": "Programs can READ the world 🧤",
-              "text": "A **sensor block** asks the world a question and answers true or false. **Is the keeper diving left?** reads the pitch, fresh, every single round. Put the sensor inside your if and your program reacts to what it SEES, not what you guessed.",
+              "text": "A **sensor** asks the world a question. It answers true or false. **Is the keeper diving left?** looks at the pitch, fresh, every round. Put it inside your if. Now your code reacts to what it SEES.",
               "points": [
-                "Sensors answer yes/no questions",
-                "Read fresh every round",
-                "React to what IS, not what you guessed"
+                "A sensor answers yes or no",
+                "It looks fresh, every round",
+                "React to what IS there"
               ]
             },
             "teacherNote": "Read-and-react: the question block goes INSIDE the if. A constant aim loses to a mover — only reading wins (the forcing proves it)."
@@ -972,7 +957,7 @@
     {
       "id": "knockout-check",
       "title": "Quick check, coach's questions",
-      "whatYoullLearn": "Check: loops, events and if/else — who fires your rule, and which branch runs on a YES.",
+      "whatYoullLearn": "Check: loops, events and if/else.",
       "stepType": "checkpoint",
       "track": "core",
       "estimatedMinutes": 3,
@@ -1061,7 +1046,7 @@
     {
       "id": "read-the-keeper",
       "title": "Read the keeper",
-      "whatYoullLearn": "Conditionals: same pattern, tougher read — Mira switches corners, your if/else reads her every round.",
+      "whatYoullLearn": "Same if/else, harder keeper. Read her every round.",
       "stepType": "practice",
       "track": "core",
       "difficulty": "hard",
@@ -1087,7 +1072,7 @@
           {
             "type": "story",
             "caption": "Keeper **Mira** reads your mind! 🧤✨",
-            "say": "The semifinal — and they call her the MIND-READER. Keeper Mira guesses your corner before you even move. But Mira has a tell of her own: she leaps the instant the whistle blows — left, right, even the MIDDLE, a new corner every round. Read HER first… and the mind-reader gets out-read.",
+            "say": "The semifinal. They call Keeper Mira the MIND-READER. She tries to guess your corner. But Mira has a habit too. When the whistle blows, she jumps right away. Left, right, even the middle. A new corner every round. So don't guess. WATCH her, then aim away.",
             "image": "/tiny/football/mind-reader.png",
             "teacherNote": "The transfer beat: same telegraph read as Vasa, quicker and over every corner. Ask: 'what stays the same? what changed?' (Same rule; more corners, five perfect rounds needed.)"
           },
@@ -1095,11 +1080,11 @@
             "type": "concept",
             "explainer": {
               "term": "Same pattern, new opponent 🧩",
-              "text": "Your **if/else** doesn't care WHICH keeper leaps — the pattern is the same: read, then decide. That's the point of learning a PATTERN, it transfers. In your game: Mira covers all three corners now, and your two branches still win — she's left → go right; else → go left (her centre rounds leave left open too).",
+              "text": "You know this pattern: read, then decide. It works on every keeper. That is why patterns matter. Mira covers all three corners. Your two branches still win. She is left → go right. Anything else → go left.",
               "points": [
-                "Same read-and-react pattern",
-                "New opponent, tougher plan",
-                "Two branches still cover all three corners"
+                "Same pattern: read, then decide",
+                "New keeper, tougher moves",
+                "Two branches cover all three corners"
               ]
             },
             "teacherNote": "The big idea of this step is TRANSFER: one pattern, many opponents. That's what makes it coding, not memorising."
@@ -1108,7 +1093,7 @@
             "type": "concept",
             "explainer": {
               "term": "Fill the aim-away branch 🧩🎯",
-              "text": "The if is wired for you and checks **is the keeper on the left?** If YES she's on the left, so aim **right**. The else (she's not on the left) already aims **left** — and that also beats her centre rounds. One branch to fill.",
+              "text": "The if is built for you. It asks: is the keeper on the left? YES → you aim **right**. The ELSE already aims left. That beats her middle jumps too. Fill one branch.",
               "points": [
                 "IF yes → set aim right",
                 "ELSE already aims left",
@@ -1235,7 +1220,7 @@
     {
       "id": "the-decider",
       "title": "The decider",
-      "whatYoullLearn": "Conditionals: both branches matter — a full if/else has an answer every round, whatever Mira does.",
+      "whatYoullLearn": "Use both branches. Your rule has an answer every round.",
       "stepType": "guided",
       "track": "core",
       "difficulty": "hard",
@@ -1261,7 +1246,7 @@
           {
             "type": "story",
             "caption": "THE FINAL — five lives! 🏆",
-            "say": "This is the World Cup final, and it's ALL Mira. Five rounds, and she'll leap for every corner she knows. The ref shows you five footballs — your five LIVES. And the rival striker is red-hot: a tie will NOT lift the cup. Score all five. Ready?",
+            "say": "The World Cup final. It is ALL Mira. Five rounds. She will jump to every corner she knows. The ref shows five footballs. Your five LIVES. And a tie will NOT lift the cup. Score all five. Ready?",
             "image": "/tiny/football/the-decider.png",
             "teacherNote": "The climax composes EVERYTHING on one opponent: Mira's telegraph leap (the read from steps 8/10) at its fastest, best-of-5 vs a rival who bags four, five lives, and NO sudden death — a tie is a loss. Let the stakes land before the mechanics: only five perfect reads lift the cup."
           },
@@ -1269,7 +1254,7 @@
             "type": "concept",
             "explainer": {
               "term": "Five lives ⚽⚽⚽⚽⚽",
-              "text": "New rule for the final: every save or miss costs one **LIFE**. Run out of lives and the match is lost, no retries mid-game. Watch the **LIVES row** at the top, a clean read keeps all five.",
+              "text": "Every save or miss costs one **LIFE**. Zero lives, the final is lost. Watch the LIVES row at the top. A clean read keeps all five.",
               "points": [
                 "A save or miss costs a life",
                 "0 lives = the final is lost",
@@ -1282,7 +1267,7 @@
             "type": "concept",
             "explainer": {
               "term": "Both branches aim away 🧩",
-              "text": "In the final YOU build the whole rule: **if she's left → aim right**, **else → aim left**. Both branches aim away from her leap, so whatever corner Mira picks, your kick already has an answer.",
+              "text": "This time YOU build the whole rule. If she is left → aim right. Else → aim left. Whatever corner Mira picks, your kick has an answer.",
               "points": [
                 "then → aim right",
                 "else → aim left",
@@ -1416,124 +1401,9 @@
       }
     },
     {
-      "id": "lift-the-cup",
-      "title": "Lift the cup!",
-      "whatYoullLearn": "Operators: a compare reads two variables and answers true or false — my score ▷ rival score wins the cup.",
-      "stepType": "guided",
-      "track": "core",
-      "difficulty": "medium",
-      "estimatedMinutes": 5,
-      "conceptIds": [
-        "operators",
-        "variables"
-      ],
-      "toolbox": "shootout-final",
-      "instructions": "Prove it! Build ⚽ my score ▷ 🧤 rival score inside the 🧩 if, then put 🏆 lift the cup! inside.",
-      "success": "Your code compares the two scores and lifts the cup because yours is bigger.",
-      "intendedSolution": "when 🟢 flag → if ( ⚽ my score > 🧤 rival score ) → 🏆 lift the cup!. The compare reads BOTH score boxes; it's true (5 > 3), so the lift counts and the cup is yours.",
-      "commonError": "Lifting the cup without the compare (the ref won't count it — the if with my score > rival score is the proof), or comparing the wrong way round (my score < rival score is false, so the cup never lifts).",
-      "teacherNote": "The operators payoff — the child READS two variables and COMPARES them. Forcing (proven in shootout-playtest.mjs claim cases): winMode 'claim' — liftCup() wins ONLY if myScore > rivalScore in the sim, and requireBlockType statically demands my_score + rival_score + logic_compare + lift_cup all in the program (masteryStars counts value-input descendants). The reporters are GoalCount-typed: they physically can't plug into a loop count or power input, ONLY into the compare. startMyScore 5 / startRivalScore 3 carries the-decider's final tally onto the board.",
-      "hints": [
-        "Grab the 🧩 if block, then the ▷ compare block goes in its slot.",
-        "Put ⚽ my score on one side of the compare and 🧤 rival score on the other — pick ▷ (greater than).",
-        "Inside the if: 🏆 lift the cup! The ref only counts a lift your compare proves."
-      ],
-      "theory": {
-        "title": "Compare two boxes",
-        "body": "Who lifts the cup? The code that COMPARES the scores knows.",
-        "beats": [
-          {
-            "type": "story",
-            "teacherNote": "Set the trophy-ceremony scene: the match is over, the board is frozen at 5-3, and the referee wants PROOF in code.",
-            "caption": "The board says 5 – 4. Prove it! 🏆",
-            "say": "The shootout is over and the big board is frozen: you 5, rival 4. The ref taps the scoreboard: 'Show me your check — WHO lifts the cup?' Time to answer with code.",
-            "image": "/tiny/football/if-rule.png"
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Compare, a question about two values ▷",
-              "text": "**▷ (bigger than?)** asks a question about two values and answers **true or false**. It READS both boxes to decide, and programs use that answer to choose what happens. In your game: **my score ▷ rival score** reads 5 and 4, answers true, and your if lets you lift the cup!",
-              "points": [
-                "A compare answers true or false",
-                "It reads the boxes to decide",
-                "In your game: 5 ▷ 4 → lift the cup"
-              ]
-            },
-            "teacherNote": "This is the first time they READ variables instead of writing them. Point at the two boxes on the board, then the ▷ in the palette: set/change was WRITING a box; this is READING two and comparing."
-          }
-        ]
-      },
-      "stageType": "shootout",
-      "stageConfig": {
-        "winMode": "claim",
-        "startMyScore": 5,
-        "startRivalScore": 4,
-        "keeperName": "Keeper Mira",
-        "requireBlockType": [
-          "shootout_my_score",
-          "shootout_rival_score",
-          "logic_compare",
-          "shootout_lift_cup"
-        ],
-        "forcingHint": "The ref wants PROOF! Build ⚽ my score ▷ 🧤 rival score inside the 🧩 if, and put 🏆 lift the cup! inside it."
-      },
-      "starterBlocks": {
-        "blocks": {
-          "languageVersion": 0,
-          "blocks": [
-            {
-              "type": "event_when_flag_clicked",
-              "id": "flagF",
-              "x": 32,
-              "y": 32,
-              "next": {
-                "block": {
-                  "type": "controls_if",
-                  "id": "tifF",
-                  "inputs": {
-                    "IF0": {
-                      "block": {
-                        "type": "logic_compare",
-                        "id": "tcmpF",
-                        "fields": {
-                          "OP": "GT"
-                        },
-                        "inputs": {
-                          "A": {
-                            "block": {
-                              "type": "shootout_my_score",
-                              "id": "tmsF"
-                            }
-                          },
-                          "B": {
-                            "block": {
-                              "type": "shootout_rival_score",
-                              "id": "trsF"
-                            }
-                          }
-                        }
-                      }
-                    },
-                    "DO0": {
-                      "block": {
-                        "type": "shootout_lift_cup",
-                        "id": "tlcF"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        }
-      },
-      "introducesConcept": "operators"
-    },
-    {
       "id": "world-champions",
       "title": "🏆 World Cup Champions!",
-      "whatYoullLearn": "Recap: five ideas won the cup — variables, loops, events, if/else and compare, each at its match moment.",
+      "whatYoullLearn": "Look back: four ideas won the cup.",
       "stepType": "celebrate",
       "track": "core",
       "estimatedMinutes": 3,
@@ -1541,51 +1411,49 @@
         "variables",
         "loops",
         "events",
-        "conditionals",
-        "operators"
+        "conditionals"
       ],
       "instructions": "Take a bow, champion, what a run!",
       "stageType": "teach",
       "theory": {
         "title": "Champions — and coders!",
-        "body": "Five ideas won the cup. Name them like a coder.",
+        "body": "Four big ideas won the cup. Name them like a coder.",
         "beats": [
           {
             "type": "story",
             "teacherNote": "Victory lap first — let it land. The next slide names each of those match moments as a concept.",
             "caption": "CHAMPIONS of the world! 🏆",
-            "say": "What a run! You beat the parked keeper, out-climbed Kova, let the ref run the match, read every telegraphed leap with five lives on the line, and PROVED the win by comparing the scores. Your code did all of it, kick after kick.",
+            "say": "What a run! You beat the parked keeper. You out-climbed Kova. You let the ref run the match. You read every jump with five lives on the line. The board froze at 5–4. Your code did all of it, kick after kick.",
             "image": "/tiny/football/gold-trophy.png"
           },
           {
             "type": "recap",
             "explainer": {
-              "term": "Five ideas won the cup 🧰",
-              "text": "Every big moment in your run was a coding idea doing its job. Say each one out loud — these are the real names, and they work in every program, not just football.",
+              "term": "Four ideas won the cup 🧰",
+              "text": "Every big moment was a coding idea doing its job. Say them out loud. These are the real names. They work in every program, not just football.",
               "points": [
-                "📦 Variables — you SET power + aim, and CHANGED power to out-climb Kova",
-                "🔁 Loops — one repeat block took all five qualifier kicks",
-                "⚡ Events — the ref's whistle fired your rule, round after round",
-                "🧩 If / else — you read every leap and aimed where the keeper wasn't",
-                "▷ Compare — my score ▷ rival score proved the win, 5–4"
+                "📦 Variables — you set power and aim, and changed power to climb",
+                "🔁 Loops — one repeat took all five qualifier kicks",
+                "⚡ Events — the whistle fired your rule, round after round",
+                "🧩 If / else — you read every jump and aimed away"
               ]
             },
             "teacherNote": "The arc close. Point at each line and ask 'where did we use this?' — kids answer with the match moment (Kova climbing, the qualifier, the whistle, Mira's leap, the frozen scoreboard)."
           },
           {
             "type": "question",
-            "teacherNote": "Compare/operators checkpoint (the concept had no check). Transfer test: NEW numbers, 4 v 5, so the compare answers false — checks they read the values, not the story.",
-            "caption": "Coach's last one: the board says you 4, rival 5. What does ⚽ my score ▷ 🧤 rival score answer?",
-            "say": "Last one, champ. IMAGINE the final had ended you 4, rival 5. Your code asks: my score ▷ rival score. What does the compare answer?",
+            "teacherNote": "Transfer check: loops beyond football. The stack answer WORKS but is the long way — the feedback teaches why coders prefer the loop.",
+            "caption": "One last one! A dance game needs 8 claps. Which blocks?",
+            "say": "Coach's last question. A DANCE game needs 8 claps. Which blocks would a coder use?",
             "options": [
               {
-                "label": "False — 4 is not bigger than 5",
+                "label": "🔁 repeat 8 with one clap inside",
                 "correct": true,
-                "feedback": "Right! A compare READS both boxes and answers true or false. 4 ▷ 5 is false, so the if would skip the cup lift. Lucky you really won 5–4!"
+                "feedback": "Yes! Loops work everywhere. Write once, run many."
               },
               {
-                "label": "True — the final is over, so it says true",
-                "feedback": "A compare never just agrees — it reads the two values. 4 is not bigger than 5, so it answers false. Try again."
+                "label": "Stack 8 clap blocks",
+                "feedback": "That works... but it is 8 blocks! A loop does it with 2. Coders love the short way. Try again."
               }
             ]
           },
@@ -1593,7 +1461,7 @@
             "type": "celebrate",
             "explainer": {
               "term": "Champions get a kit 🎁",
-              "text": "All match you told the computer what to DO, block by block. One last job: tell it what to DRAW. You describe your kit in words, the computer makes it — describing clearly is coding too. Let's design yours!",
+              "text": "All match, your blocks told the computer what to DO. One last job: tell it what to DRAW. Describe your kit in words. The computer makes it. Clear words are instructions too. Let's design yours!",
               "points": [
                 "You describe, the computer does",
                 "Clear words in, champion kit out"
@@ -1607,7 +1475,7 @@
     {
       "id": "design-your-champion-kit",
       "title": "Design your champion kit!",
-      "whatYoullLearn": "AI as a tool: you describe, the computer does — clear words are instructions, just like blocks.",
+      "whatYoullLearn": "You describe, the computer draws. Clear words are instructions.",
       "stepType": "create",
       "track": "core",
       "estimatedMinutes": 5,
@@ -1624,7 +1492,7 @@
           {
             "type": "story",
             "caption": "Champions get a **custom kit**! 🎨👕",
-            "say": "Every champion team has its own kit, and you're the designer! Use three paint blocks to describe your kit: the COLOURS, a PATTERN, and a BADGE. Type an idea in each, press Play, and the computer draws your very own football shirt. All match your blocks told the computer what to DO — now your WORDS tell it what to draw.",
+            "say": "Every champion team has its own kit. You are the designer! Use three 🎨 paint blocks: the COLOURS, a PATTERN, and a BADGE. Type an idea in each. Press Play. The computer draws your shirt. Your blocks told it what to DO. Your words tell it what to DRAW.",
             "image": "/tiny/football/kit-studio.png",
             "teacherNote": "P4 capstone (AI). Reuses the WorkshopStage paint mechanic in a 'kit' theme: THREE paint blocks (colours/pattern/badge) buffer into ONE AI image = one credit, behind the per-teacher daily spend cap. Keep prompts short + kid-appropriate."
           },
@@ -1632,7 +1500,7 @@
             "type": "concept",
             "explainer": {
               "term": "You describe, the AI draws 🎨",
-              "text": "Describe your **colours**, a **pattern**, and a **badge**, and the computer draws them into ONE football shirt. Then 🏷️ print YOUR name and number on it, in real letters. You designed a kit with words!",
+              "text": "You describe. The computer draws. The better your words, the better your kit. Not right? Change the words and press Play again. Then 🏷️ print your name and number.",
               "points": [
                 "🎨 design: colours, pattern, badge",
                 "🏷️ print your name + number",
@@ -1644,7 +1512,7 @@
           {
             "type": "cliffhanger",
             "caption": "You're a game-maker now! ⚽🏆",
-            "say": "Variables, events, decisions, you coded a whole World Cup shootout AND designed your own kit. A striker who aims, a keeper you out-thought, a cup you claimed by comparing two scores. What will you build next, champion?",
+            "say": "Variables, loops, events, if/else. You coded a whole World Cup AND designed your kit. What will you build next, champion?",
             "teacherNote": "Cliffhanger / forward hook. Celebrates the full concept stack the child mastered without promising an unbuilt feature. (When the shareable 'beat my score' challenge ships in a later phase, this is the beat to hook it into.)",
             "image": "/tiny/football/make-it-yours.png"
           }

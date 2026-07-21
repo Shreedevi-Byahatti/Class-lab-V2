@@ -1,13 +1,13 @@
 /**
- * Onboarding storyboard for "World Cup Shootout" (G3-5, variables → events →
- * conditionals → operators). Mirrors the ROBO_SLIDES / TINY_SLIDES shape so the
+ * Onboarding storyboard for "World Cup Shootout" (G3-5, variables → loops →
+ * events → conditionals). Mirrors the ROBO_SLIDES / TINY_SLIDES shape so the
  * shared onboarding overlay renders it; only the content differs.
  *
  * Narration is drawn 1:1 from the real lesson beats (world-cup-penalties.json):
  * the World Cup is tied and YOUR CODE takes the kicks — first an empty net,
- * then keepers, climbing keepers, the Rivals, keepers who LEAP for a corner as
+ * then keepers, climbing keepers, the Rivals, keepers who jump for a corner as
  * the whistle blows, Mira the mind-reader, and the final with five lives — until
- * the compare block proves the win and the gold cup is yours (plus a champion kit).
+ * the board freezes 5–4 and the gold cup is yours (plus a champion kit).
  *
  * Images: the lesson's own bespoke teach-beat art — the onboarding is the
  * trailer, so reusing the arc's key frames here is intentional.
@@ -28,7 +28,7 @@ export const WORLDCUP_SLIDES: RoboSlide[] = [
     image: "/tiny/football/first-goal.png",
     caption: "Power and aim are variables 💪🎯",
     narration:
-      "Every kick is two little boxes your program remembers: POWER, how hard, and AIM, which side. Set them right and the ball flies past the keeper into the net.",
+      "Your program remembers two little boxes. POWER: how hard. AIM: which side. Set them right and the ball flies into the net.",
     emoji: "💪",
     bg: "linear-gradient(180deg, #12203f 0%, #1e4d2f 60%, #2c7a31 110%)",
   },
@@ -36,7 +36,7 @@ export const WORLDCUP_SLIDES: RoboSlide[] = [
     image: "/tiny/football/mind-reader.png",
     caption: "The keepers get smarter 🧤✨",
     narration:
-      "Then it gets tricky. The keepers LEAP for a corner the moment the whistle blows — a different one every round. Mira, the mind-reader, is the quickest of them all. Your if-else reads every leap and aims where she isn't.",
+      "Then it gets tricky. The keepers jump for a corner as the whistle blows. A different corner every round. Your if-else watches them, and aims the other way.",
     emoji: "🧤",
     bg: "linear-gradient(180deg, #101838 0%, #143c3a 55%, #0f5e4a 110%)",
   },
@@ -44,15 +44,15 @@ export const WORLDCUP_SLIDES: RoboSlide[] = [
     image: "/tiny/football/the-decider.png",
     caption: "The FINAL, five lives 🏆",
     narration:
-      "The final is ALL Mira. Five rounds, five lives, and a tie is a loss. One good rule — read her leap, decide, shoot — beats her every single time.",
+      "The final is ALL Mira. Five rounds. Five lives. A tie is a loss. One good rule beats her every time: watch, decide, shoot.",
     emoji: "🔥",
     bg: "linear-gradient(180deg, #0a0f26 0%, #241a3f 55%, #14532d 110%)",
   },
   {
     image: "/tiny/football/gold-trophy.png",
-    caption: "Prove it, lift the cup! 🏆",
+    caption: "Lift the cup! 🏆",
     narration:
-      "And when the board says five four, your compare block PROVES the win, the gold cup goes up, and champions design their own kit. Ready? The ref is waiting.",
+      "And when the board says five four, the gold cup goes up. Then champions design their own kit. Ready? The ref is waiting.",
     emoji: "🏆",
     bg: "linear-gradient(180deg, #1a1433 0%, #4a3a12 60%, #8a6d1a 110%)",
   },
@@ -63,5 +63,4 @@ export const WORLDCUP_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "🔔", label: "Events" },
   { icon: "🔁", label: "Loops" },
   { icon: "🧩", label: "If / else" },
-  { icon: "▷", label: "Compare" },
 ];
