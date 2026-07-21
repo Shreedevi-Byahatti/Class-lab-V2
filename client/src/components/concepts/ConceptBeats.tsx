@@ -668,11 +668,18 @@ function ExplainerSlide({
 }) {
   const mm = model ? model.m ?? 1 : 1;
   const word = model?.word ?? (mm === 1 ? FRACTION_WORDS[model?.n ?? 0] : undefined);
+  // Journey slides are three sparse blocks (term / text / road) — on a tall
+  // card the slack pooled above and below the band (user: "vertical spacing").
+  // Grow-able spacers distribute it 1 : 0.9 : 1.15 (top / before road /
+  // bottom); basis 0 + shrink 0 means they vanish on tight cards, so the
+  // scroll-worst-case behaviour and every non-journey explainer are unchanged.
+  const journey = pointsLayout === "journey" && !!points?.length;
   return (
     // overflow-y-auto (was hidden): in a squeezed panel the fitted card can
     // get small — text must SCROLL as the worst case, never clip mid-word.
     // `safe center` degrades to flex-start on old Safari (still scrollable).
     <div className="absolute inset-0 flex flex-col items-center text-center gap-3 px-6 py-5 overflow-y-auto thin-scroll [justify-content:safe_center]">
+      {journey ? <div aria-hidden style={{ flex: "1 0 0px", minHeight: 0 }} /> : null}
       {term ? (
         <div className="flex items-center justify-center gap-2">
           <span style={{ fontSize: 22 }} aria-hidden>📖</span>
@@ -730,6 +737,7 @@ function ExplainerSlide({
         </div>
       ) : null}
 
+      {journey ? <div aria-hidden style={{ flex: "0.9 0 0px", minHeight: 6 }} /> : null}
       {points && points.length ? (
         pointsLayout === "journey" ? (
           <JourneyStrip points={points} />
@@ -744,6 +752,7 @@ function ExplainerSlide({
           </ul>
         )
       ) : null}
+      {journey ? <div aria-hidden style={{ flex: "1.15 0 0px", minHeight: 0 }} /> : null}
     </div>
   );
 }
