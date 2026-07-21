@@ -8,7 +8,7 @@ import { isStudentSession } from "@/lib/studentSession";
 import { quizKey, getQuizAnswer, saveQuizAnswer, type QuizAnswer } from "@/lib/quizProgress";
 import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
 import { RecipeCard } from "@/components/concepts/RecipeCard";
-import { LESSON_DIAGRAMS } from "@/components/concepts/LessonDiagrams";
+import { LESSON_DIAGRAMS, JOURNEY_ICONS } from "@/components/concepts/LessonDiagrams";
 import { EqualPartsPizza, FractionBar, FD } from "@/lib/fractions/FractionDiagrams";
 import { COMMANDS_SCENES } from "./scenes/commandsScenes";
 import { GAME_MAKER_SCENES } from "./scenes/gameMakerScenes";
@@ -801,7 +801,12 @@ function JourneyStrip({ points }: { points: string[] }) {
                 boxShadow: i === last ? "0 0 0 2.5px rgba(245,158,11,0.35)" : "inset 0 0 0 1.5px rgba(136,57,239,0.22)",
               }}
             >
-              <span aria-hidden>{s.icon}</span>
+              {/* visual-first: authored emoji is only the KEY — the disc draws
+                  a coded icon; unknown keys fall back to the raw glyph. */}
+              {(() => {
+                const Icon = JOURNEY_ICONS[s.icon];
+                return Icon ? <Icon size={27} /> : <span aria-hidden>{s.icon}</span>;
+              })()}
             </div>
             <span className="font-extrabold leading-tight" style={{ fontSize: 12.5, color: i === last ? "#b45309" : "var(--ctp-text)" }}>
               {s.title}

@@ -68,11 +68,7 @@
             "explainer": {
               "term": "Variables, boxes that remember 📦",
               "text": "A **variable** is a box with a name. The program keeps something inside — a number or a word — and the box remembers it. You get two boxes: **power** (a number) and **aim** (a side).",
-              "points": [
-                "💪 set power to 3 → the power box holds 3",
-                "🎯 aim left → the aim box holds left",
-                "Set it again → the box remembers the **new** value"
-              ]
+              "diagram": "variable-boxes"
             },
             "teacherNote": "Draw two boxes on the board, labelled power and aim. Act it out: 'set power to 3' PUTS 3 in the power box. Then say 'set power to 5' and ERASE the 3 — one box holds one value, always the newest. Catch the classic wrong idea now: 'set power to 3' does NOT kick 3 times — it fills a box (the step-4 quiz checks exactly this). These two boxes are all the next two puzzles need."
           }
@@ -114,13 +110,9 @@
             "explainer": {
               "term": "SET, put a value in the box 💪",
               "text": "**Set** puts a value in the box. The old value is gone. The new value stays. **Set power to 3** puts 3 in the power box. Then ⚽ shoot uses it: 3 is a firm kick. No set means power 0. Too soft.",
-              "points": [
-                "SET puts a value in the box",
-                "The box keeps it",
-                "Set power to 3, then shoot"
-              ]
+              "diagram": "set-replace"
             },
-            "teacherNote": "Point at the power meter and the green band; the kick must land inside it."
+            "teacherNote": "The slide's three frames are the whole story — put 3 in, 5 replaces it, shoot reads the box. Then point at the power meter and the green band on the pitch; the kick must land inside it."
           }
         ]
       },
@@ -449,11 +441,7 @@
             "explainer": {
               "term": "Meet the 🔁 loop",
               "text": "A **loop** repeats the blocks inside it. You write them ONCE. **Repeat 3** runs its inside 3 times. Put ⚽ shoot and 💪 change power inside. Three kicks, one loop. And CHANGE? It ADDS to the box: set replaces, change adds.",
-              "points": [
-                "A loop repeats what's inside",
-                "Write once, run many times",
-                "Shoot + change, ×3"
-              ]
+              "diagram": "repeat-kicks"
             },
             "teacherNote": "The loop's DEBUT (one kick per step until now). It arrives exactly when stacking would hurt: three kicks × two blocks. Registry: loops."
           }
@@ -660,11 +648,7 @@
             "explainer": {
               "term": "The VALUE in the box matters 💪🎯",
               "text": "Same blocks, new value, new result. Power 5 flies over their low bar. Power 3 fits under it. The green band on the meter shows where the goals live: 2, 3 or 4.",
-              "points": [
-                "Same blocks + new value = new result",
-                "Pick the value that fits",
-                "The green band = 2, 3, 4"
-              ]
+              "diagram": "value-band"
             },
             "teacherNote": "The power triad completes: soft / sweet spot / over. The green band on the meter is now load-bearing — the band is [2,4] here, so 5 (fine in earlier steps!) misses. Say it out loud before they run."
           }
@@ -844,11 +828,7 @@
             "explainer": {
               "term": "An event is a when-this-happens rule 🔔",
               "text": "An **event** is a when-this-happens rule. When X happens → run my blocks. The world decides WHEN. In your game: the whistle runs your kick, round after round. Your old loop? It takes a rest.",
-              "points": [
-                "When X happens → run my blocks",
-                "The world decides WHEN",
-                "In your game: the whistle runs your kick"
-              ]
+              "diagram": "whistle-event"
             },
             "teacherNote": "The event concept itself: a rule that waits for its moment. The whistle is the moment."
           }
@@ -1001,11 +981,7 @@
             "explainer": {
               "term": "if, then, else 🧩",
               "text": "An **if** asks a yes/no question. YES → the THEN blocks run. NO → the ELSE blocks run. In your game: 🧤 is the keeper on the left? YES → aim right. NO → aim left. The 🧤 block is a sensor. It looks at the pitch, fresh, every round.",
-              "points": [
-                "IF asks a yes/no question",
-                "YES → THEN branch, NO → ELSE branch",
-                "Aim where he ISN'T"
-              ]
+              "diagram": "if-else-fork"
             },
             "teacherNote": "The FIRST if/else the child ever builds — teach the shape here (it was previously taught two steps too late). The sensor block only fits in the IF slot."
           }
@@ -1314,13 +1290,9 @@
             "explainer": {
               "term": "Same pattern, new opponent 🧩",
               "text": "You know this pattern: watch, then decide. It works on every keeper. That is why patterns matter. Mira covers all three corners. Your two branches still win. She is ON the left → go right. Anything else → go left.",
-              "points": [
-                "Same pattern: read, then decide",
-                "New keeper, tougher moves",
-                "Two branches cover all three corners"
-              ]
+              "diagram": "else-covers"
             },
-            "teacherNote": "The big idea of this step is TRANSFER: one pattern, many opponents. That's what makes it coding, not memorising."
+            "teacherNote": "The big idea of this step is TRANSFER: one pattern, many opponents. That's what makes it coding, not memorising. The three-goals picture answers the classic doubt out loud: 'what if she jumps to the MIDDLE?' — middle and right both fall through to ELSE, so aim-left still wins."
           },
           {
             "type": "concept",
@@ -1569,11 +1541,7 @@
             "explainer": {
               "term": "Five lives ⚽⚽⚽⚽⚽",
               "text": "Every save or miss costs one **LIFE**. Zero lives, the final is lost. Watch the LIVES row at the top. Watch her right and you keep all five.",
-              "points": [
-                "A save or miss costs a life",
-                "0 lives = the final is lost",
-                "A good rule never misses"
-              ]
+              "diagram": "five-lives"
             },
             "teacherNote": "The lives mechanic debuts HERE (the arcade stake). It punishes guessing and rewards the read — exactly the skill the arc built. The LIVES row is top-right on the pitch."
           },
@@ -1896,11 +1864,7 @@
             "explainer": {
               "term": "You describe, the AI draws 🎨",
               "text": "You describe. The computer draws. The better your words, the better your kit. Not right? Change the words and press Play again. Then 🏷️ print your name and number.",
-              "points": [
-                "🎨 design: colours, pattern, badge",
-                "🏷️ print your name + number",
-                "One kit, one of a kind"
-              ]
+              "diagram": "kit-flow"
             },
             "teacherNote": "The three descriptions stitch into one jersey image; press Play to (re)generate."
           },

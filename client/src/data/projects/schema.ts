@@ -673,7 +673,20 @@ const TheoryBeat = z.object({
       /** A coded, emoji-free teaching visual rendered in the points slot
        *  (components in components/concepts/LessonDiagrams.tsx). Enumed so a
        *  typo fails validation, not a live classroom. */
-      diagram: z.enum(["aim-choice"]).optional(),
+      diagram: z
+        .enum([
+          "variable-boxes",
+          "set-replace",
+          "aim-choice",
+          "repeat-kicks",
+          "value-band",
+          "whistle-event",
+          "if-else-fork",
+          "else-covers",
+          "five-lives",
+          "kit-flow",
+        ])
+        .optional(),
       /** CODED teaching visuals so the "learn" moment SHOWS the idea:
        *  a `model` (area pizza + number line), a stepped worked `example`
        *  ("watch me"), and a `counter` non-example (marked ✗). All optional. */
