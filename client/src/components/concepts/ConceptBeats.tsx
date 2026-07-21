@@ -8,6 +8,7 @@ import { isStudentSession } from "@/lib/studentSession";
 import { quizKey, getQuizAnswer, saveQuizAnswer, type QuizAnswer } from "@/lib/quizProgress";
 import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
 import { RecipeCard } from "@/components/concepts/RecipeCard";
+import { LESSON_DIAGRAMS } from "@/components/concepts/LessonDiagrams";
 import { EqualPartsPizza, FractionBar, FD } from "@/lib/fractions/FractionDiagrams";
 import { COMMANDS_SCENES } from "./scenes/commandsScenes";
 import { GAME_MAKER_SCENES } from "./scenes/gameMakerScenes";
@@ -654,6 +655,7 @@ function ExplainerSlide({
   text,
   points,
   pointsLayout,
+  diagram,
   model,
   example,
   counter,
@@ -662,6 +664,7 @@ function ExplainerSlide({
   text: string;
   points?: string[];
   pointsLayout?: "list" | "journey";
+  diagram?: string;
   model?: { n: number; m?: number; word?: string };
   example?: { title?: string; steps: { n: number; shaded?: number; label: string }[] };
   counter?: { label: string; n?: number };
@@ -669,6 +672,7 @@ function ExplainerSlide({
   const mm = model ? model.m ?? 1 : 1;
   const word = model?.word ?? (mm === 1 ? FRACTION_WORDS[model?.n ?? 0] : undefined);
   const journey = pointsLayout === "journey" && !!points?.length;
+  const DiagramCmp = diagram ? LESSON_DIAGRAMS[diagram] : undefined;
   // SPARSE explainers (term / text / points, no coded visuals) bunch mid-card
   // between two voids on a tall card (user: "vertical spacing"). Grow-able
   // spacers distribute the slack 1 : 0.9 : 1.15 (top / before points /
@@ -739,7 +743,8 @@ function ExplainerSlide({
         </div>
       ) : null}
 
-      {spread && points?.length ? <div aria-hidden style={{ flex: "0.9 0 0px", minHeight: 6 }} /> : null}
+      {spread && (points?.length || DiagramCmp) ? <div aria-hidden style={{ flex: "0.9 0 0px", minHeight: 6 }} /> : null}
+      {DiagramCmp ? <DiagramCmp /> : null}
       {points && points.length ? (
         journey ? (
           <JourneyStrip points={points} />

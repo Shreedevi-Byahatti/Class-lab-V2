@@ -237,14 +237,10 @@
             "type": "concept",
             "explainer": {
               "term": "Boxes can hold CHOICES too 🎯",
-              "text": "Some boxes hold a CHOICE, not a number. **Aim** holds left, centre or right. **Set aim to left** puts 'left' in the box. The kick goes where the box points.",
-              "points": [
-                "A choice box holds one option",
-                "Set aim to left → the box holds 'left'",
-                "Pick the side he is NOT on"
-              ]
+              "text": "Some boxes hold a **choice**, not a number. **Aim** holds left, centre or right — the kick goes where the box points. Kova covers the centre, so pick a side he is NOT on.",
+              "diagram": "aim-choice"
             },
-            "teacherNote": "Introduce aim as a second kind of variable (a choice box) next to power (a number box). Point at the keeper in the middle, then aim to a side."
+            "teacherNote": "Introduce aim as a second kind of variable: power is a NUMBER box, aim is a CHOICE box. Trace the picture left to right: the block puts 'left' in the aim box, and the kick follows the box to the open side. Ask 'why not centre?' — Kova is standing there. The next puzzle is exactly this picture: set aim away from him, then shoot."
           }
         ]
       },

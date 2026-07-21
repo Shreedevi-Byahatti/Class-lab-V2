@@ -91,6 +91,9 @@ export type LessonTheoryBeat = {
      *  ✓ checklist. Each point is authored "ICON Title — sub (chip)"; the
      *  trailing (chip) is optional. */
     pointsLayout?: "list" | "journey";
+    /** Key of a coded teaching visual (LessonDiagrams registry) rendered in
+     *  the points slot. */
+    diagram?: string;
     model?: { n: number; m?: number; word?: string };
     example?: { title?: string; steps: { n: number; shaded?: number; label: string }[] };
     counter?: { label: string; n?: number };

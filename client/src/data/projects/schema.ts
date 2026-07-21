@@ -670,6 +670,10 @@ const TheoryBeat = z.object({
        *  "ICON Title — sub (chip)", chip optional) — the 4-idea map slides.
        *  Default/absent: the ✓ checklist. */
       pointsLayout: z.enum(["list", "journey"]).optional(),
+      /** A coded, emoji-free teaching visual rendered in the points slot
+       *  (components in components/concepts/LessonDiagrams.tsx). Enumed so a
+       *  typo fails validation, not a live classroom. */
+      diagram: z.enum(["aim-choice"]).optional(),
       /** CODED teaching visuals so the "learn" moment SHOWS the idea:
        *  a `model` (area pizza + number line), a stepped worked `example`
        *  ("watch me"), and a `counter` non-example (marked ✗). All optional. */
