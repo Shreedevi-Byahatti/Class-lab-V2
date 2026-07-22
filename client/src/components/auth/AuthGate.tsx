@@ -18,7 +18,7 @@ import { getStudentInfo, clearStudentSession } from "@/lib/studentSession";
 // Bypass is per-device (localStorage), so toggling it in your browser doesn't
 // open the app for everyone — only for you. Production builds only honor it
 // if the server also has CLASSLAB_BYPASS_USER_ID set (it must not).
-function computeBypass(): boolean {
+export function computeBypass(): boolean {
   if (typeof window === "undefined") return false;
   const params = new URLSearchParams(window.location.search);
   const flag = params.get("bypass");

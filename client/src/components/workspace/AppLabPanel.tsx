@@ -11,6 +11,8 @@ import { registerContinuousToolbox } from "@blockly/continuous-toolbox";
 registerContinuousToolbox();
 import { useStore } from "@/store";
 import { isStudentSession } from "@/lib/studentSession";
+import { apiWhoami } from "@/lib/api";
+import { computeBypass } from "@/components/auth/AuthGate";
 import "@/lib/blockly/blocks"; // registers custom blocks + JS generators
 import { toolboxForProject, roboLockedCategoryLabels, isRoboProject } from "@/lib/blockly/toolbox";
 import "@/lib/blockly/blocks-movement"; // registers movement_up/down/left/right + JS generators
@@ -322,6 +324,20 @@ export function AppLabPanel({
   const containerRef = useRef<HTMLDivElement | null>(null);
   // Teacher key popover (🗝️ next to Play) — facilitators only.
   const [showTeacherKey, setShowTeacherKey] = useState(false);
+  // Role gate for the key: VERIFIED teachers/admins only (whoami answers
+  // solely for invited teacher accounts; admins are teachers with isAdmin).
+  // Students never ask; anonymous visitors stay false. The local dev bypass
+  // (never honored in production) keeps the key visible for sandbox demos.
+  const [teacherKeyAllowed, setTeacherKeyAllowed] = useState(false);
+  useEffect(() => {
+    if (isStudentSession()) return;
+    if (computeBypass()) { setTeacherKeyAllowed(true); return; }
+    let alive = true;
+    apiWhoami()
+      .then((w) => { if (alive) setTeacherKeyAllowed(w.allowed); })
+      .catch(() => { if (alive) setTeacherKeyAllowed(false); });
+    return () => { alive = false; };
+  }, []);
   const workspaceRef = useRef<Blockly.WorkspaceSvg | null>(null);
   // We carry refs for BOTH stage shapes; only one is mounted at a time per
   // stageType. For maze stages, the parent may own the ref (when SproutSidebar
@@ -995,7 +1011,7 @@ export function AppLabPanel({
                 the step's intended solution as a cheat-sheet popover, so a
                 teacher can check what this step expects and at least run it.
                 Same progressive-popover shape as the 💡 Hint button. */}
-            {(teacherSolutionBlocks || teacherSolution) && !isStudentSession() && (
+            {(teacherSolutionBlocks || teacherSolution) && teacherKeyAllowed && (
               <div className="pointer-events-auto relative">
                 <button
                   onClick={() => setShowTeacherKey((v) => !v)}
