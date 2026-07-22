@@ -11,6 +11,11 @@ const FB_SHEETS = {
   keeper: { src: "/tiny/footballsheet/keeper_packed.png", cols: 3, rows: 2, cellW: 314, cellH: 388 },
   // striker.png (6-pose regen) sliced → 3×2: row0 [plant/idle, run, stride], row1 [kick, follow, celebrate].
   striker: { src: "/tiny/footballsheet/striker_packed.png", cols: 3, rows: 2, cellW: 270, cellH: 343 },
+  // The SAME striker in a special GOLD champion kit (offline hue-remap of the
+  // blue sheet: gold jersey+shorts, navy socks/boots + star badge kept). Worn
+  // only in the final, after the child designs a shirt "for the final" the step
+  // before. Identical geometry — it's a recolor, so every pose maps 1:1.
+  strikerChampion: { src: "/tiny/footballsheet/striker-champion_packed.png", cols: 3, rows: 2, cellW: 270, cellH: 343 },
   // defender.png (red rival kit) sliced → 4×1: [ready, shuffle-left, shuffle-right, jump].
   // The SAME sheet renders EVERY defender — a two-man wall is twins by design.
   // (A second AI-generated look drifted in size + kit and read as a different

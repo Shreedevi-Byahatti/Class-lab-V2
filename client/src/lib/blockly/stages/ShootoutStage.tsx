@@ -826,7 +826,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
                   : undefined,
           }}
         >
-          <FootballSprite sheet="striker" pose={strikerPoseCells} height={strikerH} flip={false} />
+          <FootballSprite sheet={config.strikerSheet ?? "striker"} pose={strikerPoseCells} height={strikerH} flip={false} />
         </div>
       </div>
 

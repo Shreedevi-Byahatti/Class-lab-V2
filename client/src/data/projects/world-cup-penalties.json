@@ -61,7 +61,7 @@
               ],
               "pointsLayout": "journey"
             },
-            "teacherNote": "The contract slide; the world AND the syllabus in one. At each stop say the PROBLEM first, then point at the purple pill: 'that's a real coding idea, with its real name.' Four ideas win the cup; if a kid asks why the top counter says 5, the fifth (AI as a tool) arrives with the champion kit at the very end. Come back here whenever a kid asks why we're learning this."
+            "teacherNote": "The contract slide; the world AND the syllabus in one. At each stop say the PROBLEM first, then point at the purple pill: 'that's a real coding idea, with its real name.' Four ideas win the cup; if a kid asks why the top counter says 5, the fifth (AI as a tool) arrives when you design your champion shirt, just before the final. Come back here whenever a kid asks why we're learning this."
           },
           {
             "type": "concept",
@@ -943,181 +943,8 @@
       "solutionBlocks": {"blocks": {"languageVersion": 0, "blocks": [{"type": "event_when_flag_clicked", "id": "flag9", "x": 24, "y": 24, "next": {"block": {"type": "shootout_play", "id": "play9"}}}, {"type": "event_when_whistle", "id": "wh9", "x": 24, "y": 320, "inputs": {"DO": {"block": {"type": "controls_if", "id": "if9", "extraState": {"hasElse": true}, "inputs": {"IF0": {"block": {"type": "shootout_keeper_diving", "id": "kd9", "fields": {"LANE": "left"}}}, "ELSE": {"block": {"type": "shootout_set_aim", "id": "aimL9", "fields": {"AIM": "left"}}}, "DO0": {"block": {"type": "shootout_set_aim", "id": "taR9", "fields": {"AIM": "right"}}}}, "next": {"block": {"type": "shootout_set_power", "id": "pow9", "fields": {"POWER": "3"}, "next": {"block": {"type": "shootout_shoot", "id": "shoot9"}}}}}}}}]}}
     },
     {
-      "id": "the-decider",
-      "title": "The final",
-      "whatYoullLearn": "Use both branches. Your rule has an answer every round.",
-      "stepType": "guided",
-      "track": "core",
-      "difficulty": "hard",
-      "estimatedMinutes": 8,
-      "conceptIds": [
-        "conditionals"
-      ],
-      "toolbox": "shootout-10",
-      "instructions": "THE FINAL, 5 lives! Both branches: 🧤 left? → 🎯 aim right, else → 🎯 aim left. 💪 3, ⚽ shoot!",
-      "success": "You read Mira all five rounds, win 5–4, and keep all five lives.",
-      "intendedSolution": "Inside 🔔 when the whistle: 🧩 if 🧤 keeper on the left? then 🎯 aim right, else 🎯 aim left; 💪 set power 3; ⚽ shoot. The rival bags 4 and a tie is a LOSS; only reading Mira all five rounds wins it 5–4.",
-      "commonError": "Leaves a branch empty or aims one way every round. Mira saves it, the rival ties you, and a tie is a loss.",
-      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, TGAME): telegraph plan [left, right, centre, left, right], rival bags 4 of 5, suddenDeath OFF; the best blind line (constant centre) ties 4–4 and a tie is a LOSS; only five perfect reads win 5–4. Lives add stakes, not slack: the intended run loses none.",
-      "hints": [
-        "Mira jumps at the whistle. Read 🧤 before you aim, every round.",
-        "Fill BOTH branches: left? → 🎯 aim right; else → 🎯 aim left.",
-        "A tie is a LOSS. Five perfect kicks at 💪 3 wins it 5–4.",
-        "Lost a life? One branch aims INTO her jump. Check both branches."
-      ],
-      "theory": {
-        "title": "The final: all Mira",
-        "body": "Mira. Five lives. A tie is a loss. Everything you've learned, one match.",
-        "beats": [
-          {
-            "type": "story",
-            "caption": "THE FINAL: five lives! 🏆",
-            "say": "The World Cup final. It is ALL Mira. Five rounds. She will jump to every corner she knows. The ref shows five footballs. Your five LIVES. And a tie will NOT lift the cup. Score all five. Ready?",
-            "image": "/tiny/football/the-decider.png",
-            "teacherNote": "The climax composes EVERYTHING on one opponent: Mira's telegraph leap (the read from the quarter-final and the semi-final) at its fastest, best-of-5 vs a rival who bags four, five lives, and NO sudden death; a tie is a loss. Let the stakes land before the mechanics: only five perfect reads lift the cup."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Five lives ⚽⚽⚽⚽⚽",
-              "text": "Every save or miss costs one **LIFE**. Zero lives, the final is lost. Watch the LIVES row at the top. Watch her right and you keep all five.",
-              "diagram": "five-lives"
-            },
-            "teacherNote": "The lives mechanic debuts HERE (the arcade stake). It punishes guessing and rewards the read; exactly the skill the arc built. The LIVES row is top-right on the pitch."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Both branches aim away 🧩",
-              "text": "This time YOU build the whole rule. If she is ON the left → aim right. Else → aim left. Whatever corner Mira picks, your kick has an answer.",
-              "points": [
-                "then → aim right",
-                "else → aim left",
-                "then set power 3 + shoot, ×5"
-              ]
-            },
-            "teacherNote": "The culmination: read + a full if/else under a best-of-five with a live rival."
-          }
-        ]
-      },
-      "stageType": "shootout",
-      "stageConfig": {
-        "worldDriven": true,
-        "keeperReacts": true,
-        "winMode": "shootout",
-        "totalRounds": 5,
-        "keeper": {
-          "cover": "telegraph",
-          "plan": [
-            "left",
-            "right",
-            "centre",
-            "left",
-            "right"
-          ],
-          "minPower": 2,
-          "maxPower": 4
-        },
-        "lives": 5,
-        "powerMax": 5,
-        "rivalPlan": [
-          true,
-          true,
-          true,
-          true,
-          false
-        ],
-        "rivalSuddenDeathScores": false,
-        "suddenDeath": false,
-        "keeperName": "Keeper Mira",
-        "requireBlockType": [
-          "shootout_play",
-          "event_when_whistle",
-          "shootout_keeper_diving",
-          "controls_if",
-          "shootout_set_aim",
-          "shootout_set_power",
-          "shootout_shoot"
-        ],
-        "forcingHint": "THE FINAL! Read Mira every round: 🧩 if 🧤 left? → 🎯 aim right, else → 🎯 aim left; 💪 3; ⚽ shoot. A tie LOSES. Perfect 5 beats their 4!"
-      },
-      "solutionBlocks": {"blocks": {"languageVersion": 0, "blocks": [{"type": "event_when_flag_clicked", "id": "flag10", "x": 24, "y": 24, "next": {"block": {"type": "shootout_play", "id": "play10"}}}, {"type": "event_when_whistle", "id": "wh10", "x": 24, "y": 320, "inputs": {"DO": {"block": {"type": "controls_if", "id": "if10", "extraState": {"hasElse": true}, "inputs": {"IF0": {"block": {"type": "shootout_keeper_diving", "id": "kd10", "fields": {"LANE": "left"}}}, "DO0": {"block": {"type": "shootout_set_aim", "id": "taC10", "fields": {"AIM": "right"}}}, "ELSE": {"block": {"type": "shootout_set_aim", "id": "taL10", "fields": {"AIM": "left"}}}}, "next": {"block": {"type": "shootout_set_power", "id": "tp10", "fields": {"POWER": "3"}, "next": {"block": {"type": "shootout_shoot", "id": "ts10"}}}}}}}}]}}
-    },
-    {
-      "id": "world-champions",
-      "title": "🏆 World Cup Champions!",
-      "whatYoullLearn": "Look back: four ideas won the cup.",
-      "stepType": "celebrate",
-      "track": "core",
-      "estimatedMinutes": 3,
-      "conceptIds": [
-        "variables",
-        "loops",
-        "events",
-        "conditionals"
-      ],
-      "instructions": "You did it, champion! Watch your story.",
-      "stageType": "teach",
-      "theory": {
-        "title": "Champions and coders!",
-        "body": "Four big ideas won the cup. Name them like a coder.",
-        "beats": [
-          {
-            "type": "celebrate",
-            "scene": "wc-champions",
-            "say": "CHAMPIONS OF THE WORLD! Every stop on the road is done: training, the qualifier, the knockouts, THE FINAL. All four coding ideas are yours now. Take the lap, then let's name them like coders.",
-            "teacherNote": "The completion version of the same summary screen: all four road stops ticked, all four concept chips earned, plus the extra stats (final 5-4, every jump read). Let it land, then the recap slide names the ideas."
-          },
-          {
-            "type": "recap",
-            "explainer": {
-              "term": "Four ideas won the cup 🧰",
-              "text": "Every big moment was a coding idea doing its job. Say them out loud. These are the real names. They work in every program, not just football.",
-              "points": [
-                "📦 Variables: you set power and aim",
-                "🔁 Loops: one repeat, five kicks",
-                "🔔 Events: the whistle ran your rule",
-                "🧩 If / else: read the jump, aim away"
-              ],
-              "pointsLayout": "journey"
-            },
-            "teacherNote": "The arc close. Point at each stop and ask 'where did we use this?'; kids answer with the match moment (Kova climbing, the qualifier, the whistle, Mira's leap, the frozen scoreboard)."
-          },
-          {
-            "type": "question",
-            "teacherNote": "Transfer check: loops beyond football. The stack answer WORKS but is the long way; the feedback teaches why coders prefer the loop.",
-            "caption": "A dance game needs 8 claps. Which is the coder's way?",
-            "say": "Coach's last question. A DANCE game needs 8 claps. Which blocks would a coder use?",
-            "options": [
-              {
-                "label": "🔁 repeat 8 with one clap inside",
-                "correct": true,
-                "feedback": "Yes! Loops work everywhere. Write once, run many."
-              },
-              {
-                "label": "8 clap blocks in a row",
-                "feedback": "That works, but it is 8 blocks. A loop needs 2. Try again."
-              }
-            ]
-          },
-          {
-            "type": "celebrate",
-            "explainer": {
-              "term": "Champions get a kit 🎁",
-              "text": "The whole match, your blocks told the computer what to DO. One last job: tell it what to DRAW. Describe your kit in words. The computer makes it. Clear words are instructions too. Let's design yours!",
-              "points": [
-                "You describe, the computer does",
-                "Clear words in, champion kit out"
-              ]
-            },
-            "teacherNote": "Bridge to the capstone (AI kit designer). Frame prompts as the same skill: precise instructions to a computer."
-          }
-        ]
-      }
-    },
-    {
       "id": "design-your-champion-kit",
-      "title": "Design your champion kit!",
+      "title": "Design your champion shirt!",
       "whatYoullLearn": "You describe, the computer draws. Clear words are instructions.",
       "stepType": "create",
       "track": "core",
@@ -1126,33 +953,33 @@
         "ai-as-tool"
       ],
       "toolbox": "shootout-kit",
-      "instructions": "Champions get a kit! 🎨 design colours, pattern + badge, 🏷️ print your name, then press Play!",
-      "success": "You design your kit: colours, pattern and badge. Then you print your name and number. No one else has this kit.",
+      "instructions": "The final is next! 🎨 design your shirt: colours, pattern + badge, 🏷️ print your name, then press Play!",
+      "success": "You design your shirt: colours, pattern and badge. Then you print your name and number. No one else has this shirt.",
       "theory": {
-        "title": "Design your champion kit!",
-        "body": "You won the cup, now make the kit your own.",
+        "title": "Design your champion shirt!",
+        "body": "The biggest match is next. Design the special shirt you'll wear in the final.",
         "beats": [
           {
             "type": "story",
-            "caption": "Champions get a **custom kit**! 🎨👕",
-            "say": "Every champion team has its own kit. You are the designer! Use three 🎨 paint blocks: the COLOURS, a PATTERN, and a BADGE. Type an idea in each. Press Play. The computer draws your shirt. Your blocks told it what to DO. Your words tell it what to DRAW.",
+            "caption": "Design your **champion shirt**! 🎨👕",
+            "say": "The final is almost here, and champions wear a special shirt. You are the designer! Use three 🎨 paint blocks: the COLOURS, a PATTERN, and a BADGE. Type an idea in each. Press Play. The computer draws your shirt. Your blocks told it what to DO. Your words tell it what to DRAW.",
             "image": "/tiny/football/kit-studio.png",
-            "teacherNote": "P4 capstone (AI). Reuses the WorkshopStage paint mechanic in a 'kit' theme: THREE paint blocks (colours/pattern/badge) buffer into ONE AI image = one credit, behind the per-teacher daily spend cap. Keep prompts short + kid-appropriate."
+            "teacherNote": "The AI step, now positioned right BEFORE the final. Reuses the WorkshopStage paint mechanic in a 'kit' theme: THREE paint blocks (colours/pattern/badge) buffer into ONE AI image = one credit, behind the per-teacher daily spend cap. Keep prompts short + kid-appropriate."
           },
           {
             "type": "concept",
             "explainer": {
               "term": "You describe, the AI draws 🎨",
-              "text": "You describe. The computer draws. The better your words, the better your kit. Not right? Change the words and press Play again. Then 🏷️ print your name and number.",
+              "text": "You describe. The computer draws. The better your words, the better your shirt. Not right? Change the words and press Play again. Then 🏷️ print your name and number.",
               "diagram": "kit-flow"
             },
             "teacherNote": "The three descriptions stitch into one jersey image; press Play to (re)generate."
           },
           {
-            "type": "cliffhanger",
-            "caption": "You're a game-maker now! ⚽🏆",
-            "say": "Variables, loops, events, if/else. You coded a whole World Cup AND designed your kit. What will you build next, champion?",
-            "teacherNote": "Cliffhanger / forward hook. Celebrates the full concept stack the child mastered without promising an unbuilt feature. (When the shareable 'beat my score' challenge ships in a later phase, this is the beat to hook it into.)",
+            "type": "story",
+            "caption": "Now, the final! ⚽🏆",
+            "say": "Your champion shirt is ready. Pull it on. One match stands between you and the World Cup: THE FINAL. Read every jump, aim away, and it's yours. Let's go!",
+            "teacherNote": "Bridge INTO the final (the shirt step now sits right before it). The child heads into the last match in champion colours; the final's striker wears the special gold champion kit.",
             "image": "/tiny/football/make-it-yours.png"
           }
         ]
@@ -1255,11 +1082,157 @@
       "difficulty": "easy",
       "hints": [
         "Type what you IMAGINE: colours, a pattern, a badge. One idea per 🎨 block.",
-        "🏷️ print your name and number so the kit is truly yours.",
+        "🏷️ print your name and number so the shirt is truly yours.",
         "Not what you imagined? Change your WORDS and press Play again."
       ],
-      "intendedSolution": "Three 🎨 paint blocks describe the kit (colours / pattern / badge), 🏷️ prints the name, and Play sends the description to the AI: clear words in, champion kit out. Any thoughtful description wins; there is no single right answer.",
-      "teacherNote": "The capstone reframes prompting as coding: precise instructions to a computer. Have each kid read their prompt aloud before Play; 'would a stranger draw what you imagine from these words?' Iterating on the words IS debugging. One AI credit per Play, so one thoughtful run beats five spams."
+      "intendedSolution": "Three 🎨 paint blocks describe the shirt (colours / pattern / badge), 🏷️ prints the name, and Play sends the description to the AI: clear words in, champion shirt out. Any thoughtful description wins; there is no single right answer.",
+      "teacherNote": "This AI step (now right before the final) reframes prompting as coding: precise instructions to a computer. Have each kid read their prompt aloud before Play; 'would a stranger draw what you imagine from these words?' Iterating on the words IS debugging. One AI credit per Play, so one thoughtful run beats five spams."
+    },
+    {
+      "id": "the-decider",
+      "title": "The final",
+      "whatYoullLearn": "Use both branches. Your rule has an answer every round.",
+      "stepType": "guided",
+      "track": "core",
+      "difficulty": "hard",
+      "estimatedMinutes": 8,
+      "conceptIds": [
+        "conditionals"
+      ],
+      "toolbox": "shootout-10",
+      "instructions": "THE FINAL, 5 lives! Both branches: 🧤 left? → 🎯 aim right, else → 🎯 aim left. 💪 3, ⚽ shoot!",
+      "success": "You read Mira all five rounds, win 5–4, and keep all five lives.",
+      "intendedSolution": "Inside 🔔 when the whistle: 🧩 if 🧤 keeper on the left? then 🎯 aim right, else 🎯 aim left; 💪 set power 3; ⚽ shoot. The rival bags 4 and a tie is a LOSS; only reading Mira all five rounds wins it 5–4.",
+      "commonError": "Leaves a branch empty or aims one way every round. Mira saves it, the rival ties you, and a tie is a loss.",
+      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, TGAME): telegraph plan [left, right, centre, left, right], rival bags 4 of 5, suddenDeath OFF; the best blind line (constant centre) ties 4–4 and a tie is a LOSS; only five perfect reads win 5–4. Lives add stakes, not slack: the intended run loses none.",
+      "hints": [
+        "Mira jumps at the whistle. Read 🧤 before you aim, every round.",
+        "Fill BOTH branches: left? → 🎯 aim right; else → 🎯 aim left.",
+        "A tie is a LOSS. Five perfect kicks at 💪 3 wins it 5–4.",
+        "Lost a life? One branch aims INTO her jump. Check both branches."
+      ],
+      "theory": {
+        "title": "The final: all Mira",
+        "body": "Mira. Five lives. A tie is a loss. Everything you've learned, one match.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "THE FINAL: five lives! 🏆",
+            "say": "The World Cup final. It is ALL Mira. Five rounds. She will jump to every corner she knows. The ref shows five footballs. Your five LIVES. And a tie will NOT lift the cup. Score all five. Ready?",
+            "image": "/tiny/football/the-decider.png",
+            "teacherNote": "The climax composes EVERYTHING on one opponent: Mira's telegraph leap (the read from the quarter-final and the semi-final) at its fastest, best-of-5 vs a rival who bags four, five lives, and NO sudden death; a tie is a loss. Let the stakes land before the mechanics: only five perfect reads lift the cup."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Five lives ⚽⚽⚽⚽⚽",
+              "text": "Every save or miss costs one **LIFE**. Zero lives, the final is lost. Watch the LIVES row at the top. Watch her right and you keep all five.",
+              "diagram": "five-lives"
+            },
+            "teacherNote": "The lives mechanic debuts HERE (the arcade stake). It punishes guessing and rewards the read; exactly the skill the arc built. The LIVES row is top-right on the pitch."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Both branches aim away 🧩",
+              "text": "This time YOU build the whole rule. If she is ON the left → aim right. Else → aim left. Whatever corner Mira picks, your kick has an answer.",
+              "points": [
+                "then → aim right",
+                "else → aim left",
+                "then set power 3 + shoot, ×5"
+              ]
+            },
+            "teacherNote": "The culmination: read + a full if/else under a best-of-five with a live rival."
+          }
+        ]
+      },
+      "stageType": "shootout",
+      "stageConfig": {
+        "worldDriven": true,
+        "keeperReacts": true,
+        "winMode": "shootout",
+        "totalRounds": 5,
+        "keeper": {
+          "cover": "telegraph",
+          "plan": [
+            "left",
+            "right",
+            "centre",
+            "left",
+            "right"
+          ],
+          "minPower": 2,
+          "maxPower": 4
+        },
+        "lives": 5,
+        "powerMax": 5,
+        "rivalPlan": [
+          true,
+          true,
+          true,
+          true,
+          false
+        ],
+        "rivalSuddenDeathScores": false,
+        "suddenDeath": false,
+        "keeperName": "Keeper Mira",
+        "strikerSheet": "strikerChampion",
+        "requireBlockType": [
+          "shootout_play",
+          "event_when_whistle",
+          "shootout_keeper_diving",
+          "controls_if",
+          "shootout_set_aim",
+          "shootout_set_power",
+          "shootout_shoot"
+        ],
+        "forcingHint": "THE FINAL! Read Mira every round: 🧩 if 🧤 left? → 🎯 aim right, else → 🎯 aim left; 💪 3; ⚽ shoot. A tie LOSES. Perfect 5 beats their 4!"
+      },
+      "solutionBlocks": {"blocks": {"languageVersion": 0, "blocks": [{"type": "event_when_flag_clicked", "id": "flag10", "x": 24, "y": 24, "next": {"block": {"type": "shootout_play", "id": "play10"}}}, {"type": "event_when_whistle", "id": "wh10", "x": 24, "y": 320, "inputs": {"DO": {"block": {"type": "controls_if", "id": "if10", "extraState": {"hasElse": true}, "inputs": {"IF0": {"block": {"type": "shootout_keeper_diving", "id": "kd10", "fields": {"LANE": "left"}}}, "DO0": {"block": {"type": "shootout_set_aim", "id": "taC10", "fields": {"AIM": "right"}}}, "ELSE": {"block": {"type": "shootout_set_aim", "id": "taL10", "fields": {"AIM": "left"}}}}, "next": {"block": {"type": "shootout_set_power", "id": "tp10", "fields": {"POWER": "3"}, "next": {"block": {"type": "shootout_shoot", "id": "ts10"}}}}}}}}]}}
+    },
+    {
+      "id": "world-champions",
+      "title": "🏆 World Cup Champions!",
+      "whatYoullLearn": "Look back: four ideas won the cup.",
+      "stepType": "celebrate",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "variables",
+        "loops",
+        "events",
+        "conditionals"
+      ],
+      "instructions": "You did it, champion! Watch your story.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Champions and coders!",
+        "body": "Four big ideas won the cup. Name them like a coder.",
+        "beats": [
+          {
+            "type": "celebrate",
+            "scene": "wc-champions",
+            "say": "CHAMPIONS OF THE WORLD! You read every jump, scored in the final wearing your champion kit, and lifted the cup. Take the lap, champion. Then let's name the four ideas that won it, like a coder.",
+            "teacherNote": "A clean celebration hero: the trophy lift with just the WORLD CHAMPIONS title. Let the moment land, then the recap beat names the ideas. (The old summary panel now lives in the recap.)"
+          },
+          {
+            "type": "recap",
+            "explainer": {
+              "term": "What we've learned 🧰",
+              "text": "Four big ideas won you the World Cup. Say them out loud, like a coder. They work in every program you will ever build, not just football.",
+              "points": [
+                "📦 Variables: you set power and aim",
+                "🔁 Loops: one repeat, five kicks",
+                "🔔 Events: the whistle ran your rule",
+                "🧩 If / else: read the jump, aim away"
+              ],
+              "pointsLayout": "journey"
+            },
+            "say": "Four ideas won the cup: variables, loops, events, if and else. They are yours now, champion. What will you build next?",
+            "teacherNote": "The lesson close. Point at each stop and ask 'where did we use this?'; kids answer with the match moment (Kova climbing, the qualifier, the whistle, Mira's leap). End on the forward hook."
+          }
+        ]
+      }
     }
   ]
 }

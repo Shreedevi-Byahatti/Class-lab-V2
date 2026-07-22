@@ -109,6 +109,9 @@ export type ShootoutConfig = {
   goalSide?: "right" | "top" | "left" | "bottom";
   /** Flavor name shown on the keeper. */
   keeperName?: string;
+  /** (PURELY VISUAL — read only by the stage) which striker sprite sheet to
+   *  render. Defaults to the blue kit; the final swaps in the gold champion kit. */
+  strikerSheet?: "striker" | "strikerChampion";
   /** Static forcing twins (identical trio to PitchConfig). */
   maxBlocks?: number;
   requireBlockType?: string[];

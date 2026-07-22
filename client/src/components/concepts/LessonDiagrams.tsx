@@ -651,162 +651,46 @@ function QualifierBoardDiagram() {
   );
 }
 
-/* ─── the MILESTONE SCREEN — one design, two moments ─────────────────────
- *  A full-card summary screen (registered as a beat SCENE, not a diagram):
- *  "wc-qualified" closes part one and "wc-champions" closes the lesson with
- *  the extra completion info. Generated hero art on top (banner-free; the
- *  screen's own type carries every word), the journey road with done/next
- *  states, the concept chips the child has EARNED, and the closing ribbon. */
-
-const MILESTONE_CHIPS = [
-  { label: "variables: power + aim", color: CONCEPT_BRIGHT.variables },
-  { label: "loops: one rule, many kicks", color: CONCEPT_BRIGHT.loops },
-  { label: "events: the whistle runs it", color: CONCEPT_BRIGHT.events },
-  { label: "if / else: read, then decide", color: CONCEPT_BRIGHT.ifelse },
-];
-const MILESTONE_STOPS: { icon: string; label: string }[] = [
-  { icon: "🏟️", label: "Training" },
-  { icon: "🎫", label: "Qualifier" },
-  { icon: "🔔", label: "Knockouts" },
-  { icon: "🏆", label: "The final" },
-];
-
-function WcMilestoneScene({ variant }: { variant: "qualified" | "champions" }) {
-  const champ = variant === "champions";
-  const cfg = champ
-    ? {
-        img: "/tiny/football/gold-trophy.png",
-        over: "EVERY ROUND WON",
-        title: "WORLD CHAMPIONS!",
-        sub: "The World Cup is yours",
-        done: 4, built: 4,
-        stats: ["Final won 5-4", "Every jump read", "4 coding ideas yours"],
-        ribbon: "PART TWO COMPLETE - YOU FINISHED THE LESSON",
-      }
-    : {
-        img: "/tiny/football/qualified-night.png",
-        over: "PART ONE COMPLETE",
-        title: "QUALIFIED!",
-        sub: "The Comets are going to the World Cup",
-        done: 2, built: 2,
-        stats: null,
-        ribbon: "TO BE CONTINUED",
-      };
-  return (
-    <div className="absolute inset-0 overflow-hidden" style={{ background: "#101532" }} aria-label={cfg.title}>
-      <style>{LD_KEYFRAMES}</style>
-      {/* hero art with a slow proud zoom, fading into the panel */}
-      <img
-        src={cfg.img}
-        alt=""
-        draggable={false}
-        className="absolute inset-x-0 top-0 w-full object-cover"
+/* ─── the CHAMPIONS hero — the lesson's closing celebration ───────────────
+ *  A clean, full-bleed celebration image (the trophy lift) with just the
+ *  "WORLD CHAMPIONS!" title over a bottom scrim. No summary panel: the NEXT
+ *  beat ("what we've learned") names the four coding ideas. */
+export const WcChampionsScene = () => (
+  <div className="absolute inset-0 overflow-hidden" style={{ background: "#101532" }} aria-label="World Champions">
+    <style>{LD_KEYFRAMES}</style>
+    <style>{`@keyframes ld-hero { from { transform: scale(1) } to { transform: scale(1.06) } }`}</style>
+    {/* the celebration image, full-bleed with a slow proud zoom */}
+    <img
+      src="/tiny/football/gold-trophy.png"
+      alt=""
+      draggable={false}
+      className="absolute inset-0 w-full h-full object-cover"
+      style={{ animation: "ld-hero 16s ease-in-out 0s infinite alternate" }}
+    />
+    {/* bottom scrim so the title stays legible over the confetti */}
+    <div
+      className="absolute inset-x-0 bottom-0"
+      style={{ height: "52%", background: "linear-gradient(180deg, transparent 0%, rgba(16,21,50,0.55) 50%, rgba(16,21,50,0.92) 100%)" }}
+    />
+    {/* the title, placed in the lower third — clear of the trophy lift */}
+    <div className="absolute inset-x-0 flex flex-col items-center px-6" style={{ bottom: "8%" }}>
+      <div
         style={{
-          height: "60%",
-          maskImage: "linear-gradient(180deg, black 62%, transparent 100%)",
-          WebkitMaskImage: "linear-gradient(180deg, black 62%, transparent 100%)",
-          animation: "ld-hero 14s ease-in-out 0s infinite alternate",
+          ...fx("ld-drop", 0.2, 0.55),
+          fontSize: 46, fontWeight: 900, letterSpacing: "0.03em", lineHeight: 1.04, textAlign: "center",
+          background: "linear-gradient(180deg, #fff7d6 0%, #ffd54a 55%, #e8a412 100%)",
+          WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent",
+          filter: "drop-shadow(0 4px 16px rgba(0,0,0,0.65))",
         }}
-      />
-      <style>{`@keyframes ld-hero { from { transform: scale(1) } to { transform: scale(1.05) } }`}</style>
-      {/* title block over the quiet sky */}
-      <div className="absolute inset-x-0 flex flex-col items-center" style={{ top: "4.5%" }}>
-        <div style={{ ...fx("ld-rise", 0.15), color: "#ffe066", fontSize: 11, fontWeight: 800, letterSpacing: "0.3em", textShadow: "0 2px 8px rgba(0,0,0,0.6)" }}>
-          {cfg.over}
-        </div>
-        <div
-          style={{
-            ...fx("ld-drop", 0.3, 0.5),
-            fontSize: 40, fontWeight: 900, letterSpacing: "0.04em", lineHeight: 1.1,
-            background: "linear-gradient(180deg, #fff7d6 0%, #ffd54a 55%, #e8a412 100%)",
-            WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent",
-            filter: "drop-shadow(0 4px 14px rgba(0,0,0,0.55))",
-          }}
-        >
-          {cfg.title}
-        </div>
-        <div style={{ ...fx("ld-rise", 0.55), color: "rgba(255,255,255,0.92)", fontSize: 13.5, fontWeight: 800, textShadow: "0 2px 10px rgba(0,0,0,0.65)" }}>
-          {cfg.sub}
-        </div>
+      >
+        WORLD CHAMPIONS!
       </div>
-      {/* the summary panel (champions carries two extra rows — start higher,
-          pack tighter, so the ribbon never clips off the card) */}
-      <div className="absolute inset-x-0 bottom-0 flex flex-col items-center px-6 pb-3" style={{ top: champ ? "47%" : "56%", gap: champ ? 7 : 10 }}>
-        {/* journey road with done / next states */}
-        <div className="flex items-start justify-center" style={fx("ld-rise", 0.65)}>
-          {MILESTONE_STOPS.map((s, i) => {
-            const Icon = JOURNEY_ICONS[s.icon];
-            const done = i < cfg.done;
-            return (
-              <div key={s.label} className="flex items-center">
-                {i > 0 && <div aria-hidden style={{ width: 26, marginBottom: 16, borderTop: "3px dashed rgba(255,255,255,0.28)" }} />}
-                <div className="flex flex-col items-center gap-1" style={{ width: 76, opacity: done ? 1 : 0.4 }}>
-                  <div className="relative grid place-items-center rounded-full" style={{ width: 40, height: 40, background: done ? "#ffffff" : "rgba(255,255,255,0.14)", boxShadow: done ? "0 0 0 2.5px rgba(255,213,74,0.6)" : "none", ...fx("ld-pop", 0.7 + i * 0.1, 0.32) }}>
-                    {Icon ? <Icon size={24} /> : null}
-                    {done && (
-                      <span className="absolute -right-1 -bottom-1 grid place-items-center rounded-full" style={{ width: 16, height: 16, background: OPEN_GREEN }}>
-                        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden><path d="M1.5 5.5 L4 8 L8.5 2.5" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                      </span>
-                    )}
-                  </div>
-                  <span style={{ fontSize: 10, fontWeight: 800, color: done ? "#ffffff" : "rgba(255,255,255,0.7)" }}>{s.label}</span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-        {/* what your code knows */}
-        <div style={{ ...fx("ld-rise", 1.0), color: "rgba(255,255,255,0.55)", fontSize: 9.5, fontWeight: 800, letterSpacing: "0.24em" }}>
-          WHAT YOUR CODE KNOWS
-        </div>
-        <div className="flex flex-wrap justify-center gap-1.5" style={{ maxWidth: 520 }}>
-          {MILESTONE_CHIPS.map((c, i) => {
-            const built = i < cfg.built;
-            return (
-              <span
-                key={c.label}
-                className="rounded-full font-extrabold"
-                style={{
-                  ...fx("ld-pop", 1.05 + i * 0.09, 0.3),
-                  fontSize: 10.5, padding: "3px 12px",
-                  ...CONCEPT_CHIP(c.color, built),
-                }}
-              >
-                {built ? c.label : c.label.split(":")[0] + ": next"}
-              </span>
-            );
-          })}
-        </div>
-        {/* completion-only extra stats */}
-        {cfg.stats && (
-          <div className="flex flex-wrap justify-center gap-1.5" style={fx("ld-rise", 1.4)}>
-            {cfg.stats.map((s) => (
-              <span key={s} className="rounded-full font-extrabold" style={{ fontSize: 10.5, padding: "3px 11px", color: "#ffe066", background: "rgba(255,224,102,0.12)", border: "1.5px solid rgba(255,224,102,0.4)" }}>
-                {s}
-              </span>
-            ))}
-          </div>
-        )}
-        {/* the ribbon */}
-        <div
-          className="rounded-full font-black"
-          style={{
-            ...fx("ld-stamp", champ ? 1.55 : 1.35, 0.35),
-            marginTop: 2, fontSize: 12, letterSpacing: "0.22em", padding: "6px 22px",
-            color: champ ? "#101532" : "#ffe066",
-            background: champ ? "linear-gradient(180deg,#ffe066,#e8a412)" : "rgba(255,224,102,0.1)",
-            border: champ ? "none" : "2px solid rgba(255,224,102,0.55)",
-            boxShadow: "0 8px 22px rgba(0,0,0,0.4)",
-          }}
-        >
-          {cfg.ribbon}
-        </div>
+      <div style={{ ...fx("ld-rise", 0.55), marginTop: 5, color: "rgba(255,255,255,0.94)", fontSize: 15, fontWeight: 800, textShadow: "0 2px 12px rgba(0,0,0,0.7)" }}>
+        The World Cup is yours
       </div>
     </div>
-  );
-}
-
-export const WcChampionsScene = () => <WcMilestoneScene variant="champions" />;
+  </div>
+);
 
 /* ─── journey stop icons (emoji-free discs for the road/recap slides) ────── */
 
