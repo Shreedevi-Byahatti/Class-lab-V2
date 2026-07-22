@@ -52,6 +52,10 @@ export type WorkshopConfig = {
   goalHint?: string;
   /** Background scene, defaults to a workshop interior gradient. */
   scene?: "workshop" | "launchpad";
+  /** Build theme — "rocket" (default, Robo) or "kit" (P4: a football jersey the
+   *  child designs; swaps the silhouette + slot labels + reveal copy. The worker
+   *  builds the matching AI prompt — see RunOpts.paintTheme in worker.ts). */
+  theme?: "rocket" | "kit";
 };
 
 const SCENES = {
@@ -99,6 +103,13 @@ export const WorkshopStage = forwardRef<
 >(function WorkshopStage({ config, solved = false, projectId }, ref) {
   const required = useMemo(() => config.requiredSlots ?? [], [config.requiredSlots]);
   const scene = SCENES[config.scene ?? "workshop"];
+  // P4 "kit" theme — the same 3-input → 1-composite mechanic, dressed as a
+  // football jersey the child designs (nose/body/fins map to colours/pattern/
+  // badge). Pure presentation here; the AI prompt swap lives in the worker.
+  const kit = config.theme === "kit";
+  const KIT_LABELS: Partial<Record<WorkshopSlotId, string>> = { rocket: "Kit", nose: "Colours", body: "Pattern", fins: "Badge" };
+  const slotLabel = (id: WorkshopSlotId) => (kit ? KIT_LABELS[id] ?? SLOT_LAYOUT[id].label : SLOT_LAYOUT[id].label);
+  const fallbackEmojiFor = (id: WorkshopSlotId) => (kit ? "👕" : SLOT_LAYOUT[id].fallbackEmoji);
 
   // Workshop fills survive navigation. The kid can complete the task,
   // close the level-complete splash, navigate to a different step, and
@@ -128,6 +139,9 @@ export const WorkshopStage = forwardRef<
   >({});
   // Brief celebratory state, fires when the last required slot fills.
   const [revealing, setRevealing] = useState(false);
+  // P4 kit designer — the kid's name + number, printed as REAL crisp text over
+  // the finished jersey (the AI never renders text — it comes out gibberish).
+  const [kitPrint, setKitPrint] = useState<{ name: string; number: number } | null>(null);
   // Visible error banner, surfaces AI failures so a fallback emoji
   // doesn't get mistaken for the kid's actual AI output. Persistent
   // (only dismissed by the kid) so a parent/teacher can read the actual
@@ -163,7 +177,13 @@ export const WorkshopStage = forwardRef<
     return () => clearTimeout(t);
   }, [fills, required]);
 
-  const handlers: StageHandlers = {
+  const handlers: StageHandlers & {
+    /** P4 kit designer — worker (kit theme only) stashes the kid's name +
+     *  number to print over the finished jersey. Additive + optional: prod's
+     *  StageHandlers doesn't declare it, so the local type is widened here;
+     *  the worker call is gated on `typeof stage.setKitName === "function"`. */
+    setKitName?: (name: string, number: number) => Promise<void>;
+  } = {
     // Worker tells us a paint is starting BEFORE the AI request fires, so
     // the kid sees "Painting <prompt>…" in the slot instead of a blank
     // canvas while FAL takes 5-10 seconds.
@@ -185,7 +205,7 @@ export const WorkshopStage = forwardRef<
         ? { imageUrl, prompt }
         : error
           ? { error, prompt }
-          : { emoji: SLOT_LAYOUT[slot].fallbackEmoji, prompt };
+          : { emoji: fallbackEmojiFor(slot), prompt };
       setFills((prev) => ({ ...prev, [slot]: fill }));
       setLoading((prev) => {
         // The "rocket" composite is the single combined image, it replaces
@@ -212,6 +232,10 @@ export const WorkshopStage = forwardRef<
       // Short beat so back-to-back paints don't visually overlap and the
       // kid sees each part land in sequence.
       await sleep(400);
+    },
+    // P4 kit designer — stash the kid's name + number to overlay on the jersey.
+    setKitName: async (name: string, number: number) => {
+      setKitPrint({ name: String(name ?? "").toUpperCase().slice(0, 12), number: Number(number) || 0 });
     },
     // Stub path-stage handlers so worker dispatch never throws if a stray
     // movement block sneaks in (kids on this step shouldn't use them, but
@@ -244,6 +268,7 @@ export const WorkshopStage = forwardRef<
         setFills(rest);
         setLoading({});
         setRevealing(false);
+        setKitPrint(null);
       },
       getResult() {
         // Win when the single combined rocket image has landed (and didn't
@@ -300,12 +325,17 @@ export const WorkshopStage = forwardRef<
   return (
     <div
       ref={outerRef}
-      className="h-full w-full flex items-center justify-center p-3 overflow-hidden"
+      className={kit ? "h-full w-full overflow-hidden" : "h-full w-full flex items-center justify-center p-3 overflow-hidden"}
       style={{ background: "var(--ctp-crust)", containerType: "size" }}
     >
       <div
-        className="relative rounded-3xl overflow-hidden border-4 border-white shadow-2xl"
-        style={{
+        className={kit ? "relative w-full h-full overflow-hidden" : "relative rounded-3xl overflow-hidden border-4 border-white shadow-2xl"}
+        style={kit ? {
+          // KIT: fill the whole rail edge-to-edge like the pitch stage does
+          // (the square dressing-room card left grey bands around it) and put
+          // the jersey in the SAME stadium the child has played in all lesson.
+          background: "linear-gradient(180deg, #8ecdf3 0%, #bfe3fb 100%)",
+        } : {
           // Fill the box, square frame like the maze, so the rocket gets
           // the whole viewport instead of a cramped portrait sliver. The square
           // side is measured in JS px (squarePx); the min(100cqw,100cqh) is only
@@ -321,6 +351,22 @@ export const WorkshopStage = forwardRef<
             : "0 18px 36px rgba(0,0,0,0.45)",
         }}
       >
+        {/* KIT stadium backdrop — the same stands + coded grass family as the
+            shootout stage, so the kit ceremony stays in the lesson's world. */}
+        {kit && (
+          <>
+            <img
+              src="/tiny/footballbg/stands.png"
+              alt=""
+              draggable={false}
+              className="absolute inset-x-0 top-0 w-full"
+              style={{ height: "34%", objectFit: "cover", objectPosition: "center bottom" }}
+            />
+            <div aria-hidden className="absolute inset-x-0 bottom-0" style={{ top: "34%", background: "linear-gradient(180deg, #58b158 0%, #45a04e 55%, #2f7d3a 100%)" }} />
+            <div aria-hidden className="absolute inset-x-0 bottom-0 opacity-[0.13]" style={{ top: "34%", background: "repeating-linear-gradient(90deg, rgba(255,255,255,0.55) 0 46px, transparent 46px 92px)" }} />
+            <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(130% 60% at 50% -5%, rgba(255,255,235,0.22), transparent 46%), radial-gradient(125% 125% at 50% 72%, transparent 55%, rgba(0,0,0,0.24) 100%)" }} />
+          </>
+        )}
         {solved && (
           <div
             className="absolute top-3 right-3 z-30 px-2.5 py-1 rounded-full text-[11px] font-extrabold flex items-center gap-1 pointer-events-none"
@@ -335,34 +381,42 @@ export const WorkshopStage = forwardRef<
           </div>
         )}
 
-        {/* Floor / launchpad strip */}
-        <div
-          className="absolute left-0 right-0 bottom-0"
-          style={{
-            height: "14%",
-            background: scene.floor,
-            boxShadow: "inset 0 2px 0 rgba(0,0,0,0.4)",
-          }}
-        />
+        {/* Floor / launchpad strip (rocket only — the kit stands on grass) */}
+        {!kit && (
+          <div
+            className="absolute left-0 right-0 bottom-0"
+            style={{
+              height: "14%",
+              background: scene.floor,
+              boxShadow: "inset 0 2px 0 rgba(0,0,0,0.4)",
+            }}
+          />
+        )}
 
-        {/* A couple of ambient tools, kept subtle + out of the rocket's way. */}
-        <span
-          className="absolute select-none pointer-events-none opacity-40"
-          style={{ left: "12%", top: "10%", fontSize: "min(5vh, 26px)" }}
-          aria-hidden
-        >🔧</span>
-        <span
-          className="absolute select-none pointer-events-none opacity-40"
-          style={{ right: "12%", top: "12%", fontSize: "min(5vh, 26px)" }}
-          aria-hidden
-        >💡</span>
+        {/* A couple of ambient tools, kept subtle + out of the rocket's way.
+            (Rocket only — the kit board is emoji-free; the stadium is the
+            ambience.) */}
+        {!kit && (
+          <>
+            <span
+              className="absolute select-none pointer-events-none opacity-40"
+              style={{ left: "12%", top: "10%", fontSize: "min(5vh, 26px)" }}
+              aria-hidden
+            >🔧</span>
+            <span
+              className="absolute select-none pointer-events-none opacity-40"
+              style={{ right: "12%", top: "12%", fontSize: "min(5vh, 26px)" }}
+              aria-hidden
+            >💡</span>
+          </>
+        )}
 
         {/* Rocket silhouette, large + centered, fills most of the box. The
          *  kid's nose / body / fins guide rings sit on top of it so empty
          *  slots read as "places to describe parts of THIS rocket". Once the
          *  single combined AI image lands (the "rocket" composite), the
          *  silhouette is hidden so the painted rocket has the spotlight. */}
-        {!fills.rocket && <RocketSilhouette accent={scene.accent} />}
+        {!fills.rocket && (kit ? <KitTemplateCanvas fills={fills} loading={loading} /> : <RocketSilhouette accent={scene.accent} />)}
 
         {/* Per-part guide rings (nose / body / fins). They show while the kid
          *  is describing parts + while the one combined image generates. Once
@@ -371,6 +425,7 @@ export const WorkshopStage = forwardRef<
          *  never renders in this loop. */}
         {(Object.keys(SLOT_LAYOUT) as WorkshopSlotId[])
           .filter((slotId) => {
+            if (kit) return false;                 // kit mode: KitTemplateCanvas chips own the slot states
             if (slotId === "rocket") return false; // composite renders separately
             if (fills.rocket) return false;        // composite present → hide rings
             if (required.length === 0) return true;
@@ -478,7 +533,7 @@ export const WorkshopStage = forwardRef<
                       style={{ color: scene.accent, textShadow: "0 1px 2px rgba(0,0,0,0.5)" }}
                       aria-hidden
                     >
-                      {slot.label}
+                      {slotLabel(slotId)}
                     </span>
                   </div>
                 ) : (
@@ -492,7 +547,7 @@ export const WorkshopStage = forwardRef<
                     }}
                     aria-label={`Empty ${slot.label} slot`}
                   >
-                    {slot.label}
+                    {slotLabel(slotId)}
                   </div>
                 )}
               </div>
@@ -507,16 +562,31 @@ export const WorkshopStage = forwardRef<
           <div className="absolute inset-0 z-10 flex items-center justify-center p-[5%] animate-fab-pop">
             {fills.rocket.imageUrl ? (
               <div
-                className="w-full h-full rounded-2xl overflow-hidden flex items-center justify-center"
-                style={{
+                className="relative w-full h-full rounded-2xl overflow-hidden flex items-center justify-center"
+                style={kit ? {
+                  // KIT reveal: the shirt hangs in the STADIUM itself (the
+                  // stage behind is the stands + grass backdrop) under a soft
+                  // trophy-presentation light — no dressing-room box.
+                  background: "transparent",
+                } : {
                   background: "#ffffff",
                   boxShadow: "0 14px 32px rgba(0,0,0,0.45), inset 0 0 0 3px rgba(255,255,255,0.9)",
                 }}
               >
+                {kit && (
+                  <div
+                    aria-hidden
+                    className="absolute left-1/2 -translate-x-1/2 pointer-events-none"
+                    style={{
+                      top: "-12%", width: "70%", height: "58%",
+                      background: "radial-gradient(ellipse at 50% 0%, rgba(255,244,200,0.5) 0%, transparent 68%)",
+                    }}
+                  />
+                )}
                 <img
                   src={fills.rocket.imageUrl}
-                  alt="Your painted rocket"
-                  className="w-full h-full object-contain"
+                  alt={kit ? "Your kit" : "Your painted rocket"}
+                  className={kit ? "h-[78%] w-auto object-contain relative" : "w-full h-full object-contain"}
                   draggable={false}
                   onError={() => {
                     setFills((prev) => {
@@ -529,6 +599,28 @@ export const WorkshopStage = forwardRef<
                     );
                   }}
                 />
+                {kit && kitPrint && (!!kitPrint.name || kitPrint.number > 0) && (
+                  <div
+                    className="absolute left-1/2 -translate-x-1/2 pointer-events-none flex items-baseline gap-2 px-5 py-2 rounded-2xl animate-fab-pop"
+                    style={{
+                      bottom: "4%",
+                      background: "rgba(255,255,255,0.94)",
+                      border: "2px solid rgba(255,215,90,0.9)",
+                      boxShadow: "0 10px 26px rgba(0,0,0,0.45)",
+                    }}
+                  >
+                    {kitPrint.name && (
+                      <span style={{ fontWeight: 900, letterSpacing: "0.12em", fontSize: (squarePx || 320) * 0.045, color: "#1e2440" }}>
+                        {kitPrint.name}
+                      </span>
+                    )}
+                    {kitPrint.number > 0 && (
+                      <span style={{ fontWeight: 900, fontSize: (squarePx || 320) * 0.055, color: "#b47f11" }}>
+                        Nº {kitPrint.number}
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
             ) : fills.rocket.error ? (
               <div
@@ -593,7 +685,7 @@ export const WorkshopStage = forwardRef<
                 opacity: 0,
               }}
             >
-              🎉 Your rocket!
+              {kit ? "🎉 Your kit!" : "🎉 Your rocket!"}
             </div>
           </>
         )}
@@ -619,7 +711,7 @@ export const WorkshopStage = forwardRef<
             aria-live="polite"
           >
             <span className="text-[15px]" aria-hidden style={{ animation: "ws-brush 1.6s ease-in-out infinite" }}>🎨</span>
-            <span className="text-[12px] font-extrabold">Painting your rocket</span>
+            <span className="text-[12px] font-extrabold">{kit ? "Painting your kit" : "Painting your rocket"}</span>
             <span className="flex items-center gap-[3px] ml-0.5" aria-hidden>
               {[0, 1, 2].map((i) => (
                 <span
@@ -672,7 +764,7 @@ export const WorkshopStage = forwardRef<
               color: "white",
             }}
           >
-            🔧 {config.goalHint}
+            {kit ? "👕" : "🔧"} {config.goalHint}
           </div>
         )}
 
@@ -782,6 +874,172 @@ function RocketSilhouette({ accent }: { accent: string }) {
         strokeWidth="1"
         opacity="0.4"
       />
+    </svg>
+  );
+}
+
+/** Jersey silhouette (P4 "kit" theme) — a stylized short-sleeved football shirt,
+ *  front view, drawn with SVG. Sits behind the colours/pattern/badge guide rings
+ *  so empty slots read as "parts of THIS kit". Hidden once the AI kit lands. */
+/** KIT DESIGNER canvas (owner feedback: "could have been a jersey image with
+ *  labels") — a real blank-jersey TEMPLATE image as the board, with three
+ *  labeled callout chips wired to their zones by leader lines:
+ *    🎨 Colours → the whole shirt   🧵 Pattern → the torso   🛡️ Badge → the chest
+ *  Chips live-track the slot states (empty → pulsing "describe it!", loading →
+ *  shimmer, filled → the kid's own words, error → red). Replaces the old
+ *  rocket-geometry rings + ghost wireframe. */
+function KitTemplateCanvas({
+  fills,
+  loading,
+}: {
+  fills: Partial<Record<WorkshopSlotId, WorkshopSlotFill>>;
+  loading: Partial<Record<WorkshopSlotId, WorkshopSlotLoading>>;
+}) {
+  const ZONES: {
+    id: WorkshopSlotId;
+    icon: string;
+    label: string;
+    /** chip centre + the point on the shirt its leader line touches (% space) */
+    chip: { x: number; y: number };
+    target: { x: number; y: number };
+  }[] = [
+    { id: "nose", icon: "🎨", label: "Colours", chip: { x: 15, y: 24 }, target: { x: 36, y: 33 } },
+    { id: "fins", icon: "🛡️", label: "Badge",   chip: { x: 15, y: 62 }, target: { x: 42, y: 42 } },
+    { id: "body", icon: "🧵", label: "Pattern", chip: { x: 85, y: 40 }, target: { x: 60, y: 52 } },
+  ];
+  return (
+    <div className="absolute inset-0" aria-hidden>
+      {/* the blank template — the canvas the kid's words will fill. Hand-drawn
+          SVG (not AI art): deterministic, crisp at any size, true alpha, and
+          it matches the flat-vector sprite family. */}
+      <svg
+        viewBox="0 0 200 190"
+        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 select-none"
+        style={{ height: "66%", filter: "drop-shadow(0 12px 26px rgba(0,0,0,0.45))" }}
+        aria-hidden
+      >
+        {/* body + sleeves, one silhouette */}
+        <path
+          d="M63 22 L84 12 Q100 20 116 12 L137 22 L172 40 Q178 44 176 52 L166 76 Q164 83 156 81 L142 74 L142 158 Q142 168 132 168 L68 168 Q58 168 58 158 L58 74 L44 81 Q36 83 34 76 L24 52 Q22 44 28 40 Z"
+          fill="#f7f9fc"
+          stroke="#2b3350"
+          strokeWidth="6"
+          strokeLinejoin="round"
+        />
+        {/* crew collar */}
+        <path d="M84 12 Q100 30 116 12 Q100 22 84 12 Z" fill="#dde4f0" stroke="#2b3350" strokeWidth="4.5" strokeLinejoin="round" />
+        {/* sleeve cuffs */}
+        <path d="M162 66 L172 42" stroke="#c9d3e6" strokeWidth="4" strokeLinecap="round" />
+        <path d="M38 66 L28 42" stroke="#c9d3e6" strokeWidth="4" strokeLinecap="round" />
+        {/* soft fold hints */}
+        <path d="M74 92 Q80 120 76 148" stroke="#dbe2ef" strokeWidth="4" strokeLinecap="round" fill="none" />
+        <path d="M126 92 Q120 120 124 148" stroke="#dbe2ef" strokeWidth="4" strokeLinecap="round" fill="none" />
+      </svg>
+      {/* leader lines, chip → zone */}
+      <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
+        {ZONES.map((z) => (
+          <line
+            key={z.id}
+            x1={z.chip.x} y1={z.chip.y} x2={z.target.x} y2={z.target.y}
+            stroke="rgba(255,255,255,0.55)" strokeWidth="0.35" strokeDasharray="1.4 1.1"
+          />
+        ))}
+      </svg>
+      {/* zone dots on the shirt */}
+      {ZONES.map((z) => (
+        <span
+          key={`dot-${z.id}`}
+          className="absolute rounded-full"
+          style={{
+            left: `${z.target.x}%`, top: `${z.target.y}%`, width: 10, height: 10,
+            transform: "translate(-50%,-50%)",
+            background: "#fff", border: "2.5px solid #22d3ee",
+            boxShadow: "0 0 8px rgba(34,211,238,0.8)",
+          }}
+        />
+      ))}
+      {/* callout chips with live slot state */}
+      {ZONES.map((z) => {
+        const fill = fills[z.id];
+        const isLoading = !!loading[z.id];
+        const done = !!(fill?.emoji || fill?.imageUrl || fill?.prompt) && !fill?.error;
+        const failed = !!fill?.error;
+        return (
+          <div
+            key={`chip-${z.id}`}
+            className="absolute flex flex-col items-center gap-0.5 text-center"
+            style={{
+              left: `${z.chip.x}%`, top: `${z.chip.y}%`,
+              transform: "translate(-50%,-50%)", width: "24%", minWidth: 92,
+            }}
+          >
+            <div
+              className="w-full px-2 py-1.5 rounded-xl overflow-hidden relative"
+              style={{
+                background: failed ? "rgba(239,68,68,0.24)" : done ? "rgba(34,197,94,0.20)" : "rgba(17,17,27,0.62)",
+                border: failed ? "2px solid #f87171" : done ? "2px solid #4ade80" : "2px dashed rgba(34,211,238,0.9)",
+                animation: !done && !failed && !isLoading ? "ws-slot-pulse 1.8s ease-in-out infinite" : undefined,
+                backdropFilter: "blur(3px)",
+              }}
+            >
+              {isLoading && (
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background: "linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.35) 50%, transparent 70%)",
+                    backgroundSize: "200% 100%",
+                    animation: "ws-shimmer 1.4s linear infinite",
+                  }}
+                />
+              )}
+              <div className="relative text-[11px] font-extrabold uppercase tracking-wider" style={{ color: failed ? "#fecaca" : done ? "#bbf7d0" : "#67e8f9" }}>
+                {z.icon} {z.label}
+              </div>
+              <div className="relative text-[10.5px] font-bold leading-tight truncate" style={{ color: "rgba(255,255,255,0.92)" }}>
+                {failed ? "AI could not draw it — try again" : done ? `“${(fill?.prompt ?? "").slice(0, 26)}”` : isLoading ? "painting…" : "describe it in BlockLab!"}
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function JerseySilhouette({ accent }: { accent: string }) {
+  return (
+    <svg
+      className="absolute inset-0 w-full h-full pointer-events-none"
+      viewBox="0 0 200 250"
+      preserveAspectRatio="xMidYMid meet"
+      aria-hidden
+    >
+      <defs>
+        <linearGradient id="ws-jersey" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="rgba(255,255,255,0.15)" />
+          <stop offset="100%" stopColor="rgba(255,255,255,0.04)" />
+        </linearGradient>
+      </defs>
+      {/* Shirt body + short sleeves */}
+      <path
+        d="M 70 60 L 46 78 L 60 102 L 74 92 L 74 196 Q 74 206 84 206 L 116 206 Q 126 206 126 196 L 126 92 L 140 102 L 154 78 L 130 60 Q 115 74 100 74 Q 85 74 70 60 Z"
+        fill="url(#ws-jersey)"
+        stroke={accent}
+        strokeWidth="1.5"
+        strokeDasharray="3 4"
+        opacity="0.7"
+      />
+      {/* Collar */}
+      <path
+        d="M 82 63 Q 100 80 118 63"
+        fill="none"
+        stroke={accent}
+        strokeWidth="1"
+        strokeDasharray="3 4"
+        opacity="0.5"
+      />
+      {/* Badge spot (chest) */}
+      <circle cx="100" cy="120" r="10" fill="none" stroke={accent} strokeWidth="1" strokeDasharray="2 3" opacity="0.45" />
     </svg>
   );
 }
