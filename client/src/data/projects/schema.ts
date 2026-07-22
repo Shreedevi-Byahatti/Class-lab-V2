@@ -656,8 +656,12 @@ const TheoryBeat = z.object({
     .optional(),
   /** When set, this beat is a hands-on micro-interaction in the slide canvas
    *  (e.g. "tiny-step" — tap a command, watch Tiny obey). Advancing is gated
-   *  until the child completes it. */
-  interaction: z.string().optional(),
+   *  until the child completes it. Enumed (was a free string): an unknown
+   *  kind silently rendered the WRONG panel — a typo must fail validation,
+   *  not a classroom. Panels: ConceptBeats (tiny-step) + LessonInteractions. */
+  interaction: z
+    .enum(["tiny-step", "shootout-pick-lane", "shootout-whistle", "shootout-read-jump"])
+    .optional(),
   /** A text-forward DEFINITION / explainer slide (no visual scene) for ideas
    *  that need to be spelled out, not just illustrated. Renders a term heading
    *  + explanation + optional bullet points. */

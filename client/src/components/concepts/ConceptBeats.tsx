@@ -9,6 +9,7 @@ import { quizKey, getQuizAnswer, saveQuizAnswer, type QuizAnswer } from "@/lib/q
 import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
 import { RecipeCard } from "@/components/concepts/RecipeCard";
 import { LESSON_DIAGRAMS, JOURNEY_ICONS } from "@/components/concepts/LessonDiagrams";
+import { LESSON_INTERACTIONS } from "@/components/concepts/LessonInteractions";
 import { EqualPartsPizza, FractionBar, FD } from "@/lib/fractions/FractionDiagrams";
 import { COMMANDS_SCENES } from "./scenes/commandsScenes";
 import { GAME_MAKER_SCENES } from "./scenes/gameMakerScenes";
@@ -299,7 +300,15 @@ export function ConceptBeatsPlayer({
           } : { height: "100%" }}
         >
           {isInteraction ? (
-            <InteractionPanel kind={beat.interaction as string} onDone={() => setSolved(true)} />
+            (() => {
+              // Registry dispatch (V2.2): shootout try-its live in
+              // LessonInteractions; the built-in tiny-step panel stays the
+              // fallback for any unregistered kind.
+              const Custom = LESSON_INTERACTIONS[beat.interaction as string];
+              return Custom
+                ? <Custom onDone={() => setSolved(true)} />
+                : <InteractionPanel kind={beat.interaction as string} onDone={() => setSolved(true)} />;
+            })()
           ) : isQuestion ? (
             <QuestionPanel
               beat={beat}

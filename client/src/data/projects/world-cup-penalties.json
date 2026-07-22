@@ -233,6 +233,12 @@
               "diagram": "aim-choice"
             },
             "teacherNote": "Introduce aim as a second kind of variable: power is a NUMBER box, aim is a CHOICE box. Trace the picture left to right: the block puts 'left' in the aim box, and the kick follows the box to the open side. Ask 'why not centre?' — Kova is standing there. The next puzzle is exactly this picture: set aim away from him, then shoot."
+          },
+          {
+            "type": "concept",
+            "interaction": "shootout-pick-lane",
+            "say": "Your turn! Kova guards the centre. Tap the side he is NOT on.",
+            "teacherNote": "A 5-second try-it before they build: tapping the open lane IS the aim decision. If a child taps the centre, the panel says why it failed — let the panel do the correcting. Next unlocks only after one goal."
           }
         ]
       },
@@ -831,6 +837,12 @@
               "diagram": "whistle-event"
             },
             "teacherNote": "The event concept itself: a rule that waits for its moment. The whistle is the moment."
+          },
+          {
+            "type": "concept",
+            "interaction": "shootout-whistle",
+            "say": "Now YOU are the ref. Blow the whistle and watch your rule run.",
+            "teacherNote": "The event concept as a feel: the CHILD is the world deciding WHEN. Two blows, two kicks, same rule — say that sentence as they tap. Next unlocks after round 2."
           }
         ]
       },
@@ -984,6 +996,12 @@
               "diagram": "if-else-fork"
             },
             "teacherNote": "The FIRST if/else the child ever builds — teach the shape here (it was previously taught two steps too late). The sensor block only fits in the IF slot."
+          },
+          {
+            "type": "concept",
+            "interaction": "shootout-read-jump",
+            "say": "Quick — read her, then aim away!",
+            "teacherNote": "One live read before they build the if/else: the keeper's side is random each visit, so there is no memorised answer — only the read. A wrong tap names her side and why the kick dies. Next unlocks on the goal."
           }
         ]
       },

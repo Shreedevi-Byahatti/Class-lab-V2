@@ -1,0 +1,240 @@
+/* ── LessonInteractions — tap-to-try micro-beats for the concept decks.
+ *  A beat opts in via `interaction: "<key>"` (schema-enumed); ConceptBeats
+ *  dispatches here and the deck's existing gate holds Next until the panel
+ *  calls onDone(). Panels are 5-second wins: the child TOUCHES the concept
+ *  (pick the open lane / be the whistle / read the jump) right after its
+ *  diagram and right before building it with blocks. Re-locks on revisit by
+ *  design (no persistence) — matching the existing interaction contract.
+ *  Visuals reuse the LessonDiagrams primitives + the real sprite sheets;
+ *  fixed 500px design width, scaled by the deck's contentScale wrapper. */
+import { useState } from "react";
+import type { ComponentType } from "react";
+import { FootballSprite, KEEPER_POSE, KEEPER_MIRA_POSE } from "@/lib/blockly/stages/footballScene";
+import { NetPatch, INK, OPEN_GREEN, COVER_RED, BLOCK_PURPLE, SENSE_TEAL } from "@/components/concepts/LessonDiagrams";
+
+const LI_KEYFRAMES = `
+@keyframes li-shake { 0%,100% { transform:translateX(0) } 25% { transform:translateX(-5px) } 75% { transform:translateX(5px) } }
+@keyframes li-pop { 0% { opacity:0; transform:scale(.5) } 70% { opacity:1; transform:scale(1.08) } 100% { opacity:1; transform:scale(1) } }
+@keyframes li-run { 0% { filter:brightness(1) } 40% { filter:brightness(1.45) } 100% { filter:brightness(1) } }
+`;
+
+function StatusPill({ tone, children }: { tone: "good" | "bad" | "idle"; children: React.ReactNode }) {
+  const bg = tone === "good" ? OPEN_GREEN : tone === "bad" ? COVER_RED : "#e6e9f2";
+  const fg = tone === "idle" ? "#475069" : "#ffffff";
+  return (
+    <div
+      className="rounded-full font-extrabold text-center px-4 py-1.5"
+      style={{ background: bg, color: fg, fontSize: 12.5, animation: "li-pop .3s cubic-bezier(.34,1.56,.64,1) both" }}
+    >
+      {children}
+    </div>
+  );
+}
+
+/* ─── step 3 · tap the OPEN lane past centre-Kova ────────────────────────── */
+
+function PickLanePanel({ onDone }: { onDone: () => void }) {
+  const [goalLane, setGoalLane] = useState<"left" | "right" | null>(null);
+  const [wrong, setWrong] = useState(0);
+  const pick = (lane: "left" | "centre" | "right") => {
+    if (goalLane) return;
+    if (lane === "centre") { setWrong((w) => w + 1); return; }
+    setGoalLane(lane);
+    onDone();
+  };
+  return (
+    <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6">
+      <style>{LI_KEYFRAMES}</style>
+      <div className="text-center font-extrabold" style={{ fontSize: 15, color: "#1e293b" }}>
+        Your turn: Kova guards the CENTRE — tap the open side!
+      </div>
+      <div className="relative shrink-0" style={{ width: 460, height: 150 }} aria-hidden={false}>
+        <svg viewBox="0 0 460 150" width="100%" height="100%" className="absolute inset-0" aria-hidden>
+          <NetPatch x={10} y={8} w={440} h={128} />
+          <line x1={156} y1={10} x2={156} y2={134} stroke="#94a3b8" strokeWidth={1.5} strokeDasharray="5 5" />
+          <line x1={304} y1={10} x2={304} y2={134} stroke="#94a3b8" strokeWidth={1.5} strokeDasharray="5 5" />
+          {goalLane ? (
+            <g style={{ animation: "li-pop .35s cubic-bezier(.34,1.56,.64,1) both", transformBox: "fill-box", transformOrigin: "center" } as React.CSSProperties}>
+              <circle cx={goalLane === "left" ? 78 : 382} cy={48} r={13} fill="#ffffff" stroke={INK} strokeWidth={2} />
+              <circle cx={goalLane === "left" ? 78 : 382} cy={45} r={3.4} fill={INK} />
+              <circle cx={goalLane === "left" ? 71 : 375} cy={53} r={2.6} fill={INK} />
+              <circle cx={goalLane === "left" ? 85 : 389} cy={53} r={2.6} fill={INK} />
+            </g>
+          ) : null}
+        </svg>
+        <div key={wrong} className="absolute" style={{ left: 196, top: 34, zIndex: 10, animation: wrong ? "li-shake .4s ease" : undefined }}>
+          <FootballSprite sheet="keeper" pose={KEEPER_POSE.centre} height={96} />
+        </div>
+        {(["left", "centre", "right"] as const).map((lane, i) => (
+          <button
+            key={lane}
+            type="button"
+            aria-label={`tap ${lane}`}
+            onClick={() => pick(lane)}
+            disabled={!!goalLane}
+            className="absolute rounded-xl press-bounce"
+            style={{
+              left: 12 + i * 148, top: 10, width: 144, height: 124, zIndex: 20,
+              background: "transparent",
+              border: goalLane === lane ? `2.5px solid ${OPEN_GREEN}` : "2.5px dashed rgba(100,116,139,0.0)",
+              cursor: goalLane ? "default" : "pointer",
+            }}
+            onMouseEnter={(e) => { if (!goalLane) (e.currentTarget as HTMLButtonElement).style.border = "2.5px dashed rgba(100,116,139,0.55)"; }}
+            onMouseLeave={(e) => { if (goalLane !== lane) (e.currentTarget as HTMLButtonElement).style.border = "2.5px dashed rgba(100,116,139,0.0)"; }}
+          />
+        ))}
+      </div>
+      {goalLane ? (
+        <StatusPill tone="good">GOOOAL! You aimed where he ISN'T — that is the whole trick.</StatusPill>
+      ) : wrong > 0 ? (
+        <StatusPill tone="bad">He's THERE — pick a side he is NOT on.</StatusPill>
+      ) : (
+        <StatusPill tone="idle">tap a lane in the goal</StatusPill>
+      )}
+    </div>
+  );
+}
+
+/* ─── step 7 · YOU are the ref: blow the whistle, the rule runs ──────────── */
+
+function WhistlePanel({ onDone }: { onDone: () => void }) {
+  const [rounds, setRounds] = useState(0);
+  const blow = () => {
+    if (rounds >= 2) return;
+    const n = rounds + 1;
+    setRounds(n);
+    if (n >= 2) onDone();
+  };
+  return (
+    <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6">
+      <style>{LI_KEYFRAMES}</style>
+      <div className="text-center font-extrabold" style={{ fontSize: 15, color: "#1e293b" }}>
+        YOU are the ref. Blow the whistle — your rule does the rest!
+      </div>
+      <div className="relative shrink-0" style={{ width: 470, height: 150 }}>
+        {/* the whistle button */}
+        <button
+          type="button"
+          aria-label="blow the whistle"
+          onClick={blow}
+          disabled={rounds >= 2}
+          className="absolute press-bounce rounded-2xl"
+          style={{ left: 0, top: 28, width: 128, height: 92, background: "#fff8e6", border: `2px solid ${INK}`, cursor: rounds >= 2 ? "default" : "pointer" }}
+        >
+          <svg viewBox="0 0 128 92" width="100%" height="100%" aria-hidden>
+            <rect x={24} y={30} width={50} height={28} rx={14} fill="#f2c14e" stroke={INK} strokeWidth={2} />
+            <rect x={70} y={37} width={20} height={11} rx={4} fill="#f2c14e" stroke={INK} strokeWidth={2} />
+            <circle cx={34} cy={64} r={8} fill="none" stroke={INK} strokeWidth={2.2} />
+            <circle cx={48} cy={43} r={4.5} fill={INK} />
+            {rounds > 0 && rounds < 2 ? <text x={98} y={40} fontSize={13} fontWeight={800} fill="#b45309">1×</text> : null}
+            <text x={64} y={84} textAnchor="middle" fontSize={11} fontWeight={800} fill="#8a5a2b">tap to blow</text>
+          </svg>
+        </button>
+        {/* the rule (lights up each blow) */}
+        <div key={rounds} className="absolute" style={{ left: 158, top: 12 }}>
+          <svg viewBox="0 0 160 126" width={160} height={126} aria-hidden>
+            <path d="M 8 30 Q 80 4 152 30 L 152 34 L 8 34 Z" fill="#d9a012" />
+            <rect x={8} y={32} width={144} height={24} rx={5} fill="#d9a012" style={rounds ? { animation: "li-run .5s ease .05s both" } : undefined} />
+            <text x={80} y={48} textAnchor="middle" fontSize={10.5} fontWeight={800} fill="#ffffff">when the whistle blows</text>
+            <rect x={20} y={62} width={120} height={18} rx={6} fill={BLOCK_PURPLE} style={rounds ? { animation: "li-run .5s ease .2s both" } : undefined} />
+            <text x={80} y={75} textAnchor="middle" fontSize={10} fontWeight={800} fill="#ffffff">aim left · power 3</text>
+            <rect x={20} y={84} width={120} height={18} rx={6} fill={OPEN_GREEN} style={rounds ? { animation: "li-run .5s ease .35s both" } : undefined} />
+            <text x={80} y={97} textAnchor="middle" fontSize={10} fontWeight={800} fill="#ffffff">shoot</text>
+          </svg>
+        </div>
+        {/* the net answers, round after round */}
+        <div className="absolute" style={{ left: 340, top: 16 }}>
+          <svg viewBox="0 0 130 118" width={130} height={118} aria-hidden>
+            <NetPatch x={4} y={4} w={122} h={72} />
+            {rounds >= 1 ? (
+              <g style={{ animation: "li-pop .35s cubic-bezier(.34,1.56,.64,1) both", transformBox: "fill-box", transformOrigin: "center" } as React.CSSProperties}>
+                <circle cx={36} cy={42} r={10} fill="#ffffff" stroke={INK} strokeWidth={1.8} />
+                <circle cx={36} cy={39.6} r={2.6} fill={INK} />
+              </g>
+            ) : null}
+            {rounds >= 2 ? (
+              <g style={{ animation: "li-pop .35s cubic-bezier(.34,1.56,.64,1) both", transformBox: "fill-box", transformOrigin: "center" } as React.CSSProperties}>
+                <circle cx={88} cy={30} r={10} fill="#ffffff" stroke={INK} strokeWidth={1.8} />
+                <circle cx={88} cy={27.6} r={2.6} fill={INK} />
+              </g>
+            ) : null}
+            <text x={36} y={98} textAnchor="middle" fontSize={9.5} fontWeight={700} fill={rounds >= 1 ? "#2b8a3e" : "#94a3b8"}>round 1</text>
+            <text x={88} y={98} textAnchor="middle" fontSize={9.5} fontWeight={700} fill={rounds >= 2 ? "#2b8a3e" : "#94a3b8"}>round 2</text>
+          </svg>
+        </div>
+      </div>
+      {rounds >= 2 ? (
+        <StatusPill tone="good">Same rule, every whistle — the world decided WHEN, your blocks did the rest.</StatusPill>
+      ) : rounds === 1 ? (
+        <StatusPill tone="idle">again! blow it for round 2</StatusPill>
+      ) : (
+        <StatusPill tone="idle">tap the whistle</StatusPill>
+      )}
+    </div>
+  );
+}
+
+/* ─── step 8 · read the jump: she's THERE, so aim AWAY ───────────────────── */
+
+function ReadJumpPanel({ onDone }: { onDone: () => void }) {
+  const [side] = useState<"left" | "right">(() => (Math.random() < 0.5 ? "left" : "right"));
+  const [result, setResult] = useState<"goal" | "wrong" | null>(null);
+  const answer = (aim: "left" | "right") => {
+    if (result === "goal") return;
+    if (aim === side) { setResult("wrong"); return; }
+    setResult("goal");
+    onDone();
+  };
+  return (
+    <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6">
+      <style>{LI_KEYFRAMES}</style>
+      <div className="text-center font-extrabold" style={{ fontSize: 15, color: "#1e293b" }}>
+        Read the keeper — then aim AWAY from her.
+      </div>
+      <div className="relative shrink-0" style={{ width: 420, height: 132 }} data-keeper-side={side}>
+        <svg viewBox="0 0 420 132" width="100%" height="100%" className="absolute inset-0" aria-hidden>
+          <NetPatch x={10} y={6} w={400} h={110} />
+          {result === "goal" ? (
+            <g style={{ animation: "li-pop .35s cubic-bezier(.34,1.56,.64,1) both", transformBox: "fill-box", transformOrigin: "center" } as React.CSSProperties}>
+              <circle cx={side === "left" ? 352 : 68} cy={40} r={12} fill="#ffffff" stroke={INK} strokeWidth={2} />
+              <circle cx={side === "left" ? 352 : 68} cy={37} r={3.1} fill={INK} />
+            </g>
+          ) : null}
+        </svg>
+        <div key={result === "wrong" ? "w" : "s"} className="absolute" style={{ left: side === "left" ? 42 : 296, top: 26, zIndex: 10, animation: result === "wrong" ? "li-shake .4s ease" : undefined }}>
+          <FootballSprite sheet="keeperMira" pose={KEEPER_MIRA_POSE.set} height={84} />
+        </div>
+      </div>
+      <div className="flex gap-3">
+        {(["left", "right"] as const).map((aim) => (
+          <button
+            key={aim}
+            type="button"
+            onClick={() => answer(aim)}
+            disabled={result === "goal"}
+            className="rounded-xl px-5 py-2.5 text-white font-extrabold press-bounce"
+            style={{ background: BLOCK_PURPLE, fontSize: 13.5, boxShadow: "0 3px 0 #6023b8", opacity: result === "goal" && aim === side ? 0.5 : 1 }}
+          >
+            aim {aim}
+          </button>
+        ))}
+      </div>
+      {result === "goal" ? (
+        <StatusPill tone="good">Perfect read! She was {side.toUpperCase()} — you aimed the other way.</StatusPill>
+      ) : result === "wrong" ? (
+        <StatusPill tone="bad">She is on the {side.toUpperCase()} — that kick goes straight to her gloves. Aim AWAY.</StatusPill>
+      ) : (
+        <StatusPill tone="idle">where does this kick go?</StatusPill>
+      )}
+    </div>
+  );
+}
+
+/** Registry: beat.interaction key → panel. Keys are enumerated in the lesson
+ *  schema; ConceptBeats falls back to the built-in tiny-step panel for any
+ *  key not found here. */
+export const LESSON_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void }>> = {
+  "shootout-pick-lane": PickLanePanel,
+  "shootout-whistle": WhistlePanel,
+  "shootout-read-jump": ReadJumpPanel,
+};
