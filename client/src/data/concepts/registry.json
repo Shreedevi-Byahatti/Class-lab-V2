@@ -30,7 +30,7 @@
       "level": "basic",
       "icon": "📦",
       "summary": "A name that points at a value you can reuse later.",
-      "body": "A **variable** is a box with a name that your program REMEMBERS.\n\nYou can **set** it (put a value in), **change** it (add to what's there), and **read** it (look inside). The box keeps its value until you change it.\n\n## In the game\nTiny fills a Crumbs box, one crumb at a time, until the gate-keeper is fed. The striker sets **power** (a number box) and **aim** (a choice box), and every kick uses whatever the boxes hold.\n\n## See it everywhere\n- 🎂 Your age: it changes once a year!\n- 🏀 A scoreboard: the game remembers the score\n- 🔋 A battery bar: a number that goes up and down\n\n## Watch out\n**Set replaces, change adds.** `set power to 1` inside a loop resets the box every time — put the set BEFORE the loop, keep the change inside."
+      "body": "A **variable** is a box with a name that your program REMEMBERS.\n\nYou can **set** it (put a value in), **change** it (add to what's there), and **read** it (look inside). The box keeps its value until you change it.\n\n## In the game\nTiny fills a Crumbs box, one crumb at a time, until the gate-keeper is fed. The striker sets **power** (a number box) and **aim** (a choice box), and every kick uses whatever the boxes hold.\n\n## See it everywhere\n- 🎂 Your age: it changes once a year!\n- 🏀 A scoreboard: the game remembers the score\n- 🔋 A battery bar: a number that goes up and down\n\n## Watch out\n**Set replaces, change adds.** `set power to 1` inside a loop resets the box every time. Put the set BEFORE the loop and keep the change inside."
     },
     {
       "id": "data-types",
@@ -1343,7 +1343,7 @@
       "level": "basic",
       "icon": "⚡",
       "summary": "Code sleeps, until an event wakes it up and runs it.",
-      "body": "Some blocks just sit there. They are asleep. They wait for something to start them up.\n\nThat something is called an **event**. A tap. A click. The green flag.\n\nWhen the event happens, the blocks wake up and run.\n\n## In the game\nThe `🟢 when green flag clicked` block is an event — you tap Play and the blocks underneath wake up (that's how Robo starts his day!). In the shootout, `🔔 when the whistle blows` is an event too: the referee runs your kick rule every single round.\n\n## See it everywhere\n- A doorbell **rings** → someone opens the door\n- An alarm **buzzes** → you wake up\n- You tap an app → it opens\n\n## Watch out\nBlocks that are not under an event never run. Make sure your blocks snap under the green flag."
+      "body": "Some blocks just sit there. They are asleep. They wait for something to start them up.\n\nThat something is called an **event**. A tap. A click. The green flag.\n\nWhen the event happens, the blocks wake up and run.\n\n## In the game\nThe `🟢 when green flag clicked` block is an event: you tap Play and the blocks underneath wake up (that's how Robo starts his day!). In the shootout, `🔔 when the whistle blows` is an event too: the referee runs your kick rule every single round.\n\n## See it everywhere\n- A doorbell **rings** → someone opens the door\n- An alarm **buzzes** → you wake up\n- You tap an app → it opens\n\n## Watch out\nBlocks that are not under an event never run. Make sure your blocks snap under the green flag."
     },
     {
       "id": "decisions",
@@ -1415,7 +1415,7 @@
       "level": "basic",
       "icon": "🚦",
       "summary": "Check something, then decide, if this, do that, else do the other.",
-      "body": "Sometimes your program has to **decide**. It checks something, then picks what to do.\n\nThat's a **conditional**: `if` this is true, do one thing, `else` do another.\n\n`if 👀 the guard is looking → 🙈 hold still, else → 🏃 move` checks the guard every step and always picks the safe move.\n\n## In the game\nTiny sneaks past a sleepy guard — the code CHECKS every step and decides: hold still when watched, step when it's safe. The striker does the same read: `if 🧤 the keeper is on the left → aim right, else → aim left` — read first, then decide, every kick.\n\n## See it everywhere\n- ☔ If it's raining, take an umbrella, else wear a hat.\n- 🚦 Red light stop, green light go.\n- 😴 If you're sleepy, go to bed, else keep playing.\n\n## Watch out\nThe check is a yes/no question. `if` runs one branch, `else` runs the other, never both at once."
+      "body": "Sometimes your program has to **decide**. It checks something, then picks what to do.\n\nThat's a **conditional**: `if` this is true, do one thing, `else` do another.\n\n`if 👀 the guard is looking → 🙈 hold still, else → 🏃 move` checks the guard every step and always picks the safe move.\n\n## In the game\nTiny sneaks past a sleepy guard. The code CHECKS every step and decides: hold still when watched, step when it's safe. The striker does the same read: `if 🧤 the keeper is on the left → aim right, else → aim left`. Read first, then decide, every kick.\n\n## See it everywhere\n- ☔ If it's raining, take an umbrella, else wear a hat.\n- 🚦 Red light stop, green light go.\n- 😴 If you're sleepy, go to bed, else keep playing.\n\n## Watch out\nThe check is a yes/no question. `if` runs one branch, `else` runs the other, never both at once."
     },
     {
       "id": "operators",
@@ -1423,8 +1423,8 @@
       "category": "engineering",
       "level": "basic",
       "icon": "➕",
-      "summary": "Compare and calculate — greater than, plus, times — to build smart rules.",
-      "body": "Code can **do math** and **compare** values.\n\nAn **operator** is a little symbol that works on values: `+` adds, `×` multiplies, `▷` asks *is the first one bigger?*, and `≥` asks *is this at least that?*\n\nA compare is a QUESTION with a true/false answer — and programs use the answer to decide.\n\n## In the game\nThe shootout ends with the board frozen at 5–4, and the ref wants PROOF: `if ⚽ my score ▷ 🧤 rival score → 🏆 lift the cup!` reads BOTH boxes, answers true, and the cup goes up.\n\n## See it everywhere\n- 🎂 Are you at least 8 to ride? (`age ≥ 8`)\n- 🛒 Do we have enough money? (`money ≥ price`)\n- 🏁 Who won the race? (`my time < your time`)\n\n## Watch out\n`▷` (bigger than) is false on a TIE — 3 ▷ 3 is false! `≥` is true at exactly-equal. Pick the compare that matches your rule."
+      "summary": "Compare and calculate (greater than, plus, times) to build smart rules.",
+      "body": "Code can **do math** and **compare** values.\n\nAn **operator** is a little symbol that works on values: `+` adds, `×` multiplies, `▷` asks *is the first one bigger?*, and `≥` asks *is this at least that?*\n\nA compare is a QUESTION with a true/false answer, and programs use the answer to decide.\n\n## In the game\nThe shootout ends with the board frozen at 5–4, and the ref wants PROOF: `if ⚽ my score ▷ 🧤 rival score → 🏆 lift the cup!` reads BOTH boxes, answers true, and the cup goes up.\n\n## See it everywhere\n- 🎂 Are you at least 8 to ride? (`age ≥ 8`)\n- 🛒 Do we have enough money? (`money ≥ price`)\n- 🏁 Who won the race? (`my time < your time`)\n\n## Watch out\n`▷` (bigger than) is false on a TIE: 3 ▷ 3 is false! `≥` is true at exactly-equal. Pick the compare that matches your rule."
     },
     {
       "id": "draw",

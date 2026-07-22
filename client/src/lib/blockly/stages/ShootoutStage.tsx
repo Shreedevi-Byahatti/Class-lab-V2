@@ -39,7 +39,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 type FlashKind = "goal" | "soft" | "blocked" | "miss" | "tackled";
 const FLASH_LABEL: Record<FlashKind, string> = {
   goal: "GOOOAL! ⚽",
-  soft: "Too soft — caught! 🧤",
+  soft: "Too soft, caught! 🧤",
   blocked: "Keeper guessed your side! 🧤",
   miss: "Over the bar! 😵",
   tackled: "Tackled! Pass first! 🦵",
@@ -989,7 +989,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
               : shootoutMode
                 ? `You beat ${keeperName}! 🏆`
                 : goalTarget === 1
-                  ? "GOOOAL — what a strike! 🏆"
+                  ? "GOOOAL! What a strike! 🏆"
                   : "You scored the goals! 🏆"}
           </div>
         </div>

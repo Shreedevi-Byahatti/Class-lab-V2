@@ -671,7 +671,7 @@ const TheoryBeat = z.object({
       text: z.string(),
       points: z.array(z.string()).optional(),
       /** "journey": render `points` as a horizontal road of stops (authored
-       *  "ICON Title — sub (chip)", chip optional) — the 4-idea map slides.
+       *  "ICON Title: sub (chip)", chip optional) — the 4-idea map slides.
        *  Default/absent: the ✓ checklist. */
       pointsLayout: z.enum(["list", "journey"]).optional(),
       /** A coded, emoji-free teaching visual rendered in the points slot

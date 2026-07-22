@@ -774,14 +774,14 @@ function ExplainerSlide({
 }
 
 /** `points` as a horizontal ROAD (pointsLayout "journey") — each point parses
- *  as "ICON Title — sub (chip)" into a stop: icon disc, name, one-liner, and
+ *  as "ICON Title: sub (chip)" into a stop: icon disc, name, one-liner, and
  *  an optional concept pill; stops join with dashed road segments and the last
  *  stop (the cup) gets the gold treatment. Fixed stop widths so the strip fits
  *  the 4:3 worst-case card (~500px of content width for four stops) and only
  *  ever scales via the deck's uniform contentScale — it must never wrap. */
 function JourneyStrip({ points }: { points: string[] }) {
   const stops = points.map((p) => {
-    const m = p.match(/^(\S+)\s+(.+?)\s+—\s+(.+?)(?:\s*\((.+)\))?$/);
+    const m = p.match(/^(\S+)\s+([^:]+?):\s+(.+?)(?:\s*\((.+)\))?$/);
     return m
       ? { icon: m[1], title: m[2], sub: m[3], chip: m[4] ?? "" }
       : { icon: "✦", title: p, sub: "", chip: "" };

@@ -54,7 +54,7 @@ Blockly.Blocks["shootout_play"] = {
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setColour(COLOR_DRIVER);
-    this.setTooltip("The referee runs the shootout — each round, your when-blocks fire.");
+    this.setTooltip("The referee runs the shootout. Each round, your when-blocks fire.");
   },
 };
 javascriptGenerator.forBlock["shootout_play"] = function () {
@@ -72,7 +72,7 @@ whenHat("event_when_goal", "⚽  when I score", "goal", "Runs the blocks inside 
 Blockly.Blocks["shootout_feint"] = {
   init(this: Blockly.Block) {
     this.appendDummyInput()
-      .appendField("👀  sell the dummy — look")
+      .appendField("👀  sell the dummy, look")
       .appendField(
         new Blockly.FieldDropdown([
           ["◀ left", "left"],
@@ -85,7 +85,7 @@ Blockly.Blocks["shootout_feint"] = {
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setColour(COLOR_SHOOT);
-    this.setTooltip("Look one way to trick the keeper — a reading keeper dives where you look, opening the other side.");
+    this.setTooltip("Look one way to trick the keeper. A reading keeper dives where you look and opens the other side.");
   },
 };
 javascriptGenerator.forBlock["shootout_feint"] = function (block) {
@@ -101,7 +101,7 @@ Blockly.Blocks["shootout_broadcast"] = {
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setColour(COLOR_EVENTS);
-    this.setTooltip("Shout to your winger — every 📨 when I get the pass block hears it and runs.");
+    this.setTooltip("Shout to your winger. Every 📨 when I get the pass block hears it and runs.");
   },
 };
 javascriptGenerator.forBlock["shootout_broadcast"] = function () {

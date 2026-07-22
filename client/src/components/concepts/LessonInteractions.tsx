@@ -46,7 +46,7 @@ function PickLanePanel({ onDone }: { onDone: () => void }) {
     <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6">
       <style>{LI_KEYFRAMES}</style>
       <div className="text-center font-extrabold" style={{ fontSize: 15, color: "#1e293b" }}>
-        Your turn: Kova guards the CENTRE — tap the open side!
+        Your turn: Kova guards the CENTRE, so tap the open side!
       </div>
       <div className="relative shrink-0" style={{ width: 460, height: 150 }} aria-hidden={false}>
         <svg viewBox="0 0 460 150" width="100%" height="100%" className="absolute inset-0" aria-hidden>
@@ -85,9 +85,9 @@ function PickLanePanel({ onDone }: { onDone: () => void }) {
         ))}
       </div>
       {goalLane ? (
-        <StatusPill tone="good">GOOOAL! You aimed where he ISN'T — that is the whole trick.</StatusPill>
+        <StatusPill tone="good">GOOOAL! You aimed where he ISN'T. That is the whole trick.</StatusPill>
       ) : wrong > 0 ? (
-        <StatusPill tone="bad">He's THERE — pick a side he is NOT on.</StatusPill>
+        <StatusPill tone="bad">He's THERE! Pick a side he is NOT on.</StatusPill>
       ) : (
         <StatusPill tone="idle">tap a lane in the goal</StatusPill>
       )}
@@ -109,7 +109,7 @@ function WhistlePanel({ onDone }: { onDone: () => void }) {
     <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6">
       <style>{LI_KEYFRAMES}</style>
       <div className="text-center font-extrabold" style={{ fontSize: 15, color: "#1e293b" }}>
-        YOU are the ref. Blow the whistle — your rule does the rest!
+        YOU are the ref. Blow the whistle and your rule does the rest!
       </div>
       <div className="relative shrink-0" style={{ width: 470, height: 150 }}>
         {/* the whistle button */}
@@ -164,7 +164,7 @@ function WhistlePanel({ onDone }: { onDone: () => void }) {
         </div>
       </div>
       {rounds >= 2 ? (
-        <StatusPill tone="good">Same rule, every whistle — the world decided WHEN, your blocks did the rest.</StatusPill>
+        <StatusPill tone="good">Same rule, every whistle. The world decided WHEN, your blocks did the rest.</StatusPill>
       ) : rounds === 1 ? (
         <StatusPill tone="idle">again! blow it for round 2</StatusPill>
       ) : (
@@ -189,7 +189,7 @@ function ReadJumpPanel({ onDone }: { onDone: () => void }) {
     <div className="h-full w-full flex flex-col items-center justify-center gap-3 px-6">
       <style>{LI_KEYFRAMES}</style>
       <div className="text-center font-extrabold" style={{ fontSize: 15, color: "#1e293b" }}>
-        Read the keeper — then aim AWAY from her.
+        Read the keeper, then aim AWAY from her.
       </div>
       <div className="relative shrink-0" style={{ width: 420, height: 132 }} data-keeper-side={side}>
         <svg viewBox="0 0 420 132" width="100%" height="100%" className="absolute inset-0" aria-hidden>
@@ -220,9 +220,9 @@ function ReadJumpPanel({ onDone }: { onDone: () => void }) {
         ))}
       </div>
       {result === "goal" ? (
-        <StatusPill tone="good">Perfect read! She was {side.toUpperCase()} — you aimed the other way.</StatusPill>
+        <StatusPill tone="good">Perfect read! She was {side.toUpperCase()} and you aimed the other way.</StatusPill>
       ) : result === "wrong" ? (
-        <StatusPill tone="bad">She is on the {side.toUpperCase()} — that kick goes straight to her gloves. Aim AWAY.</StatusPill>
+        <StatusPill tone="bad">She is on the {side.toUpperCase()}! That kick goes straight to her gloves. Aim AWAY.</StatusPill>
       ) : (
         <StatusPill tone="idle">where does this kick go?</StatusPill>
       )}

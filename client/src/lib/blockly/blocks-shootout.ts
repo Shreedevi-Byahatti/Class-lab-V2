@@ -96,7 +96,7 @@ Blockly.Blocks["shootout_change_power"] = {
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setColour(COLOR_SHOOT);
-    this.setTooltip("Add to your power. The box remembers — nudge it up before the next kick!");
+    this.setTooltip("Add to your power. The box remembers. Nudge it up before the next kick!");
   },
 };
 javascriptGenerator.forBlock["shootout_change_power"] = function (block) {
@@ -130,7 +130,7 @@ Blockly.Blocks["shootout_lift_cup"] = {
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setColour(COLOR_SHOOT);
-    this.setTooltip("Claim the trophy — it only counts if your score beats the rival's!");
+    this.setTooltip("Claim the trophy! It only counts if your score beats the rival's.");
   },
 };
 javascriptGenerator.forBlock["shootout_lift_cup"] = function () {

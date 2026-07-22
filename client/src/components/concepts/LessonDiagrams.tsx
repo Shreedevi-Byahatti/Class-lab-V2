@@ -181,7 +181,7 @@ function VariableBoxesDiagram() {
         <g style={fx("ld-drop", 0.62, 0.45)}><Tile cx={350} y={70} label="left" /></g>
         <g style={fx("ld-rise", 0.78)}><Caption cx={150} y={180} text="a NUMBER box" /></g>
         <g style={fx("ld-rise", 0.84)}><Caption cx={350} y={180} text="a CHOICE box" /></g>
-        <g style={fx("ld-rise", 0.95)}><Caption cx={250} y={200} text="two boxes, two names — the program remembers what you put in" fs={11} /></g>
+        <g style={fx("ld-rise", 0.95)}><Caption cx={250} y={200} text="two boxes, two names. The program remembers what you put in" fs={11} /></g>
       </svg>
     </Frame>
   );
@@ -229,7 +229,7 @@ function SetReplaceDiagram() {
           <Ball cx={438} cy={112} r={11} />
         </g>
         <g style={fx("ld-rise", 1.05)}><TagPill cx={430} y={140} label="kick power = 5" color={BLOCK_PURPLE} /><Caption cx={430} y={180} text="shoot uses the box" /></g>
-        <g style={fx("ld-rise", 1.1)}><Caption cx={250} y={202} text="one box, one value — always the newest" fs={11} /></g>
+        <g style={fx("ld-rise", 1.1)}><Caption cx={250} y={202} text="one box, one value: always the newest" fs={11} /></g>
       </svg>
     </Frame>
   );
@@ -267,7 +267,7 @@ function RepeatKicksDiagram() {
         ))}
         <g style={fx("ld-pop", 0.82, 0.3)}><TagPill cx={470} y={59} label="+1" color={LOOP_ORANGE} fs={10} /></g>
         <g style={fx("ld-pop", 1.0, 0.3)}><TagPill cx={470} y={101} label="+1" color={LOOP_ORANGE} fs={10} /></g>
-        <g style={fx("ld-rise", 1.0)}><Caption cx={250} y={190} text="write it ONCE — the loop runs it three times" /></g>
+        <g style={fx("ld-rise", 1.0)}><Caption cx={250} y={190} text="write it ONCE. The loop runs it three times" /></g>
         <g style={fx("ld-rise", 1.1)}><Caption cx={250} y={210} text="set REPLACES the value, change ADDS to it: 1, 2, 3" fs={11} /></g>
       </svg>
     </Frame>
@@ -307,8 +307,8 @@ function ValueBandDiagram() {
         <g style={fx("ld-pop", 0.74, 0.3)}><TagPill cx={444} y={90} label="GOAL" color={OPEN_GREEN} /></g>
         {/* power 1 → too soft, caught */}
         <g style={fx("ld-rise", 0.6)}><HArrow x1={76} x2={120} y={cell(1) + 13} /></g>
-        <g style={fx("ld-rise", 0.95)}><TagPill cx={444} y={153} label="too soft — caught" color={COVER_RED} /></g>
-        <g style={fx("ld-rise", 1.05)}><Caption cx={250} y={198} text="same blocks, new value, new result — goals live in the green band: 2, 3 or 4" fs={11} /></g>
+        <g style={fx("ld-rise", 0.95)}><TagPill cx={444} y={153} label="too soft, caught" color={COVER_RED} /></g>
+        <g style={fx("ld-rise", 1.05)}><Caption cx={250} y={198} text="same blocks, new value, new result. Goals live in the green band: 2, 3 or 4" fs={11} /></g>
       </svg>
       {/* the keeper snatches the soft one (real sheet pose) */}
       <div className="absolute" style={{ left: 300, top: 122, zIndex: 10, ...fx("ld-pop", 0.85, 0.4) }}>
@@ -353,7 +353,7 @@ function WhistleEventDiagram() {
         <g style={fx("ld-pop", 0.88)}><Ball cx={400} cy={80} r={9} /><Caption cx={400} y={126} text="round 1" fs={9.5} /></g>
         <g style={fx("ld-pop", 1.02)}><Ball cx={448} cy={68} r={9} /><Caption cx={448} y={126} text="round 2" fs={9.5} /></g>
         <g style={fx("ld-rise", 1.05)}><Caption cx={250} y={172} text="an event is a when-this-happens rule" /></g>
-        <g style={fx("ld-rise", 1.12)}><Caption cx={250} y={192} text="the WORLD decides when — every whistle runs your blocks again" fs={11} /></g>
+        <g style={fx("ld-rise", 1.12)}><Caption cx={250} y={192} text="the WORLD decides when. Every whistle runs your blocks again" fs={11} /></g>
       </svg>
     </Frame>
   );
@@ -430,7 +430,7 @@ function ElseCoversDiagram() {
         </g>
         <g style={fx("ld-pop", 0.72)}><BlockPill x={40} y={136} w={110} h={26} label="aim right" color={BLOCK_PURPLE} fs={11.5} /></g>
         <g style={fx("ld-pop", 0.95)}><BlockPill x={290} y={136} w={110} h={26} label="aim left" color={BLOCK_PURPLE} fs={11.5} /></g>
-        <g style={fx("ld-rise", 1.08)}><Caption cx={250} y={188} text="one question, two answers — and they cover ALL THREE corners" fs={11} /></g>
+        <g style={fx("ld-rise", 1.08)}><Caption cx={250} y={188} text="one question, two answers, and they cover ALL THREE corners" fs={11} /></g>
       </svg>
       <div className="absolute" style={{ left: 40, top: 34, zIndex: 10, ...fx("ld-pop", 0.08, 0.35) }}>
         <FootballSprite sheet="keeperMira" pose={KEEPER_MIRA_POSE.set} height={48} />
@@ -465,8 +465,8 @@ function FiveLivesDiagram() {
           <line x1={290} y1={60} x2={264} y2={82} stroke={COVER_RED} strokeWidth={3} strokeLinecap="round" />
         </g>
         <g style={fx("ld-rise", 0.82)}><TagPill cx={392} y={61} label="a save or a miss = −1" color={COVER_RED} /></g>
-        <g style={fx("ld-rise", 0.95)}><TagPill cx={148} y={110} label="0 left — the final is lost" color={COVER_RED} /></g>
-        <g style={fx("ld-rise", 1.05)}><TagPill cx={368} y={110} label="read her right — keep all five" color={OPEN_GREEN} /></g>
+        <g style={fx("ld-rise", 0.95)}><TagPill cx={148} y={110} label="0 left: the final is lost" color={COVER_RED} /></g>
+        <g style={fx("ld-rise", 1.05)}><TagPill cx={368} y={110} label="read her right, keep all five" color={OPEN_GREEN} /></g>
       </svg>
     </Frame>
   );
@@ -506,7 +506,7 @@ function KitFlowDiagram() {
           <path d="M 425 52 l 3.5 7.5 8 1 -5.8 5.6 1.4 8 -7.1 -3.8 -7.1 3.8 1.4 -8 -5.8 -5.6 8 -1 Z" fill={EVENT_YELLOW} stroke={INK} strokeWidth={1} />
         </g>
         <g style={fx("ld-rise", 1.02)}><Caption cx={425} y={158} text="your kit" /></g>
-        <g style={fx("ld-rise", 1.1)}><Caption cx={250} y={185} text="better words, better kit — change the words and press Play again" fs={11} /></g>
+        <g style={fx("ld-rise", 1.1)}><Caption cx={250} y={185} text="better words, better kit. Change the words and press Play again" fs={11} /></g>
       </svg>
     </Frame>
   );
