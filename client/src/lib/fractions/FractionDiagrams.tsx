@@ -133,6 +133,58 @@ export function FractionBar({
   );
 }
 
+/** A 0—1 NUMBER LINE: the axis with tick marks at each 1/`ticks`, end labels 0
+ *  and 1, and a DOT plotted at each mark's position m/n — a fraction shown as a
+ *  NUMBER with a home on the line (Grade-3 standard 3.NF.A.2, the model that turns
+ *  "shapes you colour" into "numbers between 0 and 1"). Pass up to two `marks` so a
+ *  child can SEE that 1/4 sits FARTHER from 0 than 1/8 (the antidote to "8 > 4 so
+ *  1/8 is bigger"). `tone` picks a colour so two marks stay tellable apart. */
+export function NumberLine({
+  ticks,
+  marks,
+  width = 230,
+}: {
+  ticks: number;
+  marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[];
+  width?: number;
+}) {
+  const PAD = 8; // left/right room in viewBox units so end labels/dots don't clip
+  const AXIS = 100 - PAD * 2;
+  const Y = 18; // axis height inside a 0..30 viewBox
+  // clamp to [0,1] so a malformed mark (m>n from an authoring typo) can never
+  // paint the dot/label off the axis (the svg is overflow:visible).
+  const at = (frac: number) => PAD + Math.max(0, Math.min(1, frac)) * AXIS;
+  const tone = (t?: "a" | "b") => (t === "b" ? "#2563eb" : FD.shade);
+  return (
+    <div style={{ width, maxWidth: "100%" }}>
+      <svg width="100%" viewBox="0 0 100 30" role="img" aria-label="fraction on a number line" style={{ display: "block", overflow: "visible" }}>
+        <line x1={at(0)} y1={Y} x2={at(1)} y2={Y} stroke={FD.line} strokeWidth="1.4" strokeLinecap="round" />
+        {Array.from({ length: ticks + 1 }).map((_, i) => {
+          const px = at(i / ticks);
+          const end = i === 0 || i === ticks;
+          return <line key={i} x1={px} y1={Y - (end ? 5 : 3)} x2={px} y2={Y + (end ? 5 : 3)} stroke={FD.line} strokeWidth={end ? 1.4 : 1} strokeLinecap="round" />;
+        })}
+        <text x={at(0)} y={28} textAnchor="middle" fontSize="6" fontWeight="800" fill={FD.ink}>0</text>
+        <text x={at(1)} y={28} textAnchor="middle" fontSize="6" fontWeight="800" fill={FD.ink}>1</text>
+        {marks.map((mk, i) => {
+          const px = at(mk.m / mk.n);
+          const col = tone(mk.tone);
+          // Stagger two rows so labels of nearby marks (e.g. 1/8 next to 1/4)
+          // never collide: even mark → higher row, odd mark → lower row.
+          const labelY = 4 + (i % 2) * 6.5;
+          return (
+            <g key={i}>
+              <line x1={px} y1={Y} x2={px} y2={labelY + 2} stroke={col} strokeWidth="1.1" strokeDasharray="1.5 1.5" />
+              <circle cx={px} cy={Y} r="2.6" fill={col} stroke="#fff7e6" strokeWidth="1" />
+              <text x={px} y={labelY} textAnchor="middle" fontSize="7" fontWeight="900" fill={col} style={{ paintOrder: "stroke", stroke: "#fff7e6", strokeWidth: 2 }}>{mk.label ?? `${mk.m}/${mk.n}`}</text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
 /** Two fraction bars stacked so the child can SEE which is bigger, the antidote
  *  to "bigger denominator = bigger fraction". */
 export function CompareRow({ a, b, width = 240 }: { a: { n: number; m?: number }; b: { n: number; m?: number }; width?: number }) {

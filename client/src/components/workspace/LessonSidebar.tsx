@@ -88,6 +88,8 @@ export type LessonTheoryBeat = {
     text: string;
     points?: string[];
     model?: { n: number; m?: number; word?: string };
+    /** A 0—1 number line: the fraction as a point (up to two marks, e.g. 1/4 vs 1/8). */
+    numberLine?: { ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] };
     example?: { title?: string; steps: { n: number; shaded?: number; label: string }[] };
     counter?: { label: string; n?: number };
   };
@@ -100,6 +102,12 @@ export type LessonTheoryBeat = {
   /** When present, this beat is an inline MCQ knowledge-check: the kid taps an
    *  option, sees its feedback, and can only advance after the correct one. */
   options?: { label: string; correct?: boolean; feedback?: string }[];
+  /** Optional coded diagram shown ABOVE a question's options so a word problem is
+   *  concrete: two pizzas to compare, a number line, or one pizza. */
+  figure?:
+    | { kind: "pizza"; n: number; shaded?: number }
+    | { kind: "comparePizzas"; a: { n: number; shaded?: number; label?: string }; b: { n: number; shaded?: number; label?: string } }
+    | { kind: "numberLine"; ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] };
   /** When present, this beat is a hands-on micro-interaction (e.g. "tiny-step":
    *  tap a command, watch Tiny obey). Advancing is gated until it's done. */
   interaction?: string;

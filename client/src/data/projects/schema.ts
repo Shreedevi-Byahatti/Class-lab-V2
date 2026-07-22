@@ -499,6 +499,24 @@ const TheoryBeat = z.object({
       }),
     )
     .optional(),
+  /** An optional CODED diagram shown ABOVE a question's options, so a word
+   *  problem is CONCRETE (the child SEES the pizzas / number line being asked
+   *  about) instead of floating text. Reuses the shared fraction diagram kit. */
+  figure: z
+    .union([
+      z.object({ kind: z.literal("pizza"), n: z.number().int().positive(), shaded: z.number().int().nonnegative().optional() }),
+      z.object({
+        kind: z.literal("comparePizzas"),
+        a: z.object({ n: z.number().int().positive(), shaded: z.number().int().nonnegative().optional(), label: z.string().optional() }),
+        b: z.object({ n: z.number().int().positive(), shaded: z.number().int().nonnegative().optional(), label: z.string().optional() }),
+      }),
+      z.object({
+        kind: z.literal("numberLine"),
+        ticks: z.number().int().positive(),
+        marks: z.array(z.object({ n: z.number().int().positive(), m: z.number().int().nonnegative(), label: z.string().optional(), tone: z.enum(["a", "b"]).optional() }).refine((mk) => mk.m <= mk.n, { message: "numberLine mark: m must be <= n" })).min(1).max(2),
+      }),
+    ])
+    .optional(),
   /** ASSESSMENT METADATA (question beats). `concept`: the ONE registry concept
    *  this item checks (mastery attribution). `level`: cognitive demand,
    *  recognize (recall) < apply (use it) < reason (debug/predict/choose).
@@ -524,6 +542,18 @@ const TheoryBeat = z.object({
        *  a `model` (area pizza + number line), a stepped worked `example`
        *  ("watch me"), and a `counter` non-example (marked ✗). All optional. */
       model: z.object({ n: z.number().int().positive(), m: z.number().int().positive().optional(), word: z.string().optional() }).optional(),
+      /** A 0—1 NUMBER LINE: a fraction shown as a NUMBER with a home on the line
+       *  (Grade-3 3.NF.A.2). `ticks` sets the equal intervals; up to two `marks`
+       *  plot dots (e.g. 1/4 and 1/8 on ONE line, so 1/4 is visibly farther). */
+      numberLine: z
+        .object({
+          ticks: z.number().int().positive(),
+          marks: z
+            .array(z.object({ n: z.number().int().positive(), m: z.number().int().nonnegative(), label: z.string().optional(), tone: z.enum(["a", "b"]).optional() }).refine((mk) => mk.m <= mk.n, { message: "numberLine mark: m must be <= n" }))
+            .min(1)
+            .max(2),
+        })
+        .optional(),
       example: z
         .object({
           title: z.string().optional(),

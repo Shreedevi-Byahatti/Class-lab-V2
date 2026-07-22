@@ -8,7 +8,7 @@ import { isStudentSession } from "@/lib/studentSession";
 import { quizKey, getQuizAnswer, saveQuizAnswer, type QuizAnswer } from "@/lib/quizProgress";
 import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
 import { RecipeCard } from "@/components/concepts/RecipeCard";
-import { EqualPartsPizza, FractionBar, FD } from "@/lib/fractions/FractionDiagrams";
+import { EqualPartsPizza, FractionBar, NumberLine, FD } from "@/lib/fractions/FractionDiagrams";
 import { COMMANDS_SCENES } from "./scenes/commandsScenes";
 import { GAME_MAKER_SCENES } from "./scenes/gameMakerScenes";
 import { TINY_SCENES, BeatCaptionContext } from "./scenes/tinyScenes";
@@ -406,7 +406,28 @@ function renderCaption(text: string): React.ReactNode[] {
  *  right or wrong, is reported to onAnswer for persistence. */
 const MAX_TRIES = 2; // first attempt + one retry
 
-function QuestionPanel({
+/** A coded diagram above a question's options — reuses the shared fraction kit so a
+ *  word problem is CONCRETE (two pizzas to compare, a number line, or one pizza),
+ *  never floating text. */
+function QuestionFigure({ figure }: { figure: NonNullable<LessonTheoryBeat["figure"]> }) {
+  if (figure.kind === "comparePizzas") {
+    return (
+      <div className="flex items-end justify-center gap-8">
+        {[figure.a, figure.b].map((f, i) => (
+          <div key={i} className="flex flex-col items-center gap-1">
+            <EqualPartsPizza n={f.n} shaded={f.shaded ?? 0} size={118} />
+            {f.label ? <span className="font-extrabold text-[13px]" style={{ color: "var(--ctp-subtext1)" }}>{f.label}</span> : null}
+          </div>
+        ))}
+      </div>
+    );
+  }
+  if (figure.kind === "pizza") return <EqualPartsPizza n={figure.n} shaded={figure.shaded ?? 0} size={132} />;
+  if (figure.kind === "numberLine") return <NumberLine ticks={figure.ticks} marks={figure.marks} width={300} />;
+  return null;
+}
+
+export function QuestionPanel({
   beat,
   beatIndex,
   saved,
@@ -473,17 +494,25 @@ function QuestionPanel({
   };
 
   return (
-    <div className="h-full w-full flex flex-col items-center justify-center gap-4 p-5">
-      {/* The question lives INSIDE the frame, above the options. */}
+    <div className="h-full w-full flex flex-col items-center p-4 overflow-y-auto">
+      {/* my-auto centers the block when it fits AND keeps the TOP reachable when it
+       *  overflows a short canvas (justify-center clips the question off the top). */}
+      <div className="my-auto w-full flex flex-col items-center gap-3">
+      {/* The question lives INSIDE the frame, above the options. Font is fluid
+       *  (clamp) so it scales down on phones/tablets and never overflows; the
+       *  balanced wrap keeps it to tidy lines. */}
       {beat.caption ? (
         <p
-          className="text-center font-extrabold leading-snug px-2"
-          style={{ color: "var(--ctp-text)", fontSize: 19 }}
+          className="text-center font-extrabold leading-snug px-2 max-w-[620px]"
+          style={{ color: "var(--ctp-text)", fontSize: "clamp(15px, 4.2vw, 19px)", textWrap: "balance" }}
         >
           {renderCaption(beat.caption)}
         </p>
       ) : null}
-      <div className={twoCol ? "grid grid-cols-2 gap-2.5 w-full max-w-md" : "flex flex-col gap-2.5 w-full max-w-sm"}>
+      {/* An optional coded diagram so a word problem is CONCRETE (see the pizzas /
+          number line), never floating text. */}
+      {beat.figure ? <QuestionFigure figure={beat.figure} /> : null}
+      <div className={twoCol ? "grid grid-cols-2 gap-2.5 w-full max-w-md" : "flex flex-col gap-2 w-full max-w-[520px]"}>
         {order.map((i) => {
           // Rendered in shuffled `order`, but `i` is the ORIGINAL option index
           // so pick/chosen/reveal/correct logic is unchanged.
@@ -499,11 +528,13 @@ function QuestionPanel({
               type="button"
               disabled={locked}
               onClick={() => pick(i)}
-              className="px-4 py-3 rounded-xl font-extrabold text-[15px] text-left press-bounce border-2 transition-colors disabled:cursor-default"
-              style={{ background: bg, borderColor: border, color: "#1f2937" }}
+              className="rounded-xl font-extrabold text-left press-bounce border-2 transition-colors disabled:cursor-default"
+              style={{ background: bg, borderColor: border, color: "#1f2937", padding: "10px 14px", fontSize: "clamp(13px, 3.4vw, 15px)", lineHeight: 1.3 }}
             >
-              <span className="mr-2" aria-hidden>{showState ? (o.correct ? "✅" : "❌") : "○"}</span>
-              {o.label}
+              <span className="flex items-start gap-2">
+                <span aria-hidden style={{ flexShrink: 0 }}>{showState ? (o.correct ? "✅" : "❌") : "○"}</span>
+                <span className="min-w-0">{o.label}</span>
+              </span>
             </button>
           );
         })}
@@ -524,6 +555,7 @@ function QuestionPanel({
             : `${chosenOpt.feedback ?? "Not quite."} One more try 💪`}
         </p>
       ) : null}
+      </div>
     </div>
   );
 }
@@ -551,11 +583,12 @@ function UnequalPizza({ size = 96 }: { size?: number }) {
  *  pizza + number line), a stepped `example`, and a `counter` non-example (❌).
  *  Content must FIT the 420px card, so a dense concept is authored as TWO beats
  *  (definition+model, then example+counter) rather than one scrolling slide. */
-function ExplainerSlide({
+export function ExplainerSlide({
   term,
   text,
   points,
   model,
+  numberLine,
   example,
   counter,
 }: {
@@ -563,6 +596,7 @@ function ExplainerSlide({
   text: string;
   points?: string[];
   model?: { n: number; m?: number; word?: string };
+  numberLine?: { ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] };
   example?: { title?: string; steps: { n: number; shaded?: number; label: string }[] };
   counter?: { label: string; n?: number };
 }) {
@@ -580,8 +614,18 @@ function ExplainerSlide({
         <p className="font-semibold max-w-[560px]" style={{ fontSize: 15.5, lineHeight: 1.5, color: "var(--ctp-text)" }}>{renderCaption(text)}</p>
       ) : null}
 
-      {/* the coded model, area pizza + number line + symbol (no box) */}
-      {model ? (
+      {/* the coded model:
+          · model + numberLine → area pizza + NUMBER LINE side by side (compact); the
+            striped length bar is dropped as redundant with the line (keeps the card
+            short so it never clips the 420px canvas), pizza + number line only.
+          · model only          → area pizza + symbol + length bar (unchanged).
+          · numberLine only      → the number line alone (e.g. the 1/4-vs-1/8 compare). */}
+      {model && numberLine ? (
+        <div className="flex items-center justify-center gap-5 flex-wrap">
+          <EqualPartsPizza n={model.n} shaded={mm} size={104} labelParts />
+          <NumberLine ticks={numberLine.ticks} marks={numberLine.marks} width={250} />
+        </div>
+      ) : model ? (
         <div className="flex items-center justify-center gap-5">
           <EqualPartsPizza n={model.n} shaded={mm} size={108} labelParts />
           <div className="flex flex-col items-start gap-1.5">
@@ -591,6 +635,10 @@ function ExplainerSlide({
             </div>
             <FractionBar n={model.n} m={mm} showEnds width={210} />
           </div>
+        </div>
+      ) : numberLine ? (
+        <div className="flex justify-center w-full">
+          <NumberLine ticks={numberLine.ticks} marks={numberLine.marks} width={280} />
         </div>
       ) : null}
 
@@ -641,7 +689,7 @@ function ExplainerSlide({
 
 /** Full-bleed story image with the caption overlaid, image slides a teacher
  *  narrates (like the onboarding storyboard). Falls back if the image 404s. */
-function ImageSlide({ src, caption }: { src: string; caption?: string }) {
+export function ImageSlide({ src, caption }: { src: string; caption?: string }) {
   const [broken, setBroken] = useState(false);
   // Reset the fallback whenever the image changes. Without this, a 404 on one
   // step's image leaves `broken` true, and because the slide element is reused
