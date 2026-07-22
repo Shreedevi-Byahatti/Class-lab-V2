@@ -628,13 +628,9 @@
         "beats": [
           {
             "type": "celebrate",
-            "say": "YOU DID IT! The Rivals are out and YOU are going to the World Cup! Look what your code already knows: variables set your power and aim, and one loop took all five kicks. Rest up, champion. The knockouts, the mind-reader and THE FINAL are waiting in part two.",
-            "explainer": {
-              "term": "You're going to the World Cup! 🎟️",
-              "text": "Part one is complete: your controls work and your loop won the qualifier. Next comes the World Cup itself. New rounds, new keepers, two new coding ideas.",
-              "diagram": "qualified-summary"
-            },
-            "teacherNote": "The mid-point stop. Out of time? END THE DEMO HERE: the story closes cleanly (ticket punched, part one summarised) and part two (events + if/else, the knockouts to the final) continues next session. Point at the two built chips, then the two waiting ones."
+            "scene": "wc-qualified",
+            "say": "YOU DID IT! The Rivals are out and YOU are going to the World Cup! Look at your road: training done, qualifier won. Your code already knows variables and loops. Rest up, champion. The knockouts, the mind-reader and THE FINAL are waiting in part two.",
+            "teacherNote": "The mid-point SUMMARY SCREEN. Out of time? END THE DEMO HERE: the story closes cleanly (hero shot, road half done, two concept chips earned, TO BE CONTINUED). Walk the screen top to bottom: the team lifting them, the road, the chips their code earned, the two chips still dashed. Part two continues next session."
           }
         ]
       }
@@ -1090,11 +1086,10 @@
         "body": "Four big ideas won the cup. Name them like a coder.",
         "beats": [
           {
-            "type": "story",
-            "teacherNote": "Victory lap first; let it land. The next slide names each of those match moments as a concept.",
-            "caption": "CHAMPIONS of the world! 🏆",
-            "say": "What a match! You beat Kova in the centre. You climbed higher than him. You let the ref run the game. You read every jump with five lives on the line. The board froze at 5–4. Your code did it all, kick after kick.",
-            "image": "/tiny/football/gold-trophy.png"
+            "type": "celebrate",
+            "scene": "wc-champions",
+            "say": "CHAMPIONS OF THE WORLD! Every stop on the road is done: training, the qualifier, the knockouts, THE FINAL. All four coding ideas are yours now. Take the lap, then let's name them like coders.",
+            "teacherNote": "The completion version of the same summary screen: all four road stops ticked, all four concept chips earned, plus the extra stats (final 5-4, every jump read). Let it land, then the recap slide names the ideas."
           },
           {
             "type": "recap",

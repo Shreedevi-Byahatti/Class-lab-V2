@@ -637,51 +637,165 @@ function QualifierBoardDiagram() {
   );
 }
 
-/* ─── milestone · QUALIFIED: the part-one summary screen ─────────────────── */
+/* ─── the MILESTONE SCREEN — one design, two moments ─────────────────────
+ *  A full-card summary screen (registered as a beat SCENE, not a diagram):
+ *  "wc-qualified" closes part one and "wc-champions" closes the lesson with
+ *  the extra completion info. Generated hero art on top (banner-free; the
+ *  screen's own type carries every word), the journey road with done/next
+ *  states, the concept chips the child has EARNED, and the closing ribbon. */
 
-function QualifiedSummaryDiagram() {
+const MILESTONE_CHIPS = [
+  { label: "variables: power + aim", color: BLOCK_PURPLE },
+  { label: "loops: one rule, many kicks", color: LOOP_ORANGE },
+  { label: "events: the whistle runs it", color: EVENT_YELLOW },
+  { label: "if / else: read, then decide", color: SENSE_TEAL },
+];
+const MILESTONE_STOPS: { icon: string; label: string }[] = [
+  { icon: "🏟️", label: "Training" },
+  { icon: "🎫", label: "Qualifier" },
+  { icon: "🔔", label: "Knockouts" },
+  { icon: "🏆", label: "The final" },
+];
+
+function WcMilestoneScene({ variant }: { variant: "qualified" | "champions" }) {
+  const champ = variant === "champions";
+  const cfg = champ
+    ? {
+        img: "/tiny/football/gold-trophy.png",
+        over: "EVERY ROUND WON",
+        title: "WORLD CHAMPIONS!",
+        sub: "The World Cup is yours",
+        done: 4, built: 4,
+        stats: ["Final won 5-4", "Every jump read", "4 coding ideas yours"],
+        ribbon: "PART TWO COMPLETE - YOU FINISHED THE LESSON",
+      }
+    : {
+        img: "/tiny/football/qualified-night.png",
+        over: "PART ONE COMPLETE",
+        title: "QUALIFIED!",
+        sub: "The Comets are going to the World Cup",
+        done: 2, built: 2,
+        stats: null,
+        ribbon: "TO BE CONTINUED",
+      };
   return (
-    <Frame w={500} h={235}>
-      <svg viewBox="0 0 500 235" width="100%" height="100%" className="absolute inset-0">
-        {/* the punched ticket */}
-        <g style={fx("ld-drop", 0.05, 0.5)}>
-          <rect x={130} y={10} width={240} height={78} rx={12} fill="#fde68a" stroke={INK} strokeWidth={2.2} />
-          <circle cx={130} cy={49} r={9} fill="#ffffff" stroke={INK} strokeWidth={1.6} />
-          <circle cx={370} cy={49} r={9} fill="#ffffff" stroke={INK} strokeWidth={1.6} />
-          <line x1={330} y1={16} x2={330} y2={82} stroke={INK} strokeWidth={1.6} strokeDasharray="4 4" />
-          <text x={228} y={40} textAnchor="middle" fontSize={13.5} fontWeight={900} fill={INK} letterSpacing="0.1em">WORLD CUP</text>
-          <text x={228} y={62} textAnchor="middle" fontSize={12} fontWeight={800} fill="#166534">QUALIFIED</text>
-          <path d="M 340 42 l 6 8 12 -14" fill="none" stroke="#166534" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
-        </g>
-        {/* what you built (part one) */}
-        <g style={fx("ld-rise", 0.5)}><text x={128} y={118} textAnchor="middle" fontSize={11} fontWeight={800} fill={SUB} letterSpacing="0.08em">YOU BUILT</text></g>
-        <g style={fx("ld-pop", 0.6)}>
-          <rect x={40} y={128} width={176} height={26} rx={13} fill="rgba(136,57,239,0.09)" stroke="rgba(136,57,239,0.35)" strokeWidth={1.4} />
-          <text x={128} y={146} textAnchor="middle" fontSize={11.5} fontWeight={800} fill={BLOCK_PURPLE}>variables: power + aim</text>
-        </g>
-        <g style={fx("ld-pop", 0.72)}>
-          <rect x={40} y={162} width={176} height={26} rx={13} fill="rgba(232,134,47,0.10)" stroke="rgba(232,134,47,0.4)" strokeWidth={1.4} />
-          <text x={128} y={180} textAnchor="middle" fontSize={11.5} fontWeight={800} fill={LOOP_ORANGE}>loops: one rule, five kicks</text>
-        </g>
-        {/* what awaits (part two) */}
-        <g style={fx("ld-rise", 0.84)}><text x={372} y={118} textAnchor="middle" fontSize={11} fontWeight={800} fill={SUB} letterSpacing="0.08em">NEXT: THE WORLD CUP</text></g>
-        <g style={fx("ld-rise", 0.94)}>
-          <rect x={284} y={128} width={176} height={26} rx={13} fill="#eef1f8" stroke="#c3cbe0" strokeWidth={1.4} />
-          <text x={372} y={146} textAnchor="middle" fontSize={11.5} fontWeight={800} fill={SUB}>the knockouts</text>
-        </g>
-        <g style={fx("ld-rise", 1.02)}>
-          <rect x={284} y={162} width={176} height={26} rx={13} fill="#eef1f8" stroke="#c3cbe0" strokeWidth={1.4} />
-          <text x={372} y={180} textAnchor="middle" fontSize={11.5} fontWeight={800} fill={SUB}>the mind-reader + THE FINAL</text>
-        </g>
-        {/* to be continued */}
-        <g style={fx("ld-pop", 1.12)}>
-          <rect x={150} y={202} width={200} height={26} rx={13} fill={INK} />
-          <text x={250} y={220} textAnchor="middle" fontSize={11.5} fontWeight={900} fill="#ffe066" letterSpacing="0.14em">TO BE CONTINUED</text>
-        </g>
-      </svg>
-    </Frame>
+    <div className="absolute inset-0 overflow-hidden" style={{ background: "#101532" }} aria-label={cfg.title}>
+      <style>{LD_KEYFRAMES}</style>
+      {/* hero art with a slow proud zoom, fading into the panel */}
+      <img
+        src={cfg.img}
+        alt=""
+        draggable={false}
+        className="absolute inset-x-0 top-0 w-full object-cover"
+        style={{
+          height: "60%",
+          maskImage: "linear-gradient(180deg, black 62%, transparent 100%)",
+          WebkitMaskImage: "linear-gradient(180deg, black 62%, transparent 100%)",
+          animation: "ld-hero 14s ease-in-out 0s infinite alternate",
+        }}
+      />
+      <style>{`@keyframes ld-hero { from { transform: scale(1) } to { transform: scale(1.05) } }`}</style>
+      {/* title block over the quiet sky */}
+      <div className="absolute inset-x-0 flex flex-col items-center" style={{ top: "4.5%" }}>
+        <div style={{ ...fx("ld-rise", 0.15), color: "#ffe066", fontSize: 11, fontWeight: 800, letterSpacing: "0.3em", textShadow: "0 2px 8px rgba(0,0,0,0.6)" }}>
+          {cfg.over}
+        </div>
+        <div
+          style={{
+            ...fx("ld-drop", 0.3, 0.5),
+            fontSize: 40, fontWeight: 900, letterSpacing: "0.04em", lineHeight: 1.1,
+            background: "linear-gradient(180deg, #fff7d6 0%, #ffd54a 55%, #e8a412 100%)",
+            WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent",
+            filter: "drop-shadow(0 4px 14px rgba(0,0,0,0.55))",
+          }}
+        >
+          {cfg.title}
+        </div>
+        <div style={{ ...fx("ld-rise", 0.55), color: "rgba(255,255,255,0.92)", fontSize: 13.5, fontWeight: 800, textShadow: "0 2px 10px rgba(0,0,0,0.65)" }}>
+          {cfg.sub}
+        </div>
+      </div>
+      {/* the summary panel (champions carries two extra rows — start higher,
+          pack tighter, so the ribbon never clips off the card) */}
+      <div className="absolute inset-x-0 bottom-0 flex flex-col items-center px-6 pb-3" style={{ top: champ ? "47%" : "56%", gap: champ ? 7 : 10 }}>
+        {/* journey road with done / next states */}
+        <div className="flex items-start justify-center" style={fx("ld-rise", 0.65)}>
+          {MILESTONE_STOPS.map((s, i) => {
+            const Icon = JOURNEY_ICONS[s.icon];
+            const done = i < cfg.done;
+            return (
+              <div key={s.label} className="flex items-center">
+                {i > 0 && <div aria-hidden style={{ width: 26, marginBottom: 16, borderTop: "3px dashed rgba(255,255,255,0.28)" }} />}
+                <div className="flex flex-col items-center gap-1" style={{ width: 76, opacity: done ? 1 : 0.4 }}>
+                  <div className="relative grid place-items-center rounded-full" style={{ width: 40, height: 40, background: done ? "#ffffff" : "rgba(255,255,255,0.14)", boxShadow: done ? "0 0 0 2.5px rgba(255,213,74,0.6)" : "none", ...fx("ld-pop", 0.7 + i * 0.1, 0.32) }}>
+                    {Icon ? <Icon size={24} /> : null}
+                    {done && (
+                      <span className="absolute -right-1 -bottom-1 grid place-items-center rounded-full" style={{ width: 16, height: 16, background: OPEN_GREEN }}>
+                        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden><path d="M1.5 5.5 L4 8 L8.5 2.5" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                      </span>
+                    )}
+                  </div>
+                  <span style={{ fontSize: 10, fontWeight: 800, color: done ? "#ffffff" : "rgba(255,255,255,0.7)" }}>{s.label}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        {/* what your code knows */}
+        <div style={{ ...fx("ld-rise", 1.0), color: "rgba(255,255,255,0.55)", fontSize: 9.5, fontWeight: 800, letterSpacing: "0.24em" }}>
+          WHAT YOUR CODE KNOWS
+        </div>
+        <div className="flex flex-wrap justify-center gap-1.5" style={{ maxWidth: 520 }}>
+          {MILESTONE_CHIPS.map((c, i) => {
+            const built = i < cfg.built;
+            return (
+              <span
+                key={c.label}
+                className="rounded-full font-extrabold"
+                style={{
+                  ...fx("ld-pop", 1.05 + i * 0.09, 0.3),
+                  fontSize: 10.5, padding: "3px 11px",
+                  color: built ? "#ffffff" : "rgba(255,255,255,0.45)",
+                  background: built ? c.color : "rgba(255,255,255,0.08)",
+                  border: built ? "none" : "1.5px dashed rgba(255,255,255,0.25)",
+                }}
+              >
+                {built ? c.label : c.label.split(":")[0] + ": next"}
+              </span>
+            );
+          })}
+        </div>
+        {/* completion-only extra stats */}
+        {cfg.stats && (
+          <div className="flex flex-wrap justify-center gap-1.5" style={fx("ld-rise", 1.4)}>
+            {cfg.stats.map((s) => (
+              <span key={s} className="rounded-full font-extrabold" style={{ fontSize: 10.5, padding: "3px 11px", color: "#ffe066", background: "rgba(255,224,102,0.12)", border: "1.5px solid rgba(255,224,102,0.4)" }}>
+                {s}
+              </span>
+            ))}
+          </div>
+        )}
+        {/* the ribbon */}
+        <div
+          className="rounded-full font-black"
+          style={{
+            ...fx("ld-stamp", champ ? 1.55 : 1.35, 0.35),
+            marginTop: 2, fontSize: 12, letterSpacing: "0.22em", padding: "6px 22px",
+            color: champ ? "#101532" : "#ffe066",
+            background: champ ? "linear-gradient(180deg,#ffe066,#e8a412)" : "rgba(255,224,102,0.1)",
+            border: champ ? "none" : "2px solid rgba(255,224,102,0.55)",
+            boxShadow: "0 8px 22px rgba(0,0,0,0.4)",
+          }}
+        >
+          {cfg.ribbon}
+        </div>
+      </div>
+    </div>
   );
 }
+
+export const WcQualifiedScene = () => <WcMilestoneScene variant="qualified" />;
+export const WcChampionsScene = () => <WcMilestoneScene variant="champions" />;
 
 /* ─── journey stop icons (emoji-free discs for the road/recap slides) ────── */
 
@@ -782,5 +896,4 @@ export const LESSON_DIAGRAMS: Record<string, ComponentType> = {
   "five-lives": FiveLivesDiagram,
   "kit-flow": KitFlowDiagram,
   "qualifier-board": QualifierBoardDiagram,
-  "qualified-summary": QualifiedSummaryDiagram,
 };

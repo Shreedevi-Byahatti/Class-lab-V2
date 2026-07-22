@@ -690,7 +690,6 @@ const TheoryBeat = z.object({
           "five-lives",
           "kit-flow",
           "qualifier-board",
-          "qualified-summary",
         ])
         .optional(),
       /** CODED teaching visuals so the "learn" moment SHOWS the idea:
