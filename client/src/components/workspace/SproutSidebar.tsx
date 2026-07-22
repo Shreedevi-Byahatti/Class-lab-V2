@@ -665,57 +665,70 @@ export function SproutSidebar({
               <span aria-hidden>✨</span>
               <span>{currentTask.cta.label} →</span>
             </button>
-          ) : isDone ? (
-            // Bold confident "Done" pill, solid green, dark text. Visually
-            // celebrates the accomplishment instead of looking like a
-            // disabled state. Click un-marks; hover hint says so. The check
-            // is a clean white-circle SVG, not the clashy ✅ box emoji.
-            <button
-              type="button"
-              onClick={() => onUnmark(currentTask.id)}
-              className="group flex-1 py-3 rounded-full font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2 transition-shadow"
-              style={{
-                background: "linear-gradient(135deg, var(--ctp-green), #5dd47e)",
-                color: "#11111b",
-                boxShadow: "0 8px 18px rgba(166,227,161,0.45), inset 0 -3px 0 rgba(0,0,0,0.15)",
-              }}
-              title="Tap to un-mark and try this step again"
-            >
-              <CheckCircle />
-              <span className="group-hover:hidden">Done!</span>
-              <span className="hidden group-hover:inline">Tap to redo</span>
-            </button>
           ) : (() => {
-            // 'I did it!' gating, only enabled when the task has actually
-            // been won (stage emitted 'win') or has no stage to win (theory
-            // / wrap / pick-pet style tasks). Stops kids + adults from
-            // toggling completion + collecting XP without doing the work.
+            // After a step is finished, the ONE call-to-action carries the child
+            // FORWARD to the next order — never a dead-end "Done!" pill to get
+            // stranded on. "I did it! →" marks the step complete (XP + unlock,
+            // once) AND advances; revisiting a finished step shows "Next order →".
+            // Only the not-yet-won state is a locked gate. (The little ← → arrows
+            // still allow free browsing.)
             const requiresWin = !!currentTask.stageType && currentTask.stageType !== "teach";
-            const winReached = wonHere;
-            const enabled = !requiresWin || winReached;
-            return (
+            const canProceed = isDone || !requiresWin || wonHere;
+            if (!canProceed) {
+              return (
+                <button
+                  type="button"
+                  disabled
+                  aria-disabled
+                  title="Run your program and reach the goal first."
+                  className="flex-1 py-3.5 rounded-[13px] font-extrabold text-[14px] inline-flex items-center justify-center gap-2"
+                  style={{ background: "#e3e8f0", color: "#a4adc0", cursor: "not-allowed" }}
+                >
+                  <span aria-hidden>🔒</span><span>Run your program first</span>
+                </button>
+              );
+            }
+            if (nextTask) {
+              const proceed = () => {
+                if (!isDone) onMarkDone(currentTask.id); // complete + XP + unlock, once
+                onSelectTask(nextTask.id); // …then straight on to the next order
+              };
+              return (
+                <button
+                  type="button"
+                  onClick={proceed}
+                  className="flex-1 py-3.5 rounded-[13px] font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2 transition-all"
+                  style={isDone
+                    ? { background: "linear-gradient(135deg, var(--ctp-green), #5dd47e)", color: "#11111b", boxShadow: "0 8px 18px rgba(166,227,161,0.45), inset 0 -3px 0 rgba(0,0,0,0.15)" }
+                    : { background: "#10b981", color: "#fff", boxShadow: "0 4px 0 #0a8f5f" }}
+                  title={isDone ? `Next: ${nextTask.title}` : "Great work! On to the next order."}
+                >
+                  {isDone && <CheckCircle />}
+                  <span>{isDone ? `${lesson.stage === "pizza" ? "Next order" : "Next step"}  →` : "I did it!  →"}</span>
+                </button>
+              );
+            }
+            // Last step, no next order: a celebratory Done pill; tap to redo.
+            return isDone ? (
               <button
                 type="button"
-                onClick={() => enabled && onMarkDone(currentTask.id)}
-                disabled={!enabled}
-                title={enabled
-                  ? undefined
-                  : "Run your program and reach the goal first."}
-                aria-disabled={!enabled}
-                className="flex-1 py-3.5 rounded-[13px] font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2 transition-all"
-                style={enabled
-                  ? {
-                      background: "#10b981",
-                      color: "#fff",
-                      boxShadow: "0 4px 0 #0a8f5f",
-                    }
-                  : {
-                      background: "#e3e8f0",
-                      color: "#a4adc0",
-                      cursor: "not-allowed",
-                    }}
+                onClick={() => onUnmark(currentTask.id)}
+                className="group flex-1 py-3 rounded-full font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2 transition-shadow"
+                style={{ background: "linear-gradient(135deg, var(--ctp-green), #5dd47e)", color: "#11111b", boxShadow: "0 8px 18px rgba(166,227,161,0.45), inset 0 -3px 0 rgba(0,0,0,0.15)" }}
+                title="Tap to un-mark and try this step again"
               >
-                {enabled ? <span>I did it!&nbsp;&nbsp;→</span> : (<><span aria-hidden>🔒</span><span>Run your program first</span></>)}
+                <CheckCircle />
+                <span className="group-hover:hidden">All done! 🎉</span>
+                <span className="hidden group-hover:inline">Tap to redo</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onMarkDone(currentTask.id)}
+                className="flex-1 py-3.5 rounded-[13px] font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2 transition-all"
+                style={{ background: "#10b981", color: "#fff", boxShadow: "0 4px 0 #0a8f5f" }}
+              >
+                <span>I did it! 🎉</span>
               </button>
             );
           })()}

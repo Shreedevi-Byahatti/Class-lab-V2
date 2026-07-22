@@ -682,13 +682,17 @@ export function ProjectWorkspacePage() {
     // (now enabled because we marked won) will trigger the splash via
     // handleSidebarMarkDone below.
     if (winTask?.stageType === "workshop") return;
-    // Math (pizza): NO "you did it" popup. The story customer collecting their
-    // pizza and walking out of the rail IS the celebration, a splash on top
-    // would talk over it. The win is already recorded (markTaskWon above), so
-    // the rail flips to cheer and the "I did it!" CTA unlocks all the same.
-    if (winTask?.stageType === "pizza" || lesson?.stage === "pizza") return;
+    // Pizza (math) now gets the SAME "You did it!" celebration as every other
+    // lesson. It used to opt out (the rail customer's cheer was meant to be
+    // enough), but that left completion feeling flat with no clear handoff — the
+    // splash's "Next" is the step-completion moment kids expect and other lessons
+    // give. (Mascot is themed to 🍕, not the generic 🤖 = SliceBot the villain.)
+    // Serving correctly IS completing the step: mark it done now (idempotent +
+    // XP-guarded) so the step checks off and XP credits whether the kid advances
+    // via the splash "Next" or the rail CTA.
+    if (lesson?.stage === "pizza") markTaskComplete(projectId, tid);
     setMazeWinTaskId(tid);
-  }, [projectId, lesson, addRescuedFriend, markTaskWon]);
+  }, [projectId, lesson, addRescuedFriend, markTaskWon, markTaskComplete]);
 
   const handleMazeNext = useCallback(() => {
     if (!lesson || !mazeWinTaskId) { setMazeWinTaskId(null); return; }
@@ -715,7 +719,11 @@ export function ProjectWorkspacePage() {
   const winTask = lesson?.tasks.find((t) => t.id === mazeWinTaskId);
   const winTaskIdx = lesson && winTask ? lesson.tasks.findIndex((t) => t.id === winTask.id) : -1;
   const nextAfterWin = lesson && winTaskIdx >= 0 ? lesson.tasks[winTaskIdx + 1] : undefined;
-  const isLastMazeLevel = !nextAfterWin || !nextAfterWin.stageConfig;
+  // "Finish" only when NO later task is still a playable stage. (Robo/tiny put
+  // their puzzles contiguously then a wrap, so this matches the old check; pizza
+  // interleaves teach steps between puzzles, where `!next.stageConfig` wrongly
+  // read a mid-lesson teach step as the end.)
+  const isLastMazeLevel = !lesson || winTaskIdx < 0 || !lesson.tasks.slice(winTaskIdx + 1).some((t) => t.stageConfig && t.stageType !== "teach");
 
   if (!userId) return null;
   if (!projectVisible) {
@@ -1295,6 +1303,7 @@ export function ProjectWorkspacePage() {
             taskTitle={winTask.title}
             isLastLevel={isLastMazeLevel}
             stars={wonStars}
+            mascot={lesson?.stage === "pizza" ? "🍕" : undefined}
             onNext={handleMazeNext}
             rescuedFriend={friend ? {
               name: friend.name,
