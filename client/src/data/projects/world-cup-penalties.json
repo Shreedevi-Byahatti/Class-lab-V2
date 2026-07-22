@@ -196,7 +196,7 @@
             "caption": "You scored! So they sent a **keeper** 🧤",
             "say": "The other team saw your goal. They sent Keeper Kova. He stands in the CENTRE of the goal. Anything down the middle, he grabs. But he cannot cover every side. Time to fill your SECOND variable: aim.",
             "image": "/tiny/football/first-goal.png",
-            "teacherNote": "The first opponent: a static keeper in the centre. Point at her on the pitch; she owns the middle, so the aim variable finally matters."
+            "teacherNote": "The first opponent: a static keeper in the centre. Point at him on the pitch; he owns the middle, so the aim variable finally matters."
           },
           {
             "type": "concept",
@@ -360,7 +360,7 @@
       "toolbox": "shootout-3",
       "instructions": "Kova rises each kick! 🎯 aim to a side, 💪 power 1, then 🔁 repeat 3: ⚽ shoot + 💪 change power by 1.",
       "success": "Your power climbs 1, 2, 3 and you beat the rising keeper three times.",
-      "intendedSolution": "🎯 aim to a side (Kova guards the centre) and 💪 set power to 1, then a 🔁 repeat 3 holds ⚽ shoot then 💪 change power by 1. Power climbs 1 (kick in [1,2]), 2 ([2,3]), 3 ([3,4]) — one changing variable clears all three windows.",
+      "intendedSolution": "🎯 aim to a side (Kova guards the centre) and 💪 set power to 1, then a 🔁 repeat 3 holds ⚽ shoot then 💪 change power by 1. Power climbs 1 (kick in [1,2]), 2 ([2,3]), 3 ([3,4]). One changing variable clears all three windows.",
       "commonError": "Uses one fixed power for all three kicks; no single number fits all three rising windows.",
       "teacherNote": "Forcing (proven in shootout-playtest.mjs): keeper cover 'centre', band CLIMBS +1 each kick: [1,2], [2,3], [3,4]. No fixed power clears all three (the windows do not overlap), so the child MUST change power between kicks. requireBlockType demands shootout_change_power. An unrolled set power 1, 2, 3 would score at the sim but is blocked STATICALLY (no change_power block present, so 2 stars, task stays incomplete). maxBlocks is intentionally absent so the 5-block loop solution earns 3 stars. Fully STARTERLESS: the child builds 🎯 set aim + 💪 set power 1 + the 🔁 repeat 3 [shoot, change power 1] from the shootout-3 palette.",
       "hints": [
@@ -406,7 +406,7 @@
           "shootout_change_power",
           "shootout_shoot"
         ],
-        "forcingHint": "💪 Set power to 1 first, then INSIDE 🔁 repeat 3 put ⚽ shoot then 💪 change power by 1. It climbs 1, 2, 3."
+        "forcingHint": "🎯 Aim to a side, Kova guards the centre! 💪 Set power to 1, then INSIDE 🔁 repeat 3 put ⚽ shoot then 💪 change power by 1. It climbs 1, 2, 3."
       },
       "solutionBlocks": {
         "blocks": {
@@ -632,7 +632,7 @@
       "hints": [
         "Put 🏁 start the shootout under the green flag. It calls the referee.",
         "The ref runs your whistle rule. You write the kick just once.",
-        "The ref fires your whistle rule, so you write the kick just once."
+        "Put 💪 set power 3 and ⚽ shoot INSIDE the 🔔 when the whistle blows block."
       ],
       "theory": {
         "title": "Let the ref run it",
@@ -682,7 +682,7 @@
           "shootout_set_power",
           "shootout_shoot"
         ],
-        "forcingHint": "The referee runs the match now. Put your kick inside 🔔 when the whistle blows, and keep 🏁 start the shootout under the green flag."
+        "forcingHint": "The referee runs the match now. Put 💪 set power 3 and ⚽ shoot inside 🔔 when the whistle blows, and keep 🏁 start the shootout under the green flag."
       },
       "solutionBlocks": {"blocks": {"languageVersion": 0, "blocks": [{"type": "event_when_flag_clicked", "id": "flag5", "x": 24, "y": 24, "next": {"block": {"type": "shootout_play", "id": "play5"}}}, {"type": "event_when_whistle", "id": "wh5", "x": 24, "y": 320, "inputs": {"DO": {"block": {"type": "shootout_set_power", "id": "tp5", "fields": {"POWER": "3"}, "next": {"block": {"type": "shootout_shoot", "id": "ts5"}}}}}}]}},
       "introducesConcept": "events"
@@ -700,7 +700,7 @@
         "events"
       ],
       "toolbox": "shootout-9",
-      "instructions": "Kova jumps EARLY! 🧩 if 🧤 keeper on the left? → 🎯 aim right, else aim left. 💪 3. Score 2 of 3!",
+      "instructions": "Kova jumps EARLY! 🧩 if 🧤 left? → 🎯 aim right, else aim left. 💪 3, ⚽ shoot. Score 2 of 3!",
       "success": "You read the keeper's early jump and aim where he isn't. Two goals win the quarter-final.",
       "intendedSolution": "when 🟢 flag → 🏁 start the shootout. when 🔔 whistle → 🧩 if 🧤 is the keeper on the left? then 🎯 aim right, else 🎯 aim left; 💪 set power 3; ⚽ shoot. He commits as the whistle blows; read him each round and the open side is always there. Score 2 of 3 to go through.",
       "commonError": "Aims the same way every round instead of reading. Read 🧤 first, then aim away.",
@@ -734,7 +734,7 @@
             "type": "concept",
             "interaction": "shootout-read-jump",
             "say": "Quick! Read him, then aim away!",
-            "teacherNote": "One live read before they build the if/else: the keeper's side is random each visit, so there is no memorised answer; only the read. A wrong tap names her side and why the kick dies. Next unlocks on the goal."
+            "teacherNote": "One live read before they build the if/else: the keeper's side is random each visit, so there is no memorised answer; only the read. A wrong tap names his side and why the kick dies. Next unlocks on the goal."
           }
         ]
       },
@@ -766,7 +766,7 @@
           "shootout_set_power",
           "shootout_shoot"
         ],
-        "forcingHint": "He jumps EARLY! Ask 🧤 is the keeper on the left? in the 🧩 if: YES → 🎯 aim right, NO → 🎯 aim left. 💪 3. Score 2 of 3!"
+        "forcingHint": "He jumps EARLY! Ask 🧤 is the keeper on the left? in the 🧩 if: YES → 🎯 aim right, NO → 🎯 aim left. 💪 3, ⚽ shoot. Score 2 of 3!"
       },
       "solutionBlocks": {"blocks": {"languageVersion": 0, "blocks": [{"type": "event_when_flag_clicked", "id": "flagM", "x": 24, "y": 24, "next": {"block": {"type": "shootout_play", "id": "playM"}}}, {"type": "event_when_whistle", "id": "whM", "x": 24, "y": 320, "inputs": {"DO": {"block": {"type": "controls_if", "id": "tifM", "extraState": {"hasElse": true}, "inputs": {"IF0": {"block": {"type": "shootout_keeper_diving", "id": "tdbM", "fields": {"LANE": "left"}}}, "DO0": {"block": {"type": "shootout_set_aim", "id": "taRM", "fields": {"AIM": "right"}}}, "ELSE": {"block": {"type": "shootout_set_aim", "id": "taLM", "fields": {"AIM": "left"}}}}, "next": {"block": {"type": "shootout_set_power", "id": "tpM", "fields": {"POWER": "3"}, "next": {"block": {"type": "shootout_shoot", "id": "tsM"}}}}}}}}]}},
       "introducesConcept": "conditionals"
@@ -855,7 +855,7 @@
         "conditionals"
       ],
       "toolbox": "shootout-9",
-      "instructions": "Mira hits all THREE corners! 🧩 left? → 🎯 aim right, else → aim left (covers the rest). Score all 5!",
+      "instructions": "Mira hits all THREE corners! 🧩 left? → 🎯 aim right, else → aim left. 💪 3, ⚽ shoot. Score all 5!",
       "success": "You read Mira's jump all five rounds and aim to the open side. Five goals.",
       "intendedSolution": "when 🟢 flag → 🏁 start the shootout. when 🔔 whistle → 🧩 if 🧤 keeper on the left? then 🎯 aim right, else 🎯 aim left; 💪 set power 3; ⚽ shoot. Mira hops corners on a plan; the read wins every round (her centre rounds leave your left open too). All 5.",
       "commonError": "Aims one way every round. Mira's plan covers every corner, so the saves pile up short of five.",
@@ -873,14 +873,14 @@
           {
             "type": "story",
             "caption": "You're in the **SEMI-FINAL**! 🎆",
-            "say": "The qualifier: won. The quarter-final: won. The big board says SEMIFINAL and the whole squad is bouncing. Two wins from the trophy!",
+            "say": "The qualifier: won. The quarter-final: won. The big board says SEMI-FINAL and the whole squad is bouncing. Two wins from the trophy!",
             "image": "/tiny/football/semifinal.png",
             "teacherNote": "Let the arrival land before the opponent reveal: this celebration IS the reward for the knockout wins."
           },
           {
             "type": "story",
             "caption": "They call Mira the **mind-reader**! 🧤✨",
-            "say": "The semifinal. They call Keeper Mira the MIND-READER. She tries to guess your corner. But Mira has a habit too. When the whistle blows, she jumps right away. Left, right, even the middle. A new corner every round. So don't guess. WATCH her, then aim away.",
+            "say": "The semi-final. They call Keeper Mira the MIND-READER. She tries to guess your corner. But Mira has a habit too. When the whistle blows, she jumps right away. Left, right, even the middle. A new corner every round. So don't guess. WATCH her, then aim away.",
             "image": "/tiny/football/mind-reader.png",
             "teacherNote": "The transfer beat: same telegraph read as Kova, quicker and over every corner. Ask: 'what stays the same? what changed?' (Same rule; more corners, five perfect rounds needed.)"
           },
@@ -938,7 +938,7 @@
           "shootout_set_power",
           "shootout_shoot"
         ],
-        "forcingHint": "Mira switches corners EVERY round! Inside 🔔: 🧩 if 🧤 keeper on the left? → 🎯 aim right, else → 🎯 aim left. 💪 3. Score all 5!"
+        "forcingHint": "Mira switches corners EVERY round! Inside 🔔: 🧩 if 🧤 keeper on the left? → 🎯 aim right, else → 🎯 aim left. 💪 3, ⚽ shoot. Score all 5!"
       },
       "solutionBlocks": {"blocks": {"languageVersion": 0, "blocks": [{"type": "event_when_flag_clicked", "id": "flag9", "x": 24, "y": 24, "next": {"block": {"type": "shootout_play", "id": "play9"}}}, {"type": "event_when_whistle", "id": "wh9", "x": 24, "y": 320, "inputs": {"DO": {"block": {"type": "controls_if", "id": "if9", "extraState": {"hasElse": true}, "inputs": {"IF0": {"block": {"type": "shootout_keeper_diving", "id": "kd9", "fields": {"LANE": "left"}}}, "ELSE": {"block": {"type": "shootout_set_aim", "id": "aimL9", "fields": {"AIM": "left"}}}, "DO0": {"block": {"type": "shootout_set_aim", "id": "taR9", "fields": {"AIM": "right"}}}}, "next": {"block": {"type": "shootout_set_power", "id": "pow9", "fields": {"POWER": "3"}, "next": {"block": {"type": "shootout_shoot", "id": "shoot9"}}}}}}}}]}}
     },
@@ -978,7 +978,7 @@
           {
             "type": "story",
             "caption": "Now, the final! ⚽🏆",
-            "say": "Your champion shirt is ready. Pull it on. One match stands between you and the World Cup: THE FINAL. Read every jump, aim away, and it's yours. Let's go!",
+            "say": "Your champion shirt is ready. Now take the field. One match stands between you and the World Cup: THE FINAL. Read every jump, aim away, and it's yours. Let's go!",
             "teacherNote": "Bridge INTO the final (the shirt step now sits right before it). The child heads into the last match in champion colours; the final's striker wears the special gold champion kit.",
             "image": "/tiny/football/make-it-yours.png"
           }
@@ -1126,7 +1126,7 @@
             "type": "concept",
             "explainer": {
               "term": "Five lives ⚽⚽⚽⚽⚽",
-              "text": "Every save or miss costs one **LIFE**. Zero lives, the final is lost. Watch the LIVES row at the top. Watch her right and you keep all five.",
+              "text": "Every save or miss costs one **LIFE**. Zero lives, the final is lost. Watch the LIVES row at the top. Read her every round and you keep all five.",
               "diagram": "five-lives"
             },
             "teacherNote": "The lives mechanic debuts HERE (the arcade stake). It punishes guessing and rewards the read; exactly the skill the arc built. The LIVES row is top-right on the pitch."
@@ -1212,7 +1212,7 @@
           {
             "type": "celebrate",
             "scene": "wc-champions",
-            "say": "CHAMPIONS OF THE WORLD! You read every jump, scored in the final wearing your champion kit, and lifted the cup. Take the lap, champion. Then let's name the four ideas that won it, like a coder.",
+            "say": "CHAMPIONS OF THE WORLD! You read every jump, scored in the final, and lifted the cup. Take the lap, champion. Then let's name the four ideas that won it, like a coder.",
             "teacherNote": "A clean celebration hero: the trophy lift with just the WORLD CHAMPIONS title. Let the moment land, then the recap beat names the ideas. (The old summary panel now lives in the recap.)"
           },
           {
