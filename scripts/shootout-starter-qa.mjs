@@ -1,18 +1,18 @@
 /**
  * shootout-starter-qa — the ALL-14 playability proof for World Cup Shootout.
  *
- * For every PLAYABLE step it takes the step's ACTUAL starterBlocks from the
- * lesson JSON (currently the pre-placed solutions of the TESTING commit),
- * compiles the Blockly JSON tree with a tiny interpreter, and runs it against
- * the step's ACTUAL stageConfig on the REAL sim — asserting win + forced.
- * Any drift between a starter, its config, or the sim fails loudly.
- *
- * (After the testing starters are reverted, repoint this at each step's
- * intendedSolution encoding — the interpreter stays.)
+ * For every PLAYABLE step it takes the step's SOLUTION (`solutionBlocks`, the
+ * teacher key), compiles the Blockly JSON tree with a tiny interpreter, and
+ * runs it against the step's ACTUAL stageConfig on the REAL sim — asserting
+ * win + forced. Any drift between a solution, its config, or the sim fails
+ * loudly. The shipped STARTERS are scaffolds (R1): each is asserted
+ * structurally — the pre-placed shape is exactly the locked spec and the
+ * child-built parts are genuinely EMPTY.
  *
  * Non-playable steps get structural invariants: quizzes are questions-only,
- * every beat has a visual (image/scene/explainer/question), every referenced
- * image exists on disk, no image is used twice, instructions stay one-liners.
+ * every beat has a visual (image/scene/explainer/question/interaction), every
+ * referenced image exists on disk, no image is used twice, instructions stay
+ * one-liners.
  *
  * Run:  node scripts/shootout-starter-qa.mjs
  */
@@ -33,8 +33,8 @@ const check = (label, cond) => {
 
 const STOP = "STOP";
 
-/** Interpret one step's starterBlocks against its own config on the real sim. */
-async function runStarter(task) {
+/** Interpret a Blockly-JSON program against the task's config on the real sim. */
+async function runProgram(task, blocksDoc) {
   const sim = createShootoutSim(task.stageConfig ?? {});
   const when = new Map();
   const haltIfWon = () => { if (sim.won) throw new Error(STOP); };
@@ -94,7 +94,7 @@ async function runStarter(task) {
   }
 
   try {
-    const roots = task.starterBlocks?.blocks?.blocks ?? [];
+    const roots = blocksDoc?.blocks?.blocks ?? [];
     // pass 1: register all when-hats; pass 2: run the flag chains
     for (const root of roots) {
       if (root.type === "event_when_whistle") {
@@ -114,6 +114,59 @@ async function runStarter(task) {
 }
 
 const PLAYABLE = new Set(["shootout"]);
+
+/* ── R1 scaffold structure — the shipped starters must match the locked spec
+ *    exactly: pre-placed shape present, child-built parts EMPTY. ── */
+const chainOf = (b) => { const out = []; for (let x = b; x; x = x.next?.block) out.push(x); return out; };
+const rootsOf = (t) => t.starterBlocks?.blocks?.blocks ?? [];
+const flagChain = (t) => {
+  const flag = rootsOf(t).find((r) => r.type === "event_when_flag_clicked");
+  return flag ? chainOf(flag.next?.block) : null;
+};
+const whistleBody = (t) => {
+  const hat = rootsOf(t).find((r) => r.type === "event_when_whistle");
+  return hat ? chainOf(hat.inputs?.DO?.block) : null;
+};
+const types = (chain) => (chain ?? []).map((b) => b.type).join(",");
+
+const SCAFFOLD_CHECKS = {
+  "first-firm-shot": (t) => types(flagChain(t)) === "" && rootsOf(t).length === 1,
+  "past-the-keeper": (t) => types(flagChain(t)) === "" && rootsOf(t).length === 1,
+  "qualify": (t) => types(flagChain(t)) === "" && rootsOf(t).length === 1,
+  "raise-your-game": (t) => {
+    const c = flagChain(t);
+    return types(c) === "shootout_set_aim,shootout_set_power,controls_repeat_ext"
+      && c[1].fields?.POWER === "1" && !c[2].inputs?.DO;
+  },
+  "when-the-whistle-blows": (t) =>
+    types(flagChain(t)) === "shootout_play" && whistleBody(t)?.length === 0,
+  "shake-the-marker": (t) => {
+    const w = whistleBody(t);
+    return types(flagChain(t)) === "shootout_play" && types(w) === "controls_if"
+      && !w[0].inputs?.IF0 && !w[0].inputs?.DO0 && !w[0].inputs?.ELSE
+      && w[0].extraState?.hasElse === true;
+  },
+  "read-the-keeper": (t) => {
+    const w = whistleBody(t);
+    return types(flagChain(t)) === "shootout_play"
+      && types(w) === "controls_if,shootout_set_power,shootout_shoot"
+      && w[0].inputs?.IF0?.block?.type === "shootout_keeper_diving"
+      && !w[0].inputs?.DO0
+      && w[0].inputs?.ELSE?.block?.type === "shootout_set_aim";
+  },
+  "the-decider": (t) => {
+    const w = whistleBody(t);
+    return types(flagChain(t)) === "shootout_play" && types(w) === "controls_if"
+      && !w[0].inputs?.IF0 && !w[0].inputs?.DO0 && !w[0].inputs?.ELSE
+      && w[0].extraState?.hasElse === true;
+  },
+  "design-your-champion-kit": (t) => {
+    const c = flagChain(t);
+    if (types(c) !== "workshop_paint_kit,workshop_paint_kit,workshop_paint_kit,workshop_kit_name") return false;
+    const promptsEmpty = c.slice(0, 3).every((b) => (b.inputs?.PROMPT?.shadow?.fields?.TEXT ?? "") === "");
+    return promptsEmpty && (c[3].fields?.NAME ?? "") === "";
+  },
+};
 const main = async () => {
   console.log(`starter-qa · ${lesson.title} · ${lesson.tasks.length} steps\n`);
   const seenImages = new Map();
@@ -138,10 +191,16 @@ const main = async () => {
       check("quiz holds ONLY questions", (t.theory?.beats ?? []).every((b) => b.type === "question"));
     }
 
-    // playable proof
+    // scaffold structure (R1): every step with a spec must match it exactly
+    if (SCAFFOLD_CHECKS[t.id]) {
+      check("starter is the locked SCAFFOLD (child parts empty)", SCAFFOLD_CHECKS[t.id](t));
+    }
+
+    // playable proof: the teacher-key SOLUTION must win, forced
     if (PLAYABLE.has(t.stageType)) {
-      const sim = await runStarter(t);
-      check(`starter WINS on its own config (score ${sim.myScore}${t.stageConfig.winMode === "shootout" ? `-${sim.rivalScore}` : ""})`, sim.won);
+      check("has a solutionBlocks teacher key", !!t.solutionBlocks);
+      const sim = await runProgram(t, t.solutionBlocks);
+      check(`SOLUTION wins on its own config (score ${sim.myScore}${t.stageConfig.winMode === "shootout" ? `-${sim.rivalScore}` : ""})`, sim.won);
       check("win satisfies the step's FORCING", sim.forcingSatisfied());
       if (typeof t.stageConfig.lives === "number") {
         check(`no lives lost by the intended run (${sim.livesLeft}/${t.stageConfig.lives})`, sim.livesLeft === t.stageConfig.lives);
