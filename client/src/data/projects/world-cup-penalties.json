@@ -700,11 +700,11 @@
         "events"
       ],
       "toolbox": "shootout-9",
-      "instructions": "Kova jumps EARLY! 🧩 if 🧤 keeper on the left? → 🎯 aim right, else aim left. 💪 3. Score all 3!",
-      "success": "You read the keeper's early jump each round and aim where he isn't. Three goals.",
-      "intendedSolution": "when 🟢 flag → 🏁 start the shootout. when 🔔 whistle → 🧩 if 🧤 is the keeper on the left? then 🎯 aim right, else 🎯 aim left; 💪 set power 3; ⚽ shoot. He commits as the whistle blows; read him each round and the open side is always there. Score all 3.",
-      "commonError": "Aims the same way every round. But he jumps somewhere new each kick, so one of the three is always saved.",
-      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, T8): the telegraph keeper commits to plan [left, centre, right] as each whistle blows; a constant aim is saved exactly once → max 2 of 3, and only the 🧤 read + if/else scores all three. requireBlockType demands play + when_whistle + keeper_diving + controls_if + set_aim + set_power + shoot.",
+      "instructions": "Kova jumps EARLY! 🧩 if 🧤 keeper on the left? → 🎯 aim right, else aim left. 💪 3. Score 2 of 3!",
+      "success": "You read the keeper's early jump and aim where he isn't. Two goals win the quarter-final.",
+      "intendedSolution": "when 🟢 flag → 🏁 start the shootout. when 🔔 whistle → 🧩 if 🧤 is the keeper on the left? then 🎯 aim right, else 🎯 aim left; 💪 set power 3; ⚽ shoot. He commits as the whistle blows; read him each round and the open side is always there. Score 2 of 3 to go through.",
+      "commonError": "Aims the same way every round instead of reading. Read 🧤 first, then aim away.",
+      "teacherNote": "Forgiving win, 2 of 3 (per Suneet). The telegraph keeper commits to plan [left, centre, right] as each whistle blows; a perfect read scores all three, and the 2-of-3 target forgives one slip so a first if/else attempt isn't punished by a single misread. The 🧤 read + if/else is still REQUIRED (requireBlockType demands keeper_diving + controls_if), and the strict all-or-nothing test is the FINAL (step 12, 5 of 5, a tie loses). Playtest T8 proves the read wins and the blocks are required.",
       "hints": [
         "He picks his corner BEFORE your kick. Watch him move when the whistle blows.",
         "Ask 🧤 is the keeper on the left? again every round.",
@@ -743,7 +743,7 @@
         "worldDriven": true,
         "keeperReacts": true,
         "winMode": "tally",
-        "goalTarget": 3,
+        "goalTarget": 2,
         "totalRounds": 3,
         "keeper": {
           "cover": "telegraph",
@@ -766,7 +766,7 @@
           "shootout_set_power",
           "shootout_shoot"
         ],
-        "forcingHint": "He jumps EARLY! Ask 🧤 is the keeper on the left? in the 🧩 if: YES → 🎯 aim right, NO → 🎯 aim left. 💪 3. Score all 3!"
+        "forcingHint": "He jumps EARLY! Ask 🧤 is the keeper on the left? in the 🧩 if: YES → 🎯 aim right, NO → 🎯 aim left. 💪 3. Score 2 of 3!"
       },
       "solutionBlocks": {"blocks": {"languageVersion": 0, "blocks": [{"type": "event_when_flag_clicked", "id": "flagM", "x": 24, "y": 24, "next": {"block": {"type": "shootout_play", "id": "playM"}}}, {"type": "event_when_whistle", "id": "whM", "x": 24, "y": 320, "inputs": {"DO": {"block": {"type": "controls_if", "id": "tifM", "extraState": {"hasElse": true}, "inputs": {"IF0": {"block": {"type": "shootout_keeper_diving", "id": "tdbM", "fields": {"LANE": "left"}}}, "DO0": {"block": {"type": "shootout_set_aim", "id": "taRM", "fields": {"AIM": "right"}}}, "ELSE": {"block": {"type": "shootout_set_aim", "id": "taLM", "fields": {"AIM": "left"}}}}, "next": {"block": {"type": "shootout_set_power", "id": "tpM", "fields": {"POWER": "3"}, "next": {"block": {"type": "shootout_shoot", "id": "tsM"}}}}}}}}]}},
       "introducesConcept": "conditionals"

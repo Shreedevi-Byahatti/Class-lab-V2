@@ -199,7 +199,7 @@ const TIE3 = { worldDriven: true, keeperReacts: true, winMode: "shootout", total
 // covers every constant lane often enough that no constant reaches the win
 // threshold, while the 2-branch read (left→right, else→left) scores EVERY round
 // (her centre rounds leave the else's left open too). ──
-const T8 = { worldDriven: true, keeperReacts: true, winMode: "tally", goalTarget: 3, totalRounds: 3, keeper: { cover: "telegraph", plan: ["left", "centre", "right"], minPower: 2, maxPower: 4 }, powerMax: 5 };
+const T8 = { worldDriven: true, keeperReacts: true, winMode: "tally", goalTarget: 2, totalRounds: 3, keeper: { cover: "telegraph", plan: ["left", "centre", "right"], minPower: 2, maxPower: 4 }, powerMax: 5 };
 const T10 = { worldDriven: true, keeperReacts: true, winMode: "tally", goalTarget: 5, totalRounds: 5, keeper: { cover: "telegraph", plan: ["centre", "left", "right", "left", "centre"], minPower: 2, maxPower: 4 }, powerMax: 5 };
 const TGAME = {
   worldDriven: true, keeperReacts: true, winMode: "shootout", totalRounds: 5,
@@ -680,7 +680,7 @@ async function selfCheck() {
     return true;
   };
 
-  console.log("\nT8 · shake-the-marker (telegraph Kova: plan L-C-R, score all 3)");
+  console.log("\nT8 · shake-the-marker (telegraph Kova: plan L-C-R, forgiving 2 of 3)");
   {
     // Sensor reads the WHISTLE-TIME commitment, round by round, before any shot.
     const sim = createShootoutSim(T8);
@@ -692,19 +692,29 @@ async function selfCheck() {
     check("sensor: round0 reads plan[0]=left, round1 reads plan[1]=centre (pre-shot, no off-by-one)", r0 && r1);
   }
   const t8 = await runEvent(async (rt, reg) => { reg("whistle", READ_HANDLER(rt)); await rt.playShootout(); }, T8);
-  check("intended read → PERFECT 3 of 3 + forced", t8.won && t8.forcingSatisfied && t8.myScore === 3);
+  check("intended read → wins the quarter-final (2-of-3 forgiving target)", t8.won && t8.forcingSatisfied && t8.myScore >= 2);
+  // 2-of-3 is a DELIBERATELY FORGIVING target (Suneet): one misread is allowed so
+  // a first if/else attempt isn't punished by a single slip. The sim's win is
+  // score-only, so it can no longer prove "a non-reader loses" HERE — a constant
+  // aim is saved once by the plan but 2 of 3 still passes. The 🧤 read + if/else
+  // stays REQUIRED via requireBlockType (an app-level gate the sim doesn't model);
+  // the STRICT read-or-lose proof lives on the FINAL (TGAME below, 5 of 5, tie = loss).
   {
-    let allLose = true;
+    // The plan itself is still honest — proven against a STRICT 3-of-3 variant of
+    // the same telegraph: every constant lane is saved once → max 2, so only the
+    // read clears all three. The SHIPPED target is the forgiving 2 (one slip
+    // allowed); the strict read-or-lose test is the FINAL (TGAME).
+    const T8_STRICT = { ...T8, goalTarget: 3 };
+    let allCapped = true;
     for (const a of AIMS) {
       const r = await runEvent(async (rt, reg) => {
         reg("whistle", async () => { await rt.setAim(a); await rt.setPower(3); await rt.shoot(); });
         await rt.playShootout();
-      }, T8);
-      if (r.won || r.forcingSatisfied || r.myScore >= 3) allLose = false;
+      }, T8_STRICT);
+      if (r.won || r.myScore >= 3) allCapped = false;
     }
-    check("cheat: every constant lane is saved once by the plan → max 2 of 3, all LOSE", allLose);
+    check("plan honest: at strict 3-of-3, every constant is capped at 2 (only the read gets all 3)", allCapped);
   }
-  check(`multi-shoot NON-READING sweep (${NON_READING_SEQS.length} handlers) on T8 → every one LOSES`, await sweepNonReading(T8));
 
   console.log("\nT10 · read-the-keeper (telegraph Mira: plan C-L-R-L-C, score all 5)");
   const t10 = await runEvent(async (rt, reg) => { reg("whistle", READ_HANDLER(rt)); await rt.playShootout(); }, T10);
