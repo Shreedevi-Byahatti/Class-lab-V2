@@ -132,7 +132,7 @@
         ],
         "forcingHint": "A soft tap rolls short! Use 💪 set power to 3, then ⚽ shoot."
       },
-      "starterBlocks": {"blocks": {"languageVersion": 0, "blocks": [{"type": "event_when_flag_clicked", "id": "flag", "x": 32, "y": 32}]}},
+
       "solutionBlocks": {
         "blocks": {
           "languageVersion": 0,
@@ -233,7 +233,7 @@
         ],
         "forcingHint": "The keeper guards the middle! 🎯 set aim to left, 💪 set power to 3, then ⚽ shoot."
       },
-      "starterBlocks": {"blocks": {"languageVersion": 0, "blocks": [{"type": "event_when_flag_clicked", "id": "flagPK", "x": 32, "y": 32}]}},
+
       "solutionBlocks": {
         "blocks": {
           "languageVersion": 0,
@@ -554,7 +554,7 @@
         ],
         "forcingHint": "Beat the Rivals! Kova guards the middle. 🎯 aim to a side, 💪 power 2, 3 or 4 (5 flies over!), ⚽ shoot all 5."
       },
-      "starterBlocks": {"blocks": {"languageVersion": 0, "blocks": [{"type": "event_when_flag_clicked", "id": "flag", "x": 32, "y": 32}]}},
+
       "solutionBlocks": {
         "blocks": {
           "languageVersion": 0,

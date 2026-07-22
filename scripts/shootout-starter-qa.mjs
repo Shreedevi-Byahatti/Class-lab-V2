@@ -130,9 +130,13 @@ const whistleBody = (t) => {
 const types = (chain) => (chain ?? []).map((b) => b.type).join(",");
 
 const SCAFFOLD_CHECKS = {
-  "first-firm-shot": (t) => types(flagChain(t)) === "" && rootsOf(t).length === 1,
-  "past-the-keeper": (t) => types(flagChain(t)) === "" && rootsOf(t).length === 1,
-  "qualify": (t) => types(flagChain(t)) === "" && rootsOf(t).length === 1,
+  // Robo convention: flag-only steps ship NO starterBlocks at all — the
+  // project seed (SEED_BY_PROJECT, a lone green-flag hat) opens the canvas
+  // and saved work restores on revisit. Only intentionally scaffolded steps
+  // carry starterBlocks.
+  "first-firm-shot": (t) => t.starterBlocks === undefined,
+  "past-the-keeper": (t) => t.starterBlocks === undefined,
+  "qualify": (t) => t.starterBlocks === undefined,
   "raise-your-game": (t) => {
     const c = flagChain(t);
     return types(c) === "shootout_set_aim,shootout_set_power,controls_repeat_ext"
