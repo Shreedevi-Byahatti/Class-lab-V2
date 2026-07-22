@@ -14,14 +14,15 @@ const pingRail = (kind: "fairCut" | "place" | "mistake" | "orderDone") => useSto
 /**
  * PizzaStage, the "Fraction Pizzeria" (G3-4). A SCENE ROUTER: the same right-
  * rail stage transforms per activity. Unlike the coding stages, the KID engages
- * IN the stage itself (drag to slice), the stage IS the game.
+ * IN the stage itself (tap to slice), the stage IS the game.
  *
  *  • scene "ambient" , the COMPLETE pizza-shop world (a flat-vector building
  *    with the kitchen, oven, storefront, city) that runs on its own with subtle
  *    life while the child reads the story on the left. Never gates completion.
- *  • scene "slicing" , the cut-line board: drag across the pizza to cut it into
- *    EQUAL parts. The game keeps every cut fair (unlike SliceBot), so the child
- *    learns "N equal parts → each is 1/N". Solving calls onWin + getResult win.
+ *  • scene "slicing" , the cut board: tap the pizza to cut it into N EQUAL
+ *    wedges (arc math, equal BY CONSTRUCTION, unlike SliceBot), each tap
+ *    re-divides the whole into one more equal wedge, so the child learns
+ *    "N equal parts → each is 1/N". Solving calls onWin + getResult win.
  *  (topping / serving scenes land next.)
  */
 /** One playable station (a single scene + its params). */
@@ -466,9 +467,9 @@ const CY = 200;
 const R = 150; // pizza radius (the pizza still lives at 200,200 r150)
 const TAU = Math.PI * 2;
 const START = -Math.PI / 2; // wedge 0 starts at the top
-// The slicing board's viewBox is PADDED well beyond the pizza so a child can
-// start/end a cut from a big radius OUTSIDE the pizza (never has to grab the
-// exact edge). toLocal() maps pointer→this space; keep the two in sync.
+// The slicing board's viewBox is PADDED well beyond the pizza so the whole board
+// (not just the pizza) is a comfortable tap target for adding a slice, and so the
+// wedges have room to fan apart on the win.
 const VB_MIN = -60;
 const VB_SPAN = 520;
 
@@ -652,183 +653,89 @@ function MuteButton() {
   );
 }
 
-/* ── Real pizza-cutting geometry ─────────────────────────────────────────────
- *  The pizza is a POLYGON (≈circle). Each cut is the straight line the child
- *  drags, and it SPLITS every piece it crosses into real polygons. Pieces can be
- *  UNEQUAL, the game measures their true areas, so a sloppy cut makes uneven
- *  slices and only a genuinely FAIR (equal) cut wins. No snapping. */
+/** A point in the pizza board's SVG space. Used by the topping-ring layout in
+ *  the Assemble / Capstone scenes. */
 type Pt = { x: number; y: number };
-function circlePolygon(sides = 120): Pt[] {
-  const pts: Pt[] = [];
-  for (let i = 0; i < sides; i++) {
-    const a = START + (i / sides) * TAU;
-    pts.push({ x: CX + R * Math.cos(a), y: CY + R * Math.sin(a) });
-  }
-  return pts;
-}
-function polyArea(poly: Pt[]): number {
-  let s = 0;
-  for (let i = 0; i < poly.length; i++) {
-    const a = poly[i], b = poly[(i + 1) % poly.length];
-    s += a.x * b.y - b.x * a.y;
-  }
-  return Math.abs(s) / 2;
-}
-function polyCentroid(poly: Pt[]): Pt {
-  let x = 0, y = 0, a = 0;
-  for (let i = 0; i < poly.length; i++) {
-    const p = poly[i], q = poly[(i + 1) % poly.length];
-    const cr = p.x * q.y - q.x * p.y;
-    a += cr; x += (p.x + q.x) * cr; y += (p.y + q.y) * cr;
-  }
-  a *= 0.5;
-  if (Math.abs(a) < 1e-6) {
-    const n = poly.length || 1;
-    return { x: poly.reduce((s, p) => s + p.x, 0) / n, y: poly.reduce((s, p) => s + p.y, 0) / n };
-  }
-  return { x: x / (6 * a), y: y / (6 * a) };
-}
-/** Split a convex polygon by the infinite line A→B; returns the polygon
- *  unchanged, or two polygons (the parts either side of the line). Pizza pieces
- *  stay convex, so any straight cut crosses in at most two edges. */
-function splitPoly(poly: Pt[], A: Pt, B: Pt): Pt[][] {
-  const EPS = 1e-6;
-  const side = (p: Pt) => (B.x - A.x) * (p.y - A.y) - (B.y - A.y) * (p.x - A.x);
-  const left: Pt[] = [], right: Pt[] = [];
-  for (let i = 0; i < poly.length; i++) {
-    const cur = poly[i], nxt = poly[(i + 1) % poly.length];
-    const sc = side(cur), sn = side(nxt);
-    if (sc >= -EPS) left.push(cur);
-    if (sc <= EPS) right.push(cur);
-    if ((sc > EPS && sn < -EPS) || (sc < -EPS && sn > EPS)) {
-      const t = sc / (sc - sn);
-      const ip = { x: cur.x + t * (nxt.x - cur.x), y: cur.y + t * (nxt.y - cur.y) };
-      left.push(ip);
-      right.push(ip);
-    }
-  }
-  // Split only when BOTH parts are real polygons carrying real area. This drops
-  // the old `crossed` flag, which stayed FALSE when a cut crossed EXACTLY on a
-  // vertex, which is precisely what a clean diameter through the 120-gon does,
-  // so fair cuts were wrongly rejected as "cut all the way across". It also drops
-  // the zero-area sliver a cut sheds where several pieces meet at the centre (each
-  // shared centre vertex lies on the line), which used to fail the WHOLE cut. A
-  // part under 5% of the piece is a graze → leave that piece whole and split the
-  // pieces the cut genuinely crosses. (Fixes step-9 "can't cut after 2 slices".)
-  if (left.length < 3 || right.length < 3) return [poly];
-  const pa = polyArea(poly);
-  if (polyArea(left) < pa * 0.05 || polyArea(right) < pa * 0.05) return [poly];
-  return [left, right];
-}
-const polyPath = (poly: Pt[]) => poly.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ") + " Z";
-/** Two pepperoni positions inside a piece (deterministic, from its centroid). */
-function piecePeps(poly: Pt[], big: boolean): Pt[] {
-  const c = polyCentroid(poly);
-  if (!big) return [c];
-  return [
-    { x: c.x - 9, y: c.y - 6 },
-    { x: c.x + 9, y: c.y + 7 },
-  ];
+
+/** A Duolingo-style − PIECE / + PIECE control button (blue, rounded, drop-shadow). */
+function PieceButton({ kind, onClick, disabled }: { kind: "plus" | "minus"; onClick: () => void; disabled?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={() => !disabled && onClick()}
+      disabled={disabled}
+      aria-label={kind === "plus" ? "Add a slice" : "Remove a slice"}
+      className="press-bounce inline-flex items-center gap-2 rounded-2xl font-extrabold uppercase select-none"
+      style={{
+        padding: "11px 20px",
+        fontSize: 15,
+        letterSpacing: "0.04em",
+        color: disabled ? "#a99a78" : "#fff",
+        background: disabled ? "#e6d9bc" : "#F0912E", // warm pizzeria orange (theme), not Duolingo blue
+        boxShadow: disabled ? "0 3px 0 #d0c09a" : "0 5px 0 #C66E19",
+        cursor: disabled ? "default" : "pointer",
+      }}
+    >
+      <span className="inline-flex items-center justify-center rounded-full" style={{ width: 24, height: 24, background: "rgba(255,255,255,0.32)", fontSize: 20, lineHeight: 1, paddingBottom: 2 }} aria-hidden>
+        {kind === "plus" ? "+" : "−"}
+      </span>
+      Piece
+    </button>
+  );
 }
 
-/* ── Slicing: cut the pizza for REAL ─────────────────────────────────────────
- *  Drag a straight line across the pizza and it slices EXACTLY there, no snap,
- *  no auto-correct. Cut unevenly and you get uneven pieces; the game measures
- *  the areas and only equal parts win. Faint guides show where fair cuts go, a
- *  "start over" button resets. Teaches: N EQUAL parts → each is 1/N. */
-function SlicingScene({
+/* ── Slicing: cut the pizza into N equal wedges, Duolingo-style ───────────────
+ *  FAST tap interaction for young kids: tap + PIECE / − PIECE to set how many
+ *  equal slices the pizza is cut into (1 whole → 2 → 3 → …). The pizza is drawn
+ *  IN CODE as N exactly-equal FLAT wedges (arc math, clean Duolingo look: flat
+ *  cheese, gaps between slices, a tiny centre hole, no realistic texture), so
+ *  every state is geometrically equal and the win is simply reaching the target
+ *  count. Teaches: N equal parts → each is 1/N. */
+export function SlicingScene({
   config,
   won,
   onSolved,
+  initialCount,
 }: {
   config: PizzaConfig;
   won: boolean;
   onSolved: () => void;
+  initialCount?: number; // preview/debug only — start already cut into N pieces
 }) {
   const target = Math.max(2, config.slices ?? 2);
-  const needed = Math.round(target / 2); // fair cuts (diameters) to make N parts
-  const [pieces, setPieces] = useState<Pt[][]>(() => [circlePolygon()]);
-  const [cuts, setCuts] = useState(0);
-  const [hint, setHint] = useState<string | null>(null);
-  const dragRef = useRef<Pt | null>(null);
-  const [preview, setPreview] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(null);
+  const [count, setCount] = useState(initialCount ?? 1); // how many equal pieces (1 = whole)
   const [flash, setFlash] = useState(0);
-  const svgRef = useRef<SVGSVGElement | null>(null);
-  // the first cut sets the orientation; later cuts SNAP to fair diameters off it, so
-  // a kid can't be asked to free-hand N equal cuts, every cut lands fair + equal.
-  const baseAngleRef = useRef<number | null>(null);
+  const isCorrect = count === target;
 
-  const reset = () => { setPieces([circlePolygon()]); setCuts(0); setHint(null); baseAngleRef.current = null; };
+  // Cap adding at the target: the child can't over-cut into a confusing "too many"
+  // state, and + Piece greys out exactly as Serve lights up. − Piece still steps back.
+  const addPiece = () => { if (won || count >= target) return; setCount((c) => Math.min(target, c + 1)); setFlash((f) => f + 1); playSlice(); pingRail("fairCut"); };
+  const removePiece = () => { if (won || count <= 1) return; setCount((c) => Math.max(1, c - 1)); playSlice(); };
 
-  const toLocal = (e: React.PointerEvent) => {
-    const svg = svgRef.current;
-    if (!svg) return { x: CX, y: CY };
-    const r = svg.getBoundingClientRect();
-    // Map pointer → the SVG's viewBox space. The board is padded (VB_MIN..VB_MIN+
-    // VB_SPAN) so a kid can start a cut well OUTSIDE the pizza; keep this in sync
-    // with the <svg viewBox> below.
-    return {
-      x: VB_MIN + ((e.clientX - r.left) / r.width) * VB_SPAN,
-      y: VB_MIN + ((e.clientY - r.top) / r.height) * VB_SPAN,
-    };
+  // one exactly-equal FLAT wedge: a gap between slices + a tiny centre hole give
+  // the clean Duolingo "separated slices" look; equal BY CONSTRUCTION (TAU/n each).
+  const RIN = R * 0.055;
+  const flatWedge = (i: number, n: number) => {
+    const step = TAU / n;
+    const g = Math.min(0.06, step * 0.28); // gap can't exceed the slice for big n
+    const a0 = START + i * step + g / 2;
+    const a1 = START + (i + 1) * step - g / 2;
+    const ox0 = CX + R * Math.cos(a0), oy0 = CY + R * Math.sin(a0);
+    const ox1 = CX + R * Math.cos(a1), oy1 = CY + R * Math.sin(a1);
+    const ix0 = CX + RIN * Math.cos(a0), iy0 = CY + RIN * Math.sin(a0);
+    const ix1 = CX + RIN * Math.cos(a1), iy1 = CY + RIN * Math.sin(a1);
+    const large = a1 - a0 > Math.PI ? 1 : 0;
+    return `M ${ix0.toFixed(1)} ${iy0.toFixed(1)} L ${ox0.toFixed(1)} ${oy0.toFixed(1)} A ${R} ${R} 0 ${large} 1 ${ox1.toFixed(1)} ${oy1.toFixed(1)} L ${ix1.toFixed(1)} ${iy1.toFixed(1)} A ${RIN} ${RIN} 0 ${large} 0 ${ix0.toFixed(1)} ${iy0.toFixed(1)} Z`;
   };
-  const areas = useMemo(() => pieces.map(polyArea), [pieces]);
-  const total = useMemo(() => areas.reduce((a, b) => a + b, 0), [areas]);
-  const ideal = total / target;
-  // "equal" within a kid-friendly tolerance (±16% of a fair share)
-  const equal = pieces.length === target && areas.every((a) => Math.abs(a - ideal) <= ideal * 0.16);
-  const isCorrect = equal;
-
-  const onDown = (e: React.PointerEvent) => {
-    if (won) return;
-    // Start a cut from ANYWHERE on the board, even outside the pizza, so a kid
-    // never has to grab the exact edge. The drawn line still slices where it
-    // crosses the pizza.
-    dragRef.current = toLocal(e);
-    (e.target as Element).setPointerCapture?.(e.pointerId);
-  };
-  const onMove = (e: React.PointerEvent) => {
-    if (!dragRef.current) return;
-    const p = toLocal(e);
-    setPreview({ x1: dragRef.current.x, y1: dragRef.current.y, x2: p.x, y2: p.y });
-  };
-  const onUp = () => {
-    const start = dragRef.current;
-    dragRef.current = null;
-    const p = preview;
-    setPreview(null);
-    if (!start || !p || won) return;
-    if (Math.hypot(p.x2 - p.x1, p.y2 - p.y1) <= 30) return; // a tap, not a cut
-    // SNAP the drag to a FAIR diameter through the centre: the first cut keeps the
-    // child's angle; each later cut snaps to the nearest even fair position off it,
-    // so every slice comes out equal (free-handing N equal cuts is impossible for a kid).
-    let ang = Math.atan2(p.y2 - p.y1, p.x2 - p.x1);
-    if (baseAngleRef.current === null) {
-      baseAngleRef.current = ang;
-    } else {
-      const step = Math.PI / needed; // even fair diameters, 180°/needed apart
-      ang = baseAngleRef.current + Math.round((ang - baseAngleRef.current) / step) * step;
-    }
-    const RAD = R * 1.6; // extend past the pizza so the cut fully crosses it
-    const A = { x: CX - RAD * Math.cos(ang), y: CY - RAD * Math.sin(ang) };
-    const B = { x: CX + RAD * Math.cos(ang), y: CY + RAD * Math.sin(ang) };
-    const next = pieces.flatMap((pc) => splitPoly(pc, A, B));
-    if (next.length === pieces.length) { setHint("Try a fresh angle, that cut's already there ✂️"); pingRail("mistake"); return; }
-    if (Math.min(...next.map(polyArea)) < total * 0.02) { setHint("Cut through the pizza, not the very edge."); pingRail("mistake"); return; }
-    setPieces(next);
-    setCuts((c) => c + 1);
-    setFlash((f) => f + 1);
-    setHint(null);
-    playSlice(); // knife-through-pizza SFX
-    pingRail("fairCut");
-  };
-
-  // faint guides = the fair cut lines (even diameters), a visual aim (no snap)
-  const showGuides = !won && !isCorrect;
+  const wedgeMid = (i: number, n: number) => START + (i + 0.5) * (TAU / n);
+  const CHEESE = "#F6C445", CRUST = "#E0982E";
 
   return (
     <StageShell
-      progress={{ done: cuts === 0 ? 0 : Math.min(pieces.length, target), total: target }}
+      // a whole (uncut) pie shows 0 pieces made; each + Piece adds one equal slice.
+      // clamp at target so an overshoot never reads as a numerator above the
+      // denominator (e.g. "3/2") before the child taps − Piece.
+      progress={{ done: Math.min(count === 1 ? 0 : count, target), total: target }}
       orderText={config.orderText}
       fraction={{ num: 1, den: target }}
       confirmLabel="Serve it!"
@@ -839,120 +746,56 @@ function SlicingScene({
         won ? (
           <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>🎉 Fair share! Each slice is 1/{target} ({fractionWord(target)})</div>
         ) : isCorrect ? (
-          <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>{target} equal slices! Press Serve ✅</div>
-        ) : hint ? (
-          <div className="text-[15px] font-extrabold" style={{ color: "#c0392b" }}>{hint}</div>
-        ) : pieces.length === target ? (
-          <div className="text-[15px] font-extrabold" style={{ color: "#c0392b" }}>Nearly! Make every slice the same size 📏</div>
-        ) : pieces.length > target ? (
-          <div className="text-[15px] font-extrabold" style={{ color: "#c0392b" }}>Too many pieces, tap ↺ Start over.</div>
+          <div className="text-[16px] font-extrabold" style={{ color: "#16a34a" }}>{target} equal slices! Tap Serve ✅</div>
+        ) : count > 1 ? (
+          <div className="text-[16px] font-bold" style={{ color: "#7a3b12" }}>{count} pieces so far, keep going to <b>{target}</b>.</div>
         ) : (
-          <div className="text-[16px] font-bold" style={{ color: "#7a3b12" }}>Cut the pizza into <b>{target}</b> equal slices ✂️</div>
+          <div className="text-[16px] font-bold" style={{ color: "#7a3b12" }}>Tap <b>+ Piece</b> to cut it into <b>{target}</b> equal slices 🍕</div>
         )
       }
     >
-      <div className="w-full h-full flex flex-col items-center justify-center gap-2">
-      <div className="flex-1 min-h-0 w-full flex items-center justify-center">
-      <svg
-        ref={svgRef}
-        viewBox={`${VB_MIN} ${VB_MIN} ${VB_SPAN} ${VB_SPAN}`}
-        className="w-auto touch-none select-none cursor-crosshair"
-        style={{ maxHeight: "100%", maxWidth: "100%", filter: won ? "drop-shadow(0 0 16px rgba(255,210,120,0.55))" : "none" }}
-        onPointerDown={onDown}
-        onPointerMove={onMove}
-        onPointerUp={onUp}
-      >
-        <defs>
-          <radialGradient id="cheese" cx="45%" cy="40%"><stop offset="0%" stopColor="#ffe7a0" /><stop offset="100%" stopColor="#eab54a" /></radialGradient>
-        </defs>
-        <CuttingBoard />
-        <circle cx={CX} cy={CY} r={R + 13} fill="#c9772f" />
-        <circle cx={CX} cy={CY} r={R + 6} fill="#e6a24b" />
-
-        {/* faint guides = where fair cuts go (an aim, never a snap) */}
-        {showGuides &&
-          Array.from({ length: needed }).map((_, i) => {
-            const a = START + (i * TAU) / target;
-            return (
-              <line
-                key={`gd${i}`}
-                x1={(CX - (R + 4) * Math.cos(a)).toFixed(1)}
-                y1={(CY - (R + 4) * Math.sin(a)).toFixed(1)}
-                x2={(CX + (R + 4) * Math.cos(a)).toFixed(1)}
-                y2={(CY + (R + 4) * Math.sin(a)).toFixed(1)}
-                stroke="#ffffff"
-                strokeWidth="2"
-                strokeDasharray="4 9"
-                opacity="0.22"
-                strokeLinecap="round"
-              />
-            );
-          })}
-
-        {/* the real pieces, filled polygons split exactly where you cut */}
-        {pieces.map((poly, i) => {
-          const c = polyCentroid(poly);
-          const dir = { x: c.x - CX, y: c.y - CY };
-          const len = Math.hypot(dir.x, dir.y) || 1;
-          const off = won ? 13 : 0;
-          const big = areas[i] > total * 0.18;
-          return (
-            <g key={`pc${i}`} style={{ transform: `translate(${((dir.x / len) * off).toFixed(1)}px, ${((dir.y / len) * off).toFixed(1)}px)`, transition: "transform 0.5s cubic-bezier(.34,1.56,.64,1)" }}>
-              <path d={polyPath(poly)} fill="url(#cheese)" stroke="#c9772f" strokeWidth={cuts > 0 ? 3 : 0} strokeLinejoin="round" />
-              {piecePeps(poly, big).map((pp, k) => (
-                <circle key={k} cx={pp.x.toFixed(1)} cy={pp.y.toFixed(1)} r="13" fill="#c0392b" stroke="#8e2a20" strokeWidth="2" />
-              ))}
-              {isCorrect && (
-                <text x={c.x.toFixed(1)} y={c.y.toFixed(1)} textAnchor="middle" dominantBaseline="central" fontWeight="900" fontSize={target > 6 ? "16" : "24"} fill="#5a2d0c" style={{ paintOrder: "stroke", stroke: "#fff7e6", strokeWidth: 4 }}>
-                  1/{target}
-                </text>
-              )}
-            </g>
-          );
-        })}
-
-        {/* GUIDING DEMO, before the first cut, a finger sweeps across the pizza
-            showing "drag to cut" (loops until the child cuts). */}
-        {cuts === 0 && !won && !preview && (
-          <g style={{ pointerEvents: "none" }}>
-            <line x1={CX - R} y1={CY} x2={CX + R} y2={CY} stroke="#fff" strokeWidth="3.5" strokeDasharray="8 9" strokeLinecap="round" style={{ animation: "pz-demotrail 2.8s ease-in-out infinite" }} />
-            <g style={{ animation: "pz-demohand 2.8s ease-in-out infinite" }}>
-              <circle cx={CX - R} cy={CY} r="12" fill="rgba(255,255,255,0.32)" />
-              <circle cx={CX - R} cy={CY} r="7.5" fill="#fff" stroke="#c2681a" strokeWidth="2" />
-            </g>
-          </g>
-        )}
-        {preview && (
-          <line x1={preview.x1} y1={preview.y1} x2={preview.x2} y2={preview.y2} stroke="#fff" strokeWidth="4" strokeDasharray="9 7" strokeLinecap="round" opacity="0.95" />
-        )}
-        {flash > 0 && <circle key={flash} cx={CX} cy={CY} r={R + 8} fill="none" stroke="#fff" strokeWidth="6" style={{ animation: "pz-cutflash 0.45s ease-out forwards" }} />}
-      </svg>
-      </div>
-      {/* fixed-height control row, ALWAYS reserved so the pizza above never
-          resizes when the number-line / Start-over button appear on first cut */}
-      <div className="shrink-0 flex items-center justify-center gap-3" style={{ height: 44 }}>
-        {isCorrect && (
-          <div className="flex items-center gap-2">
-            <span className="text-[12px] font-extrabold" style={{ color: "#ffd98a" }}>each part = 1/{target}</span>
-            <FractionBar n={target} m={1} width={150} showEnds={false} showLabel={false} />
-          </div>
-        )}
-        {cuts > 0 && !won && (
-          <button
-            type="button"
-            onClick={reset}
-            className="px-3 py-1.5 rounded-lg text-[12px] font-extrabold press-bounce"
-            style={{ background: "rgba(255,255,255,0.14)", color: "#ffe0b0", border: "1.5px solid rgba(255,255,255,0.28)" }}
+      <div className="w-full h-full flex flex-col items-center justify-center gap-4">
+        <div className="flex-1 min-h-0 w-full flex items-center justify-center">
+          <svg
+            viewBox="0 0 400 400"
+            className="w-auto select-none"
+            style={{ maxHeight: "100%", maxWidth: "100%", filter: won ? "drop-shadow(0 0 18px rgba(120,220,120,0.6))" : "none" }}
           >
-            ↺ Start over
-          </button>
-        )}
-      </div>
+            {/* keep the wooden board (matches the kitchen backdrop); the flat cheese
+                TILES sit on it, with gaps between slices showing the crust/board. */}
+            <CuttingBoard />
+            <circle cx={CX} cy={CY} r={R + 8} fill="#e6a24b" />
+            <circle cx={CX} cy={CY} r={R + 3} fill="#c9772f" />
+            {count <= 1 ? (
+              <circle cx={CX} cy={CY} r={R} fill={CHEESE} stroke={CRUST} strokeWidth="5" />
+            ) : (
+              Array.from({ length: count }).map((_, i) => {
+                const off = won ? 12 : 0; // fan the equal slices apart on the win
+                const a = wedgeMid(i, count);
+                const dx = Math.cos(a), dy = Math.sin(a);
+                return (
+                  <g key={`w${i}`} style={{ transform: `translate(${(dx * off).toFixed(1)}px, ${(dy * off).toFixed(1)}px)`, transition: "transform 0.45s cubic-bezier(.34,1.56,.64,1)" }}>
+                    <path d={flatWedge(i, count)} fill={CHEESE} stroke={CRUST} strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" />
+                    {isCorrect && (
+                      <text x={(CX + R * 0.56 * dx).toFixed(1)} y={(CY + R * 0.56 * dy).toFixed(1)} textAnchor="middle" dominantBaseline="central" fontWeight="900" fontSize={count > 6 ? "17" : "23"} fill="#7a3b12" style={{ paintOrder: "stroke", stroke: "#fff7e6", strokeWidth: 4 }}>
+                        1/{target}
+                      </text>
+                    )}
+                  </g>
+                );
+              })
+            )}
+            {flash > 0 && <circle key={flash} cx={CX} cy={CY} r={R + 6} fill="none" stroke="#fff" strokeWidth="6" style={{ animation: "pz-cutflash 0.4s ease-out forwards" }} />}
+          </svg>
+        </div>
+        {/* Duolingo-style − PIECE / + PIECE controls: one fast tap adds/removes a slice */}
+        <div className="shrink-0 flex items-center justify-center gap-3" style={{ height: 54 }}>
+          <PieceButton kind="minus" onClick={removePiece} disabled={won || count <= 1} />
+          <PieceButton kind="plus" onClick={addPiece} disabled={won || count >= target} />
+        </div>
       </div>
       <style>{`
         @keyframes pz-cutflash { 0% { opacity: 0.85; } 100% { opacity: 0; } }
-        @keyframes pz-demohand { 0% { transform: translateX(0); opacity: 0; } 12% { opacity: 1; } 52% { transform: translateX(${2 * R}px); opacity: 1; } 68% { transform: translateX(${2 * R}px); opacity: 0; } 100% { transform: translateX(0); opacity: 0; } }
-        @keyframes pz-demotrail { 0% { opacity: 0; } 18% { opacity: 0.5; } 55% { opacity: 0.5; } 72% { opacity: 0; } 100% { opacity: 0; } }
       `}</style>
     </StageShell>
   );
