@@ -319,12 +319,17 @@ export const WorkshopStage = forwardRef<
   return (
     <div
       ref={outerRef}
-      className="h-full w-full flex items-center justify-center p-3 overflow-hidden"
+      className={kit ? "h-full w-full overflow-hidden" : "h-full w-full flex items-center justify-center p-3 overflow-hidden"}
       style={{ background: "var(--ctp-crust)", containerType: "size" }}
     >
       <div
-        className="relative rounded-3xl overflow-hidden border-4 border-white shadow-2xl"
-        style={{
+        className={kit ? "relative w-full h-full overflow-hidden" : "relative rounded-3xl overflow-hidden border-4 border-white shadow-2xl"}
+        style={kit ? {
+          // KIT: fill the whole rail edge-to-edge like the pitch stage does
+          // (the square dressing-room card left grey bands around it) and put
+          // the jersey in the SAME stadium the child has played in all lesson.
+          background: "linear-gradient(180deg, #8ecdf3 0%, #bfe3fb 100%)",
+        } : {
           // Fill the box — square frame like the maze, so the rocket gets
           // the whole viewport instead of a cramped portrait sliver. The square
           // side is measured in JS px (squarePx); the min(100cqw,100cqh) is only
@@ -340,6 +345,22 @@ export const WorkshopStage = forwardRef<
             : "0 18px 36px rgba(0,0,0,0.45)",
         }}
       >
+        {/* KIT stadium backdrop — the same stands + coded grass family as the
+            shootout stage, so the kit ceremony stays in the lesson's world. */}
+        {kit && (
+          <>
+            <img
+              src="/tiny/footballbg/stands.png"
+              alt=""
+              draggable={false}
+              className="absolute inset-x-0 top-0 w-full"
+              style={{ height: "34%", objectFit: "cover", objectPosition: "center bottom" }}
+            />
+            <div aria-hidden className="absolute inset-x-0 bottom-0" style={{ top: "34%", background: "linear-gradient(180deg, #58b158 0%, #45a04e 55%, #2f7d3a 100%)" }} />
+            <div aria-hidden className="absolute inset-x-0 bottom-0 opacity-[0.13]" style={{ top: "34%", background: "repeating-linear-gradient(90deg, rgba(255,255,255,0.55) 0 46px, transparent 46px 92px)" }} />
+            <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(130% 60% at 50% -5%, rgba(255,255,235,0.22), transparent 46%), radial-gradient(125% 125% at 50% 72%, transparent 55%, rgba(0,0,0,0.24) 100%)" }} />
+          </>
+        )}
         {solved && (
           <div
             className="absolute top-3 right-3 z-30 px-2.5 py-1 rounded-full text-[11px] font-extrabold flex items-center gap-1 pointer-events-none"
@@ -354,27 +375,35 @@ export const WorkshopStage = forwardRef<
           </div>
         )}
 
-        {/* Floor / launchpad strip */}
-        <div
-          className="absolute left-0 right-0 bottom-0"
-          style={{
-            height: "14%",
-            background: scene.floor,
-            boxShadow: "inset 0 2px 0 rgba(0,0,0,0.4)",
-          }}
-        />
+        {/* Floor / launchpad strip (rocket only — the kit stands on grass) */}
+        {!kit && (
+          <div
+            className="absolute left-0 right-0 bottom-0"
+            style={{
+              height: "14%",
+              background: scene.floor,
+              boxShadow: "inset 0 2px 0 rgba(0,0,0,0.4)",
+            }}
+          />
+        )}
 
-        {/* A couple of ambient tools, kept subtle + out of the rocket's way. */}
-        <span
-          className="absolute select-none pointer-events-none opacity-40"
-          style={{ left: "12%", top: "10%", fontSize: "min(5vh, 26px)" }}
-          aria-hidden
-        >{kit ? "⚽" : "🔧"}</span>
-        <span
-          className="absolute select-none pointer-events-none opacity-40"
-          style={{ right: "12%", top: "12%", fontSize: "min(5vh, 26px)" }}
-          aria-hidden
-        >{kit ? "🏆" : "💡"}</span>
+        {/* A couple of ambient tools, kept subtle + out of the rocket's way.
+            (Rocket only — the kit board is emoji-free; the stadium is the
+            ambience.) */}
+        {!kit && (
+          <>
+            <span
+              className="absolute select-none pointer-events-none opacity-40"
+              style={{ left: "12%", top: "10%", fontSize: "min(5vh, 26px)" }}
+              aria-hidden
+            >🔧</span>
+            <span
+              className="absolute select-none pointer-events-none opacity-40"
+              style={{ right: "12%", top: "12%", fontSize: "min(5vh, 26px)" }}
+              aria-hidden
+            >💡</span>
+          </>
+        )}
 
         {/* Rocket silhouette — large + centered, fills most of the box. The
          *  kid's nose / body / fins guide rings sit on top of it so empty
@@ -529,10 +558,10 @@ export const WorkshopStage = forwardRef<
               <div
                 className="relative w-full h-full rounded-2xl overflow-hidden flex items-center justify-center"
                 style={kit ? {
-                  // KIT reveal: the transparent shirt hangs in a spotlit
-                  // dressing room, not on a white easel card (wow audit).
-                  background: "radial-gradient(ellipse at 50% 26%, #33406b 0%, #1a2038 62%, #12172a 100%)",
-                  boxShadow: "0 14px 32px rgba(0,0,0,0.45), inset 0 0 60px rgba(80,110,220,0.25)",
+                  // KIT reveal: the shirt hangs in the STADIUM itself (the
+                  // stage behind is the stands + grass backdrop) under a soft
+                  // trophy-presentation light — no dressing-room box.
+                  background: "transparent",
                 } : {
                   background: "#ffffff",
                   boxShadow: "0 14px 32px rgba(0,0,0,0.45), inset 0 0 0 3px rgba(255,255,255,0.9)",

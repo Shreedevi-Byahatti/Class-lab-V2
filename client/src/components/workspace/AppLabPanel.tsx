@@ -882,13 +882,14 @@ export function AppLabPanel({
       // blob — it mirrors whatever step was last touched, so using it here leaks
       // one puzzle's program into another (blocks "retained" across puzzles).
       const savedForTask = map?.[currentTaskId];
-      // A debug step ALWAYS shows its broken program until solved (a clean slate
-      // to fix; Reset also restores it). Otherwise: retain THIS step's own saved
-      // work, else open on THIS step's own starter/seed — never another step's.
-      const restore =
-        starterBlocks && !isDone
-          ? starterBlocks
-          : (savedForTask ?? starterBlocks ?? SEED_BY_PROJECT[projectId]);
+      // Saved work WINS (the Robo rule): a child's in-progress build must
+      // survive tab flips and step hops. The starter/scaffold only fills a
+      // never-touched canvas; the Reset button restores it on demand. (The old
+      // rule force-reloaded starterBlocks until solved — it existed for the
+      // debug-step UX but silently wiped mid-attempt edits, and the first load
+      // stamps blocksByTask anyway, so an untouched step still restores its
+      // pristine starter through the saved path.)
+      const restore = savedForTask ?? starterBlocks ?? SEED_BY_PROJECT[projectId];
       const t = window.setTimeout(() => {
         try {
           // Mark the canvas as now belonging to THIS step BEFORE we swap it, so
