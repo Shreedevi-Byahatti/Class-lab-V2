@@ -908,11 +908,14 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
         </div>
       )}
 
-      {/* (W2) the rival's kick, made visible — banner right after ours clears */}
+      {/* (W2) the rival's kick, made visible — banner right after ours clears.
+          The pop animation lives on the INNER pill: fab-pop's keyframes set
+          `transform`, which would REPLACE -translate-x-1/2 on the same element
+          and shove the pill half off the right edge (reported). */}
       {rivalFlash && (
-        <div className="absolute z-30 left-1/2 -translate-x-1/2 animate-fab-pop" style={{ top: "34%" }}>
+        <div className="absolute z-30 left-1/2 -translate-x-1/2" style={{ top: "34%" }}>
           <div
-            className="px-3.5 py-1.5 rounded-full font-extrabold whitespace-nowrap"
+            className="px-3.5 py-1.5 rounded-full font-extrabold whitespace-nowrap animate-fab-pop"
             style={{
               fontSize: Math.min(17, Math.max(12, Math.round(base * 0.055))),
               background: rivalFlash === "goal" ? "rgba(190,32,50,0.92)" : "rgba(43,138,62,0.92)",
@@ -920,7 +923,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
               boxShadow: "0 6px 18px rgba(0,0,0,0.35)",
             }}
           >
-            {rivalFlash === "goal" ? "The Rivals step up… GOAL 😬" : "The Rivals step up… SAVED! 🙌"}
+            {rivalFlash === "goal" ? "The Rivals score! 😬" : "The Rivals miss! 🙌"}
           </div>
         </div>
       )}
@@ -977,11 +980,14 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
           config) doesn't already own the moment. */}
       {won && !config.lives && (
         <div className="absolute z-30" style={{ left: "50%", bottom: "6%", transform: "translateX(-50%)" }}>
-          <div className="px-4 py-2 rounded-full font-extrabold animate-fab-pop" style={{ background: "rgba(255,255,255,0.94)", color: "#2b8a3e" }}>
+          {/* whitespace-nowrap: the absolute wrapper's layout width caps at
+              half the panel (left:50%), so long copy WRAPPED on narrow
+              stages (reported). Copy trimmed to one short line each. */}
+          <div className="px-4 py-2 rounded-full font-extrabold whitespace-nowrap animate-fab-pop" style={{ background: "rgba(255,255,255,0.94)", color: "#2b8a3e" }}>
             {claimMode
-              ? "Your compare proved it — you lift the cup! 🏆"
+              ? "You lift the cup! 🏆"
               : shootoutMode
-                ? `Shootout won — you beat ${keeperName}! 🏆`
+                ? `You beat ${keeperName}! 🏆`
                 : goalTarget === 1
                   ? "GOOOAL — what a strike! 🏆"
                   : "You scored the goals! 🏆"}
