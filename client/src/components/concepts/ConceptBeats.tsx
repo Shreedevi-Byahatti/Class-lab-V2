@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as voice from "@/lib/voice";
 import { setCurrentBeat, clearCurrentBeat } from "@/lib/reportContext";
 import { useStore } from "@/store";
@@ -39,6 +39,33 @@ import { TINY_SCENES, BeatCaptionContext } from "./scenes/tinyScenes";
  * Register new scenes in SCENES below.
  */
 
+/** Measure the panel and return the largest box whose aspect ratio lands
+ *  between minRatio and maxRatio — wide panels get the cinematic card, tall
+ *  ones flex down instead of stranding a small strip. ResizeObserver-driven. */
+function useFitBox(minRatio: number, maxRatio: number) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [box, setBox] = useState<{ w: number; h: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      if (r.width < 4 || r.height < 4) return;
+      const w = Math.min(r.width, r.height * maxRatio);
+      const h = Math.min(r.height, w / minRatio);
+      setBox((prev) => {
+        const next = { w: Math.round(w), h: Math.round(h) };
+        return prev && prev.w === next.w && prev.h === next.h ? prev : next;
+      });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [minRatio, maxRatio]);
+  return { ref, box };
+}
+
 export function ConceptBeatsPlayer({
   beats,
   projectId,
@@ -48,6 +75,7 @@ export function ConceptBeatsPlayer({
   className = "",
   onFinish,
   finishLabel = "Let's try! →",
+  onBoardWidth,
 }: {
   beats: LessonTheoryBeat[];
   /** Immersive layout: the board fills the panel and the caption + dots +
@@ -67,6 +95,9 @@ export function ConceptBeatsPlayer({
   /** Label for that finish button. "Let's try! →" when the next step is a
    *  BlockLab puzzle; "Next →" / "Finish →" when it isn't. */
   finishLabel?: string;
+  /** Reports the fitted board width (fill mode) so the panel chrome can clamp
+   *  to the board's edges. */
+  onBoardWidth?: (w: number) => void;
 }) {
   const [idx, setIdx] = useState(0);
   // Question beats gate "Next" until the correct option is tapped.
@@ -165,24 +196,48 @@ export function ConceptBeatsPlayer({
   if (!beat) return null;
   const Scene = beat.scene ? SCENES[beat.scene] : undefined;
 
+  // Classic fill mode sizes the card to the panel (fitBox), then scales the
+  // authored ~420px slide to match so content grows with the board instead of
+  // floating small on big screens. Immersive + non-fill are unchanged.
+  const { ref: fitRef, box: fitBox } = useFitBox(4 / 3, 16 / 9);
+  const classicFit = fill && !immersive;
+  const contentScale = classicFit && fitBox
+    ? Math.round(Math.min(1.6, Math.max(0.85, fitBox.h / 420)) * 100) / 100
+    : 1;
+  useEffect(() => {
+    if (classicFit && fitBox && onBoardWidth) onBoardWidth(fitBox.w);
+  }, [classicFit, fitBox, onBoardWidth]);
+
   // ── IMMERSIVE (opt-in, per project): the "board" was only a container, drop
   //    its card chrome + size caps so the beat CONTENT (scenes / images) lands
   //    directly on the LabConcepts canvas and grows to fill it. The title, ‹ ›
   //    nav and the bottom dots+Next stay exactly where they are. Classic layout
   //    is unchanged when immersive is off.
-  return (
-    <div
-      className={`select-none ${fill ? "flex flex-col items-center" : ""} ${className}`}
-    >
-      {/* Stage, key on idx so the scene unmounts/remounts and its CSS
-       *  animations restart from zero every time the beat opens. Classic mode
-       *  caps it to a card-like footprint; immersive fills the canvas. */}
+  // Stage, key on idx so the scene unmounts/remounts and its CSS animations
+  // restart from zero every time the beat opens. Classic-fill mode measures +
+  // fits the card to the panel; immersive fills the canvas; non-fill is capped.
+  const stage = (
       <div
         key={safeIdx}
-        className={`relative overflow-hidden w-full ${immersive ? "" : "rounded-2xl border"} ${fill ? "flex-1 min-h-0" : ""}`}
+        className={`relative overflow-hidden ${classicFit ? "" : "w-full"} ${immersive ? "" : "rounded-2xl border"} ${fill && !classicFit ? "flex-1 min-h-0" : ""}`}
         style={immersive ? {
           background: "transparent",
           minHeight: 260,
+        } : classicFit ? {
+          // The measured largest 16:9-to-4:3 card that FITS the panel — scales
+          // up on big screens (no dead band below) and down on small ones (no
+          // overflow). ABSOLUTE inside the measurer so the card can never prop
+          // its own container open (the shrink feedback loop).
+          background: "#F8FAFC",
+          borderColor: "#E2E8F0",
+          boxShadow:
+            "inset 0 2px 4px rgba(15,23,42,0.05), 0 4px 18px rgba(15,23,42,0.06)",
+          position: "absolute",
+          left: "50%",
+          top: 0,
+          transform: "translateX(-50%)",
+          width: fitBox ? fitBox.w : "100%",
+          height: fitBox ? fitBox.h : "100%",
         } : {
           background: "#F8FAFC",
           borderColor: "#E2E8F0",
@@ -217,7 +272,19 @@ export function ConceptBeatsPlayer({
             </span>
           </div>
         )}
-        <div className="relative z-10 h-full">
+        {/* CONTENT SCALE — the fitted card grows with the panel, but slides are
+            authored at a ~420px design size; scale a wrapper sized inversely so
+            layout stays exact and everything grows together (transform, NOT css
+            zoom — the repo's Blockly zoom gotcha). */}
+        <div
+          className="relative z-10"
+          style={contentScale !== 1 ? {
+            width: `${100 / contentScale}%`,
+            height: `${100 / contentScale}%`,
+            transform: `scale(${contentScale})`,
+            transformOrigin: "top left",
+          } : { height: "100%" }}
+        >
           {isInteraction ? (
             // Registry dispatch: shootout try-its live in LessonInteractions;
             // the built-in panel stays the fallback for any unregistered kind.
@@ -257,6 +324,19 @@ export function ConceptBeatsPlayer({
           )}
         </div>
       </div>
+  );
+
+  return (
+    <div
+      className={`select-none ${fill ? "flex flex-col items-center" : ""} ${className}`}
+    >
+      {/* Classic fill mode wraps the card in a measurer (fitRef) so it fits the
+          panel; immersive / non-fill render the card directly. */}
+      {classicFit ? (
+        <div ref={fitRef} className="relative w-full flex-1 min-h-0 min-w-0 overflow-hidden">
+          {stage}
+        </div>
+      ) : stage}
 
       {/* Caption, one big line, one highlighted signal word. FIXED height
        *  so a wrapping caption can never resize the canvas above it. Hidden
