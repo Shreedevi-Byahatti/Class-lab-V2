@@ -19,6 +19,7 @@
  * the feature, not the friction.
  */
 import { z } from "zod";
+import { validatorRuleIsWellFormed } from "../../lib/validatorOps";
 
 // ---------------------------------------------------------------------------
 // Shared primitives
@@ -727,6 +728,82 @@ const Theory = z.object({
 });
 
 // ---------------------------------------------------------------------------
+// Text-coding arm (the Python IDE projects, e.g. superhero-comic).
+//
+// These fields used to be SILENTLY STRIPPED by the lenient Task object, so a
+// `validator` typo or a broken quiz shipped green through validate:lessons.
+// They're now first-class + `.strict()`, and the `validator` string is checked
+// against the real grader DSL (client/src/lib/validatorOps.ts) so an unknown op
+// fails at authoring time instead of at a live student's Run.
+// ---------------------------------------------------------------------------
+
+const CodeLanguage = z.enum(["python", "javascript", "html", "p5js"]);
+
+/** A validator rule must be well-formed: every " && "-joined clause names a
+ *  known grader op. A typo like `files_exists:` (note the s) is now an error. */
+const ValidatorRule = z.string().superRefine((rule, ctx) => {
+  const check = validatorRuleIsWellFormed(rule);
+  if (!check.ok) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: check.badOp
+        ? `validator uses an unknown grader op "${check.badOp}", see client/src/lib/validatorOps.ts for the allowed ops`
+        : `validator rule is empty or malformed: "${rule}"`,
+    });
+  }
+});
+
+const QuizQuestion = z
+  .object({
+    q: z.string().min(1),
+    options: z.array(z.string()).min(2),
+    correctIndex: z.number().int().nonnegative(),
+    explain: z.string().optional(),
+  })
+  .strict()
+  .superRefine((q, ctx) => {
+    if (q.correctIndex >= q.options.length) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["correctIndex"],
+        message: `correctIndex ${q.correctIndex} is out of range (only ${q.options.length} options)`,
+      });
+    }
+  });
+
+const Quiz = z
+  .object({
+    title: z.string().optional(),
+    bonusXp: z.number().int().nonnegative().optional(),
+    questions: z.array(QuizQuestion).min(1),
+  })
+  .strict();
+
+/** Project-level AI-image tool cards (the "Make my hero picture" buttons). */
+const SuggestedTool = z
+  .object({
+    tool: z.enum(["image", "video"]),
+    label: z.string().min(1),
+    promptTemplate: z.string().optional(),
+    saveAs: z.string().optional(),
+  })
+  .strict();
+
+/** Every key a Task may carry. Used to give text-coding tasks `.strict()`-style
+ *  key checking (catch a misspelled `validaton`/`starterCod`) WITHOUT forcing
+ *  strictness onto the deliberately-lenient stage/block tasks. Keep in sync with
+ *  the Task object below. */
+const KNOWN_TASK_KEYS: ReadonlySet<string> = new Set([
+  "id", "title", "instructions", "whatYoullLearn", "conceptIds", "introducesConcept",
+  "stepType", "facets", "difficulty", "track", "success", "intendedSolution",
+  "commonError", "paletteGate", "teacherNote", "interaction", "rescuesFriend",
+  "estimatedMinutes", "hints", "toolbox", "stageType", "stageConfig", "starterBlocks",
+  "theory", "cta",
+  // text-coding fields:
+  "starterCode", "language", "validator", "quiz",
+]);
+
+// ---------------------------------------------------------------------------
 // Task
 // ---------------------------------------------------------------------------
 
@@ -784,15 +861,43 @@ const Task = z
      *  a broken plan for a debugging step. Opaque blob, loaded by AppLabPanel. */
     starterBlocks: z.unknown().optional(),
     theory: Theory.optional(),
+    /** ── Text-coding arm (Python IDE tasks). First-class + validated (see the
+     *  strict sub-schemas above); no longer silently stripped. ── */
+    starterCode: z.string().optional(),
+    language: CodeLanguage.optional(),
+    validator: ValidatorRule.optional(),
+    quiz: Quiz.optional(),
     cta: z
       .object({
         action: z.string(),
         label: z.string().optional(),
         videoUrl: z.string().optional(),
+        hint: z.string().optional(),
       })
       .optional(),
   })
+  .passthrough()
   .superRefine((task, ctx) => {
+    // Text-coding tasks get a `.strict()`-style unknown-key check (a misspelled
+    // field on a code task is a footgun the lenient stage path can't afford
+    // here). `.passthrough()` above keeps unknown keys visible so we can flag
+    // them; stage/block tasks stay lenient (no check runs for them).
+    const isTextCoding =
+      task.starterCode !== undefined ||
+      task.language !== undefined ||
+      task.validator !== undefined ||
+      task.quiz !== undefined;
+    if (isTextCoding) {
+      for (const key of Object.keys(task)) {
+        if (!KNOWN_TASK_KEYS.has(key)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [key],
+            message: `unknown key "${key}" on a text-coding task, misspelled field? (strict)`,
+          });
+        }
+      }
+    }
     if (!task.stageType) {
       // No stage (e.g. a CTA/wrap task), a stray stageConfig is a likely mistake.
       if (task.stageConfig !== undefined) {
@@ -831,6 +936,8 @@ export const ProjectSchema = z.object({
   immersiveBeats: z.boolean().optional(),
   toolbox: z.string().optional(),
   thumbnail: z.string().optional(),
+  /** AI-image tool cards surfaced in the workspace (text-coding projects). */
+  suggestedTools: z.array(SuggestedTool).optional(),
   outputs: z
     .object({
       primary: z.string().optional(),

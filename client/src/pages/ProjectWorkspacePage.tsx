@@ -9,6 +9,7 @@ import { ConsolePanel, ConsoleEntry } from "@/components/workspace/ConsolePanel"
 import { LessonSidebar, LessonProject, LessonTask } from "@/components/workspace/LessonSidebar";
 import { SproutSidebar } from "@/components/workspace/SproutSidebar";
 import { ShellSidebar } from "@/components/workspace/ShellSidebar";
+import { CodeLabSidebar } from "@/components/workspace/CodeLabSidebar";
 import type { MazeStageRef } from "@/lib/blockly/stages/MazeStage";
 import { PizzaStage, type PizzaConfig } from "@/lib/blockly/stages/PizzaStage";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
@@ -27,7 +28,7 @@ import { GenerateImageModal } from "@/components/tools/GenerateImageModal";
 import { GenerateVideoModal } from "@/components/tools/GenerateVideoModal";
 import { NewCodeFileModal } from "@/components/tools/NewCodeFileModal";
 import { UploadModal } from "@/components/tools/UploadModal";
-import { runPython, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
+import { runPython, gradeSolution, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
 import { apiListLibrary, apiSaveOutput } from "@/lib/api";
 import { isStudentSession, getStudentInfo } from "@/lib/studentSession";
 import { isK2AgeBand } from "@/lib/gradeMode";
@@ -209,6 +210,14 @@ export function ProjectWorkspacePage() {
         // step-change effect below then makes every step-entry concept-first;
         // Robo (no teach steps) is NOT touched by that effect, so this mount
         // must keep Robo on BlockLab, hence step-aware, not always-concepts.
+        // codeLab (grade 7-8 text-coding): the center is editor-only + a
+        // LabConcepts reader; land on the reader so a fresh arrival sees the
+        // current step's content rather than a blank editor. The rail's THIS
+        // STEP cell carries the same instructions.
+        if (l.sidebarMode === "codeLab") {
+          setActiveTabId(PSEUDO_TAB.concepts);
+          return;
+        }
         const k2 = isK2AgeBand(l.ageBand);
         const usesBlockLab = !!l.stage || l.tasks.some((t) => t.cta?.action === "applab");
         if (k2 && usesBlockLab) {
@@ -384,16 +393,34 @@ export function ProjectWorkspacePage() {
       }
       setOutput((c) => [...c, ...entries]);
 
-      // If task has a validator and the run passed → mark complete
+      // If task has a validator and the run passed → grade it
       const activeTaskDef = lesson?.tasks.find((t) => t.id === activeTabId);
       if (result.ok && activeTaskDef?.validator) {
-        if (validate(activeTaskDef.validator, result.stdout, result.newFiles.map((f) => f.name))) {
+        const verdict = await gradeSolution(activeTaskDef.validator, {
+          stdout: result.stdout,
+          files: result.newFiles,
+          code,
+        });
+        if (verdict.ok) {
           stopTimer(projectId, activeTabId);
           markTaskComplete(projectId, activeTabId);
           unlockConcepts(activeTaskDef.conceptIds ?? [], projectId, activeTabId);
           setOutput((c) => [
             ...c,
             { kind: "info", text: `✓ Task complete: ${activeTaskDef.title}`, ts: Date.now() },
+          ]);
+        } else if (lesson?.sidebarMode === "codeLab") {
+          // Visible failure nudge, the old path silently showed nothing when a
+          // validator failed, so a gameable/near-miss run looked like success.
+          // Scoped to codeLab so classic editor lessons keep their prior
+          // (silent-on-fail) behavior, this stays additive.
+          setOutput((c) => [
+            ...c,
+            {
+              kind: "info",
+              text: `Not done yet, ${verdict.message ?? "your code ran, but it doesn't meet this step's goal."} Check the hints (💡) and Run again.`,
+              ts: Date.now(),
+            },
           ]);
         }
       } else if (result.ok && !activeTaskDef?.validator) {
@@ -750,6 +777,15 @@ export function ProjectWorkspacePage() {
   }
   if (!lesson) return <div className="p-8 text-muted">Loading project…</div>;
 
+  // codeLab (grade 7-8 text-coding): editor-only center + the CodeLabSidebar
+  // accordion rail. Additive gate - every other sidebarMode is untouched. When
+  // true we (a) drop the left Files column + the bottom Console drawer + the
+  // LabChat/LabBoard/BlockLab center pseudo-tabs (their capabilities relocate
+  // into the rail cells), and (b) keep the LabConcepts reader in the center so
+  // the lesson's quiz/theory/video steps still render. Stays DARK (never the
+  // tinyDesign light chrome).
+  const isCodeLab = lesson.sidebarMode === "codeLab";
+
   // ── Panel nodes built ONCE and shared by both layouts: EditorTabs
   //    (stepList / stepFocus) and WorkspaceShell (the new "shell" mode).
   //    Same real panels, ChatPanel, WhiteboardPanel, LabConceptsPanel (the
@@ -945,7 +981,9 @@ export function ProjectWorkspacePage() {
        *  becomes its OWN leftmost panel (categories + palette acts as
        *  the visual replacement for Files). On every other tab Files
        *  returns to its normal spot. */}
-      {activeTabId !== PSEUDO_TAB.applab && (
+      {/* codeLab relocates Files into the right rail, so the left column is
+       *  suppressed entirely (the reclaimed width goes to the editor). */}
+      {activeTabId !== PSEUDO_TAB.applab && !isCodeLab && (
         <FilesPanel
           projectId={projectId}
           open={leftOpen}
@@ -971,10 +1009,13 @@ export function ProjectWorkspacePage() {
             onCloseTab={closeTab}
             onRun={run}
             running={running}
-            chatbotPanel={chatbotNode}
-            whiteboardPanel={whiteboardNode}
+            /* codeLab drops the LabChat + LabBoard + BlockLab center pseudo-tabs
+             * (Concy moves to the rail; there is no game stage). The LabConcepts
+             * reader stays so quiz/theory/video steps still render in-center. */
+            chatbotPanel={isCodeLab ? undefined : chatbotNode}
+            whiteboardPanel={isCodeLab ? undefined : whiteboardNode}
             conceptsPanel={conceptsNode}
-            appLabPanel={appLabNode}
+            appLabPanel={isCodeLab ? undefined : appLabNode}
             appLabTab={isMathStage ? { label: "🍕 Nonna's Pizza", text: "Nonna's Pizza", tint: "#e8853a" } : undefined}
           />
         </div>
@@ -984,7 +1025,7 @@ export function ProjectWorkspacePage() {
          *  other tab it's an OVERLAY drawer: the tab strip stays pinned in
          *  flow at the bottom (~28px), and the expanded body FLOATS above it
          *  over the LabConcepts content instead of squeezing it. */}
-        {activeTabId !== PSEUDO_TAB.applab && (
+        {activeTabId !== PSEUDO_TAB.applab && !isCodeLab && (
           <div className="shrink-0 relative" style={{ zIndex: 20 }}>
             {/* Expanded body, absolute, anchored directly above the strip
              *  (bottom-full). Out of flow, so it overlays the content rather
@@ -1072,7 +1113,27 @@ export function ProjectWorkspacePage() {
           </div>
         )}
       </div>
-      {lesson.sidebarMode === "shell" ? (
+      {lesson.sidebarMode === "codeLab" ? (
+        // Grade 7-8 text-coding: editor-only center (left) + this accordion
+        // rail. Console/Files/Concy were relocated here from the drawer/left
+        // column/center pseudo-tabs; the run()/gradeSolution loop + all data
+        // flow (consoleEntries, codeBuffers, chat context) stays intact.
+        <CodeLabSidebar
+          lesson={lesson}
+          projectId={projectId}
+          consoleEntries={consoleEntries}
+          onClearConsole={() => setOutput([])}
+          onRun={run}
+          running={running}
+          onSelectTask={selectTask}
+          onCtaAction={handleTaskCta}
+          onOpenFile={openTab}
+          codeFiles={allFiles}
+          openTabIds={openTabIds}
+          activeTabId={activeTabId}
+          concyPanel={chatbotNode}
+        />
+      ) : lesson.sidebarMode === "shell" ? (
         // Next-gen: horizontal tabs (EditorTabs, left) + this resizable, cohesive
         // right rail. embeddedStage routes the stage into ShellSidebar.
         <ShellSidebar
@@ -1173,7 +1234,7 @@ export function ProjectWorkspacePage() {
         />
       )}
 
-      {fabOpen === "image"  && <GenerateImageModal projectId={projectId} onClose={() => setFabOpen(null)} />}
+      {fabOpen === "image"  && <GenerateImageModal projectId={projectId} ageBand={lesson?.ageBand} onClose={() => setFabOpen(null)} />}
       {fabOpen === "video"  && <GenerateVideoModal projectId={projectId} onClose={() => setFabOpen(null)} />}
       {fabOpen === "code"   && <NewCodeFileModal   projectId={projectId} onClose={() => setFabOpen(null)} />}
       {fabOpen === "upload" && <UploadModal        projectId={projectId} onClose={() => setFabOpen(null)} />}
@@ -1357,19 +1418,7 @@ function BottomTab({
   );
 }
 
-function validate(rule: string, stdout: string, newFileNames: string[]): boolean {
-  // Minimal validator language. Examples:
-  //   "stdout_contains_all:strip,cover"
-  //   "files_exist:panel1.png,panel2.png,panel3.png,panel4.png"
-  //   "files_exist:comic.pdf"
-  const [op, payload = ""] = rule.split(":");
-  if (op === "stdout_contains_all") {
-    const needles = payload.split(",").map((s) => s.trim()).filter(Boolean);
-    return needles.every((n) => stdout.includes(n));
-  }
-  if (op === "files_exist") {
-    const wanted = payload.split(",").map((s) => s.trim()).filter(Boolean);
-    return wanted.every((w) => newFileNames.includes(w));
-  }
-  return true;
-}
+// The validator/grader now lives in lib/pyodide.ts (`gradeSolution`) because a
+// real grade needs the Pyodide substrate (ast.parse) and the produced file
+// bytes, not just stdout + filenames. See client/src/lib/validatorOps.ts for
+// the DSL.

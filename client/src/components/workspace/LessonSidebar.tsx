@@ -235,8 +235,10 @@ export type LessonProject = {
    *  is the next-gen layout: a stable shell (boards-in-one-container with
    *  crossfade · BlockLab+stage doing-zone · activity-navigator rail) that
    *  reuses the same real panels, gated so "stepFocus" projects (Robo) are
-   *  untouched. Mounts WorkspaceShell. */
-  sidebarMode?: "stepList" | "stepFocus" | "shell";
+   *  untouched. Mounts WorkspaceShell. "codeLab" is the grade 7-8 text-coding
+   *  layout: an editor-only center + a right-rail accordion (This Step / Steps
+   *  / Console / Files / Concy). Mounts CodeLabSidebar. */
+  sidebarMode?: "stepList" | "stepFocus" | "shell" | "codeLab";
   /** Immersive beats: LabConcepts board fills the panel with title + caption +
    *  navigation overlaid (opt-in; unset = classic card layout). */
   immersiveBeats?: boolean;

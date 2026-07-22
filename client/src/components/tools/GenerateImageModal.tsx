@@ -9,7 +9,7 @@ import { useStore } from "@/store";
  * Top-level entry: picks the guided wizard (default) or the raw legacy modal
  * based on profile.useLegacyGenerate (toggleable in Settings).
  */
-export function GenerateImageModal(props: { projectId: string; onClose: () => void }) {
+export function GenerateImageModal(props: { projectId: string; onClose: () => void; ageBand?: string }) {
   const useLegacy = useStore((s) => !!s.profile.useLegacyGenerate);
   return useLegacy ? <LegacyGenerateImageModal {...props} /> : <ImageWizard {...props} />;
 }
@@ -24,9 +24,11 @@ const MODELS = [
 function LegacyGenerateImageModal({
   projectId,
   onClose,
+  ageBand,
 }: {
   projectId: string;
   onClose: () => void;
+  ageBand?: string;
 }) {
   const [shortDesc, setShortDesc] = useState("");
   const [prompt, setPrompt] = useState("");
@@ -78,7 +80,7 @@ function LegacyGenerateImageModal({
     setAiBusy(true);
     setErr(null);
     try {
-      const r = await apiAiPrompt({ shortDesc: shortDesc.trim(), modality: "image", styleHint: style });
+      const r = await apiAiPrompt({ shortDesc: shortDesc.trim(), modality: "image", styleHint: style, ageBand });
       setPrompt(r.prompt);
     } catch (e: any) {
       setErr(e?.message ?? "AI prompt assist failed");
@@ -644,9 +646,11 @@ const ASPECTS: { id: string; label: string; icon: string }[] = [
 function ImageWizard({
   projectId,
   onClose,
+  ageBand,
 }: {
   projectId: string;
   onClose: () => void;
+  ageBand?: string;
 }) {
   const [shortDesc, setShortDesc] = useState("");
   const [prompt, setPrompt] = useState("");
@@ -698,7 +702,7 @@ function ImageWizard({
     setAiBusy(true);
     setErr(null);
     try {
-      const r = await apiAiPrompt({ shortDesc: shortDesc.trim(), modality: "image", styleHint: style });
+      const r = await apiAiPrompt({ shortDesc: shortDesc.trim(), modality: "image", styleHint: style, ageBand });
       setPrompt(r.prompt);
     } catch (e: any) {
       setErr(e?.message ?? "AI prompt assist failed");
