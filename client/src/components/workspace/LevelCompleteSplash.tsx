@@ -29,6 +29,7 @@ export function LevelCompleteSplash({
   onNext,
   rescuedFriend,
   stars = 3,
+  mascot,
 }: {
   taskTitle: string;
   isLastLevel: boolean;
@@ -37,6 +38,9 @@ export function LevelCompleteSplash({
   /** Mastery star (2 or 3). 2 = a brute-force win → gently nudge toward the
    *  smart way (a loop / fewer blocks). Default 3 (no forcing). */
   stars?: number;
+  /** The celebration emoji (defaults to 🤖 for robot/maze lessons). Pass a
+   *  theme-appropriate one for other stages, e.g. 🍕 for the pizzeria. */
+  mascot?: string;
 }) {
   const audioCtxRef = useRef<AudioContext | null>(null);
 
@@ -140,7 +144,7 @@ export function LevelCompleteSplash({
           style={{ background: "var(--ctp-base)" }}
         >
           <div className="text-7xl mb-3 inline-block" style={{ animation: "levelsplash-bounce 0.9s ease-out infinite" }}>
-            {rescuedFriend ? rescuedFriend.emoji : "🤖"}
+            {rescuedFriend ? rescuedFriend.emoji : (mascot ?? "🤖")}
           </div>
           <h1 className="hero-text text-4xl mb-2 leading-tight">
             {rescuedFriend ? `You saved ${rescuedFriend.name}!` : "You did it!"}

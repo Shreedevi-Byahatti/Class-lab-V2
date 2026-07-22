@@ -184,6 +184,21 @@ function evalLesson(id) {
     }
   }
 
+  // ── COPY LENGTH (all lessons): kid-facing questions + options must stay short so
+  //    they never wrap/overflow the card on small devices (the fluid font has a
+  //    floor). Caps chosen above current content; a hard cap for new authoring. ──
+  const stripMd = (s) => (s ?? "").replace(/\*\*/g, "").replace(/[*_`]/g, "").trim();
+  const MAX_Q = 100, MAX_OPT = 60;
+  for (const t of tasks) for (const b of t.theory?.beats ?? []) {
+    if (!Array.isArray(b.options) || !b.options.length) continue;
+    const qlen = stripMd(b.caption).length;
+    if (qlen > MAX_Q) add("FAIL", `${t.id}: question is ${qlen} chars (max ${MAX_Q}) — too long, it wraps/overflows on small screens: "${stripMd(b.caption).slice(0, 48)}…"`);
+    for (const o of b.options) {
+      const olen = stripMd(o.label).length;
+      if (olen > MAX_OPT) add("FAIL", `${t.id}: option is ${olen} chars (max ${MAX_OPT}) — too long for the option box: "${stripMd(o.label).slice(0, 48)}…"`);
+    }
+  }
+
   // ── CONCEPT-DEPTH: coverage + variety (catches "shallow/repetitive" lessons) ──
   const headline = tasks.find((t) => t.introducesConcept)?.introducesConcept;
   const coding = tasks.filter((t) => CODING.has(t.stepType));
