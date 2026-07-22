@@ -171,6 +171,10 @@ export type ProjectStateLocal = {
    *  completedAt) → fire once more. Per-namespace + reset by resetProject(),
    *  same as introSeen — so each room (cohort) celebrates its own completion. */
   celebratedCompletionAt: number | null;
+  /** Mid-lesson milestone overlays already shown (task ids that triggered
+   *  them). Same reload-safe pattern as celebratedCompletionAt; cleared by
+   *  resetProject() with the rest of the project state. */
+  celebratedMilestoneIds?: string[];
   totalCostCents: number;
 };
 
@@ -346,6 +350,9 @@ export type StoreState = {
   /** Record that the full-screen completion finale has been shown for this
    *  project's CURRENT completedAt, so it never re-fires on reload/revisit. */
   markCompletionCelebrated(projectId: string): void;
+  /** Persist that a mid-lesson milestone overlay (keyed by the task id that
+   *  triggers it) has been shown — reload-safe, like completion. */
+  markMilestoneCelebrated(projectId: string, taskId: string): void;
   /** Increment the attempt counter for a task and return the NEW count.
    *  Callers compare against the per-step cap before allowing a run. */
   bumpTaskAttempt(projectId: string, taskId: string): number;
@@ -1187,6 +1194,19 @@ export const useStore = create<StoreState>()(
             projects: {
               ...s.projects,
               [projectId]: { ...p, celebratedCompletionAt: p.completedAt },
+            },
+          };
+        }),
+
+      markMilestoneCelebrated: (projectId, taskId) =>
+        set((s) => {
+          const p = s.projects[projectId];
+          const done = p?.celebratedMilestoneIds ?? [];
+          if (!p || done.includes(taskId)) return s;
+          return {
+            projects: {
+              ...s.projects,
+              [projectId]: { ...p, celebratedMilestoneIds: [...done, taskId] },
             },
           };
         }),

@@ -794,7 +794,6 @@ function WcMilestoneScene({ variant }: { variant: "qualified" | "champions" }) {
   );
 }
 
-export const WcQualifiedScene = () => <WcMilestoneScene variant="qualified" />;
 export const WcChampionsScene = () => <WcMilestoneScene variant="champions" />;
 
 /* ─── journey stop icons (emoji-free discs for the road/recap slides) ────── */

@@ -22,6 +22,7 @@ import { useStore } from "./store";
 import { OnboardingModal } from "./components/profile/OnboardingModal";
 import { Toaster } from "./components/profile/Toaster";
 import { ProjectCompletionCelebration } from "./components/profile/ProjectCompletionCelebration";
+import { MilestoneCelebration } from "./components/profile/MilestoneCelebration";
 
 export default function App() {
   const setPyodideReady = useStore((s) => s.setPyodideReady);
@@ -126,6 +127,7 @@ export default function App() {
             <OnboardingModal />
             <Toaster />
             <ProjectCompletionCelebration />
+            <MilestoneCelebration />
           </AuthGate>
         }
       />

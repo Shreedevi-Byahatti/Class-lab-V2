@@ -613,29 +613,6 @@
       }
     },
     {
-      "id": "you-qualified",
-      "title": "You've qualified!",
-      "whatYoullLearn": "Variables and loops carried you here. Events and if/else win the cup.",
-      "stepType": "celebrate",
-      "track": "core",
-      "estimatedMinutes": 2,
-      "conceptIds": [],
-      "instructions": "You're going to the World Cup! Take a bow, then continue to part two.",
-      "stageType": "teach",
-      "theory": {
-        "title": "QUALIFIED!",
-        "body": "Part one is complete. Take a bow, then start the World Cup.",
-        "beats": [
-          {
-            "type": "celebrate",
-            "scene": "wc-qualified",
-            "say": "YOU DID IT! The Rivals are out and YOU are going to the World Cup! Look at your road: training done, qualifier won. Your code already knows variables and loops. Rest up, champion. The knockouts, the mind-reader and THE FINAL are waiting in part two.",
-            "teacherNote": "The mid-point SUMMARY SCREEN. Out of time? END THE DEMO HERE: the story closes cleanly (hero shot, road half done, two concept chips earned, TO BE CONTINUED). Walk the screen top to bottom: the team lifting them, the road, the chips their code earned, the two chips still dashed. Part two continues next session."
-          }
-        ]
-      }
-    },
-    {
       "id": "when-the-whistle-blows",
       "title": "Let the ref run it",
       "whatYoullLearn": "An event runs your code when something happens. Like the whistle.",

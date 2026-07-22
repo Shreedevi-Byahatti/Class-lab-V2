@@ -8,7 +8,7 @@ import { isStudentSession } from "@/lib/studentSession";
 import { quizKey, getQuizAnswer, saveQuizAnswer, type QuizAnswer } from "@/lib/quizProgress";
 import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
 import { RecipeCard } from "@/components/concepts/RecipeCard";
-import { LESSON_DIAGRAMS, JOURNEY_ICONS, WcQualifiedScene, WcChampionsScene } from "@/components/concepts/LessonDiagrams";
+import { LESSON_DIAGRAMS, JOURNEY_ICONS, WcChampionsScene } from "@/components/concepts/LessonDiagrams";
 import { LESSON_INTERACTIONS } from "@/components/concepts/LessonInteractions";
 import { EqualPartsPizza, FractionBar, FD } from "@/lib/fractions/FractionDiagrams";
 import { COMMANDS_SCENES } from "./scenes/commandsScenes";
@@ -942,9 +942,8 @@ export function InteractionPanel({ onDone }: { kind: string; onDone: () => void 
  * ═══════════════════════════════════════════════════════════════════════ */
 
 const SCENES: Record<string, React.ComponentType> = {
-  // World Cup Shootout — the reusable milestone summary screen (part-one
-  // stop + lesson completion; components in LessonDiagrams).
-  "wc-qualified": WcQualifiedScene,
+  // World Cup Shootout — the completion summary screen (the mid-lesson
+  // QUALIFIED moment is a full-screen overlay: MilestoneCelebration).
   "wc-champions": WcChampionsScene,
   // Events (slide 1)
   "events-wait": EventsWaitScene,
