@@ -1550,7 +1550,11 @@ function findMissingPaintSlots(
 ): string[] {
   const have = new Set<string>();
   for (const blk of ws.getAllBlocks(false)) {
-    if (blk.type !== "workshop_paint_part" || blk.isInsertionMarker()) continue;
+    // BOTH paint blocks share SLOT/PROMPT: the rocket uses workshop_paint_part,
+    // the football kit uses workshop_paint_kit. Checking only the rocket block
+    // made the kit designer always report every slot empty (the "needs a
+    // prompt" wall even with prompts filled — reported on the kit step).
+    if ((blk.type !== "workshop_paint_part" && blk.type !== "workshop_paint_kit") || blk.isInsertionMarker()) continue;
     const slot = String(blk.getFieldValue("SLOT") ?? "");
     if (!slot) continue;
     // PROMPT is a value input — read the connected text block, OR a shadow
