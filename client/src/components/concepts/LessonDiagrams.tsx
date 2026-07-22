@@ -604,6 +604,85 @@ function AimChoiceDiagram() {
   );
 }
 
+/* ─── step 6 · the qualifier: best-of-5 vs the Rivals, low bar ───────────── */
+
+function QualifierBoardDiagram() {
+  const pip = (x: number, y: number, tone: "you" | "rival") => (
+    <rect x={x} y={y} width={30} height={22} rx={7}
+      fill={tone === "you" ? "#eef7ee" : "#fdf1f2"} stroke={tone === "you" ? OPEN_GREEN : COVER_RED} strokeWidth={1.7} strokeDasharray="4 3" />
+  );
+  return (
+    <Frame w={500} h={205}>
+      <svg viewBox="0 0 500 205" width="100%" height="100%" className="absolute inset-0">
+        <g style={fx("ld-rise", 0)}>
+          <rect x={60} y={8} width={380} height={30} rx={10} fill={INK} />
+          <text x={250} y={28} textAnchor="middle" fontSize={13} fontWeight={800} fill="#ffe066" letterSpacing="0.12em">THE QUALIFIER · BEST OF 5</text>
+        </g>
+        {/* your five kicks vs theirs */}
+        <g style={fx("ld-rise", 0.18)}><text x={78} y={72} textAnchor="end" fontSize={12} fontWeight={800} fill={SUB}>YOU</text></g>
+        {[0, 1, 2, 3, 4].map((i) => <g key={i} style={fx("ld-pop", 0.24 + i * 0.05, 0.3)}>{pip(92 + i * 40, 56, "you")}</g>)}
+        <g style={fx("ld-rise", 0.3)}><TagPill cx={392} y={57} label="score 4 to be sure" color={OPEN_GREEN} fs={10} /></g>
+        <g style={fx("ld-rise", 0.42)}><text x={78} y={112} textAnchor="end" fontSize={12} fontWeight={800} fill={SUB}>RIVALS</text></g>
+        {[0, 1, 2, 3, 4].map((i) => <g key={i} style={fx("ld-pop", 0.48 + i * 0.05, 0.3)}>{pip(92 + i * 40, 96, "rival")}</g>)}
+        <g style={fx("ld-rise", 0.55)}><TagPill cx={392} y={97} label="they bag 3" color={COVER_RED} fs={10} /></g>
+        {/* the LOW crossbar warning */}
+        <g style={fx("ld-rise", 0.72)}>
+          <NetPatch x={92} y={138} w={120} h={44} />
+          <rect x={92} y={134} width={120} height={6} rx={3} fill="#ffffff" stroke={INK} strokeWidth={1.6} />
+          <text x={152} y={198} textAnchor="middle" fontSize={10.5} fontWeight={700} fill={SUB}>their crossbar is LOW</text>
+        </g>
+        <g style={fx("ld-pop", 0.9)}><TagPill cx={330} y={152} label="power 2, 3 or 4 fits under it" color={BLOCK_PURPLE} /></g>
+      </svg>
+    </Frame>
+  );
+}
+
+/* ─── milestone · QUALIFIED: the part-one summary screen ─────────────────── */
+
+function QualifiedSummaryDiagram() {
+  return (
+    <Frame w={500} h={235}>
+      <svg viewBox="0 0 500 235" width="100%" height="100%" className="absolute inset-0">
+        {/* the punched ticket */}
+        <g style={fx("ld-drop", 0.05, 0.5)}>
+          <rect x={130} y={10} width={240} height={78} rx={12} fill="#fde68a" stroke={INK} strokeWidth={2.2} />
+          <circle cx={130} cy={49} r={9} fill="#ffffff" stroke={INK} strokeWidth={1.6} />
+          <circle cx={370} cy={49} r={9} fill="#ffffff" stroke={INK} strokeWidth={1.6} />
+          <line x1={330} y1={16} x2={330} y2={82} stroke={INK} strokeWidth={1.6} strokeDasharray="4 4" />
+          <text x={228} y={40} textAnchor="middle" fontSize={13.5} fontWeight={900} fill={INK} letterSpacing="0.1em">WORLD CUP</text>
+          <text x={228} y={62} textAnchor="middle" fontSize={12} fontWeight={800} fill="#166534">QUALIFIED</text>
+          <path d="M 340 42 l 6 8 12 -14" fill="none" stroke="#166534" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+        {/* what you built (part one) */}
+        <g style={fx("ld-rise", 0.5)}><text x={128} y={118} textAnchor="middle" fontSize={11} fontWeight={800} fill={SUB} letterSpacing="0.08em">YOU BUILT</text></g>
+        <g style={fx("ld-pop", 0.6)}>
+          <rect x={40} y={128} width={176} height={26} rx={13} fill="rgba(136,57,239,0.09)" stroke="rgba(136,57,239,0.35)" strokeWidth={1.4} />
+          <text x={128} y={146} textAnchor="middle" fontSize={11.5} fontWeight={800} fill={BLOCK_PURPLE}>variables: power + aim</text>
+        </g>
+        <g style={fx("ld-pop", 0.72)}>
+          <rect x={40} y={162} width={176} height={26} rx={13} fill="rgba(232,134,47,0.10)" stroke="rgba(232,134,47,0.4)" strokeWidth={1.4} />
+          <text x={128} y={180} textAnchor="middle" fontSize={11.5} fontWeight={800} fill={LOOP_ORANGE}>loops: one rule, five kicks</text>
+        </g>
+        {/* what awaits (part two) */}
+        <g style={fx("ld-rise", 0.84)}><text x={372} y={118} textAnchor="middle" fontSize={11} fontWeight={800} fill={SUB} letterSpacing="0.08em">NEXT: THE WORLD CUP</text></g>
+        <g style={fx("ld-rise", 0.94)}>
+          <rect x={284} y={128} width={176} height={26} rx={13} fill="#eef1f8" stroke="#c3cbe0" strokeWidth={1.4} />
+          <text x={372} y={146} textAnchor="middle" fontSize={11.5} fontWeight={800} fill={SUB}>the knockouts</text>
+        </g>
+        <g style={fx("ld-rise", 1.02)}>
+          <rect x={284} y={162} width={176} height={26} rx={13} fill="#eef1f8" stroke="#c3cbe0" strokeWidth={1.4} />
+          <text x={372} y={180} textAnchor="middle" fontSize={11.5} fontWeight={800} fill={SUB}>the mind-reader + THE FINAL</text>
+        </g>
+        {/* to be continued */}
+        <g style={fx("ld-pop", 1.12)}>
+          <rect x={150} y={202} width={200} height={26} rx={13} fill={INK} />
+          <text x={250} y={220} textAnchor="middle" fontSize={11.5} fontWeight={900} fill="#ffe066" letterSpacing="0.14em">TO BE CONTINUED</text>
+        </g>
+      </svg>
+    </Frame>
+  );
+}
+
 /* ─── journey stop icons (emoji-free discs for the road/recap slides) ────── */
 
 type IconProps = { size?: number };
@@ -702,4 +781,6 @@ export const LESSON_DIAGRAMS: Record<string, ComponentType> = {
   "else-covers": ElseCoversDiagram,
   "five-lives": FiveLivesDiagram,
   "kit-flow": KitFlowDiagram,
+  "qualifier-board": QualifierBoardDiagram,
+  "qualified-summary": QualifiedSummaryDiagram,
 };

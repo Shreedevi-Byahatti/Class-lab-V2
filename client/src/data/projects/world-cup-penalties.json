@@ -52,11 +52,11 @@
             "type": "concept",
             "explainer": {
               "term": "Your road to the cup 🗺️",
-              "text": "Each round brings a new problem. One coding idea beats each problem. Learn all four and the cup is yours.",
+              "text": "You are building your own World Cup shootout game. Each stage brings a new problem. One coding idea beats each problem. Learn all four and the cup is yours.",
               "points": [
-                "🏟️ Group stage: set power and aim (📦 variables)",
-                "🎫 Qualifier: five kicks, one rule (🔁 loops)",
-                "🔔 Knockouts: the whistle starts your kick (⚡ events)",
+                "🏟️ Training camp: set power and aim (📦 variables)",
+                "🎫 The qualifier: five kicks, one rule (🔁 loops)",
+                "🔔 The knockouts: the whistle starts your kick (⚡ events)",
                 "🏆 The final: read the keeper (🧩 if/else)"
               ],
               "pointsLayout": "journey"
@@ -67,7 +67,7 @@
             "type": "concept",
             "explainer": {
               "term": "Variables, boxes that remember 📦",
-              "text": "A **variable** is a box with a name. The program keeps something inside, a number or a word, and the box remembers it. You get two boxes: **power** (a number) and **aim** (a side).",
+              "text": "Your game needs controls. A **variable** is a box with a name. The program keeps something inside, a number or a word, and the box remembers it. Your two controls: **power** (a number) and **aim** (a side).",
               "diagram": "variable-boxes"
             },
             "teacherNote": "Draw two boxes on the board, labelled power and aim. Act it out: 'set power to 3' PUTS 3 in the power box. Then say 'set power to 5' and ERASE the 3; one box holds one value, always the newest. Catch the classic wrong idea now: 'set power to 3' does NOT kick 3 times; it fills a box (the step-4 quiz checks exactly this). These two boxes are all the next two puzzles need."
@@ -295,47 +295,47 @@
             "say": "Coach asks: when your program runs 💪 set power to 3, what actually happens?",
             "options": [
               {
-                "label": "It puts the number 3 into the power box",
+                "label": "Puts 3 in the power box",
                 "correct": true,
-                "feedback": "Exactly! Set stores a value in the box. The kick only happens when ⚽ shoot runs, using whatever the box holds."
+                "feedback": "Yes! Set fills the box. Shoot takes the kick, using what the box holds."
               },
               {
-                "label": "It kicks the ball 3 times",
-                "feedback": "Not quite. Set only fills the BOX. Kicking is ⚽ shoot's job, and it kicks once, as hard as the box says. Try again."
+                "label": "Kicks the ball 3 times",
+                "feedback": "Not quite. Set only fills the box. Shoot kicks, one time. Try again."
               }
             ]
           },
           {
             "type": "question",
             "teacherNote": "Power is a NUMBER box you set to a value, not a picture.",
-            "caption": "What is 'power' in your game?",
+            "caption": "What kind of box is power?",
             "say": "Coach asks: what IS power?",
             "options": [
               {
-                "label": "A number box the game remembers",
+                "label": "A number box",
                 "correct": true,
-                "feedback": "Right! Power is a variable, a number you set and can change."
+                "feedback": "Right! Power holds a number, like 3."
               },
               {
-                "label": "The number of goals you've scored",
-                "feedback": "That's your SCORE, a different number box. Power is how hard you kick, a number you set. Try again."
+                "label": "A choice box",
+                "feedback": "That's aim. Power holds a NUMBER. Try again."
               }
             ]
           },
           {
             "type": "question",
             "teacherNote": "Aim is the CHOICE box (left/centre/right), power is the NUMBER box; the two variable kinds from steps 2-3.",
-            "caption": "What is 'aim' in your game?",
+            "caption": "What kind of box is aim?",
             "say": "Coach asks: what IS aim?",
             "options": [
               {
-                "label": "A choice box: left, centre or right",
+                "label": "A choice box (left, centre or right)",
                 "correct": true,
-                "feedback": "Right! Aim is a variable that holds a CHOICE, and your kick goes where it points."
+                "feedback": "Right! Aim holds a choice, and the kick goes where it points."
               },
               {
-                "label": "How hard you kick",
-                "feedback": "That's POWER, the number box! Aim is the CHOICE box that picks a side. Try again."
+                "label": "A number box",
+                "feedback": "That's power. Aim holds a CHOICE. Try again."
               }
             ]
           }
@@ -483,7 +483,7 @@
     },
     {
       "id": "qualify",
-      "title": "Win the shootout",
+      "title": "Win the qualifier",
       "whatYoullLearn": "One loop can take all five kicks. The value in the box matters.",
       "stepType": "guided",
       "track": "core",
@@ -509,11 +509,14 @@
         "body": "Five kicks each. Stay in the green band and beat their 3.",
         "beats": [
           {
-            "type": "story",
-            "caption": "The **qualifier**, five kicks each! ⚽🆚",
-            "say": "The last group match against the Rivals! Win it and you go through. Five kicks each. Most goals wins. One warning: their crossbar sits LOW. Kick too hard and the ball flies OVER. Write your rule once. Your 🔁 repeat runs it five times.",
-            "image": "/tiny/football/semifinal.png",
-            "teacherNote": "Two new stakes in one story: (1) a real best-of-5 with TWO scoreboards; watch the rival's pips fill after each of your kicks; (2) the LOW crossbar plants 'too hard flies over' before they meet it."
+            "type": "concept",
+            "say": "The last hurdle before the World Cup: the qualifier against the Rivals! Five kicks each. Most goals wins. One warning: their crossbar sits LOW. Kick too hard and the ball flies OVER. Write your rule once. Your repeat runs it five times.",
+            "explainer": {
+              "term": "The qualifier: five kicks each 🆚",
+              "text": "Beat the Rivals and you QUALIFY for the World Cup. Five kicks each, most goals wins. Careful: their crossbar sits LOW, so power 5 flies over the bar.",
+              "diagram": "qualifier-board"
+            },
+            "teacherNote": "Two new stakes in one story: (1) a real best-of-5 with TWO scoreboards; watch the rival's pips fill after each of your kicks; (2) the LOW crossbar plants 'too hard flies over' before they meet it. Win here = QUALIFIED, the part-one finish line."
           },
           {
             "type": "concept",
@@ -607,6 +610,33 @@
             }
           ]
         }
+      }
+    },
+    {
+      "id": "you-qualified",
+      "title": "You've qualified!",
+      "whatYoullLearn": "Variables and loops carried you here. Events and if/else win the cup.",
+      "stepType": "celebrate",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "conceptIds": [],
+      "instructions": "You're going to the World Cup! Take a bow, then continue to part two.",
+      "stageType": "teach",
+      "theory": {
+        "title": "QUALIFIED!",
+        "body": "Part one is complete. Take a bow, then start the World Cup.",
+        "beats": [
+          {
+            "type": "celebrate",
+            "say": "YOU DID IT! The Rivals are out and YOU are going to the World Cup! Look what your code already knows: variables set your power and aim, and one loop took all five kicks. Rest up, champion. The knockouts, the mind-reader and THE FINAL are waiting in part two.",
+            "explainer": {
+              "term": "You're going to the World Cup! 🎟️",
+              "text": "Part one is complete: your controls work and your loop won the qualifier. Next comes the World Cup itself. New rounds, new keepers, two new coding ideas.",
+              "diagram": "qualified-summary"
+            },
+            "teacherNote": "The mid-point stop. Out of time? END THE DEMO HERE: the story closes cleanly (ticket punched, part one summarised) and part two (events + if/else, the knockouts to the final) continues next session. Point at the two built chips, then the two waiting ones."
+          }
+        ]
       }
     },
     {
@@ -713,7 +743,7 @@
         "beats": [
           {
             "type": "story",
-            "caption": "Kova jumps EARLY! 🧤⚡",
+            "caption": "The quarter-final: Kova jumps EARLY! 🧤⚡",
             "say": "Keeper Kova followed you into the knockouts. And now he is TOO eager. When the whistle blows, he jumps for a corner right away. A different corner every round. So watch him first. Then kick somewhere else. Time for your code to CHOOSE.",
             "teacherNote": "The tell: he commits at the whistle, visibly, on a fixed plan. Let them say the counter out loud: 'wherever he jumps, I aim somewhere ELSE.'",
             "image": "/tiny/football/keeper-leap.png"
@@ -770,7 +800,7 @@
     },
     {
       "id": "knockout-check",
-      "title": "Coach's check: before the final",
+      "title": "Coach's check: before the semi-final",
       "whatYoullLearn": "Check: loops, events and if/else.",
       "stepType": "checkpoint",
       "track": "core",
@@ -783,57 +813,57 @@
       "instructions": "Coach has three quick questions before the final.",
       "stageType": "teach",
       "theory": {
-        "title": "Coach's check: before the final",
+        "title": "Coach's check: before the semi-final",
         "body": "Three questions before the big final.",
         "beats": [
           {
             "type": "question",
             "teacherNote": "Q2 tests that ONLY blocks under a when-hat run when the event fires.",
-            "caption": "A ⚽ shoot sits OUTSIDE the 🔔 when-the-whistle-blows rule. Does it kick?",
+            "caption": "A block sits OUTSIDE your 🔔 when-block. Does it run?",
             "say": "A shoot block is just floating on the canvas, not inside your when-the-whistle-blows rule. Does it run when the whistle goes?",
             "options": [
               {
-                "label": "No, only blocks inside a WHEN block run",
+                "label": "No. Only blocks INSIDE run",
                 "correct": true,
-                "feedback": "Right! Only the blocks INSIDE a WHEN block fire on the event. A loose block is ignored."
+                "feedback": "Right! The event runs what is inside. A loose block is skipped."
               },
               {
-                "label": "Yes, every block always runs",
-                "feedback": "Not quite, only blocks under a WHEN block fire on the event. A loose one is skipped. Try again."
+                "label": "Yes. Every block always runs",
+                "feedback": "Not quite. Only blocks inside the when-block run. Try again."
               }
             ]
           },
           {
             "type": "question",
             "teacherNote": "Loops checkpoint (the concept had no check; step 4 fires before loops debut). Tests write-once-run-many: ONE shoot inside repeat 5 = five kicks.",
-            "caption": "In the qualifier, ONE ⚽ shoot sat inside 🔁 repeat 5. How many kicks?",
+            "caption": "ONE ⚽ shoot sits inside 🔁 repeat 5. How many kicks?",
             "say": "Coach asks: back in the qualifier, your 🔁 repeat 5 had just ONE ⚽ shoot block inside it. How many kicks did your program take?",
             "options": [
               {
-                "label": "Five: the loop runs its inside again and again",
+                "label": "5 kicks",
                 "correct": true,
-                "feedback": "Right! You write the kick ONCE and the loop runs it five times. Write once, run many. That's a loop's whole job."
+                "feedback": "Right! Write once, run many. The loop repeats what is inside."
               },
               {
-                "label": "One: you'd need five shoot blocks for five kicks",
-                "feedback": "That's what the loop saves you from! The loop re-runs whatever is inside it, so one shoot in repeat 5 kicks five times. Try again."
+                "label": "1 kick",
+                "feedback": "The loop re-runs its inside: one shoot in repeat 5 kicks 5 times. Try again."
               }
             ]
           },
           {
             "type": "question",
             "teacherNote": "Branch semantics: YES → THEN, NO → ELSE. Exactly one branch runs per check.",
-            "caption": "Your if asks: is the keeper on the left? The answer is YES. Which branch runs?",
+            "caption": "Your if question answers YES. Which branch runs?",
             "say": "Your if asks 'is the keeper on the left?' and this round the answer is YES. Which branch does the program run?",
             "options": [
               {
-                "label": "The THEN branch (aim right)",
+                "label": "The THEN branch",
                 "correct": true,
-                "feedback": "Right! YES runs THEN, so you aim right, away from him. On a NO, the ELSE would run instead."
+                "feedback": "Right! YES runs THEN. NO runs ELSE. One branch each time."
               },
               {
-                "label": "Both branches, one after the other",
-                "feedback": "An if picks exactly ONE path each time: YES → then, NO → else. Never both. Try again."
+                "label": "Both branches",
+                "feedback": "An if picks ONE path: YES runs THEN, NO runs ELSE. Never both. Try again."
               }
             ]
           }
@@ -842,7 +872,7 @@
     },
     {
       "id": "read-the-keeper",
-      "title": "Read the keeper",
+      "title": "The semi-final",
       "whatYoullLearn": "Same if/else, harder keeper. Read her every round.",
       "stepType": "practice",
       "track": "core",
@@ -864,9 +894,16 @@
         "Saved twice in a row? Your ELSE may aim INTO her. Check both branches."
       ],
       "theory": {
-        "title": "Read the keeper",
+        "title": "The semi-final",
         "body": "Watch, then aim away. Same rule, five perfect kicks.",
         "beats": [
+          {
+            "type": "story",
+            "caption": "You're in the **SEMI-FINAL**! 🎆",
+            "say": "The opener: won. The quarter-final: won. The big board says SEMIFINAL and the whole squad is bouncing. Two wins from the trophy!",
+            "image": "/tiny/football/semifinal.png",
+            "teacherNote": "Let the arrival land before the opponent reveal: this celebration IS the reward for the knockout wins."
+          },
           {
             "type": "story",
             "caption": "Keeper **Mira** reads your mind! 🧤✨",
@@ -964,7 +1001,7 @@
             "caption": "THE FINAL: five lives! 🏆",
             "say": "The World Cup final. It is ALL Mira. Five rounds. She will jump to every corner she knows. The ref shows five footballs. Your five LIVES. And a tie will NOT lift the cup. Score all five. Ready?",
             "image": "/tiny/football/the-decider.png",
-            "teacherNote": "The climax composes EVERYTHING on one opponent: Mira's telegraph leap (the read from steps 8/10) at its fastest, best-of-5 vs a rival who bags four, five lives, and NO sudden death; a tie is a loss. Let the stakes land before the mechanics: only five perfect reads lift the cup."
+            "teacherNote": "The climax composes EVERYTHING on one opponent: Mira's telegraph leap (the read from the quarter-final and the semi-final) at its fastest, best-of-5 vs a rival who bags four, five lives, and NO sudden death; a tie is a loss. Let the stakes land before the mechanics: only five perfect reads lift the cup."
           },
           {
             "type": "concept",
@@ -1077,7 +1114,7 @@
           {
             "type": "question",
             "teacherNote": "Transfer check: loops beyond football. The stack answer WORKS but is the long way; the feedback teaches why coders prefer the loop.",
-            "caption": "One last one! A dance game needs 8 claps. Which blocks?",
+            "caption": "A dance game needs 8 claps. Which is the coder's way?",
             "say": "Coach's last question. A DANCE game needs 8 claps. Which blocks would a coder use?",
             "options": [
               {
@@ -1086,8 +1123,8 @@
                 "feedback": "Yes! Loops work everywhere. Write once, run many."
               },
               {
-                "label": "Stack 8 clap blocks",
-                "feedback": "That works! But it is 8 blocks. A loop needs only 2. Coders love the short way. Try again."
+                "label": "8 clap blocks in a row",
+                "feedback": "That works, but it is 8 blocks. A loop needs 2. Try again."
               }
             ]
           },
