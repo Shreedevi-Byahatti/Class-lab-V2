@@ -733,7 +733,7 @@
           {
             "type": "concept",
             "interaction": "shootout-read-jump",
-            "say": "Quick! Read her, then aim away!",
+            "say": "Quick! Read him, then aim away!",
             "teacherNote": "One live read before they build the if/else: the keeper's side is random each visit, so there is no memorised answer; only the read. A wrong tap names her side and why the kick dies. Next unlocks on the goal."
           }
         ]
@@ -783,11 +783,11 @@
         "conditionals",
         "loops"
       ],
-      "instructions": "Coach has three quick questions before the final.",
+      "instructions": "Coach has three quick questions before the semi-final.",
       "stageType": "teach",
       "theory": {
         "title": "Coach's check: before the semi-final",
-        "body": "Three questions before the big final.",
+        "body": "Three questions before the semi-final.",
         "beats": [
           {
             "type": "question",
@@ -846,7 +846,7 @@
     {
       "id": "read-the-keeper",
       "title": "The semi-final",
-      "whatYoullLearn": "Same if/else, harder keeper. Read her every round.",
+      "whatYoullLearn": "One question, and the ELSE covers the other two corners.",
       "stepType": "practice",
       "track": "core",
       "difficulty": "hard",
@@ -855,7 +855,7 @@
         "conditionals"
       ],
       "toolbox": "shootout-9",
-      "instructions": "Mira switches corners EVERY round! Fill the THEN: she is ON the left → 🎯 aim right. Score all 5.",
+      "instructions": "Mira hits all THREE corners! 🧩 left? → 🎯 aim right, else → aim left (covers the rest). Score all 5!",
       "success": "You read Mira's jump all five rounds and aim to the open side. Five goals.",
       "intendedSolution": "when 🟢 flag → 🏁 start the shootout. when 🔔 whistle → 🧩 if 🧤 keeper on the left? then 🎯 aim right, else 🎯 aim left; 💪 set power 3; ⚽ shoot. Mira hops corners on a plan; the read wins every round (her centre rounds leave your left open too). All 5.",
       "commonError": "Aims one way every round. Mira's plan covers every corner, so the saves pile up short of five.",
@@ -868,18 +868,18 @@
       ],
       "theory": {
         "title": "The semi-final",
-        "body": "Watch, then aim away. Same rule, five perfect kicks.",
+        "body": "One question, and your else covers the other two corners. Five perfect kicks.",
         "beats": [
           {
             "type": "story",
             "caption": "You're in the **SEMI-FINAL**! 🎆",
-            "say": "The opener: won. The quarter-final: won. The big board says SEMIFINAL and the whole squad is bouncing. Two wins from the trophy!",
+            "say": "The qualifier: won. The quarter-final: won. The big board says SEMIFINAL and the whole squad is bouncing. Two wins from the trophy!",
             "image": "/tiny/football/semifinal.png",
             "teacherNote": "Let the arrival land before the opponent reveal: this celebration IS the reward for the knockout wins."
           },
           {
             "type": "story",
-            "caption": "Keeper **Mira** reads your mind! 🧤✨",
+            "caption": "They call Mira the **mind-reader**! 🧤✨",
             "say": "The semifinal. They call Keeper Mira the MIND-READER. She tries to guess your corner. But Mira has a habit too. When the whistle blows, she jumps right away. Left, right, even the middle. A new corner every round. So don't guess. WATCH her, then aim away.",
             "image": "/tiny/football/mind-reader.png",
             "teacherNote": "The transfer beat: same telegraph read as Kova, quicker and over every corner. Ask: 'what stays the same? what changed?' (Same rule; more corners, five perfect rounds needed.)"
@@ -887,24 +887,24 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Same pattern, new opponent 🧩",
-              "text": "You know this pattern: watch, then decide. It works on every keeper. That is why patterns matter. Mira covers all three corners. Your two branches still win. She is ON the left → go right. Anything else → go left.",
+              "term": "One question, the else covers the rest 🧩",
+              "text": "Mira jumps LEFT, RIGHT, even the MIDDLE, three corners. But you ask just ONE question: is she on the left? YES → aim right. If NOT, your **else** sweeps up the other two, centre AND right, with one aim: left. One else, two corners covered.",
               "diagram": "else-covers"
             },
-            "teacherNote": "The big idea of this step is TRANSFER: one pattern, many opponents. That's what makes it coding, not memorising. The three-goals picture answers the classic doubt out loud: 'what if she jumps to the MIDDLE?'; middle and right both fall through to ELSE, so aim-left still wins."
+            "teacherNote": "The big idea of this step: the ELSE is a CATCH-ALL. Answer the classic doubt out loud, 'what if she jumps to the MIDDLE?'; middle and right both fall through to else, so aim-left still wins. One question handles three situations, that is the power of else (and it TRANSFERS to any keeper)."
           },
           {
             "type": "concept",
             "explainer": {
-              "term": "Fill the aim-away branch 🧩🎯",
-              "text": "The if is built for you. It asks: is the keeper on the left? YES → you aim **right**. The ELSE already aims left. That beats her middle jumps too. Fill one branch.",
+              "term": "Build it: both branches 🧩🎯",
+              "text": "Build the if yourself. Ask 🧤 is she on the left? THEN → aim **right**. ELSE → aim **left** (that beats her middle AND her right). Then power 3 and shoot. Same shape as Kova, but now your else is doing the heavy lifting.",
               "points": [
-                "IF yes → set aim right",
-                "ELSE already aims left",
-                "Then power 3 and shoot"
+                "IF she is on the left → aim right",
+                "ELSE → aim left (covers middle + right)",
+                "then power 3 and shoot"
               ]
             },
-            "teacherNote": "Starter-housekeeping: the else + power/shoot are pre-placed; the child fills the THEN branch (the one decision that matters)."
+            "teacherNote": "The child builds the whole if/else from the palette (no pre-placed blocks). Teaching focus is the ELSE: one else-aim covers her middle AND right jumps, so a two-branch if beats a three-corner keeper."
           }
         ]
       },
@@ -1135,7 +1135,7 @@
             "type": "concept",
             "explainer": {
               "term": "Both branches aim away 🧩",
-              "text": "This time YOU build the whole rule. If she is ON the left → aim right. Else → aim left. Whatever corner Mira picks, your kick has an answer.",
+              "text": "This time YOU build the whole rule, both branches. If she is ON the left → aim right. Else → aim left. Get one branch wrong and Mira saves it, and a save costs a LIFE. Both branches must aim away, so every corner she picks, your kick has an answer.",
               "points": [
                 "then → aim right",
                 "else → aim left",
