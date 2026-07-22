@@ -360,10 +360,12 @@
               {
                 "label": "It puts the number 3 into the power box",
                 "correct": true,
+                "visual": "put-in-box",
                 "feedback": "Exactly! Set stores a value in the box. The kick only happens when ⚽ shoot runs, using whatever the box holds."
               },
               {
                 "label": "It kicks the ball 3 times",
+                "visual": "three-kicks",
                 "feedback": "Not quite — set only fills the BOX. Kicking is ⚽ shoot's job, and it kicks once, as hard as the box says. Try again."
               }
             ]
@@ -1241,10 +1243,12 @@
               {
                 "label": "Five — the loop runs its inside again and again",
                 "correct": true,
+                "visual": "five-balls",
                 "feedback": "Right! You write the kick ONCE and the loop runs it five times. Write once, run many — that's a loop's whole job."
               },
               {
                 "label": "One — you'd need five shoot blocks for five kicks",
+                "visual": "one-ball",
                 "feedback": "That's what the loop saves you from! The loop re-runs whatever is inside it, so one shoot in repeat 5 kicks five times. Try again."
               }
             ]
@@ -1258,10 +1262,12 @@
               {
                 "label": "The THEN branch (aim right)",
                 "correct": true,
+                "visual": "then-right",
                 "feedback": "Right! YES runs THEN, so you aim right, away from him. On a NO, the ELSE would run instead."
               },
               {
                 "label": "Both branches, one after the other",
+                "visual": "both-branches",
                 "feedback": "An if picks exactly ONE path each time: YES → then, NO → else. Never both. Try again."
               }
             ]

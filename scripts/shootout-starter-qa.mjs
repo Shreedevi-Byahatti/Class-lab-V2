@@ -124,7 +124,8 @@ const main = async () => {
     // universal structural invariants
     check(`instructions is a one-liner (${t.instructions.length} ≤ 120)`, t.instructions.length <= 120);
     for (const b of t.theory?.beats ?? []) {
-      const visual = b.image || b.scene || b.explainer || b.type === "question";
+      // `interaction` beats render a hands-on panel — that IS the visual.
+      const visual = b.image || b.scene || b.explainer || b.interaction || b.type === "question";
       check(`beat "${(b.caption || b.explainer?.term || b.type).slice(0, 40)}" has a visual`, !!visual);
       if (b.image) {
         check(`  image exists: ${b.image}`, existsSync(resolve(PUB, "." + b.image)));

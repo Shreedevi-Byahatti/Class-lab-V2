@@ -651,6 +651,12 @@ const TheoryBeat = z.object({
         label: z.string(),
         correct: z.boolean().optional(),
         feedback: z.string().optional(),
+        /** Coded glyph drawn INSIDE the option card (OPTION_VISUALS in
+         *  LessonDiagrams) — for questions whose distractor is visual.
+         *  Depicts the option's claim; never grades it. */
+        visual: z
+          .enum(["put-in-box", "three-kicks", "one-ball", "five-balls", "then-right", "both-branches"])
+          .optional(),
       }),
     )
     .optional(),
