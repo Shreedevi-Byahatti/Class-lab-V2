@@ -38,7 +38,7 @@ const MILESTONES: Record<string, Milestone[]> = {
       hero: "/tiny/football/qualified-night.png",
       over: "Part one complete",
       title: "Qualified!",
-      sub: "The Comets are going to the World Cup",
+      sub: "You're going to the World Cup!",
       builtChips: [
         { label: "variables: power + aim", color: "#b794f6" },
         { label: "loops: one rule, many kicks", color: "#f4a259" },

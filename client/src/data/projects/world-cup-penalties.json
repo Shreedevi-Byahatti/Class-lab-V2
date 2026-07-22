@@ -358,13 +358,13 @@
         "change-value"
       ],
       "toolbox": "shootout-3",
-      "instructions": "Kova jumps higher each kick! In 🔁 repeat 3: ⚽ shoot, then 💪 change power by 1.",
+      "instructions": "Kova rises each kick! 🎯 aim to a side, 💪 power 1, then 🔁 repeat 3: ⚽ shoot + 💪 change power by 1.",
       "success": "Your power climbs 1, 2, 3 and you beat the rising keeper three times.",
-      "intendedSolution": "The 🔁 repeat 3 holds ⚽ shoot then 💪 change power by 1. Power starts at 1 (kick in [1,2]), climbs to 2 (kick in [2,3]), then 3 (kick in [3,4]). One changing variable clears all three windows.",
+      "intendedSolution": "🎯 aim to a side (Kova guards the centre) and 💪 set power to 1, then a 🔁 repeat 3 holds ⚽ shoot then 💪 change power by 1. Power climbs 1 (kick in [1,2]), 2 ([2,3]), 3 ([3,4]) — one changing variable clears all three windows.",
       "commonError": "Uses one fixed power for all three kicks; no single number fits all three rising windows.",
-      "teacherNote": "Forcing (proven in shootout-playtest.mjs): keeper cover 'centre', band CLIMBS +1 each kick: [1,2], [2,3], [3,4]. No fixed power clears all three (the windows do not overlap), so the child MUST change power between kicks. requireBlockType demands shootout_change_power. An unrolled set power 1, 2, 3 would score at the sim but is blocked STATICALLY (no change_power block present, so 2 stars, task stays incomplete). maxBlocks is intentionally absent so the 5-block loop solution earns 3 stars. Starter blocks pre-place set aim left + set power to 1 + an empty repeat 3.",
+      "teacherNote": "Forcing (proven in shootout-playtest.mjs): keeper cover 'centre', band CLIMBS +1 each kick: [1,2], [2,3], [3,4]. No fixed power clears all three (the windows do not overlap), so the child MUST change power between kicks. requireBlockType demands shootout_change_power. An unrolled set power 1, 2, 3 would score at the sim but is blocked STATICALLY (no change_power block present, so 2 stars, task stays incomplete). maxBlocks is intentionally absent so the 5-block loop solution earns 3 stars. Fully STARTERLESS: the child builds 🎯 set aim + 💪 set power 1 + the 🔁 repeat 3 [shoot, change power 1] from the shootout-3 palette.",
       "hints": [
-        "Your aim is already set to a side. You handle the power.",
+        "Kova guards the centre, so 🎯 set aim to a side, then 💪 set power to 1.",
         "Put ⚽ shoot then 💪 change power by 1 INSIDE the 🔁 repeat 3.",
         "Power climbs 1, 2, 3. Watch the meter climb with him."
       ],
@@ -406,7 +406,7 @@
           "shootout_change_power",
           "shootout_shoot"
         ],
-        "forcingHint": "Power already starts at 1! Put ⚽ shoot then 💪 change power by 1 INSIDE 🔁 repeat 3. It climbs 1, 2, 3."
+        "forcingHint": "💪 Set power to 1 first, then INSIDE 🔁 repeat 3 put ⚽ shoot then 💪 change power by 1. It climbs 1, 2, 3."
       },
       "solutionBlocks": {
         "blocks": {
@@ -624,13 +624,13 @@
         "events"
       ],
       "toolbox": "shootout-5",
-      "instructions": "Put 💪 power 3 + ⚽ shoot inside 🔔 when the whistle blows. 🏁 start the shootout is under the flag!",
+      "instructions": "Put 💪 power 3 + ⚽ shoot inside 🔔 when the whistle blows. Put 🏁 start the shootout under the flag!",
       "success": "The referee runs your rule two rounds in a row. Two whistles, two goals.",
       "intendedSolution": "when 🟢 flag → 🏁 start the shootout. Separately: 🔔 when the whistle blows → 💪 set power to 3; ⚽ shoot. The ref fires your handler and you score the open goal.",
       "commonError": "Puts the kick under the green flag instead of inside the whistle handler, so the ref never fires it.",
       "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, L5): worldDriven; the DRIVER (🏁 start the shootout) opens each round and fires the kid's when-whistle rule; a shoot outside the rule is a no-op (roundActive gate). Keeper Kova stands on the LEFT (a keeper is always visible in goal) while the palette has no aim block; the default centre kick sails past him, so the event is the only thing being taught. Band [2,4], tournament regulation. requireBlockType demands play + when_whistle + set_power + shoot.",
       "hints": [
-        "🏁 start the shootout is already under the green flag. It calls the referee.",
+        "Put 🏁 start the shootout under the green flag. It calls the referee.",
         "The ref runs your whistle rule. You write the kick just once.",
         "The ref fires your whistle rule, so you write the kick just once."
       ],
@@ -861,8 +861,8 @@
       "commonError": "Aims one way every round. Mira's plan covers every corner, so the saves pile up short of five.",
       "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, T10): telegraph plan [centre, left, right, left, centre] with goalTarget 5 of 5; the best constant lane is covered once (max 4), only the read is perfect. Her centre rounds leave the else's left open, so the wired 2-branch if wins every round.",
       "hints": [
-        "The if already asks 🧤 is the keeper on the left? and the else aims left.",
-        "Fill the THEN branch: 🎯 set aim right (aim AWAY from her).",
+        "Build the 🧩 if: drag the 🧤 sensor in to ask is the keeper on the left?",
+        "THEN → 🎯 aim right. ELSE → 🎯 aim left. Aim AWAY from her.",
         "Her middle jumps can't stop you. The else's left is open then too. All five!",
         "Saved twice in a row? Your ELSE may aim INTO her. Check both branches."
       ],

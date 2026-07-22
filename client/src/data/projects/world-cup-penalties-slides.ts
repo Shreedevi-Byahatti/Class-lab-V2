@@ -3,11 +3,11 @@
  * events → conditionals). Mirrors the ROBO_SLIDES / TINY_SLIDES shape so the
  * shared onboarding overlay renders it; only the content differs.
  *
- * Narration is drawn 1:1 from the real lesson beats (world-cup-penalties.json):
- * the World Cup is tied and YOUR CODE takes the kicks — first an empty net,
+ * Narration mirrors the real lesson arc (world-cup-penalties.json): the child's
+ * ROAD to a World Cup shootout, taken entirely in CODE — first an empty net,
  * then keepers, climbing keepers, the Rivals, keepers who jump for a corner as
- * the whistle blows, Mira the mind-reader, and the final with five lives — until
- * the board freezes 5–4 and the gold cup is yours (plus a champion kit).
+ * the whistle blows, Mira the mind-reader, designing a champion shirt, and the
+ * final with five lives — until the board freezes 5–4 and the gold cup is yours.
  *
  * Images: the lesson's own bespoke teach-beat art — the onboarding is the
  * trailer, so reusing the arc's key frames here is intentional.
@@ -20,7 +20,7 @@ export const WORLDCUP_SLIDES: RoboSlide[] = [
     image: "/tiny/football/the-final.png",
     caption: "It's going to penalties! ⚽",
     narration:
-      "The World Cup is tied. One shootout will decide it, and YOU take the kicks. Not with your foot. With your CODE.",
+      "Every World Cup ends in one giant moment: a penalty shootout. That is where you are headed, and you take every kick with your CODE. Not with your foot. Your road to the cup starts now.",
     emoji: "⚽",
     bg: "linear-gradient(180deg, #0d1330 0%, #1c2a55 55%, #1f5e33 110%)",
   },
@@ -52,7 +52,7 @@ export const WORLDCUP_SLIDES: RoboSlide[] = [
     image: "/tiny/football/gold-trophy.png",
     caption: "Lift the cup! 🏆",
     narration:
-      "And when the board says five four, the gold cup goes up. Then champions design their own kit. Ready? The ref is waiting.",
+      "And when the board says five four, the gold cup goes up. Champions, this is your moment. Ready? The ref is waiting.",
     emoji: "🏆",
     bg: "linear-gradient(180deg, #1a1433 0%, #4a3a12 60%, #8a6d1a 110%)",
   },

@@ -1373,6 +1373,11 @@ export const useStore = create<StoreState>()(
               // unequal to completedAt and fires once here. Reset by
               // resetProject() like introSeen.
               celebratedCompletionAt: local?.celebratedCompletionAt ?? null,
+              // Client-only (server doesn't track it) — keep local, exactly like
+              // celebratedCompletionAt above. Omitting it dropped the flag to
+              // undefined on every sandbox re-entry, re-firing the mid-lesson
+              // "Qualified!" milestone overlay for the whole back half of the lesson.
+              celebratedMilestoneIds: local?.celebratedMilestoneIds,
               // Client-only UX counter (server doesn't track it); keep local.
               taskAttempts: local?.taskAttempts ?? {},
               notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
