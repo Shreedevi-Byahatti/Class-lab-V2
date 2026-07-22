@@ -160,6 +160,10 @@ export function apiAiPrompt(args: {
   shortDesc: string;
   modality?: "image" | "video";
   styleHint?: string;
+  /** Grade band of the current project (e.g. "7-8"); tunes the expansion
+   *  prompt's audience clause server-side. Omit to fall back to the safe
+   *  middle-school default in expandImagePrompt. */
+  ageBand?: string;
 }) {
   return request<{ prompt: string; costCents: number }>("POST", "/api/ai/prompt", args);
 }
