@@ -43,9 +43,9 @@
         "beats": [
           {
             "type": "story",
-            "teacherNote": "Set the stakes: the crowd, the shootout, and the twist; the CODE takes the kicks. Opponents arrive one step at a time (empty goal first, then the keeper).",
-            "caption": "The World Cup is tied, it's **penalties**! ⚽",
-            "say": "The World Cup is tied. It all ends in a penalty shootout. YOU take the kicks. But not with your foot. With your CODE.",
+            "teacherNote": "Set the DREAM, not a mid-match: this is the child's ROAD to a World Cup penalty shootout, taken entirely in CODE. It opens on the goal (the distant trophy); the next slide lays out the four stops to get there, starting at training. Opponents arrive one step at a time (empty goal first, then the keeper).",
+            "caption": "Your road to the **World Cup** starts here! ⚽",
+            "say": "Every World Cup ends in one giant moment: a penalty shootout. That is where YOU are headed. But you will not kick with your foot. You will code every kick. Your road to the cup starts right here.",
             "image": "/tiny/football/the-final.png"
           },
           {
@@ -193,7 +193,7 @@
         "beats": [
           {
             "type": "story",
-            "caption": "A **keeper** steps into the goal! 🧤",
+            "caption": "You scored! So they sent a **keeper** 🧤",
             "say": "The other team saw your goal. They sent Keeper Kova. He stands in the CENTRE of the goal. Anything down the middle, he grabs. But he cannot cover every side. Time to fill your SECOND variable: aim.",
             "image": "/tiny/football/first-goal.png",
             "teacherNote": "The first opponent: a static keeper in the centre. Point at her on the pitch; she owns the middle, so the aim variable finally matters."
