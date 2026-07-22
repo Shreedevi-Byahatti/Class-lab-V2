@@ -1,0 +1,794 @@
+/* ── LessonDiagrams — coded, emoji-free teaching visuals for explainer slides.
+ *  A slide opts in via `explainer.diagram: "<key>"` (schema-enumed); the card
+ *  then renders the keyed component in place of the ✓ checklist. Visuals are
+ *  drawn in code (SVG + the lesson's real sprite sheets) so they stay crisp at
+ *  any size: each diagram is a FIXED design-space canvas sized to fit the
+ *  4:3 fitbox floor (~512px of content width) and the whole card scales
+ *  uniformly via the deck's contentScale — nothing inside ever rewraps or
+ *  breaks. Add a diagram = add a component + registry line + schema enum.
+ *
+ *  Motion (V2.1): every diagram plays a ≤1.2s CSS-only entry sequence that
+ *  animates the TEACHING beat (tiles drop into boxes, the old value ejects,
+ *  kick paths flow, the lives X stamps) plus at most a couple of subtle idle
+ *  loops. The deck remounts each slide per beat (key={safeIdx} in
+ *  ConceptBeats), so entries re-fire on every visit for free. SVG groups
+ *  animate with transform-box: fill-box (the PizzaStage idiom); there is
+ *  deliberately no reduced-motion guard (house policy — the motion IS the
+ *  lesson).
+ *
+ *  Shared palette mirrors the app: ink outlines, Blockly-family block colours
+ *  (variables purple, loops orange, events yellow, sensor teal, shoot green).
+ */
+import type { ComponentType, CSSProperties, ReactNode } from "react";
+import { FootballSprite, KEEPER_POSE, KEEPER_MIRA_POSE } from "@/lib/blockly/stages/footballScene";
+
+export const INK = "#2b3350";
+export const OPEN_GREEN = "#2b8a3e";
+export const COVER_RED = "#be2032";
+export const BLOCK_PURPLE = "#8839ef";
+export const LOOP_ORANGE = "#e8862f";
+export const EVENT_YELLOW = "#d9a012";
+export const SENSE_TEAL = "#0e9488";
+const GRAY = "#64748b";
+const SUB = "#475069";
+
+/**
+ * The concept colors, brightened for legibility as text/tint on a DARK
+ * celebration card (the diagram palette above is tuned for white-on-fill; on
+ * a #101532 card those saturated fills read muddy). Keep the hue, lift the
+ * value.
+ */
+export const CONCEPT_BRIGHT = {
+  variables: "#b794f6",
+  loops: "#f4a259",
+  events: "#f2c94c",
+  ifelse: "#2dd4bf",
+} as const;
+
+/**
+ * A ClassLab pill on a dark card: a tinted fill + accent-color text + a thin
+ * accent ring — the SAME language as the gold stat chips and the pale concept
+ * icons, not a flat saturated swatch. `earned=false` renders the muted,
+ * dashed "not yet" state. `color` is a 6-digit hex (alpha suffixes appended).
+ */
+export const CONCEPT_CHIP = (color: string, earned = true): CSSProperties =>
+  earned
+    ? { color, background: `${color}1f`, border: `1.5px solid ${color}59` }
+    : { color: "rgba(255,255,255,0.4)", background: "rgba(255,255,255,0.05)", border: "1.5px dashed rgba(255,255,255,0.22)" };
+
+/* ─── motion kit ─────────────────────────────────────────────────────────── */
+
+const OVERSHOOT = "cubic-bezier(.34,1.56,.64,1)"; // the app's pop curve
+const EASE = "cubic-bezier(.22,.8,.36,1)";
+
+/** One keyframe set shared by every diagram (injected by <Frame>; duplicate
+ *  <style> tags are harmless — one diagram mounts at a time). */
+const LD_KEYFRAMES = `
+@keyframes ld-pop { 0% { opacity:0; transform:scale(.5) } 70% { opacity:1; transform:scale(1.08) } 100% { opacity:1; transform:scale(1) } }
+@keyframes ld-rise { from { opacity:0; transform:translateY(9px) } to { opacity:1; transform:none } }
+@keyframes ld-drop { 0% { opacity:0; transform:translateY(-16px) } 70% { opacity:1; transform:translateY(3px) } 100% { opacity:1; transform:none } }
+@keyframes ld-flow { from { opacity:0; stroke-dashoffset:27 } to { opacity:1; stroke-dashoffset:0 } }
+@keyframes ld-ants { to { stroke-dashoffset:-18 } }
+@keyframes ld-stamp { 0% { opacity:0; transform:scale(2.1) } 100% { opacity:1; transform:scale(1) } }
+@keyframes ld-fly { from { opacity:0; transform:translate(34px,30px) rotate(10deg) } to { opacity:1; transform:none } }
+@keyframes ld-pulse { from { opacity:.35 } to { opacity:1 } }
+@keyframes ld-wiggle { 0%,100% { transform:rotate(-6deg) } 50% { transform:rotate(8deg) } }
+`;
+
+/** Entry-animation style for an SVG group or HTML element. Pops/drops/stamps
+ *  get the overshoot curve; everything else eases out. fill:both keeps the
+ *  pre-delay state invisible. */
+export function fx(name: string, delay: number, dur = 0.38): CSSProperties {
+  const curve = name === "ld-pop" || name === "ld-drop" || name === "ld-stamp" ? OVERSHOOT : EASE;
+  return {
+    animation: `${name} ${dur}s ${curve} ${delay}s both`,
+    transformBox: "fill-box",
+    transformOrigin: "center",
+  } as CSSProperties;
+}
+
+/* ─── primitives (exported for LessonInteractions reuse) ─────────────────── */
+
+export function BlockPill({ x, y, w, label, color, h = 30, fs = 12.5 }: { x: number; y: number; w: number; label: string; color: string; h?: number; fs?: number }) {
+  return (
+    <>
+      <rect x={x} y={y} width={w} height={h} rx={h / 3.2} fill={color} />
+      <text x={x + w / 2} y={y + h / 2 + fs * 0.36} textAnchor="middle" fontSize={fs} fontWeight="800" fill="#ffffff">{label}</text>
+    </>
+  );
+}
+
+export function Tile({ cx, y, label, w = 36 }: { cx: number; y: number; label: string; w?: number }) {
+  return (
+    <>
+      <rect x={cx - w / 2} y={y} width={w} height={21} rx={5} fill="#ffffff" stroke={INK} strokeWidth={1.6} />
+      <text x={cx} y={y + 15} textAnchor="middle" fontSize={11.5} fontWeight="800" fill={INK}>{label}</text>
+    </>
+  );
+}
+
+/** Open cardboard box with a name plate; top edge of the flaps is y. */
+export function CardBox({ cx, y, label }: { cx: number; y: number; label: string }) {
+  const fx0 = cx - 42; // front-left
+  return (
+    <>
+      <polygon points={`${fx0 + 4},${y + 20} ${fx0 + 12},${y} ${fx0 + 40},${y} ${fx0 + 42},${y + 20}`} fill="#d9a066" stroke="#8a5a2b" strokeWidth={1.5} />
+      <polygon points={`${fx0 + 42},${y + 20} ${fx0 + 44},${y} ${fx0 + 72},${y} ${fx0 + 80},${y + 20}`} fill="#d9a066" stroke="#8a5a2b" strokeWidth={1.5} />
+      <rect x={fx0} y={y + 20} width={84} height={30} rx={6} fill="#e9c69b" stroke="#8a5a2b" strokeWidth={2} />
+      <rect x={cx - 28} y={y + 27} width={56} height={17} rx={4} fill="#ffffff" stroke="#8a5a2b" strokeWidth={1.2} />
+      <text x={cx} y={y + 40} textAnchor="middle" fontSize={12} fontWeight="800" fill={INK}>{label}</text>
+    </>
+  );
+}
+
+export function HArrow({ x1, x2, y, color = GRAY }: { x1: number; x2: number; y: number; color?: string }) {
+  return (
+    <>
+      <line x1={x1} y1={y} x2={x2 - 8} y2={y} stroke={color} strokeWidth={2.5} />
+      <polygon points={`${x2},${y} ${x2 - 10},${y - 5} ${x2 - 10},${y + 5}`} fill={color} />
+    </>
+  );
+}
+
+export function VArrow({ x, y1, y2, color = GRAY }: { x: number; y1: number; y2: number; color?: string }) {
+  return (
+    <>
+      <line x1={x} y1={y1} x2={x} y2={y2 - 8} stroke={color} strokeWidth={2.5} />
+      <polygon points={`${x},${y2} ${x - 5},${y2 - 10} ${x + 5},${y2 - 10}`} fill={color} />
+    </>
+  );
+}
+
+export function Ball({ cx, cy, r = 10 }: { cx: number; cy: number; r?: number }) {
+  return (
+    <>
+      <circle cx={cx} cy={cy} r={r} fill="#ffffff" stroke={INK} strokeWidth={1.8} />
+      <circle cx={cx} cy={cy - r * 0.2} r={r * 0.26} fill={INK} />
+      <circle cx={cx - r * 0.5} cy={cy + r * 0.4} r={r * 0.2} fill={INK} />
+      <circle cx={cx + r * 0.5} cy={cy + r * 0.4} r={r * 0.2} fill={INK} />
+    </>
+  );
+}
+
+/** Small goal-net rectangle (grid) used by the mini scenes. */
+export function NetPatch({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
+  const vs = Math.floor(w / 16), hs = Math.floor(h / 14);
+  return (
+    <>
+      <rect x={x} y={y} width={w} height={h} rx={4} fill="#eef3fb" stroke={INK} strokeWidth={2} />
+      {Array.from({ length: vs }, (_, i) => (
+        <line key={`v${i}`} x1={x + (i + 1) * 16} y1={y} x2={x + (i + 1) * 16} y2={y + h} stroke="#ccd6ea" strokeWidth={1} />
+      ))}
+      {Array.from({ length: hs }, (_, i) => (
+        <line key={`h${i}`} x1={x} y1={y + (i + 1) * 14} x2={x + w} y2={y + (i + 1) * 14} stroke="#ccd6ea" strokeWidth={1} />
+      ))}
+    </>
+  );
+}
+
+export function TagPill({ cx, y, label, color, fs = 10.5 }: { cx: number; y: number; label: string; color: string; fs?: number }) {
+  const w = label.length * fs * 0.62 + 18;
+  return (
+    <>
+      <rect x={cx - w / 2} y={y} width={w} height={20} rx={10} fill={color} />
+      <text x={cx} y={y + 14} textAnchor="middle" fontSize={fs} fontWeight="800" fill="#ffffff">{label}</text>
+    </>
+  );
+}
+
+export function Caption({ cx, y, text, fs = 11.5 }: { cx: number; y: number; text: string; fs?: number }) {
+  return <text x={cx} y={y} textAnchor="middle" fontSize={fs} fontWeight="700" fill={SUB}>{text}</text>;
+}
+
+export function Frame({ w, h, children }: { w: number; h: number; children: ReactNode }) {
+  return (
+    <div aria-hidden className="relative shrink-0" style={{ width: w, height: h }}>
+      <style>{LD_KEYFRAMES}</style>
+      {children}
+    </div>
+  );
+}
+
+/* ─── step 1 · variables: two named boxes ────────────────────────────────── */
+
+function VariableBoxesDiagram() {
+  return (
+    <Frame w={500} h={192}>
+      <svg viewBox="0 0 500 192" width="100%" height="100%" className="absolute inset-0">
+        <g style={fx("ld-rise", 0)}><BlockPill x={75} y={14} w={150} label="set power to 3" color={BLOCK_PURPLE} /></g>
+        <g style={fx("ld-rise", 0.08)}><BlockPill x={280} y={14} w={140} label="set aim to left" color={BLOCK_PURPLE} /></g>
+        <g style={fx("ld-rise", 0.18)}><VArrow x={150} y1={48} y2={66} /></g>
+        <g style={fx("ld-rise", 0.24)}><VArrow x={350} y1={48} y2={66} /></g>
+        <g style={fx("ld-pop", 0.18)}><CardBox cx={150} y={100} label="power" /></g>
+        <g style={fx("ld-pop", 0.26)}><CardBox cx={350} y={100} label="aim" /></g>
+        <g style={fx("ld-drop", 0.5, 0.45)}><Tile cx={150} y={70} label="3" /></g>
+        <g style={fx("ld-drop", 0.62, 0.45)}><Tile cx={350} y={70} label="left" /></g>
+        <g style={fx("ld-rise", 0.78)}><Caption cx={150} y={180} text="a NUMBER variable" /></g>
+        <g style={fx("ld-rise", 0.84)}><Caption cx={350} y={180} text="a CHOICE variable" /></g>
+      </svg>
+    </Frame>
+  );
+}
+
+/* ─── step 2 · SET: put, replace, and shoot uses the box ─────────────────── */
+
+function SetReplaceDiagram() {
+  return (
+    <Frame w={500} h={192}>
+      <svg viewBox="0 0 500 192" width="100%" height="100%" className="absolute inset-0">
+        {/* 1 · put */}
+        <g style={fx("ld-rise", 0)}>
+          <BlockPill x={24} y={16} w={132} label="set power to 3" color={BLOCK_PURPLE} fs={11.5} />
+          <VArrow x={90} y1={50} y2={66} />
+          <CardBox cx={90} y={100} label="power" />
+        </g>
+        <g style={fx("ld-drop", 0.22, 0.45)}><Tile cx={90} y={72} label="3" /></g>
+        <g style={fx("ld-rise", 0.32)}><Caption cx={90} y={180} text="3 goes in" /></g>
+        <g style={fx("ld-rise", 0.4)}><HArrow x1={172} x2={200} y={105} /></g>
+        {/* 2 · replace — the 5 drops in, the 3 is pushed out */}
+        <g style={fx("ld-rise", 0.45)}>
+          <BlockPill x={198} y={16} w={132} label="set power to 5" color={BLOCK_PURPLE} fs={11.5} />
+          <VArrow x={264} y1={50} y2={66} />
+          <CardBox cx={264} y={100} label="power" />
+        </g>
+        <g style={fx("ld-drop", 0.62, 0.45)}><Tile cx={264} y={72} label="5" /></g>
+        <g transform="rotate(-14 224 56)" opacity={0.7}>
+          <g style={fx("ld-fly", 0.62, 0.5)}>
+            <Tile cx={224} y={46} label="3" />
+          </g>
+        </g>
+        <g style={fx("ld-stamp", 0.95, 0.3)}>
+          <line x1={210} y1={48} x2={238} y2={66} stroke={COVER_RED} strokeWidth={2.5} />
+          <line x1={238} y1={48} x2={210} y2={66} stroke={COVER_RED} strokeWidth={2.5} />
+        </g>
+        <g style={fx("ld-rise", 0.85)}><Caption cx={264} y={180} text="5 replaces 3" /></g>
+        <g style={fx("ld-rise", 0.75)}><HArrow x1={346} x2={374} y={105} /></g>
+        {/* 3 · shoot reads the box */}
+        <g style={fx("ld-rise", 0.8)}><BlockPill x={385} y={16} w={90} label="shoot" color={OPEN_GREEN} /><VArrow x={430} y1={50} y2={70} /></g>
+        <g style={fx("ld-pop", 0.98)}>
+          <line x1={398} y1={112} x2={416} y2={104} stroke={GRAY} strokeWidth={2} strokeLinecap="round" />
+          <line x1={396} y1={122} x2={414} y2={114} stroke={GRAY} strokeWidth={2} strokeLinecap="round" />
+          <line x1={400} y1={132} x2={418} y2={124} stroke={GRAY} strokeWidth={2} strokeLinecap="round" />
+          <Ball cx={438} cy={112} r={11} />
+        </g>
+        <g style={fx("ld-rise", 1.05)}><TagPill cx={430} y={140} label="kick power = 5" color={BLOCK_PURPLE} /><Caption cx={430} y={180} text="shoot uses the variable" /></g>
+      </svg>
+    </Frame>
+  );
+}
+
+/* ─── step 5 · loops: write once, runs three times, power climbs ─────────── */
+
+function RepeatKicksDiagram() {
+  return (
+    <Frame w={500} h={154}>
+      <svg viewBox="0 0 500 154" width="100%" height="100%" className="absolute inset-0">
+        {/* the loop block (C-shape) */}
+        <g style={fx("ld-rise", 0)}>
+          <rect x={24} y={34} width={190} height={26} rx={8} fill={LOOP_ORANGE} />
+          <text x={119} y={52} textAnchor="middle" fontSize={12.5} fontWeight="800" fill="#ffffff">repeat 3 times</text>
+          <rect x={24} y={58} width={12} height={70} fill={LOOP_ORANGE} />
+          <rect x={24} y={126} width={190} height={12} rx={6} fill={LOOP_ORANGE} />
+        </g>
+        <g style={fx("ld-rise", 0.14)}><BlockPill x={48} y={66} w={150} h={24} label="shoot" color={OPEN_GREEN} fs={11} /></g>
+        <g style={fx("ld-rise", 0.24)}><BlockPill x={48} y={96} w={150} h={24} label="change power by 1" color={BLOCK_PURPLE} fs={11} /></g>
+        {/* loop-back arc: draws in, then idles as marching ants — the "again" */}
+        <path
+          d="M 222 120 A 26 26 0 0 0 222 62" fill="none" stroke={LOOP_ORANGE} strokeWidth={2.5} strokeDasharray="4 3"
+          style={{ animation: `ld-flow .5s ${EASE} .35s both, ld-ants 1.2s linear 1s infinite` }}
+        />
+        <g style={fx("ld-pop", 0.5, 0.3)}><polygon points="222,58 216,68 229,68" fill={LOOP_ORANGE} /></g>
+        <g style={fx("ld-rise", 0.42)}><HArrow x1={244} x2={274} y={92} /></g>
+        {/* three kicks, climbing */}
+        {[0, 1, 2].map((i) => (
+          <g key={i} style={fx("ld-pop", 0.55 + i * 0.18)}>
+            <Caption cx={306} y={53 + i * 42} text={`kick ${i + 1}`} fs={10.5} />
+            <Ball cx={348} cy={48 + i * 42} r={10} />
+            <TagPill cx={412} y={38 + i * 42} label={`power ${i + 1}`} color={BLOCK_PURPLE} />
+          </g>
+        ))}
+        <g style={fx("ld-pop", 0.82, 0.3)}><TagPill cx={470} y={59} label="+1" color={LOOP_ORANGE} fs={10} /></g>
+        <g style={fx("ld-pop", 1.0, 0.3)}><TagPill cx={470} y={101} label="+1" color={LOOP_ORANGE} fs={10} /></g>
+      </svg>
+    </Frame>
+  );
+}
+
+/* ─── step 6 · the value matters: the green band on the power meter ──────── */
+
+function ValueBandDiagram() {
+  const cell = (n: number) => 150 - (n - 1) * 34;
+  return (
+    <Frame w={500} h={186}>
+      <svg viewBox="0 0 500 186" width="100%" height="100%" className="absolute inset-0">
+        {/* the meter, green band 2–4 */}
+        {[1, 2, 3, 4, 5].map((n) => (
+          <g key={n} style={fx("ld-rise", 0.04 * (n - 1))}>
+            <rect x={38} y={cell(n)} width={30} height={26} rx={6}
+              fill={n >= 2 && n <= 4 ? "#c9ecc4" : "#f6d5d8"} stroke={n >= 2 && n <= 4 ? OPEN_GREEN : COVER_RED} strokeWidth={1.6} />
+            <text x={26} y={cell(n) + 18} textAnchor="middle" fontSize={11.5} fontWeight="800" fill={SUB}>{n}</text>
+          </g>
+        ))}
+        {/* power 5 → over the low bar */}
+        <g style={fx("ld-rise", 0.3)}>
+          <HArrow x1={76} x2={120} y={cell(5) + 13} />
+          <rect x={286} y={36} width={100} height={5} rx={2.5} fill="#ffffff" stroke={INK} strokeWidth={1.4} />
+        </g>
+        <path d="M 130 30 Q 240 -6 330 24" fill="none" stroke={COVER_RED} strokeWidth={2} strokeDasharray="5 4"
+          style={{ animation: `ld-flow .5s ${EASE} .45s both` }} />
+        <g style={fx("ld-pop", 0.75)}><Ball cx={336} cy={22} r={9} /></g>
+        <g style={fx("ld-rise", 0.82)}><TagPill cx={444} y={19} label="over the bar" color={COVER_RED} /></g>
+        {/* power 3 → goal */}
+        <g style={fx("ld-rise", 0.45)}>
+          <HArrow x1={76} x2={120} y={cell(3) + 13} />
+          <NetPatch x={286} y={78} w={100} h={44} />
+        </g>
+        <g style={fx("ld-pop", 0.66)}><Ball cx={336} cy={100} r={9} /></g>
+        <g style={fx("ld-pop", 0.74, 0.3)}><TagPill cx={444} y={90} label="GOAL" color={OPEN_GREEN} /></g>
+        {/* power 1 → too soft, caught */}
+        <g style={fx("ld-rise", 0.6)}><HArrow x1={76} x2={120} y={cell(1) + 13} /></g>
+        <g style={fx("ld-rise", 0.95)}><TagPill cx={444} y={153} label="too soft, caught" color={COVER_RED} /></g>
+      </svg>
+      {/* the keeper snatches the soft one (real sheet pose) */}
+      <div className="absolute" style={{ left: 300, top: 122, zIndex: 10, ...fx("ld-pop", 0.85, 0.4) }}>
+        <FootballSprite sheet="keeper" pose={KEEPER_POSE.caught} height={52} />
+      </div>
+    </Frame>
+  );
+}
+
+/* ─── step 7 · events: the whistle runs your blocks ──────────────────────── */
+
+function WhistleEventDiagram() {
+  return (
+    <Frame w={500} h={166}>
+      <svg viewBox="0 0 500 166" width="100%" height="100%" className="absolute inset-0">
+        {/* whistle */}
+        <g style={fx("ld-pop", 0)}>
+          <rect x={40} y={52} width={58} height={32} rx={16} fill="#f2c14e" stroke={INK} strokeWidth={2} />
+          <rect x={94} y={60} width={24} height={13} rx={4} fill="#f2c14e" stroke={INK} strokeWidth={2} />
+          <circle cx={52} cy={92} r={9} fill="none" stroke={INK} strokeWidth={2.4} />
+          <circle cx={68} cy={68} r={5} fill={INK} />
+        </g>
+        {/* sound arcs: enter, then keep pulsing — the whistle keeps blowing */}
+        <path d="M 126 48 A 14 14 0 0 1 126 84" fill="none" stroke={EVENT_YELLOW} strokeWidth={2.4}
+          style={{ animation: `ld-rise .35s ${EASE} .15s both, ld-pulse .9s ease-in-out 1s infinite alternate` }} />
+        <path d="M 134 40 A 24 24 0 0 1 134 92" fill="none" stroke={EVENT_YELLOW} strokeWidth={2.4}
+          style={{ animation: `ld-rise .35s ${EASE} .22s both, ld-pulse .9s ease-in-out 1.15s infinite alternate` }} />
+        <g style={fx("ld-rise", 0.2)}><Caption cx={80} y={122} text="the whistle blows" fs={10.5} /></g>
+        <g style={fx("ld-rise", 0.28)}><HArrow x1={150} x2={176} y={92} /></g>
+        {/* the hat rule with your kick inside */}
+        <g style={fx("ld-rise", 0.34)}>
+          <path d="M 186 56 Q 258 26 330 56 L 330 60 L 186 60 Z" fill={EVENT_YELLOW} />
+          <rect x={186} y={58} width={144} height={26} rx={5} fill={EVENT_YELLOW} />
+          <text x={258} y={76} textAnchor="middle" fontSize={11} fontWeight="800" fill="#ffffff">when the whistle blows</text>
+        </g>
+        <g style={fx("ld-rise", 0.46)}><BlockPill x={198} y={88} w={120} h={20} label="aim left" color={BLOCK_PURPLE} fs={10.5} /></g>
+        <g style={fx("ld-rise", 0.56)}><BlockPill x={198} y={112} w={120} h={20} label="set power 3" color={BLOCK_PURPLE} fs={10.5} /></g>
+        <g style={fx("ld-rise", 0.66)}><BlockPill x={198} y={136} w={120} h={20} label="shoot" color={OPEN_GREEN} fs={10.5} /></g>
+        <g style={fx("ld-rise", 0.72)}><HArrow x1={342} x2={368} y={92} /></g>
+        {/* it runs round after round */}
+        <g style={fx("ld-rise", 0.76)}><NetPatch x={374} y={52} w={104} h={54} /></g>
+        <g style={fx("ld-pop", 0.88)}><Ball cx={400} cy={80} r={9} /><Caption cx={400} y={126} text="round 1" fs={9.5} /></g>
+        <g style={fx("ld-pop", 1.02)}><Ball cx={448} cy={68} r={9} /><Caption cx={448} y={126} text="round 2" fs={9.5} /></g>
+      </svg>
+    </Frame>
+  );
+}
+
+/* ─── step 8 · if / else: one question, two answers ──────────────────────── */
+
+function IfElseForkDiagram() {
+  return (
+    <Frame w={500} h={202}>
+      <svg viewBox="0 0 500 202" width="100%" height="100%" className="absolute inset-0">
+        <g style={fx("ld-drop", 0, 0.45)}>
+          <rect x={140} y={8} width={220} height={30} rx={15} fill={SENSE_TEAL} />
+          <text x={250} y={28} textAnchor="middle" fontSize={12} fontWeight="800" fill="#ffffff">is the keeper on the left?</text>
+        </g>
+        <g style={fx("ld-rise", 0.22)}>
+          <line x1={215} y1={40} x2={140} y2={62} stroke={OPEN_GREEN} strokeWidth={2.5} />
+          <polygon points="134,64 146,60 142,70" fill={OPEN_GREEN} />
+        </g>
+        <g style={fx("ld-rise", 0.28)}>
+          <line x1={285} y1={40} x2={360} y2={62} stroke={GRAY} strokeWidth={2.5} />
+          <polygon points="366,64 354,60 358,70" fill={GRAY} />
+        </g>
+        <g style={fx("ld-pop", 0.3, 0.3)}><TagPill cx={158} y={38} label="YES" color={OPEN_GREEN} fs={10} /></g>
+        <g style={fx("ld-pop", 0.36, 0.3)}><TagPill cx={342} y={38} label="NO" color={GRAY} fs={10} /></g>
+        {/* YES: he IS left → the right side is open */}
+        <g style={fx("ld-rise", 0.42)}><NetPatch x={55} y={70} w={150} h={68} /></g>
+        <g style={fx("ld-rise", 0.48)}><NetPatch x={295} y={70} w={150} h={68} /></g>
+        <path d="M 130 150 Q 165 120 185 96" fill="none" stroke={OPEN_GREEN} strokeWidth={2.2} strokeDasharray="5 4"
+          style={{ animation: `ld-flow .45s ${EASE} .68s both` }} />
+        <path d="M 370 150 Q 335 120 315 96" fill="none" stroke={OPEN_GREEN} strokeWidth={2.2} strokeDasharray="5 4"
+          style={{ animation: `ld-flow .45s ${EASE} .76s both` }} />
+        <g style={fx("ld-pop", 0.92)}><Ball cx={188} cy={92} r={9} /></g>
+        <g style={fx("ld-pop", 1.0)}><Ball cx={312} cy={92} r={9} /></g>
+        <g style={fx("ld-rise", 0.9)}><BlockPill x={75} y={148} w={110} h={26} label="aim right" color={BLOCK_PURPLE} fs={11.5} /></g>
+        <g style={fx("ld-rise", 0.98)}><BlockPill x={315} y={148} w={110} h={26} label="aim left" color={BLOCK_PURPLE} fs={11.5} /></g>
+        <g style={fx("ld-rise", 1.06)}><Caption cx={130} y={192} text="THEN branch" fs={10} /><Caption cx={370} y={192} text="ELSE branch" fs={10} /></g>
+      </svg>
+      <div className="absolute" style={{ left: 62, top: 82, zIndex: 10, ...fx("ld-pop", 0.56, 0.4) }}>
+        <FootballSprite sheet="keeper" pose={KEEPER_POSE.set} height={54} />
+      </div>
+      <div className="absolute" style={{ left: 396, top: 82, zIndex: 10, ...fx("ld-pop", 0.62, 0.4) }}>
+        <FootballSprite sheet="keeper" pose={KEEPER_POSE.set} height={54} />
+      </div>
+    </Frame>
+  );
+}
+
+/* ─── step 10 · Mira: two branches cover all three corners ───────────────── */
+
+function ElseCoversDiagram() {
+  return (
+    <Frame w={500} h={172}>
+      <svg viewBox="0 0 500 172" width="100%" height="100%" className="absolute inset-0">
+        <g style={fx("ld-rise", 0)}><NetPatch x={30} y={22} w={130} h={62} /><Caption cx={95} y={16} text="on the LEFT" fs={10} /></g>
+        <g style={fx("ld-rise", 0.14)}><NetPatch x={185} y={22} w={130} h={62} /><Caption cx={250} y={16} text="in the MIDDLE" fs={10} /></g>
+        <g style={fx("ld-rise", 0.28)}><NetPatch x={340} y={22} w={130} h={62} /><Caption cx={405} y={16} text="on the RIGHT" fs={10} /></g>
+        {/* left case → aim right; the other two → ELSE → aim left */}
+        <g style={fx("ld-rise", 0.55)}>
+          <line x1={95} y1={90} x2={95} y2={128} stroke={OPEN_GREEN} strokeWidth={2.5} />
+          <polygon points="95,134 90,124 100,124" fill={OPEN_GREEN} />
+          <text x={110} y={114} fontSize={9.5} fontWeight="700" fill={OPEN_GREEN}>YES</text>
+        </g>
+        <g style={fx("ld-rise", 0.68)}>
+          <line x1={250} y1={90} x2={330} y2={128} stroke={GRAY} strokeWidth={2.5} />
+          <polygon points="335,131 323,129 329,120" fill={GRAY} />
+          <text x={288} y={106} fontSize={9.5} fontWeight="700" fill={GRAY}>else</text>
+        </g>
+        <g style={fx("ld-rise", 0.78)}>
+          <line x1={405} y1={90} x2={360} y2={128} stroke={GRAY} strokeWidth={2.5} />
+          <polygon points="355,131 361,120 367,129" fill={GRAY} />
+          <text x={392} y={106} fontSize={9.5} fontWeight="700" fill={GRAY}>else</text>
+        </g>
+        <g style={fx("ld-pop", 0.72)}><BlockPill x={40} y={136} w={110} h={26} label="aim right" color={BLOCK_PURPLE} fs={11.5} /></g>
+        <g style={fx("ld-pop", 0.95)}><BlockPill x={290} y={136} w={110} h={26} label="aim left" color={BLOCK_PURPLE} fs={11.5} /></g>
+      </svg>
+      <div className="absolute" style={{ left: 40, top: 34, zIndex: 10, ...fx("ld-pop", 0.08, 0.35) }}>
+        <FootballSprite sheet="keeperMira" pose={KEEPER_MIRA_POSE.set} height={48} />
+      </div>
+      <div className="absolute" style={{ left: 230, top: 34, zIndex: 10, ...fx("ld-pop", 0.22, 0.35) }}>
+        <FootballSprite sheet="keeperMira" pose={KEEPER_MIRA_POSE.set} height={48} />
+      </div>
+      <div className="absolute" style={{ left: 426, top: 34, zIndex: 10, ...fx("ld-pop", 0.36, 0.35) }}>
+        <FootballSprite sheet="keeperMira" pose={KEEPER_MIRA_POSE.set} height={48} />
+      </div>
+    </Frame>
+  );
+}
+
+/* ─── step 11 · five lives ───────────────────────────────────────────────── */
+
+function FiveLivesDiagram() {
+  const slot = (x: number, y: number, empty = false) => (
+    <rect x={x} y={y} width={34} height={26} rx={8}
+      fill={empty ? "#ffffff" : "#c9ecc4"} stroke={empty ? COVER_RED : OPEN_GREEN}
+      strokeWidth={1.8} strokeDasharray={empty ? "4 3" : undefined} />
+  );
+  return (
+    <Frame w={500} h={150}>
+      <svg viewBox="0 0 500 150" width="100%" height="100%" className="absolute inset-0">
+        <g style={fx("ld-rise", 0)}><text x={20} y={30} fontSize={11} fontWeight="800" fill={SUB} letterSpacing="0.08em">LIVES</text></g>
+        {[0, 1, 2, 3, 4].map((i) => <g key={i} style={fx("ld-pop", 0.08 + i * 0.06, 0.3)}>{slot(84 + i * 44, 12)}</g>)}
+        {[0, 1, 2, 3].map((i) => <g key={i} style={fx("ld-rise", 0.42 + i * 0.04, 0.3)}>{slot(84 + i * 44, 58)}</g>)}
+        <g style={fx("ld-rise", 0.58, 0.3)}>{slot(84 + 4 * 44, 58, true)}</g>
+        <g style={fx("ld-stamp", 0.72, 0.32)}>
+          <line x1={264} y1={60} x2={290} y2={82} stroke={COVER_RED} strokeWidth={3} strokeLinecap="round" />
+          <line x1={290} y1={60} x2={264} y2={82} stroke={COVER_RED} strokeWidth={3} strokeLinecap="round" />
+        </g>
+        <g style={fx("ld-rise", 0.82)}><TagPill cx={392} y={61} label="a save or a miss = −1" color={COVER_RED} /></g>
+        <g style={fx("ld-rise", 0.95)}><TagPill cx={148} y={110} label="0 left: the final is lost" color={COVER_RED} /></g>
+        <g style={fx("ld-rise", 1.05)}><TagPill cx={368} y={110} label="read her right, keep all five" color={OPEN_GREEN} /></g>
+      </svg>
+    </Frame>
+  );
+}
+
+/* ─── step 13 · AI as a tool: words in, kit out ──────────────────────────── */
+
+function KitFlowDiagram() {
+  return (
+    <Frame w={500} h={170}>
+      <svg viewBox="0 0 500 170" width="100%" height="100%" className="absolute inset-0">
+        {/* your words */}
+        <g style={fx("ld-rise", 0)}><rect x={20} y={26} width={150} height={112} rx={10} fill="#ffffff" stroke={INK} strokeWidth={1.6} /></g>
+        <g style={fx("ld-rise", 0.14)}><text x={95} y={56} textAnchor="middle" fontSize={11.5} fontWeight="800" fill={INK}>"blue + gold"</text></g>
+        <g style={fx("ld-rise", 0.24)}><text x={95} y={82} textAnchor="middle" fontSize={11.5} fontWeight="800" fill={INK}>"lightning stripes"</text></g>
+        <g style={fx("ld-rise", 0.34)}><text x={95} y={108} textAnchor="middle" fontSize={11.5} fontWeight="800" fill={INK}>"star badge"</text></g>
+        <g style={fx("ld-rise", 0.4)}><Caption cx={95} y={158} text="your words" /></g>
+        <g style={fx("ld-rise", 0.36)}><HArrow x1={180} x2={208} y={82} /></g>
+        {/* the computer draws — brush pops in, then keeps painting */}
+        <g style={{ animation: `ld-pop .4s ${OVERSHOOT} .46s both, ld-wiggle 1.4s ease-in-out 1.1s infinite`, transformBox: "fill-box", transformOrigin: "70% 80%" } as CSSProperties}>
+          <line x1={244} y1={30} x2={268} y2={54} stroke={INK} strokeWidth={5} strokeLinecap="round" />
+          <polygon points="268,54 280,66 262,72 256,60" fill={EVENT_YELLOW} stroke={INK} strokeWidth={1.4} />
+        </g>
+        <g style={fx("ld-rise", 0.52)}><BlockPill x={212} y={70} w={124} h={28} label="the computer draws" color={BLOCK_PURPLE} fs={10.5} /></g>
+        <g style={fx("ld-rise", 0.6)}><Caption cx={274} y={158} text="press Play" /></g>
+        <g style={fx("ld-rise", 0.62)}><HArrow x1={344} x2={370} y={82} /></g>
+        {/* your kit */}
+        <g style={fx("ld-pop", 0.72, 0.4)}>
+          <path d="M 400 42 L 425 30 L 450 42 L 466 58 L 452 70 L 452 128 Q 425 137 398 128 L 398 70 L 384 58 Z"
+            fill="#dbeafe" stroke={INK} strokeWidth={2} />
+        </g>
+        <g style={fx("ld-rise", 0.9, 0.3)}>
+          <rect x={396} y={84} width={58} height={8} rx={3} fill={EVENT_YELLOW} opacity={0.9} transform="rotate(-8 425 88)" />
+          <rect x={396} y={100} width={58} height={8} rx={3} fill={EVENT_YELLOW} opacity={0.9} transform="rotate(-8 425 104)" />
+        </g>
+        <g style={fx("ld-pop", 1.0, 0.3)}>
+          <path d="M 425 52 l 3.5 7.5 8 1 -5.8 5.6 1.4 8 -7.1 -3.8 -7.1 3.8 1.4 -8 -5.8 -5.6 8 -1 Z" fill={EVENT_YELLOW} stroke={INK} strokeWidth={1} />
+        </g>
+        <g style={fx("ld-rise", 1.02)}><Caption cx={425} y={158} text="your kit" /></g>
+      </svg>
+    </Frame>
+  );
+}
+
+/* ─── step 3 · the aim CHOICE box beats the centre keeper ────────────────── */
+
+function AimChoiceDiagram() {
+  return (
+    <Frame w={500} h={232}>
+      <svg viewBox="0 0 500 232" width="100%" height="100%" className="absolute inset-0">
+        {/* lane tints inside the goal mouth: sides open, centre covered */}
+        <rect x="84" y="24" width="106" height="122" fill="rgba(43,138,62,0.08)" />
+        <rect x="194" y="24" width="112" height="122" fill="rgba(190,32,50,0.10)" />
+        <rect x="310" y="24" width="106" height="122" fill="rgba(43,138,62,0.08)" />
+        {/* net */}
+        {Array.from({ length: 14 }, (_, i) => (
+          <line key={`v${i}`} x1={84 + i * 24} y1="24" x2={84 + i * 24} y2="146" stroke="#ccd6ea" strokeWidth="1" opacity="0.85" />
+        ))}
+        {Array.from({ length: 6 }, (_, i) => (
+          <line key={`h${i}`} x1="84" y1={26 + i * 24} x2="416" y2={26 + i * 24} stroke="#ccd6ea" strokeWidth="1" opacity="0.85" />
+        ))}
+        {/* lane dividers */}
+        <line x1="192" y1="26" x2="192" y2="146" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="5 5" />
+        <line x1="308" y1="26" x2="308" y2="146" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="5 5" />
+        {/* goal frame */}
+        <rect x="78" y="18" width="344" height="6" rx="3" fill="#ffffff" stroke={INK} strokeWidth="1.5" />
+        <rect x="78" y="18" width="6" height="134" rx="3" fill="#ffffff" stroke={INK} strokeWidth="1.5" />
+        <rect x="416" y="18" width="6" height="134" rx="3" fill="#ffffff" stroke={INK} strokeWidth="1.5" />
+        {/* goal line + grass strip */}
+        <rect x="60" y="148" width="380" height="14" rx="7" fill="#dff0d8" />
+        <line x1="66" y1="148" x2="434" y2="148" stroke="#b8d4ab" strokeWidth="2" />
+        {/* lane words — no "centre": the aim box + tile occupy that slot, and
+            the middle lane is already labelled by the covered pill + KOVA tag */}
+        <g style={fx("ld-rise", 0.15)}><text x="135" y="180" textAnchor="middle" fontSize="13" fontWeight="800" fill="#475069">left</text></g>
+        <g style={fx("ld-rise", 0.25)}><text x="365" y="180" textAnchor="middle" fontSize="13" fontWeight="800" fill="#475069">right</text></g>
+
+        {/* the SET block feeding the box */}
+        <g style={fx("ld-rise", 0.35)}>
+          <rect x="18" y="196" width="138" height="30" rx="9" fill={BLOCK_PURPLE} />
+          <text x="87" y="216" textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#ffffff">set aim to left</text>
+          <line x1="160" y1="211" x2="192" y2="211" stroke="#64748b" strokeWidth="2.5" />
+          <polygon points="200,211 190,206 190,216" fill="#64748b" />
+        </g>
+
+        {/* the AIM box — open flaps, name plate, the choice tile dropping in */}
+        <g style={fx("ld-rise", 0.42)}>
+          <polygon points="212,196 220,176 248,176 250,196" fill="#d9a066" stroke="#8a5a2b" strokeWidth="1.5" />
+          <polygon points="250,196 252,176 280,176 288,196" fill="#d9a066" stroke="#8a5a2b" strokeWidth="1.5" />
+          <rect x="208" y="196" width="84" height="30" rx="6" fill="#e9c69b" stroke="#8a5a2b" strokeWidth="2" />
+          <rect x="222" y="203" width="56" height="17" rx="4" fill="#ffffff" stroke="#8a5a2b" strokeWidth="1.2" />
+          <text x="250" y="216" textAnchor="middle" fontSize="12" fontWeight="800" fill={INK}>aim</text>
+        </g>
+        <g style={fx("ld-drop", 0.6, 0.45)}>
+          <rect x="232" y="166" width="36" height="21" rx="5" fill="#ffffff" stroke={INK} strokeWidth="1.6" />
+          <text x="250" y="181" textAnchor="middle" fontSize="11.5" fontWeight="800" fill={INK}>left</text>
+        </g>
+
+        {/* the kick follows the box: dashed path from the box to the OPEN side */}
+        <path d="M 232 170 C 205 140, 180 122, 150 102" fill="none" stroke={OPEN_GREEN} strokeWidth="2.5" strokeDasharray="5 4"
+          style={{ animation: `ld-flow .5s ${EASE} .85s both` }} />
+        <g style={fx("ld-pop", 1.0, 0.3)}><polygon points="146,96 158,100 150,110" fill={OPEN_GREEN} /></g>
+        {/* ball in the open-left net */}
+        <g style={fx("ld-pop", 1.08)}>
+          <circle cx="134" cy="88" r="10" fill="#ffffff" stroke={INK} strokeWidth="1.8" />
+          <circle cx="134" cy="86" r="2.6" fill={INK} />
+          <circle cx="129" cy="92" r="2" fill={INK} />
+          <circle cx="139" cy="92" r="2" fill={INK} />
+        </g>
+      </svg>
+
+      {/* the real Kova sprite, planted in the centre lane (art continuity with
+          the stage the child plays two clicks later) */}
+      <div className="absolute" style={{ left: 210, top: 48, zIndex: 10, ...fx("ld-pop", 0.05, 0.4) }}>
+        <FootballSprite sheet="keeper" pose={KEEPER_POSE.centre} height={100} />
+      </div>
+      <div
+        className="absolute rounded-full font-extrabold text-white"
+        style={{ left: 250, top: 142, transform: "translateX(-50%)", zIndex: 20, background: "rgba(30,36,60,0.85)", fontSize: 9.5, padding: "1.5px 8px", letterSpacing: "0.05em", animation: `ld-rise .35s ${EASE} .2s both` }}
+      >
+        KOVA
+      </div>
+
+      {/* lane verdict pills */}
+      <div className="absolute rounded-full font-extrabold text-white" style={{ left: 135, top: 28, transform: "translateX(-50%)", zIndex: 20, background: OPEN_GREEN, fontSize: 10, padding: "2px 9px", animation: `ld-drop .4s ${OVERSHOOT} .3s both` }}>
+        open
+      </div>
+      <div className="absolute rounded-full font-extrabold text-white" style={{ left: 250, top: 28, transform: "translateX(-50%)", zIndex: 20, background: COVER_RED, fontSize: 10, padding: "2px 9px", animation: `ld-drop .4s ${OVERSHOOT} .38s both` }}>
+        covered
+      </div>
+      <div className="absolute rounded-full font-extrabold text-white" style={{ left: 365, top: 28, transform: "translateX(-50%)", zIndex: 20, background: OPEN_GREEN, fontSize: 10, padding: "2px 9px", animation: `ld-drop .4s ${OVERSHOOT} .46s both` }}>
+        open
+      </div>
+    </Frame>
+  );
+}
+
+/* ─── step 6 · the qualifier: best-of-5 vs the Rivals, low bar ───────────── */
+
+function QualifierBoardDiagram() {
+  const pip = (x: number, y: number, tone: "you" | "rival") => (
+    <rect x={x} y={y} width={30} height={22} rx={7}
+      fill={tone === "you" ? "#eef7ee" : "#fdf1f2"} stroke={tone === "you" ? OPEN_GREEN : COVER_RED} strokeWidth={1.7} strokeDasharray="4 3" />
+  );
+  return (
+    <Frame w={500} h={205}>
+      <svg viewBox="0 0 500 205" width="100%" height="100%" className="absolute inset-0">
+        <g style={fx("ld-rise", 0)}>
+          <rect x={60} y={8} width={380} height={30} rx={10} fill={INK} />
+          <text x={250} y={28} textAnchor="middle" fontSize={13} fontWeight={800} fill="#ffe066" letterSpacing="0.12em">THE QUALIFIER · BEST OF 5</text>
+        </g>
+        {/* your five kicks vs theirs */}
+        <g style={fx("ld-rise", 0.18)}><text x={78} y={72} textAnchor="end" fontSize={12} fontWeight={800} fill={SUB}>YOU</text></g>
+        {[0, 1, 2, 3, 4].map((i) => <g key={i} style={fx("ld-pop", 0.24 + i * 0.05, 0.3)}>{pip(92 + i * 40, 56, "you")}</g>)}
+        <g style={fx("ld-rise", 0.3)}><TagPill cx={392} y={57} label="score 4 to be sure" color={OPEN_GREEN} fs={10} /></g>
+        <g style={fx("ld-rise", 0.42)}><text x={78} y={112} textAnchor="end" fontSize={12} fontWeight={800} fill={SUB}>RIVALS</text></g>
+        {[0, 1, 2, 3, 4].map((i) => <g key={i} style={fx("ld-pop", 0.48 + i * 0.05, 0.3)}>{pip(92 + i * 40, 96, "rival")}</g>)}
+        <g style={fx("ld-rise", 0.55)}><TagPill cx={392} y={97} label="they bag 3" color={COVER_RED} fs={10} /></g>
+        {/* the LOW crossbar warning */}
+        <g style={fx("ld-rise", 0.72)}>
+          <NetPatch x={92} y={138} w={120} h={44} />
+          <rect x={92} y={134} width={120} height={6} rx={3} fill="#ffffff" stroke={INK} strokeWidth={1.6} />
+          <text x={152} y={198} textAnchor="middle" fontSize={10.5} fontWeight={700} fill={SUB}>their crossbar is LOW</text>
+        </g>
+        <g style={fx("ld-pop", 0.9)}><TagPill cx={330} y={152} label="power 2, 3 or 4 fits under it" color={BLOCK_PURPLE} /></g>
+      </svg>
+    </Frame>
+  );
+}
+
+/* ─── the CHAMPIONS hero — the lesson's closing celebration ───────────────
+ *  A clean, full-bleed celebration image (the trophy lift) with just the
+ *  "WORLD CHAMPIONS!" title over a bottom scrim. No summary panel: the NEXT
+ *  beat ("what we've learned") names the four coding ideas. */
+export const WcChampionsScene = () => (
+  <div className="absolute inset-0 overflow-hidden" style={{ background: "#101532" }} aria-label="World Champions">
+    <style>{LD_KEYFRAMES}</style>
+    <style>{`@keyframes ld-hero { from { transform: scale(1) } to { transform: scale(1.06) } }`}</style>
+    {/* the celebration image, full-bleed with a slow proud zoom */}
+    <img
+      src="/tiny/football/gold-trophy.png"
+      alt=""
+      draggable={false}
+      className="absolute inset-0 w-full h-full object-cover"
+      style={{ animation: "ld-hero 16s ease-in-out 0s infinite alternate" }}
+    />
+    {/* bottom scrim so the title stays legible over the confetti */}
+    <div
+      className="absolute inset-x-0 bottom-0"
+      style={{ height: "52%", background: "linear-gradient(180deg, transparent 0%, rgba(16,21,50,0.55) 50%, rgba(16,21,50,0.92) 100%)" }}
+    />
+    {/* the title, placed in the lower third — clear of the trophy lift */}
+    <div className="absolute inset-x-0 flex flex-col items-center px-6" style={{ bottom: "8%" }}>
+      <div
+        style={{
+          ...fx("ld-drop", 0.2, 0.55),
+          fontSize: 46, fontWeight: 900, letterSpacing: "0.03em", lineHeight: 1.04, textAlign: "center",
+          background: "linear-gradient(180deg, #fff7d6 0%, #ffd54a 55%, #e8a412 100%)",
+          WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent",
+          filter: "drop-shadow(0 4px 16px rgba(0,0,0,0.65))",
+        }}
+      >
+        WORLD CHAMPIONS!
+      </div>
+      <div style={{ ...fx("ld-rise", 0.55), marginTop: 5, color: "rgba(255,255,255,0.94)", fontSize: 15, fontWeight: 800, textShadow: "0 2px 12px rgba(0,0,0,0.7)" }}>
+        The World Cup is yours
+      </div>
+    </div>
+  </div>
+);
+
+/* ─── journey stop icons (emoji-free discs for the road/recap slides) ────── */
+
+type IconProps = { size?: number };
+
+function IconStadium({ size = 26 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 26 26" aria-hidden>
+      <path d="M 3 12 A 10 8 0 0 1 23 12 L 23 15 A 10 7 0 0 1 3 15 Z" fill="#e6ebf5" stroke={INK} strokeWidth="1.6" />
+      <ellipse cx="13" cy="16.5" rx="7.5" ry="3.6" fill="#b7e0a8" stroke="#2b8a3e" strokeWidth="1.4" />
+      <line x1="13" y1="13" x2="13" y2="20" stroke="#ffffff" strokeWidth="1.2" />
+    </svg>
+  );
+}
+function IconTicket({ size = 26 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 26 26" aria-hidden>
+      <rect x="3" y="7" width="20" height="12" rx="2.5" fill="#fde68a" stroke={INK} strokeWidth="1.6" />
+      <circle cx="3" cy="13" r="2.2" fill="#ffffff" stroke={INK} strokeWidth="1.2" />
+      <circle cx="23" cy="13" r="2.2" fill="#ffffff" stroke={INK} strokeWidth="1.2" />
+      <line x1="16.5" y1="8" x2="16.5" y2="18" stroke={INK} strokeWidth="1.3" strokeDasharray="2 2" />
+    </svg>
+  );
+}
+function IconBell({ size = 26 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 26 26" aria-hidden>
+      <path d="M 13 3.5 C 8.5 3.5 6.5 7 6.5 11 L 6.5 15.5 L 4.5 18.5 L 21.5 18.5 L 19.5 15.5 L 19.5 11 C 19.5 7 17.5 3.5 13 3.5 Z" fill="#fde68a" stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
+      <circle cx="13" cy="21.3" r="1.8" fill={INK} />
+    </svg>
+  );
+}
+function IconTrophy({ size = 26 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 26 26" aria-hidden>
+      <path d="M 8 4 H 18 V 10 C 18 14 15.5 16 13 16 C 10.5 16 8 14 8 10 Z" fill="#fbd34d" stroke={INK} strokeWidth="1.6" />
+      <path d="M 8 5.5 C 4.5 5.5 4.5 10.5 8 10.5" fill="none" stroke={INK} strokeWidth="1.5" />
+      <path d="M 18 5.5 C 21.5 5.5 21.5 10.5 18 10.5" fill="none" stroke={INK} strokeWidth="1.5" />
+      <rect x="11.6" y="16" width="2.8" height="3.2" fill="#fbd34d" stroke={INK} strokeWidth="1.2" />
+      <rect x="8.5" y="19.2" width="9" height="2.8" rx="1.4" fill="#fbd34d" stroke={INK} strokeWidth="1.4" />
+    </svg>
+  );
+}
+function IconCube({ size = 26 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 26 26" aria-hidden>
+      <polygon points="6,10 11,5 22,5 17,10" fill="#f0e3ff" stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
+      <polygon points="17,10 22,5 22,16 17,21" fill="#dcc4fa" stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
+      <rect x="6" y="10" width="11" height="11" fill="#e9d5ff" stroke={INK} strokeWidth="1.5" />
+    </svg>
+  );
+}
+function IconLoop({ size = 26 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 26 26" aria-hidden>
+      <path d="M 20.5 13 A 7.5 7.5 0 1 1 13 5.5" fill="none" stroke={LOOP_ORANGE} strokeWidth="2.4" strokeLinecap="round" />
+      <polygon points="13,1.8 13,9.2 18.4,5.5" fill={LOOP_ORANGE} />
+    </svg>
+  );
+}
+function IconPuzzle({ size = 26 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 26 26" aria-hidden>
+      <rect x="5" y="9" width="16" height="12" rx="2" fill="#d1fae5" stroke={INK} strokeWidth="1.6" />
+      <circle cx="13" cy="8.6" r="3" fill="#d1fae5" stroke={INK} strokeWidth="1.6" />
+      <rect x="10.6" y="8.2" width="4.8" height="2.4" fill="#d1fae5" />
+      <circle cx="21.2" cy="15" r="2.8" fill="#d1fae5" stroke={INK} strokeWidth="1.6" />
+      <rect x="19" y="12.8" width="2.2" height="4.4" fill="#d1fae5" />
+    </svg>
+  );
+}
+
+/** Emoji → icon map for JourneyStrip stop discs: the authored point strings
+ *  keep their compact emoji keys, but the DISC renders a coded icon (the
+ *  visual-first rule: no emoji as artwork). Unknown keys fall back to the
+ *  raw glyph. */
+export const JOURNEY_ICONS: Record<string, ComponentType<IconProps>> = {
+  "🏟️": IconStadium,
+  "🎫": IconTicket,
+  "🔔": IconBell,
+  "🏆": IconTrophy,
+  "📦": IconCube,
+  "🔁": IconLoop,
+  "🧩": IconPuzzle,
+};
+
+/** Registry: explainer.diagram key → component. Keys are enumerated in the
+ *  lesson schema so a typo fails `validate:lessons`, not a live classroom. */
+export const LESSON_DIAGRAMS: Record<string, ComponentType> = {
+  "variable-boxes": VariableBoxesDiagram,
+  "set-replace": SetReplaceDiagram,
+  "aim-choice": AimChoiceDiagram,
+  "repeat-kicks": RepeatKicksDiagram,
+  "value-band": ValueBandDiagram,
+  "whistle-event": WhistleEventDiagram,
+  "if-else-fork": IfElseForkDiagram,
+  "else-covers": ElseCoversDiagram,
+  "five-lives": FiveLivesDiagram,
+  "kit-flow": KitFlowDiagram,
+  "qualifier-board": QualifierBoardDiagram,
+};

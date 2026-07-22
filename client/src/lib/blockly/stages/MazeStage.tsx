@@ -496,7 +496,7 @@ const THEMES: Record<ThemeName, ThemeStyle> = {
   },
 };
 
-export type MazeResult = "win" | "lose" | "running";
+export type MazeResult = "win" | "lose" | "running" | "unforced";
 
 export type MazeStageRef = {
   /** Stage handlers passed to AppLabRun. MazeStage only implements `move`;

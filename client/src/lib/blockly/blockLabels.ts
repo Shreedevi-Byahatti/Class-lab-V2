@@ -67,6 +67,24 @@ export const BLOCK_LABELS: Record<string, string> = {
   text:                          '"   text "Hello"',
   text_join:                     "+   join text",
   text_length:                   "📏  length of text",
+
+  // ⚽ Penalty Shootout (variables + events)
+  shootout_set_aim:              "🎯  set aim to left",
+  shootout_set_power:            "💪  set power to 3",
+  shootout_change_power:         "💪  change power by 1",
+  shootout_shoot:                "⚽  shoot!",
+  shootout_play:                 "🏁  start the shootout",
+  shootout_feint:                "👀  sell the dummy",
+  shootout_broadcast:            "📣  pass to your winger!",
+  event_when_whistle:            "🔔  when the whistle blows",
+  event_when_receive:            "📨  when I get the pass",
+  event_when_saved:              "🧤  when the keeper saves",
+  event_when_goal:               "⚽  when I score",
+  shootout_keeper_diving:        "🧤  is the keeper on the left?",
+  shootout_defender_blocking:    "🛡️  is a defender on the left?",
+  shootout_my_score:             "⚽  my score",
+  shootout_rival_score:          "🧤  rival score",
+  shootout_lift_cup:             "🏆  lift the cup!",
 };
 
 /** Fallback for any block type without an explicit label. */

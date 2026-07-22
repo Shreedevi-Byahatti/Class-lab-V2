@@ -380,23 +380,24 @@ export function SproutSidebar({
                   onClick={() => { if (!current) onSelectTask(t.id); }}
                   className="rounded-full transition-all press-bounce"
                   style={{
-                    width: 7,
-                    height: 7,
+                    // ONE uniform size. Colour marks state (green = done, grey =
+                    // not reached, blue = the current step you're working on), and
+                    // a THIN blue ring marks "you are here" — the ring is what keeps
+                    // the live step visible even after it's DONE (green fill + blue
+                    // ring), so a row of greens no longer hides your position.
+                    width: 8,
+                    height: 8,
                     background: done ? "#40a02b" : current ? "#0ea5e9" : "#d4d9e4",
+                    boxShadow: current ? "0 0 0 1.5px #ffffff, 0 0 0 3px #0ea5e9" : "none",
+                    position: "relative",
+                    zIndex: current ? 1 : 0,
                     cursor: current ? "default" : "pointer",
                   }}
-                  onMouseEnter={(e) => {
-                    if (!current) {
-                      e.currentTarget.style.transform = "scale(1.4)";
-                      e.currentTarget.style.background = done ? "#40a02b" : "#0ea5e9";
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.transform = "scale(1)";
-                    e.currentTarget.style.background = done ? "#40a02b" : current ? "#0ea5e9" : "#d4d9e4";
-                  }}
-                  title={`Step ${i + 1}: ${t.title}${done ? " ✓" : ""}`}
-                  aria-label={`Go to step ${i + 1}: ${t.title}`}
+                  onMouseEnter={(e) => { if (!current) e.currentTarget.style.transform = "scale(1.3)"; }}
+                  onMouseLeave={(e) => { if (!current) e.currentTarget.style.transform = "scale(1)"; }}
+                  title={`Step ${i + 1}: ${t.title}${done ? " ✓" : ""}${current ? " — you are here" : ""}`}
+                  aria-label={`Step ${i + 1}: ${t.title}`}
+                  aria-current={current ? "step" : undefined}
                 />
               );
             })}

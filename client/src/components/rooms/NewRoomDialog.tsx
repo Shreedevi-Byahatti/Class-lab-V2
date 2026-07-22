@@ -17,6 +17,7 @@ type ProjectOption = { id: string; label: string; grades: string; requiresAllGra
 const PROJECTS: readonly ProjectOption[] = [
   { id: "robo-big-day-out", label: "🚀 Robo's Big Day Out", grades: "Grades 1–2" },
   { id: "pizza-fractions", label: "🍕 Fraction Pizzeria", grades: "Grade 3", requiresAllGrade: 3 },
+  { id: "world-cup-penalties", label: "⚽ World Cup Shootout", grades: "Grades 3–5" },
 ];
 
 type Draft = { id: number; name: string; grade: number | null };
