@@ -30,7 +30,7 @@
       "level": "basic",
       "icon": "📦",
       "summary": "A name that points at a value you can reuse later.",
-      "body": "A **variable** is a box with a name that your program REMEMBERS.\n\nYou can **set** it (put a value in), **change** it (add to what's there), and **read** it (look inside). The box keeps its value until you change it.\n\n## In the game\nTiny fills a Crumbs box, one crumb at a time, until the gate-keeper is fed. The striker sets **power** (a number box) and **aim** (a choice box), and every kick uses whatever the boxes hold.\n\n## See it everywhere\n- 🎂 Your age: it changes once a year!\n- 🏀 A scoreboard: the game remembers the score\n- 🔋 A battery bar: a number that goes up and down\n\n## Watch out\n**Set replaces, change adds.** `set power to 1` inside a loop resets the box every time. Put the set BEFORE the loop and keep the change inside."
+      "body": "A **variable** is a box with a name that your program REMEMBERS.\n\nYou can **set** it (put a value in), **change** it (add to what's there), and **read** it (look inside). A variable keeps its value until you change it.\n\n## In the game\nTiny fills a Crumbs box, one crumb at a time, until the gate-keeper is fed. The striker sets **power** (a number variable) and **aim** (a choice variable), and every kick uses whatever they hold.\n\n## See it everywhere\n- 🎂 Your age: it changes once a year!\n- 🏀 A scoreboard: the game remembers the score\n- 🔋 A battery bar: a number that goes up and down\n\n## Watch out\n**Set replaces, change adds.** `set power to 1` inside a loop resets the variable every time. Put the set BEFORE the loop and keep the change inside."
     },
     {
       "id": "data-types",

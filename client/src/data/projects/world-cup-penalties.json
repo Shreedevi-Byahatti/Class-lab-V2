@@ -28,7 +28,7 @@
     {
       "id": "kickoff",
       "title": "It's going to penalties!",
-      "whatYoullLearn": "Variables are boxes that remember. Power and aim are your two boxes.",
+      "whatYoullLearn": "A variable remembers a value. Power and aim are your two variables.",
       "stepType": "story",
       "track": "core",
       "estimatedMinutes": 3,
@@ -67,10 +67,10 @@
             "type": "concept",
             "explainer": {
               "term": "Variables, boxes that remember 📦",
-              "text": "Your game needs controls. A **variable** is a box with a name. The program keeps something inside, a number or a word, and the box remembers it. Your two controls: **power** (a number) and **aim** (a side).",
+              "text": "Your game needs controls. A **variable** is like a box with a name: the program keeps something inside, a number or a word, and remembers it. Your two controls are variables: **power** (a number) and **aim** (a side).",
               "diagram": "variable-boxes"
             },
-            "teacherNote": "Draw two boxes on the board, labelled power and aim. Act it out: 'set power to 3' PUTS 3 in the power box. Then say 'set power to 5' and ERASE the 3; one box holds one value, always the newest. Catch the classic wrong idea now: 'set power to 3' does NOT kick 3 times; it fills a box (the step-4 quiz checks exactly this). These two boxes are all the next two puzzles need."
+            "teacherNote": "Draw two boxes on the board, labelled power and aim; the box is only the PICTURE, so say the word VARIABLE every time you point at one. 'set power to 3' PUTS 3 in the power variable. 'set power to 5' ERASES the 3; a variable holds one value, always the newest. Catch the classic wrong idea now: 'set power to 3' does NOT kick 3 times; it fills the variable (the step-4 quiz checks exactly this). These two variables are all the next two puzzles need."
           }
         ]
       }
@@ -78,7 +78,7 @@
     {
       "id": "first-firm-shot",
       "title": "Your first kick",
-      "whatYoullLearn": "SET puts a number in the box. The kick uses what the box holds.",
+      "whatYoullLearn": "SET puts a number in the variable. The kick uses what it holds.",
       "stepType": "practice",
       "track": "core",
       "difficulty": "easy",
@@ -103,16 +103,16 @@
       ],
       "theory": {
         "title": "Set your power",
-        "body": "Power is a number box. Set it firm, then shoot.",
+        "body": "Power is a number variable. Set it firm, then shoot.",
         "beats": [
           {
             "type": "concept",
             "explainer": {
-              "term": "SET, put a value in the box 💪",
-              "text": "**Set** puts a value in the box. The old value is gone. The new value stays. **Set power to 3** puts 3 in the power box. Then ⚽ shoot uses it: 3 is a firm kick. No set means power 0. Too soft.",
+              "term": "SET, put a value in the variable 💪",
+              "text": "**Set** puts a value in the variable. The old value is gone. The new value stays. **Set power to 3** puts 3 in the power variable. Then ⚽ shoot uses it: 3 is a firm kick. No set means power 0. Too soft.",
               "diagram": "set-replace"
             },
-            "teacherNote": "The slide's three frames are the whole story; put 3 in, 5 replaces it, shoot reads the box. Then point at the power meter and the green band on the pitch; the kick must land inside it."
+            "teacherNote": "The slide's three frames are the whole story; put 3 in, 5 replaces it, shoot reads the variable. Then point at the power meter and the green band on the pitch; the kick must land inside it."
           }
         ]
       },
@@ -165,7 +165,7 @@
     {
       "id": "past-the-keeper",
       "title": "Place it past the keeper",
-      "whatYoullLearn": "Boxes hold choices too. Set aim to pick a side.",
+      "whatYoullLearn": "Variables hold choices too. Set aim to pick a side.",
       "stepType": "practice",
       "track": "core",
       "difficulty": "easy",
@@ -194,18 +194,18 @@
           {
             "type": "story",
             "caption": "A **keeper** steps into the goal! 🧤",
-            "say": "The other team saw your goal. They sent Keeper Kova. He stands in the CENTRE of the goal. Anything down the middle, he grabs. But he cannot cover every side. Time to fill your SECOND box: aim.",
+            "say": "The other team saw your goal. They sent Keeper Kova. He stands in the CENTRE of the goal. Anything down the middle, he grabs. But he cannot cover every side. Time to fill your SECOND variable: aim.",
             "image": "/tiny/football/first-goal.png",
             "teacherNote": "The first opponent: a static keeper in the centre. Point at her on the pitch; she owns the middle, so the aim variable finally matters."
           },
           {
             "type": "concept",
             "explainer": {
-              "term": "Boxes can hold CHOICES too 🎯",
-              "text": "Some boxes hold a **choice**, not a number. **Aim** holds left, centre or right. The kick goes where the box points. Kova covers the centre, so pick a side he is NOT on.",
+              "term": "Variables can hold CHOICES too 🎯",
+              "text": "Some variables hold a **choice**, not a number. **Aim** holds left, centre or right. The kick goes where aim points. Kova covers the centre, so pick a side he is NOT on.",
               "diagram": "aim-choice"
             },
-            "teacherNote": "Introduce aim as a second kind of variable: power is a NUMBER box, aim is a CHOICE box. Trace the picture left to right: the block puts 'left' in the aim box, and the kick follows the box to the open side. Ask 'why not centre?'; Kova is standing there. The next puzzle is exactly this picture: set aim away from him, then shoot."
+            "teacherNote": "Introduce aim as a second kind of variable: power holds a NUMBER, aim holds a CHOICE. Trace the picture left to right: the block puts 'left' in the aim variable, and the kick follows aim to the open side. Ask 'why not centre?'; Kova is standing there. The next puzzle is exactly this picture: set aim away from him, then shoot."
           },
           {
             "type": "concept",
@@ -274,7 +274,7 @@
     },
     {
       "id": "group-check",
-      "title": "Coach's check: your two boxes",
+      "title": "Coach's check: your two variables",
       "whatYoullLearn": "Check: what SET does, and what power and aim remember.",
       "stepType": "checkpoint",
       "track": "core",
@@ -285,7 +285,7 @@
       "instructions": "Coach has three quick questions. Tap the right answer to move on.",
       "stageType": "teach",
       "theory": {
-        "title": "Coach's check: your two boxes",
+        "title": "Coach's check: your two variables",
         "body": "Three questions before the keeper gets harder.",
         "beats": [
           {
@@ -295,46 +295,46 @@
             "say": "Coach asks: when your program runs 💪 set power to 3, what actually happens?",
             "options": [
               {
-                "label": "Puts 3 in the power box",
+                "label": "Puts 3 in the power variable",
                 "correct": true,
-                "feedback": "Yes! Set fills the box. Shoot takes the kick, using what the box holds."
+                "feedback": "Yes! Set fills the variable. Shoot takes the kick, using what it holds."
               },
               {
                 "label": "Kicks the ball 3 times",
-                "feedback": "Not quite. Set only fills the box. Shoot kicks, one time. Try again."
+                "feedback": "Not quite. Set only fills the variable. Shoot kicks, one time. Try again."
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Power is a NUMBER box you set to a value, not a picture.",
-            "caption": "What kind of box is power?",
+            "teacherNote": "Power is a NUMBER variable you set to a value, not a picture.",
+            "caption": "What kind of variable is power?",
             "say": "Coach asks: what IS power?",
             "options": [
               {
-                "label": "A number box",
+                "label": "A number variable",
                 "correct": true,
                 "feedback": "Right! Power holds a number, like 3."
               },
               {
-                "label": "A choice box",
+                "label": "A choice variable",
                 "feedback": "That's aim. Power holds a NUMBER. Try again."
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Aim is the CHOICE box (left/centre/right), power is the NUMBER box; the two variable kinds from steps 2-3.",
-            "caption": "What kind of box is aim?",
+            "teacherNote": "Aim holds a CHOICE (left/centre/right), power holds a NUMBER; the two variable kinds from the training camp.",
+            "caption": "What kind of variable is aim?",
             "say": "Coach asks: what IS aim?",
             "options": [
               {
-                "label": "A choice box (left, centre or right)",
+                "label": "A choice variable (left, centre or right)",
                 "correct": true,
                 "feedback": "Right! Aim holds a choice, and the kick goes where it points."
               },
               {
-                "label": "A number box",
+                "label": "A number variable",
                 "feedback": "That's power. Aim holds a CHOICE. Try again."
               }
             ]
@@ -345,7 +345,7 @@
     {
       "id": "raise-your-game",
       "title": "Raise your game",
-      "whatYoullLearn": "CHANGE adds to the box. A loop repeats your blocks.",
+      "whatYoullLearn": "CHANGE adds to the variable. A loop repeats your blocks.",
       "stepType": "practice",
       "track": "core",
       "difficulty": "medium",
@@ -375,7 +375,7 @@
           {
             "type": "story",
             "caption": "Coach's call: **raise your game**! 📣",
-            "say": "Coach pulls you aside. 'Kova jumps higher after every kick. One power will not work. Your number must CLIMB with him. CHANGE adds 1 to the box each kick: 1, 2, 3. One 🔁 loop takes all three kicks.'",
+            "say": "Coach pulls you aside. 'Kova jumps higher after every kick. One power will not work. Your number must CLIMB with him. CHANGE adds 1 to the variable each kick: 1, 2, 3. One 🔁 loop takes all three kicks.'",
             "image": "/tiny/football/gaffer-call.png",
             "teacherNote": "The bridge from the quiz (the recap card moved here as the hook): SET is mastered, now the keeper climbs each kick, so the power must CHANGE. Point at the climbing green band on the meter during the run."
           },
@@ -383,7 +383,7 @@
             "type": "concept",
             "explainer": {
               "term": "Meet the 🔁 loop",
-              "text": "A **loop** repeats the blocks inside it. You write them ONCE. **Repeat 3** runs its inside 3 times. Put ⚽ shoot and 💪 change power inside. Three kicks, one loop. And CHANGE? It ADDS to the box: set replaces, change adds.",
+              "text": "A **loop** repeats the blocks inside it. You write them ONCE. **Repeat 3** runs its inside 3 times. Put ⚽ shoot and 💪 change power inside. Three kicks, one loop. And CHANGE? It ADDS to the variable: set replaces, change adds.",
               "diagram": "repeat-kicks"
             },
             "teacherNote": "The loop's DEBUT (one kick per step until now). It arrives exactly when stacking would hurt: three kicks × two blocks. Registry: loops."
@@ -484,7 +484,7 @@
     {
       "id": "qualify",
       "title": "Win the qualifier",
-      "whatYoullLearn": "One loop can take all five kicks. The value in the box matters.",
+      "whatYoullLearn": "One loop can take all five kicks. The value in the variable matters.",
       "stepType": "guided",
       "track": "core",
       "difficulty": "hard",
@@ -521,7 +521,7 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "The VALUE in the box matters 💪🎯",
+              "term": "The VALUE you set matters 💪🎯",
               "text": "Same blocks, new value, new result. Power 5 flies over their low bar. Power 3 fits under it. The green band on the meter shows where the goals live: 2, 3 or 4.",
               "diagram": "value-band"
             },

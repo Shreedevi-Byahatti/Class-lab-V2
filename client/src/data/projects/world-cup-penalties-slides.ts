@@ -28,7 +28,7 @@ export const WORLDCUP_SLIDES: RoboSlide[] = [
     image: "/tiny/football/first-goal.png",
     caption: "Power and aim are variables 💪🎯",
     narration:
-      "Your program remembers two little boxes. POWER: how hard. AIM: which side. Set them right and the ball flies into the net.",
+      "Your program remembers two variables. POWER: how hard. AIM: which side. Set them right and the ball flies into the net.",
     emoji: "💪",
     bg: "linear-gradient(180deg, #12203f 0%, #1e4d2f 60%, #2c7a31 110%)",
   },

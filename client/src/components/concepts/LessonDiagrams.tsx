@@ -179,9 +179,9 @@ function VariableBoxesDiagram() {
         <g style={fx("ld-pop", 0.26)}><CardBox cx={350} y={100} label="aim" /></g>
         <g style={fx("ld-drop", 0.5, 0.45)}><Tile cx={150} y={70} label="3" /></g>
         <g style={fx("ld-drop", 0.62, 0.45)}><Tile cx={350} y={70} label="left" /></g>
-        <g style={fx("ld-rise", 0.78)}><Caption cx={150} y={180} text="a NUMBER box" /></g>
-        <g style={fx("ld-rise", 0.84)}><Caption cx={350} y={180} text="a CHOICE box" /></g>
-        <g style={fx("ld-rise", 0.95)}><Caption cx={250} y={200} text="two boxes, two names. The program remembers what you put in" fs={11} /></g>
+        <g style={fx("ld-rise", 0.78)}><Caption cx={150} y={180} text="a NUMBER variable" /></g>
+        <g style={fx("ld-rise", 0.84)}><Caption cx={350} y={180} text="a CHOICE variable" /></g>
+        <g style={fx("ld-rise", 0.95)}><Caption cx={250} y={200} text="two variables, two names. The program remembers what you put in" fs={11} /></g>
       </svg>
     </Frame>
   );
@@ -228,8 +228,8 @@ function SetReplaceDiagram() {
           <line x1={400} y1={132} x2={418} y2={124} stroke={GRAY} strokeWidth={2} strokeLinecap="round" />
           <Ball cx={438} cy={112} r={11} />
         </g>
-        <g style={fx("ld-rise", 1.05)}><TagPill cx={430} y={140} label="kick power = 5" color={BLOCK_PURPLE} /><Caption cx={430} y={180} text="shoot uses the box" /></g>
-        <g style={fx("ld-rise", 1.1)}><Caption cx={250} y={202} text="one box, one value: always the newest" fs={11} /></g>
+        <g style={fx("ld-rise", 1.05)}><TagPill cx={430} y={140} label="kick power = 5" color={BLOCK_PURPLE} /><Caption cx={430} y={180} text="shoot uses the variable" /></g>
+        <g style={fx("ld-rise", 1.1)}><Caption cx={250} y={202} text="one variable, one value: always the newest" fs={11} /></g>
       </svg>
     </Frame>
   );

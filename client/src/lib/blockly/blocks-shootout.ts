@@ -96,7 +96,7 @@ Blockly.Blocks["shootout_change_power"] = {
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setColour(COLOR_SHOOT);
-    this.setTooltip("Add to your power. The box remembers. Nudge it up before the next kick!");
+    this.setTooltip("Add to your power. The variable remembers. Nudge it up before the next kick!");
   },
 };
 javascriptGenerator.forBlock["shootout_change_power"] = function (block) {
