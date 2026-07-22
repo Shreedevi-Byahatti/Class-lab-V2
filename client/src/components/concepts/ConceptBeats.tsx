@@ -704,7 +704,7 @@ function ExplainerSlide({
         </div>
       ) : null}
       {text ? (
-        <p className="font-semibold max-w-[560px]" style={{ fontSize: 15.5, lineHeight: 1.5, color: "var(--ctp-text)" }}>{renderCaption(text)}</p>
+        <p className="font-semibold max-w-[560px]" style={{ fontSize: 14, lineHeight: 1.55, color: "var(--ctp-text)" }}>{renderCaption(text)}</p>
       ) : null}
 
       {/* the coded model — area pizza + number line + symbol (no box) */}

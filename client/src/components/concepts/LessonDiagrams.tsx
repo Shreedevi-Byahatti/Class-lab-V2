@@ -32,6 +32,30 @@ export const SENSE_TEAL = "#0e9488";
 const GRAY = "#64748b";
 const SUB = "#475069";
 
+/**
+ * The concept colors, brightened for legibility as text/tint on a DARK
+ * celebration card (the diagram palette above is tuned for white-on-fill; on
+ * a #101532 card those saturated fills read muddy). Keep the hue, lift the
+ * value.
+ */
+export const CONCEPT_BRIGHT = {
+  variables: "#b794f6",
+  loops: "#f4a259",
+  events: "#f2c94c",
+  ifelse: "#2dd4bf",
+} as const;
+
+/**
+ * A ClassLab pill on a dark card: a tinted fill + accent-color text + a thin
+ * accent ring — the SAME language as the gold stat chips and the pale concept
+ * icons, not a flat saturated swatch. `earned=false` renders the muted,
+ * dashed "not yet" state. `color` is a 6-digit hex (alpha suffixes appended).
+ */
+export const CONCEPT_CHIP = (color: string, earned = true): CSSProperties =>
+  earned
+    ? { color, background: `${color}1f`, border: `1.5px solid ${color}59` }
+    : { color: "rgba(255,255,255,0.4)", background: "rgba(255,255,255,0.05)", border: "1.5px dashed rgba(255,255,255,0.22)" };
+
 /* ─── motion kit ─────────────────────────────────────────────────────────── */
 
 const OVERSHOOT = "cubic-bezier(.34,1.56,.64,1)"; // the app's pop curve
@@ -169,8 +193,8 @@ export function Frame({ w, h, children }: { w: number; h: number; children: Reac
 
 function VariableBoxesDiagram() {
   return (
-    <Frame w={500} h={205}>
-      <svg viewBox="0 0 500 205" width="100%" height="100%" className="absolute inset-0">
+    <Frame w={500} h={192}>
+      <svg viewBox="0 0 500 192" width="100%" height="100%" className="absolute inset-0">
         <g style={fx("ld-rise", 0)}><BlockPill x={75} y={14} w={150} label="set power to 3" color={BLOCK_PURPLE} /></g>
         <g style={fx("ld-rise", 0.08)}><BlockPill x={280} y={14} w={140} label="set aim to left" color={BLOCK_PURPLE} /></g>
         <g style={fx("ld-rise", 0.18)}><VArrow x={150} y1={48} y2={66} /></g>
@@ -181,7 +205,6 @@ function VariableBoxesDiagram() {
         <g style={fx("ld-drop", 0.62, 0.45)}><Tile cx={350} y={70} label="left" /></g>
         <g style={fx("ld-rise", 0.78)}><Caption cx={150} y={180} text="a NUMBER variable" /></g>
         <g style={fx("ld-rise", 0.84)}><Caption cx={350} y={180} text="a CHOICE variable" /></g>
-        <g style={fx("ld-rise", 0.95)}><Caption cx={250} y={200} text="two variables, two names. The program remembers what you put in" fs={11} /></g>
       </svg>
     </Frame>
   );
@@ -191,8 +214,8 @@ function VariableBoxesDiagram() {
 
 function SetReplaceDiagram() {
   return (
-    <Frame w={500} h={210}>
-      <svg viewBox="0 0 500 210" width="100%" height="100%" className="absolute inset-0">
+    <Frame w={500} h={192}>
+      <svg viewBox="0 0 500 192" width="100%" height="100%" className="absolute inset-0">
         {/* 1 · put */}
         <g style={fx("ld-rise", 0)}>
           <BlockPill x={24} y={16} w={132} label="set power to 3" color={BLOCK_PURPLE} fs={11.5} />
@@ -229,7 +252,6 @@ function SetReplaceDiagram() {
           <Ball cx={438} cy={112} r={11} />
         </g>
         <g style={fx("ld-rise", 1.05)}><TagPill cx={430} y={140} label="kick power = 5" color={BLOCK_PURPLE} /><Caption cx={430} y={180} text="shoot uses the variable" /></g>
-        <g style={fx("ld-rise", 1.1)}><Caption cx={250} y={202} text="one variable, one value: always the newest" fs={11} /></g>
       </svg>
     </Frame>
   );
@@ -239,8 +261,8 @@ function SetReplaceDiagram() {
 
 function RepeatKicksDiagram() {
   return (
-    <Frame w={500} h={225}>
-      <svg viewBox="0 0 500 225" width="100%" height="100%" className="absolute inset-0">
+    <Frame w={500} h={154}>
+      <svg viewBox="0 0 500 154" width="100%" height="100%" className="absolute inset-0">
         {/* the loop block (C-shape) */}
         <g style={fx("ld-rise", 0)}>
           <rect x={24} y={34} width={190} height={26} rx={8} fill={LOOP_ORANGE} />
@@ -267,8 +289,6 @@ function RepeatKicksDiagram() {
         ))}
         <g style={fx("ld-pop", 0.82, 0.3)}><TagPill cx={470} y={59} label="+1" color={LOOP_ORANGE} fs={10} /></g>
         <g style={fx("ld-pop", 1.0, 0.3)}><TagPill cx={470} y={101} label="+1" color={LOOP_ORANGE} fs={10} /></g>
-        <g style={fx("ld-rise", 1.0)}><Caption cx={250} y={190} text="write it ONCE. The loop runs it three times" /></g>
-        <g style={fx("ld-rise", 1.1)}><Caption cx={250} y={210} text="set REPLACES the value, change ADDS to it: 1, 2, 3" fs={11} /></g>
       </svg>
     </Frame>
   );
@@ -279,8 +299,8 @@ function RepeatKicksDiagram() {
 function ValueBandDiagram() {
   const cell = (n: number) => 150 - (n - 1) * 34;
   return (
-    <Frame w={500} h={205}>
-      <svg viewBox="0 0 500 205" width="100%" height="100%" className="absolute inset-0">
+    <Frame w={500} h={186}>
+      <svg viewBox="0 0 500 186" width="100%" height="100%" className="absolute inset-0">
         {/* the meter, green band 2–4 */}
         {[1, 2, 3, 4, 5].map((n) => (
           <g key={n} style={fx("ld-rise", 0.04 * (n - 1))}>
@@ -308,7 +328,6 @@ function ValueBandDiagram() {
         {/* power 1 → too soft, caught */}
         <g style={fx("ld-rise", 0.6)}><HArrow x1={76} x2={120} y={cell(1) + 13} /></g>
         <g style={fx("ld-rise", 0.95)}><TagPill cx={444} y={153} label="too soft, caught" color={COVER_RED} /></g>
-        <g style={fx("ld-rise", 1.05)}><Caption cx={250} y={198} text="same blocks, new value, new result. Goals live in the green band: 2, 3 or 4" fs={11} /></g>
       </svg>
       {/* the keeper snatches the soft one (real sheet pose) */}
       <div className="absolute" style={{ left: 300, top: 122, zIndex: 10, ...fx("ld-pop", 0.85, 0.4) }}>
@@ -322,8 +341,8 @@ function ValueBandDiagram() {
 
 function WhistleEventDiagram() {
   return (
-    <Frame w={500} h={210}>
-      <svg viewBox="0 0 500 210" width="100%" height="100%" className="absolute inset-0">
+    <Frame w={500} h={166}>
+      <svg viewBox="0 0 500 166" width="100%" height="100%" className="absolute inset-0">
         {/* whistle */}
         <g style={fx("ld-pop", 0)}>
           <rect x={40} y={52} width={58} height={32} rx={16} fill="#f2c14e" stroke={INK} strokeWidth={2} />
@@ -352,8 +371,6 @@ function WhistleEventDiagram() {
         <g style={fx("ld-rise", 0.76)}><NetPatch x={374} y={52} w={104} h={54} /></g>
         <g style={fx("ld-pop", 0.88)}><Ball cx={400} cy={80} r={9} /><Caption cx={400} y={126} text="round 1" fs={9.5} /></g>
         <g style={fx("ld-pop", 1.02)}><Ball cx={448} cy={68} r={9} /><Caption cx={448} y={126} text="round 2" fs={9.5} /></g>
-        <g style={fx("ld-rise", 1.05)}><Caption cx={250} y={172} text="an event is a when-this-happens rule" /></g>
-        <g style={fx("ld-rise", 1.12)}><Caption cx={250} y={192} text="the WORLD decides when. Every whistle runs your blocks again" fs={11} /></g>
       </svg>
     </Frame>
   );
@@ -363,8 +380,8 @@ function WhistleEventDiagram() {
 
 function IfElseForkDiagram() {
   return (
-    <Frame w={500} h={215}>
-      <svg viewBox="0 0 500 215" width="100%" height="100%" className="absolute inset-0">
+    <Frame w={500} h={202}>
+      <svg viewBox="0 0 500 202" width="100%" height="100%" className="absolute inset-0">
         <g style={fx("ld-drop", 0, 0.45)}>
           <rect x={140} y={8} width={220} height={30} rx={15} fill={SENSE_TEAL} />
           <text x={250} y={28} textAnchor="middle" fontSize={12} fontWeight="800" fill="#ffffff">is the keeper on the left?</text>
@@ -391,7 +408,6 @@ function IfElseForkDiagram() {
         <g style={fx("ld-rise", 0.9)}><BlockPill x={75} y={148} w={110} h={26} label="aim right" color={BLOCK_PURPLE} fs={11.5} /></g>
         <g style={fx("ld-rise", 0.98)}><BlockPill x={315} y={148} w={110} h={26} label="aim left" color={BLOCK_PURPLE} fs={11.5} /></g>
         <g style={fx("ld-rise", 1.06)}><Caption cx={130} y={192} text="THEN branch" fs={10} /><Caption cx={370} y={192} text="ELSE branch" fs={10} /></g>
-        <g style={fx("ld-rise", 1.14)}><Caption cx={250} y={210} text="the sensor looks at the pitch fresh, every round" fs={11} /></g>
       </svg>
       <div className="absolute" style={{ left: 62, top: 82, zIndex: 10, ...fx("ld-pop", 0.56, 0.4) }}>
         <FootballSprite sheet="keeper" pose={KEEPER_POSE.set} height={54} />
@@ -407,8 +423,8 @@ function IfElseForkDiagram() {
 
 function ElseCoversDiagram() {
   return (
-    <Frame w={500} h={210}>
-      <svg viewBox="0 0 500 210" width="100%" height="100%" className="absolute inset-0">
+    <Frame w={500} h={172}>
+      <svg viewBox="0 0 500 172" width="100%" height="100%" className="absolute inset-0">
         <g style={fx("ld-rise", 0)}><NetPatch x={30} y={22} w={130} h={62} /><Caption cx={95} y={16} text="on the LEFT" fs={10} /></g>
         <g style={fx("ld-rise", 0.14)}><NetPatch x={185} y={22} w={130} h={62} /><Caption cx={250} y={16} text="in the MIDDLE" fs={10} /></g>
         <g style={fx("ld-rise", 0.28)}><NetPatch x={340} y={22} w={130} h={62} /><Caption cx={405} y={16} text="on the RIGHT" fs={10} /></g>
@@ -430,7 +446,6 @@ function ElseCoversDiagram() {
         </g>
         <g style={fx("ld-pop", 0.72)}><BlockPill x={40} y={136} w={110} h={26} label="aim right" color={BLOCK_PURPLE} fs={11.5} /></g>
         <g style={fx("ld-pop", 0.95)}><BlockPill x={290} y={136} w={110} h={26} label="aim left" color={BLOCK_PURPLE} fs={11.5} /></g>
-        <g style={fx("ld-rise", 1.08)}><Caption cx={250} y={188} text="one question, two answers, and they cover ALL THREE corners" fs={11} /></g>
       </svg>
       <div className="absolute" style={{ left: 40, top: 34, zIndex: 10, ...fx("ld-pop", 0.08, 0.35) }}>
         <FootballSprite sheet="keeperMira" pose={KEEPER_MIRA_POSE.set} height={48} />
@@ -476,8 +491,8 @@ function FiveLivesDiagram() {
 
 function KitFlowDiagram() {
   return (
-    <Frame w={500} h={195}>
-      <svg viewBox="0 0 500 195" width="100%" height="100%" className="absolute inset-0">
+    <Frame w={500} h={170}>
+      <svg viewBox="0 0 500 170" width="100%" height="100%" className="absolute inset-0">
         {/* your words */}
         <g style={fx("ld-rise", 0)}><rect x={20} y={26} width={150} height={112} rx={10} fill="#ffffff" stroke={INK} strokeWidth={1.6} /></g>
         <g style={fx("ld-rise", 0.14)}><text x={95} y={56} textAnchor="middle" fontSize={11.5} fontWeight="800" fill={INK}>"blue + gold"</text></g>
@@ -506,7 +521,6 @@ function KitFlowDiagram() {
           <path d="M 425 52 l 3.5 7.5 8 1 -5.8 5.6 1.4 8 -7.1 -3.8 -7.1 3.8 1.4 -8 -5.8 -5.6 8 -1 Z" fill={EVENT_YELLOW} stroke={INK} strokeWidth={1} />
         </g>
         <g style={fx("ld-rise", 1.02)}><Caption cx={425} y={158} text="your kit" /></g>
-        <g style={fx("ld-rise", 1.1)}><Caption cx={250} y={185} text="better words, better kit. Change the words and press Play again" fs={11} /></g>
       </svg>
     </Frame>
   );
@@ -645,10 +659,10 @@ function QualifierBoardDiagram() {
  *  states, the concept chips the child has EARNED, and the closing ribbon. */
 
 const MILESTONE_CHIPS = [
-  { label: "variables: power + aim", color: BLOCK_PURPLE },
-  { label: "loops: one rule, many kicks", color: LOOP_ORANGE },
-  { label: "events: the whistle runs it", color: EVENT_YELLOW },
-  { label: "if / else: read, then decide", color: SENSE_TEAL },
+  { label: "variables: power + aim", color: CONCEPT_BRIGHT.variables },
+  { label: "loops: one rule, many kicks", color: CONCEPT_BRIGHT.loops },
+  { label: "events: the whistle runs it", color: CONCEPT_BRIGHT.events },
+  { label: "if / else: read, then decide", color: CONCEPT_BRIGHT.ifelse },
 ];
 const MILESTONE_STOPS: { icon: string; label: string }[] = [
   { icon: "🏟️", label: "Training" },
@@ -754,10 +768,8 @@ function WcMilestoneScene({ variant }: { variant: "qualified" | "champions" }) {
                 className="rounded-full font-extrabold"
                 style={{
                   ...fx("ld-pop", 1.05 + i * 0.09, 0.3),
-                  fontSize: 10.5, padding: "3px 11px",
-                  color: built ? "#ffffff" : "rgba(255,255,255,0.45)",
-                  background: built ? c.color : "rgba(255,255,255,0.08)",
-                  border: built ? "none" : "1.5px dashed rgba(255,255,255,0.25)",
+                  fontSize: 10.5, padding: "3px 12px",
+                  ...CONCEPT_CHIP(c.color, built),
                 }}
               >
                 {built ? c.label : c.label.split(":")[0] + ": next"}

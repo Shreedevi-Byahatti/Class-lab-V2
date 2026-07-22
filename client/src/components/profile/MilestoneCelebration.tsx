@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useStore } from "@/store";
 import { Confetti } from "./Confetti";
-import { JOURNEY_ICONS, OPEN_GREEN, BLOCK_PURPLE, LOOP_ORANGE } from "@/components/concepts/LessonDiagrams";
+import { JOURNEY_ICONS, OPEN_GREEN, CONCEPT_CHIP } from "@/components/concepts/LessonDiagrams";
 
 /**
  * MID-LESSON milestone finale — the same full-screen, fires-exactly-once
@@ -39,8 +39,8 @@ const MILESTONES: Record<string, Milestone[]> = {
       sub: "The Comets are going to the World Cup",
       doneStops: 2,
       builtChips: [
-        { label: "variables: power + aim", color: BLOCK_PURPLE },
-        { label: "loops: one rule, many kicks", color: LOOP_ORANGE },
+        { label: "variables: power + aim", color: "#b794f6" },
+        { label: "loops: one rule, many kicks", color: "#f4a259" },
       ],
       nextChips: ["the knockouts", "the mind-reader + THE FINAL"],
       continueLabel: "Continue to the World Cup",
@@ -158,32 +158,36 @@ export function MilestoneCelebration() {
                 })}
               </div>
 
-              {/* earned + waiting */}
+              {/* earned + waiting — the same tinted-accent pill as the card's
+                  stat chips and the pale concept icons (ClassLab pill language,
+                  not flat swatches) */}
               <div className="flex flex-wrap justify-center gap-1.5">
                 {m.builtChips.map((c) => (
-                  <span key={c.label} className="rounded-full font-extrabold" style={{ fontSize: 10.5, padding: "3px 11px", color: "#fff", background: c.color }}>
+                  <span key={c.label} className="rounded-full font-extrabold" style={{ fontSize: 10.5, padding: "3px 12px", ...CONCEPT_CHIP(c.color) }}>
                     {c.label}
                   </span>
                 ))}
                 {m.nextChips.map((c) => (
-                  <span key={c} className="rounded-full font-extrabold" style={{ fontSize: 10.5, padding: "3px 11px", color: "rgba(255,255,255,0.5)", background: "rgba(255,255,255,0.08)", border: "1.5px dashed rgba(255,255,255,0.25)" }}>
+                  <span key={c} className="rounded-full font-extrabold" style={{ fontSize: 10.5, padding: "3px 12px", ...CONCEPT_CHIP("", false) }}>
                     next: {c}
                   </span>
                 ))}
               </div>
 
-              {/* the decision — continue part two, or stop here for today */}
+              {/* the decision — continue part two, or stop here for today.
+                  Continue is ClassLab's green "keep going" CTA (the "Let's try!"
+                  button); stop is a clean ghost. No off-theme gold buttons. */}
               <button
                 onClick={() => setActive(null)}
                 className="w-full px-4 py-3 rounded-full text-[14px] font-extrabold press-bounce"
-                style={{ background: "linear-gradient(135deg, #ffe066, #e8a412)", color: "#101532" }}
+                style={{ background: "linear-gradient(135deg, #22C55E, #A3E635)", color: "#0b1020", boxShadow: "0 8px 22px rgba(34,197,94,0.4)" }}
               >
                 {m.continueLabel}
               </button>
               <button
                 onClick={() => { setActive(null); navigate("/projects"); }}
                 className="w-full px-4 py-2.5 rounded-full text-[13px] font-extrabold press-bounce"
-                style={{ background: "rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.85)", border: "1.5px solid rgba(255,255,255,0.25)" }}
+                style={{ background: "rgba(255,255,255,0.07)", color: "rgba(255,255,255,0.92)", border: "1.5px solid rgba(255,255,255,0.3)" }}
               >
                 Stop here for today, back to Projects
               </button>
