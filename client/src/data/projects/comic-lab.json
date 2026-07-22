@@ -1,0 +1,442 @@
+{
+  "id": "comic-lab",
+  "title": "Make Your Own Superhero Comic",
+  "subtitle": "Direct an AI to draw you as a superhero, then write the Python that cuts, frames, and letters it into a real PDF comic book — Issue #1, downloadable and yours to keep.",
+  "ageBand": "7-8",
+  "estimatedMinutes": 40,
+  "thumbnail": "/fallbacks/cover.png",
+  "suggestedTools": [
+    {
+      "tool": "image",
+      "label": "Make hero portrait",
+      "promptTemplate": "Superhero portrait of a teen hero, comic book style, dramatic lighting, full body, vibrant colours",
+      "saveAs": "hero.png"
+    },
+    {
+      "tool": "image",
+      "label": "Make 4-panel strip",
+      "promptTemplate": "4-panel comic strip in a clean 2x2 grid layout on one image with bold black borders between panels, showing a superhero in action across four moments: introduction pose, discovers a threat, battles the threat, victorious pose. Vibrant comic book art style.",
+      "saveAs": "strip.png"
+    },
+    {
+      "tool": "image",
+      "label": "Make cover base",
+      "promptTemplate": "Comic book cover background, superhero in a heroic pose centered, dramatic atmospheric sky, leave the top third relatively empty for title text. Portrait orientation, painterly comic style.",
+      "saveAs": "cover.png"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "welcome",
+      "title": "Today you build a comic 🦸",
+      "whatYoullLearn": "What you'll build, and the input-to-output pattern behind it",
+      "conceptIds": [
+        "input-vs-output"
+      ],
+      "instructions": "In 40 minutes you'll ship a real PDF comic starring a superhero version of you. The AI draws, you write the Python that transforms the art, and the finished book is yours to keep. Hit ▶️ to get started. 🚀",
+      "estimatedMinutes": 3,
+      "cta": {
+        "action": "watch-video",
+        "label": "Watch the intro",
+        "videoUrl": "/project-videos/superhero-comic-intro.mp4"
+      },
+      "theory": {
+        "title": "What you're building",
+        "videoUrl": "/project-videos/superhero-comic-intro.mp4",
+        "videoLabel": "Watch the 30-sec intro",
+        "body": "Here's the plan: a **real PDF comic book** starring a superhero version of you. Cover, four action panels, a bold title, downloadable and yours.\n\nThe interesting part is *how* you make it:\n• **AI draws** the art from a description you write ✨\n• **Python edits** it: crop the panels, add frames, drop the title 💻\n• **PDF packages** it into the same format publishers ship 📕\n\nNotice the shape: images go **in**, a program transforms them, a PDF comes **out**. That input-to-output pattern is the backbone of nearly every program you'll write. Today you build one for real.",
+        "references": [
+          {
+            "label": "A quick history of comic books",
+            "url": "https://en.wikipedia.org/wiki/Comic_book"
+          }
+        ]
+      }
+    },
+    {
+      "id": "generate-hero",
+      "title": "Design your superhero 🦸",
+      "whatYoullLearn": "How to write a prompt so an image model draws what you actually want",
+      "conceptIds": [
+        "prompt-anatomy"
+      ],
+      "instructions": "Turn yourself into a superhero. Click \"Make my hero picture\", type a short idea like \"superhero me with a blue cape\", then hit the ✨ button to let the AI expand it into a detailed prompt. Save it as hero.png — the first file in your Output, the star who'll headline every panel.",
+      "estimatedMinutes": 2,
+      "cta": {
+        "action": "image",
+        "label": "Make my hero picture",
+        "hint": "Tap ✨ to let the AI expand your short idea"
+      },
+      "hints": [
+        "Start with WHO your hero is: your name plus a power. Example: \"a hero named Maya with lightning powers\".",
+        "Then add STYLE and SHOT: \"comic book style, full body\". A couple of words can change everything.",
+        "Try this full prompt, copy-paste:\n\nSuperhero portrait of a teen hero called {YOUR NAME}, comic book style, dramatic lighting, full body, vibrant colours, dynamic action pose"
+      ],
+      "theory": {
+        "title": "How to prompt an image model",
+        "body": "An image model takes your words literally. Say \"a dog\" and you could get any dog. Say \"a golden retriever puppy in a red bandana, sitting in a sunny park\" and you get exactly that.\n\nA strong image prompt usually names five things:\n\n• **Subject**: a teen superhero, a sleepy cat, a robot\n• **Style**: comic book, cartoon, photo, watercolor\n• **Shot**: close-up, full body, wide angle\n• **Light**: bright sun, glowing neon, deep shadows\n• **Mood**: brave, playful, ominous\n\n**Shortcut:** type a short idea and hit ✨. The AI fills in the parts you left out, and you edit from there."
+      }
+    },
+    {
+      "id": "generate-strip",
+      "title": "Generate all four panels at once 🎨",
+      "whatYoullLearn": "A batching trick that gets four images for the cost of one",
+      "conceptIds": [
+        "batch-vs-single-call"
+      ],
+      "instructions": "Ask the AI for ONE image that contains four mini scenes (top-left, top-right, bottom-left, bottom-right). These become the four panels of your comic. Save it as strip.png — that's two files in your Output now (hero + strip). Next you'll cut the strip into four pieces with code.",
+      "estimatedMinutes": 2,
+      "cta": {
+        "action": "image",
+        "label": "Make the 4-panel picture",
+        "hint": "One image with 4 mini-pictures inside, you'll cut it up next"
+      },
+      "hints": [
+        "The key phrase is \"2x2 grid layout on one image\": it tells the model to arrange four scenes in a single picture.",
+        "Give the four panels a tiny story: intro pose, discovers a threat, fights it, wins.",
+        "Try this full prompt, copy-paste:\n\n4-panel comic strip in a clean 2x2 grid layout on one image with bold black borders between panels, showing a superhero in action across four moments: introduction pose, discovers a threat, battles the threat, victorious pose. Vibrant comic book art style."
+      ],
+      "theory": {
+        "title": "One image, four panels, less cost 💰",
+        "body": "Every image the AI generates costs a little money, roughly **$0.04 per image**.\n\nFour separate panels would be **4 x $0.04 = $0.16**. Ask for one image with four scenes inside it and you pay **$0.04**: four times cheaper.\n\nThere's a bonus. The four panels also look more consistent, because they came from a single generation with one art direction, one lighting, one version of your character.\n\nEngineers call this **batching**: combine work into one call instead of many. It's a habit that saves real money at scale."
+      }
+    },
+    {
+      "id": "quiz-cost",
+      "title": "Checkpoint: the cost trick 🧠",
+      "whatYoullLearn": "When one batched call beats many small ones",
+      "conceptIds": [
+        "cost-per-call"
+      ],
+      "instructions": "Two quick questions on the batching trick you just used. You'll pick up a tip either way.",
+      "estimatedMinutes": 2,
+      "cta": {
+        "action": "quiz",
+        "label": "Start the quiz",
+        "hint": "2 quick MCQs, +20 XP if you finish"
+      },
+      "quiz": {
+        "title": "AI cost intuition",
+        "bonusXp": 20,
+        "questions": [
+          {
+            "q": "Nano Banana costs $0.04 per image. Naive 4-panel comic = 4 separate gens. Same comic as ONE 2x2 grid image you crop in code = how much cheaper?",
+            "options": [
+              "No difference",
+              "About 25% cheaper",
+              "About 75% cheaper",
+              "About 90% cheaper"
+            ],
+            "correctIndex": 2,
+            "explain": "4 x $0.04 = $0.16 the naive way. One image = $0.04. You save $0.12, that's 75% off. Same idea every time you can batch work into one API call."
+          },
+          {
+            "q": "Why does the single-image-grid trick ALSO give more visually consistent panels (not just cheaper)?",
+            "options": [
+              "It doesn't, they look identical to 4 separate gens",
+              "All 4 panels share the same model 'thought' so style + character stay consistent",
+              "PIL automatically colour-matches the panels after cropping",
+              "fal.ai applies a consistency filter on grid prompts"
+            ],
+            "correctIndex": 1,
+            "explain": "Each generation is a fresh roll of the dice, different seed, different mood. One image = one roll, so all 4 panels share the same art direction, lighting, and character look."
+          }
+        ]
+      }
+    },
+    {
+      "id": "generate-cover",
+      "title": "Design the cover 📕",
+      "whatYoullLearn": "How to leave space in an image for text",
+      "conceptIds": [
+        "negative-space-prompting"
+      ],
+      "instructions": "Make your cover art. Important: ask the AI to keep the top of the image mostly empty — you'll letter your title into that gap with code near the end (remember this bit, it pays off later). Save it as cover.png.",
+      "estimatedMinutes": 2,
+      "cta": {
+        "action": "image",
+        "label": "Make the cover",
+        "hint": "Add \"leave the top empty for a title\" to your prompt"
+      },
+      "hints": [
+        "Same hero, but this time it's a cover, not a portrait. Add the words \"book cover\".",
+        "Must include: \"leave the top third empty for a title\". Otherwise the model fills the sky with detail.",
+        "Try this full prompt, copy-paste:\n\nComic book cover background, superhero in a heroic pose centered, dramatic atmospheric sky, leave the top third relatively empty for title text. Portrait orientation, painterly comic style."
+      ],
+      "theory": {
+        "title": "Leave room for the words 📝",
+        "body": "Look at any book cover, movie poster, or thumbnail. The image leaves some calmer, emptier areas on purpose. That's where the **title** lives, so it doesn't cover the important art.\n\nYou can ask the AI to plan for this. Add to your prompt: *\"leave the top third empty for a title\"*. Most of the time it listens.\n\nLater you'll use code to paint the title into that space.\n\n**The idea:** decide where things go first, then decorate. That's how designers work. 🎨",
+        "references": [
+          {
+            "label": "Negative space in design",
+            "url": "https://en.wikipedia.org/wiki/Negative_space"
+          }
+        ]
+      }
+    },
+    {
+      "id": "explore",
+      "title": "Inspect your images with code 🔍",
+      "whatYoullLearn": "How code opens an image and reads its size",
+      "conceptIds": [
+        "file-io"
+      ],
+      "instructions": "Your first Python. Before you cut anything, look at it: this opens your three images (hero, strip, cover) and prints how big each one is, in pixels. Engineers inspect before they edit. Hit ▶️ Run to see the output.",
+      "starterCode": "from PIL import Image\n\nhero = Image.open('hero.png')\nprint('hero:', hero.size, hero.mode)\n# YOUR CODE: do the same for strip.png and cover.png\n",
+      "language": "python",
+      "hints": [
+        "Open another image with Image.open('strip.png')",
+        "Use .size to get a (width, height) tuple",
+        "Full solution:\nfrom PIL import Image\nfor name in ['hero','strip','cover']:\n    img = Image.open(f'{name}.png')\n    print(name, img.size, img.mode)"
+      ],
+      "validator": "stdout_contains_all:strip,cover && require_call:open",
+      "estimatedMinutes": 3,
+      "cta": {
+        "action": "open-editor",
+        "label": "Open explore.py",
+        "hint": "Focuses this task's code tab, hit ▶️ Run to execute"
+      },
+      "theory": {
+        "title": "An image is a grid of pixels",
+        "body": "Zoom far into any image and you'll see it's built from tiny dots called **pixels**, arranged in a grid of rows and columns.\n\nWhen you call `Image.open('hero.png')`, Python hands you that grid. `img.size` gives you `(width, height)`: how many pixels across and down.\n\nWhy care? Because next you'll **cut** an image into four pieces, and you can't cut it cleanly without knowing its dimensions.\n\n**Good habit:** before you change something, look at it first. Print its size, its type, its shape. Engineers inspect before they edit. 👀",
+        "references": [
+          {
+            "label": "What is a pixel?",
+            "url": "https://en.wikipedia.org/wiki/Pixel"
+          }
+        ]
+      }
+    },
+    {
+      "id": "slice",
+      "title": "Cut the image into four panels ✂️",
+      "whatYoullLearn": "How to crop an image using pixel coordinates",
+      "conceptIds": [
+        "pixel-coords"
+      ],
+      "instructions": "Your strip.png holds four mini scenes. Cut it into four files: panel1.png (top-left), panel2.png (top-right), panel3.png (bottom-left), panel4.png (bottom-right) — each is half the width and half the height. You'll write the crop out by hand, one panel at a time. Notice how repetitive it gets… you'll wipe that repetition out in the very next step. 😏",
+      "starterCode": "from PIL import Image\n\nstrip = Image.open('strip.png')\nw, h = strip.size\npw, ph = w // 2, h // 2\n\n# YOUR CODE: crop the 4 panels and save them\npanel1 = strip.crop((0, 0, pw, ph))\npanel1.save('panel1.png')\n# panel2 = ...\n# panel3 = ...\n# panel4 = ...\n",
+      "language": "python",
+      "hints": [
+        "crop takes (left, top, right, bottom), so panel2 starts at (pw, 0) and ends at (w, ph)",
+        "panel3 is bottom-left: (0, ph, pw, h). panel4 is bottom-right: (pw, ph, w, h)",
+        "Full:\nfrom PIL import Image\nstrip = Image.open('strip.png')\nw, h = strip.size\npw, ph = w//2, h//2\nfor i, (l,t,r,b) in enumerate([(0,0,pw,ph),(pw,0,w,ph),(0,ph,pw,h),(pw,ph,w,h)], 1):\n    strip.crop((l,t,r,b)).save(f'panel{i}.png')"
+      ],
+      "validator": "png_valid:panel1.png && png_valid:panel2.png && png_valid:panel3.png && png_valid:panel4.png && require_call:crop",
+      "estimatedMinutes": 6,
+      "cta": {
+        "action": "open-editor",
+        "label": "Open slice.py",
+        "hint": "Fill in the 4 crops, hit ▶️ Run"
+      },
+      "theory": {
+        "title": "Why images count from the top-left",
+        "body": "Quick reset from math class: on a graph, `(0, 0)` sits at the bottom-left. On a screen, `(0, 0)` is at the **top-left**, and y increases **downward**.\n\nGet that backwards and your crops come out shifted or empty.\n\nTo cut a rectangle out of an image you give Python four numbers: `crop(left, top, right, bottom)`, like marking a box with a ruler.\n\nHere's the 2x2 grid you're cutting:\n\n![A 2x2 grid of four comic panels](/icons/concepts/panel-grid-2x2.png)\n\nFour boxes, four panels. ✂️"
+      }
+    },
+    {
+      "id": "quiz-coords",
+      "title": "Checkpoint: pixel coordinates 🎯",
+      "whatYoullLearn": "Where (0, 0) lives on a screen image",
+      "conceptIds": [
+        "pixel-coords"
+      ],
+      "instructions": "Two quick questions on cutting images. Just confirming the coordinate system clicked.",
+      "estimatedMinutes": 2,
+      "cta": {
+        "action": "quiz",
+        "label": "Start the quiz",
+        "hint": "2 quick MCQs, +20 XP if you finish"
+      },
+      "quiz": {
+        "title": "Pixel coordinates",
+        "bonusXp": 20,
+        "questions": [
+          {
+            "q": "Where is pixel (0, 0) on a screen image?",
+            "options": [
+              "Bottom-left",
+              "Bottom-right",
+              "Top-left",
+              "Centre"
+            ],
+            "correctIndex": 2,
+            "explain": "Screen coords flip the math-class convention: (0, 0) is the TOP-left, and y grows DOWN. Get this backwards and your crops end up shifted or empty."
+          },
+          {
+            "q": "Your strip is 800x600. You want the BOTTOM-RIGHT panel of a 2x2 grid. What (left, top, right, bottom) goes into crop?",
+            "options": [
+              "(0, 0, 400, 300)",
+              "(400, 0, 800, 300)",
+              "(0, 300, 400, 600)",
+              "(400, 300, 800, 600)"
+            ],
+            "correctIndex": 3,
+            "explain": "Bottom-right starts at half-width + half-height and ends at the full width + height: (400, 300, 800, 600). Top-left is (0, 0, 400, 300); top-right (400, 0, 800, 300); bottom-left (0, 300, 400, 600)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "border",
+      "title": "Frame each panel with a loop 🖼️",
+      "whatYoullLearn": "How to repeat an action without copy-pasting it",
+      "conceptIds": [
+        "loops-for"
+      ],
+      "instructions": "Remember writing that crop four times by hand? Here's the payoff. Comic panels need a black border — add one to all four, but instead of copy-pasting the code four times, write it ONCE and let a **for loop** run it for every panel. Your Output gains panel1_b … panel4_b, framed.",
+      "starterCode": "from PIL import Image, ImageOps\n\n# YOUR CODE: loop over panel1.png through panel4.png\n# For each: open, add a border with ImageOps.expand, save as panelN_b.png\nfor i in range(1, 5):\n    pass  # replace pass with your code\n",
+      "language": "python",
+      "hints": [
+        "ImageOps.expand(img, border=20, fill='black') returns a bordered image",
+        "Use f-strings: f'panel{i}.png' and f'panel{i}_b.png'",
+        "Full:\nfrom PIL import Image, ImageOps\nfor i in range(1, 5):\n    img = Image.open(f'panel{i}.png')\n    ImageOps.expand(img, border=20, fill='black').save(f'panel{i}_b.png')"
+      ],
+      "validator": "png_valid:panel1_b.png && png_valid:panel2_b.png && png_valid:panel3_b.png && png_valid:panel4_b.png && require_construct:for && require_call:expand",
+      "estimatedMinutes": 4,
+      "cta": {
+        "action": "open-editor",
+        "label": "Open border.py",
+        "hint": "Loop + ImageOps.expand, hit ▶️ Run"
+      },
+      "theory": {
+        "title": "Loops: write it once, run it many times 🔁",
+        "body": "You just felt this the hard way — hand-writing four almost-identical crops. Framing four panels is the same shape of problem. The slow way is to write the framing code four times. The better way is a **loop**: write \"frame one panel\" once, then run it for each panel.\n\nIn Python:\n```\nfor i in range(1, 5):\n    # do something with panel i\n```\n\nThat `for` line runs the indented code four times, with `i` equal to 1, 2, 3, then 4.\n\n**Why it matters:** if you later want a red frame instead of black, you change it in one place and every panel updates. Less typing, fewer bugs. Loops are everywhere in real code. 🎉"
+      }
+    },
+    {
+      "id": "cover-text",
+      "title": "Add the title to your cover ✍️",
+      "whatYoullLearn": "How to draw text on top of an image",
+      "conceptIds": [
+        "typography"
+      ],
+      "instructions": "Time to cash in that empty space you saved at the top of the cover. Open cover.png and draw a big title like \"THE RISE OF SHADOWFIRE\" into that gap, with a smaller byline underneath. Save it as cover_titled.png. ✨",
+      "starterCode": "from PIL import Image, ImageDraw\n\ncover = Image.open('cover.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\n\nHEADLINE = 'THE RISE OF SHADOWFIRE'\nBYLINE = 'by you, age 13'\n\n# YOUR CODE: draw both strings near the top of the cover\n# Use draw.text((x, y), text, fill='white')\n\ncover.save('cover_titled.png')\nprint('saved cover_titled.png')\n",
+      "language": "python",
+      "hints": [
+        "draw.text((40, 30), HEADLINE, fill='white') places the headline near top-left",
+        "Place the byline a bit lower: draw.text((40, 100), BYLINE, fill='white')",
+        "Full:\nfrom PIL import Image, ImageDraw\ncover = Image.open('cover.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\ndraw.text((40, 30), 'THE RISE OF SHADOWFIRE', fill='white')\ndraw.text((40, 100), 'by you, age 13', fill='white')\ncover.save('cover_titled.png')"
+      ],
+      "validator": "png_valid:cover_titled.png && require_call:text",
+      "estimatedMinutes": 5,
+      "cta": {
+        "action": "open-editor",
+        "label": "Open cover-text.py",
+        "hint": "Draw a headline + byline in the empty top of the cover"
+      },
+      "theory": {
+        "title": "Drawing text on top of an image 🎨",
+        "body": "Think of your image in layers: the background art first, then things stacked on top, text, shapes, more art.\n\nPython adds a text layer with `draw.text(...)`. You give it a position `(x, y)` and the string to write, and the words appear on the image.\n\n**Catch:** once you paint a pixel, it's painted. There's no undo mid-program, so you plan placement first. That's exactly why you asked the AI to leave the top of the cover empty: a clean space for the title.\n\n**Tip:** bold text with strong contrast reads best. Light text on a dark background is a safe bet. ⚡"
+      }
+    },
+    {
+      "id": "refactor",
+      "title": "Write your own function: build_page 🧱",
+      "whatYoullLearn": "How to package repeated steps into a reusable function",
+      "conceptIds": [
+        "functions"
+      ],
+      "instructions": "One step from the finish. You're about to prep five pages the same way — the titled cover plus the four framed panels. Paste the same lines five times… or teach Python the step ONCE as your own command, `build_page`, then call it five times. Same idea as the loop, leveled up.",
+      "starterCode": "from PIL import Image\n\ndef build_page(input_path, output_path):\n    # YOUR CODE: open the input, convert to RGB, save as the output\n    pass\n\n# Call it 5 times\nbuild_page('cover_titled.png', 'ready_0.png')\n# for the 4 panels...\n",
+      "language": "python",
+      "hints": [
+        "Inside build_page: Image.open(input_path).convert('RGB').save(output_path)",
+        "Loop: for i in range(1, 5): build_page(f'panel{i}_b.png', f'ready_{i}.png')",
+        "Full:\nfrom PIL import Image\ndef build_page(inp, out):\n    Image.open(inp).convert('RGB').save(out)\nbuild_page('cover_titled.png', 'ready_0.png')\nfor i in range(1, 5):\n    build_page(f'panel{i}_b.png', f'ready_{i}.png')\nprint('built 5 ready pages')"
+      ],
+      "validator": "png_valid:ready_0.png && png_valid:ready_1.png && png_valid:ready_2.png && png_valid:ready_3.png && png_valid:ready_4.png && require_def:build_page && require_call:build_page && require_construct:for",
+      "estimatedMinutes": 4,
+      "cta": {
+        "action": "open-editor",
+        "label": "Open refactor.py",
+        "hint": "Wrap the conversion in a function and call it 5 times"
+      },
+      "theory": {
+        "title": "Functions: name it once, reuse it 🪄",
+        "body": "A **function** lets you name a chunk of work and reuse it.\n\nPython already knows `print` and `open`. It doesn't know `build_page`, so you define it:\n\n```\ndef build_page(inp, out):\n    # what build_page does\n```\n\n`def` means \"define\". After this, calling `build_page(...)` works just like calling `print(...)`.\n\n**Why it's worth it:** the logic lives in one place. Want every page to get a pink tint? Change `build_page` once and all five pages update. Engineers call this DRY, Don't Repeat Yourself, and it's most of what writing clean code is about. 🌸"
+      }
+    },
+    {
+      "id": "pdf",
+      "title": "Bind the pages into a PDF 📕",
+      "whatYoullLearn": "How to combine images into one multi-page PDF",
+      "conceptIds": [
+        "export-formats"
+      ],
+      "instructions": "The climax. Every piece you've made — the titled cover and all four framed panels — comes together now. Bind the five pages into a single PDF and that file IS your finished comic book.",
+      "starterCode": "from PIL import Image\n\n# YOUR CODE: open ready_0..ready_4 as a list of PIL Images,\n# then save the first one as a PDF with append_images=[the others]\npages = []\nfor i in range(0, 5):\n    pages.append(Image.open(f'ready_{i}.png').convert('RGB'))\n\n# pages[0].save('comic.pdf', save_all=True, append_images=pages[1:])\nprint('about to assemble', len(pages), 'pages')\n",
+      "language": "python",
+      "hints": [
+        "Uncomment the .save line, that's how PIL builds a multi-page PDF",
+        "Full:\nfrom PIL import Image\npages = [Image.open(f'ready_{i}.png').convert('RGB') for i in range(0, 5)]\npages[0].save('comic.pdf', save_all=True, append_images=pages[1:])\nprint('saved comic.pdf')"
+      ],
+      "validator": "files_exist:comic.pdf && pdf_valid:comic.pdf",
+      "estimatedMinutes": 4,
+      "cta": {
+        "action": "open-editor",
+        "label": "Open pdf.py",
+        "hint": "Uncomment the .save line and ▶️ Run, comic.pdf appears in Output"
+      },
+      "theory": {
+        "title": "Why PDFs are everywhere 📕",
+        "body": "PDFs are old (1993) and still everywhere. Why?\n\nBecause a PDF looks the same on every device: your phone, a school laptop, someone's ancient desktop, pixel for pixel. That reliability is why people send PDFs for the things that matter, like assignments, tickets, contracts, and yes, comics.\n\nUnder the hood a PDF is a stack of pages bound together, and each page can hold images or text.\n\nYou just built a real comic book in the same format professional publishers use. That's a genuine artifact. 💥",
+        "references": [
+          {
+            "label": "History of PDF",
+            "url": "https://en.wikipedia.org/wiki/PDF"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrap",
+      "title": "You shipped it 🎉",
+      "whatYoullLearn": "Your comic is saved to your Portfolio",
+      "conceptIds": [
+        "shipping-mindset"
+      ],
+      "instructions": "Click `comic.pdf` in your Output files to download it, then open **Portfolio** at the top to see it in your collection. You built and shipped Issue #1 — something real, start to finish. Issue #2 is just one more strip away. 🚀",
+      "estimatedMinutes": 5,
+      "cta": {
+        "action": "next",
+        "label": "Visit my Portfolio",
+        "hint": "Your comic is now part of your permanent portfolio"
+      },
+      "theory": {
+        "title": "Shipping beats perfect 🚀",
+        "body": "Look at what you just did:\n\n• Wrote real Python 💻\n• Directed an AI to generate your art ✨\n• Cropped, framed, and captioned it with code 🎨\n• Bound it into a shareable PDF 📕\n\nThat's **shipping**: finishing a real thing and putting it out, instead of endlessly polishing an idea that never leaves your head.\n\nThe loop every builder runs:\n1. **Idea**: what do I want to make?\n2. **Build**: actually make it\n3. **Ship**: put it out\n4. **Iterate**: make the next one better\n\nYour Portfolio is your proof of work. Show it off, then start the next build. Each one makes the following one easier. 🌟"
+      }
+    }
+  ],
+  "outcomes": {
+    "skills": [
+      "Write effective AI image prompts (subject + style + composition + lighting + mood)",
+      "Crop, border, and stitch images programmatically in Python with Pillow",
+      "Loop over files and refactor repetitive code into reusable functions",
+      "Layer text over an image using ImageDraw",
+      "Assemble multiple images into a single multi-page PDF",
+      "Ship a finished, downloadable artifact end-to-end"
+    ],
+    "concepts": [
+      "Prompt engineering, how a model interprets your description",
+      "Cost-conscious AI engineering, one multi-panel image beats four single ones",
+      "Compositional design, leaving negative space for text",
+      "An image is a 2D grid of pixels; coordinates start at top-left",
+      "DRY (Don't Repeat Yourself) and the power of functions",
+      "Why PDFs are the standard for shareable, printable documents"
+    ],
+    "tools": [
+      "Python (Pyodide in-browser)",
+      "Pillow (PIL), Image, ImageOps, ImageDraw",
+      "fal.ai Nano Banana 2 (text-to-image)",
+      "ClassLab workspace (editor, console, AI assists)"
+    ]
+  },
+  "outputs": {
+    "primary": "comic.pdf",
+    "portfolioThumbnail": "cover_titled.png"
+  },
+  "sidebarMode": "codeLab"
+}
