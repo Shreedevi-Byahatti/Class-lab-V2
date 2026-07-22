@@ -9,11 +9,15 @@ import { buildPlayLinkShare } from "@/lib/playLink";
 
 const GRADES = GRADE_OPTIONS;
 
-// Project picker, only Robo today, but the field exists in the schema
-// so future projects (different grade bands) drop in without migrations.
-const PROJECTS = [
+// Project picker. Robo (Grades 1-2) is always available; Fraction Pizzeria is
+// grade-gated (requiresAllGrade) so it ONLY surfaces once EVERY student in the
+// room is Grade 3, the audience it's built for. The field exists in the schema
+// so future projects drop in without migrations.
+type ProjectOption = { id: string; label: string; grades: string; requiresAllGrade?: number };
+const PROJECTS: readonly ProjectOption[] = [
   { id: "robo-big-day-out", label: "🚀 Robo's Big Day Out", grades: "Grades 1–2" },
-] as const;
+  { id: "pizza-fractions", label: "🍕 Fraction Pizzeria", grades: "Grade 3", requiresAllGrade: 3 },
+];
 
 type Draft = { id: number; name: string; grade: number | null };
 
@@ -49,6 +53,23 @@ export function NewRoomDialog({
     const validKids = drafts.filter((d) => d.name.trim().length > 0);
     return validKids.length > 0;
   }, [roomName, drafts]);
+
+  const namedKids = useMemo(() => drafts.filter((d) => d.name.trim().length > 0), [drafts]);
+  // Grade-gated projects (Fraction Pizzeria) only appear once EVERY named student
+  // matches the required grade, so a mixed or ungraded class never sees a project
+  // built for a different age band.
+  const visibleProjects = useMemo(
+    () => PROJECTS.filter((p) => p.requiresAllGrade == null || (namedKids.length > 0 && namedKids.every((d) => d.grade === p.requiresAllGrade))),
+    [namedKids],
+  );
+  const hiddenGradeGated = PROJECTS.filter((p) => p.requiresAllGrade != null && !visibleProjects.some((v) => v.id === p.id));
+  // If the picked project just became hidden (a non-matching student was added),
+  // fall back to the first still-visible project so we never submit a hidden one.
+  useEffect(() => {
+    if (!visibleProjects.some((p) => p.id === projectId)) {
+      setProjectId(visibleProjects[0]?.id ?? PROJECTS[0].id);
+    }
+  }, [visibleProjects, projectId]);
 
   async function submit() {
     if (!canCreate || saving) return;
@@ -130,12 +151,17 @@ export function NewRoomDialog({
                 value={projectId}
                 onChange={(e) => setProjectId(e.target.value)}
               >
-                {PROJECTS.map((p) => (
+                {visibleProjects.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.label} · {p.grades}
                   </option>
                 ))}
               </select>
+              {hiddenGradeGated.length > 0 && (
+                <p className="text-[11px] mt-1.5" style={{ color: "var(--ctp-subtext0)" }}>
+                  {hiddenGradeGated.map((p) => `${p.label} unlocks when every student is ${p.grades}`).join(" · ")}.
+                </p>
+              )}
             </Field>
 
             <div>
