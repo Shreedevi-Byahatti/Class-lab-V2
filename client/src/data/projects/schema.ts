@@ -60,7 +60,7 @@ const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "deca
 /** Scavenge scenes, keep in sync with `ScavengeScene` in ScavengeStage.tsx. */
 const ScavengeScene = z.enum(["meadow", "cave", "forest", "rocky", "night"]);
 
-export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza"] as const;
+export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "shootout"] as const;
 export const StageType = z.enum(STAGE_TYPES);
 
 // ---------------------------------------------------------------------------
@@ -189,8 +189,8 @@ const WorkshopConfig = z
       .optional(),
     goalHint: z.string().optional(),
     scene: z.enum(["workshop", "launchpad"]).optional(),
-    /** Build theme, "rocket" (Robo). */
-    theme: z.enum(["rocket"]).optional(),
+    /** Build theme, "rocket" (Robo) or "kit" (the football kit designer). */
+    theme: z.enum(["rocket", "kit"]).optional(),
   })
   .strict();
 
@@ -456,6 +456,126 @@ const PizzaConfig = z
   );
 
 /** stageType → the schema its stageConfig must satisfy. */
+/** The "shootout" stage ("World Cup: Penalty Shootout", variables G3-5). The kid
+ *  SETs a direction (aim) + a number (power), CHANGEs the number between kicks,
+ *  then shoots. The keeper is DETERMINISTIC (the forcing knob). Kept in lockstep
+ *  with `ShootoutConfig` in lib/blockly/stages/shootoutSim.ts. Two win modes:
+ *  "tally" (reach `goalTarget` goals) and "shootout" (best-of-`totalRounds` vs a
+ *  deterministic `rivalPlan`, with sudden death). */
+const ShootoutConfig = z
+  .object({
+    winMode: z.enum(["tally", "shootout", "claim"]).optional(),
+    goalTarget: z.number().int().positive().optional(),
+    totalRounds: z.number().int().positive().optional(),
+    /** ("claim" — the compare-Final) the finished shootout tally shown on the
+     *  board; the child lifts the cup only if `my score > rival score`. */
+    startMyScore: z.number().int().nonnegative().optional(),
+    startRivalScore: z.number().int().nonnegative().optional(),
+    /** The deterministic keeper — the concept-forcing knob. `cover` = the lane
+     *  defended ("none" = open goal; "mirror" is P2, unused in P1; "telegraph"
+     *  commits to `plan[round]` at the whistle — the readable tell). `minPower`/
+     *  `maxPower` = the scoring band; `climb` = how much it rises each kick. */
+    keeper: z
+      .object({
+        cover: z.enum(["none", "left", "centre", "right", "mirror", "reader", "telegraph"]).optional(),
+        /** ("telegraph") per-round committed lanes, cycled. REQUIRED for a shipped
+         *  telegraph step (the seeded fallback alternates and is blind-beatable);
+         *  each config must be harness-proven in shootout-playtest. */
+        plan: z.array(z.enum(["left", "centre", "right"])).nonempty().optional(),
+        minPower: z.number().int().optional(),
+        maxPower: z.number().int().optional(),
+        climb: z.number().int().nonnegative().optional(),
+      })
+      .strict()
+      .optional(),
+    /** (game mode) outfield defenders that also block a lane — the escalation
+     *  (0 → 1 static → 1 moving → 2). `move:true` patrols a read-and-react lane. */
+    defenders: z
+      .array(z.object({ lane: z.enum(["left", "centre", "right"]).optional(), move: z.boolean().optional() }).strict())
+      .optional(),
+    /** (game mode) misses allowed before game over (the arcade/challenge endgame). */
+    lives: z.number().int().positive().optional(),
+    /** ("shootout") the deterministic opponent — one boolean per regulation kick. */
+    rivalPlan: z.array(z.boolean()).optional(),
+    rivalSuddenDeathScores: z.boolean().optional(),
+    suddenDeath: z.boolean().optional(),
+    powerMax: z.number().int().positive().optional(),
+    /** RESERVED — P2 random keeper seed. Unused in P1. */
+    seed: z.number().int().optional(),
+    /** PURELY VISUAL — which side the goal sits on (default "right"). */
+    goalSide: z.enum(["right", "top", "left", "bottom"]).optional(),
+    keeperName: z.string().optional(),
+    /** PURELY VISUAL — which striker sprite sheet the stage renders (default the
+     *  blue kit; the final wears "strikerChampion", the gold champion recolor). */
+    strikerSheet: z.enum(["striker", "strikerChampion"]).optional(),
+    /** (P2 Act 2) the referee drives the rounds and fires the kid's registered
+     *  event handlers (when-whistle / when-I-receive). */
+    worldDriven: z.boolean().optional(),
+    /** (P2) a shot only scores while inside a broadcast's receiver window — forces
+     *  the give-and-go (broadcast "pass" → when I get the pass → shoot). */
+    requirePass: z.boolean().optional(),
+    /** (P2, visual) the keeper animates a dive/lean reaction. */
+    keeperReacts: z.boolean().optional(),
+    /** Static forcing twins (identical trio to PitchConfig). */
+    maxBlocks: z.number().int().positive().optional(),
+    requireBlockType: z.array(z.string()).optional(),
+    forcingHint: z.string().optional(),
+  })
+  .strict()
+  // shootout mode needs a deterministic rival of exactly `totalRounds` kicks.
+  .refine(
+    (d) => d.winMode !== "shootout" || (Array.isArray(d.rivalPlan) && d.rivalPlan.length === (d.totalRounds ?? 5)),
+    { message: "shootout mode needs `rivalPlan` of length `totalRounds`", path: ["rivalPlan"] },
+  )
+  // tally mode needs an explicit goalTarget (don't lean on the sim default).
+  .refine((d) => d.winMode === "shootout" || d.winMode === "claim" || d.goalTarget !== undefined, {
+    message: "tally mode needs an explicit `goalTarget`",
+    path: ["goalTarget"],
+  })
+  // claim mode (the compare-Final) needs the finished tally spelled out, and the
+  // child must genuinely be AHEAD — a claim step where the compare can't win
+  // would soft-lock the level.
+  .refine(
+    (d) =>
+      d.winMode !== "claim" ||
+      (d.startMyScore !== undefined && d.startRivalScore !== undefined && d.startMyScore > d.startRivalScore),
+    { message: "claim mode needs `startMyScore` > `startRivalScore` (the compare must be winnable)", path: ["startMyScore"] },
+  )
+  // the scoring band must be non-empty.
+  .refine((d) => (d.keeper?.minPower ?? 4) <= (d.keeper?.maxPower ?? 9), {
+    message: "keeper `minPower` must be <= `maxPower`",
+    path: ["keeper", "minPower"],
+  })
+  // a CLIMBING band's floor on the last kick must stay <= powerMax (else the last
+  // kick is unwinnable and the level soft-locks). Only checked when climb > 0.
+  .refine(
+    (d) => {
+      const clb = d.keeper?.climb ?? 0;
+      if (clb <= 0) return true;
+      const mp = d.keeper?.minPower ?? 4;
+      const cap = d.powerMax ?? 10;
+      const kicks = d.winMode === "shootout" ? (d.totalRounds ?? 5) : (d.goalTarget ?? 3);
+      return mp + clb * (kicks - 1) <= cap;
+    },
+    { message: "climbing band is unwinnable on the last kick (floor exceeds `powerMax`)", path: ["keeper"] },
+  )
+  // (P2) the world-driven mode paces rounds by `totalRounds`, so it must be set.
+  .refine((d) => !d.worldDriven || d.totalRounds !== undefined, {
+    message: "worldDriven needs an explicit `totalRounds` (the driver's round budget)",
+    path: ["totalRounds"],
+  })
+  // a telegraph keeper must author her per-round plan — the seeded fallback
+  // ALTERNATES lanes, which a blind pattern beats (forcing would silently die).
+  .refine((d) => d.keeper?.cover !== "telegraph" || (d.keeper?.plan?.length ?? 0) > 0, {
+    message: 'a "telegraph" keeper needs an explicit `keeper.plan` (the seeded fallback is blind-beatable)',
+    path: ["keeper", "plan"],
+  })
+  // (P2) requirePass (the give-and-go window) only makes sense under the driver.
+  .refine((d) => !d.requirePass || d.worldDriven === true, {
+    message: "requirePass needs `worldDriven: true`",
+    path: ["requirePass"],
+  });
+
 const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> = {
   maze: MazeConfig,
   workshop: WorkshopConfig,
@@ -468,6 +588,7 @@ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> =
   turtle: TurtleConfig,
   sink: SinkConfig,
   pizza: PizzaConfig,
+  shootout: ShootoutConfig,
 };
 
 // ---------------------------------------------------------------------------

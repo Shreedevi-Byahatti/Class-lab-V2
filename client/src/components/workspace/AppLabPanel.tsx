@@ -14,9 +14,13 @@ import "@/lib/blockly/blocks"; // registers custom blocks + JS generators
 import { toolboxForProject, roboLockedCategoryLabels, isRoboProject } from "@/lib/blockly/toolbox";
 import "@/lib/blockly/blocks-movement"; // registers movement_up/down/left/right + JS generators
 import "@/lib/blockly/blocks-workshop"; // registers workshop_paint_part + JS generator
+import "@/lib/blockly/blocks-shootout"; // registers shootout_set_aim/set_power/change_power/shoot + reporters
+import "@/lib/blockly/blocks-shootout-events"; // registers shootout when-whistle/receive hats + feint/broadcast
 import { MazeStage, type MazeStageRef, type MazeConfig } from "@/lib/blockly/stages/MazeStage";
 import { ScavengeStage, type ScavengeConfig } from "@/lib/blockly/stages/ScavengeStage";
 import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";
+import { ShootoutStage } from "@/lib/blockly/stages/ShootoutStage";
+import { type ShootoutConfig } from "@/lib/blockly/stages/shootoutSim";
 import { CockpitStage, type CockpitConfig } from "@/lib/blockly/stages/CockpitStage";
 import { ToyRoomStage, type ToyRoomConfig } from "@/lib/blockly/stages/ToyRoomStage";
 import { TurtleStage, type TurtleConfig } from "@/lib/blockly/stages/TurtleStage";
@@ -88,6 +92,8 @@ function ToolbarTip({ children }: { children: React.ReactNode }) {
 const HAT_TYPES = new Set([
   "event_when_flag_clicked", "event_when_tapped",
   "event_when_character_tapped", "event_when_toy_tapped",
+  // Shootout event hats — must lockstep with runCode.ts HAT_BLOCKS.
+  "event_when_whistle", "event_when_receive", "event_when_saved", "event_when_goal",
 ]);
 /** No-empty-canvas guard: a kid's workspace must always hold at least the
  *  green-flag hat. If a load (or a delete-everything) left the canvas with no
@@ -536,6 +542,8 @@ export function AppLabPanel({
     runRef.current = new AppLabRun(code, {
       stage: stage.handlers,
       ecosystem,
+      // Kit designer (workshop theme "kit") flushes a football-jersey prompt.
+      paintTheme: (stageConfig as { theme?: "rocket" | "kit" } | undefined)?.theme,
       onStatus: (s, err) => {
         if (s === "running") setStatus("running");
         else if (s === "done") {
@@ -574,6 +582,13 @@ export function AppLabPanel({
                   setTimeout(() => onWin?.(stars), 450);
                 }
               }
+            } else if (result === "unforced") {
+              // Shootout: the kid finished but the sim's forcing wasn't met
+              // (e.g. a constant aim instead of reading the keeper each round).
+              // Show the step's full forcingHint and leave the task incomplete.
+              setStatus("notyet");
+              const cfg = stageConfig as { forcingHint?: string } | undefined;
+              setErrorMsg(cfg?.forcingHint ?? "So close! Read the keeper each kick, then aim away 🎯");
             } else {
               // Non-win finish (fell short, forgot a block, under-counted,
               // stopped early in the sink). Previously SILENT on non-crash
@@ -1065,6 +1080,11 @@ export function AppLabPanel({
                   config={(stageConfig ?? {}) as WorkshopConfig}
                   projectId={projectId}
                 />
+              ) : stageType === "shootout" ? (
+                <ShootoutStage
+                  ref={mazeStageRef}
+                  config={(stageConfig ?? { winMode: "tally", goalTarget: 3 }) as ShootoutConfig}
+                />
               ) : stageType === "cockpit" ? (
                 <CockpitStage
                   ref={mazeStageRef}
@@ -1327,7 +1347,8 @@ function findMissingPaintSlots(
 ): string[] {
   const have = new Set<string>();
   for (const blk of ws.getAllBlocks(false)) {
-    if (blk.type !== "workshop_paint_part" || blk.isInsertionMarker()) continue;
+    // the football kit uses workshop_paint_kit; check both the rocket + kit block.
+    if ((blk.type !== "workshop_paint_part" && blk.type !== "workshop_paint_kit") || blk.isInsertionMarker()) continue;
     const slot = String(blk.getFieldValue("SLOT") ?? "");
     if (!slot) continue;
     // PROMPT is a value input, read the connected text block, OR a shadow

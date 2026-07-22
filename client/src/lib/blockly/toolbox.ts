@@ -729,7 +729,147 @@ export function isRoboProject(projectId: string): boolean {
 /** Named toolboxes a lesson can request via its `toolbox` JSON field, so a new
  *  project picks its palette from DATA instead of needing a hardcoded id branch
  *  here. Add a key, reference it from the lesson; no code change per project. */
+/** Shootout 1 (L1 · your-first-kick) — SET a number, ONE kick on an empty goal.
+ *  💪 set power + ⚽ shoot, nothing else: the simplest possible program. Aim is
+ *  L2's reveal and the 🔁 loop debuts there too (L1 needs only one kick). */
+export const TOOLBOX_SHOOTOUT_1 = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    {
+      kind: "category",
+      name: "🎯 Shoot",
+      colour: "#2f9e44",
+      contents: [
+        { kind: "block", type: "shootout_set_power", fields: { POWER: "3" } },
+        { kind: "block", type: "shootout_shoot" },
+      ],
+    },
+  ],
+};
+
+/** Shootout 2 (L2 · place-it-past-the-keeper) — SET an enum. Adds 🎯 set aim
+ *  (the choice box) ahead of set power. */
+export const TOOLBOX_SHOOTOUT_2 = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    {
+      kind: "category",
+      name: "🎯 Shoot",
+      colour: "#2f9e44",
+      contents: [
+        { kind: "block", type: "shootout_set_aim" },
+        { kind: "block", type: "shootout_set_power", fields: { POWER: "3" } },
+        { kind: "block", type: "shootout_shoot" },
+      ],
+    },
+    // no Loops: ONE placed penalty (aim's own rung) — the 🔁 loop debuts in L3.
+  ],
+};
+
+/** Shootout 3 (L3 · raise-your-game) — CHANGE a number. Adds 💪 change power
+ *  (the box remembers). No 🧮 Math (power is Number, reporters GoalCount — math
+ *  would only offer dead connections, the reasoning at the football-3 header). */
+export const TOOLBOX_SHOOTOUT_3 = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    {
+      kind: "category",
+      name: "🎯 Shoot",
+      colour: "#2f9e44",
+      contents: [
+        { kind: "block", type: "shootout_set_aim" },
+        { kind: "block", type: "shootout_set_power", fields: { POWER: "3" } },
+        { kind: "block", type: "shootout_change_power", inputs: { NUM: { shadow: { type: "math_number", fields: { NUM: 1 } } } } },
+        { kind: "block", type: "shootout_shoot" },
+      ],
+    },
+    { kind: "category", name: "🔁 Loops", colour: "#0FBD8C", contents: [{ kind: "block", type: "controls_repeat_ext", inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 3 } } } } }] },
+  ],
+};
+
+/** Shootout 4 (L4 · qualify) — COMBINE aim+power in a best-of-5. Same blocks as
+ *  shootout-2 with a Loops shadow of 5. No change_power (L4's band is fixed → a
+ *  dead block); no Scoreboard/Decide (deferred to P3). */
+export const TOOLBOX_SHOOTOUT_4 = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    {
+      kind: "category",
+      name: "🎯 Shoot",
+      colour: "#2f9e44",
+      contents: [
+        { kind: "block", type: "shootout_set_aim" },
+        { kind: "block", type: "shootout_set_power", fields: { POWER: "3" } },
+        { kind: "block", type: "shootout_shoot" },
+      ],
+    },
+    { kind: "category", name: "🔁 Loops", colour: "#0FBD8C", contents: [{ kind: "block", type: "controls_repeat_ext", inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 5 } } } } }] },
+  ],
+};
+
+/** Shootout 5 (L5 · when-the-whistle-blows) — the world fires your handler. */
+export const TOOLBOX_SHOOTOUT_5 = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    { kind: "category", name: "🔔 Match", colour: "#4EA1FF", contents: [{ kind: "block", type: "shootout_play" }, { kind: "block", type: "event_when_whistle" }] },
+    { kind: "category", name: "🎯 Shoot", colour: "#2f9e44", contents: [{ kind: "block", type: "shootout_set_power", fields: { POWER: "3" } }, { kind: "block", type: "shootout_shoot" }] },
+  ],
+};
+
+/** Shootout 9 (L9 · read-the-keeper) — read the mirror keeper + a conditional. */
+export const TOOLBOX_SHOOTOUT_9 = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    { kind: "category", name: "🔔 Match", colour: "#4EA1FF", contents: [{ kind: "block", type: "shootout_play" }, { kind: "block", type: "event_when_whistle" }] },
+    { kind: "category", name: "🧩 Decide", colour: "#FF6680", contents: [{ kind: "block", type: "shootout_keeper_diving" }, { kind: "block", type: "controls_if", extraState: { hasElse: true } }] },
+    { kind: "category", name: "🎯 Shoot", colour: "#2f9e44", contents: [{ kind: "block", type: "shootout_set_aim" }, { kind: "block", type: "shootout_set_power", fields: { POWER: "3" } }, { kind: "block", type: "shootout_shoot" }] },
+  ],
+};
+
+/** Shootout 10 (L10 · the-decider) — read-and-react in a best-of-5. Same palette. */
+export const TOOLBOX_SHOOTOUT_10 = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    { kind: "category", name: "🔔 Match", colour: "#4EA1FF", contents: [{ kind: "block", type: "shootout_play" }, { kind: "block", type: "event_when_whistle" }] },
+    { kind: "category", name: "🧩 Decide", colour: "#FF6680", contents: [{ kind: "block", type: "shootout_keeper_diving" }, { kind: "block", type: "controls_if", extraState: { hasElse: true } }] },
+    { kind: "category", name: "🎯 Shoot", colour: "#2f9e44", contents: [{ kind: "block", type: "shootout_set_aim" }, { kind: "block", type: "shootout_set_power", fields: { POWER: "3" } }, { kind: "block", type: "shootout_shoot" }] },
+  ],
+};
+
+/** P4 — the champion-kit designer (a workshop paint task). Green flag + THREE
+ *  drags of the 🎨 paint block (colours / pattern / badge) → one AI kit image. */
+export const TOOLBOX_SHOOTOUT_KIT = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    {
+      kind: "category",
+      name: "🎨 Design",
+      colour: "#22D3EE",
+      contents: [
+        { kind: "block", type: "workshop_paint_kit", inputs: { PROMPT: { shadow: { type: "text", fields: { TEXT: "red and gold" } } } } },
+        { kind: "block", type: "workshop_kit_name" },
+      ],
+    },
+  ],
+};
+
 const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> = {
+  "shootout-1": TOOLBOX_SHOOTOUT_1,
+  "shootout-2": TOOLBOX_SHOOTOUT_2,
+  "shootout-3": TOOLBOX_SHOOTOUT_3,
+  "shootout-4": TOOLBOX_SHOOTOUT_4,
+  "shootout-5": TOOLBOX_SHOOTOUT_5,
+  "shootout-9": TOOLBOX_SHOOTOUT_9,
+  "shootout-10": TOOLBOX_SHOOTOUT_10,
+  "shootout-kit": TOOLBOX_SHOOTOUT_KIT,
   "robot-home": TOOLBOX_ROBOT_HOME,
   "robot-home-moves": TOOLBOX_ROBOT_HOME_MOVES,
   "robot-home-jump": TOOLBOX_ROBOT_HOME_JUMP,

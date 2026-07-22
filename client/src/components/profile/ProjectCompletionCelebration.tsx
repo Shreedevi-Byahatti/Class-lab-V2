@@ -16,6 +16,17 @@ import { Confetti } from "./Confetti";
  * completion once; and a Refresh→redo mints a fresh `completedAt`, so a
  * deliberate re-completion fires again.
  */
+/**
+ * Per-project finale hero image. When set, the completion card shows this
+ * celebration art instead of the kid's creation or the bare 🏆 emoji — the
+ * lesson's own climax. World Cup ends on the trophy lift (the same image the
+ * champions step opens on); the child's designed shirt already had its moment
+ * in the designer step and on the in-game champion striker.
+ */
+const FINALE_HERO: Record<string, string> = {
+  "world-cup-penalties": "/tiny/football/gold-trophy.png",
+};
+
 export function ProjectCompletionCelebration() {
   const projects = useStore((s) => s.projects);
   const profile = useStore((s) => s.profile);
@@ -76,7 +87,8 @@ export function ProjectCompletionCelebration() {
       .map((id) => assets[id])
       .reverse()
       .find((a) => a && a.kind === "image");
-  const heroUrl = rocketUrl ?? (heroAsset?.kind === "image" ? heroAsset.public_url : null);
+  const heroUrl =
+    FINALE_HERO[project.projectId] ?? rocketUrl ?? (heroAsset?.kind === "image" ? heroAsset.public_url : null);
 
   const minutes = Math.floor(project.totalElapsedMs / 60000);
   const completedTasks = project.completedTaskIds.length;

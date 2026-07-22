@@ -98,6 +98,36 @@ export type StageHandlers = {
    *  worker then calls paintPart() once the URL is ready (or after the
    *  fallback path picks an emoji). */
   paintPartStart?(slot: string, prompt: string): Promise<void>;
+  /** Shootout (ShootoutStage) — the aim/power VARIABLE verbs + the kick.
+   *  setAim/setPower write the kid's variables, changePower nudges the number
+   *  box (it remembers between kicks), shoot resolves the penalty. No-op safe. */
+  setAim?(dir: string): Promise<void>;
+  setPower?(n: number): Promise<void>;
+  changePower?(n: number): Promise<void>;
+  shoot?(): Promise<void>;
+  /** Shootout Final — claim the trophy; the sim wins ONLY if my score > rival
+   *  score (the compare the child authored). No-op safe. */
+  liftCup?(): Promise<void>;
+  /** Shootout REPORTERS — read-only sim numbers. Synchronous reads. */
+  myScore?(): number;
+  rivalScore?(): number;
+  round?(): number;
+  saves?(): number;
+  power?(): number;
+  /** Shootout event verbs. `feint` sets the reader keeper's dive; the receiver
+   *  window methods gate the give-and-go; the round methods pace the driver. */
+  feint?(dir: string): Promise<void>;
+  enterReceiver?(msg: string): void;
+  exitReceiver?(msg: string): void;
+  beginRound?(): { message: string; done: boolean };
+  endRound?(): { over: boolean };
+  /** Shootout read-and-react sensors — is the (mirror) keeper / a defender
+   *  covering `lane` this round? Synchronous read; false off a shootout stage. */
+  keeperDiving?(lane: string): boolean;
+  defenderBlocking?(lane: string): boolean;
+  /** Kit designer (P4) — the worker hands the kid's name + number so the stage
+   *  overlays them as real crisp text on the finished jersey. */
+  setKitName?(name: string, number: number): Promise<void>;
 };
 
 export type EcosystemHandlers = {
@@ -112,6 +142,9 @@ export type RunOpts = {
   ecosystem: EcosystemHandlers;
   /** Called on every status change so the UI can flip Run ↔ Stop. */
   onStatus?(s: "running" | "done" | "error", err?: string): void;
+  /** Workshop build theme — "kit" flushes the buffered paint blocks into a
+   *  football-JERSEY AI prompt (+ printed name) instead of the rocket (P4). */
+  paintTheme?: "rocket" | "kit";
 };
 
 /** A single run session. Call `stop()` to abort + free the Worker. */
@@ -151,6 +184,10 @@ export class AppLabRun {
   // credit (flushRocketPaint). Three blocks of input, one rocket out, one
   // charge, instead of three separate images and three charges.
   private paintBuffer: { slot: string; prompt: string }[] = [];
+  /** P4: "kit" → the paint buffer flushes into a football-jersey prompt. */
+  private paintTheme: "rocket" | "kit" = "rocket";
+  /** P4 kit designer — the name + number to print on the finished jersey. */
+  private kitData: { name: string; number: number } | null = null;
 
   constructor(generatedCode: string, opts: RunOpts) {
     this.worker = new RuntimeWorker();
@@ -158,6 +195,7 @@ export class AppLabRun {
 
     const worker = this.worker;
     const { stage, ecosystem } = opts;
+    if (opts.paintTheme) this.paintTheme = opts.paintTheme;
 
     // A Worker that fails to LOAD (bad bundle, transform error, stale dev
     // cache, unsupported in the browser) fires an `error` event, NOT a
@@ -421,6 +459,77 @@ export class AppLabRun {
             if (typeof stage.turn === "function") await stage.turn(Number(msg.deg ?? 90));
             return reply();
           }
+          case "setAim": {
+            // Shootout (ShootoutStage) — SET the aim variable. Can't win → no halt.
+            if (typeof stage.setAim === "function") await stage.setAim(String(msg.dir ?? "centre"));
+            return reply();
+          }
+          case "setPower": {
+            // Shootout — SET the power variable. Can't win → no halt.
+            if (typeof stage.setPower === "function") await stage.setPower(Number(msg.n ?? 0));
+            return reply();
+          }
+          case "changePower": {
+            // Shootout — CHANGE the power variable (the box remembers). No halt.
+            if (typeof stage.changePower === "function") await stage.changePower(Number(msg.n ?? 0));
+            return reply();
+          }
+          case "shoot": {
+            // Shootout — take the penalty. The ONLY verb that can win → halt on win
+            // (the winning shot's mutation lands, later blocks are skipped).
+            if (typeof stage.shoot === "function") await stage.shoot();
+            if (stage.isSolved?.()) { worker.postMessage({ type: "stop" }); return; }
+            return reply();
+          }
+          case "liftCup": {
+            // Shootout Final — claim the trophy. The sim only grants it when
+            // my score > rival score (the compare the child authored). Halt on win.
+            if (typeof stage.liftCup === "function") await stage.liftCup();
+            if (stage.isSolved?.()) { worker.postMessage({ type: "stop" }); return; }
+            return reply();
+          }
+          case "feint": {
+            // Shootout event — SET the reader keeper's dive. Can't win → no halt.
+            if (typeof stage.feint === "function") await stage.feint(String(msg.dir ?? "centre"));
+            return reply();
+          }
+          case "enterReceiver": {
+            // Shootout event — open the give-and-go receiver window (broadcast start).
+            if (typeof stage.enterReceiver === "function") stage.enterReceiver(String(msg.msg ?? ""));
+            return reply();
+          }
+          case "exitReceiver": {
+            // Shootout event — close the receiver window (broadcast end).
+            if (typeof stage.exitReceiver === "function") stage.exitReceiver(String(msg.msg ?? ""));
+            return reply();
+          }
+          case "beginRound": {
+            // Shootout driver — open a round; returns which message to fire.
+            const v = typeof stage.beginRound === "function" ? stage.beginRound() : { message: "", done: true };
+            return reply(v);
+          }
+          case "endRound": {
+            // Shootout driver — close a round; returns whether the match is over.
+            const v = typeof stage.endRound === "function" ? stage.endRound() : { over: true };
+            return reply(v);
+          }
+          case "keeperDiving": {
+            // Shootout read-and-react sensor (reporter-shaped: returns a value,
+            // NEVER halts). false if no shootout stage owns it.
+            const v = typeof stage.keeperDiving === "function" ? stage.keeperDiving(String(msg.lane ?? "left")) : false;
+            return reply(v);
+          }
+          case "defenderBlocking": {
+            // Shootout defender read sensor (twin of keeperDiving).
+            const v = typeof stage.defenderBlocking === "function" ? stage.defenderBlocking(String(msg.lane ?? "left")) : false;
+            return reply(v);
+          }
+          case "kitName": {
+            // Kit designer (P4) — buffer the kid's name + number; applied to the
+            // finished jersey at flush as REAL crisp text.
+            this.kitData = { name: String(msg.name ?? "").slice(0, 12), number: Number(msg.number ?? 0) || 0 };
+            return reply();
+          }
           case "paintPart": {
             // Workshop primitive, the kid's `paint the nose like "a tiger"`
             // block. We DON'T generate here: we record the part description
@@ -477,37 +586,53 @@ export class AppLabRun {
     const body = promptFor("body");
     const fins = promptFor("fins");
 
+    // P4 kit designer reuses this buffer→one-image→one-credit path; only the
+    // prompt (a football JERSEY vs a rocket) and the name overlay differ.
+    const kit = this.paintTheme === "kit";
     const { spendCredits, refundCredits } = useStore.getState();
-    const hasCredit = spendCredits("image-basic", "🚀 paint rocket");
+    const spendLabel = kit ? "👕 design kit" : "🚀 paint rocket";
+    const hasCredit = spendCredits("image-basic", spendLabel);
 
     let url = "";
     let errorMsg = "";
     if (hasCredit) {
       try {
-        // ONE combined prompt. Each described part drops into a single
-        // sentence about one upright rocket, so the AI returns a single
-        // coherent ship showing all three features, not three loose stickers.
-        const STYLE =
-          `Centered, standing upright, transparent background, kid-friendly, ` +
-          `bright saturated colors, thick playful outline, no text, no watermark.`;
+        // ONE combined prompt. Each described part drops into a single sentence
+        // about one object, so the AI returns a single coherent image, not three
+        // loose stickers. The subject noun is HARDCODED (a rocket / a jersey) and
+        // the kid's free text only fills in colours/features — keeping a young
+        // child's prompt safely on-topic. "no text/words/numbers" stops a jersey
+        // coming back covered in gibberish sponsor text.
+        const STYLE = kit
+          ? `Centered, front view, transparent background, kid-friendly, ` +
+            `bright saturated colors, thick playful outline, no text, no words, no numbers, no letters, no watermark.`
+          : `Centered, standing upright, transparent background, kid-friendly, ` +
+            `bright saturated colors, thick playful outline, no text, no watermark.`;
         const parts: string[] = [];
-        if (nose) parts.push(`The pointed nose cone on top looks like ${nose}.`);
-        if (body) parts.push(`The rounded body in the middle looks like ${body}.`);
-        if (fins) parts.push(`The fins at the bottom look like ${fins}.`);
-        const ROCKET_PROMPT =
-          `A cute cartoon sticker of ONE whole rocket ship, drawn as a single ` +
-          `rocket. ${parts.join(" ")} ${STYLE}`;
+        if (kit) {
+          if (nose) parts.push(`The shirt's main colours are ${nose}.`);
+          if (body) parts.push(`The pattern on the shirt is ${body}.`);
+          if (fins) parts.push(`The little team badge on the chest is ${fins}.`);
+        } else {
+          if (nose) parts.push(`The pointed nose cone on top looks like ${nose}.`);
+          if (body) parts.push(`The rounded body in the middle looks like ${body}.`);
+          if (fins) parts.push(`The fins at the bottom look like ${fins}.`);
+        }
+        const PROMPT = kit
+          ? `A cute cartoon sticker of ONE children's football (soccer) team JERSEY shirt, drawn as a single short-sleeved shirt seen from the front. ${parts.join(" ")} ${STYLE}`
+          : `A cute cartoon sticker of ONE whole rocket ship, drawn as a single ` +
+            `rocket. ${parts.join(" ")} ${STYLE}`;
         const r = await apiGenerateImage({
-          prompt: ROCKET_PROMPT,
+          prompt: PROMPT,
           projectId: "applab-runtime",
-          filename: `rocket-${Date.now()}.png`,
+          filename: `${kit ? "kit" : "rocket"}-${Date.now()}.png`,
           aspectRatio: "1:1",
         });
         url = r.asset.public_url;
       } catch (e: any) {
-        console.error("[paint-rocket] AI gen failed:", e);
+        console.error(`[paint-${kit ? "kit" : "rocket"}] AI gen failed:`, e);
         errorMsg = String(e?.message ?? "AI couldn't paint that, try again");
-        refundCredits("image-basic", "🚀 paint rocket (failed)");
+        refundCredits("image-basic", `${spendLabel} (failed)`);
       }
     } else {
       errorMsg = "Out of credits, refresh in the 💎 menu";
@@ -516,6 +641,10 @@ export class AppLabRun {
     if (typeof stage.paintPart === "function") {
       const caption = [nose, body, fins].filter(Boolean).join(" / ");
       await stage.paintPart("rocket", url, caption, errorMsg || undefined);
+    }
+    // P4 kit designer — print the kid's name + number on the finished jersey.
+    if (kit && this.kitData && typeof stage.setKitName === "function") {
+      await stage.setKitName(this.kitData.name, this.kitData.number);
     }
   }
 

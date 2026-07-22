@@ -14,6 +14,13 @@ const HAT_BLOCKS = [
   // so the stage knows the handlers before the `walk` under the flag runs.
   "event_when_drip",
   "event_when_clutter",
+  // Shootout, the referee/give-and-go event hats. They compile to
+  // `registerWhen(...)` and (like the tap/hazard hats) sort BEFORE the flag hat,
+  // so every handler is registered before `shootout_play` fires the rounds.
+  "event_when_whistle",
+  "event_when_receive",
+  "event_when_saved",
+  "event_when_goal",
 ];
 
 /**
