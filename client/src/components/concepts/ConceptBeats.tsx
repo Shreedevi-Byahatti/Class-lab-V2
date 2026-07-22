@@ -8,7 +8,7 @@ import { isStudentSession } from "@/lib/studentSession";
 import { quizKey, getQuizAnswer, saveQuizAnswer, type QuizAnswer } from "@/lib/quizProgress";
 import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
 import { RecipeCard } from "@/components/concepts/RecipeCard";
-import { LESSON_DIAGRAMS, JOURNEY_ICONS, OPTION_VISUALS } from "@/components/concepts/LessonDiagrams";
+import { LESSON_DIAGRAMS, JOURNEY_ICONS } from "@/components/concepts/LessonDiagrams";
 import { LESSON_INTERACTIONS } from "@/components/concepts/LessonInteractions";
 import { EqualPartsPizza, FractionBar, FD } from "@/lib/fractions/FractionDiagrams";
 import { COMMANDS_SCENES } from "./scenes/commandsScenes";
@@ -610,12 +610,6 @@ function QuestionPanel({
               className="px-4 py-3 rounded-xl font-extrabold text-[15px] text-left press-bounce border-2 transition-colors disabled:cursor-default"
               style={{ background: bg, borderColor: border, color: "#1f2937" }}
             >
-              {/* (V2.3) optional coded glyph — a picture of what the option
-                  CLAIMS, for the questions where the distractor is visual. */}
-              {(() => {
-                const V = o.visual ? OPTION_VISUALS[o.visual] : undefined;
-                return V ? <span className="flex justify-center mb-1"><V /></span> : null;
-              })()}
               <span className="mr-2" aria-hidden>{showState ? (o.correct ? "✅" : "❌") : "○"}</span>
               {o.label}
             </button>

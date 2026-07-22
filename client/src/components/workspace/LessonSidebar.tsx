@@ -106,7 +106,7 @@ export type LessonTheoryBeat = {
   say?: string;
   /** When present, this beat is an inline MCQ knowledge-check: the kid taps an
    *  option, sees its feedback, and can only advance after the correct one. */
-  options?: { label: string; correct?: boolean; feedback?: string; visual?: string }[];
+  options?: { label: string; correct?: boolean; feedback?: string }[];
   /** When present, this beat is a hands-on micro-interaction (e.g. "tiny-step":
    *  tap a command, watch Tiny obey). Advancing is gated until it's done. */
   interaction?: string;
