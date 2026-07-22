@@ -99,16 +99,36 @@ function TeacherKeyBlocks({ blocks }: { blocks: object }) {
       move: { scrollbars: false, drag: false, wheel: false },
       sounds: false,
     });
+    let fitTimer: number | undefined;
+    // Manual fit — zoomToFit() THROWS on this scrollbar-less readOnly
+    // workspace (swallowed for months; compact solutions just happened to
+    // fit at startScale, tall two-hat ones clipped — reported). Blocks keep
+    // their AUTHORED coords (the lesson spaces hats ≥300px apart); we scale
+    // to the blocks' bounding box and centre the canvas by hand.
+    const fit = () => {
+      try {
+        Blockly.svgResize(ws);
+        const box = ws.getBlocksBoundingBox();
+        const bw = box.right - box.left;
+        const bh = box.bottom - box.top;
+        const hw = host.clientWidth - 16;
+        const hh = host.clientHeight - 16;
+        if (bw <= 0 || bh <= 0 || hw <= 0 || hh <= 0) return;
+        const scale = Math.min(0.9, hw / bw, hh / bh);
+        ws.setScale(scale);
+        ws.translate((host.clientWidth - bw * scale) / 2 - box.left * scale, (host.clientHeight - bh * scale) / 2 - box.top * scale);
+      } catch {
+        /* leave the canvas as loaded */
+      }
+    };
     try {
       Blockly.serialization.workspaces.load(blocks as never, ws);
-      ws.zoomToFit();
-      // zoomToFit can overshoot on tiny programs — cap so blocks stay readable.
-      if (ws.scale > 0.9) ws.setScale(0.9);
-      Blockly.svgResize(ws);
+      fitTimer = window.setTimeout(fit, 60);
+      fit();
     } catch {
-      /* malformed solution JSON → leave the canvas empty; the text below still teaches */
+      /* malformed solution JSON → leave the canvas empty */
     }
-    return () => ws.dispose();
+    return () => { window.clearTimeout(fitTimer); ws.dispose(); };
   }, [blocks]);
   return <div ref={hostRef} style={{ width: "100%", height: 300, borderRadius: 12, overflow: "hidden", background: "var(--ctp-base)" }} />;
 }
@@ -996,10 +1016,14 @@ export function AppLabPanel({
                 </button>
                 {showTeacherKey && (
                   <div className="absolute right-0 top-full mt-2 w-[26rem] max-w-[80vw] rounded-2xl p-3 text-left z-30" style={{ background: "#fff", border: "1px solid #ddd0f7", boxShadow: "0 16px 36px rgba(90,40,180,0.22)" }}>
-                    <div className="text-[13px] font-extrabold mb-2" style={{ color: "#7c3aed" }}>🗝️ Teacher key — the finished build</div>
-                    {teacherSolutionBlocks ? <TeacherKeyBlocks blocks={teacherSolutionBlocks} /> : null}
-                    {teacherSolution ? (
-                      <p className="text-[12.5px] leading-snug whitespace-pre-wrap mt-2" style={{ color: "#3f3356" }}>{teacherSolution}</p>
+                    {/* Blocks ARE the key — no emoji, no prose (user). The
+                        intendedSolution text only fills in when a step has no
+                        block solution to show. */}
+                    <div className="text-[13px] font-extrabold mb-2" style={{ color: "#7c3aed" }}>Teacher key</div>
+                    {teacherSolutionBlocks ? (
+                      <TeacherKeyBlocks blocks={teacherSolutionBlocks} />
+                    ) : teacherSolution ? (
+                      <p className="text-[12.5px] leading-snug whitespace-pre-wrap" style={{ color: "#3f3356" }}>{teacherSolution}</p>
                     ) : null}
                     <div className="flex items-center justify-end mt-2">
                       <button onClick={() => setShowTeacherKey(false)} className="text-[12px] font-extrabold" style={{ color: "#8a7aa8" }}>Got it</button>
