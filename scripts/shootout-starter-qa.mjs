@@ -129,48 +129,17 @@ const whistleBody = (t) => {
 };
 const types = (chain) => (chain ?? []).map((b) => b.type).join(",");
 
-const SCAFFOLD_CHECKS = {
-  // Robo convention: flag-only steps ship NO starterBlocks at all — the
-  // project seed (SEED_BY_PROJECT, a lone green-flag hat) opens the canvas
-  // and saved work restores on revisit. Only intentionally scaffolded steps
-  // carry starterBlocks.
-  "first-firm-shot": (t) => t.starterBlocks === undefined,
-  "past-the-keeper": (t) => t.starterBlocks === undefined,
-  "qualify": (t) => t.starterBlocks === undefined,
-  "raise-your-game": (t) => {
-    const c = flagChain(t);
-    return types(c) === "shootout_set_aim,shootout_set_power,controls_repeat_ext"
-      && c[1].fields?.POWER === "1" && !c[2].inputs?.DO;
-  },
-  "when-the-whistle-blows": (t) =>
-    types(flagChain(t)) === "shootout_play" && whistleBody(t)?.length === 0,
-  "shake-the-marker": (t) => {
-    const w = whistleBody(t);
-    return types(flagChain(t)) === "shootout_play" && types(w) === "controls_if"
-      && !w[0].inputs?.IF0 && !w[0].inputs?.DO0 && !w[0].inputs?.ELSE
-      && w[0].extraState?.hasElse === true;
-  },
-  "read-the-keeper": (t) => {
-    const w = whistleBody(t);
-    return types(flagChain(t)) === "shootout_play"
-      && types(w) === "controls_if,shootout_set_power,shootout_shoot"
-      && w[0].inputs?.IF0?.block?.type === "shootout_keeper_diving"
-      && !w[0].inputs?.DO0
-      && w[0].inputs?.ELSE?.block?.type === "shootout_set_aim";
-  },
-  "the-decider": (t) => {
-    const w = whistleBody(t);
-    return types(flagChain(t)) === "shootout_play" && types(w) === "controls_if"
-      && !w[0].inputs?.IF0 && !w[0].inputs?.DO0 && !w[0].inputs?.ELSE
-      && w[0].extraState?.hasElse === true;
-  },
-  "design-your-champion-kit": (t) => {
-    const c = flagChain(t);
-    if (types(c) !== "workshop_paint_kit,workshop_paint_kit,workshop_paint_kit,workshop_kit_name") return false;
-    const promptsEmpty = c.slice(0, 3).every((b) => (b.inputs?.PROMPT?.shadow?.fields?.TEXT ?? "") === "");
-    return promptsEmpty && (c[3].fields?.NAME ?? "") === "";
-  },
-};
+// The Robo convention, full purity (user call): NO step ships starterBlocks.
+// The project seed (SEED_BY_PROJECT, a lone green-flag hat) opens every
+// canvas, Reset returns to exactly that, and the child builds everything.
+const STARTERLESS_STEPS = [
+  "first-firm-shot", "past-the-keeper", "raise-your-game", "qualify",
+  "when-the-whistle-blows", "shake-the-marker", "read-the-keeper",
+  "the-decider", "design-your-champion-kit",
+];
+const SCAFFOLD_CHECKS = Object.fromEntries(
+  STARTERLESS_STEPS.map((id) => [id, (t) => t.starterBlocks === undefined]),
+);
 const main = async () => {
   console.log(`starter-qa · ${lesson.title} · ${lesson.tasks.length} steps\n`);
   const seenImages = new Map();

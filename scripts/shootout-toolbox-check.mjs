@@ -92,11 +92,17 @@ for (const hat of ["event_when_whistle", "event_when_receive", "event_when_saved
 
 // 6. (P2) every world-driven Act-2 task pre-places shootout_play in its starter —
 //    the driver must run, and with the new hats ensureHat won't restore a deleted flag.
-console.log("\nP2 Act-2 starterBlocks:");
+// Starters are GONE (Robo purity: the seed hat is the whole canvas). The
+// driver stays REACHABLE via section 4 above (requireBlockType ⊆ palette
+// covers shootout_play + the whistle hat); here we pin the two remaining
+// invariants: no starterBlocks sneak back in, and every world-driven
+// solution actually uses the driver.
+console.log("\nP2 Act-2 starter-less + driver in solution:");
 for (const task of lesson.tasks) {
   if (task.stageType !== "shootout" || !task.stageConfig?.worldDriven) continue;
-  const starter = JSON.stringify(task.starterBlocks || {});
-  check(`'${task.id}' starterBlocks pre-places shootout_play`, starter.includes("shootout_play"));
+  check(`'${task.id}' ships NO starterBlocks`, task.starterBlocks === undefined);
+  const solution = JSON.stringify(task.solutionBlocks || {});
+  check(`'${task.id}' solution uses shootout_play`, solution.includes("shootout_play"));
 }
 
 // ── (Act 3) read-and-react static invariants ──

@@ -408,7 +408,6 @@
         ],
         "forcingHint": "Power already starts at 1! Put ⚽ shoot then 💪 change power by 1 INSIDE 🔁 repeat 3. It climbs 1, 2, 3."
       },
-      "starterBlocks": {"blocks": {"languageVersion": 0, "blocks": [{"type": "event_when_flag_clicked", "id": "flag", "x": 32, "y": 32, "next": {"block": {"type": "shootout_set_aim", "id": "aim0", "fields": {"AIM": "left"}, "next": {"block": {"type": "shootout_set_power", "id": "pow0", "fields": {"POWER": "1"}, "next": {"block": {"type": "controls_repeat_ext", "id": "rep0", "inputs": {"TIMES": {"shadow": {"type": "math_number", "id": "nrep", "fields": {"NUM": 3}}}}}}}}}}}]}},
       "solutionBlocks": {
         "blocks": {
           "languageVersion": 0,
@@ -682,7 +681,6 @@
         ],
         "forcingHint": "The referee runs the match now. Put your kick inside 🔔 when the whistle blows, and keep 🏁 start the shootout under the green flag."
       },
-      "starterBlocks": {"blocks": {"languageVersion": 0, "blocks": [{"type": "event_when_flag_clicked", "id": "flag5", "x": 24, "y": 24, "next": {"block": {"type": "shootout_play", "id": "play5"}}}, {"type": "event_when_whistle", "id": "wh5", "x": 24, "y": 150}]}},
       "solutionBlocks": {"blocks": {"languageVersion": 0, "blocks": [{"type": "event_when_flag_clicked", "id": "flag5", "x": 24, "y": 24, "next": {"block": {"type": "shootout_play", "id": "play5"}}}, {"type": "event_when_whistle", "id": "wh5", "x": 24, "y": 320, "inputs": {"DO": {"block": {"type": "shootout_set_power", "id": "tp5", "fields": {"POWER": "3"}, "next": {"block": {"type": "shootout_shoot", "id": "ts5"}}}}}}]}},
       "introducesConcept": "events"
     },
@@ -767,7 +765,6 @@
         ],
         "forcingHint": "He jumps EARLY! Ask 🧤 is the keeper on the left? in the 🧩 if: YES → 🎯 aim right, NO → 🎯 aim left. 💪 3. Score all 3!"
       },
-      "starterBlocks": {"blocks": {"languageVersion": 0, "blocks": [{"type": "event_when_flag_clicked", "id": "flagM", "x": 24, "y": 24, "next": {"block": {"type": "shootout_play", "id": "playM"}}}, {"type": "event_when_whistle", "id": "whM", "x": 24, "y": 150, "inputs": {"DO": {"block": {"type": "controls_if", "id": "tifM", "extraState": {"hasElse": true}}}}}]}},
       "solutionBlocks": {"blocks": {"languageVersion": 0, "blocks": [{"type": "event_when_flag_clicked", "id": "flagM", "x": 24, "y": 24, "next": {"block": {"type": "shootout_play", "id": "playM"}}}, {"type": "event_when_whistle", "id": "whM", "x": 24, "y": 320, "inputs": {"DO": {"block": {"type": "controls_if", "id": "tifM", "extraState": {"hasElse": true}, "inputs": {"IF0": {"block": {"type": "shootout_keeper_diving", "id": "tdbM", "fields": {"LANE": "left"}}}, "DO0": {"block": {"type": "shootout_set_aim", "id": "taRM", "fields": {"AIM": "right"}}}, "ELSE": {"block": {"type": "shootout_set_aim", "id": "taLM", "fields": {"AIM": "left"}}}}, "next": {"block": {"type": "shootout_set_power", "id": "tpM", "fields": {"POWER": "3"}, "next": {"block": {"type": "shootout_shoot", "id": "tsM"}}}}}}}}]}},
       "introducesConcept": "conditionals"
     },
@@ -933,7 +930,6 @@
         ],
         "forcingHint": "Mira switches corners EVERY round! Inside 🔔: 🧩 if 🧤 keeper on the left? → 🎯 aim right, else → 🎯 aim left. 💪 3. Score all 5!"
       },
-      "starterBlocks": {"blocks": {"languageVersion": 0, "blocks": [{"type": "event_when_flag_clicked", "id": "flag9", "x": 24, "y": 24, "next": {"block": {"type": "shootout_play", "id": "play9"}}}, {"type": "event_when_whistle", "id": "wh9", "x": 24, "y": 160, "inputs": {"DO": {"block": {"type": "controls_if", "id": "if9", "extraState": {"hasElse": true}, "inputs": {"IF0": {"block": {"type": "shootout_keeper_diving", "id": "kd9", "fields": {"LANE": "left"}}}, "ELSE": {"block": {"type": "shootout_set_aim", "id": "aimL9", "fields": {"AIM": "left"}}}}, "next": {"block": {"type": "shootout_set_power", "id": "pow9", "fields": {"POWER": "3"}, "next": {"block": {"type": "shootout_shoot", "id": "shoot9"}}}}}}}}]}},
       "solutionBlocks": {"blocks": {"languageVersion": 0, "blocks": [{"type": "event_when_flag_clicked", "id": "flag9", "x": 24, "y": 24, "next": {"block": {"type": "shootout_play", "id": "play9"}}}, {"type": "event_when_whistle", "id": "wh9", "x": 24, "y": 320, "inputs": {"DO": {"block": {"type": "controls_if", "id": "if9", "extraState": {"hasElse": true}, "inputs": {"IF0": {"block": {"type": "shootout_keeper_diving", "id": "kd9", "fields": {"LANE": "left"}}}, "ELSE": {"block": {"type": "shootout_set_aim", "id": "aimL9", "fields": {"AIM": "left"}}}, "DO0": {"block": {"type": "shootout_set_aim", "id": "taR9", "fields": {"AIM": "right"}}}}, "next": {"block": {"type": "shootout_set_power", "id": "pow9", "fields": {"POWER": "3"}, "next": {"block": {"type": "shootout_shoot", "id": "shoot9"}}}}}}}}]}}
     },
     {
@@ -1035,7 +1031,6 @@
         ],
         "forcingHint": "THE FINAL! Read Mira every round: 🧩 if 🧤 left? → 🎯 aim right, else → 🎯 aim left; 💪 3; ⚽ shoot. A tie LOSES. Perfect 5 beats their 4!"
       },
-      "starterBlocks": {"blocks": {"languageVersion": 0, "blocks": [{"type": "event_when_flag_clicked", "id": "flag10", "x": 24, "y": 24, "next": {"block": {"type": "shootout_play", "id": "play10"}}}, {"type": "event_when_whistle", "id": "wh10", "x": 24, "y": 160, "inputs": {"DO": {"block": {"type": "controls_if", "id": "if10", "extraState": {"hasElse": true}}}}}]}},
       "solutionBlocks": {"blocks": {"languageVersion": 0, "blocks": [{"type": "event_when_flag_clicked", "id": "flag10", "x": 24, "y": 24, "next": {"block": {"type": "shootout_play", "id": "play10"}}}, {"type": "event_when_whistle", "id": "wh10", "x": 24, "y": 320, "inputs": {"DO": {"block": {"type": "controls_if", "id": "if10", "extraState": {"hasElse": true}, "inputs": {"IF0": {"block": {"type": "shootout_keeper_diving", "id": "kd10", "fields": {"LANE": "left"}}}, "DO0": {"block": {"type": "shootout_set_aim", "id": "taC10", "fields": {"AIM": "right"}}}, "ELSE": {"block": {"type": "shootout_set_aim", "id": "taL10", "fields": {"AIM": "left"}}}}, "next": {"block": {"type": "shootout_set_power", "id": "tp10", "fields": {"POWER": "3"}, "next": {"block": {"type": "shootout_shoot", "id": "ts10"}}}}}}}}]}}
     },
     {
@@ -1164,7 +1159,6 @@
         ],
         "goalHint": "Paint 3 things: colours, pattern, badge"
       },
-      "starterBlocks": {"blocks": {"languageVersion": 0, "blocks": [{"type": "event_when_flag_clicked", "id": "flagkit", "x": 32, "y": 32, "next": {"block": {"type": "workshop_paint_kit", "id": "tk1", "fields": {"SLOT": "nose"}, "inputs": {"PROMPT": {"shadow": {"type": "text", "id": "tt1", "fields": {"TEXT": ""}}}}, "next": {"block": {"type": "workshop_paint_kit", "id": "tk2", "fields": {"SLOT": "body"}, "inputs": {"PROMPT": {"shadow": {"type": "text", "id": "tt2", "fields": {"TEXT": ""}}}}, "next": {"block": {"type": "workshop_paint_kit", "id": "tk3", "fields": {"SLOT": "fins"}, "inputs": {"PROMPT": {"shadow": {"type": "text", "id": "tt3", "fields": {"TEXT": ""}}}}, "next": {"block": {"type": "workshop_kit_name", "id": "tk4", "fields": {"NAME": "", "NUMBER": 10}}}}}}}}}}]}},
       "solutionBlocks": {
         "blocks": {
           "languageVersion": 0,
