@@ -1108,6 +1108,7 @@ export function AppLabPanel({
             <MissingPromptsModal
               missing={missingPaintSlots}
               onClose={() => setMissingPaintSlots(null)}
+              kit={(stageConfig as { theme?: string } | undefined)?.theme === "kit"}
             />
           )}
           {outOfTries && (
@@ -1387,18 +1388,29 @@ function OutOfTriesModal({
 function MissingPromptsModal({
   missing,
   onClose,
+  kit = false,
 }: {
   missing: string[];
   onClose: () => void;
+  kit?: boolean;
 }) {
-  const labels: Record<string, { icon: string; name: string }> = {
-    rocket: { icon: "🚀", name: "Rocket" },
-    nose:   { icon: "🔺", name: "Nose" },
-    body:   { icon: "🚀", name: "Body" },
-    fins:   { icon: "🪽", name: "Fins" },
-    window: { icon: "👀", name: "Window" },
-    decal:  { icon: "⭐", name: "Decal" },
-  };
+  // The kit designer reuses the rocket's nose/body/fins slot IDs internally,
+  // but the child only ever sees colours/pattern/badge — so surface THOSE, not
+  // "Fins", when the missing-prompt modal fires on the kit step.
+  const labels: Record<string, { icon: string; name: string }> = kit
+    ? {
+        nose: { icon: "🎨", name: "Colours" },
+        body: { icon: "✨", name: "Pattern" },
+        fins: { icon: "⭐", name: "Badge" },
+      }
+    : {
+        rocket: { icon: "🚀", name: "Rocket" },
+        nose:   { icon: "🔺", name: "Nose" },
+        body:   { icon: "🚀", name: "Body" },
+        fins:   { icon: "🪽", name: "Fins" },
+        window: { icon: "👀", name: "Window" },
+        decal:  { icon: "⭐", name: "Decal" },
+      };
   return (
     <div
       className="absolute inset-0 z-30 flex items-center justify-center p-4 animate-fade-in"

@@ -128,6 +128,11 @@ export type StageHandlers = {
   /** Kit designer (P4) — the worker hands the kid's name + number so the stage
    *  overlays them as real crisp text on the finished jersey. */
   setKitName?(name: string, number: number): Promise<void>;
+  /** Kit designer (P4) — the AI-drawn BACK of the shirt (same colours/pattern,
+   *  back view), enabling the front/back flip. `forFront` is the front-image URL
+   *  this back was generated for; the stage applies the back only if that front
+   *  is still showing, so a late back from an earlier Play is dropped. */
+  setKitBack?(imageUrl: string, forFront: string): Promise<void>;
 };
 
 export type EcosystemHandlers = {
@@ -595,6 +600,10 @@ export class AppLabRun {
 
     let url = "";
     let errorMsg = "";
+    // Kit only — the BACK-face prompt, built alongside the front but generated
+    // AFTER it (see paintKitBack) so the front reveal never waits on it.
+    let backPrompt = "";
+    let backFilename = "";
     if (hasCredit) {
       try {
         // ONE combined prompt. Each described part drops into a single sentence
@@ -619,16 +628,31 @@ export class AppLabRun {
           if (fins) parts.push(`The fins at the bottom look like ${fins}.`);
         }
         const PROMPT = kit
-          ? `A cute cartoon sticker of ONE children's football (soccer) team JERSEY shirt, drawn as a single short-sleeved shirt seen from the front. ${parts.join(" ")} ${STYLE}`
+          ? `A cute cartoon sticker of ONE children's football (soccer) team JERSEY shirt, drawn as a single short-sleeved shirt seen from the FRONT. ${parts.join(" ")} ${STYLE}`
           : `A cute cartoon sticker of ONE whole rocket ship, drawn as a single ` +
             `rocket. ${parts.join(" ")} ${STYLE}`;
+        const ts = Date.now();
         const r = await apiGenerateImage({
           prompt: PROMPT,
           projectId: "applab-runtime",
-          filename: `${kit ? "kit" : "rocket"}-${Date.now()}.png`,
+          filename: `${kit ? "kit" : "rocket"}-${ts}.png`,
           aspectRatio: "1:1",
         });
         url = r.asset.public_url;
+        // KIT front/back: the back is the SAME shirt (colours + pattern, no
+        // badge — that's a front-of-chest detail) seen from behind, so the two
+        // faces read as one jersey. The name + number go on the back as crisp
+        // text WE draw (setKitName), never the AI (it renders text as gibberish).
+        if (kit) {
+          const backParts: string[] = [];
+          if (nose) backParts.push(`The shirt's main colours are ${nose}.`);
+          if (body) backParts.push(`The pattern on the shirt is ${body}.`);
+          backPrompt =
+            `A cute cartoon sticker of ONE children's football (soccer) team JERSEY shirt, ` +
+            `drawn as a single short-sleeved shirt seen from the BACK (the plain back of the shirt, no badge). ` +
+            `${backParts.join(" ")} ${STYLE}`;
+          backFilename = `kit-back-${ts}.png`;
+        }
       } catch (e: any) {
         console.error(`[paint-${kit ? "kit" : "rocket"}] AI gen failed:`, e);
         errorMsg = String(e?.message ?? "AI couldn't paint that, try again");
@@ -642,9 +666,41 @@ export class AppLabRun {
       const caption = [nose, body, fins].filter(Boolean).join(" / ");
       await stage.paintPart("rocket", url, caption, errorMsg || undefined);
     }
-    // P4 kit designer — print the kid's name + number on the finished jersey.
-    if (kit && this.kitData && typeof stage.setKitName === "function") {
-      await stage.setKitName(this.kitData.name, this.kitData.number);
+    // P4 kit designer — the kid's crisp name/number, then the BACK face. The
+    // name lands immediately; the back is a bonus generated AFTER the reveal so
+    // it never delays the front (fire-and-forget, bounded — see paintKitBack).
+    if (kit && !errorMsg) {
+      if (this.kitData && typeof stage.setKitName === "function") {
+        await stage.setKitName(this.kitData.name, this.kitData.number);
+      }
+      if (backPrompt && typeof stage.setKitBack === "function") {
+        void this.paintKitBack(backPrompt, backFilename, stage, url);
+      }
+    }
+  }
+
+  /** Generate the kit's BACK face and hand it to the stage for the front/back
+   *  flip. Runs AFTER the front reveal, bounded by a timeout so a hung or slow
+   *  back never blocks the kid's payoff — on timeout/error the kid simply keeps
+   *  the front (no flip). `frontUrl` is passed through to setKitBack so the stage
+   *  can drop this back if a newer Play has since replaced that front (a fresh
+   *  AppLabRun is created per Play, so the guard MUST live on the shared stage,
+   *  not on this instance). Never throws (fire-and-forget). */
+  private async paintKitBack(prompt: string, filename: string, stage: StageHandlers, frontUrl: string): Promise<void> {
+    const TIMEOUT_MS = 20_000;
+    try {
+      const req = apiGenerateImage({ prompt, projectId: "applab-runtime", filename, aspectRatio: "1:1" })
+        .catch((e: unknown) => { console.warn("[paint-kit] back gen failed; keeping front:", e); return null; });
+      const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), TIMEOUT_MS));
+      const res = await Promise.race([req, timeout]);
+      const backUrl = res?.asset?.public_url ?? "";
+      if (backUrl && typeof stage.setKitBack === "function") {
+        await stage.setKitBack(backUrl, frontUrl);
+      } else if (!res) {
+        console.warn("[paint-kit] back gen timed out; keeping front only");
+      }
+    } catch (e) {
+      console.warn("[paint-kit] back face skipped:", e);
     }
   }
 
