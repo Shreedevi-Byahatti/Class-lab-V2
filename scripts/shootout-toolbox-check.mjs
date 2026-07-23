@@ -100,7 +100,14 @@ for (const hat of ["event_when_whistle", "event_when_receive", "event_when_saved
 console.log("\nP2 Act-2 starter-less + driver in solution:");
 for (const task of lesson.tasks) {
   if (task.stageType !== "shootout" || !task.stageConfig?.worldDriven) continue;
-  check(`'${task.id}' ships NO starterBlocks`, task.starterBlocks === undefined);
+  // DEBUG steps deliberately ship a full broken plan the child fixes; their
+  // starter contract (present + mirrors the solution + LOSES at the documented
+  // score) is proven in shootout-starter-qa.mjs instead.
+  if (task.stepType === "debug") {
+    check(`'${task.id}' is a debug step (broken starter proven in starter-qa)`, !!task.starterBlocks);
+  } else {
+    check(`'${task.id}' ships NO starterBlocks`, task.starterBlocks === undefined);
+  }
   const solution = JSON.stringify(task.solutionBlocks || {});
   check(`'${task.id}' solution uses shootout_play`, solution.includes("shootout_play"));
 }

@@ -36,6 +36,10 @@ export type WorkshopSlotFill = {
    *  ⚠️ + "AI couldn't paint that" instead of a fallback emoji, so the
    *  kid doesn't mistake the fallback for the AI's actual output. */
   error?: string;
+  /** P4 kit designer only — the BACK-of-shirt image for the front/back flip.
+   *  Stored ON the "rocket" composite fill so it PERSISTS with the front (the
+   *  flip survives navigating away and back), not just for the session. */
+  backUrl?: string;
 };
 
 /** Per-slot "AI is painting…" state. When set, the slot renders a spinner
@@ -143,12 +147,13 @@ export const WorkshopStage = forwardRef<
   // P4 kit designer — the kid's name + number, printed as REAL crisp text over
   // the finished jersey (the AI never renders text — it comes out gibberish).
   const [kitPrint, setKitPrint] = useState<{ name: string; number: number } | null>(null);
-  // P4 kit front/back flip — the AI-drawn BACK of the shirt (same colours +
-  // pattern, back view) and which face is showing. The back is a bonus: if the
-  // worker never sends one (older run / back gen failed), the flip control just
-  // doesn't appear and the name prints on the front, as before.
-  const [kitBack, setKitBack] = useState<string | null>(null);
+  // P4 kit front/back flip — which face is showing. The BACK image itself lives
+  // on fills.rocket.backUrl (persisted with the front) so the flip survives
+  // navigating away and back; `flipped` is session-only (always start on front).
   const [flipped, setFlipped] = useState(false);
+  // "Painting the back…" indicator while the back face generates (field ask:
+  // the kid should know a flip is coming). Session-only; worker-driven.
+  const [kitBackLoading, setKitBackLoading] = useState(false);
   // Visible error banner, surfaces AI failures so a fallback emoji
   // doesn't get mistaken for the kid's actual AI output. Persistent
   // (only dismissed by the kid) so a parent/teacher can read the actual
@@ -162,10 +167,10 @@ export const WorkshopStage = forwardRef<
     setFills(initialFills);
     setLoading({});
     setRevealing(false);
-    // The back face is session-only (not persisted), so clear it on any step
-    // switch — never show one step's back behind another step's front.
-    setKitBack(null);
+    // The back travels inside initialFills.rocket.backUrl, so it's restored (or
+    // absent) automatically per step; just reset which face is showing.
     setFlipped(false);
+    setKitBackLoading(false);
   }, [initialFills]);
 
   // Detect the moment the rocket comes together, that's the kid's payoff.
@@ -197,6 +202,8 @@ export const WorkshopStage = forwardRef<
     /** P4 kit designer — the AI-drawn BACK of the shirt, enabling the flip.
      *  `forFront` is the front URL it belongs to (freshness guard). */
     setKitBack?: (imageUrl: string, forFront: string) => Promise<void>;
+    /** P4 kit designer — "painting the back…" indicator toggle (freshness-guarded). */
+    setKitBackLoading?: (loading: boolean, forFront: string) => void;
   } = {
     // Worker tells us a paint is starting BEFORE the AI request fires, so
     // the kid sees "Painting <prompt>…" in the slot instead of a blank
@@ -251,15 +258,28 @@ export const WorkshopStage = forwardRef<
     setKitName: async (name: string, number: number) => {
       setKitPrint({ name: String(name ?? "").toUpperCase().slice(0, 12), number: Number(number) || 0 });
     },
-    // P4 kit designer — stash the AI-drawn back of the shirt; always start on
-    // the front face so the flip is a deliberate tap. Drop a late back whose
-    // front is no longer showing (a newer Play replaced it) — a fresh AppLabRun
-    // is created per Play, so this freshness check must live here on the shared
-    // stage, matched against the CURRENT front image.
+    // P4 kit designer — stash the AI-drawn back ON the front fill so it PERSISTS
+    // with the front (the flip survives navigation) and start on the front face.
+    // Drop a late back whose front is no longer showing (a newer Play replaced
+    // it) — a fresh AppLabRun is created per Play, so this freshness check must
+    // live here on the shared stage, matched against the CURRENT front image.
     setKitBack: async (imageUrl: string, forFront: string) => {
-      if (fillsRef.current.rocket?.imageUrl !== forFront) return;
-      setKitBack(imageUrl || null);
+      setFills((prev) => {
+        const cur = prev.rocket;
+        if (!cur?.imageUrl || cur.imageUrl !== forFront) return prev;
+        const updated: WorkshopSlotFill = { ...cur, backUrl: imageUrl || undefined };
+        if (projectId) setWorkshopSlotFill(projectId, "rocket", updated);
+        return { ...prev, rocket: updated };
+      });
       setFlipped(false);
+    },
+    // P4 kit designer — worker toggles this around the back-face generation.
+    // Freshness-guarded like setKitBack: a superseded run's toggle (its front
+    // is no longer showing) is ignored, so double-tapping Play can't make the
+    // first run's cleanup hide the second run's live "painting…" pill.
+    setKitBackLoading: (loading: boolean, forFront: string) => {
+      if (fillsRef.current.rocket?.imageUrl !== forFront) return;
+      setKitBackLoading(loading);
     },
     // Stub path-stage handlers so worker dispatch never throws if a stray
     // movement block sneaks in (kids on this step shouldn't use them, but
@@ -293,8 +313,9 @@ export const WorkshopStage = forwardRef<
         setLoading({});
         setRevealing(false);
         setKitPrint(null);
-        setKitBack(null);
+        // The back lives on fills.rocket.backUrl, which we just dropped above.
         setFlipped(false);
+        setKitBackLoading(false);
       },
       getResult() {
         // Win when the single combined rocket image has landed (and didn't
@@ -590,7 +611,8 @@ export const WorkshopStage = forwardRef<
               kit ? (
                 <KitFlipCard
                   frontUrl={fills.rocket.imageUrl}
-                  backUrl={kitBack}
+                  backUrl={fills.rocket?.backUrl ?? null}
+                  backLoading={kitBackLoading}
                   print={kitPrint}
                   flipped={flipped}
                   onFlip={() => setFlipped((f) => !f)}
@@ -909,6 +931,7 @@ function KitFlipCard({
   onFlip,
   squarePx,
   onFrontError,
+  backLoading = false,
 }: {
   frontUrl: string;
   backUrl: string | null;
@@ -917,6 +940,9 @@ function KitFlipCard({
   onFlip: () => void;
   squarePx: number;
   onFrontError: () => void;
+  /** True while the back face is still generating — shows the "painting the
+   *  back…" pill so the kid knows a flip is coming. */
+  backLoading?: boolean;
 }) {
   const glow = (
     <div
@@ -941,6 +967,8 @@ function KitFlipCard({
     ) : null;
 
   // No back face → the original single-image behaviour, name printed on front.
+  // While the back is still painting, a pulsing pill (where the flip control
+  // will appear) tells the kid MORE is coming — no dead-end silence.
   if (!backUrl) {
     return (
       <div className="relative w-full h-full flex items-center justify-center">
@@ -957,6 +985,21 @@ function KitFlipCard({
             {print.number > 0 && (
               <span style={{ fontWeight: 900, fontSize: (squarePx || 320) * 0.055, color: "#b47f11" }}>Nº {print.number}</span>
             )}
+          </div>
+        )}
+        {backLoading && (
+          <div
+            className="absolute bottom-[3%] left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[12px] font-extrabold pointer-events-none"
+            style={{
+              background: "rgba(255,255,255,0.92)",
+              color: "#5b21b6",
+              border: "2px dashed rgba(139,92,246,0.75)",
+              boxShadow: "0 8px 20px rgba(0,0,0,0.35)",
+              animation: "ws-backload-pulse 1.4s ease-in-out infinite",
+            }}
+          >
+            <span aria-hidden>🎨</span> Painting the back of your shirt…
+            <style>{`@keyframes ws-backload-pulse { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }`}</style>
           </div>
         )}
       </div>

@@ -720,6 +720,21 @@ async function selfCheck() {
   const t10 = await runEvent(async (rt, reg) => { reg("whistle", READ_HANDLER(rt)); await rt.playShootout(); }, T10);
   check("intended read → PERFECT 5 of 5 + forced (her centre rounds leave the else's left open)", t10.won && t10.forcingSatisfied && t10.myScore === 5);
   {
+    // DEBUG STARTER (the step ships as a fix-the-plan debug): the pre-loaded
+    // plan has the two aims SWAPPED — it aims INTO Mira on every read round.
+    // Against plan C-L-R-L-C only her centre rounds (1 and 5) leave the
+    // backwards "aim right" open → exactly 2 of 5, a visible LOSS the child
+    // fixes by swapping the two aims (which IS the solution above).
+    const BACKWARDS_HANDLER = (rt) => async () => {
+      if (await rt.keeperDiving("left")) await rt.setAim("left");
+      else await rt.setAim("right");
+      await rt.setPower(3);
+      await rt.shoot();
+    };
+    const broken = await runEvent(async (rt, reg) => { reg("whistle", BACKWARDS_HANDLER(rt)); await rt.playShootout(); }, T10);
+    check("debug starter (aims swapped) → scores exactly 2 of 5 and LOSES (visible, fixable bug)", !broken.won && broken.myScore === 2);
+  }
+  {
     let allLose = true;
     for (const a of AIMS) {
       const r = await runEvent(async (rt, reg) => {

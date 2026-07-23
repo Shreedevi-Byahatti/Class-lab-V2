@@ -82,6 +82,9 @@ export function apiGenerateImage(args: {
   aspectRatio?: string;
   projectId: string;
   filename: string;
+  /** Server post-processes through background removal for REAL alpha (kit
+   *  designer) — fail-safe on the server, old servers just ignore the flag. */
+  transparent?: boolean;
 }) {
   // Student sessions route through the play API (token auth, server keys,
   // per-student event logging). Same response shape.
@@ -91,6 +94,7 @@ export function apiGenerateImage(args: {
       filename: args.filename,
       aspectRatio: args.aspectRatio,
       imageUrls: args.imageUrls,
+      transparent: args.transparent,
     });
   }
   return request<{ asset: LibraryAsset; costCents: number }>("POST", "/api/tools/image", args);

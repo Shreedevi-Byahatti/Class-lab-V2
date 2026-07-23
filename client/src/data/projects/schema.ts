@@ -506,8 +506,9 @@ const ShootoutConfig = z
     goalSide: z.enum(["right", "top", "left", "bottom"]).optional(),
     keeperName: z.string().optional(),
     /** PURELY VISUAL — which striker sprite sheet the stage renders (default the
-     *  blue kit; the final wears "strikerChampion", the gold champion recolor). */
-    strikerSheet: z.enum(["striker", "strikerChampion"]).optional(),
+     *  blue kit; the final wears "strikerChampion", the gold champion recolor;
+     *  "strikerGirl" is the girl penalty taker, same kit + poses). */
+    strikerSheet: z.enum(["striker", "strikerChampion", "strikerGirl"]).optional(),
     /** (P2 Act 2) the referee drives the rounds and fires the kid's registered
      *  event handlers (when-whistle / when-I-receive). */
     worldDriven: z.boolean().optional(),

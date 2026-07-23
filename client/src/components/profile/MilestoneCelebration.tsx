@@ -96,7 +96,7 @@ export function MilestoneCelebration() {
           <div className="rounded-3xl p-6" style={{ backgroundColor: "var(--ctp-base)" }}>
             {/* Header — overline + hero title (finale structure) */}
             <div className="text-center mb-4">
-              <div className="text-[12px] uppercase tracking-[0.2em] font-extrabold" style={{ color: "var(--snap-pink)" }}>
+              <div className="text-[14px] uppercase tracking-[0.2em] font-extrabold" style={{ color: "var(--snap-pink)" }}>
                 {m.over}
               </div>
               <h1 className="hero-text text-3xl mt-1">{m.title}</h1>
@@ -110,14 +110,14 @@ export function MilestoneCelebration() {
               <OptImage src={m.hero} alt="" draggable={false} className="w-full object-cover" style={{ height: 180 }} />
             </div>
 
-            <div className="text-center font-extrabold mb-4" style={{ color: "var(--ctp-text)", fontSize: 14 }}>
+            <div className="text-center font-extrabold mb-4" style={{ color: "var(--ctp-text)", fontSize: 16 }}>
               {m.sub}
             </div>
 
             {/* What you've built so far — the mid's version of the stats row */}
             <div className="flex flex-wrap justify-center gap-1.5 mb-5">
               {m.builtChips.map((c) => (
-                <span key={c.label} className="rounded-full font-extrabold" style={{ fontSize: 10.5, padding: "3px 12px", ...CONCEPT_CHIP(c.color) }}>
+                <span key={c.label} className="rounded-full font-extrabold" style={{ fontSize: 12.5, padding: "4px 13px", ...CONCEPT_CHIP(c.color) }}>
                   {c.label}
                 </span>
               ))}
@@ -126,8 +126,8 @@ export function MilestoneCelebration() {
                   key={c}
                   className="rounded-full font-extrabold"
                   style={{
-                    fontSize: 10.5,
-                    padding: "3px 12px",
+                    fontSize: 12.5,
+                    padding: "4px 13px",
                     // theme-aware muted (the card is on --ctp-base, light OR dark;
                     // the dark-card white-alpha style vanished on a light theme)
                     color: "var(--ctp-subtext0)",

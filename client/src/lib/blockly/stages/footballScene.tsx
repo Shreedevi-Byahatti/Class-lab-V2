@@ -18,6 +18,12 @@ const FB_SHEETS = {
   // only in the final, after the child designs a shirt "for the final" the step
   // before. Identical geometry — it's a recolor, so every pose maps 1:1.
   strikerChampion: { src: "/tiny/footballsheet/striker-champion_packed.png", cols: 3, rows: 2, cellW: 270, cellH: 343 },
+  // striker-girl.png — the GIRL penalty taker (dark ponytail + red tie, same
+  // blue star kit; field ask: "a girl character shooting the goal in few
+  // steps"). Same 3×2 grid + pose cells as `striker`, generated from that
+  // sheet as the edit reference so the kick cinematics animate identically.
+  // Steps opt in via stageConfig.strikerSheet: "strikerGirl".
+  strikerGirl: { src: "/tiny/footballsheet/striker-girl_packed.png", cols: 3, rows: 2, cellW: 270, cellH: 343 },
   // defender.png (red rival kit) sliced → 4×1: [ready, shuffle-left, shuffle-right, jump].
   // The SAME sheet renders EVERY defender — a two-man wall is twins by design.
   // (A second AI-generated look drifted in size + kit and read as a different

@@ -133,6 +133,11 @@ export type StageHandlers = {
    *  this back was generated for; the stage applies the back only if that front
    *  is still showing, so a late back from an earlier Play is dropped. */
   setKitBack?(imageUrl: string, forFront: string): Promise<void>;
+  /** Kit designer (P4) — toggle the "making the back…" indicator while the back
+   *  image generates, so the kid knows a flip is coming. `forFront` is the front
+   *  this back belongs to: the stage ignores toggles for a front that is no
+   *  longer showing, so a superseded run can't clear the live run's pill. */
+  setKitBackLoading?(loading: boolean, forFront: string): void;
 };
 
 export type EcosystemHandlers = {
@@ -643,6 +648,9 @@ export class AppLabRun {
           projectId: "applab-runtime",
           filename: `${kit ? "kit" : "rocket"}-${ts}.png`,
           aspectRatio: "1:1",
+          // KIT only: server strips the background for REAL alpha — the model
+          // otherwise DRAWS a checkerboard. Rocket ships unchanged.
+          transparent: kit || undefined,
         });
         url = r.asset.public_url;
         // KIT front/back: the back is the SAME shirt (colours + pattern, no
@@ -701,9 +709,15 @@ export class AppLabRun {
    *  AppLabRun is created per Play, so the guard MUST live on the shared stage,
    *  not on this instance). Never throws (fire-and-forget). */
   private async paintKitBack(prompt: string, filename: string, stage: StageHandlers, frontUrl: string): Promise<void> {
-    const TIMEOUT_MS = 20_000;
+    // Generation (5-20s) PLUS the server's background-removal pass (1-30s of
+    // rembg polling) must fit inside this window, or a finished back gets
+    // discarded after the money was spent. 45s covers the observed worst case.
+    const TIMEOUT_MS = 45_000;
+    // "Painting the back…" indicator so the kid knows a flip is coming (field
+    // ask). Cleared in EVERY exit path below — arrival, failure, or timeout.
+    stage.setKitBackLoading?.(true, frontUrl);
     try {
-      const req = apiGenerateImage({ prompt, projectId: "applab-runtime", filename, aspectRatio: "1:1" })
+      const req = apiGenerateImage({ prompt, projectId: "applab-runtime", filename, aspectRatio: "1:1", transparent: true })
         .catch((e: unknown) => { console.warn("[paint-kit] back gen failed; keeping front:", e); return null; });
       const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), TIMEOUT_MS));
       const res = await Promise.race([req, timeout]);
@@ -715,6 +729,8 @@ export class AppLabRun {
       }
     } catch (e) {
       console.warn("[paint-kit] back face skipped:", e);
+    } finally {
+      stage.setKitBackLoading?.(false, frontUrl);
     }
   }
 

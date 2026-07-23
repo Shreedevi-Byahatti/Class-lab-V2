@@ -28,6 +28,9 @@ const ImageBody = z.object({
   aspectRatio: z.string().optional(),
   projectId: z.string(),
   filename: z.string(),
+  /** Post-process through fal background-removal for real alpha (kit designer).
+   *  Additive + optional; old clients simply never send it. */
+  transparent: z.boolean().optional(),
 });
 router.post("/image", requireAuth, async (req, res) => {
   // Server-side budget + rate gate (combined teacher daily $ cap). Reserve the
@@ -50,6 +53,7 @@ router.post("/image", requireAuth, async (req, res) => {
       model: body.model,
       imageUrls: body.imageUrls,
       aspectRatio: body.aspectRatio,
+      transparent: body.transparent,
       falKey,
       openaiKey,
     });
