@@ -762,10 +762,10 @@ export const WorkshopStage = forwardRef<
           </div>
         )}
 
-        {/* Goal hint */}
+        {/* Goal hint — centered along the bottom. */}
         {config.goalHint && (
           <div
-            className="absolute left-3 bottom-3 px-3 py-1.5 rounded-full text-[11px] font-bold backdrop-blur-md"
+            className="absolute left-1/2 -translate-x-1/2 bottom-3 px-3 py-1.5 rounded-full text-[11px] font-bold backdrop-blur-md whitespace-nowrap"
             style={{
               background: "rgba(8,8,18,0.55)",
               border: "1px solid rgba(255,255,255,0.18)",
