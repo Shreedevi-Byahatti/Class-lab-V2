@@ -202,8 +202,8 @@ export const WorkshopStage = forwardRef<
     /** P4 kit designer — the AI-drawn BACK of the shirt, enabling the flip.
      *  `forFront` is the front URL it belongs to (freshness guard). */
     setKitBack?: (imageUrl: string, forFront: string) => Promise<void>;
-    /** P4 kit designer — "painting the back…" indicator toggle. */
-    setKitBackLoading?: (loading: boolean) => void;
+    /** P4 kit designer — "painting the back…" indicator toggle (freshness-guarded). */
+    setKitBackLoading?: (loading: boolean, forFront: string) => void;
   } = {
     // Worker tells us a paint is starting BEFORE the AI request fires, so
     // the kid sees "Painting <prompt>…" in the slot instead of a blank
@@ -274,7 +274,13 @@ export const WorkshopStage = forwardRef<
       setFlipped(false);
     },
     // P4 kit designer — worker toggles this around the back-face generation.
-    setKitBackLoading: (loading: boolean) => setKitBackLoading(loading),
+    // Freshness-guarded like setKitBack: a superseded run's toggle (its front
+    // is no longer showing) is ignored, so double-tapping Play can't make the
+    // first run's cleanup hide the second run's live "painting…" pill.
+    setKitBackLoading: (loading: boolean, forFront: string) => {
+      if (fillsRef.current.rocket?.imageUrl !== forFront) return;
+      setKitBackLoading(loading);
+    },
     // Stub path-stage handlers so worker dispatch never throws if a stray
     // movement block sneaks in (kids on this step shouldn't use them, but
     // the toolbox might leak from earlier steps).

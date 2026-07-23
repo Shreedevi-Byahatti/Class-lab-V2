@@ -272,8 +272,9 @@ export function ConceptBeatsPlayer({
         )}
         {/* Slide-kind identifier, top-left (field ask: "unable to differentiate
          *  between reading and activity pages — can we have some identifier").
-         *  📖 Learn = just read; ✏️ Quiz / 🎯 Your turn = the child must act. */}
-        {(() => {
+         *  📖 Learn = just read; ✏️ Quiz / 🎯 Your turn = the child must act.
+         *  Classic card only — immersive canvases own their full chrome. */}
+        {!immersive && (() => {
           const kind = isInteraction
             ? { icon: "🎯", label: "Your turn", bg: "rgba(64,160,43,0.12)", fg: "#40a02b" }
             : isQuestion
