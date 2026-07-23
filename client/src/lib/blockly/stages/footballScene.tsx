@@ -4,6 +4,8 @@
  *  (col,row) via CSS background-position — the same technique as pizzaScene's
  *  Sprite, but pose-indexed (no walk cycle). Geometry is from packed.json. */
 
+import { bgUrl } from "@/components/shared/OptImage";
+
 type FbSheet = { src: string; cols: number; rows: number; cellW: number; cellH: number };
 
 const FB_SHEETS = {
@@ -85,7 +87,7 @@ export function FootballSprite({
       style={{
         width,
         height,
-        backgroundImage: `url(${s.src})`,
+        backgroundImage: `url(${bgUrl(s.src)})`,
         backgroundRepeat: "no-repeat",
         backgroundSize: `${s.cols * width}px ${s.rows * height}px`,
         backgroundPosition: `${-col * width}px ${-row * height}px`,

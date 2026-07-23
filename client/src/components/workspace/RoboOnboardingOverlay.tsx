@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { OptImage } from "@/components/shared/OptImage";
 import { type RoboSlide } from "@/data/projects/robo-big-day-out-slides";
 import type { LessonProject } from "./LessonSidebar";
 
@@ -511,7 +512,7 @@ function SlideCanvas({ slide }: { slide: RoboSlide }) {
     return (
       <div className="absolute inset-0">
         <div className="absolute inset-0" style={{ background: slide.bg }} />
-        <img
+        <OptImage
           src={slide.image}
           alt=""
           className="absolute inset-0 w-full h-full object-cover"

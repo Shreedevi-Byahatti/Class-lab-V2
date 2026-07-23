@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useStore } from "@/store";
 import { Confetti } from "./Confetti";
+import { OptImage } from "@/components/shared/OptImage";
 import { CONCEPT_CHIP } from "@/components/concepts/LessonDiagrams";
 
 /**
@@ -106,7 +107,7 @@ export function MilestoneCelebration() {
               className="w-full rounded-2xl overflow-hidden mb-4 flex items-center justify-center"
               style={{ backgroundColor: "var(--ctp-mantle)", border: "2px solid var(--ctp-surface0)" }}
             >
-              <img src={m.hero} alt="" draggable={false} className="w-full object-cover" style={{ height: 180 }} />
+              <OptImage src={m.hero} alt="" draggable={false} className="w-full object-cover" style={{ height: 180 }} />
             </div>
 
             <div className="text-center font-extrabold mb-4" style={{ color: "var(--ctp-text)", fontSize: 14 }}>

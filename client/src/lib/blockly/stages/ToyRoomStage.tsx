@@ -1,4 +1,5 @@
 import { forwardRef, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { OptImage } from "@/components/shared/OptImage";
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 
@@ -260,7 +261,7 @@ export const ToyRoomStage = forwardRef<MazeStageRef, Props>(function ToyRoomStag
         style={{ left: `${xPct(pos)}%`, bottom: "24%", transform: "translateX(-50%)", transition: "left .3s ease", filter: flash === "bonk" ? "drop-shadow(0 0 8px rgba(248,113,113,0.9))" : "drop-shadow(0 3px 5px rgba(0,0,0,0.5))" }}
       >
         {config.assets?.robot ? (
-          <img src={config.assets.robot} alt="" style={{ width: "clamp(26px,8cqh,46px)", height: "clamp(26px,8cqh,46px)", objectFit: "contain" }} />
+          <OptImage src={config.assets.robot} alt="" style={{ width: "clamp(26px,8cqh,46px)", height: "clamp(26px,8cqh,46px)", objectFit: "contain" }} />
         ) : (
           <span style={{ fontSize: "clamp(26px,8cqh,46px)", lineHeight: 1 }}>{robotEmoji}</span>
         )}
