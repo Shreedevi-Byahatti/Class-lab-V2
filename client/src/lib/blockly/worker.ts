@@ -612,8 +612,14 @@ export class AppLabRun {
         // the kid's free text only fills in colours/features — keeping a young
         // child's prompt safely on-topic. "no text/words/numbers" stops a jersey
         // coming back covered in gibberish sponsor text.
+        // Transparency clause — nano-banana tends to DRAW a checkerboard when it
+        // just hears "transparent background", so spell out real alpha and forbid
+        // the checkerboard explicitly. Kit-only; the rocket prompt is left as-is.
+        const KIT_ALPHA =
+          `on a FULLY TRANSPARENT background — a clean die-cut sticker cut out with ` +
+          `NOTHING behind it; do NOT draw a checkerboard, grey squares, or any backdrop`;
         const STYLE = kit
-          ? `Centered, front view, transparent background, kid-friendly, ` +
+          ? `Centered, front view, ${KIT_ALPHA}. Kid-friendly, ` +
             `bright saturated colors, thick playful outline, no text, no words, no numbers, no letters, no watermark.`
           : `Centered, standing upright, transparent background, kid-friendly, ` +
             `bright saturated colors, thick playful outline, no text, no watermark.`;
@@ -640,17 +646,30 @@ export class AppLabRun {
         });
         url = r.asset.public_url;
         // KIT front/back: the back is the SAME shirt (colours + pattern, no
-        // badge — that's a front-of-chest detail) seen from behind, so the two
-        // faces read as one jersey. The name + number go on the back as crisp
-        // text WE draw (setKitName), never the AI (it renders text as gibberish).
+        // badge — that's a front-of-chest detail) seen from behind, with the
+        // kid's name + number PRINTED on it — the one place we ask the AI for
+        // text (a short name + number, big and bold like a real jersey; the
+        // hardcoded subject keeps the kid's free text on-topic).
         if (kit) {
           const backParts: string[] = [];
           if (nose) backParts.push(`The shirt's main colours are ${nose}.`);
           if (body) backParts.push(`The pattern on the shirt is ${body}.`);
+          const kitName = (this.kitData?.name ?? "").trim();
+          const kitNumber = this.kitData?.number ?? 0;
+          const namePart =
+            kitName && kitNumber > 0
+              ? `Across the upper back, print the name "${kitName}" in big bold uppercase letters with the large number "${kitNumber}" below it.`
+              : kitName
+                ? `Across the upper back, print the name "${kitName}" in big bold uppercase letters.`
+                : kitNumber > 0
+                  ? `On the back, print the large number "${kitNumber}".`
+                  : ``;
           backPrompt =
             `A cute cartoon sticker of ONE children's football (soccer) team JERSEY shirt, ` +
             `drawn as a single short-sleeved shirt seen from the BACK (the plain back of the shirt, no badge). ` +
-            `${backParts.join(" ")} ${STYLE}`;
+            `${backParts.join(" ")} ${namePart} ` +
+            `Centered, ${KIT_ALPHA}. Kid-friendly, bright saturated colors, thick playful outline, ` +
+            `no watermark, no other text besides the name and number.`;
           backFilename = `kit-back-${ts}.png`;
         }
       } catch (e: any) {
@@ -666,16 +685,11 @@ export class AppLabRun {
       const caption = [nose, body, fins].filter(Boolean).join(" / ");
       await stage.paintPart("rocket", url, caption, errorMsg || undefined);
     }
-    // P4 kit designer — the kid's crisp name/number, then the BACK face. The
-    // name lands immediately; the back is a bonus generated AFTER the reveal so
-    // it never delays the front (fire-and-forget, bounded — see paintKitBack).
-    if (kit && !errorMsg) {
-      if (this.kitData && typeof stage.setKitName === "function") {
-        await stage.setKitName(this.kitData.name, this.kitData.number);
-      }
-      if (backPrompt && typeof stage.setKitBack === "function") {
-        void this.paintKitBack(backPrompt, backFilename, stage, url);
-      }
+    // P4 kit designer — the BACK face carries the kid's name/number, now PAINTED
+    // by the AI into the shirt image (not a DOM overlay). Generated AFTER the
+    // front reveal so it never delays the front (fire-and-forget, bounded).
+    if (kit && !errorMsg && backPrompt && typeof stage.setKitBack === "function") {
+      void this.paintKitBack(backPrompt, backFilename, stage, url);
     }
   }
 
