@@ -151,6 +151,9 @@ export const WorkshopStage = forwardRef<
   // on fills.rocket.backUrl (persisted with the front) so the flip survives
   // navigating away and back; `flipped` is session-only (always start on front).
   const [flipped, setFlipped] = useState(false);
+  // "Painting the back…" indicator while the back face generates (field ask:
+  // the kid should know a flip is coming). Session-only; worker-driven.
+  const [kitBackLoading, setKitBackLoading] = useState(false);
   // Visible error banner, surfaces AI failures so a fallback emoji
   // doesn't get mistaken for the kid's actual AI output. Persistent
   // (only dismissed by the kid) so a parent/teacher can read the actual
@@ -167,6 +170,7 @@ export const WorkshopStage = forwardRef<
     // The back travels inside initialFills.rocket.backUrl, so it's restored (or
     // absent) automatically per step; just reset which face is showing.
     setFlipped(false);
+    setKitBackLoading(false);
   }, [initialFills]);
 
   // Detect the moment the rocket comes together, that's the kid's payoff.
@@ -198,6 +202,8 @@ export const WorkshopStage = forwardRef<
     /** P4 kit designer — the AI-drawn BACK of the shirt, enabling the flip.
      *  `forFront` is the front URL it belongs to (freshness guard). */
     setKitBack?: (imageUrl: string, forFront: string) => Promise<void>;
+    /** P4 kit designer — "painting the back…" indicator toggle. */
+    setKitBackLoading?: (loading: boolean) => void;
   } = {
     // Worker tells us a paint is starting BEFORE the AI request fires, so
     // the kid sees "Painting <prompt>…" in the slot instead of a blank
@@ -267,6 +273,8 @@ export const WorkshopStage = forwardRef<
       });
       setFlipped(false);
     },
+    // P4 kit designer — worker toggles this around the back-face generation.
+    setKitBackLoading: (loading: boolean) => setKitBackLoading(loading),
     // Stub path-stage handlers so worker dispatch never throws if a stray
     // movement block sneaks in (kids on this step shouldn't use them, but
     // the toolbox might leak from earlier steps).
@@ -301,6 +309,7 @@ export const WorkshopStage = forwardRef<
         setKitPrint(null);
         // The back lives on fills.rocket.backUrl, which we just dropped above.
         setFlipped(false);
+        setKitBackLoading(false);
       },
       getResult() {
         // Win when the single combined rocket image has landed (and didn't
@@ -597,6 +606,7 @@ export const WorkshopStage = forwardRef<
                 <KitFlipCard
                   frontUrl={fills.rocket.imageUrl}
                   backUrl={fills.rocket?.backUrl ?? null}
+                  backLoading={kitBackLoading}
                   print={kitPrint}
                   flipped={flipped}
                   onFlip={() => setFlipped((f) => !f)}
@@ -915,6 +925,7 @@ function KitFlipCard({
   onFlip,
   squarePx,
   onFrontError,
+  backLoading = false,
 }: {
   frontUrl: string;
   backUrl: string | null;
@@ -923,6 +934,9 @@ function KitFlipCard({
   onFlip: () => void;
   squarePx: number;
   onFrontError: () => void;
+  /** True while the back face is still generating — shows the "painting the
+   *  back…" pill so the kid knows a flip is coming. */
+  backLoading?: boolean;
 }) {
   const glow = (
     <div
@@ -947,6 +961,8 @@ function KitFlipCard({
     ) : null;
 
   // No back face → the original single-image behaviour, name printed on front.
+  // While the back is still painting, a pulsing pill (where the flip control
+  // will appear) tells the kid MORE is coming — no dead-end silence.
   if (!backUrl) {
     return (
       <div className="relative w-full h-full flex items-center justify-center">
@@ -963,6 +979,21 @@ function KitFlipCard({
             {print.number > 0 && (
               <span style={{ fontWeight: 900, fontSize: (squarePx || 320) * 0.055, color: "#b47f11" }}>Nº {print.number}</span>
             )}
+          </div>
+        )}
+        {backLoading && (
+          <div
+            className="absolute bottom-[3%] left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[12px] font-extrabold pointer-events-none"
+            style={{
+              background: "rgba(255,255,255,0.92)",
+              color: "#5b21b6",
+              border: "2px dashed rgba(139,92,246,0.75)",
+              boxShadow: "0 8px 20px rgba(0,0,0,0.35)",
+              animation: "ws-backload-pulse 1.4s ease-in-out infinite",
+            }}
+          >
+            <span aria-hidden>🎨</span> Painting the back of your shirt…
+            <style>{`@keyframes ws-backload-pulse { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }`}</style>
           </div>
         )}
       </div>

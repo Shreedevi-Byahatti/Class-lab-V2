@@ -299,6 +299,9 @@ const PlayImageBody = z.object({
   filename: z.string().min(1).max(200),
   aspectRatio: z.string().optional(),
   imageUrls: z.array(z.string().url()).max(4).optional(),
+  /** Post-process through fal background-removal for real alpha (kit designer).
+   *  Additive + optional; old clients simply never send it. */
+  transparent: z.boolean().optional(),
 });
 
 router.post("/ai/image", requireStudent, async (req, res) => {
@@ -339,6 +342,7 @@ router.post("/ai/image", requireStudent, async (req, res) => {
         prompt: body.prompt,
         imageUrls: body.imageUrls,
         aspectRatio: body.aspectRatio,
+        transparent: body.transparent,
         falKey,
       });
     } catch (genErr) {

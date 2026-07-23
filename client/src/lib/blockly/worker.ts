@@ -646,6 +646,9 @@ export class AppLabRun {
           projectId: "applab-runtime",
           filename: `${kit ? "kit" : "rocket"}-${ts}.png`,
           aspectRatio: "1:1",
+          // KIT only: server strips the background for REAL alpha — the model
+          // otherwise DRAWS a checkerboard. Rocket ships unchanged.
+          transparent: kit || undefined,
         });
         url = r.asset.public_url;
         // KIT front/back: the back is the SAME shirt (colours + pattern, no
@@ -705,8 +708,11 @@ export class AppLabRun {
    *  not on this instance). Never throws (fire-and-forget). */
   private async paintKitBack(prompt: string, filename: string, stage: StageHandlers, frontUrl: string): Promise<void> {
     const TIMEOUT_MS = 20_000;
+    // "Painting the back…" indicator so the kid knows a flip is coming (field
+    // ask). Cleared in EVERY exit path below — arrival, failure, or timeout.
+    stage.setKitBackLoading?.(true);
     try {
-      const req = apiGenerateImage({ prompt, projectId: "applab-runtime", filename, aspectRatio: "1:1" })
+      const req = apiGenerateImage({ prompt, projectId: "applab-runtime", filename, aspectRatio: "1:1", transparent: true })
         .catch((e: unknown) => { console.warn("[paint-kit] back gen failed; keeping front:", e); return null; });
       const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), TIMEOUT_MS));
       const res = await Promise.race([req, timeout]);
@@ -718,6 +724,8 @@ export class AppLabRun {
       }
     } catch (e) {
       console.warn("[paint-kit] back face skipped:", e);
+    } finally {
+      stage.setKitBackLoading?.(false);
     }
   }
 
