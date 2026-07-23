@@ -1,4 +1,5 @@
 import { forwardRef, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { OptImage } from "@/components/shared/OptImage";
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 
@@ -286,7 +287,7 @@ export const SinkStage = forwardRef<MazeStageRef, Props>(function SinkStage({ co
               style={{ width: "clamp(26px,8cqh,46px)", height: "clamp(26px,8cqh,46px)", backgroundImage: `url(${A.robotSheet})`, backgroundSize: "400% 700%", imageRendering: "pixelated" }}
             />
           ) : A?.robot ? (
-            <img src={A.robot} alt="" style={{ width: "clamp(26px,8cqh,46px)", height: "clamp(26px,8cqh,46px)", objectFit: "contain" }} />
+            <OptImage src={A.robot} alt="" style={{ width: "clamp(26px,8cqh,46px)", height: "clamp(26px,8cqh,46px)", objectFit: "contain" }} />
           ) : (
             <span style={{ fontSize: "clamp(26px,8cqh,46px)", lineHeight: 1 }}>{robotEmoji}</span>
           )}

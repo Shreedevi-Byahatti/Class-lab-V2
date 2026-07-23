@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { OptImage } from "@/components/shared/OptImage";
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 import { playPaintSfx } from "@/lib/sfx";
@@ -355,7 +356,7 @@ export const WorkshopStage = forwardRef<
             shootout stage, so the kit ceremony stays in the lesson's world. */}
         {kit && (
           <>
-            <img
+            <OptImage
               src="/tiny/footballbg/stands.png"
               alt=""
               draggable={false}
@@ -451,7 +452,7 @@ export const WorkshopStage = forwardRef<
               >
                 {isFilled ? (
                   fill?.imageUrl ? (
-                    <img
+                    <OptImage
                       src={fill.imageUrl}
                       alt=""
                       className="w-full h-full object-contain animate-fab-pop"
@@ -583,7 +584,7 @@ export const WorkshopStage = forwardRef<
                     }}
                   />
                 )}
-                <img
+                <OptImage
                   src={fills.rocket.imageUrl}
                   alt={kit ? "Your kit" : "Your painted rocket"}
                   className={kit ? "h-[78%] w-auto object-contain relative" : "w-full h-full object-contain"}

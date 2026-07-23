@@ -10,6 +10,7 @@ import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
 import { RecipeCard } from "@/components/concepts/RecipeCard";
 import { LESSON_DIAGRAMS, JOURNEY_ICONS, WcChampionsScene } from "@/components/concepts/LessonDiagrams";
 import { LESSON_INTERACTIONS } from "@/components/concepts/LessonInteractions";
+import { OptImage } from "@/components/shared/OptImage";
 import { EqualPartsPizza, FractionBar, NumberLine, FD } from "@/lib/fractions/FractionDiagrams";
 import { COMMANDS_SCENES } from "./scenes/commandsScenes";
 import { GAME_MAKER_SCENES } from "./scenes/gameMakerScenes";
@@ -891,7 +892,7 @@ export function ImageSlide({ src, caption }: { src: string; caption?: string }) 
          *  (matches production). The card is slightly wider than 16:9, so a few px
          *  crop off top/bottom, the subject is centred + the caption sits over the
          *  bottom strip, so nothing important is lost. */
-        <img src={src} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} onError={() => setBroken(true)} />
+        <OptImage src={src} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} onError={() => setBroken(true)} />
       )}
       {caption && !broken && (
         <div className="absolute left-1/2 -translate-x-1/2 bottom-3 max-w-[98%] px-4 py-2 rounded-xl backdrop-blur-md text-center" style={{ background: "rgba(8,8,18,0.66)", color: "white", boxShadow: "0 8px 22px rgba(0,0,0,0.5)" }}>

@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { OptImage } from "@/components/shared/OptImage";
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 
@@ -65,7 +66,7 @@ export const SkyStage = forwardRef<MazeStageRef, { config: SkyConfig; solved?: b
       crashed ? (
         <span style={{ fontSize: size, display: "inline-block", filter }}>😵</span>
       ) : robotImage ? (
-        <img src={robotImage} alt="" style={{ width: size * 1.3, height: size * 1.3, objectFit: "contain", imageRendering: "pixelated", display: "inline-block", filter }} />
+        <OptImage src={robotImage} alt="" style={{ width: size * 1.3, height: size * 1.3, objectFit: "contain", imageRendering: "pixelated", display: "inline-block", filter }} />
       ) : (
         <span style={{ fontSize: size, display: "inline-block", filter }}>{robot}</span>
       );
@@ -158,7 +159,7 @@ export const SkyStage = forwardRef<MazeStageRef, { config: SkyConfig; solved?: b
         const mk = Math.max(0, Math.min(height, topK + (free ? 0 : 1)));
         return (
           <div className="relative w-full h-full overflow-hidden" style={{ background: "#16131f" }}>
-            <img src={art} alt="" onError={() => setBgError(true)} className="absolute inset-0 w-full h-full" style={{ objectFit: "cover" }} />
+            <OptImage src={art} alt="" onError={() => setBgError(true)} className="absolute inset-0 w-full h-full" style={{ objectFit: "cover" }} />
             {/* goal marker on the art's step N (Pib at the top for the final climb) */}
             {!free && (
               <div className="absolute" style={{ left: `${sx(topK)}%`, bottom: `${syb(topK)}%`, transform: "translate(-50%,0)" }}>
@@ -212,7 +213,7 @@ export const SkyStage = forwardRef<MazeStageRef, { config: SkyConfig; solved?: b
             <div className="absolute inset-0" style={{ backgroundImage: `url(${config.bgTile})`, backgroundRepeat: "repeat", backgroundSize: "72px auto", opacity: 0.9 }} />
           )}
           {stepSprite && config.bgTile && !bgError && (
-            <img src={config.bgTile} alt="" onError={() => setBgError(true)} style={{ display: "none" }} />
+            <OptImage src={config.bgTile} alt="" onError={() => setBgError(true)} style={{ display: "none" }} />
           )}
           {/* warm window glow up top (fades in behind treads when no bg art) */}
           <div className="absolute" style={{ right: "6%", top: "8%", width: 80, height: 98, borderRadius: 10, background: "linear-gradient(180deg, rgba(255,214,140,0.34), rgba(255,214,140,0.04))", boxShadow: "0 0 60px rgba(255,205,120,0.22)" }} />
@@ -226,7 +227,7 @@ export const SkyStage = forwardRef<MazeStageRef, { config: SkyConfig; solved?: b
                 {gap ? (
                   <div className="w-full h-full rounded-[6px]" style={{ background: "repeating-linear-gradient(45deg,#3a1414,#3a1414 5px,#241010 5px,#241010 10px)", border: "2px dashed #ef4444", boxShadow: "inset 0 0 8px rgba(0,0,0,0.6)" }} />
                 ) : stepSprite && !stepImgError ? (
-                  <img src={stepSprite} alt="" onError={() => setStepImgError(true)} className="w-full h-full" style={{ objectFit: "fill", filter: climbed ? "drop-shadow(0 0 12px rgba(255,205,120,0.6))" : "drop-shadow(0 3px 4px rgba(0,0,0,0.4))" }} />
+                  <OptImage src={stepSprite} alt="" onError={() => setStepImgError(true)} className="w-full h-full" style={{ objectFit: "fill", filter: climbed ? "drop-shadow(0 0 12px rgba(255,205,120,0.6))" : "drop-shadow(0 3px 4px rgba(0,0,0,0.4))" }} />
                 ) : (
                   <div className="w-full h-full rounded-[6px]" style={{ background: "linear-gradient(180deg,#b98a52 0%,#a5763f 42%,#7c5528 100%)", borderTop: "2px solid #d8ad74", boxShadow: climbed ? "0 4px 10px rgba(0,0,0,0.4), 0 0 14px rgba(255,205,120,0.5)" : "0 4px 10px rgba(0,0,0,0.4)" }} />
                 )}
@@ -237,7 +238,7 @@ export const SkyStage = forwardRef<MazeStageRef, { config: SkyConfig; solved?: b
           {cat && (
             <div className="absolute flex items-end" style={{ left: `${Math.max(3, cx(cat.step) - stepW * 0.85)}%`, bottom: `${cyTop(cat.step) + stepH * 0.5}%`, transform: "translate(-50%,0)" }}>
               {cat.image ? (
-                <img src={cat.image} alt="" style={{ width: 44, height: 44, objectFit: "contain", filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.5))" }} />
+                <OptImage src={cat.image} alt="" style={{ width: 44, height: 44, objectFit: "contain", filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.5))" }} />
               ) : (
                 <span style={{ fontSize: 30 }}>🐈</span>
               )}

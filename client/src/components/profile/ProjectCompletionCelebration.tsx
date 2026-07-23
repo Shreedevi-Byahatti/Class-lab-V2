@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { OptImage } from "@/components/shared/OptImage";
 import { useStore } from "@/store";
 import { avatarStyle } from "@/lib/profile";
 import { Confetti } from "./Confetti";
@@ -145,7 +146,7 @@ export function ProjectCompletionCelebration() {
                   maxHeight: 224,
                 }}
               >
-                <img
+                <OptImage
                   src={heroUrl}
                   alt="Your creation"
                   className="w-full object-contain"

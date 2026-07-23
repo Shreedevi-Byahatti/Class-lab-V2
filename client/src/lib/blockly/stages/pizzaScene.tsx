@@ -11,6 +11,7 @@
  *  transparent + packed FEET-FLUSH into a uniform grid (scratchpad/slice_sheet.py).
  */
 import { useEffect, useRef, useState } from "react";
+import { bgUrl } from "@/components/shared/OptImage";
 import { playSettleJingle, playServedSfx } from "@/lib/sfx";
 
 /** The filling window: up to this many seated guests along the storefront ,
@@ -177,7 +178,7 @@ function Sprite({ k, row, col, flip, height }: { k: string; row: number; col: nu
       style={{
         width,
         height: h,
-        backgroundImage: `url(${s.src})`,
+        backgroundImage: `url(${bgUrl(s.src)})`,
         backgroundRepeat: "no-repeat",
         backgroundSize: `${s.cols * width}px ${s.rows * h}px`,
         backgroundPosition: `${-col * width}px ${-row * h}px`,

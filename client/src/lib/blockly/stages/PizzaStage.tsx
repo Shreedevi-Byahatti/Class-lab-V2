@@ -1,4 +1,5 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { OptImage } from "@/components/shared/OptImage";
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
 import { SceneAgents, type RailReaction, type RailCast } from "./pizzaScene";
@@ -274,7 +275,7 @@ function AmbientScene({ paused = false, focus = "wide", time = "day", reaction =
         {/* the EMPTY building cutaway, always the same world; order steps ZOOM in
             (RAIL_FOCI.order) rather than swapping to a separate scene. rect IS 3:4
             so it fills with no crop; sprites ground to the painted floor lines. */}
-        <img src={inside ? "/tiny/pizzaworld/building-cutaway.png" : "/tiny/pizzaworld/building.png"} alt="" draggable={false} className="absolute inset-0 w-full h-full" />
+        <OptImage src={inside ? "/tiny/pizzaworld/building-cutaway.png" : "/tiny/pizzaworld/building.png"} alt="" draggable={false} className="absolute inset-0 w-full h-full" />
 
         {/* "Nonna's Pizza" shop sign, crisp CSS wordmark on the storefront (the
             story shop name; baked AI text garbles, so we overlay it). rect.w drives
@@ -535,7 +536,7 @@ function KitchenBackdrop() {
     <div aria-hidden className="absolute inset-0 z-0 overflow-hidden">
       {/* the real TOP-DOWN Nonna's-table art (flour, cutter, tomatoes, cheese,
           pepperoni, basil, checkered napkin, clear floured centre for the pizza) */}
-      <img src="/tiny/pizzatable/table.png" alt="" draggable={false} className="absolute inset-0 w-full h-full" style={{ objectFit: "cover" }} />
+      <OptImage src="/tiny/pizzatable/table.png" alt="" draggable={false} className="absolute inset-0 w-full h-full" style={{ objectFit: "cover" }} />
       {/* gentle overhead warm light on the centre + a soft depth vignette so the
           pizza (drawn on its board) pops in the middle */}
       <div className="absolute inset-0" style={{ background: "radial-gradient(52% 46% at 50% 45%, rgba(255,238,184,0.16), transparent 60%)" }} />

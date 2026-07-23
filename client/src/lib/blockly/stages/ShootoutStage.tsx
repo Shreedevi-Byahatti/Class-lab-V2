@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { OptImage } from "@/components/shared/OptImage";
 import type { CSSProperties } from "react";
 import type { StageHandlers } from "../worker";
 import type { MazeStageRef } from "./MazeStage";
@@ -551,7 +552,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
           the image at all), so the coded pitch below is the SINGLE ground and no
           "second field" can ever leak behind the goal. Anchored bottom so the
           barrier wall sits right on the goal line. */}
-      <img
+      <OptImage
         data-stands
         src="/tiny/footballbg/stands.png"
         alt=""
