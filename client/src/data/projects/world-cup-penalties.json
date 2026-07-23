@@ -1380,15 +1380,15 @@
         "conditionals"
       ],
       "toolbox": "shootout-10",
-      "instructions": "THE FINAL, 5 lives! Both branches: 🧤 left? → 🎯 aim right, else → 🎯 aim left. 💪 3, ⚽ shoot!",
-      "success": "You read Mira all five rounds, win 5–4, and keep all five lives.",
+      "instructions": "THE FINAL! 🏆 Read Mira: 🧤 left → 🎯 aim right, else → aim left. 💪 3, ⚽ shoot. Score all 5!",
+      "success": "You read Mira all 5 rounds and scored every kick. Champions, 5-4! 🏆",
       "intendedSolution": "Inside 🔔 when the whistle: 🧩 if 🧤 keeper on the left? then 🎯 aim right, else 🎯 aim left; 💪 set power 3; ⚽ shoot. The rival bags 4 and a tie is a LOSS; only reading Mira all five rounds wins it 5–4.",
       "commonError": "Leaves a branch empty or aims one way every round. Mira saves it, the rival ties you, and a tie is a loss.",
       "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, TGAME): telegraph plan [left, right, centre, left, right], rival bags 4 of 5, suddenDeath OFF; the best blind line (constant centre) ties 4–4 and a tie is a LOSS; only five perfect reads win 5–4. Lives add stakes, not slack: the intended run loses none.",
       "hints": [
         "Mira jumps at the whistle. Read 🧤 before you aim, every round.",
         "Fill BOTH branches: left? → 🎯 aim right; else → 🎯 aim left.",
-        "A tie is a LOSS. Five perfect kicks at 💪 3 wins it 5–4.",
+        "Mira's team scores 4. Miss one and you tie, and a tie loses. Score all 5 to win 5-4!",
         "Lost a life? One branch aims INTO her jump. Check both branches."
       ],
       "theory": {
@@ -1397,16 +1397,16 @@
         "beats": [
           {
             "type": "story",
-            "caption": "THE FINAL: five lives! 🏆",
-            "say": "The World Cup final. It is ALL Mira. Five rounds. She will jump to every corner she knows. The ref shows five footballs. Your five LIVES. And a tie will NOT lift the cup. Score all five. Ready?",
+            "caption": "THE BIG FINAL! 🏆",
+            "say": "The World Cup final! You against Mira, five kicks each. Her team is strong and will score four, so read Mira every round and score all five. Do that and you lift the cup, 5-4! Ready?",
             "image": "/tiny/football/the-decider.png",
             "teacherNote": "The climax composes EVERYTHING on one opponent: Mira's telegraph leap (the read from the quarter-final and the semi-final) at its fastest, best-of-5 vs a rival who bags four, five lives, and NO sudden death; a tie is a loss. Let the stakes land before the mechanics: only five perfect reads lift the cup."
           },
           {
             "type": "concept",
             "explainer": {
-              "term": "Five lives ⚽⚽⚽⚽⚽",
-              "text": "Every save or miss costs one **LIFE**. Zero lives, the final is lost. Watch the LIVES row at the top. Read her every round and you keep all five.",
+              "term": "Your 5 lives ❤️❤️❤️❤️❤️",
+              "text": "Miss a kick and you lose a ❤️. Lose all five and the final is over. Read Mira right every round and you keep them all!",
               "diagram": "five-lives"
             },
             "teacherNote": "The lives mechanic debuts HERE (the arcade stake). It punishes guessing and rewards the read; exactly the skill the arc built. The LIVES row is top-right on the pitch."
@@ -1415,7 +1415,7 @@
             "type": "concept",
             "explainer": {
               "term": "Both branches aim away 🧩",
-              "text": "This time YOU build the whole rule, both branches. If she is ON the left → aim right. Else → aim left. Get one branch wrong and Mira saves it, and a save costs a LIFE. Both branches must aim away, so every corner she picks, your kick has an answer.",
+              "text": "This time YOU build the whole rule. If Mira is on the left → aim right. Else → aim left. Fill both branches so every jump has an answer, and she can never save it!",
               "points": [
                 "then → aim right",
                 "else → aim left",
