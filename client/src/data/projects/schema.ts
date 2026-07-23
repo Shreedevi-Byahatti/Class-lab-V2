@@ -758,6 +758,10 @@ const Task = z
     success: z.string().optional(),
     /** The target program in words/pseudo (coding steps), also the auto-playtest oracle. */
     intendedSolution: z.string().optional(),
+    /** The finished-build teacher key (a Blockly serialization) shown in the
+     *  facilitator-only 🗝️ panel. Distinct from starterBlocks (the child's
+     *  starting scaffold); solutionBlocks stay the finished build. */
+    solutionBlocks: z.unknown().optional(),
     /** The predictable mistake this step anticipates (informs hints + debug). */
     commonError: z.string().optional(),
     /** Marks an INTENTIONAL toolbox restriction (e.g. Repeat locked to force
