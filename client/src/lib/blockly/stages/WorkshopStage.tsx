@@ -143,6 +143,12 @@ export const WorkshopStage = forwardRef<
   // P4 kit designer — the kid's name + number, printed as REAL crisp text over
   // the finished jersey (the AI never renders text — it comes out gibberish).
   const [kitPrint, setKitPrint] = useState<{ name: string; number: number } | null>(null);
+  // P4 kit front/back flip — the AI-drawn BACK of the shirt (same colours +
+  // pattern, back view) and which face is showing. The back is a bonus: if the
+  // worker never sends one (older run / back gen failed), the flip control just
+  // doesn't appear and the name prints on the front, as before.
+  const [kitBack, setKitBack] = useState<string | null>(null);
+  const [flipped, setFlipped] = useState(false);
   // Visible error banner, surfaces AI failures so a fallback emoji
   // doesn't get mistaken for the kid's actual AI output. Persistent
   // (only dismissed by the kid) so a parent/teacher can read the actual
@@ -156,6 +162,10 @@ export const WorkshopStage = forwardRef<
     setFills(initialFills);
     setLoading({});
     setRevealing(false);
+    // The back face is session-only (not persisted), so clear it on any step
+    // switch — never show one step's back behind another step's front.
+    setKitBack(null);
+    setFlipped(false);
   }, [initialFills]);
 
   // Detect the moment the rocket comes together, that's the kid's payoff.
@@ -184,6 +194,8 @@ export const WorkshopStage = forwardRef<
      *  StageHandlers doesn't declare it, so the local type is widened here;
      *  the worker call is gated on `typeof stage.setKitName === "function"`. */
     setKitName?: (name: string, number: number) => Promise<void>;
+    /** P4 kit designer — the AI-drawn BACK of the shirt, enabling the flip. */
+    setKitBack?: (imageUrl: string) => Promise<void>;
   } = {
     // Worker tells us a paint is starting BEFORE the AI request fires, so
     // the kid sees "Painting <prompt>…" in the slot instead of a blank
@@ -238,6 +250,12 @@ export const WorkshopStage = forwardRef<
     setKitName: async (name: string, number: number) => {
       setKitPrint({ name: String(name ?? "").toUpperCase().slice(0, 12), number: Number(number) || 0 });
     },
+    // P4 kit designer — stash the AI-drawn back of the shirt; always start on
+    // the front face so the flip is a deliberate tap.
+    setKitBack: async (imageUrl: string) => {
+      setKitBack(imageUrl || null);
+      setFlipped(false);
+    },
     // Stub path-stage handlers so worker dispatch never throws if a stray
     // movement block sneaks in (kids on this step shouldn't use them, but
     // the toolbox might leak from earlier steps).
@@ -270,6 +288,8 @@ export const WorkshopStage = forwardRef<
         setLoading({});
         setRevealing(false);
         setKitPrint(null);
+        setKitBack(null);
+        setFlipped(false);
       },
       getResult() {
         // Win when the single combined rocket image has landed (and didn't
@@ -562,72 +582,54 @@ export const WorkshopStage = forwardRef<
         {fills.rocket && (
           <div className="absolute inset-0 z-10 flex items-center justify-center p-[5%] animate-fab-pop">
             {fills.rocket.imageUrl ? (
-              <div
-                className="relative w-full h-full rounded-2xl overflow-hidden flex items-center justify-center"
-                style={kit ? {
-                  // KIT reveal: the shirt hangs in the STADIUM itself (the
-                  // stage behind is the stands + grass backdrop) under a soft
-                  // trophy-presentation light — no dressing-room box.
-                  background: "transparent",
-                } : {
-                  background: "#ffffff",
-                  boxShadow: "0 14px 32px rgba(0,0,0,0.45), inset 0 0 0 3px rgba(255,255,255,0.9)",
-                }}
-              >
-                {kit && (
-                  <div
-                    aria-hidden
-                    className="absolute left-1/2 -translate-x-1/2 pointer-events-none"
-                    style={{
-                      top: "-12%", width: "70%", height: "58%",
-                      background: "radial-gradient(ellipse at 50% 0%, rgba(255,244,200,0.5) 0%, transparent 68%)",
-                    }}
-                  />
-                )}
-                <OptImage
-                  src={fills.rocket.imageUrl}
-                  alt={kit ? "Your kit" : "Your painted rocket"}
-                  className={kit ? "h-[78%] w-auto object-contain relative" : "w-full h-full object-contain"}
-                  draggable={false}
-                  onError={() => {
+              kit ? (
+                <KitFlipCard
+                  frontUrl={fills.rocket.imageUrl}
+                  backUrl={kitBack}
+                  print={kitPrint}
+                  flipped={flipped}
+                  onFlip={() => setFlipped((f) => !f)}
+                  squarePx={squarePx}
+                  onFrontError={() => {
                     setFills((prev) => {
                       const cur = prev.rocket;
                       if (!cur?.imageUrl) return prev;
-                      return { ...prev, rocket: { error: "couldn't load the painted rocket", prompt: cur.prompt } };
+                      return { ...prev, rocket: { error: "couldn't load your kit", prompt: cur.prompt } };
                     });
-                    setErrorBanner(
-                      "The painted rocket couldn't load, make sure the 'class-lab' storage bucket exists and is set to Public.",
-                    );
+                    setErrorBanner("Your kit couldn't load — press Play to try again.");
                   }}
                 />
-                {kit && kitPrint && (!!kitPrint.name || kitPrint.number > 0) && (
-                  <div
-                    className="absolute left-1/2 -translate-x-1/2 pointer-events-none flex items-baseline gap-2 px-5 py-2 rounded-2xl animate-fab-pop"
-                    style={{
-                      bottom: "4%",
-                      background: "rgba(255,255,255,0.94)",
-                      border: "2px solid rgba(255,215,90,0.9)",
-                      boxShadow: "0 10px 26px rgba(0,0,0,0.45)",
+              ) : (
+                <div
+                  className="relative w-full h-full rounded-2xl overflow-hidden flex items-center justify-center"
+                  style={{
+                    background: "#ffffff",
+                    boxShadow: "0 14px 32px rgba(0,0,0,0.45), inset 0 0 0 3px rgba(255,255,255,0.9)",
+                  }}
+                >
+                  <OptImage
+                    src={fills.rocket.imageUrl}
+                    alt="Your painted rocket"
+                    className="w-full h-full object-contain"
+                    draggable={false}
+                    onError={() => {
+                      setFills((prev) => {
+                        const cur = prev.rocket;
+                        if (!cur?.imageUrl) return prev;
+                        return { ...prev, rocket: { error: "couldn't load the painted rocket", prompt: cur.prompt } };
+                      });
+                      setErrorBanner(
+                        "The painted rocket couldn't load — press Play to try again.",
+                      );
                     }}
-                  >
-                    {kitPrint.name && (
-                      <span style={{ fontWeight: 900, letterSpacing: "0.12em", fontSize: (squarePx || 320) * 0.045, color: "#1e2440" }}>
-                        {kitPrint.name}
-                      </span>
-                    )}
-                    {kitPrint.number > 0 && (
-                      <span style={{ fontWeight: 900, fontSize: (squarePx || 320) * 0.055, color: "#b47f11" }}>
-                        Nº {kitPrint.number}
-                      </span>
-                    )}
-                  </div>
-                )}
-              </div>
+                  />
+                </div>
+              )
             ) : fills.rocket.error ? (
               <div
                 className="w-full h-full rounded-2xl flex flex-col items-center justify-center gap-2 text-center px-6"
                 style={{ border: "3px solid #f87171", background: "rgba(239,68,68,0.18)", color: "#fecaca" }}
-                title={`AI couldn't paint "${fills.rocket.prompt ?? "your rocket"}"`}
+                title={`AI couldn't paint "${fills.rocket.prompt ?? (kit ? "your kit" : "your rocket")}"`}
               >
                 <span className="text-[40px]" aria-hidden>⚠️</span>
                 <span className="text-[13px] font-extrabold">AI couldn't paint that, press Play to try again</span>
@@ -889,6 +891,115 @@ function RocketSilhouette({ accent }: { accent: string }) {
  *  Chips live-track the slot states (empty → pulsing "describe it!", loading →
  *  shimmer, filled → the kid's own words, error → red). Replaces the old
  *  rocket-geometry rings + ghost wireframe. */
+/** The finished kit as a flippable card: the AI-drawn FRONT (colours + pattern
+ *  + badge) and BACK (same shirt from behind) with the kid's crisp name + number
+ *  printed on the back, like a real jersey. When there's no back image (older
+ *  run / back gen failed) it degrades to a single front face with the name on
+ *  it, so the name is never lost. */
+function KitFlipCard({
+  frontUrl,
+  backUrl,
+  print,
+  flipped,
+  onFlip,
+  squarePx,
+  onFrontError,
+}: {
+  frontUrl: string;
+  backUrl: string | null;
+  print: { name: string; number: number } | null;
+  flipped: boolean;
+  onFlip: () => void;
+  squarePx: number;
+  onFrontError: () => void;
+}) {
+  const glow = (
+    <div
+      aria-hidden
+      className="absolute left-1/2 -translate-x-1/2 pointer-events-none"
+      style={{ top: "-12%", width: "70%", height: "58%", background: "radial-gradient(ellipse at 50% 0%, rgba(255,244,200,0.5) 0%, transparent 68%)" }}
+    />
+  );
+  const nameTag =
+    print && (!!print.name || print.number > 0) ? (
+      <div
+        className="absolute left-1/2 -translate-x-1/2 pointer-events-none flex items-baseline gap-2 px-5 py-2 rounded-2xl animate-fab-pop"
+        style={{ bottom: "16%", background: "rgba(255,255,255,0.94)", border: "2px solid rgba(255,215,90,0.9)", boxShadow: "0 10px 26px rgba(0,0,0,0.45)" }}
+      >
+        {print.name && (
+          <span style={{ fontWeight: 900, letterSpacing: "0.12em", fontSize: (squarePx || 320) * 0.045, color: "#1e2440" }}>{print.name}</span>
+        )}
+        {print.number > 0 && (
+          <span style={{ fontWeight: 900, fontSize: (squarePx || 320) * 0.055, color: "#b47f11" }}>Nº {print.number}</span>
+        )}
+      </div>
+    ) : null;
+
+  // No back face → the original single-image behaviour, name printed on front.
+  if (!backUrl) {
+    return (
+      <div className="relative w-full h-full flex items-center justify-center">
+        {glow}
+        <OptImage src={frontUrl} alt="Your kit" className="h-[78%] w-auto object-contain relative" draggable={false} onError={onFrontError} />
+        {print && (!!print.name || print.number > 0) && (
+          <div
+            className="absolute left-1/2 -translate-x-1/2 pointer-events-none flex items-baseline gap-2 px-5 py-2 rounded-2xl animate-fab-pop"
+            style={{ bottom: "4%", background: "rgba(255,255,255,0.94)", border: "2px solid rgba(255,215,90,0.9)", boxShadow: "0 10px 26px rgba(0,0,0,0.45)" }}
+          >
+            {print.name && (
+              <span style={{ fontWeight: 900, letterSpacing: "0.12em", fontSize: (squarePx || 320) * 0.045, color: "#1e2440" }}>{print.name}</span>
+            )}
+            {print.number > 0 && (
+              <span style={{ fontWeight: 900, fontSize: (squarePx || 320) * 0.055, color: "#b47f11" }}>Nº {print.number}</span>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative w-full h-full flex items-center justify-center" style={{ perspective: 1400 }}>
+      {glow}
+      <button
+        type="button"
+        onClick={onFlip}
+        aria-label={flipped ? "Show the front of your kit" : "Show the back of your kit"}
+        className="relative bg-transparent border-0 p-0 cursor-pointer"
+        style={{ width: "80%", height: "80%" }}
+      >
+        <div
+          className="relative w-full h-full"
+          style={{
+            transformStyle: "preserve-3d",
+            transition: "transform 0.7s cubic-bezier(0.22,1,0.36,1)",
+            transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)",
+          }}
+        >
+          {/* FRONT — colours / pattern / badge */}
+          <div className="absolute inset-0 flex items-center justify-center" style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}>
+            <OptImage src={frontUrl} alt="Your kit, front" className="max-h-full max-w-full w-auto h-auto object-contain" draggable={false} onError={onFrontError} />
+          </div>
+          {/* BACK — same shirt from behind + the kid's name & number */}
+          <div className="absolute inset-0 flex items-center justify-center" style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", transform: "rotateY(180deg)" }}>
+            <OptImage src={backUrl} alt="Your kit, back" className="max-h-full max-w-full w-auto h-auto object-contain" draggable={false} />
+            {nameTag}
+          </div>
+        </div>
+      </button>
+      {/* Flip hint / control — always visible so the kid knows there's a back. */}
+      <button
+        type="button"
+        onClick={onFlip}
+        className="absolute bottom-[3%] left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[12px] font-extrabold press-bounce"
+        style={{ background: "rgba(255,255,255,0.95)", color: "#1e2440", border: "2px solid rgba(255,215,90,0.95)", boxShadow: "0 8px 20px rgba(0,0,0,0.4)" }}
+      >
+        <span aria-hidden>↻</span> {flipped ? "See the front" : "See the back"}
+      </button>
+    </div>
+  );
+}
+
 function KitTemplateCanvas({
   fills,
   loading,
