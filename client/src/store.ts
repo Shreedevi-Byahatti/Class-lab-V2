@@ -157,7 +157,7 @@ export type ProjectStateLocal = {
       /** Workshop stage state, per-slot fills (AI URL or fallback emoji).
        *  Persists so the kid can navigate away from a paint task and come
        *  back to see their rocket instead of an empty silhouette. */
-      workshopFills?: Record<string, { imageUrl?: string; emoji?: string; prompt?: string; error?: string }>;
+      workshopFills?: Record<string, { imageUrl?: string; emoji?: string; prompt?: string; error?: string; backUrl?: string }>;
       lastSaved: number;
     }
   >;
