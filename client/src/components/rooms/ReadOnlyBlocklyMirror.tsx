@@ -8,12 +8,12 @@
 import { useEffect, useRef } from "react";
 import * as Blockly from "blockly/core";
 import "blockly/blocks";
-import * as En from "blockly/msg/en";
+import { installBlocklyLocale } from "@/lib/blockly/locale";
 import "@/lib/blockly/blocks"; // ClassLab block definitions
 import "@/lib/blockly/blocks-movement";
 import "@/lib/blockly/blocks-workshop";
 
-Blockly.setLocale(En as unknown as Record<string, string>);
+installBlocklyLocale();
 
 const READONLY_THEME = Blockly.Theme.defineTheme("classlab-readonly", {
   name: "classlab-readonly",

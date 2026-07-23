@@ -133,6 +133,9 @@ export type StageHandlers = {
    *  this back was generated for; the stage applies the back only if that front
    *  is still showing, so a late back from an earlier Play is dropped. */
   setKitBack?(imageUrl: string, forFront: string): Promise<void>;
+  /** Kit designer (P4) — toggle the "making the back…" indicator while the back
+   *  image generates, so the kid knows a flip is coming. */
+  setKitBackLoading?(loading: boolean): void;
 };
 
 export type EcosystemHandlers = {

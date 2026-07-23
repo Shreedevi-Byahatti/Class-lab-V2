@@ -134,12 +134,19 @@ const types = (chain) => (chain ?? []).map((b) => b.type).join(",");
 // canvas, Reset returns to exactly that, and the child builds everything.
 const STARTERLESS_STEPS = [
   "first-firm-shot", "past-the-keeper", "raise-your-game", "qualify",
-  "when-the-whistle-blows", "shake-the-marker", "read-the-keeper",
+  "when-the-whistle-blows", "shake-the-marker",
   "the-decider", "design-your-champion-kit",
 ];
 const SCAFFOLD_CHECKS = Object.fromEntries(
   STARTERLESS_STEPS.map((id) => [id, (t) => t.starterBlocks === undefined]),
 );
+// DEBUG steps ship a FULL broken plan the child fixes (stepType "debug").
+// The contract: a starter exists, it has the SAME block shape as the solution
+// (only fields differ — the bug is a value, not a missing block), and running
+// it on the step's own config visibly LOSES with the documented score.
+const DEBUG_STEPS = {
+  "read-the-keeper": { brokenScore: 2 },
+};
 const main = async () => {
   console.log(`starter-qa · ${lesson.title} · ${lesson.tasks.length} steps\n`);
   const seenImages = new Map();
@@ -167,6 +174,23 @@ const main = async () => {
     // scaffold structure (R1): every step with a spec must match it exactly
     if (SCAFFOLD_CHECKS[t.id]) {
       check("starter is the locked SCAFFOLD (child parts empty)", SCAFFOLD_CHECKS[t.id](t));
+    }
+
+    // debug steps: the broken pre-loaded plan must exist, mirror the
+    // solution's SHAPE (bug is a field value, not a missing block), and
+    // demonstrably LOSE on the step's own config at the documented score.
+    if (DEBUG_STEPS[t.id]) {
+      const spec = DEBUG_STEPS[t.id];
+      check("debug step declares stepType 'debug'", t.stepType === "debug");
+      check("debug starter (the broken plan) is present", !!t.starterBlocks);
+      const sig = (blocks) => {
+        const flag = (blocks?.blocks?.blocks ?? []).find((r) => r.type === "event_when_flag_clicked");
+        const hat = (blocks?.blocks?.blocks ?? []).find((r) => r.type === "event_when_whistle");
+        return `${types(flag ? chainOf(flag.next?.block) : [])}|${types(hat ? chainOf(hat.inputs?.DO?.block) : [])}`;
+      };
+      check("starter mirrors the solution's block shape (bug is a value)", sig(t.starterBlocks) === sig(t.solutionBlocks));
+      const broken = await runProgram(t, t.starterBlocks);
+      check(`broken starter LOSES at the documented score (${broken.myScore} of ${t.stageConfig.goalTarget}, expected ${spec.brokenScore})`, !broken.won && broken.myScore === spec.brokenScore);
     }
 
     // playable proof: the teacher-key SOLUTION must win, forced

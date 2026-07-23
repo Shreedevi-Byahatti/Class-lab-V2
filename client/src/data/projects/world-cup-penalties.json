@@ -52,7 +52,7 @@
             "type": "concept",
             "explainer": {
               "term": "Your road to the cup 🗺️",
-              "text": "You are building your own World Cup shootout game. Each stage brings a new problem. One coding idea beats each problem. Learn all four and the cup is yours.",
+              "text": "You are building your own World Cup shootout game. Each stage brings a new problem. One **coding idea** beats each problem. Learn all four and the cup is yours.",
               "points": [
                 "🏟️ Training camp: set power and aim (📦 variables)",
                 "🎫 The qualifier: five kicks, one rule (🔁 loops)",
@@ -132,7 +132,6 @@
         ],
         "forcingHint": "A soft tap rolls short! Use 💪 set power to 3, then ⚽ shoot."
       },
-
       "solutionBlocks": {
         "blocks": {
           "languageVersion": 0,
@@ -231,9 +230,9 @@
           "shootout_set_power",
           "shootout_shoot"
         ],
-        "forcingHint": "The keeper guards the middle! 🎯 set aim to left, 💪 set power to 3, then ⚽ shoot."
+        "forcingHint": "The keeper guards the middle! 🎯 set aim to left, 💪 set power to 3, then ⚽ shoot.",
+        "strikerSheet": "strikerGirl"
       },
-
       "solutionBlocks": {
         "blocks": {
           "languageVersion": 0,
@@ -513,7 +512,7 @@
             "say": "The last hurdle before the World Cup: the qualifier against the Rivals! Five kicks each. Most goals wins. One warning: their crossbar sits LOW. Kick too hard and the ball flies OVER. Write your rule once. Your repeat runs it five times.",
             "explainer": {
               "term": "The qualifier: five kicks each 🆚",
-              "text": "Beat the Rivals and you QUALIFY for the World Cup. Five kicks each, most goals wins. Careful: their crossbar sits LOW, so power 5 flies over the bar.",
+              "text": "Beat the Rivals and you QUALIFY for the World Cup. Five kicks each, most goals wins. **Careful: their crossbar sits LOW, so power 5 flies over the bar.**",
               "diagram": "qualifier-board"
             },
             "teacherNote": "Two new stakes in one story: (1) a real best-of-5 with TWO scoreboards; watch the rival's pips fill after each of your kicks; (2) the LOW crossbar plants 'too hard flies over' before they meet it. Win here = QUALIFIED, the part-one finish line."
@@ -554,9 +553,9 @@
           "shootout_set_power",
           "shootout_shoot"
         ],
-        "forcingHint": "Beat the Rivals! Kova guards the middle. 🎯 aim to a side, 💪 power 2, 3 or 4 (5 flies over!), ⚽ shoot all 5."
+        "forcingHint": "Beat the Rivals! Kova guards the middle. 🎯 aim to a side, 💪 power 2, 3 or 4 (5 flies over!), ⚽ shoot all 5.",
+        "strikerSheet": "strikerGirl"
       },
-
       "solutionBlocks": {
         "blocks": {
           "languageVersion": 0,
@@ -684,7 +683,48 @@
         ],
         "forcingHint": "The referee runs the match now. Put 💪 set power 3 and ⚽ shoot inside 🔔 when the whistle blows, and keep 🏁 start the shootout under the green flag."
       },
-      "solutionBlocks": {"blocks": {"languageVersion": 0, "blocks": [{"type": "event_when_flag_clicked", "id": "flag5", "x": 24, "y": 24, "next": {"block": {"type": "shootout_play", "id": "play5"}}}, {"type": "event_when_whistle", "id": "wh5", "x": 24, "y": 320, "inputs": {"DO": {"block": {"type": "shootout_set_power", "id": "tp5", "fields": {"POWER": "3"}, "next": {"block": {"type": "shootout_shoot", "id": "ts5"}}}}}}]}},
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flag5",
+              "x": 24,
+              "y": 24,
+              "next": {
+                "block": {
+                  "type": "shootout_play",
+                  "id": "play5"
+                }
+              }
+            },
+            {
+              "type": "event_when_whistle",
+              "id": "wh5",
+              "x": 24,
+              "y": 320,
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "shootout_set_power",
+                    "id": "tp5",
+                    "fields": {
+                      "POWER": "3"
+                    },
+                    "next": {
+                      "block": {
+                        "type": "shootout_shoot",
+                        "id": "ts5"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
       "introducesConcept": "events"
     },
     {
@@ -725,8 +765,13 @@
             "type": "concept",
             "explainer": {
               "term": "if, then, else 🧩",
-              "text": "An **if** asks a yes/no question. YES → the THEN blocks run. NO → the ELSE blocks run. In your game: 🧤 is the keeper on the left? YES → aim right. NO → aim left. The 🧤 block is a sensor. It looks at the pitch, fresh, every round.",
-              "diagram": "if-else-fork"
+              "text": "An **if** asks a yes/no question. The 🧤 block is a sensor — it looks at the pitch, fresh, every round.",
+              "diagram": "if-else-fork",
+              "points": [
+                "YES → the THEN blocks run",
+                "NO → the ELSE blocks run",
+                "Your game: 🧤 keeper on the left? YES → aim right, NO → aim left"
+              ]
             },
             "teacherNote": "The FIRST if/else the child ever builds; teach the shape here (it was previously taught two steps too late). The sensor block only fits in the IF slot."
           },
@@ -768,7 +813,86 @@
         ],
         "forcingHint": "He jumps EARLY! Ask 🧤 is the keeper on the left? in the 🧩 if: YES → 🎯 aim right, NO → 🎯 aim left. 💪 3, ⚽ shoot. Score 2 of 3!"
       },
-      "solutionBlocks": {"blocks": {"languageVersion": 0, "blocks": [{"type": "event_when_flag_clicked", "id": "flagM", "x": 24, "y": 24, "next": {"block": {"type": "shootout_play", "id": "playM"}}}, {"type": "event_when_whistle", "id": "whM", "x": 24, "y": 320, "inputs": {"DO": {"block": {"type": "controls_if", "id": "tifM", "extraState": {"hasElse": true}, "inputs": {"IF0": {"block": {"type": "shootout_keeper_diving", "id": "tdbM", "fields": {"LANE": "left"}}}, "DO0": {"block": {"type": "shootout_set_aim", "id": "taRM", "fields": {"AIM": "right"}}}, "ELSE": {"block": {"type": "shootout_set_aim", "id": "taLM", "fields": {"AIM": "left"}}}}, "next": {"block": {"type": "shootout_set_power", "id": "tpM", "fields": {"POWER": "3"}, "next": {"block": {"type": "shootout_shoot", "id": "tsM"}}}}}}}}]}},
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flagM",
+              "x": 24,
+              "y": 24,
+              "next": {
+                "block": {
+                  "type": "shootout_play",
+                  "id": "playM"
+                }
+              }
+            },
+            {
+              "type": "event_when_whistle",
+              "id": "whM",
+              "x": 24,
+              "y": 320,
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "controls_if",
+                    "id": "tifM",
+                    "extraState": {
+                      "hasElse": true
+                    },
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "shootout_keeper_diving",
+                          "id": "tdbM",
+                          "fields": {
+                            "LANE": "left"
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "shootout_set_aim",
+                          "id": "taRM",
+                          "fields": {
+                            "AIM": "right"
+                          }
+                        }
+                      },
+                      "ELSE": {
+                        "block": {
+                          "type": "shootout_set_aim",
+                          "id": "taLM",
+                          "fields": {
+                            "AIM": "left"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "shootout_set_power",
+                        "id": "tpM",
+                        "fields": {
+                          "POWER": "3"
+                        },
+                        "next": {
+                          "block": {
+                            "type": "shootout_shoot",
+                            "id": "tsM"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
       "introducesConcept": "conditionals"
     },
     {
@@ -846,29 +970,30 @@
     {
       "id": "read-the-keeper",
       "title": "The semi-final",
-      "whatYoullLearn": "One question, and the ELSE covers the other two corners.",
-      "stepType": "practice",
+      "whatYoullLearn": "Debug a decision: run it, spot the backwards branches, swap them.",
+      "stepType": "debug",
       "track": "core",
-      "difficulty": "hard",
-      "estimatedMinutes": 8,
+      "difficulty": "medium",
+      "estimatedMinutes": 5,
       "conceptIds": [
-        "conditionals"
+        "conditionals",
+        "debugging"
       ],
       "toolbox": "shootout-9",
-      "instructions": "Mira hits all THREE corners! 🧩 left? → 🎯 aim right, else → aim left. 💪 3, ⚽ shoot. Score all 5!",
-      "success": "You read Mira's jump all five rounds and aim to the open side. Five goals.",
-      "intendedSolution": "when 🟢 flag → 🏁 start the shootout. when 🔔 whistle → 🧩 if 🧤 keeper on the left? then 🎯 aim right, else 🎯 aim left; 💪 set power 3; ⚽ shoot. Mira hops corners on a plan; the read wins every round (her centre rounds leave your left open too). All 5.",
-      "commonError": "Aims one way every round. Mira's plan covers every corner, so the saves pile up short of five.",
-      "teacherNote": "Forcing (proven in scripts/shootout-playtest.mjs, T10): telegraph plan [centre, left, right, left, centre] with goalTarget 5 of 5; the best constant lane is covered once (max 4), only the read is perfect. Her centre rounds leave the else's left open, so the wired 2-branch if wins every round.",
+      "instructions": "Press ▶ — Coach's plan is BACKWARDS, it aims INTO Mira! 🔧 Swap the two 🎯 aims in the 🧩 if, then score all 5!",
+      "success": "Bug found! You swapped the backwards aims — now you read Mira every round. Five goals.",
+      "intendedSolution": "The starter plan has the two aims SWAPPED (it aims INTO Mira — only her centre rounds sneak in, 2 of 5). Fix: 🧩 if 🧤 keeper on the left? then 🎯 aim RIGHT, else 🎯 aim LEFT. Same blocks, aims swapped — the read then wins all 5.",
+      "commonError": "Rebuilds the whole plan or changes the sensor lane instead of swapping the two aim dropdowns. The bug is ONLY the aims: then-aim and else-aim point the wrong way.",
+      "teacherNote": "DEBUG step: the pre-loaded plan is the solution with the two aims swapped — it aims INTO Mira on every read round. Proven in scripts/shootout-playtest.mjs (T10): backwards plan scores exactly 2 of 5 (her centre rounds leave the wrong-way aim open) and LOSES; the swap (the intended read) is a PERFECT 5. Coach the debug loop out loud: run → watch WHERE the saves happen → read the if → swap → run again.",
       "hints": [
-        "Build the 🧩 if: drag the 🧤 sensor in to ask is the keeper on the left?",
-        "THEN → 🎯 aim right. ELSE → 🎯 aim left. Aim AWAY from her.",
-        "Her middle jumps can't stop you. The else's left is open then too. All five!",
-        "Saved twice in a row? Your ELSE may aim INTO her. Check both branches."
+        "Press ▶ first and just WATCH. Where does Mira catch it? She catches it where YOU aimed.",
+        "Read the 🧩 if: when she IS on the left, the plan aims LEFT — straight into her gloves!",
+        "Swap the two 🎯 aims: then → aim right, else → aim left. Aim AWAY from her.",
+        "Still stuck? Only the two aim dropdowns are wrong. Don't change the 🧤 question or the power."
       ],
       "theory": {
         "title": "The semi-final",
-        "body": "One question, and your else covers the other two corners. Five perfect kicks.",
+        "body": "Coach wired the plan — but it's backwards. Run it, find the bug, swap the aims.",
         "beats": [
           {
             "type": "story",
@@ -896,15 +1021,15 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Build it: both branches 🧩🎯",
-              "text": "Build the if yourself. Ask 🧤 is she on the left? THEN → aim **right**. ELSE → aim **left** (that beats her middle AND her right). Then power 3 and shoot. Same shape as Kova, but now your else is doing the heavy lifting.",
+              "term": "Fix the backwards plan 🧩🔧",
+              "text": "Coach already wired the if — but the plan is BACKWARDS: when she's on the left it aims **left**, straight into her gloves! Real coders debug: press ▶, watch WHERE she saves, read the if, then swap the two aims. The question and the power are fine — only the aims point the wrong way.",
               "points": [
-                "IF she is on the left → aim right",
-                "ELSE → aim left (covers middle + right)",
-                "then power 3 and shoot"
+                "Run it first — watch Mira catch kick after kick",
+                "Read the if: the aims point INTO her",
+                "Swap the two aims, then run again — all 5!"
               ]
             },
-            "teacherNote": "The child builds the whole if/else from the palette (no pre-placed blocks). Teaching focus is the ELSE: one else-aim covers her middle AND right jumps, so a two-branch if beats a three-corner keeper."
+            "teacherNote": "DEBUG framing: the child fixes a pre-loaded backwards plan instead of building from scratch (that build was step 8's job; the FINAL rebuilds it from the palette). Coach the loop out loud: run → observe → read → swap → re-run. The ELSE teaching from the previous slide still applies — the fixed else-aim covers her middle AND right."
           }
         ]
       },
@@ -938,9 +1063,169 @@
           "shootout_set_power",
           "shootout_shoot"
         ],
-        "forcingHint": "Mira switches corners EVERY round! Inside 🔔: 🧩 if 🧤 keeper on the left? → 🎯 aim right, else → 🎯 aim left. 💪 3, ⚽ shoot. Score all 5!"
+        "forcingHint": "Mira switches corners EVERY round! Inside 🔔: 🧩 if 🧤 keeper on the left? → 🎯 aim right, else → 🎯 aim left. 💪 3, ⚽ shoot. Score all 5!",
+        "strikerSheet": "strikerGirl"
       },
-      "solutionBlocks": {"blocks": {"languageVersion": 0, "blocks": [{"type": "event_when_flag_clicked", "id": "flag9", "x": 24, "y": 24, "next": {"block": {"type": "shootout_play", "id": "play9"}}}, {"type": "event_when_whistle", "id": "wh9", "x": 24, "y": 320, "inputs": {"DO": {"block": {"type": "controls_if", "id": "if9", "extraState": {"hasElse": true}, "inputs": {"IF0": {"block": {"type": "shootout_keeper_diving", "id": "kd9", "fields": {"LANE": "left"}}}, "ELSE": {"block": {"type": "shootout_set_aim", "id": "aimL9", "fields": {"AIM": "left"}}}, "DO0": {"block": {"type": "shootout_set_aim", "id": "taR9", "fields": {"AIM": "right"}}}}, "next": {"block": {"type": "shootout_set_power", "id": "pow9", "fields": {"POWER": "3"}, "next": {"block": {"type": "shootout_shoot", "id": "shoot9"}}}}}}}}]}}
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flag9",
+              "x": 24,
+              "y": 24,
+              "next": {
+                "block": {
+                  "type": "shootout_play",
+                  "id": "play9"
+                }
+              }
+            },
+            {
+              "type": "event_when_whistle",
+              "id": "wh9",
+              "x": 24,
+              "y": 320,
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "controls_if",
+                    "id": "if9",
+                    "extraState": {
+                      "hasElse": true
+                    },
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "shootout_keeper_diving",
+                          "id": "kd9",
+                          "fields": {
+                            "LANE": "left"
+                          }
+                        }
+                      },
+                      "ELSE": {
+                        "block": {
+                          "type": "shootout_set_aim",
+                          "id": "aimL9",
+                          "fields": {
+                            "AIM": "left"
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "shootout_set_aim",
+                          "id": "taR9",
+                          "fields": {
+                            "AIM": "right"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "shootout_set_power",
+                        "id": "pow9",
+                        "fields": {
+                          "POWER": "3"
+                        },
+                        "next": {
+                          "block": {
+                            "type": "shootout_shoot",
+                            "id": "shoot9"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "dbgflag9",
+              "x": 24,
+              "y": 24,
+              "next": {
+                "block": {
+                  "type": "shootout_play",
+                  "id": "dbgplay9"
+                }
+              }
+            },
+            {
+              "type": "event_when_whistle",
+              "id": "dbgwh9",
+              "x": 24,
+              "y": 320,
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "controls_if",
+                    "id": "dbgif9",
+                    "extraState": {
+                      "hasElse": true
+                    },
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "shootout_keeper_diving",
+                          "id": "dbgkd9",
+                          "fields": {
+                            "LANE": "left"
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "shootout_set_aim",
+                          "id": "dbgaimT9",
+                          "fields": {
+                            "AIM": "left"
+                          }
+                        }
+                      },
+                      "ELSE": {
+                        "block": {
+                          "type": "shootout_set_aim",
+                          "id": "dbgaimE9",
+                          "fields": {
+                            "AIM": "right"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "shootout_set_power",
+                        "id": "dbgpow9",
+                        "fields": {
+                          "POWER": "3"
+                        },
+                        "next": {
+                          "block": {
+                            "type": "shootout_shoot",
+                            "id": "dbgshoot9"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
     },
     {
       "id": "design-your-champion-kit",
@@ -1188,7 +1473,86 @@
         ],
         "forcingHint": "THE FINAL! Read Mira every round: 🧩 if 🧤 left? → 🎯 aim right, else → 🎯 aim left; 💪 3; ⚽ shoot. A tie LOSES. Perfect 5 beats their 4!"
       },
-      "solutionBlocks": {"blocks": {"languageVersion": 0, "blocks": [{"type": "event_when_flag_clicked", "id": "flag10", "x": 24, "y": 24, "next": {"block": {"type": "shootout_play", "id": "play10"}}}, {"type": "event_when_whistle", "id": "wh10", "x": 24, "y": 320, "inputs": {"DO": {"block": {"type": "controls_if", "id": "if10", "extraState": {"hasElse": true}, "inputs": {"IF0": {"block": {"type": "shootout_keeper_diving", "id": "kd10", "fields": {"LANE": "left"}}}, "DO0": {"block": {"type": "shootout_set_aim", "id": "taC10", "fields": {"AIM": "right"}}}, "ELSE": {"block": {"type": "shootout_set_aim", "id": "taL10", "fields": {"AIM": "left"}}}}, "next": {"block": {"type": "shootout_set_power", "id": "tp10", "fields": {"POWER": "3"}, "next": {"block": {"type": "shootout_shoot", "id": "ts10"}}}}}}}}]}}
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "flag10",
+              "x": 24,
+              "y": 24,
+              "next": {
+                "block": {
+                  "type": "shootout_play",
+                  "id": "play10"
+                }
+              }
+            },
+            {
+              "type": "event_when_whistle",
+              "id": "wh10",
+              "x": 24,
+              "y": 320,
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "controls_if",
+                    "id": "if10",
+                    "extraState": {
+                      "hasElse": true
+                    },
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "shootout_keeper_diving",
+                          "id": "kd10",
+                          "fields": {
+                            "LANE": "left"
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "shootout_set_aim",
+                          "id": "taC10",
+                          "fields": {
+                            "AIM": "right"
+                          }
+                        }
+                      },
+                      "ELSE": {
+                        "block": {
+                          "type": "shootout_set_aim",
+                          "id": "taL10",
+                          "fields": {
+                            "AIM": "left"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "shootout_set_power",
+                        "id": "tp10",
+                        "fields": {
+                          "POWER": "3"
+                        },
+                        "next": {
+                          "block": {
+                            "type": "shootout_shoot",
+                            "id": "ts10"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
     },
     {
       "id": "world-champions",

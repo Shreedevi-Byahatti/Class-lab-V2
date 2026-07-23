@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as Blockly from "blockly/core";
 import "blockly/blocks";
 import { javascriptGenerator } from "blockly/javascript";
-import * as En from "blockly/msg/en";
+import { installBlocklyLocale } from "@/lib/blockly/locale";
 // @blockly/continuous-toolbox renders the toolbox + flyout as Scratch's
 // always-open palette UX. The plugin REQUIRES registerContinuousToolbox()
 // to be called once at module load so Blockly knows the string component
@@ -64,8 +64,8 @@ const CLASSLAB_THEME = Blockly.Theme.defineTheme("classlab", {
   },
 });
 
-// Wire English translations into Blockly's message catalog.
-Blockly.setLocale(En as unknown as Record<string, string>);
+// Wire English translations (+ kid-vocabulary overrides) into Blockly.
+installBlocklyLocale();
 
 /**
  * Built-in pet roster, the kid picks one as their character on first open

@@ -202,8 +202,17 @@ export function ConceptBeatsPlayer({
   // floating small on big screens. Immersive + non-fill are unchanged.
   const { ref: fitRef, box: fitBox } = useFitBox(4 / 3, 16 / 9);
   const classicFit = fill && !immersive;
+  // EXACT-fit scale: slides are authored at a ~420px design height, and the
+  // card clips overflow — so the scale must NEVER floor above what fits. The
+  // old 0.85 floor cut the bottom ~20% of every slide (the instruction text
+  // and the try-it buttons) on short effective viewports — e.g. a 720-800px
+  // laptop at "comfortable" density (root zoom 1.2) → card ≈ 280-340px. Field
+  // reports: "instruction text not visible" ×12, "give it a try button not
+  // working" ×3 (the tap targets were clipped). Text renders smaller on those
+  // screens but COMPLETE — and the root density zoom scales it back up
+  // physically. 0.5 floor = pathological-viewport backstop only.
   const contentScale = classicFit && fitBox
-    ? Math.round(Math.min(1.6, Math.max(0.85, fitBox.h / 420)) * 100) / 100
+    ? Math.round(Math.min(1.6, Math.max(0.5, fitBox.h / 420)) * 100) / 100
     : 1;
   useEffect(() => {
     if (classicFit && fitBox && onBoardWidth) onBoardWidth(fitBox.w);
@@ -261,6 +270,26 @@ export function ConceptBeatsPlayer({
             }}
           />
         )}
+        {/* Slide-kind identifier, top-left (field ask: "unable to differentiate
+         *  between reading and activity pages — can we have some identifier").
+         *  📖 Learn = just read; ✏️ Quiz / 🎯 Your turn = the child must act. */}
+        {(() => {
+          const kind = isInteraction
+            ? { icon: "🎯", label: "Your turn", bg: "rgba(64,160,43,0.12)", fg: "#40a02b" }
+            : isQuestion
+              ? { icon: "✏️", label: "Quiz", bg: "rgba(223,142,29,0.14)", fg: "#b45309" }
+              : { icon: "📖", label: "Learn", bg: "rgba(136,57,239,0.10)", fg: "var(--ctp-mauve)" };
+          return (
+            <div className="absolute top-2 left-2 z-20 pointer-events-none">
+              <span
+                className="inline-flex items-center gap-1 text-[10.5px] font-extrabold px-2 py-0.5 rounded-full"
+                style={{ background: kind.bg, color: kind.fg, letterSpacing: "0.03em" }}
+              >
+                <span aria-hidden>{kind.icon}</span> {kind.label}
+              </span>
+            </div>
+          );
+        })()}
         {/* Subtle "tap an answer" nudge, top-centre, only while a question is
          *  still unanswered, quiet by design (the answers below are the focus). */}
         {isQuestion && gated && (
@@ -570,7 +599,11 @@ export function QuestionPanel({
     const correct = !!opts[i]?.correct;
     const attempt = wrongCount + 1; // 1-based: 1 = first try, 2 = the retry
     setChosen(i);
-    const willReveal = !correct && attempt >= MAX_TRIES;
+    // On a TWO-option question a "retry" is a fake choice — the only option
+    // left IS the answer, so tapping it teaches nothing (field feedback).
+    // Reveal on the first miss instead; 3+ options keep the real retry.
+    const tries = opts.length <= 2 ? 1 : MAX_TRIES;
+    const willReveal = !correct && attempt >= tries;
     onAnswer(beatIndex, i, correct, attempt, willReveal);
     if (correct) {
       onResolved();
@@ -847,9 +880,12 @@ function JourneyStrip({ points }: { points: string[] }) {
               </span>
             ) : null}
             {s.chip ? (
+              // The CODING-IDEA pill — the whole point of the journey (field
+              // feedback: it read as decoration). Solid mauve + white so the
+              // four ideas pop as the things being collected.
               <span
-                className="font-bold rounded-full whitespace-nowrap"
-                style={{ fontSize: 10.5, padding: "2px 8px", color: "var(--ctp-mauve)", background: "rgba(136,57,239,0.10)" }}
+                className="font-extrabold rounded-full whitespace-nowrap"
+                style={{ fontSize: 11, padding: "2.5px 9px", color: "#fff", background: "var(--ctp-mauve)", boxShadow: "0 2px 6px rgba(136,57,239,0.35)" }}
               >
                 {s.chip}
               </span>
