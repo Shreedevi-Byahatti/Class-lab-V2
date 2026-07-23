@@ -11,8 +11,22 @@ import type { ImgHTMLAttributes } from "react";
  * keeps its exact layout (w-full / flex / absolute inset-0 all behave as before).
  * `decoding` defaults to "async" so image decode never blocks the beat's paint.
  */
+/**
+ * Only COMMITTED local assets (served from /public as a root-relative "/…"
+ * path) have a pre-generated .webp twin — gen-webp.py runs at build time over
+ * client/public, never over anything fetched at runtime. So a RUNTIME url — an
+ * AI-generated image, a student upload, a Supabase-storage https: url,
+ * data:/blob: — has NO twin, and rewriting it to .webp yields a 404. Critically
+ * a <picture> whose chosen .webp <source> 404s does NOT fall back to the <img>
+ * (source selection is by MIME support, not availability), so such a url MUST
+ * render as a plain <img>. This guard is the single gate on every rewrite.
+ */
+function hasWebpTwin(src: string): boolean {
+  return typeof src === "string" && src.startsWith("/") && !src.startsWith("//");
+}
+
 export function OptImage({ src, decoding = "async", ...rest }: ImgHTMLAttributes<HTMLImageElement> & { src: string }) {
-  const webp = typeof src === "string" ? src.replace(/\.(png|jpe?g)$/i, ".webp") : src;
+  const webp = hasWebpTwin(src) ? src.replace(/\.(png|jpe?g)$/i, ".webp") : src;
   if (webp === src) return <img src={src} decoding={decoding} {...rest} />;
   return (
     <picture style={{ display: "contents" }}>
@@ -44,5 +58,5 @@ function supportsWebp(): boolean {
 /** URL for a CSS `background-image: url(bgUrl(src))` — the WebP twin on modern
  *  browsers, the original everywhere else. Drop-in for a raw src string. */
 export function bgUrl(src: string): string {
-  return supportsWebp() ? webpFor(src) : src;
+  return supportsWebp() && hasWebpTwin(src) ? webpFor(src) : src;
 }
