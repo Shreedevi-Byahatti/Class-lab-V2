@@ -18,7 +18,7 @@ import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverla
 export const WORLDCUP_SLIDES: RoboSlide[] = [
   {
     image: "/tiny/football/the-final.png",
-    caption: "It's going to penalties! ⚽",
+    caption: "Your road to the World Cup ⚽",
     narration:
       "Every World Cup ends in one giant moment: a penalty shootout. That is where you are headed, and you take every kick with your CODE. Not with your foot. Your road to the cup starts now.",
     emoji: "⚽",
@@ -26,7 +26,7 @@ export const WORLDCUP_SLIDES: RoboSlide[] = [
   },
   {
     image: "/tiny/football/first-goal.png",
-    caption: "Power and aim are variables 💪🎯",
+    caption: "Your first kick: set power and aim 💪🎯",
     narration:
       "Your program remembers two variables. POWER: how hard. AIM: which side. Set them right and the ball flies into the net.",
     emoji: "💪",
@@ -34,7 +34,7 @@ export const WORLDCUP_SLIDES: RoboSlide[] = [
   },
   {
     image: "/tiny/football/mind-reader.png",
-    caption: "The keepers get smarter 🧤✨",
+    caption: "Keepers jump at the whistle — read them! 🧤",
     narration:
       "Then it gets tricky. The keepers jump for a corner as the whistle blows. A different corner every round. Your if-else watches them, and aims the other way.",
     emoji: "🧤",
@@ -42,7 +42,7 @@ export const WORLDCUP_SLIDES: RoboSlide[] = [
   },
   {
     image: "/tiny/football/the-decider.png",
-    caption: "The FINAL, five lives 🏆",
+    caption: "The FINAL: five rounds, five lives 🔥",
     narration:
       "The final is ALL Mira. Five rounds. Five lives. A tie is a loss. One good rule beats her every time: watch, decide, shoot.",
     emoji: "🔥",
