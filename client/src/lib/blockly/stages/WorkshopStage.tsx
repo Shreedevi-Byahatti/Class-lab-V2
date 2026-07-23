@@ -194,8 +194,9 @@ export const WorkshopStage = forwardRef<
      *  StageHandlers doesn't declare it, so the local type is widened here;
      *  the worker call is gated on `typeof stage.setKitName === "function"`. */
     setKitName?: (name: string, number: number) => Promise<void>;
-    /** P4 kit designer — the AI-drawn BACK of the shirt, enabling the flip. */
-    setKitBack?: (imageUrl: string) => Promise<void>;
+    /** P4 kit designer — the AI-drawn BACK of the shirt, enabling the flip.
+     *  `forFront` is the front URL it belongs to (freshness guard). */
+    setKitBack?: (imageUrl: string, forFront: string) => Promise<void>;
   } = {
     // Worker tells us a paint is starting BEFORE the AI request fires, so
     // the kid sees "Painting <prompt>…" in the slot instead of a blank
@@ -251,8 +252,12 @@ export const WorkshopStage = forwardRef<
       setKitPrint({ name: String(name ?? "").toUpperCase().slice(0, 12), number: Number(number) || 0 });
     },
     // P4 kit designer — stash the AI-drawn back of the shirt; always start on
-    // the front face so the flip is a deliberate tap.
-    setKitBack: async (imageUrl: string) => {
+    // the front face so the flip is a deliberate tap. Drop a late back whose
+    // front is no longer showing (a newer Play replaced it) — a fresh AppLabRun
+    // is created per Play, so this freshness check must live here on the shared
+    // stage, matched against the CURRENT front image.
+    setKitBack: async (imageUrl: string, forFront: string) => {
+      if (fillsRef.current.rocket?.imageUrl !== forFront) return;
       setKitBack(imageUrl || null);
       setFlipped(false);
     },
@@ -961,32 +966,35 @@ function KitFlipCard({
   return (
     <div className="relative w-full h-full flex items-center justify-center" style={{ perspective: 1400 }}>
       {glow}
-      <button
-        type="button"
-        onClick={onFlip}
+      {/* The rotating card is a DIRECT child of the perspective element (above)
+          so the 3D foreshortening actually applies, and a <div> (not a <button>)
+          so the browser never flattens/clips the preserve-3d transform. The pill
+          below is the real button; the card is a keyboard-operable tap target. */}
+      <div
+        role="button"
+        tabIndex={0}
         aria-label={flipped ? "Show the front of your kit" : "Show the back of your kit"}
-        className="relative bg-transparent border-0 p-0 cursor-pointer"
-        style={{ width: "80%", height: "80%" }}
+        onClick={onFlip}
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onFlip(); } }}
+        className="relative cursor-pointer"
+        style={{
+          width: "80%",
+          height: "80%",
+          transformStyle: "preserve-3d",
+          transition: "transform 0.7s cubic-bezier(0.22,1,0.36,1)",
+          transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)",
+        }}
       >
-        <div
-          className="relative w-full h-full"
-          style={{
-            transformStyle: "preserve-3d",
-            transition: "transform 0.7s cubic-bezier(0.22,1,0.36,1)",
-            transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)",
-          }}
-        >
-          {/* FRONT — colours / pattern / badge */}
-          <div className="absolute inset-0 flex items-center justify-center" style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}>
-            <OptImage src={frontUrl} alt="Your kit, front" className="max-h-full max-w-full w-auto h-auto object-contain" draggable={false} onError={onFrontError} />
-          </div>
-          {/* BACK — same shirt from behind + the kid's name & number */}
-          <div className="absolute inset-0 flex items-center justify-center" style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", transform: "rotateY(180deg)" }}>
-            <OptImage src={backUrl} alt="Your kit, back" className="max-h-full max-w-full w-auto h-auto object-contain" draggable={false} />
-            {nameTag}
-          </div>
+        {/* FRONT — colours / pattern / badge */}
+        <div className="absolute inset-0 flex items-center justify-center" style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}>
+          <OptImage src={frontUrl} alt="Your kit, front" className="max-h-full max-w-full w-auto h-auto object-contain" draggable={false} onError={onFrontError} />
         </div>
-      </button>
+        {/* BACK — same shirt from behind + the kid's name & number */}
+        <div className="absolute inset-0 flex items-center justify-center" style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", transform: "rotateY(180deg)" }}>
+          <OptImage src={backUrl} alt="Your kit, back" className="max-h-full max-w-full w-auto h-auto object-contain" draggable={false} />
+          {nameTag}
+        </div>
+      </div>
       {/* Flip hint / control — always visible so the kid knows there's a back. */}
       <button
         type="button"
