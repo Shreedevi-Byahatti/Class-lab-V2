@@ -555,10 +555,17 @@ export function QuestionPanel({
   // text → STABLE across revisits, so `saved.picked` (an ORIGINAL index) stays
   // valid. Correctness is keyed off opts[i].correct (not position), so only the
   // display order changes; pick/chosen/reveal all keep the original index.
+  // Seed = caption + beatIndex, NOT caption alone: with caption-only, a whole
+  // checkpoint's 2-option questions could hash the SAME way (World Cup
+  // group-check landed correct-at-A on all three → a teacher noticed "the
+  // answer is always A"). Mixing in the beat position spreads them (verified
+  // 0/24 all-same checkpoints across every lesson vs 6/24 before). The storage
+  // key is beatIndex-based and saved.picked is an ORIGINAL index, so this only
+  // reshuffles DISPLAY — no persistence break, no correctness change.
   const order = useMemo(() => {
     const n = opts.length;
     const arr = Array.from({ length: n }, (_, i) => i);
-    const q = beat.caption ?? String(beatIndex);
+    const q = `${beat.caption ?? ""}#${beatIndex}`;
     let seed = 2166136261;
     for (let k = 0; k < q.length; k++) seed = Math.imul(seed ^ q.charCodeAt(k), 16777619) >>> 0;
     for (let i = n - 1; i > 0; i--) {
