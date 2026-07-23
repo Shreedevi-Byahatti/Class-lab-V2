@@ -270,25 +270,6 @@ export function ConceptBeatsPlayer({
             }}
           />
         )}
-        {/* Slide-kind identifier, top-left (field ask: "unable to differentiate
-         *  between reading and activity pages — can we have some identifier").
-         *  Badge ONLY where the child must ACT (✏️ Quiz / 🎯 Your turn) —
-         *  reading slides stay clean (no badge). Classic card only. */}
-        {!immersive && (isQuestion || isInteraction) && (() => {
-          const kind = isInteraction
-            ? { icon: "🎯", label: "Your turn", bg: "rgba(64,160,43,0.12)", fg: "#40a02b" }
-            : { icon: "✏️", label: "Quiz", bg: "rgba(223,142,29,0.14)", fg: "#b45309" };
-          return (
-            <div className="absolute top-2 left-2 z-20 pointer-events-none">
-              <span
-                className="inline-flex items-center gap-1 text-[10.5px] font-extrabold px-2 py-0.5 rounded-full"
-                style={{ background: kind.bg, color: kind.fg, letterSpacing: "0.03em" }}
-              >
-                <span aria-hidden>{kind.icon}</span> {kind.label}
-              </span>
-            </div>
-          );
-        })()}
         {/* Subtle "tap an answer" nudge, top-centre, only while a question is
          *  still unanswered, quiet by design (the answers below are the focus). */}
         {isQuestion && gated && (
