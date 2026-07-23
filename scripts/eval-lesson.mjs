@@ -241,15 +241,21 @@ function evalLesson(id) {
 
     // INTERACTIVE DEMO — a step that INTRODUCES a concept must show the
     // "Let's try!" guided demonstration: at least one theory beat with a
-    // `scene` (an interactive ConceptBeats animation). Without a scene the
+    // `scene` (an interactive ConceptBeats animation) OR an `interaction`
+    // (a V2 hands-on try-it panel — the child DOES the concept, which is a
+    // stronger demonstration than watching a scene). Without either, the
     // concept panel falls back to a floating-placeholder + talking slide —
     // NOT a demonstration. Ideally the LAST such scene is a "-your-turn"
     // bridge that mirrors the child's first block before they attempt.
     if (t.introducesConcept && (t.theory?.beats?.length)) {
       const scenes = (t.theory.beats).map((b) => b.scene).filter(Boolean);
-      if (scenes.length === 0)
-        add("FAIL", `${where}: introduces "${t.introducesConcept}" but has NO interactive \`scene\` demo beat (renders as a placeholder, not a "Let's try" demonstration).`);
-      else if (!scenes.some((s) => /your-turn|-demo$|^tiny-your-turn$/.test(s)))
+      const interactions = (t.theory.beats).map((b) => b.interaction).filter(Boolean);
+      // V2.1: an `explainer.diagram` is a coded, animated teaching visual —
+      // the concept debuts through it, not through a placeholder slide.
+      const diagrams = (t.theory.beats).map((b) => b.explainer?.diagram).filter(Boolean);
+      if (scenes.length === 0 && interactions.length === 0 && diagrams.length === 0)
+        add("FAIL", `${where}: introduces "${t.introducesConcept}" but has NO visual demo beat (scene / interaction / diagram) — renders as a placeholder, not a "Let's try" demonstration.`);
+      else if (interactions.length === 0 && scenes.length > 0 && !scenes.some((s) => /your-turn|-demo$|^tiny-your-turn$/.test(s)))
         add("WARN", `${where}: has scene demos but none is a "-your-turn" handover — add the bridge that mirrors the child's first block.`);
     }
 
