@@ -970,7 +970,7 @@
     {
       "id": "read-the-keeper",
       "title": "The semi-final",
-      "whatYoullLearn": "Debug a decision: run it, spot the backwards branches, swap them.",
+      "whatYoullLearn": "Debug a decision: run it, watch what goes wrong, fix the rule.",
       "stepType": "debug",
       "track": "core",
       "difficulty": "medium",
@@ -980,7 +980,7 @@
         "debugging"
       ],
       "toolbox": "shootout-9",
-      "instructions": "Press ▶ — Coach's plan is BACKWARDS, it aims INTO Mira! 🔧 Swap the two 🎯 aims in the 🧩 if, then score all 5!",
+      "instructions": "Press ▶ and watch — Mira saves everything! 🧤 Something in Coach's plan is backwards. Find the bug and fix it!",
       "success": "Bug found! You swapped the backwards aims — now you read Mira every round. Five goals.",
       "intendedSolution": "The starter plan has the two aims SWAPPED (it aims INTO Mira — only her centre rounds sneak in, 2 of 5). Fix: 🧩 if 🧤 keeper on the left? then 🎯 aim RIGHT, else 🎯 aim LEFT. Same blocks, aims swapped — the read then wins all 5.",
       "commonError": "Rebuilds the whole plan or changes the sensor lane instead of swapping the two aim dropdowns. The bug is ONLY the aims: then-aim and else-aim point the wrong way.",
@@ -1021,15 +1021,10 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Fix the backwards plan 🧩🔧",
-              "text": "Coach already wired the if — but the plan is BACKWARDS: when she's on the left it aims **left**, straight into her gloves! Real coders debug: press ▶, watch WHERE she saves, read the if, then swap the two aims. The question and the power are fine — only the aims point the wrong way.",
-              "points": [
-                "Run it first — watch Mira catch kick after kick",
-                "Read the if: the aims point INTO her",
-                "Swap the two aims, then run again — all 5!"
-              ]
+              "term": "Coach's plan is backwards! 🔧",
+              "text": "Coach already wired the if — but something in the plan is backwards, and Mira keeps saving. Real coders **debug**: press ▶ and watch WHERE she catches it. Then read the plan like a detective and fix the rule. All the blocks are right — one small thing points the wrong way."
             },
-            "teacherNote": "DEBUG framing: the child fixes a pre-loaded backwards plan instead of building from scratch (that build was step 8's job; the FINAL rebuilds it from the palette). Coach the loop out loud: run → observe → read → swap → re-run. The ELSE teaching from the previous slide still applies — the fixed else-aim covers her middle AND right."
+            "teacherNote": "DEBUG framing, tiny-lesson style: the slide names the SYMPTOM (Mira keeps saving; something is backwards) but never the bug or the fix — the child must run, observe, and read the plan. The hint ladder does the progressive reveal (watch → the backwards aim → the swap). Keep the ELSE slide before this intact; the FINAL rebuilds the plan from the palette."
           }
         ]
       },
