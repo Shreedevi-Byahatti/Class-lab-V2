@@ -36,6 +36,10 @@ export type WorkshopSlotFill = {
    *  ⚠️ + "AI couldn't paint that" instead of a fallback emoji, so the
    *  kid doesn't mistake the fallback for the AI's actual output. */
   error?: string;
+  /** P4 kit designer only — the BACK-of-shirt image for the front/back flip.
+   *  Stored ON the "rocket" composite fill so it PERSISTS with the front (the
+   *  flip survives navigating away and back), not just for the session. */
+  backUrl?: string;
 };
 
 /** Per-slot "AI is painting…" state. When set, the slot renders a spinner
@@ -143,11 +147,9 @@ export const WorkshopStage = forwardRef<
   // P4 kit designer — the kid's name + number, printed as REAL crisp text over
   // the finished jersey (the AI never renders text — it comes out gibberish).
   const [kitPrint, setKitPrint] = useState<{ name: string; number: number } | null>(null);
-  // P4 kit front/back flip — the AI-drawn BACK of the shirt (same colours +
-  // pattern, back view) and which face is showing. The back is a bonus: if the
-  // worker never sends one (older run / back gen failed), the flip control just
-  // doesn't appear and the name prints on the front, as before.
-  const [kitBack, setKitBack] = useState<string | null>(null);
+  // P4 kit front/back flip — which face is showing. The BACK image itself lives
+  // on fills.rocket.backUrl (persisted with the front) so the flip survives
+  // navigating away and back; `flipped` is session-only (always start on front).
   const [flipped, setFlipped] = useState(false);
   // Visible error banner, surfaces AI failures so a fallback emoji
   // doesn't get mistaken for the kid's actual AI output. Persistent
@@ -162,9 +164,8 @@ export const WorkshopStage = forwardRef<
     setFills(initialFills);
     setLoading({});
     setRevealing(false);
-    // The back face is session-only (not persisted), so clear it on any step
-    // switch — never show one step's back behind another step's front.
-    setKitBack(null);
+    // The back travels inside initialFills.rocket.backUrl, so it's restored (or
+    // absent) automatically per step; just reset which face is showing.
     setFlipped(false);
   }, [initialFills]);
 
@@ -251,14 +252,19 @@ export const WorkshopStage = forwardRef<
     setKitName: async (name: string, number: number) => {
       setKitPrint({ name: String(name ?? "").toUpperCase().slice(0, 12), number: Number(number) || 0 });
     },
-    // P4 kit designer — stash the AI-drawn back of the shirt; always start on
-    // the front face so the flip is a deliberate tap. Drop a late back whose
-    // front is no longer showing (a newer Play replaced it) — a fresh AppLabRun
-    // is created per Play, so this freshness check must live here on the shared
-    // stage, matched against the CURRENT front image.
+    // P4 kit designer — stash the AI-drawn back ON the front fill so it PERSISTS
+    // with the front (the flip survives navigation) and start on the front face.
+    // Drop a late back whose front is no longer showing (a newer Play replaced
+    // it) — a fresh AppLabRun is created per Play, so this freshness check must
+    // live here on the shared stage, matched against the CURRENT front image.
     setKitBack: async (imageUrl: string, forFront: string) => {
-      if (fillsRef.current.rocket?.imageUrl !== forFront) return;
-      setKitBack(imageUrl || null);
+      setFills((prev) => {
+        const cur = prev.rocket;
+        if (!cur?.imageUrl || cur.imageUrl !== forFront) return prev;
+        const updated: WorkshopSlotFill = { ...cur, backUrl: imageUrl || undefined };
+        if (projectId) setWorkshopSlotFill(projectId, "rocket", updated);
+        return { ...prev, rocket: updated };
+      });
       setFlipped(false);
     },
     // Stub path-stage handlers so worker dispatch never throws if a stray
@@ -293,7 +299,7 @@ export const WorkshopStage = forwardRef<
         setLoading({});
         setRevealing(false);
         setKitPrint(null);
-        setKitBack(null);
+        // The back lives on fills.rocket.backUrl, which we just dropped above.
         setFlipped(false);
       },
       getResult() {
@@ -590,7 +596,7 @@ export const WorkshopStage = forwardRef<
               kit ? (
                 <KitFlipCard
                   frontUrl={fills.rocket.imageUrl}
-                  backUrl={kitBack}
+                  backUrl={fills.rocket?.backUrl ?? null}
                   print={kitPrint}
                   flipped={flipped}
                   onFlip={() => setFlipped((f) => !f)}
