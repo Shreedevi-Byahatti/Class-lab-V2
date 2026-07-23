@@ -10,6 +10,8 @@ import { TurtleStage, type TurtleConfig } from "@/lib/blockly/stages/TurtleStage
 import { SinkStage, type SinkConfig } from "@/lib/blockly/stages/SinkStage";
 import { PixelMazeStage } from "@/lib/blockly/stages/PixelMazeStage";
 import { PizzaStage, type PizzaConfig, type RailFocus, type RailTime } from "@/lib/blockly/stages/PizzaStage";
+import { ShootoutStage } from "@/lib/blockly/stages/ShootoutStage";
+import type { ShootoutConfig } from "@/lib/blockly/stages/shootoutSim";
 import type { RailReaction, RailCast } from "@/lib/blockly/stages/pizzaScene";
 import type { LessonProject, LessonTask } from "./LessonSidebar";
 
@@ -609,6 +611,19 @@ export function SproutSidebar({
                 ref={mazeStageRef}
                 config={currentTask.stageConfig as unknown as MazeConfig}
                 solved={isDone}
+              />
+            );
+          }
+          if (activeStageType === "shootout") {
+            // Penalty Shootout (G3-5) — the kid codes the aim/power VARIABLES;
+            // ShootoutStage owns the keeper + scoreboard + the win. REQUIRED:
+            // world-cup-penalties.json runs in stepFocus/SproutSidebar, so
+            // without this the shootout step falls back to the Robo finale card.
+            return (
+              <ShootoutStage
+                key={currentTask.id}
+                ref={mazeStageRef}
+                config={currentTask.stageConfig as unknown as ShootoutConfig}
               />
             );
           }
