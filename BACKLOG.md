@@ -30,6 +30,46 @@ they don't promise a feature that doesn't exist:
   - Task `wrap` theory body: the "shipping = building all the way to DONE"
     line can go back to "…and letting it exist in the world."
 
+## Pizza ambient rail — story party renders OUTSIDE the shop + face-up served pizza (P2)
+
+Two presentational defects in the Fraction Pizzeria (`pizza-fractions`, shipped PR #37) ambient
+pizzeria rail (`PizzaStage` → `AmbientScene` → `SceneAgents`). Caught by Suneet on a live playthrough
+(Step 8 "the-big-order" screenshot). The rail's focus/cast/customer are **derived in code**
+(`SproutSidebar.tsx`), not the lesson JSON — every step's `stageConfig` rail-* field is empty — which
+is why this isn't visible in `pizza-fractions.json`.
+
+**Bug 1 — the story customers stand outside on the doorstep, facing the screen (should be inside).**
+For `the-big-order`: `railCastFor` matches `id.includes("big-order")` ⇒ cast `"party"`
+(`SproutSidebar.tsx:49`); `railFocusFor` ⇒ `"wide"` because a *teach* step is not `isOrderStep`
+(`SproutSidebar.tsx:30`), so the exterior `building.png` is shown (not the interior cutaway);
+`railCustomerFor` ⇒ `"cust-birthday"` (`SproutSidebar.tsx:64`). `makeAgents("party", …)` pushes
+`counterCustomer(custSheet)` (`pizzaScene.tsx:307`), which sits on `floor:"storefront"`, `x:48`,
+`dir:"down"` (`pizzaScene.tsx:286`). In the wide view `FLOORS_EXT.storefront = 0.9` — *"ground level in
+front of the shop"* (`pizzaScene.tsx:156`) → feet at 10% from the bottom, on the pavement below the
+arched entrance = **outside**. Matches the screenshot (3 birthday kids, centered, on the doorstep,
+facing forward). Not the dead "filling window" (seated-diner layer is disabled, `pizzaScene.tsx:562`
+`seated = 0`). Trigger set: any step whose derived cast bears a `counterCustomer`
+(`order`/`rush`/`party`/`showdown`) AND whose focus stays `"wide"`.
+
+**Bug 2 — the solved-order pizza is face-up (top-down) in a side-elevation scene.** On win
+(`isCustomer && reaction === "cheer"`) the customer holds a `PizzaBit baked` (`pizzaScene.tsx:683-685`);
+`PizzaBit` is by definition *"A FACE-UP pizza … Top-down so the child sees the pizza's FACE"*
+(`pizzaScene.tsx:401-404`) → a flat disc floating beside the side-view family ("I can see the face of
+the pizza, not side elevation"). Secondary, lower-priority instance: `building.png` has a large round
+top-down pizza emblem on the facade (likely intentional shop signage — flag, probably keep).
+
+**Fix (Blast A — presentational, one stage component; ~15-25 lines):**
+1. Bug 1: place `counterCustomer` INSIDE the entrance in the wide view — give it an interior floor line
+   calibrated to `building.png`'s arched doorway (a new `FLOORS_EXT` key ~0.72, or reuse the interior
+   counter height) when `focus === "wide"`, instead of `storefront` 0.9. Alternative: derive
+   `focus:"order"` for party/big-order steps so the party sits at the interior counter of the cutaway.
+2. Bug 2: swap the held `PizzaBit baked` (`pizzaScene.tsx:683-685`) for a side-view
+   `PizzaStack n={1} baked` — the primitive already used correctly for the chef's carried pizza and the
+   oven (`pizzaScene.tsx:433-435, :673, :704, :710`). Leave Nonna's tossed dough (`:678-679`) — face-on
+   reads fine for a mid-air toss.
+3. Verify with the local rail preview harness + headless screenshots of `the-big-order` and a solved
+   order step BEFORE shipping (visual bug — must be seen, not asserted).
+
 ## localStorage quota crash — unbounded `whiteboardSnapshots` (P1)
 
 A heavy account can freeze the ENTIRE app (all navigation dead, login click
