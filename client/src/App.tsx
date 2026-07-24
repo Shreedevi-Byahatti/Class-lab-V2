@@ -1,18 +1,23 @@
 import { Routes, Route, Navigate } from "react-router-dom";
-import { useEffect } from "react";
+import { useEffect, lazy, Suspense } from "react";
 import { AuthGate } from "./components/auth/AuthGate";
 import { TopNav } from "./components/TopNav";
-import { LandingPage } from "./pages/LandingPage";
-import { ModulePage } from "./pages/ModulePage";
-import { ProjectWorkspacePage } from "./pages/ProjectWorkspacePage";
-import { LibraryPage } from "./pages/LibraryPage";
-import { PortfolioPage } from "./pages/PortfolioPage";
-import { ConceptsPage } from "./pages/ConceptsPage";
-import { AppPlayerPage } from "./pages/AppPlayerPage";
-import { AuthWelcomePage } from "./pages/AuthWelcomePage";
-import { PlayPage } from "./pages/PlayPage";
-import { RoomDetailPage } from "./pages/RoomDetailPage";
-import { RoomsListPage } from "./pages/RoomsListPage";
+import { ErrorBoundary } from "./components/shared/ErrorBoundary";
+// Route components are LAZY so the heavy workspace subtree (Blockly, CodeMirror,
+// all 12 stages) and every other page split OUT of the initial bundle — a
+// landing/rooms visitor no longer downloads the editor. Pages are named exports,
+// so map them onto `default` for React.lazy.
+const LandingPage = lazy(() => import("./pages/LandingPage").then((m) => ({ default: m.LandingPage })));
+const ModulePage = lazy(() => import("./pages/ModulePage").then((m) => ({ default: m.ModulePage })));
+const ProjectWorkspacePage = lazy(() => import("./pages/ProjectWorkspacePage").then((m) => ({ default: m.ProjectWorkspacePage })));
+const LibraryPage = lazy(() => import("./pages/LibraryPage").then((m) => ({ default: m.LibraryPage })));
+const PortfolioPage = lazy(() => import("./pages/PortfolioPage").then((m) => ({ default: m.PortfolioPage })));
+const ConceptsPage = lazy(() => import("./pages/ConceptsPage").then((m) => ({ default: m.ConceptsPage })));
+const AppPlayerPage = lazy(() => import("./pages/AppPlayerPage").then((m) => ({ default: m.AppPlayerPage })));
+const AuthWelcomePage = lazy(() => import("./pages/AuthWelcomePage").then((m) => ({ default: m.AuthWelcomePage })));
+const PlayPage = lazy(() => import("./pages/PlayPage").then((m) => ({ default: m.PlayPage })));
+const RoomDetailPage = lazy(() => import("./pages/RoomDetailPage").then((m) => ({ default: m.RoomDetailPage })));
+const RoomsListPage = lazy(() => import("./pages/RoomsListPage").then((m) => ({ default: m.RoomsListPage })));
 import { isStudentSession } from "./lib/studentSession";
 import { apiPlayPing } from "./lib/api";
 import { useStore } from "./store";
@@ -20,6 +25,15 @@ import { OnboardingModal } from "./components/profile/OnboardingModal";
 import { Toaster } from "./components/profile/Toaster";
 import { ProjectCompletionCelebration } from "./components/profile/ProjectCompletionCelebration";
 import { MilestoneCelebration } from "./components/profile/MilestoneCelebration";
+
+/** Lightweight fallback while a lazy route chunk loads. */
+function RouteFallback() {
+  return (
+    <div className="h-full w-full flex items-center justify-center">
+      <div className="h-8 w-8 rounded-full border-2 border-current border-t-transparent animate-spin opacity-40" aria-label="Loading" />
+    </div>
+  );
+}
 
 export default function App() {
   const tickStreak = useStore((s) => s.tickStreak);
@@ -69,6 +83,8 @@ export default function App() {
   }, []);
 
   return (
+    <ErrorBoundary>
+    <Suspense fallback={<RouteFallback />}>
     <Routes>
       {/* Public read-only share player, no auth, no TopNav, no Onboarding.
        *  Anyone with the URL can play the kid's app on any device. */}
@@ -88,6 +104,7 @@ export default function App() {
             <div className="h-full flex flex-col">
               <TopNav />
               <main className="flex-1 min-h-0 overflow-hidden">
+                <Suspense fallback={<RouteFallback />}>
                 <Routes>
                   {/* Default landing: teachers go to Rooms (their main job),
                    *  students fall to Projects. Keeps "Projects" reachable as
@@ -106,6 +123,7 @@ export default function App() {
                   <Route path="/rooms/:roomId" element={<RoomDetailPage />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
+                </Suspense>
               </main>
             </div>
             <OnboardingModal />
@@ -116,5 +134,7 @@ export default function App() {
         }
       />
     </Routes>
+    </Suspense>
+    </ErrorBoundary>
   );
 }

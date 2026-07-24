@@ -2,13 +2,17 @@
 // current room (teacher + all students), with a green pulsing dot for
 // peers currently in the room channel. Teacher click → PeekPanel; kids
 // just get a tooltip with the name.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, lazy, Suspense } from "react";
 import { useStore } from "@/store";
 import { getRoomContext } from "@/lib/roomContext";
 import { getStudentInfo, isStudentSession } from "@/lib/studentSession";
 import { apiGetRoom } from "@/lib/api";
 import { useRoomPresence } from "@/lib/realtime/roomPresence";
-import { PeekPanel } from "./PeekPanel";
+// Lazy: PeekPanel → ReadOnlyBlocklyMirror → the whole Blockly engine. This strip
+// renders inside TopNav on EVERY page, so a static import forced Blockly (~190 KB
+// gz) onto first paint. The panel only appears when a teacher clicks to peek, so
+// defer it — Blockly now loads on demand, not on landing/rooms.
+const PeekPanel = lazy(() => import("./PeekPanel").then((m) => ({ default: m.PeekPanel })));
 
 type Member = {
   kind: "teacher" | "student";
@@ -127,11 +131,13 @@ export function RoomAvatarStrip() {
         ))}
       </div>
       {peekStudentId && roomId && (
-        <PeekPanel
-          roomId={roomId}
-          studentId={peekStudentId}
-          onClose={() => setPeekStudentId(null)}
-        />
+        <Suspense fallback={null}>
+          <PeekPanel
+            roomId={roomId}
+            studentId={peekStudentId}
+            onClose={() => setPeekStudentId(null)}
+          />
+        </Suspense>
       )}
     </>
   );
