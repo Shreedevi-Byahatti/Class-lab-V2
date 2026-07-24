@@ -1,0 +1,977 @@
+[
+  {
+    "id": "robo-big-day-out",
+    "tasks": [
+      {
+        "id": "wake-up",
+        "conceptIds": [
+          "events"
+        ]
+      },
+      {
+        "id": "front-door",
+        "conceptIds": [
+          "sequencing"
+        ]
+      },
+      {
+        "id": "save-whiskers",
+        "conceptIds": [
+          "sequencing"
+        ]
+      },
+      {
+        "id": "park-pain",
+        "conceptIds": [
+          "sequencing"
+        ]
+      },
+      {
+        "id": "beeps-spring",
+        "conceptIds": [
+          "loops"
+        ]
+      },
+      {
+        "id": "sparkys-cave",
+        "conceptIds": [
+          "loops"
+        ]
+      },
+      {
+        "id": "sparkys-flashlight",
+        "conceptIds": [
+          "decisions"
+        ]
+      },
+      {
+        "id": "paint-rocket",
+        "conceptIds": [
+          "sequencing",
+          "ai-as-tool"
+        ]
+      },
+      {
+        "id": "save-glimmer",
+        "conceptIds": [
+          "decisions"
+        ]
+      },
+      {
+        "id": "launch",
+        "conceptIds": [
+          "loops"
+        ]
+      },
+      {
+        "id": "big-party",
+        "conceptIds": [
+          "sequencing",
+          "loops",
+          "decisions"
+        ]
+      },
+      {
+        "id": "wrap",
+        "conceptIds": [
+          "shipping-mindset"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tiny-l1-signal",
+    "tasks": [
+      {
+        "id": "story-hook",
+        "conceptIds": [
+          "commands"
+        ]
+      },
+      {
+        "id": "be-the-robot",
+        "conceptIds": [
+          "commands"
+        ]
+      },
+      {
+        "id": "what-is-a-command",
+        "conceptIds": [
+          "commands",
+          "block-programming"
+        ]
+      },
+      {
+        "id": "commands-in-order",
+        "conceptIds": [
+          "commands",
+          "sequencing"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "commands",
+          "sequencing"
+        ]
+      },
+      {
+        "id": "jump-over",
+        "conceptIds": [
+          "commands"
+        ]
+      },
+      {
+        "id": "call-for-pib",
+        "conceptIds": [
+          "commands"
+        ]
+      },
+      {
+        "id": "big-crossing",
+        "conceptIds": [
+          "commands",
+          "sequencing"
+        ]
+      },
+      {
+        "id": "draw-a-line",
+        "conceptIds": [
+          "commands",
+          "sequencing",
+          "drawing"
+        ]
+      },
+      {
+        "id": "draw-a-square",
+        "conceptIds": [
+          "commands",
+          "sequencing"
+        ]
+      },
+      {
+        "id": "create-signal",
+        "conceptIds": [
+          "commands",
+          "drawing"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "commands",
+          "drawing",
+          "sequencing"
+        ]
+      },
+      {
+        "id": "wrap-up",
+        "conceptIds": [
+          "commands",
+          "sequencing"
+        ]
+      },
+      {
+        "id": "you-did-it",
+        "conceptIds": [
+          "commands",
+          "block-programming",
+          "sequencing",
+          "drawing"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tiny-l2-kitchen",
+    "tasks": [
+      {
+        "id": "kitchen-arrival",
+        "conceptIds": [
+          "sequencing"
+        ]
+      },
+      {
+        "id": "trace-first",
+        "conceptIds": [
+          "sequencing"
+        ]
+      },
+      {
+        "id": "what-is-a-plan",
+        "conceptIds": [
+          "sequencing",
+          "commands"
+        ]
+      },
+      {
+        "id": "order-the-path",
+        "conceptIds": [
+          "sequencing"
+        ]
+      },
+      {
+        "id": "long-counter",
+        "conceptIds": [
+          "sequencing",
+          "commands"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "sequencing"
+        ]
+      },
+      {
+        "id": "broken-plan",
+        "conceptIds": [
+          "debugging",
+          "sequencing"
+        ]
+      },
+      {
+        "id": "fix-again",
+        "conceptIds": [
+          "debugging",
+          "sequencing"
+        ]
+      },
+      {
+        "id": "design-your-kitchen",
+        "conceptIds": [
+          "sequencing"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "sequencing",
+          "debugging"
+        ]
+      },
+      {
+        "id": "plan-first",
+        "conceptIds": [
+          "sequencing",
+          "debugging"
+        ]
+      },
+      {
+        "id": "you-did-it",
+        "conceptIds": [
+          "sequencing",
+          "debugging"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tiny-l3-loops",
+    "tasks": [
+      {
+        "id": "the-living-room",
+        "conceptIds": [
+          "loops"
+        ]
+      },
+      {
+        "id": "clap-loop",
+        "conceptIds": [
+          "loops"
+        ]
+      },
+      {
+        "id": "whats-a-loop",
+        "conceptIds": [
+          "loops"
+        ]
+      },
+      {
+        "id": "loop-across",
+        "conceptIds": [
+          "loops"
+        ]
+      },
+      {
+        "id": "weave-it",
+        "conceptIds": [
+          "loops"
+        ]
+      },
+      {
+        "id": "count-it",
+        "conceptIds": [
+          "loops",
+          "counting"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "loops",
+          "counting"
+        ]
+      },
+      {
+        "id": "fix-the-plan",
+        "conceptIds": [
+          "loops",
+          "debugging"
+        ]
+      },
+      {
+        "id": "build-stairs",
+        "conceptIds": [
+          "loops",
+          "sequencing"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "loops",
+          "counting",
+          "sequencing",
+          "debugging"
+        ]
+      },
+      {
+        "id": "loop-master",
+        "conceptIds": [
+          "loops"
+        ]
+      },
+      {
+        "id": "you-did-it",
+        "conceptIds": [
+          "loops"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tiny-l4-events",
+    "tasks": [
+      {
+        "id": "the-dripping-sink",
+        "conceptIds": [
+          "events"
+        ]
+      },
+      {
+        "id": "clap-and-jump",
+        "conceptIds": [
+          "events"
+        ]
+      },
+      {
+        "id": "whats-an-event",
+        "conceptIds": [
+          "events"
+        ]
+      },
+      {
+        "id": "tap-to-hop",
+        "conceptIds": [
+          "events"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "events",
+          "sequencing"
+        ]
+      },
+      {
+        "id": "jump-the-clutter",
+        "conceptIds": [
+          "events"
+        ]
+      },
+      {
+        "id": "dodge-two-drips",
+        "conceptIds": [
+          "events"
+        ]
+      },
+      {
+        "id": "fix-the-rule",
+        "conceptIds": [
+          "events",
+          "debugging"
+        ]
+      },
+      {
+        "id": "make-your-own-sink",
+        "conceptIds": [
+          "events"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "events",
+          "sequencing",
+          "debugging"
+        ]
+      },
+      {
+        "id": "what-is-an-event-reflect",
+        "conceptIds": [
+          "events"
+        ]
+      },
+      {
+        "id": "you-did-it",
+        "conceptIds": [
+          "events"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tiny-l5-conditionals",
+    "tasks": [
+      {
+        "id": "the-cats-room",
+        "conceptIds": [
+          "conditionals"
+        ]
+      },
+      {
+        "id": "red-light-green-light",
+        "conceptIds": [
+          "conditionals"
+        ]
+      },
+      {
+        "id": "whats-a-decision",
+        "conceptIds": [
+          "conditionals",
+          "loops"
+        ]
+      },
+      {
+        "id": "sneak-the-hall",
+        "conceptIds": [
+          "conditionals",
+          "loops"
+        ]
+      },
+      {
+        "id": "watch-every-step",
+        "conceptIds": [
+          "conditionals",
+          "loops"
+        ]
+      },
+      {
+        "id": "the-long-way-round",
+        "conceptIds": [
+          "conditionals",
+          "loops"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "conditionals",
+          "loops"
+        ]
+      },
+      {
+        "id": "fix-the-rule",
+        "conceptIds": [
+          "conditionals",
+          "debugging"
+        ]
+      },
+      {
+        "id": "make-your-own-sneak",
+        "conceptIds": [
+          "conditionals",
+          "loops"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "conditionals",
+          "loops",
+          "sequencing",
+          "debugging"
+        ]
+      },
+      {
+        "id": "sense-then-decide",
+        "conceptIds": [
+          "conditionals"
+        ]
+      },
+      {
+        "id": "you-did-it",
+        "conceptIds": [
+          "conditionals"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tiny-l6-variables",
+    "tasks": [
+      {
+        "id": "into-the-garden",
+        "conceptIds": [
+          "variables-count"
+        ]
+      },
+      {
+        "id": "be-the-counter",
+        "conceptIds": [
+          "variables-count"
+        ]
+      },
+      {
+        "id": "fill-the-box",
+        "conceptIds": [
+          "variables-count"
+        ]
+      },
+      {
+        "id": "more-crumbs",
+        "conceptIds": [
+          "variables-count"
+        ]
+      },
+      {
+        "id": "loop-the-crumbs",
+        "conceptIds": [
+          "variables-count",
+          "loops"
+        ]
+      },
+      {
+        "id": "just-enough",
+        "conceptIds": [
+          "variables-count",
+          "counting"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "variables-count",
+          "counting"
+        ]
+      },
+      {
+        "id": "the-empty-box",
+        "conceptIds": [
+          "variables-count",
+          "debugging"
+        ]
+      },
+      {
+        "id": "gather-your-way",
+        "conceptIds": [
+          "variables-count"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "variables-count",
+          "counting",
+          "debugging"
+        ]
+      },
+      {
+        "id": "box-master",
+        "conceptIds": [
+          "variables-count"
+        ]
+      },
+      {
+        "id": "gate-opens",
+        "conceptIds": [
+          "variables-count"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tiny-l7-nested",
+    "tasks": [
+      {
+        "id": "the-leaf-wall",
+        "conceptIds": [
+          "nested-loops"
+        ]
+      },
+      {
+        "id": "climb-a-row",
+        "conceptIds": [
+          "nested-loops"
+        ]
+      },
+      {
+        "id": "loop-in-a-loop",
+        "conceptIds": [
+          "nested-loops",
+          "loops"
+        ]
+      },
+      {
+        "id": "climb-taller-rows",
+        "conceptIds": [
+          "nested-loops",
+          "loops"
+        ]
+      },
+      {
+        "id": "three-rows-across",
+        "conceptIds": [
+          "nested-loops",
+          "loops"
+        ]
+      },
+      {
+        "id": "the-big-wall",
+        "conceptIds": [
+          "nested-loops",
+          "loops"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "nested-loops",
+          "loops"
+        ]
+      },
+      {
+        "id": "the-flat-plan",
+        "conceptIds": [
+          "nested-loops",
+          "debugging"
+        ]
+      },
+      {
+        "id": "draw-rows-of-leaves",
+        "conceptIds": [
+          "nested-loops",
+          "loops"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "nested-loops",
+          "loops",
+          "debugging"
+        ]
+      },
+      {
+        "id": "nest-master",
+        "conceptIds": [
+          "nested-loops"
+        ]
+      },
+      {
+        "id": "over-the-wall",
+        "conceptIds": [
+          "nested-loops"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tiny-l8-combine",
+    "tasks": [
+      {
+        "id": "the-great-stairs",
+        "conceptIds": [
+          "loops",
+          "conditionals"
+        ]
+      },
+      {
+        "id": "pick-the-right-tool",
+        "conceptIds": [
+          "loops",
+          "conditionals"
+        ]
+      },
+      {
+        "id": "warm-up-loop-count",
+        "conceptIds": [
+          "loops",
+          "variables-count"
+        ]
+      },
+      {
+        "id": "landing-a-loop-count",
+        "conceptIds": [
+          "loops",
+          "variables-count"
+        ]
+      },
+      {
+        "id": "landing-b-nested",
+        "conceptIds": [
+          "nested-loops",
+          "loops"
+        ]
+      },
+      {
+        "id": "landing-c-sneak-move",
+        "conceptIds": [
+          "conditionals",
+          "loops"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "loops",
+          "variables-count",
+          "conditionals"
+        ]
+      },
+      {
+        "id": "debug-the-box",
+        "conceptIds": [
+          "loops",
+          "variables-count",
+          "debugging"
+        ]
+      },
+      {
+        "id": "your-landing",
+        "conceptIds": [
+          "loops",
+          "variables-count"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "loops",
+          "conditionals",
+          "variables-count",
+          "nested-loops"
+        ]
+      },
+      {
+        "id": "power-combiner",
+        "conceptIds": [
+          "loops",
+          "variables-count",
+          "nested-loops",
+          "conditionals"
+        ]
+      },
+      {
+        "id": "up-the-stairs",
+        "conceptIds": [
+          "loops"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tiny-l9-synthesis",
+    "tasks": [
+      {
+        "id": "home-in-sight",
+        "conceptIds": [
+          "loops",
+          "variables-count",
+          "conditionals",
+          "nested-loops"
+        ]
+      },
+      {
+        "id": "plan-the-path",
+        "conceptIds": [
+          "loops",
+          "variables-count",
+          "conditionals",
+          "nested-loops"
+        ]
+      },
+      {
+        "id": "the-first-leg",
+        "conceptIds": [
+          "loops"
+        ]
+      },
+      {
+        "id": "cross-the-gap",
+        "conceptIds": [
+          "variables-count",
+          "loops",
+          "counting"
+        ]
+      },
+      {
+        "id": "past-the-owl",
+        "conceptIds": [
+          "conditionals",
+          "loops"
+        ]
+      },
+      {
+        "id": "up-the-chimney-stacks",
+        "conceptIds": [
+          "nested-loops",
+          "loops"
+        ]
+      },
+      {
+        "id": "quick-check",
+        "conceptIds": [
+          "loops",
+          "variables-count",
+          "conditionals"
+        ]
+      },
+      {
+        "id": "debug-the-sneak",
+        "conceptIds": [
+          "conditionals",
+          "debugging"
+        ]
+      },
+      {
+        "id": "the-last-stretch",
+        "conceptIds": [
+          "conditionals",
+          "loops"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "loops",
+          "variables-count",
+          "conditionals",
+          "nested-loops",
+          "debugging"
+        ]
+      },
+      {
+        "id": "power-mixer",
+        "conceptIds": [
+          "loops",
+          "variables-count",
+          "conditionals",
+          "nested-loops"
+        ]
+      },
+      {
+        "id": "home-at-last",
+        "conceptIds": [
+          "loops",
+          "conditionals",
+          "nested-loops",
+          "variables-count"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "world-cup-penalties",
+    "tasks": [
+      {
+        "id": "kickoff",
+        "conceptIds": [
+          "variables"
+        ]
+      },
+      {
+        "id": "first-firm-shot",
+        "conceptIds": [
+          "variables"
+        ]
+      },
+      {
+        "id": "past-the-keeper",
+        "conceptIds": [
+          "variables"
+        ]
+      },
+      {
+        "id": "group-check",
+        "conceptIds": [
+          "variables"
+        ]
+      },
+      {
+        "id": "raise-your-game",
+        "conceptIds": [
+          "loops",
+          "variables"
+        ]
+      },
+      {
+        "id": "qualify",
+        "conceptIds": [
+          "variables",
+          "loops"
+        ]
+      },
+      {
+        "id": "when-the-whistle-blows",
+        "conceptIds": [
+          "events"
+        ]
+      },
+      {
+        "id": "shake-the-marker",
+        "conceptIds": [
+          "conditionals",
+          "events"
+        ]
+      },
+      {
+        "id": "knockout-check",
+        "conceptIds": [
+          "events",
+          "conditionals",
+          "loops"
+        ]
+      },
+      {
+        "id": "read-the-keeper",
+        "conceptIds": [
+          "conditionals",
+          "debugging"
+        ]
+      },
+      {
+        "id": "design-your-champion-kit",
+        "conceptIds": [
+          "ai-as-tool"
+        ]
+      },
+      {
+        "id": "the-decider",
+        "conceptIds": [
+          "conditionals"
+        ]
+      },
+      {
+        "id": "world-champions",
+        "conceptIds": [
+          "variables",
+          "loops",
+          "events",
+          "conditionals"
+        ]
+      }
+    ]
+  }
+]
