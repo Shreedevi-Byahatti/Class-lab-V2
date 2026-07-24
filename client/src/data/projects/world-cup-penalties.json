@@ -1414,8 +1414,8 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Both branches aim away 🧩",
-              "text": "This time YOU build the whole rule. If Mira is on the left → aim right. Else → aim left. Fill both branches so every jump has an answer, and she can never save it!",
+              "term": "Ready for every jump 🧩",
+              "text": "This time YOU build the whole rule. If Mira is on the left → aim right. Else → aim left. Now you are ready for every jump, and she can never save it!",
               "points": [
                 "then → aim right",
                 "else → aim left",
