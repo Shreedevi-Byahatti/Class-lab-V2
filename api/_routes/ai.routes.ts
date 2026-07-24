@@ -31,6 +31,10 @@ const PromptBody = z.object({
   shortDesc: z.string().min(1).max(500),
   modality: z.enum(["image", "video"]).default("image"),
   styleHint: z.string().optional(),
+  /** Grade band of the current project (e.g. "7-8"); tunes the audience clause
+   *  of the expansion prompt. Optional; falls back to a safe middle-school
+   *  default in expandImagePrompt. */
+  ageBand: z.string().max(16).optional(),
 });
 router.post("/prompt", requireAuth, async (req, res) => {
   if (!(await teacherAiGate(req, res))) return;

@@ -15,7 +15,7 @@ const GRADES = GRADE_OPTIONS;
 // meant it never showed during setup (names come last) — removed.
 type ProjectOption = { id: string; label: string; grades: string; course: string };
 const PROJECTS: readonly ProjectOption[] = [
-  { id: "robo-big-day-out", label: "🚀 Robo's Big Day Out", grades: "Grades 1–2", course: "Coding" },
+  { id: "robo-big-day-out", label: "🚀 Robo's Big Day Out", grades: "Grades K–2", course: "Coding" },
   { id: "pizza-fractions", label: "🍕 Fraction Pizzeria", grades: "Grade 3", course: "Mathematics" },
   { id: "world-cup-penalties", label: "⚽ World Cup Shootout", grades: "Grades 3–5", course: "Coding" },
 ];

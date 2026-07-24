@@ -5,29 +5,26 @@ import { Lightbox } from "@/components/shared/Lightbox";
 import { UploadModal } from "@/components/tools/UploadModal";
 import type { EditorTab } from "./EditorTabs";
 
-export function FilesPanel({
+/**
+ * The three file Sections (Assets / Code / Output) plus their delete/rename/
+ * preview/upload plumbing, extracted so BOTH the classic left FilesPanel
+ * column AND the codeLab right-rail "Files" cell render the exact same body
+ * (theme-aware Catppuccin, same Section/FileRow atoms). No chrome of its own,
+ * the caller supplies the container (aside header, or an accordion cell). */
+export function FilesSections({
   projectId,
-  open,
-  onToggle,
   codeFiles = [],
   openTabIds = [],
   activeTabId,
   onOpenFile,
-  topSection,
 }: {
   projectId: string;
-  open: boolean;
-  onToggle: () => void;
   /** All code files that exist in the project (open + closed). */
   codeFiles?: EditorTab[];
   /** IDs currently shown as tabs in the top strip. */
   openTabIds?: string[];
   activeTabId?: string;
   onOpenFile?: (id: string) => void;
-  /** Optional React node rendered ABOVE the Assets section. Currently used
-   *  by AppLab to render its toolbox categories here (so the kid has
-   *  blocks-categories on top + project-assets below, in one column). */
-  topSection?: React.ReactNode;
 }) {
   const project = useStore((s) => s.projects[projectId]);
   const assets = useStore((s) => s.assets);
@@ -67,6 +64,134 @@ export function FilesPanel({
     }
   }
 
+  return (
+    <>
+      <Section
+        title="Assets"
+        count={inputs.length + pendingForProject.length}
+        hint="Click + to upload, or use ➕ Image to generate"
+        headerExtra={
+          <button
+            onClick={(e) => { e.stopPropagation(); setUploadOpen(true); }}
+            className="w-5 h-5 rounded flex items-center justify-center transition-colors shrink-0"
+            style={{ color: "var(--ctp-subtext0)" }}
+            onMouseEnter={(e) => { e.currentTarget.style.background = "var(--ctp-surface0)"; e.currentTarget.style.color = "var(--ctp-text)"; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "var(--ctp-subtext0)"; }}
+            title="Upload a file"
+            aria-label="Upload a file to Assets"
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+          </button>
+        }
+      >
+        {pendingForProject.map((g) => <PendingRow key={g.id} pending={g} />)}
+        {inputs.map((a) => (
+          <FileRow key={a.id} asset={a} onOpen={setPreview} onDelete={handleDelete} onRename={handleRename} />
+        ))}
+      </Section>
+      {codeFiles.length > 0 && (
+        <Section title="Code" count={codeFiles.length} hint="Click a file to open it as a tab">
+          {codeFiles.map((f) => {
+            const isOpen = openTabIds.includes(f.id);
+            const isActive = activeTabId === f.id;
+            // Lesson-default files have plain task ids; user-created files
+            // have the "code:" prefix and are the only ones deletable.
+            const isUserCreated = f.id.startsWith("code:");
+            return (
+              <div
+                key={f.id}
+                className="group flex items-center transition-colors"
+                style={{ background: isActive ? "var(--ctp-surface0)" : "transparent" }}
+                onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.background = "var(--ctp-surface0)"; }}
+                onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.background = "transparent"; }}
+              >
+                <button
+                  onClick={() => onOpenFile?.(f.id)}
+                  className="flex-1 flex items-center gap-2 px-3 py-1.5 text-[12px] font-mono text-left"
+                  style={{
+                    color: isActive ? "var(--ctp-text)" : isOpen ? "var(--ctp-subtext1)" : "var(--ctp-subtext0)",
+                    background: "transparent",
+                  }}
+                  title={isOpen ? "Already open · click to focus" : "Open file"}
+                >
+                  <span className="text-[10px]" style={{ color: isOpen ? "var(--ctp-green)" : "var(--ctp-overlay0)" }}>
+                    {isOpen ? "●" : "○"}
+                  </span>
+                  <span className="truncate">{f.filename}</span>
+                </button>
+                {isUserCreated && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (confirm(`Delete ${f.filename}? This can't be undone.`)) {
+                        deleteCodeFile(projectId, f.id);
+                      }
+                    }}
+                    className="w-6 h-6 mr-1 rounded flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                    style={{ color: "var(--ctp-subtext0)" }}
+                    onMouseEnter={(e) => { e.currentTarget.style.color = "var(--ctp-red)"; e.currentTarget.style.background = "var(--ctp-surface1)"; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.color = "var(--ctp-subtext0)"; e.currentTarget.style.background = "transparent"; }}
+                    title="Delete file"
+                    aria-label="Delete file"
+                  >
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="3 6 5 6 21 6" />
+                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                    </svg>
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </Section>
+      )}
+      <Section title="Output" count={outputs.length} hint="Run code to create files">
+        {outputs.map((a) => (
+          <FileRow key={a.id} asset={a} onOpen={setPreview} onDelete={handleDelete} onRename={handleRename} />
+        ))}
+      </Section>
+
+      {preview && (
+        <Lightbox
+          asset={preview}
+          onClose={() => setPreview(null)}
+          onDelete={() => handleDelete(preview)}
+        />
+      )}
+      {uploadOpen && (
+        <UploadModal projectId={projectId} onClose={() => setUploadOpen(false)} />
+      )}
+    </>
+  );
+}
+
+export function FilesPanel({
+  projectId,
+  open,
+  onToggle,
+  codeFiles = [],
+  openTabIds = [],
+  activeTabId,
+  onOpenFile,
+  topSection,
+}: {
+  projectId: string;
+  open: boolean;
+  onToggle: () => void;
+  /** All code files that exist in the project (open + closed). */
+  codeFiles?: EditorTab[];
+  /** IDs currently shown as tabs in the top strip. */
+  openTabIds?: string[];
+  activeTabId?: string;
+  onOpenFile?: (id: string) => void;
+  /** Optional React node rendered ABOVE the Assets section. Currently used
+   *  by AppLab to render its toolbox categories here (so the kid has
+   *  blocks-categories on top + project-assets below, in one column). */
+  topSection?: React.ReactNode;
+}) {
   if (!open) {
     return (
       <button
@@ -87,145 +212,52 @@ export function FilesPanel({
   }
 
   return (
-    <>
-      <aside
-        className="w-60 shrink-0 flex flex-col"
+    <aside
+      className="w-60 shrink-0 flex flex-col"
+      style={{
+        backgroundColor: "var(--ctp-mantle)",
+        borderRight: "1px solid var(--ctp-crust)",
+      }}
+    >
+      <div
+        className="h-12 px-4 flex items-center justify-between gap-2 shadow-sm"
         style={{
-          backgroundColor: "var(--ctp-mantle)",
-          borderRight: "1px solid var(--ctp-crust)",
+          borderBottom: "1px solid var(--ctp-crust)",
+          boxShadow: "0 1px 0 rgba(0,0,0,0.2)",
         }}
       >
-        <div
-          className="h-12 px-4 flex items-center justify-between gap-2 shadow-sm"
-          style={{
-            borderBottom: "1px solid var(--ctp-crust)",
-            boxShadow: "0 1px 0 rgba(0,0,0,0.2)",
-          }}
+        <span className="text-sm font-bold truncate" style={{ color: "var(--ctp-text)" }}>
+          Files
+        </span>
+        <button
+          onClick={onToggle}
+          className="w-6 h-6 rounded flex items-center justify-center transition-colors"
+          style={{ color: "var(--ctp-subtext0)" }}
+          onMouseEnter={(e) => { e.currentTarget.style.color = "var(--ctp-text)"; e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; }}
+          onMouseLeave={(e) => { e.currentTarget.style.color = "var(--ctp-subtext0)"; e.currentTarget.style.backgroundColor = "transparent"; }}
+          title="Collapse"
         >
-          <span className="text-sm font-bold truncate" style={{ color: "var(--ctp-text)" }}>
-            Files
-          </span>
-          <button
-            onClick={onToggle}
-            className="w-6 h-6 rounded flex items-center justify-center transition-colors"
-            style={{ color: "var(--ctp-subtext0)" }}
-            onMouseEnter={(e) => { e.currentTarget.style.color = "var(--ctp-text)"; e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; }}
-            onMouseLeave={(e) => { e.currentTarget.style.color = "var(--ctp-subtext0)"; e.currentTarget.style.backgroundColor = "transparent"; }}
-            title="Collapse"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-              <polyline points="15 18 9 12 15 6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-        </div>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+            <polyline points="15 18 9 12 15 6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      </div>
 
-        <div className="flex-1 min-h-0 overflow-y-auto py-2">
-          {topSection && (
-            <div style={{ borderBottom: "1px solid var(--ctp-surface0)", marginBottom: 8 }}>
-              {topSection}
-            </div>
-          )}
-          <Section
-            title="Assets"
-            count={inputs.length + pendingForProject.length}
-            hint="Click + to upload, or use ➕ Image to generate"
-            headerExtra={
-              <button
-                onClick={(e) => { e.stopPropagation(); setUploadOpen(true); }}
-                className="w-5 h-5 rounded flex items-center justify-center transition-colors shrink-0"
-                style={{ color: "var(--ctp-subtext0)" }}
-                onMouseEnter={(e) => { e.currentTarget.style.background = "var(--ctp-surface0)"; e.currentTarget.style.color = "var(--ctp-text)"; }}
-                onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "var(--ctp-subtext0)"; }}
-                title="Upload a file"
-                aria-label="Upload a file to Assets"
-              >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="12" y1="5" x2="12" y2="19" />
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                </svg>
-              </button>
-            }
-          >
-            {pendingForProject.map((g) => <PendingRow key={g.id} pending={g} />)}
-            {inputs.map((a) => (
-              <FileRow key={a.id} asset={a} onOpen={setPreview} onDelete={handleDelete} onRename={handleRename} />
-            ))}
-          </Section>
-          {codeFiles.length > 0 && (
-            <Section title="Code" count={codeFiles.length} hint="Click a file to open it as a tab">
-              {codeFiles.map((f) => {
-                const isOpen = openTabIds.includes(f.id);
-                const isActive = activeTabId === f.id;
-                // Lesson-default files have plain task ids; user-created files
-                // have the "code:" prefix and are the only ones deletable.
-                const isUserCreated = f.id.startsWith("code:");
-                return (
-                  <div
-                    key={f.id}
-                    className="group flex items-center transition-colors"
-                    style={{ background: isActive ? "var(--ctp-surface0)" : "transparent" }}
-                    onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.background = "var(--ctp-surface0)"; }}
-                    onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.background = "transparent"; }}
-                  >
-                    <button
-                      onClick={() => onOpenFile?.(f.id)}
-                      className="flex-1 flex items-center gap-2 px-3 py-1.5 text-[12px] font-mono text-left"
-                      style={{
-                        color: isActive ? "var(--ctp-text)" : isOpen ? "var(--ctp-subtext1)" : "var(--ctp-subtext0)",
-                        background: "transparent",
-                      }}
-                      title={isOpen ? "Already open · click to focus" : "Open file"}
-                    >
-                      <span className="text-[10px]" style={{ color: isOpen ? "var(--ctp-green)" : "var(--ctp-overlay0)" }}>
-                        {isOpen ? "●" : "○"}
-                      </span>
-                      <span className="truncate">{f.filename}</span>
-                    </button>
-                    {isUserCreated && (
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (confirm(`Delete ${f.filename}? This can't be undone.`)) {
-                            deleteCodeFile(projectId, f.id);
-                          }
-                        }}
-                        className="w-6 h-6 mr-1 rounded flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                        style={{ color: "var(--ctp-subtext0)" }}
-                        onMouseEnter={(e) => { e.currentTarget.style.color = "var(--ctp-red)"; e.currentTarget.style.background = "var(--ctp-surface1)"; }}
-                        onMouseLeave={(e) => { e.currentTarget.style.color = "var(--ctp-subtext0)"; e.currentTarget.style.background = "transparent"; }}
-                        title="Delete file"
-                        aria-label="Delete file"
-                      >
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                          <polyline points="3 6 5 6 21 6" />
-                          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                        </svg>
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-            </Section>
-          )}
-          <Section title="Output" count={outputs.length} hint="Run code to create files">
-            {outputs.map((a) => (
-              <FileRow key={a.id} asset={a} onOpen={setPreview} onDelete={handleDelete} onRename={handleRename} />
-            ))}
-          </Section>
-        </div>
-      </aside>
-
-      {preview && (
-        <Lightbox
-          asset={preview}
-          onClose={() => setPreview(null)}
-          onDelete={() => handleDelete(preview)}
+      <div className="flex-1 min-h-0 overflow-y-auto py-2">
+        {topSection && (
+          <div style={{ borderBottom: "1px solid var(--ctp-surface0)", marginBottom: 8 }}>
+            {topSection}
+          </div>
+        )}
+        <FilesSections
+          projectId={projectId}
+          codeFiles={codeFiles}
+          openTabIds={openTabIds}
+          activeTabId={activeTabId}
+          onOpenFile={onOpenFile}
         />
-      )}
-      {uploadOpen && (
-        <UploadModal projectId={projectId} onClose={() => setUploadOpen(false)} />
-      )}
-    </>
+      </div>
+    </aside>
   );
 }
 
