@@ -15,7 +15,6 @@ import { RoomDetailPage } from "./pages/RoomDetailPage";
 import { RoomsListPage } from "./pages/RoomsListPage";
 import { isStudentSession } from "./lib/studentSession";
 import { apiPlayPing } from "./lib/api";
-import { getPyodide } from "./lib/pyodide";
 import { useStore } from "./store";
 import { OnboardingModal } from "./components/profile/OnboardingModal";
 import { Toaster } from "./components/profile/Toaster";
@@ -23,7 +22,6 @@ import { ProjectCompletionCelebration } from "./components/profile/ProjectComple
 import { MilestoneCelebration } from "./components/profile/MilestoneCelebration";
 
 export default function App() {
-  const setPyodideReady = useStore((s) => s.setPyodideReady);
   const tickStreak = useStore((s) => s.tickStreak);
   const syncRoleCredits = useStore((s) => s.syncRoleCredits);
   const theme = useStore((s) => s.profile.theme);
@@ -44,13 +42,6 @@ export default function App() {
                 : "1";
     (document.documentElement.style as CSSStyleDeclaration & { zoom: string }).zoom = scale;
   }, [density]);
-
-  // Warm Pyodide
-  useEffect(() => {
-    getPyodide()
-      .then(() => setPyodideReady(true))
-      .catch((e) => console.warn("[pyodide] warm-up failed:", e));
-  }, [setPyodideReady]);
 
   // Streak: count today as an active day
   useEffect(() => { tickStreak(); }, [tickStreak]);
