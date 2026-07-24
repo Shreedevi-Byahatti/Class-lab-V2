@@ -532,6 +532,7 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
     if (paused) return;
     let raf = 0;
     let last: number | null = null;
+    let lastRender = 0;
     const loop = (t: number) => {
       const dt = last == null ? 0 : Math.min(0.05, (t - last) / 1000);
       last = t;
@@ -541,7 +542,11 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
       // "waiting" during an unsolved puzzle (handled in the render), she watches
       // the child while the shop keeps working around her.
       tickKitchen(kitchen.current, agentsRef.current.find((a) => a.id === "chefkid"), dt, paused, true);
-      setTick((n) => n + 1);
+      // Physics steps EVERY frame (motion stays smooth), but the React re-render
+      // that reflects it is throttled to ~22fps. Re-rendering the whole scene
+      // subtree 60×/sec was the largest continuous main-thread cost while a pizza
+      // lesson is open; ambient kitchen agents read fine at ~22fps.
+      if (t - lastRender >= 45) { lastRender = t; setTick((n) => n + 1); }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
