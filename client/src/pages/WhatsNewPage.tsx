@@ -115,7 +115,7 @@ export function WhatsNewPage() {
                 {post.category === "lesson" && post.projectId && <button className="wn-btn wn-ghost" onClick={() => openLesson(post)}>Open lesson →</button>}
               </div>
             </div>
-            <div className="wn-done">✓ Acknowledged{acked[post.slug] ? ` on ${new Date(acked[post.slug]).toLocaleDateString()}` : ""} · you're all set. Thanks!</div>
+            <div className="wn-done">🎉 You're all set. Go wow your class!</div>
           </div>
         </article>
       ) : (
@@ -136,14 +136,13 @@ export function WhatsNewPage() {
             </div>
             <div className="wn-featbody">
               <div className="wn-feattop">
-                <h2>{featured.title}</h2>
+                <h2>{featured.title}{acked[featured.slug] ? <AckTick when={acked[featured.slug]} /> : null}</h2>
                 <span className={`wn-tag ${featured.category}`}>{CAT_LABEL[featured.category]}</span>
               </div>
               <p className="wn-deck">{featured.summary}</p>
               <div className="wn-meta"><span>{featured.grade}</span><i /><span>{featured.date}</span><i /><span>{featured.readTime}</span></div>
               <div className="wn-ctarow">
                 <button className="wn-btn wn-primary" onClick={(e) => { e.stopPropagation(); open(featured.slug); }}>See what's inside</button>
-                {acked[featured.slug] && <span className="wn-status acked">✓ Acknowledged</span>}
               </div>
             </div>
           </article>
@@ -158,13 +157,11 @@ export function WhatsNewPage() {
                     : <span className={`wn-thumbemoji ${p.category}`}>{p.thumb}</span>}
                 </div>
                 <div className="wn-postmain">
-                  <h3>{p.title}{!acked[p.slug] && <span className="wn-new">NEW</span>}</h3>
+                  <h3>{p.title}{acked[p.slug] ? <AckTick when={acked[p.slug]} /> : <span className="wn-new">NEW</span>}</h3>
                   <p>{p.summary}</p>
                 </div>
                 <div className="wn-side">
-                  {acked[p.slug]
-                    ? <span className="wn-status acked">✓ Acknowledged</span>
-                    : <span className="wn-status new">● Unread</span>}
+                  <span className={`wn-tag ${p.category}`}>{CAT_LABEL[p.category]}</span>
                   <small>{p.date} · {p.readTime}</small>
                 </div>
               </article>
@@ -179,6 +176,13 @@ export function WhatsNewPage() {
 function UnreadPill({ count }: { count: number }) {
   if (count <= 0) return <span className="wn-unreadpill done"><span className="d" />You're all caught up</span>;
   return <span className="wn-unreadpill"><span className="d" />{count} unread for you</span>;
+}
+
+/** Compact acknowledged marker: a quiet green tick that reveals "Acknowledged
+ *  on <date>" on hover. Replaces the verbose status chip. */
+function AckTick({ when }: { when?: number }) {
+  const label = when ? `Acknowledged on ${new Date(when).toLocaleDateString()}` : "Acknowledged";
+  return <span className="wn-acktick" title={label} aria-label={label}>✓</span>;
 }
 
 // ── Annotated screenshot: REAL lesson art with numbered pins + a caption ────
@@ -210,24 +214,24 @@ function WorldCupArticle() {
         <h3>The 60-second version</h3>
         <ul>
           <li><span className="e">⏱️</span><div><b>13 steps, about an hour, zero setup.</b> Open it in a room and go.</div></li>
-          <li><span className="e">🧠</span><div><b>Teaches four ideas, one per round:</b> variables, then loops, then events, then if/then/else.</div></li>
-          <li><span className="e">🎨</span><div><b>Kids design their own jersey with AI</b>, then win a penalty shootout to take the cup.</div></li>
+          <li><span className="e">🧠</span><div><b>Teaches four coding ideas in order:</b> variables, then loops, then events, then if/then/else.</div></li>
+          <li><span className="e">🎨</span><div><b>Students design their own kit with AI</b>, then win a penalty shootout to take the cup.</div></li>
           <li><span className="e">🙌</span><div><b>You don't need to code.</b> The lesson teaches itself on screen; you just cheer them on.</div></li>
         </ul>
       </div>
 
       <h2><span className="k">01</span>What your class will build</h2>
-      <p>The whole lesson is one story: a football team's run to the World Cup. Each round is a match, and each match quietly introduces <b>one</b> new coding idea, first with a friendly animated diagram, then the kids build it themselves. By the final whistle they've written a real if/then/else without ever being told "now we'll learn conditionals."</p>
+      <p>The whole lesson is one story: a football team's run to the World Cup. Each round is a match, and the matches introduce four coding ideas one at a time, first with a friendly animated diagram, then the students build it themselves. By the final whistle they've written a real if/then/else, and even debugged a coach's broken plan, without ever being told "now we'll learn conditionals."</p>
 
       <Shot
         src="/tiny/football/keeper-leap.png"
         alt="A quarter-final penalty: the keeper dives to the left as the striker lines up the ball"
-        caption="Step 8 · Read the keeper, he's committed left"
+        caption="Step 8 · Read the keeper: he's diving left"
         pins={[{ n: 1, x: "30%", y: "30%" }, { n: 2, x: "61%", y: "50%" }, { n: 3, x: "50%", y: "68%" }]}
         notes={[
           [1, "<b>The keeper commits LEFT.</b> He leans to a corner before the kick, and the student's whole job is to spot it."],
           [2, "<b>So aim RIGHT, into the empty corner.</b> “If he's on the left → aim right, else → aim left.” That's the if/then/else, felt before it's named."],
-          [3, "<b>Power up and shoot.</b> One goal per round; read him wrong and he saves it."],
+          [3, "<b>Power up and shoot.</b> Read him right and you score; read him wrong and he saves it. Reading the keeper is the whole game."],
         ]}
       />
 
@@ -241,26 +245,26 @@ function WorldCupArticle() {
         pins={[{ n: 1, x: "41%", y: "32%" }, { n: 2, x: "35%", y: "48%" }, { n: 3, x: "40%", y: "62%" }]}
         notes={[
           [1, "<b>Students describe the kit in plain words:</b> “blue with lightning stripes and a star.” No menus, no presets."],
-          [2, "<b>The AI paints exactly that.</b> Their sentence becomes a real jersey, their first taste of directing an AI."],
+          [2, "<b>The AI paints exactly that.</b> Their sentence becomes a real kit, their first taste of directing an AI."],
           [3, "<b>They wear it to the final</b>, name and number on the back."],
         ]}
       />
 
-      <div className="wn-callout"><span className="e">💡</span><p><b>Why this works:</b> every idea is shown as a moving picture <i>before</i> a single block is dragged. Students act it out on screen first, then build it, so the code is just a label for something they already understand.</p></div>
+      <div className="wn-callout"><span className="e">💡</span><p><b>Why this works:</b> every idea is shown as an animation <i>before</i> a single block is dragged. Students watch it play out on screen first, then build it, so the code is just a label for something they already understand.</p></div>
 
       <h2><span className="k">03</span>How to run it in class <span className="wn-h2sub">(~1 hour)</span></h2>
       <div className="wn-steps">
         <div className="wn-step"><div className="when">0-5 min</div><div className="what"><b>Set the scene.</b> "We're going to the World Cup, and you're going to code your way there." Open the room, share the play link.</div></div>
         <div className="wn-step"><div className="when">5-55 min</div><div className="what"><b>They play; you circulate.</b> Each concept is taught on screen right before it's needed. Let them read, try, and retry; the lesson is designed to be self-guided.</div></div>
-        <div className="wn-step"><div className="when">watch for</div><div className="what"><b>Step 8, "Read the keeper"</b> is the first real if/then/else. If a student stalls, the built-in hint ladder walks them through one nudge at a time, so you don't have to explain conditionals.</div></div>
-        <div className="wn-step"><div className="when">last 5</div><div className="what"><b>Celebrate the cup.</b> Have a few students show their kit and their winning shootout. That reflection is where the concepts stick.</div></div>
+        <div className="wn-step"><div className="when">watch for</div><div className="what"><b>Step 8, "Read the keeper"</b> is the first real if/then/else. If a student stalls, the built-in hints nudge them along one step at a time, so you don't have to explain conditionals.</div></div>
+        <div className="wn-step"><div className="when">last 5</div><div className="what"><b>Celebrate the cup.</b> Have a few students show their kit and their winning shootout. Talking it through is where the concepts stick.</div></div>
       </div>
 
       <h2><span className="k">04</span>Quick answers</h2>
       <div className="wn-faq">
         <details open><summary>Do I need to know how to code?</summary><p>No. If you can run a video, you can run this. The lesson teaches every concept on screen; your job is to encourage and help students read.</p></details>
-        <details><summary>What if a student finishes early?</summary><p>The final is a genuine challenge; most students replay it to beat their own shootout. You can also point them to the "design your kit" step to perfect their jersey.</p></details>
-        <details><summary>Is this the right grade level?</summary><p>Built for Grades 3-5 (ages 8-11). Younger classes can do it with more support, and older students move fast and dig into the debug round.</p></details>
+        <details><summary>What if a student finishes early?</summary><p>The final is a real nail-biter: five lives, and a tie counts as a loss, so it takes five clean keeper-reads to win 5-4. Most students replay it to beat their own score, or head back to the "design your kit" step to refine their kit.</p></details>
+        <details><summary>Is this the right grade level?</summary><p>Built for Grades 3-5 (ages 8-11). Younger classes can do it with more support, and older students move fast and enjoy the debug round, where they fix a coach's backwards plan.</p></details>
       </div>
     </>
   );
@@ -280,7 +284,7 @@ function PizzaArticle() {
       </div>
 
       <h2><span className="k">01</span>What your class will practise</h2>
-      <p>The whole lesson is one story: Nonna's pizzeria is losing customers to a flashy robot shop across the street, SliceBot. Students save it by getting every order exactly right, and every order is a fraction. They cut halves, then quarters; they compare a quarter against an eighth; they work out a fraction of a set; and they build a whole pizza from parts.</p>
+      <p>The whole lesson is one story: Nonna's pizzeria is losing customers to SliceBot, a flashy robot shop that's opened across the street. Students save it by getting every order exactly right, and every order is a fraction. They cut halves, then quarters; they compare a quarter with an eighth; they work out a fraction of a set; and they build a whole pizza from parts.</p>
 
       <Shot
         src="/tiny/pizza/slicebot-4-vs-8.jpg"
@@ -288,14 +292,14 @@ function PizzaArticle() {
         caption="Step 5 · Which slice is bigger, a quarter or an eighth?"
         pins={[{ n: 1, x: "22%", y: "72%" }, { n: 2, x: "74%", y: "70%" }, { n: 3, x: "48%", y: "52%" }]}
         notes={[
-          [1, "<b>Cut into 4, so each slice is 1/4.</b> Fewer cuts, bigger pieces."],
-          [2, "<b>Cut into 8, so each slice is 1/8.</b> More cuts, smaller pieces."],
-          [3, "<b>So 1/4 is bigger than 1/8.</b> The bit that trips adults up, students nail by seeing it."],
+          [1, "<b>Cut into 4 slices, so each is 1/4.</b> Fewer cuts, bigger pieces."],
+          [2, "<b>Cut into 8 slices, so each is 1/8.</b> More cuts, smaller pieces."],
+          [3, "<b>So 1/4 is bigger than 1/8.</b> It trips up plenty of adults, but students get it just by seeing it."],
         ]}
       />
 
       <h2><span className="k">02</span>A fraction of a set, made real</h2>
-      <p>Later, a customer wants olives on a quarter of the pizza's 8 spots. There's no formula to memorise: the pizza's 8 spots <i>are</i> the whole, a quarter of them is 2 spots, and the student adds olives until exactly those 2 are covered.</p>
+      <p>Later, a customer wants olives on a quarter of the pizza. The pizza is laid out as 8 topping spots, so those 8 spots <i>are</i> the whole. A quarter of them is 2 spots, and the student adds olives until exactly those 2 are covered. There's no formula to memorise.</p>
 
       <Shot
         src="/tiny/pizza/quarter-olives.jpg"
@@ -305,25 +309,25 @@ function PizzaArticle() {
         notes={[
           [1, "<b>The pizza has 8 spots.</b> The whole is 8."],
           [2, "<b>The order: olives on a quarter of them.</b>"],
-          [3, "<b>1/4 of 8 = 2 olives.</b> Fractions of a set, made concrete."],
+          [3, "<b>1/4 of 8 spots = 2 spots, so 2 olives.</b> Fractions of a set, made concrete."],
         ]}
       />
 
-      <div className="wn-callout"><span className="e">🍕</span><p><b>Why pizzas beat worksheets:</b> a fraction stops being a symbol and becomes something you can cut, compare, and count. Students who freeze at "1/4" happily serve "a quarter of the pizza."</p></div>
+      <div className="wn-callout"><span className="e">🍕</span><p><b>Why pizzas beat worksheets:</b> a fraction stops being a symbol and becomes something you can cut, compare, and count. Students who freeze at "1/4" happily serve "a quarter of the pizza." The lesson bookends it, too: they guess which slice is bigger on the very first screen, then prove it by the last.</p></div>
 
       <h2><span className="k">03</span>How to run it in class <span className="wn-h2sub">(~40 min)</span></h2>
       <div className="wn-steps">
         <div className="wn-step"><div className="when">0-5 min</div><div className="what"><b>Set the scene.</b> Nonna's shop is in trouble; SliceBot opened across the street. "Every order we get right wins a customer back."</div></div>
-        <div className="wn-step"><div className="when">5-35 min</div><div className="what"><b>They play; you circulate.</b> Each order teaches one idea then tests it, cutting fair shares, comparing slices, topping a fraction of a set.</div></div>
-        <div className="wn-step"><div className="when">watch for</div><div className="what"><b>Step 5, comparing 1/4 and 1/8.</b> Many students first guess 1/8 is bigger. The two pizzas side by side settle it; let them look before you tell.</div></div>
-        <div className="wn-step"><div className="when">last 5</div><div className="what"><b>The Fraction Cup test</b> is five quick questions, then a review of every fraction they served. A clean assessment moment.</div></div>
+        <div className="wn-step"><div className="when">5-35 min</div><div className="what"><b>They play; you circulate.</b> Each order teaches one idea, then tests it: cutting fair shares, comparing slices, topping a fraction of a set.</div></div>
+        <div className="wn-step"><div className="when">watch for</div><div className="what"><b>Step 5, comparing 1/4 and 1/8.</b> Many students guess 1/8 is bigger at first. The two pizzas side by side settle it, so let them look before you step in.</div></div>
+        <div className="wn-step"><div className="when">last 5</div><div className="what"><b>The Fraction Cup test</b> is five quick questions, then a final review, and the payoff: the town queues back to Nonna's while SliceBot sits empty. A clean assessment moment with a real ending.</div></div>
       </div>
 
       <h2><span className="k">04</span>Quick answers</h2>
       <div className="wn-faq">
         <details open><summary>Do I need to be confident with maths?</summary><p>No. Every fraction is explained on screen with a picture before the student is asked to do it. You circulate, encourage, and check.</p></details>
-        <details><summary>Which topics does it hit?</summary><p>Equal shares (halves, quarters, eighths), comparing unit fractions, a fraction of a set, and combining fractions into a whole. Core Grade 3 fractions.</p></details>
-        <details><summary>What if a student finishes early?</summary><p>The "signature pizza" build (half pepperoni, quarter mushroom, quarter olive) and the Fraction Cup test stretch fast finishers.</p></details>
+        <details><summary>Which topics does it hit?</summary><p>Equal shares (halves and quarters), comparing unit fractions (down to eighths), a fraction of a set, and combining fractions into a whole. Core Grade 3 fractions.</p></details>
+        <details><summary>What if a student finishes early?</summary><p>The lesson is self-paced; the back half, designing a signature pizza (half pepperoni, quarter mushroom, quarter olive) then the Fraction Cup test, keeps quicker students busy to the end.</p></details>
       </div>
     </>
   );
@@ -336,7 +340,7 @@ const POSTS: Post[] = [
     cover: "/tiny/football/the-final.png",
     grade: "Grade 3-5 coding",
     projectId: "world-cup-penalties",
-    summary: "Your Grade 3-5 coders build a football team's run to the World Cup, picking up variables, loops, events, and if/else without you writing a line of code.",
+    summary: "Your Grade 3-5 coders code a football team's run to the World Cup, picking up variables, loops, events, and if/then/else without you writing a line of code.",
     Body: WorldCupArticle,
   },
   {
@@ -386,7 +390,8 @@ html[data-theme="light"] .wn{ --s:#ffffff; --s2:#f5f6fa; --pg:#eff1f5; --bd:#e6e
 .wn-cbadge{ position:absolute; top:14px; left:14px; background:rgba(17,17,27,.7); color:#fff; padding:5px 11px; border-radius:999px; font-size:10.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; }
 .wn-featbody{ padding:26px; display:flex; flex-direction:column; gap:0; }
 .wn-feattop{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:10px; }
-.wn-feattop h2{ flex:1; } .wn-feattop .wn-tag{ flex-shrink:0; margin-top:3px; }
+.wn-feattop h2{ flex:1; display:flex; align-items:center; gap:8px; }
+.wn-acktick{ display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:50%; background:var(--gr-s); color:var(--gr); font-size:12px; font-weight:800; flex-shrink:0; cursor:default; } .wn-feattop .wn-tag{ flex-shrink:0; margin-top:3px; }
 .wn-featbody h2{ font-size:23px; font-weight:800; margin:0; line-height:1.2; }
 .wn-deck{ color:var(--tx); font-size:14.5px; margin:0; }
 .wn-meta{ display:flex; align-items:center; gap:9px; color:var(--ft); font-size:12.5px; margin-top:16px; }
