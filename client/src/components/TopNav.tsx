@@ -137,7 +137,10 @@ export function TopNav() {
           <NavLink to="/concepts" active={location.pathname === "/concepts"} badge={newConcepts}>
             Concepts
           </NavLink>
-          <NavLink to="/whats-new" active={location.pathname === "/whats-new"} badge={whatsNewUnread}>What&apos;s New</NavLink>
+          {/* Teacher/admin-only bulletin; students never see it (parity with Rooms). */}
+          {!isStudentSession() && (
+            <NavLink to="/whats-new" active={location.pathname === "/whats-new"} badge={whatsNewUnread}>What&apos;s New</NavLink>
+          )}
           <NavLink to="/portfolio" active={location.pathname === "/portfolio"}>Portfolio</NavLink>
         </div>
       )}

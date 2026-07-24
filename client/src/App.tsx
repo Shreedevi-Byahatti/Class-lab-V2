@@ -120,7 +120,8 @@ export default function App() {
                   <Route path="/projects/:projectId" element={<ProjectWorkspacePage />} />
                   <Route path="/library" element={<LibraryPage />} />
                   <Route path="/concepts" element={<ConceptsPage />} />
-                  <Route path="/whats-new" element={<WhatsNewPage />} />
+                  {/* Teacher/admin-only bulletin: bounce students who reach it by URL. */}
+                  <Route path="/whats-new" element={isStudentSession() ? <Navigate to="/" replace /> : <WhatsNewPage />} />
                   <Route path="/portfolio" element={<PortfolioPage />} />
                   <Route path="/rooms/:roomId" element={<RoomDetailPage />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
