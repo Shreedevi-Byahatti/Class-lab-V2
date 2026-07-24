@@ -1,5 +1,135 @@
 [
   {
+    "id": "comic-demo",
+    "tasks": [
+      {
+        "id": "welcome",
+        "conceptIds": [
+          "input-vs-output"
+        ]
+      },
+      {
+        "id": "generate-hero",
+        "conceptIds": [
+          "prompt-anatomy"
+        ]
+      },
+      {
+        "id": "generate-strip",
+        "conceptIds": [
+          "batch-vs-single-call"
+        ]
+      },
+      {
+        "id": "slice",
+        "conceptIds": [
+          "pixel-coords"
+        ]
+      },
+      {
+        "id": "sign",
+        "conceptIds": [
+          "pixel-coords"
+        ]
+      },
+      {
+        "id": "bind",
+        "conceptIds": [
+          "export-formats"
+        ]
+      },
+      {
+        "id": "wrap",
+        "conceptIds": [
+          "shipping-mindset"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "comic-lab",
+    "tasks": [
+      {
+        "id": "welcome",
+        "conceptIds": [
+          "input-vs-output"
+        ]
+      },
+      {
+        "id": "generate-hero",
+        "conceptIds": [
+          "prompt-anatomy"
+        ]
+      },
+      {
+        "id": "generate-strip",
+        "conceptIds": [
+          "batch-vs-single-call"
+        ]
+      },
+      {
+        "id": "quiz-cost",
+        "conceptIds": [
+          "cost-per-call"
+        ]
+      },
+      {
+        "id": "generate-cover",
+        "conceptIds": [
+          "negative-space-prompting"
+        ]
+      },
+      {
+        "id": "explore",
+        "conceptIds": [
+          "file-io"
+        ]
+      },
+      {
+        "id": "slice",
+        "conceptIds": [
+          "pixel-coords"
+        ]
+      },
+      {
+        "id": "quiz-coords",
+        "conceptIds": [
+          "pixel-coords"
+        ]
+      },
+      {
+        "id": "border",
+        "conceptIds": [
+          "loops-for"
+        ]
+      },
+      {
+        "id": "cover-text",
+        "conceptIds": [
+          "typography"
+        ]
+      },
+      {
+        "id": "refactor",
+        "conceptIds": [
+          "functions"
+        ]
+      },
+      {
+        "id": "pdf",
+        "conceptIds": [
+          "export-formats"
+        ]
+      },
+      {
+        "id": "wrap",
+        "conceptIds": [
+          "shipping-mindset"
+        ]
+      }
+    ]
+  },
+  {
     "id": "robo-big-day-out",
     "tasks": [
       {
