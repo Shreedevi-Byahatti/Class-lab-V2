@@ -55,35 +55,19 @@ const CATEGORIES: Record<ConceptCategory, CategoryMeta> = (registry as { categor
 const BY_ID: Record<string, Concept> = Object.fromEntries(CONCEPTS.map((c) => [c.id, c]));
 
 // ── Project → concept index (built at module init) ───────────────────────
-// Eagerly imports every project JSON in data/projects/, then keeps ONLY the
-// ones listed in index.json (the SHIPPED catalog). Parked/legacy/future
-// project files (magic-pet, robot-home, the v1 robo-big-day-out, the WIP
-// superhero-comic) live in the repo but are NOT visible to students, they
-// must not inflate the concept catalog either, or kids see NEW badges for
-// concepts no shipped project actually teaches.
-type ProjectShape = {
-  id?: string;
-  tasks?: { id: string; conceptIds?: string[] }[];
-};
-const PROJECT_MODULES = import.meta.glob<{ default: ProjectShape }>(
-  "@/data/projects/*.json",
-  { eager: true },
-);
-import projectIndex from "@/data/projects/index.json";
-const SHIPPED_PROJECT_IDS = new Set(projectIndex as string[]);
+// Fed by a build-time-generated thin slice ({id, tasks:[{id, conceptIds}]} for
+// each SHIPPED project) written by scripts/gen-concept-index.mjs. We used to
+// import.meta.glob every project JSON with { eager: true } here, but that
+// inlined ~114 KB gz of FULL lesson JSON into the main bundle (concepts.ts is
+// on the TopNav path, so every page paid it) AND defeated the per-lesson
+// dynamic import()s. The generator gates to index.json (the shipped catalog),
+// so parked/legacy files (magic-pet, robot-home, superhero-comic) can't inflate
+// the concept catalog. `pnpm validate:lessons` fails if this file drifts.
+import conceptIndex from "@/data/concept-index.generated.json";
 
 const CONCEPTS_IN_SYSTEM = new Set<string>();
 const TEACHING_TASKS_BY_CONCEPT: Record<string, Set<string>> = {};
-for (const [path, mod] of Object.entries(PROJECT_MODULES)) {
-  const proj = mod.default;
-  // index.json is itself globbed (it ends in .json) but isn't a project ,
-  // skip it. Otherwise gate on the project's id matching the shipped list,
-  // falling back to the filename when the JSON omits an id field.
-  if (path.endsWith("/index.json")) continue;
-  const idFromFile = path.split("/").pop()?.replace(/\.json$/, "");
-  const projectId = proj.id ?? idFromFile ?? "";
-  if (!SHIPPED_PROJECT_IDS.has(projectId)) continue;
-
+for (const proj of conceptIndex as { id: string; tasks: { id: string; conceptIds?: string[] }[] }[]) {
   for (const task of proj.tasks ?? []) {
     for (const cid of task.conceptIds ?? []) {
       CONCEPTS_IN_SYSTEM.add(cid);
@@ -91,7 +75,7 @@ for (const [path, mod] of Object.entries(PROJECT_MODULES)) {
       // (e.g. both Tiny L1 and L2 have `quick-check`/`big-check`/`you-did-it`)
       // don't collide, a bare id would leak L2's mastery credit to an L1-only
       // kid and undercount denominators.
-      (TEACHING_TASKS_BY_CONCEPT[cid] ??= new Set()).add(`${projectId}::${task.id}`);
+      (TEACHING_TASKS_BY_CONCEPT[cid] ??= new Set()).add(`${proj.id}::${task.id}`);
     }
   }
 }
