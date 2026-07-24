@@ -154,6 +154,7 @@ const CUST_POSE: Record<string, { wait: [number, number]; happy: [number, number
  *  the interior building-cutaway.png. Calibrated from `debug` screenshots. */
 const FLOORS_EXT = {
   kitchen: 0.635, // Nonna + Chef in the kitchen (exterior shot)
+  counter: 0.74, // the ordering customer/party — INSIDE the arched entrance
   storefront: 0.9, // ground level in front of the shop
   pavement: 0.95, // townsfolk walking in front
   street: 0.965, // SliceBot / vehicles, lowest
@@ -162,6 +163,7 @@ const FLOORS_INT = {
   // building-cutaway.png is EDITED FROM building.png (kitchen preserved), so its
   // floor lines match the exterior, the kitchen sits at the same height.
   kitchen: 0.635, // Nonna + Chef on the kitchen floor
+  counter: 0.92, // the customer at the interior order counter (cutaway view)
   storefront: 0.92, // the customer on the terracotta in front of the counter
   pavement: 0.95,
   street: 0.965,
@@ -284,7 +286,7 @@ const chefkidAgent = (): Agent => ({ id: "chefkid", sheet: "chefkid", kind: "bak
 /** The customer AT THE COUNTER placing the order, the STORY party (twins /
  *  family / picky brother …) matched to this step. Waits, then cheers + collects
  *  the pizza + walks out on the win (driven by `reaction` + the lifecycle FSM). */
-const counterCustomer = (sheet = "customer"): Agent => ({ id: "customer", sheet, kind: "wait", floor: "storefront", heightPct: (CUST_POSE[sheet] ?? CUST_POSE.customer).h, x: 48, dir: "down", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: 0.4, timer: 0 });
+const counterCustomer = (sheet = "customer"): Agent => ({ id: "customer", sheet, kind: "wait", floor: "counter", heightPct: (CUST_POSE[sheet] ?? CUST_POSE.customer).h, x: 48, dir: "down", state: "idle", speed: 0, min: 0, max: 0, frame: 0, frameT: 0.4, timer: 0 });
 const crosser = (id: string, x: number, dir: Dir, speed: number, h: number, t: number, sheet = "townsperson"): Agent => ({ id, sheet, kind: "cross", floor: "pavement", heightPct: h, x, dir, state: "walk", speed, min: -15, max: 115, frame: 0, frameT: FRAME_DT, timer: t });
 const botAgent = (prominent: boolean): Agent => ({ id: "slicebot", sheet: "slicebot", kind: prominent ? "lurk" : "roll", floor: "street", heightPct: prominent ? 12 : 9, x: prominent ? 66 : 120, dir: "left", state: "idle", speed: 9, min: -16, max: 118, frame: 0, frameT: FRAME_DT, timer: prominent ? 0 : 4 });
 /** The pizza delivery guy: walks in from the left, pauses at the shop to collect
@@ -530,6 +532,7 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
     if (paused) return;
     let raf = 0;
     let last: number | null = null;
+    let lastRender = 0;
     const loop = (t: number) => {
       const dt = last == null ? 0 : Math.min(0.05, (t - last) / 1000);
       last = t;
@@ -539,7 +542,11 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
       // "waiting" during an unsolved puzzle (handled in the render), she watches
       // the child while the shop keeps working around her.
       tickKitchen(kitchen.current, agentsRef.current.find((a) => a.id === "chefkid"), dt, paused, true);
-      setTick((n) => n + 1);
+      // Physics steps EVERY frame (motion stays smooth), but the React re-render
+      // that reflects it is throttled to ~22fps. Re-rendering the whole scene
+      // subtree 60×/sec was the largest continuous main-thread cost while a pizza
+      // lesson is open; ambient kitchen agents read fine at ~22fps.
+      if (t - lastRender >= 45) { lastRender = t; setTick((n) => n + 1); }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -679,11 +686,13 @@ export function SceneAgents({ rectH, paused, debug = false, reaction = "idle", c
             {nonnaInToss && (
               <PizzaBit baked={false} size={(rectH * a.heightPct) / 100 * 0.3} style={{ position: "absolute", left: "50%", bottom: (rectH * a.heightPct) / 100 * 0.52, marginLeft: -((rectH * a.heightPct) / 100 * 0.15), animation: "pz-nonna-toss 1s ease-in-out", zIndex: 6 }} />
             )}
-            {/* the finished pizza the child made, handed to the party on completion ,
-                it rises into their hands and they hold it while they celebrate. */}
-            {isCustomer && reaction === "cheer" && (
-              <PizzaBit baked size={(rectH * a.heightPct) / 100 * 0.3} style={{ position: "absolute", left: "50%", bottom: (rectH * a.heightPct) / 100 * 0.4, marginLeft: -((rectH * a.heightPct) / 100 * 0.15), animation: "pz-serve-rise 1.1s ease-out both", zIndex: 6 }} />
-            )}
+            {/* the finished pizza the child made, handed to the party on completion —
+                it rises into their hands and they hold it while they celebrate. SIDE-
+                view (edge-on) so it reads as a real pizza, not a top-down face-up disc. */}
+            {isCustomer && reaction === "cheer" && (() => {
+              const pw = (rectH * a.heightPct) / 100 * 0.34;
+              return <PizzaStack n={1} baked w={pw} style={{ position: "absolute", left: "50%", bottom: (rectH * a.heightPct) / 100 * 0.4, marginLeft: -pw / 2, animation: "pz-serve-rise 1.1s ease-out both", zIndex: 6 }} />;
+            })()}
           </div>
         );
       })}

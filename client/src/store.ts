@@ -5,7 +5,7 @@
 // one iPad never collide. Computed once at module load, /play/:token does
 // a full page reload after setting the session for exactly this reason.
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { persist, createJSONStorage, type PersistStorage, type StorageValue } from "zustand/middleware";
 import { apiGetState, apiSaveState, apiUploadSnapshot, apiPlayProgressGet, apiPlayProgressPut, apiGetRoomTeacherProgress, apiSaveRoomTeacherProgress, LibraryAsset } from "./lib/api";
 import { getStudentToken, isStudentSession } from "./lib/studentSession";
 import { getRoomContext } from "./lib/roomContext";
@@ -162,7 +162,7 @@ export type ProjectStateLocal = {
       /** Workshop stage state, per-slot fills (AI URL or fallback emoji).
        *  Persists so the kid can navigate away from a paint task and come
        *  back to see their rocket instead of an empty silhouette. */
-      workshopFills?: Record<string, { imageUrl?: string; emoji?: string; prompt?: string; error?: string }>;
+      workshopFills?: Record<string, { imageUrl?: string; emoji?: string; prompt?: string; error?: string; backUrl?: string }>;
       lastSaved: number;
     }
   >;
@@ -447,6 +447,47 @@ function writeGlobalAppearance(patch: GlobalAppearance): void {
 const todayStr = () => new Date().toISOString().slice(0, 10);
 
 let toastIdSeq = 1;
+
+/**
+ * localStorage-backed persist storage that DEFERS the expensive JSON.stringify +
+ * write behind a trailing debounce. Zustand's default runs a full stringify of
+ * the partialized state — which includes the whole `projects` map (codeBuffers,
+ * chat history, appLab, snapshots) — on EVERY `set()`, so a kid typing code (or
+ * rapid chat/toast/rail pulses) re-serialized the entire blob per keystroke.
+ *
+ * The in-memory store stays fully synchronous — only the localStorage backup is
+ * throttled — so nothing ever reads stale state (Run/save read the live store).
+ * A trailing flush on tab hide/close means no writes are lost on normal
+ * navigation; localStorage is a reload cache anyway (the server save is the
+ * durable source of truth, and is itself debounced).
+ */
+function createThrottledStorage<S>(ms = 400): PersistStorage<S> | undefined {
+  const base = createJSONStorage<S>(() => localStorage);
+  if (!base || typeof window === "undefined") return base ?? undefined;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let pending: { name: string; value: StorageValue<S> } | null = null;
+  const flush = () => {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (pending) { base.setItem(pending.name, pending.value); pending = null; }
+  };
+  window.addEventListener("pagehide", flush);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flush();
+  });
+  return {
+    getItem: (name) => base.getItem(name),
+    setItem: (name, value) => {
+      pending = { name, value };
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(flush, ms);
+    },
+    removeItem: (name) => {
+      if (timer) { clearTimeout(timer); timer = null; }
+      pending = null;
+      base.removeItem(name);
+    },
+  };
+}
 
 export const useStore = create<StoreState>()(
   persist(
@@ -1475,6 +1516,7 @@ export const useStore = create<StoreState>()(
         if (room) return `class-lab-v1:room-${room}`;
         return "class-lab-v1";
       })(),
+      storage: createThrottledStorage(),
       partialize: (s) => ({
         studentName: s.studentName,
         profile: s.profile,

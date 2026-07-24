@@ -612,7 +612,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
           <div className="flex items-center gap-1 px-2 py-0.5 rounded-full font-bold whitespace-nowrap" style={{ background: "rgba(17,17,27,0.55)", color: "#fff", fontSize: smallFont }}>
             <span>LIVES</span>
             {Array.from({ length: config.lives }, (_, i) => (
-              <span key={i} aria-hidden style={{ opacity: i < livesLeft ? 1 : 0.22, filter: i < livesLeft ? undefined : "grayscale(1)" }}>⚽</span>
+              <span key={i} aria-hidden style={{ opacity: i < livesLeft ? 1 : 0.22, filter: i < livesLeft ? undefined : "grayscale(1)" }}>❤️</span>
             ))}
           </div>
         )}

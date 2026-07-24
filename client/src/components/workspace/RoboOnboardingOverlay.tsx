@@ -515,16 +515,18 @@ function StoryCard({
 
         <SlideCanvas slide={slide} />
 
-        {/* Caption, compact glass card pinned to the bottom of the
-         *  illustration. Storybook-style: text-centered, tight padding,
-         *  no border. Captions are short; the optional second layer (`sub`)
-         *  is a one-sentence STORY line under the headline so the narrative
-         *  reads on screen even with the sound off (nowrap only when there's
-         *  no sub, so the two-layer card can wrap gracefully). */}
+        {/* Caption + STORY line, glass card pinned to the bottom of the
+         *  illustration. The narration used to be voice-only — and voice is
+         *  disabled product-wide — so the actual STORY never reached the
+         *  child or the teacher; the terse caption alone couldn't carry it
+         *  (field feedback). The narration now displays as readable story
+         *  text under the caption: the teacher reads it aloud, the child
+         *  follows along. Clamped to 4 lines as a long-copy safety net.
+         *  A slide may set `sub` to override with a tighter on-screen line. */}
         <div
-          className={`absolute left-1/2 -translate-x-1/2 bottom-3 max-w-[calc(100%-1.5rem)] px-5 py-2 rounded-xl backdrop-blur-md text-center ${slide.sub ? "" : "whitespace-nowrap"}`}
+          className="absolute left-1/2 -translate-x-1/2 bottom-3 w-[calc(100%-1.5rem)] max-w-[560px] px-5 py-2.5 rounded-xl backdrop-blur-md text-center"
           style={{
-            background: "rgba(8,8,18,0.66)",
+            background: "rgba(8,8,18,0.72)",
             color: "white",
             boxShadow: "0 8px 22px rgba(0,0,0,0.5)",
           }}
@@ -533,11 +535,20 @@ function StoryCard({
           <div className="text-[14px] sm:text-[15px] font-extrabold leading-tight">
             {slide.caption}
           </div>
-          {slide.sub && (
-            <div className="text-[12px] sm:text-[13px] font-medium leading-snug mt-1 opacity-90">
-              {slide.sub}
-            </div>
-          )}
+          {(slide.sub ?? slide.narration) ? (
+            <p
+              className="mt-1 text-[12px] sm:text-[12.5px] font-medium leading-snug"
+              style={{
+                color: "rgba(255,255,255,0.88)",
+                display: "-webkit-box",
+                WebkitLineClamp: 4,
+                WebkitBoxOrient: "vertical",
+                overflow: "hidden",
+              }}
+            >
+              {slide.sub ?? slide.narration}
+            </p>
+          ) : null}
         </div>
 
         {paused && (

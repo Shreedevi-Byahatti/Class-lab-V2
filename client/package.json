@@ -19,10 +19,8 @@
     "@supabase/supabase-js": "^2.45.0",
     "@uiw/react-codemirror": "^4.23.6",
     "blockly": "^12.5.1",
-    "konva": "^9.3.16",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-konva": "^18.2.10",
     "react-router-dom": "^6.27.0",
     "zod": "^3.23.8",
     "zustand": "^4.5.5"

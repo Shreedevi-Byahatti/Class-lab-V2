@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as Blockly from "blockly/core";
 import "blockly/blocks";
 import { javascriptGenerator } from "blockly/javascript";
-import * as En from "blockly/msg/en";
+import { installBlocklyLocale } from "@/lib/blockly/locale";
 // @blockly/continuous-toolbox renders the toolbox + flyout as Scratch's
 // always-open palette UX. The plugin REQUIRES registerContinuousToolbox()
 // to be called once at module load so Blockly knows the string component
@@ -32,6 +32,9 @@ import { StagePreview, type StagePreviewRef } from "@/lib/blockly/StagePreview";
 import { SEED_BY_PROJECT } from "@/lib/blockly/seedProjects/magic-pet.seed";
 import { ResizeHandle } from "@/components/shared/ResizeHandle";
 import { generateRunCode } from "@/lib/blockly/runCode";
+import { isStudentSession } from "@/lib/studentSession";
+import { apiWhoami } from "@/lib/api";
+import { computeBypass } from "@/components/auth/AuthGate";
 
 /**
  * Custom Blockly theme that matches ClassLab's identity. Mocha dark base +
@@ -61,8 +64,8 @@ const CLASSLAB_THEME = Blockly.Theme.defineTheme("classlab", {
   },
 });
 
-// Wire English translations into Blockly's message catalog.
-Blockly.setLocale(En as unknown as Record<string, string>);
+// Wire English translations (+ kid-vocabulary overrides) into Blockly.
+installBlocklyLocale();
 
 /**
  * Built-in pet roster, the kid picks one as their character on first open
@@ -87,6 +90,64 @@ function ToolbarTip({ children }: { children: React.ReactNode }) {
       {children}
     </span>
   );
+}
+
+function IconKey() {
+  return (
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <circle cx="7.5" cy="16.5" r="4" />
+      <path d="M10.3 13.7 21 3" />
+      <path d="m15.5 8.5 3 3" />
+      <path d="m18.5 5.5 2.5 2.5" />
+    </svg>
+  );
+}
+
+/** REAL-BLOCKS teacher key: a tiny read-only Blockly canvas with the SAME
+ *  renderer/theme as the main workspace, loaded with the step's `solutionBlocks`
+ *  and zoomed to fit — the finished build a facilitator can eyeball or run. */
+function TeacherKeyBlocks({ blocks }: { blocks: object }) {
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    const ws = Blockly.inject(host, {
+      readOnly: true,
+      renderer: "zelos",
+      theme: CLASSLAB_THEME,
+      zoom: { controls: false, wheel: false, pinch: false, startScale: 0.62 },
+      move: { scrollbars: false, drag: false, wheel: false },
+      sounds: false,
+    });
+    let fitTimer: number | undefined;
+    // Manual fit — zoomToFit() THROWS on this scrollbar-less readOnly workspace.
+    // Scale to the blocks' bounding box and centre the canvas by hand.
+    const fit = () => {
+      try {
+        Blockly.svgResize(ws);
+        const box = ws.getBlocksBoundingBox();
+        const bw = box.right - box.left;
+        const bh = box.bottom - box.top;
+        const hw = host.clientWidth - 16;
+        const hh = host.clientHeight - 16;
+        if (bw <= 0 || bh <= 0 || hw <= 0 || hh <= 0) return;
+        const scale = Math.min(0.9, hw / bw, hh / bh);
+        ws.setScale(scale);
+        ws.translate((host.clientWidth - bw * scale) / 2 - box.left * scale, (host.clientHeight - bh * scale) / 2 - box.top * scale);
+      } catch {
+        /* leave the canvas as loaded */
+      }
+    };
+    try {
+      Blockly.serialization.workspaces.load(blocks as never, ws);
+      fitTimer = window.setTimeout(fit, 60);
+      fit();
+    } catch {
+      /* malformed solution JSON → leave the canvas empty */
+    }
+    return () => { window.clearTimeout(fitTimer); ws.dispose(); };
+  }, [blocks]);
+  return <div ref={hostRef} style={{ width: "100%", height: 300, borderRadius: 12, overflow: "hidden", background: "var(--ctp-base)" }} />;
 }
 
 const HAT_TYPES = new Set([
@@ -145,6 +206,8 @@ export function AppLabPanel({
   toolboxName,
   hints,
   perTaskRetain = false,
+  teacherSolution,
+  teacherSolutionBlocks,
 }: {
   projectId: string;
   /** Per-task retention (teach lessons). When true, each step keeps its OWN
@@ -163,6 +226,12 @@ export function AppLabPanel({
   /** The current step's hints, surfaced as a 💡 Hint button in the toolbar
    *  (progressive popover) so the lesson rail stays clean. */
   hints?: string[];
+  /** Facilitator-only teacher key for the current step. `teacherSolution` is the
+   *  prose (intendedSolution); `teacherSolutionBlocks` is the Blockly serialization
+   *  (solutionBlocks). Rendered behind the 🗝️ button, which is gated to VERIFIED
+   *  teachers/admins (apiWhoami) and never shown to /play students. */
+  teacherSolution?: string;
+  teacherSolutionBlocks?: object;
   /** Which Stage component to mount. Defaults to "sprite" (the Magic Pet
    *  flow) so existing projects work unchanged. "maze" mounts MazeStage. */
   stageType?: StageType;
@@ -228,6 +297,24 @@ export function AppLabPanel({
 
   const [status, setStatus] = useState<"idle" | "running" | "error" | "notyet">("idle");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  // Teacher key popover (🗝️ next to Play) — facilitators only.
+  const [showTeacherKey, setShowTeacherKey] = useState(false);
+  // Role gate for the key: VERIFIED teachers/admins only (apiWhoami answers 200
+  // solely for invited teacher accounts; admins are teachers with isAdmin).
+  // /play students never ask; anonymous visitors stay false. The local-dev
+  // bypass (never honored in production) keeps the key visible for sandbox demos.
+  const [teacherKeyAllowed, setTeacherKeyAllowed] = useState(false);
+  useEffect(() => {
+    if (isStudentSession()) return;
+    if (computeBypass()) { setTeacherKeyAllowed(true); return; }
+    let alive = true;
+    apiWhoami()
+      .then((w) => { if (alive) setTeacherKeyAllowed(w.allowed); })
+      .catch(() => { if (alive) setTeacherKeyAllowed(false); });
+    return () => { alive = false; };
+  }, []);
+  // A new step's key starts closed (never leak the previous step's solution).
+  useEffect(() => { setShowTeacherKey(false); }, [teacherSolution, teacherSolutionBlocks]);
   const [shareFlash, setShareFlash] = useState<string | null>(null);
   // Workshop-stage pre-Play validation. When the active task lists
   // requiredSlots (e.g. ["nose","body","fins"]), we scan the workspace for
@@ -851,6 +938,47 @@ export function AppLabPanel({
             className="absolute top-3 right-3 z-20 flex items-center gap-3 pointer-events-none"
           >
             {/* Play / Reset / Hint, all icon-only, name shown on hover. */}
+            {/* TEACHER KEY (🗝️, facilitators only — never /play students):
+                the step's intended solution as a cheat-sheet popover, so a
+                teacher can check what this step expects and at least run it.
+                Same progressive-popover shape as the 💡 Hint button. */}
+            {(teacherSolutionBlocks || teacherSolution) && teacherKeyAllowed && (
+              <div className="pointer-events-auto relative">
+                <button
+                  onClick={() => setShowTeacherKey((v) => !v)}
+                  aria-label="Teacher key — the intended solution"
+                  className="group relative w-11 h-11 rounded-full inline-flex items-center justify-center press-bounce transition-all"
+                  style={{
+                    fontSize: 19,
+                    background: "linear-gradient(135deg, #8b5cf6, #7c3aed)",
+                    color: "white",
+                    border: "3px solid white",
+                    boxShadow: showTeacherKey
+                      ? "0 0 0 3px rgba(124,58,237,0.4), 0 6px 18px rgba(124,58,237,0.5), inset 0 -3px 0 rgba(0,0,0,0.18)"
+                      : "0 6px 18px rgba(124,58,237,0.5), inset 0 -3px 0 rgba(0,0,0,0.18)",
+                  }}
+                >
+                  <IconKey />
+                  <ToolbarTip>Teacher key</ToolbarTip>
+                </button>
+                {showTeacherKey && (
+                  <div className="absolute right-0 top-full mt-2 w-[26rem] max-w-[80vw] rounded-2xl p-3 text-left z-30" style={{ background: "#fff", border: "1px solid #ddd0f7", boxShadow: "0 16px 36px rgba(90,40,180,0.22)" }}>
+                    {/* Blocks ARE the key — no emoji, no prose (user). The
+                        intendedSolution text only fills in when a step has no
+                        block solution to show. */}
+                    <div className="text-[13px] font-extrabold mb-2" style={{ color: "#7c3aed" }}>Teacher key</div>
+                    {teacherSolutionBlocks ? (
+                      <TeacherKeyBlocks blocks={teacherSolutionBlocks} />
+                    ) : teacherSolution ? (
+                      <p className="text-[12.5px] leading-snug whitespace-pre-wrap" style={{ color: "#3f3356" }}>{teacherSolution}</p>
+                    ) : null}
+                    <div className="flex items-center justify-end mt-2">
+                      <button onClick={() => setShowTeacherKey(false)} className="text-[12px] font-extrabold" style={{ color: "#8a7aa8" }}>Got it</button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
             <button
               onClick={status === "running" ? onStop : onRun}
               disabled={showPetPicker}
@@ -980,6 +1108,7 @@ export function AppLabPanel({
             <MissingPromptsModal
               missing={missingPaintSlots}
               onClose={() => setMissingPaintSlots(null)}
+              kit={(stageConfig as { theme?: string } | undefined)?.theme === "kit"}
             />
           )}
           {outOfTries && (
@@ -1259,18 +1388,29 @@ function OutOfTriesModal({
 function MissingPromptsModal({
   missing,
   onClose,
+  kit = false,
 }: {
   missing: string[];
   onClose: () => void;
+  kit?: boolean;
 }) {
-  const labels: Record<string, { icon: string; name: string }> = {
-    rocket: { icon: "🚀", name: "Rocket" },
-    nose:   { icon: "🔺", name: "Nose" },
-    body:   { icon: "🚀", name: "Body" },
-    fins:   { icon: "🪽", name: "Fins" },
-    window: { icon: "👀", name: "Window" },
-    decal:  { icon: "⭐", name: "Decal" },
-  };
+  // The kit designer reuses the rocket's nose/body/fins slot IDs internally,
+  // but the child only ever sees colours/pattern/badge — so surface THOSE, not
+  // "Fins", when the missing-prompt modal fires on the kit step.
+  const labels: Record<string, { icon: string; name: string }> = kit
+    ? {
+        nose: { icon: "🎨", name: "Colours" },
+        body: { icon: "✨", name: "Pattern" },
+        fins: { icon: "⭐", name: "Badge" },
+      }
+    : {
+        rocket: { icon: "🚀", name: "Rocket" },
+        nose:   { icon: "🔺", name: "Nose" },
+        body:   { icon: "🚀", name: "Body" },
+        fins:   { icon: "🪽", name: "Fins" },
+        window: { icon: "👀", name: "Window" },
+        decal:  { icon: "⭐", name: "Decal" },
+      };
   return (
     <div
       className="absolute inset-0 z-30 flex items-center justify-center p-4 animate-fade-in"

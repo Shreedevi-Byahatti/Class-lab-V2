@@ -39,7 +39,7 @@ function fillTemplate(tmpl: string, sheet: Record<string, string>): string {
 import { GenerateVideoModal } from "@/components/tools/GenerateVideoModal";
 import { NewCodeFileModal } from "@/components/tools/NewCodeFileModal";
 import { UploadModal } from "@/components/tools/UploadModal";
-import { runPython, gradeSolution, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
+import { getPyodide, runPython, gradeSolution, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
 import { apiListLibrary, apiSaveOutput } from "@/lib/api";
 import { isStudentSession, getStudentInfo } from "@/lib/studentSession";
 import { isK2AgeBand } from "@/lib/gradeMode";
@@ -108,6 +108,7 @@ export function ProjectWorkspacePage() {
   const stopTimer = useStore((s) => s.stopTimer);
   const setCode = useStore((s) => s.setCode);
   const putAsset = useStore((s) => s.putAsset);
+  const setPyodideReady = useStore((s) => s.setPyodideReady);
   const putAssets = useStore((s) => s.putAssets);
   const addOutputToProject = useStore((s) => s.addOutputToProject);
   const unlockConcepts = useStore((s) => s.unlockConcepts);
@@ -241,6 +242,17 @@ export function ProjectWorkspacePage() {
       }
     })();
   }, [projectId, ensureProject, loadProject, putAssets, setCurrentTask, startTimer]);
+
+  // Warm Pyodide on workspace entry. Moved off the global App mount so
+  // landing/rooms/concepts/library never fetch the multi-MB CDN wasm; only
+  // ProjectWorkspacePage runs Python (runPython below), and getPyodide() is a
+  // window singleton so re-mounts are no-ops. This is the earliest point a
+  // Python lesson could need it, so there's no cold-start regression.
+  useEffect(() => {
+    getPyodide()
+      .then(() => setPyodideReady(true))
+      .catch((e) => console.warn("[pyodide] warm-up failed:", e));
+  }, [setPyodideReady]);
 
   // All code files that EXIST in this project (used by FilesPanel for the
   // explorer list). Includes lesson tasks with starterCode + any "free"
@@ -1100,6 +1112,11 @@ export function ProjectWorkspacePage() {
             ?? lesson.toolbox
         }
         hints={lesson.tasks.find((t) => t.id === project?.currentTaskId)?.hints}
+        // Facilitator-only teacher key for the current step (gated inside
+        // AppLabPanel to verified teachers/admins). intendedSolution is prose;
+        // solutionBlocks is the Blockly serialization rendered as a read-only key.
+        teacherSolution={lesson.tasks.find((t) => t.id === project?.currentTaskId)?.intendedSolution}
+        teacherSolutionBlocks={lesson.tasks.find((t) => t.id === project?.currentTaskId)?.solutionBlocks}
         stageType={
           lesson.tasks.find((t) => t.id === project?.currentTaskId)?.stageType
             ?? lesson.stage

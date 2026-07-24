@@ -29,7 +29,10 @@ function isOrderStep(task: LessonTask | undefined): boolean {
  *  so the first floor (Nonna working) + the ground-floor counter (the waiting
  *  customer) fill the frame. One world, just closer. */
 function railFocusFor(task: LessonTask | undefined): RailFocus {
-  return isOrderStep(task) ? "order" : "wide";
+  // A step that stages a story customer — an order puzzle OR the birthday "party"
+  // teach step — zooms to the INTERIOR cutaway, so the customer reads as INSIDE at
+  // the counter instead of standing on the pavement in the wide exterior shot.
+  return isOrderStep(task) || railCastFor(task) === "party" ? "order" : "wide";
 }
 
 /** Time of day for the rail, the lesson runs morning → night across the steps,
@@ -467,7 +470,7 @@ export function SproutSidebar({
       {/* ── Stage, full-bleed game viewport (sky / maze / teach prompt).
        *  Step title + instruction sit ABOVE; dock below. ── */}
       <div
-        className={`relative flex-1 min-h-0 ${["sky", "maze", "toyroom", "turtle", "sink", "pizza"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" ? "" : "flex items-center justify-center p-4"}`}
+        className={`relative flex-1 min-h-0 ${["sky", "maze", "toyroom", "turtle", "sink", "pizza", "shootout", "workshop"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" ? "" : "flex items-center justify-center p-4"}`}
         style={{ background: "#ffffff" }}
       >
         {(() => {
