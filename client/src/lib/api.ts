@@ -74,6 +74,28 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   return json as T;
 }
 
+// ── what's new (teacher bulletin read tracking) ──────────────────────────────
+/** Fire-and-forget read/ack tracking for the What's New bulletin. Teacher-only
+ *  (JWT via authHeader) — callers guard with !isStudentSession(). Uses
+ *  keepalive so the "open_lesson" beacon survives the navigation that follows
+ *  it; sendBeacon can't carry the Authorization header, hence keepalive fetch.
+ *  Never throws — a failed beacon must not disturb the teacher's flow. */
+export async function apiWhatsNewTrack(
+  slug: string,
+  event: "open" | "ack" | "open_lesson"
+): Promise<void> {
+  try {
+    await fetch("/api/whats-new/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...(await authHeader()) },
+      body: JSON.stringify({ slug, event }),
+      keepalive: true,
+    });
+  } catch {
+    /* fire-and-forget */
+  }
+}
+
 // ── tools ───────────────────────────────────────────────────────────────────
 export function apiGenerateImage(args: {
   prompt: string;

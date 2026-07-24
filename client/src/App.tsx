@@ -13,6 +13,7 @@ const ProjectWorkspacePage = lazy(() => import("./pages/ProjectWorkspacePage").t
 const LibraryPage = lazy(() => import("./pages/LibraryPage").then((m) => ({ default: m.LibraryPage })));
 const PortfolioPage = lazy(() => import("./pages/PortfolioPage").then((m) => ({ default: m.PortfolioPage })));
 const ConceptsPage = lazy(() => import("./pages/ConceptsPage").then((m) => ({ default: m.ConceptsPage })));
+const WhatsNewPage = lazy(() => import("./pages/WhatsNewPage").then((m) => ({ default: m.WhatsNewPage })));
 const AppPlayerPage = lazy(() => import("./pages/AppPlayerPage").then((m) => ({ default: m.AppPlayerPage })));
 const AuthWelcomePage = lazy(() => import("./pages/AuthWelcomePage").then((m) => ({ default: m.AuthWelcomePage })));
 const PlayPage = lazy(() => import("./pages/PlayPage").then((m) => ({ default: m.PlayPage })));
@@ -119,6 +120,8 @@ export default function App() {
                   <Route path="/projects/:projectId" element={<ProjectWorkspacePage />} />
                   <Route path="/library" element={<LibraryPage />} />
                   <Route path="/concepts" element={<ConceptsPage />} />
+                  {/* Teacher/admin-only bulletin: bounce students who reach it by URL. */}
+                  <Route path="/whats-new" element={isStudentSession() ? <Navigate to="/" replace /> : <WhatsNewPage />} />
                   <Route path="/portfolio" element={<PortfolioPage />} />
                   <Route path="/rooms/:roomId" element={<RoomDetailPage />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
