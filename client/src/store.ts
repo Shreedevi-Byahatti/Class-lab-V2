@@ -102,6 +102,11 @@ export type ProjectStateLocal = {
   designCanvases: Record<string, { konvaJson: unknown; lastEditedAt: number }>;
   /** Markdown notes per lesson task. Empty string = no notes yet. */
   notesPerTask: Record<string, string>;
+  /** Per-project "Character Sheet": student-authored key→value fields captured
+   *  once (e.g. the comic hero's name / detail / power / color) and reused into
+   *  AI prompts + starter code so the artifact is genuinely THEIRS. Persists
+   *  locally (partialize) + in the server jsonb blob. */
+  characterSheet?: Record<string, string>;
   /** Persistent chat history with the project's AI buddy. */
   chatMessages: ChatMessage[];
   /** Whiteboard snapshots collected via "Snap" in the LabBoard tab. Each
@@ -296,6 +301,8 @@ export type StoreState = {
   deleteCodeFile(projectId: string, taskId: string): void;
   /** Per-task notes (debounce externally if needed). */
   setNotes(projectId: string, taskId: string, notes: string): void;
+  /** Set one Character Sheet field (e.g. hero name) for a project. */
+  setCharacterField(projectId: string, key: string, value: string): void;
   /** Replace the saved Blockly workspace JSON for this project's App Lab. */
   setAppLabBlocks(projectId: string, blocks: unknown, taskId?: string): void;
   /** Record the kid's pet pick for this project's App Lab (URL to the sprite PNG). */
@@ -378,6 +385,7 @@ const newProject = (projectId: string): ProjectStateLocal => ({
   codeBuffers: {},
   designCanvases: {},
   notesPerTask: {},
+  characterSheet: {},
   chatMessages: [],
   whiteboardSnapshots: [],
   xpAwardedTaskIds: [],
@@ -966,6 +974,17 @@ export const useStore = create<StoreState>()(
           };
         }),
 
+      setCharacterField: (projectId, key, value) =>
+        set((s) => {
+          const p = s.projects[projectId] ?? newProject(projectId);
+          return {
+            projects: {
+              ...s.projects,
+              [projectId]: { ...p, characterSheet: { ...(p.characterSheet ?? {}), [key]: value } },
+            },
+          };
+        }),
+
       setAppLabBlocks: (projectId, blocks, taskId) =>
         set((s) => {
           const p = s.projects[projectId] ?? newProject(projectId);
@@ -1197,9 +1216,15 @@ export const useStore = create<StoreState>()(
 
       markProjectComplete: (projectId) => {
         let firstProject = false;
+        // Only pay out XP on the call that ACTUALLY ships the project. A finale
+        // can now be reached by more than one control (the wrap CTA, the board
+        // "Finish" button, and the last-step checkbox), so an unguarded award
+        // would inflate XP on repeat calls — mirror markTaskComplete's guard.
+        let awardXpThisCall = false;
         set((s) => {
           const p = s.projects[projectId] ?? newProject(projectId);
           if (p.completedAt) return s;
+          awardXpThisCall = true;
           const anyCompleted = Object.values(s.projects).some((proj) => proj.completedAt);
           if (!anyCompleted) firstProject = true;
           return {
@@ -1209,7 +1234,7 @@ export const useStore = create<StoreState>()(
             },
           };
         });
-        get().awardXp(XP_AWARDS.projectComplete, "Project shipped");
+        if (awardXpThisCall) get().awardXp(XP_AWARDS.projectComplete, "Project shipped");
         if (firstProject) get().unlockBadge("first-project");
       },
 
@@ -1322,6 +1347,7 @@ export const useStore = create<StoreState>()(
                   codeBuffers: { ...(serverState.codeBuffers ?? {}), ...(local?.codeBuffers ?? {}) },
                   taskTimings: { ...(serverState.taskTimings ?? {}), ...(local?.taskTimings ?? {}) },
                   notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
+                  characterSheet: { ...(serverState.characterSheet ?? {}), ...(local?.characterSheet ?? {}) },
                   totalElapsedMs: Math.max(local?.totalElapsedMs ?? 0, serverState.totalElapsedMs ?? 0),
                   appLabProjects: local?.appLabProjects ?? serverState.appLabProjects ?? {},
                 };
@@ -1350,6 +1376,7 @@ export const useStore = create<StoreState>()(
                   codeBuffers: { ...(serverState.codeBuffers ?? {}), ...(local?.codeBuffers ?? {}) },
                   taskTimings: { ...(serverState.taskTimings ?? {}), ...(local?.taskTimings ?? {}) },
                   notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
+                  characterSheet: { ...(serverState.characterSheet ?? {}), ...(local?.characterSheet ?? {}) },
                   totalElapsedMs: Math.max(local?.totalElapsedMs ?? 0, serverState.totalElapsedMs ?? 0),
                   appLabProjects: local?.appLabProjects ?? serverState.appLabProjects ?? {},
                 };
@@ -1408,6 +1435,7 @@ export const useStore = create<StoreState>()(
               // Client-only UX counter (server doesn't track it); keep local.
               taskAttempts: local?.taskAttempts ?? {},
               notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
+              characterSheet: { ...(serverState.characterSheet ?? {}), ...(local?.characterSheet ?? {}) },
               chatMessages: local?.chatMessages ?? serverState.chatMessages ?? [],
               whiteboardSnapshots: union(local?.whiteboardSnapshots, serverState.whiteboardSnapshots),
               xpAwardedTaskIds: union(local?.xpAwardedTaskIds, serverState.xpAwardedTaskIds),
@@ -1597,6 +1625,7 @@ export const useStore = create<StoreState>()(
               {
                 ...p,
                 notesPerTask: p?.notesPerTask ?? {},
+                characterSheet: p?.characterSheet ?? {},
                 chatMessages: p?.chatMessages ?? [],
                 // Snapshots migrated to URL-only refs (the dataUrl variant
                 // never synced to BE, 413, so dropping legacy entries here

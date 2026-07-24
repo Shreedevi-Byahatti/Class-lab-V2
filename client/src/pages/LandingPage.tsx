@@ -85,6 +85,10 @@ export function LandingPage() {
   const flat = items.filter((p) => {
     if (p.id.startsWith("coding-fundamentals")) return false;
     if (!student) return true; // teacher / admin
+    // Comic lessons are teacher-preview only for now: a demo student in a live
+    // robo/pizza/world-cup room must not wander into a Grade 7-8 Python lesson
+    // (with AI spend) mid-class. Teachers/admins still see them.
+    if (student && p.id.startsWith("comic-")) return false;
     return isPaidStudent ? p.id.startsWith("tiny-") : !p.id.startsWith("tiny-");
   });
   // Only a PAID student has locks (demo rooms have no module mapping, so the

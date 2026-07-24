@@ -57,6 +57,7 @@ export function RoboOnboardingOverlay({
   kicker = "New Project",
   storyLabel = "Story",
   ctaLabel = "Let's go! 🚀",
+  introVideo,
   onClose,
   onLetsStart,
 }: {
@@ -67,6 +68,7 @@ export function RoboOnboardingOverlay({
   kicker?: string;
   storyLabel?: string;
   ctaLabel?: string;
+  introVideo?: string;
   onClose: () => void;
   onLetsStart?: () => void;
 }) {
@@ -93,7 +95,9 @@ export function RoboOnboardingOverlay({
   // alongside, but does NOT control timing.
   const SLIDE_MS = 4000;
   useEffect(() => {
-    if (phase !== "story" || closing || paused) {
+    // When an intro video is used, it drives the story timing/narration itself,
+    // so the slide auto-advance + estimated-voice loop is skipped entirely.
+    if (phase !== "story" || closing || paused || introVideo) {
       setProgress(0);
       return;
     }
@@ -131,7 +135,7 @@ export function RoboOnboardingOverlay({
       window.cancelAnimationFrame(raf);
       void import("@/lib/voice").then(({ cancel }) => cancel());
     };
-  }, [idx, phase, closing, paused, total]);
+  }, [idx, phase, closing, paused, total, introVideo]);
 
   function close() {
     setClosing(true);
@@ -194,6 +198,14 @@ export function RoboOnboardingOverlay({
               onBegin={beginStory}
               onSkip={letsStart}
             />
+          ) : introVideo ? (
+            <VideoCard
+              videoUrl={introVideo}
+              storyLabel={storyLabel}
+              ctaLabel={ctaLabel}
+              onStart={letsStart}
+              onClose={close}
+            />
           ) : (
             <StoryCard
               slides={slides}
@@ -252,7 +264,7 @@ function IntroCard({
           className="text-[11px] font-medium"
           style={{ color: "var(--ctp-subtext0)" }}
         >
-          Grade 1–2 · ⏱ {project.estimatedMinutes} min · {project.tasks.length} steps
+          {`Grade ${(project.ageBand ?? "1-2").replace("-", "–").toUpperCase()}`} · ⏱ {project.estimatedMinutes} min · {project.tasks.length} steps
         </span>
       </div>
 
@@ -330,6 +342,85 @@ function IntroCard({
           title="Skip the story and jump straight to BlockLab"
         >
           Skip story →
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * PHASE B (video variant), a single narrated intro video that explains the
+ * whole storyline — consistent for every class, no teacher narration needed.
+ * Autoplays with sound (the "Begin the story" click satisfies the browser's
+ * autoplay-gesture requirement); native controls stay as a fallback.
+ * ───────────────────────────────────────────────────────────────────────── */
+
+function VideoCard({
+  videoUrl,
+  storyLabel,
+  ctaLabel,
+  onStart,
+  onClose,
+}: {
+  videoUrl: string;
+  storyLabel: string;
+  ctaLabel: string;
+  onStart: () => void;
+  onClose: () => void;
+}) {
+  const [ended, setEnded] = useState(false);
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-3">
+        <div className="text-[10px] font-extrabold uppercase tracking-widest" style={{ color: "var(--ctp-mauve)" }}>
+          🎬 {storyLabel}
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="text-[11px] font-bold uppercase tracking-wider press-bounce"
+          style={{ color: "var(--ctp-overlay1)" }}
+          title="Skip the video"
+        >
+          Skip →
+        </button>
+      </div>
+
+      <div
+        className="mb-4 rounded-2xl overflow-hidden relative mx-auto"
+        style={{
+          border: "1px solid var(--ctp-surface0)",
+          boxShadow: "0 16px 40px rgba(0,0,0,0.55)",
+          aspectRatio: "16 / 9",
+          width: "min(100%, calc(56vh * 16 / 9))",
+          maxHeight: "56vh",
+          background: "#000",
+        }}
+      >
+        <video
+          src={videoUrl}
+          autoPlay
+          playsInline
+          controls
+          className="absolute inset-0 w-full h-full object-contain"
+          onEnded={() => setEnded(true)}
+        />
+      </div>
+
+      <div className="flex justify-center">
+        <button
+          onClick={onStart}
+          className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full font-extrabold text-[15px] press-bounce snap-pulse"
+          style={{
+            background: "linear-gradient(135deg, #7c3aed, #ec4899, #f59e0b)",
+            color: "white",
+            boxShadow: ended
+              ? "0 12px 34px rgba(236,72,153,0.75), 0 0 0 2px rgba(0,0,0,0.35)"
+              : "0 10px 26px rgba(124,58,237,0.5), 0 0 0 2px rgba(0,0,0,0.35)",
+          }}
+          aria-label="Start the game"
+        >
+          <span>{ctaLabel}</span>
         </button>
       </div>
     </div>
@@ -429,7 +520,8 @@ function StoryCard({
          *  child or the teacher; the terse caption alone couldn't carry it
          *  (field feedback). The narration now displays as readable story
          *  text under the caption: the teacher reads it aloud, the child
-         *  follows along. Clamped to 4 lines as a long-copy safety net. */}
+         *  follows along. Clamped to 4 lines as a long-copy safety net.
+         *  A slide may set `sub` to override with a tighter on-screen line. */}
         <div
           className="absolute left-1/2 -translate-x-1/2 bottom-3 w-[calc(100%-1.5rem)] max-w-[560px] px-5 py-2.5 rounded-xl backdrop-blur-md text-center"
           style={{
@@ -442,7 +534,7 @@ function StoryCard({
           <div className="text-[14px] sm:text-[15px] font-extrabold leading-tight">
             {slide.caption}
           </div>
-          {slide.narration ? (
+          {(slide.sub ?? slide.narration) ? (
             <p
               className="mt-1 text-[12px] sm:text-[12.5px] font-medium leading-snug"
               style={{
@@ -453,7 +545,7 @@ function StoryCard({
                 overflow: "hidden",
               }}
             >
-              {slide.narration}
+              {slide.sub ?? slide.narration}
             </p>
           ) : null}
         </div>

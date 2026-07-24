@@ -15,6 +15,7 @@ import { TINY_L8_SLIDES, TINY_L8_CONCEPT_CHIPS } from "./tiny-l8-combine-slides"
 import { TINY_L9_SLIDES, TINY_L9_CONCEPT_CHIPS } from "./tiny-l9-synthesis-slides";
 import { PIZZA_SLIDES, PIZZA_CONCEPT_CHIPS } from "./pizza-fractions-slides";
 import { WORLDCUP_SLIDES, WORLDCUP_CONCEPT_CHIPS } from "./world-cup-penalties-slides";
+import { COMIC_DEMO_SLIDES, COMIC_DEMO_CONCEPT_CHIPS } from "./comic-demo-slides";
 import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverlay";
 
 export type Onboarding = {
@@ -24,6 +25,10 @@ export type Onboarding = {
   kicker: string;
   storyLabel: string;
   ctaLabel: string;
+  /** Optional narrated intro video (public path). When set, it REPLACES the
+   *  storyboard slides in the onboarding — one consistent explainer instead of
+   *  a teacher-narrated slide deck. Falls back to slides if the video fails. */
+  introVideo?: string;
 };
 
 const ROBO: Onboarding = {
@@ -33,6 +38,8 @@ const ROBO: Onboarding = {
   kicker: "New Project",
   storyLabel: "Robo's Story",
   ctaLabel: "Let's go save Robo! 🚀",
+  // introVideo intentionally NOT set here yet: the robo intro video is a
+  // separate change (own PR + review) — comic work must not alter live robo.
 };
 
 const TINY: Onboarding = {
@@ -134,6 +141,15 @@ const WORLDCUP: Onboarding = {
   ctaLabel: "Take the first kick! ⚽",
 };
 
+const COMIC_DEMO: Onboarding = {
+  slides: COMIC_DEMO_SLIDES,
+  chips: COMIC_DEMO_CONCEPT_CHIPS,
+  titleEmoji: "🦸",
+  kicker: "Make a comic starring YOU",
+  storyLabel: "Your Origin Story",
+  ctaLabel: "Create my hero! 🦸",
+};
+
 /** Returns the onboarding for a project, or null if it has none. */
 export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId.startsWith("robo-big-day-out")) return ROBO; // incl. the test copy
@@ -148,5 +164,6 @@ export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "tiny-l9-synthesis") return TINY_L9;
   if (projectId === "pizza-fractions") return PIZZA;
   if (projectId === "world-cup-penalties") return WORLDCUP;
+  if (projectId === "comic-demo") return COMIC_DEMO;
   return null;
 }

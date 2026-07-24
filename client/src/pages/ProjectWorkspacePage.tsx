@@ -9,6 +9,7 @@ import { ConsolePanel, ConsoleEntry } from "@/components/workspace/ConsolePanel"
 import { LessonSidebar, LessonProject, LessonTask } from "@/components/workspace/LessonSidebar";
 import { SproutSidebar } from "@/components/workspace/SproutSidebar";
 import { ShellSidebar } from "@/components/workspace/ShellSidebar";
+import { CodeLabSidebar } from "@/components/workspace/CodeLabSidebar";
 import type { MazeStageRef } from "@/lib/blockly/stages/MazeStage";
 import { PizzaStage, type PizzaConfig } from "@/lib/blockly/stages/PizzaStage";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
@@ -24,10 +25,21 @@ import { WhiteboardPanel } from "@/components/workspace/WhiteboardPanel";
 import { LabConceptsPanel, LabConceptsContent } from "@/components/workspace/LabConceptsPanel";
 import { ResizeHandle } from "@/components/shared/ResizeHandle";
 import { GenerateImageModal } from "@/components/tools/GenerateImageModal";
+import { CharacterSheetModal } from "@/components/tools/CharacterSheetModal";
+
+/** Fill {key} placeholders from a Character Sheet — ONLY known sheet keys are
+ *  substituted, so Python f-string braces like f'panel{i}.png' are never touched. */
+function fillTemplate(tmpl: string, sheet: Record<string, string>): string {
+  let out = tmpl;
+  for (const [k, v] of Object.entries(sheet)) {
+    if (v) out = out.split(`{${k}}`).join(v);
+  }
+  return out;
+}
 import { GenerateVideoModal } from "@/components/tools/GenerateVideoModal";
 import { NewCodeFileModal } from "@/components/tools/NewCodeFileModal";
 import { UploadModal } from "@/components/tools/UploadModal";
-import { getPyodide, runPython, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
+import { getPyodide, runPython, gradeSolution, uint8ToBase64, uint8ToDataUrl } from "@/lib/pyodide";
 import { apiListLibrary, apiSaveOutput } from "@/lib/api";
 import { isStudentSession, getStudentInfo } from "@/lib/studentSession";
 import { isK2AgeBand } from "@/lib/gradeMode";
@@ -210,6 +222,14 @@ export function ProjectWorkspacePage() {
         // step-change effect below then makes every step-entry concept-first;
         // Robo (no teach steps) is NOT touched by that effect, so this mount
         // must keep Robo on BlockLab, hence step-aware, not always-concepts.
+        // codeLab (grade 7-8 text-coding): the center is editor-only + a
+        // LabConcepts reader; land on the reader so a fresh arrival sees the
+        // current step's content rather than a blank editor. The rail's THIS
+        // STEP cell carries the same instructions.
+        if (l.sidebarMode === "codeLab") {
+          setActiveTabId(PSEUDO_TAB.concepts);
+          return;
+        }
         const k2 = isK2AgeBand(l.ageBand);
         const usesBlockLab = !!l.stage || l.tasks.some((t) => t.cta?.action === "applab");
         if (k2 && usesBlockLab) {
@@ -291,12 +311,34 @@ export function ProjectWorkspacePage() {
   // (or running before opening a task) doesn't show an empty editor.
   useEffect(() => {
     if (!lesson || !project) return;
+    const sheet = project.characterSheet ?? {};
     for (const task of lesson.tasks) {
-      if (task.starterCode && project.codeBuffers[task.id] === undefined) {
-        setCode(projectId, task.id, task.starterCode);
+      if (!task.starterCode) continue;
+      const buf = project.codeBuffers[task.id];
+      if (buf === undefined) {
+        // Fill {hero_name} etc. from the Character Sheet (known keys only, so a
+        // Python f-string like f'panel{i}.png' is never touched).
+        setCode(projectId, task.id, fillTemplate(task.starterCode, sheet));
+      } else {
+        // Buffers seed at MOUNT — often before the Character Sheet is captured
+        // in step 1 — leaving literal {hero_name} placeholders behind. Once the
+        // sheet has values, fill them into the existing buffer. Only untouched
+        // {placeholders} change, so student edits are preserved.
+        const filled = fillTemplate(buf, sheet);
+        if (filled !== buf) setCode(projectId, task.id, filled);
       }
     }
   }, [lesson, projectId, project, setCode]);
+
+  // codeLab: the artifact chain lives in Files (Assets → Code → Output), so the
+  // panel starts OPEN — a first-timer must see where hero.png lands and where
+  // comic.pdf appears, not hunt for a 9px chevron. Direct setState (not the
+  // toggle) so a StrictMode double-run can't flip it back shut.
+  useEffect(() => {
+    if (lesson?.sidebarMode === "codeLab" && !useStore.getState().leftSidebarOpen) {
+      useStore.setState({ leftSidebarOpen: true });
+    }
+  }, [lesson?.sidebarMode]);
 
   function selectTask(taskId: string) {
     // Stop previous timer, start this one's
@@ -308,7 +350,13 @@ export function ProjectWorkspacePage() {
   }
 
   async function run() {
-    const activeTab = tabs.find((t) => t.id === activeTabId) ?? tabs[0];
+    // Prefer the tab the student is looking at; if they Run from a non-file
+    // pseudo-tab (Concepts / LabChat), fall back to THIS step's code file.
+    // NO tabs[0] fallback beyond that: silently running some OTHER step's file
+    // grades the wrong task — better to say "open your file" than lie.
+    const activeTab =
+      tabs.find((t) => t.id === activeTabId) ??
+      tabs.find((t) => t.id === project?.currentTaskId);
     if (!activeTab) {
       setOutput((c) => [
         ...c,
@@ -324,8 +372,11 @@ export function ProjectWorkspacePage() {
     setRunning(true);
     setOutput((c) => [...c, { kind: "info", text: "▶️ Running…", ts: Date.now() }]);
     // Surface the bottom Console tab so the student sees Run output without
-    // having to click around. They can flip back to Notes any time.
+    // having to click around. They can flip back to Notes any time. Also
+    // EXPAND the drawer if collapsed — "watch them pop out" must actually be
+    // visible; a 32px tab strip hid every image/pdf result.
     setBottomTab("console");
+    setConsoleHeight((h) => (h < 80 ? EXPANDED_CONSOLE_H : h));
     try {
       if (activeTab.language !== "python") {
         setOutput((c) => [
@@ -339,18 +390,33 @@ export function ProjectWorkspacePage() {
         return;
       }
 
-      // Fetch any project assets as input files for Pyodide
+      // Fetch project files as input files for Pyodide. Precedence: real assets
+      // (AI-generated / uploaded) → code outputs from earlier steps → bundled
+      // fallbacks. So a reload can't wipe the coding chain, and a lesson can run
+      // offline / without live AI when seedAssets are provided.
       const inputFiles: { name: string; bytes: Uint8Array }[] = [];
+      const seenInput = new Set<string>();
+      const fetchInput = async (url: string, name: string) => {
+        if (seenInput.has(name)) return;
+        try {
+          const r = await fetch(url);
+          const buf = new Uint8Array(await r.arrayBuffer());
+          inputFiles.push({ name, bytes: buf });
+          seenInput.add(name);
+        } catch (e) {
+          console.warn("[run] could not fetch input", name, e);
+        }
+      };
       for (const id of project?.assetIds ?? []) {
         const a = assets[id];
-        if (!a) continue;
-        try {
-          const r = await fetch(a.public_url);
-          const buf = new Uint8Array(await r.arrayBuffer());
-          inputFiles.push({ name: a.filename, bytes: buf });
-        } catch (e) {
-          console.warn("[run] could not fetch asset", a.filename, e);
-        }
+        if (a) await fetchInput(a.public_url, a.filename);
+      }
+      for (const id of project?.outputIds ?? []) {
+        const a = assets[id];
+        if (a) await fetchInput(a.public_url, a.filename);
+      }
+      for (const s of lesson?.seedAssets ?? []) {
+        await fetchInput(s.url, s.filename);
       }
 
       const result = await runPython(code, inputFiles);
@@ -373,7 +439,10 @@ export function ProjectWorkspacePage() {
         if (f.mimeType.startsWith("image/")) {
           entries.push({ kind: "image", name: f.name, dataUrl, ts: Date.now() });
         } else if (f.mimeType === "application/pdf") {
-          entries.push({ kind: "pdf", name: f.name, ts: Date.now() });
+          // Carry the bytes as a data URL so the console can offer an instant
+          // ⬇ Download — the payoff moment must not depend on finding the
+          // (collapsed) Output folder.
+          entries.push({ kind: "pdf", name: f.name, dataUrl, ts: Date.now() });
         } else {
           entries.push({ kind: "info", text: `Saved: ${f.name} (${f.bytes.length} bytes)`, ts: Date.now() });
         }
@@ -396,23 +465,55 @@ export function ProjectWorkspacePage() {
       }
       setOutput((c) => [...c, ...entries]);
 
-      // If task has a validator and the run passed → mark complete
-      const activeTaskDef = lesson?.tasks.find((t) => t.id === activeTabId);
+      // If task has a validator and the run passed → grade it. Grade the task
+      // whose FILE actually ran (activeTab), NOT the focused tab: running from
+      // the Concepts pseudo-tab used to look up a non-task id → the step graded
+      // nothing and silently never completed.
+      const activeTaskDef = lesson?.tasks.find((t) => t.id === activeTab.id);
       if (result.ok && activeTaskDef?.validator) {
-        if (validate(activeTaskDef.validator, result.stdout, result.newFiles.map((f) => f.name))) {
-          stopTimer(projectId, activeTabId);
-          markTaskComplete(projectId, activeTabId);
-          unlockConcepts(activeTaskDef.conceptIds ?? [], projectId, activeTabId);
+        const verdict = await gradeSolution(activeTaskDef.validator, {
+          stdout: result.stdout,
+          // Grade against the WHOLE post-run FS: a re-run of a passed step
+          // re-feeds its own outputs as inputs, which drops them from newFiles
+          // and would falsely fail files_exist/png_valid.
+          files: result.allFiles,
+          code,
+        });
+        if (verdict.ok) {
+          stopTimer(projectId, activeTab.id);
+          markTaskComplete(projectId, activeTab.id);
+          unlockConcepts(activeTaskDef.conceptIds ?? [], projectId, activeTab.id);
           setOutput((c) => [
             ...c,
             { kind: "info", text: `✓ Task complete: ${activeTaskDef.title}`, ts: Date.now() },
           ]);
+          // codeLab: carry the student forward like the image steps do — a
+          // passing Run advances the rail/story to the next step (the editor
+          // tab stays put so they can still admire their code).
+          if (lesson?.sidebarMode === "codeLab" && activeTab.id === project?.currentTaskId) {
+            const idx = lesson.tasks.findIndex((t) => t.id === activeTab.id);
+            const nextT = lesson.tasks[idx + 1];
+            if (nextT) selectTask(nextT.id);
+          }
+        } else if (lesson?.sidebarMode === "codeLab") {
+          // Visible failure nudge, the old path silently showed nothing when a
+          // validator failed, so a gameable/near-miss run looked like success.
+          // Scoped to codeLab so classic editor lessons keep their prior
+          // (silent-on-fail) behavior, this stays additive.
+          setOutput((c) => [
+            ...c,
+            {
+              kind: "info",
+              text: `Not done yet, ${verdict.message ?? "your code ran, but it doesn't meet this step's goal."} Check the hints (💡) and Run again.`,
+              ts: Date.now(),
+            },
+          ]);
         }
       } else if (result.ok && !activeTaskDef?.validator) {
         // No validator → run-success counts
-        stopTimer(projectId, activeTabId);
-        markTaskComplete(projectId, activeTabId);
-        unlockConcepts(activeTaskDef?.conceptIds ?? [], projectId, activeTabId);
+        stopTimer(projectId, activeTab.id);
+        markTaskComplete(projectId, activeTab.id);
+        unlockConcepts(activeTaskDef?.conceptIds ?? [], projectId, activeTab.id);
       }
     } catch (e: any) {
       setOutput((c) => [...c, { kind: "stderr", text: e?.message ?? "run failed", ts: Date.now() }]);
@@ -423,12 +524,32 @@ export function ProjectWorkspacePage() {
 
   // Quick-action modal state, shared between the FAB and the per-step CTA
   // buttons rendered by LessonSidebar.
-  const [fabOpen, setFabOpen] = useState<"image" | "video" | "code" | "upload" | null>(null);
+  const [fabOpen, setFabOpen] = useState<"image" | "video" | "code" | "upload" | "character-sheet" | null>(null);
+  // When an image step declares cta.saveAs (e.g. "hero.png"), force the wizard to
+  // that filename so downstream code steps can open it by a stable name.
+  const [forcedImageName, setForcedImageName] = useState<string | null>(null);
+  // The generate-wizard idea box, pre-seeded from a task's promptTemplate with
+  // the Character Sheet filled in (so the hero/strip look like THEM). null = off.
+  const [forcedSeedIdea, setForcedSeedIdea] = useState<string | null>(null);
+  // The task whose Character Sheet capture modal is open (cta.action "character-sheet").
+  const [characterTask, setCharacterTask] = useState<LessonTask | null>(null);
   const [quizTask, setQuizTask] = useState<LessonTask | null>(null);
 
   function handleTaskCta(action: string, task: LessonTask) {
     switch (action) {
-      case "image":  setFabOpen("image"); return;
+      case "image": {
+        setForcedImageName(task.cta?.saveAs ?? null);
+        // Seed the wizard's idea box from the task's promptTemplate, filling the
+        // Character Sheet placeholders so the art looks like THIS student's hero.
+        // If the sheet is missing values (step 1 skipped), do NOT seed — a blank
+        // box beats a prompt with literal {hero_name} braces in it.
+        const tmpl = task.cta?.promptTemplate;
+        const filled = tmpl ? fillTemplate(tmpl, project?.characterSheet ?? {}) : null;
+        setForcedSeedIdea(filled && !/\{[a-z_]+\}/.test(filled) ? filled : null);
+        setFabOpen("image");
+        return;
+      }
+      case "character-sheet": setCharacterTask(task); setFabOpen("character-sheet"); return;
       case "video":  setFabOpen("video"); return;
       case "upload": setFabOpen("upload"); return;
       case "code":   setFabOpen("code"); return;
@@ -662,6 +783,32 @@ export function ProjectWorkspacePage() {
     }
   }, [petSpriteUrl, lesson, projectId, markTaskComplete, unlockConcepts, stopTimer, setCurrentTask, startTimer]);
 
+  // Auto-complete an image step once its target file (cta.saveAs) exists as a
+  // real asset (generated or uploaded) — no extra "I did it" tap. Only touches
+  // tasks that declare cta.saveAs (comic-demo-style image steps); every other
+  // lesson is unaffected. Advances to the next step if it's the current one.
+  useEffect(() => {
+    if (!lesson) return;
+    const ps = useStore.getState().projects[projectId];
+    if (!ps) return;
+    const names = new Set(
+      (ps.assetIds ?? []).map((id) => assets[id]?.filename).filter((n): n is string => !!n),
+    );
+    for (const t of lesson.tasks) {
+      if (t.cta?.action !== "image" || !t.cta.saveAs) continue;
+      if (ps.completedTaskIds.includes(t.id)) continue;
+      if (!names.has(t.cta.saveAs)) continue;
+      stopTimer(projectId, t.id);
+      markTaskComplete(projectId, t.id);
+      unlockConcepts(t.conceptIds ?? [], projectId, t.id);
+      if (ps.currentTaskId === t.id) {
+        const idx = lesson.tasks.findIndex((x) => x.id === t.id);
+        const next = lesson.tasks[idx + 1];
+        if (next) { setCurrentTask(projectId, next.id); startTimer(projectId, next.id); }
+      }
+    }
+  }, [project?.assetIds, lesson, projectId, assets, markTaskComplete, unlockConcepts, stopTimer, setCurrentTask, startTimer]);
+
   // ── Maze "level complete" splash + auto-advance ──────────────────────
   // Tracks the task the kid just won (snapshot at win time so the splash's
   // title stays correct even while currentTaskId is being advanced).
@@ -762,6 +909,15 @@ export function ProjectWorkspacePage() {
   }
   if (!lesson) return <div className="p-8 text-muted">Loading project…</div>;
 
+  // codeLab (grade 7-8 text-coding): the standard editor chrome (left Files bar,
+  // bottom Console drawer, center Concy + Concepts tabs) PLUS the CodeLabSidebar
+  // accordion rail (This Step + Steps, and collapsed Files/Console/Concy cells
+  // that mirror those panels for quick reach). Additive gate - every other
+  // sidebarMode is untouched. Only the LabBoard + BlockLab center tabs stay
+  // dropped (no drawing board / blocks in text-coding). Stays DARK (never the
+  // tinyDesign light chrome).
+  const isCodeLab = lesson.sidebarMode === "codeLab";
+
   // ── Panel nodes built ONCE and shared by both layouts: EditorTabs
   //    (stepList / stepFocus) and WorkspaceShell (the new "shell" mode).
   //    Same real panels, ChatPanel, WhiteboardPanel, LabConceptsPanel (the
@@ -835,6 +991,7 @@ export function ProjectWorkspacePage() {
       <LabConceptsPanel
         content={labConcepts}
         immersive={!!lesson.immersiveBeats}
+        showFinish={lesson.sidebarMode === "codeLab"}
         finishLabel={(() => {
           // If THIS step has its own activity (a non-teach stage), the last
           // beat's button drops into it in the SAME step. A pure teach step
@@ -845,6 +1002,15 @@ export function ProjectWorkspacePage() {
             // it plainly ("Make the pizza") instead of the generic "Let's try".
             return cur.stageType === "pizza" ? "🍕 Make the pizza! →" : "Let's try! →";
           }
+          // codeLab: the last beat's button IS the step's action, so name it for
+          // that action (open the editor / capture the sheet / generate / ship).
+          const act = cur?.cta?.action;
+          const lbl = cur?.cta?.label;
+          if (act === "open-editor") return "Let's try! →";
+          if (act === "character-sheet") return `${lbl ?? "Create my hero"} →`;
+          if (act === "image") return `${lbl ?? "Make it"} ✨`;
+          if (act === "upload") return `${lbl ?? "Add it"} →`;
+          if (act === "visit-portfolio") return `${lbl ?? "Finish"} →`;
           const i = cur ? lesson.tasks.findIndex((x) => x.id === cur.id) : -1;
           const next = i >= 0 ? lesson.tasks[i + 1] : undefined;
           return next ? "Next →" : "Finish →";
@@ -874,6 +1040,28 @@ export function ProjectWorkspacePage() {
             const nextT = lesson.tasks[idx + 1];
             if (nextT) selectTask(nextT.id);
             else { markProjectComplete(projectId); navigate("/projects"); } // last step → lesson complete → back to Projects (never the module page)
+          } else if (t && t.cta?.action === "open-editor") {
+            // codeLab: the beats deliver the student into the code — open + focus
+            // the task's .py file. Completion still comes from running the code.
+            handleTaskCta("open-editor", t);
+          } else if (lesson.sidebarMode === "codeLab" && t) {
+            // codeLab steps carry no stageType. If the step has a TOOL action
+            // (capture the Character Sheet, generate an image, upload, ship), the
+            // board's forward button IS that action — completion + advance happen
+            // when it finishes. A pure read step (intro / watch-video) marks done
+            // + advances (or ships if it's the last step).
+            const act = t.cta?.action;
+            if (act === "character-sheet" || act === "image" || act === "upload" || act === "quiz" || act === "visit-portfolio") {
+              handleTaskCta(act, t);
+            } else {
+              stopTimer(projectId, t.id);
+              markTaskComplete(projectId, t.id);
+              unlockConcepts(t.conceptIds ?? [], projectId, t.id);
+              const idx = lesson.tasks.findIndex((x) => x.id === t.id);
+              const nextT = lesson.tasks[idx + 1];
+              if (nextT) selectTask(nextT.id);
+              else { markProjectComplete(projectId); void saveProject(projectId).finally(() => navigate("/portfolio")); }
+            }
           } else {
             setActiveTabId(PSEUDO_TAB.applab);
           }
@@ -962,6 +1150,10 @@ export function ProjectWorkspacePage() {
        *  becomes its OWN leftmost panel (categories + palette acts as
        *  the visual replacement for Files). On every other tab Files
        *  returns to its normal spot. */}
+      {/* Files live in the LEFT column for every mode, including codeLab (the
+       *  familiar Files/Assets sidebar the kid expects). The rail keeps its own
+       *  collapsible Files cell too; this just restores the left bar. Hidden only
+       *  on the BlockLab tab, whose palette visually replaces it. */}
       {activeTabId !== PSEUDO_TAB.applab && (
         <FilesPanel
           projectId={projectId}
@@ -988,19 +1180,23 @@ export function ProjectWorkspacePage() {
             onCloseTab={closeTab}
             onRun={run}
             running={running}
+            /* Concy (LabChat) is restored as a center tab in codeLab too, its
+             * familiar spot (it also keeps a collapsed cell in the rail). LabBoard
+             * + BlockLab center tabs stay dropped: no drawing board or blocks in a
+             * text-coding lesson. The LabConcepts reader stays for theory/quiz. */
             chatbotPanel={chatbotNode}
-            whiteboardPanel={whiteboardNode}
+            whiteboardPanel={isCodeLab ? undefined : whiteboardNode}
             conceptsPanel={conceptsNode}
-            appLabPanel={appLabNode}
+            appLabPanel={isCodeLab ? undefined : appLabNode}
             appLabTab={isMathStage ? { label: "🍕 Nonna's Pizza", text: "Nonna's Pizza", tint: "#e8853a" } : undefined}
           />
         </div>
-        {/* Notes/Console rail, hidden entirely on the BlockLab tab (kids
-         *  dropping blocks don't need a stdout log or notes pad, and the
-         *  reclaimed height lets the Blockly workspace breathe). On every
-         *  other tab it's an OVERLAY drawer: the tab strip stays pinned in
-         *  flow at the bottom (~28px), and the expanded body FLOATS above it
-         *  over the LabConcepts content instead of squeezing it. */}
+        {/* Notes/Console drawer, restored for codeLab too (the console at the
+         *  bottom is the familiar coding spot; it also keeps a collapsed cell in
+         *  the rail). Hidden only on the BlockLab tab (kids dropping blocks don't
+         *  need a stdout log, and the reclaimed height lets Blockly breathe). It's
+         *  an OVERLAY drawer: the tab strip stays pinned at the bottom (~28px) and
+         *  the expanded body FLOATS above it, collapsed until you click a tab. */}
         {activeTabId !== PSEUDO_TAB.applab && (
           <div className="shrink-0 relative" style={{ zIndex: 20 }}>
             {/* Expanded body, absolute, anchored directly above the strip
@@ -1089,7 +1285,26 @@ export function ProjectWorkspacePage() {
           </div>
         )}
       </div>
-      {lesson.sidebarMode === "shell" ? (
+      {lesson.sidebarMode === "codeLab" ? (
+        // Grade 7-8 text-coding: editor-only center (left) + this accordion
+        // rail. Console/Files/Concy were relocated here from the drawer/left
+        // column/center pseudo-tabs; the run()/gradeSolution loop + all data
+        // flow (consoleEntries, codeBuffers, chat context) stays intact.
+        <CodeLabSidebar
+          lesson={lesson}
+          projectId={projectId}
+          consoleEntries={consoleEntries}
+          onClearConsole={() => setOutput([])}
+          onRun={run}
+          running={running}
+          onSelectTask={selectTask}
+          onCtaAction={handleTaskCta}
+          onOpenFile={openTab}
+          codeFiles={allFiles}
+          openTabIds={openTabIds}
+          activeTabId={activeTabId}
+        />
+      ) : lesson.sidebarMode === "shell" ? (
         // Next-gen: horizontal tabs (EditorTabs, left) + this resizable, cohesive
         // right rail. embeddedStage routes the stage into ShellSidebar.
         <ShellSidebar
@@ -1190,10 +1405,30 @@ export function ProjectWorkspacePage() {
         />
       )}
 
-      {fabOpen === "image"  && <GenerateImageModal projectId={projectId} onClose={() => setFabOpen(null)} />}
+      {fabOpen === "image"  && <GenerateImageModal projectId={projectId} ageBand={lesson?.ageBand} forcedFilename={forcedImageName ?? undefined} seedIdea={forcedSeedIdea ?? undefined} onClose={() => { setFabOpen(null); setForcedSeedIdea(null); }} />}
       {fabOpen === "video"  && <GenerateVideoModal projectId={projectId} onClose={() => setFabOpen(null)} />}
       {fabOpen === "code"   && <NewCodeFileModal   projectId={projectId} onClose={() => setFabOpen(null)} />}
       {fabOpen === "upload" && <UploadModal        projectId={projectId} onClose={() => setFabOpen(null)} />}
+      {fabOpen === "character-sheet" && characterTask && lesson && (
+        <CharacterSheetModal
+          projectId={projectId}
+          fields={characterTask.cta?.fields ?? []}
+          saveLabel={characterTask.cta?.label ? `${characterTask.cta.label} →` : undefined}
+          onClose={() => { setFabOpen(null); setCharacterTask(null); }}
+          onSaved={() => {
+            // Saving the Character Sheet completes step 1 + advances (like an
+            // image step auto-completing on the saved asset).
+            const t = characterTask;
+            setFabOpen(null); setCharacterTask(null);
+            stopTimer(projectId, t.id);
+            markTaskComplete(projectId, t.id);
+            unlockConcepts(t.conceptIds ?? [], projectId, t.id);
+            const idx = lesson.tasks.findIndex((x) => x.id === t.id);
+            const nextT = lesson.tasks[idx + 1];
+            if (nextT) selectTask(nextT.id);
+          }}
+        />
+      )}
 
       {(() => {
         // Per-project story onboarding (storyboard slider + narration + chips),
@@ -1210,6 +1445,7 @@ export function ProjectWorkspacePage() {
             kicker={ob.kicker}
             storyLabel={ob.storyLabel}
             ctaLabel={ob.ctaLabel}
+            introVideo={ob.introVideo}
             onClose={() => {
               setIntroOpen(false);
               setStoryReplay(false);
@@ -1374,19 +1610,7 @@ function BottomTab({
   );
 }
 
-function validate(rule: string, stdout: string, newFileNames: string[]): boolean {
-  // Minimal validator language. Examples:
-  //   "stdout_contains_all:strip,cover"
-  //   "files_exist:panel1.png,panel2.png,panel3.png,panel4.png"
-  //   "files_exist:comic.pdf"
-  const [op, payload = ""] = rule.split(":");
-  if (op === "stdout_contains_all") {
-    const needles = payload.split(",").map((s) => s.trim()).filter(Boolean);
-    return needles.every((n) => stdout.includes(n));
-  }
-  if (op === "files_exist") {
-    const wanted = payload.split(",").map((s) => s.trim()).filter(Boolean);
-    return wanted.every((w) => newFileNames.includes(w));
-  }
-  return true;
-}
+// The validator/grader now lives in lib/pyodide.ts (`gradeSolution`) because a
+// real grade needs the Pyodide substrate (ast.parse) and the produced file
+// bytes, not just stdout + filenames. See client/src/lib/validatorOps.ts for
+// the DSL.

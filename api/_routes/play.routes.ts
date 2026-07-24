@@ -362,10 +362,18 @@ router.post("/ai/image", requireStudent, async (req, res) => {
       type: "ai_call",
       payload: { kind: "image", costCents: result.costCents, prompt: body.prompt.slice(0, 200) },
     }).then(({ error }) => { if (error) console.warn("[play] ai event failed:", error.message); });
-    // Shape-compatible with the teacher /api/tools/image response — the
-    // worker runtime only reads asset.public_url.
+    // Shape-compatible with the teacher /api/tools/image response. The asset
+    // MUST carry a unique id: the client store keys assets by id (putAsset),
+    // so an id-less response made every generated image land on the same
+    // "undefined" key — the second image silently replaced the first in the UI.
     res.json({
-      asset: { public_url: stored.publicUrl, filename: body.filename },
+      asset: {
+        id: `play-${req.student!.id}-${Date.now()}`,
+        public_url: stored.publicUrl,
+        filename: body.filename,
+        kind: "image",
+        created_at: new Date().toISOString(),
+      },
       costCents: result.costCents,
     });
   } catch (e: any) {

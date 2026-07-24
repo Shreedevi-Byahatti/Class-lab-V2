@@ -1,6 +1,8 @@
 // Pyodide singleton + helpers.
 // Loaded from CDN via a global <script>; we just await window.loadPyodide().
 
+import { parseValidatorRule } from "./validatorOps";
+
 declare global {
   interface Window {
     loadPyodide?: (cfg: { indexURL: string }) => Promise<any>;
@@ -10,6 +12,34 @@ declare global {
 }
 
 const CDN = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full";
+
+/** Hard ceiling on a single Run so a `while True` (or a hung AI RPC) can't
+ *  freeze the tab forever. 15s is generous for the Pillow work these lessons
+ *  do while still bounding a runaway loop. */
+export const RUN_TIMEOUT_MS = 15000;
+
+/** Shared-memory interrupt byte. When cross-origin isolation is available
+ *  (SharedArrayBuffer defined), Pyodide polls this from inside the running VM,
+ *  so writing `2` (SIGINT) into it raises KeyboardInterrupt EVEN during a tight
+ *  busy loop that never yields to the JS event loop. Without isolation this
+ *  stays null and we fall back to the Promise.race timeout (which still unfreezes
+ *  yielding hangs, but cannot break a pure main-thread busy loop, see the note
+ *  in runPython). */
+let interruptBuffer: Uint8Array | null = null;
+
+/** A helper worker that owns the SAB and writes the SIGINT byte after a delay.
+ *  It runs on its own thread, so it fires even while the main thread is blocked
+ *  inside runPythonAsync. Terminated as soon as a Run finishes normally. */
+const INTERRUPT_WORKER_SRC = `
+self.onmessage = (e) => {
+  const view = new Uint8Array(e.data.buffer);
+  const gate = new Int32Array(new SharedArrayBuffer(4));
+  // Block THIS worker thread for delayMs, then signal SIGINT (2) into the
+  // shared interrupt buffer the main-thread Pyodide VM is polling.
+  Atomics.wait(gate, 0, 0, e.data.delayMs);
+  view[0] = 2;
+};
+`;
 
 let scriptInjected = false;
 function injectScript(): Promise<void> {
@@ -33,6 +63,17 @@ export async function getPyodide(): Promise<any> {
     if (!window.loadPyodide) throw new Error("loadPyodide not on window after script load");
     const py = await window.loadPyodide({ indexURL: `${CDN}/` });
     await py.loadPackage(["Pillow"]);
+    // Arm the interrupt buffer if the page is cross-origin isolated. This is
+    // what lets a timeout/Stop actually break a `while True`. Best-effort:
+    // when SharedArrayBuffer is unavailable it silently degrades.
+    try {
+      if (typeof SharedArrayBuffer !== "undefined" && typeof py.setInterruptBuffer === "function") {
+        interruptBuffer = new Uint8Array(new SharedArrayBuffer(1));
+        py.setInterruptBuffer(interruptBuffer);
+      }
+    } catch {
+      interruptBuffer = null;
+    }
     window.__classlabPyodide = py;
     return py;
   })();
@@ -45,6 +86,11 @@ export type RunResult = {
   stderr: string;
   traceback?: string;
   newFiles: { name: string; bytes: Uint8Array; mimeType: string }[];
+  /** EVERY regular file in the FS after the run (inputs included). Graders must
+   *  use THIS, not newFiles: re-running an already-passed step re-feeds its own
+   *  outputs as inputs, which excludes them from newFiles and would falsely
+   *  fail files_exist / png_valid checks. Persistence still uses newFiles. */
+  allFiles: { name: string; bytes: Uint8Array; mimeType: string }[];
 };
 
 const MIME_BY_EXT: Record<string, string> = {
@@ -98,32 +144,325 @@ export async function runPython(
 
   let ok = true;
   let traceback: string | undefined;
-  try {
-    await py.runPythonAsync(code);
-  } catch (e: any) {
-    ok = false;
-    traceback = String(e?.message ?? e);
+  let timedOut = false;
+  let interruptWorker: Worker | null = null;
+  let interruptWorkerUrl: string | null = null;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+
+  // Arm the out-of-thread interrupt so a busy loop can be broken mid-flight
+  // (only effective when the interrupt buffer is available, see its comment).
+  if (interruptBuffer) {
+    interruptBuffer[0] = 0; // clear any stale/leftover signal
+    try {
+      const blob = new Blob([INTERRUPT_WORKER_SRC], { type: "application/javascript" });
+      interruptWorkerUrl = URL.createObjectURL(blob);
+      interruptWorker = new Worker(interruptWorkerUrl);
+      interruptWorker.postMessage({ buffer: interruptBuffer.buffer, delayMs: RUN_TIMEOUT_MS });
+    } catch {
+      interruptWorker = null;
+    }
   }
 
-  // Diff for new/modified files (anything not in `before` OR has different size)
+  try {
+    // Promise.race backstop: unfreezes any run that yields to the event loop
+    // (awaiting hangs, slow-but-cooperative code). A pure main-thread busy loop
+    // that never yields is broken by the interrupt worker above instead.
+    await Promise.race([
+      py.runPythonAsync(code),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          timedOut = true;
+          reject(new Error("__classlab_timeout__"));
+        }, RUN_TIMEOUT_MS + 500);
+      }),
+    ]);
+  } catch (e: any) {
+    ok = false;
+    const raw = String(e?.message ?? e);
+    if (timedOut || raw.includes("__classlab_timeout__") || /KeyboardInterrupt/.test(raw)) {
+      traceback =
+        `Run stopped: your program ran longer than ${RUN_TIMEOUT_MS / 1000} seconds and was halted.\n` +
+        "A loop whose condition never becomes false is the usual cause. " +
+        "Check your loop's stopping condition, then Run again.";
+    } else {
+      traceback = raw;
+    }
+  } finally {
+    if (timer) clearTimeout(timer);
+    interruptWorker?.terminate();
+    // Revoke the object URL we minted for the worker, one leaks per Run otherwise.
+    if (interruptWorkerUrl) URL.revokeObjectURL(interruptWorkerUrl);
+    if (interruptBuffer) interruptBuffer[0] = 0; // disarm for the next Run
+  }
+
+  // newFiles = program outputs (for persistence/console); allFiles = the whole
+  // post-run FS (for grading, so re-fed inputs still count as existing).
   const newFiles: RunResult["newFiles"] = [];
+  const allFiles: RunResult["allFiles"] = [];
   try {
     const after = py.FS.readdir("/home/pyodide");
     for (const name of after) {
       if (name === "." || name === "..") continue;
-      if (inputFiles.some((f) => f.name === name)) continue; // don't re-emit inputs
-      // Always emit newly-created files; for ones present before, only emit if modified.
       const path = `/home/pyodide/${name}`;
       const stat = py.FS.stat(path);
       if (!stat || (stat.mode & 0o170000) !== 0o100000) continue; // regular files only
       const bytes = py.FS.readFile(path);
+      allFiles.push({ name, bytes, mimeType: mimeOf(name) });
+      if (inputFiles.some((f) => f.name === name)) continue; // don't re-emit inputs
       newFiles.push({ name, bytes, mimeType: mimeOf(name) });
     }
   } catch {
     /* ignore */
   }
 
-  return { ok, stdout, stderr, traceback, newFiles };
+  return { ok, stdout, stderr, traceback, newFiles, allFiles };
+}
+
+/**
+ * Stop path: signal the running program to halt (raises KeyboardInterrupt inside
+ * Pyodide). Wire this to a "Stop" button. Effective only when the interrupt
+ * buffer is armed (cross-origin isolation); otherwise a no-op that returns false
+ * so callers can tell the difference honestly.
+ */
+export function requestStop(): boolean {
+  if (!interruptBuffer) return false;
+  interruptBuffer[0] = 2; // SIGINT
+  return true;
+}
+
+// ---------------------------------------------------------------------------
+// AST structural inspection, the text analog of Blockly's requireBlockType.
+// Parses (does NOT execute) the student's source so a validator can force a
+// concept: a real `for` loop, a `def build_page`, a `.crop(...)` call, etc.
+// ---------------------------------------------------------------------------
+
+export type AstInspection = {
+  parseError: boolean;
+  defs: string[]; //       function names defined via def / async def
+  calls: string[]; //      called names (bare `foo(` and method `x.foo(`)
+  constructs: string[]; // any of: for | while | if | comprehension
+};
+
+const AST_ANALYZER_PY = `
+import ast as _ast, json as _json
+def _cl_inspect(_src):
+    try:
+        _t = _ast.parse(_src)
+    except Exception:
+        return _json.dumps({"parseError": True, "defs": [], "calls": [], "constructs": []})
+    _defs, _calls, _cons = [], [], set()
+    for _n in _ast.walk(_t):
+        if isinstance(_n, (_ast.FunctionDef, _ast.AsyncFunctionDef)):
+            _defs.append(_n.name)
+        elif isinstance(_n, _ast.Call):
+            _f = _n.func
+            if isinstance(_f, _ast.Name):
+                _calls.append(_f.id)
+            elif isinstance(_f, _ast.Attribute):
+                _calls.append(_f.attr)
+        elif isinstance(_n, (_ast.For, _ast.AsyncFor)):
+            _cons.add("for")
+        elif isinstance(_n, _ast.While):
+            _cons.add("while")
+        elif isinstance(_n, _ast.If):
+            _cons.add("if")
+        elif isinstance(_n, (_ast.ListComp, _ast.SetComp, _ast.DictComp, _ast.GeneratorExp)):
+            _cons.add("comprehension")
+    return _json.dumps({"parseError": False, "defs": _defs, "calls": _calls, "constructs": sorted(_cons)})
+_cl_inspect(__classlab_src)
+`;
+
+export async function astInspect(code: string): Promise<AstInspection> {
+  const py = await getPyodide();
+  py.globals.set("__classlab_src", code);
+  try {
+    const json = await py.runPythonAsync(AST_ANALYZER_PY);
+    return JSON.parse(json) as AstInspection;
+  } catch {
+    return { parseError: true, defs: [], calls: [], constructs: [] };
+  } finally {
+    try {
+      py.globals.delete("__classlab_src");
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// The real grader. Replaces the old two-op, unknown-op-passes validator with a
+// clause-based evaluator: EVERY clause must pass, and an UNKNOWN op FAILS.
+// ---------------------------------------------------------------------------
+
+export type GradeVerdict = { ok: boolean; message?: string };
+
+function hasFile(files: { name: string }[], name: string): boolean {
+  return files.some((f) => f.name === name);
+}
+
+/** GIF frame count. Each frame begins with an Image Descriptor whose separator
+ *  byte is 0x2C, but 0x2C also occurs freely inside color tables and pixel data,
+ *  so counting every 0x2C over-counts (a 1-frame GIF could "pass" gif_min_frames).
+ *  Instead we WALK the block structure from the header, skipping color tables and
+ *  data sub-blocks, and count only Image Descriptors at real block boundaries. */
+function countGifFrames(bytes: Uint8Array): number {
+  // Header "GIF" + a Logical Screen Descriptor (7 bytes) is the minimum.
+  if (bytes.length < 13 || bytes[0] !== 0x47 || bytes[1] !== 0x49 || bytes[2] !== 0x46) return 0;
+  let p = 6; // past the 6-byte header (GIF87a/GIF89a)
+  const packed = bytes[p + 4]; // Logical Screen Descriptor packed field
+  p += 7;
+  if (packed & 0x80) p += 3 * (1 << ((packed & 0x07) + 1)); // Global Color Table
+
+  // Skip a chain of data sub-blocks: each is [len][len bytes], ended by a 0 len.
+  const skipSubBlocks = (): void => {
+    while (p < bytes.length) {
+      const len = bytes[p++];
+      if (len === 0) break;
+      p += len;
+    }
+  };
+
+  let frames = 0;
+  while (p < bytes.length) {
+    const marker = bytes[p++];
+    if (marker === 0x2c) {
+      // Image Descriptor: 9 more bytes (already consumed the 0x2C separator),
+      // the last of which is the local packed field.
+      if (p + 9 > bytes.length) break; // truncated tail, don't count it
+      frames++;
+      const lp = bytes[p + 8];
+      p += 9;
+      if (lp & 0x80) p += 3 * (1 << ((lp & 0x07) + 1)); // Local Color Table
+      p += 1; // LZW minimum code size
+      skipSubBlocks(); // image data sub-blocks
+    } else if (marker === 0x21) {
+      p += 1; // extension label
+      skipSubBlocks(); // extension sub-blocks
+    } else {
+      // Trailer (0x3B) or a misaligned byte: stop rather than miscount.
+      break;
+    }
+  }
+  return frames;
+}
+
+const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+
+/** True only if `bytes` opens with the 8-byte PNG signature. Lets a validator
+ *  reject an empty, renamed, or hand-written junk file that merely bears a
+ *  `.png` name, closing the name-only `files_exist` gaming vector. */
+function isValidPng(bytes: Uint8Array): boolean {
+  if (bytes.length < 8) return false;
+  for (let i = 0; i < 8; i++) if (bytes[i] !== PNG_SIGNATURE[i]) return false;
+  return true;
+}
+
+function isValidPdf(bytes: Uint8Array): boolean {
+  if (bytes.length < 5) return false;
+  const head = String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3], bytes[4]);
+  if (head !== "%PDF-") return false;
+  // Look for %%EOF near the tail (structure marker Pillow always writes).
+  const tail = bytes.subarray(Math.max(0, bytes.length - 1024));
+  const tailStr = String.fromCharCode(...tail);
+  return tailStr.includes("%%EOF");
+}
+
+export async function gradeSolution(
+  rule: string,
+  ctx: { stdout: string; files: { name: string; bytes: Uint8Array }[]; code: string },
+): Promise<GradeVerdict> {
+  const clauses = parseValidatorRule(rule);
+  if (clauses.length === 0) {
+    return { ok: false, message: `This step's check is empty or malformed ("${rule}").` };
+  }
+
+  // Only pay for an AST parse when a require_* clause actually needs it.
+  const needsAst = clauses.some((c) => c.op.startsWith("require_"));
+  const ast = needsAst ? await astInspect(ctx.code) : null;
+
+  for (const { op, payload } of clauses) {
+    switch (op) {
+      case "stdout_contains_all": {
+        const needles = payload.split(",").map((s) => s.trim()).filter(Boolean);
+        const missing = needles.filter((n) => !ctx.stdout.includes(n));
+        if (missing.length) return { ok: false, message: `your output is missing: ${missing.join(", ")}.` };
+        break;
+      }
+      case "stdout_regex": {
+        let re: RegExp;
+        try {
+          re = new RegExp(payload);
+        } catch {
+          return { ok: false, message: `this step's check has an invalid pattern.` };
+        }
+        if (!re.test(ctx.stdout)) return { ok: false, message: `your printed output doesn't match what this step expects yet.` };
+        break;
+      }
+      case "files_exist": {
+        const wanted = payload.split(",").map((s) => s.trim()).filter(Boolean);
+        const missing = wanted.filter((w) => !hasFile(ctx.files, w));
+        if (missing.length) return { ok: false, message: `these files weren't created: ${missing.join(", ")}.` };
+        break;
+      }
+      case "file_min_bytes": {
+        const [name, nStr] = payload.split(",").map((s) => s.trim());
+        const min = Number(nStr);
+        const f = ctx.files.find((x) => x.name === name);
+        if (!f) return { ok: false, message: `${name} wasn't created.` };
+        if (f.bytes.length < min) return { ok: false, message: `${name} is only ${f.bytes.length} bytes, it looks empty or unfinished.` };
+        break;
+      }
+      case "png_valid": {
+        const f = ctx.files.find((x) => x.name === payload);
+        if (!f) return { ok: false, message: `${payload} wasn't created.` };
+        if (!isValidPng(f.bytes)) return { ok: false, message: `${payload} isn't a real image, did your save line actually write it? An empty or renamed file won't count.` };
+        break;
+      }
+      case "pdf_valid": {
+        const f = ctx.files.find((x) => x.name === payload);
+        if (!f) return { ok: false, message: `${payload} wasn't created.` };
+        if (!isValidPdf(f.bytes)) return { ok: false, message: `${payload} isn't a valid PDF, did the save line run?` };
+        break;
+      }
+      case "gif_min_frames": {
+        const [name, nStr] = payload.split(",").map((s) => s.trim());
+        const min = Number(nStr);
+        const f = ctx.files.find((x) => x.name === name);
+        if (!f) return { ok: false, message: `${name} wasn't created.` };
+        const frames = countGifFrames(f.bytes);
+        if (frames < min) return { ok: false, message: `${name} has ${frames} frame(s), it needs at least ${min} to animate.` };
+        break;
+      }
+      case "require_def": {
+        if (!ast || !ast.defs.includes(payload)) return { ok: false, message: `define a function called ${payload}() (use \`def ${payload}(...)\`).` };
+        break;
+      }
+      case "require_call": {
+        if (!ast || !ast.calls.includes(payload)) return { ok: false, message: `your code needs to call ${payload}(). Don't hard-code the result, use the real operation.` };
+        break;
+      }
+      case "require_construct": {
+        const want = payload.trim();
+        // A comprehension IS a loop, so `[f(x) for x in xs]` satisfies a
+        // require_construct:for. Without this a strong student who batches with
+        // a comprehension is wrongly told "repeating the code by hand won't count".
+        const satisfied =
+          !!ast &&
+          (ast.constructs.includes(want) ||
+            (want === "for" && ast.constructs.includes("comprehension")));
+        if (!satisfied) {
+          const label = want === "for" ? "a `for` loop" : want === "while" ? "a `while` loop" : want === "if" ? "an `if`" : `a ${want}`;
+          return { ok: false, message: `this step wants you to use ${label}, repeating the code by hand won't count here.` };
+        }
+        break;
+      }
+      default:
+        // UNKNOWN OP FAILS. The old grader returned true here, which is exactly
+        // how a typo'd validator shipped a green-but-ungraded task.
+        return { ok: false, message: `this step's check uses an unknown rule ("${op}") and can't be graded, flag it to your teacher.` };
+    }
+  }
+  return { ok: true };
 }
 
 export function uint8ToDataUrl(bytes: Uint8Array, mimeType: string): string {

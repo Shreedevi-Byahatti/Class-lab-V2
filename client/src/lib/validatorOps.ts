@@ -1,0 +1,65 @@
+/**
+ * validatorOps, the single source of truth for the text-coding grader's DSL.
+ *
+ * A task's `validator` string is one or more clauses joined by " && ". Every
+ * clause is `op:payload`. This module is intentionally dependency-free (no
+ * browser or pyodide imports) so it can be used by BOTH:
+ *   - client/src/data/projects/schema.ts (validate:lessons, runs in node/tsx) ,
+ *     to REJECT a misspelled op at authoring time, and
+ *   - client/src/lib/pyodide.ts (the runtime grader), to EVALUATE the rule.
+ *
+ * The whole point: an unknown/typo'd op is a HARD failure, not a silent pass.
+ * (The old grader returned `true` for any op it didn't recognise, so a typo'd
+ * validator shipped a gameable-but-green task.)
+ */
+
+/** Ops the grader knows how to evaluate. Anything else is a hard failure. */
+export const VALIDATOR_OPS = [
+  // --- output assertions ---
+  "stdout_contains_all", // payload: comma-separated substrings, all must appear
+  "stdout_regex", //        payload: a JS RegExp source, must match stdout
+  // --- file assertions ---
+  "files_exist", //         payload: comma-separated filenames, all must be produced
+  "file_min_bytes", //      payload: "name,N", file `name` produced and >= N bytes
+  "png_valid", //           payload: filename, real PNG (8-byte signature) so an
+  //                        empty/renamed/garbage file can't pass a name-only check
+  "pdf_valid", //           payload: filename, real PDF (starts %PDF, ends %%EOF)
+  "gif_min_frames", //      payload: "name,N", animated GIF with >= N frames
+  // --- AST structural forcing (the text analog of requireBlockType) ---
+  "require_def", //         payload: function name that must be `def`-ined
+  "require_call", //        payload: function/method name that must be called
+  "require_construct", //   payload: for | while | if | comprehension
+] as const;
+
+export type ValidatorOp = (typeof VALIDATOR_OPS)[number];
+
+export const VALIDATOR_OP_SET: ReadonlySet<string> = new Set(VALIDATOR_OPS);
+
+export type ValidatorClause = { op: string; payload: string };
+
+/** Split a validator rule into its AND-clauses. `op` is everything before the
+ *  first ":"; `payload` is the remainder (so a payload may itself contain ":",
+ *  e.g. `require_construct:for`). */
+export function parseValidatorRule(rule: string): ValidatorClause[] {
+  return rule
+    .split("&&")
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((clause) => {
+      const idx = clause.indexOf(":");
+      const op = (idx === -1 ? clause : clause.slice(0, idx)).trim();
+      const payload = (idx === -1 ? "" : clause.slice(idx + 1)).trim();
+      return { op, payload };
+    });
+}
+
+/** Authoring-time check used by the Zod schema: every clause must name a known
+ *  op (else it's a typo that would ship a task nothing can grade). */
+export function validatorRuleIsWellFormed(rule: string): { ok: boolean; badOp?: string } {
+  const clauses = parseValidatorRule(rule);
+  if (clauses.length === 0) return { ok: false };
+  for (const c of clauses) {
+    if (!VALIDATOR_OP_SET.has(c.op)) return { ok: false, badOp: c.op };
+  }
+  return { ok: true };
+}

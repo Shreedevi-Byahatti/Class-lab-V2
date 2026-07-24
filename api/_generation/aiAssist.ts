@@ -12,6 +12,23 @@ function client(apiKey?: string): OpenAI {
 export type Modality = "image" | "video";
 
 /**
+ * Map a project/request `ageBand` token to a plain-English audience phrase for
+ * the prompt. Defaults to a safe, neutral middle-school audience when the band
+ * is missing or unrecognized (never leave it hardcoded to one grade range).
+ */
+export function audienceForAgeBand(ageBand?: string): string {
+  const map: Record<string, string> = {
+    "1-2": "a student in grades 1-2 (about 6-8 years old)",
+    "3-4": "a student in grades 3-4 (about 8-10 years old)",
+    "3-5": "a student in grades 3-5 (about 8-11 years old)",
+    "6-8": "a student in grades 6-8 (US middle school)",
+    "7-8": "a student in grades 7-8 (US middle school)",
+    "9-12": "a student in grades 9-12 (US high school)",
+  };
+  return map[ageBand ?? ""] ?? "a middle-school student (grades 6-8)";
+}
+
+/**
  * Expand a short student description into a rich image prompt.
  */
 export async function expandImagePrompt(opts: {
@@ -19,12 +36,16 @@ export async function expandImagePrompt(opts: {
   modality: Modality;
   openaiKey?: string;
   styleHint?: string;
+  /** Grade band of the learner (e.g. "7-8"); drives the audience clause instead
+   *  of a hardcoded grade range. Defaults to a safe middle-school audience. */
+  ageBand?: string;
 }): Promise<{ prompt: string; costCents: number }> {
   const c = client(opts.openaiKey);
+  const audience = audienceForAgeBand(opts.ageBand);
   const system =
     opts.modality === "image"
-      ? "You expand short student image-generation descriptions into rich, vivid prompts. Output ONLY the expanded prompt — no preamble, no explanation. Include subject, style cues, lighting, composition, mood, camera angle. Keep under 60 words. The student is in grades 9-12."
-      : "You expand short student video-generation descriptions into rich prompts. Output ONLY the expanded prompt — no preamble. Include subject motion, camera movement, lighting, mood, style. Keep under 60 words.";
+      ? `You expand short student image-generation descriptions into rich, vivid prompts. Output ONLY the expanded prompt. No preamble, no explanation. Include subject, style cues, lighting, composition, mood, camera angle. Keep under 60 words. The student is ${audience}. Keep the imagery age-appropriate for that audience.`
+      : `You expand short student video-generation descriptions into rich prompts. Output ONLY the expanded prompt. No preamble. Include subject motion, camera movement, lighting, mood, style. Keep under 60 words. The student is ${audience}. Keep the imagery age-appropriate for that audience.`;
 
   const user =
     opts.styleHint
