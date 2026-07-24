@@ -16,6 +16,9 @@ export type RoboSlide = {
   /** Headline drawn over the bottom of the image. Keep it punchy, kids
    *  read it AT A GLANCE while the narration plays. */
   caption: string;
+  /** Optional second caption layer: one on-screen STORY sentence rendered
+   *  under the headline, so the narrative reads without sound. */
+  sub?: string;
   /** Spoken aloud via voice.ts when this slide appears. Written for
    *  read-aloud: short sentences, dramatic pauses with periods. */
   narration: string;

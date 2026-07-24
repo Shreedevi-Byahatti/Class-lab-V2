@@ -9,9 +9,12 @@ import { useStore } from "@/store";
  * Top-level entry: picks the guided wizard (default) or the raw legacy modal
  * based on profile.useLegacyGenerate (toggleable in Settings).
  */
-export function GenerateImageModal(props: { projectId: string; onClose: () => void; ageBand?: string }) {
+export function GenerateImageModal(props: { projectId: string; onClose: () => void; ageBand?: string; forcedFilename?: string; seedIdea?: string }) {
   const useLegacy = useStore((s) => !!s.profile.useLegacyGenerate);
-  return useLegacy ? <LegacyGenerateImageModal {...props} /> : <ImageWizard {...props} />;
+  // seedIdea (Character-Sheet-filled prompt) only feeds the new wizard; the
+  // legacy modal keeps its original props unchanged.
+  const { seedIdea: _seed, ...legacyProps } = props;
+  return useLegacy ? <LegacyGenerateImageModal {...legacyProps} /> : <ImageWizard {...props} />;
 }
 
 const STYLES = ["comic-book", "anime", "pixar", "watercolour", "noir"] as const;
@@ -25,10 +28,12 @@ function LegacyGenerateImageModal({
   projectId,
   onClose,
   ageBand,
+  forcedFilename,
 }: {
   projectId: string;
   onClose: () => void;
   ageBand?: string;
+  forcedFilename?: string;
 }) {
   const [shortDesc, setShortDesc] = useState("");
   const [prompt, setPrompt] = useState("");
@@ -37,8 +42,8 @@ function LegacyGenerateImageModal({
   // Dynamic filename, unique per modal open so generations don't overwrite
   // each other. Auto-updates from shortDesc as the student types (until they
   // edit the filename themselves).
-  const [filename, setFilename] = useState(() => `image-${shortStamp()}.png`);
-  const [filenameTouched, setFilenameTouched] = useState(false);
+  const [filename, setFilename] = useState(() => forcedFilename ?? `image-${shortStamp()}.png`);
+  const [filenameTouched, setFilenameTouched] = useState(!!forcedFilename);
   const [aspect, setAspect] = useState("1:1");
   const [sourceUrls, setSourceUrls] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -647,18 +652,24 @@ function ImageWizard({
   projectId,
   onClose,
   ageBand,
+  forcedFilename,
+  seedIdea,
 }: {
   projectId: string;
   onClose: () => void;
   ageBand?: string;
+  forcedFilename?: string;
+  /** Pre-filled idea (the task's promptTemplate with the Character Sheet filled
+   *  in). The student can edit it or tap ✨ to expand; empty = original blank. */
+  seedIdea?: string;
 }) {
-  const [shortDesc, setShortDesc] = useState("");
+  const [shortDesc, setShortDesc] = useState(seedIdea ?? "");
   const [prompt, setPrompt] = useState("");
   const [style, setStyle] = useState<typeof STYLES[number]>("comic-book");
   const [aspect, setAspect] = useState("1:1");
   const [sourceUrls, setSourceUrls] = useState<string[]>([]);
-  const [filename, setFilename] = useState(() => `image-${shortStamp()}.png`);
-  const [filenameTouched, setFilenameTouched] = useState(false);
+  const [filename, setFilename] = useState(() => forcedFilename ?? `image-${shortStamp()}.png`);
+  const [filenameTouched, setFilenameTouched] = useState(!!forcedFilename);
   const [busy, setBusy] = useState(false);
   const [aiBusy, setAiBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);

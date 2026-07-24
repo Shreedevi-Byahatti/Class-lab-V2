@@ -873,6 +873,24 @@ const Task = z
         label: z.string().optional(),
         videoUrl: z.string().optional(),
         hint: z.string().optional(),
+        saveAs: z.string().optional(),
+        /** Image CTAs: a prompt template whose {placeholders} are filled from the
+         *  project's Character Sheet, then seeded into the generate wizard. */
+        promptTemplate: z.string().optional(),
+        /** action:"character-sheet" — the fields to capture into the Character
+         *  Sheet (persisted per-project, reused into prompts + starter code). */
+        fields: z
+          .array(
+            z
+              .object({
+                key: z.string(),
+                label: z.string(),
+                placeholder: z.string().optional(),
+                maxLength: z.number().int().positive().optional(),
+              })
+              .strict()
+          )
+          .optional(),
       })
       .optional(),
   })
@@ -938,6 +956,9 @@ export const ProjectSchema = z.object({
   thumbnail: z.string().optional(),
   /** AI-image tool cards surfaced in the workspace (text-coding projects). */
   suggestedTools: z.array(SuggestedTool).optional(),
+  /** Bundled fallback input files fed to the code runtime when a matching real
+   *  asset isn't present (offline / no-AI play + classroom insurance). */
+  seedAssets: z.array(z.object({ filename: z.string().min(1), url: z.string().min(1) }).strict()).optional(),
   outputs: z
     .object({
       primary: z.string().optional(),

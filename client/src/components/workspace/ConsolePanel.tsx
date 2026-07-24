@@ -6,7 +6,7 @@ export type ConsoleEntry =
   | { kind: "stderr"; text: string; ts: number }
   | { kind: "info"; text: string; ts: number }
   | { kind: "image"; name: string; dataUrl: string; ts: number }
-  | { kind: "pdf"; name: string; ts: number }
+  | { kind: "pdf"; name: string; ts: number; dataUrl?: string }
   | { kind: "traceback"; text: string; code: string; language: string; ts: number };
 
 const KIND_META: Record<ConsoleEntry["kind"], { color: string; label: string; bar: string }> = {
@@ -100,9 +100,22 @@ function Body({ entry, color }: { entry: ConsoleEntry; color: string }) {
     );
   }
   if (entry.kind === "pdf") {
+    // The climactic moment: the book exists. Give the student a DOWNLOAD right
+    // here in the console (where they're already looking after Run) instead of
+    // a dead-end pointer at the collapsed Output folder.
     return (
-      <div className="text-[12px] mt-0.5" style={{ color: "var(--ctp-green)" }}>
-        📕 {entry.name} ready in Output
+      <div className="text-[12px] mt-0.5 flex items-center gap-2 flex-wrap" style={{ color: "var(--ctp-green)" }}>
+        <span>📕 {entry.name} is ready!</span>
+        {entry.dataUrl && (
+          <a
+            href={entry.dataUrl}
+            download={entry.name}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md font-bold no-underline"
+            style={{ background: "var(--ctp-green)", color: "var(--ctp-crust)" }}
+          >
+            ⬇ Download {entry.name}
+          </a>
+        )}
       </div>
     );
   }

@@ -19,6 +19,7 @@ export type LessonTaskCta = {
     | "quiz"          // open the QuizModal with task.quiz
     | "watch-video"   // open a project-level video in the LabConcepts tab
     | "applab"        // open the App Lab pseudo-tab (Blockly-based projects)
+    | "character-sheet" // open the Character Sheet capture modal (persists per-project)
     | "external";     // open an external link
   /** Button label shown to the student */
   label: string;
@@ -30,6 +31,15 @@ export type LessonTaskCta = {
   videoUrl?: string;
   /** For action="watch-video", optional poster image */
   videoPoster?: string;
+  /** For action="image", force the generated file's name (e.g. "hero.png") so
+   *  downstream code steps can open it by a stable filename. */
+  saveAs?: string;
+  /** For action="image", a prompt template whose {hero_name}/{detail}/… are
+   *  filled from the Character Sheet and seeded into the generate wizard. */
+  promptTemplate?: string;
+  /** For action="character-sheet", the fields to capture (persisted per-project
+   *  and reused into AI prompts + starter code). */
+  fields?: { key: string; label: string; placeholder?: string; maxLength?: number }[];
 };
 
 export type LessonTaskQuiz = {
@@ -208,6 +218,10 @@ export type LessonProject = {
   estimatedMinutes: number;
   tasks: LessonTask[];
   suggestedTools?: { tool: string; label: string; promptTemplate?: string; saveAs?: string }[];
+  /** Bundled fallback input files fed to the code runtime when a matching real
+   *  asset (e.g. an AI-generated image) isn't present, so a text-coding lesson
+   *  runs offline / without live AI. A real same-named asset takes precedence. */
+  seedAssets?: { filename: string; url: string }[];
   /** Curated learning outcomes, used by ProjectIntroOverlay and (later)
    *  by parent-facing portfolio summaries. Authored, not inferred. */
   outcomes?: LessonOutcomes;

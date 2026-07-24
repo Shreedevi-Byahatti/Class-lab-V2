@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useStore } from "@/store";
-import { ConsolePanel, ConsoleEntry } from "./ConsolePanel";
-import { FilesSections } from "./FilesPanel";
+import { ConsoleEntry } from "./ConsolePanel";
 import type { EditorTab } from "./EditorTabs";
 import type { LessonProject, LessonTask, LessonTaskCta } from "./LessonSidebar";
 
@@ -10,14 +9,14 @@ import type { LessonProject, LessonTask, LessonTaskCta } from "./LessonSidebar";
  * (`sidebarMode: "codeLab"`). A vertical ACCORDION of expandable cells in the
  * dark Catppuccin theme (--ctp-* vars, NOT the tinyDesign light chrome).
  *
- * It is a pure RELOCATION of capabilities that used to live elsewhere in the
- * workspace - nothing here is faked or re-implemented:
+ * It hosts exactly two things — nothing here is faked or re-implemented:
  *   1. THIS STEP  - the active task's title + instructions + Run + status + Hints
  *   2. STEPS      - the lesson step list + jump-to-step + progress
- *   3. CONSOLE    - the real ConsolePanel (moved out of the bottom drawer)
- *   4. FILES      - the real FilesSections (moved out of the left column)
- *   5. CONCY      - the real ChatPanel (passed in as `concyPanel`), collapsed
- *                   by default (a teacher is present, so it stays secondary)
+ *
+ * Files, Console AND Concy deliberately do NOT live in this rail: the left
+ * Files column (ProjectWorkspacePage's FilesPanel), the bottom Console drawer,
+ * and the center "LabChat" tab already own them. A rail copy double-showed
+ * each; the rail stays focused on the active STEP + the step list.
  *
  * The cell chrome mirrors FilesPanel's collapsible Section (rotating chevron +
  * title + count) and borrows the open-cell accent from AppLabSidebarToolbox
@@ -36,7 +35,6 @@ export function CodeLabSidebar({
   codeFiles,
   openTabIds,
   activeTabId,
-  concyPanel,
 }: {
   lesson: LessonProject;
   projectId: string;
@@ -54,15 +52,13 @@ export function CodeLabSidebar({
   codeFiles: EditorTab[];
   openTabIds: string[];
   activeTabId: string;
-  /** The real ChatPanel node (Concy), pre-wired with lesson context by the
-   *  parent, so the CONCY cell reuses the exact same conversation surface. */
-  concyPanel: React.ReactNode;
 }) {
   const ps = useStore((s) => s.projects[projectId]);
   const currentTaskId = ps?.currentTaskId;
   const completed = new Set(ps?.completedTaskIds ?? []);
   const markTaskComplete = useStore((s) => s.markTaskComplete);
   const unmarkTaskComplete = useStore((s) => s.unmarkTaskComplete);
+  const markProjectComplete = useStore((s) => s.markProjectComplete);
   const stopTimer = useStore((s) => s.stopTimer);
   const unlockConcepts = useStore((s) => s.unlockConcepts);
 
@@ -74,24 +70,9 @@ export function CodeLabSidebar({
   const [openCells, setOpenCells] = useState<Record<string, boolean>>({
     step: true,
     steps: true,
-    console: false,
-    files: false,
-    concy: false,
   });
   const toggle = (id: string) =>
     setOpenCells((c) => ({ ...c, [id]: !c[id] }));
-
-  // Auto-open CONSOLE the first time output arrives (mirrors the old bottom
-  // drawer auto-flipping to Console on Run). Only forces it open on the 0→N
-  // transition, so it never fights a student who deliberately collapsed it.
-  const hadOutput = useRef(false);
-  useEffect(() => {
-    if (consoleEntries.length > 0 && !hadOutput.current) {
-      hadOutput.current = true;
-      setOpenCells((c) => ({ ...c, console: true }));
-    }
-    if (consoleEntries.length === 0) hadOutput.current = false;
-  }, [consoleEntries.length]);
 
   const doneCount = completed.size;
   const total = lesson.tasks.length;
@@ -187,6 +168,11 @@ export function CodeLabSidebar({
                           stopTimer(projectId, t.id);
                           markTaskComplete(projectId, t.id);
                           unlockConcepts(t.conceptIds ?? [], projectId, t.id);
+                          // Checking the LAST remaining step ships the project
+                          // (Portfolio + XP). Otherwise a kid could green every
+                          // step via the checkboxes yet never actually ship —
+                          // only the wrap CTA called markProjectComplete before.
+                          if (completed.size + 1 >= total) markProjectComplete(projectId);
                         }
                   }
                   onUnmark={isDone ? () => unmarkTaskComplete(projectId, t.id) : undefined}
@@ -196,58 +182,10 @@ export function CodeLabSidebar({
           </div>
         </Cell>
 
-        {/* 3 - CONSOLE (moved out of the bottom drawer) */}
-        <Cell
-          id="console"
-          title="Console"
-          emoji="💻"
-          accent="var(--ctp-green)"
-          badge={consoleEntries.length > 0 ? String(consoleEntries.length) : undefined}
-          open={openCells.console}
-          onToggle={() => toggle("console")}
-        >
-          <div
-            className="rounded-md overflow-hidden"
-            style={{ height: 240, border: "1px solid var(--ctp-surface0)" }}
-          >
-            <ConsolePanel entries={consoleEntries} onClear={onClearConsole} />
-          </div>
-        </Cell>
-
-        {/* 4 - FILES (moved out of the left column) */}
-        <Cell
-          id="files"
-          title="Files"
-          emoji="📁"
-          accent="var(--ctp-peach)"
-          open={openCells.files}
-          onToggle={() => toggle("files")}
-        >
-          <FilesSections
-            projectId={projectId}
-            codeFiles={codeFiles}
-            openTabIds={openTabIds}
-            activeTabId={activeTabId}
-            onOpenFile={onOpenFile}
-          />
-        </Cell>
-
-        {/* 5 - CONCY (secondary; a teacher is present, so kept collapsed) */}
-        <Cell
-          id="concy"
-          title="Ask Concy"
-          emoji="💬"
-          accent="var(--ctp-lavender)"
-          open={openCells.concy}
-          onToggle={() => toggle("concy")}
-        >
-          <div
-            className="rounded-md overflow-hidden flex flex-col"
-            style={{ height: 380, border: "1px solid var(--ctp-surface0)" }}
-          >
-            {concyPanel}
-          </div>
-        </Cell>
+        {/* Files, Console AND Concy are intentionally NOT in this rail: the left
+            Files column, the bottom Console drawer, and the center "LabChat" tab
+            already own them. A rail copy double-showed each. The rail now stays
+            focused on the active STEP + the step list. */}
       </div>
     </aside>
   );
@@ -421,7 +359,7 @@ function StepBody({
       </div>
 
       {/* Status */}
-      <StatusLine isDone={isDone} isCodeStep={isCodeStep} hasValidator={!!task.validator} />
+      <StatusLine isDone={isDone} isCodeStep={isCodeStep} hasValidator={!!task.validator} ctaAction={task.cta?.action} ctaLabel={task.cta?.label} />
 
       {task.hints && task.hints.length > 0 && <Hints hints={task.hints} />}
     </div>
@@ -432,10 +370,14 @@ function StatusLine({
   isDone,
   isCodeStep,
   hasValidator,
+  ctaAction,
+  ctaLabel,
 }: {
   isDone: boolean;
   isCodeStep: boolean;
   hasValidator: boolean;
+  ctaAction?: string;
+  ctaLabel?: string;
 }) {
   if (isDone) {
     return (
@@ -454,7 +396,9 @@ function StatusLine({
     ? hasValidator
       ? "Run your code - it's checked automatically when it meets the goal."
       : "Run your code to complete this step."
-    : "Finish the task above, then mark it done in Steps.";
+    : ctaAction === "visit-portfolio"
+      ? `Tap "${ctaLabel ?? "the button"}" to finish — it saves your comic to your Portfolio. 🎉`
+      : "Tap the button under the story to continue.";
   return (
     <p className="text-[11px] leading-snug px-0.5" style={{ color: "var(--ctp-subtext0)" }}>
       {msg}

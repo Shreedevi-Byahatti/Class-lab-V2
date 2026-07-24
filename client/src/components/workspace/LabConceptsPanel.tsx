@@ -39,6 +39,7 @@ export function LabConceptsPanel({
   onClose,
   onLetsTry,
   finishLabel,
+  showFinish = false,
 }: {
   content: LabConceptsContent;
   /** Immersive layout: full-bleed board with the title + step-nav overlaid. */
@@ -59,12 +60,15 @@ export function LabConceptsPanel({
   onLetsTry?: () => void;
   /** Label for that finish button, "Let's try! →" vs "Next →" vs "Finish →". */
   finishLabel?: string;
+  /** codeLab only: render a primary forward button in the PROSE theory branch
+   *  (which otherwise has no forward affordance — the blocker on read steps). */
+  showFinish?: boolean;
 }) {
   if (!content) {
     return <EmptyState />;
   }
   if (content.kind === "theory") {
-    return <TheoryBody {...content} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} finishLabel={finishLabel} immersive={immersive} />;
+    return <TheoryBody {...content} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} finishLabel={finishLabel} showFinish={showFinish} immersive={immersive} />;
   }
   if (content.kind === "quiz") {
     return <QuizBody {...content} onPrev={onPrev} onNext={onNext} position={position} />;
@@ -387,6 +391,7 @@ function TheoryBody({
   onPlayVideo,
   onLetsTry,
   finishLabel,
+  showFinish = false,
   immersive,
 }: {
   theory: LessonTaskTheory;
@@ -407,6 +412,9 @@ function TheoryBody({
   /** Beats mode: final-beat finish button → parent advances the step. */
   onLetsTry?: () => void;
   finishLabel?: string;
+  /** codeLab prose steps: show a primary forward button under the prose (the
+   *  prose branch otherwise has NO forward affordance — the read-step blocker). */
+  showFinish?: boolean;
 }) {
   const projects = useStore((s) => s.projects);
   const completedTaskIds = completedTaskIdSet(projects);
@@ -565,6 +573,27 @@ function TheoryBody({
                 </li>
               ))}
             </ul>
+          </div>
+        )}
+
+        {/* codeLab read steps had no forward affordance (only the tiny ‹ ›
+         *  arrows) — the "how do I move on" blocker. A primary button under the
+         *  prose marks the step done + advances (or opens the editor / ships,
+         *  per the parent's onLetsTry). */}
+        {showFinish && onLetsTry && (
+          <div className="mt-8 flex justify-center">
+            <button
+              type="button"
+              onClick={onLetsTry}
+              className="inline-flex items-center gap-2 px-7 py-3 rounded-full text-[15px] font-extrabold press-bounce"
+              style={{
+                background: "linear-gradient(135deg, var(--ctp-mauve), var(--snap-pink))",
+                color: "#11111b",
+                boxShadow: "0 8px 22px rgba(203,166,247,0.4)",
+              }}
+            >
+              {finishLabel ?? "Next →"}
+            </button>
           </div>
         )}
       </div>

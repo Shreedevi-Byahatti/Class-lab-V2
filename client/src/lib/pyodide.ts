@@ -86,6 +86,11 @@ export type RunResult = {
   stderr: string;
   traceback?: string;
   newFiles: { name: string; bytes: Uint8Array; mimeType: string }[];
+  /** EVERY regular file in the FS after the run (inputs included). Graders must
+   *  use THIS, not newFiles: re-running an already-passed step re-feeds its own
+   *  outputs as inputs, which excludes them from newFiles and would falsely
+   *  fail files_exist / png_valid checks. Persistence still uses newFiles. */
+  allFiles: { name: string; bytes: Uint8Array; mimeType: string }[];
 };
 
 const MIME_BY_EXT: Record<string, string> = {
@@ -190,25 +195,27 @@ export async function runPython(
     if (interruptBuffer) interruptBuffer[0] = 0; // disarm for the next Run
   }
 
-  // Diff for new/modified files (anything not in `before` OR has different size)
+  // newFiles = program outputs (for persistence/console); allFiles = the whole
+  // post-run FS (for grading, so re-fed inputs still count as existing).
   const newFiles: RunResult["newFiles"] = [];
+  const allFiles: RunResult["allFiles"] = [];
   try {
     const after = py.FS.readdir("/home/pyodide");
     for (const name of after) {
       if (name === "." || name === "..") continue;
-      if (inputFiles.some((f) => f.name === name)) continue; // don't re-emit inputs
-      // Always emit newly-created files; for ones present before, only emit if modified.
       const path = `/home/pyodide/${name}`;
       const stat = py.FS.stat(path);
       if (!stat || (stat.mode & 0o170000) !== 0o100000) continue; // regular files only
       const bytes = py.FS.readFile(path);
+      allFiles.push({ name, bytes, mimeType: mimeOf(name) });
+      if (inputFiles.some((f) => f.name === name)) continue; // don't re-emit inputs
       newFiles.push({ name, bytes, mimeType: mimeOf(name) });
     }
   } catch {
     /* ignore */
   }
 
-  return { ok, stdout, stderr, traceback, newFiles };
+  return { ok, stdout, stderr, traceback, newFiles, allFiles };
 }
 
 /**

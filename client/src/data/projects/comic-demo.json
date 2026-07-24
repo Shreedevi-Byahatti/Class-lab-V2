@@ -1,0 +1,561 @@
+{
+  "id": "comic-demo",
+  "title": "Make Your First Comic 🦸",
+  "subtitle": "Draw yourself as a superhero with AI, write your very first lines of Python, and ship a real PDF comic book, all in one sitting.",
+  "ageBand": "7-8",
+  "estimatedMinutes": 30,
+  "thumbnail": "/fallbacks/cover.png",
+  "seedAssets": [
+    {
+      "filename": "hero.png",
+      "url": "/demo/comic/hero.png"
+    },
+    {
+      "filename": "strip.png",
+      "url": "/demo/comic/strip.png"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "welcome",
+      "title": "Every hero has an origin 🦸",
+      "whatYoullLearn": "You're the author, plus today's real Python: cut, sign, bind",
+      "conceptIds": [
+        "input-vs-output"
+      ],
+      "instructions": "Meet your hero: a superhero version of YOU. Give them a name, one REAL thing about you, a power, and a colour. That's the 'you' who stars on every page and gets coded onto the cover. Then you'll write real Python to build the book. Tap Create my hero to begin. 🦸",
+      "estimatedMinutes": 2,
+      "cta": {
+        "action": "character-sheet",
+        "label": "Create my hero",
+        "hint": "Your name + one real thing about you",
+        "fields": [
+          {
+            "key": "hero_name",
+            "label": "Your hero's name",
+            "placeholder": "e.g. Captain Maya",
+            "maxLength": 24
+          },
+          {
+            "key": "detail",
+            "label": "One REAL thing about you",
+            "placeholder": "glasses · curly hair · red hoodie",
+            "maxLength": 36
+          },
+          {
+            "key": "power",
+            "label": "Your superpower",
+            "placeholder": "e.g. super speed, ice blasts",
+            "maxLength": 30
+          },
+          {
+            "key": "color",
+            "label": "Your signature colour",
+            "placeholder": "e.g. electric blue",
+            "maxLength": 20
+          }
+        ]
+      },
+      "theory": {
+        "title": "Every hero has an origin",
+        "body": "You're about to write the origin story of your own superhero self.\n\nYou're the **author**: the AI draws the art, but you decide everything, and then your own **Python** turns the pictures into a real book.\n\nToday's real code, in three moves: **cut** a picture using coordinates, **sign** your name onto it, and **bind** the pages into a PDF. Let's meet your hero.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/comic/story-6.png",
+            "caption": "Every hero has an origin. **What's yours?**",
+            "say": "Remember the comic NOVA shipped? Here's one just like it. In the next half hour, this one is YOURS, with YOUR name on the cover. But first… who are you?",
+            "teacherNote": "Open on the destination: a real, downloadable comic starring THEM, with their name on it. Say it out loud, that promise is the hook."
+          },
+          {
+            "type": "concept",
+            "image": "/demo/comic/welcome-pipeline.png",
+            "caption": "**You** direct. AI draws. Your code builds.",
+            "say": "Here's the deal: you are the author. The AI only draws what you tell it, and then YOUR code turns those pictures into a real book. Pictures go in, a comic comes out, and you're the one in charge.",
+            "teacherNote": "The durable idea: the human is the director of the pipeline, not a passenger. The AI is a tool."
+          },
+          {
+            "type": "concept",
+            "image": "/demo/comic/welcome-python.png",
+            "caption": "Today you write **real Python:** cut · sign · bind.",
+            "say": "And this is real coding, three Python skills you'll actually write today. You'll CUT a picture apart using coordinates, SIGN your name onto it with code, and BIND the pages into a real PDF. These are skills coders use all the time.",
+            "teacherNote": "Name the learning plainly: crop by (x,y) coordinates, draw text on an image, and save an ordered PDF. That is the computer science they take home."
+          },
+          {
+            "type": "demo",
+            "image": "/demo/comic/welcome-steps.png",
+            "caption": "First: **meet your hero.**",
+            "say": "So who IS your hero? Give them a name, one real thing about YOU, a power, and a colour. That's the 'you' the AI draws on every page and the name you'll code onto the cover. Ready? Let's create your hero.",
+            "teacherNote": "The four fields persist and flow into BOTH AI prompts AND the code, so the comic is genuinely theirs. Nudge a REAL detail (their glasses, their hoodie)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "generate-hero",
+      "title": "Design your superhero 🦸",
+      "whatYoullLearn": "How to describe what you want so an AI draws it",
+      "conceptIds": [
+        "prompt-anatomy"
+      ],
+      "instructions": "Time to summon your hero. Your Character Sheet is already written into the prompt. Tap Make my hero, tweak the words if you like, then Generate. It becomes hero.png: the cover star of your comic. 🦸",
+      "estimatedMinutes": 4,
+      "cta": {
+        "action": "image",
+        "label": "Make my hero",
+        "hint": "Your Character Sheet is already in the prompt. Tweak it, then Generate",
+        "saveAs": "hero.png",
+        "promptTemplate": "Superhero portrait of a teenager named {hero_name} whose power is {power}, with {detail}, in signature colour {color}, comic book style, dramatic lighting, full body, vibrant colours, dynamic heroic pose"
+      },
+      "hints": [
+        "The prompt is pre-filled from your Character Sheet. Read it: can you spot your name, your power, and your colour?",
+        "Want a different look? Add words for STYLE or MOOD, like \"neon night city\" or \"epic low-angle shot\".",
+        "Hero looks wrong? Fix the words and Generate again. Try making your real detail more specific, like \"round purple glasses\"."
+      ],
+      "theory": {
+        "title": "How to talk to an image AI",
+        "body": "An image AI takes your words literally. \"a dog\" could be any dog; \"a golden retriever puppy in a red bandana in a sunny park\" gives you exactly that. A good prompt sets four dials, **subject · style · shot · mood**, and the same four dials work for any image AI, forever.",
+        "beats": [
+          {
+            "type": "concept",
+            "image": "/demo/comic/prompt-dials.png",
+            "caption": "A prompt sets **four dials.**",
+            "say": "The AI is a genie that does EXACTLY what your words say, no mind-reading. So a good prompt sets four dials: the subject (who, plus their power), the style (comic book), the shot (full body), and the mood (brave).",
+            "teacherNote": "I-do: show \"a hero\" vs a full four-dial prompt, wildly different pictures. The words decide the result, not luck."
+          },
+          {
+            "type": "concept",
+            "image": "/demo/comic/prompt-dials.png",
+            "caption": "Came out wrong? Fix the **words**, not the tool.",
+            "say": "If your hero looks off, that's the prompt's fault, not the AI's. Change the words and go again. Master those four dials once and you can direct any image AI for the rest of your life.",
+            "teacherNote": "The durable AI-literacy takeaway: blame the prompt, tune the words, don't blame the tool."
+          },
+          {
+            "type": "concept",
+            "caption": "Your hero came out WITHOUT your glasses. What now?",
+            "teacherNote": "The check that the AI-literacy idea landed: results come from WORDS, not luck. A 'same words and hope' pick means they think the AI is random.",
+            "options": [
+              {
+                "label": "Add 'round glasses' to the prompt, then Generate again",
+                "correct": true,
+                "feedback": "Yes! Change the words, change the picture. That's the whole trick."
+              },
+              {
+                "label": "Tap Generate again with the same words and hope",
+                "correct": false,
+                "feedback": "The AI draws your words. Same words, same odds. Change the words!",
+                "misconception": "thinks image results are random luck"
+              },
+              {
+                "label": "Give up on the glasses",
+                "correct": false,
+                "feedback": "Never! One or two words in the prompt will bring them back.",
+                "misconception": "doesn't yet feel in control of the tool"
+              }
+            ]
+          },
+          {
+            "type": "demo",
+            "image": "/demo/comic/story-2.png",
+            "caption": "Now summon **your** hero.",
+            "say": "Your Character Sheet already fills the subject dial: your name, your power, your look. Now make it YOURS: before you Generate, add ONE word of your own to the mood or style. Brave? Electric? Mysterious? Your word changes the picture.",
+            "teacherNote": "You-do: the button pre-fills the prompt from THEIR sheet. Nudge one tweak, then Generate."
+          }
+        ]
+      }
+    },
+    {
+      "id": "generate-strip",
+      "title": "Make your four action panels 🎨",
+      "whatYoullLearn": "Getting four pictures from one AI image",
+      "conceptIds": [
+        "batch-vs-single-call"
+      ],
+      "instructions": "Ask the AI for ONE image: a 2×2 grid of four action scenes, all the SAME hero (your Character Sheet keeps them matching). That becomes strip.png: your whole origin, glued into one frame by STATIC. Next you'll cut it apart with code. Tap Make my 4-panel strip. ⚡",
+      "estimatedMinutes": 4,
+      "cta": {
+        "action": "image",
+        "label": "Make my 4-panel strip",
+        "hint": "One picture, four scenes inside, you'll cut it up next",
+        "saveAs": "strip.png",
+        "promptTemplate": "A comic strip as ONE image in a clean 2x2 grid with bold black borders between four panels, all starring the SAME hero {hero_name} (power: {power}, {detail}, signature colour {color}) across four moments: confident hero pose, spots danger, leaps into action, victory. The same character in all four panels, vibrant comic book art"
+      },
+      "hints": [
+        "Check your prompt still says \"2x2 grid\" on ONE image. That's the magic phrase that puts four scenes in one picture.",
+        "Give your four panels a tiny story: strike a pose, spot trouble, fight it, win.",
+        "Don't paste a fresh prompt, you'd lose your hero! Your Character Sheet is already in there so all four panels match. Tweak a moment or two if you like, then Generate."
+      ],
+      "theory": {
+        "title": "One picture, four panels",
+        "body": "Ask for **one** image with four scenes in a 2×2 grid, not four separate pictures. Because they're drawn in one go (and reuse your Character Sheet), all four panels are the **same hero**, same style. Then your code slices this one image into four neat panels. ✂️",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/comic/story-3.png",
+            "caption": "Meet your nemesis: **STATIC.**",
+            "say": "Every hero needs a villain. Meet STATIC, a glitch whose whole power is to scramble and GLUE. It jams your four origin moments into one single frame. That glued frame is what you're about to make.",
+            "teacherNote": "Introduce the antagonist, STATIC creates the problem (one glued frame) that the CODE will solve two steps from now. That's the arc."
+          },
+          {
+            "type": "concept",
+            "image": "/demo/comic/consistency.png",
+            "caption": "Four separate asks = four **strangers.**",
+            "say": "Here's the trap: generate four pictures separately and your hero drifts, a different face and colour each time. Ask for ONE image, a 2×2 grid, reusing your same description, and it's the SAME you in all four panels.",
+            "teacherNote": "The concept: reuse ONE saved description everywhere → consistency. (That's the seed of a variable.)"
+          },
+          {
+            "type": "concept",
+            "caption": "Why ask for ONE image with a 2x2 grid?",
+            "teacherNote": "The consistency-by-reuse check. A 'cost' or 'speed' pick means the real reason, one drawing = one consistent hero, hasn't landed. Point back to the four-strangers picture.",
+            "options": [
+              {
+                "label": "So the hero stays the SAME in all four panels",
+                "correct": true,
+                "feedback": "Exactly. Drawn together in one go, the four scenes share one hero, one style."
+              },
+              {
+                "label": "Because four pictures would cost too much",
+                "correct": false,
+                "feedback": "Not the real reason. It's about the hero drifting: four separate asks give four strangers.",
+                "misconception": "thinks the grid is a cost trick, not a consistency tool"
+              },
+              {
+                "label": "Because the AI can only draw one picture",
+                "correct": false,
+                "feedback": "It can draw plenty! But each ask starts fresh, so the hero would look different every time.",
+                "misconception": "thinks the tool is limited rather than stateless"
+              }
+            ]
+          },
+          {
+            "type": "demo",
+            "image": "/demo/comic/story-4.png",
+            "caption": "One image, **four scenes**, one hero.",
+            "say": "Your four origin beats, all the same hero, glued into one 2x2 frame, exactly what STATIC does. Tap Make my 4-panel strip. Next, your code cuts it free.",
+            "teacherNote": "You-do: the strip prompt reuses their Character Sheet, so the four panels match. Generate, then on to the code."
+          }
+        ]
+      }
+    },
+    {
+      "id": "slice",
+      "title": "Cut your strip into panels ✂️",
+      "whatYoullLearn": "How code cuts an image using corner coordinates",
+      "conceptIds": [
+        "pixel-coords"
+      ],
+      "instructions": "Your first real Python! Your strip has four scenes. The starter code in slice.py already cuts the top two panels. Follow the exact same pattern to cut the bottom two (panel3 and panel4), then tap ▶️ Run.",
+      "starterCode": "from PIL import Image\n\nstrip = Image.open('strip.png')\nw, h = strip.size\npw, ph = w // 2, h // 2      # pw = half width, ph = half height\n\n# To cut a panel you give the 4 corners: crop((left, top, right, bottom))\npanel1 = strip.crop((0, 0, pw, ph))      # top-left\npanel1.save('panel1.png')\n\npanel2 = strip.crop((pw, 0, w, ph))      # top-right\npanel2.save('panel2.png')\n\n# YOUR TURN: copy the pattern for the bottom two panels:\n# panel3 is bottom-left,  corners: (0, ph, pw, h)\n# panel4 is bottom-right, corners: (pw, ph, w, h)\n",
+      "language": "python",
+      "hints": [
+        "panel3 is the bottom-left corner. Write:\npanel3 = strip.crop((0, ph, pw, h))\npanel3.save('panel3.png')",
+        "panel4 is the bottom-right corner. Write:\npanel4 = strip.crop((pw, ph, w, h))\npanel4.save('panel4.png')",
+        "Full solution, add these two blocks under the comment:\npanel3 = strip.crop((0, ph, pw, h))\npanel3.save('panel3.png')\npanel4 = strip.crop((pw, ph, w, h))\npanel4.save('panel4.png')"
+      ],
+      "validator": "png_valid:panel1.png && png_valid:panel2.png && png_valid:panel3.png && png_valid:panel4.png && require_call:crop",
+      "estimatedMinutes": 8,
+      "cta": {
+        "action": "open-editor",
+        "label": "Open slice.py",
+        "hint": "Add panel3 and panel4, then tap ▶️ Run"
+      },
+      "theory": {
+        "title": "Cut your comic into panels ✂️",
+        "body": "Reset from maths class: on a screen, the point `(0, 0)` is the **top-left** corner, and `y` grows **downward**. To cut a rectangle out of an image you give Python four numbers, `crop((left, top, right, bottom))`, like marking a box with a ruler. You already did the top two panels; the bottom two use the exact same idea. ✂️",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/comic/story-4.png",
+            "caption": "STATIC glued it. **Code** cuts it free.",
+            "say": "There's your whole origin, trapped by STATIC in one glued frame. There's no AI 'cut' button for this. This is where YOU become a coder: you'll cut the four panels apart to the exact pixel.",
+            "teacherNote": "Frame the CODE as the weapon against STATIC, the coding IS the story's turning point. Let them feel the need before any code."
+          },
+          {
+            "type": "concept",
+            "image": "/demo/comic/slice-grid-w.png",
+            "caption": "A picture is a **grid** of tiny dots.",
+            "say": "Zoom way in, and every picture is really thousands of tiny coloured dots, called pixels, lined up in rows and columns. Just like graph paper.",
+            "teacherNote": "The mental model: zoom in until the dots appear. Ask 'what do you think a picture is made of?' before revealing."
+          },
+          {
+            "type": "concept",
+            "image": "/demo/comic/slice-coords-w.png",
+            "caption": "Point to any spot with **two numbers**.",
+            "say": "To grab a piece, you hand the code a box: left, top, right, bottom. One twist! On a screen, zero-zero is the TOP-LEFT corner, and down gets bigger, backwards from maths class.",
+            "teacherNote": "The gotcha, top-left origin, down = bigger, is the memory hook. Land it clearly; it comes back in the sign step."
+          },
+          {
+            "type": "concept",
+            "caption": "Predict it: which corners cut the BOTTOM-RIGHT panel?",
+            "teacherNote": "Prediction before coding: the answer is the exact line they're about to write. A '(0, 0, pw, ph)' pick means top-left vs bottom-right is shaky; re-anchor (0,0) at the top-left.",
+            "options": [
+              {
+                "label": "(pw, ph, w, h)",
+                "correct": true,
+                "feedback": "Yes! Start at the middle (pw, ph), finish at the far corner (w, h). You're about to code exactly that."
+              },
+              {
+                "label": "(0, 0, pw, ph)",
+                "correct": false,
+                "feedback": "That box starts at (0,0), the TOP-LEFT corner. The bottom-right panel starts in the middle.",
+                "misconception": "hasn't anchored (0,0) at the top-left"
+              },
+              {
+                "label": "(0, ph, pw, h)",
+                "correct": false,
+                "feedback": "Close! That's the bottom-LEFT panel. For bottom-RIGHT, x starts at the middle: pw.",
+                "misconception": "mixes up left/right x-coordinates"
+              }
+            ]
+          },
+          {
+            "type": "demo",
+            "image": "/demo/comic/slice-yourturn-w.png",
+            "caption": "**Your turn**: cut the bottom two panels.",
+            "say": "The code already cuts the top two panels. You write the bottom two, panel3 is (0, ph, pw, h), panel4 is (pw, ph, w, h). Then hit Run and watch all four pop out!",
+            "teacherNote": "You-do: they write panel3 and panel4 themselves. If stuck, point at the worked panel1/panel2 lines, same pattern, new corners."
+          }
+        ]
+      }
+    },
+    {
+      "id": "sign",
+      "title": "Sign your cover ✍️",
+      "whatYoullLearn": "How code writes text onto an image at (x, y)",
+      "conceptIds": [
+        "pixel-coords"
+      ],
+      "instructions": "Real authors sign their cover. Open sign.py. Your hero name is already in the code. Write ONE line with draw.text((x, y), ...) to stamp your title onto the cover, then tap ▶️ Run. It saves as cover.png. ✍️",
+      "starterCode": "from PIL import Image, ImageDraw, ImageFont\n\ncover = Image.open('hero.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\nfont = ImageFont.load_default(size=56)   # a big, readable comic title\n\n# Your hero's name, straight from your Character Sheet:\nhero_name = \"{hero_name}\"\n\n# YOUR CODE: stamp the title near the top. Remember (x, y): (0,0) is top-left!\n# Pattern:   draw.text((x, y), your_words, fill='white', font=font)\n# Use real numbers for x and y, and your_words = \"THE ORIGIN OF \" + hero_name\n\ncover.save('cover.png')\nprint('signed the cover for', hero_name)\n",
+      "language": "python",
+      "hints": [
+        "Add this line under the comment:\ndraw.text((40, 40), \"THE ORIGIN OF \" + hero_name, fill='white', font=font)",
+        "The two numbers are (x, y), across, then down. (40, 40) puts the title near the top-left corner.",
+        "Full solution:\ndraw.text((40, 40), \"THE ORIGIN OF \" + hero_name, fill='white', font=font)\ncover.save('cover.png')"
+      ],
+      "validator": "png_valid:cover.png && require_call:text",
+      "estimatedMinutes": 5,
+      "cta": {
+        "action": "open-editor",
+        "label": "Open sign.py",
+        "hint": "Write the draw.text line, then ▶️ Run"
+      },
+      "theory": {
+        "title": "Sign it with code",
+        "body": "Real authors sign their cover, and code can too. `draw.text((x, y), \"...\")` stamps words onto an image at an exact spot, reusing the SAME `(x, y)` map you just learned cutting panels. `(0, 0)` is the top-left; bigger numbers move right and down. ✍️",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/comic/story-5.png",
+            "caption": "No button for this one. You **write** the line.",
+            "say": "A real author signs the cover. You're about to put your hero's name on YOURS, not by clicking a button, but by writing the line of code that draws it. This is the real thing.",
+            "teacherNote": "Frame this as the mastery moment: real code, and their NAME lands on the cover by their own hand."
+          },
+          {
+            "type": "concept",
+            "image": "/demo/comic/sign-coords.png",
+            "caption": "Remember **(x, y)**? Same map, now your name.",
+            "say": "draw.text takes a position (x, y) and the words to write. It's the exact same coordinate map from slicing: x goes across, y goes down, and (0, 0) is the top-left. Point to where the title goes, and code writes it there.",
+            "teacherNote": "The depth move: TRANSFER the coordinate idea from crop to draw.text. Same map, new power, that's real understanding."
+          },
+          {
+            "type": "concept",
+            "caption": "Quick check: where is (0, 0) on your cover?",
+            "teacherNote": "The classic screen-coordinates misconception check, right before they choose their own (x, y). A 'bottom-left' pick is maths-class habit; re-show the coords diagram.",
+            "options": [
+              {
+                "label": "The top-left corner",
+                "correct": true,
+                "feedback": "Right! And y gets BIGGER going down. (40, 40) is near the top-left."
+              },
+              {
+                "label": "The bottom-left, like a maths graph",
+                "correct": false,
+                "feedback": "That's maths class! Screens flip it: (0,0) is the TOP-left, and y grows downward.",
+                "misconception": "applies the maths-graph origin to screens"
+              },
+              {
+                "label": "Dead centre",
+                "correct": false,
+                "feedback": "Nope. Screens count from the top-left corner, across then down.",
+                "misconception": "assumes coordinates radiate from the centre"
+              }
+            ]
+          },
+          {
+            "type": "demo",
+            "image": "/demo/comic/sign-coords.png",
+            "caption": "Type the line. **Sign it.**",
+            "say": "Your name is already in the code as hero_name. Write one draw.text line to stamp 'THE ORIGIN OF' plus your name near the top, then Run. Your cover is signed, by you.",
+            "teacherNote": "You-do: they write one real draw.text call using their own hero_name, then Run → cover.png."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bind",
+      "title": "Bind your comic book 📕",
+      "whatYoullLearn": "How code binds pages, in order, into one PDF",
+      "conceptIds": [
+        "export-formats"
+      ],
+      "instructions": "The big finish: bind your signed cover + four panels into ONE real PDF, in order, cover first. Open bind.py, build the pages list and write the save line, then tap ▶️ Run. Your comic.pdf pops up in the Console below with a ⬇ Download button! 📕",
+      "starterCode": "from PIL import Image\n\n# Load your finished pages\ncover = Image.open('cover.png').convert('RGB')\npanels = [Image.open(f'panel{i}.png').convert('RGB') for i in range(1, 5)]\n\n# YOUR CODE: put them in order (cover FIRST), then save them as one PDF.\n# pages = [cover] + panels\n# pages[0].save('comic.pdf', save_all=True, append_images=pages[1:])\n\nprint('ready to bind your book')\n",
+      "language": "python",
+      "hints": [
+        "Build the list with the cover first:\npages = [cover] + panels",
+        "Then save the whole list as one PDF:\npages[0].save('comic.pdf', save_all=True, append_images=pages[1:])",
+        "Full solution:\npages = [cover] + panels\npages[0].save('comic.pdf', save_all=True, append_images=pages[1:])"
+      ],
+      "validator": "files_exist:comic.pdf && pdf_valid:comic.pdf && require_call:save",
+      "estimatedMinutes": 5,
+      "cta": {
+        "action": "open-editor",
+        "label": "Open bind.py",
+        "hint": "Build the pages list + save, then ▶️ Run"
+      },
+      "theory": {
+        "title": "A book is an ordered stack",
+        "body": "A **PDF** is just a stack of pages bound together, and **the order you bind them IS the story**: cover first, then page 1, 2, 3, 4. Put a panel before the cover and your book opens on the wrong page. You hand Python the list, in order, and it binds a real book. 📕",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/comic/bind-stack.png",
+            "caption": "Loose pages aren't a **book** yet.",
+            "say": "You've got a signed cover and four panels, but they're loose pages. A real comic is bound together, in the right order. One more piece of code, and it's a book.",
+            "teacherNote": "The climax's second half: assemble + bind. Order matters, that's the concept."
+          },
+          {
+            "type": "concept",
+            "image": "/demo/comic/bind-stack.png",
+            "caption": "**List order = page order.** Cover first.",
+            "say": "A book is an ordered stack. You make a list, cover, then panel 1, 2, 3, 4, and save it as one PDF. Put a panel before the cover and the book opens on the wrong page. The order of your list IS the order of your pages.",
+            "teacherNote": "Misconception to head off: list order equals page order. The cover must be first (index 0)."
+          },
+          {
+            "type": "concept",
+            "caption": "pages = [panel1, cover, …]: what opens on page 1?",
+            "teacherNote": "List-order = page-order check. A 'cover, Python knows' pick reveals the biggest beginner myth: that the computer guesses intent. It does exactly what the list says.",
+            "options": [
+              {
+                "label": "panel1. The list order IS the page order",
+                "correct": true,
+                "feedback": "Exactly. Python binds the list in order, no exceptions. Cover first means cover at index 0."
+              },
+              {
+                "label": "The cover. Python knows covers go first",
+                "correct": false,
+                "feedback": "Python doesn't guess. It binds exactly what the list says, in the order you wrote it.",
+                "misconception": "believes the computer infers intent"
+              },
+              {
+                "label": "It crashes",
+                "correct": false,
+                "feedback": "No crash. It happily builds a book that opens on the wrong page, which is worse!",
+                "misconception": "expects errors instead of silent wrong results"
+              }
+            ]
+          },
+          {
+            "type": "demo",
+            "image": "/demo/comic/bind-stack.png",
+            "caption": "Build the list. **Bind it.**",
+            "say": "Write two lines: put the pages in order with the cover first, then save them all as one comic.pdf. Want proof that order matters? Put a panel first in the list, Run, and peek at page 1. Then put your cover back on top.",
+            "teacherNote": "You-do: they build the ordered list and write the save call. Then it's a downloadable PDF."
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrap",
+      "title": "You shipped it! 🎉",
+      "whatYoullLearn": "What 'shipping' means, and why finished beats perfect",
+      "conceptIds": [
+        "shipping-mindset"
+      ],
+      "instructions": "Tap ⬇ Download next to comic.pdf in the Console to save your finished book, then tap below to ship it to your Portfolio forever. You built and shipped a real comic, start to finish. But STATIC got away… Issue #2? 🚀",
+      "estimatedMinutes": 2,
+      "cta": {
+        "action": "visit-portfolio",
+        "label": "Ship it to my Portfolio",
+        "hint": "Downloads + saves your comic, that's shipping"
+      },
+      "theory": {
+        "title": "That's shipping 🚀",
+        "body": "Finishing a real thing and putting it into the world, that's called **shipping**, and most people never get past \"someday\". You just did it on your first try: you directed an AI, wrote real Python to cut and sign and bind, and made a book with your name on it. 🌟",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/comic/story-6.png",
+            "caption": "That's **YOUR name**, on a real book.",
+            "say": "Open your comic.pdf. There it is: your hero on the cover, and your name, the exact name you typed in the very first minute, and later coded onto the cover yourself. You made this.",
+            "teacherNote": "Land the payoff: the download IS the celebration. Have them open the PDF and see their name."
+          },
+          {
+            "type": "concept",
+            "image": "/demo/comic/welcome-python.png",
+            "caption": "Three things you can now **explain.**",
+            "say": "And you didn't just click, you learned. A prompt is exact WORDS. An image is a GRID of pixels, counted from the top-left. A document is an ORDERED stack of pages. You used all three today, for real.",
+            "teacherNote": "Recap the three transferable ideas, each tied to the moment they used it. They can now explain them."
+          },
+          {
+            "type": "concept",
+            "caption": "A friend's strip shows a DIFFERENT hero in every panel. Your advice?",
+            "teacherNote": "Retrieval of the consistency idea in a fresh situation, the truest test that it transferred. 'Generate until they match' means they still see the AI as a slot machine.",
+            "options": [
+              {
+                "label": "Reuse ONE saved description in every prompt",
+                "correct": true,
+                "feedback": "That's it. One description, reused everywhere: same hero, every panel. You just taught it."
+              },
+              {
+                "label": "Keep generating until the panels happen to match",
+                "correct": false,
+                "feedback": "That could take forever. Reusing one description makes them match on purpose.",
+                "misconception": "treats generation as a slot machine instead of a controlled tool"
+              },
+              {
+                "label": "Tell them to pick a simpler hero",
+                "correct": false,
+                "feedback": "No need! Any hero works if every prompt reuses the same description.",
+                "misconception": "blames the subject instead of the method"
+              }
+            ]
+          },
+          {
+            "type": "demo",
+            "image": "/demo/comic/story-6.png",
+            "caption": "STATIC got away… **Issue #2?**",
+            "say": "You broke STATIC's glue and cut your story free, but you didn't destroy STATIC. A shadow slips off the last page. In Issue #2, the story branches: the READER chooses what your hero does next, and you'll code the choice with if and else. But first: ship this one.",
+            "teacherNote": "Cliffhanger: STATIC survives → Issue #2 teases if/else ('the reader picks the ending'). Then the button ships the project."
+          }
+        ]
+      }
+    }
+  ],
+  "outcomes": {
+    "skills": [
+      "Write a clear AI image prompt (subject + style + shot + mood)",
+      "Cut an image into pieces in Python with Pillow and crop coordinates",
+      "Write text onto an image with draw.text at (x, y) coordinates",
+      "Bind images, in order, into a single downloadable PDF",
+      "Ship a finished, real artifact end-to-end"
+    ],
+    "concepts": [
+      "How an AI reads your description",
+      "An image is a grid of pixels; coordinates start at the top-left",
+      "Why PDFs are the standard for shareable documents"
+    ],
+    "tools": [
+      "Python (Pyodide in-browser)",
+      "Pillow (PIL), Image, crop, save",
+      "fal.ai Nano Banana 2 (text-to-image)",
+      "ClassLab workspace (editor, console, AI assists)"
+    ]
+  },
+  "outputs": {
+    "primary": "comic.pdf",
+    "portfolioThumbnail": "panel1.png"
+  },
+  "sidebarMode": "codeLab"
+}
