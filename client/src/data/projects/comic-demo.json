@@ -125,7 +125,7 @@
           },
           {
             "type": "concept",
-            "image": "/demo/comic/prompt-dials.png",
+            "image": "/demo/comic/fix-words.png",
             "caption": "Came out wrong? Fix the **words**, not the tool.",
             "say": "If your hero looks off, that's the prompt's fault, not the AI's. Change the words and go again. Master those four dials once and you can direct any image AI for the rest of your life.",
             "teacherNote": "The durable AI-literacy takeaway: blame the prompt, tune the words, don't blame the tool."
@@ -384,7 +384,7 @@
           },
           {
             "type": "demo",
-            "image": "/demo/comic/sign-coords.png",
+            "image": "/demo/comic/sign-done.png",
             "caption": "Type the line. **Sign it.**",
             "say": "Your name is already in the code as hero_name. Write one draw.text line to stamp 'THE ORIGIN OF' plus your name near the top, then Run. Your cover is signed, by you.",
             "teacherNote": "You-do: they write one real draw.text call using their own hero_name, then Run → cover.png."
@@ -420,7 +420,7 @@
         "beats": [
           {
             "type": "story",
-            "image": "/demo/comic/bind-stack.png",
+            "image": "/demo/comic/loose-pages.png",
             "caption": "Loose pages aren't a **book** yet.",
             "say": "You've got a signed cover and four panels, but they're loose pages. A real comic is bound together, in the right order. One more piece of code, and it's a book.",
             "teacherNote": "The climax's second half: assemble + bind. Order matters, that's the concept."
@@ -524,7 +524,7 @@
           },
           {
             "type": "demo",
-            "image": "/demo/comic/story-6.png",
+            "image": "/demo/comic/story-3.png",
             "caption": "STATIC got away… **Issue #2?**",
             "say": "You broke STATIC's glue and cut your story free, but you didn't destroy STATIC. A shadow slips off the last page. In Issue #2, the story branches: the READER chooses what your hero does next, and you'll code the choice with if and else. But first: ship this one.",
             "teacherNote": "Cliffhanger: STATIC survives → Issue #2 teases if/else ('the reader picks the ending'). Then the button ships the project."
