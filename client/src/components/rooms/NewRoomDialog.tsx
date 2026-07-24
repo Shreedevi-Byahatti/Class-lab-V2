@@ -9,15 +9,15 @@ import { buildPlayLinkShare } from "@/lib/playLink";
 
 const GRADES = GRADE_OPTIONS;
 
-// Project picker. Robo (Grades 1-2) is always available; Fraction Pizzeria is
-// grade-gated (requiresAllGrade) so it ONLY surfaces once EVERY student in the
-// room is Grade 3, the audience it's built for. The field exists in the schema
-// so future projects drop in without migrations.
-type ProjectOption = { id: string; label: string; grades: string; requiresAllGrade?: number };
+// Project picker. All demo projects are always listed; the `grades` label tells
+// the teacher the target band (e.g. Fraction Pizzeria is a Grade-3 lesson). The
+// old grade-gate hid Pizzeria until every student was NAMED + Grade 3, which
+// meant it never showed during setup (names come last) — removed.
+type ProjectOption = { id: string; label: string; grades: string; course: string };
 const PROJECTS: readonly ProjectOption[] = [
-  { id: "robo-big-day-out", label: "🚀 Robo's Big Day Out", grades: "Grades 1–2" },
-  { id: "pizza-fractions", label: "🍕 Fraction Pizzeria", grades: "Grade 3", requiresAllGrade: 3 },
-  { id: "world-cup-penalties", label: "⚽ World Cup Shootout", grades: "Grades 3–5" },
+  { id: "robo-big-day-out", label: "🚀 Robo's Big Day Out", grades: "Grades 1–2", course: "Coding" },
+  { id: "pizza-fractions", label: "🍕 Fraction Pizzeria", grades: "Grade 3", course: "Mathematics" },
+  { id: "world-cup-penalties", label: "⚽ World Cup Shootout", grades: "Grades 3–5", course: "Coding" },
 ];
 
 type Draft = { id: number; name: string; grade: number | null };
@@ -55,22 +55,9 @@ export function NewRoomDialog({
     return validKids.length > 0;
   }, [roomName, drafts]);
 
-  const namedKids = useMemo(() => drafts.filter((d) => d.name.trim().length > 0), [drafts]);
-  // Grade-gated projects (Fraction Pizzeria) only appear once EVERY named student
-  // matches the required grade, so a mixed or ungraded class never sees a project
-  // built for a different age band.
-  const visibleProjects = useMemo(
-    () => PROJECTS.filter((p) => p.requiresAllGrade == null || (namedKids.length > 0 && namedKids.every((d) => d.grade === p.requiresAllGrade))),
-    [namedKids],
-  );
-  const hiddenGradeGated = PROJECTS.filter((p) => p.requiresAllGrade != null && !visibleProjects.some((v) => v.id === p.id));
-  // If the picked project just became hidden (a non-matching student was added),
-  // fall back to the first still-visible project so we never submit a hidden one.
-  useEffect(() => {
-    if (!visibleProjects.some((p) => p.id === projectId)) {
-      setProjectId(visibleProjects[0]?.id ?? PROJECTS[0].id);
-    }
-  }, [visibleProjects, projectId]);
+  // All projects are always available in the picker — no grade-gating. The
+  // `grades` + `course` labels tell the teacher the target band and subject.
+  const visibleProjects = PROJECTS;
 
   async function submit() {
     if (!canCreate || saving) return;
@@ -154,15 +141,10 @@ export function NewRoomDialog({
               >
                 {visibleProjects.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.label} · {p.grades}
+                    {p.label} · {p.grades} · {p.course}
                   </option>
                 ))}
               </select>
-              {hiddenGradeGated.length > 0 && (
-                <p className="text-[11px] mt-1.5" style={{ color: "var(--ctp-subtext0)" }}>
-                  {hiddenGradeGated.map((p) => `${p.label} unlocks when every student is ${p.grades}`).join(" · ")}.
-                </p>
-              )}
             </Field>
 
             <div>

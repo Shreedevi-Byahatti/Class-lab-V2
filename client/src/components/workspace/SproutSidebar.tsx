@@ -29,7 +29,10 @@ function isOrderStep(task: LessonTask | undefined): boolean {
  *  so the first floor (Nonna working) + the ground-floor counter (the waiting
  *  customer) fill the frame. One world, just closer. */
 function railFocusFor(task: LessonTask | undefined): RailFocus {
-  return isOrderStep(task) ? "order" : "wide";
+  // A step that stages a story customer — an order puzzle OR the birthday "party"
+  // teach step — zooms to the INTERIOR cutaway, so the customer reads as INSIDE at
+  // the counter instead of standing on the pavement in the wide exterior shot.
+  return isOrderStep(task) || railCastFor(task) === "party" ? "order" : "wide";
 }
 
 /** Time of day for the rail, the lesson runs morning → night across the steps,
