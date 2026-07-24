@@ -37,12 +37,6 @@
         "conceptIds": [
           "export-formats"
         ]
-      },
-      {
-        "id": "wrap",
-        "conceptIds": [
-          "shipping-mindset"
-        ]
       }
     ]
   },
@@ -119,12 +113,6 @@
         "id": "pdf",
         "conceptIds": [
           "export-formats"
-        ]
-      },
-      {
-        "id": "wrap",
-        "conceptIds": [
-          "shipping-mindset"
         ]
       }
     ]

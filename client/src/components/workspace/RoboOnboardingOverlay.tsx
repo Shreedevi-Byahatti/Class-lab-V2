@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { OptImage } from "@/components/shared/OptImage";
 import { type RoboSlide } from "@/data/projects/robo-big-day-out-slides";
-import { isK2AgeBand } from "@/lib/gradeMode";
 import type { LessonProject } from "./LessonSidebar";
 
 export type OnboardingChip = { icon: string; label: string };
@@ -265,7 +264,7 @@ function IntroCard({
           className="text-[11px] font-medium"
           style={{ color: "var(--ctp-subtext0)" }}
         >
-          {!project.ageBand || isK2AgeBand(project.ageBand) ? "Grade 1–2" : `Grade ${project.ageBand.replace("-", "–")}`} · ⏱ {project.estimatedMinutes} min · {project.tasks.length} steps
+          {`Grade ${(project.ageBand ?? "1-2").replace("-", "–").toUpperCase()}`} · ⏱ {project.estimatedMinutes} min · {project.tasks.length} steps
         </span>
       </div>
 

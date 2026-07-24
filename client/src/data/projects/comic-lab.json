@@ -394,9 +394,6 @@
       "id": "wrap",
       "title": "You shipped it 🎉",
       "whatYoullLearn": "Your comic is saved to your Portfolio",
-      "conceptIds": [
-        "shipping-mindset"
-      ],
       "instructions": "Click `comic.pdf` in your Output files to download it, then open **Portfolio** at the top to see it in your collection. You built and shipped Issue #1 — something real, start to finish. Issue #2 is just one more strip away. 🚀",
       "estimatedMinutes": 5,
       "cta": {

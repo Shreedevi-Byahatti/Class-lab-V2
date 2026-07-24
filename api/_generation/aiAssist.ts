@@ -19,6 +19,7 @@ export type Modality = "image" | "video";
 export function audienceForAgeBand(ageBand?: string): string {
   const map: Record<string, string> = {
     "1-2": "a student in grades 1-2 (about 6-8 years old)",
+    "3-4": "a student in grades 3-4 (about 8-10 years old)",
     "3-5": "a student in grades 3-5 (about 8-11 years old)",
     "6-8": "a student in grades 6-8 (US middle school)",
     "7-8": "a student in grades 7-8 (US middle school)",
