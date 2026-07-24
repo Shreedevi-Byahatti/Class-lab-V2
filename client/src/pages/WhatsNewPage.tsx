@@ -1,10 +1,15 @@
 // Teacher-facing "What's New" bulletin: a board of releases + full articles that
-// explain each release well enough to skip a training call. v1 is frontend-only:
-// acknowledgements persist to localStorage (no server yet); a real deployment
-// would move that to a `post_reads` table so admins can see who has read what.
-import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+// explain each release well enough to skip a training call. The teacher's own
+// read/ack markers persist to localStorage (device-local, so the green
+// "acknowledged" status survives reloads); opening, acknowledging, and opening
+// the lesson also fire a write-only beacon to the post_reads table (migration
+// 014) so admins can see who has read what.
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { OptImage } from "@/components/shared/OptImage";
+import { isStudentSession } from "@/lib/studentSession";
+import { apiWhatsNewTrack } from "@/lib/api";
+import { WHATS_NEW_ACK_KEY as ACK_KEY, readWhatsNewAcked as readAcked, notifyWhatsNewAcked } from "@/lib/whatsNew";
 
 type Category = "lesson" | "feature" | "improve" | "fix";
 type Post = {
@@ -17,6 +22,8 @@ type Post = {
   thumb: string;
   cover?: string;
   grade?: string;
+  /** Lesson-template id, so the article's CTA can open the actual project. */
+  projectId?: string;
   featured?: boolean;
   Body?: () => JSX.Element;
 };
@@ -28,30 +35,57 @@ const CAT_LABEL: Record<Category, string> = {
   fix: "🩹 Fix",
 };
 
-// ── localStorage read/ack (stands in for the future server table) ──────────
-const ACK_KEY = "classlab-whatsnew-acked-v1";
-function readAcked(): Record<string, number> {
-  try { return JSON.parse(localStorage.getItem(ACK_KEY) || "{}"); } catch { return {}; }
-}
+// ── localStorage read/ack. Device-local (the server beacon is the team-wide
+//    record); ACK_KEY + readAcked live in lib/whatsNew so the TopNav unread
+//    badge shares them without importing this heavy page module. ──────────
 function ackPost(slug: string) {
-  const a = readAcked(); a[slug] = Date.now();
-  localStorage.setItem(ACK_KEY, JSON.stringify(a));
+  try {
+    const a = readAcked(); a[slug] = Date.now();
+    localStorage.setItem(ACK_KEY, JSON.stringify(a));
+  } catch { /* quota / private-mode: the server beacon still records the ack */ }
 }
 
 export function WhatsNewPage() {
   const [openSlug, setOpenSlug] = useState<string | null>(null);
-  const [acked, setAcked] = useState<Record<string, number>>({});
-  useEffect(() => { setAcked(readAcked()); }, []);
+  // Lazy-init from localStorage so acknowledged posts render green on the FIRST
+  // paint (no flash of "unread" before an effect runs).
+  const [acked, setAcked] = useState<Record<string, number>>(() => readAcked());
+  const navigate = useNavigate();
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  // The scroller is this .wn container (main is overflow-hidden, so the window
+  // never scrolls), and .wn stays mounted while board/article swap, so reset
+  // ITS scroll on every view change (open an article, or go back), else the new
+  // view shows mid-scroll.
+  useEffect(() => { scrollRef.current?.scrollTo({ top: 0 }); }, [openSlug]);
 
   const post = useMemo(() => POSTS.find((p) => p.slug === openSlug) ?? null, [openSlug]);
-  const featured = POSTS.find((p) => p.featured)!;
-  const rest = POSTS.filter((p) => !p.featured);
+  // ?? POSTS[0] so a content edit that forgets to flag `featured` can never
+  // white-screen the whole board on a null deref; rest excludes exactly the hero
+  // by identity, so a stray second `featured` post still shows in the feed.
+  const featured = POSTS.find((p) => p.featured) ?? POSTS[0];
+  const rest = POSTS.filter((p) => p !== featured);
 
-  function open(slug: string) { setOpenSlug(slug); window.scrollTo({ top: 0 }); }
-  function acknowledge(slug: string) { ackPost(slug); setAcked(readAcked()); }
+  function open(slug: string) {
+    setOpenSlug(slug);
+    if (!isStudentSession()) void apiWhatsNewTrack(slug, "open");
+  }
+  function acknowledge(slug: string) {
+    ackPost(slug);
+    setAcked(readAcked());
+    notifyWhatsNewAcked(); // refresh the TopNav unread badge live
+    if (!isStudentSession()) void apiWhatsNewTrack(slug, "ack");
+  }
+  function openLesson(p: Post) {
+    if (!p.projectId) return;
+    // Take the teacher straight to the project. SPA nav keeps the page alive, so
+    // the fire-and-forget beacon completes on its own.
+    if (!isStudentSession()) void apiWhatsNewTrack(p.slug, "open_lesson");
+    navigate(`/projects/${p.projectId}`);
+  }
 
   return (
-    <div className="wn h-full overflow-y-auto">
+    <div className="wn h-full overflow-y-auto" ref={scrollRef}>
       <style>{WN_CSS}</style>
 
       {post ? (
@@ -78,7 +112,7 @@ export function WhatsNewPage() {
               <p>Let us know you've read this so the team knows everyone's set, with no follow-up training needed.</p>
               <div className="wn-ackrow">
                 <button className="wn-btn wn-primary big" onClick={() => acknowledge(post.slug)}>✓ I've read this, I'm ready</button>
-                {post.category === "lesson" && <Link className="wn-btn wn-ghost" to="/rooms">Open in a room →</Link>}
+                {post.category === "lesson" && post.projectId && <button className="wn-btn wn-ghost" onClick={() => openLesson(post)}>Open lesson →</button>}
               </div>
             </div>
             <div className="wn-done">✓ Acknowledged{acked[post.slug] ? ` on ${new Date(acked[post.slug]).toLocaleDateString()}` : ""} · you're all set. Thanks!</div>
@@ -90,7 +124,7 @@ export function WhatsNewPage() {
           <div className="wn-boardhead">
             <div>
               <h1>What's New at ClassLab</h1>
-              <p>Every new lesson, feature, and fix, explained so you can use it the same day. No training call required.</p>
+              <p>New classes and updates for you and your class.</p>
             </div>
             <UnreadPill count={POSTS.filter((p) => !acked[p.slug]).length} />
           </div>
@@ -108,15 +142,16 @@ export function WhatsNewPage() {
               <p className="wn-deck">{featured.summary}</p>
               <div className="wn-meta"><span>{featured.grade}</span><i /><span>{featured.date}</span><i /><span>{featured.readTime}</span></div>
               <div className="wn-ctarow">
-                <button className="wn-btn wn-primary" onClick={(e) => { e.stopPropagation(); open(featured.slug); }}>Read the release</button>
+                <button className="wn-btn wn-primary" onClick={(e) => { e.stopPropagation(); open(featured.slug); }}>See what's inside</button>
+                {acked[featured.slug] && <span className="wn-status acked">✓ Acknowledged</span>}
               </div>
             </div>
           </article>
 
-          <div className="wn-feedlabel"><span>Earlier updates</span><div className="wn-line" /></div>
+          <div className="wn-feedlabel"><span>Also just released</span><div className="wn-line" /></div>
           <div className="wn-feed">
             {rest.map((p) => (
-              <article key={p.slug} className={`wn-post ${p.category} ${!acked[p.slug] ? "unread" : ""}`} onClick={() => open(p.slug)}>
+              <article key={p.slug} className={`wn-post ${p.category} ${!acked[p.slug] ? "unread" : ""}`} role="button" tabIndex={0} onClick={() => open(p.slug)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(p.slug); } }}>
                 <div className="wn-postcover">
                   {p.cover
                     ? <OptImage src={p.cover} alt="" className="wn-coverimg" loading="lazy" />
@@ -135,7 +170,6 @@ export function WhatsNewPage() {
               </article>
             ))}
           </div>
-          <p className="wn-foot">Read tracking &amp; per-teacher acknowledgements are coming. For now, acknowledgements save on this device.</p>
         </main>
       )}
     </div>
@@ -175,7 +209,7 @@ function WorldCupArticle() {
       <div className="wn-tldr">
         <h3>The 60-second version</h3>
         <ul>
-          <li><span className="e">⏱️</span><div><b>13 steps, about 45 minutes, zero setup.</b> Open it in a room and go.</div></li>
+          <li><span className="e">⏱️</span><div><b>13 steps, about an hour, zero setup.</b> Open it in a room and go.</div></li>
           <li><span className="e">🧠</span><div><b>Teaches four ideas, one per round:</b> variables, then loops, then events, then if/then/else.</div></li>
           <li><span className="e">🎨</span><div><b>Kids design their own jersey with AI</b>, then win a penalty shootout to take the cup.</div></li>
           <li><span className="e">🙌</span><div><b>You don't need to code.</b> The lesson teaches itself on screen; you just cheer them on.</div></li>
@@ -188,17 +222,17 @@ function WorldCupArticle() {
       <Shot
         src="/tiny/football/keeper-leap.png"
         alt="A quarter-final penalty: the keeper dives to the left as the striker lines up the ball"
-        caption="Step 8 · Read the keeper, she's committed left"
+        caption="Step 8 · Read the keeper, he's committed left"
         pins={[{ n: 1, x: "30%", y: "30%" }, { n: 2, x: "61%", y: "50%" }, { n: 3, x: "50%", y: "68%" }]}
         notes={[
-          [1, "<b>The keeper commits LEFT.</b> She leans to a corner before the kick, and the student's whole job is to spot it."],
-          [2, "<b>So aim RIGHT, into the empty corner.</b> “If she's on the left → aim right, else → aim left.” That's the if/then/else, felt before it's named."],
-          [3, "<b>Power up and shoot.</b> One goal per round; read her wrong and she saves it."],
+          [1, "<b>The keeper commits LEFT.</b> He leans to a corner before the kick, and the student's whole job is to spot it."],
+          [2, "<b>So aim RIGHT, into the empty corner.</b> “If he's on the left → aim right, else → aim left.” That's the if/then/else, felt before it's named."],
+          [3, "<b>Power up and shoot.</b> One goal per round; read him wrong and he saves it."],
         ]}
       />
 
       <h2><span className="k">02</span>The moment it clicks: they teach a computer with words</h2>
-      <p>Before the knockout rounds, students design their champion kit. They don't pick from a menu. They <b>describe</b> it ("blue and gold with lightning stripes and a star badge"), press play, and watch the computer paint exactly what they asked for. It's a student's first real experience of instructing an AI, and it lands because the result is clearly <i>theirs</i>.</p>
+      <p>Right before the final, students design their champion kit. They don't pick from a menu. They <b>describe</b> it ("blue and gold with lightning stripes and a star badge"), press play, and watch the computer paint exactly what they asked for. It's a student's first real experience of instructing an AI, and it lands because the result is clearly <i>theirs</i>.</p>
 
       <Shot
         src="/tiny/football/make-it-yours.png"
@@ -214,23 +248,15 @@ function WorldCupArticle() {
 
       <div className="wn-callout"><span className="e">💡</span><p><b>Why this works:</b> every idea is shown as a moving picture <i>before</i> a single block is dragged. Students act it out on screen first, then build it, so the code is just a label for something they already understand.</p></div>
 
-      <h2><span className="k">03</span>How to run it in class <span className="wn-h2sub">(~45 min)</span></h2>
+      <h2><span className="k">03</span>How to run it in class <span className="wn-h2sub">(~1 hour)</span></h2>
       <div className="wn-steps">
         <div className="wn-step"><div className="when">0-5 min</div><div className="what"><b>Set the scene.</b> "We're going to the World Cup, and you're going to code your way there." Open the room, share the play link.</div></div>
-        <div className="wn-step"><div className="when">5-40 min</div><div className="what"><b>They play; you circulate.</b> Each concept is taught on screen right before it's needed. Let them read, try, and retry; the lesson is designed to be self-guided.</div></div>
+        <div className="wn-step"><div className="when">5-55 min</div><div className="what"><b>They play; you circulate.</b> Each concept is taught on screen right before it's needed. Let them read, try, and retry; the lesson is designed to be self-guided.</div></div>
         <div className="wn-step"><div className="when">watch for</div><div className="what"><b>Step 8, "Read the keeper"</b> is the first real if/then/else. If a student stalls, the built-in hint ladder walks them through one nudge at a time, so you don't have to explain conditionals.</div></div>
         <div className="wn-step"><div className="when">last 5</div><div className="what"><b>Celebrate the cup.</b> Have a few students show their kit and their winning shootout. That reflection is where the concepts stick.</div></div>
       </div>
 
-      <h2><span className="k">04</span>What's inside</h2>
-      <div className="wn-whatsnew">
-        <div className="wn-nw"><span className="e">🎽</span><div><b>Design-your-kit with AI</b><p>Front and back, name and number, painted from the student's own words.</p></div></div>
-        <div className="wn-nw"><span className="e">🔧</span><div><b>A debug semi-final</b><p>Students fix a coach's backwards plan, a first taste of debugging.</p></div></div>
-        <div className="wn-nw"><span className="e">🧩</span><div><b>Every concept, coded live</b><p>Variables, loops, events, and if/then/else, each shown then built.</p></div></div>
-        <div className="wn-nw"><span className="e">🏆</span><div><b>A real shootout finale</b><p>Read the keeper five rounds running to lift the cup.</p></div></div>
-      </div>
-
-      <h2><span className="k">05</span>Quick answers</h2>
+      <h2><span className="k">04</span>Quick answers</h2>
       <div className="wn-faq">
         <details open><summary>Do I need to know how to code?</summary><p>No. If you can run a video, you can run this. The lesson teaches every concept on screen; your job is to encourage and help students read.</p></details>
         <details><summary>What if a student finishes early?</summary><p>The final is a genuine challenge; most students replay it to beat their own shootout. You can also point them to the "design your kit" step to perfect their jersey.</p></details>
@@ -254,7 +280,7 @@ function PizzaArticle() {
       </div>
 
       <h2><span className="k">01</span>What your class will practise</h2>
-      <p>The whole lesson is one story: Nonna's pizzeria is losing customers to a flashy robot shop across the street, SliceBot. Students save it by getting every order exactly right, and every order is a fraction. They cut halves, then quarters, then eighths; they compare slices; they work out a fraction of a set; and they build a whole pizza from parts.</p>
+      <p>The whole lesson is one story: Nonna's pizzeria is losing customers to a flashy robot shop across the street, SliceBot. Students save it by getting every order exactly right, and every order is a fraction. They cut halves, then quarters; they compare a quarter against an eighth; they work out a fraction of a set; and they build a whole pizza from parts.</p>
 
       <Shot
         src="/tiny/pizza/slicebot-4-vs-8.jpg"
@@ -269,7 +295,7 @@ function PizzaArticle() {
       />
 
       <h2><span className="k">02</span>A fraction of a set, made real</h2>
-      <p>Later, a customer wants olives on a quarter of the pizza's 8 spots. There's no formula to memorise: the pizza <i>is</i> the whole, the 8 spots <i>are</i> the denominator, and the student places toppings until exactly a quarter is covered.</p>
+      <p>Later, a customer wants olives on a quarter of the pizza's 8 spots. There's no formula to memorise: the pizza's 8 spots <i>are</i> the whole, a quarter of them is 2 spots, and the student adds olives until exactly those 2 are covered.</p>
 
       <Shot
         src="/tiny/pizza/quarter-olives.jpg"
@@ -293,15 +319,7 @@ function PizzaArticle() {
         <div className="wn-step"><div className="when">last 5</div><div className="what"><b>The Fraction Cup test</b> is five quick questions, then a review of every fraction they served. A clean assessment moment.</div></div>
       </div>
 
-      <h2><span className="k">04</span>What it covers</h2>
-      <div className="wn-whatsnew">
-        <div className="wn-nw"><span className="e">🍕</span><div><b>Halves, quarters, eighths</b><p>Cutting one pizza into fair, equal shares.</p></div></div>
-        <div className="wn-nw"><span className="e">⚖️</span><div><b>Comparing fractions</b><p>More pieces means smaller pieces: 1/4 &gt; 1/8.</p></div></div>
-        <div className="wn-nw"><span className="e">🫒</span><div><b>A fraction of a set</b><p>A quarter of 8 spots is 2 olives.</p></div></div>
-        <div className="wn-nw"><span className="e">🧩</span><div><b>Building a whole</b><p>1/2 pepperoni + 1/4 mushroom + 1/4 olive makes one pizza.</p></div></div>
-      </div>
-
-      <h2><span className="k">05</span>Quick answers</h2>
+      <h2><span className="k">04</span>Quick answers</h2>
       <div className="wn-faq">
         <details open><summary>Do I need to be confident with maths?</summary><p>No. Every fraction is explained on screen with a picture before the student is asked to do it. You circulate, encourage, and check.</p></details>
         <details><summary>Which topics does it hit?</summary><p>Equal shares (halves, quarters, eighths), comparing unit fractions, a fraction of a set, and combining fractions into a whole. Core Grade 3 fractions.</p></details>
@@ -317,14 +335,16 @@ const POSTS: Post[] = [
     title: "World Cup Shootout", date: "Jul 24, 2026", readTime: "4 min read", thumb: "🏆",
     cover: "/tiny/football/the-final.png",
     grade: "Grade 3-5 coding",
+    projectId: "world-cup-penalties",
     summary: "Your Grade 3-5 coders build a football team's run to the World Cup, picking up variables, loops, events, and if/else without you writing a line of code.",
     Body: WorldCupArticle,
   },
   {
     slug: "fraction-pizzeria", category: "lesson",
-    title: "Fraction Pizzeria", date: "Jul 20, 2026", readTime: "4 min read", thumb: "🍕",
+    title: "Fraction Pizzeria", date: "Jul 23, 2026", readTime: "4 min read", thumb: "🍕",
     cover: "/tiny/pizza/signature-pizza.jpg",
     grade: "Grade 3 maths",
+    projectId: "pizza-fractions",
     summary: "Grade 3 fractions, made concrete: students run Nonna's pizzeria and solve every order by cutting and topping real pizzas. Halves, quarters, eighths, comparing them, and a fraction of a set.",
     Body: PizzaArticle,
   },
@@ -371,7 +391,7 @@ html[data-theme="light"] .wn{ --s:#ffffff; --s2:#f5f6fa; --pg:#eff1f5; --bd:#e6e
 .wn-deck{ color:var(--tx); font-size:14.5px; margin:0; }
 .wn-meta{ display:flex; align-items:center; gap:9px; color:var(--ft); font-size:12.5px; margin-top:16px; }
 .wn-meta i{ width:3px; height:3px; border-radius:50%; background:var(--ft); }
-.wn-ctarow{ margin-top:16px; }
+.wn-ctarow{ margin-top:16px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
 
 .wn-feedlabel{ display:flex; align-items:center; gap:10px; margin:6px 2px 14px; }
 .wn-feedlabel span{ font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--ft); font-weight:600; } .wn-line{ flex:1; height:1px; background:var(--bd); }

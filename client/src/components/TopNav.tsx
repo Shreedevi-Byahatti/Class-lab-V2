@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useMatch } from "react-router-dom";
 import { CreditCounter } from "./shared/CreditCounter";
 import { GenerateImageModal } from "./tools/GenerateImageModal";
@@ -13,6 +13,7 @@ import { RoomAvatarStrip } from "@/components/rooms/RoomAvatarStrip";
 import { completedTaskIdSet, newConceptCount } from "@/lib/concepts";
 import { clearStudentSession, isStudentSession } from "@/lib/studentSession";
 import { getRoomContext, leaveRoom } from "@/lib/roomContext";
+import { unreadWhatsNewCount, WHATS_NEW_ACKED_EVENT } from "@/lib/whatsNew";
 import { supabase } from "@/lib/supabase";
 
 type Tool = "image" | "video" | "design" | "code" | "upload" | "settings" | null;
@@ -25,6 +26,20 @@ export function TopNav() {
   const newConcepts = useStore((s) => newConceptCount(completedTaskIdSet(s.projects)));
   const profileConcepts = useStore((s) => s.profile.concepts);
   const inWorkspace = !!projectId;
+
+  // Unread What's New releases → nav badge (like the Concepts count). It's
+  // localStorage-backed, so recompute on navigation and on the ack event that
+  // WhatsNewPage fires, and only for teachers (the bulletin is teacher-facing).
+  const [whatsNewTick, setWhatsNewTick] = useState(0);
+  useEffect(() => {
+    const bump = () => setWhatsNewTick((t) => t + 1);
+    window.addEventListener(WHATS_NEW_ACKED_EVENT, bump);
+    return () => window.removeEventListener(WHATS_NEW_ACKED_EVENT, bump);
+  }, []);
+  const whatsNewUnread = useMemo(
+    () => (isStudentSession() ? 0 : unreadWhatsNewCount()),
+    [location.pathname, whatsNewTick],
+  );
 
   // Lazy-load the lesson JSON when we're in a workspace, so the workspace
   // nav can show the project title + live unlocked-concepts counter without
@@ -122,7 +137,7 @@ export function TopNav() {
           <NavLink to="/concepts" active={location.pathname === "/concepts"} badge={newConcepts}>
             Concepts
           </NavLink>
-          <NavLink to="/whats-new" active={location.pathname === "/whats-new"}>What&apos;s New</NavLink>
+          <NavLink to="/whats-new" active={location.pathname === "/whats-new"} badge={whatsNewUnread}>What&apos;s New</NavLink>
           <NavLink to="/portfolio" active={location.pathname === "/portfolio"}>Portfolio</NavLink>
         </div>
       )}
