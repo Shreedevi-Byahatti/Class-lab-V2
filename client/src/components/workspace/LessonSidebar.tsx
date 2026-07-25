@@ -37,9 +37,12 @@ export type LessonTaskCta = {
   /** For action="image", a prompt template whose {hero_name}/{detail}/… are
    *  filled from the Character Sheet and seeded into the generate wizard. */
   promptTemplate?: string;
+  /** For action="image": filename of an existing asset to pre-select as the
+   *  image-to-image remix source (e.g. "hero.png" → the strip stays YOUR hero). */
+  sourceAsset?: string;
   /** For action="character-sheet", the fields to capture (persisted per-project
    *  and reused into AI prompts + starter code). */
-  fields?: { key: string; label: string; placeholder?: string; maxLength?: number }[];
+  fields?: { key: string; label: string; placeholder?: string; maxLength?: number; choices?: string[] }[];
 };
 
 export type LessonTaskQuiz = {

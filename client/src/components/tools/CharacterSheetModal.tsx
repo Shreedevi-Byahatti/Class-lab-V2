@@ -12,7 +12,7 @@ import { useStore } from "@/store";
  * from `cta.fields`. On save it writes every field then calls `onSaved` (which
  * the parent uses to complete the step + advance).
  */
-export type CharacterField = { key: string; label: string; placeholder?: string; maxLength?: number };
+export type CharacterField = { key: string; label: string; placeholder?: string; maxLength?: number; choices?: string[] };
 
 export function CharacterSheetModal({
   projectId,
@@ -74,6 +74,29 @@ export function CharacterSheetModal({
           {fields.map((f) => (
             <label key={f.key} className="block">
               <span className="text-[12px] font-extrabold uppercase tracking-wide" style={{ color: "#6b6476" }}>{f.label}</span>
+              {f.choices && f.choices.length > 0 ? (
+                /* Tap-to-pick chips (e.g. signature colours) — one tap, no typing. */
+                <div className="mt-1.5 flex flex-wrap gap-2">
+                  {f.choices.map((c) => {
+                    const picked = (vals[f.key] ?? "") === c;
+                    return (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => setVals((v) => ({ ...v, [f.key]: c }))}
+                        className="px-3 py-1.5 rounded-full text-[13px] font-bold transition-transform active:scale-95"
+                        style={{
+                          background: picked ? "linear-gradient(135deg,#7c3aed,#ec2d6b)" : "#f4f1ea",
+                          color: picked ? "#fff" : "#191320",
+                          border: picked ? "2px solid #7c3aed" : "2px solid #e5ddce",
+                        }}
+                      >
+                        {c}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
               <input
                 type="text"
                 value={vals[f.key] ?? ""}
@@ -87,6 +110,7 @@ export function CharacterSheetModal({
                 onFocus={(e) => (e.currentTarget.style.borderColor = "#7c3aed")}
                 onBlur={(e) => (e.currentTarget.style.borderColor = "#e5ddce")}
               />
+              )}
             </label>
           ))}
         </div>

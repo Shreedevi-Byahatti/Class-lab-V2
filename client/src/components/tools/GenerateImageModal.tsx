@@ -9,11 +9,11 @@ import { useStore } from "@/store";
  * Top-level entry: picks the guided wizard (default) or the raw legacy modal
  * based on profile.useLegacyGenerate (toggleable in Settings).
  */
-export function GenerateImageModal(props: { projectId: string; onClose: () => void; ageBand?: string; forcedFilename?: string; seedIdea?: string }) {
+export function GenerateImageModal(props: { projectId: string; onClose: () => void; ageBand?: string; forcedFilename?: string; seedIdea?: string; seedSourceUrls?: string[] }) {
   const useLegacy = useStore((s) => !!s.profile.useLegacyGenerate);
-  // seedIdea (Character-Sheet-filled prompt) only feeds the new wizard; the
-  // legacy modal keeps its original props unchanged.
-  const { seedIdea: _seed, ...legacyProps } = props;
+  // seedIdea / seedSourceUrls (Character-Sheet prompt + remix source) only feed
+  // the new wizard; the legacy modal keeps its original props unchanged.
+  const { seedIdea: _seed, seedSourceUrls: _src, ...legacyProps } = props;
   return useLegacy ? <LegacyGenerateImageModal {...legacyProps} /> : <ImageWizard {...props} />;
 }
 
@@ -654,6 +654,7 @@ function ImageWizard({
   ageBand,
   forcedFilename,
   seedIdea,
+  seedSourceUrls,
 }: {
   projectId: string;
   onClose: () => void;
@@ -662,12 +663,15 @@ function ImageWizard({
   /** Pre-filled idea (the task's promptTemplate with the Character Sheet filled
    *  in). The student can edit it or tap ✨ to expand; empty = original blank. */
   seedIdea?: string;
+  /** Remix sources pre-selected by the lesson (cta.sourceAsset), e.g. the
+   *  student's hero.png so the strip keeps their likeness. Deselectable. */
+  seedSourceUrls?: string[];
 }) {
   const [shortDesc, setShortDesc] = useState(seedIdea ?? "");
   const [prompt, setPrompt] = useState("");
   const [style, setStyle] = useState<typeof STYLES[number]>("comic-book");
   const [aspect, setAspect] = useState("1:1");
-  const [sourceUrls, setSourceUrls] = useState<string[]>([]);
+  const [sourceUrls, setSourceUrls] = useState<string[]>(seedSourceUrls ?? []);
   const [filename, setFilename] = useState(() => forcedFilename ?? `image-${shortStamp()}.png`);
   const [filenameTouched, setFilenameTouched] = useState(!!forcedFilename);
   const [busy, setBusy] = useState(false);
