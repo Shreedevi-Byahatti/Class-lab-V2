@@ -73,6 +73,7 @@ export function ConceptBeatsPlayer({
   taskId,
   fill = false,
   immersive = false,
+  showNarration = false,
   className = "",
   onFinish,
   finishLabel = "Let's try! →",
@@ -82,6 +83,10 @@ export function ConceptBeatsPlayer({
   /** Immersive layout: the board fills the panel and the caption + dots +
    *  Next button overlay the bottom over a scrim (more room for content). */
   immersive?: boolean;
+  /** codeLab: display each beat's `say` as readable story text under the
+   *  caption. Voice is disabled product-wide, so without this the narrative
+   *  never reaches the student and beats read as disconnected captions. */
+  showNarration?: boolean;
   /** Lesson + task ids, used to tag persisted quiz-answer telemetry. */
   projectId?: string;
   taskId?: string;
@@ -317,7 +322,7 @@ export function ConceptBeatsPlayer({
               <RecipeCard {...beat.recipe} />
             </div>
           ) : beat.image ? (
-            <ImageSlide src={beat.image} caption={beat.caption} />
+            <ImageSlide src={beat.image} caption={beat.caption} say={showNarration ? beat.say : undefined} />
           ) : beat.explainer ? (
             <ExplainerSlide {...beat.explainer} />
           ) : Scene ? (
@@ -886,7 +891,7 @@ function JourneyStrip({ points }: { points: string[] }) {
 
 /** Full-bleed story image with the caption overlaid, image slides a teacher
  *  narrates (like the onboarding storyboard). Falls back if the image 404s. */
-export function ImageSlide({ src, caption }: { src: string; caption?: string }) {
+export function ImageSlide({ src, caption, say }: { src: string; caption?: string; say?: string }) {
   const [broken, setBroken] = useState(false);
   // Reset the fallback whenever the image changes. Without this, a 404 on one
   // step's image leaves `broken` true, and because the slide element is reused
@@ -918,8 +923,16 @@ export function ImageSlide({ src, caption }: { src: string; caption?: string }) 
         <OptImage src={src} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} onError={() => setBroken(true)} />
       )}
       {caption && !broken && (
-        <div className="absolute left-1/2 -translate-x-1/2 bottom-3 max-w-[98%] px-4 py-2 rounded-xl backdrop-blur-md text-center" style={{ background: "rgba(8,8,18,0.66)", color: "white", boxShadow: "0 8px 22px rgba(0,0,0,0.5)" }}>
-          <div className="text-[15px] sm:text-[16px] font-extrabold leading-tight whitespace-nowrap">{renderCaption(caption)}</div>
+        <div className={`absolute left-1/2 -translate-x-1/2 bottom-3 px-4 py-2 rounded-xl backdrop-blur-md text-center ${say ? "w-[min(96%,620px)]" : "max-w-[98%]"}`} style={{ background: "rgba(8,8,18,0.66)", color: "white", boxShadow: "0 8px 22px rgba(0,0,0,0.5)" }}>
+          <div className={`text-[15px] sm:text-[16px] font-extrabold leading-tight ${say ? "" : "whitespace-nowrap"}`}>{renderCaption(caption)}</div>
+          {say && (
+            <p
+              className="mt-1 text-[12.5px] font-medium leading-snug"
+              style={{ color: "rgba(255,255,255,0.9)", display: "-webkit-box", WebkitLineClamp: 4, WebkitBoxOrient: "vertical", overflow: "hidden" }}
+            >
+              {say}
+            </p>
+          )}
         </div>
       )}
     </div>
