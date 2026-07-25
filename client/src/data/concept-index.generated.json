@@ -118,6 +118,95 @@
     ]
   },
   {
+    "id": "comic-origin",
+    "tasks": [
+      {
+        "id": "origin-sheet",
+        "conceptIds": [
+          "input-vs-output"
+        ]
+      },
+      {
+        "id": "summon-hero",
+        "conceptIds": [
+          "prompt-anatomy"
+        ]
+      },
+      {
+        "id": "signal-lock",
+        "conceptIds": [
+          "batch-vs-single-call"
+        ]
+      },
+      {
+        "id": "first-run",
+        "conceptIds": [
+          "file-io"
+        ]
+      },
+      {
+        "id": "inspect-blank",
+        "conceptIds": [
+          "file-io"
+        ]
+      },
+      {
+        "id": "crack-coords",
+        "conceptIds": [
+          "pixel-coords"
+        ]
+      },
+      {
+        "id": "fix-panel3",
+        "conceptIds": [
+          "pixel-coords"
+        ]
+      },
+      {
+        "id": "free-panel4",
+        "conceptIds": [
+          "pixel-coords"
+        ]
+      },
+      {
+        "id": "loop-scan",
+        "conceptIds": [
+          "loops-for"
+        ]
+      },
+      {
+        "id": "frame-one",
+        "conceptIds": [
+          "loops-for"
+        ]
+      },
+      {
+        "id": "frame-all-loop",
+        "conceptIds": [
+          "loops-for"
+        ]
+      },
+      {
+        "id": "title-drop",
+        "conceptIds": [
+          "typography"
+        ]
+      },
+      {
+        "id": "sign-byline",
+        "conceptIds": [
+          "typography"
+        ]
+      },
+      {
+        "id": "bind-book",
+        "conceptIds": [
+          "export-formats"
+        ]
+      }
+    ]
+  },
+  {
     "id": "robo-big-day-out",
     "tasks": [
       {

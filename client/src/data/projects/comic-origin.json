@@ -1,0 +1,894 @@
+{
+  "id": "comic-origin",
+  "title": "The Origin of YOU 🦸",
+  "subtitle": "Team up with NOVA to beat STATIC: design your own hero, then write real Python that cuts, frames, signs, and binds a comic book starring you.",
+  "ageBand": "7-8",
+  "estimatedMinutes": 58,
+  "thumbnail": "/fallbacks/cover.png",
+  "seedAssets": [
+    {
+      "filename": "hero.png",
+      "url": "/demo/comic/hero.png"
+    },
+    {
+      "filename": "strip.png",
+      "url": "/demo/comic/strip.png"
+    }
+  ],
+  "sidebarMode": "codeLab",
+  "tasks": [
+    {
+      "id": "origin-sheet",
+      "title": "Every hero has an origin 🦸",
+      "whatYoullLearn": "You direct the pipeline: your choices flow into the art and the code",
+      "conceptIds": [
+        "input-vs-output"
+      ],
+      "instructions": "STATIC is reassembling, and NOVA needs a new hero: you. Lock in your identity: hero name, one real detail about you, your power, and your signature colour. Every one of these comes back later, in the art and in your code. Tap Create my hero. 🦸",
+      "estimatedMinutes": 4,
+      "cta": {
+        "action": "character-sheet",
+        "label": "Create my hero",
+        "hint": "Name, one real detail, power, colour: they all come back later",
+        "fields": [
+          {
+            "key": "hero_name",
+            "label": "Your hero's name",
+            "placeholder": "e.g. Captain Maya",
+            "maxLength": 24
+          },
+          {
+            "key": "detail",
+            "label": "One REAL thing about you",
+            "placeholder": "round glasses, curly hair, red hoodie",
+            "maxLength": 36
+          },
+          {
+            "key": "power",
+            "label": "Your superpower",
+            "placeholder": "e.g. gravity control, ice, super speed",
+            "maxLength": 30
+          },
+          {
+            "key": "color",
+            "label": "Your signature colour",
+            "choices": [
+              "crimson",
+              "royalblue",
+              "gold",
+              "limegreen",
+              "purple",
+              "hotpink",
+              "orangered",
+              "teal"
+            ]
+          }
+        ]
+      },
+      "theory": {
+        "title": "Every hero has an origin",
+        "body": "STATIC survived Issue #1 and is reassembling. NOVA can't fight alone this time, so she is recruiting: you. First, lock in who you are. Your name, your look, your power, your colour. Each one gets used later: by the AI that draws you, and by the Python you write.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/comic/story-6.png",
+            "caption": "STATIC is back. NOVA needs **you.**",
+            "say": "Remember Issue #1? NOVA cut STATIC apart and shipped her comic. But a glitch never really dies. STATIC is reassembling, and this time NOVA is recruiting a partner: you.",
+            "teacherNote": "Returning students recognise the Issue #1 comic. New students just need: villain is back, you're the new hero."
+          },
+          {
+            "type": "concept",
+            "image": "/demo/comic/welcome-pipeline.png",
+            "caption": "**You** direct. AI draws. Your code builds.",
+            "say": "Here is the deal, same as every real studio: you are the director. The AI only draws what you specify, and your own Python turns those pictures into a finished, bound book.",
+            "teacherNote": "The durable idea: the human directs the pipeline. Every choice on the next screen is an input that flows all the way through."
+          },
+          {
+            "type": "demo",
+            "image": "/demo/comic/welcome-steps.png",
+            "caption": "Lock your identity. It **all comes back.**",
+            "say": "Pick your hero name, one real detail about yourself, your power, and your signature colour. Watch for them later: your colour literally becomes code you will type. Tap Create my hero.",
+            "teacherNote": "Nudge a REAL detail (their actual glasses or hoodie): that is what makes the AI portrait feel like them. The colour swatches are PIL colour names; the border loop uses them verbatim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "summon-hero",
+      "title": "Summon your hero ✨",
+      "whatYoullLearn": "A prompt is exact words: subject, style, shot, mood",
+      "conceptIds": [
+        "prompt-anatomy"
+      ],
+      "instructions": "Your Character Sheet is already written into the prompt. Read it, add ONE word of your own to the mood or style, then Generate. That becomes hero.png: you, on the cover. ✨",
+      "estimatedMinutes": 4,
+      "cta": {
+        "action": "image",
+        "label": "Make my hero",
+        "hint": "Your sheet is in the prompt. Add one word of yours, then Generate",
+        "saveAs": "hero.png",
+        "promptTemplate": "Superhero portrait of a teenager named {hero_name} whose power is {power}, with {detail}, in signature colour {color}, comic book style, dramatic lighting, full body, dynamic heroic pose, vibrant colours. No text, no words, no letters anywhere in the image"
+      },
+      "hints": [
+        "The prompt is pre-filled from your Character Sheet. Check it names WHO you are: your name, power, and detail.",
+        "Add one word for mood or style: fearless, electric, mysterious, cinematic. One word changes the whole picture.",
+        "Wrong-looking hero? Do not blame the AI. Make your detail more specific, like \"round purple glasses\", and Generate again."
+      ],
+      "theory": {
+        "title": "How to talk to an image AI",
+        "body": "An image AI takes your words literally. Vague words, random hero. Exact words, your hero. A strong prompt sets four dials: subject, style, shot, and mood. Master those four and you can direct any image AI ever made.",
+        "beats": [
+          {
+            "type": "concept",
+            "image": "/demo/comic/prompt-dials.png",
+            "caption": "A prompt sets **four dials.**",
+            "say": "The AI does exactly what your words say, nothing more. Four dials control the picture: the subject (who, plus their power), the style (comic book), the shot (full body), and the mood. Your Character Sheet already fills the subject dial.",
+            "teacherNote": "I-do: read the pre-filled prompt aloud and point at which words map to which dial."
+          },
+          {
+            "type": "concept",
+            "caption": "Your hero came out WITHOUT your glasses. What now?",
+            "teacherNote": "The check that AI-literacy landed: results come from words, not luck. A 'same words and hope' pick means they think the AI is a slot machine.",
+            "options": [
+              {
+                "label": "Add 'round glasses' to the prompt, then Generate again",
+                "correct": true,
+                "feedback": "Exactly. Change the words, change the picture. That is the whole trick."
+              },
+              {
+                "label": "Generate again with the same words and hope",
+                "correct": false,
+                "feedback": "Same words, same odds. The AI draws your words, so change the words.",
+                "misconception": "thinks image results are random luck"
+              },
+              {
+                "label": "Give up on the glasses",
+                "correct": false,
+                "feedback": "Never. One precise word in the prompt brings them back.",
+                "misconception": "doesn't yet feel in control of the tool"
+              }
+            ]
+          },
+          {
+            "type": "demo",
+            "image": "/demo/comic/story-2.png",
+            "caption": "Now make it **yours**: add one word.",
+            "say": "Before you hit Generate, add ONE word of your own to the mood or style. Fearless? Electric? Cinematic? That word is your directing debut. Then tap Make my hero.",
+            "teacherNote": "You-do: insist on the one-word edit. It converts them from passenger to director, and it is the step's real practice."
+          }
+        ]
+      }
+    },
+    {
+      "id": "signal-lock",
+      "title": "Signal Lock: your four origin panels 📡",
+      "whatYoullLearn": "Remix from a source image so the same hero survives every panel",
+      "conceptIds": [
+        "batch-vs-single-call"
+      ],
+      "instructions": "STATIC's Glue is coming. Generate your four origin moments as ONE 2x2 image, remixed FROM your hero portrait so every panel stays you. That file is strip.png. Tap Make my 4-panel strip. 📡",
+      "estimatedMinutes": 5,
+      "cta": {
+        "action": "image",
+        "label": "Make my 4-panel strip",
+        "hint": "Your hero.png rides along as the source: same face, all four panels",
+        "saveAs": "strip.png",
+        "sourceAsset": "hero.png",
+        "promptTemplate": "ONE comic page divided into a clean even 2x2 grid of four panels with bold black borders, showing the EXACT SAME hero as the source image (same face, same hair, same costume, same colours) across four moments: confident pose, spotting danger, leaping into action, victory. The identical hero named {hero_name} in all four panels. Strictly no text, no words, no letters, no captions, no labels in any panel"
+      },
+      "hints": [
+        "Your hero.png is pre-attached as the source image. That is the Signal Lock: the AI redraws YOUR hero, four times.",
+        "Check the prompt still says a 2x2 grid on ONE image. That phrase is what packs four scenes into one picture.",
+        "Do not paste a fresh prompt, you would break the lock. Tweak a moment or two if you like, then Generate."
+      ],
+      "theory": {
+        "title": "One image, one hero, four panels",
+        "body": "Ask for four pictures separately and you get four strangers. Ask for ONE image in a 2x2 grid, remixed from your hero portrait, and the same you survives every panel. Then STATIC strikes: all four moments, glued into a single frame. Exactly as planned.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/comic/story-3.png",
+            "caption": "STATIC hunts **loose signals.**",
+            "say": "STATIC feeds on scrambled, inconsistent signals. Four separately-generated panels? Four different faces. A feast. NOVA's counter-move is the Signal Lock: generate all four moments from one source: your hero portrait.",
+            "teacherNote": "The villain frames the concept: inconsistency is weakness, reuse is armour."
+          },
+          {
+            "type": "concept",
+            "image": "/demo/comic/consistency.png",
+            "caption": "Four separate asks = four **strangers.**",
+            "say": "Generate four images separately and your hero drifts: different face, different suit, every time. One image, 2x2 grid, remixed from your portrait: one hero, locked.",
+            "teacherNote": "The concept: reuse one source everywhere for consistency. It is the same idea as reusing a saved value in code."
+          },
+          {
+            "type": "concept",
+            "caption": "Why does hero.png ride along as the source image?",
+            "teacherNote": "The Signal Lock check. 'Faster' or 'needs any image' picks mean the consistency idea has not landed. Point back at the four-strangers picture.",
+            "options": [
+              {
+                "label": "So the SAME face survives all four panels",
+                "correct": true,
+                "feedback": "Locked. The AI redraws your hero instead of inventing a new one. Bonus: one image also costs a quarter of four."
+              },
+              {
+                "label": "Because it makes generating faster",
+                "correct": false,
+                "feedback": "Not speed. It is about identity: without the source, each panel invents a new hero.",
+                "misconception": "thinks the source is a performance trick"
+              },
+              {
+                "label": "The AI cannot draw without an example",
+                "correct": false,
+                "feedback": "It can, and that is the problem: it draws someone new each time. The source pins it to YOUR hero.",
+                "misconception": "thinks the tool is limited rather than stateless"
+              }
+            ]
+          },
+          {
+            "type": "demo",
+            "image": "/demo/comic/story-4.png",
+            "caption": "Generate, and let STATIC **glue it.**",
+            "say": "Tap Make my 4-panel strip. Your four origin moments arrive as one glued 2x2 frame, exactly the trap STATIC wants. Good. Next, you learn the weapon that cuts it apart.",
+            "teacherNote": "The strip IS the glued frame: the lesson's central prop. Generation doubles as the villain's attack."
+          }
+        ]
+      }
+    },
+    {
+      "id": "first-run",
+      "title": "Scout the cage ▶️",
+      "whatYoullLearn": "Code runs top to bottom and prints; an image has a pixel size",
+      "conceptIds": [
+        "file-io"
+      ],
+      "instructions": "NOVA's rule one: scout the cage before you cut. Open explore.py and tap ▶️ Run. The code is fully written: it opens your two images and prints their exact pixel sizes. Touch nothing, just run it. ▶️",
+      "estimatedMinutes": 2,
+      "starterCode": "from PIL import Image\n\n# NOVA's scout program. It runs top to bottom, one line at a time.\nhero = Image.open('hero.png')\nprint('hero cage:', hero.size)\n\nstrip = Image.open('strip.png')\nprint('strip cage:', strip.size)\n",
+      "language": "python",
+      "hints": [
+        "Just tap ▶️ Run. Nothing to type on this step.",
+        "The two printed pairs are (width, height) in pixels: the exact size of each image.",
+        "See both lines print? That is your first program run. Move on."
+      ],
+      "validator": "stdout_contains_all:hero cage,strip cage && require_call:open",
+      "cta": {
+        "action": "open-editor",
+        "label": "Open explore.py",
+        "hint": "Tap ▶️ Run. The code is ready"
+      },
+      "theory": {
+        "title": "Scout before you cut",
+        "body": "Code is a list of instructions that run top to bottom. This one opens your two images and prints their pixel sizes. You change nothing yet. You run it, and you read what it says.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/comic/story-5.png",
+            "caption": "Rule one: **scout the cage.**",
+            "say": "NOVA never cuts blind. Before freeing your panels, measure the cage: how many pixels wide, how many tall. Your first program does exactly that.",
+            "teacherNote": "Frame running code as reconnaissance. Zero typing pressure on this step."
+          },
+          {
+            "type": "concept",
+            "image": "/demo/comic/slice-grid-w.png",
+            "caption": "Every image is a **grid of pixels.**",
+            "say": "Zoom far enough into any picture and you find thousands of tiny coloured squares: pixels, in rows and columns. An image's size is just how many across and how many down.",
+            "teacherNote": "The mental model for everything ahead: pictures are grids of numbers."
+          },
+          {
+            "type": "demo",
+            "image": "/demo/comic/welcome-python.png",
+            "caption": "Tap **Run.** Read the numbers.",
+            "say": "Open explore.py and tap Run. Two lines print, one per image, each showing (width, height). Those numbers are the cage you are about to cut.",
+            "teacherNote": "You-do: run, then ask 'how wide is the strip?' out loud. Reading output IS the skill here."
+          }
+        ]
+      }
+    },
+    {
+      "id": "inspect-blank",
+      "title": "Your first edit ✏️",
+      "whatYoullLearn": "You can edit code, not just run it",
+      "conceptIds": [
+        "file-io"
+      ],
+      "instructions": "Time to touch the code. In measure.py, one filename is missing. Type strip.png into the blank between the quotes, then tap ▶️ Run. One blank, nothing else. ✏️",
+      "estimatedMinutes": 3,
+      "starterCode": "from PIL import Image\n\n# Worked example: this pair is complete. Read it first.\nhero = Image.open('hero.png')\nprint('opened hero.png', hero.size)\n\n# YOUR TURN: type the strip's filename between the quotes.\nfname = '_____'\nimg = Image.open(fname)\nprint('opened', fname, img.size)\n",
+      "language": "python",
+      "hints": [
+        "Replace the _____ with strip.png (keep the quotes around it).",
+        "Copy the shape of the worked pair above: the filename goes inside the quotes.",
+        "The finished line is: fname = 'strip.png'"
+      ],
+      "validator": "stdout_contains_all:opened strip.png && require_call:open",
+      "cta": {
+        "action": "open-editor",
+        "label": "Open measure.py",
+        "hint": "Fill the one blank, then ▶️ Run"
+      },
+      "theory": {
+        "title": "Edit one thing, run, read",
+        "body": "The edit loop is the whole job of programming: change one thing, run, read the output. Your first edit is one filename in one blank. The worked pair above it shows the exact shape.",
+        "beats": [
+          {
+            "type": "concept",
+            "image": "/demo/comic/fix-words.png",
+            "caption": "Code is **editable**, like a prompt.",
+            "say": "Same rule as prompts: the exact characters decide everything. A filename in quotes tells Python which file to open. Change the name, open a different file.",
+            "teacherNote": "Connect prompts to code: both are exact text the machine follows literally."
+          },
+          {
+            "type": "demo",
+            "image": "/demo/comic/welcome-steps.png",
+            "caption": "One blank. **Fill it.**",
+            "say": "Open measure.py. The hero pair is complete: read it. Below, one blank waits for the strip's filename. Type strip.png between the quotes and Run.",
+            "teacherNote": "If they type without quotes or misspell, the error is safe: read it together, fix, re-run. That IS the loop."
+          }
+        ]
+      }
+    },
+    {
+      "id": "crack-coords",
+      "title": "Crack the coordinate lock 🔐",
+      "whatYoullLearn": "Pixel coordinates: (0,0) is top-left, y grows down",
+      "conceptIds": [
+        "pixel-coords"
+      ],
+      "instructions": "STATIC's glue is a coordinate lock. Crack it before you cut: two questions on how screens count pixels. Tap Start the quiz. 🔐",
+      "estimatedMinutes": 3,
+      "cta": {
+        "action": "quiz",
+        "label": "Start the quiz",
+        "hint": "Two questions, +20 XP"
+      },
+      "quiz": {
+        "title": "The coordinate lock",
+        "bonusXp": 20,
+        "questions": [
+          {
+            "q": "On a screen, where is the point (0, 0)?",
+            "options": [
+              "Bottom-left, like a maths graph",
+              "The exact centre",
+              "Top-left corner",
+              "Wherever the image was saved"
+            ],
+            "correctIndex": 2,
+            "explain": "Screens count from the TOP-left. x grows to the right, y grows DOWNWARD. It is backwards from maths class, and it trips up every new coder once."
+          },
+          {
+            "q": "An image is 800 wide and 600 tall. Which corners cut the BOTTOM-RIGHT quarter? crop((left, top, right, bottom))",
+            "options": [
+              "(0, 0, 400, 300)",
+              "(400, 300, 800, 600)",
+              "(0, 300, 400, 600)",
+              "(400, 0, 800, 300)"
+            ],
+            "correctIndex": 1,
+            "explain": "Start at the middle (400, 300) and finish at the far corner (800, 600). Remember it: you are about to write exactly this."
+          }
+        ]
+      },
+      "theory": {
+        "title": "The map before the cut",
+        "body": "To cut a piece out of an image you give Python a box: left, top, right, bottom. The twist: (0, 0) is the top-left corner and y grows downward. Crack these two questions and the cutting code will read like a map you already know.",
+        "beats": [
+          {
+            "type": "concept",
+            "image": "/demo/comic/slice-coords-w.png",
+            "caption": "Point at any pixel with **two numbers.**",
+            "say": "x counts across from the left. y counts DOWN from the top. So (0, 0) is the top-left corner, and the bottom-right of an 800 by 600 image is (800, 600). A crop box is just two of these corners.",
+            "teacherNote": "Land the gotcha hard: y grows DOWN. It returns in the signing step, so this pays twice."
+          }
+        ]
+      }
+    },
+    {
+      "id": "fix-panel3",
+      "title": "Fix panel 3's corners 🔢",
+      "whatYoullLearn": "crop((left, top, right, bottom)) reads like a map",
+      "conceptIds": [
+        "pixel-coords"
+      ],
+      "instructions": "NOVA already freed panels 1 and 2: the working code is right there. Panel 3's corners are scrambled wrong. Change the four numbers to the bottom-left quarter, (0, ph, pw, h), then tap ▶️ Run. 🔢",
+      "estimatedMinutes": 4,
+      "starterCode": "from PIL import Image\n\nstrip = Image.open('strip.png')\nw, h = strip.size\npw, ph = w // 2, h // 2      # pw = half the width, ph = half the height\n\n# NOVA's worked cuts. Read the pattern before you fix anything.\npanel1 = strip.crop((0, 0, pw, ph))      # top-left\npanel1.save('panel1.png')\n\npanel2 = strip.crop((pw, 0, w, ph))      # top-right\npanel2.save('panel2.png')\n\n# YOUR TURN: panel 3 is the BOTTOM-LEFT quarter, but these corners are wrong.\n# Fix the four numbers. Bottom-left runs from (0, ph) down to (pw, h).\npanel3 = strip.crop((0, 0, pw, ph))\npanel3.save('panel3.png')\n",
+      "language": "python",
+      "hints": [
+        "Bottom-left starts at the LEFT edge (0) but halfway DOWN (ph). Change the second number to ph.",
+        "It ends at the middle across (pw) and the very bottom (h). The last number becomes h.",
+        "The fixed line is: panel3 = strip.crop((0, ph, pw, h))"
+      ],
+      "validator": "png_valid:panel1.png && png_valid:panel2.png && png_valid:panel3.png && require_call:crop",
+      "cta": {
+        "action": "open-editor",
+        "label": "Open slice.py",
+        "hint": "Fix the four numbers, then ▶️ Run"
+      },
+      "theory": {
+        "title": "Read the pattern, fix the numbers",
+        "body": "Panels 1 and 2 are already free: their code is your worked example. Panel 3 is pre-written with the wrong corners. Your job is surgical: change the numbers so the box lands on the bottom-left quarter.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/comic/story-4.png",
+            "caption": "Two free. Two still **glued.**",
+            "say": "NOVA tore the top two panels free while you cracked the lock. Her code is on screen. STATIC scrambled the corners on panel 3: fix the numbers and tear it loose.",
+            "teacherNote": "The narrative excuse for a change-a-number step: sabotaged coordinates."
+          },
+          {
+            "type": "concept",
+            "caption": "Quick predict: panel 3 is the BOTTOM-LEFT quarter. Its corners are…",
+            "teacherNote": "Prediction before editing: the answer is the exact edit they are about to make. A '(0, 0, pw, ph)' pick means (0,0)-top-left has not stuck.",
+            "options": [
+              {
+                "label": "(0, ph, pw, h)",
+                "correct": true,
+                "feedback": "That is the fix. Left edge, halfway down, to the middle and the bottom."
+              },
+              {
+                "label": "(0, 0, pw, ph)",
+                "correct": false,
+                "feedback": "That box starts at (0, 0), the TOP-left. Panel 3 starts halfway DOWN: y = ph.",
+                "misconception": "hasn't anchored (0,0) at the top-left"
+              },
+              {
+                "label": "(pw, ph, w, h)",
+                "correct": false,
+                "feedback": "Close, but that is the bottom-RIGHT. Panel 3 hugs the left edge, so x starts at 0.",
+                "misconception": "mixes up left and right x-coordinates"
+              }
+            ]
+          },
+          {
+            "type": "demo",
+            "image": "/demo/comic/slice-yourturn-w.png",
+            "caption": "Change the numbers. **Run.**",
+            "say": "Open slice.py. Find panel 3's line, make the corners (0, ph, pw, h), and tap Run. Watch the third panel pop out in the console.",
+            "teacherNote": "You-do: numbers only, no new syntax. Auto-advance carries them straight into panel 4."
+          }
+        ]
+      }
+    },
+    {
+      "id": "free-panel4",
+      "title": "Free the last panel ✂️",
+      "whatYoullLearn": "Write a full line from the worked pattern",
+      "conceptIds": [
+        "pixel-coords"
+      ],
+      "instructions": "Three panels free, one to go. This time YOU write both lines: crop the bottom-right quarter, (pw, ph, w, h), and save it as panel4.png. The three worked pairs above show the exact shape. ✂️",
+      "estimatedMinutes": 4,
+      "starterCode": "from PIL import Image\n\nstrip = Image.open('strip.png')\nw, h = strip.size\npw, ph = w // 2, h // 2\n\n# Three freed panels. Three worked pairs. Read the shape.\npanel1 = strip.crop((0, 0, pw, ph))\npanel1.save('panel1.png')\n\npanel2 = strip.crop((pw, 0, w, ph))\npanel2.save('panel2.png')\n\npanel3 = strip.crop((0, ph, pw, h))\npanel3.save('panel3.png')\n\n# YOUR TURN: write BOTH lines for panel 4, the bottom-right quarter.\n# Its corners run from (pw, ph) to (w, h).\n",
+      "language": "python",
+      "hints": [
+        "Line one follows the pattern: panel4 = strip.crop((pw, ph, w, h))",
+        "Line two saves it: panel4.save('panel4.png')",
+        "Both lines:\npanel4 = strip.crop((pw, ph, w, h))\npanel4.save('panel4.png')"
+      ],
+      "validator": "png_valid:panel1.png && png_valid:panel2.png && png_valid:panel3.png && png_valid:panel4.png && require_call:crop",
+      "cta": {
+        "action": "open-editor",
+        "label": "Open slice2.py",
+        "hint": "Write the panel4 pair, then ▶️ Run"
+      },
+      "theory": {
+        "title": "Your first written lines",
+        "body": "You have run code, filled a blank, and fixed numbers. Now you write two whole lines, with three worked pairs sitting right above as the pattern. Same shape, fourth corner.",
+        "beats": [
+          {
+            "type": "concept",
+            "image": "/demo/comic/slice-yourturn-w.png",
+            "caption": "Same pattern. **Fourth corner.**",
+            "say": "The quiz already gave you the answer: bottom-right runs from (pw, ph) to (w, h). Copy the shape of the three pairs above, swap in those corners, and name it panel4.",
+            "teacherNote": "Point out they ALREADY know the corners from the s6 quiz. Writing = assembling known pieces."
+          },
+          {
+            "type": "demo",
+            "image": "/demo/comic/story-5.png",
+            "caption": "Write it. Cut STATIC's last hold. **Run.**",
+            "say": "Two lines: the crop, then the save. Tap Run and all four panels stand free. STATIC's glue is broken. It will not take that well.",
+            "teacherNote": "Victory beat on pass, then the cliffhanger: STATIC retreats towards the borders. If a session must end mid-lesson, this is a clean stop."
+          }
+        ]
+      }
+    },
+    {
+      "id": "loop-scan",
+      "title": "Read the loop 🔁",
+      "whatYoullLearn": "A for-loop repeats one block with i changing",
+      "conceptIds": [
+        "loops-for"
+      ],
+      "instructions": "STATIC's new form: the Border Eater. It devours panel frames faster than anyone can rebuild them by hand. NOVA's answer is a loop. First, prove you can read one: two questions. Tap Start the quiz. 🔁",
+      "estimatedMinutes": 3,
+      "cta": {
+        "action": "quiz",
+        "label": "Start the quiz",
+        "hint": "Read the loop, +20 XP"
+      },
+      "quiz": {
+        "title": "Read the loop",
+        "bonusXp": 20,
+        "questions": [
+          {
+            "q": "for i in range(1, 5):\n    print('sealing panel', i)\n\nHow many times does the print line run, and what values does i take?",
+            "options": [
+              "5 times: 1, 2, 3, 4, 5",
+              "4 times: 1, 2, 3, 4",
+              "4 times: 0, 1, 2, 3",
+              "Once, with i = 5"
+            ],
+            "correctIndex": 1,
+            "explain": "range(1, 5) counts 1, 2, 3, 4 and stops BEFORE 5. Four turns, and i changes every turn. That off-by-one rule bites every coder once. Now it will not bite you."
+          },
+          {
+            "q": "You need to frame 4 panels. Why does one loop beat pasting the same line 4 times?",
+            "options": [
+              "The loop runs faster on the computer",
+              "Change the code once and all four update together",
+              "Pasting four lines is against the rules",
+              "Loops use less memory"
+            ],
+            "correctIndex": 1,
+            "explain": "One block of code, four turns. Want a thicker border later? Change ONE number and every panel updates. Paste four copies and you have four places to fix, and STATIC loves a missed one."
+          }
+        ]
+      },
+      "theory": {
+        "title": "One block, four turns",
+        "body": "A for-loop runs one block again and again while a variable, i, changes each turn. range(1, 5) gives 1, 2, 3, 4: it stops before 5. Read the loop, answer two questions, and then you get to cast one.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/comic/border-eater.png",
+            "caption": "STATIC's new form: the **Border Eater.**",
+            "say": "STATIC re-forms with a hunger for structure. It devours the frame lines off your panels, leaving them raw and exposed. Seal one by hand and it eats another while you type. Hand speed loses this fight.",
+            "teacherNote": "The villain motivates the loop: repetition is exactly what machines beat monsters at."
+          },
+          {
+            "type": "concept",
+            "image": "/demo/comic/loop-anatomy.png",
+            "caption": "One loop, **four turns.**",
+            "say": "This is the whole machine: for i in range(1, 5) runs its block four times, with i stepping 1, 2, 3, 4. It stops before 5, that is the rule to remember. On each turn, i can plug into a filename: panel1, panel2, panel3, panel4.",
+            "teacherNote": "Trace the four turns on the diagram out loud, finger on each card: i is 1... i is 2. Make the counting physical."
+          }
+        ]
+      }
+    },
+    {
+      "id": "frame-one",
+      "title": "Seal one panel, by hand 🖼️",
+      "whatYoullLearn": "ImageOps.expand adds a border in your colour",
+      "conceptIds": [
+        "loops-for"
+      ],
+      "instructions": "Feel the losing fight first. Seal panel 1 by hand: write one line using the worked pattern, with YOUR signature colour as the frame. Tap ▶️ Run. One panel sealed, three exposed, and the Eater keeps eating. 🖼️",
+      "estimatedMinutes": 3,
+      "starterCode": "from PIL import Image, ImageOps\n\n# Your signature colour, straight from your Character Sheet.\nHERO_COLOR = \"{color}\"\n\n# Pattern:  framed = ImageOps.expand(image, border=24, fill=HERO_COLOR)\n# It returns a copy of the image wrapped in a 24-pixel frame.\n\n# YOUR TURN: open panel1.png, expand it, save as panel1_b.png.\nimg = Image.open('panel1.png')\nframed = ImageOps.expand(img, border=24, fill=HERO_COLOR)\nframed.save('panel1_b.png')\nprint('sealed panel 1 in', HERO_COLOR)\n",
+      "language": "python",
+      "hints": [
+        "This one is nearly done for you: read every line, then just tap ▶️ Run.",
+        "HERO_COLOR is your Character Sheet colour. The frame will literally be your colour.",
+        "After it runs, look at panel1_b.png in the console: one sealed panel, your colour."
+      ],
+      "validator": "png_valid:panel1_b.png && require_call:expand",
+      "cta": {
+        "action": "open-editor",
+        "label": "Open frame1.py",
+        "hint": "Read it, then ▶️ Run: panel 1 gets your colour"
+      },
+      "theory": {
+        "title": "One panel at a time is too slow",
+        "body": "ImageOps.expand wraps an image in a border: you choose the thickness and the colour. Yours is loaded from your Character Sheet. Seal panel 1 and watch the cost: one line per panel, forever, while the Eater keeps chewing.",
+        "beats": [
+          {
+            "type": "concept",
+            "image": "/demo/comic/frame-grind.png",
+            "caption": "By hand: four lines, **too slow.**",
+            "say": "Sealing works: expand wraps a panel in a coloured frame, and the colour is YOURS. But by hand it is one line per panel, and while you paste line three, the Eater is back at line one. You need all four sealed in a single stroke.",
+            "teacherNote": "Let them feel the grind before the loop rescues them. That is why the loop matters."
+          },
+          {
+            "type": "demo",
+            "image": "/demo/comic/story-3.png",
+            "caption": "Seal panel 1. **Feel the grind.**",
+            "say": "Open frame1.py. The line is written: read it, run it, and panel 1 locks inside a frame of your signature colour. Three panels still exposed. There has to be a better way. There is.",
+            "teacherNote": "The run is a setup: success AND insufficiency at once. Next step is the payoff."
+          }
+        ]
+      }
+    },
+    {
+      "id": "frame-all-loop",
+      "title": "The loop: seal all four 🔁⚡",
+      "whatYoullLearn": "Write a for-loop that processes four files",
+      "conceptIds": [
+        "loops-for"
+      ],
+      "instructions": "The summit. Write the loop: for i in range(1, 5): then your sealing line inside it, with f'panel{i}.png' and f'panel{i}_b.png' so i picks each file. Tap ▶️ Run and watch all four seal in one stroke. This is the spell STATIC cannot eat. 🔁",
+      "estimatedMinutes": 7,
+      "starterCode": "from PIL import Image, ImageOps\n\nHERO_COLOR = \"{color}\"\n\n# Your hand-sealed line from last step, as the pattern:\n#   img = Image.open('panel1.png')\n#   framed = ImageOps.expand(img, border=24, fill=HERO_COLOR)\n#   framed.save('panel1_b.png')\n#\n# YOUR TURN: write the loop. Start with  for i in range(1, 5):\n# then put the three lines INSIDE it (indented), swapping the filenames to\n# f'panel{i}.png' and f'panel{i}_b.png' so i picks each file in turn.\n",
+      "language": "python",
+      "hints": [
+        "Start the loop: for i in range(1, 5):  (the colon matters, and the next lines are indented)",
+        "Inside the loop: img = Image.open(f'panel{i}.png') then framed = ImageOps.expand(img, border=24, fill=HERO_COLOR)",
+        "The whole spell:\nfor i in range(1, 5):\n    img = Image.open(f'panel{i}.png')\n    framed = ImageOps.expand(img, border=24, fill=HERO_COLOR)\n    framed.save(f'panel{i}_b.png')\n    print('sealed panel', i)"
+      ],
+      "validator": "png_valid:panel1_b.png && png_valid:panel2_b.png && png_valid:panel3_b.png && png_valid:panel4_b.png && require_construct:for && require_call:expand",
+      "cta": {
+        "action": "open-editor",
+        "label": "Open frameall.py",
+        "hint": "Write the loop, then ▶️ Run: four seals, one stroke"
+      },
+      "theory": {
+        "title": "The one spell STATIC cannot eat",
+        "body": "Everything you know goes into one block: the loop runs four turns, i steps 1 to 4, and f'panel{i}.png' turns i into each filename. Write it, run it, and four sealed panels land in a single stroke. This is the summit of the lesson: take your time.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/comic/border-eater.png",
+            "caption": "The Eater is fast. The loop is **faster.**",
+            "say": "STATIC eats one border at a time. Your loop seals four panels in one cast. This is the fight where you stop keeping up with the villain and start finishing first.",
+            "teacherNote": "The boss battle. Give it room: this step carries the most typing in the lesson, and the biggest payoff."
+          },
+          {
+            "type": "concept",
+            "image": "/demo/comic/loop-anatomy.png",
+            "caption": "i plugs into the **filename.**",
+            "say": "The trick that makes the loop hit all four files: f'panel{i}.png'. On turn one that means panel1.png, on turn two panel2.png, and so on. One line of code, four different files.",
+            "teacherNote": "The f-string is the only new syntax at the summit. Show the substitution explicitly: i is 3, so the name is panel3.png."
+          },
+          {
+            "type": "demo",
+            "image": "/demo/comic/frame-grind.png",
+            "caption": "Cast it. **Four seals, one stroke.**",
+            "say": "Write the loop from the pattern in the comments, then Run. The console counts the seals landing: panel 1, panel 2, panel 3, panel 4. When the fourth lands, the Border Eater starves.",
+            "teacherNote": "Expect indentation stumbles: the fix is always 'four spaces under the for line'. Hint 3 has the full spell if frustration rises. End of a natural session: the victory is complete."
+          }
+        ]
+      }
+    },
+    {
+      "id": "title-drop",
+      "title": "Reclaim the title 🏷️",
+      "whatYoullLearn": "draw.text writes words at (x, y): the same map as crop",
+      "conceptIds": [
+        "typography"
+      ],
+      "instructions": "Welcome back. STATIC's revenge: it wiped the top of your cover blank, stealing the title. The signing line is already written but lands at the wrong spot, y=400, right over your face. Change 400 to 40 so the title claims the blank top. Tap ▶️ Run. 🏷️",
+      "estimatedMinutes": 4,
+      "starterCode": "from PIL import Image, ImageDraw, ImageFont\n\ncover = Image.open('hero.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\nfont = ImageFont.load_default(size=56)\n\nhero_name = \"{hero_name}\"\n\n# The title line works, but y=400 drops it over the art.\n# Remember the map: y counts DOWN from the top. Small y = high up.\ndraw.text((40, 400), \"THE ORIGIN OF \" + hero_name, fill='white', font=font)\n\ncover.save('cover_titled.png')\nprint('title placed for', hero_name)\n",
+      "language": "python",
+      "hints": [
+        "Change the 400 to 40. That is the whole edit.",
+        "(x, y) is across, then down. y=40 puts the title near the top, y=400 dumps it mid-image.",
+        "The fixed line: draw.text((40, 40), \"THE ORIGIN OF \" + hero_name, fill='white', font=font)"
+      ],
+      "validator": "png_valid:cover_titled.png && require_call:text",
+      "cta": {
+        "action": "open-editor",
+        "label": "Open title.py",
+        "hint": "Change 400 to 40, then ▶️ Run"
+      },
+      "theory": {
+        "title": "Same map, new power",
+        "body": "draw.text places words on an image at (x, y): the exact coordinate map you mastered while cutting. Small y means near the top. Your hero name is already loaded from the Character Sheet; you just steer where it lands.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/comic/blank-cover.png",
+            "caption": "STATIC stole your **title.**",
+            "say": "While you celebrated the summit, STATIC wiped the top of your cover to blank static. No name, no title, no author. It wants a nameless comic. You are going to sign it back, in code.",
+            "teacherNote": "Session 2 opener: quick recap of the summit victory, then the new theft. The blank top is the target zone."
+          },
+          {
+            "type": "concept",
+            "image": "/demo/comic/sign-coords.png",
+            "caption": "Words land at **(x, y).**",
+            "say": "Text is placed with the same two numbers as everything else: x across, y down. y=40 is up in the blank sky. y=400 is in the middle of your face. One number decides.",
+            "teacherNote": "The transfer moment: coordinates learned for cutting now aim text. Same map, second power: that is real understanding."
+          },
+          {
+            "type": "demo",
+            "image": "/demo/comic/story-2.png",
+            "caption": "Steer the title **home.**",
+            "say": "Open title.py, change 400 to 40, and Run. The title snaps up into the blank space with your hero's name in it, loaded straight from your Character Sheet.",
+            "teacherNote": "One-number edit, big visible payoff. Have them open cover_titled.png and admire it."
+          }
+        ]
+      }
+    },
+    {
+      "id": "sign-byline",
+      "title": "Sign your work ✍️",
+      "whatYoullLearn": "Write a second draw.text from the worked pattern",
+      "conceptIds": [
+        "typography"
+      ],
+      "instructions": "A title is not a signature. Under the worked title line, write ONE more line that stamps your power as the byline at (40, 110). Same shape as the line above it. Save lands in cover_signed.png. Tap ▶️ Run. ✍️",
+      "estimatedMinutes": 4,
+      "starterCode": "from PIL import Image, ImageDraw, ImageFont\n\ncover = Image.open('hero.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\nfont = ImageFont.load_default(size=56)\nsmall = ImageFont.load_default(size=34)\n\nhero_name = \"{hero_name}\"\npower = \"{power}\"\n\n# Worked line: the title, placed and proven.\ndraw.text((40, 40), \"THE ORIGIN OF \" + hero_name, fill='white', font=font)\n\n# YOUR TURN: one more line, same shape, at (40, 110), using the small font:\n#   ISSUE #1 - then your power. Pattern:  \"ISSUE #1 - \" + power\n\ncover.save('cover_signed.png')\nprint('signed by', hero_name)\n",
+      "language": "python",
+      "hints": [
+        "Copy the worked line's shape, swap the position and the words: draw.text((40, 110), \"ISSUE #1 - \" + power, fill='white', font=small)",
+        "Keep it under the title: y=110 sits just below y=40 in the blank zone.",
+        "The line: draw.text((40, 110), \"ISSUE #1 - \" + power, fill='white', font=small)"
+      ],
+      "validator": "png_valid:cover_signed.png && require_call:text",
+      "cta": {
+        "action": "open-editor",
+        "label": "Open sign.py",
+        "hint": "Write the byline line, then ▶️ Run"
+      },
+      "theory": {
+        "title": "The byline makes it yours",
+        "body": "Real covers carry a title AND a mark of the author. You write the byline yourself this time: one draw.text call, same shape as the worked title line, stamped with your power from the Character Sheet.",
+        "beats": [
+          {
+            "type": "concept",
+            "image": "/demo/comic/sign-coords.png",
+            "caption": "Second line, **same shape.**",
+            "say": "Everything you need is in the worked line above: draw.text, a position, words joined with +, a fill, a font. Your byline is that exact shape with a new position and your power in the words.",
+            "teacherNote": "Pattern-transfer check: they assemble a full call from a visible model. This is the writing skill compounding."
+          },
+          {
+            "type": "demo",
+            "image": "/demo/comic/victory-sealed.png",
+            "caption": "Stamp it. **Claimed.**",
+            "say": "Write the byline at (40, 110) and Run. Title and signature, both in the reclaimed sky, both from your sheet. STATIC cannot hold a cover that is signed.",
+            "teacherNote": "cover_signed.png is the finale's cover. Worth a moment of admiration before the last battle."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bind-book",
+      "title": "Bind the book 📕",
+      "whatYoullLearn": "List order is page order; save binds a PDF",
+      "conceptIds": [
+        "export-formats"
+      ],
+      "instructions": "STATIC's last move: the Scatter. Every finished page flung into the sky. Order is the final weapon: build the pages list with the cover FIRST, then save it all as one comic.pdf. Two lines, patterns in the comments. Tap ▶️ Run. 📕",
+      "estimatedMinutes": 5,
+      "starterCode": "from PIL import Image\n\n# Every page, caught and loaded.\ncover = Image.open('cover_signed.png').convert('RGB')\npanels = [Image.open(f'panel{i}_b.png').convert('RGB') for i in range(1, 5)]\n\n# YOUR TURN, two lines:\n#   1) build the ordered list, cover first:   pages = [cover] + panels\n#   2) bind it:  pages[0].save('comic.pdf', save_all=True, append_images=pages[1:])\n\nprint('pages caught, ready to bind')\n",
+      "language": "python",
+      "hints": [
+        "Line one: pages = [cover] + panels   (the cover MUST be first: list order is page order)",
+        "Line two: pages[0].save('comic.pdf', save_all=True, append_images=pages[1:])",
+        "Both lines:\npages = [cover] + panels\npages[0].save('comic.pdf', save_all=True, append_images=pages[1:])"
+      ],
+      "validator": "files_exist:comic.pdf && pdf_valid:comic.pdf && require_call:save",
+      "cta": {
+        "action": "open-editor",
+        "label": "Open bind.py",
+        "hint": "Build the list + save, then ▶️ Run: ⬇ Download appears"
+      },
+      "theory": {
+        "title": "Order is the last weapon",
+        "body": "A book is an ordered stack. You give Python the list, cover first, and it binds a real PDF. Put a panel before the cover and your book opens on the wrong page: the computer does exactly what the list says, never what you meant.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/comic/scatter.png",
+            "caption": "The **Scatter.** Pages everywhere.",
+            "say": "One cold blast and every finished page is tumbling over the rooftops. STATIC cannot eat them any more, so it settles for chaos. Chaos loses to one thing: order.",
+            "teacherNote": "The final attack targets sequence, the one thing only the student's list can fix."
+          },
+          {
+            "type": "concept",
+            "caption": "pages = [panel1, cover, panel2, ...]  What shows when the book opens?",
+            "teacherNote": "The list-order check. A 'cover, Python knows' pick reveals the deepest beginner myth: that the computer infers intent.",
+            "options": [
+              {
+                "label": "panel1. The list order IS the page order",
+                "correct": true,
+                "feedback": "Exactly. Python binds what the list says, in the order you wrote it. Cover first means cover at the front of the list."
+              },
+              {
+                "label": "The cover. Python knows covers go first",
+                "correct": false,
+                "feedback": "Python does not guess. It binds exactly what the list says, in that order.",
+                "misconception": "believes the computer infers intent"
+              },
+              {
+                "label": "It refuses to run",
+                "correct": false,
+                "feedback": "No error at all. It happily builds a book that opens on the wrong page, which is sneakier than a crash.",
+                "misconception": "expects errors instead of silent wrong results"
+              }
+            ]
+          },
+          {
+            "type": "demo",
+            "image": "/demo/comic/bind-stack.png",
+            "caption": "Cover first. **Bind it.**",
+            "say": "Two lines: the ordered list, then the save. Run it, and a ⬇ Download button appears in the console with your finished book behind it.",
+            "teacherNote": "The Download button in the console is the payoff moment. Do not let them miss it."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ship-it",
+      "title": "Ship Issue #1 🚀",
+      "whatYoullLearn": "Shipping: finished and released beats perfect",
+      "conceptIds": [],
+      "instructions": "Tap ⬇ Download next to comic.pdf in the Console to save your book, then tap Ship it to my Portfolio. Your hero, your colour on every frame, your name on the cover, your loop in the engine room. But watch the last page… 🚀",
+      "estimatedMinutes": 3,
+      "cta": {
+        "action": "visit-portfolio",
+        "label": "Ship it to my Portfolio",
+        "hint": "Downloads + saves your comic. That is shipping"
+      },
+      "theory": {
+        "title": "Shipped beats perfect",
+        "body": "Look at what left your hands today: a comic that exists because you directed the art, cut it free, sealed it in your colour with a loop, signed it, and bound it in order. Finishing a real thing and releasing it: that is shipping, and most people never get there.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/comic/victory-sealed.png",
+            "caption": "Sealed. Signed. **Yours.**",
+            "say": "Open your comic.pdf. Cover with your name. Four panels framed in your signature colour. That colour is not decoration: it is a value YOU typed flowing through a loop YOU wrote.",
+            "teacherNote": "Have them open the actual PDF and point at their colour on the frames: the Character Sheet paying off end to end."
+          },
+          {
+            "type": "concept",
+            "caption": "A friend's strip shows a different-looking hero in every panel. Your one-line advice?",
+            "teacherNote": "Retrieval in a fresh situation, the truest transfer test. 'Generate until they match' means the AI is still a slot machine to them.",
+            "options": [
+              {
+                "label": "Remix from ONE source image of your hero",
+                "correct": true,
+                "feedback": "That is the Signal Lock. One source, reused: same hero, every panel. You taught it."
+              },
+              {
+                "label": "Keep generating until the panels happen to match",
+                "correct": false,
+                "feedback": "That could take all day. Remixing from one source makes them match on purpose.",
+                "misconception": "treats generation as a slot machine"
+              },
+              {
+                "label": "Pick a simpler hero design",
+                "correct": false,
+                "feedback": "No need. Any hero works when every generation starts from the same source image.",
+                "misconception": "blames the subject instead of the method"
+              }
+            ]
+          },
+          {
+            "type": "demo",
+            "image": "/demo/comic/story-3.png",
+            "caption": "The last page **flickers…**",
+            "say": "STATIC is not destroyed. It never is. On the last page a shadow splits into TWO paths, and in Issue #2 the READER will choose which one your hero takes. You will code that choice with two new words: if and else. Ship this one first.",
+            "teacherNote": "Cliffhanger locked to the next concept: branching. Then the button ships the project: download, Portfolio, XP."
+          }
+        ]
+      }
+    }
+  ],
+  "outcomes": {
+    "skills": [
+      "Direct an image AI with a precise prompt, then remix from a source image to keep a character consistent",
+      "Read and edit real Python: variables, function calls, and arguments",
+      "Crop images with pixel coordinates and crop((left, top, right, bottom))",
+      "Write a for-loop that processes four files in one stroke",
+      "Draw text onto an image at (x, y) and bind ordered pages into a PDF"
+    ],
+    "concepts": [
+      "A program is a pipeline you direct: inputs in, code in the middle, a real artifact out",
+      "An image is a pixel grid indexed from the top-left",
+      "A loop repeats one block with a changing variable, so you never paste the same line four times",
+      "List order is page order: the computer does exactly what you wrote"
+    ],
+    "tools": [
+      "Python (Pyodide in-browser)",
+      "Pillow (PIL): crop, ImageOps.expand, ImageDraw.text, save",
+      "fal.ai Nano Banana 2 + Edit (text-to-image, image-to-image)",
+      "ClassLab workspace"
+    ]
+  },
+  "outputs": {
+    "primary": "comic.pdf",
+    "portfolioThumbnail": "panel1_b.png"
+  }
+}
