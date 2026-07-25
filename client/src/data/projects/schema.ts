@@ -882,6 +882,10 @@ const Task = z
         /** Image CTAs: a prompt template whose {placeholders} are filled from the
          *  project's Character Sheet, then seeded into the generate wizard. */
         promptTemplate: z.string().optional(),
+        /** Image CTAs: filename of an existing asset (generated or seeded) to
+         *  PRE-SELECT as the remix source (image-to-image), e.g. "hero.png" so
+         *  the strip is drawn from the student's own hero — likeness locked. */
+        sourceAsset: z.string().optional(),
         /** action:"character-sheet" — the fields to capture into the Character
          *  Sheet (persisted per-project, reused into prompts + starter code). */
         fields: z
@@ -892,6 +896,9 @@ const Task = z
                 label: z.string(),
                 placeholder: z.string().optional(),
                 maxLength: z.number().int().positive().optional(),
+                /** Fixed options rendered as tap-to-pick swatches/chips instead
+                 *  of free text (e.g. signature colours). */
+                choices: z.array(z.string()).optional(),
               })
               .strict()
           )

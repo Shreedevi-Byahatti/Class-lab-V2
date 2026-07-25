@@ -531,6 +531,9 @@ export function ProjectWorkspacePage() {
   // The generate-wizard idea box, pre-seeded from a task's promptTemplate with
   // the Character Sheet filled in (so the hero/strip look like THEM). null = off.
   const [forcedSeedIdea, setForcedSeedIdea] = useState<string | null>(null);
+  // Remix source pre-selected from cta.sourceAsset (e.g. the student's own
+  // hero.png feeds the strip generation -> likeness locked). null = off.
+  const [forcedSourceUrls, setForcedSourceUrls] = useState<string[] | null>(null);
   // The task whose Character Sheet capture modal is open (cta.action "character-sheet").
   const [characterTask, setCharacterTask] = useState<LessonTask | null>(null);
   const [quizTask, setQuizTask] = useState<LessonTask | null>(null);
@@ -546,6 +549,22 @@ export function ProjectWorkspacePage() {
         const tmpl = task.cta?.promptTemplate;
         const filled = tmpl ? fillTemplate(tmpl, project?.characterSheet ?? {}) : null;
         setForcedSeedIdea(filled && !/\{[a-z_]+\}/.test(filled) ? filled : null);
+        // Resolve cta.sourceAsset ("hero.png") to a public URL fal can fetch:
+        // prefer the student's NEWEST generated/uploaded asset by that name,
+        // else the lesson's bundled seed (absolute URL). No match -> no seed.
+        const wantSrc = task.cta?.sourceAsset;
+        if (wantSrc) {
+          const mine = (project?.assetIds ?? [])
+            .map((id) => assets[id])
+            .filter((a) => a && a.filename === wantSrc);
+          const seed = lesson?.seedAssets?.find((sa) => sa.filename === wantSrc);
+          const url = mine.length > 0
+            ? mine[mine.length - 1]!.public_url
+            : seed ? new URL(seed.url, window.location.origin).href : null;
+          setForcedSourceUrls(url ? [url] : null);
+        } else {
+          setForcedSourceUrls(null);
+        }
         setFabOpen("image");
         return;
       }
@@ -1405,7 +1424,7 @@ export function ProjectWorkspacePage() {
         />
       )}
 
-      {fabOpen === "image"  && <GenerateImageModal projectId={projectId} ageBand={lesson?.ageBand} forcedFilename={forcedImageName ?? undefined} seedIdea={forcedSeedIdea ?? undefined} onClose={() => { setFabOpen(null); setForcedSeedIdea(null); }} />}
+      {fabOpen === "image"  && <GenerateImageModal projectId={projectId} ageBand={lesson?.ageBand} forcedFilename={forcedImageName ?? undefined} seedIdea={forcedSeedIdea ?? undefined} seedSourceUrls={forcedSourceUrls ?? undefined} onClose={() => { setFabOpen(null); setForcedSeedIdea(null); setForcedSourceUrls(null); }} />}
       {fabOpen === "video"  && <GenerateVideoModal projectId={projectId} onClose={() => setFabOpen(null)} />}
       {fabOpen === "code"   && <NewCodeFileModal   projectId={projectId} onClose={() => setFabOpen(null)} />}
       {fabOpen === "upload" && <UploadModal        projectId={projectId} onClose={() => setFabOpen(null)} />}
