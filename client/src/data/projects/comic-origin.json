@@ -605,7 +605,7 @@
       "conceptIds": [
         "loops-for"
       ],
-      "instructions": "👉 In frame-all-loop.py, write the loop: for i in range(1, 5): then your framing lines inside it, with panel{i} in the filenames. Tap ▶️ Run.\n💚 Biggest step of the day, and the full answer is in hint 3 if you want it. Using hints is what smart coders do.\n🌍 Real coding: This is THE move of real programming: do it once by hand, then let a loop do it a thousand times.",
+      "instructions": "👉 In frame-all-loop.py, write the loop: for i in range(1, 5): then your framing lines inside it, with panel{i} in the filenames. Tap ▶️ Run.\n💚 Biggest step of the day, and the ✨ AI button next to Run is there if you get stuck. Asking is what smart coders do.\n🌍 Real coding: This is THE move of real programming: do it once by hand, then let a loop do it a thousand times.",
       "estimatedMinutes": 7,
       "starterCode": "from PIL import Image, ImageOps\n\nHERO_COLOR = \"{color}\"\n\n# Your hand-sealed line from last step, as the pattern:\n#   img = Image.open('panel1.png')\n#   framed = ImageOps.expand(img, border=24, fill=HERO_COLOR)\n#   framed.save('panel1_b.png')\n#\n# YOUR TURN: write the loop. Start with  for i in range(1, 5):\n# then put the three lines INSIDE it (indented), swapping the filenames to\n# f'panel{i}.png' and f'panel{i}_b.png' so i picks each file in turn.\n",
       "language": "python",
@@ -643,7 +643,7 @@
             "image": "/demo/comic/frame-grind.png",
             "caption": "Write the loop. **Four seals, one stroke.**",
             "say": "Write the loop from the pattern in the comments, then Run. The console counts the seals landing: panel 1, panel 2, panel 3, panel 4. When the fourth lands, the Border Eater starves.",
-            "teacherNote": "WATCH: indentation is the classic stumble, the fix is always 'four spaces under the for line'. Hint 3 holds the full spell: USING IT IS FINE. DONE WHEN: the console counts four seals. Big cheer. Session can end here."
+            "teacherNote": "WATCH: indentation is the classic stumble, the fix is always 'four spaces under the for line'. The ✨ AI button can walk them through it: USING IT IS FINE. DONE WHEN: the console counts four seals. Big cheer. Session can end here."
           }
         ]
       }

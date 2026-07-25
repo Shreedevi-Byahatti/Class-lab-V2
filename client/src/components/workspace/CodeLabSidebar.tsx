@@ -11,7 +11,7 @@ import type { LessonProject, LessonTask, LessonTaskCta } from "./LessonSidebar";
  * dark Catppuccin theme (--ctp-* vars, NOT the tinyDesign light chrome).
  *
  * It hosts exactly two things — nothing here is faked or re-implemented:
- *   1. THIS STEP  - the active task's title + instructions + Run + status + Hints
+ *   1. THIS STEP  - title + DO/LEARN/REAL + Run + ✨ AI help + teacher tip (role-gated)
  *   2. STEPS      - the lesson step list + jump-to-step + progress
  *
  * Files, Console AND Concy deliberately do NOT live in this rail: the left
@@ -32,6 +32,7 @@ export function CodeLabSidebar({
   running,
   onSelectTask,
   onCtaAction,
+  onAskAi,
   onOpenFile,
   codeFiles,
   openTabIds,
@@ -47,6 +48,8 @@ export function CodeLabSidebar({
   running: boolean;
   onSelectTask: (taskId: string) => void;
   onCtaAction: (action: LessonTaskCta["action"], task: LessonTask) => void;
+  /** Opens the Concy AI chat (the student's help path: AI instead of hints). */
+  onAskAi: () => void;
   /** Opens + focuses a code file tab in the center editor. */
   onOpenFile: (id: string) => void;
   /** Every code file in the project (open + closed) for the Files cell. */
@@ -131,6 +134,7 @@ export function CodeLabSidebar({
               openTabIds={openTabIds}
               running={running}
               onRun={onRun}
+              onAskAi={onAskAi}
               onOpenFile={onOpenFile}
               onCtaAction={onCtaAction}
             />
@@ -183,38 +187,6 @@ export function CodeLabSidebar({
             })}
           </div>
         </Cell>
-
-        {/* 3 - TEACHER TIPS: the step's authored teacherNotes, rendered ONLY in
-            teacher/sandbox sessions (students never see this cell). Before this
-            cell existed the notes were data-only and no teacher ever saw them:
-            "as an average teacher, nothing is clear." Now the script is here:
-            what to say, what the kids do, when the step is done. */}
-        {!isStudentSession() && (() => {
-          const notes = (currentTask?.theory?.beats ?? [])
-            .map((b) => b.teacherNote)
-            .filter((n): n is string => !!n);
-          if (notes.length === 0) return null;
-          return (
-            <Cell
-              id="teacher"
-              title="Teacher tips"
-              emoji="🍎"
-              accent="var(--ctp-green)"
-              badge={String(notes.length)}
-              open={openCells.teacher}
-              onToggle={() => toggle("teacher")}
-            >
-              <ol className="space-y-2 pl-1">
-                {notes.map((n, i) => (
-                  <li key={i} className="flex gap-2 text-[12px] leading-snug" style={{ color: "var(--ctp-subtext1)" }}>
-                    <span className="shrink-0 font-bold tabular-nums" style={{ color: "var(--ctp-green)" }}>{i + 1}.</span>
-                    <span>{n}</span>
-                  </li>
-                ))}
-              </ol>
-            </Cell>
-          );
-        })()}
 
         {/* Files, Console AND Concy are intentionally NOT in this rail: the left
             Files column, the bottom Console drawer, and the center "LabChat" tab
@@ -300,6 +272,7 @@ function StepBody({
   openTabIds,
   running,
   onRun,
+  onAskAi,
   onOpenFile,
   onCtaAction,
 }: {
@@ -310,6 +283,7 @@ function StepBody({
   openTabIds: string[];
   running: boolean;
   onRun: () => void;
+  onAskAi: () => void;
   onOpenFile: (id: string) => void;
   onCtaAction: (action: LessonTaskCta["action"], task: LessonTask) => void;
 }) {
@@ -372,6 +346,14 @@ function StepBody({
               <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3" /></svg>
               {running ? "Running…" : "Run"}
             </button>
+            <button
+              onClick={onAskAi}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-[12px] font-extrabold transition-colors"
+              style={{ color: "var(--ctp-crust)", background: "linear-gradient(135deg, var(--ctp-mauve), var(--snap-pink))" }}
+              title="Stuck? Ask the AI for help with this step"
+            >
+              <span aria-hidden>✨</span> AI
+            </button>
           </div>
         )}
         {!isCodeStep && task.cta && (
@@ -395,7 +377,31 @@ function StepBody({
       {/* Status */}
       <StatusLine isDone={isDone} isCodeStep={isCodeStep} hasValidator={!!task.validator} ctaAction={task.cta?.action} ctaLabel={task.cta?.label} />
 
-      {task.hints && task.hints.length > 0 && <Hints hints={task.hints} />}
+      {/* TEACHER TIP: replaces the old student-facing "Need help?" hints.
+          Visible ONLY to teacher/admin sessions (never students, in a room or
+          out). Students get help from the ✨ AI button instead: that IS the
+          product's AI integration, on show. */}
+      {!isStudentSession() && (() => {
+        const notes = (task.theory?.beats ?? [])
+          .map((b) => b.teacherNote)
+          .filter((n): n is string => !!n);
+        if (notes.length === 0) return null;
+        return (
+          <div
+            className="rounded-md px-2.5 py-2 space-y-1.5"
+            style={{ background: "rgba(166,227,161,0.08)", border: "1px solid rgba(166,227,161,0.25)" }}
+          >
+            <div className="text-[10.5px] font-extrabold uppercase tracking-wider" style={{ color: "var(--ctp-green)" }}>
+              🍎 Teacher tip
+            </div>
+            {notes.map((n, i) => (
+              <p key={i} className="text-[11.5px] leading-snug" style={{ color: "var(--ctp-subtext1)" }}>
+                {n}
+              </p>
+            ))}
+          </div>
+        );
+      })()}
     </div>
   );
 }
@@ -512,64 +518,7 @@ function StepRow({
   );
 }
 
-/** Progressive hints - the same gated "Need help? (n/N) → reveal next"
- *  disclosure as SproutSidebar/LessonSidebar, dark theme. Kids think first;
- *  hints reveal one at a time on demand. */
-function Hints({ hints }: { hints: string[] }) {
-  const [revealed, setRevealed] = useState(0);
-  const [open, setOpen] = useState(false);
-  if (hints.length === 0) return null;
-  return (
-    <div className="text-[12px] pt-0.5">
-      <button
-        onClick={() => {
-          setOpen((v) => !v);
-          if (revealed === 0) setRevealed(1);
-        }}
-        className="font-bold inline-flex items-center gap-1.5 transition-colors"
-        style={{ color: "var(--ctp-blue)" }}
-      >
-        <svg
-          width="11" height="11" viewBox="0 0 24 24" fill="none"
-          stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"
-          style={{ transform: open ? "rotate(0deg)" : "rotate(-90deg)", transition: "transform 0.15s ease" }}
-        >
-          <polyline points="6 9 12 15 18 9" />
-        </svg>
-        <span aria-hidden>💡</span>
-        Need help? ({revealed}/{hints.length})
-      </button>
-      {open && (
-        <div className="mt-2 space-y-2">
-          {hints.slice(0, revealed).map((h, i) => (
-            <div
-              key={i}
-              className="rounded-lg px-3 py-2"
-              style={{ background: "rgba(137,180,250,0.10)", borderLeft: "3px solid var(--ctp-blue)" }}
-            >
-              <div className="text-[9px] uppercase tracking-wide font-extrabold mb-0.5" style={{ color: "var(--ctp-blue)" }}>
-                Hint {i + 1}
-              </div>
-              <pre className="whitespace-pre-wrap font-mono text-[11px] leading-snug" style={{ color: "var(--ctp-subtext1)" }}>{h}</pre>
-            </div>
-          ))}
-          {revealed < hints.length && (
-            <button
-              onClick={() => setRevealed((n) => n + 1)}
-              className="text-[12px] font-bold transition-colors"
-              style={{ color: "var(--ctp-blue)" }}
-            >
-              Show me another hint →
-            </button>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
 
-/** **bold** in an instruction → highlighted blue keyword. Same pattern as
- *  SproutSidebar.renderInstr. */
 function renderInstr(text: string): React.ReactNode[] {
   return text.split(/(\*\*[^*]+\*\*)/g).map((p, i) =>
     p.startsWith("**") && p.endsWith("**") ? (

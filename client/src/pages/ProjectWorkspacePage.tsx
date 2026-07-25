@@ -504,7 +504,7 @@ export function ProjectWorkspacePage() {
             ...c,
             {
               kind: "info",
-              text: `Not done yet, ${verdict.message ?? "your code ran, but it doesn't meet this step's goal."} Check the hints (💡) and Run again.`,
+              text: `Not done yet, ${verdict.message ?? "your code ran, but it doesn't meet this step's goal."} Tap ✨ AI next to Run if you want help, then Run again.`,
               ts: Date.now(),
             },
           ]);
@@ -1318,6 +1318,7 @@ export function ProjectWorkspacePage() {
           running={running}
           onSelectTask={selectTask}
           onCtaAction={handleTaskCta}
+          onAskAi={() => setActiveTabId(PSEUDO_TAB.chatbot)}
           onOpenFile={openTab}
           codeFiles={allFiles}
           openTabIds={openTabIds}
