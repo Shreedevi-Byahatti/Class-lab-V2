@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useStore } from "@/store";
+import { isStudentSession } from "@/lib/studentSession";
 import { ConsoleEntry } from "./ConsolePanel";
 import type { EditorTab } from "./EditorTabs";
 import type { LessonProject, LessonTask, LessonTaskCta } from "./LessonSidebar";
@@ -70,6 +71,7 @@ export function CodeLabSidebar({
   const [openCells, setOpenCells] = useState<Record<string, boolean>>({
     step: true,
     steps: true,
+    teacher: false,
   });
   const toggle = (id: string) =>
     setOpenCells((c) => ({ ...c, [id]: !c[id] }));
@@ -181,6 +183,38 @@ export function CodeLabSidebar({
             })}
           </div>
         </Cell>
+
+        {/* 3 - TEACHER TIPS: the step's authored teacherNotes, rendered ONLY in
+            teacher/sandbox sessions (students never see this cell). Before this
+            cell existed the notes were data-only and no teacher ever saw them:
+            "as an average teacher, nothing is clear." Now the script is here:
+            what to say, what the kids do, when the step is done. */}
+        {!isStudentSession() && (() => {
+          const notes = (currentTask?.theory?.beats ?? [])
+            .map((b) => b.teacherNote)
+            .filter((n): n is string => !!n);
+          if (notes.length === 0) return null;
+          return (
+            <Cell
+              id="teacher"
+              title="Teacher tips"
+              emoji="🍎"
+              accent="var(--ctp-green)"
+              badge={String(notes.length)}
+              open={openCells.teacher}
+              onToggle={() => toggle("teacher")}
+            >
+              <ol className="space-y-2 pl-1">
+                {notes.map((n, i) => (
+                  <li key={i} className="flex gap-2 text-[12px] leading-snug" style={{ color: "var(--ctp-subtext1)" }}>
+                    <span className="shrink-0 font-bold tabular-nums" style={{ color: "var(--ctp-green)" }}>{i + 1}.</span>
+                    <span>{n}</span>
+                  </li>
+                ))}
+              </ol>
+            </Cell>
+          );
+        })()}
 
         {/* Files, Console AND Concy are intentionally NOT in this rail: the left
             Files column, the bottom Console drawer, and the center "LabChat" tab
@@ -305,7 +339,7 @@ function StepBody({
         </div>
       )}
       {task.instructions && (
-        <p className="text-[12.5px] leading-relaxed font-medium" style={{ color: "var(--ctp-subtext1)" }}>
+        <p className="text-[12.5px] leading-relaxed font-medium whitespace-pre-line" style={{ color: "var(--ctp-subtext1)" }}>
           {renderInstr(task.instructions)}
         </p>
       )}
