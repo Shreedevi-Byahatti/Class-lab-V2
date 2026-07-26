@@ -1,15 +1,21 @@
-// ── LabBackdrop v4: generated art scene + live CSS accents ──────────────────
-// The scene is a fal-generated illustration in the house 3D-cozy style
-// (/lab-scene.webp, 84 KB — vs the old 1.4 MB video): ClassLab's lab after
-// hours. Tiny the mouse in reading glasses on her book, a small robot friend
-// with a glowing belly-screen, a toy rocket PARKED on a stool (window lit,
-// idle steam), a shelf of glowing potions, a bubbling flask, a stack of
-// coding blocks — and a vast, calm indigo sky composed to stay empty where
-// the UI sits. Bottom-pinned full-width like the original video.
-// The "animated backdrop" life comes from CSS on top: tiled stars, a few
-// twinklers, one rare comet, and the neon bench line breathing. All
-// transform/opacity, all stopped under prefers-reduced-motion.
-// Decorative: aria-hidden, pointer-events-none.
+// ── LabBackdrop v5: generated ANIMATED lab scene (video loop + CSS sky) ─────
+// The scene is generated in the house 3D-cozy style and then brought to life
+// as a true ambient loop:
+//   still:  nano-banana-pro, art-directed for UI (vast empty indigo sky where
+//           content sits; toy-scale charm pushed to the wings: Tiny reading
+//           in her glasses far-left by the potion shelf + bubbling flask;
+//           Robo beside the PARKED rocket far-right; Blockly stack center)
+//   motion: kling v2.5-turbo image-to-video with tail_image = start image,
+//           so the 5s clip ends on its first frame — a seamless loop of
+//           micro-motion only (bubbles, steam, glow pulses, blinks, shimmer).
+// /lab-scene.mp4 (~a few MB less than the old backdrop pipeline's cost) with
+// /lab-scene.webp (47 KB) as poster — which is also the reduced-motion and
+// data-saver fallback. CSS adds live stars/twinkles/comet in the sky above
+// the artwork. Decorative: aria-hidden, pointer-events-none.
+
+/** Decorative backdrop: honor reduced motion by never starting the video. */
+const REDUCED_MOTION =
+  typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 const TWINKLES: { top: string; left: string; delay: string; size: number }[] = [
   { top: "10%", left: "16%", delay: "0s",   size: 3 },
@@ -25,7 +31,7 @@ const TWINKLES: { top: string; left: string; delay: string; size: number }[] = [
 export function LabBackdrop() {
   return (
     <div aria-hidden className="lab-backdrop absolute inset-0 overflow-hidden pointer-events-none">
-      {/* sky fill above the artwork (matches the image's top tones) */}
+      {/* sky fill above the artwork (matches the scene's top tones) */}
       <div className="absolute inset-0"
         style={{ background: "linear-gradient(180deg, #0a0a14 0%, #0d0d1a 55%, #11111b 100%)" }} />
 
@@ -38,18 +44,28 @@ export function LabBackdrop() {
       ))}
       <span className="lab-comet absolute" />
 
-      {/* THE SCENE — bottom-pinned full width, exactly like the old video */}
+      {/* THE SCENE — seamless ambient loop, bottom-pinned full width (the
+          original video's placement); poster = still art = reduced-motion
+          fallback. */}
       <div className="absolute inset-x-0 bottom-0">
-        <img src="/lab-scene.webp" alt="" className="block w-full h-auto" />
+        <video
+          autoPlay={!REDUCED_MOTION}
+          muted
+          loop
+          playsInline
+          poster="/lab-scene.webp"
+          preload="auto"
+          className="block w-full h-auto"
+          // belt-and-braces: some embedded/webview autoplay policies defer even
+          // muted autoplay until nudged; a rejected play() just leaves the poster
+          onCanPlay={(e) => { if (!REDUCED_MOTION) e.currentTarget.play().catch(() => {}); }}
+        >
+          {!REDUCED_MOTION && <source src="/lab-scene.mp4" type="video/mp4" />}
+        </video>
         {/* blend the artwork's top edge into the CSS sky (kills the seam) */}
         <div className="absolute inset-x-0 top-0 h-28"
           style={{ background: "linear-gradient(180deg, #0a0a14 0%, rgba(10,10,20,0.6) 45%, transparent 100%)" }} />
       </div>
-
-      {/* the neon bench line breathes */}
-      <div className="lab-pulse absolute inset-x-0 bottom-0 h-16" style={{
-        background: "radial-gradient(60% 100% at 50% 100%, rgba(245,194,231,0.22), transparent 70%)",
-      }} />
     </div>
   );
 }
