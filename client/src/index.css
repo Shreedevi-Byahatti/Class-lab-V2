@@ -195,17 +195,54 @@ html[data-theme="light"] {
   9%    { opacity: 0; transform: rotate(-32deg) translateX(-42vw); }
   100%  { opacity: 0; transform: rotate(-32deg) translateX(-42vw); }
 }
-.lab-backdrop .lab-bubble {
-  filter: blur(10px);
-  animation-name: lab-bubble-drift;
+/* neon shelf edge — the video's signature, abstracted to one glowing line */
+.lab-backdrop .lab-shelf-edge {
+  bottom: 4.5vh;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 2%, rgba(203,166,247,0.5), rgba(245,194,231,0.55) 45%, rgba(137,180,250,0.4) 75%, transparent 98%);
+  box-shadow: 0 0 14px rgba(203,166,247,0.35), 0 0 34px rgba(245,194,231,0.18);
+}
+/* bubbles rising inside the glassware (SVG circles, clipped to the vessel) */
+.lab-backdrop .lab-bub {
+  animation-name: lab-bub-rise;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
 }
-@keyframes lab-bubble-drift {
-  0%   { transform: translateY(0) scale(1); opacity: 0; }
-  12%  { opacity: 1; }
-  85%  { opacity: 0.55; }
-  100% { transform: translateY(-58vh) scale(1.25); opacity: 0; }
+@keyframes lab-bub-rise {
+  0%   { transform: translateY(0); opacity: 0; }
+  15%  { opacity: 0.9; }
+  80%  { opacity: 0.7; }
+  100% { transform: translateY(-40px); opacity: 0; }
+}
+/* steam wisps above the heated flask */
+.lab-backdrop .lab-steam {
+  animation: lab-steam-rise 6s ease-in-out infinite;
+  opacity: 0;
+}
+@keyframes lab-steam-rise {
+  0%   { transform: translateY(6px); opacity: 0; }
+  25%  { opacity: 0.55; }
+  60%  { opacity: 0.25; }
+  100% { transform: translateY(-10px); opacity: 0; }
+}
+/* burner flame flicker (same spirit as the LabOrnaments flame) */
+.lab-backdrop .lab-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: lab-flame-flick 0.9s ease-in-out infinite;
+}
+@keyframes lab-flame-flick {
+  0%, 100% { transform: scale(1); }
+  20%      { transform: scale(1.08, 0.92) skewX(2deg); }
+  60%      { transform: scale(0.94, 1.07); }
+}
+/* soft glow pulse (glowing test tube) */
+.lab-backdrop .lab-pulse {
+  animation: lab-glow-pulse 5s ease-in-out infinite;
+}
+@keyframes lab-glow-pulse {
+  0%, 100% { opacity: 0.25; }
+  50%      { opacity: 0.75; }
 }
 @media (prefers-reduced-motion: reduce) {
   .lab-backdrop * { animation: none !important; }
