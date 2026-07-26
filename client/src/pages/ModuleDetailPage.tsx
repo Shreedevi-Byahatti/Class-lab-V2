@@ -221,10 +221,14 @@ function LessonRow({ lesson, first, isDone, isNext, inProg, gated }: { lesson: L
       </span>
 
       <span className="flex-1 min-w-0">
-        <span className="flex items-center gap-1.5">
-          <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: status.color }} />
-          <span className="text-[10px] uppercase tracking-wider font-bold" style={{ color: status.color }}>{status.label}</span>
-        </span>
+        {/* defaults are silent: only exceptional states (up next / in progress /
+            completed) earn a status line — never "Not started" ×8 */}
+        {(isDone || isNext || inProg) && (
+          <span className="flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: status.color }} />
+            <span className="text-[10px] uppercase tracking-wider font-bold" style={{ color: status.color }}>{status.label}</span>
+          </span>
+        )}
         <span className="block text-[15px] font-semibold leading-snug mt-0.5 line-clamp-2" style={{ color: "var(--ctp-text)" }}>
           {lesson.title}
         </span>

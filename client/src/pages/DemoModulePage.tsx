@@ -1,7 +1,7 @@
 // ── Projects Phase 2 (ideation): the Demo Module ────────────────────────────
-// Teacher-only. Every grade band's ready-to-run demo class as generous list
-// rows (big art, status line, grade + time pills, CTA right). All four
-// entries are REAL projects; a row opens the live lesson in sandbox.
+// Teacher-only. One demo class per grade band, as a 2×2 grid of production-
+// style cards (each demo is a mini-module with no drill-in page). All four
+// entries are REAL projects; a card opens the live lesson in sandbox.
 // Students (real session OR dev preview) are bounced to /projects.
 // Mocha-locked via .lab-mocha; backdrop respects prefers-reduced-motion.
 import { Link, Navigate } from "react-router-dom";
@@ -93,9 +93,10 @@ export function DemoModulePage() {
   );
 }
 
-/** Production ProjectCard anatomy with the demo's art: corner sticker
- *  (derived), cover + Demo chip, status line, title, hook, explicit
- *  COURSE · GRADE tag + time pill, CTA pinned right. Whole card is the link. */
+/** Demo card, information-audited: every element answers a real question.
+ *  Cover carries the ONE per-card differentiator (explicit course · grade);
+ *  the only status that speaks is the earned one (✓ Run) — defaults are
+ *  silent, no "ready to run" filler, no false NEW. Whole card is the link. */
 function DemoCard({ demo, wasRun }: { demo: DemoEntry; wasRun: boolean }) {
   const path = `/projects/${demo.projectId}`;
   return (
@@ -107,41 +108,27 @@ function DemoCard({ demo, wasRun }: { demo: DemoEntry; wasRun: boolean }) {
       onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--ctp-surface2)"; }}
       onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--lab-card-bd)"; }}
     >
-      {/* corner sticker — derived from state, production geometry */}
-      {wasRun ? (
+      {/* the ONLY sticker: the earned state */}
+      {wasRun && (
         <span className="absolute -top-2 -right-2 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide z-10"
           style={{ backgroundColor: "var(--ctp-green)", color: "#11111b" }}>
           ✓ Run
-        </span>
-      ) : (
-        <span className="absolute -top-2 -right-2 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide shadow-lg z-10"
-          style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b", boxShadow: "0 4px 12px rgba(255,45,135,0.4)" }}>
-          ✨ New
         </span>
       )}
 
       <div className="relative aspect-video rounded-t-2xl overflow-hidden">
         <OptImage src={demo.art} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
-        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide"
-          style={{ backgroundColor: "var(--ctp-peach)", color: "#11111b" }}>
-          Demo class
+        {/* the per-card differentiator lives on the cover, in words */}
+        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10.5px] font-extrabold tracking-wide"
+          style={{ backgroundColor: "rgba(17,17,27,0.8)", color: COURSE_TAG_COLOR[demo.course], backdropFilter: "blur(6px)" }}>
+          {DEMO_COURSE_LABEL[demo.course]} · {demo.gradeLabel}
         </span>
       </div>
 
       <div className="p-5">
-        <div className="flex items-center gap-1.5">
-          <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: wasRun ? "var(--ctp-green)" : "var(--ctp-subtext0)" }} />
-          <span className="text-[10px] uppercase tracking-wider font-bold" style={{ color: wasRun ? "var(--ctp-green)" : "var(--ctp-subtext0)" }}>
-            {wasRun ? "Run with a class" : "Ready to run"}
-          </span>
-        </div>
-        <div className="text-[15px] font-semibold leading-snug mt-0.5" style={{ color: "var(--ctp-text)" }}>{demo.title}</div>
+        <div className="text-[15px] font-semibold leading-snug" style={{ color: "var(--ctp-text)" }}>{demo.title}</div>
         <p className="text-[13px] leading-relaxed line-clamp-2 mt-1 mb-3" style={{ color: "var(--ctp-subtext0)" }}>{demo.hook}</p>
-        <div className="flex items-center gap-2 text-[11px] flex-wrap">
-          {/* explicit course tag — color alone must never carry the course */}
-          <span className="px-2 py-0.5 rounded font-bold" style={{ backgroundColor: "var(--ctp-surface0)", color: COURSE_TAG_COLOR[demo.course] }}>
-            {DEMO_COURSE_LABEL[demo.course]} · {demo.gradeLabel}
-          </span>
+        <div className="flex items-center gap-2 text-[11px]">
           <span className="px-2 py-0.5 rounded font-medium" style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-subtext0)" }}>
             ⏱ {demo.minutes}
           </span>
@@ -149,7 +136,7 @@ function DemoCard({ demo, wasRun }: { demo: DemoEntry; wasRun: boolean }) {
             style={wasRun
               ? { backgroundColor: "var(--ctp-surface1)", color: "var(--ctp-green)" }
               : { background: "var(--lab-cta)", color: "#11111b", boxShadow: "0 4px 14px var(--lab-cta-glow)" }}>
-            {wasRun ? "Replay" : "Run demo →"}
+            {wasRun ? "Replay" : "Try it →"}
           </span>
         </div>
       </div>

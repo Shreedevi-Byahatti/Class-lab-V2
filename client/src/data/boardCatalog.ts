@@ -98,8 +98,8 @@ export const CODING_G12_MODULES: ModuleEntry[] = [
   { id: "module-5",  num: 5,  title: "Variable Vault",     hook: "Boxes that remember: count, store, spend.",         lessonCount: 9,  minutesPerLesson: "~30 min each", conceptSpan: "Variables → Counters",   art: "/tiny/l6/counting.jpg",         placeholder: true },
   { id: "module-6",  num: 6,  title: "Nested Trails",      hook: "Loops inside loops, choices inside choices.",       lessonCount: 10, minutesPerLesson: "~30 min each", conceptSpan: "Nesting → Patterns",     art: "/tiny/l7/climb.jpg",            placeholder: true },
   { id: "module-7",  num: 7,  title: "Bug Hunters",        hook: "Broken plans, backwards steps: find it, fix it.",   lessonCount: 9,  minutesPerLesson: "~30 min each", conceptSpan: "Debugging → Testing",    art: "/tiny/l2/cliff-livingroom.jpg", placeholder: true },
-  { id: "module-8",  num: 8,  title: "Build & Combine",    hook: "Every idea so far, stacked into one machine.",      lessonCount: 10, minutesPerLesson: "~30 min each", conceptSpan: "Combining concepts",     art: "/tiny/l8/create.jpg",           placeholder: true },
-  { id: "module-9",  num: 9,  title: "The Synthesis Run",  hook: "Plan it, build it, run it end to end.",             lessonCount: 9,  minutesPerLesson: "~35 min each", conceptSpan: "Synthesis",              art: "/tiny/l9/almost.jpg",           placeholder: true },
+  { id: "module-8",  num: 8,  title: "Build & Combine",    hook: "Every idea so far, stacked into one machine.",      lessonCount: 10, minutesPerLesson: "~30 min each", conceptSpan: "All concepts → One build", art: "/tiny/l8/create.jpg",         placeholder: true },
+  { id: "module-9",  num: 9,  title: "The Synthesis Run",  hook: "Plan it, build it, run it end to end.",             lessonCount: 9,  minutesPerLesson: "~35 min each", conceptSpan: "Plan → Ship",            art: "/tiny/l9/almost.jpg",           placeholder: true },
   { id: "module-10", num: 10, title: "Capstone Studio",    hook: "Ship a project of their own design.",               lessonCount: 8,  minutesPerLesson: "~35 min each", conceptSpan: "Project → Showcase",     art: "/tiny/l1/finale-kitchen.jpg",   placeholder: true },
 ];
 
@@ -117,11 +117,13 @@ export const COMING_SOON_COPY: Record<string, { title: string; body: string }> =
   "maths|3":    { title: "Math · Grade 3 modules are coming soon",      body: "Fraction Pizzeria is live today, first card in the Demo Module." },
 };
 
-/** The teacher-only Demo Module: every grade band's ready-to-run demo class.
+/** The teacher-only Demo Module: one demo class per grade band.
  *  All four are REAL playable projects. */
+// Hook contract: what the KID does/becomes, then what it teaches. Same shape
+// on every card; "ready-to-run" and other filler phrases are banned copy.
 export const DEMO_MODULE: DemoEntry[] = [
-  { projectId: "robo-big-day-out",    title: "Robo's Big Day Out",   hook: "The first-touch adventure: sequencing, a loop, one big decision.", course: "coding", gradeLabel: "K-2",        minutes: "45 min", art: "/robo/slide-1.webp" },
-  { projectId: "pizza-fractions",     title: "Fraction Pizzeria",    hook: "Run Nonna's shop; every order is a fraction.",                     course: "maths",  gradeLabel: "Grade 3",    minutes: "40 min", art: "/tiny/pizza/signature-pizza.jpg" },
-  { projectId: "world-cup-penalties", title: "World Cup Shootout",   hook: "Code the run to the cup: variables, loops, events, if/then/else.", course: "coding", gradeLabel: "Grades 3-5", minutes: "1 hour", art: "/tiny/football/the-final.png" },
-  { projectId: "comic-demo",          title: "Make Your First Comic", hook: "Direct an AI to ink a superhero comic, prompt by prompt.",        course: "ai",     gradeLabel: "Grades 7-8", minutes: "45 min", art: "/demo/comic/hero.png" },
+  { projectId: "robo-big-day-out",    title: "Robo's Big Day Out",   hook: "Kids code a crashed robot all the way home. Sequencing, loops, one big decision.",      course: "coding", gradeLabel: "K-2",        minutes: "45 min", art: "/robo/slide-1.webp" },
+  { projectId: "pizza-fractions",     title: "Fraction Pizzeria",    hook: "Kids save Nonna's pizzeria, one fraction at a time. Halves, quarters, fraction of a set.", course: "maths",  gradeLabel: "Grade 3",    minutes: "40 min", art: "/tiny/pizza/signature-pizza.jpg" },
+  { projectId: "world-cup-penalties", title: "World Cup Shootout",   hook: "Kids code their team to the World Cup. Variables, loops, events, if/then/else.",        course: "coding", gradeLabel: "Grades 3-5", minutes: "1 hour", art: "/tiny/football/the-final.png" },
+  { projectId: "comic-demo",          title: "Make Your First Comic", hook: "Kids direct an AI to ink their own superhero comic. Prompting, AI literacy.",          course: "ai",     gradeLabel: "Grades 7-8", minutes: "45 min", art: "/demo/comic/hero.png" },
 ];

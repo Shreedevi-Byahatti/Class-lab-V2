@@ -24,8 +24,8 @@ import { isStudentSession } from "@/lib/studentSession";
 import { isDevStudentView, isStudentView, toggleDevStudentView } from "@/lib/labPersona";
 import { getRoomContext, leaveRoom } from "@/lib/roomContext";
 import {
-  COMING_SOON_COPY, COURSE_LABEL, DEMO_MODULE, GRADE_BANDS, MODULE_1_LESSONS,
-  modulesFor, type CourseId, type ModuleEntry,
+  CODING_G12_MODULES, COMING_SOON_COPY, COURSE_LABEL, DEMO_MODULE, GRADE_BANDS,
+  MODULE_1_LESSONS, modulesFor, type CourseId, type ModuleEntry,
 } from "@/data/boardCatalog";
 
 /** Decorative backdrop only — pause for vestibular-sensitive users. */
@@ -174,10 +174,8 @@ function StudentBoard() {
               <div className="text-[26px] font-extrabold leading-tight" style={{ color: "var(--ctp-text)" }}>
                 {next.title}
               </div>
+              {/* no clock on the kid card: minutes are teacher information */}
               <p className="text-[16px] mt-2" style={{ color: "var(--ctp-subtext0)" }}>{next.hook}</p>
-              <p className="text-[14px] mt-2 font-semibold" style={{ color: "var(--ctp-subtext0)" }}>
-                ⏱ About {next.minutes} minutes
-              </p>
             </>
           )}
           <div className="mt-auto pt-5">
@@ -278,6 +276,12 @@ function TeacherBoard() {
   const totalLessons = modules.reduce((n, m) => n + m.lessonCount, 0);
   // The hero IS module 1 — never repeat it in the grid (no duplicate objects).
   const gridModules = modules.filter((m) => m.id !== "module-1");
+  const gridReal = gridModules.filter((m) => !m.placeholder);
+  const gridPlanned = gridModules.filter((m) => m.placeholder);
+  // Roadmap-SCALE without roadmap-DETAIL: fully-drawn fiction reads as
+  // commitments in a pilot, so cap the visible coming-soon cards.
+  const plannedVisible = gridPlanned.slice(0, 3);
+  const plannedHidden = gridPlanned.length - plannedVisible.length;
   const greetName = profileHandle || studentName || "friend";
 
   return (
@@ -327,11 +331,12 @@ function TeacherBoard() {
           </div>
           <div className="p-6 flex-1 flex flex-col">
             <div className="flex items-center gap-2 mb-2 text-[11px] font-bold">
-              <span className="px-2 py-0.5 rounded" style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-blue)" }}>Coding · Grades 1-2</span>
+              {/* course chip dropped: scope is ambient (dropdowns above, section header below) */}
               <span className="px-2 py-0.5 rounded" style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-subtext0)" }}>Module 1 of {modules.length || 10}</span>
             </div>
             <div className="text-xl font-extrabold" style={{ color: "var(--ctp-text)" }}>Tiny&apos;s Coding Fundamentals</div>
-            <p className="text-[13px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>{m1Next.hook}</p>
+            {/* the MODULE's own hook — the next lesson already speaks in the Next: line */}
+            <p className="text-[13px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>{CODING_G12_MODULES[0].hook}</p>
             <div className="mt-3 flex items-center gap-3">
               <div className="h-1.5 w-44 rounded-full" style={{ backgroundColor: "var(--ctp-surface1)" }}>
                 <div className="h-full rounded-full" style={{ width: `${(m1Done / MODULE_1_LESSONS.length) * 100}%`, background: "linear-gradient(90deg, var(--ctp-green), var(--ctp-yellow))" }} />
@@ -380,10 +385,8 @@ function TeacherBoard() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           <DemoModuleCard demosRun={demosRun} onOpen={() => navigate("/projects/demos")} />
 
-          {gridModules.map((m) => (
-            m.placeholder
-              ? <ComingSoonCard key={m.id} m={m} />
-              : (
+          {gridReal.map((m) => (
+            (
                 <article key={m.id} role="button" tabIndex={0}
                   onClick={() => navigate(`/projects/module/${m.id}`)}
                   onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate(`/projects/module/${m.id}`); } }}
@@ -408,6 +411,14 @@ function TeacherBoard() {
                 </article>
               )
           ))}
+
+          {plannedVisible.map((m) => <ComingSoonCard key={m.id} m={m} />)}
+          {plannedHidden > 0 && (
+            <div className="rounded-2xl grid place-items-center text-center min-h-[120px] p-6"
+              style={{ border: "1.5px dashed var(--ctp-surface1)", color: "var(--ctp-subtext0)", backgroundColor: "var(--lab-glass)", backdropFilter: "blur(8px)" }}>
+              <span className="text-[13px] font-bold">…and {plannedHidden} more modules on the roadmap</span>
+            </div>
+          )}
 
           {modules.length === 0 && comingSoon && (
             <div
@@ -438,25 +449,21 @@ function DemoModuleCard({ demosRun, onOpen }: { demosRun: number; onOpen: () => 
       onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--ctp-peach)"; }}
       onMouseLeave={(e) => { e.currentTarget.style.borderColor = "rgba(250,179,135,0.3)"; }}
     >
-      {/* sticker DERIVED from state, never authored */}
-      {demosRun === 0 && (
-        <span className="absolute -top-2 -right-2 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide shadow-lg z-10"
-          style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b", boxShadow: "0 4px 12px rgba(255,45,135,0.4)" }}>
-          ✨ New
-        </span>
-      )}
+      {/* defaults are silent: no sticker until a state is EARNED (progress bar
+          below appears once demos have been run) */}
       <div className="relative aspect-video rounded-t-2xl overflow-hidden">
         <OptImage src="/robo/slide-1.webp" alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
         <CoverChip demo>Demo Module</CoverChip>
       </div>
       <div className="p-5">
-        <div className="text-[15px] font-semibold leading-snug" style={{ color: "var(--ctp-text)" }}>Demo Classes · All Grades</div>
+        {/* "All grades" said once (the K-8 pill), not four times */}
+        <div className="text-[15px] font-semibold leading-snug" style={{ color: "var(--ctp-text)" }}>Demo Classes</div>
         <p className="text-[13px] leading-relaxed line-clamp-2 mt-0.5 mb-3" style={{ color: "var(--ctp-subtext0)" }}>
-          One ready-to-run demo for every grade band.
+          Pitch ClassLab to any grade: four wow lessons, zero prep.
         </p>
         <div className="flex items-center gap-2 text-[11px] flex-wrap">
-          <ConceptPill label="Robo · Pizza · World Cup · Comic" />
-          <Tag>K-8 · 4 demos</Tag>
+          <Tag>K-8</Tag>
+          <Tag>4 classes</Tag>
         </div>
         {demosRun > 0 && (
           <div className="mt-3">
@@ -469,7 +476,7 @@ function DemoModuleCard({ demosRun, onOpen }: { demosRun: number; onOpen: () => 
         <div className="flex items-center mt-3">
           <span className="ml-auto px-3.5 py-1.5 rounded-full font-extrabold text-[12px]"
             style={{ background: "var(--lab-cta)", color: "#11111b", boxShadow: "0 4px 14px var(--lab-cta-glow)" }}>
-            Open demos →
+            Open →
           </span>
         </div>
       </div>
