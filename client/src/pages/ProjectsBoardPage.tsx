@@ -85,7 +85,8 @@ export function ProjectsBoardPage() {
           <div
             className="rounded-lg p-6 mb-8 flex items-center justify-between gap-6"
             style={{
-              backgroundColor: "rgba(17,17,27,0.85)",
+              // Token-derived frosting so ALL themes (dark / vibe / light) take.
+              backgroundColor: "color-mix(in srgb, var(--ctp-crust) 86%, transparent)",
               backdropFilter: "blur(12px)",
               WebkitBackdropFilter: "blur(12px)",
               border: "1px solid var(--ctp-surface0)",
@@ -122,7 +123,7 @@ export function ProjectsBoardPage() {
               className="rounded-2xl overflow-hidden md:flex"
               style={{
                 background:
-                  "linear-gradient(135deg, rgba(203,166,247,0.18) 0%, rgba(255,45,135,0.15) 60%, rgba(255,252,0,0.10) 100%), rgba(17,17,27,0.85)",
+                  "linear-gradient(135deg, rgba(203,166,247,0.18) 0%, rgba(255,45,135,0.15) 60%, rgba(255,252,0,0.10) 100%), color-mix(in srgb, var(--ctp-crust) 86%, transparent)",
                 backdropFilter: "blur(12px)",
                 WebkitBackdropFilter: "blur(12px)",
                 border: "1px solid var(--ctp-surface0)",
@@ -224,7 +225,7 @@ export function ProjectsBoardPage() {
               {modules.length === 0 && comingSoon && (
                 <div
                   className="rounded-lg p-6 grid place-items-center text-center min-h-[200px]"
-                  style={{ border: "1.5px dashed var(--ctp-surface1)", color: "var(--ctp-subtext0)", backgroundColor: "rgba(17,17,27,0.5)", backdropFilter: "blur(8px)" }}
+                  style={{ border: "1.5px dashed var(--ctp-surface1)", color: "var(--ctp-subtext0)", backgroundColor: "color-mix(in srgb, var(--ctp-crust) 55%, transparent)", backdropFilter: "blur(8px)" }}
                 >
                   <div>
                     <div className="font-bold text-[14px] mb-1" style={{ color: "var(--ctp-text)" }}>{comingSoon.title}</div>
@@ -288,7 +289,8 @@ function ModuleCard({
         </span>
       )}
 
-      <div className="relative aspect-video">
+      {/* rounded on the cover (not the wrapper) so corner stickers poke out like prod */}
+      <div className="relative aspect-video rounded-t-lg overflow-hidden">
         <OptImage src={cover} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
         <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold tracking-wider"
           style={chipDemo
@@ -336,7 +338,7 @@ function ModuleCard({
 
   if (gated) {
     return (
-      <div className="relative rounded-lg overflow-hidden" aria-disabled="true"
+      <div className="relative rounded-lg" aria-disabled="true"
         style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)", opacity: 0.6, cursor: "not-allowed" }}
         title="Your teacher hasn't unlocked this module yet">
         {body}
@@ -348,7 +350,7 @@ function ModuleCard({
       role="button" tabIndex={0}
       onClick={onOpen}
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(); } }}
-      className="group relative rounded-lg overflow-hidden cursor-pointer transition-all"
+      className="group relative rounded-lg cursor-pointer transition-all"
       style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
       onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--ctp-surface1)"; }}
       onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--ctp-surface0)"; }}

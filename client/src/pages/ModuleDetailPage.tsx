@@ -1,20 +1,26 @@
 // ── Projects Phase 2 (ideation): module detail ──────────────────────────────
 // The drill-in for one module: hero (cover, tags, rollup, continue CTA),
-// concept coverage, then every lesson as a row. Module 1 is REAL (tiny-*
-// lessons, live progress, real links); placeholder modules render an honest
-// coming-soon panel. Same design tokens as the board; backdrop unchanged.
+// concept coverage, then the lessons as a 2-COLUMN GRID of production-style
+// cards (the ProjectCard anatomy — status line, title, hook, pills, corner
+// sticker — upgraded with the lesson's own art; CTA pinned right). Module 1 is
+// REAL (tiny-* lessons, live progress, real links); placeholder modules render
+// an honest coming-soon panel.
+// All surfaces derive from theme tokens so dark / vibe / light all take.
 import { Link, Navigate, useParams } from "react-router-dom";
 import { useStore } from "@/store";
 import { OptImage } from "@/components/shared/OptImage";
 import { OrbitSparkles } from "@/components/lab/LabOrnaments";
 import { getRoomContext, leaveRoom } from "@/lib/roomContext";
-import { CODING_G12_MODULES, MODULE_1_LESSONS } from "@/data/boardCatalog";
+import { CODING_G12_MODULES, type LessonEntry } from "@/data/boardCatalog";
 
 function clickClearsRoom(e: React.MouseEvent, path: string) {
   if (!getRoomContext()) return;
   e.preventDefault();
   leaveRoom(path);
 }
+
+/** Frosted panel background derived from the active theme (not hardcoded ink). */
+const FROST = "color-mix(in srgb, var(--ctp-crust) 86%, transparent)";
 
 export function ModuleDetailPage() {
   const { moduleId = "" } = useParams();
@@ -50,9 +56,9 @@ export function ModuleDetailPage() {
             ← All modules
           </Link>
 
-          {/* hero — frosted banner style */}
+          {/* hero — frosted banner style, theme-token derived */}
           <div className="rounded-2xl overflow-hidden md:flex mb-4"
-            style={{ backgroundColor: "rgba(17,17,27,0.85)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", border: "1px solid var(--ctp-surface0)" }}>
+            style={{ backgroundColor: FROST, backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", border: "1px solid var(--ctp-surface0)" }}>
             <div className="relative md:w-[42%] shrink-0 min-h-[210px]">
               <OptImage src={mod.art} alt="" className="absolute inset-0 w-full h-full object-cover" />
             </div>
@@ -91,7 +97,7 @@ export function ModuleDetailPage() {
             <>
               {/* concept coverage */}
               <div className="rounded-lg px-5 py-3.5 mb-4 flex items-center gap-2 flex-wrap"
-                style={{ backgroundColor: "rgba(17,17,27,0.85)", backdropFilter: "blur(12px)", border: "1px solid var(--ctp-surface0)" }}>
+                style={{ backgroundColor: FROST, backdropFilter: "blur(12px)", border: "1px solid var(--ctp-surface0)" }}>
                 <span className="text-[10.5px] font-extrabold tracking-widest" style={{ color: "var(--ctp-overlay1)" }}>TEACHES</span>
                 {concepts.map((c) => {
                   const covered = lessons.some((l) => l.concept === c && done(l.projectId));
@@ -104,59 +110,24 @@ export function ModuleDetailPage() {
                 })}
               </div>
 
-              {/* lesson rows */}
+              {/* lessons — 2-column grid of production-style cards */}
+              <div className="mb-3 flex items-baseline">
+                <h2 className="text-[12px] font-bold uppercase tracking-wider" style={{ color: "#ffffff", textShadow: "0 1px 8px rgba(0,0,0,0.5)" }}>
+                  Lessons
+                </h2>
+                <span className="ml-auto text-[12px]" style={{ color: "rgba(255,255,255,0.6)", textShadow: "0 1px 6px rgba(0,0,0,0.5)" }}>
+                  Teacher view · every lesson open
+                </span>
+              </div>
               <div className="rounded-lg overflow-hidden mb-4"
-                style={{ backgroundColor: "rgba(17,17,27,0.85)", backdropFilter: "blur(12px)", border: "1px solid var(--ctp-surface0)" }}>
-                <div className="flex items-baseline px-5 pt-4 pb-2">
-                  <h2 className="text-[14px] font-extrabold" style={{ color: "var(--ctp-text)" }}>Lessons</h2>
-                  <span className="ml-auto text-[11.5px]" style={{ color: "var(--ctp-overlay1)" }}>Teacher view · every lesson open</span>
-                </div>
-                {lessons.map((l) => {
-                  const isDone = done(l.projectId);
-                  const isNext = l.projectId === next.projectId && !isDone;
-                  return (
-                    <Link
-                      key={l.projectId}
-                      to={`/projects/${l.projectId}`}
-                      onClick={(e) => clickClearsRoom(e, `/projects/${l.projectId}`)}
-                      className="flex items-center gap-4 px-5 py-3 transition-colors"
-                      style={{ borderTop: "1px solid var(--ctp-surface0)" }}
-                      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "rgba(49,50,68,0.4)"; }}
-                      onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent"; }}
-                    >
-                      <span className="w-7 h-7 rounded-lg grid place-items-center text-[11px] font-extrabold shrink-0"
-                        style={isDone
-                          ? { backgroundColor: "rgba(166,227,161,0.16)", color: "var(--ctp-green)" }
-                          : isNext
-                            ? { backgroundColor: "rgba(249,226,175,0.16)", color: "var(--ctp-yellow)" }
-                            : { backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-subtext0)" }}>
-                        {isDone ? "✓" : `L${l.num}`}
-                      </span>
-                      <span className="relative w-[86px] h-[54px] rounded-lg overflow-hidden shrink-0 hidden sm:block">
-                        <OptImage src={l.art} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
-                      </span>
-                      <span className="flex-1 min-w-0">
-                        <span className="block text-[13.5px] font-bold truncate" style={{ color: "var(--ctp-text)" }}>L{l.num} · {l.title}</span>
-                        <span className="block text-[11.5px] truncate" style={{ color: "var(--ctp-overlay1)" }}>{l.hook}</span>
-                      </span>
-                      <span className="hidden md:inline px-2 py-0.5 rounded text-[10px] font-bold shrink-0"
-                        style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-mauve)" }}>
-                        🎯 {l.concept}
-                      </span>
-                      <span className="text-[11px] shrink-0" style={{ color: "var(--ctp-overlay1)" }}>⏱ {l.minutes} min</span>
-                      <span className="px-3 py-1 rounded-full text-[11.5px] font-extrabold shrink-0"
-                        style={isNext
-                          ? { backgroundColor: "var(--ctp-mauve)", color: "#11111b" }
-                          : { border: "1px solid var(--ctp-surface1)", color: isDone ? "var(--ctp-green)" : "var(--ctp-subtext0)" }}>
-                        {isDone ? "Replay" : isNext ? "Continue →" : "Open"}
-                      </span>
-                    </Link>
-                  );
-                })}
+                style={{ backgroundColor: FROST, backdropFilter: "blur(12px)", border: "1px solid var(--ctp-surface0)" }}>
+                {lessons.map((l, i) => (
+                  <LessonRow key={l.projectId} lesson={l} first={i === 0} isDone={done(l.projectId)} isNext={l.projectId === next.projectId && !done(l.projectId)} inProg={prog(l.projectId)} />
+                ))}
               </div>
 
               <div className="rounded-lg px-5 py-3 text-[12.5px] flex items-center gap-2.5"
-                style={{ backgroundColor: "rgba(17,17,27,0.85)", backdropFilter: "blur(12px)", border: "1px solid var(--ctp-surface0)", color: "var(--ctp-subtext0)" }}>
+                style={{ backgroundColor: FROST, backdropFilter: "blur(12px)", border: "1px solid var(--ctp-surface0)", color: "var(--ctp-subtext0)" }}>
                 <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: "var(--ctp-green)" }} />
                 As a teacher you can open any lesson any time. Students see these unlock as you teach them in class.
               </div>
@@ -164,7 +135,7 @@ export function ModuleDetailPage() {
           ) : (
             /* placeholder module — honest coming-soon panel */
             <div className="rounded-lg p-10 text-center"
-              style={{ backgroundColor: "rgba(17,17,27,0.85)", backdropFilter: "blur(12px)", border: "1.5px dashed var(--ctp-surface1)" }}>
+              style={{ backgroundColor: FROST, backdropFilter: "blur(12px)", border: "1.5px dashed var(--ctp-surface1)" }}>
               <div className="text-[15px] font-extrabold mb-1" style={{ color: "var(--ctp-text)" }}>This module is on the roadmap</div>
               <div className="text-[13px]" style={{ color: "var(--ctp-subtext0)" }}>
                 Module {mod.num} · {mod.title} is a layout stand-in on this ideation branch. Its lesson list appears here once the module is authored.
@@ -174,5 +145,67 @@ export function ModuleDetailPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Generous list row: big art (the anchor), stacked title/hook, status line,
+ *  pills, CTA pinned right. Whole row is the link (prod behavior). */
+function LessonRow({ lesson, first, isDone, isNext, inProg }: { lesson: LessonEntry; first: boolean; isDone: boolean; isNext: boolean; inProg: boolean }) {
+  const status = isDone
+    ? { label: "Completed", color: "var(--ctp-green)" }
+    : isNext
+      ? { label: "Up next", color: "var(--ctp-yellow)" }
+      : inProg
+        ? { label: "In Progress", color: "var(--ctp-yellow)" }
+        : { label: "Not started", color: "var(--ctp-overlay1)" };
+  const cta = isDone ? "Replay" : isNext ? (inProg ? "Continue →" : "Start →") : "Open";
+  const path = `/projects/${lesson.projectId}`;
+
+  return (
+    <Link
+      to={path}
+      onClick={(e) => clickClearsRoom(e, path)}
+      className="flex items-center gap-5 px-5 py-4 transition-colors"
+      style={{ borderTop: first ? "none" : "1px solid var(--ctp-surface0)" }}
+      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "color-mix(in srgb, var(--ctp-surface0) 45%, transparent)"; }}
+      onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent"; }}
+    >
+      {/* the image is the row's anchor: big, with the lesson chip on it */}
+      <span className="relative w-[150px] h-[92px] rounded-xl overflow-hidden shrink-0">
+        <OptImage src={lesson.art} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+        <span className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold tracking-wider"
+          style={isDone
+            ? { backgroundColor: "var(--ctp-green)", color: "#11111b" }
+            : { backgroundColor: "rgba(17,17,27,0.78)", color: "#ffffff", backdropFilter: "blur(6px)" }}>
+          {isDone ? "✓ L" + lesson.num : `L${lesson.num}`}
+        </span>
+      </span>
+
+      <span className="flex-1 min-w-0">
+        <span className="flex items-center gap-1.5">
+          <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: status.color }} />
+          <span className="text-[10px] uppercase tracking-wider font-bold" style={{ color: status.color }}>{status.label}</span>
+        </span>
+        <span className="block text-[15px] font-semibold leading-snug mt-0.5 truncate" style={{ color: "var(--ctp-text)" }}>
+          {lesson.title}
+        </span>
+        <span className="block text-[12.5px] mt-0.5 truncate" style={{ color: "var(--ctp-subtext0)" }}>{lesson.hook}</span>
+        <span className="flex items-center gap-2 text-[11px] mt-2">
+          <span className="px-2 py-0.5 rounded font-bold" style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-mauve)" }}>
+            {`🎯 ${lesson.concept}`}
+          </span>
+          <span className="px-2 py-0.5 rounded font-medium" style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-subtext0)" }}>
+            ⏱ {lesson.minutes} min
+          </span>
+        </span>
+      </span>
+
+      <span className="px-4 py-2 rounded-full font-extrabold text-[12.5px] shrink-0 press-bounce"
+        style={isNext
+          ? { background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b", boxShadow: "0 6px 18px rgba(255,45,135,0.35)" }
+          : { backgroundColor: "var(--ctp-surface0)", color: isDone ? "var(--ctp-green)" : "var(--ctp-text)", border: "1px solid var(--ctp-surface1)" }}>
+        {cta}
+      </span>
+    </Link>
   );
 }
