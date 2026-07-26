@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Projects Phase 2 — v2 Module Detail (Teacher)</title>
+<style>
+  /* v2 MODULE DETAIL — the drill-in that was missing. Teacher persona: every
+     lesson open (no locks), plus teacher-only actions (Open in a room). Same
+     tokens/anatomy as the board; real per-lesson art; theme-safe with toggle.
+     Static ideation mock — throwaway. */
+  *{box-sizing:border-box;margin:0}
+  :root{
+    --base:#0a0a14;
+    --panel:rgba(17,17,27,.74); --panel2:rgba(24,24,37,.62);
+    --bd:rgba(203,166,247,.16); --bd2:rgba(205,214,244,.09);
+    --tx:#cdd6f4; --hd:#ffffff; --mt:#a6adc8; --ft:#7f849c;
+    --mauve:#cba6f7; --pink:#f5c2e7; --blue:#89b4fa; --green:#a6e3a1;
+    --yellow:#f9e2af; --peach:#fab387; --red:#f38ba8;
+    --btn2bg:rgba(205,214,244,.07);
+  }
+  :root[data-theme="light"]{
+    --base:#eff1f5;
+    --panel:rgba(255,255,255,.84); --panel2:rgba(255,255,255,.66);
+    --bd:rgba(136,57,239,.22); --bd2:rgba(76,79,105,.14);
+    --tx:#4c4f69; --hd:#232634; --mt:#6c6f85; --ft:#8c8fa1;
+    --mauve:#8839ef; --pink:#ea76cb; --blue:#1e66f5; --green:#40a02b;
+    --yellow:#df8e1d; --peach:#fe640b; --red:#d20f39;
+    --btn2bg:rgba(76,79,105,.07);
+  }
+  body{background:var(--base);color:var(--tx);font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+  .stage{position:relative;height:100vh;overflow:hidden}
+  .stage>video{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;pointer-events:none}
+  .orn{position:absolute;pointer-events:none}
+  .orbit{top:10vh;left:4vw;opacity:.85;animation:orbit 14s linear infinite}
+  @keyframes orbit{to{transform:rotate(360deg)}}
+  .scroll{position:absolute;inset:0;overflow-y:auto}
+  .wrap{max-width:980px;margin:0 auto;padding:26px 40px 90px}
+  .mocknav{position:fixed;right:14px;bottom:14px;z-index:9;display:flex;gap:6px;font-size:11px}
+  .mocknav a,.mocknav button{color:var(--ft);text-decoration:none;padding:4px 9px;border:1px solid var(--bd2);border-radius:8px;background:var(--panel);cursor:pointer;font:inherit}
+  .mocknav .on{color:var(--mauve);border-color:var(--bd)}
+  .glass{background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--bd2);border-radius:20px}
+
+  /* sits on the raw video: always light, both themes */
+  .back{display:inline-flex;align-items:center;gap:7px;color:rgba(255,255,255,.75);font-size:13px;font-weight:700;margin-bottom:14px;text-decoration:none;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+  .back:hover{color:#fff}
+
+  /* hero */
+  .hero{display:grid;grid-template-columns:1fr 1.05fr;overflow:hidden;margin-bottom:16px}
+  .hcov{position:relative;min-height:250px;background:var(--panel2)}
+  .hcov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hbody{padding:22px 24px}
+  .tagrow{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+  .ctag{font-size:10px;font-weight:800;letter-spacing:.08em;padding:4px 10px;border-radius:999px;white-space:nowrap}
+  .ctag.coding{background:rgba(137,180,250,.16);color:var(--blue);border:1px solid rgba(137,180,250,.25)}
+  .ctag.mod{background:var(--btn2bg);color:var(--mt);border:1px solid var(--bd2)}
+  .hbody h1{font-size:24px;font-weight:800;color:var(--hd);letter-spacing:-.02em;line-height:1.15}
+  .hbody .deck{font-size:13.5px;color:var(--mt);margin-top:8px}
+  .facts{display:flex;gap:9px;align-items:center;color:var(--ft);font-size:12px;margin-top:12px;flex-wrap:wrap}
+  .facts i{width:3px;height:3px;border-radius:50%;background:var(--ft)}
+  .pwrap{margin-top:14px}
+  .pbar{height:6px;border-radius:99px;background:var(--btn2bg);overflow:hidden}
+  .pbar b{display:block;height:100%;width:33%;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--yellow))}
+  .plabel{font-size:11.5px;color:var(--ft);margin-top:5px}
+  .ctarow{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .btn{border:none;cursor:pointer;font-weight:800;font-size:13px;padding:10px 18px;border-radius:12px}
+  .btn.primary{background:linear-gradient(90deg,var(--pink),var(--yellow));color:#11111b}
+  .btn.ghost{background:var(--btn2bg);color:var(--tx);border:1px solid var(--bd2)}
+
+  /* concept coverage */
+  .band{display:flex;align-items:center;gap:10px;padding:13px 20px;margin-bottom:16px;flex-wrap:wrap}
+  .band .lbl{font-size:10.5px;font-weight:800;letter-spacing:.1em;color:var(--ft)}
+  .chip{font-size:11.5px;font-weight:700;color:var(--tx);background:var(--btn2bg);border:1px solid var(--bd2);border-radius:99px;padding:5px 12px}
+  .chip.done{color:var(--green);border-color:rgba(166,227,161,.35)}
+
+  /* lesson list */
+  .lessons{padding:8px 10px}
+  .lhead{display:flex;align-items:baseline;padding:10px 12px 8px}
+  .lhead h2{font-size:15px;font-weight:800;color:var(--hd)}
+  .lhead span{margin-left:auto;font-size:11.5px;color:var(--ft)}
+  .lrow{display:grid;grid-template-columns:auto auto 1fr auto auto;gap:13px;align-items:center;padding:9px 12px;border-radius:14px;transition:background .12s}
+  .lrow:hover{background:var(--panel2)}
+  .lrow+.lrow{border-top:1px solid var(--bd2)}
+  .lthumb{width:86px;height:54px;border-radius:10px;overflow:hidden;position:relative;background:var(--panel2)}
+  .lthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .lnum{width:27px;height:27px;border-radius:9px;font-size:11px;font-weight:800;display:grid;place-items:center;background:var(--btn2bg);color:var(--mt)}
+  .lrow.done .lnum{background:rgba(166,227,161,.16);color:var(--green)}
+  .lrow.next .lnum{background:rgba(249,226,175,.16);color:var(--yellow)}
+  .lmain b{font-size:13.5px;color:var(--hd);display:block;line-height:1.3}
+  .lmain span{font-size:11.5px;color:var(--ft)}
+  .ltag{font-size:10px;font-weight:800;letter-spacing:.05em;color:var(--blue);background:rgba(137,180,250,.13);border-radius:99px;padding:3px 10px;white-space:nowrap}
+  .lact{font-size:11.5px;font-weight:800;padding:6px 13px;border-radius:99px;white-space:nowrap;border:1px solid var(--bd2);color:var(--mt);background:none;cursor:pointer}
+  .lrow.done .lact{color:var(--green);border-color:rgba(166,227,161,.35)}
+  .lrow.next .lact{color:#11111b;background:var(--mauve);border-color:transparent}
+  .lrow .dur{font-size:11px;color:var(--ft);white-space:nowrap}
+
+  .tnote{display:flex;gap:10px;align-items:center;padding:12px 18px;margin-top:14px;font-size:12.5px;color:var(--mt)}
+  .tnote .dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0}
+</style>
+</head>
+<body>
+<div class="stage">
+  <video autoplay muted loop playsinline poster="/home-backdrop.png"><source src="/home-backdrop.mp4" type="video/mp4"></video>
+  <div class="orn orbit"><svg width="70" height="70" viewBox="0 0 70 70" fill="none"><circle cx="35" cy="35" r="26" stroke="#cba6f7" stroke-opacity=".5" stroke-dasharray="4 7" stroke-width="2"/><circle cx="61" cy="35" r="3.4" fill="#f9e2af"/><circle cx="12" cy="22" r="2.4" fill="#f5c2e7"/></svg></div>
+
+  <div class="scroll"><div class="wrap">
+
+    <a class="back" href="/preview-projects-v2.html">← All courses</a>
+
+    <section class="hero glass">
+      <div class="hcov"><img src="/tiny/l1/hook-follow-light.jpg" alt=""></div>
+      <div class="hbody">
+        <div class="tagrow">
+          <span class="ctag coding">CODING · GRADES 1-2</span>
+          <span class="ctag mod">MODULE 1 OF 10</span>
+        </div>
+        <h1>Tiny's Coding Fundamentals</h1>
+        <p class="deck">Nine missions through Tiny's world. Each lesson teaches exactly one idea, the class plays it out on screen, and by L9 they run a full build on their own.</p>
+        <div class="facts"><span>9 lessons</span><i></i><span>~30 min each</span><i></i><span>4½ hours total</span><i></i><span>Blockly</span></div>
+        <div class="pwrap">
+          <div class="pbar"><b></b></div>
+          <div class="plabel">3 of 9 lessons done · next up: L4 Dodge the Drips</div>
+        </div>
+        <div class="ctarow">
+          <button class="btn primary">Continue L4 →</button>
+          <button class="btn ghost">Open in a room</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="band glass">
+      <span class="lbl">TEACHES</span>
+      <span class="chip done">Sequencing</span>
+      <span class="chip done">Loops</span>
+      <span class="chip">Events</span>
+      <span class="chip">If / then</span>
+      <span class="chip">Variables</span>
+      <span class="chip">Nesting</span>
+      <span class="chip">Synthesis</span>
+    </div>
+
+    <section class="lessons glass">
+      <div class="lhead"><h2>Lessons</h2><span>Teacher view · every lesson open</span></div>
+
+      <div class="lrow done">
+        <span class="lnum">✓</span>
+        <span class="lthumb"><img src="/tiny/l1/hook-follow-light.jpg" alt=""></span>
+        <div class="lmain"><b>L1 · Tiny's Signal</b><span>Follow the light home: first block stack.</span></div>
+        <span class="ltag">SEQUENCING</span>
+        <span class="dur">25 min</span>
+        <button class="lact">Replay</button>
+      </div>
+      <div class="lrow done">
+        <span class="lnum">✓</span>
+        <span class="lthumb"><img src="/tiny/l2/cliff-livingroom.jpg" alt=""></span>
+        <div class="lmain"><b>L2 · The Cluttered Kitchen</b><span>Order matters: plan the route past the mess.</span></div>
+        <span class="ltag">SEQUENCING</span>
+        <span class="dur">25 min</span>
+        <button class="lact">Replay</button>
+      </div>
+      <div class="lrow done">
+        <span class="lnum">✓</span>
+        <span class="lthumb"><img src="/tiny/l3/hook-cat.jpg" alt=""></span>
+        <div class="lmain"><b>L3 · Across the Living Room</b><span>Spot the repeat, loop it, save the blocks.</span></div>
+        <span class="ltag">LOOPS</span>
+        <span class="dur">30 min</span>
+        <button class="lact">Replay</button>
+      </div>
+      <div class="lrow next">
+        <span class="lnum">L4</span>
+        <span class="lthumb"><img src="/tiny/l4/leak-starts.jpg" alt=""></span>
+        <div class="lmain"><b>L4 · Dodge the Drips</b><span>The sink leaks: react when the world changes.</span></div>
+        <span class="ltag">EVENTS</span>
+        <span class="dur">30 min</span>
+        <button class="lact">Continue →</button>
+      </div>
+      <div class="lrow">
+        <span class="lnum">L5</span>
+        <span class="lthumb"><img src="/tiny/l5/cat-guard.jpg" alt=""></span>
+        <div class="lmain"><b>L5 · Past the Cat</b><span>If the cat is watching, wait; else, tiptoe.</span></div>
+        <span class="ltag">IF / THEN</span>
+        <span class="dur">30 min</span>
+        <button class="lact">Open</button>
+      </div>
+      <div class="lrow">
+        <span class="lnum">L6</span>
+        <span class="lthumb"><img src="/tiny/l6/counting.jpg" alt=""></span>
+        <div class="lmain"><b>L6 · Crumbs for the Road</b><span>Count what you carry: first variable.</span></div>
+        <span class="ltag">VARIABLES</span>
+        <span class="dur">30 min</span>
+        <button class="lact">Open</button>
+      </div>
+      <div class="lrow">
+        <span class="lnum">L7</span>
+        <span class="lthumb"><img src="/tiny/l7/climb.jpg" alt=""></span>
+        <div class="lmain"><b>L7 · Through the Leaves</b><span>A loop inside a loop clears the whole wall.</span></div>
+        <span class="ltag">NESTING</span>
+        <span class="dur">30 min</span>
+        <button class="lact">Open</button>
+      </div>
+      <div class="lrow">
+        <span class="lnum">L8</span>
+        <span class="lthumb"><img src="/tiny/l8/create.jpg" alt=""></span>
+        <div class="lmain"><b>L8 · The Great Stairs</b><span>Loops + decisions together beat the climb.</span></div>
+        <span class="ltag">COMBINE</span>
+        <span class="dur">30 min</span>
+        <button class="lact">Open</button>
+      </div>
+      <div class="lrow">
+        <span class="lnum">L9</span>
+        <span class="lthumb"><img src="/tiny/l9/almost.jpg" alt=""></span>
+        <div class="lmain"><b>L9 · The Last Stretch</b><span>Everything at once: the synthesis run home.</span></div>
+        <span class="ltag">SYNTHESIS</span>
+        <span class="dur">35 min</span>
+        <button class="lact">Open</button>
+      </div>
+    </section>
+
+    <div class="tnote glass">
+      <span class="dot"></span>
+      As a teacher you can open any lesson any time. Students see these unlock as you teach them in class.
+    </div>
+
+  </div></div>
+
+  <nav class="mocknav">
+    <button onclick="const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'">☾/☀ theme</button>
+    <a href="/preview-projects-v2.html">v2 · Board</a>
+    <a class="on" href="/preview-projects-v2-detail.html">v2 · Detail</a>
+  </nav>
+</div>
+</body>
+</html>

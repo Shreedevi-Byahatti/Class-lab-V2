@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Projects Phase 2 — v3 Board</title>
+<style>
+  /* v3 BOARD — user-locked IA:
+       STUDENT: no demos anywhere. 1 ACTIVE module as a hero (CTA → next lesson),
+                then ALL modules below. Non-active modules gate as "unlocks in class".
+       TEACHER: identical + ONE extra "Demo Module" card holding every demo class
+                across all grades (detail: preview-projects-v2-demos.html).
+     One card contract everywhere · real production art only · theme-safe (toggle)
+     · persona toggle (teacher/student) · backdrop video + ornaments intact.
+     Static ideation mock — throwaway. */
+  *{box-sizing:border-box;margin:0}
+  :root{
+    --base:#0a0a14;
+    --panel:rgba(17,17,27,.74); --panel2:rgba(24,24,37,.62);
+    --bd:rgba(203,166,247,.16); --bd2:rgba(205,214,244,.09);
+    --tx:#cdd6f4; --hd:#ffffff; --mt:#a6adc8; --ft:#7f849c;
+    --mauve:#cba6f7; --pink:#f5c2e7; --blue:#89b4fa; --green:#a6e3a1;
+    --yellow:#f9e2af; --peach:#fab387; --red:#f38ba8;
+    --chipbg:rgba(17,17,27,.78); --chiptx:#ffffff;
+    --btn2bg:rgba(205,214,244,.07);
+  }
+  :root[data-theme="light"]{
+    --base:#eff1f5;
+    --panel:rgba(255,255,255,.84); --panel2:rgba(255,255,255,.66);
+    --bd:rgba(136,57,239,.22); --bd2:rgba(76,79,105,.14);
+    --tx:#4c4f69; --hd:#232634; --mt:#6c6f85; --ft:#8c8fa1;
+    --mauve:#8839ef; --pink:#ea76cb; --blue:#1e66f5; --green:#40a02b;
+    --yellow:#df8e1d; --peach:#fe640b; --red:#d20f39;
+    --chipbg:rgba(255,255,255,.88); --chiptx:#232634;
+    --btn2bg:rgba(76,79,105,.07);
+  }
+  /* Text that sits DIRECTLY on the (always dark) video backdrop stays light in
+     BOTH themes; only content inside glass panels follows the theme. */
+  :root{ --onvideo:#ffffff; --onvideo-dim:rgba(255,255,255,.72); --onvideo-faint:rgba(255,255,255,.55); }
+  body{background:var(--base);color:var(--tx);font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+  .stage{position:relative;height:100vh;overflow:hidden}
+  .stage>video{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;pointer-events:none}
+  .orn{position:absolute;pointer-events:none}
+  .orbit{top:10vh;left:4vw;opacity:.85;animation:orbit 14s linear infinite}
+  .flame{top:8vh;right:6vw;opacity:.8;animation:flick .9s ease-in-out infinite;width:22px;height:30px;border-radius:50% 50% 42% 58%/62% 62% 38% 38%;background:radial-gradient(ellipse at 50% 78%,var(--yellow),var(--peach) 58%,var(--red) 92%)}
+  @keyframes orbit{to{transform:rotate(360deg)}}
+  @keyframes flick{0%,100%{transform:scale(1)}20%{transform:scale(1.07,.93) skewX(2deg)}60%{transform:scale(.94,1.06)}}
+  .scroll{position:absolute;inset:0;overflow-y:auto}
+  .wrap{max-width:1150px;margin:0 auto;padding:28px 40px 90px}
+  .mocknav{position:fixed;right:14px;bottom:14px;z-index:9;display:flex;gap:6px;font-size:11px}
+  .mocknav a,.mocknav button{color:var(--ft);text-decoration:none;padding:4px 9px;border:1px solid var(--bd2);border-radius:8px;background:var(--panel);cursor:pointer;font:inherit}
+  .mocknav .on{color:var(--mauve);border-color:var(--bd)}
+  .glass{background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--bd2);border-radius:20px}
+
+  .head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+  .head h1{font-size:26px;font-weight:800;letter-spacing:-.02em;color:var(--onvideo);text-shadow:0 1px 10px rgba(0,0,0,.5)}
+  .head p{font-size:13px;color:var(--onvideo-dim);margin-top:2px;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+  .s-sub{display:none}
+  body.student .t-sub{display:none}
+  body.student .s-sub{display:block}
+  /* teacher-only scope selects, top-right of the header. Course options =
+     eligibility; grade options depend on the chosen course. Students are
+     grade-mapped, so they see neither. */
+  .selwrap{display:flex;align-items:center;gap:14px;font-size:12px;color:var(--onvideo-faint);font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+  .selwrap label{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+  .selwrap select{background:var(--panel);backdrop-filter:blur(10px);color:var(--hd);border:1px solid var(--bd2);border-radius:11px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer}
+  .selwrap select:hover{border-color:var(--bd)}
+  body.student .selwrap{display:none}
+
+  /* ═══ HERO — the one ACTIVE module; CTA goes to the next lesson ═══ */
+  .hero{display:grid;grid-template-columns:1.02fr 1fr;overflow:hidden;margin-bottom:26px;box-shadow:0 18px 44px -18px rgba(0,0,0,.55)}
+  .hcov{position:relative;min-height:240px;background:var(--panel2)}
+  .hcov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hbadge{position:absolute;top:14px;left:14px;background:var(--chipbg);color:var(--chiptx);padding:5px 11px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;backdrop-filter:blur(6px)}
+  .hprog{position:absolute;left:14px;right:14px;bottom:14px;background:rgba(17,17,27,.74);backdrop-filter:blur(8px);border-radius:12px;padding:8px 12px;font-size:11.5px;color:#fff}
+  .hprog .bar{height:5px;border-radius:99px;background:rgba(255,255,255,.18);margin-top:6px}
+  .hprog .bar b{display:block;height:100%;width:33%;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--yellow))}
+  .hbody{padding:22px 24px;display:flex;flex-direction:column}
+  .tagrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:9px}
+  .ctag{font-size:10px;font-weight:800;letter-spacing:.08em;padding:4px 10px;border-radius:999px;white-space:nowrap}
+  .ctag.coding{background:rgba(137,180,250,.16);color:var(--blue);border:1px solid rgba(137,180,250,.25)}
+  .ctag.maths{background:rgba(166,227,161,.16);color:var(--green);border:1px solid rgba(166,227,161,.25)}
+  .ctag.mod{background:var(--btn2bg);color:var(--mt);border:1px solid var(--bd2)}
+  .hbody h2{font-size:22px;font-weight:800;color:var(--hd);letter-spacing:-.02em;line-height:1.15}
+  .hbody .deck{font-size:13.5px;color:var(--mt);margin-top:7px}
+  .facts{display:flex;gap:9px;align-items:center;color:var(--ft);font-size:12px;margin-top:12px;flex-wrap:wrap}
+  .facts i{width:3px;height:3px;border-radius:50%;background:var(--ft)}
+  .ctarow{display:flex;gap:10px;margin-top:auto;padding-top:16px;flex-wrap:wrap}
+  .btn{border:none;cursor:pointer;font-weight:800;font-size:13px;padding:11px 18px;border-radius:12px}
+  .btn.primary{background:linear-gradient(90deg,var(--pink),var(--yellow));color:#11111b}
+  .btn.ghost{background:var(--btn2bg);color:var(--tx);border:1px solid var(--bd2)}
+
+  /* course sections + the one card contract */
+  .course{margin-bottom:26px}
+  .chead{display:flex;align-items:baseline;gap:12px;padding:2px 6px 12px}
+  .chead h3{font-size:17px;font-weight:800;color:var(--onvideo);letter-spacing:-.01em;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+  .chead .cmeta{margin-left:auto;font-size:12px;color:var(--onvideo-faint);white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+
+  .card{overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .12s,border-color .12s,box-shadow .12s;position:relative}
+  .card:hover{transform:translateY(-2px);border-color:var(--bd);box-shadow:0 16px 40px -18px rgba(0,0,0,.55)}
+  .cov{position:relative;aspect-ratio:16/9;background:var(--panel2)}
+  .cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .cov::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,20,.05) 55%,rgba(10,10,20,.5));pointer-events:none}
+  .mchip{position:absolute;top:9px;left:9px;z-index:2;font-size:9.5px;font-weight:800;letter-spacing:.07em;background:var(--chipbg);color:var(--chiptx);padding:3px 9px;border-radius:99px;backdrop-filter:blur(6px)}
+  .mchip.demo{background:var(--peach);color:#11111b}
+  .status{position:absolute;top:9px;right:9px;z-index:2;display:grid;place-items:center}
+  .snew{font-size:9px;font-weight:800;letter-spacing:.06em;background:var(--red);color:#fff;padding:2.5px 8px;border-radius:6px}
+  .sring{width:34px;height:34px;position:relative}
+  .sring svg{transform:rotate(-90deg);display:block}
+  .sring b{position:absolute;inset:0;display:grid;place-items:center;font-size:8.5px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+  .sdone{width:22px;height:22px;border-radius:50%;background:var(--green);color:#11111b;font-weight:900;font-size:12px;display:grid;place-items:center}
+  .sactive{font-size:9px;font-weight:800;letter-spacing:.06em;background:var(--yellow);color:#11111b;padding:2.5px 8px;border-radius:6px}
+  .cbody{padding:12px 14px 0;flex:1}
+  .cbody h4{font-size:14.5px;font-weight:800;color:var(--hd);line-height:1.25}
+  .hook{font-size:12px;color:var(--mt);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meta{display:flex;gap:7px;align-items:center;font-size:11px;color:var(--ft);margin-top:8px;white-space:nowrap;overflow:hidden}
+  .meta i{width:3px;height:3px;border-radius:50%;background:var(--ft);flex-shrink:0}
+  .pbar{height:4px;border-radius:99px;background:var(--btn2bg);margin-top:9px;overflow:hidden}
+  .pbar b{display:block;height:100%;border-radius:99px;background:var(--green)}
+  .plabel{font-size:10.5px;color:var(--ft);margin-top:4px}
+  /* CTA always RIGHT-aligned on every card; Details is the quiet left link. */
+  .cfoot{display:flex;gap:8px;align-items:center;padding:10px 14px 13px}
+  .act{font-size:11.5px;font-weight:800;padding:7px 13px;border-radius:10px;border:none;cursor:pointer;white-space:nowrap;margin-left:auto;order:2}
+  .act.primary{background:var(--mauve);color:#11111b}
+  .act.ghost{background:var(--btn2bg);color:var(--tx);border:1px solid var(--bd2)}
+  .cfoot .lockhint{margin-left:auto;order:2}
+  .cfoot .details{font-size:11px;font-weight:700;color:var(--ft);text-decoration:none;order:1}
+  .cfoot .details:hover{color:var(--mauve)}
+
+  /* student gating: later modules unlock in class */
+  .lockhint{display:none;font-size:11px;font-weight:700;color:var(--ft);align-items:center;gap:6px}
+  .lockhint::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--peach)}
+  body.student .card.gated .act{display:none}
+  body.student .card.gated .lockhint{display:inline-flex}
+  body.student .card.gated .cov img{filter:saturate(.55) brightness(.8)}
+
+  /* teacher-only Demo Module card */
+  .card.demomod{border-color:rgba(250,179,135,.3)}
+  .card.demomod:hover{border-color:var(--peach)}
+  body.student .demomod{display:none}
+  .card.demomod .cov::after{background:linear-gradient(180deg,rgba(10,10,20,.1) 40%,rgba(250,179,135,.28))}
+
+  .ghostcard{border:1.5px dashed var(--bd2);border-radius:20px;display:grid;place-items:center;min-height:210px;color:var(--ft);font-size:12.5px;text-align:center;padding:20px}
+  .ghostcard b{color:var(--mt);display:block;font-size:13.5px;margin-bottom:3px}
+</style>
+</head>
+<body>
+<div class="stage">
+  <video autoplay muted loop playsinline poster="/home-backdrop.png"><source src="/home-backdrop.mp4" type="video/mp4"></video>
+  <div class="orn orbit"><svg width="70" height="70" viewBox="0 0 70 70" fill="none"><circle cx="35" cy="35" r="26" stroke="#cba6f7" stroke-opacity=".5" stroke-dasharray="4 7" stroke-width="2"/><circle cx="61" cy="35" r="3.4" fill="#f9e2af"/><circle cx="12" cy="22" r="2.4" fill="#f5c2e7"/></svg></div>
+  <div class="orn flame" aria-hidden="true"></div>
+
+  <div class="scroll"><div class="wrap">
+
+    <div class="head">
+      <div>
+        <h1>Hey, Suneet</h1>
+        <p class="t-sub">Teacher view · every module open, plus the Demo Module for all grades.</p>
+        <p class="s-sub">Welcome back! Your next mission is ready.</p>
+      </div>
+      <!-- teacher-only scope selects: course (by eligibility) + grade (per course).
+           Top-right, no tray. Students are grade-mapped: they see neither. -->
+      <div class="selwrap">
+        <label>Course
+          <select id="selCourse" onchange="onCourse()">
+            <option value="coding" selected>Coding</option>
+            <option value="maths">Maths</option>
+          </select>
+        </label>
+        <label>Grade
+          <select id="selGrade" onchange="onGrade()"></select>
+        </label>
+      </div>
+    </div>
+
+    <!-- ═══ HERO: the ACTIVE module → next lesson ═══ -->
+    <section class="hero glass">
+      <div class="hcov">
+        <img src="/tiny/l4/leak-starts.jpg" alt="" />
+        <span class="hbadge">Active module</span>
+        <div class="hprog">Lesson 4 of 9 · Dodge the Drips<div class="bar"><b></b></div></div>
+      </div>
+      <div class="hbody">
+        <div class="tagrow">
+          <span class="ctag coding">CODING · GRADES 1-2</span>
+          <span class="ctag mod">MODULE 1 OF 10</span>
+        </div>
+        <h2>Tiny's Coding Fundamentals</h2>
+        <p class="deck">The sink has sprung a leak! React when the world changes: your first event blocks are waiting in Lesson 4.</p>
+        <div class="facts"><span>3 of 9 lessons done</span><i></i><span>~30 min</span><i></i><span>next concept: Events</span></div>
+        <div class="ctarow">
+          <button class="btn primary">Continue Lesson 4 →</button>
+          <a class="btn ghost" href="/preview-projects-v2-detail.html" style="text-decoration:none">All lessons</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ COURSE: CODING · GRADES 1-2 — ALL modules (M1 active, rest sequential) ═══ -->
+    <section class="course">
+      <div class="chead">
+        <span class="ctag coding" id="cheadtag">CODING · GRADES 1-2</span>
+        <h3>Your modules</h3>
+        <span class="cmeta" id="cheadmeta">10 modules · 94 lessons · 12 done</span>
+      </div>
+      <div class="grid" id="modgrid">
+
+        <!-- TEACHER-ONLY, ALWAYS FIRST: the Demo Module (every grade's demo) -->
+        <article class="card glass demomod">
+          <div class="cov"><img src="/robo/slide-1.webp" alt=""><span class="mchip demo">DEMO MODULE</span><span class="status"><span class="snew">NEW</span></span></div>
+          <div class="cbody">
+            <h4>Demo Classes · All Grades</h4>
+            <p class="hook">One ready-to-run demo for every grade band.</p>
+            <div class="meta"><span>4 demo classes</span><i></i><span>K-8</span><i></i><span>Robo · Pizza · World Cup · Comic</span></div>
+            <div class="pbar"><b style="width:25%"></b></div><div class="plabel">1 of 4 run · Robo's Big Day Out ✓</div>
+          </div>
+          <div class="cfoot"><a class="act primary" href="/preview-projects-v2-demos.html" style="text-decoration:none">Browse demos →</a><a class="details" href="/preview-projects-v2-demos.html">Details →</a></div>
+        </article>
+
+        <article class="card glass">
+          <div class="cov"><img src="/tiny/l1/hook-follow-light.jpg" alt=""><span class="mchip">MODULE 1</span><span class="status"><span class="sactive">ACTIVE</span></span></div>
+          <div class="cbody">
+            <h4>Tiny's Coding Fundamentals</h4>
+            <p class="hook">Nine missions from first steps to a full build.</p>
+            <div class="meta"><span>9 lessons</span><i></i><span>~30 min each</span><i></i><span>Sequencing → Synthesis</span></div>
+            <div class="pbar"><b style="width:33%"></b></div><div class="plabel">3 of 9 · next: L4 Dodge the Drips</div>
+          </div>
+          <div class="cfoot"><button class="act primary">Continue L4 →</button><span class="lockhint">Your active module</span><a class="details" href="/preview-projects-v2-detail.html">Details →</a></div>
+        </article>
+
+        <article class="card glass gated">
+          <div class="cov"><img src="/tiny/l3/hook-cat.jpg" alt=""><span class="mchip">MODULE 2</span><span class="status"><span class="snew">NEW</span></span></div>
+          <div class="cbody">
+            <h4>Loop Workshop</h4>
+            <p class="hook">Repeat, spot the pattern, save the clicks.</p>
+            <div class="meta"><span>10 lessons</span><i></i><span>~30 min each</span><i></i><span>Loops → Nested loops</span></div>
+            <div class="pbar"><b style="width:0%"></b></div><div class="plabel">Not started</div>
+          </div>
+          <div class="cfoot"><button class="act ghost">Start →</button><span class="lockhint">Unlocks in class</span><a class="details" href="/preview-projects-v2-detail.html">Details →</a></div>
+        </article>
+
+        <article class="card glass gated">
+          <div class="cov"><img src="/tiny/l4/cat-shadow.jpg" alt=""><span class="mchip">MODULE 3</span></div>
+          <div class="cbody">
+            <h4>Event Storm</h4>
+            <p class="hook">When THIS happens, do THAT. The world talks back.</p>
+            <div class="meta"><span>9 lessons</span><i></i><span>~30 min each</span><i></i><span>Events → Triggers</span></div>
+            <div class="pbar"><b style="width:0%"></b></div><div class="plabel">Not started</div>
+          </div>
+          <div class="cfoot"><button class="act ghost">Start →</button><span class="lockhint">Unlocks in class</span><a class="details" href="/preview-projects-v2-detail.html">Details →</a></div>
+        </article>
+
+        <article class="card glass gated">
+          <div class="cov"><img src="/tiny/l5/cat-guard.jpg" alt=""><span class="mchip">MODULE 4</span></div>
+          <div class="cbody">
+            <h4>Decision Alley</h4>
+            <p class="hook">If the path is blocked, choose another way.</p>
+            <div class="meta"><span>10 lessons</span><i></i><span>~30 min each</span><i></i><span>If/then → If/else</span></div>
+            <div class="pbar"><b style="width:0%"></b></div><div class="plabel">Not started</div>
+          </div>
+          <div class="cfoot"><button class="act ghost">Start →</button><span class="lockhint">Unlocks in class</span><a class="details" href="/preview-projects-v2-detail.html">Details →</a></div>
+        </article>
+
+        <article class="card glass gated">
+          <div class="cov"><img src="/tiny/l6/counting.jpg" alt=""><span class="mchip">MODULE 5</span></div>
+          <div class="cbody">
+            <h4>Variable Vault</h4>
+            <p class="hook">Boxes that remember: count, store, spend.</p>
+            <div class="meta"><span>9 lessons</span><i></i><span>~30 min each</span><i></i><span>Variables → Counters</span></div>
+            <div class="pbar"><b style="width:0%"></b></div><div class="plabel">Not started</div>
+          </div>
+          <div class="cfoot"><button class="act ghost">Start →</button><span class="lockhint">Unlocks in class</span><a class="details" href="/preview-projects-v2-detail.html">Details →</a></div>
+        </article>
+
+        <article class="card glass gated">
+          <div class="cov"><img src="/tiny/l7/climb.jpg" alt=""><span class="mchip">MODULE 6</span></div>
+          <div class="cbody">
+            <h4>Nested Trails</h4>
+            <p class="hook">Loops inside loops, choices inside choices.</p>
+            <div class="meta"><span>10 lessons</span><i></i><span>~30 min each</span><i></i><span>Nesting → Patterns</span></div>
+            <div class="pbar"><b style="width:0%"></b></div><div class="plabel">Not started</div>
+          </div>
+          <div class="cfoot"><button class="act ghost">Start →</button><span class="lockhint">Unlocks in class</span><a class="details" href="/preview-projects-v2-detail.html">Details →</a></div>
+        </article>
+
+        <article class="card glass gated">
+          <div class="cov"><img src="/tiny/l2/cliff-livingroom.jpg" alt=""><span class="mchip">MODULE 7</span></div>
+          <div class="cbody">
+            <h4>Bug Hunters</h4>
+            <p class="hook">Broken plans, backwards steps: find it, fix it.</p>
+            <div class="meta"><span>9 lessons</span><i></i><span>~30 min each</span><i></i><span>Debugging → Testing</span></div>
+            <div class="pbar"><b style="width:0%"></b></div><div class="plabel">Not started</div>
+          </div>
+          <div class="cfoot"><button class="act ghost">Start →</button><span class="lockhint">Unlocks in class</span><a class="details" href="/preview-projects-v2-detail.html">Details →</a></div>
+        </article>
+
+        <article class="card glass gated">
+          <div class="cov"><img src="/tiny/l8/create.jpg" alt=""><span class="mchip">MODULE 8</span></div>
+          <div class="cbody">
+            <h4>Build &amp; Combine</h4>
+            <p class="hook">Every idea so far, stacked into one machine.</p>
+            <div class="meta"><span>10 lessons</span><i></i><span>~30 min each</span><i></i><span>Combining concepts</span></div>
+            <div class="pbar"><b style="width:0%"></b></div><div class="plabel">Not started</div>
+          </div>
+          <div class="cfoot"><button class="act ghost">Start →</button><span class="lockhint">Unlocks in class</span><a class="details" href="/preview-projects-v2-detail.html">Details →</a></div>
+        </article>
+
+        <article class="card glass gated">
+          <div class="cov"><img src="/tiny/l9/almost.jpg" alt=""><span class="mchip">MODULE 9</span></div>
+          <div class="cbody">
+            <h4>The Synthesis Run</h4>
+            <p class="hook">Plan it, build it, run it end to end.</p>
+            <div class="meta"><span>9 lessons</span><i></i><span>~35 min each</span><i></i><span>Synthesis</span></div>
+            <div class="pbar"><b style="width:0%"></b></div><div class="plabel">Not started</div>
+          </div>
+          <div class="cfoot"><button class="act ghost">Start →</button><span class="lockhint">Unlocks in class</span><a class="details" href="/preview-projects-v2-detail.html">Details →</a></div>
+        </article>
+
+        <article class="card glass gated">
+          <div class="cov"><img src="/tiny/l1/finale-kitchen.jpg" alt=""><span class="mchip">MODULE 10</span></div>
+          <div class="cbody">
+            <h4>Capstone Studio</h4>
+            <p class="hook">Ship a project of their own design.</p>
+            <div class="meta"><span>8 lessons</span><i></i><span>~35 min each</span><i></i><span>Project → Showcase</span></div>
+            <div class="pbar"><b style="width:0%"></b></div><div class="plabel">Not started</div>
+          </div>
+          <div class="cfoot"><button class="act ghost">Start →</button><span class="lockhint">Unlocks in class</span><a class="details" href="/preview-projects-v2-detail.html">Details →</a></div>
+        </article>
+
+      </div>
+
+      <!-- ghost state for course×grade combos with no paid modules yet;
+           the Demo Module card STAYS first so demos remain one tap away -->
+      <div class="grid" id="ghoststate" style="display:none">
+        <article class="card glass demomod">
+          <div class="cov"><img src="/robo/slide-1.webp" alt=""><span class="mchip demo">DEMO MODULE</span><span class="status"><span class="snew">NEW</span></span></div>
+          <div class="cbody">
+            <h4>Demo Classes · All Grades</h4>
+            <p class="hook">One ready-to-run demo for every grade band.</p>
+            <div class="meta"><span>4 demo classes</span><i></i><span>K-8</span><i></i><span>Robo · Pizza · World Cup · Comic</span></div>
+            <div class="pbar"><b style="width:25%"></b></div><div class="plabel">1 of 4 run · Robo's Big Day Out ✓</div>
+          </div>
+          <div class="cfoot"><a class="act primary" href="/preview-projects-v2-demos.html" style="text-decoration:none">Browse demos →</a><a class="details" href="/preview-projects-v2-demos.html">Details →</a></div>
+        </article>
+        <div class="ghostcard glass"><div id="ghostlabel"><b>Modules coming soon</b></div></div>
+      </div>
+    </section>
+
+  </div></div>
+
+  <nav class="mocknav">
+    <button onclick="document.body.classList.toggle('student');this.textContent=document.body.classList.contains('student')?'👤 student view':'👤 teacher view'">👤 teacher view</button>
+    <button onclick="const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'">☾/☀ theme</button>
+    <a class="on" href="/preview-projects-v2.html">Board</a>
+    <a href="/preview-projects-v2-detail.html">Module detail</a>
+    <a href="/preview-projects-v2-demos.html">Demo Module</a>
+  </nav>
+</div>
+<script>
+  // Course ▾ options mirror the teacher's ELIGIBILITY (this mock: Coding+Maths).
+  // Grade ▾ options depend on the selected course. Only Coding·G1-2 has paid
+  // modules in this fiction; other combos show the honest ghost state.
+  const GRADE_OPTS = {
+    coding: [["1-2","Grades 1-2"],["3-5","Grades 3-5"],["7-8","Grades 7-8"]],
+    maths:  [["3","Grade 3"]],
+  };
+  const GHOST_COPY = {
+    "coding|3-5": "<b>Coding · Grades 3-5 modules are coming soon</b>World Cup Shootout is live today, first card in the Demo Module.",
+    "coding|7-8": "<b>Coding · Grades 7-8 modules are coming soon</b>The Comic Lab demos are live today in the Demo Module.",
+    "maths|3":    "<b>Maths · Grade 3 modules are coming soon</b>Fraction Pizzeria is live today, first card in the Demo Module.",
+  };
+  const $ = (id) => document.getElementById(id);
+  function onCourse(){
+    const c = $("selCourse").value;
+    $("selGrade").innerHTML = GRADE_OPTS[c].map(([v,l]) => `<option value="${v}">${l}</option>`).join("");
+    onGrade();
+  }
+  function onGrade(){
+    const c = $("selCourse").value, g = $("selGrade").value;
+    const live = c === "coding" && g === "1-2";
+    $("modgrid").style.display = live ? "grid" : "none";
+    $("ghoststate").style.display = live ? "none" : "grid";
+    $("cheadtag").textContent = (c === "coding" ? "CODING" : "MATHS") + " · " + (g.includes("-") ? "GRADES " + g : "GRADE " + g);
+    $("cheadtag").className = "ctag " + c;
+    $("cheadmeta").textContent = live ? "10 modules · 94 lessons · 12 done" : "modules coming soon";
+    if (!live) $("ghostlabel").innerHTML = GHOST_COPY[c + "|" + g] ?? "<b>Modules coming soon</b>";
+  }
+  onCourse();
+</script>
+</body>
+</html>

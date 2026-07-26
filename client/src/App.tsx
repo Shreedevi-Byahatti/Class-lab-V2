@@ -7,7 +7,11 @@ import { ErrorBoundary } from "./components/shared/ErrorBoundary";
 // all 12 stages) and every other page split OUT of the initial bundle — a
 // landing/rooms visitor no longer downloads the editor. Pages are named exports,
 // so map them onto `default` for React.lazy.
-const LandingPage = lazy(() => import("./pages/LandingPage").then((m) => ({ default: m.LandingPage })));
+// Phase-2 ideation (this branch): the course/module board replaces LandingPage
+// on /projects; LandingPage stays on disk as the rollback reference.
+const ProjectsBoardPage = lazy(() => import("./pages/ProjectsBoardPage").then((m) => ({ default: m.ProjectsBoardPage })));
+const ModuleDetailPage = lazy(() => import("./pages/ModuleDetailPage").then((m) => ({ default: m.ModuleDetailPage })));
+const DemoModulePage = lazy(() => import("./pages/DemoModulePage").then((m) => ({ default: m.DemoModulePage })));
 const ModulePage = lazy(() => import("./pages/ModulePage").then((m) => ({ default: m.ModulePage })));
 const ProjectWorkspacePage = lazy(() => import("./pages/ProjectWorkspacePage").then((m) => ({ default: m.ProjectWorkspacePage })));
 const LibraryPage = lazy(() => import("./pages/LibraryPage").then((m) => ({ default: m.LibraryPage })));
@@ -114,7 +118,10 @@ export default function App() {
                     path="/"
                     element={<Navigate to={isStudentSession() ? "/projects" : "/rooms"} replace />}
                   />
-                  <Route path="/projects" element={<LandingPage />} />
+                  <Route path="/projects" element={<ProjectsBoardPage />} />
+                  {/* static segments outrank :projectId in v6 route ranking */}
+                  <Route path="/projects/demos" element={<DemoModulePage />} />
+                  <Route path="/projects/module/:moduleId" element={<ModuleDetailPage />} />
                   <Route path="/modules/:moduleId" element={<ModulePage />} />
                   <Route path="/rooms" element={<RoomsListPage />} />
                   <Route path="/projects/:projectId" element={<ProjectWorkspacePage />} />

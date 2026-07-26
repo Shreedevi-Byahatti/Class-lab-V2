@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Projects Phase 2 — v3 Demo Module (Teacher)</title>
+<style>
+  /* v3 DEMO MODULE detail — teacher-only. Every grade band's ready-to-run demo
+     class in one place (students never see this). Same tokens/anatomy as the
+     module detail; real production art; theme-safe. Static mock — throwaway. */
+  *{box-sizing:border-box;margin:0}
+  :root{
+    --base:#0a0a14;
+    --panel:rgba(17,17,27,.74); --panel2:rgba(24,24,37,.62);
+    --bd:rgba(203,166,247,.16); --bd2:rgba(205,214,244,.09);
+    --tx:#cdd6f4; --hd:#ffffff; --mt:#a6adc8; --ft:#7f849c;
+    --mauve:#cba6f7; --pink:#f5c2e7; --blue:#89b4fa; --green:#a6e3a1;
+    --yellow:#f9e2af; --peach:#fab387; --red:#f38ba8;
+    --btn2bg:rgba(205,214,244,.07);
+  }
+  :root[data-theme="light"]{
+    --base:#eff1f5;
+    --panel:rgba(255,255,255,.84); --panel2:rgba(255,255,255,.66);
+    --bd:rgba(136,57,239,.22); --bd2:rgba(76,79,105,.14);
+    --tx:#4c4f69; --hd:#232634; --mt:#6c6f85; --ft:#8c8fa1;
+    --mauve:#8839ef; --pink:#ea76cb; --blue:#1e66f5; --green:#40a02b;
+    --yellow:#df8e1d; --peach:#fe640b; --red:#d20f39;
+    --btn2bg:rgba(76,79,105,.07);
+  }
+  body{background:var(--base);color:var(--tx);font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+  .stage{position:relative;height:100vh;overflow:hidden}
+  .stage>video{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;pointer-events:none}
+  .orn{position:absolute;pointer-events:none}
+  .orbit{top:10vh;left:4vw;opacity:.85;animation:orbit 14s linear infinite}
+  @keyframes orbit{to{transform:rotate(360deg)}}
+  .scroll{position:absolute;inset:0;overflow-y:auto}
+  .wrap{max-width:980px;margin:0 auto;padding:26px 40px 90px}
+  .mocknav{position:fixed;right:14px;bottom:14px;z-index:9;display:flex;gap:6px;font-size:11px}
+  .mocknav a,.mocknav button{color:var(--ft);text-decoration:none;padding:4px 9px;border:1px solid var(--bd2);border-radius:8px;background:var(--panel);cursor:pointer;font:inherit}
+  .mocknav .on{color:var(--mauve);border-color:var(--bd)}
+  .glass{background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--bd2);border-radius:20px}
+
+  /* sits on the raw video: always light, both themes */
+  .back{display:inline-flex;align-items:center;gap:7px;color:rgba(255,255,255,.75);font-size:13px;font-weight:700;margin-bottom:14px;text-decoration:none;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+  .back:hover{color:#fff}
+
+  .hero{display:flex;align-items:center;gap:18px;padding:20px 24px;margin-bottom:16px;border:1px solid rgba(250,179,135,.28)}
+  .hicon{width:64px;height:64px;border-radius:18px;background:rgba(250,179,135,.14);border:1px solid rgba(250,179,135,.3);display:grid;place-items:center;flex-shrink:0}
+  .hicon svg{display:block}
+  .hero h1{font-size:22px;font-weight:800;color:var(--hd);letter-spacing:-.02em}
+  .hero .deck{font-size:13px;color:var(--mt);margin-top:3px;max-width:56ch}
+  .hero .tag{margin-left:auto;font-size:10px;font-weight:800;letter-spacing:.08em;padding:5px 11px;border-radius:999px;background:rgba(250,179,135,.16);color:var(--peach);border:1px solid rgba(250,179,135,.3);white-space:nowrap}
+
+  .lessons{padding:8px 10px}
+  .lhead{display:flex;align-items:baseline;padding:10px 12px 8px}
+  .lhead h2{font-size:15px;font-weight:800;color:var(--hd)}
+  .lhead span{margin-left:auto;font-size:11.5px;color:var(--ft)}
+  .lrow{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:13px;align-items:center;padding:10px 12px;border-radius:14px;transition:background .12s}
+  .lrow:hover{background:var(--panel2)}
+  .lrow+.lrow{border-top:1px solid var(--bd2)}
+  .lthumb{width:104px;height:62px;border-radius:10px;overflow:hidden;position:relative;background:var(--panel2)}
+  .lthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .lmain b{font-size:14px;color:var(--hd);display:block;line-height:1.3}
+  .lmain span{font-size:11.5px;color:var(--ft)}
+  .gtag{font-size:10px;font-weight:800;letter-spacing:.06em;border-radius:99px;padding:4px 11px;white-space:nowrap}
+  .gtag.coding{background:rgba(137,180,250,.14);color:var(--blue)}
+  .gtag.maths{background:rgba(166,227,161,.14);color:var(--green)}
+  .gtag.ai{background:rgba(245,194,231,.14);color:var(--pink)}
+  .dur{font-size:11px;color:var(--ft);white-space:nowrap}
+  .lact{font-size:11.5px;font-weight:800;padding:7px 14px;border-radius:99px;white-space:nowrap;border:none;cursor:pointer;background:var(--mauve);color:#11111b}
+  .lact.ghost{background:none;border:1px solid rgba(166,227,161,.35);color:var(--green)}
+  .ldone{width:20px;height:20px;border-radius:50%;background:var(--green);color:#11111b;font-weight:900;font-size:11px;display:inline-grid;place-items:center;vertical-align:middle;margin-left:7px}
+
+  .tnote{display:flex;gap:10px;align-items:center;padding:12px 18px;margin-top:14px;font-size:12.5px;color:var(--mt)}
+  .tnote .dot{width:8px;height:8px;border-radius:50%;background:var(--peach);flex-shrink:0}
+</style>
+</head>
+<body>
+<div class="stage">
+  <video autoplay muted loop playsinline poster="/home-backdrop.png"><source src="/home-backdrop.mp4" type="video/mp4"></video>
+  <div class="orn orbit"><svg width="70" height="70" viewBox="0 0 70 70" fill="none"><circle cx="35" cy="35" r="26" stroke="#cba6f7" stroke-opacity=".5" stroke-dasharray="4 7" stroke-width="2"/><circle cx="61" cy="35" r="3.4" fill="#f9e2af"/><circle cx="12" cy="22" r="2.4" fill="#f5c2e7"/></svg></div>
+
+  <div class="scroll"><div class="wrap">
+
+    <a class="back" href="/preview-projects-v2.html">← All modules</a>
+
+    <section class="hero glass">
+      <span class="hicon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fab387" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg></span>
+      <div>
+        <h1>Demo Module</h1>
+        <p class="deck">One ready-to-run demo class for every grade band. Run any of them in a pitch or an intro class, whatever grade walks in, you have a wow lesson loaded.</p>
+      </div>
+      <span class="tag">TEACHERS ONLY</span>
+    </section>
+
+    <section class="lessons glass">
+      <div class="lhead"><h2>Demo classes</h2><span>4 demos · K-8 · students never see this module</span></div>
+
+      <div class="lrow">
+        <span class="lthumb"><img src="/robo/slide-1.webp" alt=""></span>
+        <div class="lmain"><b>Robo's Big Day Out<span class="ldone">✓</span></b><span>The first-touch adventure: sequencing, a loop, one big decision.</span></div>
+        <span class="gtag coding">CODING · K-2</span>
+        <span class="dur">45 min</span>
+        <button class="lact ghost">Replay</button>
+      </div>
+
+      <div class="lrow">
+        <span class="lthumb"><img src="/tiny/pizza/signature-pizza.jpg" alt=""></span>
+        <div class="lmain"><b>Fraction Pizzeria</b><span>Run Nonna's shop; every order is a fraction. Halves to a fraction of a set.</span></div>
+        <span class="gtag maths">MATHS · GRADE 3</span>
+        <span class="dur">40 min</span>
+        <button class="lact">Run demo →</button>
+      </div>
+
+      <div class="lrow">
+        <span class="lthumb"><img src="/tiny/football/the-final.png" alt=""></span>
+        <div class="lmain"><b>World Cup Shootout</b><span>Code the run to the cup: variables, loops, events, if/then/else.</span></div>
+        <span class="gtag coding">CODING · GRADES 3-5</span>
+        <span class="dur">1 hour</span>
+        <button class="lact">Run demo →</button>
+      </div>
+
+      <div class="lrow">
+        <span class="lthumb"><img src="/demo/comic/hero.png" alt=""></span>
+        <div class="lmain"><b>Make Your First Comic</b><span>Direct an AI to ink a superhero comic, prompt by prompt.</span></div>
+        <span class="gtag ai">AI LAB · GRADES 7-8</span>
+        <span class="dur">45 min</span>
+        <button class="lact">Run demo →</button>
+      </div>
+    </section>
+
+    <div class="tnote glass">
+      <span class="dot"></span>
+      Demos live here and only here. Course sections stay clean, and students never see a demo in their module list.
+    </div>
+
+  </div></div>
+
+  <nav class="mocknav">
+    <button onclick="const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'">☾/☀ theme</button>
+    <a href="/preview-projects-v2.html">Board</a>
+    <a href="/preview-projects-v2-detail.html">Module detail</a>
+    <a class="on" href="/preview-projects-v2-demos.html">Demo Module</a>
+  </nav>
+</div>
+</body>
+</html>
