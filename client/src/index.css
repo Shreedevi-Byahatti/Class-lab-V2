@@ -195,12 +195,24 @@ html[data-theme="light"] {
   9%    { opacity: 0; transform: rotate(-32deg) translateX(-42vw); }
   100%  { opacity: 0; transform: rotate(-32deg) translateX(-42vw); }
 }
-/* neon shelf edge — the video's signature, abstracted to one glowing line */
-.lab-backdrop .lab-shelf-edge {
-  bottom: 4.5vh;
-  height: 2px;
-  background: linear-gradient(90deg, transparent 2%, rgba(203,166,247,0.5), rgba(245,194,231,0.55) 45%, rgba(137,180,250,0.4) 75%, transparent 98%);
-  box-shadow: 0 0 14px rgba(203,166,247,0.35), 0 0 34px rgba(245,194,231,0.18);
+/* robot eye-band: alive, occasionally "thinking" */
+.lab-backdrop .lab-blink {
+  animation: lab-blink 6s ease-in-out infinite;
+}
+@keyframes lab-blink {
+  0%, 88%, 100% { opacity: 0.75; }
+  92%, 96%      { opacity: 0.15; }
+}
+/* parked rocket's idle vapor */
+.lab-backdrop .lab-puff {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: lab-puff 5.5s ease-out infinite;
+}
+@keyframes lab-puff {
+  0%   { transform: translateY(0) scale(0.6); opacity: 0; }
+  20%  { opacity: 0.7; }
+  100% { transform: translateY(-26px) scale(1.4); opacity: 0; }
 }
 /* bubbles rising inside the glassware (SVG circles, clipped to the vessel) */
 .lab-backdrop .lab-bub {
