@@ -64,7 +64,7 @@ export function ProjectsBoardPage() {
   const greetName = profileHandle || studentName || "friend";
 
   return (
-    <div className="h-full overflow-hidden relative" style={{ backgroundColor: "var(--ctp-base)" }}>
+    <div className="lab-mocha h-full overflow-hidden relative" style={{ backgroundColor: "var(--ctp-base)" }}>
       {/* Lab-scene backdrop — identical to LandingPage: fixed video, bottom-pinned. */}
       <video autoPlay muted loop playsInline poster="/home-backdrop.png" preload="auto" aria-hidden
         className="absolute inset-x-0 bottom-0 w-full h-auto pointer-events-none">
@@ -80,32 +80,29 @@ export function ProjectsBoardPage() {
       <div className="absolute inset-0 overflow-y-auto">
         <div className="relative max-w-6xl mx-auto px-10 py-10">
 
-          {/* Welcome banner — existing frosted style; right side hosts the
-              teacher's Course/Grade selects (students are grade-mapped). */}
-          <div
-            className="rounded-lg p-6 mb-8 flex items-center justify-between gap-6"
-            style={{
-              // Token-derived frosting so ALL themes (dark / vibe / light) take.
-              backgroundColor: "color-mix(in srgb, var(--ctp-crust) 86%, transparent)",
-              backdropFilter: "blur(12px)",
-              WebkitBackdropFilter: "blur(12px)",
-              border: "1px solid var(--ctp-surface0)",
-            }}
-          >
+          {/* Header — UNBOXED: the greeting floats on the lab scene (no panel),
+              and the teacher's Course/Grade selects stand alone top-right as
+              their own control cluster. Students are grade-mapped: no selects. */}
+          <div className="mb-8 flex items-end justify-between gap-6">
             <div>
-              <h1 className="text-3xl font-extrabold mb-1 hero-text">Hey, {greetName} 👋</h1>
-              <p className="text-[14px]" style={{ color: "var(--ctp-subtext0)" }}>
+              {/* drop-shadow (not text-shadow) so the gradient-clipped headline
+                  keeps a clean halo over the video */}
+              <h1 className="text-3xl font-extrabold mb-1 hero-text" style={{ filter: "drop-shadow(0 2px 10px rgba(0,0,0,0.55))" }}>
+                Hey, {greetName} 👋
+              </h1>
+              <p className="text-[14px]" style={{ color: "rgba(205,214,244,0.8)", textShadow: "0 1px 8px rgba(0,0,0,0.6)" }}>
                 {asStudent ? "Welcome back! Your next mission is ready." : "Your courses, organised by module. Demos for every grade live in the Demo Module."}
               </p>
             </div>
             {!asStudent && (
-              <div className="hidden md:flex items-center gap-4 text-[13px]" style={{ color: "var(--ctp-subtext0)" }}>
-                <label className="flex items-center gap-2 font-semibold">
+              <div className="hidden md:flex items-center gap-4 text-[12px] font-bold"
+                style={{ color: "rgba(205,214,244,0.65)", textShadow: "0 1px 6px rgba(0,0,0,0.6)" }}>
+                <label className="flex items-center gap-2">
                   Course
                   <ScopeSelect value={course} onChange={(v) => { const c = v as CourseId; setCourse(c); setGrade(GRADE_BANDS[c][0].value); }}
                     options={(Object.keys(GRADE_BANDS) as CourseId[]).map((c) => ({ value: c, label: COURSE_LABEL[c] }))} />
                 </label>
-                <label className="flex items-center gap-2 font-semibold">
+                <label className="flex items-center gap-2">
                   Grade
                   <ScopeSelect value={grade} onChange={setGrade} options={GRADE_BANDS[course]} />
                 </label>
@@ -116,14 +113,14 @@ export function ProjectsBoardPage() {
           {/* ── HERO: the active module, CTA straight to its next lesson.
                  Reuses the ContinueHero visual (gradient over frosted dark). ── */}
           <section className="mb-8">
-            <h2 className="text-[12px] font-bold uppercase tracking-wider mb-3" style={{ color: "var(--snap-pink)" }}>
+            <h2 className="text-[12px] font-bold uppercase tracking-wider mb-3" style={{ color: "var(--ctp-red)" }}>
               🔥 Active module
             </h2>
             <div
               className="rounded-2xl overflow-hidden md:flex"
               style={{
                 background:
-                  "linear-gradient(135deg, rgba(203,166,247,0.18) 0%, rgba(255,45,135,0.15) 60%, rgba(255,252,0,0.10) 100%), color-mix(in srgb, var(--ctp-crust) 86%, transparent)",
+                  "linear-gradient(135deg, rgba(203,166,247,0.18) 0%, rgba(243,139,168,0.14) 60%, rgba(250,179,135,0.10) 100%), var(--lab-glass)",
                 backdropFilter: "blur(12px)",
                 WebkitBackdropFilter: "blur(12px)",
                 border: "1px solid var(--ctp-surface0)",
@@ -138,7 +135,7 @@ export function ProjectsBoardPage() {
                 >
                   Lesson {m1Next.num} of {MODULE_1_LESSONS.length} · {m1Next.title}
                   <div className="mt-1.5 h-1.5 rounded-full" style={{ backgroundColor: "rgba(255,255,255,0.18)" }}>
-                    <div className="h-full rounded-full" style={{ width: `${(m1Done / MODULE_1_LESSONS.length) * 100}%`, background: "linear-gradient(90deg, var(--ctp-green), var(--snap-yellow))" }} />
+                    <div className="h-full rounded-full" style={{ width: `${(m1Done / MODULE_1_LESSONS.length) * 100}%`, background: "linear-gradient(90deg, var(--ctp-green), var(--ctp-yellow))" }} />
                   </div>
                 </div>
               </div>
@@ -157,14 +154,14 @@ export function ProjectsBoardPage() {
                     to={`/projects/${m1Next.projectId}`}
                     onClick={(e) => clickClearsRoom(e, `/projects/${m1Next.projectId}`)}
                     className="px-5 py-2.5 rounded-full font-extrabold text-[13px] press-bounce"
-                    style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b", boxShadow: "0 8px 24px rgba(255,45,135,0.4)" }}
+                    style={{ background: "var(--lab-cta)", color: "#11111b", boxShadow: "0 8px 24px var(--lab-cta-glow)" }}
                   >
                     {m1Started ? `Continue Lesson ${m1Next.num} →` : "Start Lesson 1 →"}
                   </Link>
                   <Link
                     to="/projects/module/module-1"
                     className="px-4 py-2.5 rounded-full font-bold text-[13px]"
-                    style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-text)", border: "1px solid var(--ctp-surface1)" }}
+                    style={{ backgroundColor: "var(--ctp-surface1)", color: "var(--ctp-text)" }}
                   >
                     All lessons
                   </Link>
@@ -177,11 +174,12 @@ export function ProjectsBoardPage() {
           <section className="mb-8">
             <div className="mb-3 flex items-baseline gap-3">
               <div>
-                <h2 className="text-[12px] font-bold uppercase tracking-wider" style={{ color: "#ffffff", textShadow: "0 1px 8px rgba(0,0,0,0.5)" }}>
+                {/* on-video text: Mocha text tone (never pure white — halation) */}
+                <h2 className="text-[12px] font-bold uppercase tracking-wider" style={{ color: "var(--ctp-text)", textShadow: "0 1px 8px rgba(0,0,0,0.6)" }}>
                   Your modules · {COURSE_LABEL[course]} · {grade.includes("-") ? `Grades ${grade}` : `Grade ${grade}`}
                 </h2>
               </div>
-              <span className="ml-auto text-[12px]" style={{ color: "rgba(255,255,255,0.6)", textShadow: "0 1px 6px rgba(0,0,0,0.5)" }}>
+              <span className="ml-auto text-[12px]" style={{ color: "rgba(205,214,244,0.65)", textShadow: "0 1px 6px rgba(0,0,0,0.6)" }}>
                 {modules.length > 0 ? `${modules.length} modules · ${totalLessons} lessons · ${m1Done} done` : "modules coming soon"}
               </span>
             </div>
@@ -225,7 +223,7 @@ export function ProjectsBoardPage() {
               {modules.length === 0 && comingSoon && (
                 <div
                   className="rounded-lg p-6 grid place-items-center text-center min-h-[200px]"
-                  style={{ border: "1.5px dashed var(--ctp-surface1)", color: "var(--ctp-subtext0)", backgroundColor: "color-mix(in srgb, var(--ctp-crust) 55%, transparent)", backdropFilter: "blur(8px)" }}
+                  style={{ border: "1.5px dashed var(--ctp-surface1)", color: "var(--ctp-subtext0)", backgroundColor: "var(--lab-glass)", backdropFilter: "blur(8px)" }}
                 >
                   <div>
                     <div className="font-bold text-[14px] mb-1" style={{ color: "var(--ctp-text)" }}>{comingSoon.title}</div>
@@ -290,7 +288,7 @@ function ModuleCard({
       )}
 
       {/* rounded on the cover (not the wrapper) so corner stickers poke out like prod */}
-      <div className="relative aspect-video rounded-t-lg overflow-hidden">
+      <div className="relative aspect-video rounded-t-2xl overflow-hidden">
         <OptImage src={cover} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
         <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold tracking-wider"
           style={chipDemo
@@ -300,7 +298,7 @@ function ModuleCard({
         </span>
       </div>
 
-      <div className="p-4">
+      <div className="p-5">
         <div className="text-[15px] font-semibold leading-snug" style={{ color: "var(--ctp-text)" }}>{title}</div>
         <p className="text-[13px] leading-relaxed line-clamp-1 mt-0.5 mb-3" style={{ color: "var(--ctp-subtext0)" }}>{hook}</p>
 
@@ -308,7 +306,7 @@ function ModuleCard({
 
         {progress && (
           <div className="mt-3">
-            <div className="h-1 rounded-full" style={{ backgroundColor: "var(--ctp-surface0)" }}>
+            <div className="h-1 rounded-full" style={{ backgroundColor: "var(--ctp-surface1)" }}>
               <div className="h-full rounded-full" style={{ width: `${progress.pct}%`, backgroundColor: "var(--ctp-green)" }} />
             </div>
             <div className="text-[11px] mt-1" style={{ color: "var(--ctp-overlay1)" }}>{progress.label}</div>
@@ -326,7 +324,7 @@ function ModuleCard({
               to={ctaTo}
               onClick={(e) => { e.stopPropagation(); if (ctaClearsRoom) clickClearsRoom(e, ctaTo); }}
               className="ml-auto px-3.5 py-1.5 rounded-full font-extrabold text-[12px] press-bounce"
-              style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b" }}
+              style={{ background: "var(--lab-cta)", color: "#11111b", boxShadow: "0 4px 14px var(--lab-cta-glow)" }}
             >
               {cta}
             </Link>
@@ -338,8 +336,8 @@ function ModuleCard({
 
   if (gated) {
     return (
-      <div className="relative rounded-lg" aria-disabled="true"
-        style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)", opacity: 0.6, cursor: "not-allowed" }}
+      <div className="relative rounded-2xl" aria-disabled="true"
+        style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--lab-card-bd)", opacity: 0.6, cursor: "not-allowed" }}
         title="Your teacher hasn't unlocked this module yet">
         {body}
       </div>
@@ -350,10 +348,10 @@ function ModuleCard({
       role="button" tabIndex={0}
       onClick={onOpen}
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(); } }}
-      className="group relative rounded-lg cursor-pointer transition-all"
-      style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
-      onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--ctp-surface1)"; }}
-      onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--ctp-surface0)"; }}
+      className="group relative rounded-2xl cursor-pointer transition-all"
+      style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--lab-card-bd)" }}
+      onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--ctp-surface2)"; }}
+      onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--lab-card-bd)"; }}
     >
       {body}
     </div>
@@ -362,7 +360,7 @@ function ModuleCard({
 
 function ConceptPill({ label }: { label: string }) {
   return (
-    <span className="px-2 py-0.5 rounded font-bold" style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-mauve)" }}>
+    <span className="px-2 py-0.5 rounded font-bold" style={{ backgroundColor: "var(--lab-tag-mauve)", color: "var(--ctp-mauve)" }}>
       {`🎯 ${label}`}
     </span>
   );
@@ -381,8 +379,15 @@ function ScopeSelect({ value, onChange, options }: { value: string; onChange: (v
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="rounded-lg px-3 py-2 text-[13px] font-bold cursor-pointer"
-      style={{ backgroundColor: "var(--ctp-base)", color: "var(--ctp-text)", border: "1px solid var(--ctp-surface0)" }}
+      className="rounded-xl px-3 py-2 text-[13px] font-bold cursor-pointer"
+      style={{
+        // standalone frosted control over the video (no shared tray)
+        backgroundColor: "var(--lab-glass)",
+        backdropFilter: "blur(10px)",
+        WebkitBackdropFilter: "blur(10px)",
+        color: "var(--ctp-text)",
+        border: "1px solid var(--lab-card-bd)",
+      }}
     >
       {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
     </select>

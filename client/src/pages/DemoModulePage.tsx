@@ -18,12 +18,12 @@ function clickClearsRoom(e: React.MouseEvent, path: string) {
   leaveRoom(path);
 }
 
-const FROST = "color-mix(in srgb, var(--ctp-crust) 86%, transparent)";
+const FROST = "var(--lab-glass)";
 
 const COURSE_TAG_COLOR: Record<string, string> = {
   coding: "var(--ctp-blue)",
   maths: "var(--ctp-green)",
-  ai: "var(--snap-pink)",
+  ai: "var(--ctp-pink)",
 };
 
 export function DemoModulePage() {
@@ -37,7 +37,7 @@ export function DemoModulePage() {
   const runCount = DEMO_MODULE.filter((d) => ran(d.projectId)).length;
 
   return (
-    <div className="h-full overflow-hidden relative" style={{ backgroundColor: "var(--ctp-base)" }}>
+    <div className="lab-mocha h-full overflow-hidden relative" style={{ backgroundColor: "var(--ctp-base)" }}>
       <video autoPlay muted loop playsInline poster="/home-backdrop.png" preload="auto" aria-hidden
         className="absolute inset-x-0 bottom-0 w-full h-auto pointer-events-none">
         <source src="/home-backdrop.mp4" type="video/mp4" />
@@ -50,7 +50,7 @@ export function DemoModulePage() {
         <div className="relative max-w-5xl mx-auto px-10 py-8">
 
           <Link to="/projects" className="inline-flex items-center gap-2 text-[13px] font-bold mb-4"
-            style={{ color: "rgba(255,255,255,0.75)", textShadow: "0 1px 6px rgba(0,0,0,0.5)" }}>
+            style={{ color: "rgba(205,214,244,0.8)", textShadow: "0 1px 6px rgba(0,0,0,0.6)" }}>
             ← All modules
           </Link>
 
@@ -75,10 +75,10 @@ export function DemoModulePage() {
           </div>
 
           <div className="mb-3 flex items-baseline">
-            <h2 className="text-[12px] font-bold uppercase tracking-wider" style={{ color: "#ffffff", textShadow: "0 1px 8px rgba(0,0,0,0.5)" }}>
+            <h2 className="text-[12px] font-bold uppercase tracking-wider" style={{ color: "var(--ctp-text)", textShadow: "0 1px 8px rgba(0,0,0,0.6)" }}>
               Demo classes
             </h2>
-            <span className="ml-auto text-[12px]" style={{ color: "rgba(255,255,255,0.6)", textShadow: "0 1px 6px rgba(0,0,0,0.5)" }}>
+            <span className="ml-auto text-[12px]" style={{ color: "rgba(205,214,244,0.65)", textShadow: "0 1px 6px rgba(0,0,0,0.6)" }}>
               {DEMO_MODULE.length} demos · K-8 · {runCount} run · students never see this module
             </span>
           </div>
@@ -109,8 +109,8 @@ function DemoRow({ demo, first, wasRun }: { demo: DemoEntry; first: boolean; was
       to={path}
       onClick={(e) => clickClearsRoom(e, path)}
       className="flex items-center gap-5 px-5 py-4 transition-colors"
-      style={{ borderTop: first ? "none" : "1px solid var(--ctp-surface0)" }}
-      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "color-mix(in srgb, var(--ctp-surface0) 45%, transparent)"; }}
+      style={{ borderTop: first ? "none" : "1px solid var(--ctp-surface1)" }}
+      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "color-mix(in srgb, var(--ctp-surface2) 30%, transparent)"; }}
       onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent"; }}
     >
       <span className="relative w-[150px] h-[92px] rounded-xl overflow-hidden shrink-0">
@@ -144,8 +144,8 @@ function DemoRow({ demo, first, wasRun }: { demo: DemoEntry; first: boolean; was
 
       <span className="px-4 py-2 rounded-full font-extrabold text-[12.5px] shrink-0 press-bounce"
         style={wasRun
-          ? { backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-green)", border: "1px solid var(--ctp-surface1)" }
-          : { background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b", boxShadow: "0 6px 18px rgba(255,45,135,0.35)" }}>
+          ? { backgroundColor: "var(--ctp-surface1)", color: "var(--ctp-green)" }
+          : { background: "var(--lab-cta)", color: "#11111b", boxShadow: "0 6px 18px var(--lab-cta-glow)" }}>
         {wasRun ? "Replay" : "Run demo →"}
       </span>
     </Link>

@@ -19,8 +19,8 @@ function clickClearsRoom(e: React.MouseEvent, path: string) {
   leaveRoom(path);
 }
 
-/** Frosted panel background derived from the active theme (not hardcoded ink). */
-const FROST = "color-mix(in srgb, var(--ctp-crust) 86%, transparent)";
+/** Frosted structural panel (spec: base @ 0.7 + blur; page is Mocha-locked). */
+const FROST = "var(--lab-glass)";
 
 export function ModuleDetailPage() {
   const { moduleId = "" } = useParams();
@@ -39,7 +39,7 @@ export function ModuleDetailPage() {
   const concepts = [...new Set(lessons.map((l) => l.concept))];
 
   return (
-    <div className="h-full overflow-hidden relative" style={{ backgroundColor: "var(--ctp-base)" }}>
+    <div className="lab-mocha h-full overflow-hidden relative" style={{ backgroundColor: "var(--ctp-base)" }}>
       <video autoPlay muted loop playsInline poster="/home-backdrop.png" preload="auto" aria-hidden
         className="absolute inset-x-0 bottom-0 w-full h-auto pointer-events-none">
         <source src="/home-backdrop.mp4" type="video/mp4" />
@@ -52,7 +52,7 @@ export function ModuleDetailPage() {
         <div className="relative max-w-5xl mx-auto px-10 py-8">
 
           <Link to="/projects" className="inline-flex items-center gap-2 text-[13px] font-bold mb-4"
-            style={{ color: "rgba(255,255,255,0.75)", textShadow: "0 1px 6px rgba(0,0,0,0.5)" }}>
+            style={{ color: "rgba(205,214,244,0.8)", textShadow: "0 1px 6px rgba(0,0,0,0.6)" }}>
             ← All modules
           </Link>
 
@@ -74,8 +74,8 @@ export function ModuleDetailPage() {
               </div>
               {lessons.length > 0 && (
                 <>
-                  <div className="mt-3 h-1.5 rounded-full max-w-sm" style={{ backgroundColor: "var(--ctp-surface0)" }}>
-                    <div className="h-full rounded-full" style={{ width: `${(doneCount / lessons.length) * 100}%`, background: "linear-gradient(90deg, var(--ctp-green), var(--snap-yellow))" }} />
+                  <div className="mt-3 h-1.5 rounded-full max-w-sm" style={{ backgroundColor: "var(--ctp-surface1)" }}>
+                    <div className="h-full rounded-full" style={{ width: `${(doneCount / lessons.length) * 100}%`, background: "linear-gradient(90deg, var(--ctp-green), var(--ctp-yellow))" }} />
                   </div>
                   <div className="text-[12px] mt-1.5 mb-4" style={{ color: "var(--ctp-overlay1)" }}>
                     {doneCount} of {lessons.length} lessons done{doneCount < lessons.length ? ` · next up: L${next.num} ${next.title}` : " · module complete 🎉"}
@@ -84,7 +84,7 @@ export function ModuleDetailPage() {
                     to={`/projects/${next.projectId}`}
                     onClick={(e) => clickClearsRoom(e, `/projects/${next.projectId}`)}
                     className="inline-block px-5 py-2.5 rounded-full font-extrabold text-[13px] press-bounce"
-                    style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b", boxShadow: "0 8px 24px rgba(255,45,135,0.4)" }}
+                    style={{ background: "var(--lab-cta)", color: "#11111b", boxShadow: "0 8px 24px var(--lab-cta-glow)" }}
                   >
                     {doneCount > 0 || lessons.some((l) => prog(l.projectId)) ? `Continue L${next.num} →` : "Start Lesson 1 →"}
                   </Link>
@@ -112,10 +112,10 @@ export function ModuleDetailPage() {
 
               {/* lessons — 2-column grid of production-style cards */}
               <div className="mb-3 flex items-baseline">
-                <h2 className="text-[12px] font-bold uppercase tracking-wider" style={{ color: "#ffffff", textShadow: "0 1px 8px rgba(0,0,0,0.5)" }}>
+                <h2 className="text-[12px] font-bold uppercase tracking-wider" style={{ color: "var(--ctp-text)", textShadow: "0 1px 8px rgba(0,0,0,0.6)" }}>
                   Lessons
                 </h2>
-                <span className="ml-auto text-[12px]" style={{ color: "rgba(255,255,255,0.6)", textShadow: "0 1px 6px rgba(0,0,0,0.5)" }}>
+                <span className="ml-auto text-[12px]" style={{ color: "rgba(205,214,244,0.65)", textShadow: "0 1px 6px rgba(0,0,0,0.6)" }}>
                   Teacher view · every lesson open
                 </span>
               </div>
@@ -166,8 +166,8 @@ function LessonRow({ lesson, first, isDone, isNext, inProg }: { lesson: LessonEn
       to={path}
       onClick={(e) => clickClearsRoom(e, path)}
       className="flex items-center gap-5 px-5 py-4 transition-colors"
-      style={{ borderTop: first ? "none" : "1px solid var(--ctp-surface0)" }}
-      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "color-mix(in srgb, var(--ctp-surface0) 45%, transparent)"; }}
+      style={{ borderTop: first ? "none" : "1px solid var(--ctp-surface1)" }}
+      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "color-mix(in srgb, var(--ctp-surface2) 30%, transparent)"; }}
       onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent"; }}
     >
       {/* the image is the row's anchor: big, with the lesson chip on it */}
@@ -191,7 +191,7 @@ function LessonRow({ lesson, first, isDone, isNext, inProg }: { lesson: LessonEn
         </span>
         <span className="block text-[12.5px] mt-0.5 truncate" style={{ color: "var(--ctp-subtext0)" }}>{lesson.hook}</span>
         <span className="flex items-center gap-2 text-[11px] mt-2">
-          <span className="px-2 py-0.5 rounded font-bold" style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-mauve)" }}>
+          <span className="px-2 py-0.5 rounded font-bold" style={{ backgroundColor: "var(--lab-tag-mauve)", color: "var(--ctp-mauve)" }}>
             {`🎯 ${lesson.concept}`}
           </span>
           <span className="px-2 py-0.5 rounded font-medium" style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-subtext0)" }}>
@@ -202,8 +202,8 @@ function LessonRow({ lesson, first, isDone, isNext, inProg }: { lesson: LessonEn
 
       <span className="px-4 py-2 rounded-full font-extrabold text-[12.5px] shrink-0 press-bounce"
         style={isNext
-          ? { background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b", boxShadow: "0 6px 18px rgba(255,45,135,0.35)" }
-          : { backgroundColor: "var(--ctp-surface0)", color: isDone ? "var(--ctp-green)" : "var(--ctp-text)", border: "1px solid var(--ctp-surface1)" }}>
+          ? { background: "var(--lab-cta)", color: "#11111b", boxShadow: "0 6px 18px var(--lab-cta-glow)" }
+          : { backgroundColor: "var(--ctp-surface1)", color: isDone ? "var(--ctp-green)" : "var(--ctp-text)" }}>
         {cta}
       </span>
     </Link>

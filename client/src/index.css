@@ -103,6 +103,47 @@ html[data-theme="light"] {
   --panel-bg:     #ffffff;
 }
 
+/* ════════ LAB-SCENE SCOPE (Projects Phase 2) ════════
+ * The projects/module pages sit on the permanently DARK lab illustration, so
+ * they are anchored to the Catppuccin Mocha system regardless of the profile
+ * theme: a light/neon skin over a dark night scene reads broken (verified with
+ * all three themes). Scoping the tokens here re-pins every var() consumed
+ * inside these pages while the rest of the app keeps the switcher.
+ * System (per the locked design spec):
+ *   surfaces crust/base/mantle + surface0..2 · text #cdd6f4 (never pure white)
+ *   dividers surface1 · card borders rgba(205,214,244,.1)
+ *   primary CTA gradient red→peach (#f38ba8→#fab387) · tags accent @15% */
+.lab-mocha {
+  --ctp-base:     #1e1e2e;
+  --ctp-mantle:   #181825;
+  --ctp-crust:    #11111b;
+  --ctp-surface0: #313244;
+  --ctp-surface1: #45475a;
+  --ctp-surface2: #585b70;
+  --ctp-overlay0: #6c7086;
+  --ctp-overlay1: #7f849c;
+  --ctp-overlay2: #9399b2;
+  --ctp-subtext0: #a6adc8;
+  --ctp-subtext1: #bac2de;
+  --ctp-text:     #cdd6f4;
+  --ctp-mauve:    #cba6f7;
+  --ctp-blue:     #89b4fa;
+  --ctp-lavender: #b4befe;
+  --ctp-green:    #a6e3a1;
+  --ctp-yellow:   #f9e2af;
+  --ctp-red:      #f38ba8;
+  --ctp-peach:    #fab387;
+  --ctp-pink:     #f5c2e7;   /* Mocha pink; only defined in this scope */
+  --snap-yellow:  #FFFC00;   /* pinned so the ✨ New sticker (production
+  --snap-pink:    #FF2D87;      treatment) is identical under every theme */
+  /* lab-page structural tokens */
+  --lab-glass:    rgba(30, 30, 46, 0.7);        /* frosted structural panels */
+  --lab-card-bd:  rgba(205, 214, 244, 0.1);     /* crisp faint card borders  */
+  --lab-cta:      linear-gradient(135deg, #f38ba8, #fab387); /* primary CTA  */
+  --lab-cta-glow: rgba(243, 139, 168, 0.35);
+  --lab-tag-mauve: rgba(203, 166, 247, 0.15);   /* accent tags @15%          */
+}
+
 @layer base {
   html { color-scheme: dark; }
   html[data-theme="light"] { color-scheme: light; }
