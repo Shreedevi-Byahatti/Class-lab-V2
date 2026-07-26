@@ -10,11 +10,8 @@ import { OptImage } from "@/components/shared/OptImage";
 import { OrbitSparkles } from "@/components/lab/LabOrnaments";
 import { isStudentView } from "@/lib/labPersona";
 import { getRoomContext, leaveRoom } from "@/lib/roomContext";
+import { LabBackdrop } from "@/components/lab/LabBackdrop";
 import { DEMO_COURSE_LABEL, DEMO_MODULE, type DemoEntry } from "@/data/boardCatalog";
-
-/** Decorative backdrop only — pause for vestibular-sensitive users. */
-const REDUCED_MOTION =
-  typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 function clickClearsRoom(e: React.MouseEvent, path: string) {
   if (!getRoomContext()) return;
@@ -42,10 +39,7 @@ export function DemoModulePage() {
 
   return (
     <div className="lab-mocha h-full overflow-hidden relative" style={{ backgroundColor: "var(--ctp-base)" }}>
-      <video autoPlay={!REDUCED_MOTION} muted loop playsInline poster="/home-backdrop.png" preload="auto" aria-hidden
-        className="absolute inset-x-0 bottom-0 w-full h-auto pointer-events-none">
-        <source src="/home-backdrop.mp4" type="video/mp4" />
-      </video>
+      <LabBackdrop />
       <div aria-hidden className="absolute pointer-events-none" style={{ top: "10vh", left: "4vw", opacity: 0.85 }}>
         <OrbitSparkles size={70} />
       </div>

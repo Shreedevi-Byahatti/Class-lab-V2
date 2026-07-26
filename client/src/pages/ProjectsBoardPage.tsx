@@ -12,14 +12,14 @@
 //              as HONEST "Coming soon" cards (dashed, muted, no CTA, not
 //              clickable — no fake doors).
 // Design language: existing system, Mocha-locked via .lab-mocha (index.css).
-// Backdrop video + ornaments unchanged; video respects prefers-reduced-motion
-// (it is decoration — the educational-animation rule protects lessons, not
-// wallpaper).
+// Backdrop: the lightweight CSS LabBackdrop (replaces the 1.5 MB video —
+// calmer scene, near-zero decode cost, reduced-motion aware in CSS).
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useStore } from "@/store";
 import { OptImage } from "@/components/shared/OptImage";
 import { Flame, OrbitSparkles } from "@/components/lab/LabOrnaments";
+import { LabBackdrop } from "@/components/lab/LabBackdrop";
 import { isStudentSession } from "@/lib/studentSession";
 import { isDevStudentView, isStudentView, toggleDevStudentView } from "@/lib/labPersona";
 import { getRoomContext, leaveRoom } from "@/lib/roomContext";
@@ -27,10 +27,6 @@ import {
   CODING_G12_MODULES, COMING_SOON_COPY, COURSE_LABEL, DEMO_MODULE, GRADE_BANDS,
   MODULE_1_LESSONS, modulesFor, type CourseId, type ModuleEntry,
 } from "@/data/boardCatalog";
-
-/** Decorative backdrop only — pause for vestibular-sensitive users. */
-const REDUCED_MOTION =
-  typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 /** Same behavior as LandingPage: opening from the board always means "my
  *  sandbox copy", so a leftover room context is cleared first. */
@@ -64,10 +60,7 @@ export function ProjectsBoardPage() {
 function LabScene({ maxW, children }: { maxW: string; children: React.ReactNode }) {
   return (
     <div className="lab-mocha h-full overflow-hidden relative" style={{ backgroundColor: "var(--ctp-base)" }}>
-      <video autoPlay={!REDUCED_MOTION} muted loop playsInline poster="/home-backdrop.png" preload="auto" aria-hidden
-        className="absolute inset-x-0 bottom-0 w-full h-auto pointer-events-none">
-        <source src="/home-backdrop.mp4" type="video/mp4" />
-      </video>
+      <LabBackdrop />
       <div aria-hidden className="absolute pointer-events-none" style={{ top: "10vh", left: "4vw", opacity: 0.85 }}>
         <OrbitSparkles size={70} />
       </div>
