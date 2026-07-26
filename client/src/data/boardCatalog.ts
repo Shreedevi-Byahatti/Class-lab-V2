@@ -30,7 +30,8 @@ export type ModuleEntry = {
   lessonCount: number;
   minutesPerLesson: string;
   conceptSpan: string;    // "Sequencing → Synthesis"
-  art: string;
+  art: string;            // module poster (key art, not a lesson still)
+  trailer?: string;       // ambient loop video of the poster (module trailer)
   placeholder?: boolean;  // fiction, for scale-testing only
   lessons?: LessonEntry[]; // present only on real modules
 };
@@ -90,7 +91,11 @@ export const CODING_G12_MODULES: ModuleEntry[] = [
     kidTitle: "Tiny's World",
     hook: "Nine missions from first steps to a full build.",
     lessonCount: 9, minutesPerLesson: "~30 min each", conceptSpan: "Sequencing → Synthesis",
-    art: "/tiny/l1/hook-follow-light.jpg", lessons: MODULE_1_LESSONS,
+    // key art: Tiny marches a path that IS the curriculum — arrow tiles
+    // (sequence) → loop coil with repeat ring (loops) → signpost fork
+    // (choice) → big button + bell (events) → the cottage goal.
+    art: "/modules/m1-poster.webp", trailer: "/modules/m1-trailer.mp4",
+    lessons: MODULE_1_LESSONS,
   },
   { id: "module-2",  num: 2,  title: "Loop Workshop",      hook: "Repeat, spot the pattern, save the clicks.",        lessonCount: 10, minutesPerLesson: "~30 min each", conceptSpan: "Loops → Nested loops",   art: "/tiny/l3/hook-cat.jpg",         placeholder: true },
   { id: "module-3",  num: 3,  title: "Event Storm",        hook: "When THIS happens, do THAT. The world talks back.", lessonCount: 9,  minutesPerLesson: "~30 min each", conceptSpan: "Events → Triggers",      art: "/tiny/l4/cat-shadow.jpg",       placeholder: true },

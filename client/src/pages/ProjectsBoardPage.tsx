@@ -27,6 +27,10 @@ import {
   MODULE_1_LESSONS, modulesFor, type CourseId, type ModuleEntry,
 } from "@/data/boardCatalog";
 
+/** Decorative media only: never start trailers for reduced-motion users. */
+const REDUCED_MOTION =
+  typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
 /** Same behavior as LandingPage: opening from the board always means "my
  *  sandbox copy", so a leftover room context is cleared first. */
 function clickClearsRoom(e: React.MouseEvent, path: string) {
@@ -311,8 +315,23 @@ function TeacherBoard() {
             boxShadow: "0 8px 32px rgba(0,0,0,0.35)",
           }}
         >
+          {/* the MODULE's identity media: the trailer loop (poster fallback +
+              reduced-motion still), not the next lesson's screenshot */}
           <div className="relative md:w-[46%] shrink-0 min-h-[200px]">
-            <OptImage src={m1Next.art} alt="" className="absolute inset-0 w-full h-full object-cover" />
+            {CODING_G12_MODULES[0].trailer && !REDUCED_MOTION ? (
+              <video
+                autoPlay muted loop playsInline
+                poster={CODING_G12_MODULES[0].art}
+                preload="auto"
+                className="absolute inset-0 w-full h-full object-cover"
+                aria-hidden
+                onCanPlay={(e) => { e.currentTarget.play().catch(() => {}); }}
+              >
+                <source src={CODING_G12_MODULES[0].trailer} type="video/mp4" />
+              </video>
+            ) : (
+              <OptImage src={CODING_G12_MODULES[0].art} alt="" className="absolute inset-0 w-full h-full object-cover" />
+            )}
           </div>
           <div className="p-6 flex-1 flex flex-col">
             {/* META ROW — identity left, progress right: one line, out of the

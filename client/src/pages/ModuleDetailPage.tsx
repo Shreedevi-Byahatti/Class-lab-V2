@@ -14,6 +14,10 @@ import { isStudentView } from "@/lib/labPersona";
 import { LabBackdrop } from "@/components/lab/LabBackdrop";
 import { CODING_G12_MODULES, type LessonEntry } from "@/data/boardCatalog";
 
+/** Decorative media only: never start trailers for reduced-motion users. */
+const REDUCED_MOTION =
+  typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
 function clickClearsRoom(e: React.MouseEvent, path: string) {
   if (!getRoomContext()) return;
   e.preventDefault();
@@ -59,7 +63,20 @@ export function ModuleDetailPage() {
           <div className="rounded-2xl overflow-hidden md:flex mb-4"
             style={{ backgroundColor: FROST, backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", border: "1px solid var(--ctp-surface0)" }}>
             <div className="relative md:w-[42%] shrink-0 min-h-[210px]">
-              <OptImage src={mod.art} alt="" className="absolute inset-0 w-full h-full object-cover" />
+              {mod.trailer && !REDUCED_MOTION ? (
+                <video
+                  autoPlay muted loop playsInline
+                  poster={mod.art}
+                  preload="auto"
+                  className="absolute inset-0 w-full h-full object-cover"
+                  aria-hidden
+                  onCanPlay={(e) => { e.currentTarget.play().catch(() => {}); }}
+                >
+                  <source src={mod.trailer} type="video/mp4" />
+                </video>
+              ) : (
+                <OptImage src={mod.art} alt="" className="absolute inset-0 w-full h-full object-cover" />
+              )}
             </div>
             <div className="p-6 flex-1">
               <div className="flex items-center gap-2 mb-2 text-[10px] font-bold uppercase tracking-wider">
