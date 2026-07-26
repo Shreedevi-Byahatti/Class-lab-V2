@@ -91,9 +91,12 @@ export const CODING_G12_MODULES: ModuleEntry[] = [
     kidTitle: "Tiny's World",
     hook: "Nine missions from first steps to a full build.",
     lessonCount: 9, minutesPerLesson: "~30 min each", conceptSpan: "Sequencing → Synthesis",
-    // key art: Tiny marches a path that IS the curriculum — arrow tiles
-    // (sequence) → loop coil with repeat ring (loops) → signpost fork
-    // (choice) → big button + bell (events) → the cottage goal.
+    // key art: Tiny journeys a path that IS the curriculum — arrow tiles
+    // (sequence) → the path's loop-de-loop coil (loops — the trailer's
+    // traveling glow teaches it; no icon, icons read as UI) → signpost fork
+    // (choice) → big button + bell (events) → the cottage goal. The trailer
+    // is a 10s JOURNEY: tiles ignite as she steps, she rounds the loop,
+    // passes the fork, heads for home.
     art: "/modules/m1-poster.webp", trailer: "/modules/m1-trailer.mp4",
     lessons: MODULE_1_LESSONS,
   },
