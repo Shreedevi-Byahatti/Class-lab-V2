@@ -127,17 +127,9 @@ export function ProjectsBoardPage() {
                 boxShadow: "0 8px 32px rgba(0,0,0,0.35)",
               }}
             >
+              {/* cover = clean art, nothing stretched over it */}
               <div className="relative md:w-[46%] shrink-0 min-h-[200px]">
                 <OptImage src={m1Next.art} alt="" className="absolute inset-0 w-full h-full object-cover" />
-                <div
-                  className="absolute left-3 right-3 bottom-3 rounded-xl px-3 py-2 text-[12px] font-semibold text-white"
-                  style={{ backgroundColor: "rgba(17,17,27,0.75)", backdropFilter: "blur(8px)" }}
-                >
-                  Lesson {m1Next.num} of {MODULE_1_LESSONS.length} · {m1Next.title}
-                  <div className="mt-1.5 h-1.5 rounded-full" style={{ backgroundColor: "rgba(255,255,255,0.18)" }}>
-                    <div className="h-full rounded-full" style={{ width: `${(m1Done / MODULE_1_LESSONS.length) * 100}%`, background: "linear-gradient(90deg, var(--ctp-green), var(--ctp-yellow))" }} />
-                  </div>
-                </div>
               </div>
               <div className="p-6 flex-1 flex flex-col">
                 <div className="flex items-center gap-2 mb-2 text-[10px] font-bold uppercase tracking-wider">
@@ -146,8 +138,17 @@ export function ProjectsBoardPage() {
                 </div>
                 <div className="text-xl font-extrabold" style={{ color: "var(--ctp-text)" }}>Tiny&apos;s Coding Fundamentals</div>
                 <p className="text-[13px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>{m1Next.hook}</p>
-                <div className="text-[12px] mt-2" style={{ color: "var(--ctp-overlay1)" }}>
-                  {m1Done} of {MODULE_1_LESSONS.length} lessons done · ~30 min · next concept: {m1Next.concept}
+                {/* compact progress cluster (short bar, not a stretched strip) */}
+                <div className="mt-3 flex items-center gap-3">
+                  <div className="h-1.5 w-44 rounded-full" style={{ backgroundColor: "var(--ctp-surface1)" }}>
+                    <div className="h-full rounded-full" style={{ width: `${(m1Done / MODULE_1_LESSONS.length) * 100}%`, background: "linear-gradient(90deg, var(--ctp-green), var(--ctp-yellow))" }} />
+                  </div>
+                  <span className="text-[12px] font-semibold" style={{ color: "var(--ctp-subtext0)" }}>
+                    {m1Done} of {MODULE_1_LESSONS.length} lessons
+                  </span>
+                </div>
+                <div className="text-[12px] mt-1.5" style={{ color: "var(--ctp-overlay1)" }}>
+                  Next: L{m1Next.num} {m1Next.title} · ~30 min · {m1Next.concept}
                 </div>
                 <div className="flex items-center gap-3 mt-auto pt-4">
                   <Link
