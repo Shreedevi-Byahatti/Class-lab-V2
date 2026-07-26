@@ -7,7 +7,6 @@
 import { Link, Navigate } from "react-router-dom";
 import { useStore } from "@/store";
 import { OptImage } from "@/components/shared/OptImage";
-import { OrbitSparkles } from "@/components/lab/LabOrnaments";
 import { isStudentView } from "@/lib/labPersona";
 import { getRoomContext, leaveRoom } from "@/lib/roomContext";
 import { LabBackdrop } from "@/components/lab/LabBackdrop";
@@ -40,9 +39,6 @@ export function DemoModulePage() {
   return (
     <div className="lab-mocha h-full overflow-hidden relative" style={{ backgroundColor: "var(--ctp-base)" }}>
       <LabBackdrop />
-      <div aria-hidden className="absolute pointer-events-none" style={{ top: "10vh", left: "4vw", opacity: 0.85 }}>
-        <OrbitSparkles size={70} />
-      </div>
 
       <div className="absolute inset-0 overflow-y-auto">
         <div className="relative max-w-5xl mx-auto px-10 py-8">

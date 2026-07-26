@@ -18,7 +18,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useStore } from "@/store";
 import { OptImage } from "@/components/shared/OptImage";
-import { Flame, OrbitSparkles } from "@/components/lab/LabOrnaments";
 import { LabBackdrop } from "@/components/lab/LabBackdrop";
 import { isStudentSession } from "@/lib/studentSession";
 import { isDevStudentView, isStudentView, toggleDevStudentView } from "@/lib/labPersona";
@@ -61,12 +60,6 @@ function LabScene({ maxW, children }: { maxW: string; children: React.ReactNode 
   return (
     <div className="lab-mocha h-full overflow-hidden relative" style={{ backgroundColor: "var(--ctp-base)" }}>
       <LabBackdrop />
-      <div aria-hidden className="absolute pointer-events-none" style={{ top: "10vh", left: "4vw", opacity: 0.85 }}>
-        <OrbitSparkles size={70} />
-      </div>
-      <div aria-hidden className="absolute pointer-events-none" style={{ top: "8vh", right: "6vw", opacity: 0.75 }}>
-        <Flame size={32} />
-      </div>
       <div className="absolute inset-0 overflow-y-auto">
         <div className={`relative ${maxW} mx-auto px-10 py-10`}>{children}</div>
       </div>
@@ -128,8 +121,7 @@ function StudentBoard() {
       <section
         className="rounded-2xl overflow-hidden md:flex mb-9"
         style={{
-          background:
-            "linear-gradient(135deg, rgba(203,166,247,0.18) 0%, rgba(243,139,168,0.14) 60%, rgba(250,179,135,0.10) 100%), var(--lab-glass)",
+          backgroundColor: "var(--lab-glass)",
           backdropFilter: "blur(12px)",
           WebkitBackdropFilter: "blur(12px)",
           border: "1px solid var(--ctp-surface0)",
@@ -311,8 +303,8 @@ function TeacherBoard() {
         <div
           className="rounded-2xl overflow-hidden md:flex"
           style={{
-            background:
-              "linear-gradient(135deg, rgba(203,166,247,0.18) 0%, rgba(243,139,168,0.14) 60%, rgba(250,179,135,0.10) 100%), var(--lab-glass)",
+            // neutral frost — no colored wash (reads muddy over the night scene)
+            backgroundColor: "var(--lab-glass)",
             backdropFilter: "blur(12px)",
             WebkitBackdropFilter: "blur(12px)",
             border: "1px solid var(--ctp-surface0)",
@@ -323,25 +315,39 @@ function TeacherBoard() {
             <OptImage src={m1Next.art} alt="" className="absolute inset-0 w-full h-full object-cover" />
           </div>
           <div className="p-6 flex-1 flex flex-col">
-            <div className="flex items-center gap-2 mb-2 text-[11px] font-bold">
-              {/* course chip dropped: scope is ambient (dropdowns above, section header below) */}
+            {/* META ROW — identity left, progress right: one line, out of the
+                reading flow (was a mid-stack bar + a middot-crammed sentence) */}
+            <div className="flex items-center gap-2 mb-3 text-[11px] font-bold">
               <span className="px-2 py-0.5 rounded" style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-subtext0)" }}>Module 1 of {modules.length || 10}</span>
-            </div>
-            <div className="text-xl font-extrabold" style={{ color: "var(--ctp-text)" }}>Tiny&apos;s Coding Fundamentals</div>
-            {/* the MODULE's own hook — the next lesson already speaks in the Next: line */}
-            <p className="text-[13px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>{CODING_G12_MODULES[0].hook}</p>
-            <div className="mt-3 flex items-center gap-3">
-              <div className="h-1.5 w-44 rounded-full" style={{ backgroundColor: "var(--ctp-surface1)" }}>
-                <div className="h-full rounded-full" style={{ width: `${(m1Done / MODULE_1_LESSONS.length) * 100}%`, background: "linear-gradient(90deg, var(--ctp-green), var(--ctp-yellow))" }} />
-              </div>
-              <span className="text-[12px] font-semibold" style={{ color: "var(--ctp-subtext0)" }}>
-                {m1Done} of {MODULE_1_LESSONS.length} lessons
+              <span className="ml-auto flex items-center gap-2">
+                <span className="block h-1.5 w-28 rounded-full overflow-hidden" style={{ backgroundColor: "var(--ctp-surface1)" }}>
+                  <span className="block h-full rounded-full" style={{ width: `${(m1Done / MODULE_1_LESSONS.length) * 100}%`, backgroundColor: "var(--ctp-green)" }} />
+                </span>
+                <span className="text-[11.5px] font-semibold tabular-nums" style={{ color: "var(--ctp-subtext0)" }}>
+                  {m1Done}/{MODULE_1_LESSONS.length}
+                </span>
               </span>
             </div>
-            <div className="text-[12px] mt-1.5" style={{ color: "var(--ctp-subtext0)" }}>
-              Next: L{m1Next.num} {m1Next.title} · ~30 min · {m1Next.concept}
+            {/* IDENTITY */}
+            <div className="text-xl font-extrabold" style={{ color: "var(--ctp-text)" }}>Tiny&apos;s Coding Fundamentals</div>
+            <p className="text-[13px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>{CODING_G12_MODULES[0].hook}</p>
+            {/* UP NEXT — one grouped, scannable object (badge + name + meta),
+                not facts dumped into a sentence */}
+            <div className="mt-4">
+              <div className="text-[10px] font-bold uppercase tracking-wider mb-1.5" style={{ color: "var(--ctp-yellow)" }}>Up next</div>
+              <div className="flex items-center gap-3 rounded-xl px-3.5 py-2.5"
+                style={{ backgroundColor: "color-mix(in srgb, var(--ctp-surface0) 55%, transparent)", border: "1px solid var(--ctp-surface0)" }}>
+                <span className="w-8 h-8 rounded-lg grid place-items-center text-[12px] font-extrabold shrink-0"
+                  style={{ backgroundColor: "rgba(249,226,175,0.16)", color: "var(--ctp-yellow)" }}>
+                  L{m1Next.num}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[14px] font-bold truncate" style={{ color: "var(--ctp-text)" }}>{m1Next.title}</span>
+                  <span className="block text-[11.5px]" style={{ color: "var(--ctp-subtext0)" }}>~{m1Next.minutes} min · {m1Next.concept}</span>
+                </span>
+              </div>
             </div>
-            <div className="flex items-center gap-3 mt-auto pt-4">
+            <div className="flex items-center gap-3 mt-auto pt-5">
               <Link
                 to={`/projects/${m1Next.projectId}`}
                 onClick={(e) => clickClearsRoom(e, `/projects/${m1Next.projectId}`)}
