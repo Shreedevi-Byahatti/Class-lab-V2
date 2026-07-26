@@ -21,7 +21,11 @@ type Tool = "image" | "video" | "design" | "code" | "upload" | "settings" | null
 export function TopNav() {
   const [open, setOpen] = useState<Tool>(null);
   const projectMatch = useMatch("/projects/:projectId");
-  const projectId = projectMatch?.params.projectId;
+  // Lab routes nest under /projects but are NOT workspaces ("/projects/demos"
+  // would match :projectId, flip the nav into the workspace breadcrumb, fail
+  // the lesson-JSON import, and hang on "Loading…" with the global links gone).
+  const rawProjectId = projectMatch?.params.projectId;
+  const projectId = rawProjectId === "demos" ? undefined : rawProjectId;
   const location = useLocation();
   const newConcepts = useStore((s) => newConceptCount(completedTaskIdSet(s.projects)));
   const profileConcepts = useStore((s) => s.profile.concepts);

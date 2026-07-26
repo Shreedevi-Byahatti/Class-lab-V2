@@ -10,7 +10,7 @@ import { OptImage } from "@/components/shared/OptImage";
 import { OrbitSparkles } from "@/components/lab/LabOrnaments";
 import { isStudentView } from "@/lib/labPersona";
 import { getRoomContext, leaveRoom } from "@/lib/roomContext";
-import { DEMO_MODULE, type DemoEntry } from "@/data/boardCatalog";
+import { DEMO_COURSE_LABEL, DEMO_MODULE, type DemoEntry } from "@/data/boardCatalog";
 
 /** Decorative backdrop only — pause for vestibular-sensitive users. */
 const REDUCED_MOTION =
@@ -58,38 +58,28 @@ export function DemoModulePage() {
             ← All modules
           </Link>
 
-          <div className="rounded-2xl p-6 mb-4 flex items-center gap-5"
-            style={{ backgroundColor: FROST, backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", border: "1px solid color-mix(in srgb, var(--ctp-peach) 35%, transparent)" }}>
-            <span className="w-14 h-14 rounded-2xl grid place-items-center shrink-0"
-              style={{ backgroundColor: "color-mix(in srgb, var(--ctp-peach) 14%, transparent)", border: "1px solid color-mix(in srgb, var(--ctp-peach) 30%, transparent)" }}>
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--ctp-peach)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <polygon points="6 3 20 12 6 21 6 3" />
-              </svg>
-            </span>
-            <div className="flex-1">
-              <h1 className="text-2xl font-extrabold" style={{ color: "var(--ctp-text)" }}>Demo Module</h1>
-              <p className="text-[13px] mt-1 max-w-2xl" style={{ color: "var(--ctp-subtext0)" }}>
-                One ready-to-run demo class for every grade band. Whatever grade walks in, you have a wow lesson loaded.
-              </p>
+          {/* unboxed title row (board-header pattern): title + teachers-only
+              pill left, rollup meta right — no hero panel, no icon ornament */}
+          <div className="mb-5 flex items-end justify-between gap-x-6 gap-y-2 flex-wrap">
+            <div className="flex items-center gap-3">
+              <h1 className="text-3xl font-extrabold" style={{ color: "var(--ctp-text)", textShadow: "0 2px 10px rgba(0,0,0,0.55)" }}>
+                Demo Module
+              </h1>
+              <span className="px-3 py-1 rounded-full text-[10px] font-extrabold tracking-wider"
+                style={{ backgroundColor: "color-mix(in srgb, var(--ctp-peach) 16%, transparent)", color: "var(--ctp-peach)", border: "1px solid color-mix(in srgb, var(--ctp-peach) 30%, transparent)" }}>
+                TEACHERS ONLY
+              </span>
             </div>
-            <span className="px-3 py-1.5 rounded-full text-[10px] font-extrabold tracking-wider shrink-0"
-              style={{ backgroundColor: "color-mix(in srgb, var(--ctp-peach) 16%, transparent)", color: "var(--ctp-peach)", border: "1px solid color-mix(in srgb, var(--ctp-peach) 30%, transparent)" }}>
-              TEACHERS ONLY
-            </span>
-          </div>
-
-          <div className="mb-3 flex items-baseline">
-            <h2 className="text-[12px] font-bold uppercase tracking-wider" style={{ color: "var(--ctp-text)", textShadow: "0 1px 8px rgba(0,0,0,0.6)" }}>
-              Demo classes
-            </h2>
-            <span className="ml-auto text-[12px]" style={{ color: "rgba(205,214,244,0.65)", textShadow: "0 1px 6px rgba(0,0,0,0.6)" }}>
+            <span className="text-[12px]" style={{ color: "rgba(205,214,244,0.65)", textShadow: "0 1px 6px rgba(0,0,0,0.6)" }}>
               {DEMO_MODULE.length} demos · K-8 · {runCount} run · students never see this module
             </span>
           </div>
 
-          <div className="rounded-lg overflow-hidden mb-4"
-            style={{ backgroundColor: FROST, backdropFilter: "blur(12px)", border: "1px solid var(--ctp-surface0)" }}>
-            {DEMO_MODULE.map((d, i) => <DemoRow key={d.projectId} demo={d} first={i === 0} wasRun={ran(d.projectId)} />)}
+          {/* Each demo is a mini-module with no drill-in page, so the grid of
+              production-style cards fits better than rows (which left wide
+              dead gaps at this width). 2×2 for the four demos. */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+            {DEMO_MODULE.map((d) => <DemoCard key={d.projectId} demo={d} wasRun={ran(d.projectId)} />)}
           </div>
 
           <div className="rounded-lg px-5 py-3 text-[12.5px] flex items-center gap-2.5"
@@ -103,55 +93,66 @@ export function DemoModulePage() {
   );
 }
 
-/** Generous list row (same anatomy as the module-detail lesson rows): big art
- *  with the DEMO chip on it, status line, title/hook, grade + time pills,
- *  CTA pinned right. Whole row is the link. */
-function DemoRow({ demo, first, wasRun }: { demo: DemoEntry; first: boolean; wasRun: boolean }) {
+/** Production ProjectCard anatomy with the demo's art: corner sticker
+ *  (derived), cover + Demo chip, status line, title, hook, explicit
+ *  COURSE · GRADE tag + time pill, CTA pinned right. Whole card is the link. */
+function DemoCard({ demo, wasRun }: { demo: DemoEntry; wasRun: boolean }) {
   const path = `/projects/${demo.projectId}`;
   return (
     <Link
       to={path}
       onClick={(e) => clickClearsRoom(e, path)}
-      className="flex items-center gap-5 px-5 py-4 transition-colors"
-      style={{ borderTop: first ? "none" : "1px solid var(--ctp-surface1)" }}
-      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "color-mix(in srgb, var(--ctp-surface2) 30%, transparent)"; }}
-      onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent"; }}
+      className="group relative block rounded-2xl transition-all"
+      style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--lab-card-bd)" }}
+      onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--ctp-surface2)"; }}
+      onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--lab-card-bd)"; }}
     >
-      <span className="relative w-[150px] h-[92px] rounded-xl overflow-hidden shrink-0">
-        <OptImage src={demo.art} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
-        <span className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold tracking-wider"
-          style={{ backgroundColor: "var(--ctp-peach)", color: "#11111b" }}>
-          DEMO
+      {/* corner sticker — derived from state, production geometry */}
+      {wasRun ? (
+        <span className="absolute -top-2 -right-2 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide z-10"
+          style={{ backgroundColor: "var(--ctp-green)", color: "#11111b" }}>
+          ✓ Run
         </span>
-      </span>
+      ) : (
+        <span className="absolute -top-2 -right-2 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide shadow-lg z-10"
+          style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b", boxShadow: "0 4px 12px rgba(255,45,135,0.4)" }}>
+          ✨ New
+        </span>
+      )}
 
-      <span className="flex-1 min-w-0">
-        <span className="flex items-center gap-1.5">
+      <div className="relative aspect-video rounded-t-2xl overflow-hidden">
+        <OptImage src={demo.art} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide"
+          style={{ backgroundColor: "var(--ctp-peach)", color: "#11111b" }}>
+          Demo class
+        </span>
+      </div>
+
+      <div className="p-5">
+        <div className="flex items-center gap-1.5">
           <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: wasRun ? "var(--ctp-green)" : "var(--ctp-subtext0)" }} />
           <span className="text-[10px] uppercase tracking-wider font-bold" style={{ color: wasRun ? "var(--ctp-green)" : "var(--ctp-subtext0)" }}>
             {wasRun ? "Run with a class" : "Ready to run"}
           </span>
-        </span>
-        <span className="block text-[15px] font-semibold leading-snug mt-0.5 line-clamp-2" style={{ color: "var(--ctp-text)" }}>
-          {demo.title}
-        </span>
-        <span className="block text-[13px] mt-0.5 line-clamp-2" style={{ color: "var(--ctp-subtext0)" }}>{demo.hook}</span>
-        <span className="flex items-center gap-2 text-[11px] mt-2">
+        </div>
+        <div className="text-[15px] font-semibold leading-snug mt-0.5" style={{ color: "var(--ctp-text)" }}>{demo.title}</div>
+        <p className="text-[13px] leading-relaxed line-clamp-2 mt-1 mb-3" style={{ color: "var(--ctp-subtext0)" }}>{demo.hook}</p>
+        <div className="flex items-center gap-2 text-[11px] flex-wrap">
+          {/* explicit course tag — color alone must never carry the course */}
           <span className="px-2 py-0.5 rounded font-bold" style={{ backgroundColor: "var(--ctp-surface0)", color: COURSE_TAG_COLOR[demo.course] }}>
-            {demo.gradeLabel}
+            {DEMO_COURSE_LABEL[demo.course]} · {demo.gradeLabel}
           </span>
           <span className="px-2 py-0.5 rounded font-medium" style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-subtext0)" }}>
             ⏱ {demo.minutes}
           </span>
-        </span>
-      </span>
-
-      <span className="px-4 py-2 rounded-full font-extrabold text-[12.5px] shrink-0 press-bounce"
-        style={wasRun
-          ? { backgroundColor: "var(--ctp-surface1)", color: "var(--ctp-green)" }
-          : { background: "var(--lab-cta)", color: "#11111b", boxShadow: "0 6px 18px var(--lab-cta-glow)" }}>
-        {wasRun ? "Replay" : "Run demo →"}
-      </span>
+          <span className="ml-auto px-3.5 py-1.5 rounded-full font-extrabold text-[12px] press-bounce"
+            style={wasRun
+              ? { backgroundColor: "var(--ctp-surface1)", color: "var(--ctp-green)" }
+              : { background: "var(--lab-cta)", color: "#11111b", boxShadow: "0 4px 14px var(--lab-cta-glow)" }}>
+            {wasRun ? "Replay" : "Run demo →"}
+          </span>
+        </div>
+      </div>
     </Link>
   );
 }

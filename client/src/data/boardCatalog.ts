@@ -45,9 +45,17 @@ export type DemoEntry = {
   art: string;
 };
 
+// US audience: "Math", never "Maths". (Course *ids* stay stable; labels are display-only.)
 export const COURSE_LABEL: Record<CourseId, string> = {
   coding: "Coding",
-  maths: "Maths",
+  maths: "Math",
+};
+
+/** Display label for demo-entry course tags (includes the non-course "ai" bucket). */
+export const DEMO_COURSE_LABEL: Record<string, string> = {
+  coding: "Coding",
+  maths: "Math",
+  ai: "AI Lab",
 };
 
 /** Grade bands offered per course (drives the teacher Grade dropdown). */
@@ -106,14 +114,14 @@ export function modulesFor(course: CourseId, grade: string): ModuleEntry[] {
 export const COMING_SOON_COPY: Record<string, { title: string; body: string }> = {
   "coding|3-5": { title: "Coding · Grades 3-5 modules are coming soon", body: "World Cup Shootout is live today, first card in the Demo Module." },
   "coding|7-8": { title: "Coding · Grades 7-8 modules are coming soon", body: "The Comic Lab demos are live today in the Demo Module." },
-  "maths|3":    { title: "Maths · Grade 3 modules are coming soon",     body: "Fraction Pizzeria is live today, first card in the Demo Module." },
+  "maths|3":    { title: "Math · Grade 3 modules are coming soon",      body: "Fraction Pizzeria is live today, first card in the Demo Module." },
 };
 
 /** The teacher-only Demo Module: every grade band's ready-to-run demo class.
  *  All four are REAL playable projects. */
 export const DEMO_MODULE: DemoEntry[] = [
   { projectId: "robo-big-day-out",    title: "Robo's Big Day Out",   hook: "The first-touch adventure: sequencing, a loop, one big decision.", course: "coding", gradeLabel: "K-2",        minutes: "45 min", art: "/robo/slide-1.webp" },
-  { projectId: "pizza-fractions",     title: "Fraction Pizzeria",    hook: "Run Nonna's shop; every order is a fraction.",                     course: "maths",  gradeLabel: "GRADE 3",    minutes: "40 min", art: "/tiny/pizza/signature-pizza.jpg" },
-  { projectId: "world-cup-penalties", title: "World Cup Shootout",   hook: "Code the run to the cup: variables, loops, events, if/then/else.", course: "coding", gradeLabel: "GRADES 3-5", minutes: "1 hour", art: "/tiny/football/the-final.png" },
-  { projectId: "comic-demo",          title: "Make Your First Comic", hook: "Direct an AI to ink a superhero comic, prompt by prompt.",        course: "ai",     gradeLabel: "GRADES 7-8", minutes: "45 min", art: "/demo/comic/hero.png" },
+  { projectId: "pizza-fractions",     title: "Fraction Pizzeria",    hook: "Run Nonna's shop; every order is a fraction.",                     course: "maths",  gradeLabel: "Grade 3",    minutes: "40 min", art: "/tiny/pizza/signature-pizza.jpg" },
+  { projectId: "world-cup-penalties", title: "World Cup Shootout",   hook: "Code the run to the cup: variables, loops, events, if/then/else.", course: "coding", gradeLabel: "Grades 3-5", minutes: "1 hour", art: "/tiny/football/the-final.png" },
+  { projectId: "comic-demo",          title: "Make Your First Comic", hook: "Direct an AI to ink a superhero comic, prompt by prompt.",        course: "ai",     gradeLabel: "Grades 7-8", minutes: "45 min", art: "/demo/comic/hero.png" },
 ];
