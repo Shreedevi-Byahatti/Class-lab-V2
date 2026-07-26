@@ -1,16 +1,20 @@
 // ── Projects Phase 2 (ideation): the Demo Module ────────────────────────────
-// Teacher-only. Every grade band's ready-to-run demo class, as the same
-// 2-column production-style cards used on the module detail page (cover art,
-// status line, pills, CTA right). All four entries are REAL projects; the
-// card opens the live lesson in sandbox. Students are bounced to /projects.
-// Surfaces derive from theme tokens so dark / vibe / light all take.
+// Teacher-only. Every grade band's ready-to-run demo class as generous list
+// rows (big art, status line, grade + time pills, CTA right). All four
+// entries are REAL projects; a row opens the live lesson in sandbox.
+// Students (real session OR dev preview) are bounced to /projects.
+// Mocha-locked via .lab-mocha; backdrop respects prefers-reduced-motion.
 import { Link, Navigate } from "react-router-dom";
 import { useStore } from "@/store";
 import { OptImage } from "@/components/shared/OptImage";
 import { OrbitSparkles } from "@/components/lab/LabOrnaments";
-import { isStudentSession } from "@/lib/studentSession";
+import { isStudentView } from "@/lib/labPersona";
 import { getRoomContext, leaveRoom } from "@/lib/roomContext";
 import { DEMO_MODULE, type DemoEntry } from "@/data/boardCatalog";
+
+/** Decorative backdrop only — pause for vestibular-sensitive users. */
+const REDUCED_MOTION =
+  typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 function clickClearsRoom(e: React.MouseEvent, path: string) {
   if (!getRoomContext()) return;
@@ -28,7 +32,7 @@ const COURSE_TAG_COLOR: Record<string, string> = {
 
 export function DemoModulePage() {
   const projects = useStore((s) => s.projects);
-  if (isStudentSession()) return <Navigate to="/projects" replace />;
+  if (isStudentView()) return <Navigate to="/projects" replace />;
 
   const ran = (id: string) => {
     const st = projects[id];
@@ -38,7 +42,7 @@ export function DemoModulePage() {
 
   return (
     <div className="lab-mocha h-full overflow-hidden relative" style={{ backgroundColor: "var(--ctp-base)" }}>
-      <video autoPlay muted loop playsInline poster="/home-backdrop.png" preload="auto" aria-hidden
+      <video autoPlay={!REDUCED_MOTION} muted loop playsInline poster="/home-backdrop.png" preload="auto" aria-hidden
         className="absolute inset-x-0 bottom-0 w-full h-auto pointer-events-none">
         <source src="/home-backdrop.mp4" type="video/mp4" />
       </video>
@@ -123,15 +127,15 @@ function DemoRow({ demo, first, wasRun }: { demo: DemoEntry; first: boolean; was
 
       <span className="flex-1 min-w-0">
         <span className="flex items-center gap-1.5">
-          <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: wasRun ? "var(--ctp-green)" : "var(--ctp-overlay1)" }} />
-          <span className="text-[10px] uppercase tracking-wider font-bold" style={{ color: wasRun ? "var(--ctp-green)" : "var(--ctp-overlay1)" }}>
+          <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: wasRun ? "var(--ctp-green)" : "var(--ctp-subtext0)" }} />
+          <span className="text-[10px] uppercase tracking-wider font-bold" style={{ color: wasRun ? "var(--ctp-green)" : "var(--ctp-subtext0)" }}>
             {wasRun ? "Run with a class" : "Ready to run"}
           </span>
         </span>
-        <span className="block text-[15px] font-semibold leading-snug mt-0.5 truncate" style={{ color: "var(--ctp-text)" }}>
+        <span className="block text-[15px] font-semibold leading-snug mt-0.5 line-clamp-2" style={{ color: "var(--ctp-text)" }}>
           {demo.title}
         </span>
-        <span className="block text-[12.5px] mt-0.5 truncate" style={{ color: "var(--ctp-subtext0)" }}>{demo.hook}</span>
+        <span className="block text-[13px] mt-0.5 line-clamp-2" style={{ color: "var(--ctp-subtext0)" }}>{demo.hook}</span>
         <span className="flex items-center gap-2 text-[11px] mt-2">
           <span className="px-2 py-0.5 rounded font-bold" style={{ backgroundColor: "var(--ctp-surface0)", color: COURSE_TAG_COLOR[demo.course] }}>
             {demo.gradeLabel}

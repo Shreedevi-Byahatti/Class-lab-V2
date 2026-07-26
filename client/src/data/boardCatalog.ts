@@ -25,6 +25,7 @@ export type ModuleEntry = {
   id: string;
   num: number;            // module number within the course/grade
   title: string;
+  kidTitle?: string;      // student-facing world name (kids don't read "module")
   hook: string;
   lessonCount: number;
   minutesPerLesson: string;
@@ -78,6 +79,7 @@ export const MODULE_1_LESSONS: LessonEntry[] = [
 export const CODING_G12_MODULES: ModuleEntry[] = [
   {
     id: "module-1", num: 1, title: "Tiny's Coding Fundamentals",
+    kidTitle: "Tiny's World",
     hook: "Nine missions from first steps to a full build.",
     lessonCount: 9, minutesPerLesson: "~30 min each", conceptSpan: "Sequencing → Synthesis",
     art: "/tiny/l1/hook-follow-light.jpg", lessons: MODULE_1_LESSONS,

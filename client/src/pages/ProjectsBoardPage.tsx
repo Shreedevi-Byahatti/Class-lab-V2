@@ -1,25 +1,36 @@
 // ── Projects page Phase 2 (ideation branch): course/module board ────────────
-// IA: hero = the ONE active module (CTA → its next lesson); below it ALL
-// modules of the selected course×grade as a grid. Teachers get Course+Grade
-// selects (course list = eligibility) and the Demo Module as the ALWAYS-FIRST
-// card; students are grade-mapped (no selects, no demos, later modules gated).
-//
-// Design language: deliberately REUSES the existing system — mantle cards +
-// surface0 borders, ✨ New corner sticker, ● status line, 🎯/Grade/⏱ pills,
-// hero-text greeting, frosted banner, press-bounce, the locked-card pattern —
-// with the only additions being the cover-art strip and the module chip.
-// Backdrop video + lab ornaments are unchanged from LandingPage.
+// TWO boards, one route — because a 7-year-old and a teacher have opposite
+// needs (QA critique, executed):
+//   STUDENT  → kid-first: mascot greeting, ONE giant Play card for the next
+//              mission, an adventure path (done ✓ / current / one ??? tease),
+//              celebration when the world is beaten. ≥16px body, ≥44px
+//              targets, sentence case, world/mission vocabulary. No locked-
+//              card wall, no curriculum-speak, no counts scoreboard.
+//   TEACHER  → density + control: unboxed greeting, Course/Grade selects
+//              (always visible), hero = the active module (NOT repeated in the
+//              grid), Demo Module always first, placeholder modules rendered
+//              as HONEST "Coming soon" cards (dashed, muted, no CTA, not
+//              clickable — no fake doors).
+// Design language: existing system, Mocha-locked via .lab-mocha (index.css).
+// Backdrop video + ornaments unchanged; video respects prefers-reduced-motion
+// (it is decoration — the educational-animation rule protects lessons, not
+// wallpaper).
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useStore } from "@/store";
 import { OptImage } from "@/components/shared/OptImage";
 import { Flame, OrbitSparkles } from "@/components/lab/LabOrnaments";
 import { isStudentSession } from "@/lib/studentSession";
+import { isDevStudentView, isStudentView, toggleDevStudentView } from "@/lib/labPersona";
 import { getRoomContext, leaveRoom } from "@/lib/roomContext";
 import {
   COMING_SOON_COPY, COURSE_LABEL, DEMO_MODULE, GRADE_BANDS, MODULE_1_LESSONS,
   modulesFor, type CourseId, type ModuleEntry,
 } from "@/data/boardCatalog";
+
+/** Decorative backdrop only — pause for vestibular-sensitive users. */
+const REDUCED_MOTION =
+  typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 /** Same behavior as LandingPage: opening from the board always means "my
  *  sandbox copy", so a leftover room context is cleared first. */
@@ -29,44 +40,31 @@ function clickClearsRoom(e: React.MouseEvent, path: string) {
   leaveRoom(path);
 }
 
-export function ProjectsBoardPage() {
-  const profileHandle = useStore((s) => s.profile.handle);
-  const studentName = useStore((s) => s.studentName);
+/** Module-1 progress from the real store (shared by both boards). */
+function useModuleOneProgress() {
   const projects = useStore((s) => s.projects);
-  const navigate = useNavigate();
-
-  // Teacher scope selects. Course options = the courses this account is
-  // ELIGIBLE for (stubbed to both until the entitlement model lands).
-  const [course, setCourse] = useState<CourseId>("coding");
-  const [grade, setGrade] = useState<string>("1-2");
-  // DEV-only persona preview so the student rendering can be felt without a
-  // play link. Real student sessions take the student path automatically.
-  const [devStudent, setDevStudent] = useState(false);
-  const asStudent = isStudentSession() || devStudent;
-
-  const lessonDone = (id: string) => !!projects[id]?.completedAt;
-  const lessonProg = (id: string) => {
+  const isDone = (id: string) => !!projects[id]?.completedAt;
+  const hasProg = (id: string) => {
     const st = projects[id];
     return !!st && ((st.completedTaskIds?.length ?? 0) > 0 || (st.wonTaskIds?.length ?? 0) > 0);
   };
+  const doneCount = MODULE_1_LESSONS.filter((l) => isDone(l.projectId)).length;
+  const next = MODULE_1_LESSONS.find((l) => !isDone(l.projectId)) ?? MODULE_1_LESSONS[MODULE_1_LESSONS.length - 1];
+  const started = doneCount > 0 || MODULE_1_LESSONS.some((l) => hasProg(l.projectId));
+  const allDone = doneCount === MODULE_1_LESSONS.length;
+  return { isDone, hasProg, doneCount, next, started, allDone };
+}
 
-  // Module 1 (the only real module): rollup + next lesson from REAL progress.
-  const m1Done = MODULE_1_LESSONS.filter((l) => lessonDone(l.projectId)).length;
-  const m1Next = MODULE_1_LESSONS.find((l) => !lessonDone(l.projectId)) ?? MODULE_1_LESSONS[MODULE_1_LESSONS.length - 1];
-  const m1Started = m1Done > 0 || MODULE_1_LESSONS.some((l) => lessonProg(l.projectId));
+export function ProjectsBoardPage() {
+  return isStudentView() ? <StudentBoard /> : <TeacherBoard />;
+}
 
-  const demosRun = DEMO_MODULE.filter((d) => lessonDone(d.projectId) || lessonProg(d.projectId)).length;
+/* ═══════════════════════ shared scene chrome ═══════════════════════ */
 
-  const modules = modulesFor(course, grade);
-  const comingSoon = COMING_SOON_COPY[`${course}|${grade}`];
-  const totalLessons = modules.reduce((n, m) => n + m.lessonCount, 0);
-
-  const greetName = profileHandle || studentName || "friend";
-
+function LabScene({ maxW, children }: { maxW: string; children: React.ReactNode }) {
   return (
     <div className="lab-mocha h-full overflow-hidden relative" style={{ backgroundColor: "var(--ctp-base)" }}>
-      {/* Lab-scene backdrop — identical to LandingPage: fixed video, bottom-pinned. */}
-      <video autoPlay muted loop playsInline poster="/home-backdrop.png" preload="auto" aria-hidden
+      <video autoPlay={!REDUCED_MOTION} muted loop playsInline poster="/home-backdrop.png" preload="auto" aria-hidden
         className="absolute inset-x-0 bottom-0 w-full h-auto pointer-events-none">
         <source src="/home-backdrop.mp4" type="video/mp4" />
       </video>
@@ -76,286 +74,442 @@ export function ProjectsBoardPage() {
       <div aria-hidden className="absolute pointer-events-none" style={{ top: "8vh", right: "6vw", opacity: 0.75 }}>
         <Flame size={32} />
       </div>
-
       <div className="absolute inset-0 overflow-y-auto">
-        <div className="relative max-w-6xl mx-auto px-10 py-10">
-
-          {/* Header — UNBOXED: the greeting floats on the lab scene (no panel),
-              and the teacher's Course/Grade selects stand alone top-right as
-              their own control cluster. Students are grade-mapped: no selects. */}
-          <div className="mb-8 flex items-end justify-between gap-6">
-            <div>
-              {/* drop-shadow (not text-shadow) so the gradient-clipped headline
-                  keeps a clean halo over the video */}
-              <h1 className="text-3xl font-extrabold mb-1 hero-text" style={{ filter: "drop-shadow(0 2px 10px rgba(0,0,0,0.55))" }}>
-                Hey, {greetName} 👋
-              </h1>
-              <p className="text-[14px]" style={{ color: "rgba(205,214,244,0.8)", textShadow: "0 1px 8px rgba(0,0,0,0.6)" }}>
-                {asStudent ? "Welcome back! Your next mission is ready." : "Your courses, organised by module. Demos for every grade live in the Demo Module."}
-              </p>
-            </div>
-            {!asStudent && (
-              <div className="hidden md:flex items-center gap-4 text-[12px] font-bold"
-                style={{ color: "rgba(205,214,244,0.65)", textShadow: "0 1px 6px rgba(0,0,0,0.6)" }}>
-                <label className="flex items-center gap-2">
-                  Course
-                  <ScopeSelect value={course} onChange={(v) => { const c = v as CourseId; setCourse(c); setGrade(GRADE_BANDS[c][0].value); }}
-                    options={(Object.keys(GRADE_BANDS) as CourseId[]).map((c) => ({ value: c, label: COURSE_LABEL[c] }))} />
-                </label>
-                <label className="flex items-center gap-2">
-                  Grade
-                  <ScopeSelect value={grade} onChange={setGrade} options={GRADE_BANDS[course]} />
-                </label>
-              </div>
-            )}
-          </div>
-
-          {/* ── HERO: the active module, CTA straight to its next lesson.
-                 Reuses the ContinueHero visual (gradient over frosted dark). ── */}
-          <section className="mb-8">
-            <h2 className="text-[12px] font-bold uppercase tracking-wider mb-3" style={{ color: "var(--ctp-red)" }}>
-              🔥 Active module
-            </h2>
-            <div
-              className="rounded-2xl overflow-hidden md:flex"
-              style={{
-                background:
-                  "linear-gradient(135deg, rgba(203,166,247,0.18) 0%, rgba(243,139,168,0.14) 60%, rgba(250,179,135,0.10) 100%), var(--lab-glass)",
-                backdropFilter: "blur(12px)",
-                WebkitBackdropFilter: "blur(12px)",
-                border: "1px solid var(--ctp-surface0)",
-                boxShadow: "0 8px 32px rgba(0,0,0,0.35)",
-              }}
-            >
-              {/* cover = clean art, nothing stretched over it */}
-              <div className="relative md:w-[46%] shrink-0 min-h-[200px]">
-                <OptImage src={m1Next.art} alt="" className="absolute inset-0 w-full h-full object-cover" />
-              </div>
-              <div className="p-6 flex-1 flex flex-col">
-                <div className="flex items-center gap-2 mb-2 text-[10px] font-bold uppercase tracking-wider">
-                  <span className="px-2 py-0.5 rounded" style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-blue)" }}>Coding · Grades 1-2</span>
-                  <span className="px-2 py-0.5 rounded" style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-subtext0)" }}>Module 1 of {modules.length || 10}</span>
-                </div>
-                <div className="text-xl font-extrabold" style={{ color: "var(--ctp-text)" }}>Tiny&apos;s Coding Fundamentals</div>
-                <p className="text-[13px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>{m1Next.hook}</p>
-                {/* compact progress cluster (short bar, not a stretched strip) */}
-                <div className="mt-3 flex items-center gap-3">
-                  <div className="h-1.5 w-44 rounded-full" style={{ backgroundColor: "var(--ctp-surface1)" }}>
-                    <div className="h-full rounded-full" style={{ width: `${(m1Done / MODULE_1_LESSONS.length) * 100}%`, background: "linear-gradient(90deg, var(--ctp-green), var(--ctp-yellow))" }} />
-                  </div>
-                  <span className="text-[12px] font-semibold" style={{ color: "var(--ctp-subtext0)" }}>
-                    {m1Done} of {MODULE_1_LESSONS.length} lessons
-                  </span>
-                </div>
-                <div className="text-[12px] mt-1.5" style={{ color: "var(--ctp-overlay1)" }}>
-                  Next: L{m1Next.num} {m1Next.title} · ~30 min · {m1Next.concept}
-                </div>
-                <div className="flex items-center gap-3 mt-auto pt-4">
-                  <Link
-                    to={`/projects/${m1Next.projectId}`}
-                    onClick={(e) => clickClearsRoom(e, `/projects/${m1Next.projectId}`)}
-                    className="px-5 py-2.5 rounded-full font-extrabold text-[13px] press-bounce"
-                    style={{ background: "var(--lab-cta)", color: "#11111b", boxShadow: "0 8px 24px var(--lab-cta-glow)" }}
-                  >
-                    {m1Started ? `Continue Lesson ${m1Next.num} →` : "Start Lesson 1 →"}
-                  </Link>
-                  <Link
-                    to="/projects/module/module-1"
-                    className="px-4 py-2.5 rounded-full font-bold text-[13px]"
-                    style={{ backgroundColor: "var(--ctp-surface1)", color: "var(--ctp-text)" }}
-                  >
-                    All lessons
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* ── Modules grid: Demo Module first (teachers), then every module. ── */}
-          <section className="mb-8">
-            <div className="mb-3 flex items-baseline gap-3">
-              <div>
-                {/* on-video text: Mocha text tone (never pure white — halation) */}
-                <h2 className="text-[12px] font-bold uppercase tracking-wider" style={{ color: "var(--ctp-text)", textShadow: "0 1px 8px rgba(0,0,0,0.6)" }}>
-                  Your modules · {COURSE_LABEL[course]} · {grade.includes("-") ? `Grades ${grade}` : `Grade ${grade}`}
-                </h2>
-              </div>
-              <span className="ml-auto text-[12px]" style={{ color: "rgba(205,214,244,0.65)", textShadow: "0 1px 6px rgba(0,0,0,0.6)" }}>
-                {modules.length > 0 ? `${modules.length} modules · ${totalLessons} lessons · ${m1Done} done` : "modules coming soon"}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {/* Demo Module — teacher-only, ALWAYS the first card. */}
-              {!asStudent && (
-                <ModuleCard
-                  onOpen={() => navigate("/projects/demos")}
-                  cover="/robo/slide-1.webp"
-                  chip="DEMO MODULE" chipDemo
-                  sticker={demosRun === 0 ? "new" : undefined}
-                  title="Demo Classes · All Grades"
-                  hook="One ready-to-run demo for every grade band."
-                  pills={<><ConceptPill label="Robo · Pizza · World Cup · Comic" /><Tag>K-8</Tag><Tag>4 demos</Tag></>}
-                  progress={demosRun > 0 ? { pct: (demosRun / DEMO_MODULE.length) * 100, label: `${demosRun} of ${DEMO_MODULE.length} run` } : undefined}
-                  cta="Browse demos →" ctaTo="/projects/demos"
-                />
-              )}
-
-              {modules.map((m) => (
-                <ModuleCard
-                  key={m.id}
-                  onOpen={() => navigate(`/projects/module/${m.id}`)}
-                  cover={m.art}
-                  chip={`MODULE ${m.num}`}
-                  sticker={m.id === "module-1" ? (m1Started ? "active" : undefined) : undefined}
-                  title={m.title}
-                  hook={m.hook}
-                  pills={<><ConceptPill label={m.conceptSpan} /><Tag>{m.lessonCount} lessons</Tag><Tag>⏱ {m.minutesPerLesson}</Tag></>}
-                  progress={m.id === "module-1" && m1Done > 0 ? { pct: (m1Done / m.lessonCount) * 100, label: `${m1Done} of ${m.lessonCount} lessons · next: L${m1Next.num} ${m1Next.title}` } : undefined}
-                  gated={asStudent && m.id !== "module-1"}
-                  cta={m.id === "module-1" ? (m1Started ? `Continue L${m1Next.num} →` : "Start →") : "Details →"}
-                  ctaTo={m.id === "module-1" ? `/projects/${m1Next.projectId}` : `/projects/module/${m.id}`}
-                  ctaClearsRoom={m.id === "module-1"}
-                />
-              ))}
-
-              {/* Course×grade combos without paid modules yet: honest note; the
-                  Demo Module card above stays put so the demo is one tap away. */}
-              {modules.length === 0 && comingSoon && (
-                <div
-                  className="rounded-lg p-6 grid place-items-center text-center min-h-[200px]"
-                  style={{ border: "1.5px dashed var(--ctp-surface1)", color: "var(--ctp-subtext0)", backgroundColor: "var(--lab-glass)", backdropFilter: "blur(8px)" }}
-                >
-                  <div>
-                    <div className="font-bold text-[14px] mb-1" style={{ color: "var(--ctp-text)" }}>{comingSoon.title}</div>
-                    <div className="text-[12.5px]">{comingSoon.body}</div>
-                  </div>
-                </div>
-              )}
-            </div>
-          </section>
-        </div>
+        <div className={`relative ${maxW} mx-auto px-10 py-10`}>{children}</div>
       </div>
-
-      {/* DEV: persona preview for this ideation branch only. */}
-      {!isStudentSession() && (
-        <button
-          onClick={() => setDevStudent((v) => !v)}
-          className="fixed bottom-3 left-3 z-20 px-2.5 py-1 rounded-full text-[10.5px] font-bold"
-          style={{ backgroundColor: "var(--ctp-mantle)", color: "var(--ctp-overlay1)", border: "1px solid var(--ctp-surface0)" }}
-          title="Ideation-only preview toggle"
-        >
-          DEV · viewing as {devStudent ? "student" : "teacher"}
-        </button>
-      )}
+      <DevPersonaChip />
     </div>
   );
 }
 
-/* ── The one card contract (evolved from ProjectCard, same tokens) ─────────── */
+/** Ideation-only persona preview. sessionStorage-backed (lib/labPersona) so
+ *  the board, module detail, and demo pages all agree. Real students never
+ *  see it. */
+function DevPersonaChip() {
+  if (isStudentSession()) return null;
+  return (
+    <button
+      onClick={toggleDevStudentView}
+      className="fixed bottom-3 left-3 z-20 px-2.5 py-1 rounded-full text-[10.5px] font-bold"
+      style={{ backgroundColor: "var(--ctp-mantle)", color: "var(--ctp-subtext0)", border: "1px solid var(--ctp-surface0)" }}
+      title="Ideation-only preview toggle (persists across lab pages)"
+    >
+      DEV · viewing as {isDevStudentView() ? "student" : "teacher"}
+    </button>
+  );
+}
 
-function ModuleCard({
-  onOpen, cover, chip, chipDemo, sticker, title, hook, pills, progress, gated, cta, ctaTo, ctaClearsRoom,
-}: {
-  onOpen: () => void;
-  cover: string;
-  chip: string;
-  chipDemo?: boolean;
-  sticker?: "new" | "active";
-  title: string;
-  hook: string;
-  pills: React.ReactNode;
-  progress?: { pct: number; label: string };
-  gated?: boolean;
-  cta: string;
-  ctaTo: string;
-  ctaClearsRoom?: boolean;
-}) {
+/* ═══════════════════════ STUDENT BOARD (kid-first) ═══════════════════════ */
+
+function StudentBoard() {
+  const studentName = useStore((s) => s.studentName);
+  const profileHandle = useStore((s) => s.profile.handle);
+  const { isDone, doneCount, next, started, allDone } = useModuleOneProgress();
+  const world = MODULE_1_LESSONS;
+  const worldName = "Tiny's World";
+  const name = studentName || profileHandle || "friend";
+  const playPath = `/projects/${next.projectId}`;
+
+  // Path shows: everything done, the current mission, ONE mystery tease.
+  const currentIdx = world.findIndex((l) => l.projectId === next.projectId);
+  const teaseIdx = allDone ? -1 : currentIdx + 1;
+  const hiddenCount = Math.max(0, world.length - (currentIdx + 2));
+
+  return (
+    <LabScene maxW="max-w-4xl">
+      {/* greeting: mascot + big warm hello (no boxes, no numbers) */}
+      <div className="flex items-center gap-4 mb-8">
+        <OptImage src="/tiny/assets/pib-robot-mouse.png" alt="Tiny the mouse and PiB the robot"
+          className="w-20 h-20 object-contain" style={{ filter: "drop-shadow(0 4px 12px rgba(0,0,0,0.5))" }} />
+        <div>
+          <h1 className="text-3xl font-extrabold hero-text" style={{ filter: "drop-shadow(0 2px 10px rgba(0,0,0,0.55))" }}>
+            Hi, {name}!
+          </h1>
+          <p className="text-[16px] mt-0.5" style={{ color: "rgba(205,214,244,0.85)", textShadow: "0 1px 8px rgba(0,0,0,0.6)" }}>
+            {allDone ? "You did it! Every mission is done!" : "Ready for your next mission?"}
+          </p>
+        </div>
+      </div>
+
+      {/* THE one big thing to do */}
+      <section
+        className="rounded-2xl overflow-hidden md:flex mb-9"
+        style={{
+          background:
+            "linear-gradient(135deg, rgba(203,166,247,0.18) 0%, rgba(243,139,168,0.14) 60%, rgba(250,179,135,0.10) 100%), var(--lab-glass)",
+          backdropFilter: "blur(12px)",
+          WebkitBackdropFilter: "blur(12px)",
+          border: "1px solid var(--ctp-surface0)",
+          boxShadow: "0 8px 32px rgba(0,0,0,0.35)",
+        }}
+      >
+        <div className="relative md:w-[52%] shrink-0 min-h-[240px]">
+          <OptImage src={next.art} alt="" className="absolute inset-0 w-full h-full object-cover" />
+        </div>
+        <div className="p-7 flex-1 flex flex-col">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="px-2.5 py-1 rounded-lg text-[13px] font-bold" style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-blue)" }}>
+              {worldName}
+            </span>
+            {!allDone && (
+              <span className="text-[14px] font-bold" style={{ color: "var(--ctp-subtext0)" }}>
+                Mission {next.num}
+              </span>
+            )}
+          </div>
+          {allDone ? (
+            <>
+              <div className="text-[26px] font-extrabold leading-tight" style={{ color: "var(--ctp-text)" }}>
+                You beat {worldName}! 🎉
+              </div>
+              <p className="text-[16px] mt-2" style={{ color: "var(--ctp-subtext0)" }}>
+                All {world.length} missions complete. You're a real coder now!
+              </p>
+              <div className="text-[22px] mt-3" aria-label={`${world.length} missions done`}>
+                {"⭐".repeat(Math.min(world.length, 9))}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="text-[26px] font-extrabold leading-tight" style={{ color: "var(--ctp-text)" }}>
+                {next.title}
+              </div>
+              <p className="text-[16px] mt-2" style={{ color: "var(--ctp-subtext0)" }}>{next.hook}</p>
+              <p className="text-[14px] mt-2 font-semibold" style={{ color: "var(--ctp-subtext0)" }}>
+                ⏱ About {next.minutes} minutes
+              </p>
+            </>
+          )}
+          <div className="mt-auto pt-5">
+            <Link
+              to={playPath}
+              onClick={(e) => clickClearsRoom(e, playPath)}
+              className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full font-extrabold text-[17px] press-bounce"
+              style={{ background: "var(--lab-cta)", color: "#11111b", boxShadow: "0 10px 28px var(--lab-cta-glow)" }}
+            >
+              <span aria-hidden>▶</span> {allDone ? `Play Mission ${next.num} again` : started && next.num > 1 ? `Play Mission ${next.num}` : "Start Mission 1"}
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* the adventure path: pride first, mystery next, no wall of locks */}
+      <section>
+        <div className="flex items-baseline gap-3 mb-4">
+          <h2 className="text-[16px] font-extrabold" style={{ color: "var(--ctp-text)", textShadow: "0 1px 8px rgba(0,0,0,0.6)" }}>
+            Your adventure
+          </h2>
+          {doneCount > 0 && (
+            <span className="text-[14px] font-bold" style={{ color: "var(--ctp-yellow)", textShadow: "0 1px 6px rgba(0,0,0,0.6)" }}>
+              ⭐ {doneCount} {doneCount === 1 ? "mission" : "missions"} done!
+            </span>
+          )}
+        </div>
+        <div className="flex items-start gap-4 flex-wrap rounded-2xl p-5"
+          style={{ backgroundColor: "var(--lab-glass)", backdropFilter: "blur(12px)", border: "1px solid var(--ctp-surface0)" }}>
+          {world.map((l, i) => {
+            if (i > teaseIdx && !allDone && !isDone(l.projectId)) return null;
+            const done = isDone(l.projectId);
+            const isCurrent = !allDone && i === currentIdx;
+            const isTease = !allDone && i === teaseIdx;
+            const path = `/projects/${l.projectId}`;
+            if (isTease) {
+              return (
+                <div key={l.projectId} className="flex flex-col items-center gap-1.5 w-[76px]" aria-label="A mystery mission is next">
+                  <div className="w-12 h-12 rounded-full grid place-items-center text-[18px] font-extrabold"
+                    style={{ border: "2px dashed var(--ctp-surface2)", color: "var(--ctp-subtext0)" }}>
+                    ?
+                  </div>
+                  <span className="text-[13.5px] font-bold text-center" style={{ color: "var(--ctp-subtext0)" }}>Up next…</span>
+                </div>
+              );
+            }
+            return (
+              <Link key={l.projectId} to={path} onClick={(e) => clickClearsRoom(e, path)}
+                className="flex flex-col items-center gap-1.5 w-[76px] press-bounce"
+                title={done ? `Play ${l.title} again` : l.title}>
+                {isCurrent ? (
+                  <span className="relative w-16 h-16 rounded-full overflow-hidden grid place-items-center"
+                    style={{ boxShadow: "0 0 0 3px var(--ctp-yellow), 0 6px 18px rgba(0,0,0,0.45)" }}>
+                    <OptImage src={l.art} alt="" className="absolute inset-0 w-full h-full object-cover" />
+                    <span className="relative text-[20px]" aria-hidden style={{ textShadow: "0 1px 6px rgba(0,0,0,0.8)" }}>▶</span>
+                  </span>
+                ) : (
+                  <span className="w-12 h-12 rounded-full grid place-items-center text-[18px] font-extrabold"
+                    style={{ backgroundColor: "rgba(166,227,161,0.18)", color: "var(--ctp-green)", border: "2px solid var(--ctp-green)" }}>
+                    ✓
+                  </span>
+                )}
+                <span className="text-[13.5px] font-bold text-center leading-tight"
+                  style={{ color: isCurrent ? "var(--ctp-text)" : "var(--ctp-subtext0)" }}>
+                  Mission {l.num}
+                </span>
+              </Link>
+            );
+          })}
+          {hiddenCount > 0 && !allDone && (
+            <div className="self-center text-[14px] font-bold px-2" style={{ color: "var(--ctp-subtext0)" }}>
+              +{hiddenCount} more adventures ahead!
+            </div>
+          )}
+        </div>
+      </section>
+    </LabScene>
+  );
+}
+
+/* ═══════════════════════ TEACHER BOARD ═══════════════════════ */
+
+function TeacherBoard() {
+  const profileHandle = useStore((s) => s.profile.handle);
+  const studentName = useStore((s) => s.studentName);
   const navigate = useNavigate();
-  const body = (
-    <>
-      {/* corner sticker — the existing ✨ New treatment */}
-      {sticker === "new" && !gated && (
+  const { doneCount: m1Done, next: m1Next, started: m1Started } = useModuleOneProgress();
+  const demoProgress = useStore((s) => s.projects);
+  const demosRun = DEMO_MODULE.filter((d) => {
+    const st = demoProgress[d.projectId];
+    return !!st?.completedAt || !!(st && ((st.completedTaskIds?.length ?? 0) > 0 || (st.wonTaskIds?.length ?? 0) > 0));
+  }).length;
+
+  const [course, setCourse] = useState<CourseId>("coding");
+  const [grade, setGrade] = useState<string>("1-2");
+  const modules = modulesFor(course, grade);
+  const comingSoon = COMING_SOON_COPY[`${course}|${grade}`];
+  const totalLessons = modules.reduce((n, m) => n + m.lessonCount, 0);
+  // The hero IS module 1 — never repeat it in the grid (no duplicate objects).
+  const gridModules = modules.filter((m) => m.id !== "module-1");
+  const greetName = profileHandle || studentName || "friend";
+
+  return (
+    <LabScene maxW="max-w-6xl">
+      {/* unboxed header; selects always visible (small screens wrap, never lose controls) */}
+      <div className="mb-8 flex items-end justify-between gap-x-6 gap-y-3 flex-wrap">
+        <div>
+          <h1 className="text-3xl font-extrabold mb-1 hero-text" style={{ filter: "drop-shadow(0 2px 10px rgba(0,0,0,0.55))" }}>
+            Hey, {greetName} 👋
+          </h1>
+          <p className="text-[14px]" style={{ color: "rgba(205,214,244,0.8)", textShadow: "0 1px 8px rgba(0,0,0,0.6)" }}>
+            Your courses, organised by module. Demos for every grade live in the Demo Module.
+          </p>
+        </div>
+        <div className="flex items-center gap-4 text-[12px] font-bold"
+          style={{ color: "rgba(205,214,244,0.65)", textShadow: "0 1px 6px rgba(0,0,0,0.6)" }}>
+          <label className="flex items-center gap-2">
+            Course
+            <ScopeSelect value={course} onChange={(v) => { const c = v as CourseId; setCourse(c); setGrade(GRADE_BANDS[c][0].value); }}
+              options={(Object.keys(GRADE_BANDS) as CourseId[]).map((c) => ({ value: c, label: COURSE_LABEL[c] }))} />
+          </label>
+          <label className="flex items-center gap-2">
+            Grade
+            <ScopeSelect value={grade} onChange={setGrade} options={GRADE_BANDS[course]} />
+          </label>
+        </div>
+      </div>
+
+      {/* hero: module 1. Cold start never lies — "Start here" until it's truly active. */}
+      <section className="mb-8">
+        <h2 className="text-[12px] font-bold uppercase tracking-wider mb-3" style={{ color: "var(--ctp-red)" }}>
+          {m1Started ? "🔥 Active module" : "🚀 Start here"}
+        </h2>
+        <div
+          className="rounded-2xl overflow-hidden md:flex"
+          style={{
+            background:
+              "linear-gradient(135deg, rgba(203,166,247,0.18) 0%, rgba(243,139,168,0.14) 60%, rgba(250,179,135,0.10) 100%), var(--lab-glass)",
+            backdropFilter: "blur(12px)",
+            WebkitBackdropFilter: "blur(12px)",
+            border: "1px solid var(--ctp-surface0)",
+            boxShadow: "0 8px 32px rgba(0,0,0,0.35)",
+          }}
+        >
+          <div className="relative md:w-[46%] shrink-0 min-h-[200px]">
+            <OptImage src={m1Next.art} alt="" className="absolute inset-0 w-full h-full object-cover" />
+          </div>
+          <div className="p-6 flex-1 flex flex-col">
+            <div className="flex items-center gap-2 mb-2 text-[11px] font-bold">
+              <span className="px-2 py-0.5 rounded" style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-blue)" }}>Coding · Grades 1-2</span>
+              <span className="px-2 py-0.5 rounded" style={{ backgroundColor: "var(--ctp-surface0)", color: "var(--ctp-subtext0)" }}>Module 1 of {modules.length || 10}</span>
+            </div>
+            <div className="text-xl font-extrabold" style={{ color: "var(--ctp-text)" }}>Tiny&apos;s Coding Fundamentals</div>
+            <p className="text-[13px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>{m1Next.hook}</p>
+            <div className="mt-3 flex items-center gap-3">
+              <div className="h-1.5 w-44 rounded-full" style={{ backgroundColor: "var(--ctp-surface1)" }}>
+                <div className="h-full rounded-full" style={{ width: `${(m1Done / MODULE_1_LESSONS.length) * 100}%`, background: "linear-gradient(90deg, var(--ctp-green), var(--ctp-yellow))" }} />
+              </div>
+              <span className="text-[12px] font-semibold" style={{ color: "var(--ctp-subtext0)" }}>
+                {m1Done} of {MODULE_1_LESSONS.length} lessons
+              </span>
+            </div>
+            <div className="text-[12px] mt-1.5" style={{ color: "var(--ctp-subtext0)" }}>
+              Next: L{m1Next.num} {m1Next.title} · ~30 min · {m1Next.concept}
+            </div>
+            <div className="flex items-center gap-3 mt-auto pt-4">
+              <Link
+                to={`/projects/${m1Next.projectId}`}
+                onClick={(e) => clickClearsRoom(e, `/projects/${m1Next.projectId}`)}
+                className="px-5 py-2.5 rounded-full font-extrabold text-[13px] press-bounce"
+                style={{ background: "var(--lab-cta)", color: "#11111b", boxShadow: "0 8px 24px var(--lab-cta-glow)" }}
+              >
+                {m1Started ? `Continue Lesson ${m1Next.num} →` : "Start Lesson 1 →"}
+              </Link>
+              <Link
+                to="/projects/module/module-1"
+                className="px-4 py-2.5 rounded-full font-bold text-[13px]"
+                style={{ backgroundColor: "var(--ctp-surface1)", color: "var(--ctp-text)" }}
+              >
+                All lessons
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* modules grid: Demo Module first, then the rest (module 1 lives in the hero) */}
+      <section className="mb-8">
+        <div className="mb-3 flex items-baseline gap-3">
+          <h2 className="text-[12px] font-bold uppercase tracking-wider" style={{ color: "var(--ctp-text)", textShadow: "0 1px 8px rgba(0,0,0,0.6)" }}>
+            Your modules · {COURSE_LABEL[course]} · {grade.includes("-") ? `Grades ${grade}` : `Grade ${grade}`}
+          </h2>
+          <span className="ml-auto text-[12px]" style={{ color: "rgba(205,214,244,0.65)", textShadow: "0 1px 6px rgba(0,0,0,0.6)" }}>
+            {modules.length > 0
+              ? `${modules.length} modules · ${totalLessons} lessons${m1Done > 0 ? ` · ${m1Done} done` : ""}`
+              : "modules coming soon"}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <DemoModuleCard demosRun={demosRun} onOpen={() => navigate("/projects/demos")} />
+
+          {gridModules.map((m) => (
+            m.placeholder
+              ? <ComingSoonCard key={m.id} m={m} />
+              : (
+                <article key={m.id} role="button" tabIndex={0}
+                  onClick={() => navigate(`/projects/module/${m.id}`)}
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate(`/projects/module/${m.id}`); } }}
+                  className="group relative rounded-2xl cursor-pointer transition-all"
+                  style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--lab-card-bd)" }}
+                  onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--ctp-surface2)"; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--lab-card-bd)"; }}
+                >
+                  <div className="relative aspect-video rounded-t-2xl overflow-hidden">
+                    <OptImage src={m.art} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+                    <CoverChip>Module {m.num}</CoverChip>
+                  </div>
+                  <div className="p-5">
+                    <div className="text-[15px] font-semibold leading-snug" style={{ color: "var(--ctp-text)" }}>{m.title}</div>
+                    <p className="text-[13px] leading-relaxed line-clamp-2 mt-0.5 mb-3" style={{ color: "var(--ctp-subtext0)" }}>{m.hook}</p>
+                    <div className="flex items-center gap-2 text-[11px] flex-wrap">
+                      <ConceptPill label={m.conceptSpan} />
+                      <Tag>{m.lessonCount} lessons</Tag>
+                      <Tag>⏱ {m.minutesPerLesson}</Tag>
+                    </div>
+                  </div>
+                </article>
+              )
+          ))}
+
+          {modules.length === 0 && comingSoon && (
+            <div
+              className="rounded-2xl p-6 grid place-items-center text-center min-h-[200px]"
+              style={{ border: "1.5px dashed var(--ctp-surface1)", color: "var(--ctp-subtext0)", backgroundColor: "var(--lab-glass)", backdropFilter: "blur(8px)" }}
+            >
+              <div>
+                <div className="font-bold text-[14px] mb-1" style={{ color: "var(--ctp-text)" }}>{comingSoon.title}</div>
+                <div className="text-[12.5px]">{comingSoon.body}</div>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+    </LabScene>
+  );
+}
+
+/* ── teacher-board pieces ── */
+
+function DemoModuleCard({ demosRun, onOpen }: { demosRun: number; onOpen: () => void }) {
+  return (
+    <article role="button" tabIndex={0}
+      onClick={onOpen}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(); } }}
+      className="group relative rounded-2xl cursor-pointer transition-all"
+      style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid rgba(250,179,135,0.3)" }}
+      onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--ctp-peach)"; }}
+      onMouseLeave={(e) => { e.currentTarget.style.borderColor = "rgba(250,179,135,0.3)"; }}
+    >
+      {/* sticker DERIVED from state, never authored */}
+      {demosRun === 0 && (
         <span className="absolute -top-2 -right-2 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide shadow-lg z-10"
           style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b", boxShadow: "0 4px 12px rgba(255,45,135,0.4)" }}>
           ✨ New
         </span>
       )}
-      {sticker === "active" && (
-        <span className="absolute -top-2 -right-2 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide z-10"
-          style={{ backgroundColor: "var(--ctp-yellow)", color: "#11111b" }}>
-          Active
-        </span>
-      )}
-
-      {/* rounded on the cover (not the wrapper) so corner stickers poke out like prod */}
       <div className="relative aspect-video rounded-t-2xl overflow-hidden">
-        <OptImage src={cover} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
-        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold tracking-wider"
-          style={chipDemo
-            ? { backgroundColor: "var(--ctp-peach)", color: "#11111b" }
-            : { backgroundColor: "rgba(17,17,27,0.78)", color: "#ffffff", backdropFilter: "blur(6px)" }}>
-          {chip}
-        </span>
+        <OptImage src="/robo/slide-1.webp" alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+        <CoverChip demo>Demo Module</CoverChip>
       </div>
-
       <div className="p-5">
-        <div className="text-[15px] font-semibold leading-snug" style={{ color: "var(--ctp-text)" }}>{title}</div>
-        <p className="text-[13px] leading-relaxed line-clamp-1 mt-0.5 mb-3" style={{ color: "var(--ctp-subtext0)" }}>{hook}</p>
-
-        <div className="flex items-center gap-2 text-[11px] flex-wrap" style={{ color: "var(--ctp-overlay1)" }}>{pills}</div>
-
-        {progress && (
+        <div className="text-[15px] font-semibold leading-snug" style={{ color: "var(--ctp-text)" }}>Demo Classes · All Grades</div>
+        <p className="text-[13px] leading-relaxed line-clamp-2 mt-0.5 mb-3" style={{ color: "var(--ctp-subtext0)" }}>
+          One ready-to-run demo for every grade band.
+        </p>
+        <div className="flex items-center gap-2 text-[11px] flex-wrap">
+          <ConceptPill label="Robo · Pizza · World Cup · Comic" />
+          <Tag>K-8 · 4 demos</Tag>
+        </div>
+        {demosRun > 0 && (
           <div className="mt-3">
             <div className="h-1 rounded-full" style={{ backgroundColor: "var(--ctp-surface1)" }}>
-              <div className="h-full rounded-full" style={{ width: `${progress.pct}%`, backgroundColor: "var(--ctp-green)" }} />
+              <div className="h-full rounded-full" style={{ width: `${(demosRun / DEMO_MODULE.length) * 100}%`, backgroundColor: "var(--ctp-green)" }} />
             </div>
-            <div className="text-[11px] mt-1" style={{ color: "var(--ctp-overlay1)" }}>{progress.label}</div>
+            <div className="text-[11px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>{demosRun} of {DEMO_MODULE.length} run</div>
           </div>
         )}
-
-        {gated ? (
-          // existing locked treatment, verbatim language
-          <div className="text-[12px] font-semibold mt-3 flex items-center gap-1.5" style={{ color: "var(--ctp-mauve)" }}>
-            <span aria-hidden>🔒</span> Your teacher will unlock this in class
-          </div>
-        ) : (
-          <div className="flex items-center mt-3">
-            <Link
-              to={ctaTo}
-              onClick={(e) => { e.stopPropagation(); if (ctaClearsRoom) clickClearsRoom(e, ctaTo); }}
-              className="ml-auto px-3.5 py-1.5 rounded-full font-extrabold text-[12px] press-bounce"
-              style={{ background: "var(--lab-cta)", color: "#11111b", boxShadow: "0 4px 14px var(--lab-cta-glow)" }}
-            >
-              {cta}
-            </Link>
-          </div>
-        )}
+        <div className="flex items-center mt-3">
+          <span className="ml-auto px-3.5 py-1.5 rounded-full font-extrabold text-[12px]"
+            style={{ background: "var(--lab-cta)", color: "#11111b", boxShadow: "0 4px 14px var(--lab-cta-glow)" }}>
+            Open demos →
+          </span>
+        </div>
       </div>
-    </>
+    </article>
   );
+}
 
-  if (gated) {
-    return (
-      <div className="relative rounded-2xl" aria-disabled="true"
-        style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--lab-card-bd)", opacity: 0.6, cursor: "not-allowed" }}
-        title="Your teacher hasn't unlocked this module yet">
-        {body}
-      </div>
-    );
-  }
+/** Honest fiction: dashed, muted, no sticker, no CTA, not clickable. */
+function ComingSoonCard({ m }: { m: ModuleEntry }) {
   return (
-    <div
-      role="button" tabIndex={0}
-      onClick={onOpen}
-      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(); } }}
-      className="group relative rounded-2xl cursor-pointer transition-all"
-      style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--lab-card-bd)" }}
-      onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--ctp-surface2)"; }}
-      onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--lab-card-bd)"; }}
-    >
-      {body}
-    </div>
+    <article className="relative rounded-2xl" aria-disabled="true"
+      style={{ backgroundColor: "var(--ctp-mantle)", border: "1.5px dashed var(--ctp-surface1)", cursor: "default" }}>
+      <div className="relative aspect-video rounded-t-2xl overflow-hidden">
+        <OptImage src={m.art} alt="" className="absolute inset-0 w-full h-full object-cover saturate-50 opacity-70" loading="lazy" />
+        <CoverChip>Module {m.num}</CoverChip>
+        <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-extrabold"
+          style={{ backgroundColor: "rgba(17,17,27,0.78)", color: "var(--ctp-peach)", border: "1px solid rgba(250,179,135,0.4)", backdropFilter: "blur(6px)" }}>
+          Coming soon
+        </span>
+      </div>
+      <div className="p-5">
+        <div className="text-[15px] font-semibold leading-snug" style={{ color: "var(--ctp-subtext0)" }}>{m.title}</div>
+        <p className="text-[13px] leading-relaxed line-clamp-2 mt-0.5 mb-3" style={{ color: "var(--ctp-subtext0)" }}>{m.hook}</p>
+        <div className="flex items-center gap-2 text-[11px] flex-wrap">
+          <Tag>{m.lessonCount} lessons planned</Tag>
+          <Tag>{m.conceptSpan}</Tag>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function CoverChip({ children, demo }: { children: React.ReactNode; demo?: boolean }) {
+  return (
+    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide"
+      style={demo
+        ? { backgroundColor: "var(--ctp-peach)", color: "#11111b" }
+        : { backgroundColor: "rgba(17,17,27,0.78)", color: "#ffffff", backdropFilter: "blur(6px)" }}>
+      {children}
+    </span>
   );
 }
 
@@ -382,7 +536,6 @@ function ScopeSelect({ value, onChange, options }: { value: string; onChange: (v
       onChange={(e) => onChange(e.target.value)}
       className="rounded-xl px-3 py-2 text-[13px] font-bold cursor-pointer"
       style={{
-        // standalone frosted control over the video (no shared tray)
         backgroundColor: "var(--lab-glass)",
         backdropFilter: "blur(10px)",
         WebkitBackdropFilter: "blur(10px)",

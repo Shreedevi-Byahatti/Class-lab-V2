@@ -144,6 +144,13 @@ html[data-theme="light"] {
   --lab-tag-mauve: rgba(203, 166, 247, 0.15);   /* accent tags @15%          */
 }
 
+/* Visible keyboard focus on the dark lab ground (default rings vanish on
+ * Mocha; classrooms have keyboard and switch-access users). */
+.lab-mocha :is(a, button, select, [role="button"]):focus-visible {
+  outline: 2px solid var(--ctp-mauve);
+  outline-offset: 2px;
+}
+
 @layer base {
   html { color-scheme: dark; }
   html[data-theme="light"] { color-scheme: light; }
