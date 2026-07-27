@@ -742,11 +742,13 @@ export function ExplainerSlide({
       ) : null}
 
       {image ? (
+        /* Modest figure, house scale: the card stays text-forward (like the
+         * fraction models) — the diagram supports, it doesn't dominate. */
         <img
           src={image}
           alt=""
-          className="w-auto max-w-[640px]"
-          style={{ maxHeight: 320, objectFit: "contain" }}
+          className="w-auto max-w-[540px]"
+          style={{ maxHeight: 210, objectFit: "contain" }}
           draggable={false}
         />
       ) : null}

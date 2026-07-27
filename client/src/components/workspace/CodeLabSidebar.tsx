@@ -312,9 +312,20 @@ function StepBody({
         </div>
       )}
       {task.instructions && (
-        <p className="text-[12.5px] leading-relaxed font-medium whitespace-pre-line" style={{ color: "var(--ctp-subtext1)" }}>
-          {renderInstr(task.instructions)}
-        </p>
+        /* Each authored line (👉 DO / 💚 reassure / 🌍 real coding / 🧪 tinker)
+         * renders as its OWN point with a hanging-emoji indent — one wrapped
+         * paragraph made the separate points unreadable as a list. */
+        <div className="space-y-1.5">
+          {task.instructions.split("\n").filter(Boolean).map((line, i) => (
+            <p
+              key={i}
+              className="text-[12.5px] leading-relaxed font-medium pl-[1.45rem] -indent-[1.45rem]"
+              style={{ color: "var(--ctp-subtext1)" }}
+            >
+              {renderInstr(line)}
+            </p>
+          ))}
+        </div>
       )}
 
       {/* Action row */}
