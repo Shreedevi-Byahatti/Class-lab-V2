@@ -74,7 +74,7 @@
             "image": "/demo/comic/welcome-pipeline.png",
             "caption": "This is how coding works **today.**",
             "say": "Here is a secret about modern software: real studios use AI for the art and write code for everything else. Today you do both jobs. The AI draws your hero. Your Python builds the book. And it all starts with four answers about YOU.",
-            "teacherNote": "TEACH: hold the room 60 seconds. Say: this is how apps and games are made today. Artists ask AI for pictures; developers write the code that turns them into the product. Today every student does BOTH jobs."
+            "teacherNote": "WARM-UP (2 min): greet by name, quick 'how are you?'. Hook: 'have you ever wondered how the games and apps you use every day actually get made?' Let 2-3 students guess. SESSION MAP: Session 1 = steps 1 to 11, ends on the loop victory (about 40 min). Session 2 = steps 12 to 15 (about 16 min). TEACH: hold the room 60 seconds. Say: this is how apps and games are made today. Artists ask AI for pictures; developers write the code that turns them into the product. Today every student does BOTH jobs."
           },
           {
             "type": "story",
@@ -377,7 +377,7 @@
             "image": "/demo/comic/slice-coords-w.png",
             "caption": "(0,0) is **top-left.** y goes **down.**",
             "say": "You can run and edit code. Before you cut the strip, crack how screens count pixels. x counts across from the left. y counts DOWN from the top. So (0, 0) is the top-left corner, and the bottom-right of an 800 by 600 image is (800, 600). A crop box is just two of these corners.",
-            "teacherNote": "TEACH before the quiz: draw the grid on the board, mark (0,0) top-left, drag y downward. Say: backwards from maths class, and it trips up every professional once. DONE WHEN: both quiz questions answered (+20 XP)."
+            "teacherNote": "TEACH before the quiz: draw the grid on the board, mark (0,0) top-left, drag y downward. Say: backwards from maths class, and it trips up every professional once. DONE WHEN: both quiz questions answered (+20 XP). CHECKPOINT after the quiz: both right = fast learner, point them at the 🧪 tinker line coming up in Fix the crop numbers. One wrong = normal pace, continue, the next step reuses this exact answer. Both wrong = 2-minute re-teach: re-trace the diagram on the board, then continue."
           }
         ]
       }
@@ -444,7 +444,7 @@
             "image": "/demo/comic/slice-yourturn-w.png",
             "caption": "Change four numbers. **Run.**",
             "say": "Open slice.py. Find panel 3's line, make the corners (0, ph, pw, h), and tap Run. Watch the third panel pop out in the console.",
-            "teacherNote": "DONE WHEN: panel3.png pops out in the console. WATCH: students who change the WRONG line; point at the comment marking panel 3."
+            "teacherNote": "DONE WHEN: panel3.png pops out in the console. WATCH: students who change the WRONG line; point at the comment marking panel 3. FAST FINISHERS: the 🧪 line in this step's instructions is their extension activity, let them tinker while others finish."
           }
         ]
       }
@@ -550,7 +550,7 @@
             "image": "/demo/comic/border-eater.png",
             "caption": "The Border Eater eats **faster than hands.**",
             "say": "STATIC re-forms with a hunger for structure. It devours the frame lines off your panels, leaving them raw and exposed. Seal one by hand and it eats another while you type. Hand speed loses this fight.",
-            "teacherNote": "SAY: STATIC's new form eats panel borders faster than anyone can rebuild them by hand. Hands lose. Loops do not. DONE WHEN: quiz passed (+20 XP)."
+            "teacherNote": "SAY: STATIC's new form eats panel borders faster than anyone can rebuild them by hand. Hands lose. Loops do not. DONE WHEN: quiz passed (+20 XP). CHECKPOINT after the quiz: both right = fast learner, point them at the 🧪 tinker line coming up in the border steps. One wrong = normal pace, continue, the next step reuses this exact answer. Both wrong = 2-minute re-teach: re-trace the diagram on the board, then continue."
           }
         ]
       }
@@ -643,7 +643,7 @@
             "image": "/demo/comic/frame-grind.png",
             "caption": "Write the loop. **Four seals, one stroke.**",
             "say": "Write the loop from the pattern in the comments, then Run. The console counts the seals landing: panel 1, panel 2, panel 3, panel 4. When the fourth lands, the Border Eater starves.",
-            "teacherNote": "WATCH: indentation is the classic stumble, the fix is always 'four spaces under the for line'. The ✨ AI button can walk them through it: USING IT IS FINE. DONE WHEN: the console counts four seals. Big cheer. Session can end here."
+            "teacherNote": "WATCH: indentation is the classic stumble, the fix is always 'four spaces under the for line'. The ✨ AI button can walk them through it: USING IT IS FINE. DONE WHEN: the console counts four seals. Big cheer. Session can end here. FAST FINISHERS: the 🧪 line in this step's instructions is their extension activity, let them tinker while others finish."
           }
         ]
       }
@@ -679,7 +679,7 @@
             "image": "/demo/comic/sign-coords.png",
             "caption": "Words land at **(x, y)**: same map as crop.",
             "say": "Welcome back, panels sealed in your colour. But STATIC went after something else while you rested. Text is placed with the same two numbers as everything else: x across, y down. y=40 is up in the blank sky. y=400 is in the middle of your face. One number decides.",
-            "teacherNote": "TEACH (session 2 opener): coordinates come back for a second power: placing TEXT. Small y = high up. Same map they already know."
+            "teacherNote": "WARM-UP session 2 (2 min): recall before new content. Ask: 'What did your loop do last time?' (sealed all four panels in one stroke) and 'What does range(1, 5) count?' (1, 2, 3, 4, stops before 5). Re-teach in one minute at the board if either stalls. TEACH (session 2 opener): coordinates come back for a second power: placing TEXT. Small y = high up. Same map they already know."
           },
           {
             "type": "story",
@@ -693,7 +693,7 @@
             "image": "/demo/comic/story-2.png",
             "caption": "Change 400 to 40. **Watch it snap up.**",
             "say": "Open title.py, change 400 to 40, and Run. The title snaps up into the blank space with your hero's name in it, loaded straight from your Character Sheet.",
-            "teacherNote": "DONE WHEN: cover_titled.png shows the title in the sky. WATCH: have them open the image and admire it, quick win to restart momentum."
+            "teacherNote": "DONE WHEN: cover_titled.png shows the title in the sky. WATCH: have them open the image and admire it, quick win to restart momentum. FAST FINISHERS: the 🧪 line in this step's instructions is their extension activity, let them tinker while others finish."
           }
         ]
       }
@@ -860,7 +860,7 @@
             "image": "/demo/comic/story-3.png",
             "caption": "The last page **flickers…**",
             "say": "STATIC is not destroyed. It never is. On the last page a shadow splits into TWO paths, and in Issue #2 the READER will choose which one your hero takes. You will code that choice with two new words: if and else. Ship this one first.",
-            "teacherNote": "SAY: STATIC survives, and next issue the READER chooses your hero's path: you will code that choice with if and else. DONE WHEN: downloaded + shipped to Portfolio. Applause."
+            "teacherNote": "SAY: STATIC survives, and next issue the READER chooses your hero's path: you will code that choice with if and else. DONE WHEN: downloaded + shipped to Portfolio. Applause. ORAL WRAP-UP (3 questions, official-style recap): 1) Where is (0,0) on a screen? (top-left, y grows down). 2) What does range(1, 5) count, and why did the loop beat copy-paste? (1-4; change once, all four update). 3) What did attaching your hero as the source image do? (kept the same hero in every panel). Close with: today you directed AI art AND wrote the code that built the product. That combination is the modern developer's job."
           }
         ]
       }
