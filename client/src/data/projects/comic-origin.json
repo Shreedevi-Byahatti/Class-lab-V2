@@ -193,7 +193,7 @@
             "teacherNote": "TEACH: the one idea here: four separate asks give four strangers; ONE image remixed from your hero keeps the same face. Point at the two sides of the diagram.",
             "explainer": {
               "term": "One source picture keeps your hero the same! 🎯",
-              "text": "Ask for four pictures separately and you get four strangers. Remix ONE image from your hero portrait and the same you shows up in every panel.",
+              "text": "Four separate asks give four strangers, and four separate bills. ONE image remixed from your hero portrait keeps the same face in every panel, for a quarter of the cost. Reuse beats redo, in art and in code.",
               "image": "/demo/comic/consistency.png"
             }
           },
@@ -313,8 +313,8 @@
             "type": "concept",
             "teacherNote": "TEACH before the quiz: draw the grid on the board, mark (0,0) top-left, drag y downward. Say: backwards from maths class, and it trips up every professional once. DONE WHEN: both quiz questions answered (+20 XP). CHECKPOINT after the quiz: both right = fast learner, point them at the 🧪 tinker line coming up in Fix the crop numbers. One wrong = normal pace, continue, the next step reuses this exact answer. Both wrong = 2-minute re-teach: re-trace the diagram on the board, then continue. RAIL-EXTRAS (kept as data): Real coding: Coordinates place everything you have ever seen on a screen: every button, every emoji, every game sprite.",
             "explainer": {
-              "term": "(0,0) hides in the top-left! 🧭",
-              "text": "Screens count backwards from maths class: x goes right, y goes DOWN. Crack the two quiz questions and the cutting code will read like a map.",
+              "term": "A crop box is two corners 📐",
+              "text": "crop((left, top, right, bottom)) marks a box with two corners: where it starts and where it ends. The twist: (0, 0) is the TOP-left of the screen, and y grows DOWNWARD. Crack that and every cut in this lesson reads like a map.",
               "image": "/demo/comic/slice-coords-w.png"
             }
           },
@@ -448,7 +448,7 @@
             "teacherNote": "TEACH: expand() wraps a panel in a border, and the fill colour is the student's own signature colour from step 1. Let them feel the grind: sealing four panels by hand means four copies of everything.",
             "explainer": {
               "term": "Your turn! Write the loop. 🏆",
-              "text": "The hand-seal at the top of the file works, once. Turn it into the loop and Run: the console counts four seals landing, each in your signature colour. When the fourth lands, the Eater starves!",
+              "text": "ImageOps.expand(img, border=24, fill=HERO_COLOR) wraps a panel in a frame: border is the thickness in pixels, fill is the colour, and the colour is YOURS from step 1. The hand-seal at the top works once. Turn it into the loop, Run, and watch four seals land.",
               "image": "/demo/comic/frame-grind.png"
             }
           }
@@ -568,7 +568,7 @@
             "teacherNote": "DONE WHEN: the ⬇ Download button appears in the console. Do not let anyone miss that button, it is the payoff. RAIL-EXTRAS (kept as data): Real coding: Every export button you have ever clicked runs code shaped like this.",
             "explainer": {
               "term": "Your turn! Cover first, then bind. 📕",
-              "text": "Two lines: the ordered list, then the save. Run it and a ⬇ Download button appears with your finished book behind it!",
+              "text": "pages[0].save('comic.pdf', save_all=True, append_images=pages[1:]) means: save the first page as a PDF, keep going (save_all), and append every other page after it, in list order. Two lines, one real book, and a ⬇ Download button when it lands.",
               "image": "/demo/comic/bind-stack.png"
             }
           }
