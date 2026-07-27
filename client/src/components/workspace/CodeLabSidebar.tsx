@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useStore } from "@/store";
-import { isStudentSession } from "@/lib/studentSession";
 import { ConsoleEntry } from "./ConsolePanel";
 import type { EditorTab } from "./EditorTabs";
 import type { LessonProject, LessonTask, LessonTaskCta } from "./LessonSidebar";
@@ -11,7 +10,7 @@ import type { LessonProject, LessonTask, LessonTaskCta } from "./LessonSidebar";
  * dark Catppuccin theme (--ctp-* vars, NOT the tinyDesign light chrome).
  *
  * It hosts exactly two things — nothing here is faked or re-implemented:
- *   1. THIS STEP  - title + DO/LEARN/REAL + Run + ✨ AI help + teacher tip (role-gated)
+ *   1. THIS STEP  - title + DO/LEARN/REAL + Run + ✨ AI help
  *   2. STEPS      - the lesson step list + jump-to-step + progress
  *
  * Files, Console AND Concy deliberately do NOT live in this rail: the left
@@ -377,31 +376,6 @@ function StepBody({
       {/* Status */}
       <StatusLine isDone={isDone} isCodeStep={isCodeStep} hasValidator={!!task.validator} ctaAction={task.cta?.action} ctaLabel={task.cta?.label} />
 
-      {/* TEACHER TIP: replaces the old student-facing "Need help?" hints.
-          Visible ONLY to teacher/admin sessions (never students, in a room or
-          out). Students get help from the ✨ AI button instead: that IS the
-          product's AI integration, on show. */}
-      {!isStudentSession() && (() => {
-        const notes = (task.theory?.beats ?? [])
-          .map((b) => b.teacherNote)
-          .filter((n): n is string => !!n);
-        if (notes.length === 0) return null;
-        return (
-          <div
-            className="rounded-md px-2.5 py-2 space-y-1.5"
-            style={{ background: "rgba(166,227,161,0.08)", border: "1px solid rgba(166,227,161,0.25)" }}
-          >
-            <div className="text-[10.5px] font-extrabold uppercase tracking-wider" style={{ color: "var(--ctp-green)" }}>
-              🍎 Teacher tip
-            </div>
-            {notes.map((n, i) => (
-              <p key={i} className="text-[11.5px] leading-snug" style={{ color: "var(--ctp-subtext1)" }}>
-                {n}
-              </p>
-            ))}
-          </div>
-        );
-      })()}
     </div>
   );
 }

@@ -88,7 +88,9 @@ export type LessonTheoryBeat = {
    *  question beats (the MCQ panel replaces the scene). */
   scene?: string;
   /** Facilitation note for the teacher: what to say / watch for on this beat.
-   *  Never shown to students; surfaced in the codeLab rail's Teacher tips. */
+   *  DATA-ONLY for now: authored in lesson JSON but not rendered anywhere
+   *  (the Teacher-tips UI was removed pending a proper design; never show
+   *  these to students when a surface returns). */
   teacherNote?: string;
   /** Full-bleed story image (public path), when set, the beat renders the
    *  image (object-cover) with the caption overlaid, like the onboarding

@@ -72,22 +72,22 @@
           {
             "type": "concept",
             "image": "/demo/comic/welcome-pipeline.png",
-            "caption": "This is how coding works **today.**",
-            "say": "Here is a secret about modern software: real studios use AI for the art and write code for everything else. Today you do both jobs. The AI draws your hero. Your Python builds the book. And it all starts with four answers about YOU.",
+            "caption": "This is how real apps get made! 🎬",
+            "say": "Real studios ask AI for the art, then write code for everything else. Today you do both jobs: the AI draws your hero, and YOUR Python builds the book.",
             "teacherNote": "WARM-UP (2 min): greet by name, quick 'how are you?'. Hook: 'have you ever wondered how the games and apps you use every day actually get made?' Let 2-3 students guess. SESSION MAP: Session 1 = steps 1 to 11, ends on the loop victory (about 40 min). Session 2 = steps 12 to 15 (about 16 min). TEACH: hold the room 60 seconds. Say: this is how apps and games are made today. Artists ask AI for pictures; developers write the code that turns them into the product. Today every student does BOTH jobs."
           },
           {
             "type": "story",
             "image": "/demo/comic/story-6.png",
-            "caption": "STATIC is back. The team needs **you.**",
-            "say": "Remember Issue #1? NOVA cut STATIC apart and shipped her comic. But a glitch never really dies. STATIC is reassembling, and this time NOVA is recruiting a partner: you.",
+            "caption": "STATIC is back… and NOVA needs help! ⚡",
+            "say": "Remember NOVA's comic? The glitch villain STATIC is putting itself back together. NOVA cannot win alone this time. She is recruiting you.",
             "teacherNote": "SAY: remember NOVA's comic? The villain STATIC is re-forming, and NOVA is recruiting each of you."
           },
           {
             "type": "demo",
             "image": "/demo/comic/welcome-steps.png",
-            "caption": "Four answers. They **all come back.**",
-            "say": "Pick your hero name, one real detail about yourself, your power, and your signature colour. Watch for them later: your colour literally becomes code you will type. Tap Create my hero.",
+            "caption": "**Your turn!** Create your hero. 🦸",
+            "say": "Pick a hero name, one real thing about you, a power, and a colour. Watch closely: every answer comes back later, even inside your code!",
             "teacherNote": "DONE WHEN: every student's hero card shows their name. WATCH: nudge a REAL detail (their actual glasses or hoodie), it makes the AI portrait feel like them."
           }
         ]
@@ -121,13 +121,13 @@
           {
             "type": "concept",
             "image": "/demo/comic/prompt-dials.png",
-            "caption": "A prompt is **exact words**: four dials.",
-            "say": "Your Character Sheet is locked in. Now the world gets to SEE that hero. The AI does exactly what your words say, nothing more. Four dials control the picture: the subject (who, plus their power), the style (comic book), the shot (full body), and the mood. Your Character Sheet already fills the subject dial.",
+            "caption": "A prompt is made of **exact words** ✍️",
+            "say": "The AI draws exactly what your words say, nothing more. A strong prompt sets four dials: subject, style, shot, and mood. Your Character Sheet already fills the first one!",
             "teacherNote": "TEACH: read the pre-filled prompt aloud and point at the four dials: subject, style, shot, mood. Ask: which words came from YOUR character sheet?"
           },
           {
             "type": "concept",
-            "caption": "Your hero came out WITHOUT your glasses. What now?",
+            "caption": "Quick check, your hero came out WITHOUT your glasses. What now?",
             "teacherNote": "The check that AI-literacy landed: results come from words, not luck. A 'same words and hope' pick means they think the AI is a slot machine.",
             "options": [
               {
@@ -152,8 +152,8 @@
           {
             "type": "demo",
             "image": "/demo/comic/story-2.png",
-            "caption": "Add **one word** of yours. Generate.",
-            "say": "Before you hit Generate, add ONE word of your own to the mood or style. Fearless? Electric? Cinematic? That word is your directing debut. Then tap Make my hero.",
+            "caption": "**Your turn!** Add one word, then Generate. ✨",
+            "say": "Before you tap Generate, add ONE word of your own: fearless? electric? mysterious? Your word changes the whole picture. That is directing!",
             "teacherNote": "DONE WHEN: hero.png appears in the left Files panel. WATCH: a student who dislikes their hero should CHANGE A WORD and regenerate, that is the lesson working."
           }
         ]
@@ -188,13 +188,13 @@
           {
             "type": "concept",
             "image": "/demo/comic/consistency.png",
-            "caption": "Reuse **one source** = same hero, every panel.",
-            "say": "You have a hero portrait. Next your comic needs four scenes of that SAME hero, and that is trickier than it sounds. Generate four images separately and your hero drifts: different face, different suit, every time. One image, 2x2 grid, remixed from your portrait: one hero, locked.",
+            "caption": "One **source** picture keeps your hero the same! 🎯",
+            "say": "Ask for four pictures separately and you get four strangers. Remix ONE image from your hero portrait and the same you shows up in every panel.",
             "teacherNote": "TEACH: the one idea here: four separate asks give four strangers; ONE image remixed from your hero keeps the same face. Point at the two sides of the diagram."
           },
           {
             "type": "concept",
-            "caption": "Why does hero.png ride along as the source image?",
+            "caption": "Quick check, why does hero.png ride along as the source?",
             "teacherNote": "The Signal Lock check. 'Faster' or 'needs any image' picks mean the consistency idea has not landed. Point back at the four-strangers picture.",
             "options": [
               {
@@ -219,15 +219,15 @@
           {
             "type": "story",
             "image": "/demo/comic/story-3.png",
-            "caption": "STATIC loves a hero who **drifts.**",
-            "say": "STATIC feeds on scrambled, inconsistent signals. Four separately-generated panels? Four different faces. A feast. NOVA's counter-move is the Signal Lock: generate all four moments from one source: your hero portrait.",
+            "caption": "STATIC loves a hero who changes face! 👾",
+            "say": "An inconsistent hero is exactly the scrambled signal STATIC feeds on. Your hero picture is the armour that keeps every panel YOU.",
             "teacherNote": "SAY: an inconsistent hero is exactly the scrambled signal STATIC feeds on. Your hero picture is the armour."
           },
           {
             "type": "demo",
             "image": "/demo/comic/story-4.png",
-            "caption": "Generate. Your hero **rides along.**",
-            "say": "Tap Make my 4-panel strip. Your four origin moments arrive as one glued 2x2 frame, exactly the trap STATIC wants. Good. Next, you learn the weapon that cuts it apart.",
+            "caption": "**Your turn!** Make your 4-panel strip. 🎨",
+            "say": "Tap Make my 4-panel strip. Your four moments arrive glued into one frame, exactly the trap STATIC wants. Next, code cuts it apart!",
             "teacherNote": "DONE WHEN: strip.png shows four panels of THEIR hero. WATCH: if fal drew a stranger, regenerate once; the source usually locks it the second time."
           }
         ]
@@ -262,22 +262,22 @@
           {
             "type": "concept",
             "image": "/demo/comic/slice-grid-w.png",
-            "caption": "Every image is a **grid of pixels.**",
-            "say": "Your art is ready: a hero and a glued strip. Time to switch tools, from prompts to Python. Zoom far enough into any picture and you find thousands of tiny coloured squares: pixels, in rows and columns. An image's size is just how many across and how many down.",
+            "caption": "Every picture is a **grid** of tiny dots! 🔍",
+            "say": "Zoom way in and any image becomes rows and columns of little squares called pixels. An image's size is just how many across and how many down.",
             "teacherNote": "TEACH: zoom the diagram: a picture is rows and columns of tiny squares. An image's size is just how many across, how many down."
           },
           {
             "type": "story",
             "image": "/demo/comic/story-5.png",
-            "caption": "Rule one: **look before you cut.**",
-            "say": "NOVA never cuts blind. Before freeing your panels, measure the cage: how many pixels wide, how many tall. Your first program does exactly that.",
+            "caption": "Look before you cut! 🕵️",
+            "say": "NOVA never cuts blind. First mission: measure the strip. Your first program does exactly that, and it is already written for you.",
             "teacherNote": "SAY: NOVA never cuts blind. First mission: measure the strip."
           },
           {
             "type": "demo",
             "image": "/demo/comic/welcome-python.png",
-            "caption": "Tap **Run.** That is the whole step.",
-            "say": "Open explore.py and tap Run. Two lines print, one per image, each showing (width, height). Those numbers are the cage you are about to cut.",
+            "caption": "**Your turn!** Just tap ▶️ Run. 🚀",
+            "say": "Open first-run.py and tap Run. Two lines print, one size per image. You cannot break anything here. Promise!",
             "teacherNote": "DONE WHEN: two size lines print in the console. WATCH: this step needs ZERO typing; stop anyone who starts editing, that party is next step."
           }
         ]
@@ -312,15 +312,15 @@
           {
             "type": "concept",
             "image": "/demo/comic/fix-words.png",
-            "caption": "Code is **text you can edit.**",
-            "say": "You just ran real code and read its output. Now you get to change it. Same rule as prompts: the exact characters decide everything. A filename in quotes tells Python which file to open. Change the name, open a different file.",
+            "caption": "Code is just **text**, and you can edit it! ✏️",
+            "say": "Same rule as prompts: exact words. A filename in quotes tells Python which file to open. Change the name, open a different file.",
             "teacherNote": "TEACH: connect to prompts: exact words again, just for Python this time. A filename in quotes tells open() which file to grab."
           },
           {
             "type": "demo",
             "image": "/demo/comic/welcome-steps.png",
-            "caption": "One blank: type **strip.png**",
-            "say": "Open measure.py. The hero pair is complete: read it. Below, one blank waits for the strip's filename. Type strip.png between the quotes and Run.",
+            "caption": "**Your turn!** Fill the one blank. ⌨️",
+            "say": "Type strip.png between the quotes and Run. See a red error? Congratulations, every coder on Earth sees one daily. Fix the spelling and go again!",
             "teacherNote": "DONE WHEN: the console prints 'opened strip.png'. WATCH: missing quotes or a typo gives a red error, celebrate it: say 'congratulations, first error, every coder sees one daily', fix, rerun."
           }
         ]
@@ -375,8 +375,8 @@
           {
             "type": "concept",
             "image": "/demo/comic/slice-coords-w.png",
-            "caption": "(0,0) is **top-left.** y goes **down.**",
-            "say": "You can run and edit code. Before you cut the strip, crack how screens count pixels. x counts across from the left. y counts DOWN from the top. So (0, 0) is the top-left corner, and the bottom-right of an 800 by 600 image is (800, 600). A crop box is just two of these corners.",
+            "caption": "(0,0) hides in the **top-left**! 🧭",
+            "say": "Screens count backwards from maths class: x goes right, y goes DOWN. Crack the two quiz questions and the cutting code will read like a map.",
             "teacherNote": "TEACH before the quiz: draw the grid on the board, mark (0,0) top-left, drag y downward. Say: backwards from maths class, and it trips up every professional once. DONE WHEN: both quiz questions answered (+20 XP). CHECKPOINT after the quiz: both right = fast learner, point them at the 🧪 tinker line coming up in Fix the crop numbers. One wrong = normal pace, continue, the next step reuses this exact answer. Both wrong = 2-minute re-teach: re-trace the diagram on the board, then continue."
           }
         ]
@@ -410,7 +410,7 @@
         "beats": [
           {
             "type": "concept",
-            "caption": "Quick predict: panel 3 is the BOTTOM-LEFT quarter. Its corners are…",
+            "caption": "Quick predict, panel 3 is bottom-left. Its corners are…",
             "teacherNote": "Prediction before editing: the answer is the exact edit they are about to make. A '(0, 0, pw, ph)' pick means (0,0)-top-left has not stuck.",
             "options": [
               {
@@ -435,15 +435,15 @@
           {
             "type": "story",
             "image": "/demo/comic/story-4.png",
-            "caption": "Panels 1 and 2: **already free.**",
-            "say": "You know the coordinate map. NOVA used it while you were in the quiz: panels 1 and 2 are already free. NOVA tore the top two panels free while you cracked the lock. Her code is on screen. STATIC scrambled the corners on panel 3: fix the numbers and tear it loose.",
+            "caption": "Two panels are **already free**! ✂️",
+            "say": "NOVA tore the top two loose while you cracked the lock. Her working code is on screen, and it is your cheat sheet.",
             "teacherNote": "SAY: NOVA freed the top two panels while you cracked the lock; her working code is your cheat sheet."
           },
           {
             "type": "demo",
             "image": "/demo/comic/slice-yourturn-w.png",
-            "caption": "Change four numbers. **Run.**",
-            "say": "Open slice.py. Find panel 3's line, make the corners (0, ph, pw, h), and tap Run. Watch the third panel pop out in the console.",
+            "caption": "**Your turn!** Fix the four numbers. 🔧",
+            "say": "Find panel 3's line, make the corners (0, ph, pw, h), and Run. Watch the third panel pop out below!",
             "teacherNote": "DONE WHEN: panel3.png pops out in the console. WATCH: students who change the WRONG line; point at the comment marking panel 3. FAST FINISHERS: the 🧪 line in this step's instructions is their extension activity, let them tinker while others finish."
           }
         ]
@@ -478,15 +478,15 @@
           {
             "type": "concept",
             "image": "/demo/comic/slice-yourturn-w.png",
-            "caption": "Same pattern, **fourth corner.**",
-            "say": "Three panels free, and you fixed the third yourself. One left, and this time you write it all. The quiz already gave you the answer: bottom-right runs from (pw, ph) to (w, h). Copy the shape of the three pairs above, swap in those corners, and name it panel4.",
+            "caption": "Same **pattern**, one last corner! 🧩",
+            "say": "You already know these corners from the quiz: (pw, ph) to (w, h). Copy the shape of the three pairs above and swap them in.",
             "teacherNote": "TEACH: the quiz already gave them these corners: (pw, ph) to (w, h). Writing = assembling pieces they know."
           },
           {
             "type": "demo",
             "image": "/demo/comic/story-5.png",
-            "caption": "Two lines. **You write them.**",
-            "say": "Two lines: the crop, then the save. Tap Run and all four panels stand free. STATIC's glue is broken. It will not take that well.",
+            "caption": "**Your turn!** Write both lines. ⌨️",
+            "say": "The crop, then the save. Run it, and all four panels stand free. STATIC will not take that well!",
             "teacherNote": "DONE WHEN: all four panels visible in the console. SAY on success: STATIC's glue is officially broken. Natural mini-break point."
           }
         ]
@@ -541,15 +541,15 @@
           {
             "type": "concept",
             "image": "/demo/comic/loop-anatomy.png",
-            "caption": "One loop, **four turns.** i counts 1, 2, 3, 4.",
-            "say": "All four panels are free because of YOUR code. But STATIC adapts... This is the whole machine: for i in range(1, 5) runs its block four times, with i stepping 1, 2, 3, 4. It stops before 5, that is the rule to remember. On each turn, i can plug into a filename: panel1, panel2, panel3, panel4.",
+            "caption": "One **loop**, four turns! 🔁",
+            "say": "for i in range(1, 5) runs its block four times while i counts 1, 2, 3, 4. It stops before 5, that is the rule to remember!",
             "teacherNote": "TEACH: this is THE concept of the day. Trace the diagram out loud, finger on each card: turn one, i is 1... range(1, 5) stops BEFORE 5. Two minutes here saves ten at the summit."
           },
           {
             "type": "story",
             "image": "/demo/comic/border-eater.png",
-            "caption": "The Border Eater eats **faster than hands.**",
-            "say": "STATIC re-forms with a hunger for structure. It devours the frame lines off your panels, leaving them raw and exposed. Seal one by hand and it eats another while you type. Hand speed loses this fight.",
+            "caption": "The Border Eater is here! 👾",
+            "say": "STATIC's new form devours panel frames faster than anyone can rebuild them by hand. Hands lose this race. Loops do not.",
             "teacherNote": "SAY: STATIC's new form eats panel borders faster than anyone can rebuild them by hand. Hands lose. Loops do not. DONE WHEN: quiz passed (+20 XP). CHECKPOINT after the quiz: both right = fast learner, point them at the 🧪 tinker line coming up in the border steps. One wrong = normal pace, continue, the next step reuses this exact answer. Both wrong = 2-minute re-teach: re-trace the diagram on the board, then continue."
           }
         ]
@@ -584,15 +584,15 @@
           {
             "type": "concept",
             "image": "/demo/comic/frame-grind.png",
-            "caption": "By hand: one line per panel. **Too slow.**",
-            "say": "You can read a loop. Before you write one, feel the problem it solves. Sealing works: expand wraps a panel in a coloured frame, and the colour is YOURS. But by hand it is one line per panel, and while you paste line three, the Eater is back at line one. You need all four sealed in a single stroke.",
+            "caption": "One line per panel? **Too slow**! 🐌",
+            "say": "expand() wraps a panel in a border, in YOUR colour. But by hand it is one line per panel, and the Eater keeps eating while you type.",
             "teacherNote": "TEACH: expand() wraps a panel in a border, and the fill colour is the student's own signature colour from step 1. Let them feel the grind: sealing four panels by hand means four copies of everything."
           },
           {
             "type": "demo",
             "image": "/demo/comic/story-3.png",
-            "caption": "Run it. **Your colour** appears.",
-            "say": "Open frame1.py. The line is written: read it, run it, and panel 1 locks inside a frame of your signature colour. Three panels still exposed. There has to be a better way. There is.",
+            "caption": "**Your turn!** Run it and see your colour! 🎨",
+            "say": "The line is written for you. Run it and panel 1 locks inside a frame of your signature colour. Three to go… there has to be a better way.",
             "teacherNote": "DONE WHEN: panel1_b.png shows a frame in their colour. SAY: one sealed, three exposed... there has to be a better way. There is."
           }
         ]
@@ -627,22 +627,22 @@
           {
             "type": "concept",
             "image": "/demo/comic/loop-anatomy.png",
-            "caption": "**i plugs into the filename:** f'panel{i}.png'",
-            "say": "One panel sealed by hand, three exposed. Here is the move that ends this. The trick that makes the loop hit all four files: f'panel{i}.png'. On turn one that means panel1.png, on turn two panel2.png, and so on. One line of code, four different files.",
+            "caption": "The loop plugs **i** into the filename! 🔁",
+            "say": "f'panel{i}.png' swaps i into the name each turn: panel1, panel2, panel3, panel4. One line of code, four different files!",
             "teacherNote": "TEACH: the only new syntax at the summit: f'panel{i}.png' swaps i into the name each turn. Write it on the board with i=3 becoming panel3.png."
           },
           {
             "type": "story",
             "image": "/demo/comic/border-eater.png",
-            "caption": "The Eater is fast. **Your loop is faster.**",
-            "say": "STATIC eats one border at a time. Your loop seals four panels in one cast. This is the fight where you stop keeping up with the villain and start finishing first.",
+            "caption": "Your loop is **faster** than the Eater! ⚡",
+            "say": "STATIC eats one border at a time. Your loop seals four panels in one cast. This is where you stop chasing and start winning.",
             "teacherNote": "SAY: this is the boss battle. One cast seals all four panels before the Eater takes a bite."
           },
           {
             "type": "demo",
             "image": "/demo/comic/frame-grind.png",
-            "caption": "Write the loop. **Four seals, one stroke.**",
-            "say": "Write the loop from the pattern in the comments, then Run. The console counts the seals landing: panel 1, panel 2, panel 3, panel 4. When the fourth lands, the Border Eater starves.",
+            "caption": "**Your turn!** Write the loop! 🏆",
+            "say": "Follow the pattern in the comments, then Run. The console counts the seals landing: one, two, three, four. When the fourth lands, the Eater starves!",
             "teacherNote": "WATCH: indentation is the classic stumble, the fix is always 'four spaces under the for line'. The ✨ AI button can walk them through it: USING IT IS FINE. DONE WHEN: the console counts four seals. Big cheer. Session can end here. FAST FINISHERS: the 🧪 line in this step's instructions is their extension activity, let them tinker while others finish."
           }
         ]
@@ -677,22 +677,22 @@
           {
             "type": "concept",
             "image": "/demo/comic/sign-coords.png",
-            "caption": "Words land at **(x, y)**: same map as crop.",
-            "say": "Welcome back, panels sealed in your colour. But STATIC went after something else while you rested. Text is placed with the same two numbers as everything else: x across, y down. y=40 is up in the blank sky. y=400 is in the middle of your face. One number decides.",
+            "caption": "Words land at **(x, y)** too! 🏷️",
+            "say": "draw.text uses the exact map you learned cutting: x across, y down. Small y is high up. One number decides where your title lives.",
             "teacherNote": "WARM-UP session 2 (2 min): recall before new content. Ask: 'What did your loop do last time?' (sealed all four panels in one stroke) and 'What does range(1, 5) count?' (1, 2, 3, 4, stops before 5). Re-teach in one minute at the board if either stalls. TEACH (session 2 opener): coordinates come back for a second power: placing TEXT. Small y = high up. Same map they already know."
           },
           {
             "type": "story",
             "image": "/demo/comic/blank-cover.png",
-            "caption": "STATIC wiped your **title.**",
-            "say": "While you celebrated the summit, STATIC wiped the top of your cover to blank static. No name, no title, no author. It wants a nameless comic. You are going to sign it back, in code.",
+            "caption": "STATIC stole your **title**! 👾",
+            "say": "While you celebrated, STATIC wiped the top of your cover to blank static. It wants a nameless comic. Sign it back, in code.",
             "teacherNote": "SAY: while we celebrated, STATIC wiped the cover's top blank. It wants a nameless comic. We sign it back, in code."
           },
           {
             "type": "demo",
             "image": "/demo/comic/story-2.png",
-            "caption": "Change 400 to 40. **Watch it snap up.**",
-            "say": "Open title.py, change 400 to 40, and Run. The title snaps up into the blank space with your hero's name in it, loaded straight from your Character Sheet.",
+            "caption": "**Your turn!** Change 400 to 40. 🎯",
+            "say": "One number. Run it and your title snaps up into the empty sky, with your hero's name inside it.",
             "teacherNote": "DONE WHEN: cover_titled.png shows the title in the sky. WATCH: have them open the image and admire it, quick win to restart momentum. FAST FINISHERS: the 🧪 line in this step's instructions is their extension activity, let them tinker while others finish."
           }
         ]
@@ -727,15 +727,15 @@
           {
             "type": "concept",
             "image": "/demo/comic/sign-coords.png",
-            "caption": "Second line, **same shape.**",
-            "say": "The title is back in the sky. One line more and this cover is officially yours. Everything you need is in the worked line above: draw.text, a position, words joined with +, a fill, a font. Your byline is that exact shape with a new position and your power in the words.",
+            "caption": "Second line, same **shape**! ✍️",
+            "say": "Everything you need is in the worked line above: the call, a position, words joined with +. New spot, your power in the words.",
             "teacherNote": "TEACH: everything needed is in the worked line above: call, position, words joined with +, fill, font. New position, their power in the words."
           },
           {
             "type": "demo",
             "image": "/demo/comic/victory-sealed.png",
-            "caption": "Stamp it. **Claimed.**",
-            "say": "Write the byline at (40, 110) and Run. Title and signature, both in the reclaimed sky, both from your sheet. STATIC cannot hold a cover that is signed.",
+            "caption": "**Your turn!** Stamp the byline. 💥",
+            "say": "Write the byline at (40, 110) and Run. Title and signature, both from your sheet. This cover is officially yours!",
             "teacherNote": "DONE WHEN: cover_signed.png shows title AND byline. This is the finale's cover, worth admiring."
           }
         ]
@@ -769,7 +769,7 @@
         "beats": [
           {
             "type": "concept",
-            "caption": "pages = [panel1, cover, panel2, ...]  What shows when the book opens?",
+            "caption": "Quick check, pages = [panel1, cover, …], what opens first?",
             "teacherNote": "The list-order check. A 'cover, Python knows' pick reveals the deepest beginner myth: that the computer infers intent.",
             "options": [
               {
@@ -794,15 +794,15 @@
           {
             "type": "story",
             "image": "/demo/comic/scatter.png",
-            "caption": "The Scatter: pages **everywhere.**",
-            "say": "A signed cover and four sealed panels. Everything exists. Nothing is together. Cue STATIC. One cold blast and every finished page is tumbling over the rooftops. STATIC cannot eat them any more, so it settles for chaos. Chaos loses to one thing: order.",
+            "caption": "The Scatter! Pages everywhere! 🌪️",
+            "say": "One cold blast and every finished page is tumbling over the rooftops. Chaos loses to one thing: order.",
             "teacherNote": "SAY: last attack. STATIC cannot eat sealed panels, so it flings every page into the sky. Chaos loses to one thing: order."
           },
           {
             "type": "demo",
             "image": "/demo/comic/bind-stack.png",
-            "caption": "Cover first. **Bind it.**",
-            "say": "Two lines: the ordered list, then the save. Run it, and a ⬇ Download button appears in the console with your finished book behind it.",
+            "caption": "**Your turn!** Cover first, then bind. 📕",
+            "say": "Two lines: the ordered list, then the save. Run it and a ⬇ Download button appears with your finished book behind it!",
             "teacherNote": "DONE WHEN: the ⬇ Download button appears in the console. Do not let anyone miss that button, it is the payoff."
           }
         ]
@@ -827,13 +827,13 @@
           {
             "type": "story",
             "image": "/demo/comic/victory-sealed.png",
-            "caption": "Your colour. Your name. **Your code.**",
-            "say": "The book is bound. One tap left, and it is the most important one. Open your comic.pdf. Cover with your name. Four panels framed in your signature colour. That colour is not decoration: it is a value YOU typed flowing through a loop YOU wrote.",
+            "caption": "Your colour, your name, **your code**! 🌟",
+            "say": "Open your comic.pdf. That colour on every frame? A value YOU typed, flowing through a loop YOU wrote. You made this.",
             "teacherNote": "SAY: open your PDF. That colour on every frame is a value YOU typed flowing through a loop YOU wrote. That is the whole lesson in one picture."
           },
           {
             "type": "concept",
-            "caption": "A friend's strip shows a different-looking hero in every panel. Your one-line advice?",
+            "caption": "Quick check, a friend's hero looks different in every panel. Your advice?",
             "teacherNote": "Retrieval in a fresh situation, the truest transfer test. 'Generate until they match' means the AI is still a slot machine to them.",
             "options": [
               {
@@ -858,8 +858,8 @@
           {
             "type": "demo",
             "image": "/demo/comic/story-3.png",
-            "caption": "The last page **flickers…**",
-            "say": "STATIC is not destroyed. It never is. On the last page a shadow splits into TWO paths, and in Issue #2 the READER will choose which one your hero takes. You will code that choice with two new words: if and else. Ship this one first.",
+            "caption": "Wait… the last page **flickers**! 👀",
+            "say": "STATIC survives, it always does. Next issue, the READER chooses your hero's path, and you will code that choice with if and else. Ship this one first!",
             "teacherNote": "SAY: STATIC survives, and next issue the READER chooses your hero's path: you will code that choice with if and else. DONE WHEN: downloaded + shipped to Portfolio. Applause. ORAL WRAP-UP (3 questions, official-style recap): 1) Where is (0,0) on a screen? (top-left, y grows down). 2) What does range(1, 5) count, and why did the loop beat copy-paste? (1-4; change once, all four update). 3) What did attaching your hero as the source image do? (kept the same hero in every panel). Close with: today you directed AI art AND wrote the code that built the product. That combination is the modern developer's job."
           }
         ]
