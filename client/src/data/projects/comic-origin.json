@@ -72,8 +72,8 @@
             "type": "concept",
             "teacherNote": "WARM-UP (2 min): greet by name, quick 'how are you?'. Hook: 'have you ever wondered how the games and apps you use every day actually get made?' Let 2-3 students guess. Session 2 = steps 12 to 15 (about 16 min). TEACH: hold the room 60 seconds. Say: this is how apps and games are made today. Artists ask AI for pictures; developers write the code that turns them into the product. Today every student does BOTH jobs. SESSION MAP: one 45-50 min session, steps 1-9; the natural checkpoint if a class runs short is after step 6 (the loop victory).",
             "explainer": {
-              "term": "This is how real apps get made! 🎬",
-              "text": "Real studios ask AI for the art, then write code for everything else. Today you do both jobs: the AI draws your hero, and YOUR Python builds the book.",
+              "term": "Today you will learn 🎬",
+              "text": "Modern apps are built as a **pipeline**: pictures go **in**, code runs, a product comes **out**. The AI draws your **hero pictures**, and you write the **Python** that turns them into a real **comic book PDF**.",
               "image": "/demo/comic/welcome-pipeline.png"
             }
           },
@@ -88,8 +88,8 @@
             "type": "demo",
             "teacherNote": "DONE WHEN: every student's hero card shows their name. WATCH: nudge a REAL detail (their actual glasses or hoodie), it makes the AI portrait feel like them. RAIL-EXTRAS (kept as data): No wrong answers here. Pick what feels like you. | Real coding: Every app starts with data the user types in. Yours starts with you.",
             "explainer": {
-              "term": "Your turn! Create your hero. 🦸",
-              "text": "Pick a hero name, one real thing about you, a power, and a colour. Watch closely: every answer comes back later, even inside your code!",
+              "term": "Your turn! Create your hero 🦸",
+              "text": "Fill in **4 boxes**: your hero's **name**, one **real thing** about you, a **power**, and a **colour**. Every answer comes back later. Your colour even becomes **code you will type**.",
               "image": "/demo/comic/welcome-steps.png"
             }
           }
@@ -124,8 +124,8 @@
             "type": "concept",
             "teacherNote": "TEACH: read the pre-filled prompt aloud and point at the four dials: subject, style, shot, mood. Ask: which words came from YOUR character sheet?",
             "explainer": {
-              "term": "A prompt is made of exact words ✍️",
-              "text": "The AI draws exactly what your words say, nothing more. A strong prompt sets four dials: subject, style, shot, and mood. Your Character Sheet already fills the first one!",
+              "term": "A prompt sets 4 dials ✍️",
+              "text": "A **prompt** is the exact words you give an image AI. A strong prompt sets four dials: **subject** (who), **style** (comic book), **shot** (full body) and **mood** (brave). Change a word, change the picture.",
               "image": "/demo/comic/prompt-dials.png"
             }
           },
@@ -192,8 +192,8 @@
             "type": "concept",
             "teacherNote": "TEACH: the one idea here: four separate asks give four strangers; ONE image remixed from your hero keeps the same face. Point at the two sides of the diagram.",
             "explainer": {
-              "term": "One source picture keeps your hero the same! 🎯",
-              "text": "Four separate asks give four strangers, and four separate bills. ONE image remixed from your hero portrait keeps the same face in every panel, for a quarter of the cost. Reuse beats redo, in art and in code.",
+              "term": "One source picture = same hero 🎯",
+              "text": "Ask four separate times and the AI draws **four strangers**. Attach your hero picture as the **source** and ask for ONE image: the **same face** shows up in all four panels. Bonus: one image costs a **quarter** of four.",
               "image": "/demo/comic/consistency.png"
             }
           },
@@ -260,8 +260,8 @@
             "type": "concept",
             "teacherNote": "TEACH: zoom the diagram: a picture is rows and columns of tiny squares. An image's size is just how many across, how many down.",
             "explainer": {
-              "term": "Every picture is a grid of tiny dots! 🔍",
-              "text": "Zoom way in and any image becomes rows and columns of little squares called pixels. An image's size is just how many across and how many down.",
+              "term": "A picture is a grid of pixels 🔍",
+              "text": "Zoom far enough into any image and it becomes tiny squares called **pixels**, in rows and columns. An image's **size** is how many across and how many down, like **(1024, 1024)**.",
               "image": "/demo/comic/slice-grid-w.png"
             }
           },
@@ -269,8 +269,8 @@
             "type": "concept",
             "teacherNote": "TEACH: connect to prompts: exact words again, just for Python this time. A filename in quotes tells open() which file to grab.",
             "explainer": {
-              "term": "Code is just text, and you can edit it! ✏️",
-              "text": "Same rule as prompts: exact words. A filename in quotes tells Python which file to open. Change the name, open a different file.",
+              "term": "Code is text you can edit ✏️",
+              "text": "Same rule as prompts: **exact words**. **Image.open('strip.png')** opens the file with exactly that name. Change the name in the quotes, and you open a different file.",
               "image": "/demo/comic/fix-words.png"
             }
           },
@@ -314,7 +314,7 @@
             "teacherNote": "TEACH before the quiz: draw the grid on the board, mark (0,0) top-left, drag y downward. Say: backwards from maths class, and it trips up every professional once. DONE WHEN: both quiz questions answered (+20 XP). CHECKPOINT after the quiz: both right = fast learner, point them at the 🧪 tinker line coming up in Fix the crop numbers. One wrong = normal pace, continue, the next step reuses this exact answer. Both wrong = 2-minute re-teach: re-trace the diagram on the board, then continue. RAIL-EXTRAS (kept as data): Real coding: Coordinates place everything you have ever seen on a screen: every button, every emoji, every game sprite.",
             "explainer": {
               "term": "A crop box is two corners 📐",
-              "text": "crop((left, top, right, bottom)) marks a box with two corners: where it starts and where it ends. The twist: (0, 0) is the TOP-left of the screen, and y grows DOWNWARD. Crack that and every cut in this lesson reads like a map.",
+              "text": "**crop((left, top, right, bottom))** cuts a box using two corners: where it **starts** and where it **ends**. The twist: **(0, 0)** is the **TOP-left** of the image, and y grows **DOWN**.",
               "image": "/demo/comic/slice-coords-w.png"
             }
           },
@@ -370,8 +370,8 @@
             "type": "demo",
             "teacherNote": "DONE WHEN: panel3.png pops out in the console. WATCH: students who change the WRONG line; point at the comment marking panel 3. FAST FINISHERS: the 🧪 line in this step's instructions is their extension activity, let them tinker while others finish. RAIL-EXTRAS (kept as data): Panels 1 and 2 are already done above your line: they show you exactly how it should look. | Real coding: Reading working code and fixing one thing is how most real bugs get solved. | EXTENSION: After it works: try (0, 0, w, h) just to SEE what a full-image crop looks like, then put the real corners back.",
             "explainer": {
-              "term": "Your turn! Fix panel 3, write panel 4. ✂️",
-              "text": "NOVA freed the top two panels: her working code is your pattern. Fix panel 3's corners, then write panel 4's two lines. Run, and all four stand free!",
+              "term": "Your turn! Free all four panels ✂️",
+              "text": "Panels 1 and 2 are **already cut**: their code is your pattern. Fix panel 3's corners to **(0, ph, pw, h)**, then write panel 4 with **(pw, ph, w, h)**. Run, and all four pop out below.",
               "image": "/demo/comic/slice-yourturn-w.png"
             }
           }
@@ -414,8 +414,8 @@
             "type": "concept",
             "teacherNote": "TEACH: this is THE concept of the day. Trace the diagram out loud, finger on each card: turn one, i is 1... range(1, 5) stops BEFORE 5. Two minutes here saves ten at the summit.",
             "explainer": {
-              "term": "One loop, four turns! 🔁",
-              "text": "for i in range(1, 5) runs its block four times while i counts 1, 2, 3, 4. It stops before 5, that is the rule to remember!",
+              "term": "Meet the 🔁 for-loop",
+              "text": "A **for-loop** repeats its block while **i** counts up. **for i in range(1, 5):** runs the block **four times**, with i = **1, 2, 3, 4**. It stops BEFORE 5, that is the rule to remember.",
               "image": "/demo/comic/loop-anatomy.png"
             }
           },
@@ -447,8 +447,8 @@
             "type": "concept",
             "teacherNote": "TEACH: expand() wraps a panel in a border, and the fill colour is the student's own signature colour from step 1. Let them feel the grind: sealing four panels by hand means four copies of everything.",
             "explainer": {
-              "term": "Your turn! Write the loop. 🏆",
-              "text": "ImageOps.expand(img, border=24, fill=HERO_COLOR) wraps a panel in a frame: border is the thickness in pixels, fill is the colour, and the colour is YOURS from step 1. The hand-seal at the top works once. Turn it into the loop, Run, and watch four seals land.",
+              "term": "Your turn! Write the loop 🏆",
+              "text": "**expand(img, border=24, fill=HERO_COLOR)** wraps a panel in a frame: **border** is the thickness, **fill** is **your colour**. Put those lines inside the loop with **f'panel{i}.png'**, so i picks each file in turn.",
               "image": "/demo/comic/frame-grind.png"
             }
           }
@@ -491,16 +491,16 @@
             "type": "concept",
             "teacherNote": "WARM-UP session 2 (2 min): recall before new content. Ask: 'What did your loop do last time?' (sealed all four panels in one stroke) and 'What does range(1, 5) count?' (1, 2, 3, 4, stops before 5). Re-teach in one minute at the board if either stalls. TEACH (session 2 opener): coordinates come back for a second power: placing TEXT. Small y = high up. Same map they already know.",
             "explainer": {
-              "term": "Words land at (x, y) too! 🏷️",
-              "text": "draw.text uses the exact map you learned cutting: x across, y down. Small y is high up. One number decides where your title lives.",
+              "term": "draw.text writes at (x, y) 🏷️",
+              "text": "**draw.text((x, y), words)** stamps words onto the image at that exact spot. Same map as cropping: small **y** means **high up**. **(40, 40)** lands in the sky. **(40, 400)** lands on your face.",
               "image": "/demo/comic/sign-coords.png"
             }
           },
           {
             "type": "concept",
             "explainer": {
-              "term": "Your turn! Title up, byline under. ✍️",
-              "text": "Change 400 to 40 and the title snaps into the blank sky. Then write the byline at (40, 110), same shape as the line above it. Run, and this cover is officially yours!",
+              "term": "Your turn! Title up, byline under ✍️",
+              "text": "Change **400 to 40** and the title snaps into the sky. Then write the byline at **(40, 110)**: the words are **\"ISSUE #1 - \" + power**, in the **small** font. Run, and the cover is signed.",
               "image": "/demo/comic/sign-done.png"
             }
           }
@@ -567,8 +567,8 @@
             "type": "demo",
             "teacherNote": "DONE WHEN: the ⬇ Download button appears in the console. Do not let anyone miss that button, it is the payoff. RAIL-EXTRAS (kept as data): Real coding: Every export button you have ever clicked runs code shaped like this.",
             "explainer": {
-              "term": "Your turn! Cover first, then bind. 📕",
-              "text": "pages[0].save('comic.pdf', save_all=True, append_images=pages[1:]) means: save the first page as a PDF, keep going (save_all), and append every other page after it, in list order. Two lines, one real book, and a ⬇ Download button when it lands.",
+              "term": "Your turn! Bind the book 📕",
+              "text": "**pages = [cover] + panels** builds the ordered list, cover **first**. Then **pages[0].save('comic.pdf', save_all=True, append_images=pages[1:])** saves it as one book, **in list order**. A ⬇ **Download** button appears when it lands.",
               "image": "/demo/comic/bind-stack.png"
             }
           }
@@ -601,7 +601,7 @@
             "type": "concept",
             "explainer": {
               "term": "You did all three! 📖",
-              "text": "Cut with coordinates. Sealed with a loop. Signed with draw.text. Bound into a real PDF. Those are real Python skills, and you used every one of them today.",
+              "text": "**Cut** with crop and coordinates. **Sealed** with a for-loop. **Signed** with draw.text. **Bound** into a real PDF. That is real **Python**, and it is all yours now.",
               "image": "/demo/comic/welcome-python.png"
             }
           },
