@@ -305,27 +305,12 @@ function StepBody({
       <div className="text-[14px] font-extrabold leading-snug" style={{ color: "var(--ctp-text)" }}>
         {task.title}
       </div>
-      {task.whatYoullLearn && (
-        <div className="flex items-start gap-1.5 text-[11px]" style={{ color: "var(--ctp-overlay2)" }}>
-          <span aria-hidden>📘</span>
-          <span>{task.whatYoullLearn}</span>
-        </div>
-      )}
       {task.instructions && (
-        /* Each authored line (👉 DO / 💚 reassure / 🌍 real coding / 🧪 tinker)
-         * renders as its OWN point with a hanging-emoji indent — one wrapped
-         * paragraph made the separate points unreadable as a list. */
-        <div className="space-y-1.5">
-          {task.instructions.split("\n").filter(Boolean).map((line, i) => (
-            <p
-              key={i}
-              className="text-[12.5px] leading-relaxed font-medium pl-[1.45rem] -indent-[1.45rem]"
-              style={{ color: "var(--ctp-subtext1)" }}
-            >
-              {renderInstr(line)}
-            </p>
-          ))}
-        </div>
+        /* ONE essential instruction per step (Suneet: no extra points in the
+         * rail — teaching/reassurance live on the board, not here). */
+        <p className="text-[12.5px] leading-relaxed font-medium" style={{ color: "var(--ctp-subtext1)" }}>
+          {renderInstr(task.instructions)}
+        </p>
       )}
 
       {/* Action row */}
