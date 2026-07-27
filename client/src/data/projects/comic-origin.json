@@ -3,7 +3,7 @@
   "title": "The Origin of YOU 🦸",
   "subtitle": "Team up with NOVA to beat STATIC: design your own hero, then write real Python that cuts, frames, signs, and binds a comic book starring you.",
   "ageBand": "7-8",
-  "estimatedMinutes": 58,
+  "estimatedMinutes": 46,
   "thumbnail": "/fallbacks/cover.png",
   "seedAssets": [
     {
@@ -25,7 +25,7 @@
         "input-vs-output"
       ],
       "instructions": "Tap Create my hero and fill in the 4 boxes: name, one real thing about you, power, colour.",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 3,
       "cta": {
         "action": "character-sheet",
         "label": "Create my hero",
@@ -70,7 +70,7 @@
         "beats": [
           {
             "type": "concept",
-            "teacherNote": "WARM-UP (2 min): greet by name, quick 'how are you?'. Hook: 'have you ever wondered how the games and apps you use every day actually get made?' Let 2-3 students guess. SESSION MAP: Session 1 = steps 1 to 11, ends on the loop victory (about 40 min). Session 2 = steps 12 to 15 (about 16 min). TEACH: hold the room 60 seconds. Say: this is how apps and games are made today. Artists ask AI for pictures; developers write the code that turns them into the product. Today every student does BOTH jobs.",
+            "teacherNote": "WARM-UP (2 min): greet by name, quick 'how are you?'. Hook: 'have you ever wondered how the games and apps you use every day actually get made?' Let 2-3 students guess. Session 2 = steps 12 to 15 (about 16 min). TEACH: hold the room 60 seconds. Say: this is how apps and games are made today. Artists ask AI for pictures; developers write the code that turns them into the product. Today every student does BOTH jobs. SESSION MAP: one 45-50 min session, steps 1-9; the natural checkpoint if a class runs short is after step 6 (the loop victory).",
             "explainer": {
               "term": "This is how real apps get made! 🎬",
               "text": "Real studios ask AI for the art, then write code for everything else. Today you do both jobs: the AI draws your hero, and YOUR Python builds the book.",
@@ -222,13 +222,6 @@
             ]
           },
           {
-            "type": "story",
-            "image": "/demo/comic/story-3.png",
-            "caption": "STATIC loves a hero who changes face! 👾",
-            "say": "An inconsistent hero is exactly the scrambled signal STATIC feeds on. Your hero picture is the armour that keeps every panel YOU.",
-            "teacherNote": "SAY: an inconsistent hero is exactly the scrambled signal STATIC feeds on. Your hero picture is the armour."
-          },
-          {
             "type": "demo",
             "image": "/demo/comic/story-4.png",
             "caption": "**Your turn!** Make your 4-panel strip. 🎨",
@@ -239,29 +232,29 @@
       }
     },
     {
-      "id": "first-run",
-      "title": "Run your first program ▶️",
-      "whatYoullLearn": "Code runs top to bottom and prints what it finds",
+      "id": "first-code",
+      "title": "Run your first code, then edit it ▶️✏️",
+      "whatYoullLearn": "Code runs top to bottom; you can change it and run again",
       "conceptIds": [
         "file-io"
       ],
-      "instructions": "Open first-run.py and tap ▶️ Run. The code is already written, you cannot break anything.",
-      "estimatedMinutes": 2,
-      "starterCode": "from PIL import Image\n\n# NOVA's scout program. It runs top to bottom, one line at a time.\nhero = Image.open('hero.png')\nprint('hero cage:', hero.size)\n\nstrip = Image.open('strip.png')\nprint('strip cage:', strip.size)\n",
+      "instructions": "Open first-code.py and tap ▶️ Run. Then change 'hero.png' to 'strip.png' in the marked line and Run again.",
+      "estimatedMinutes": 4,
+      "starterCode": "from PIL import Image\n\n# Run me first: this part is complete.\nhero = Image.open('hero.png')\nprint('hero cage:', hero.size)\n\n# YOUR TURN: this line opens hero.png AGAIN by mistake.\n# Change the name to strip.png, then Run again.\nfname = 'hero.png'\nimg = Image.open(fname)\nprint('opened', fname, img.size)\n",
       "language": "python",
       "hints": [
-        "Just tap ▶️ Run. Nothing to type on this step.",
-        "The two printed pairs are (width, height) in pixels: the exact size of each image.",
-        "See both lines print? That is your first program run. Move on."
+        "First just tap ▶️ Run and read the two printed lines.",
+        "Then find fname = 'hero.png' and change the name to strip.png (keep the quotes).",
+        "The finished line is: fname = 'strip.png'"
       ],
-      "validator": "stdout_contains_all:hero cage,strip cage && require_call:open",
+      "validator": "stdout_contains_all:hero cage,opened strip.png && require_call:open",
       "cta": {
         "action": "open-editor",
-        "label": "Open explore.py"
+        "label": "Open first-code.py"
       },
       "theory": {
-        "title": "Scout before you cut",
-        "body": "Code is a list of instructions that run top to bottom. This one opens your two images and prints their pixel sizes. You change nothing yet. You run it, and you read what it says.",
+        "title": "Run it, then change it",
+        "body": "Code is a list of instructions that run top to bottom, and it is just text you can edit. Run the scout program, read what it prints, then change one filename and run again. That edit-run-read loop is most of a programmer's day.",
         "beats": [
           {
             "type": "concept",
@@ -273,50 +266,6 @@
             }
           },
           {
-            "type": "story",
-            "image": "/demo/comic/story-5.png",
-            "caption": "Look before you cut! 🕵️",
-            "say": "NOVA never cuts blind. First mission: measure the strip. Your first program does exactly that, and it is already written for you.",
-            "teacherNote": "SAY: NOVA never cuts blind. First mission: measure the strip."
-          },
-          {
-            "type": "demo",
-            "teacherNote": "DONE WHEN: two size lines print in the console. WATCH: this step needs ZERO typing; stop anyone who starts editing, that party is next step. RAIL-EXTRAS (kept as data): You cannot break anything on this step. Seriously. Just press Run. | Real coding: Every developer starts a project by running code they did not write, just to see what it does.",
-            "explainer": {
-              "term": "Your turn! Just tap ▶️ Run. 🚀",
-              "text": "Open first-run.py and tap Run. Two lines print, one size per image. You cannot break anything here. Promise!",
-              "image": "/demo/comic/welcome-python.png"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "inspect-blank",
-      "title": "Edit your first line of code ✏️",
-      "whatYoullLearn": "Code is just text you can edit: change it, run it, read what happens",
-      "conceptIds": [
-        "file-io"
-      ],
-      "instructions": "In inspect-blank.py, type strip.png into the blank (keep the quotes), then tap ▶️ Run.",
-      "estimatedMinutes": 3,
-      "starterCode": "from PIL import Image\n\n# Worked example: this pair is complete. Read it first.\nhero = Image.open('hero.png')\nprint('opened hero.png', hero.size)\n\n# YOUR TURN: type the strip's filename between the quotes.\nfname = '_____'\nimg = Image.open(fname)\nprint('opened', fname, img.size)\n",
-      "language": "python",
-      "hints": [
-        "Replace the _____ with strip.png (keep the quotes around it).",
-        "Copy the shape of the worked pair above: the filename goes inside the quotes.",
-        "The finished line is: fname = 'strip.png'"
-      ],
-      "validator": "stdout_contains_all:opened strip.png && require_call:open",
-      "cta": {
-        "action": "open-editor",
-        "label": "Open measure.py"
-      },
-      "theory": {
-        "title": "Edit one thing, run, read",
-        "body": "The edit loop is the whole job of programming: change one thing, run, read the output. Your first edit is one filename in one blank. The worked pair above it shows the exact shape.",
-        "beats": [
-          {
             "type": "concept",
             "teacherNote": "TEACH: connect to prompts: exact words again, just for Python this time. A filename in quotes tells open() which file to grab.",
             "explainer": {
@@ -326,61 +275,39 @@
             }
           },
           {
-            "type": "demo",
-            "teacherNote": "DONE WHEN: the console prints 'opened strip.png'. WATCH: missing quotes or a typo gives a red error, celebrate it: say 'congratulations, first error, every coder sees one daily', fix, rerun. RAIL-EXTRAS (kept as data): Worst case you see a red error message. Every coder on Earth sees those daily. Fix the spelling and run again. | Real coding: Edit, run, read: that loop is 90 percent of a programmer's day.",
-            "explainer": {
-              "term": "Your turn! Fill the one blank. ⌨️",
-              "text": "Type strip.png between the quotes and Run. See a red error? Congratulations, every coder on Earth sees one daily. Fix the spelling and go again!",
-              "image": "/demo/comic/welcome-steps.png"
-            }
+            "type": "story",
+            "image": "/demo/comic/story-5.png",
+            "caption": "**Your turn!** Run it, then change one name. 🚀",
+            "say": "NOVA never cuts blind: first measure the cage. Tap Run and read the sizes. Then change one filename and run again. You cannot break anything. Promise!",
+            "teacherNote": "SAY: NOVA never cuts blind. First mission: measure the strip."
           }
         ]
       }
     },
     {
-      "id": "crack-coords",
-      "title": "Quiz: how screens count pixels 🔢",
-      "whatYoullLearn": "(0,0) is the TOP-left corner and y counts DOWN: backwards from maths class",
+      "id": "cut-panels",
+      "title": "Cut the strip into 4 panels ✂️",
+      "whatYoullLearn": "crop((left, top, right, bottom)) cuts a box out of an image",
       "conceptIds": [
         "pixel-coords"
       ],
-      "instructions": "Tap Start the quiz. Two questions, +20 XP.",
-      "estimatedMinutes": 3,
+      "instructions": "In cut-panels.py: fix panel 3's corners to (0, ph, pw, h), then write panel 4 from the pattern. Tap ▶️ Run.",
+      "estimatedMinutes": 8,
+      "starterCode": "from PIL import Image\n\nstrip = Image.open('strip.png')\nw, h = strip.size\npw, ph = w // 2, h // 2      # pw = half the width, ph = half the height\n\n# NOVA's worked cuts. Read the pattern before you fix anything.\npanel1 = strip.crop((0, 0, pw, ph))      # top-left\npanel1.save('panel1.png')\n\npanel2 = strip.crop((pw, 0, w, ph))      # top-right\npanel2.save('panel2.png')\n\n# YOUR TURN: panel 3 is the BOTTOM-LEFT quarter, but these corners are wrong.\n# Fix the four numbers. Bottom-left runs from (0, ph) down to (pw, h).\npanel3 = strip.crop((0, 0, pw, ph))\npanel3.save('panel3.png')\n\n# YOUR TURN 2: write BOTH lines for panel 4, the bottom-right quarter.\n# Its corners run from (pw, ph) to (w, h).\n",
+      "language": "python",
+      "hints": [
+        "Panel 3 starts at the LEFT edge but halfway DOWN: (0, ph, pw, h).",
+        "Panel 4 copies the same pattern with the last corners: panel4 = strip.crop((pw, ph, w, h))",
+        "The two new panel 4 lines:\npanel4 = strip.crop((pw, ph, w, h))\npanel4.save('panel4.png')"
+      ],
+      "validator": "png_valid:panel1.png && png_valid:panel2.png && png_valid:panel3.png && png_valid:panel4.png && require_call:crop",
       "cta": {
-        "action": "quiz",
-        "label": "Start the quiz"
-      },
-      "quiz": {
-        "title": "The coordinate lock",
-        "bonusXp": 20,
-        "questions": [
-          {
-            "q": "On a screen, where is the point (0, 0)?",
-            "options": [
-              "Bottom-left, like a maths graph",
-              "The exact centre",
-              "Top-left corner",
-              "Wherever the image was saved"
-            ],
-            "correctIndex": 2,
-            "explain": "Screens count from the TOP-left. x grows to the right, y grows DOWNWARD. It is backwards from maths class, and it trips up every new coder once."
-          },
-          {
-            "q": "An image is 800 wide and 600 tall. Which corners cut the BOTTOM-RIGHT quarter? crop((left, top, right, bottom))",
-            "options": [
-              "(0, 0, 400, 300)",
-              "(400, 300, 800, 600)",
-              "(0, 300, 400, 600)",
-              "(400, 0, 800, 300)"
-            ],
-            "correctIndex": 1,
-            "explain": "Start at the middle (400, 300) and finish at the far corner (800, 600). Remember it: you are about to write exactly this."
-          }
-        ]
+        "action": "open-editor",
+        "label": "Open cut-panels.py"
       },
       "theory": {
-        "title": "The map before the cut",
-        "body": "To cut a piece out of an image you give Python a box: left, top, right, bottom. The twist: (0, 0) is the top-left corner and y grows downward. Crack these two questions and the cutting code will read like a map you already know.",
+        "title": "The coordinate map, then the cut",
+        "body": "To cut a piece out of an image you give Python a box: left, top, right, bottom. The twist: (0, 0) is the TOP-left corner and y grows downward. Crack the two checks, then free all four panels: fix panel 3's sabotaged corners, and write panel 4 yourself.",
         "beats": [
           {
             "type": "concept",
@@ -390,35 +317,31 @@
               "text": "Screens count backwards from maths class: x goes right, y goes DOWN. Crack the two quiz questions and the cutting code will read like a map.",
               "image": "/demo/comic/slice-coords-w.png"
             }
-          }
-        ]
-      }
-    },
-    {
-      "id": "fix-panel3",
-      "title": "Fix the crop numbers 🔧",
-      "whatYoullLearn": "crop((left, top, right, bottom)) cuts a box out of an image",
-      "conceptIds": [
-        "pixel-coords"
-      ],
-      "instructions": "In fix-panel3.py, change panel 3's corners to (0, ph, pw, h), then tap ▶️ Run.",
-      "estimatedMinutes": 4,
-      "starterCode": "from PIL import Image\n\nstrip = Image.open('strip.png')\nw, h = strip.size\npw, ph = w // 2, h // 2      # pw = half the width, ph = half the height\n\n# NOVA's worked cuts. Read the pattern before you fix anything.\npanel1 = strip.crop((0, 0, pw, ph))      # top-left\npanel1.save('panel1.png')\n\npanel2 = strip.crop((pw, 0, w, ph))      # top-right\npanel2.save('panel2.png')\n\n# YOUR TURN: panel 3 is the BOTTOM-LEFT quarter, but these corners are wrong.\n# Fix the four numbers. Bottom-left runs from (0, ph) down to (pw, h).\npanel3 = strip.crop((0, 0, pw, ph))\npanel3.save('panel3.png')\n",
-      "language": "python",
-      "hints": [
-        "Bottom-left starts at the LEFT edge (0) but halfway DOWN (ph). Change the second number to ph.",
-        "It ends at the middle across (pw) and the very bottom (h). The last number becomes h.",
-        "The fixed line is: panel3 = strip.crop((0, ph, pw, h))"
-      ],
-      "validator": "png_valid:panel1.png && png_valid:panel2.png && png_valid:panel3.png && require_call:crop",
-      "cta": {
-        "action": "open-editor",
-        "label": "Open slice.py"
-      },
-      "theory": {
-        "title": "Read the pattern, fix the numbers",
-        "body": "Panels 1 and 2 are already free: their code is your worked example. Panel 3 is pre-written with the wrong corners. Your job is surgical: change the numbers so the box lands on the bottom-left quarter.",
-        "beats": [
+          },
+          {
+            "type": "concept",
+            "caption": "Quick check, where is (0, 0) on a screen?",
+            "teacherNote": "The classic screen-coordinates misconception. A 'bottom-left' pick is maths-class habit; re-trace the diagram.",
+            "options": [
+              {
+                "label": "The top-left corner",
+                "correct": true,
+                "feedback": "Right! And y gets BIGGER going down. Backwards from maths class."
+              },
+              {
+                "label": "The bottom-left, like a maths graph",
+                "correct": false,
+                "feedback": "That is maths class! Screens flip it: (0,0) is the TOP-left.",
+                "misconception": "applies the maths-graph origin to screens"
+              },
+              {
+                "label": "Dead centre",
+                "correct": false,
+                "feedback": "Nope. Screens count from the top-left corner, across then down.",
+                "misconception": "assumes coordinates radiate from the centre"
+              }
+            ]
+          },
           {
             "type": "concept",
             "caption": "Quick predict, panel 3 is bottom-left. Its corners are…",
@@ -444,18 +367,11 @@
             ]
           },
           {
-            "type": "story",
-            "image": "/demo/comic/story-4.png",
-            "caption": "Two panels are **already free**! ✂️",
-            "say": "NOVA tore the top two loose while you cracked the lock. Her working code is on screen, and it is your cheat sheet.",
-            "teacherNote": "SAY: NOVA freed the top two panels while you cracked the lock; her working code is your cheat sheet."
-          },
-          {
             "type": "demo",
             "teacherNote": "DONE WHEN: panel3.png pops out in the console. WATCH: students who change the WRONG line; point at the comment marking panel 3. FAST FINISHERS: the 🧪 line in this step's instructions is their extension activity, let them tinker while others finish. RAIL-EXTRAS (kept as data): Panels 1 and 2 are already done above your line: they show you exactly how it should look. | Real coding: Reading working code and fixing one thing is how most real bugs get solved. | EXTENSION: After it works: try (0, 0, w, h) just to SEE what a full-image crop looks like, then put the real corners back.",
             "explainer": {
-              "term": "Your turn! Fix the four numbers. 🔧",
-              "text": "Find panel 3's line, make the corners (0, ph, pw, h), and Run. Watch the third panel pop out below!",
+              "term": "Your turn! Fix panel 3, write panel 4. ✂️",
+              "text": "NOVA freed the top two panels: her working code is your pattern. Fix panel 3's corners, then write panel 4's two lines. Run, and all four stand free!",
               "image": "/demo/comic/slice-yourturn-w.png"
             }
           }
@@ -463,94 +379,37 @@
       }
     },
     {
-      "id": "free-panel4",
-      "title": "Write your first lines: free panel 4 ✂️",
-      "whatYoullLearn": "You can now write a real Python line by following a pattern",
-      "conceptIds": [
-        "pixel-coords"
-      ],
-      "instructions": "In free-panel4.py, copy the pattern above to write panel 4's two lines: crop (pw, ph, w, h), save as panel4.png. Then ▶️ Run.",
-      "estimatedMinutes": 4,
-      "starterCode": "from PIL import Image\n\nstrip = Image.open('strip.png')\nw, h = strip.size\npw, ph = w // 2, h // 2\n\n# Three freed panels. Three worked pairs. Read the shape.\npanel1 = strip.crop((0, 0, pw, ph))\npanel1.save('panel1.png')\n\npanel2 = strip.crop((pw, 0, w, ph))\npanel2.save('panel2.png')\n\npanel3 = strip.crop((0, ph, pw, h))\npanel3.save('panel3.png')\n\n# YOUR TURN: write BOTH lines for panel 4, the bottom-right quarter.\n# Its corners run from (pw, ph) to (w, h).\n",
-      "language": "python",
-      "hints": [
-        "Line one follows the pattern: panel4 = strip.crop((pw, ph, w, h))",
-        "Line two saves it: panel4.save('panel4.png')",
-        "Both lines:\npanel4 = strip.crop((pw, ph, w, h))\npanel4.save('panel4.png')"
-      ],
-      "validator": "png_valid:panel1.png && png_valid:panel2.png && png_valid:panel3.png && png_valid:panel4.png && require_call:crop",
-      "cta": {
-        "action": "open-editor",
-        "label": "Open slice2.py"
-      },
-      "theory": {
-        "title": "Your first written lines",
-        "body": "You have run code, filled a blank, and fixed numbers. Now you write two whole lines, with three worked pairs sitting right above as the pattern. Same shape, fourth corner.",
-        "beats": [
-          {
-            "type": "concept",
-            "teacherNote": "TEACH: the quiz already gave them these corners: (pw, ph) to (w, h). Writing = assembling pieces they know.",
-            "explainer": {
-              "term": "Same pattern, one last corner! 🧩",
-              "text": "You already know these corners from the quiz: (pw, ph) to (w, h). Copy the shape of the three pairs above and swap them in.",
-              "image": "/demo/comic/slice-yourturn-w.png"
-            }
-          },
-          {
-            "type": "demo",
-            "image": "/demo/comic/story-5.png",
-            "caption": "**Your turn!** Write both lines. ⌨️",
-            "say": "The crop, then the save. Run it, and all four panels stand free. STATIC will not take that well!",
-            "teacherNote": "DONE WHEN: all four panels visible in the console. SAY on success: STATIC's glue is officially broken. Natural mini-break point. RAIL-EXTRAS (kept as data): You already answered these exact corners in the quiz. You know this. | Real coding: Programmers copy working patterns all the time. It is a skill, not a shortcut."
-          }
-        ]
-      }
-    },
-    {
-      "id": "loop-scan",
-      "title": "Quiz: read a for-loop 🔁",
-      "whatYoullLearn": "A for-loop repeats one block while i counts 1, 2, 3, 4",
+      "id": "loop-seal",
+      "title": "Write a loop: seal all 4 panels 🔁⚡",
+      "whatYoullLearn": "A for-loop repeats one block with i changing; f'panel{i}.png' picks each file",
       "conceptIds": [
         "loops-for"
       ],
-      "instructions": "Tap Start the quiz. Read the little loop, answer two questions, +20 XP.",
-      "estimatedMinutes": 3,
+      "instructions": "In loop-seal.py, write the loop: for i in range(1, 5): with the three sealing lines inside, using panel{i} in the filenames. Then ▶️ Run.",
+      "estimatedMinutes": 9,
+      "starterCode": "from PIL import Image, ImageOps\n\nHERO_COLOR = \"{color}\"\n\n# By hand, ONE panel gets sealed (this works, but the Eater eats\n# borders faster than hands can paste):\nimg = Image.open('panel1.png')\nframed = ImageOps.expand(img, border=24, fill=HERO_COLOR)\nframed.save('panel1_b.png')\nprint('sealed panel 1 by hand... too slow!')\n\n# YOUR TURN: write the loop that seals ALL FOUR in one stroke.\n# Start with  for i in range(1, 5):  then put the three lines above\n# INSIDE it (indented), swapping the filenames to f'panel{i}.png'\n# and f'panel{i}_b.png' so i picks each file in turn.\n",
+      "language": "python",
+      "hints": [
+        "Start the loop: for i in range(1, 5):  (the colon matters, the next lines are indented four spaces)",
+        "Inside: img = Image.open(f'panel{i}.png') then framed = ImageOps.expand(img, border=24, fill=HERO_COLOR)",
+        "The whole spell:\nfor i in range(1, 5):\n    img = Image.open(f'panel{i}.png')\n    framed = ImageOps.expand(img, border=24, fill=HERO_COLOR)\n    framed.save(f'panel{i}_b.png')\n    print('sealed panel', i)"
+      ],
+      "validator": "png_valid:panel1_b.png && png_valid:panel2_b.png && png_valid:panel3_b.png && png_valid:panel4_b.png && require_construct:for && require_call:expand",
       "cta": {
-        "action": "quiz",
-        "label": "Start the quiz"
-      },
-      "quiz": {
-        "title": "Read the loop",
-        "bonusXp": 20,
-        "questions": [
-          {
-            "q": "for i in range(1, 5):\n    print('sealing panel', i)\n\nHow many times does the print line run, and what values does i take?",
-            "options": [
-              "5 times: 1, 2, 3, 4, 5",
-              "4 times: 1, 2, 3, 4",
-              "4 times: 0, 1, 2, 3",
-              "Once, with i = 5"
-            ],
-            "correctIndex": 1,
-            "explain": "range(1, 5) counts 1, 2, 3, 4 and stops BEFORE 5. Four turns, and i changes every turn. That off-by-one rule bites every coder once. Now it will not bite you."
-          },
-          {
-            "q": "You need to frame 4 panels. Why does one loop beat pasting the same line 4 times?",
-            "options": [
-              "The loop runs faster on the computer",
-              "Change the code once and all four update together",
-              "Pasting four lines is against the rules",
-              "Loops use less memory"
-            ],
-            "correctIndex": 1,
-            "explain": "One block of code, four turns. Want a thicker border later? Change ONE number and every panel updates. Paste four copies and you have four places to fix, and STATIC loves a missed one."
-          }
-        ]
+        "action": "open-editor",
+        "label": "Open loop-seal.py"
       },
       "theory": {
-        "title": "One block, four turns",
-        "body": "A for-loop runs one block again and again while a variable, i, changes each turn. range(1, 5) gives 1, 2, 3, 4: it stops before 5. Read the loop, answer two questions, and then you get to cast one.",
+        "title": "The one spell STATIC cannot eat",
+        "body": "STATIC's new form devours panel frames faster than anyone can paste lines by hand. A for-loop runs one block four times while i counts 1, 2, 3, 4, and f'panel{i}.png' plugs i into each filename. Read the loop, pass the check, then cast it: four seals, one stroke, in YOUR colour.",
         "beats": [
+          {
+            "type": "story",
+            "image": "/demo/comic/border-eater.png",
+            "caption": "The Border Eater is here! 👾",
+            "say": "STATIC's new form devours panel frames faster than anyone can rebuild them by hand. Hands lose this race. Loops do not.",
+            "teacherNote": "SAY: STATIC's new form eats panel borders faster than anyone can rebuild them by hand. Hands lose. Loops do not. DONE WHEN: quiz passed (+20 XP). CHECKPOINT after the quiz: both right = fast learner, point them at the 🧪 tinker line coming up in the border steps. One wrong = normal pace, continue, the next step reuses this exact answer. Both wrong = 2-minute re-teach: re-trace the diagram on the board, then continue. RAIL-EXTRAS (kept as data): Real coding: Loops are why computers beat humans at boring work: one block, thousands of runs."
+          },
           {
             "type": "concept",
             "teacherNote": "TEACH: this is THE concept of the day. Trace the diagram out loud, finger on each card: turn one, i is 1... range(1, 5) stops BEFORE 5. Two minutes here saves ten at the summit.",
@@ -561,106 +420,35 @@
             }
           },
           {
-            "type": "story",
-            "image": "/demo/comic/border-eater.png",
-            "caption": "The Border Eater is here! 👾",
-            "say": "STATIC's new form devours panel frames faster than anyone can rebuild them by hand. Hands lose this race. Loops do not.",
-            "teacherNote": "SAY: STATIC's new form eats panel borders faster than anyone can rebuild them by hand. Hands lose. Loops do not. DONE WHEN: quiz passed (+20 XP). CHECKPOINT after the quiz: both right = fast learner, point them at the 🧪 tinker line coming up in the border steps. One wrong = normal pace, continue, the next step reuses this exact answer. Both wrong = 2-minute re-teach: re-trace the diagram on the board, then continue. RAIL-EXTRAS (kept as data): Real coding: Loops are why computers beat humans at boring work: one block, thousands of runs."
-          }
-        ]
-      }
-    },
-    {
-      "id": "frame-one",
-      "title": "Add a border to ONE panel 🖼️",
-      "whatYoullLearn": "ImageOps.expand wraps an image in a coloured frame: yours",
-      "conceptIds": [
-        "loops-for"
-      ],
-      "instructions": "Open frame-one.py, read the finished line, then tap ▶️ Run. Panel 1 gets a frame in your colour.",
-      "estimatedMinutes": 3,
-      "starterCode": "from PIL import Image, ImageOps\n\n# Your signature colour, straight from your Character Sheet.\nHERO_COLOR = \"{color}\"\n\n# Pattern:  framed = ImageOps.expand(image, border=24, fill=HERO_COLOR)\n# It returns a copy of the image wrapped in a 24-pixel frame.\n\n# YOUR TURN: open panel1.png, expand it, save as panel1_b.png.\nimg = Image.open('panel1.png')\nframed = ImageOps.expand(img, border=24, fill=HERO_COLOR)\nframed.save('panel1_b.png')\nprint('sealed panel 1 in', HERO_COLOR)\n",
-      "language": "python",
-      "hints": [
-        "This one is nearly done for you: read every line, then just tap ▶️ Run.",
-        "HERO_COLOR is your Character Sheet colour. The frame will literally be your colour.",
-        "After it runs, look at panel1_b.png in the console: one sealed panel, your colour."
-      ],
-      "validator": "png_valid:panel1_b.png && require_call:expand",
-      "cta": {
-        "action": "open-editor",
-        "label": "Open frame1.py"
-      },
-      "theory": {
-        "title": "One panel at a time is too slow",
-        "body": "ImageOps.expand wraps an image in a border: you choose the thickness and the colour. Yours is loaded from your Character Sheet. Seal panel 1 and watch the cost: one line per panel, forever, while the Eater keeps chewing.",
-        "beats": [
+            "type": "concept",
+            "caption": "Quick check, how many turns does range(1, 5) run?",
+            "teacherNote": "The off-by-one rule: range stops BEFORE 5. Trace the loop-anatomy cards out loud if anyone stumbles.",
+            "options": [
+              {
+                "label": "4 turns: i = 1, 2, 3, 4",
+                "correct": true,
+                "feedback": "Yes! range(1, 5) stops BEFORE 5. That rule bites every coder once. Not you!"
+              },
+              {
+                "label": "5 turns: i = 1, 2, 3, 4, 5",
+                "correct": false,
+                "feedback": "Close! range stops BEFORE the second number. Four turns.",
+                "misconception": "expects range to include the stop value"
+              },
+              {
+                "label": "Once, with i = 5",
+                "correct": false,
+                "feedback": "The loop repeats its block once per count: four times here, with i changing.",
+                "misconception": "reads the loop as a single call"
+              }
+            ]
+          },
           {
             "type": "concept",
             "teacherNote": "TEACH: expand() wraps a panel in a border, and the fill colour is the student's own signature colour from step 1. Let them feel the grind: sealing four panels by hand means four copies of everything.",
             "explainer": {
-              "term": "One line per panel? Too slow! 🐌",
-              "text": "expand() wraps a panel in a border, in YOUR colour. But by hand it is one line per panel, and the Eater keeps eating while you type.",
-              "image": "/demo/comic/frame-grind.png"
-            }
-          },
-          {
-            "type": "demo",
-            "image": "/demo/comic/story-3.png",
-            "caption": "**Your turn!** Run it and see your colour! 🎨",
-            "say": "The line is written for you. Run it and panel 1 locks inside a frame of your signature colour. Three to go… there has to be a better way.",
-            "teacherNote": "DONE WHEN: panel1_b.png shows a frame in their colour. SAY: one sealed, three exposed... there has to be a better way. There is. RAIL-EXTRAS (kept as data): Nothing to write yet. Read it, run it, see your colour appear. | Real coding: One-line experiments like this are how developers test an idea before scaling it. | EXTENSION: After it works: change border=24 to 80 and Run again. Chunky frame! Pick the thickness you like."
-          }
-        ]
-      }
-    },
-    {
-      "id": "frame-all-loop",
-      "title": "Write a loop: frame all 4 panels 🔁⚡",
-      "whatYoullLearn": "Your loop + f'panel{i}.png' processes four files in one stroke",
-      "conceptIds": [
-        "loops-for"
-      ],
-      "instructions": "In frame-all-loop.py, write the loop: for i in range(1, 5): with your framing lines inside, using panel{i} in the filenames. Then ▶️ Run.",
-      "estimatedMinutes": 7,
-      "starterCode": "from PIL import Image, ImageOps\n\nHERO_COLOR = \"{color}\"\n\n# Your hand-sealed line from last step, as the pattern:\n#   img = Image.open('panel1.png')\n#   framed = ImageOps.expand(img, border=24, fill=HERO_COLOR)\n#   framed.save('panel1_b.png')\n#\n# YOUR TURN: write the loop. Start with  for i in range(1, 5):\n# then put the three lines INSIDE it (indented), swapping the filenames to\n# f'panel{i}.png' and f'panel{i}_b.png' so i picks each file in turn.\n",
-      "language": "python",
-      "hints": [
-        "Start the loop: for i in range(1, 5):  (the colon matters, and the next lines are indented)",
-        "Inside the loop: img = Image.open(f'panel{i}.png') then framed = ImageOps.expand(img, border=24, fill=HERO_COLOR)",
-        "The whole spell:\nfor i in range(1, 5):\n    img = Image.open(f'panel{i}.png')\n    framed = ImageOps.expand(img, border=24, fill=HERO_COLOR)\n    framed.save(f'panel{i}_b.png')\n    print('sealed panel', i)"
-      ],
-      "validator": "png_valid:panel1_b.png && png_valid:panel2_b.png && png_valid:panel3_b.png && png_valid:panel4_b.png && require_construct:for && require_call:expand",
-      "cta": {
-        "action": "open-editor",
-        "label": "Open frameall.py"
-      },
-      "theory": {
-        "title": "The one spell STATIC cannot eat",
-        "body": "Everything you know goes into one block: the loop runs four turns, i steps 1 to 4, and f'panel{i}.png' turns i into each filename. Write it, run it, and four sealed panels land in a single stroke. This is the summit of the lesson: take your time.",
-        "beats": [
-          {
-            "type": "concept",
-            "teacherNote": "TEACH: the only new syntax at the summit: f'panel{i}.png' swaps i into the name each turn. Write it on the board with i=3 becoming panel3.png.",
-            "explainer": {
-              "term": "The loop plugs i into the filename! 🔁",
-              "text": "f'panel{i}.png' swaps i into the name each turn: panel1, panel2, panel3, panel4. One line of code, four different files!",
-              "image": "/demo/comic/loop-anatomy.png"
-            }
-          },
-          {
-            "type": "story",
-            "image": "/demo/comic/border-eater.png",
-            "caption": "Your loop is **faster** than the Eater! ⚡",
-            "say": "STATIC eats one border at a time. Your loop seals four panels in one cast. This is where you stop chasing and start winning.",
-            "teacherNote": "SAY: this is the boss battle. One cast seals all four panels before the Eater takes a bite."
-          },
-          {
-            "type": "demo",
-            "teacherNote": "WATCH: indentation is the classic stumble, the fix is always 'four spaces under the for line'. The ✨ AI button can walk them through it: USING IT IS FINE. DONE WHEN: the console counts four seals. Big cheer. Session can end here. FAST FINISHERS: the 🧪 line in this step's instructions is their extension activity, let them tinker while others finish. RAIL-EXTRAS (kept as data): Biggest step of the day, and the ✨ AI button next to Run is there if you get stuck. Asking is what smart coders do. | Real coding: This is THE move of real programming: do it once by hand, then let a loop do it a thousand times. | EXTENSION: After it works: change 24 to another thickness, Run, and watch ALL FOUR update from one edit. That is the loop's superpower.",
-            "explainer": {
-              "term": "Your turn! Write the loop! 🏆",
-              "text": "Follow the pattern in the comments, then Run. The console counts the seals landing: one, two, three, four. When the fourth lands, the Eater starves!",
+              "term": "Your turn! Write the loop. 🏆",
+              "text": "The hand-seal at the top of the file works, once. Turn it into the loop and Run: the console counts four seals landing, each in your signature colour. When the fourth lands, the Eater starves!",
               "image": "/demo/comic/frame-grind.png"
             }
           }
@@ -668,30 +456,37 @@
       }
     },
     {
-      "id": "title-drop",
-      "title": "Place your title with code 🏷️",
-      "whatYoullLearn": "draw.text writes words on an image at (x, y): the same map as cropping",
+      "id": "sign-cover",
+      "title": "Sign your cover ✍️",
+      "whatYoullLearn": "draw.text writes words at (x, y), the same map as cropping",
       "conceptIds": [
         "typography"
       ],
-      "instructions": "In title-drop.py, change 400 to 40, then tap ▶️ Run. The title snaps to the top.",
-      "estimatedMinutes": 4,
-      "starterCode": "from PIL import Image, ImageDraw, ImageFont\n\ncover = Image.open('hero.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\nfont = ImageFont.load_default(size=56)\n\nhero_name = \"{hero_name}\"\n\n# The title line works, but y=400 drops it over the art.\n# Remember the map: y counts DOWN from the top. Small y = high up.\ndraw.text((40, 400), \"THE ORIGIN OF \" + hero_name, fill='white', font=font)\n\ncover.save('cover_titled.png')\nprint('title placed for', hero_name)\n",
+      "instructions": "In sign-cover.py: change 400 to 40 so the title lands in the sky, then write the byline line at (40, 110). Tap ▶️ Run.",
+      "estimatedMinutes": 6,
+      "starterCode": "from PIL import Image, ImageDraw, ImageFont\n\ncover = Image.open('hero.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\nfont = ImageFont.load_default(size=56)\nsmall = ImageFont.load_default(size=34)\n\nhero_name = \"{hero_name}\"\npower = \"{power}\"\n\n# FIX ONE NUMBER: y=400 drops the title over your face.\n# Small y = high up. Change 400 to 40.\ndraw.text((40, 400), \"THE ORIGIN OF \" + hero_name, fill='white', font=font)\n\n# YOUR TURN: one more line, same shape, at (40, 110), with the small font:\n#   the words are  \"ISSUE #1 - \" + power\n\ncover.save('cover_signed.png')\nprint('signed by', hero_name)\n",
       "language": "python",
       "hints": [
-        "Change the 400 to 40. That is the whole edit.",
-        "(x, y) is across, then down. y=40 puts the title near the top, y=400 dumps it mid-image.",
-        "The fixed line: draw.text((40, 40), \"THE ORIGIN OF \" + hero_name, fill='white', font=font)"
+        "First edit: change the 400 to 40. Small y means high up on the image.",
+        "The byline copies the title line's shape: new spot (40, 110), the small font, your power in the words.",
+        "The byline line:\ndraw.text((40, 110), \"ISSUE #1 - \" + power, fill='white', font=small)"
       ],
-      "validator": "png_valid:cover_titled.png && require_call:text",
+      "validator": "png_valid:cover_signed.png && require_call:text",
       "cta": {
         "action": "open-editor",
-        "label": "Open title.py"
+        "label": "Open sign-cover.py"
       },
       "theory": {
         "title": "Same map, new power",
-        "body": "draw.text places words on an image at (x, y): the exact coordinate map you mastered while cutting. Small y means near the top. Your hero name is already loaded from the Character Sheet; you just steer where it lands.",
+        "body": "draw.text places words on an image at (x, y): the exact map you used for cutting. Small y is high up. Steer the stolen title back into the sky, then stamp your byline under it. Two edits, one signed cover.",
         "beats": [
+          {
+            "type": "story",
+            "image": "/demo/comic/blank-cover.png",
+            "caption": "STATIC stole your **title**! 👾",
+            "say": "While you celebrated, STATIC wiped the top of your cover to blank static. It wants a nameless comic. Sign it back, in code.",
+            "teacherNote": "SAY: while we celebrated, STATIC wiped the cover's top blank. It wants a nameless comic. We sign it back, in code."
+          },
           {
             "type": "concept",
             "teacherNote": "WARM-UP session 2 (2 min): recall before new content. Ask: 'What did your loop do last time?' (sealed all four panels in one stroke) and 'What does range(1, 5) count?' (1, 2, 3, 4, stops before 5). Re-teach in one minute at the board if either stalls. TEACH (session 2 opener): coordinates come back for a second power: placing TEXT. Small y = high up. Same map they already know.",
@@ -702,62 +497,12 @@
             }
           },
           {
-            "type": "story",
-            "image": "/demo/comic/blank-cover.png",
-            "caption": "STATIC stole your **title**! 👾",
-            "say": "While you celebrated, STATIC wiped the top of your cover to blank static. It wants a nameless comic. Sign it back, in code.",
-            "teacherNote": "SAY: while we celebrated, STATIC wiped the cover's top blank. It wants a nameless comic. We sign it back, in code."
-          },
-          {
-            "type": "demo",
-            "image": "/demo/comic/story-2.png",
-            "caption": "**Your turn!** Change 400 to 40. 🎯",
-            "say": "One number. Run it and your title snaps up into the empty sky, with your hero's name inside it.",
-            "teacherNote": "DONE WHEN: cover_titled.png shows the title in the sky. WATCH: have them open the image and admire it, quick win to restart momentum. FAST FINISHERS: the 🧪 line in this step's instructions is their extension activity, let them tinker while others finish. RAIL-EXTRAS (kept as data): One number. That is the whole edit. | Real coding: Apps position every label and button with coordinates exactly like this. | EXTENSION: After it works: try y=200, then y=40 again. You are steering text with a number."
-          }
-        ]
-      }
-    },
-    {
-      "id": "sign-byline",
-      "title": "Sign it: write the byline ✍️",
-      "whatYoullLearn": "You can write a full draw.text call from a worked example",
-      "conceptIds": [
-        "typography"
-      ],
-      "instructions": "In sign-byline.py, write one line under the title line: draw.text((40, 110), \"ISSUE #1 - \" + power, fill='white', font=small). Then ▶️ Run.",
-      "estimatedMinutes": 4,
-      "starterCode": "from PIL import Image, ImageDraw, ImageFont\n\ncover = Image.open('hero.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\nfont = ImageFont.load_default(size=56)\nsmall = ImageFont.load_default(size=34)\n\nhero_name = \"{hero_name}\"\npower = \"{power}\"\n\n# Worked line: the title, placed and proven.\ndraw.text((40, 40), \"THE ORIGIN OF \" + hero_name, fill='white', font=font)\n\n# YOUR TURN: one more line, same shape, at (40, 110), using the small font:\n#   ISSUE #1 - then your power. Pattern:  \"ISSUE #1 - \" + power\n\ncover.save('cover_signed.png')\nprint('signed by', hero_name)\n",
-      "language": "python",
-      "hints": [
-        "Copy the worked line's shape, swap the position and the words: draw.text((40, 110), \"ISSUE #1 - \" + power, fill='white', font=small)",
-        "Keep it under the title: y=110 sits just below y=40 in the blank zone.",
-        "The line: draw.text((40, 110), \"ISSUE #1 - \" + power, fill='white', font=small)"
-      ],
-      "validator": "png_valid:cover_signed.png && require_call:text",
-      "cta": {
-        "action": "open-editor",
-        "label": "Open sign.py"
-      },
-      "theory": {
-        "title": "The byline makes it yours",
-        "body": "Real covers carry a title AND a mark of the author. You write the byline yourself this time: one draw.text call, same shape as the worked title line, stamped with your power from the Character Sheet.",
-        "beats": [
-          {
             "type": "concept",
-            "teacherNote": "TEACH: everything needed is in the worked line above: call, position, words joined with +, fill, font. New position, their power in the words.",
             "explainer": {
-              "term": "Second line, same shape! ✍️",
-              "text": "Everything you need is in the worked line above: the call, a position, words joined with +. New spot, your power in the words.",
-              "image": "/demo/comic/sign-coords.png"
+              "term": "Your turn! Title up, byline under. ✍️",
+              "text": "Change 400 to 40 and the title snaps into the blank sky. Then write the byline at (40, 110), same shape as the line above it. Run, and this cover is officially yours!",
+              "image": "/demo/comic/sign-done.png"
             }
-          },
-          {
-            "type": "demo",
-            "image": "/demo/comic/victory-sealed.png",
-            "caption": "**Your turn!** Stamp the byline. 💥",
-            "say": "Write the byline at (40, 110) and Run. Title and signature, both from your sheet. This cover is officially yours!",
-            "teacherNote": "DONE WHEN: cover_signed.png shows title AND byline. This is the finale's cover, worth admiring. RAIL-EXTRAS (kept as data): Real coding: Titles, watermarks, captions: real image tools write text onto pictures exactly like this. | EXTENSION: After it works: change the byline words to anything you like. It is YOUR cover."
           }
         ]
       }
@@ -770,7 +515,7 @@
         "export-formats"
       ],
       "instructions": "In bind-book.py, write the two lines from the pattern: the pages list (cover first), then the save. Tap ▶️ Run and your ⬇ Download appears.",
-      "estimatedMinutes": 5,
+      "estimatedMinutes": 4,
       "starterCode": "from PIL import Image\n\n# Every page, caught and loaded.\ncover = Image.open('cover_signed.png').convert('RGB')\npanels = [Image.open(f'panel{i}_b.png').convert('RGB') for i in range(1, 5)]\n\n# YOUR TURN, two lines:\n#   1) build the ordered list, cover first:   pages = [cover] + panels\n#   2) bind it:  pages[0].save('comic.pdf', save_all=True, append_images=pages[1:])\n\nprint('pages caught, ready to bind')\n",
       "language": "python",
       "hints": [
@@ -851,6 +596,14 @@
             "caption": "Your colour, your name, **your code**! 🌟",
             "say": "Open your comic.pdf. That colour on every frame? A value YOU typed, flowing through a loop YOU wrote. You made this.",
             "teacherNote": "SAY: open your PDF. That colour on every frame is a value YOU typed flowing through a loop YOU wrote. That is the whole lesson in one picture."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "You did all three! 📖",
+              "text": "Cut with coordinates. Sealed with a loop. Signed with draw.text. Bound into a real PDF. Those are real Python skills, and you used every one of them today.",
+              "image": "/demo/comic/welcome-python.png"
+            }
           },
           {
             "type": "concept",

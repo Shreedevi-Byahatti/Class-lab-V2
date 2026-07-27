@@ -139,61 +139,25 @@
         ]
       },
       {
-        "id": "first-run",
+        "id": "first-code",
         "conceptIds": [
           "file-io"
         ]
       },
       {
-        "id": "inspect-blank",
-        "conceptIds": [
-          "file-io"
-        ]
-      },
-      {
-        "id": "crack-coords",
+        "id": "cut-panels",
         "conceptIds": [
           "pixel-coords"
         ]
       },
       {
-        "id": "fix-panel3",
-        "conceptIds": [
-          "pixel-coords"
-        ]
-      },
-      {
-        "id": "free-panel4",
-        "conceptIds": [
-          "pixel-coords"
-        ]
-      },
-      {
-        "id": "loop-scan",
+        "id": "loop-seal",
         "conceptIds": [
           "loops-for"
         ]
       },
       {
-        "id": "frame-one",
-        "conceptIds": [
-          "loops-for"
-        ]
-      },
-      {
-        "id": "frame-all-loop",
-        "conceptIds": [
-          "loops-for"
-        ]
-      },
-      {
-        "id": "title-drop",
-        "conceptIds": [
-          "typography"
-        ]
-      },
-      {
-        "id": "sign-byline",
+        "id": "sign-cover",
         "conceptIds": [
           "typography"
         ]
