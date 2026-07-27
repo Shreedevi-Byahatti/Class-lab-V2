@@ -71,10 +71,12 @@
         "beats": [
           {
             "type": "concept",
-            "image": "/demo/comic/welcome-pipeline.png",
-            "caption": "This is how real apps get made! 🎬",
-            "say": "Real studios ask AI for the art, then write code for everything else. Today you do both jobs: the AI draws your hero, and YOUR Python builds the book.",
-            "teacherNote": "WARM-UP (2 min): greet by name, quick 'how are you?'. Hook: 'have you ever wondered how the games and apps you use every day actually get made?' Let 2-3 students guess. SESSION MAP: Session 1 = steps 1 to 11, ends on the loop victory (about 40 min). Session 2 = steps 12 to 15 (about 16 min). TEACH: hold the room 60 seconds. Say: this is how apps and games are made today. Artists ask AI for pictures; developers write the code that turns them into the product. Today every student does BOTH jobs."
+            "teacherNote": "WARM-UP (2 min): greet by name, quick 'how are you?'. Hook: 'have you ever wondered how the games and apps you use every day actually get made?' Let 2-3 students guess. SESSION MAP: Session 1 = steps 1 to 11, ends on the loop victory (about 40 min). Session 2 = steps 12 to 15 (about 16 min). TEACH: hold the room 60 seconds. Say: this is how apps and games are made today. Artists ask AI for pictures; developers write the code that turns them into the product. Today every student does BOTH jobs.",
+            "explainer": {
+              "term": "This is how real apps get made! 🎬",
+              "text": "Real studios ask AI for the art, then write code for everything else. Today you do both jobs: the AI draws your hero, and YOUR Python builds the book.",
+              "image": "/demo/comic/welcome-pipeline.png"
+            }
           },
           {
             "type": "story",
@@ -85,10 +87,12 @@
           },
           {
             "type": "demo",
-            "image": "/demo/comic/welcome-steps.png",
-            "caption": "**Your turn!** Create your hero. 🦸",
-            "say": "Pick a hero name, one real thing about you, a power, and a colour. Watch closely: every answer comes back later, even inside your code!",
-            "teacherNote": "DONE WHEN: every student's hero card shows their name. WATCH: nudge a REAL detail (their actual glasses or hoodie), it makes the AI portrait feel like them."
+            "teacherNote": "DONE WHEN: every student's hero card shows their name. WATCH: nudge a REAL detail (their actual glasses or hoodie), it makes the AI portrait feel like them.",
+            "explainer": {
+              "term": "Your turn! Create your hero. 🦸",
+              "text": "Pick a hero name, one real thing about you, a power, and a colour. Watch closely: every answer comes back later, even inside your code!",
+              "image": "/demo/comic/welcome-steps.png"
+            }
           }
         ]
       }
@@ -120,10 +124,12 @@
         "beats": [
           {
             "type": "concept",
-            "image": "/demo/comic/prompt-dials.png",
-            "caption": "A prompt is made of **exact words** ✍️",
-            "say": "The AI draws exactly what your words say, nothing more. A strong prompt sets four dials: subject, style, shot, and mood. Your Character Sheet already fills the first one!",
-            "teacherNote": "TEACH: read the pre-filled prompt aloud and point at the four dials: subject, style, shot, mood. Ask: which words came from YOUR character sheet?"
+            "teacherNote": "TEACH: read the pre-filled prompt aloud and point at the four dials: subject, style, shot, mood. Ask: which words came from YOUR character sheet?",
+            "explainer": {
+              "term": "A prompt is made of exact words ✍️",
+              "text": "The AI draws exactly what your words say, nothing more. A strong prompt sets four dials: subject, style, shot, and mood. Your Character Sheet already fills the first one!",
+              "image": "/demo/comic/prompt-dials.png"
+            }
           },
           {
             "type": "concept",
@@ -187,10 +193,12 @@
         "beats": [
           {
             "type": "concept",
-            "image": "/demo/comic/consistency.png",
-            "caption": "One **source** picture keeps your hero the same! 🎯",
-            "say": "Ask for four pictures separately and you get four strangers. Remix ONE image from your hero portrait and the same you shows up in every panel.",
-            "teacherNote": "TEACH: the one idea here: four separate asks give four strangers; ONE image remixed from your hero keeps the same face. Point at the two sides of the diagram."
+            "teacherNote": "TEACH: the one idea here: four separate asks give four strangers; ONE image remixed from your hero keeps the same face. Point at the two sides of the diagram.",
+            "explainer": {
+              "term": "One source picture keeps your hero the same! 🎯",
+              "text": "Ask for four pictures separately and you get four strangers. Remix ONE image from your hero portrait and the same you shows up in every panel.",
+              "image": "/demo/comic/consistency.png"
+            }
           },
           {
             "type": "concept",
@@ -261,10 +269,12 @@
         "beats": [
           {
             "type": "concept",
-            "image": "/demo/comic/slice-grid-w.png",
-            "caption": "Every picture is a **grid** of tiny dots! 🔍",
-            "say": "Zoom way in and any image becomes rows and columns of little squares called pixels. An image's size is just how many across and how many down.",
-            "teacherNote": "TEACH: zoom the diagram: a picture is rows and columns of tiny squares. An image's size is just how many across, how many down."
+            "teacherNote": "TEACH: zoom the diagram: a picture is rows and columns of tiny squares. An image's size is just how many across, how many down.",
+            "explainer": {
+              "term": "Every picture is a grid of tiny dots! 🔍",
+              "text": "Zoom way in and any image becomes rows and columns of little squares called pixels. An image's size is just how many across and how many down.",
+              "image": "/demo/comic/slice-grid-w.png"
+            }
           },
           {
             "type": "story",
@@ -275,10 +285,12 @@
           },
           {
             "type": "demo",
-            "image": "/demo/comic/welcome-python.png",
-            "caption": "**Your turn!** Just tap ▶️ Run. 🚀",
-            "say": "Open first-run.py and tap Run. Two lines print, one size per image. You cannot break anything here. Promise!",
-            "teacherNote": "DONE WHEN: two size lines print in the console. WATCH: this step needs ZERO typing; stop anyone who starts editing, that party is next step."
+            "teacherNote": "DONE WHEN: two size lines print in the console. WATCH: this step needs ZERO typing; stop anyone who starts editing, that party is next step.",
+            "explainer": {
+              "term": "Your turn! Just tap ▶️ Run. 🚀",
+              "text": "Open first-run.py and tap Run. Two lines print, one size per image. You cannot break anything here. Promise!",
+              "image": "/demo/comic/welcome-python.png"
+            }
           }
         ]
       }
@@ -311,17 +323,21 @@
         "beats": [
           {
             "type": "concept",
-            "image": "/demo/comic/fix-words.png",
-            "caption": "Code is just **text**, and you can edit it! ✏️",
-            "say": "Same rule as prompts: exact words. A filename in quotes tells Python which file to open. Change the name, open a different file.",
-            "teacherNote": "TEACH: connect to prompts: exact words again, just for Python this time. A filename in quotes tells open() which file to grab."
+            "teacherNote": "TEACH: connect to prompts: exact words again, just for Python this time. A filename in quotes tells open() which file to grab.",
+            "explainer": {
+              "term": "Code is just text, and you can edit it! ✏️",
+              "text": "Same rule as prompts: exact words. A filename in quotes tells Python which file to open. Change the name, open a different file.",
+              "image": "/demo/comic/fix-words.png"
+            }
           },
           {
             "type": "demo",
-            "image": "/demo/comic/welcome-steps.png",
-            "caption": "**Your turn!** Fill the one blank. ⌨️",
-            "say": "Type strip.png between the quotes and Run. See a red error? Congratulations, every coder on Earth sees one daily. Fix the spelling and go again!",
-            "teacherNote": "DONE WHEN: the console prints 'opened strip.png'. WATCH: missing quotes or a typo gives a red error, celebrate it: say 'congratulations, first error, every coder sees one daily', fix, rerun."
+            "teacherNote": "DONE WHEN: the console prints 'opened strip.png'. WATCH: missing quotes or a typo gives a red error, celebrate it: say 'congratulations, first error, every coder sees one daily', fix, rerun.",
+            "explainer": {
+              "term": "Your turn! Fill the one blank. ⌨️",
+              "text": "Type strip.png between the quotes and Run. See a red error? Congratulations, every coder on Earth sees one daily. Fix the spelling and go again!",
+              "image": "/demo/comic/welcome-steps.png"
+            }
           }
         ]
       }
@@ -374,10 +390,12 @@
         "beats": [
           {
             "type": "concept",
-            "image": "/demo/comic/slice-coords-w.png",
-            "caption": "(0,0) hides in the **top-left**! 🧭",
-            "say": "Screens count backwards from maths class: x goes right, y goes DOWN. Crack the two quiz questions and the cutting code will read like a map.",
-            "teacherNote": "TEACH before the quiz: draw the grid on the board, mark (0,0) top-left, drag y downward. Say: backwards from maths class, and it trips up every professional once. DONE WHEN: both quiz questions answered (+20 XP). CHECKPOINT after the quiz: both right = fast learner, point them at the 🧪 tinker line coming up in Fix the crop numbers. One wrong = normal pace, continue, the next step reuses this exact answer. Both wrong = 2-minute re-teach: re-trace the diagram on the board, then continue."
+            "teacherNote": "TEACH before the quiz: draw the grid on the board, mark (0,0) top-left, drag y downward. Say: backwards from maths class, and it trips up every professional once. DONE WHEN: both quiz questions answered (+20 XP). CHECKPOINT after the quiz: both right = fast learner, point them at the 🧪 tinker line coming up in Fix the crop numbers. One wrong = normal pace, continue, the next step reuses this exact answer. Both wrong = 2-minute re-teach: re-trace the diagram on the board, then continue.",
+            "explainer": {
+              "term": "(0,0) hides in the top-left! 🧭",
+              "text": "Screens count backwards from maths class: x goes right, y goes DOWN. Crack the two quiz questions and the cutting code will read like a map.",
+              "image": "/demo/comic/slice-coords-w.png"
+            }
           }
         ]
       }
@@ -441,10 +459,12 @@
           },
           {
             "type": "demo",
-            "image": "/demo/comic/slice-yourturn-w.png",
-            "caption": "**Your turn!** Fix the four numbers. 🔧",
-            "say": "Find panel 3's line, make the corners (0, ph, pw, h), and Run. Watch the third panel pop out below!",
-            "teacherNote": "DONE WHEN: panel3.png pops out in the console. WATCH: students who change the WRONG line; point at the comment marking panel 3. FAST FINISHERS: the 🧪 line in this step's instructions is their extension activity, let them tinker while others finish."
+            "teacherNote": "DONE WHEN: panel3.png pops out in the console. WATCH: students who change the WRONG line; point at the comment marking panel 3. FAST FINISHERS: the 🧪 line in this step's instructions is their extension activity, let them tinker while others finish.",
+            "explainer": {
+              "term": "Your turn! Fix the four numbers. 🔧",
+              "text": "Find panel 3's line, make the corners (0, ph, pw, h), and Run. Watch the third panel pop out below!",
+              "image": "/demo/comic/slice-yourturn-w.png"
+            }
           }
         ]
       }
@@ -477,10 +497,12 @@
         "beats": [
           {
             "type": "concept",
-            "image": "/demo/comic/slice-yourturn-w.png",
-            "caption": "Same **pattern**, one last corner! 🧩",
-            "say": "You already know these corners from the quiz: (pw, ph) to (w, h). Copy the shape of the three pairs above and swap them in.",
-            "teacherNote": "TEACH: the quiz already gave them these corners: (pw, ph) to (w, h). Writing = assembling pieces they know."
+            "teacherNote": "TEACH: the quiz already gave them these corners: (pw, ph) to (w, h). Writing = assembling pieces they know.",
+            "explainer": {
+              "term": "Same pattern, one last corner! 🧩",
+              "text": "You already know these corners from the quiz: (pw, ph) to (w, h). Copy the shape of the three pairs above and swap them in.",
+              "image": "/demo/comic/slice-yourturn-w.png"
+            }
           },
           {
             "type": "demo",
@@ -540,10 +562,12 @@
         "beats": [
           {
             "type": "concept",
-            "image": "/demo/comic/loop-anatomy.png",
-            "caption": "One **loop**, four turns! 🔁",
-            "say": "for i in range(1, 5) runs its block four times while i counts 1, 2, 3, 4. It stops before 5, that is the rule to remember!",
-            "teacherNote": "TEACH: this is THE concept of the day. Trace the diagram out loud, finger on each card: turn one, i is 1... range(1, 5) stops BEFORE 5. Two minutes here saves ten at the summit."
+            "teacherNote": "TEACH: this is THE concept of the day. Trace the diagram out loud, finger on each card: turn one, i is 1... range(1, 5) stops BEFORE 5. Two minutes here saves ten at the summit.",
+            "explainer": {
+              "term": "One loop, four turns! 🔁",
+              "text": "for i in range(1, 5) runs its block four times while i counts 1, 2, 3, 4. It stops before 5, that is the rule to remember!",
+              "image": "/demo/comic/loop-anatomy.png"
+            }
           },
           {
             "type": "story",
@@ -583,10 +607,12 @@
         "beats": [
           {
             "type": "concept",
-            "image": "/demo/comic/frame-grind.png",
-            "caption": "One line per panel? **Too slow**! 🐌",
-            "say": "expand() wraps a panel in a border, in YOUR colour. But by hand it is one line per panel, and the Eater keeps eating while you type.",
-            "teacherNote": "TEACH: expand() wraps a panel in a border, and the fill colour is the student's own signature colour from step 1. Let them feel the grind: sealing four panels by hand means four copies of everything."
+            "teacherNote": "TEACH: expand() wraps a panel in a border, and the fill colour is the student's own signature colour from step 1. Let them feel the grind: sealing four panels by hand means four copies of everything.",
+            "explainer": {
+              "term": "One line per panel? Too slow! 🐌",
+              "text": "expand() wraps a panel in a border, in YOUR colour. But by hand it is one line per panel, and the Eater keeps eating while you type.",
+              "image": "/demo/comic/frame-grind.png"
+            }
           },
           {
             "type": "demo",
@@ -626,10 +652,12 @@
         "beats": [
           {
             "type": "concept",
-            "image": "/demo/comic/loop-anatomy.png",
-            "caption": "The loop plugs **i** into the filename! 🔁",
-            "say": "f'panel{i}.png' swaps i into the name each turn: panel1, panel2, panel3, panel4. One line of code, four different files!",
-            "teacherNote": "TEACH: the only new syntax at the summit: f'panel{i}.png' swaps i into the name each turn. Write it on the board with i=3 becoming panel3.png."
+            "teacherNote": "TEACH: the only new syntax at the summit: f'panel{i}.png' swaps i into the name each turn. Write it on the board with i=3 becoming panel3.png.",
+            "explainer": {
+              "term": "The loop plugs i into the filename! 🔁",
+              "text": "f'panel{i}.png' swaps i into the name each turn: panel1, panel2, panel3, panel4. One line of code, four different files!",
+              "image": "/demo/comic/loop-anatomy.png"
+            }
           },
           {
             "type": "story",
@@ -640,10 +668,12 @@
           },
           {
             "type": "demo",
-            "image": "/demo/comic/frame-grind.png",
-            "caption": "**Your turn!** Write the loop! 🏆",
-            "say": "Follow the pattern in the comments, then Run. The console counts the seals landing: one, two, three, four. When the fourth lands, the Eater starves!",
-            "teacherNote": "WATCH: indentation is the classic stumble, the fix is always 'four spaces under the for line'. The ✨ AI button can walk them through it: USING IT IS FINE. DONE WHEN: the console counts four seals. Big cheer. Session can end here. FAST FINISHERS: the 🧪 line in this step's instructions is their extension activity, let them tinker while others finish."
+            "teacherNote": "WATCH: indentation is the classic stumble, the fix is always 'four spaces under the for line'. The ✨ AI button can walk them through it: USING IT IS FINE. DONE WHEN: the console counts four seals. Big cheer. Session can end here. FAST FINISHERS: the 🧪 line in this step's instructions is their extension activity, let them tinker while others finish.",
+            "explainer": {
+              "term": "Your turn! Write the loop! 🏆",
+              "text": "Follow the pattern in the comments, then Run. The console counts the seals landing: one, two, three, four. When the fourth lands, the Eater starves!",
+              "image": "/demo/comic/frame-grind.png"
+            }
           }
         ]
       }
@@ -676,10 +706,12 @@
         "beats": [
           {
             "type": "concept",
-            "image": "/demo/comic/sign-coords.png",
-            "caption": "Words land at **(x, y)** too! 🏷️",
-            "say": "draw.text uses the exact map you learned cutting: x across, y down. Small y is high up. One number decides where your title lives.",
-            "teacherNote": "WARM-UP session 2 (2 min): recall before new content. Ask: 'What did your loop do last time?' (sealed all four panels in one stroke) and 'What does range(1, 5) count?' (1, 2, 3, 4, stops before 5). Re-teach in one minute at the board if either stalls. TEACH (session 2 opener): coordinates come back for a second power: placing TEXT. Small y = high up. Same map they already know."
+            "teacherNote": "WARM-UP session 2 (2 min): recall before new content. Ask: 'What did your loop do last time?' (sealed all four panels in one stroke) and 'What does range(1, 5) count?' (1, 2, 3, 4, stops before 5). Re-teach in one minute at the board if either stalls. TEACH (session 2 opener): coordinates come back for a second power: placing TEXT. Small y = high up. Same map they already know.",
+            "explainer": {
+              "term": "Words land at (x, y) too! 🏷️",
+              "text": "draw.text uses the exact map you learned cutting: x across, y down. Small y is high up. One number decides where your title lives.",
+              "image": "/demo/comic/sign-coords.png"
+            }
           },
           {
             "type": "story",
@@ -726,10 +758,12 @@
         "beats": [
           {
             "type": "concept",
-            "image": "/demo/comic/sign-coords.png",
-            "caption": "Second line, same **shape**! ✍️",
-            "say": "Everything you need is in the worked line above: the call, a position, words joined with +. New spot, your power in the words.",
-            "teacherNote": "TEACH: everything needed is in the worked line above: call, position, words joined with +, fill, font. New position, their power in the words."
+            "teacherNote": "TEACH: everything needed is in the worked line above: call, position, words joined with +, fill, font. New position, their power in the words.",
+            "explainer": {
+              "term": "Second line, same shape! ✍️",
+              "text": "Everything you need is in the worked line above: the call, a position, words joined with +. New spot, your power in the words.",
+              "image": "/demo/comic/sign-coords.png"
+            }
           },
           {
             "type": "demo",
@@ -800,10 +834,12 @@
           },
           {
             "type": "demo",
-            "image": "/demo/comic/bind-stack.png",
-            "caption": "**Your turn!** Cover first, then bind. 📕",
-            "say": "Two lines: the ordered list, then the save. Run it and a ⬇ Download button appears with your finished book behind it!",
-            "teacherNote": "DONE WHEN: the ⬇ Download button appears in the console. Do not let anyone miss that button, it is the payoff."
+            "teacherNote": "DONE WHEN: the ⬇ Download button appears in the console. Do not let anyone miss that button, it is the payoff.",
+            "explainer": {
+              "term": "Your turn! Cover first, then bind. 📕",
+              "text": "Two lines: the ordered list, then the save. Run it and a ⬇ Download button appears with your finished book behind it!",
+              "image": "/demo/comic/bind-stack.png"
+            }
           }
         ]
       }

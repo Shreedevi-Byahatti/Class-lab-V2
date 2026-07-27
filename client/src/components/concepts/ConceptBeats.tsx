@@ -704,6 +704,7 @@ export function ExplainerSlide({
   points,
   pointsLayout,
   diagram,
+  image,
   model,
   numberLine,
   example,
@@ -716,6 +717,9 @@ export function ExplainerSlide({
   pointsLayout?: string;
   /** A coded concept diagram (World Cup) keyed into LESSON_DIAGRAMS. */
   diagram?: string;
+  /** An authored diagram PNG (comic lessons) shown in the same slot as
+   *  `diagram` — contained, never cropped, no story-caption pill. */
+  image?: string;
   model?: { n: number; m?: number; word?: string };
   numberLine?: { ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] };
   example?: { title?: string; steps: { n: number; shaded?: number; label: string }[] };
@@ -735,6 +739,16 @@ export function ExplainerSlide({
       ) : null}
       {text ? (
         <p className="font-semibold max-w-[560px]" style={{ fontSize: 15.5, lineHeight: 1.5, color: "var(--ctp-text)" }}>{renderCaption(text)}</p>
+      ) : null}
+
+      {image ? (
+        <img
+          src={image}
+          alt=""
+          className="w-auto max-w-[640px]"
+          style={{ maxHeight: 320, objectFit: "contain" }}
+          draggable={false}
+        />
       ) : null}
 
       {/* World Cup coded concept diagram (registry-keyed; other lessons don't set it). */}

@@ -104,6 +104,7 @@ export type LessonTheoryBeat = {
   explainer?: {
     term?: string;
     text: string;
+    image?: string;
     points?: string[];
     model?: { n: number; m?: number; word?: string };
     /** A 0—1 number line: the fraction as a point (up to two marks, e.g. 1/4 vs 1/8). */
