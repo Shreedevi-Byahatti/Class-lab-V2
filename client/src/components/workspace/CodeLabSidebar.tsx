@@ -10,8 +10,11 @@ import type { LessonProject, LessonTask, LessonTaskCta } from "./LessonSidebar";
  * dark Catppuccin theme (--ctp-* vars, NOT the tinyDesign light chrome).
  *
  * It hosts exactly two things — nothing here is faked or re-implemented:
- *   1. THIS STEP  - title + DO/LEARN/REAL + Run + ✨ AI help
+ *   1. THIS STEP  - title + instruction + "Open <file>" (goes to the editor)
  *   2. STEPS      - the lesson step list + jump-to-step + progress
+ *
+ * Running + the ✨ AI helper are NOT in this rail: they live in the editor's
+ * own floating IDE toolbar (EditorTabs), where the code actually runs.
  *
  * Files, Console AND Concy deliberately do NOT live in this rail: the left
  * Files column (ProjectWorkspacePage's FilesPanel), the bottom Console drawer,
@@ -27,11 +30,8 @@ export function CodeLabSidebar({
   projectId,
   consoleEntries,
   onClearConsole,
-  onRun,
-  running,
   onSelectTask,
   onCtaAction,
-  onAskAi,
   onOpenFile,
   codeFiles,
   openTabIds,
@@ -42,13 +42,8 @@ export function CodeLabSidebar({
   /** Live console output from the shared run()/gradeSolution loop. */
   consoleEntries: ConsoleEntry[];
   onClearConsole: () => void;
-  /** Runs the active editor tab (the SAME run() the floating bar calls). */
-  onRun: () => void;
-  running: boolean;
   onSelectTask: (taskId: string) => void;
   onCtaAction: (action: LessonTaskCta["action"], task: LessonTask) => void;
-  /** Opens the Concy AI chat (the student's help path: AI instead of hints). */
-  onAskAi: () => void;
   /** Opens + focuses a code file tab in the center editor. */
   onOpenFile: (id: string) => void;
   /** Every code file in the project (open + closed) for the Files cell. */
@@ -131,9 +126,6 @@ export function CodeLabSidebar({
               isDone={completed.has(currentTask.id)}
               activeTabId={activeTabId}
               openTabIds={openTabIds}
-              running={running}
-              onRun={onRun}
-              onAskAi={onAskAi}
               onOpenFile={onOpenFile}
               onCtaAction={onCtaAction}
             />
@@ -269,9 +261,6 @@ function StepBody({
   isDone,
   activeTabId,
   openTabIds,
-  running,
-  onRun,
-  onAskAi,
   onOpenFile,
   onCtaAction,
 }: {
@@ -280,9 +269,6 @@ function StepBody({
   isDone: boolean;
   activeTabId: string;
   openTabIds: string[];
-  running: boolean;
-  onRun: () => void;
-  onAskAi: () => void;
   onOpenFile: (id: string) => void;
   onCtaAction: (action: LessonTaskCta["action"], task: LessonTask) => void;
 }) {
@@ -313,43 +299,23 @@ function StepBody({
         </p>
       )}
 
-      {/* Action row */}
+      {/* Action row. For a code step the rail's ONLY job is to take the student
+          to the file in the editor (like every other lesson). Running + the ✨
+          AI helper live in the editor's own IDE toolbar (EditorTabs), NOT here. */}
       <div className="space-y-2 pt-0.5">
         {isCodeStep && (
-          <div className="flex items-center gap-1.5">
-            <button
-              onClick={() => onOpenFile(task.id)}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-[12px] font-bold transition-colors"
-              style={{
-                color: isFileActive ? "var(--ctp-crust)" : "var(--ctp-mauve)",
-                background: isFileActive ? "var(--ctp-mauve)" : "var(--ctp-surface0)",
-              }}
-              title={isFileOpen ? "Focus this file" : "Open this file in the editor"}
-            >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" />
-              </svg>
-              <span className="font-mono truncate">{fileName}</span>
-            </button>
-            <button
-              onClick={onRun}
-              disabled={running}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[12px] font-extrabold transition-colors disabled:opacity-60"
-              style={{ color: "var(--ctp-crust)", background: "var(--ctp-green)" }}
-              title="Run the code in the editor"
-            >
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3" /></svg>
-              {running ? "Running…" : "Run"}
-            </button>
-            <button
-              onClick={onAskAi}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-[12px] font-extrabold transition-colors"
-              style={{ color: "var(--ctp-crust)", background: "linear-gradient(135deg, var(--ctp-mauve), var(--snap-pink))" }}
-              title="Stuck? Ask the AI for help with this step"
-            >
-              <span aria-hidden>✨</span> AI
-            </button>
-          </div>
+          <button
+            onClick={() => onOpenFile(task.id)}
+            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-md text-[13px] font-extrabold transition-colors"
+            style={{ color: "var(--ctp-crust)", background: "var(--ctp-mauve)" }}
+            title={isFileOpen ? "Focus this file in the editor" : "Open this file in the editor"}
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" />
+            </svg>
+            <span className="font-mono truncate">{isFileActive ? fileName : `Open ${fileName}`}</span>
+            {!isFileActive && <span aria-hidden>→</span>}
+          </button>
         )}
         {!isCodeStep && task.cta && (
           <button

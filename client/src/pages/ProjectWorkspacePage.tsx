@@ -1332,11 +1332,8 @@ export function ProjectWorkspacePage() {
           projectId={projectId}
           consoleEntries={consoleEntries}
           onClearConsole={() => setOutput([])}
-          onRun={run}
-          running={running}
           onSelectTask={selectTask}
           onCtaAction={handleTaskCta}
-          onAskAi={() => setActiveTabId(PSEUDO_TAB.chatbot)}
           onOpenFile={openTab}
           codeFiles={allFiles}
           openTabIds={openTabIds}
