@@ -373,8 +373,11 @@ export function ProjectWorkspacePage() {
     // leaves literal {hero_name}/{color}/etc. in the buffer if a student jumps
     // to a later code step BEFORE step 1 captured the sheet. Running that
     // throws a raw Python error (e.g. PIL "unknown color specifier: '{color}'").
-    // Catch it here with a friendly nudge instead of a traceback.
-    const unfilled = code.match(/\{(hero_name|detail|power|color)\}/);
+    // Catch it here with a friendly nudge instead of a traceback. Scoped to
+    // codeLab so a legit f-string like f"{color}" in any future free-code
+    // Python surface can never be mistaken for an unfilled Character Sheet slot.
+    const unfilled =
+      lesson?.sidebarMode === "codeLab" ? code.match(/\{(hero_name|detail|power|color)\}/) : null;
     if (unfilled) {
       setOutput((c) => [
         ...c,
