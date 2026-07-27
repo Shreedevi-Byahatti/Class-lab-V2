@@ -369,6 +369,23 @@ export function ProjectWorkspacePage() {
       return;
     }
     const code = project?.codeBuffers[activeTab.id] ?? "";
+    // Guard: a lesson that seeds {placeholder}s from the Character Sheet
+    // leaves literal {hero_name}/{color}/etc. in the buffer if a student jumps
+    // to a later code step BEFORE step 1 captured the sheet. Running that
+    // throws a raw Python error (e.g. PIL "unknown color specifier: '{color}'").
+    // Catch it here with a friendly nudge instead of a traceback.
+    const unfilled = code.match(/\{(hero_name|detail|power|color)\}/);
+    if (unfilled) {
+      setOutput((c) => [
+        ...c,
+        {
+          kind: "info",
+          text: `Finish "Create your hero" (step 1) first. This code still needs your ${unfilled[1].replace("_", " ")}. ✨`,
+          ts: Date.now(),
+        },
+      ]);
+      return;
+    }
     setRunning(true);
     setOutput((c) => [...c, { kind: "info", text: "▶️ Running…", ts: Date.now() }]);
     // Surface the bottom Console tab so the student sees Run output without

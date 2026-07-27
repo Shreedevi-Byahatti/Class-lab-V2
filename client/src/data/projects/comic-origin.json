@@ -70,7 +70,7 @@
         "beats": [
           {
             "type": "concept",
-            "teacherNote": "WARM-UP (2 min): greet by name, quick 'how are you?'. Hook: 'have you ever wondered how the games and apps you use every day actually get made?' Let 2-3 students guess. Session 2 = steps 12 to 15 (about 16 min). TEACH: hold the room 60 seconds. Say: this is how apps and games are made today. Artists ask AI for pictures; developers write the code that turns them into the product. Today every student does BOTH jobs. SESSION MAP: one 45-50 min session, steps 1-9; the natural checkpoint if a class runs short is after step 6 (the loop victory).",
+            "teacherNote": "WARM-UP (2 min): greet by name, quick 'how are you?'. Hook: 'have you ever wondered how the games and apps you use every day actually get made?' Let 2-3 students guess. TEACH: hold the room 60 seconds. Say: this is how apps and games are made today. Artists ask AI for pictures; developers write the code that turns them into the product. Today every student does BOTH jobs.",
             "explainer": {
               "term": "Today you will learn 🎬",
               "text": "Modern apps are built as a **pipeline**: pictures go **in**, code runs, a product comes **out**. The AI draws your **hero pictures**, and you write the **Python** that turns them into a real **comic book PDF**.",
@@ -462,14 +462,14 @@
       "conceptIds": [
         "typography"
       ],
-      "instructions": "In sign-cover.py: change 400 to 40 so the title lands in the sky, then write the byline line at (40, 110). Tap ▶️ Run.",
+      "instructions": "In sign-cover.py, write two draw.text lines from the pattern: the title at (40, 40), then the byline at (40, 110). Tap ▶️ Run.",
       "estimatedMinutes": 6,
-      "starterCode": "from PIL import Image, ImageDraw, ImageFont\n\ncover = Image.open('hero.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\nfont = ImageFont.load_default(size=56)\nsmall = ImageFont.load_default(size=34)\n\nhero_name = \"{hero_name}\"\npower = \"{power}\"\n\n# FIX ONE NUMBER: y=400 drops the title over your face.\n# Small y = high up. Change 400 to 40.\ndraw.text((40, 400), \"THE ORIGIN OF \" + hero_name, fill='white', font=font)\n\n# YOUR TURN: one more line, same shape, at (40, 110), with the small font:\n#   the words are  \"ISSUE #1 - \" + power\n\ncover.save('cover_signed.png')\nprint('signed by', hero_name)\n",
+      "starterCode": "from PIL import Image, ImageDraw, ImageFont\n\ncover = Image.open('hero.png').convert('RGB')\ndraw = ImageDraw.Draw(cover)\nfont = ImageFont.load_default(size=56)\nsmall = ImageFont.load_default(size=34)\n\nhero_name = \"{hero_name}\"\npower = \"{power}\"\n\n# Pattern:  draw.text((x, y), words, fill='white', font=font)\n# Small y = high up. The title goes at (40, 40).\n#\n# YOUR TURN, two lines:\n#   1) the title:   draw.text((40, 40), \"THE ORIGIN OF \" + hero_name, fill='white', font=font)\n#   2) the byline:  draw.text((40, 110), \"ISSUE #1 - \" + power, fill='white', font=small)\n\ncover.save('cover_signed.png')\nprint('signed by', hero_name)\n",
       "language": "python",
       "hints": [
-        "First edit: change the 400 to 40. Small y means high up on the image.",
-        "The byline copies the title line's shape: new spot (40, 110), the small font, your power in the words.",
-        "The byline line:\ndraw.text((40, 110), \"ISSUE #1 - \" + power, fill='white', font=small)"
+        "Line 1 is the title: draw.text((40, 40), \"THE ORIGIN OF \" + hero_name, fill='white', font=font)",
+        "Line 2 is the byline, same shape lower down: draw.text((40, 110), \"ISSUE #1 - \" + power, fill='white', font=small)",
+        "Both lines:\ndraw.text((40, 40), \"THE ORIGIN OF \" + hero_name, fill='white', font=font)\ndraw.text((40, 110), \"ISSUE #1 - \" + power, fill='white', font=small)"
       ],
       "validator": "png_valid:cover_signed.png && require_call:text",
       "cta": {
@@ -526,7 +526,7 @@
       "validator": "files_exist:comic.pdf && pdf_valid:comic.pdf && require_call:save",
       "cta": {
         "action": "open-editor",
-        "label": "Open bind.py"
+        "label": "Open bind-book.py"
       },
       "theory": {
         "title": "Order is the last weapon",
@@ -600,7 +600,7 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "You did all three! 📖",
+              "term": "You did it all! 📖",
               "text": "**Cut** with crop and coordinates. **Sealed** with a for-loop. **Signed** with draw.text. **Bound** into a real PDF. That is real **Python**, and it is all yours now.",
               "image": "/demo/comic/welcome-python.png"
             }

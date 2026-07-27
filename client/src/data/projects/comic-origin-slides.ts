@@ -1,5 +1,5 @@
 /**
- * Onboarding storyboard for comic-demo ("Make Your First Comic"). Same shape as
+ * Onboarding storyboard for comic-origin ("The Origin of YOU"). Same shape as
  * the other lessons' slides (RoboSlide) → getOnboarding → RoboOnboardingOverlay.
  *
  * The COMPLETE origin story of an example hero, Kai, who becomes NOVA, and the
@@ -69,10 +69,12 @@ export const COMIC_DEMO_SLIDES: RoboSlide[] = [
 ];
 
 export const COMIC_DEMO_CONCEPT_CHIPS = [
+  { icon: "🔀", label: "Input vs Output" },
   { icon: "✍️", label: "AI Prompts" },
+  { icon: "📦", label: "One Call, Four Panels" },
+  { icon: "📁", label: "Open & Save Files" },
   { icon: "📐", label: "Pixel Coordinates" },
-  { icon: "✂️", label: "Cropping in Code" },
+  { icon: "🔁", label: "For Loops" },
   { icon: "🔤", label: "Draw Text" },
   { icon: "📕", label: "Build a PDF" },
-  { icon: "🚀", label: "Shipping" },
 ];

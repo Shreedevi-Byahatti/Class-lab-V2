@@ -143,7 +143,7 @@ function ProgressBanner({
       )}
       {status === "new" && total > 0 && (
         <span style={{ color: "var(--ctp-subtext0)", fontWeight: 500 }}>
-          · {total} {total === 1 ? "task" : "tasks"} teach this
+          · {total} {total === 1 ? "task teaches" : "tasks teach"} this
         </span>
       )}
     </div>

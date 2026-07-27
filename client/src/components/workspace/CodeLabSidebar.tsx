@@ -407,7 +407,7 @@ function StatusLine({
       ? "Run your code - it's checked automatically when it meets the goal."
       : "Run your code to complete this step."
     : ctaAction === "visit-portfolio"
-      ? `Tap "${ctaLabel ?? "the button"}" to finish — it saves your comic to your Portfolio. 🎉`
+      ? `Tap "${ctaLabel ?? "the button"}" to finish. It saves your comic to your Portfolio. 🎉`
       : "Tap the button under the story to continue.";
   return (
     <p className="text-[11px] leading-snug px-0.5" style={{ color: "var(--ctp-subtext0)" }}>
