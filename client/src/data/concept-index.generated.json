@@ -1,116 +1,51 @@
 [
   {
-    "id": "comic-demo",
+    "id": "comic-origin",
     "tasks": [
       {
-        "id": "welcome",
+        "id": "origin-sheet",
         "conceptIds": [
           "input-vs-output"
         ]
       },
       {
-        "id": "generate-hero",
+        "id": "summon-hero",
         "conceptIds": [
           "prompt-anatomy"
         ]
       },
       {
-        "id": "generate-strip",
+        "id": "signal-lock",
         "conceptIds": [
           "batch-vs-single-call"
         ]
       },
       {
-        "id": "slice",
-        "conceptIds": [
-          "pixel-coords"
-        ]
-      },
-      {
-        "id": "sign",
-        "conceptIds": [
-          "pixel-coords"
-        ]
-      },
-      {
-        "id": "bind",
-        "conceptIds": [
-          "export-formats"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "comic-lab",
-    "tasks": [
-      {
-        "id": "welcome",
-        "conceptIds": [
-          "input-vs-output"
-        ]
-      },
-      {
-        "id": "generate-hero",
-        "conceptIds": [
-          "prompt-anatomy"
-        ]
-      },
-      {
-        "id": "generate-strip",
-        "conceptIds": [
-          "batch-vs-single-call"
-        ]
-      },
-      {
-        "id": "quiz-cost",
-        "conceptIds": [
-          "cost-per-call"
-        ]
-      },
-      {
-        "id": "generate-cover",
-        "conceptIds": [
-          "negative-space-prompting"
-        ]
-      },
-      {
-        "id": "explore",
+        "id": "first-code",
         "conceptIds": [
           "file-io"
         ]
       },
       {
-        "id": "slice",
+        "id": "cut-panels",
         "conceptIds": [
           "pixel-coords"
         ]
       },
       {
-        "id": "quiz-coords",
-        "conceptIds": [
-          "pixel-coords"
-        ]
-      },
-      {
-        "id": "border",
+        "id": "loop-seal",
         "conceptIds": [
           "loops-for"
         ]
       },
       {
-        "id": "cover-text",
+        "id": "sign-cover",
         "conceptIds": [
           "typography"
         ]
       },
       {
-        "id": "refactor",
-        "conceptIds": [
-          "functions"
-        ]
-      },
-      {
-        "id": "pdf",
+        "id": "bind-book",
         "conceptIds": [
           "export-formats"
         ]

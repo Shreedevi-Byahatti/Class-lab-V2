@@ -23,12 +23,14 @@ const PORT = Number(process.env.SERVER_PORT ?? 3001);
 app.set("trust proxy", 1);
 
 app.use(cors());
-// 1MB body limit — comfortably above typical blocks_json (~50KB) and
-// every payload this API legitimately handles, well below the 20MB
-// default that lets a single request hog server memory. Per-route
-// overrides don't work for express.json() because the global parser
-// runs first, so the limit is enforced uniformly here.
-app.use(express.json({ limit: "1mb" }));
+// 4MB body limit. Above blocks_json (~50KB) yet under Vercel's 4.5MB
+// serverless request-body ceiling. Raised from 1MB because a saved
+// codeLab output (a full 1024x1024 PNG cover) base64-encodes to ~2.3MB
+// — the 1MB cap 413'd every cover save, silently losing it, so bind
+// steps threw FileNotFoundError after a reload. Per-route overrides
+// don't work for express.json() (the global parser runs first), so the
+// limit is enforced uniformly here.
+app.use(express.json({ limit: "4mb" }));
 
 app.get("/api/health", (_req: express.Request, res: express.Response) => {
   res.json({

@@ -659,6 +659,7 @@ const TheoryBeat = z.object({
   explainer: z
     .object({
       term: z.string().optional(),
+      image: z.string().optional(),
       text: z.string(),
       points: z.array(z.string()).optional(),
       /** CODED teaching visuals so the "learn" moment SHOWS the idea:

@@ -369,6 +369,26 @@ export function ProjectWorkspacePage() {
       return;
     }
     const code = project?.codeBuffers[activeTab.id] ?? "";
+    // Guard: a lesson that seeds {placeholder}s from the Character Sheet
+    // leaves literal {hero_name}/{color}/etc. in the buffer if a student jumps
+    // to a later code step BEFORE step 1 captured the sheet. Running that
+    // throws a raw Python error (e.g. PIL "unknown color specifier: '{color}'").
+    // Catch it here with a friendly nudge instead of a traceback. Scoped to
+    // codeLab so a legit f-string like f"{color}" in any future free-code
+    // Python surface can never be mistaken for an unfilled Character Sheet slot.
+    const unfilled =
+      lesson?.sidebarMode === "codeLab" ? code.match(/\{(hero_name|detail|power|color)\}/) : null;
+    if (unfilled) {
+      setOutput((c) => [
+        ...c,
+        {
+          kind: "info",
+          text: `Finish "Create your hero" (step 1) first. This code still needs your ${unfilled[1].replace("_", " ")}. ✨`,
+          ts: Date.now(),
+        },
+      ]);
+      return;
+    }
     setRunning(true);
     setOutput((c) => [...c, { kind: "info", text: "▶️ Running…", ts: Date.now() }]);
     // Surface the bottom Console tab so the student sees Run output without
@@ -504,7 +524,7 @@ export function ProjectWorkspacePage() {
             ...c,
             {
               kind: "info",
-              text: `Not done yet, ${verdict.message ?? "your code ran, but it doesn't meet this step's goal."} Check the hints (💡) and Run again.`,
+              text: `Not done yet, ${verdict.message ?? "your code ran, but it doesn't meet this step's goal."} Tap ✨ AI next to Run if you want help, then Run again.`,
               ts: Date.now(),
             },
           ]);
@@ -1011,6 +1031,7 @@ export function ProjectWorkspacePage() {
         content={labConcepts}
         immersive={!!lesson.immersiveBeats}
         showFinish={lesson.sidebarMode === "codeLab"}
+        showNarration={lesson.sidebarMode === "codeLab"}
         finishLabel={(() => {
           // If THIS step has its own activity (a non-teach stage), the last
           // beat's button drops into it in the SAME step. A pure teach step
@@ -1314,8 +1335,6 @@ export function ProjectWorkspacePage() {
           projectId={projectId}
           consoleEntries={consoleEntries}
           onClearConsole={() => setOutput([])}
-          onRun={run}
-          running={running}
           onSelectTask={selectTask}
           onCtaAction={handleTaskCta}
           onOpenFile={openTab}

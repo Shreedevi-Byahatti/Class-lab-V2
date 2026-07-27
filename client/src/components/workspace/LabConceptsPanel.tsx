@@ -40,6 +40,7 @@ export function LabConceptsPanel({
   onLetsTry,
   finishLabel,
   showFinish = false,
+  showNarration = false,
 }: {
   content: LabConceptsContent;
   /** Immersive layout: full-bleed board with the title + step-nav overlaid. */
@@ -63,12 +64,14 @@ export function LabConceptsPanel({
   /** codeLab only: render a primary forward button in the PROSE theory branch
    *  (which otherwise has no forward affordance — the blocker on read steps). */
   showFinish?: boolean;
+  /** codeLab only: beats display their `say` narration as on-screen story text. */
+  showNarration?: boolean;
 }) {
   if (!content) {
     return <EmptyState />;
   }
   if (content.kind === "theory") {
-    return <TheoryBody {...content} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} finishLabel={finishLabel} showFinish={showFinish} immersive={immersive} />;
+    return <TheoryBody {...content} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} finishLabel={finishLabel} showFinish={showFinish} showNarration={showNarration} immersive={immersive} />;
   }
   if (content.kind === "quiz") {
     return <QuizBody {...content} onPrev={onPrev} onNext={onNext} position={position} />;
@@ -392,6 +395,7 @@ function TheoryBody({
   onLetsTry,
   finishLabel,
   showFinish = false,
+  showNarration = false,
   immersive,
 }: {
   theory: LessonTaskTheory;
@@ -415,6 +419,8 @@ function TheoryBody({
   /** codeLab prose steps: show a primary forward button under the prose (the
    *  prose branch otherwise has NO forward affordance — the read-step blocker). */
   showFinish?: boolean;
+  /** codeLab: beats show their narration as on-screen story text. */
+  showNarration?: boolean;
 }) {
   const projects = useStore((s) => s.projects);
   const completedTaskIds = completedTaskIdSet(projects);
@@ -470,7 +476,7 @@ function TheoryBody({
             </div>
             <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
           </div>
-          <ConceptBeatsPlayer immersive={immersive} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="flex-1 min-h-0 mt-3" onFinish={onLetsTry} finishLabel={finishLabel} onBoardWidth={setBoardW} />
+          <ConceptBeatsPlayer immersive={immersive} showNarration={showNarration} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="flex-1 min-h-0 mt-3" onFinish={onLetsTry} finishLabel={finishLabel} onBoardWidth={setBoardW} />
         </div>
         {openConceptId && (() => {
           const c = getConcept(openConceptId);

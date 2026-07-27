@@ -87,6 +87,11 @@ export type LessonTheoryBeat = {
   /** Scene id registered in ConceptBeats.tsx, e.g. "loops-stack". Omitted on
    *  question beats (the MCQ panel replaces the scene). */
   scene?: string;
+  /** Facilitation note for the teacher: what to say / watch for on this beat.
+   *  DATA-ONLY for now: authored in lesson JSON but not rendered anywhere
+   *  (the Teacher-tips UI was removed pending a proper design; never show
+   *  these to students when a surface returns). */
+  teacherNote?: string;
   /** Full-bleed story image (public path), when set, the beat renders the
    *  image (object-cover) with the caption overlaid, like the onboarding
    *  storyboard. Lets a step open with image slides the teacher narrates. */
@@ -99,6 +104,7 @@ export type LessonTheoryBeat = {
   explainer?: {
     term?: string;
     text: string;
+    image?: string;
     points?: string[];
     model?: { n: number; m?: number; word?: string };
     /** A 0—1 number line: the fraction as a point (up to two marks, e.g. 1/4 vs 1/8). */

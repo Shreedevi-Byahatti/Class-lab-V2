@@ -673,8 +673,8 @@
       "category": "gen-ai",
       "level": "basic",
       "icon": "📝",
-      "summary": "A great prompt stacks subject + style + composition + lighting + vibe.",
-      "body": "An AI image model is a wish-granting genie that takes you literally. Vague wish = vague image.\n\nA great prompt is a *sentence stack* of five layers:\n\n• **Subject**, who/what is in the picture\n• **Style**, comic book / anime / watercolour / photo\n• **Composition**, close-up / full-body / wide shot\n• **Lighting**, dramatic / soft / neon / golden hour\n• **Vibe**, heroic / dreamy / chaotic / cozy\n\nMissing any layer and the model fills it in randomly. Naming all five anchors the result."
+      "summary": "A strong prompt sets four dials: subject, style, shot, and mood.",
+      "body": "An AI image model takes your words **literally**: vague words give a vague picture. A strong prompt sets **four dials**:\n\n• **Subject**, who is in the picture (your hero + their power)\n• **Style**, the look (comic book / anime / watercolour)\n• **Shot**, how close (full body / close-up / wide)\n• **Mood**, the feeling (brave / mysterious / electric)\n\nChange one dial's words and the picture changes. Your Character Sheet already fills the **subject** dial for you. (Bonus dial the pros add: **lighting**, like dramatic or golden-hour.)"
     },
     {
       "id": "image-models",
@@ -1114,8 +1114,8 @@
       "category": "design",
       "level": "basic",
       "icon": "🔠",
-      "summary": "Type weight, size, and contrast control hierarchy and mood.",
-      "body": "Two pieces of text on a page = two questions: which is more important (use larger / bolder), and what mood (serif = classic, sans-serif = modern, script = playful).\n\nIn code (PIL's `ImageDraw.text`), the default font is unreadable. Always supply a real font file, Inter, Roboto, anything well-designed, and the result instantly looks 10× better. Most beginner image-text mistakes are 'didn't pick a font'."
+      "summary": "Size, weight, and position control which words the eye reads first.",
+      "body": "Text on an image is not just words, it is **hierarchy**: which line matters most, and where it sits. A **big** title pulls the eye first; a **small** byline sits quietly under it.\n\nIn code (PIL's `ImageDraw.text`), you control this yourself: `load_default(size=56)` makes a big readable title, `size=34` a smaller byline, and the **(x, y)** position decides where each line lands. A low **y** puts a line near the top.\n\nPro tip for later: real designers swap the built-in font for a font **file** (like Inter or Roboto) to match a brand, but the sized default font is perfect for shipping your first comic."
     },
     {
       "id": "color-basics",
@@ -1333,7 +1333,8 @@
       "category": "engineering",
       "level": "basic",
       "icon": "🔀",
-      "summary": "Every program is a pipeline: inputs come in, outputs go out."
+      "summary": "Every program is a pipeline: inputs come in, outputs go out.",
+      "body": "Every program is a **pipeline**: something goes **in**, code runs, something comes **out**. Your comic starts with **4 inputs** you type into the Character Sheet: your **name**, a real **detail**, your **power**, and your **colour**.\n\nThose inputs flow the whole way through. Your name and detail become the **AI prompt** that draws your hero. Your colour becomes **code you type** (`fill=HERO_COLOR`). And the **output** is a real comic book PDF. Change an input, and the output changes with it, that is what makes it YOURS."
     },
     {
       "id": "events",
