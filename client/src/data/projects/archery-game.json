@@ -1,7 +1,7 @@
 {
   "id": "archery-game",
   "title": "Hawkeye: The Origin",
-  "subtitle": "Train Cole, a runaway carnival kid, into the world's greatest marksman: steer the aim, keep score, time the shot, read the target, and call the signature trick, one real coding power at a time.",
+  "subtitle": "Train Cole, a sharp-eyed city kid, into a rooftop archer hero who never misses: steer the aim, keep score, time the shot, read the target, and call the signature shot, one real coding power at a time.",
   "ageBand": "5-6",
   "estimatedMinutes": 60,
   "stage": "archery",
@@ -41,26 +41,26 @@
           {
             "type": "story",
             "image": "/demo/archery/onb-1-runaway.png",
-            "imageDescription": "A lonely boy in a grey hoodie at the edge of a town at dusk, looking toward distant carnival lights.",
-            "caption": "A runaway kid finds the **carnival**",
-            "say": "Meet Cole. A kid with nothing but sharp eyes, who runs off and follows the glow of a traveling carnival. Tonight, the archery act will change his life."
+            "imageDescription": "An ordinary city kid in a grey hoodie on a neon street at dusk, looking up at the rooftops where an archer hero leaps.",
+            "caption": "A city kid with **sharp eyes**",
+            "say": "Meet Cole. An ordinary city kid with nothing but sharp eyes, who dreams of the rooftops where a masked archer never misses. Tonight, that dream begins."
           },
           {
             "type": "story",
             "image": "/demo/archery/onb-3-the-act.png",
-            "imageDescription": "A mustached coach on a bunting-draped stage firing a trick shot at a target as a crowd watches; Cole watches from the edge.",
-            "caption": "Watch closely, kid",
-            "say": "An old marksman named Coach Vega spots Cole watching every single arrow. You have got the eye, he says. Stick around and I will teach you. This is where the legend begins."
+            "imageDescription": "A veteran archer on a rooftop firing a glowing trick shot at a target above the neon skyline while Cole watches.",
+            "caption": "You have got the **eye**, kid",
+            "say": "A veteran archer named Vega spots Cole watching his every shot from the street below. You have got the eye, he says. Meet me on the roof, and I will train you."
           },
           {
             "type": "concept",
             "explainer": {
               "term": "You will learn 5 marksman skills",
-              "text": "Steady your **aim**, keep **score**, **time** your shot, **read** the target, and call the **signature trick**. Each one is a real coding power. Let's pick up the bow."
+              "text": "Steady your **aim**, keep **score**, **time** your shot, **read** the target, and call the **signature shot**. Each one is a real coding power. Let's get on the roof and pick up the bow."
             }
           }
         ],
-        "body": "Meet Cole. A kid with nothing but sharp eyes, who runs off and follows the glow of a traveling carnival. Tonight, the archery act will change his life."
+        "body": "Meet Cole. An ordinary city kid with nothing but sharp eyes, who dreams of the rooftops where a masked archer never misses. Tonight, that dream begins."
       }
     },
     {
@@ -90,9 +90,9 @@
           {
             "type": "story",
             "image": "/demo/archery/p-pickup.png",
-            "imageDescription": "Coach Vega hands Cole his first bow at the practice range; the aim wobbles.",
-            "caption": "Coach Vega hands you your **first bow**",
-            "say": "Your first job: steer the drifting aim onto the target. One glide block, pick a spot, and Run."
+            "imageDescription": "Vega hands Cole his first bow on a rooftop range; the aim wobbles.",
+            "caption": "Vega hands you your **first bow**",
+            "say": "Up on the rooftop range, your first job: steer the drifting aim onto the target. One glide block, pick a spot, and Run."
           },
           {
             "type": "concept",
@@ -162,7 +162,7 @@
           {
             "type": "story",
             "image": "/demo/archery/p-steady.png",
-            "imageDescription": "Cole steadies his breath, bow drawn calm and level, aim locked on the gold bullseye.",
+            "imageDescription": "Cole steadies his breath on a rooftop, bow drawn calm, aim locked on the gold bullseye, neon city behind.",
             "caption": "Put it exactly where you **want** it",
             "say": "Anyone can wave a bow around. A marksman puts the aim exactly where they want it. Steer onto the gold."
           },
@@ -203,20 +203,20 @@
     },
     {
       "id": "coachs-eye",
-      "title": "Coach's eye",
+      "title": "Vega's test",
       "stepType": "checkpoint",
       "estimatedMinutes": 2,
       "instructions": "Tap through the check, then press Next.",
       "stageType": "teach",
       "theory": {
-        "title": "Coach's eye",
+        "title": "Vega's test",
         "beats": [
           {
             "type": "story",
             "image": "/demo/archery/p-coachseye.png",
-            "imageDescription": "Coach Vega points at a big target board like a teacher; Cole thinks.",
-            "caption": "Coach Vega tests your **eye**",
-            "say": "Before the next lesson, Coach Vega has two quick questions. Read the target and answer."
+            "imageDescription": "Vega points at a rooftop target like a teacher; Cole thinks, neon city behind.",
+            "caption": "Vega tests your **eye**",
+            "say": "Before the next lesson, Vega has two quick questions up on the roof. Read the target and answer."
           },
           {
             "type": "question",
@@ -267,7 +267,7 @@
             ]
           }
         ],
-        "body": "Before the next lesson, Coach Vega has two quick questions. Read the target and answer."
+        "body": "Before the next lesson, Vega has two quick questions up on the roof. Read the target and answer."
       },
       "conceptIds": [
         "motion"
@@ -298,9 +298,9 @@
           {
             "type": "story",
             "image": "/demo/archery/p-score.png",
-            "imageDescription": "Cole looses an arrow into the gold while a carnival scoreboard lights up and the duck mascot cheers.",
+            "imageDescription": "Cole looses a glowing arrow into the gold while a holographic scoreboard lights up and the hawk swoops in.",
             "caption": "Every arrow is worth **points**",
-            "say": "In the show, every arrow counts. Aim at the gold, then add 200 to your score, and watch the number climb."
+            "say": "On the range, every arrow counts. Aim at the gold, then add 200 to your score, and watch the number climb."
           },
           {
             "type": "concept",
@@ -348,7 +348,7 @@
     },
     {
       "id": "climbing-score",
-      "title": "Climb the leaderboard",
+      "title": "Light up the city",
       "stepType": "practice",
       "estimatedMinutes": 5,
       "conceptIds": [
@@ -366,14 +366,14 @@
       },
       "toolbox": "archery-2",
       "theory": {
-        "title": "Climb the leaderboard",
+        "title": "Light up the city",
         "beats": [
           {
             "type": "story",
             "image": "/demo/archery/p-climb.png",
-            "imageDescription": "A carnival crowd cheers as Cole celebrates and the scoreboard climbs.",
-            "caption": "The crowd roars as your **number climbs**",
-            "say": "The carnival crowd starts cheering as your score climbs. Reach 600 across several golden shots."
+            "imageDescription": "Cole nails shot after shot as a glowing score hologram climbs high, the hawk soaring over the neon skyline.",
+            "caption": "The city lights up as your **score climbs**",
+            "say": "The whole rooftop lights up as your score climbs. Reach 600 across several perfect shots."
           },
           {
             "type": "concept",
@@ -435,9 +435,9 @@
           {
             "type": "story",
             "image": "/demo/archery/p-cue.png",
-            "imageDescription": "A tight shot of Cole at full draw, breath held, the split-second before release.",
+            "imageDescription": "A tight shot of Cole at full draw on a rooftop at night, breath held, the split-second before release.",
             "caption": "The arrow flies when **you** say",
-            "say": "Timing is everything. The arrow flies when YOU say, not before. Fire on your cue: the SPACE key."
+            "say": "Timing is everything up here. The arrow flies when YOU say, not before. Fire on your cue: the SPACE key."
           },
           {
             "type": "concept",
@@ -485,20 +485,20 @@
     },
     {
       "id": "halftime-check",
-      "title": "Coach's check",
+      "title": "Rooftop check",
       "stepType": "checkpoint",
       "estimatedMinutes": 2,
       "instructions": "Tap through the check, then press Next.",
       "stageType": "teach",
       "theory": {
-        "title": "Coach's check",
+        "title": "Rooftop check",
         "beats": [
           {
             "type": "story",
             "image": "/demo/archery/p-halftime.png",
-            "imageDescription": "Coach Vega and Cole share a water break behind the tent; Coach gives an encouraging pat.",
-            "caption": "Halftime behind the **big top**",
-            "say": "Halfway to the big show. Coach Vega checks what you have learned before the hardest tricks."
+            "imageDescription": "Cole and Vega take a breather on a rooftop ledge at night, the city glittering behind them.",
+            "caption": "A breather on the **rooftop**",
+            "say": "Halfway to the big showdown. Vega checks what you have learned before the hardest tricks."
           },
           {
             "type": "question",
@@ -549,7 +549,7 @@
             ]
           }
         ],
-        "body": "Halfway to the big show. Coach Vega checks what you have learned before the hardest tricks."
+        "body": "Halfway to the big showdown. Vega checks what you have learned before the hardest tricks."
       },
       "conceptIds": [
         "events"
@@ -582,7 +582,7 @@
           {
             "type": "story",
             "image": "/demo/archery/p-read.png",
-            "imageDescription": "Cole studies the target rings, the gold glowing brightest, reading where the arrow landed.",
+            "imageDescription": "Cole studies the target rings on a rooftop, the gold glowing brightest, reading where the arrow landed.",
             "caption": "Read the ring, then **decide**",
             "say": "Gold is worth most, black the least. A marksman reads WHERE the arrow lands and scores it right."
           },
@@ -656,7 +656,7 @@
           {
             "type": "story",
             "image": "/demo/archery/p-nevermiss.png",
-            "imageDescription": "Cole mid trick-shot, a fan of arrows clustered in the gold, a small crowd in awe.",
+            "imageDescription": "Cole mid trick-shot, a fan of arrows clustered in the gold of a rooftop target, the hawk soaring.",
             "caption": "Read every ring **without thinking**",
             "say": "Trick after trick, Cole reads every ring in a blink. Give your code an if-check for each colour."
           },
@@ -719,9 +719,9 @@
           {
             "type": "story",
             "image": "/demo/archery/p-call.png",
-            "imageDescription": "Cole theatrically calls his shot; the crowd hushes and the duck mascot pops up.",
+            "imageDescription": "Cole theatrically calls his shot, pointing across the rooftops; the hawk screeches a signal.",
             "caption": "Cole's signature: he **calls** the shot",
-            "say": "Cole's signature move: he announces the trick, the crowd hushes, and the duck mascot pops up. Score a hit, then signal it."
+            "say": "Cole's signature move: he calls the shot, the hawk screeches, and a fresh arrow nocks. Score a hit, then signal it."
           },
           {
             "type": "concept",
@@ -769,13 +769,13 @@
     },
     {
       "id": "the-big-show",
-      "title": "The big show",
+      "title": "The rooftop showdown",
       "stepType": "practice",
       "estimatedMinutes": 7,
       "conceptIds": [
         "conditionals"
       ],
-      "instructions": "Center ring. Put it all together: aim, take shots, read the target with ifs, and signal your hits. Reach 800.",
+      "instructions": "Highest rooftop, one round. Put it all together: aim, take shots, read the target with ifs, and signal your hits. Reach 800.",
       "stageType": "archery",
       "stageConfig": {
         "winMode": "show",
@@ -794,14 +794,14 @@
       },
       "toolbox": "archery-5",
       "theory": {
-        "title": "The big show",
+        "title": "The rooftop showdown",
         "beats": [
           {
             "type": "story",
             "image": "/demo/archery/p-bigshow.png",
-            "imageDescription": "Night inside the big-top: Cole alone in the center ring under a spotlight, a packed crowd on its feet.",
-            "caption": "Center ring. The **whole show** is watching",
-            "say": "The Ringmaster calls Cole to center ring. One round, everything together, the crowd on its feet. Drive the score to 800."
+            "imageDescription": "Night: Cole alone on the tallest rooftop under a huge moon and neon, bow drawn for the biggest shot, the whole city below.",
+            "caption": "The rooftop **showdown**",
+            "say": "The biggest shot of the night. One round on the highest rooftop, everything together, the whole city watching. Drive the score to 800."
           },
           {
             "type": "concept",
@@ -812,7 +812,7 @@
           },
           {
             "type": "question",
-            "caption": "Which coding powers does the big show use?",
+            "caption": "Which coding powers does the showdown use?",
             "teacherNote": "Synthesis check.",
             "options": [
               {
@@ -851,9 +851,9 @@
           {
             "type": "celebrate",
             "image": "/demo/archery/p-hawkeye.png",
-            "imageDescription": "Cole triumphant under the spotlight as a real hawk circles above and the crowd cheers.",
-            "caption": "The crowd chants **HAWK-EYE**",
-            "say": "Bullseye after bullseye. The whole carnival is on its feet, chanting one name. A real hawk circles overhead, and Coach Vega grins. The boy who never misses just earned his name: Hawkeye."
+            "imageDescription": "Cole triumphant on the rooftop, bow raised, a real hawk circling above the neon skyline as the city celebrates.",
+            "caption": "The city calls you **HAWKEYE**",
+            "say": "Bullseye after bullseye. The whole city is watching, and a real hawk circles overhead. Vega grins. From tonight, the kid who never misses has a name: Hawkeye."
           },
           {
             "type": "concept",
@@ -866,12 +866,12 @@
           {
             "type": "story",
             "image": "/demo/archery/onb-5-become.png",
-            "imageDescription": "Cole in his archer outfit on the lit stage, hawk circling, ready for what's next.",
+            "imageDescription": "Cole in his hero outfit on the rooftop, hawk circling, ready for what's next over the neon city.",
             "caption": "Your next mission is **coming**",
-            "say": "Cole's carnival days are just the start. The world's greatest marksman is only getting started. Ship it, champ!"
+            "say": "This rooftop was just the beginning. The city's greatest marksman is only getting started. Ship it, champ!"
           }
         ],
-        "body": "Bullseye after bullseye. The whole carnival is on its feet, chanting one name. A real hawk circles overhead, and Coach Vega grins. The boy who never misses just earned his name: Hawkeye."
+        "body": "Bullseye after bullseye. The whole city is watching, and a real hawk circles overhead. Vega grins. From tonight, the kid who never misses has a name: Hawkeye."
       },
       "conceptIds": [
         "motion",

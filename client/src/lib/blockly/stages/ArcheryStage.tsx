@@ -64,9 +64,11 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
   // scoring-aligned CSS rings; only its outer white rim + wooden stand + meadow
   // show through. Measured centre/size below place our rings exactly over it.
   const bgSrc = config?.assets?.bg ?? "/demo/archery/bg-day.webp";
-  const duckSrc = config?.mascot?.image ?? "/demo/archery/duck-flat.webp";
-  const reticleSrc = config?.assets?.reticle ?? "/demo/archery/reticle.svg";
   const hawkSrc = "/demo/archery/hawk.webp";
+  // the hawk companion is the mascot that reacts to hits/broadcasts (the finale
+  // just makes it bigger); an explicit config.mascot.image can still override.
+  const mascotSrc = config?.mascot?.image ?? hawkSrc;
+  const reticleSrc = config?.assets?.reticle ?? "/demo/archery/reticle.svg";
   const isHawk = !!config?.mascot?.hawk;
 
   // ── live state (rendered) ──
@@ -353,13 +355,13 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
           </div>
         )}
 
-        {/* the carnival mascot: painterly duck normally, a real hawk for the finale */}
+        {/* the hawk companion reacts to hits/broadcasts (bigger on the finale) */}
         {mascot && (
           <img
-            src={isHawk ? hawkSrc : duckSrc}
-            alt={isHawk ? "hawk" : "carnival mascot"}
+            src={mascotSrc}
+            alt="hawk companion"
             className="absolute bottom-1 right-1 z-20"
-            style={{ height: isHawk ? "30%" : "40%", filter: "drop-shadow(0 3px 6px rgba(0,0,0,.4))" }}
+            style={{ height: isHawk ? "36%" : "28%", filter: "drop-shadow(0 3px 6px rgba(0,0,0,.4))" }}
           />
         )}
       </div>

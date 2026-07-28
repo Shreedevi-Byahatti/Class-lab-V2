@@ -12,48 +12,48 @@ import type { RoboSlide } from "./robo-big-day-out-slides";
 export const ARCHERY_SLIDES: RoboSlide[] = [
   {
     image: "/demo/archery/onb-1-runaway.png",
-    caption: "Meet **Cole**, a runaway with sharp eyes",
-    sub: "A grey hoodie, a backpack, and the glow of a carnival on the horizon.",
+    caption: "Meet **Cole**, a city kid with sharp eyes",
+    sub: "A grey hoodie, a backpack, and his eyes fixed on the rooftops high above.",
     narration:
-      "This is Cole. A kid with nothing but sharp eyes, who runs off and follows the glow of a traveling carnival.",
+      "This is Cole. An ordinary city kid with nothing but sharp eyes, who dreams of the rooftops where a masked archer never misses.",
     emoji: "",
-    bg: "linear-gradient(180deg, #22263f 0%, #6b5b7a 55%, #e8a86b 100%)",
+    bg: "linear-gradient(180deg, #14142a 0%, #3a2a5a 55%, #e8703a 100%)",
   },
   {
     image: "/demo/archery/onb-2-lights.png",
-    caption: "Welcome to the **Comet Carnival**",
-    sub: "Big top, string lights, a shooting gallery. A whole new world.",
+    caption: "The **rooftop hero**",
+    sub: "High above the neon streets, a masked archer lands a perfect shot.",
     narration:
-      "He arrives wide-eyed at the Comet Carnival. Lights, music, and one act he cannot look away from.",
+      "High above the neon city, a masked archer hero lands the perfect shot. And Cole cannot look away.",
     emoji: "",
-    bg: "linear-gradient(180deg, #2f2a55 0%, #c85a54 50%, #f2b46b 100%)",
+    bg: "linear-gradient(180deg, #0f1030 0%, #4a2a6a 50%, #e0457a 100%)",
   },
   {
     image: "/demo/archery/onb-3-the-act.png",
-    caption: "The **archery act**",
-    sub: "Coach Vega never misses. The crowd gasps at every arrow.",
+    caption: "The **veteran** archer",
+    sub: "Vega hits every ring. The city has never seen shooting like it.",
     narration:
-      "Coach Vega hits every ring. The crowd gasps. And Cole watches every single arrow fly.",
+      "The veteran archer, Vega, hits every ring against the skyline. Cole watches every glowing arrow fly.",
     emoji: "",
-    bg: "linear-gradient(180deg, #1b1e4b 0%, #7a3b6a 55%, #ffc46b 100%)",
+    bg: "linear-gradient(180deg, #101335 0%, #5a2a6a 55%, #ffb04b 100%)",
   },
   {
     image: "/demo/archery/onb-4-the-coach.png",
     caption: "You have got the **eye**, kid",
-    sub: "Coach Vega hands Cole his first bow. Watch closely.",
+    sub: "Vega hands Cole his first bow on the rooftop. Watch closely.",
     narration:
-      "Coach Vega kneels down and hands Cole his first bow. You have got the eye, he says. Stick around, and I will teach you.",
+      "Vega hands Cole his first bow up on the rooftop. You have got the eye, he says. Meet me here, and I will train you.",
     emoji: "",
-    bg: "linear-gradient(180deg, #262a45 0%, #8a5a2b 60%, #ffd88a 100%)",
+    bg: "linear-gradient(180deg, #1a1636 0%, #6a3a4a 60%, #ffd06b 100%)",
   },
   {
     image: "/demo/archery/onb-5-become.png",
     caption: "Become the **marksman**",
     sub: "Five marksman skills that are five real coding powers.",
     narration:
-      "Aim, score, timing, reading the target, and the signature trick. Five skills that are five real coding powers. Let's pick up the bow.",
+      "Aim, score, timing, reading the target, and the signature shot. Five skills that are five real coding powers. Let's get on the roof.",
     emoji: "",
-    bg: "linear-gradient(180deg, #bfe1f6 0%, #ffd43b 60%, #00a852 100%)",
+    bg: "linear-gradient(180deg, #0f1030 0%, #e0457a 55%, #ffb04b 100%)",
   },
 ];
 
