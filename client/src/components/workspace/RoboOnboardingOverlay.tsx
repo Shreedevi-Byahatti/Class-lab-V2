@@ -300,10 +300,14 @@ function IntroCard({
             >
               <span
                 aria-hidden
-                className="w-7 h-7 rounded-lg flex items-center justify-center text-base shrink-0"
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-base shrink-0 overflow-hidden"
                 style={{ background: "rgba(124,58,237,0.25)" }}
               >
-                {c.icon}
+                {c.icon.startsWith("/") ? (
+                  <img src={c.icon} alt="" className="w-full h-full object-contain p-0.5" draggable={false} />
+                ) : (
+                  c.icon
+                )}
               </span>
               <span
                 className="text-[13px] font-bold leading-tight"

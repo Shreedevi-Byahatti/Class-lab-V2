@@ -863,24 +863,24 @@ export const TOOLBOX_SHOOTOUT_KIT = {
 
 // ── Archery ("Hawkeye: The Origin", G5-6) — the 5-concept ladder. Each palette
 //    is a strict superset of the previous (progressive disclosure by swap). ──
-const ARCH_START = { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] };
+const ARCH_START = { kind: "category", name: "Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] };
 const ARCH_MATH = {
-  kind: "category", name: "🔢 Numbers", colour: "#5b80a5",
+  kind: "category", name: "Numbers", colour: "#5b80a5",
   contents: [{ kind: "block", type: "math_number", fields: { NUM: 0 } }],
 };
 const ARCH_AIM = {
-  kind: "category", name: "🎯 Aim", colour: "#7c3aed",
+  kind: "category", name: "Aim", colour: "#7c3aed",
   contents: [
     { kind: "block", type: "archery_glide", inputs: { X: { shadow: { type: "math_number", fields: { NUM: 0 } } }, Y: { shadow: { type: "math_number", fields: { NUM: 0 } } } } },
     { kind: "block", type: "archery_nudge" },
   ],
 };
 const ARCH_SCORE = {
-  kind: "category", name: "🔢 Score", colour: "#ff922b",
+  kind: "category", name: "Score", colour: "#ff922b",
   contents: [{ kind: "block", type: "archery_add_score", inputs: { N: { shadow: { type: "math_number", fields: { NUM: 100 } } } } }],
 };
 const ARCH_SHOOT = {
-  kind: "category", name: "🏹 Shoot", colour: "#f6c445",
+  kind: "category", name: "Shoot", colour: "#f6c445",
   contents: [
     { kind: "block", type: "archery_when_space" },
     { kind: "block", type: "archery_shoot" },
@@ -888,14 +888,14 @@ const ARCH_SHOOT = {
   ],
 };
 const ARCH_DECIDE = {
-  kind: "category", name: "🚦 Decide", colour: "#22a6b3",
+  kind: "category", name: "Decide", colour: "#22a6b3",
   contents: [
     { kind: "block", type: "controls_if" },
     { kind: "block", type: "archery_touching" },
   ],
 };
 const ARCH_SIGNAL = {
-  kind: "category", name: "📡 Signals", colour: "#e64980",
+  kind: "category", name: "Signals", colour: "#e64980",
   contents: [
     { kind: "block", type: "archery_broadcast" },
     { kind: "block", type: "archery_when_get" },

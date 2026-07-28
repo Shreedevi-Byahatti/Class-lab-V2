@@ -1,15 +1,15 @@
 {
   "id": "archery-game",
   "title": "Hawkeye: The Origin",
-  "subtitle": "Train a runaway kid into the world's greatest marksman: steer the aim, keep score, time the shot, read the target, and call the signature trick, one coding power at a time.",
+  "subtitle": "Train Cole, a runaway carnival kid, into the world's greatest marksman: steer the aim, keep score, time the shot, read the target, and call the signature trick, one real coding power at a time.",
   "ageBand": "5-6",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 60,
   "stage": "archery",
   "toolbox": "archery-1",
   "sidebarMode": "stepFocus",
   "outcomes": {
     "skills": [
-      "Steer a sprite with motion and coordinates",
+      "Steer the aim with motion and coordinates",
       "Keep a running score in a variable",
       "Trigger code on a key-press event",
       "Read a value and branch with if/else",
@@ -32,7 +32,7 @@
       "id": "runaway",
       "title": "Every hero starts somewhere",
       "stepType": "teach",
-      "estimatedMinutes": 2,
+      "estimatedMinutes": 3,
       "instructions": "Tap through the story, then press Next.",
       "stageType": "teach",
       "theory": {
@@ -40,13 +40,17 @@
         "beats": [
           {
             "type": "story",
-            "caption": "A runaway kid finds the carnival",
-            "say": "Meet Clint Barton. A kid with nothing but sharp eyes, who runs off and joins a traveling carnival. Tonight, the archery act will change his life."
+            "image": "/demo/archery/onb-1-runaway.png",
+            "imageDescription": "A lonely boy in a grey hoodie at the edge of a town at dusk, looking toward distant carnival lights.",
+            "caption": "A runaway kid finds the **carnival**",
+            "say": "Meet Cole. A kid with nothing but sharp eyes, who runs off and follows the glow of a traveling carnival. Tonight, the archery act will change his life."
           },
           {
             "type": "story",
+            "image": "/demo/archery/onb-3-the-act.png",
+            "imageDescription": "A mustached coach on a bunting-draped stage firing a trick shot at a target as a crowd watches; Cole watches from the edge.",
             "caption": "Watch closely, kid",
-            "say": "An old marksman spots Clint watching every arrow. You have got the eye, he says. Stick around and I will teach you. This is where Hawkeye begins."
+            "say": "An old marksman named Coach Vega spots Cole watching every single arrow. You have got the eye, he says. Stick around and I will teach you. This is where the legend begins."
           },
           {
             "type": "concept",
@@ -56,14 +60,14 @@
             }
           }
         ],
-        "body": "Meet Clint Barton. A kid with nothing but sharp eyes, who runs off and joins a traveling carnival. Tonight, the archery act will change his life."
+        "body": "Meet Cole. A kid with nothing but sharp eyes, who runs off and follows the glow of a traveling carnival. Tonight, the archery act will change his life."
       }
     },
     {
       "id": "pick-up-the-bow",
-      "title": "Pick up the bow 🏹",
+      "title": "Pick up the bow",
       "stepType": "practice",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 5,
       "conceptIds": [
         "motion"
       ],
@@ -81,29 +85,64 @@
       },
       "toolbox": "archery-1",
       "theory": {
-        "title": "Pick up the bow 🏹",
+        "title": "Pick up the bow",
         "beats": [
+          {
+            "type": "story",
+            "image": "/demo/archery/p-pickup.png",
+            "imageDescription": "Coach Vega hands Cole his first bow at the practice range; the aim wobbles.",
+            "caption": "Coach Vega hands you your **first bow**",
+            "say": "Your first job: steer the drifting aim onto the target. One glide block, pick a spot, and Run."
+          },
           {
             "type": "concept",
             "explainer": {
               "term": "Coordinates aim the arrow",
-              "text": "The target is a grid. **(0, 0)** is the bullseye, dead centre. Bigger numbers move the aim away from it. Steer the arrow with a **glide** block."
+              "text": "The target is a grid. **(0, 0)** is the bullseye, dead centre. Bigger numbers move the aim away from it. Steer the aim with a **glide** block.",
+              "image": "/demo/archery/dg-coords.png"
             }
           },
           {
-            "type": "story",
-            "caption": "Coach: anyone can hold a bow, aim it",
-            "say": "Your first job: move the drifting aim onto the target. Use one glide block, pick a spot, and Run."
+            "type": "concept",
+            "explainer": {
+              "term": "Your block is real code",
+              "text": "A **glide** block is a real command: `move_to(x, y)`. The two numbers are its **coordinates**, where to send the aim. Real programmers move things this exact way.",
+              "image": "/demo/archery/dg-glide-code.png"
+            }
+          },
+          {
+            "type": "question",
+            "caption": "What do the two numbers in a glide block mean?",
+            "teacherNote": "Coordinates check before building.",
+            "options": [
+              {
+                "label": "Where to send the aim: x and y",
+                "correct": true,
+                "feedback": "Yes! The two numbers are coordinates, a spot on the target grid."
+              },
+              {
+                "label": "How many points you win",
+                "correct": false,
+                "feedback": "Not points. They are the x and y spot to aim at.",
+                "misconception": "confuses coordinates with score"
+              },
+              {
+                "label": "How many arrows to fire",
+                "correct": false,
+                "feedback": "No, they are the aim's x and y, not a count.",
+                "misconception": "confuses coordinates with a count"
+              }
+            ]
           }
         ],
-        "body": "The target is a grid. **(0, 0)** is the bullseye, dead centre. Bigger numbers move the aim away from it. Steer the arrow with a **glide** block."
+        "body": "The target is a grid. **(0, 0)** is the bullseye, dead centre. Bigger numbers move the aim away from it. Steer the aim with a **glide** block."
       }
     },
     {
       "id": "steady-hands",
-      "title": "Steady hands 🎯",
+      "title": "Steady hands",
       "stepType": "practice",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 5,
       "conceptIds": [
         "motion"
       ],
@@ -118,60 +157,93 @@
       },
       "toolbox": "archery-1",
       "theory": {
-        "title": "Steady hands 🎯",
+        "title": "Steady hands",
         "beats": [
+          {
+            "type": "story",
+            "image": "/demo/archery/p-steady.png",
+            "imageDescription": "Cole steadies his breath, bow drawn calm and level, aim locked on the gold bullseye.",
+            "caption": "Put it exactly where you **want** it",
+            "say": "Anyone can wave a bow around. A marksman puts the aim exactly where they want it. Steer onto the gold."
+          },
           {
             "type": "concept",
             "explainer": {
               "term": "Small numbers, near the centre",
-              "text": "Want the gold? Aim for **(0, 0)**. A spot like (60, 60) lands way out on the black. A marksman puts the aim exactly where they want."
+              "text": "Want the gold? Aim for **(0, 0)**. A spot like (60, 60) lands way out on the black. Small numbers stay near the centre."
             }
           },
           {
-            "type": "story",
-            "caption": "Coach: put it where you WANT it",
-            "say": "Steer the aim onto the gold centre. Run and see where your arrow would land."
+            "type": "question",
+            "caption": "You glide to (60, 60). Where does the aim land?",
+            "teacherNote": "Reinforce small = centre.",
+            "options": [
+              {
+                "label": "Far out on the black ring",
+                "correct": true,
+                "feedback": "Right! Big numbers land far from the gold."
+              },
+              {
+                "label": "On the gold bullseye",
+                "correct": false,
+                "feedback": "The gold is (0, 0). (60, 60) is far out.",
+                "misconception": "thinks any coordinate hits centre"
+              },
+              {
+                "label": "Off the target completely",
+                "correct": false,
+                "feedback": "Not off, but far out on the black.",
+                "misconception": "over-estimates the distance"
+              }
+            ]
           }
         ],
-        "body": "Want the gold? Aim for **(0, 0)**. A spot like (60, 60) lands way out on the black. A marksman puts the aim exactly where they want."
+        "body": "Want the gold? Aim for **(0, 0)**. A spot like (60, 60) lands way out on the black. Small numbers stay near the centre."
       }
     },
     {
       "id": "coachs-eye",
-      "title": "Coach's eye 👁️",
+      "title": "Coach's eye",
       "stepType": "checkpoint",
       "estimatedMinutes": 2,
-      "instructions": "Tap through the story, then press Next.",
+      "instructions": "Tap through the check, then press Next.",
       "stageType": "teach",
       "theory": {
-        "title": "Coach's eye 👁️",
+        "title": "Coach's eye",
         "beats": [
           {
-            "type": "concept",
+            "type": "story",
+            "image": "/demo/archery/p-coachseye.png",
+            "imageDescription": "Coach Vega points at a big target board like a teacher; Cole thinks.",
+            "caption": "Coach Vega tests your **eye**",
+            "say": "Before the next lesson, Coach Vega has two quick questions. Read the target and answer."
+          },
+          {
+            "type": "question",
             "caption": "Where is (0, 0) on the target?",
             "teacherNote": "Coordinates check.",
             "options": [
               {
                 "label": "The gold bullseye, dead centre",
                 "correct": true,
-                "feedback": "Right! (0,0) is the centre. Aim there for the most points."
+                "feedback": "Right! (0, 0) is the centre. Aim there for the most points."
               },
               {
                 "label": "The top-left corner",
                 "correct": false,
-                "feedback": "On this target, (0,0) is the CENTRE, the gold.",
+                "feedback": "On this target, (0, 0) is the CENTRE, the gold.",
                 "misconception": "confuses screen origin with target centre"
               },
               {
                 "label": "Anywhere you like",
                 "correct": false,
-                "feedback": "Nope, (0,0) is one exact spot.",
+                "feedback": "Nope, (0, 0) is one exact spot.",
                 "misconception": "thinks coordinates are approximate"
               }
             ]
           },
           {
-            "type": "concept",
+            "type": "question",
             "caption": "What does a glide block do?",
             "teacherNote": "Motion recall.",
             "options": [
@@ -195,7 +267,7 @@
             ]
           }
         ],
-        "body": "Coach's eye 👁️"
+        "body": "Before the next lesson, Coach Vega has two quick questions. Read the target and answer."
       },
       "conceptIds": [
         "motion"
@@ -203,9 +275,9 @@
     },
     {
       "id": "every-shot-counts",
-      "title": "Every shot counts 🔢",
+      "title": "Every shot counts",
       "stepType": "practice",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 5,
       "conceptIds": [
         "variables"
       ],
@@ -221,29 +293,64 @@
       },
       "toolbox": "archery-2",
       "theory": {
-        "title": "Every shot counts 🔢",
+        "title": "Every shot counts",
         "beats": [
+          {
+            "type": "story",
+            "image": "/demo/archery/p-score.png",
+            "imageDescription": "Cole looses an arrow into the gold while a carnival scoreboard lights up and the duck mascot cheers.",
+            "caption": "Every arrow is worth **points**",
+            "say": "In the show, every arrow counts. Aim at the gold, then add 200 to your score, and watch the number climb."
+          },
           {
             "type": "concept",
             "explainer": {
               "term": "A variable is a box that remembers",
-              "text": "**Score** is a box holding a number. **Add** puts more in, and it **remembers** between shots. Gold is worth 200, add it after a great shot."
+              "text": "**Score** is a box holding a number. **Add** puts more in, and it **remembers** between shots. Gold is worth 200.",
+              "image": "/demo/archery/dg-score-box.png"
             }
           },
           {
-            "type": "story",
-            "caption": "Coach: every arrow is points",
-            "say": "Aim at the gold, then add 200 to your score. Watch the number climb."
+            "type": "concept",
+            "explainer": {
+              "term": "Your block is real code",
+              "text": "The add block is a real line of code: `score = score + 200`. It takes the old score, adds 200, and saves it back. That is how every game keeps score.",
+              "image": "/demo/archery/dg-add-code.png"
+            }
+          },
+          {
+            "type": "question",
+            "caption": "What does 'add 200 to score' do?",
+            "teacherNote": "Variables check before building.",
+            "options": [
+              {
+                "label": "Grows the score box by 200",
+                "correct": true,
+                "feedback": "Exactly! It adds 200 to whatever score already holds."
+              },
+              {
+                "label": "Sets the score to 200 every time",
+                "correct": false,
+                "feedback": "No, it ADDS 200, it does not reset the box.",
+                "misconception": "confuses add with set"
+              },
+              {
+                "label": "Fires an arrow",
+                "correct": false,
+                "feedback": "That is the shoot block, not scoring.",
+                "misconception": "confuses variable with action"
+              }
+            ]
           }
         ],
-        "body": "**Score** is a box holding a number. **Add** puts more in, and it **remembers** between shots. Gold is worth 200, add it after a great shot."
+        "body": "**Score** is a box holding a number. **Add** puts more in, and it **remembers** between shots. Gold is worth 200."
       }
     },
     {
       "id": "climbing-score",
-      "title": "Climb the leaderboard 📈",
+      "title": "Climb the leaderboard",
       "stepType": "practice",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 5,
       "conceptIds": [
         "variables"
       ],
@@ -259,19 +366,45 @@
       },
       "toolbox": "archery-2",
       "theory": {
-        "title": "Climb the leaderboard 📈",
+        "title": "Climb the leaderboard",
         "beats": [
+          {
+            "type": "story",
+            "image": "/demo/archery/p-climb.png",
+            "imageDescription": "A carnival crowd cheers as Cole celebrates and the scoreboard climbs.",
+            "caption": "The crowd roars as your **number climbs**",
+            "say": "The carnival crowd starts cheering as your score climbs. Reach 600 across several golden shots."
+          },
           {
             "type": "concept",
             "explainer": {
               "term": "Change it again and again",
-              "text": "Every time you **add**, the box grows from where it was. Three golds = 200 + 200 + 200 = 600. The variable keeps a running total."
+              "text": "Every time you **add**, the box grows from where it was. Three golds = 200 + 200 + 200 = 600. The variable keeps a **running total**."
             }
           },
           {
-            "type": "story",
-            "caption": "The crowd cheers as your number climbs",
-            "say": "Reach 600 by adding points across several shots."
+            "type": "question",
+            "caption": "Score is 400. You add 200. What is score now?",
+            "teacherNote": "Running-total check.",
+            "options": [
+              {
+                "label": "600",
+                "correct": true,
+                "feedback": "Yes! Add grows the box: 400 + 200 = 600."
+              },
+              {
+                "label": "200",
+                "correct": false,
+                "feedback": "Add does not reset. 400 + 200 = 600.",
+                "misconception": "thinks add replaces the value"
+              },
+              {
+                "label": "2",
+                "correct": false,
+                "feedback": "It adds the points, not counts the shots. 400 + 200 = 600.",
+                "misconception": "counts shots instead of points"
+              }
+            ]
           }
         ],
         "body": "Every time you **add**, the box grows from where it was. Three golds = 200 + 200 + 200 = 600. The variable keeps a running total."
@@ -279,9 +412,9 @@
     },
     {
       "id": "loose-on-cue",
-      "title": "Loose on cue ⚡",
+      "title": "Loose on cue",
       "stepType": "practice",
-      "estimatedMinutes": 5,
+      "estimatedMinutes": 6,
       "conceptIds": [
         "events"
       ],
@@ -297,36 +430,78 @@
       },
       "toolbox": "archery-3",
       "theory": {
-        "title": "Loose on cue ⚡",
+        "title": "Loose on cue",
         "beats": [
+          {
+            "type": "story",
+            "image": "/demo/archery/p-cue.png",
+            "imageDescription": "A tight shot of Cole at full draw, breath held, the split-second before release.",
+            "caption": "The arrow flies when **you** say",
+            "say": "Timing is everything. The arrow flies when YOU say, not before. Fire on your cue: the SPACE key."
+          },
           {
             "type": "concept",
             "explainer": {
-              "term": "An EVENT waits for you",
-              "text": "A **when space pressed** block sleeps until YOU press the key, then it runs instantly. That is an **event**: code that waits for a moment. Timing is everything."
+              "term": "An event waits for a moment",
+              "text": "A **when space pressed** block sleeps until YOU press the key, then runs instantly. That is an **event**: code that waits for a moment.",
+              "image": "/demo/archery/dg-event.png"
             }
           },
           {
-            "type": "story",
-            "caption": "Coach: the arrow flies when YOU say",
-            "say": "Put loose the arrow inside a when-space block, add take 3 shots, and press SPACE to shoot on cue."
+            "type": "concept",
+            "explainer": {
+              "term": "Your block is real code",
+              "text": "when space pressed is a real **event handler**: `on_key(\"space\")` names code to run later, the exact moment the key is pressed. Games use this for every button.",
+              "image": "/demo/archery/dg-event-code.png"
+            }
+          },
+          {
+            "type": "question",
+            "caption": "When does a 'when SPACE pressed' block run?",
+            "teacherNote": "Events check before building.",
+            "options": [
+              {
+                "label": "The moment you press SPACE",
+                "correct": true,
+                "feedback": "Yes! An event waits for its moment, then fires."
+              },
+              {
+                "label": "Right away when you press Run",
+                "correct": false,
+                "feedback": "No, it WAITS for the key press.",
+                "misconception": "thinks events run immediately"
+              },
+              {
+                "label": "Never, it just sits there",
+                "correct": false,
+                "feedback": "It runs, the instant you press SPACE.",
+                "misconception": "doesn't trust the event"
+              }
+            ]
           }
         ],
-        "body": "A **when space pressed** block sleeps until YOU press the key, then it runs instantly. That is an **event**: code that waits for a moment. Timing is everything."
+        "body": "A **when space pressed** block sleeps until YOU press the key, then runs instantly. That is an **event**: code that waits for a moment."
       }
     },
     {
       "id": "halftime-check",
-      "title": "Coach's check 🎪",
+      "title": "Coach's check",
       "stepType": "checkpoint",
       "estimatedMinutes": 2,
-      "instructions": "Tap through the story, then press Next.",
+      "instructions": "Tap through the check, then press Next.",
       "stageType": "teach",
       "theory": {
-        "title": "Coach's check 🎪",
+        "title": "Coach's check",
         "beats": [
           {
-            "type": "concept",
+            "type": "story",
+            "image": "/demo/archery/p-halftime.png",
+            "imageDescription": "Coach Vega and Cole share a water break behind the tent; Coach gives an encouraging pat.",
+            "caption": "Halftime behind the **big top**",
+            "say": "Halfway to the big show. Coach Vega checks what you have learned before the hardest tricks."
+          },
+          {
+            "type": "question",
             "caption": "Your score is a box. What does add do?",
             "teacherNote": "Variables recall.",
             "options": [
@@ -350,7 +525,7 @@
             ]
           },
           {
-            "type": "concept",
+            "type": "question",
             "caption": "A when space pressed block runs...",
             "teacherNote": "Events recall.",
             "options": [
@@ -374,7 +549,7 @@
             ]
           }
         ],
-        "body": "Coach's check 🎪"
+        "body": "Halfway to the big show. Coach Vega checks what you have learned before the hardest tricks."
       },
       "conceptIds": [
         "events"
@@ -382,9 +557,9 @@
     },
     {
       "id": "read-the-target",
-      "title": "Read the target 🚦",
+      "title": "Read the target",
       "stepType": "practice",
-      "estimatedMinutes": 5,
+      "estimatedMinutes": 6,
       "conceptIds": [
         "conditionals"
       ],
@@ -402,19 +577,54 @@
       },
       "toolbox": "archery-4",
       "theory": {
-        "title": "Read the target 🚦",
+        "title": "Read the target",
         "beats": [
+          {
+            "type": "story",
+            "image": "/demo/archery/p-read.png",
+            "imageDescription": "Cole studies the target rings, the gold glowing brightest, reading where the arrow landed.",
+            "caption": "Read the ring, then **decide**",
+            "say": "Gold is worth most, black the least. A marksman reads WHERE the arrow lands and scores it right."
+          },
           {
             "type": "concept",
             "explainer": {
               "term": "IF this, THEN that",
-              "text": "An **if** block checks a question. **If** the arrow is on gold, **then** add 200. The ring sensor answers true or false."
+              "text": "An **if** block checks a question. **If** the arrow is on gold, **then** add 200. The ring sensor answers **true** or **false**.",
+              "image": "/demo/archery/dg-ifelse.png"
             }
           },
           {
-            "type": "story",
-            "caption": "Coach: gold is worth most, read the ring",
-            "say": "Wrap your add-score in an **if arrow on gold** check. Only a gold hit pays 200."
+            "type": "concept",
+            "explainer": {
+              "term": "Your block is real code",
+              "text": "An if block is a real **if statement**: `if ring == \"gold\": score += 200`. The code inside runs only when the question is true. Every app makes decisions this way.",
+              "image": "/demo/archery/dg-if-code.png"
+            }
+          },
+          {
+            "type": "question",
+            "caption": "An if block runs the code inside only when...",
+            "teacherNote": "Conditionals check before building.",
+            "options": [
+              {
+                "label": "Its question is true",
+                "correct": true,
+                "feedback": "Yes! If checks a true/false question first."
+              },
+              {
+                "label": "Always, every time",
+                "correct": false,
+                "feedback": "No, only when the question is true.",
+                "misconception": "thinks if always runs"
+              },
+              {
+                "label": "Only when you press Run",
+                "correct": false,
+                "feedback": "It runs when its question is true, not just on Run.",
+                "misconception": "confuses if with the run button"
+              }
+            ]
           }
         ],
         "body": "An **if** block checks a question. **If** the arrow is on gold, **then** add 200. The ring sensor answers true or false."
@@ -422,9 +632,9 @@
     },
     {
       "id": "never-miss",
-      "title": "Never miss 🎯",
+      "title": "Never miss",
       "stepType": "practice",
-      "estimatedMinutes": 5,
+      "estimatedMinutes": 6,
       "conceptIds": [
         "conditionals"
       ],
@@ -441,19 +651,45 @@
       },
       "toolbox": "archery-4",
       "theory": {
-        "title": "Never miss 🎯",
+        "title": "Never miss",
         "beats": [
+          {
+            "type": "story",
+            "image": "/demo/archery/p-nevermiss.png",
+            "imageDescription": "Cole mid trick-shot, a fan of arrows clustered in the gold, a small crowd in awe.",
+            "caption": "Read every ring **without thinking**",
+            "say": "Trick after trick, Cole reads every ring in a blink. Give your code an if-check for each colour."
+          },
           {
             "type": "concept",
             "explainer": {
               "term": "One if for each ring",
-              "text": "Real code handles every case. **If** gold add 200, **if** red add 150, **if** blue add 100, **if** black add 50."
+              "text": "Real code handles **every case**. **If** gold add 200, **if** red add 150, **if** blue add 100, **if** black add 50. One if per colour."
             }
           },
           {
-            "type": "story",
-            "caption": "Trick after trick, Clint reads them all",
-            "say": "Add an if-check for each ring, then climb to 500."
+            "type": "question",
+            "caption": "Why use a separate if for each ring?",
+            "teacherNote": "Handle-every-case check.",
+            "options": [
+              {
+                "label": "So every colour scores its own points",
+                "correct": true,
+                "feedback": "Right! Each ring is worth a different number."
+              },
+              {
+                "label": "To make the code run slower",
+                "correct": false,
+                "feedback": "No, it is to score each colour correctly.",
+                "misconception": "thinks more code is just slower"
+              },
+              {
+                "label": "Because only gold matters",
+                "correct": false,
+                "feedback": "Every ring scores. Red, blue and black count too.",
+                "misconception": "ignores the other rings"
+              }
+            ]
           }
         ],
         "body": "Real code handles every case. **If** gold add 200, **if** red add 150, **if** blue add 100, **if** black add 50."
@@ -461,9 +697,9 @@
     },
     {
       "id": "call-your-shot",
-      "title": "Call your shot 📡",
+      "title": "Call your shot",
       "stepType": "practice",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 5,
       "conceptIds": [
         "broadcasting"
       ],
@@ -478,29 +714,64 @@
       },
       "toolbox": "archery-5",
       "theory": {
-        "title": "Call your shot 📡",
+        "title": "Call your shot",
         "beats": [
+          {
+            "type": "story",
+            "image": "/demo/archery/p-call.png",
+            "imageDescription": "Cole theatrically calls his shot; the crowd hushes and the duck mascot pops up.",
+            "caption": "Cole's signature: he **calls** the shot",
+            "say": "Cole's signature move: he announces the trick, the crowd hushes, and the duck mascot pops up. Score a hit, then signal it."
+          },
           {
             "type": "concept",
             "explainer": {
               "term": "A signal talks to everyone",
-              "text": "**Broadcast** sends a message. Every **when I get** block listening for it springs to life."
+              "text": "**Broadcast** sends a message. Every **when I get** block listening for it springs to life at once.",
+              "image": "/demo/archery/dg-broadcast.png"
             }
           },
           {
-            "type": "story",
-            "caption": "Clint's signature: he CALLS the shot",
-            "say": "Score a hit, then signal hit. Watch the mascot pop up."
+            "type": "concept",
+            "explainer": {
+              "term": "Your block is real code",
+              "text": "Signal is real **message passing**: `send(\"hit\")` wakes every listener waiting on \"hit\". This is how the parts of a big program talk to each other.",
+              "image": "/demo/archery/dg-broadcast-code.png"
+            }
+          },
+          {
+            "type": "question",
+            "caption": "What does 'signal hit' do?",
+            "teacherNote": "Broadcasting check before building.",
+            "options": [
+              {
+                "label": "Wakes every 'when I get hit' block",
+                "correct": true,
+                "feedback": "Yes! One signal wakes every listener at once."
+              },
+              {
+                "label": "Adds one point to the score",
+                "correct": false,
+                "feedback": "No, a signal sends a message, it does not score.",
+                "misconception": "confuses broadcast with scoring"
+              },
+              {
+                "label": "Ends the game",
+                "correct": false,
+                "feedback": "It sends a message, the game keeps going.",
+                "misconception": "thinks broadcast stops the program"
+              }
+            ]
           }
         ],
-        "body": "**Broadcast** sends a message. Every **when I get** block listening for it springs to life."
+        "body": "**Broadcast** sends a message. Every **when I get** block listening for it springs to life at once."
       }
     },
     {
       "id": "the-big-show",
-      "title": "The big show 🌟",
+      "title": "The big show",
       "stepType": "practice",
-      "estimatedMinutes": 6,
+      "estimatedMinutes": 7,
       "conceptIds": [
         "conditionals"
       ],
@@ -516,57 +787,91 @@
         "forcingHint": "Use your shot + if-checks to read every ring and reach 800.",
         "mascot": {
           "hawk": true
+        },
+        "assets": {
+          "bg": "/demo/archery/bg-night.webp"
         }
       },
       "toolbox": "archery-5",
       "theory": {
-        "title": "The big show 🌟",
+        "title": "The big show",
         "beats": [
+          {
+            "type": "story",
+            "image": "/demo/archery/p-bigshow.png",
+            "imageDescription": "Night inside the big-top: Cole alone in the center ring under a spotlight, a packed crowd on its feet.",
+            "caption": "Center ring. The **whole show** is watching",
+            "say": "The Ringmaster calls Cole to center ring. One round, everything together, the crowd on its feet. Drive the score to 800."
+          },
           {
             "type": "concept",
             "explainer": {
               "term": "Everything, together",
-              "text": "Aim (**motion**), keep **score** (variables), fire on **SPACE** (events), **read** each ring (if/else), and **signal** your hits (broadcast)."
+              "text": "Aim (**motion**), keep **score** (variables), fire on **SPACE** (events), **read** each ring (if/else), and **signal** your hits (broadcast). Five powers, one round."
             }
           },
           {
-            "type": "story",
-            "caption": "The Ringmaster calls Clint to center ring",
-            "say": "One big round. Use every skill and drive the score to 800."
+            "type": "question",
+            "caption": "Which coding powers does the big show use?",
+            "teacherNote": "Synthesis check.",
+            "options": [
+              {
+                "label": "All five: aim, score, events, if, signal",
+                "correct": true,
+                "feedback": "Yes! The finale weaves every skill together."
+              },
+              {
+                "label": "Only aiming",
+                "correct": false,
+                "feedback": "Aiming is just one. The show needs all five.",
+                "misconception": "under-counts the skills"
+              },
+              {
+                "label": "Only keeping score",
+                "correct": false,
+                "feedback": "Score is one power. You need all five together.",
+                "misconception": "under-counts the skills"
+              }
+            ]
           }
         ],
-        "body": "Aim (**motion**), keep **score** (variables), fire on **SPACE** (events), **read** each ring (if/else), and **signal** your hits (broadcast)."
+        "body": "Aim (**motion**), keep **score** (variables), fire on **SPACE** (events), **read** each ring (if/else), and **signal** your hits (broadcast). Five powers, one round."
       }
     },
     {
       "id": "you-are-hawkeye",
-      "title": "You are HAWKEYE 🦅",
+      "title": "You are Hawkeye",
       "stepType": "celebrate",
-      "estimatedMinutes": 2,
+      "estimatedMinutes": 3,
       "instructions": "Tap through the story, then press Next.",
       "stageType": "teach",
       "theory": {
-        "title": "You are HAWKEYE 🦅",
+        "title": "You are Hawkeye",
         "beats": [
           {
-            "type": "story",
-            "caption": "The crowd chants HAWK-EYE",
-            "say": "Bullseye after bullseye. The whole carnival is on its feet, chanting one name. A real hawk circles overhead. From tonight, the boy who never misses is Hawkeye."
+            "type": "celebrate",
+            "image": "/demo/archery/p-hawkeye.png",
+            "imageDescription": "Cole triumphant under the spotlight as a real hawk circles above and the crowd cheers.",
+            "caption": "The crowd chants **HAWK-EYE**",
+            "say": "Bullseye after bullseye. The whole carnival is on its feet, chanting one name. A real hawk circles overhead, and Coach Vega grins. The boy who never misses just earned his name: Hawkeye."
           },
           {
             "type": "concept",
             "explainer": {
               "term": "5 marksman skills = 5 coding powers",
-              "text": "You steered the **aim** (motion), kept **score** (variables), fired on **cue** (events), **read** every ring (if/else), and **called** your shots (broadcast). That is real coding."
+              "text": "You steered the **aim** (motion), kept **score** (variables), fired on **cue** (events), **read** every ring (if/else), and **called** your shots (broadcast). That is real coding.",
+              "image": "/demo/archery/dg-coords.png"
             }
           },
           {
             "type": "story",
-            "caption": "Next mission is coming",
-            "say": "Clint's carnival days are over. Next, the world's greatest marksman becomes a hero. Ship it, champ!"
+            "image": "/demo/archery/onb-5-become.png",
+            "imageDescription": "Cole in his archer outfit on the lit stage, hawk circling, ready for what's next.",
+            "caption": "Your next mission is **coming**",
+            "say": "Cole's carnival days are just the start. The world's greatest marksman is only getting started. Ship it, champ!"
           }
         ],
-        "body": "Bullseye after bullseye. The whole carnival is on its feet, chanting one name. A real hawk circles overhead. From tonight, the boy who never misses is Hawkeye."
+        "body": "Bullseye after bullseye. The whole carnival is on its feet, chanting one name. A real hawk circles overhead, and Coach Vega grins. The boy who never misses just earned his name: Hawkeye."
       },
       "conceptIds": [
         "motion",

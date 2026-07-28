@@ -31,14 +31,14 @@ const COLOR_CAST = "#e64980"; // broadcast (pink)
 // ── MOTION: glide the reticle to coordinates ────────────────────────────────
 Blockly.Blocks["archery_glide"] = {
   init(this: Blockly.Block) {
-    this.appendDummyInput().appendField("🏹  glide the arrow to");
+    this.appendDummyInput().appendField("glide the arrow to");
     this.appendValueInput("X").setCheck("Number").appendField("x");
     this.appendValueInput("Y").setCheck("Number").appendField("y");
     this.setInputsInline(true);
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setColour(COLOR_MOVE);
-    this.setTooltip("Steer the aim to a spot. (0, 0) is the bullseye — dead centre!");
+    this.setTooltip("Steer the aim to a spot. (0, 0) is the bullseye, dead centre!");
   },
 };
 javascriptGenerator.forBlock["archery_glide"] = function (block) {
@@ -51,13 +51,13 @@ javascriptGenerator.forBlock["archery_glide"] = function (block) {
 Blockly.Blocks["archery_nudge"] = {
   init(this: Blockly.Block) {
     this.appendDummyInput()
-      .appendField("🎯  nudge aim")
+      .appendField("nudge aim")
       .appendField(
         new Blockly.FieldDropdown([
-          ["⬆ up", "up"],
-          ["⬇ down", "down"],
-          ["⬅ left", "left"],
-          ["right ➡", "right"],
+          ["up", "up"],
+          ["down", "down"],
+          ["left", "left"],
+          ["right", "right"],
         ]),
         "DIR",
       );
@@ -76,7 +76,7 @@ javascriptGenerator.forBlock["archery_nudge"] = function (block) {
 // ── VARIABLES: add to the score box ─────────────────────────────────────────
 Blockly.Blocks["archery_add_score"] = {
   init(this: Blockly.Block) {
-    this.appendValueInput("N").setCheck("Number").appendField("➕  add");
+    this.appendValueInput("N").setCheck("Number").appendField("add");
     this.appendDummyInput().appendField("to score");
     this.setInputsInline(true);
     this.setPreviousStatement(true, null);
@@ -96,7 +96,7 @@ Blockly.Blocks["archery_when_space"] = {
     this.appendDummyInput()
       .appendField("when")
       .appendField(
-        new Blockly.FieldDropdown([["space ␣", "space"]]),
+        new Blockly.FieldDropdown([["space", "space"]]),
         "KEY",
       )
       .appendField("pressed");
@@ -114,7 +114,7 @@ javascriptGenerator.forBlock["archery_when_space"] = function (block) {
 // ── EVENTS: loose the arrow (score the current aim) ─────────────────────────
 Blockly.Blocks["archery_shoot"] = {
   init(this: Blockly.Block) {
-    this.appendDummyInput().appendField("🏹  loose the arrow!");
+    this.appendDummyInput().appendField("loose the arrow!");
     this.setInputsInline(true);
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
@@ -130,7 +130,7 @@ javascriptGenerator.forBlock["archery_shoot"] = function () {
 Blockly.Blocks["archery_take_shots"] = {
   init(this: Blockly.Block) {
     this.appendDummyInput()
-      .appendField("🎪  take")
+      .appendField("take")
       .appendField(
         new Blockly.FieldDropdown([
           ["1", "1"],
@@ -156,13 +156,13 @@ javascriptGenerator.forBlock["archery_take_shots"] = function (block) {
 Blockly.Blocks["archery_touching"] = {
   init(this: Blockly.Block) {
     this.appendDummyInput()
-      .appendField("🎯  arrow on")
+      .appendField("arrow on")
       .appendField(
         new Blockly.FieldDropdown([
-          ["🟡 gold", "gold"],
-          ["🔴 red", "red"],
-          ["🔵 blue", "blue"],
-          ["⚫ black", "black"],
+          ["gold", "gold"],
+          ["red", "red"],
+          ["blue", "blue"],
+          ["black", "black"],
         ]),
         "RING",
       )
@@ -181,11 +181,11 @@ javascriptGenerator.forBlock["archery_touching"] = function (block) {
 Blockly.Blocks["archery_broadcast"] = {
   init(this: Blockly.Block) {
     this.appendDummyInput()
-      .appendField("📡  signal")
+      .appendField("signal")
       .appendField(
         new Blockly.FieldDropdown([
-          ["hit! 🎯", "hit"],
-          ["new arrow 🏹", "new-arrow"],
+          ["hit!", "hit"],
+          ["new arrow", "new-arrow"],
         ]),
         "MSG",
       );
@@ -209,8 +209,8 @@ Blockly.Blocks["archery_when_get"] = {
       .appendField("when I get")
       .appendField(
         new Blockly.FieldDropdown([
-          ["hit! 🎯", "hit"],
-          ["new arrow 🏹", "new-arrow"],
+          ["hit!", "hit"],
+          ["new arrow", "new-arrow"],
         ]),
         "MSG",
       );

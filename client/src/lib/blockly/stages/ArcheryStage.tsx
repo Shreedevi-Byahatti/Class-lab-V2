@@ -63,9 +63,10 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
   // per-task config). The painted target in the bg is hidden under our crisp,
   // scoring-aligned CSS rings; only its outer white rim + wooden stand + meadow
   // show through. Measured centre/size below place our rings exactly over it.
-  const bgSrc = config?.assets?.bg ?? "/demo/archery/archery-target.webp";
-  const duckSrc = config?.mascot?.image ?? "/demo/archery/duck.webp";
+  const bgSrc = config?.assets?.bg ?? "/demo/archery/bg-day.webp";
+  const duckSrc = config?.mascot?.image ?? "/demo/archery/duck-flat.webp";
   const reticleSrc = config?.assets?.reticle ?? "/demo/archery/reticle.svg";
+  const hawkSrc = "/demo/archery/hawk.webp";
   const isHawk = !!config?.mascot?.hawk;
 
   // ── live state (rendered) ──
@@ -261,10 +262,19 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
     black: "#212529",
   };
 
+  // a landed arrow marker (emoji-free): red impact point + wooden shaft + gold fletch
+  const ArrowMark = () => (
+    <svg width="24" height="24" viewBox="0 0 24 24" style={{ display: "block" }}>
+      <line x1="22" y1="2" x2="11" y2="13" stroke="#6b4423" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M19.5 0.5 L23.5 3.5 L19 5 Z" fill="#f6c445" />
+      <circle cx="11" cy="13" r="3.2" fill="#e03131" stroke="#fff" strokeWidth="1.3" />
+    </svg>
+  );
+
   return (
     <div className="w-full h-full flex items-center justify-center relative select-none overflow-hidden" style={{ background: "#a9d7f5" }}>
-      {/* the real .sb3 meadow-and-target scene, pinned to its native 4:3 so our
-          overlaid rings land exactly on the painted target's centre */}
+      {/* painterly carnival backdrop (same world as the story panels), pinned 4:3.
+          The center is deliberately clear; the crisp scoring target is drawn on top. */}
       <div
         className="relative"
         style={{
@@ -276,23 +286,25 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
           backgroundPosition: "center",
         }}
       >
-        {/* score badge */}
-        <div className="absolute top-2 left-2 px-3 py-1.5 rounded-full text-[15px] font-black z-20" style={{ background: "#212529", color: "#ffd43b", boxShadow: "0 4px 12px rgba(0,0,0,.35)" }}>
-          🎯 Score: {score}
+        {/* score badge (emoji-free: a tiny CSS target glyph) */}
+        <div className="absolute top-2 left-2 px-3 py-1.5 rounded-full text-[15px] font-black z-20 flex items-center gap-1.5" style={{ background: "#212529", color: "#ffd43b", boxShadow: "0 4px 12px rgba(0,0,0,.35)" }}>
+          <span style={{ width: 16, height: 16, borderRadius: "50%", background: "#e03131", border: "2px solid #fff", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+            <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#ffd43b" }} />
+          </span>
+          Score: {score}
         </div>
 
-        {/* our crisp, scoring-aligned rings, sized + placed OVER the painted
-            target (centre 49.8%/49.7%, black-outer ≈ 56.9% of image width) */}
+        {/* the crisp, self-contained scoring target: ground shadow + white rim +
+            equal-width rings, drawn at a fixed spot so it always aligns to scoring */}
         <div
           className="absolute"
-          style={{
-            left: "49.8%",
-            top: "49.7%",
-            width: "56.9%",
-            aspectRatio: "1 / 1",
-            transform: "translate(-50%,-50%)",
-          }}
+          style={{ left: "50%", top: "49%", width: "46%", aspectRatio: "1 / 1", transform: "translate(-50%,-50%)" }}
         >
+          {/* soft ground shadow */}
+          <div style={{ position: "absolute", left: "50%", top: "101%", width: "78%", height: "13%", transform: "translate(-50%,-50%)", borderRadius: "50%", background: "rgba(0,0,0,.28)", filter: "blur(7px)" }} />
+          {/* white rim disc (the target's border), gives the mounted look + depth */}
+          <div style={{ position: "absolute", left: "50%", top: "50%", width: "110%", height: "110%", transform: "translate(-50%,-50%)", borderRadius: "50%", background: "#fff", boxShadow: "0 14px 32px rgba(0,0,0,.45)", border: "2px solid rgba(0,0,0,.08)" }} />
+
           {rings.map((r, i) => {
             const outer = ringOuterRadius(i, rings.length); // 0..BOARD_R
             const sizePct = (outer / BOARD_R) * 100; // diameter as % of board
@@ -310,14 +322,14 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
             return <div key={r.color} style={c} />;
           })}
 
-          {/* landed arrows */}
+          {/* landed arrows (emoji-free SVG marker) */}
           {arrows.map((a, i) => (
-            <div key={i} style={{ position: "absolute", left: `${toPct(a.x)}%`, top: `${toPct(a.y)}%`, transform: "translate(-50%,-50%)", fontSize: 22, filter: "drop-shadow(0 1px 2px rgba(0,0,0,.5))" }}>
-              🏹
+            <div key={i} style={{ position: "absolute", left: `${toPct(a.x)}%`, top: `${toPct(a.y)}%`, transform: "translate(-50%,-50%)", filter: "drop-shadow(0 1px 2px rgba(0,0,0,.5))" }}>
+              <ArrowMark />
             </div>
           ))}
 
-          {/* the reticle — the real .sb3 crosshair (recolored); ✛ if it 404s */}
+          {/* the reticle — recolored crosshair; ✛ if it 404s */}
           <img
             src={reticleSrc}
             alt="aim"
@@ -326,7 +338,7 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
               position: "absolute",
               left: `${toPct(shownX)}%`,
               top: `${toPct(shownY)}%`,
-              width: "13%",
+              width: "16%",
               transform: "translate(-50%,-50%)",
               filter: "drop-shadow(0 2px 3px rgba(0,0,0,.5))",
               transition: drift ? "none" : "left .12s linear, top .12s linear",
@@ -336,23 +348,19 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
 
         {/* the hit flash */}
         {flash && (
-          <div className="absolute top-[49.7%] left-[49.8%] -translate-x-1/2 -translate-y-1/2 px-4 py-2 rounded-xl text-[20px] font-black pointer-events-none z-20" style={{ background: "rgba(8,8,18,.72)", color: flash.points > 0 ? "#ffd43b" : "#ff8787" }}>
+          <div className="absolute top-[49%] left-1/2 -translate-x-1/2 -translate-y-1/2 px-4 py-2 rounded-xl text-[20px] font-black pointer-events-none z-20" style={{ background: "rgba(8,8,18,.72)", color: flash.points > 0 ? "#ffd43b" : "#ff8787" }}>
             {flash.points > 0 ? `${flash.color.toUpperCase()}! +${flash.points}` : "MISS!"}
           </div>
         )}
 
-        {/* the carnival mascot (duck) — or a hawk for the finale flourish */}
+        {/* the carnival mascot: painterly duck normally, a real hawk for the finale */}
         {mascot && (
-          isHawk ? (
-            <div className="absolute bottom-1 right-2 text-[52px] z-20" style={{ filter: "drop-shadow(0 3px 6px rgba(0,0,0,.4))" }}>🦅</div>
-          ) : (
-            <img
-              src={duckSrc}
-              alt="carnival mascot"
-              className="absolute bottom-1 right-1 z-20"
-              style={{ height: "38%", filter: "drop-shadow(0 3px 6px rgba(0,0,0,.4))" }}
-            />
-          )
+          <img
+            src={isHawk ? hawkSrc : duckSrc}
+            alt={isHawk ? "hawk" : "carnival mascot"}
+            className="absolute bottom-1 right-1 z-20"
+            style={{ height: isHawk ? "30%" : "40%", filter: "drop-shadow(0 3px 6px rgba(0,0,0,.4))" }}
+          />
         )}
       </div>
     </div>
