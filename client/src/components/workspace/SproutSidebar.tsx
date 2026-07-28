@@ -11,6 +11,7 @@ import { SinkStage, type SinkConfig } from "@/lib/blockly/stages/SinkStage";
 import { PixelMazeStage } from "@/lib/blockly/stages/PixelMazeStage";
 import { PizzaStage, type PizzaConfig, type RailFocus, type RailTime } from "@/lib/blockly/stages/PizzaStage";
 import { ShootoutStage } from "@/lib/blockly/stages/ShootoutStage";
+import { ArcheryStage, type ArcheryConfig } from "@/lib/blockly/stages/ArcheryStage";
 import type { ShootoutConfig } from "@/lib/blockly/stages/shootoutSim";
 import type { RailReaction, RailCast } from "@/lib/blockly/stages/pizzaScene";
 import type { LessonProject, LessonTask } from "./LessonSidebar";
@@ -627,6 +628,18 @@ export function SproutSidebar({
                 key={currentTask.id}
                 ref={mazeStageRef}
                 config={currentTask.stageConfig as unknown as ShootoutConfig}
+              />
+            );
+          }
+          if (activeStageType === "archery") {
+            // Archery ("Hawkeye: The Origin", G5-6) — the ring target + drifting
+            // reticle + score; the kid codes motion/variables/events/if-else/
+            // broadcast. archery-game.json runs in stepFocus/SproutSidebar.
+            return (
+              <ArcheryStage
+                key={currentTask.id}
+                ref={mazeStageRef}
+                config={currentTask.stageConfig as unknown as ArcheryConfig}
               />
             );
           }

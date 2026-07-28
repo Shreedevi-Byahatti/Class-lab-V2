@@ -126,6 +126,32 @@ javascriptGenerator.forBlock["archery_shoot"] = function () {
   return `await rt.shoot();\n`;
 };
 
+// ── EVENTS: the round driver (keeps the show going for N shots) ─────────────
+Blockly.Blocks["archery_take_shots"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput()
+      .appendField("🎪  take")
+      .appendField(
+        new Blockly.FieldDropdown([
+          ["1", "1"],
+          ["3", "3"],
+          ["5", "5"],
+        ]),
+        "N",
+      )
+      .appendField("shots");
+    this.setInputsInline(true);
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour(COLOR_EVENT);
+    this.setTooltip("Start the round. Aim, then press SPACE to loose each arrow!");
+  },
+};
+javascriptGenerator.forBlock["archery_take_shots"] = function (block) {
+  const n = Number(block.getFieldValue("N") ?? 1) || 1;
+  return `await rt.aimRound(${n});\n`;
+};
+
 // ── CONDITIONALS: ring sensor (Boolean) ─────────────────────────────────────
 Blockly.Blocks["archery_touching"] = {
   init(this: Blockly.Block) {
@@ -172,7 +198,8 @@ Blockly.Blocks["archery_broadcast"] = {
 };
 javascriptGenerator.forBlock["archery_broadcast"] = function (block) {
   const msg = block.getFieldValue("MSG") || "hit";
-  return `await rt.broadcast("${msg}");\n`;
+  // broadcastArchery pops the mascot on stage AND fires the `when I get` hats.
+  return `await rt.broadcastArchery("${msg}");\n`;
 };
 
 // ── BROADCAST: when I get [message] (hat) ───────────────────────────────────
