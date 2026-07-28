@@ -513,7 +513,10 @@
           "archery_when_space",
           "controls_if"
         ],
-        "forcingHint": "Use your shot + if-checks to read every ring and reach 800."
+        "forcingHint": "Use your shot + if-checks to read every ring and reach 800.",
+        "mascot": {
+          "hawk": true
+        }
       },
       "toolbox": "archery-5",
       "theory": {
