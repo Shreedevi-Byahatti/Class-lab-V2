@@ -16,6 +16,7 @@ import "@/lib/blockly/blocks-movement"; // registers movement_up/down/left/right
 import "@/lib/blockly/blocks-workshop"; // registers workshop_paint_part + JS generator
 import "@/lib/blockly/blocks-shootout"; // registers shootout_set_aim/set_power/change_power/shoot + reporters
 import "@/lib/blockly/blocks-shootout-events"; // registers shootout when-whistle/receive hats + feint/broadcast
+import "@/lib/blockly/blocks-archery"; // registers archery glide/nudge/add_score/when-space/shoot/touching/broadcast
 import { MazeStage, type MazeStageRef, type MazeConfig } from "@/lib/blockly/stages/MazeStage";
 import { ScavengeStage, type ScavengeConfig } from "@/lib/blockly/stages/ScavengeStage";
 import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";
