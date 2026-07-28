@@ -109,33 +109,44 @@
               "text": "A **glide** block is a real command: `move_to(x, y)`. The two numbers are its **coordinates**, where to send the aim. Real programmers move things this exact way.",
               "image": "/demo/archery/dg-glide-code.png"
             }
-          },
-          {
-            "type": "question",
-            "caption": "What do the two numbers in a glide block mean?",
-            "teacherNote": "Coordinates check before building.",
-            "options": [
-              {
-                "label": "Where to send the aim: x and y",
-                "correct": true,
-                "feedback": "Yes! The two numbers are coordinates, a spot on the target grid."
-              },
-              {
-                "label": "How many points you win",
-                "correct": false,
-                "feedback": "Not points. They are the x and y spot to aim at.",
-                "misconception": "confuses coordinates with score"
-              },
-              {
-                "label": "How many arrows to fire",
-                "correct": false,
-                "feedback": "No, they are the aim's x and y, not a count.",
-                "misconception": "confuses coordinates with a count"
-              }
-            ]
           }
         ],
         "body": "The target is a grid. **(0, 0)** is the bullseye, dead centre. Bigger numbers move the aim away from it. Steer the aim with a **glide** block."
+      },
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "archery_glide",
+                  "inputs": {
+                    "X": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    },
+                    "Y": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
       }
     },
     {
@@ -172,106 +183,45 @@
               "term": "Small numbers, near the centre",
               "text": "Want the gold? Aim for **(0, 0)**. A spot like (60, 60) lands way out on the black. Small numbers stay near the centre."
             }
-          },
-          {
-            "type": "question",
-            "caption": "You glide to (60, 60). Where does the aim land?",
-            "teacherNote": "Reinforce small = centre.",
-            "options": [
-              {
-                "label": "Far out on the black ring",
-                "correct": true,
-                "feedback": "Right! Big numbers land far from the gold."
-              },
-              {
-                "label": "On the gold bullseye",
-                "correct": false,
-                "feedback": "The gold is (0, 0). (60, 60) is far out.",
-                "misconception": "thinks any coordinate hits centre"
-              },
-              {
-                "label": "Off the target completely",
-                "correct": false,
-                "feedback": "Not off, but far out on the black.",
-                "misconception": "over-estimates the distance"
-              }
-            ]
           }
         ],
         "body": "Want the gold? Aim for **(0, 0)**. A spot like (60, 60) lands way out on the black. Small numbers stay near the centre."
-      }
-    },
-    {
-      "id": "coachs-eye",
-      "title": "Vega's test",
-      "stepType": "checkpoint",
-      "estimatedMinutes": 2,
-      "instructions": "Tap through the check, then press Next.",
-      "stageType": "teach",
-      "theory": {
-        "title": "Vega's test",
-        "beats": [
-          {
-            "type": "story",
-            "image": "/demo/archery/p-coachseye.png",
-            "imageDescription": "Vega points at a rooftop target like a teacher; Cole thinks, neon city behind.",
-            "caption": "Vega tests your **eye**",
-            "say": "Before the next lesson, Vega has two quick questions up on the roof. Read the target and answer."
-          },
-          {
-            "type": "question",
-            "caption": "Where is (0, 0) on the target?",
-            "teacherNote": "Coordinates check.",
-            "options": [
-              {
-                "label": "The gold bullseye, dead centre",
-                "correct": true,
-                "feedback": "Right! (0, 0) is the centre. Aim there for the most points."
-              },
-              {
-                "label": "The top-left corner",
-                "correct": false,
-                "feedback": "On this target, (0, 0) is the CENTRE, the gold.",
-                "misconception": "confuses screen origin with target centre"
-              },
-              {
-                "label": "Anywhere you like",
-                "correct": false,
-                "feedback": "Nope, (0, 0) is one exact spot.",
-                "misconception": "thinks coordinates are approximate"
-              }
-            ]
-          },
-          {
-            "type": "question",
-            "caption": "What does a glide block do?",
-            "teacherNote": "Motion recall.",
-            "options": [
-              {
-                "label": "Moves the aim to a spot you pick",
-                "correct": true,
-                "feedback": "Yes! Glide steers the aim to coordinates."
-              },
-              {
-                "label": "Adds points to your score",
-                "correct": false,
-                "feedback": "That is the score block, coming up next.",
-                "misconception": "confuses motion with scoring"
-              },
-              {
-                "label": "Fires the arrow",
-                "correct": false,
-                "feedback": "Not yet, that is the shoot block later.",
-                "misconception": "confuses aim with shoot"
-              }
-            ]
-          }
-        ],
-        "body": "Before the next lesson, Vega has two quick questions up on the roof. Read the target and answer."
       },
-      "conceptIds": [
-        "motion"
-      ]
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "archery_glide",
+                  "inputs": {
+                    "X": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    },
+                    "Y": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
     },
     {
       "id": "every-shot-counts",
@@ -317,33 +267,59 @@
               "text": "The add block is a real line of code: `score = score + 200`. It takes the old score, adds 200, and saves it back. That is how every game keeps score.",
               "image": "/demo/archery/dg-add-code.png"
             }
-          },
-          {
-            "type": "question",
-            "caption": "What does 'add 200 to score' do?",
-            "teacherNote": "Variables check before building.",
-            "options": [
-              {
-                "label": "Grows the score box by 200",
-                "correct": true,
-                "feedback": "Exactly! It adds 200 to whatever score already holds."
-              },
-              {
-                "label": "Sets the score to 200 every time",
-                "correct": false,
-                "feedback": "No, it ADDS 200, it does not reset the box.",
-                "misconception": "confuses add with set"
-              },
-              {
-                "label": "Fires an arrow",
-                "correct": false,
-                "feedback": "That is the shoot block, not scoring.",
-                "misconception": "confuses variable with action"
-              }
-            ]
           }
         ],
         "body": "**Score** is a box holding a number. **Add** puts more in, and it **remembers** between shots. Gold is worth 200."
+      },
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "archery_glide",
+                  "inputs": {
+                    "X": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    },
+                    "Y": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "archery_add_score",
+                      "inputs": {
+                        "N": {
+                          "shadow": {
+                            "type": "math_number",
+                            "fields": {
+                              "NUM": 200
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
       }
     },
     {
@@ -381,33 +357,89 @@
               "term": "Change it again and again",
               "text": "Every time you **add**, the box grows from where it was. Three golds = 200 + 200 + 200 = 600. The variable keeps a **running total**."
             }
-          },
-          {
-            "type": "question",
-            "caption": "Score is 400. You add 200. What is score now?",
-            "teacherNote": "Running-total check.",
-            "options": [
-              {
-                "label": "600",
-                "correct": true,
-                "feedback": "Yes! Add grows the box: 400 + 200 = 600."
-              },
-              {
-                "label": "200",
-                "correct": false,
-                "feedback": "Add does not reset. 400 + 200 = 600.",
-                "misconception": "thinks add replaces the value"
-              },
-              {
-                "label": "2",
-                "correct": false,
-                "feedback": "It adds the points, not counts the shots. 400 + 200 = 600.",
-                "misconception": "counts shots instead of points"
-              }
-            ]
           }
         ],
         "body": "Every time you **add**, the box grows from where it was. Three golds = 200 + 200 + 200 = 600. The variable keeps a running total."
+      },
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "archery_glide",
+                  "inputs": {
+                    "X": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    },
+                    "Y": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "archery_add_score",
+                      "inputs": {
+                        "N": {
+                          "shadow": {
+                            "type": "math_number",
+                            "fields": {
+                              "NUM": 200
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "archery_add_score",
+                          "inputs": {
+                            "N": {
+                              "shadow": {
+                                "type": "math_number",
+                                "fields": {
+                                  "NUM": 200
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "archery_add_score",
+                              "inputs": {
+                                "N": {
+                                  "shadow": {
+                                    "type": "math_number",
+                                    "fields": {
+                                      "NUM": 200
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
       }
     },
     {
@@ -454,33 +486,44 @@
               "text": "when space pressed is a real **event handler**: `on_key(\"space\")` names code to run later, the exact moment the key is pressed. Games use this for every button.",
               "image": "/demo/archery/dg-event-code.png"
             }
-          },
-          {
-            "type": "question",
-            "caption": "When does a 'when SPACE pressed' block run?",
-            "teacherNote": "Events check before building.",
-            "options": [
-              {
-                "label": "The moment you press SPACE",
-                "correct": true,
-                "feedback": "Yes! An event waits for its moment, then fires."
-              },
-              {
-                "label": "Right away when you press Run",
-                "correct": false,
-                "feedback": "No, it WAITS for the key press.",
-                "misconception": "thinks events run immediately"
-              },
-              {
-                "label": "Never, it just sits there",
-                "correct": false,
-                "feedback": "It runs, the instant you press SPACE.",
-                "misconception": "doesn't trust the event"
-              }
-            ]
           }
         ],
         "body": "A **when space pressed** block sleeps until YOU press the key, then runs instantly. That is an **event**: code that waits for a moment."
+      },
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "archery_when_space",
+              "x": 32,
+              "y": 32,
+              "fields": {
+                "KEY": "space"
+              },
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "archery_shoot"
+                  }
+                }
+              }
+            },
+            {
+              "type": "event_when_flag_clicked",
+              "x": 32,
+              "y": 240,
+              "next": {
+                "block": {
+                  "type": "archery_take_shots",
+                  "fields": {
+                    "N": "3"
+                  }
+                }
+              }
+            }
+          ]
+        }
       }
     },
     {
@@ -499,6 +542,30 @@
             "imageDescription": "Cole and Vega take a breather on a rooftop ledge at night, the city glittering behind them.",
             "caption": "A breather on the **rooftop**",
             "say": "Halfway to the big showdown. Vega checks what you have learned before the hardest tricks."
+          },
+          {
+            "type": "question",
+            "caption": "Where is (0, 0) on the target?",
+            "teacherNote": "Coordinates recall.",
+            "options": [
+              {
+                "label": "The gold bullseye, dead centre",
+                "correct": true,
+                "feedback": "Right! (0, 0) is the centre. Aim there for the most points."
+              },
+              {
+                "label": "The top-left corner",
+                "correct": false,
+                "feedback": "On this target, (0, 0) is the CENTRE, the gold.",
+                "misconception": "confuses screen origin with target centre"
+              },
+              {
+                "label": "Anywhere you like",
+                "correct": false,
+                "feedback": "Nope, (0, 0) is one exact spot.",
+                "misconception": "thinks coordinates are approximate"
+              }
+            ]
           },
           {
             "type": "question",
@@ -526,7 +593,7 @@
           },
           {
             "type": "question",
-            "caption": "A when space pressed block runs...",
+            "caption": "When does a when SPACE pressed block run?",
             "teacherNote": "Events recall.",
             "options": [
               {
@@ -601,33 +668,92 @@
               "text": "An if block is a real **if statement**: `if ring == \"gold\": score += 200`. The code inside runs only when the question is true. Every app makes decisions this way.",
               "image": "/demo/archery/dg-if-code.png"
             }
-          },
-          {
-            "type": "question",
-            "caption": "An if block runs the code inside only when...",
-            "teacherNote": "Conditionals check before building.",
-            "options": [
-              {
-                "label": "Its question is true",
-                "correct": true,
-                "feedback": "Yes! If checks a true/false question first."
-              },
-              {
-                "label": "Always, every time",
-                "correct": false,
-                "feedback": "No, only when the question is true.",
-                "misconception": "thinks if always runs"
-              },
-              {
-                "label": "Only when you press Run",
-                "correct": false,
-                "feedback": "It runs when its question is true, not just on Run.",
-                "misconception": "confuses if with the run button"
-              }
-            ]
           }
         ],
         "body": "An **if** block checks a question. **If** the arrow is on gold, **then** add 200. The ring sensor answers true or false."
+      },
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "archery_glide",
+                  "inputs": {
+                    "X": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    },
+                    "Y": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "archery_take_shots",
+                      "fields": {
+                        "N": "1"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "archery_when_space",
+              "x": 340,
+              "y": 32,
+              "fields": {
+                "KEY": "space"
+              },
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "controls_if",
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "archery_touching",
+                          "fields": {
+                            "RING": "gold"
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "archery_add_score",
+                          "inputs": {
+                            "N": {
+                              "shadow": {
+                                "type": "math_number",
+                                "fields": {
+                                  "NUM": 200
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
       }
     },
     {
@@ -666,33 +792,146 @@
               "term": "One if for each ring",
               "text": "Real code handles **every case**. **If** gold add 200, **if** red add 150, **if** blue add 100, **if** black add 50. One if per colour."
             }
-          },
-          {
-            "type": "question",
-            "caption": "Why use a separate if for each ring?",
-            "teacherNote": "Handle-every-case check.",
-            "options": [
-              {
-                "label": "So every colour scores its own points",
-                "correct": true,
-                "feedback": "Right! Each ring is worth a different number."
-              },
-              {
-                "label": "To make the code run slower",
-                "correct": false,
-                "feedback": "No, it is to score each colour correctly.",
-                "misconception": "thinks more code is just slower"
-              },
-              {
-                "label": "Because only gold matters",
-                "correct": false,
-                "feedback": "Every ring scores. Red, blue and black count too.",
-                "misconception": "ignores the other rings"
-              }
-            ]
           }
         ],
         "body": "Real code handles every case. **If** gold add 200, **if** red add 150, **if** blue add 100, **if** black add 50."
+      },
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "archery_when_space",
+              "x": 32,
+              "y": 32,
+              "fields": {
+                "KEY": "space"
+              },
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "controls_if",
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "archery_touching",
+                          "fields": {
+                            "RING": "gold"
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "archery_add_score",
+                          "inputs": {
+                            "N": {
+                              "shadow": {
+                                "type": "math_number",
+                                "fields": {
+                                  "NUM": 200
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "controls_if",
+                        "inputs": {
+                          "IF0": {
+                            "block": {
+                              "type": "archery_touching",
+                              "fields": {
+                                "RING": "red"
+                              }
+                            }
+                          },
+                          "DO0": {
+                            "block": {
+                              "type": "archery_add_score",
+                              "inputs": {
+                                "N": {
+                                  "shadow": {
+                                    "type": "math_number",
+                                    "fields": {
+                                      "NUM": 150
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "controls_if",
+                            "inputs": {
+                              "IF0": {
+                                "block": {
+                                  "type": "archery_touching",
+                                  "fields": {
+                                    "RING": "blue"
+                                  }
+                                }
+                              },
+                              "DO0": {
+                                "block": {
+                                  "type": "archery_add_score",
+                                  "inputs": {
+                                    "N": {
+                                      "shadow": {
+                                        "type": "math_number",
+                                        "fields": {
+                                          "NUM": 100
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "next": {
+                              "block": {
+                                "type": "controls_if",
+                                "inputs": {
+                                  "IF0": {
+                                    "block": {
+                                      "type": "archery_touching",
+                                      "fields": {
+                                        "RING": "black"
+                                      }
+                                    }
+                                  },
+                                  "DO0": {
+                                    "block": {
+                                      "type": "archery_add_score",
+                                      "inputs": {
+                                        "N": {
+                                          "shadow": {
+                                            "type": "math_number",
+                                            "fields": {
+                                              "NUM": 50
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
       }
     },
     {
@@ -738,33 +977,64 @@
               "text": "Signal is real **message passing**: `send(\"hit\")` wakes every listener waiting on \"hit\". This is how the parts of a big program talk to each other.",
               "image": "/demo/archery/dg-broadcast-code.png"
             }
-          },
-          {
-            "type": "question",
-            "caption": "What does 'signal hit' do?",
-            "teacherNote": "Broadcasting check before building.",
-            "options": [
-              {
-                "label": "Wakes every 'when I get hit' block",
-                "correct": true,
-                "feedback": "Yes! One signal wakes every listener at once."
-              },
-              {
-                "label": "Adds one point to the score",
-                "correct": false,
-                "feedback": "No, a signal sends a message, it does not score.",
-                "misconception": "confuses broadcast with scoring"
-              },
-              {
-                "label": "Ends the game",
-                "correct": false,
-                "feedback": "It sends a message, the game keeps going.",
-                "misconception": "thinks broadcast stops the program"
-              }
-            ]
           }
         ],
         "body": "**Broadcast** sends a message. Every **when I get** block listening for it springs to life at once."
+      },
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "archery_when_space",
+              "x": 32,
+              "y": 32,
+              "fields": {
+                "KEY": "space"
+              },
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "controls_if",
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "archery_touching",
+                          "fields": {
+                            "RING": "gold"
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "archery_add_score",
+                          "inputs": {
+                            "N": {
+                              "shadow": {
+                                "type": "math_number",
+                                "fields": {
+                                  "NUM": 200
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "archery_broadcast",
+                              "fields": {
+                                "MSG": "hit"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
       }
     },
     {
@@ -809,34 +1079,339 @@
               "term": "Everything, together",
               "text": "Aim (**motion**), keep **score** (variables), fire on **SPACE** (events), **read** each ring (if/else), and **signal** your hits (broadcast). Five powers, one round."
             }
+          }
+        ],
+        "body": "Aim (**motion**), keep **score** (variables), fire on **SPACE** (events), **read** each ring (if/else), and **signal** your hits (broadcast). Five powers, one round."
+      },
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "archery_glide",
+                  "inputs": {
+                    "X": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    },
+                    "Y": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "archery_take_shots",
+                      "fields": {
+                        "N": "5"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "archery_when_space",
+              "x": 340,
+              "y": 32,
+              "fields": {
+                "KEY": "space"
+              },
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "controls_if",
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "archery_touching",
+                          "fields": {
+                            "RING": "gold"
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "archery_add_score",
+                          "inputs": {
+                            "N": {
+                              "shadow": {
+                                "type": "math_number",
+                                "fields": {
+                                  "NUM": 200
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "controls_if",
+                        "inputs": {
+                          "IF0": {
+                            "block": {
+                              "type": "archery_touching",
+                              "fields": {
+                                "RING": "red"
+                              }
+                            }
+                          },
+                          "DO0": {
+                            "block": {
+                              "type": "archery_add_score",
+                              "inputs": {
+                                "N": {
+                                  "shadow": {
+                                    "type": "math_number",
+                                    "fields": {
+                                      "NUM": 150
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "controls_if",
+                            "inputs": {
+                              "IF0": {
+                                "block": {
+                                  "type": "archery_touching",
+                                  "fields": {
+                                    "RING": "blue"
+                                  }
+                                }
+                              },
+                              "DO0": {
+                                "block": {
+                                  "type": "archery_add_score",
+                                  "inputs": {
+                                    "N": {
+                                      "shadow": {
+                                        "type": "math_number",
+                                        "fields": {
+                                          "NUM": 100
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "next": {
+                              "block": {
+                                "type": "controls_if",
+                                "inputs": {
+                                  "IF0": {
+                                    "block": {
+                                      "type": "archery_touching",
+                                      "fields": {
+                                        "RING": "black"
+                                      }
+                                    }
+                                  },
+                                  "DO0": {
+                                    "block": {
+                                      "type": "archery_add_score",
+                                      "inputs": {
+                                        "N": {
+                                          "shadow": {
+                                            "type": "math_number",
+                                            "fields": {
+                                              "NUM": 50
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "archery_broadcast",
+                                    "fields": {
+                                      "MSG": "hit"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "the-final-test",
+      "title": "The marksman's test",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 4,
+      "instructions": "Answer all five to prove you are a true marksman, then press Next.",
+      "stageType": "teach",
+      "theory": {
+        "title": "The marksman's test",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/archery/p-coachseye.png",
+            "imageDescription": "Vega gives Cole a final rooftop test, pointing at the target.",
+            "caption": "One last test from **Vega**",
+            "say": "You have hit the big shot. Now prove you know WHY it works. Five questions, one for each marksman skill."
           },
           {
             "type": "question",
-            "caption": "Which coding powers does the showdown use?",
-            "teacherNote": "Synthesis check.",
+            "caption": "What do the two numbers in a glide block mean?",
+            "teacherNote": "Coordinates.",
             "options": [
               {
-                "label": "All five: aim, score, events, if, signal",
+                "label": "Where to send the aim: x and y",
                 "correct": true,
-                "feedback": "Yes! The finale weaves every skill together."
+                "feedback": "Yes! The two numbers are coordinates, a spot on the target grid."
               },
               {
-                "label": "Only aiming",
+                "label": "How many points you win",
                 "correct": false,
-                "feedback": "Aiming is just one. The show needs all five.",
-                "misconception": "under-counts the skills"
+                "feedback": "Not points. They are the x and y spot to aim at.",
+                "misconception": "confuses coordinates with score"
               },
               {
-                "label": "Only keeping score",
+                "label": "How many arrows to fire",
                 "correct": false,
-                "feedback": "Score is one power. You need all five together.",
-                "misconception": "under-counts the skills"
+                "feedback": "No, they are the aim's x and y, not a count.",
+                "misconception": "confuses coordinates with a count"
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "Score is 400. You add 200. What is score now?",
+            "teacherNote": "Variables.",
+            "options": [
+              {
+                "label": "600",
+                "correct": true,
+                "feedback": "Yes! Add grows the box: 400 + 200 = 600."
+              },
+              {
+                "label": "200",
+                "correct": false,
+                "feedback": "Add does not reset. 400 + 200 = 600.",
+                "misconception": "thinks add replaces the value"
+              },
+              {
+                "label": "2",
+                "correct": false,
+                "feedback": "It adds the points, not counts the shots. 400 + 200 = 600.",
+                "misconception": "counts shots instead of points"
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "When does a when SPACE pressed block run?",
+            "teacherNote": "Events.",
+            "options": [
+              {
+                "label": "The moment you press SPACE",
+                "correct": true,
+                "feedback": "Yes! An event waits for its moment, then fires."
+              },
+              {
+                "label": "Right away when you press Run",
+                "correct": false,
+                "feedback": "No, it WAITS for the key press.",
+                "misconception": "thinks events run immediately"
+              },
+              {
+                "label": "Never, it just sits there",
+                "correct": false,
+                "feedback": "It runs, the instant you press SPACE.",
+                "misconception": "doesn't trust the event"
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "An if block runs the code inside only when...",
+            "teacherNote": "Conditionals.",
+            "options": [
+              {
+                "label": "Its question is true",
+                "correct": true,
+                "feedback": "Yes! If checks a true/false question first."
+              },
+              {
+                "label": "Always, every time",
+                "correct": false,
+                "feedback": "No, only when the question is true.",
+                "misconception": "thinks if always runs"
+              },
+              {
+                "label": "Only when you press Run",
+                "correct": false,
+                "feedback": "It runs when its question is true, not just on Run.",
+                "misconception": "confuses if with the run button"
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "What does 'signal hit' do?",
+            "teacherNote": "Broadcasting.",
+            "options": [
+              {
+                "label": "Wakes every 'when I get hit' block",
+                "correct": true,
+                "feedback": "Yes! One signal wakes every listener at once."
+              },
+              {
+                "label": "Adds one point to the score",
+                "correct": false,
+                "feedback": "No, a signal sends a message, it does not score.",
+                "misconception": "confuses broadcast with scoring"
+              },
+              {
+                "label": "Ends the game",
+                "correct": false,
+                "feedback": "It sends a message, the game keeps going.",
+                "misconception": "thinks broadcast stops the program"
               }
             ]
           }
         ],
-        "body": "Aim (**motion**), keep **score** (variables), fire on **SPACE** (events), **read** each ring (if/else), and **signal** your hits (broadcast). Five powers, one round."
-      }
+        "body": "You have hit the big shot. Now prove you know WHY it works. Five questions, one for each marksman skill."
+      },
+      "conceptIds": [
+        "motion",
+        "variables",
+        "events",
+        "conditionals",
+        "broadcasting"
+      ]
     },
     {
       "id": "you-are-hawkeye",
