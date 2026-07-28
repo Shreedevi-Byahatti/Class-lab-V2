@@ -61,7 +61,7 @@ const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "deca
 /** Scavenge scenes, keep in sync with `ScavengeScene` in ScavengeStage.tsx. */
 const ScavengeScene = z.enum(["meadow", "cave", "forest", "rocky", "night"]);
 
-export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "shootout"] as const;
+export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "shootout", "archery"] as const;
 export const StageType = z.enum(STAGE_TYPES);
 
 // ---------------------------------------------------------------------------
@@ -578,6 +578,49 @@ const ShootoutConfig = z
     path: ["requirePass"],
   });
 
+/** ArcheryStage ("Hawkeye: The Origin", G5-6). A concentric-ring target + a
+ *  drifting reticle the kid's motion blocks steer; SPACE (the events step) or a
+ *  tap fires a shot; the reticle's distance from centre picks the ring →
+ *  gold/red/blue/black points (the geometry that also backs the if/else ring
+ *  sensors); broadcast pops the mascot + loads a fresh arrow. Per-step `winMode`
+ *  gates the level's success. See ArcheryStage.tsx / archerySim.ts. */
+const ArcheryConfig = z
+  .object({
+    /** What counts as this level's win:
+     *  aim=reticle reaches the board · score=reach scoreTarget · shoot=fire on
+     *  SPACE · readRing=score-by-ring correct · loop=broadcast fires the mascot ·
+     *  show=full-round to scoreTarget. */
+    winMode: z.enum(["aim", "score", "shoot", "readRing", "loop", "show"]).optional(),
+    scoreTarget: z.number().int().positive().optional(),
+    totalShots: z.number().int().positive().optional(),
+    /** Concentric rings, outermost→innermost, each `{ points, color }`. Defaults
+     *  to gold 200 / red 150 / blue 100 / black 50 when omitted. */
+    rings: z
+      .array(z.object({ points: z.number().int(), color: z.string() }).strict())
+      .optional(),
+    /** Reticle start + drift: how fast the aim wanders (bigger = harder). */
+    reticle: z
+      .object({
+        startX: z.number().optional(),
+        startY: z.number().optional(),
+        glideSecs: z.number().positive().optional(),
+        drift: z.number().nonnegative().optional(),
+      })
+      .strict()
+      .optional(),
+    /** Concept-forcing: block types the solution MUST contain (e.g.
+     *  ["controls_if"] for the read-the-target step), + the nudge shown when the
+     *  goal is met without them. Mirrors MazeConfig/ShootoutConfig forcing. */
+    requireBlockType: z.array(z.string()).optional(),
+    forcingHint: z.string().optional(),
+    /** Mascot popup on a scoring broadcast; `hawk: true` swaps the duck for the
+     *  circling hawk on the finale ("you are Hawkeye"). */
+    mascot: z.object({ emoji: z.string().optional(), image: z.string().optional(), hawk: z.boolean().optional() }).strict().optional(),
+    /** Real-art PNG/SVG overrides: the target board + the reticle sprite. */
+    assets: z.object({ target: z.string().optional(), reticle: z.string().optional(), bg: z.string().optional() }).strict().optional(),
+  })
+  .strict();
+
 const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> = {
   maze: MazeConfig,
   workshop: WorkshopConfig,
@@ -591,6 +634,7 @@ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> =
   sink: SinkConfig,
   pizza: PizzaConfig,
   shootout: ShootoutConfig,
+  archery: ArcheryConfig,
 };
 
 // ---------------------------------------------------------------------------
