@@ -1776,6 +1776,24 @@
       "icon": "📦",
       "summary": "A box that remembers a number. Add 1, and watch it climb.",
       "body": "Sometimes your code needs to **remember** a number, like how many crumbs Tiny has picked up.\n\nA **variable** is a little box that holds a number for you. It starts at zero. Each time you add 1, the number inside climbs: 1, 2, 3.\n\n`🍞 add 1 to Crumbs` puts one more crumb in the box. Do it again and the box remembers, now it holds 2.\n\n## In the game\nA hungry hedgehog gate-keeper is curled up against the garden gate. It only trundles aside once Tiny's Crumbs box holds enough. So Tiny walks to each crumb AND adds 1 to the box. Fill the box to the right number, and the gate-keeper moves aside!\n\n## See it everywhere\n- 🎯 A score that goes up when you win a point\n- 🎂 Counting candles, one more each birthday\n- 🪙 A piggy bank, drop a coin, the total grows\n\n## Watch out\nWalking past a crumb is not enough, you have to ADD 1 to the box. And the number has to be just right: too few and the gate-keeper stays put."
+    },
+    {
+      "id": "motion",
+      "title": "Motion & Coordinates",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "🎯",
+      "summary": "Move a sprite by pointing it at a spot on the stage.",
+      "body": "Everything on the screen sits at a spot, named by two numbers: **x** (across) and **y** (up and down).\n\n**(0, 0)** is the centre. A **glide** or **move** block steers a sprite to the coordinates you pick.\n\nBigger numbers move it further from the middle. Small numbers keep it near the centre.\n\n## In Archery\nYou steer the aim with a glide block. Aim at **(0, 0)** and the arrow lands on the gold bullseye — dead centre."
+    },
+    {
+      "id": "broadcasting",
+      "title": "Broadcasting",
+      "category": "engineering",
+      "level": "basic",
+      "icon": "📡",
+      "summary": "One sprite sends a signal; every sprite listening for it runs.",
+      "body": "Sprites need to talk to each other. They do it with a **broadcast** — a signal with a name.\n\nWhen you **broadcast** a message, every **when I get** block waiting for that name wakes up and runs. One shout, many listeners.\n\nIt is how one part of a game tells the others what just happened.\n\n## In Archery\nYou **signal** a hit. The mascot has a **when I get hit** block, so it pops up and cheers — your signal reached it."
     }
   ]
 }

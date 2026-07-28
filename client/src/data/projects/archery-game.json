@@ -1,0 +1,577 @@
+{
+  "id": "archery-game",
+  "title": "Hawkeye: The Origin",
+  "subtitle": "Train a runaway kid into the world's greatest marksman: steer the aim, keep score, time the shot, read the target, and call the signature trick, one coding power at a time.",
+  "ageBand": "5-6",
+  "estimatedMinutes": 50,
+  "stage": "archery",
+  "toolbox": "archery-1",
+  "sidebarMode": "stepFocus",
+  "outcomes": {
+    "skills": [
+      "Steer a sprite with motion and coordinates",
+      "Keep a running score in a variable",
+      "Trigger code on a key-press event",
+      "Read a value and branch with if/else",
+      "Send and receive broadcast messages"
+    ],
+    "concepts": [
+      "Coordinates place things on a 2D stage",
+      "A variable is a box that remembers a number",
+      "Events run code the moment something happens",
+      "if/else makes decisions from a true/false test",
+      "Broadcasts let sprites talk to each other"
+    ],
+    "tools": [
+      "ClassLab BlockLab (Blockly)",
+      "The Archery stage"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "runaway",
+      "title": "Every hero starts somewhere",
+      "stepType": "teach",
+      "estimatedMinutes": 2,
+      "instructions": "Tap through the story, then press Next.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Every hero starts somewhere",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "A runaway kid finds the carnival",
+            "say": "Meet Clint Barton. A kid with nothing but sharp eyes, who runs off and joins a traveling carnival. Tonight, the archery act will change his life."
+          },
+          {
+            "type": "story",
+            "caption": "Watch closely, kid",
+            "say": "An old marksman spots Clint watching every arrow. You have got the eye, he says. Stick around and I will teach you. This is where Hawkeye begins."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "You will learn 5 marksman skills",
+              "text": "Steady your **aim**, keep **score**, **time** your shot, **read** the target, and call the **signature trick**. Each one is a real coding power. Let's pick up the bow."
+            }
+          }
+        ],
+        "body": "Meet Clint Barton. A kid with nothing but sharp eyes, who runs off and joins a traveling carnival. Tonight, the archery act will change his life."
+      }
+    },
+    {
+      "id": "pick-up-the-bow",
+      "title": "Pick up the bow 🏹",
+      "stepType": "practice",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "motion"
+      ],
+      "instructions": "Drag a glide block and send the aim to the target. Try x 0, y 0, dead centre. Then press Run.",
+      "stageType": "archery",
+      "stageConfig": {
+        "winMode": "aim",
+        "requireBlockType": [
+          "archery_glide"
+        ],
+        "forcingHint": "Use a glide block to move the aim onto the target.",
+        "reticle": {
+          "drift": 0
+        }
+      },
+      "toolbox": "archery-1",
+      "theory": {
+        "title": "Pick up the bow 🏹",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Coordinates aim the arrow",
+              "text": "The target is a grid. **(0, 0)** is the bullseye, dead centre. Bigger numbers move the aim away from it. Steer the arrow with a **glide** block."
+            }
+          },
+          {
+            "type": "story",
+            "caption": "Coach: anyone can hold a bow, aim it",
+            "say": "Your first job: move the drifting aim onto the target. Use one glide block, pick a spot, and Run."
+          }
+        ],
+        "body": "The target is a grid. **(0, 0)** is the bullseye, dead centre. Bigger numbers move the aim away from it. Steer the arrow with a **glide** block."
+      }
+    },
+    {
+      "id": "steady-hands",
+      "title": "Steady hands 🎯",
+      "stepType": "practice",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "motion"
+      ],
+      "instructions": "Glide the aim right onto the gold bullseye at x 0, y 0. Nudge blocks can fine-tune it. Press Run.",
+      "stageType": "archery",
+      "stageConfig": {
+        "winMode": "aim",
+        "requireBlockType": [
+          "archery_glide"
+        ],
+        "forcingHint": "Glide the aim toward the centre, try x 0, y 0."
+      },
+      "toolbox": "archery-1",
+      "theory": {
+        "title": "Steady hands 🎯",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Small numbers, near the centre",
+              "text": "Want the gold? Aim for **(0, 0)**. A spot like (60, 60) lands way out on the black. A marksman puts the aim exactly where they want."
+            }
+          },
+          {
+            "type": "story",
+            "caption": "Coach: put it where you WANT it",
+            "say": "Steer the aim onto the gold centre. Run and see where your arrow would land."
+          }
+        ],
+        "body": "Want the gold? Aim for **(0, 0)**. A spot like (60, 60) lands way out on the black. A marksman puts the aim exactly where they want."
+      }
+    },
+    {
+      "id": "coachs-eye",
+      "title": "Coach's eye 👁️",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 2,
+      "instructions": "Tap through the story, then press Next.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Coach's eye 👁️",
+        "beats": [
+          {
+            "type": "concept",
+            "caption": "Where is (0, 0) on the target?",
+            "teacherNote": "Coordinates check.",
+            "options": [
+              {
+                "label": "The gold bullseye, dead centre",
+                "correct": true,
+                "feedback": "Right! (0,0) is the centre. Aim there for the most points."
+              },
+              {
+                "label": "The top-left corner",
+                "correct": false,
+                "feedback": "On this target, (0,0) is the CENTRE, the gold.",
+                "misconception": "confuses screen origin with target centre"
+              },
+              {
+                "label": "Anywhere you like",
+                "correct": false,
+                "feedback": "Nope, (0,0) is one exact spot.",
+                "misconception": "thinks coordinates are approximate"
+              }
+            ]
+          },
+          {
+            "type": "concept",
+            "caption": "What does a glide block do?",
+            "teacherNote": "Motion recall.",
+            "options": [
+              {
+                "label": "Moves the aim to a spot you pick",
+                "correct": true,
+                "feedback": "Yes! Glide steers the aim to coordinates."
+              },
+              {
+                "label": "Adds points to your score",
+                "correct": false,
+                "feedback": "That is the score block, coming up next.",
+                "misconception": "confuses motion with scoring"
+              },
+              {
+                "label": "Fires the arrow",
+                "correct": false,
+                "feedback": "Not yet, that is the shoot block later.",
+                "misconception": "confuses aim with shoot"
+              }
+            ]
+          }
+        ],
+        "body": "Coach's eye 👁️"
+      },
+      "conceptIds": [
+        "motion"
+      ]
+    },
+    {
+      "id": "every-shot-counts",
+      "title": "Every shot counts 🔢",
+      "stepType": "practice",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "variables"
+      ],
+      "instructions": "Aim at the gold, then drag add 200 to score. Reach 200. Press Run.",
+      "stageType": "archery",
+      "stageConfig": {
+        "winMode": "score",
+        "scoreTarget": 200,
+        "requireBlockType": [
+          "archery_add_score"
+        ],
+        "forcingHint": "Use add to score to reach 200."
+      },
+      "toolbox": "archery-2",
+      "theory": {
+        "title": "Every shot counts 🔢",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "A variable is a box that remembers",
+              "text": "**Score** is a box holding a number. **Add** puts more in, and it **remembers** between shots. Gold is worth 200, add it after a great shot."
+            }
+          },
+          {
+            "type": "story",
+            "caption": "Coach: every arrow is points",
+            "say": "Aim at the gold, then add 200 to your score. Watch the number climb."
+          }
+        ],
+        "body": "**Score** is a box holding a number. **Add** puts more in, and it **remembers** between shots. Gold is worth 200, add it after a great shot."
+      }
+    },
+    {
+      "id": "climbing-score",
+      "title": "Climb the leaderboard 📈",
+      "stepType": "practice",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "variables"
+      ],
+      "instructions": "Add points again and again to reach 600. Each add makes the box grow. Press Run.",
+      "stageType": "archery",
+      "stageConfig": {
+        "winMode": "score",
+        "scoreTarget": 600,
+        "requireBlockType": [
+          "archery_add_score"
+        ],
+        "forcingHint": "Keep adding to score until it reaches 600."
+      },
+      "toolbox": "archery-2",
+      "theory": {
+        "title": "Climb the leaderboard 📈",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Change it again and again",
+              "text": "Every time you **add**, the box grows from where it was. Three golds = 200 + 200 + 200 = 600. The variable keeps a running total."
+            }
+          },
+          {
+            "type": "story",
+            "caption": "The crowd cheers as your number climbs",
+            "say": "Reach 600 by adding points across several shots."
+          }
+        ],
+        "body": "Every time you **add**, the box grows from where it was. Three golds = 200 + 200 + 200 = 600. The variable keeps a running total."
+      }
+    },
+    {
+      "id": "loose-on-cue",
+      "title": "Loose on cue ⚡",
+      "stepType": "practice",
+      "estimatedMinutes": 5,
+      "conceptIds": [
+        "events"
+      ],
+      "instructions": "Build: when SPACE pressed, loose the arrow. Add take 3 shots under the flag. Run, aim, and press SPACE to fire.",
+      "stageType": "archery",
+      "stageConfig": {
+        "winMode": "shoot",
+        "requireBlockType": [
+          "archery_when_space",
+          "archery_shoot"
+        ],
+        "forcingHint": "Put shoot inside a when space pressed block, then take some shots."
+      },
+      "toolbox": "archery-3",
+      "theory": {
+        "title": "Loose on cue ⚡",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "An EVENT waits for you",
+              "text": "A **when space pressed** block sleeps until YOU press the key, then it runs instantly. That is an **event**: code that waits for a moment. Timing is everything."
+            }
+          },
+          {
+            "type": "story",
+            "caption": "Coach: the arrow flies when YOU say",
+            "say": "Put loose the arrow inside a when-space block, add take 3 shots, and press SPACE to shoot on cue."
+          }
+        ],
+        "body": "A **when space pressed** block sleeps until YOU press the key, then it runs instantly. That is an **event**: code that waits for a moment. Timing is everything."
+      }
+    },
+    {
+      "id": "halftime-check",
+      "title": "Coach's check 🎪",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 2,
+      "instructions": "Tap through the story, then press Next.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Coach's check 🎪",
+        "beats": [
+          {
+            "type": "concept",
+            "caption": "Your score is a box. What does add do?",
+            "teacherNote": "Variables recall.",
+            "options": [
+              {
+                "label": "Grows the box from what it holds",
+                "correct": true,
+                "feedback": "Exactly, the box remembers and grows."
+              },
+              {
+                "label": "Resets the box to zero",
+                "correct": false,
+                "feedback": "No, add GROWS it.",
+                "misconception": "confuses add with reset"
+              },
+              {
+                "label": "Fires an arrow",
+                "correct": false,
+                "feedback": "That is shoot, a different block.",
+                "misconception": "confuses variable with action"
+              }
+            ]
+          },
+          {
+            "type": "concept",
+            "caption": "A when space pressed block runs...",
+            "teacherNote": "Events recall.",
+            "options": [
+              {
+                "label": "The moment SPACE is pressed",
+                "correct": true,
+                "feedback": "Yes! Events wait for a moment, then fire."
+              },
+              {
+                "label": "Right away when you Run",
+                "correct": false,
+                "feedback": "No, it WAITS for the key press.",
+                "misconception": "thinks events run immediately"
+              },
+              {
+                "label": "Never",
+                "correct": false,
+                "feedback": "It runs, as soon as you press SPACE.",
+                "misconception": "doesn't trust the event"
+              }
+            ]
+          }
+        ],
+        "body": "Coach's check 🎪"
+      },
+      "conceptIds": [
+        "events"
+      ]
+    },
+    {
+      "id": "read-the-target",
+      "title": "Read the target 🚦",
+      "stepType": "practice",
+      "estimatedMinutes": 5,
+      "conceptIds": [
+        "conditionals"
+      ],
+      "instructions": "Inside when-space: IF arrow on gold, add 200. Aim, press SPACE, reach 200.",
+      "stageType": "archery",
+      "stageConfig": {
+        "winMode": "score",
+        "scoreTarget": 200,
+        "requireBlockType": [
+          "controls_if",
+          "archery_touching",
+          "archery_when_space"
+        ],
+        "forcingHint": "Use an if block with a ring sensor to score by ring."
+      },
+      "toolbox": "archery-4",
+      "theory": {
+        "title": "Read the target 🚦",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "IF this, THEN that",
+              "text": "An **if** block checks a question. **If** the arrow is on gold, **then** add 200. The ring sensor answers true or false."
+            }
+          },
+          {
+            "type": "story",
+            "caption": "Coach: gold is worth most, read the ring",
+            "say": "Wrap your add-score in an **if arrow on gold** check. Only a gold hit pays 200."
+          }
+        ],
+        "body": "An **if** block checks a question. **If** the arrow is on gold, **then** add 200. The ring sensor answers true or false."
+      }
+    },
+    {
+      "id": "never-miss",
+      "title": "Never miss 🎯",
+      "stepType": "practice",
+      "estimatedMinutes": 5,
+      "conceptIds": [
+        "conditionals"
+      ],
+      "instructions": "Add if-checks for red 150, blue 100 and black 50 too. Reach 500. Run.",
+      "stageType": "archery",
+      "stageConfig": {
+        "winMode": "score",
+        "scoreTarget": 500,
+        "requireBlockType": [
+          "controls_if",
+          "archery_touching"
+        ],
+        "forcingHint": "Add an if + ring sensor for each colour, then score to 500."
+      },
+      "toolbox": "archery-4",
+      "theory": {
+        "title": "Never miss 🎯",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "One if for each ring",
+              "text": "Real code handles every case. **If** gold add 200, **if** red add 150, **if** blue add 100, **if** black add 50."
+            }
+          },
+          {
+            "type": "story",
+            "caption": "Trick after trick, Clint reads them all",
+            "say": "Add an if-check for each ring, then climb to 500."
+          }
+        ],
+        "body": "Real code handles every case. **If** gold add 200, **if** red add 150, **if** blue add 100, **if** black add 50."
+      }
+    },
+    {
+      "id": "call-your-shot",
+      "title": "Call your shot 📡",
+      "stepType": "practice",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "broadcasting"
+      ],
+      "instructions": "After scoring, signal hit. A signal wakes up every when I get block. Score a hit and signal it.",
+      "stageType": "archery",
+      "stageConfig": {
+        "winMode": "loop",
+        "requireBlockType": [
+          "archery_broadcast"
+        ],
+        "forcingHint": "Score a hit, then use signal to call it."
+      },
+      "toolbox": "archery-5",
+      "theory": {
+        "title": "Call your shot 📡",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "A signal talks to everyone",
+              "text": "**Broadcast** sends a message. Every **when I get** block listening for it springs to life."
+            }
+          },
+          {
+            "type": "story",
+            "caption": "Clint's signature: he CALLS the shot",
+            "say": "Score a hit, then signal hit. Watch the mascot pop up."
+          }
+        ],
+        "body": "**Broadcast** sends a message. Every **when I get** block listening for it springs to life."
+      }
+    },
+    {
+      "id": "the-big-show",
+      "title": "The big show 🌟",
+      "stepType": "practice",
+      "estimatedMinutes": 6,
+      "conceptIds": [
+        "conditionals"
+      ],
+      "instructions": "Center ring. Put it all together: aim, take shots, read the target with ifs, and signal your hits. Reach 800.",
+      "stageType": "archery",
+      "stageConfig": {
+        "winMode": "show",
+        "scoreTarget": 800,
+        "requireBlockType": [
+          "archery_when_space",
+          "controls_if"
+        ],
+        "forcingHint": "Use your shot + if-checks to read every ring and reach 800."
+      },
+      "toolbox": "archery-5",
+      "theory": {
+        "title": "The big show 🌟",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Everything, together",
+              "text": "Aim (**motion**), keep **score** (variables), fire on **SPACE** (events), **read** each ring (if/else), and **signal** your hits (broadcast)."
+            }
+          },
+          {
+            "type": "story",
+            "caption": "The Ringmaster calls Clint to center ring",
+            "say": "One big round. Use every skill and drive the score to 800."
+          }
+        ],
+        "body": "Aim (**motion**), keep **score** (variables), fire on **SPACE** (events), **read** each ring (if/else), and **signal** your hits (broadcast)."
+      }
+    },
+    {
+      "id": "you-are-hawkeye",
+      "title": "You are HAWKEYE 🦅",
+      "stepType": "celebrate",
+      "estimatedMinutes": 2,
+      "instructions": "Tap through the story, then press Next.",
+      "stageType": "teach",
+      "theory": {
+        "title": "You are HAWKEYE 🦅",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "The crowd chants HAWK-EYE",
+            "say": "Bullseye after bullseye. The whole carnival is on its feet, chanting one name. A real hawk circles overhead. From tonight, the boy who never misses is Hawkeye."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "5 marksman skills = 5 coding powers",
+              "text": "You steered the **aim** (motion), kept **score** (variables), fired on **cue** (events), **read** every ring (if/else), and **called** your shots (broadcast). That is real coding."
+            }
+          },
+          {
+            "type": "story",
+            "caption": "Next mission is coming",
+            "say": "Clint's carnival days are over. Next, the world's greatest marksman becomes a hero. Ship it, champ!"
+          }
+        ],
+        "body": "Bullseye after bullseye. The whole carnival is on its feet, chanting one name. A real hawk circles overhead. From tonight, the boy who never misses is Hawkeye."
+      },
+      "conceptIds": [
+        "motion",
+        "variables",
+        "events",
+        "conditionals",
+        "broadcasting"
+      ]
+    }
+  ]
+}

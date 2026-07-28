@@ -1,5 +1,86 @@
 [
   {
+    "id": "archery-game",
+    "tasks": [
+      {
+        "id": "pick-up-the-bow",
+        "conceptIds": [
+          "motion"
+        ]
+      },
+      {
+        "id": "steady-hands",
+        "conceptIds": [
+          "motion"
+        ]
+      },
+      {
+        "id": "coachs-eye",
+        "conceptIds": [
+          "motion"
+        ]
+      },
+      {
+        "id": "every-shot-counts",
+        "conceptIds": [
+          "variables"
+        ]
+      },
+      {
+        "id": "climbing-score",
+        "conceptIds": [
+          "variables"
+        ]
+      },
+      {
+        "id": "loose-on-cue",
+        "conceptIds": [
+          "events"
+        ]
+      },
+      {
+        "id": "halftime-check",
+        "conceptIds": [
+          "events"
+        ]
+      },
+      {
+        "id": "read-the-target",
+        "conceptIds": [
+          "conditionals"
+        ]
+      },
+      {
+        "id": "never-miss",
+        "conceptIds": [
+          "conditionals"
+        ]
+      },
+      {
+        "id": "call-your-shot",
+        "conceptIds": [
+          "broadcasting"
+        ]
+      },
+      {
+        "id": "the-big-show",
+        "conceptIds": [
+          "conditionals"
+        ]
+      },
+      {
+        "id": "you-are-hawkeye",
+        "conceptIds": [
+          "motion",
+          "variables",
+          "events",
+          "conditionals",
+          "broadcasting"
+        ]
+      }
+    ]
+  },
+  {
     "id": "comic-origin",
     "tasks": [
       {
