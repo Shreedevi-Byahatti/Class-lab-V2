@@ -12,7 +12,7 @@ import type { RoboSlide } from "./robo-big-day-out-slides";
 export const ARCHERY_SLIDES: RoboSlide[] = [
   {
     image: "/demo/archery/onb-1-runaway.png",
-    caption: "Meet **Cole**, a city kid with sharp eyes",
+    caption: "Meet Cole, a city kid with sharp eyes",
     sub: "A grey hoodie, a backpack, and his eyes fixed on the rooftops high above.",
     narration:
       "This is Cole. An ordinary city kid with nothing but sharp eyes, who dreams of the rooftops where a masked archer never misses.",
@@ -21,7 +21,7 @@ export const ARCHERY_SLIDES: RoboSlide[] = [
   },
   {
     image: "/demo/archery/onb-2-lights.png",
-    caption: "The **rooftop hero**",
+    caption: "The rooftop hero",
     sub: "High above the neon streets, a masked archer lands a perfect shot.",
     narration:
       "High above the neon city, a masked archer hero lands the perfect shot. And Cole cannot look away.",
@@ -30,7 +30,7 @@ export const ARCHERY_SLIDES: RoboSlide[] = [
   },
   {
     image: "/demo/archery/onb-3-the-act.png",
-    caption: "The **veteran** archer",
+    caption: "The veteran archer",
     sub: "Vega hits every ring. The city has never seen shooting like it.",
     narration:
       "The veteran archer, Vega, hits every ring against the skyline. Cole watches every glowing arrow fly.",
@@ -39,7 +39,7 @@ export const ARCHERY_SLIDES: RoboSlide[] = [
   },
   {
     image: "/demo/archery/onb-4-the-coach.png",
-    caption: "You have got the **eye**, kid",
+    caption: "You have got the eye, kid",
     sub: "Vega hands Cole his first bow on the rooftop. Watch closely.",
     narration:
       "Vega hands Cole his first bow up on the rooftop. You have got the eye, he says. Meet me here, and I will train you.",
@@ -48,7 +48,7 @@ export const ARCHERY_SLIDES: RoboSlide[] = [
   },
   {
     image: "/demo/archery/onb-5-become.png",
-    caption: "Become the **marksman**",
+    caption: "Become the marksman",
     sub: "Five marksman skills that are five real coding powers.",
     narration:
       "Aim, score, timing, reading the target, and the signature shot. Five skills that are five real coding powers. Let's get on the roof.",

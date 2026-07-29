@@ -1784,7 +1784,7 @@
       "level": "basic",
       "icon": "🎯",
       "summary": "Move a sprite by pointing it at a spot on the stage.",
-      "body": "Everything on the screen sits at a spot, named by two numbers: **x** (across) and **y** (up and down).\n\n**(0, 0)** is the centre. A **glide** or **move** block steers a sprite to the coordinates you pick.\n\nBigger numbers move it further from the middle. Small numbers keep it near the centre.\n\n## In Archery\nYou steer the aim with a glide block. Aim at **(0, 0)** and the arrow lands on the gold bullseye — dead centre."
+      "body": "Everything on the screen sits at a spot, named by two numbers: **x** (across) and **y** (up and down).\n\n**(0, 0)** is the centre. A **glide** or **move** block steers a sprite to the coordinates you pick.\n\nBigger numbers move it further from the middle. Small numbers keep it near the centre.\n\n## In Archery\nYou steer the aim with a glide block. Aim at **(0, 0)** and the arrow lands on the gold bullseye, dead centre."
     },
     {
       "id": "broadcasting",
@@ -1793,7 +1793,7 @@
       "level": "basic",
       "icon": "📡",
       "summary": "One sprite sends a signal; every sprite listening for it runs.",
-      "body": "Sprites need to talk to each other. They do it with a **broadcast** — a signal with a name.\n\nWhen you **broadcast** a message, every **when I get** block waiting for that name wakes up and runs. One shout, many listeners.\n\nIt is how one part of a game tells the others what just happened.\n\n## In Archery\nYou **signal** a hit. The mascot has a **when I get hit** block, so it pops up and cheers — your signal reached it."
+      "body": "Sprites need to talk to each other. They do it with a **broadcast**: a signal with a name.\n\nWhen you **broadcast** a message, every **when I get** block waiting for that name wakes up and runs. One shout, many listeners.\n\nIt is how one part of a game tells the others what just happened.\n\n## In Archery\nYou **signal** a hit. The hawk has a **when I get hit** block, so it swoops in, your signal reached it."
     }
   ]
 }
