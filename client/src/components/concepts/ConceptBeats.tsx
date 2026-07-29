@@ -747,8 +747,8 @@ export function ExplainerSlide({
         <img
           src={image}
           alt=""
-          className="w-auto max-w-[540px]"
-          style={{ maxHeight: 210, objectFit: "contain" }}
+          className="w-auto"
+          style={{ maxWidth: "min(540px, 100%)", maxHeight: 210, objectFit: "contain" }}
           draggable={false}
         />
       ) : null}

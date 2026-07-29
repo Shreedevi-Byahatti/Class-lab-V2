@@ -764,16 +764,19 @@
       "conceptIds": [
         "conditionals"
       ],
-      "instructions": "Add if-checks for red 150, blue 100 and black 50 too. Reach 500. Run.",
+      "instructions": "Add if-checks for red 150, blue 100 and black 50 too. Take 5 shots and reach 400. The aim drifts, so read whichever ring it lands on. Run.",
       "stageType": "archery",
       "stageConfig": {
         "winMode": "score",
-        "scoreTarget": 500,
+        "scoreTarget": 400,
         "requireBlockType": [
           "controls_if",
           "archery_touching"
         ],
-        "forcingHint": "Add an if + ring sensor for each colour, then score to 500."
+        "forcingHint": "Add an if + ring sensor for each colour, then score to 500.",
+        "reticle": {
+          "drift": 35
+        }
       },
       "toolbox": "archery-4",
       "theory": {
@@ -801,8 +804,44 @@
           "languageVersion": 0,
           "blocks": [
             {
-              "type": "archery_when_space",
+              "type": "event_when_flag_clicked",
               "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "archery_glide",
+                  "inputs": {
+                    "X": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    },
+                    "Y": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "archery_take_shots",
+                      "fields": {
+                        "N": "5"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "archery_when_space",
+              "x": 340,
               "y": 32,
               "fields": {
                 "KEY": "space"
@@ -986,8 +1025,44 @@
           "languageVersion": 0,
           "blocks": [
             {
-              "type": "archery_when_space",
+              "type": "event_when_flag_clicked",
               "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "archery_glide",
+                  "inputs": {
+                    "X": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    },
+                    "Y": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "archery_take_shots",
+                      "fields": {
+                        "N": "3"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "archery_when_space",
+              "x": 340,
               "y": 32,
               "fields": {
                 "KEY": "space"
@@ -1045,11 +1120,11 @@
       "conceptIds": [
         "conditionals"
       ],
-      "instructions": "Highest rooftop, one round. Put it all together: aim, take shots, read the target with ifs, and signal your hits. Reach 800.",
+      "instructions": "Highest rooftop, one round. Put it all together: aim, take 5 shots, read the target with ifs, and signal your hits. Reach 700.",
       "stageType": "archery",
       "stageConfig": {
         "winMode": "show",
-        "scoreTarget": 800,
+        "scoreTarget": 700,
         "requireBlockType": [
           "archery_when_space",
           "controls_if"
@@ -1060,6 +1135,9 @@
         },
         "assets": {
           "bg": "/demo/archery/bg-night.webp"
+        },
+        "reticle": {
+          "drift": 25
         }
       },
       "toolbox": "archery-5",

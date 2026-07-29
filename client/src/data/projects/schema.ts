@@ -613,8 +613,8 @@ const ArcheryConfig = z
      *  goal is met without them. Mirrors MazeConfig/ShootoutConfig forcing. */
     requireBlockType: z.array(z.string()).optional(),
     forcingHint: z.string().optional(),
-    /** Mascot popup on a scoring broadcast; `hawk: true` swaps the duck for the
-     *  circling hawk on the finale ("you are Hawkeye"). */
+    /** Hawk-companion popup on a scoring hit/broadcast; `hawk: true` enlarges it
+     *  for the finale ("you are Hawkeye"). The hawk is the default mascot. */
     mascot: z.object({ emoji: z.string().optional(), image: z.string().optional(), hawk: z.boolean().optional() }).strict().optional(),
     /** Real-art PNG/SVG overrides: the target board + the reticle sprite. */
     assets: z.object({ target: z.string().optional(), reticle: z.string().optional(), bg: z.string().optional() }).strict().optional(),

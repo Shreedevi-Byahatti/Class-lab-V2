@@ -157,6 +157,9 @@ const HAT_TYPES = new Set([
   "event_when_character_tapped", "event_when_toy_tapped",
   // Shootout event hats — must lockstep with runCode.ts HAT_BLOCKS.
   "event_when_whistle", "event_when_receive", "event_when_saved", "event_when_goal",
+  // Archery SPACE/broadcast hats — lockstep with runCode.ts HAT_BLOCKS so blocks
+  // nested under `when space` count toward masteryStars / requireBlockType forcing.
+  "archery_when_space", "archery_when_get",
 ]);
 /** No-empty-canvas guard: a kid's workspace must always hold at least the
  *  green-flag hat. If a load (or a delete-everything) left the canvas with no

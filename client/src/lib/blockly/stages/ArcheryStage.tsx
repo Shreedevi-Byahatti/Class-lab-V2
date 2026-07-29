@@ -59,10 +59,10 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
   const startX = config?.reticle?.startX ?? -60;
   const startY = config?.reticle?.startY ?? -60;
 
-  // Real art from the source .sb3 (default so every step gets the scene without
-  // per-task config). The painted target in the bg is hidden under our crisp,
-  // scoring-aligned CSS rings; only its outer white rim + wooden stand + meadow
-  // show through. Measured centre/size below place our rings exactly over it.
+  // Painterly neon-rooftop backdrop (default so every step gets the scene without
+  // per-task config). The backdrop's centre is deliberately clear; the crisp,
+  // self-contained scoring target (white rim + rings + shadow) is drawn on top,
+  // so the scenery is cinematic AND the rings always align to scoring.
   const bgSrc = config?.assets?.bg ?? "/demo/archery/bg-day.webp";
   const hawkSrc = "/demo/archery/hawk.webp";
   // the hawk companion is the mascot that reacts to hits/broadcasts (the finale
@@ -78,9 +78,20 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
   const [mascot, setMascot] = useState(false);
   const [arrows, setArrows] = useState<{ x: number; y: number; color: string }[]>([]);
 
+  // measured stage box → size the target off the SHORTER dimension so it stays
+  // fully visible + consistently sized on any rail width / screen height (the
+  // ShootoutStage discipline; the repo bans cq units — the Safari blank-stage gotcha).
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  const targetPx = Math.round(0.62 * Math.min(box.w || 360, box.h || 360));
+
   // ── run-scoped mutable state (not rendered every tick) ──
-  const st = useRef({ x: startX, y: startY, score: 0, shots: 0, hits: 0, moved: false, shotThisRun: false, broadcastFired: false });
+  // presses = SPACE-key count (the round driver waits on this, NOT on shoot()).
+  // driftX/driftY = the LIVE drifting aim, written by the rAF + read by scoring
+  // (a handler captured at run-start can't see React `pos`, so we read the ref).
+  const st = useRef({ x: startX, y: startY, driftX: startX, driftY: startY, score: 0, shots: 0, hits: 0, presses: 0, moved: false, shotThisRun: false, broadcastFired: false });
   const driftRaf = useRef<number | null>(null);
+  const stopped = useRef(false);
   const t0 = useRef(0);
 
   const setReticle = (x: number, y: number) => {
@@ -103,6 +114,8 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
       // gentle Lissajous wander around the current aim, amplitude = drift
       const bx = st.current.x + Math.sin(t * 1.7) * drift;
       const by = st.current.y + Math.cos(t * 1.3) * drift;
+      st.current.driftX = bx; // scoring reads the ref, not React `pos`
+      st.current.driftY = by;
       setPos({ x: bx, y: by });
       driftRaf.current = requestAnimationFrame(tick);
     };
@@ -115,7 +128,8 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
 
   function reset() {
     stopDrift();
-    st.current = { x: startX, y: startY, score: 0, shots: 0, hits: 0, moved: false, shotThisRun: false, broadcastFired: false };
+    stopped.current = false;
+    st.current = { x: startX, y: startY, driftX: startX, driftY: startY, score: 0, shots: 0, hits: 0, presses: 0, moved: false, shotThisRun: false, broadcastFired: false };
     setReticle(startX, startY);
     setScore(0);
     setFlash(null);
@@ -125,10 +139,11 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
   }
 
   // resolve a shot at the CURRENTLY SHOWN position (so a drifting reticle scores
-  // where the kid sees it), record + flash it.
+  // where the kid sees it), record + flash it. Reads the drift REF, not React
+  // `pos` (a run-start-captured handler can't see updated state).
   function resolve() {
-    const x = drift ? pos.x : st.current.x;
-    const y = drift ? pos.y : st.current.y;
+    const x = drift ? st.current.driftX : st.current.x;
+    const y = drift ? st.current.driftY : st.current.y;
     const points = scoreAt(x, y, rings);
     const color = colorAt(x, y, rings);
     st.current.shots += 1;
@@ -178,7 +193,7 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
     addScore: async (n: number) => {
       st.current.score += Number(n) || 0;
       setScore(st.current.score);
-      // reward pop: the carnival mascot cheers when points land
+      // reward pop: the hawk companion swoops in when points land
       setMascot(true);
       setTimeout(() => setMascot(false), 900);
       await sleep(120);
@@ -189,21 +204,26 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
       resolve();
       await sleep(200);
     },
-    // driver: keep the program alive while the kid takes `shots` SPACE shots.
+    // driver: keep the program alive while the kid takes `shots` SPACE presses.
+    // Waits on the KEY-PRESS count, not shoot() — the scoring hat may be
+    // `if touching → add_score` with no shoot, so counting shoots would hang.
     aimRound: async (shots: number) => {
       const target = Math.max(1, Number(shots) || 1);
-      const from = st.current.shots;
-      // wait (polling) until the kid has loosed `target` arrows via SPACE
-      for (let guard = 0; guard < 6000; guard++) {
-        if (st.current.shots - from >= target) break;
+      const from = st.current.presses;
+      // up to ~120s (2400 × 50ms) for the kid to press SPACE `target` times
+      for (let guard = 0; guard < 2400 && !stopped.current; guard++) {
+        if (st.current.presses - from >= target) break;
         await sleep(50);
       }
+      // settle: let the last press's when-space handler (touching + add_score
+      // RPCs) finish landing before the flag body ends and getResult reads.
+      await sleep(450);
     },
 
     // ── CONDITIONALS (ring sensors) ──
     touching: async (color: string) => {
-      const x = drift ? pos.x : st.current.x;
-      const y = drift ? pos.y : st.current.y;
+      const x = drift ? st.current.driftX : st.current.x;
+      const y = drift ? st.current.driftY : st.current.y;
       return colorAt(x, y, rings) === color;
     },
 
@@ -223,8 +243,8 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
       evaluateWin(
         winMode,
         {
-          x: drift ? pos.x : st.current.x,
-          y: drift ? pos.y : st.current.y,
+          x: drift ? st.current.driftX : st.current.x,
+          y: drift ? st.current.driftY : st.current.y,
           score: st.current.score,
           shots: st.current.shots,
           hits: st.current.hits ? [{ color: "", points: 0 }] : [],
@@ -236,18 +256,32 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
       ),
   }));
 
-  // SPACE keypress → fire the kid's `when space` hat via AppLabRun.pressKey.
-  // Routed through a window event so both mount sites (centre + embedded rail)
-  // work without threading a ref. Also increments the shot count for the driver.
+  // SPACE keypress → fire the kid's `when space` hat via AppLabRun.pressKey, and
+  // count the press so the aimRound driver advances (it waits on presses, not
+  // shoots). Routed through a window event so both mount sites work without a ref.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.code === "Space") {
-        e.preventDefault();
-        window.dispatchEvent(new CustomEvent("archery:key", { detail: { key: "space" } }));
-      }
+      if (e.code !== "Space" || e.repeat) return; // ignore OS key-repeat bursts
+      const el = document.activeElement as HTMLElement | null;
+      const tag = el?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || el?.isContentEditable) return; // don't hijack typing
+      e.preventDefault();
+      st.current.presses += 1;
+      window.dispatchEvent(new CustomEvent("archery:key", { detail: { key: "space" } }));
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // measure the stage box for responsive target sizing
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const measure = () => setBox({ w: el.clientWidth, h: el.clientHeight });
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
   }, []);
 
   useEffect(() => {
@@ -274,34 +308,35 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
   );
 
   return (
-    <div className="w-full h-full flex items-center justify-center relative select-none overflow-hidden" style={{ background: "#a9d7f5" }}>
-      {/* painterly carnival backdrop (same world as the story panels), pinned 4:3.
-          The center is deliberately clear; the crisp scoring target is drawn on top. */}
+    <div ref={rootRef} className="w-full h-full relative select-none overflow-hidden">
+      {/* painterly neon-rooftop backdrop (same world as the story panels), FULL-BLEED
+          (object-cover fills the whole rail like ShootoutStage — no letterbox). The
+          center is deliberately clear; the crisp scoring target is drawn on top. */}
       <div
-        className="relative"
+        className="absolute inset-0"
         style={{
-          width: "100%",
-          aspectRatio: "4 / 3",
-          maxHeight: "100%",
           backgroundImage: `url(${bgSrc})`,
+          backgroundColor: "#a9d7f5", // load-time fallback only
           backgroundSize: "cover",
           backgroundPosition: "center",
         }}
-      >
-        {/* score badge (emoji-free: a tiny CSS target glyph) */}
-        <div className="absolute top-2 left-2 px-3 py-1.5 rounded-full text-[15px] font-black z-20 flex items-center gap-1.5" style={{ background: "#212529", color: "#ffd43b", boxShadow: "0 4px 12px rgba(0,0,0,.35)" }}>
-          <span style={{ width: 16, height: 16, borderRadius: "50%", background: "#e03131", border: "2px solid #fff", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
-            <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#ffd43b" }} />
-          </span>
-          Score: {score}
-        </div>
+      />
 
-        {/* the crisp, self-contained scoring target: ground shadow + white rim +
-            equal-width rings, drawn at a fixed spot so it always aligns to scoring */}
-        <div
-          className="absolute"
-          style={{ left: "50%", top: "49%", width: "46%", aspectRatio: "1 / 1", transform: "translate(-50%,-50%)" }}
-        >
+      {/* score badge (emoji-free: a tiny CSS target glyph) */}
+      <div className="absolute top-2 left-2 px-3 py-1.5 rounded-full text-[15px] font-black z-20 flex items-center gap-1.5" style={{ background: "#212529", color: "#ffd43b", boxShadow: "0 4px 12px rgba(0,0,0,.35)" }}>
+        <span style={{ width: 16, height: 16, borderRadius: "50%", background: "#e03131", border: "2px solid #fff", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+          <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#ffd43b" }} />
+        </span>
+        Score: {score}
+      </div>
+
+      {/* the crisp, self-contained scoring target: ground shadow + white rim +
+          equal-width rings. Sized in px off the measured box so it stays fully
+          visible + consistent on any rail size; centered horizontally, 49% down. */}
+      <div
+        className="absolute"
+        style={{ left: "50%", top: "49%", width: targetPx, height: targetPx, transform: "translate(-50%,-50%)" }}
+      >
           {/* soft ground shadow */}
           <div style={{ position: "absolute", left: "50%", top: "101%", width: "78%", height: "13%", transform: "translate(-50%,-50%)", borderRadius: "50%", background: "rgba(0,0,0,.28)", filter: "blur(7px)" }} />
           {/* white rim disc (the target's border), gives the mounted look + depth */}
@@ -364,7 +399,6 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
             style={{ height: isHawk ? "36%" : "28%", filter: "drop-shadow(0 3px 6px rgba(0,0,0,.4))" }}
           />
         )}
-      </div>
     </div>
   );
 });

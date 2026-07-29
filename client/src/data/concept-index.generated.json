@@ -15,12 +15,6 @@
         ]
       },
       {
-        "id": "coachs-eye",
-        "conceptIds": [
-          "motion"
-        ]
-      },
-      {
         "id": "every-shot-counts",
         "conceptIds": [
           "variables"
@@ -66,6 +60,16 @@
         "id": "the-big-show",
         "conceptIds": [
           "conditionals"
+        ]
+      },
+      {
+        "id": "the-final-test",
+        "conceptIds": [
+          "motion",
+          "variables",
+          "events",
+          "conditionals",
+          "broadcasting"
         ]
       },
       {

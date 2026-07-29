@@ -1,9 +1,9 @@
 /**
  * Onboarding storyboard for "Hawkeye: The Origin" (archery-game).
  *
- * Illustrated painterly deck (fal-generated, ref-chained off the Cole hero sheet)
- * telling the runaway -> Comet Carnival -> Coach Vega -> marksman hook, then the
- * five concepts as image chips. Art lives in client/public/demo/archery/onb-*.png
+ * Illustrated comic deck (fal-generated, ref-chained off the Cole hero sheet)
+ * telling the city-kid -> neon rooftops -> veteran archer Vega -> masked marksman
+ * hook, then the five concepts as image chips. Art in client/public/demo/archery/onb-*.png
  * (+ webp twins); concept-chip icons are /demo/archery/chip-*.png. Emoji-free by
  * design (RoboSlide.emoji is only a 404 fallback and stays empty).
  */

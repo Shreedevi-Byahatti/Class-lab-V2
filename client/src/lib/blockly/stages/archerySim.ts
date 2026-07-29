@@ -77,10 +77,14 @@ export type ArcherySimState = {
   broadcastFired: boolean; // has a broadcast run (for winMode "loop")
 };
 
+/** Default reticle start — MUST match ArcheryStage's default (a black-ring hit,
+ *  not an off-board miss) so the headless playtest is faithful to the live game. */
+export const DEFAULT_START = { x: -60, y: -60 };
+
 export function freshState(cfg: { reticle?: { startX?: number; startY?: number } } = {}): ArcherySimState {
   return {
-    x: cfg.reticle?.startX ?? -70,
-    y: cfg.reticle?.startY ?? -70,
+    x: cfg.reticle?.startX ?? DEFAULT_START.x,
+    y: cfg.reticle?.startY ?? DEFAULT_START.y,
     score: 0,
     shots: 0,
     hits: [],
@@ -112,8 +116,10 @@ export function evaluateWin(mode: WinMode | undefined, s: ArcherySimState, score
       // Level 3: fire an arrow (on SPACE) that lands a scoring hit.
       return s.shotThisRun && s.hits.length > 0 ? "win" : "unforced";
     case "loop":
-      // Level "call your shot": a broadcast ran AND a hit scored.
-      return s.broadcastFired && s.hits.length > 0 ? "win" : "unforced";
+      // Level "call your shot": a broadcast ran AND the kid scored (via the
+      // if→add_score inside the when-space hat). Scoring is on `score`, not the
+      // physical `hits` (which only shoot() sets), so check score, not hits.
+      return s.broadcastFired && s.score > 0 ? "win" : "unforced";
     case "score":
     case "readRing":
     case "show":

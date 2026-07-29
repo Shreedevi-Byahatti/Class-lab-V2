@@ -3,14 +3,14 @@
  *
  * The 5-concept ladder the lesson teaches, each block emitting an awaited `rt`
  * call the worker dispatches to ArcheryStage's handlers:
- *   • MOTION       archery_glide      "🏹 glide the arrow to x [ ] y [ ]" → rt.glideArrow(x,y)
- *                  archery_nudge      "🎯 nudge aim [up/down/left/right]"  → rt.nudgeAim(dir)
- *   • VARIABLES    archery_add_score  "➕ add [N] to score"                → rt.addScore(N)   (the score box)
- *   • EVENTS       archery_when_space "when [space] pressed" (hat)         → registers a handler the stage fires
- *                  archery_shoot      "🏹 loose the arrow!"                → rt.shoot()       (scores current aim)
- *   • CONDITIONALS archery_touching   "🎯 arrow on [gold/red/blue/black]?" → rt.touching(color)  (boolean sensor)
- *   • BROADCAST    archery_broadcast  "📡 signal [message]"                → rt.broadcast(msg)
- *                  archery_when_get   "when I get [message]" (hat)         → registers a handler
+ *   - MOTION       archery_glide      "glide the arrow to x [ ] y [ ]" -> rt.glideArrow(x,y)
+ *                  archery_nudge      "nudge aim [up/down/left/right]"  -> rt.nudgeAim(dir)
+ *   - VARIABLES    archery_add_score  "add [N] to score"               -> rt.addScore(N)   (the score box)
+ *   - EVENTS       archery_when_space "when [space] pressed" (hat)      -> registers a handler the stage fires
+ *                  archery_shoot      "loose the arrow!"               -> rt.shoot()       (scores current aim)
+ *   - CONDITIONALS archery_touching   "arrow on [gold/red/blue/black]?" -> rt.touching(color)  (boolean sensor)
+ *   - BROADCAST    archery_broadcast  "signal [message]"               -> rt.broadcastArchery(msg)
+ *                  archery_when_get   "when I get [message]" (hat)      -> registers a handler
  *
  * There is deliberately NO set-score block: score is stage-owned (only a real
  * scoring hit via add_score raises it), the same structural anti-cheat shootout
