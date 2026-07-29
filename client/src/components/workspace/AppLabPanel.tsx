@@ -16,11 +16,13 @@ import "@/lib/blockly/blocks-movement"; // registers movement_up/down/left/right
 import "@/lib/blockly/blocks-workshop"; // registers workshop_paint_part + JS generator
 import "@/lib/blockly/blocks-shootout"; // registers shootout_set_aim/set_power/change_power/shoot + reporters
 import "@/lib/blockly/blocks-shootout-events"; // registers shootout when-whistle/receive hats + feint/broadcast
+import "@/lib/blockly/blocks-archery"; // registers archery glide/nudge/add_score/when-space/shoot/touching/broadcast
 import { MazeStage, type MazeStageRef, type MazeConfig } from "@/lib/blockly/stages/MazeStage";
 import { ScavengeStage, type ScavengeConfig } from "@/lib/blockly/stages/ScavengeStage";
 import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";
 import { ShootoutStage } from "@/lib/blockly/stages/ShootoutStage";
 import { type ShootoutConfig } from "@/lib/blockly/stages/shootoutSim";
+import { ArcheryStage, type ArcheryConfig } from "@/lib/blockly/stages/ArcheryStage";
 import { CockpitStage, type CockpitConfig } from "@/lib/blockly/stages/CockpitStage";
 import { ToyRoomStage, type ToyRoomConfig } from "@/lib/blockly/stages/ToyRoomStage";
 import { TurtleStage, type TurtleConfig } from "@/lib/blockly/stages/TurtleStage";
@@ -155,6 +157,9 @@ const HAT_TYPES = new Set([
   "event_when_character_tapped", "event_when_toy_tapped",
   // Shootout event hats — must lockstep with runCode.ts HAT_BLOCKS.
   "event_when_whistle", "event_when_receive", "event_when_saved", "event_when_goal",
+  // Archery SPACE/broadcast hats — lockstep with runCode.ts HAT_BLOCKS so blocks
+  // nested under `when space` count toward masteryStars / requireBlockType forcing.
+  "archery_when_space", "archery_when_get",
 ]);
 /** No-empty-canvas guard: a kid's workspace must always hold at least the
  *  green-flag hat. If a load (or a delete-everything) left the canvas with no
@@ -399,6 +404,14 @@ export function AppLabPanel({
       },
     });
     workspaceRef.current = ws;
+    // DEV-only: expose the live workspace + a loader for headless browser
+    // verification (load a solution, Run, read the stage). Guarded by
+    // import.meta.env.DEV so it is tree-shaken out of the production build.
+    if (import.meta.env.DEV) {
+      const w = window as unknown as { __ws?: Blockly.WorkspaceSvg; __loadWs?: (s: object) => number };
+      w.__ws = ws;
+      w.__loadWs = (s: object) => { ws.clear(); Blockly.serialization.workspaces.load(s, ws); return ws.getAllBlocks(false).length; };
+    }
     // Expose the workspace to whatever parent passed an out-ref. Used by
     // AppLabSidebarToolbox so its category clicks can drive THIS workspace.
     if (workspaceRefOut) workspaceRefOut.current = ws;
@@ -738,6 +751,19 @@ export function AppLabPanel({
     if (externalTapRef) externalTapRef.current = onCharacterTap;
     return () => { if (externalTapRef) externalTapRef.current = null; };
   }, [externalTapRef, onCharacterTap]);
+
+  // Archery SPACE press → the kid's `when space` hat. ArcheryStage dispatches a
+  // window "archery:key" event (works from either mount site without a ref);
+  // route it into this panel's run. Harmless for non-archery lessons (no hat
+  // is registered under "key:*", so the worker fire is a no-op).
+  useEffect(() => {
+    const onArcheryKey = (e: Event) => {
+      const key = (e as CustomEvent<{ key: string }>).detail?.key ?? "space";
+      runRef.current?.pressKey(key);
+    };
+    window.addEventListener("archery:key", onArcheryKey);
+    return () => window.removeEventListener("archery:key", onArcheryKey);
+  }, []);
 
   /* ── Per-step palette LOCKING (Robo only) ─────────────────────────────
    *  All categories are always in the toolbox (the kid sees what's
@@ -1213,6 +1239,11 @@ export function AppLabPanel({
                 <ShootoutStage
                   ref={mazeStageRef}
                   config={(stageConfig ?? { winMode: "tally", goalTarget: 3 }) as ShootoutConfig}
+                />
+              ) : stageType === "archery" ? (
+                <ArcheryStage
+                  ref={mazeStageRef}
+                  config={(stageConfig ?? {}) as ArcheryConfig}
                 />
               ) : stageType === "cockpit" ? (
                 <CockpitStage

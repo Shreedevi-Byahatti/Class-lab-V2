@@ -313,3 +313,58 @@ export function playChampionsFanfare(): void {
     note(c, 1567.98, 500, 1000, "triangle", 0.07);
   } catch { /* fire-and-forget */ }
 }
+
+/* ── Archery ("Hawkeye: The Origin"), the rooftop range. Synth-only, mute-aware.
+      The stage was silent; every peer stage uses sfx.ts. These deliver the
+      "your hawk screams / the crowd roars" the story literally promises. ── */
+
+/** Bow release + the arrow's thunk into the board. Fires on every loosed shot. ~150 ms. */
+export function playArrowThwack(): void {
+  if (isMuted()) return;
+  const c = getCtx();
+  if (!c) return;
+  try {
+    sweep(c, 900, 240, 85, 0, "triangle", 0.10); // the string's whip
+    note(c, 150, 70, 55, "sine", 0.16);          // the thunk
+    note(c, 320, 40, 55, "square", 0.03);        // a woody click
+  } catch { /* fire-and-forget */ }
+}
+
+/** A pitch-TIERED ding so the ear hears which ring you hit — gold rings high &
+ *  bright, black low & dull. `streak` bends the pitch up for a hot streak. This
+ *  reinforces the if/else "read the target" lesson through sound. ~220 ms. */
+export function playArcheryHit(color: string, streak = 0): void {
+  if (isMuted()) return;
+  const c = getCtx();
+  if (!c) return;
+  const base: Record<string, number> = { gold: 1046.5, red: 880, blue: 698.46, black: 523.25 };
+  const f = (base[color] ?? 660) * (1 + Math.min(streak, 6) * 0.055);
+  try {
+    note(c, f, 130, 0, "triangle", 0.14);
+    note(c, f * 1.5, 170, 55, "sine", 0.09);
+    if (color === "gold") note(c, f * 2, 240, 120, "sine", 0.06); // bullseye sparkle
+  } catch { /* fire-and-forget */ }
+}
+
+/** The dull thud of an arrow that scores nothing. ~260 ms. */
+export function playArcheryMiss(): void {
+  if (isMuted()) return;
+  const c = getCtx();
+  if (!c) return;
+  try {
+    sweep(c, 300, 110, 260, 0, "sawtooth", 0.06);
+  } catch { /* fire-and-forget */ }
+}
+
+/** The hawk's cry — the "call your shot" signature + the finale scream the story
+ *  promises ("your hawk screams across the sky"). Two rasping down-sweeps. ~250 ms. */
+export function playHawkScreech(): void {
+  if (isMuted()) return;
+  const c = getCtx();
+  if (!c) return;
+  try {
+    sweep(c, 1850, 900, 90, 0, "sawtooth", 0.05);
+    sweep(c, 2300, 1350, 170, 70, "sawtooth", 0.05);
+    note(c, 2650, 70, 40, "square", 0.02);
+  } catch { /* fire-and-forget */ }
+}

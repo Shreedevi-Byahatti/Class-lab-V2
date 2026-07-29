@@ -1,0 +1,598 @@
+import { forwardRef, useImperativeHandle, useRef, useState, useEffect } from "react";
+import type { CSSProperties } from "react";
+import type { StageHandlers } from "../worker";
+import type { MazeStageRef } from "./MazeStage";
+import {
+  DEFAULT_RINGS,
+  BOARD_R,
+  ringOuterRadius,
+  scoreAt,
+  colorAt,
+  evaluateWin,
+  type Ring,
+  type WinMode,
+} from "./archerySim";
+import {
+  isMuted,
+  toggleMuted,
+  playArrowThwack,
+  playArcheryHit,
+  playArcheryMiss,
+  playHawkScreech,
+} from "../../sfx";
+
+/**
+ * ArcheryStage — "Hawkeye: The Origin" (G5-6). A concentric-ring target + a
+ * drifting reticle the kid's MOTION blocks steer; SPACE (the EVENTS step, routed
+ * via a window "archery:key" event → AppLabRun.pressKey → the kid's `when space`
+ * hat) or a program `shoot` looses an arrow; the reticle's distance from centre
+ * picks the ring → gold/red/blue/black points (the geometry in archerySim that
+ * also backs the if/else ring sensors); a broadcast makes the hawk swoop.
+ *
+ * FORCING = the win: each level's `winMode` (aim/score/shoot/readRing/loop/show)
+ * is evaluated by archerySim.evaluateWin at program end; getResult() returns
+ * "win" or "unforced" (→ AppLabPanel shows the forcingHint).
+ *
+ * A shot is FROZEN at the instant SPACE is pressed: the drifting aim is snapshot
+ * into `shotX/shotY`, one arrow is planted there, and every ring-sensor (`touching`)
+ * for that press reads the SAME frozen point — so a single arrow scores one ring
+ * deterministically (no re-sampling the live drift across the if-chain).
+ *
+ * Sizing: measured-px flex (NOT cq units — the repo's Safari/FF blank-stage
+ * gotcha), same discipline as ShootoutStage.
+ */
+export type ArcheryStageRef = MazeStageRef;
+
+export type ArcheryConfig = {
+  winMode?: WinMode;
+  scoreTarget?: number;
+  totalShots?: number;
+  rings?: Ring[];
+  reticle?: { startX?: number; startY?: number; glideSecs?: number; drift?: number };
+  requireBlockType?: string[];
+  forcingHint?: string;
+  mascot?: { emoji?: string; image?: string; hawk?: boolean };
+  assets?: { target?: string; reticle?: string; bg?: string };
+};
+
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+// sim (-BOARD_R..BOARD_R) → percentage within the target box (0..100, centre 50)
+const toPct = (v: number) => 50 + (v / BOARD_R) * 45;
+
+// clamp a point into the SCORING CIRCLE (radius BOARD_R), not the square — so a
+// glide/drift to a corner lands on the board (scoring) instead of an off-board
+// miss the kid can't see the reason for.
+function clampToBoard(x: number, y: number): { x: number; y: number } {
+  const d = Math.hypot(x, y);
+  if (d <= BOARD_R || d === 0) return { x, y };
+  const s = BOARD_R / d;
+  return { x: x * s, y: y * s };
+}
+
+const STREAK_LABEL: Record<number, string> = { 2: "DOUBLE!", 3: "TRIPLE!", 4: "ON FIRE!" };
+const streakLabel = (n: number) => (n >= 5 ? "UNSTOPPABLE!" : STREAK_LABEL[n] ?? "");
+
+export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig }>(function ArcheryStage(
+  { config },
+  ref,
+) {
+  const rings = config?.rings && config.rings.length ? config.rings : DEFAULT_RINGS;
+  const winMode = config?.winMode;
+  const scoreTarget = config?.scoreTarget ?? 200;
+  const drift = config?.reticle?.drift ?? 0;
+  const startX = config?.reticle?.startX ?? -60;
+  const startY = config?.reticle?.startY ?? -60;
+
+  // Painterly neon-rooftop backdrop (default so every step gets the scene without
+  // per-task config). The backdrop's centre is deliberately clear; the crisp,
+  // self-contained scoring target (white rim + rings + shadow) is drawn on top,
+  // so the scenery is cinematic AND the rings always align to scoring.
+  const bgSrc = config?.assets?.bg ?? "/demo/archery/bg-day.webp";
+  const hawkSrc = "/demo/archery/hawk.webp";
+  // the hawk companion is the mascot that reacts to hits/broadcasts (the finale
+  // just makes it bigger); an explicit config.mascot.image can still override.
+  const mascotSrc = config?.mascot?.image ?? hawkSrc;
+  const reticleSrc = config?.assets?.reticle ?? "/demo/archery/reticle.svg";
+  const isHawk = !!config?.mascot?.hawk;
+
+  // ── live state (rendered) ──
+  const [pos, setPos] = useState({ x: startX, y: startY });
+  const [score, setScore] = useState(0);
+  const [flash, setFlash] = useState<{ color: string; points: number; streak: number } | null>(null);
+  const [mascot, setMascot] = useState(false);
+  const [arrows, setArrows] = useState<{ x: number; y: number; color: string }[]>([]);
+  const [fx, setFx] = useState<{ id: number; gold: boolean } | null>(null); // burst overlay
+  const [reticleBroken, setReticleBroken] = useState(false);
+  const [muted, setMutedState] = useState(() => isMuted());
+
+  // measured stage box → size the target off the SHORTER dimension so it stays
+  // fully visible + consistently sized on any rail width / screen height (the
+  // ShootoutStage discipline; the repo bans cq units — the Safari blank-stage gotcha).
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  const targetPx = Math.round(0.62 * Math.min(box.w || 360, box.h || 360));
+
+  // ── run-scoped mutable state (not rendered every tick) ──
+  //  presses  = SPACE-key count (the round driver waits on this, NOT on shoot()).
+  //  driftX/Y = the LIVE drifting aim, written by the rAF + read by scoring.
+  //  shotX/Y  = the aim FROZEN at the last press (all ring sensors for that press
+  //             read this, so one arrow scores one ring deterministically).
+  //  running  = an aimRound driver is live → a SPACE press looses an arrow.
+  //  streak   = consecutive scoring hits (for the escalating flash + ding pitch).
+  const st = useRef({
+    x: startX, y: startY, driftX: startX, driftY: startY, shotX: startX, shotY: startY,
+    score: 0, shots: 0, hits: 0, presses: 0, streak: 0,
+    moved: false, shotThisRun: false, broadcastFired: false, running: false,
+  });
+  const driftRaf = useRef<number | null>(null);
+  const genRef = useRef(0); // run generation — bumped each reset() so a stale aimRound stops
+  const scoreDisp = useRef(0); // animated (counting-up) score value
+  const fxId = useRef(0);
+  const t0 = useRef(0);
+
+  const setReticle = (x: number, y: number) => {
+    st.current.x = x;
+    st.current.y = y;
+    setPos({ x, y });
+  };
+
+  const stopDrift = () => {
+    if (driftRaf.current != null) cancelAnimationFrame(driftRaf.current);
+    driftRaf.current = null;
+  };
+
+  const startDrift = () => {
+    if (!drift) return;
+    stopDrift();
+    t0.current = performance.now();
+    const tick = () => {
+      const t = (performance.now() - t0.current) / 1000;
+      // gentle Lissajous wander around the current aim, amplitude = drift, CLAMPED
+      // into the scoring circle so a drifted shot can never fly off-board (a miss).
+      const c = clampToBoard(st.current.x + Math.sin(t * 1.7) * drift, st.current.y + Math.cos(t * 1.3) * drift);
+      st.current.driftX = c.x; // scoring reads the ref, not React `pos`
+      st.current.driftY = c.y;
+      setPos({ x: c.x, y: c.y });
+      driftRaf.current = requestAnimationFrame(tick);
+    };
+    driftRaf.current = requestAnimationFrame(tick);
+  };
+
+  // the visual (possibly drifting) reticle position; falls back to the aim
+  const shownX = drift ? pos.x : st.current.x;
+  const shownY = drift ? pos.y : st.current.y;
+
+  // count the displayed score UP to a new total so it visibly climbs (the story
+  // literally says "watch the score climb"), instead of snapping.
+  const tweenScore = (to: number) => {
+    const from = scoreDisp.current;
+    if (to === from) { setScore(to); return; }
+    const startT = performance.now();
+    const step = (now: number) => {
+      const k = Math.min(1, (now - startT) / 350);
+      const v = Math.round(from + (to - from) * k);
+      scoreDisp.current = v;
+      setScore(v);
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+
+  // a short impact shake on the whole scene (stronger on gold, none on a miss)
+  const shake = (mag: number) => {
+    const el = rootRef.current;
+    if (!el || mag <= 0) return;
+    el.animate(
+      [
+        { transform: "translate(0,0)" },
+        { transform: `translate(${mag}px,${-mag * 0.6}px)` },
+        { transform: `translate(${-mag * 0.8}px,${mag * 0.5}px)` },
+        { transform: `translate(${mag * 0.4}px,0)` },
+        { transform: "translate(0,0)" },
+      ],
+      { duration: 200, easing: "ease-out" },
+    );
+  };
+
+  function reset() {
+    stopDrift();
+    genRef.current += 1; // any in-flight aimRound from a prior run now stops
+    st.current = {
+      x: startX, y: startY, driftX: startX, driftY: startY, shotX: startX, shotY: startY,
+      score: 0, shots: 0, hits: 0, presses: 0, streak: 0,
+      moved: false, shotThisRun: false, broadcastFired: false, running: false,
+    };
+    scoreDisp.current = 0;
+    setReticle(startX, startY);
+    setScore(0);
+    setFlash(null);
+    setMascot(false);
+    setArrows([]);
+    setFx(null);
+    startDrift();
+  }
+
+  // Plant + score ONE arrow at a frozen (x,y): the single source of truth for "an
+  // arrow landed" — the visual (marker + flash), the reward (sound + shake + gold
+  // burst + streak), and the bookkeeping (shots/hits). Called once per SPACE press.
+  function landArrow(x: number, y: number) {
+    const points = scoreAt(x, y, rings);
+    const color = colorAt(x, y, rings);
+    st.current.shots += 1;
+    st.current.shotThisRun = true;
+    if (points > 0) {
+      st.current.hits += 1;
+      st.current.streak += 1;
+    } else {
+      st.current.streak = 0;
+    }
+    const streak = st.current.streak;
+    setArrows((a) => [...a.slice(-4), { x, y, color: color || "black" }]);
+    setFlash({ color: color || "miss", points, streak: points > 0 ? streak : 0 });
+    setTimeout(() => setFlash(null), 900);
+    // reward feedback
+    playArrowThwack();
+    if (points > 0) playArcheryHit(color, streak - 1);
+    else playArcheryMiss();
+    shake(color === "gold" ? 6 : points > 0 ? 3 : 0);
+    if (color === "gold") {
+      fxId.current += 1;
+      const id = fxId.current;
+      setFx({ id, gold: true });
+      setTimeout(() => setFx((f) => (f && f.id === id ? null : f)), 520);
+    }
+    return { points, color };
+  }
+
+  const handlers: StageHandlers = {
+    // required no-ops (StagePreview verbs) so a stray block never errors
+    say: async () => {},
+    showCharacter: async () => {},
+    hideCharacter: async () => {},
+    setBackground: async () => {},
+    showAnswerButtons: async () => false,
+    bumpScore: () => {},
+    resetScore: () => {},
+    celebrate: async () => {},
+
+    // ── MOTION ──
+    glideArrow: async (x: number, y: number) => {
+      st.current.moved = true;
+      // clamp the destination into the scoring circle so any coordinate (even a
+      // corner like 90,90) lands ON the board, not off it.
+      const dest = clampToBoard(x, y);
+      const fromX = st.current.x, fromY = st.current.y;
+      const steps = 14;
+      for (let i = 1; i <= steps; i++) {
+        setReticle(fromX + ((dest.x - fromX) * i) / steps, fromY + ((dest.y - fromY) * i) / steps);
+        await sleep(18);
+      }
+    },
+    nudgeAim: async (dir: string) => {
+      st.current.moved = true;
+      const step = 20;
+      const nx = st.current.x + (dir === "left" ? -step : dir === "right" ? step : 0);
+      const ny = st.current.y + (dir === "up" ? -step : dir === "down" ? step : 0);
+      const c = clampToBoard(nx, ny);
+      setReticle(c.x, c.y);
+      await sleep(120);
+    },
+
+    // ── VARIABLES ──
+    addScore: async (n: number) => {
+      st.current.score += Number(n) || 0;
+      tweenScore(st.current.score);
+      // reward pop: the hawk companion swoops in when points land
+      setMascot(true);
+      setTimeout(() => setMascot(false), 1100);
+      await sleep(120);
+    },
+
+    // ── EVENTS ──
+    // A program `shoot` block. In the lessons `shoot` only ever runs inside a
+    // `when space` hat, so the press already planted the arrow (via onKey); here
+    // we only do the win bookkeeping against the frozen shot position.
+    shoot: async () => {
+      if (!st.current.shotThisRun || st.current.shots === 0) {
+        // shoot fired without a press having landed one (defensive) — land it now
+        landArrow(st.current.shotX, st.current.shotY);
+      }
+      // A `shoot` AUTO-SCORES the ring it hit: the events step is `when space ->
+      // shoot` with no add_score, so without this the Score badge never moved even
+      // though each shot flashed its points. Score-mode steps use add_score
+      // instead (no shoot block), so there is no double count.
+      const pts = scoreAt(st.current.shotX, st.current.shotY, rings);
+      if (pts > 0) { st.current.score += pts; tweenScore(st.current.score); }
+      await sleep(200);
+    },
+    // driver: keep the program alive while the kid takes `shots` SPACE presses.
+    // Waits on the KEY-PRESS count, not shoot() — the scoring hat may be
+    // `if touching → add_score` with no shoot, so counting shoots would hang.
+    // Tied to the run generation so Stop / the next Run halts it immediately.
+    aimRound: async (shots: number) => {
+      const target = Math.max(1, Number(shots) || 1);
+      const myGen = genRef.current;
+      st.current.running = true;
+      const from = st.current.presses;
+      // up to ~120s (2400 × 50ms) for the kid to press SPACE `target` times
+      for (let guard = 0; guard < 2400 && genRef.current === myGen; guard++) {
+        if (st.current.presses - from >= target) break;
+        await sleep(50);
+      }
+      // settle: let the last press's when-space handler (touching + add_score
+      // RPCs) finish landing before the flag body ends and getResult reads.
+      if (genRef.current === myGen) await sleep(450);
+      if (genRef.current === myGen) st.current.running = false;
+    },
+
+    // ── CONDITIONALS (ring sensors) ──
+    // Read the FROZEN shot position (set at press time), so all four ring checks
+    // in one press's if-chain sample the SAME point — deterministic scoring.
+    touching: async (color: string) => {
+      return colorAt(st.current.shotX, st.current.shotY, rings) === color;
+    },
+
+    // ── BROADCAST (hawk + loop flag) ──
+    archeryBroadcast: async (_msg: string) => {
+      st.current.broadcastFired = true;
+      setMascot(true);
+      playHawkScreech(); // the signature "call your shot" / finale scream
+      setTimeout(() => setMascot(false), 1100);
+      await sleep(120);
+    },
+  };
+
+  useImperativeHandle(ref, (): ArcheryStageRef => ({
+    handlers,
+    reset,
+    getResult: () =>
+      evaluateWin(
+        winMode,
+        {
+          x: drift ? st.current.driftX : st.current.x,
+          y: drift ? st.current.driftY : st.current.y,
+          score: st.current.score,
+          shots: st.current.shots,
+          hits: st.current.hits > 0 ? [{ color: "", points: 0 }] : [],
+          moved: st.current.moved,
+          shotThisRun: st.current.shotThisRun,
+          broadcastFired: st.current.broadcastFired,
+        },
+        scoreTarget,
+      ),
+  }));
+
+  // SPACE keypress → freeze the aim, loose ONE arrow, and fire the kid's `when
+  // space` hat via AppLabRun.pressKey (so the kid's touching/add_score/shoot read
+  // the same frozen shot). The press also advances the aimRound driver (it waits
+  // on presses). Routed through a window event so both mount sites work sans ref.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== "Space" || e.repeat) return; // ignore OS key-repeat bursts
+      const el = document.activeElement as HTMLElement | null;
+      const tag = el?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || el?.isContentEditable) return; // don't hijack typing
+      e.preventDefault(); // SPACE is the game's shoot control (Enter still works for buttons)
+      st.current.presses += 1;
+      if (st.current.running) {
+        // freeze the (possibly drifting) aim so the whole shot scores one ring
+        const sx = drift ? st.current.driftX : st.current.x;
+        const sy = drift ? st.current.driftY : st.current.y;
+        st.current.shotX = sx;
+        st.current.shotY = sy;
+        landArrow(sx, sy);
+      }
+      window.dispatchEvent(new CustomEvent("archery:key", { detail: { key: "space" } }));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [drift]);
+
+  // measure the stage box for responsive target sizing
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const measure = () => setBox({ w: el.clientWidth, h: el.clientHeight });
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    startDrift();
+    return () => stopDrift();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [drift]);
+
+  // ── render: the target board + reticle + score + hawk ──
+  const ringColorHex: Record<string, string> = {
+    gold: "#ffd43b",
+    red: "#e03131",
+    blue: "#1971c2",
+    black: "#212529",
+  };
+
+  // a landed arrow marker (emoji-free): red impact point + wooden shaft + gold fletch
+  const ArrowMark = () => (
+    <svg width="24" height="24" viewBox="0 0 24 24" style={{ display: "block" }}>
+      <line x1="22" y1="2" x2="11" y2="13" stroke="#6b4423" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M19.5 0.5 L23.5 3.5 L19 5 Z" fill="#f6c445" />
+      <circle cx="11" cy="13" r="3.2" fill="#e03131" stroke="#fff" strokeWidth="1.3" />
+    </svg>
+  );
+
+  const flashStreakLabel = flash ? streakLabel(flash.streak) : "";
+
+  return (
+    <div ref={rootRef} className="w-full h-full relative select-none overflow-hidden">
+      {/* global @keyframes for the hit juice (burst + hawk swoop). The archery
+          stage only ever mounts once (the stageType==="archery" branch), and
+          React drops this <style> on unmount, so the global names don't leak. */}
+      <style>{`
+        @keyframes ar-pulse { from { transform: translate(-50%,-50%) scale(.5); opacity:.85 } to { transform: translate(-50%,-50%) scale(1.9); opacity:0 } }
+        @keyframes ar-spark { to { transform: translate(var(--dx), var(--dy)) scale(.3); opacity:0 } }
+        @keyframes ar-hawk { 0% { transform: translateX(120%) rotate(-14deg); opacity:0 } 35% { opacity:1 } 60% { transform: translateX(-6%) rotate(4deg); opacity:1 } 100% { transform: translateX(0) rotate(0); opacity:1 } }
+      `}</style>
+
+      {/* painterly neon-rooftop backdrop (same world as the story panels), FULL-BLEED
+          (object-cover fills the whole rail like ShootoutStage — no letterbox). The
+          center is deliberately clear; the crisp scoring target is drawn on top. */}
+      <div
+        className="absolute inset-0"
+        style={{
+          backgroundImage: `url(${bgSrc})`,
+          backgroundColor: "#a9d7f5", // load-time fallback only
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+        }}
+      />
+
+      {/* score badge (emoji-free: a tiny CSS target glyph) */}
+      <div className="absolute top-2 left-2 px-3 py-1.5 rounded-full text-[15px] font-black z-20 flex items-center gap-1.5" style={{ background: "#212529", color: "#ffd43b", boxShadow: "0 4px 12px rgba(0,0,0,.35)" }}>
+        <span style={{ width: 16, height: 16, borderRadius: "50%", background: "#e03131", border: "2px solid #fff", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+          <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#ffd43b" }} />
+        </span>
+        Score: {score}
+      </div>
+
+      {/* mute toggle (matches the ShootoutStage discipline; sfx is mute-aware) */}
+      <button
+        type="button"
+        aria-label={muted ? "Unmute sound" : "Mute sound"}
+        onClick={() => setMutedState(toggleMuted())}
+        className="absolute top-2 right-2 z-30 w-8 h-8 rounded-full flex items-center justify-center"
+        style={{ background: "rgba(8,8,18,.62)", color: "#fff", boxShadow: "0 2px 8px rgba(0,0,0,.35)" }}
+      >
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none" />
+          {muted ? (
+            <>
+              <line x1="22" y1="9" x2="16" y2="15" />
+              <line x1="16" y1="9" x2="22" y2="15" />
+            </>
+          ) : (
+            <>
+              <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+              <path d="M18.5 6a9 9 0 0 1 0 12" />
+            </>
+          )}
+        </svg>
+      </button>
+
+      {/* the crisp, self-contained scoring target: ground shadow + white rim +
+          equal-width rings. Sized in px off the measured box so it stays fully
+          visible + consistent on any rail size; centered horizontally, 49% down. */}
+      <div
+        className="absolute"
+        style={{ left: "50%", top: "49%", width: targetPx, height: targetPx, transform: "translate(-50%,-50%)" }}
+      >
+          {/* soft ground shadow */}
+          <div style={{ position: "absolute", left: "50%", top: "101%", width: "78%", height: "13%", transform: "translate(-50%,-50%)", borderRadius: "50%", background: "rgba(0,0,0,.28)", filter: "blur(7px)" }} />
+          {/* white rim disc (the target's border), gives the mounted look + depth */}
+          <div style={{ position: "absolute", left: "50%", top: "50%", width: "110%", height: "110%", transform: "translate(-50%,-50%)", borderRadius: "50%", background: "#fff", boxShadow: "0 14px 32px rgba(0,0,0,.45)", border: "2px solid rgba(0,0,0,.08)" }} />
+
+          {rings.map((r, i) => {
+            const outer = ringOuterRadius(i, rings.length); // 0..BOARD_R
+            const sizePct = (outer / BOARD_R) * 100; // diameter as % of board
+            const c: CSSProperties = {
+              position: "absolute",
+              left: "50%",
+              top: "50%",
+              width: `${sizePct}%`,
+              height: `${sizePct}%`,
+              transform: "translate(-50%,-50%)",
+              borderRadius: "50%",
+              background: ringColorHex[r.color] ?? "#adb5bd",
+              border: "2.5px solid rgba(255,255,255,.9)",
+            };
+            return <div key={r.color} style={c} />;
+          })}
+
+          {/* gold-bullseye burst: an expanding ring + radial sparks */}
+          {fx?.gold && (
+            <>
+              <div style={{ position: "absolute", left: "50%", top: "50%", width: "40%", height: "40%", borderRadius: "50%", border: "4px solid #ffe066", boxShadow: "0 0 18px #ffd43b", animation: "ar-pulse .5s ease-out forwards", pointerEvents: "none" }} />
+              {Array.from({ length: 8 }).map((_, i) => {
+                const ang = (i / 8) * Math.PI * 2;
+                return (
+                  <span
+                    key={`${fx.id}-${i}`}
+                    style={{
+                      position: "absolute", left: "50%", top: "50%", width: 7, height: 7, borderRadius: "50%",
+                      background: "#ffe066", boxShadow: "0 0 6px #ffd43b", pointerEvents: "none",
+                      // custom props consumed by the ar-spark keyframe
+                      ["--dx" as string]: `${Math.cos(ang) * 46}px`,
+                      ["--dy" as string]: `${Math.sin(ang) * 46}px`,
+                      transform: "translate(-50%,-50%)",
+                      animation: "ar-spark .5s ease-out forwards",
+                    }}
+                  />
+                );
+              })}
+            </>
+          )}
+
+          {/* landed arrows (emoji-free SVG marker) */}
+          {arrows.map((a, i) => (
+            <div key={i} style={{ position: "absolute", left: `${toPct(a.x)}%`, top: `${toPct(a.y)}%`, transform: "translate(-50%,-50%)", filter: "drop-shadow(0 1px 2px rgba(0,0,0,.5))" }}>
+              <ArrowMark />
+            </div>
+          ))}
+
+          {/* the reticle — recolored crosshair; ✛ if it 404s (React-safe fallback) */}
+          {reticleBroken ? (
+            <span style={{ position: "absolute", left: `${toPct(shownX)}%`, top: `${toPct(shownY)}%`, transform: "translate(-50%,-50%)", fontSize: "22px", color: "#fff", textShadow: "0 2px 3px rgba(0,0,0,.6)" }}>✛</span>
+          ) : (
+            <img
+              src={reticleSrc}
+              alt="aim"
+              onError={() => setReticleBroken(true)}
+              style={{
+                position: "absolute",
+                left: `${toPct(shownX)}%`,
+                top: `${toPct(shownY)}%`,
+                width: "16%",
+                transform: "translate(-50%,-50%)",
+                filter: "drop-shadow(0 2px 3px rgba(0,0,0,.5))",
+                transition: drift ? "none" : "left .12s linear, top .12s linear",
+              }}
+            />
+          )}
+        </div>
+
+        {/* the hit flash (+ streak escalation) */}
+        {flash && (
+          <div className="absolute top-[49%] left-1/2 -translate-x-1/2 -translate-y-1/2 px-4 py-2 rounded-xl text-center pointer-events-none z-20" style={{ background: "rgba(8,8,18,.72)" }}>
+            <div className="text-[20px] font-black" style={{ color: flash.points > 0 ? "#ffd43b" : "#ff8787" }}>
+              {flash.points > 0 ? `${flash.color.toUpperCase()}! +${flash.points}` : "MISS!"}
+            </div>
+            {flashStreakLabel && <div className="text-[13px] font-black" style={{ color: "#ff922b", letterSpacing: ".04em" }}>{flashStreakLabel}</div>}
+          </div>
+        )}
+
+        {/* the hawk SWOOPS IN and perches on TOP of the target board after a hit
+            (a purposeful landing centred over the board, not a random corner pop).
+            The outer div positions it on the rim; the inner img plays the swoop. */}
+        {mascot && (
+          <div
+            className="absolute z-20 pointer-events-none"
+            style={{
+              left: "50%",
+              top: `calc(49% - ${Math.round(targetPx * 0.55)}px)`,
+              transform: "translate(-50%, -88%)",
+              height: Math.round(targetPx * (isHawk ? 0.5 : 0.4)),
+            }}
+          >
+            <img
+              src={mascotSrc}
+              alt="hawk companion"
+              style={{ height: "100%", filter: "drop-shadow(0 5px 8px rgba(0,0,0,.45))", animation: "ar-hawk .55s ease-out" }}
+            />
+          </div>
+        )}
+    </div>
+  );
+});

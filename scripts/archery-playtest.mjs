@@ -1,0 +1,112 @@
+// Headless winnability playtest for "Hawkeye: The Origin" (archery lesson).
+// Reads each build step's stageConfig + solutionBlocks from archery-game.json,
+// interprets the Blockly solution against a faithful model of the ArcheryStage
+// handlers + archerySim scoring/win logic, and reports WIN/LOSE per step
+// (Monte-Carlo over drift). Run: node scripts/archery-playtest.mjs
+import { readFileSync } from "node:fs";
+
+// ── archerySim logic (kept in lockstep with client/.../archerySim.ts) ──
+const DEFAULT_RINGS = [
+  { points: 50, color: "black" }, { points: 100, color: "blue" },
+  { points: 150, color: "red" }, { points: 200, color: "gold" },
+];
+const BOARD_R = 90;
+const ringOuterRadius = (i, n) => (BOARD_R * (n - i)) / n;
+const ringIndexAt = (d, r = DEFAULT_RINGS) => { for (let i = r.length - 1; i >= 0; i--) if (d <= ringOuterRadius(i, r.length)) return i; return -1; };
+const dist = (x, y) => Math.hypot(x, y);
+const scoreAt = (x, y) => { const i = ringIndexAt(dist(x, y)); return i >= 0 ? DEFAULT_RINGS[i].points : 0; };
+const colorAt = (x, y) => { const i = ringIndexAt(dist(x, y)); return i >= 0 ? DEFAULT_RINGS[i].color : ""; };
+function evaluateWin(mode, s, target = 200) {
+  switch (mode) {
+    case "aim": return s.moved && dist(s.x, s.y) <= BOARD_R ? "win" : "unforced";
+    case "shoot": return s.shotThisRun && s.hits > 0 ? "win" : "unforced";
+    case "loop": return s.broadcastFired && s.score > 0 ? "win" : "unforced";
+    default: return s.score >= target ? "win" : "unforced";
+  }
+}
+
+// ── Blockly-solution interpreter over a modeled ArcheryStage ──
+const clamp = (v) => Math.max(-BOARD_R, Math.min(BOARD_R, v));
+const numOf = (inp) => Number(inp?.shadow?.fields?.NUM ?? inp?.block?.fields?.NUM ?? 0);
+
+function findTop(sb, type) { return (sb?.blocks?.blocks ?? []).find((b) => b.type === type); }
+function findTops(sb, type) { return (sb?.blocks?.blocks ?? []).filter((b) => b.type === type); }
+
+// walk the flag stack: apply glide (sets base aim) and read take_shots (N presses)
+function runFlag(flag, st) {
+  let n = 0, b = flag?.next?.block;
+  while (b) {
+    if (b.type === "archery_glide") { st.x = clamp(numOf(b.inputs?.X)); st.y = clamp(numOf(b.inputs?.Y)); st.moved = true; }
+    else if (b.type === "archery_add_score") st.score += numOf(b.inputs?.N);
+    else if (b.type === "archery_take_shots") n = Number(b.fields?.N ?? 1) || 1;
+    else if (b.type === "archery_shoot") resolve(st);
+    b = b.next?.block;
+  }
+  return n;
+}
+function evalBool(block, st) {
+  if (block?.type === "archery_touching") return colorAt(st.sx, st.sy) === block.fields?.RING;
+  return false;
+}
+function resolve(st) { const p = scoreAt(st.sx, st.sy); st.shots++; st.shotThisRun = true; if (p > 0) st.hits++; }
+function execBody(head, st) {
+  let b = head;
+  while (b) {
+    if (b.type === "archery_add_score") st.score += numOf(b.inputs?.N);
+    else if (b.type === "archery_shoot") resolve(st);
+    else if (b.type === "archery_broadcast") st.broadcastFired = true;
+    else if (b.type === "controls_if") { if (evalBool(b.inputs?.IF0?.block, st)) execBody(b.inputs?.DO0?.block, st); }
+    b = b.next?.block;
+  }
+}
+
+// one playthrough: naive kid pressing SPACE at random drift phases
+function play(step) {
+  const cfg = step.stageConfig ?? {};
+  const drift = cfg.reticle?.drift ?? 0;
+  // honor the configured reticle start (matches ArcheryStage: startX ?? -60)
+  const sx0 = cfg.reticle?.startX ?? -60, sy0 = cfg.reticle?.startY ?? -60;
+  const st = { x: sx0, y: sy0, sx: sx0, sy: sy0, score: 0, shots: 0, hits: 0, moved: false, shotThisRun: false, broadcastFired: false };
+  const sb = step.solutionBlocks;
+  const flag = findTop(sb, "event_when_flag_clicked");
+  const hats = findTops(sb, "archery_when_space");
+  const N = flag ? runFlag(flag, st) : 0;
+  // set shown pos = aim (+ optional flag-side shoots already used st.x/y as sx? use aim)
+  const presses = Math.max(N, hats.length ? 1 : 0);
+  for (let i = 0; i < presses; i++) {
+    if (drift) { const a = Math.random() * 6.283, b = Math.random() * 6.283; st.sx = st.x + Math.sin(a) * drift; st.sy = st.y + Math.cos(b) * drift; }
+    else { st.sx = st.x; st.sy = st.y; }
+    for (const h of hats) execBody(h.inputs?.DO?.block, st);
+  }
+  const winSt = { ...st, x: drift ? st.sx : st.x, y: drift ? st.sy : st.y };
+  return evaluateWin(cfg.winMode ?? "score", winSt, cfg.scoreTarget ?? 200) === "win";
+}
+
+const data = JSON.parse(readFileSync(new URL("../client/src/data/projects/archery-game.json", import.meta.url)));
+const steps = data.tasks.filter((t) => t.stageType === "archery");
+let allOk = true;
+console.log("step                     winMode  target drift  shots  win% (200 runs)");
+for (const s of steps) {
+  const cfg = s.stageConfig ?? {};
+  const drift = cfg.reticle?.drift ?? 0;
+  if (!s.solutionBlocks) { console.log(`${s.id.padEnd(24)} NO solutionBlocks`); allOk = false; continue; }
+  const runs = drift ? 200 : 1;
+  let wins = 0; for (let i = 0; i < runs; i++) if (play(s)) wins++;
+  const pct = Math.round((wins / runs) * 100);
+  const ok = pct === 100;
+  if (!ok) allOk = false;
+  const n = findTop(s.solutionBlocks, "event_when_flag_clicked")?.next ? "y" : (findTops(s.solutionBlocks, "archery_when_space").length ? "hat" : "?");
+  console.log(`${s.id.padEnd(24)} ${(cfg.winMode ?? "score").padEnd(7)} ${String(cfg.scoreTarget ?? "-").padStart(6)} ${String(drift).padStart(5)} ${String(n).padStart(6)}  ${pct}%   ${ok ? "PASS" : "FAIL <<<"}`);
+}
+// Debug-step self-proof: the SEEDED buggy program MUST lose, or the fix isn't required.
+const dbg = data.tasks.find((t) => t.id === "the-turret-misfires");
+if (dbg?.starterBlocks) {
+  const buggyWins = play({ ...dbg, solutionBlocks: dbg.starterBlocks });
+  const fixedWins = play(dbg);
+  const ok = !buggyWins && fixedWins;
+  console.log(`\nDEBUG self-proof (the-turret-misfires): buggy starter -> ${buggyWins ? "WON" : "LOST"}, fixed -> ${fixedWins ? "WON" : "LOST"}  ${ok ? "✓ (fix is required)" : "✗"}`);
+  if (!ok) allOk = false;
+}
+
+console.log("\n" + (allOk ? "ALL STEPS WINNABLE ✓" : "SOME STEPS BROKEN ✗"));
+process.exit(allOk ? 0 : 1);

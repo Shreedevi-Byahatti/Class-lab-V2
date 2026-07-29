@@ -11,6 +11,7 @@ import { SinkStage, type SinkConfig } from "@/lib/blockly/stages/SinkStage";
 import { PixelMazeStage } from "@/lib/blockly/stages/PixelMazeStage";
 import { PizzaStage, type PizzaConfig, type RailFocus, type RailTime } from "@/lib/blockly/stages/PizzaStage";
 import { ShootoutStage } from "@/lib/blockly/stages/ShootoutStage";
+import { ArcheryStage, type ArcheryConfig } from "@/lib/blockly/stages/ArcheryStage";
 import type { ShootoutConfig } from "@/lib/blockly/stages/shootoutSim";
 import type { RailReaction, RailCast } from "@/lib/blockly/stages/pizzaScene";
 import type { LessonProject, LessonTask } from "./LessonSidebar";
@@ -442,7 +443,7 @@ export function SproutSidebar({
           style={{ background: "#fff", borderBottom: "1px solid #eef1f6" }}
         >
           <div className="flex items-center justify-between gap-2 mb-1.5">
-            <h3 className="min-w-0 truncate text-[14px] font-extrabold" style={{ color: "#3a3f55" }}>
+            <h3 className="min-w-0 text-[14px] font-extrabold leading-tight" style={{ color: "#3a3f55", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", overflowWrap: "break-word" }}>
               {currentTask.title}
             </h3>
             <button
@@ -470,7 +471,7 @@ export function SproutSidebar({
       {/* ── Stage, full-bleed game viewport (sky / maze / teach prompt).
        *  Step title + instruction sit ABOVE; dock below. ── */}
       <div
-        className={`relative flex-1 min-h-0 ${["sky", "maze", "toyroom", "turtle", "sink", "pizza", "shootout", "workshop"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" ? "" : "flex items-center justify-center p-4"}`}
+        className={`relative flex-1 min-h-0 ${["sky", "maze", "toyroom", "turtle", "sink", "pizza", "shootout", "workshop", "archery"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" ? "" : "flex items-center justify-center p-4"}`}
         style={{ background: "#ffffff" }}
       >
         {(() => {
@@ -628,6 +629,23 @@ export function SproutSidebar({
                 ref={mazeStageRef}
                 config={currentTask.stageConfig as unknown as ShootoutConfig}
               />
+            );
+          }
+          if (activeStageType === "archery") {
+            // Archery ("Hawkeye: The Origin", G5-6) — the ring target + drifting
+            // reticle + score; the kid codes motion/variables/events/if-else/
+            // broadcast. archery-game.json runs in stepFocus/SproutSidebar.
+            return (
+              // absolute inset-0 so the stage (and its cover backdrop) fills the
+              // rail's full height regardless of the flex-column h-full resolution
+              // — otherwise the white container shows as bands above/below.
+              <div className="absolute inset-0">
+                <ArcheryStage
+                  key={currentTask.id}
+                  ref={mazeStageRef}
+                  config={currentTask.stageConfig as unknown as ArcheryConfig}
+                />
+              </div>
             );
           }
           return renderFinaleCard();

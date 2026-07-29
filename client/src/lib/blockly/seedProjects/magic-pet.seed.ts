@@ -160,6 +160,11 @@ export const SEED_BY_PROJECT: Record<string, unknown> = {
   "tiny-l8-combine": ROBOT_HOME_SEED,
   "tiny-l9-synthesis": ROBOT_HOME_SEED,
   "tiny-l10-capstone": ROBOT_HOME_SEED,
+  // Archery ("Hawkeye: The Origin"). Practice steps carry their own richer
+  // `starterBlocks` (driver + hat pre-placed); this lone green-flag hat is the
+  // first-open / post-Reset fallback so a step never opens blank and strict hat
+  // semantics can't make the canvas un-winnable.
+  "archery-game": ROBOT_HOME_SEED,
 };
 
 // Keep TS happy while the entry above is parked, MAGIC_PET_SEED stays

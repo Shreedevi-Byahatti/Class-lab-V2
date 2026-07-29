@@ -1,5 +1,92 @@
 [
   {
+    "id": "archery-game",
+    "tasks": [
+      {
+        "id": "light-the-first-beacon",
+        "conceptIds": [
+          "motion"
+        ]
+      },
+      {
+        "id": "power-the-grid",
+        "conceptIds": [
+          "variables"
+        ]
+      },
+      {
+        "id": "beat-the-breakers",
+        "conceptIds": [
+          "events"
+        ]
+      },
+      {
+        "id": "vegas-check",
+        "conceptIds": [
+          "motion",
+          "variables",
+          "events"
+        ]
+      },
+      {
+        "id": "read-the-live-wire",
+        "conceptIds": [
+          "conditionals"
+        ]
+      },
+      {
+        "id": "the-turret-misfires",
+        "conceptIds": [
+          "debugging",
+          "conditionals"
+        ]
+      },
+      {
+        "id": "clear-the-whole-panel",
+        "conceptIds": [
+          "conditionals"
+        ]
+      },
+      {
+        "id": "signal-the-city",
+        "conceptIds": [
+          "broadcasting"
+        ]
+      },
+      {
+        "id": "the-tallest-tower",
+        "conceptIds": [
+          "motion",
+          "variables",
+          "events",
+          "conditionals",
+          "broadcasting"
+        ]
+      },
+      {
+        "id": "the-marksmans-test",
+        "conceptIds": [
+          "motion",
+          "variables",
+          "events",
+          "conditionals",
+          "broadcasting"
+        ]
+      },
+      {
+        "id": "you-are-hawkeye",
+        "conceptIds": [
+          "motion",
+          "variables",
+          "events",
+          "conditionals",
+          "broadcasting",
+          "debugging"
+        ]
+      }
+    ]
+  },
+  {
     "id": "comic-origin",
     "tasks": [
       {

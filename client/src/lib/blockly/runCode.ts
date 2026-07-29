@@ -21,6 +21,13 @@ const HAT_BLOCKS = [
   "event_when_receive",
   "event_when_saved",
   "event_when_goal",
+  // Archery ("Hawkeye: The Origin"), the SPACE-key + broadcast hats. They compile
+  // to `registerWhen("key:space", …)` / `registerWhen(msg, …)` and (like the other
+  // event hats) sort BEFORE the flag hat, so the handler is registered before the
+  // flag body's `aimRound` waits for key presses. Omitting these dropped the hat
+  // entirely, so SPACE did nothing and every event step was unwinnable.
+  "archery_when_space",
+  "archery_when_get",
 ];
 
 /**

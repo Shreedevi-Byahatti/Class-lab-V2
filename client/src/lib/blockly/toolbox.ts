@@ -861,7 +861,64 @@ export const TOOLBOX_SHOOTOUT_KIT = {
   ],
 };
 
+// ── Archery ("Hawkeye: The Origin", G5-6) — the 5-concept ladder. Each palette
+//    is a strict superset of the previous (progressive disclosure by swap). ──
+const ARCH_START = { kind: "category", name: "Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] };
+const ARCH_MATH = {
+  kind: "category", name: "Numbers", colour: "#5b80a5",
+  contents: [{ kind: "block", type: "math_number", fields: { NUM: 0 } }],
+};
+const ARCH_AIM = {
+  kind: "category", name: "Aim", colour: "#7c3aed",
+  contents: [
+    { kind: "block", type: "archery_glide", inputs: { X: { shadow: { type: "math_number", fields: { NUM: 0 } } }, Y: { shadow: { type: "math_number", fields: { NUM: 0 } } } } },
+    { kind: "block", type: "archery_nudge" },
+  ],
+};
+const ARCH_SCORE = {
+  kind: "category", name: "Score", colour: "#ff922b",
+  contents: [{ kind: "block", type: "archery_add_score", inputs: { N: { shadow: { type: "math_number", fields: { NUM: 200 } } } } }],
+};
+const ARCH_SHOOT = {
+  kind: "category", name: "Shoot", colour: "#f6c445",
+  contents: [
+    { kind: "block", type: "archery_when_space" },
+    { kind: "block", type: "archery_shoot" },
+    { kind: "block", type: "archery_take_shots", fields: { N: "3" } },
+  ],
+};
+const ARCH_DECIDE = {
+  kind: "category", name: "Decide", colour: "#22a6b3",
+  contents: [
+    { kind: "block", type: "controls_if" },
+    { kind: "block", type: "archery_touching" },
+  ],
+};
+const ARCH_SIGNAL = {
+  kind: "category", name: "Signals", colour: "#e64980",
+  contents: [
+    { kind: "block", type: "archery_broadcast" },
+    { kind: "block", type: "archery_when_get" },
+  ],
+};
+export const TOOLBOX_ARCHERY_1 = { kind: "categoryToolbox", contents: [ARCH_START, ARCH_AIM, ARCH_MATH] };
+export const TOOLBOX_ARCHERY_2 = { kind: "categoryToolbox", contents: [ARCH_START, ARCH_AIM, ARCH_SCORE, ARCH_MATH] };
+export const TOOLBOX_ARCHERY_3 = { kind: "categoryToolbox", contents: [ARCH_START, ARCH_SHOOT, ARCH_AIM, ARCH_SCORE, ARCH_MATH] };
+export const TOOLBOX_ARCHERY_4 = { kind: "categoryToolbox", contents: [ARCH_START, ARCH_SHOOT, ARCH_DECIDE, ARCH_AIM, ARCH_SCORE, ARCH_MATH] };
+export const TOOLBOX_ARCHERY_5 = { kind: "categoryToolbox", contents: [ARCH_START, ARCH_SHOOT, ARCH_DECIDE, ARCH_SIGNAL, ARCH_AIM, ARCH_SCORE, ARCH_MATH] };
+// DEBUG step ("The Turret Misfires"): the whole task is to flip the pre-placed
+// ring-sensor dropdown blue -> gold. Deliberately NO Aim (glide) and NO Score
+// (add) drawers, so the kid can't re-aim onto blue or bare-stack the score to
+// bypass the fix — the parked-on-gold `if` is the only path to the target.
+export const TOOLBOX_ARCHERY_DEBUG = { kind: "categoryToolbox", contents: [ARCH_START, ARCH_SHOOT, ARCH_DECIDE] };
+
 const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> = {
+  "archery-1": TOOLBOX_ARCHERY_1,
+  "archery-2": TOOLBOX_ARCHERY_2,
+  "archery-3": TOOLBOX_ARCHERY_3,
+  "archery-4": TOOLBOX_ARCHERY_4,
+  "archery-5": TOOLBOX_ARCHERY_5,
+  "archery-debug": TOOLBOX_ARCHERY_DEBUG,
   "shootout-1": TOOLBOX_SHOOTOUT_1,
   "shootout-2": TOOLBOX_SHOOTOUT_2,
   "shootout-3": TOOLBOX_SHOOTOUT_3,

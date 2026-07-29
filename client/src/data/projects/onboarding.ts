@@ -16,6 +16,7 @@ import { TINY_L9_SLIDES, TINY_L9_CONCEPT_CHIPS } from "./tiny-l9-synthesis-slide
 import { PIZZA_SLIDES, PIZZA_CONCEPT_CHIPS } from "./pizza-fractions-slides";
 import { WORLDCUP_SLIDES, WORLDCUP_CONCEPT_CHIPS } from "./world-cup-penalties-slides";
 import { COMIC_DEMO_SLIDES, COMIC_DEMO_CONCEPT_CHIPS } from "./comic-origin-slides";
+import { ARCHERY_SLIDES, ARCHERY_CHIPS } from "./archery-slides";
 import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverlay";
 
 export type Onboarding = {
@@ -150,6 +151,15 @@ const COMIC_DEMO: Onboarding = {
   ctaLabel: "Create my hero! 🦸",
 };
 
+const ARCHERY: Onboarding = {
+  slides: ARCHERY_SLIDES,
+  chips: ARCHERY_CHIPS,
+  titleEmoji: "",
+  kicker: "Train the world's greatest marksman",
+  storyLabel: "Hawkeye: The Origin",
+  ctaLabel: "Pick up the bow",
+};
+
 /** Returns the onboarding for a project, or null if it has none. */
 export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId.startsWith("robo-big-day-out")) return ROBO; // incl. the test copy
@@ -165,5 +175,6 @@ export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "pizza-fractions") return PIZZA;
   if (projectId === "world-cup-penalties") return WORLDCUP;
   if (projectId === "comic-origin") return COMIC_DEMO;
+  if (projectId === "archery-game") return ARCHERY;
   return null;
 }

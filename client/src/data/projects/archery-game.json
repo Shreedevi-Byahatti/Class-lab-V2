@@ -1,0 +1,1916 @@
+{
+  "id": "archery-game",
+  "title": "Hawkeye: One Night to Save the City",
+  "subtitle": "The city is going dark, tower by tower, and a masked rival called the Shadow is behind it. As Cole, the kid with the sharpest eyes in the city, fire the signal-arrows that relight the beacons and beat the Shadow to dawn, one coding power at a time: aim, power, timing, read the rings, and signal the city, with a sneaky bug to squash on the way.",
+  "ageBand": "5-6",
+  "estimatedMinutes": 62,
+  "stage": "archery",
+  "toolbox": "archery-1",
+  "sidebarMode": "stepFocus",
+  "outcomes": {
+    "skills": [
+      "Steer the aim with motion and coordinates",
+      "Keep a running score in a variable",
+      "Trigger code on a key-press event",
+      "Read a value and branch with if/else",
+      "Send and receive broadcast messages"
+    ],
+    "concepts": [
+      "Coordinates place things on a 2D stage",
+      "A variable is a box that remembers a number",
+      "Events run code the moment something happens",
+      "if/else makes decisions from a true/false test",
+      "Broadcasts let sprites talk to each other"
+    ],
+    "tools": [
+      "ClassLab BlockLab (Blockly)",
+      "The Archery stage"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "the-night-the-lights-died",
+      "title": "The Night the Lights Died",
+      "stepType": "story",
+      "estimatedMinutes": 3,
+      "instructions": "Tap through the story, then press Next.",
+      "stageType": "teach",
+      "theory": {
+        "title": "The Night the Lights Died",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/archery/p-blackout.png",
+            "imageDescription": "A dark, moonlit blackout skyline: the city plunged into darkness with only a lone distant beacon glowing.",
+            "caption": "The city is going dark. You are the only one who can shoot.",
+            "say": "One by one, tower by tower, the city is going dark tonight, and nobody knows why. A masked rival called the Shadow is snuffing every beacon to work unseen before sunrise. High on the rooftops the veteran archer Vega is pinned down and cannot make the shots. But he has seen your eyes, and there are no sharper eyes in the city than yours."
+          },
+          {
+            "type": "story",
+            "image": "/demo/archery/p-spotted.png",
+            "imageDescription": "Vega, the veteran archer, kneels on a dark blacked-out rooftop and locks eyes with Cole, a hooded city kid.",
+            "caption": "Vega picks you. One night. Save the city.",
+            "say": "Vega swings across the gap and locks eyes with you. You have watched every shot I ever made, he says. Now the city needs YOUR eye. Light the beacons district by district and beat the Shadow to sunrise. Ready your bow, marksman. It starts now."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Your five skills",
+              "text": "**Aim, Power, Timing, Read, Signal.** Learn one at each rooftop and you can relight anything the Shadow puts out."
+            }
+          }
+        ],
+        "body": "Meet Cole. No home, no team, just the sharpest eyes in the city. Every night he climbs the fire escape to watch a masked archer flip across the rooftops, landing shots nobody else could dream of."
+      }
+    },
+    {
+      "id": "light-the-first-beacon",
+      "title": "Light the First Beacon",
+      "stepType": "practice",
+      "estimatedMinutes": 5,
+      "conceptIds": [
+        "motion"
+      ],
+      "instructions": "Add a **glide to x, y** block and steer your aim onto the beacon in the middle of the tower, then press Run to light it.",
+      "hints": [
+        "The beacon sits dead centre, but your aim starts off to the side. You have to MOVE it there.",
+        "Open the Aim drawer and drag a glide to x, y block under the green flag.",
+        "Set both numbers to 0 so your aim lands on the beacon at the centre, then Run."
+      ],
+      "stageType": "archery",
+      "stageConfig": {
+        "winMode": "aim",
+        "requireBlockType": [
+          "archery_glide"
+        ],
+        "forcingHint": "Use a glide block to move the aim onto the target.",
+        "reticle": {
+          "drift": 0
+        },
+        "assets": {
+          "bg": "/demo/archery/bg-blackout.webp"
+        }
+      },
+      "toolbox": "archery-1",
+      "theory": {
+        "title": "Light the First Beacon",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/archery/p-steady.png",
+            "imageDescription": "Vega hands Cole his first bow on a rooftop range; the aim wobbles.",
+            "caption": "Steer your aim onto the beacon. Land on it and the light returns.",
+            "say": "One dead beacon glows faint on the near rooftop, begging for a spark. But your aim drifts off to the side, and a marksman steers the shot home. Slide your reticle until it sits on that beacon, loose your arrow, and the first light in the city comes back on."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "**Motion** moves your aim",
+              "text": "**(0, 0)** is dead centre, right on the beacon. The bigger the numbers, the further out your aim lands.",
+              "image": "/demo/archery/dg-coords.png"
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "In Python, that's move_to(x, y)",
+              "text": "The two numbers are the **coordinates**: where to send the aim. Real code moves things this exact way.",
+              "image": "/demo/archery/dg-glide-code.png"
+            }
+          }
+        ],
+        "body": "On the rooftop range, Vega presses a bow into your hands. First job, he says: just hold the sight on the target. It drifts; everyone's aim does. Steady it. One glide block, pick a spot, and Run."
+      },
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "archery_glide",
+                  "inputs": {
+                    "X": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    },
+                    "Y": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "power-the-grid",
+      "title": "Power the Grid",
+      "stepType": "practice",
+      "estimatedMinutes": 5,
+      "conceptIds": [
+        "variables"
+      ],
+      "instructions": "Use **add to score** to pump 200 volts in for each beacon. Stack three of them to reach **600** and light Main Street.",
+      "hints": [
+        "Main Street needs 600 volts. Each beacon gives 200. That is three beacons.",
+        "Open the Score drawer and drag an add to score block set to 200.",
+        "Add three add to score blocks, 200 each, then Run. Watch the volts climb to 600."
+      ],
+      "stageType": "archery",
+      "stageConfig": {
+        "winMode": "score",
+        "scoreTarget": 600,
+        "requireBlockType": [
+          "archery_add_score"
+        ],
+        "forcingHint": "Main Street needs 600 volts. Use add to score to pump 200 in per beacon, and stack three of them.",
+        "assets": {
+          "bg": "/demo/archery/bg-night.webp"
+        }
+      },
+      "toolbox": "archery-2",
+      "theory": {
+        "title": "Power the Grid",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/archery/p-score.png",
+            "imageDescription": "Cole looses a glowing arrow into the gold while a holographic scoreboard lights up and the hawk swoops in.",
+            "caption": "Each beacon is worth 200 volts. Reach 600 and Main Street lights up.",
+            "say": "Main Street is stone dark, and its grid needs 600 volts to wake up. Every beacon you light pumps 200 volts into the line, so one is not enough. Light beacon after beacon, adding power each time, until the grid hits 600 and Main Street blazes back on."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "**Variables** keep the score",
+              "text": "A **score** variable remembers your total. **Add to score** stacks more volts on with every beacon.",
+              "image": "/demo/archery/dg-score-box.png"
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "In Python, that's score = score + 200",
+              "text": "It takes the old total, adds 200, and saves it back. That is how every game keeps score.",
+              "image": "/demo/archery/dg-add-code.png"
+            }
+          }
+        ],
+        "body": "Good, Vega grins, tapping a glowing scoreboard. Now every arrow is worth points. Hit the gold, then bank it. Aim at the centre and add 200 to your score."
+      },
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "archery_glide",
+                  "inputs": {
+                    "X": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    },
+                    "Y": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "archery_add_score",
+                      "inputs": {
+                        "N": {
+                          "shadow": {
+                            "type": "math_number",
+                            "fields": {
+                              "NUM": 200
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "archery_add_score",
+                          "inputs": {
+                            "N": {
+                              "shadow": {
+                                "type": "math_number",
+                                "fields": {
+                                  "NUM": 200
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "archery_add_score",
+                              "inputs": {
+                                "N": {
+                                  "shadow": {
+                                    "type": "math_number",
+                                    "fields": {
+                                      "NUM": 200
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "archery_glide",
+                  "inputs": {
+                    "X": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    },
+                    "Y": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "beat-the-breakers",
+      "title": "Beat the Breakers",
+      "stepType": "practice",
+      "estimatedMinutes": 6,
+      "conceptIds": [
+        "events"
+      ],
+      "instructions": "Put your shot inside a when SPACE block and keep the take shots block, so the arrow flies the moment YOU press the key, not when the program starts.",
+      "hints": [
+        "Your arrow should wait for YOUR signal, not fire on its own. That is an event.",
+        "Grab a when SPACE pressed block and put the loose the arrow! block inside it.",
+        "Keep the take shots block so you can fire, then Run and press SPACE to loose an arrow."
+      ],
+      "stageType": "archery",
+      "stageConfig": {
+        "winMode": "shoot",
+        "requireBlockType": [
+          "archery_when_space",
+          "archery_shoot",
+          "archery_take_shots"
+        ],
+        "forcingHint": "Put shoot inside a when space pressed block, then add a take shots block so you can fire.",
+        "assets": {
+          "bg": "/demo/archery/bg-night.webp"
+        }
+      },
+      "toolbox": "archery-3",
+      "theory": {
+        "title": "Beat the Breakers",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/archery/p-cue.png",
+            "imageDescription": "A tight shot of Cole at full draw on a rooftop at night, breath held, the split-second before release.",
+            "caption": "The arrow flies when YOU press SPACE, not before.",
+            "say": "The Shadow jammed the breakers, and the only power flows when you fire on your own cue. A green flag will not do it. YOU choose the instant: draw your breath, watch the panel, and hit SPACE to loose the arrow exactly when you mean to."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "**Events** wait for your cue",
+              "text": "A **when SPACE** block holds your shot until you press the key. It runs the moment you say go, not before.",
+              "image": "/demo/archery/dg-event.png"
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "In Python, that's an event handler",
+              "text": "It names the code to run the exact moment the key is pressed. Games use this for every button.",
+              "image": "/demo/archery/dg-event-code.png"
+            }
+          }
+        ],
+        "body": "A real marksman shoots when HE decides, not a moment before, Vega says. From now on the arrow flies only when you hit SPACE. Time it."
+      },
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "archery_when_space",
+              "x": 32,
+              "y": 32,
+              "fields": {
+                "KEY": "space"
+              },
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "archery_shoot"
+                  }
+                }
+              }
+            },
+            {
+              "type": "event_when_flag_clicked",
+              "x": 32,
+              "y": 240,
+              "next": {
+                "block": {
+                  "type": "archery_take_shots",
+                  "fields": {
+                    "N": "3"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "archery_take_shots",
+                  "fields": {
+                    "N": "3"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "vegas-check",
+      "title": "Vega's Check",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 2,
+      "instructions": "Tap through the check, then press Next.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Vega's Check",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "Which block moves your aim onto a beacon?",
+            "teacherNote": "Motion recall.",
+            "options": [
+              {
+                "label": "glide to x, y",
+                "correct": true,
+                "feedback": "Yes, glide steers your aim to any spot you name."
+              },
+              {
+                "label": "add to score",
+                "correct": false,
+                "feedback": "That changes your volts, not your aim."
+              },
+              {
+                "label": "when SPACE pressed",
+                "correct": false,
+                "feedback": "That waits for a key press, it does not move the aim."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "Each beacon gives 200 volts. How many to reach 600?",
+            "teacherNote": "Variables recall.",
+            "options": [
+              {
+                "label": "Three",
+                "correct": true,
+                "feedback": "Right, 200 + 200 + 200 = 600."
+              },
+              {
+                "label": "Two",
+                "correct": false,
+                "feedback": "Two beacons is only 400 volts."
+              },
+              {
+                "label": "Six",
+                "correct": false,
+                "feedback": "Six would be 1200, way past 600."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "The breaker opens for an instant. What fires your shot at your cue?",
+            "teacherNote": "Events recall.",
+            "options": [
+              {
+                "label": "when SPACE pressed",
+                "correct": true,
+                "feedback": "Yes, the shot flies when YOU press SPACE."
+              },
+              {
+                "label": "glide to x, y",
+                "correct": false,
+                "feedback": "That moves your aim, it does not fire."
+              },
+              {
+                "label": "add to score",
+                "correct": false,
+                "feedback": "That changes volts, not the shot."
+              }
+            ]
+          }
+        ],
+        "body": "Vega tosses you a water. Halfway to the big one, he says. Before the hard tricks, prove you have been listening. Three quick questions."
+      },
+      "conceptIds": [
+        "motion",
+        "variables",
+        "events"
+      ]
+    },
+    {
+      "id": "read-the-live-wire",
+      "title": "Read the Rings",
+      "stepType": "practice",
+      "estimatedMinutes": 6,
+      "conceptIds": [
+        "conditionals"
+      ],
+      "instructions": "Inside when SPACE, build an if block with an arrow on gold? sensor and a shot inside, so your arrow only fires when your aim is on the live gold ring.",
+      "hints": [
+        "Four rings glow, but only gold carries the power. Check the colour before you fire.",
+        "Inside your when space pressed block, drop an if block with an arrow on gold? sensor.",
+        "Put your fire-and-score shot inside the if, aim at the gold, and Run. Only gold makes it fire."
+      ],
+      "stageType": "archery",
+      "stageConfig": {
+        "winMode": "score",
+        "scoreTarget": 200,
+        "requireBlockType": [
+          "controls_if",
+          "archery_touching",
+          "archery_when_space",
+          "archery_take_shots"
+        ],
+        "forcingHint": "Use an if block with a ring sensor inside when space, and keep the take shots block so you can fire.",
+        "assets": {
+          "bg": "/demo/archery/bg-night.webp"
+        }
+      },
+      "toolbox": "archery-4",
+      "theory": {
+        "title": "Read the Rings",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/archery/p-read.png",
+            "imageDescription": "Cole studies the target rings on a rooftop, the gold glowing brightest, reading where the arrow landed.",
+            "caption": "Only the gold ring is live. Fire only when your aim is on gold.",
+            "say": "The beacon's control glows with four coloured rings, and only the gold one is live. Hit a dead ring and the beacon stays dark, so you have to read the colour before you shoot. Teach your bow one rule: if your aim is on gold, fire and score, and skip the dead rings."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "**Conditionals** make a choice",
+              "text": "An **if** block asks a yes-or-no question first. **If touching gold**, then fire. If not, hold.",
+              "image": "/demo/archery/dg-ifelse.png"
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "In Python, that's an if statement",
+              "text": "The code inside runs only when the question is **true**. Every app makes decisions this way.",
+              "image": "/demo/archery/dg-if-code.png"
+            }
+          }
+        ],
+        "body": "The arrow will not always land on gold, Vega warns. A marksman READS where it lands and scores it right. Gold is worth most, black the least. Check the ring, then score it."
+      },
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "archery_glide",
+                  "inputs": {
+                    "X": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    },
+                    "Y": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "archery_take_shots",
+                      "fields": {
+                        "N": "1"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "archery_when_space",
+              "x": 340,
+              "y": 32,
+              "fields": {
+                "KEY": "space"
+              },
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "controls_if",
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "archery_touching",
+                          "fields": {
+                            "RING": "gold"
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "archery_add_score",
+                          "inputs": {
+                            "N": {
+                              "shadow": {
+                                "type": "math_number",
+                                "fields": {
+                                  "NUM": 200
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "archery_glide",
+                  "inputs": {
+                    "X": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    },
+                    "Y": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "archery_take_shots",
+                      "fields": {
+                        "N": "1"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "archery_when_space",
+              "x": 340,
+              "y": 32,
+              "fields": {
+                "KEY": "space"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "the-turret-misfires",
+      "title": "The Turret Misfires",
+      "stepType": "debug",
+      "estimatedMinutes": 6,
+      "conceptIds": [
+        "debugging",
+        "conditionals"
+      ],
+      "instructions": "Vega's turret is aimed and firing, but the volts stay on 0. That is a bug. Run it, watch what really happens, and find the one wrong step in its if block. Fix it and Run again to power the ring to 600 volts.",
+      "hints": [
+        "Run it and watch. The arrows land on the gold, but the volts stay on 0. So the if is never firing.",
+        "An if only runs when its question is true. The aim is on gold. Look inside the if: what colour is it checking?",
+        "The sensor says blue, but blue is a dead ring. Click the ring dropdown and change blue to gold, then Run again."
+      ],
+      "stageType": "archery",
+      "stageConfig": {
+        "winMode": "score",
+        "scoreTarget": 600,
+        "reticle": {
+          "startX": 0,
+          "startY": 0,
+          "drift": 0
+        },
+        "requireBlockType": [
+          "archery_when_space",
+          "controls_if",
+          "archery_touching",
+          "archery_add_score",
+          "archery_take_shots"
+        ],
+        "forcingHint": "The turret fires but scores nothing. Its if is checking a dead ring. Change the ring colour to gold so it reads the live ring.",
+        "assets": {
+          "bg": "/demo/archery/bg-night.webp"
+        }
+      },
+      "toolbox": "archery-debug",
+      "theory": {
+        "title": "The Turret Misfires",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/archery/p-turret.png",
+            "imageDescription": "Vega's mounted auto-turret misfires past a gold target in a shower of sparks while Cole and Vega look puzzled.",
+            "caption": "The turret checks the wrong colour and misses. Fix the colour so it scores.",
+            "say": "Vega rigged a backup turret to guard the live gold ring while he is pinned across the roof. It fires on its own, and it looks perfect. But watch the volts: they never move. The machine is doing exactly what it was told, and what it was told is wrong. Your job tonight is not to shoot. It is to find the bug."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "A **bug** is a mistake in the steps",
+              "text": "A bug is not a crash. The turret runs fine. Its **if** just asks about the wrong ring, so it never fires. Find the wrong colour and fix it.",
+              "image": "/demo/archery/dg-ifelse.png"
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Debug it: Run, Watch, Find, Fix",
+              "text": "Good coders **run** the code, **watch** what really happens, **find** the one wrong step, and **fix** it. When the if finally checks gold, the volts climb.",
+              "image": "/demo/archery/dg-if-code.png"
+            }
+          }
+        ],
+        "body": "Vega's backup turret fires on its own, but it scores nothing. Something in its wiring is wrong. Run it, watch it whiff, and fix the colour its if is checking."
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "archery_take_shots",
+                  "fields": {
+                    "N": "3"
+                  }
+                }
+              }
+            },
+            {
+              "type": "archery_when_space",
+              "x": 340,
+              "y": 32,
+              "fields": {
+                "KEY": "space"
+              },
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "controls_if",
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "archery_touching",
+                          "fields": {
+                            "RING": "blue"
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "archery_add_score",
+                          "inputs": {
+                            "N": {
+                              "shadow": {
+                                "type": "math_number",
+                                "fields": {
+                                  "NUM": 200
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "archery_broadcast",
+                              "fields": {
+                                "MSG": "hit"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "archery_take_shots",
+                  "fields": {
+                    "N": "3"
+                  }
+                }
+              }
+            },
+            {
+              "type": "archery_when_space",
+              "x": 340,
+              "y": 32,
+              "fields": {
+                "KEY": "space"
+              },
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "controls_if",
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "archery_touching",
+                          "fields": {
+                            "RING": "gold"
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "archery_add_score",
+                          "inputs": {
+                            "N": {
+                              "shadow": {
+                                "type": "math_number",
+                                "fields": {
+                                  "NUM": 200
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "archery_broadcast",
+                              "fields": {
+                                "MSG": "hit"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "clear-the-whole-panel",
+      "title": "Clear the Whole Panel",
+      "stepType": "practice",
+      "estimatedMinutes": 6,
+      "conceptIds": [
+        "conditionals"
+      ],
+      "instructions": "Build a rule for **every** ring: if gold add 200, if red add 150, if blue add 100, if black add 50. Take your shots and reach 400 to blaze the district.",
+      "hints": [
+        "Four colours, four different values. One if cannot cover them all.",
+        "Inside when SPACE, chain an if touching block for each colour: gold, red, blue, black.",
+        "Match the points: gold 200, red 150, blue 100, black 50. The aim drifts, so read whatever ring you land on."
+      ],
+      "stageType": "archery",
+      "stageConfig": {
+        "winMode": "score",
+        "scoreTarget": 400,
+        "requireBlockType": [
+          "archery_glide",
+          "archery_when_space",
+          "archery_take_shots",
+          "controls_if",
+          "archery_touching"
+        ],
+        "forcingHint": "Glide to the centre, then add an if + ring sensor for each colour and take your shots to reach 400.",
+        "reticle": {
+          "drift": 35
+        },
+        "assets": {
+          "bg": "/demo/archery/bg-blaze.webp"
+        }
+      },
+      "toolbox": "archery-4",
+      "theory": {
+        "title": "Clear the Whole Panel",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/archery/p-nevermiss.png",
+            "imageDescription": "Cole mid trick-shot, a fan of arrows clustered in the gold of a rooftop target, the hawk soaring.",
+            "caption": "Every colour scores. Handle all four and reach the target.",
+            "say": "A whole district panel lights up in front of you, every colour live at once: gold 200, red 150, blue 100, black 50. One rule is not enough anymore. Your aim drifts on the rooftop wind, so build a rule for every ring, take your shots, and drain the panel until the district blazes."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "**Conditionals**, all four",
+              "text": "Stack an **if** for each colour so every ring scores its own points: gold 200, red 150, blue 100, black 50."
+            }
+          }
+        ],
+        "body": "Trick after trick, you read every ring in a blink: gold, red, blue, black. Give your code a check for each colour so no shot goes unscored. Climb to 400."
+      },
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "archery_glide",
+                  "inputs": {
+                    "X": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    },
+                    "Y": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "archery_take_shots",
+                      "fields": {
+                        "N": "5"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "archery_when_space",
+              "x": 340,
+              "y": 32,
+              "fields": {
+                "KEY": "space"
+              },
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "controls_if",
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "archery_touching",
+                          "fields": {
+                            "RING": "gold"
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "archery_add_score",
+                          "inputs": {
+                            "N": {
+                              "shadow": {
+                                "type": "math_number",
+                                "fields": {
+                                  "NUM": 200
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "controls_if",
+                        "inputs": {
+                          "IF0": {
+                            "block": {
+                              "type": "archery_touching",
+                              "fields": {
+                                "RING": "red"
+                              }
+                            }
+                          },
+                          "DO0": {
+                            "block": {
+                              "type": "archery_add_score",
+                              "inputs": {
+                                "N": {
+                                  "shadow": {
+                                    "type": "math_number",
+                                    "fields": {
+                                      "NUM": 150
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "controls_if",
+                            "inputs": {
+                              "IF0": {
+                                "block": {
+                                  "type": "archery_touching",
+                                  "fields": {
+                                    "RING": "blue"
+                                  }
+                                }
+                              },
+                              "DO0": {
+                                "block": {
+                                  "type": "archery_add_score",
+                                  "inputs": {
+                                    "N": {
+                                      "shadow": {
+                                        "type": "math_number",
+                                        "fields": {
+                                          "NUM": 100
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "next": {
+                              "block": {
+                                "type": "controls_if",
+                                "inputs": {
+                                  "IF0": {
+                                    "block": {
+                                      "type": "archery_touching",
+                                      "fields": {
+                                        "RING": "black"
+                                      }
+                                    }
+                                  },
+                                  "DO0": {
+                                    "block": {
+                                      "type": "archery_add_score",
+                                      "inputs": {
+                                        "N": {
+                                          "shadow": {
+                                            "type": "math_number",
+                                            "fields": {
+                                              "NUM": 50
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "archery_glide",
+                  "inputs": {
+                    "X": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    },
+                    "Y": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "archery_take_shots",
+                      "fields": {
+                        "N": "5"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "archery_when_space",
+              "x": 340,
+              "y": 32,
+              "fields": {
+                "KEY": "space"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "signal-the-city",
+      "title": "Signal the City",
+      "stepType": "practice",
+      "estimatedMinutes": 5,
+      "conceptIds": [
+        "broadcasting"
+      ],
+      "instructions": "Land your scoring shot, then add a signal block so the hawk carries your all-clear and every far rooftop lights at once. Keep the take shots block so you can fire.",
+      "hints": [
+        "You cannot reach the far districts by aiming. You need ONE signal that reaches them all.",
+        "Inside when SPACE, score a hit, then drop a signal block right after.",
+        "Score first so the beacon is charged, then signal. Run and press SPACE to send the hawk out."
+      ],
+      "stageType": "archery",
+      "stageConfig": {
+        "winMode": "loop",
+        "requireBlockType": [
+          "archery_when_space",
+          "archery_take_shots",
+          "archery_broadcast"
+        ],
+        "forcingHint": "Inside when space, score a hit and then use signal to call it. Keep the take shots block so you can fire.",
+        "assets": {
+          "bg": "/demo/archery/bg-blaze.webp"
+        }
+      },
+      "toolbox": "archery-5",
+      "theory": {
+        "title": "Signal the City",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/archery/p-call.png",
+            "imageDescription": "Cole theatrically calls his shot, pointing across the rooftops; the hawk screeches a signal.",
+            "caption": "Score, then broadcast the all-clear. The hawk lights every rooftop at once.",
+            "say": "You have relit the near rooftops, but the far districts are still black and out of your range. There is one way to reach them all at once: fire the all-clear and let the hawk carry it across the skyline. Land your scoring shot, then broadcast the signal, and watch every rooftop chain-light behind the hawk's wings."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "**Broadcast** sends a signal",
+              "text": "A **broadcast** shouts one message to the whole city. One signal, and every listener lights up together.",
+              "image": "/demo/archery/dg-broadcast.png"
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "In Python, that's message passing",
+              "text": "One signal wakes every listener waiting on it. This is how the parts of a big program talk.",
+              "image": "/demo/archery/dg-broadcast-code.png"
+            }
+          }
+        ],
+        "body": "This is the move that makes a legend. You point, you call the shot, and the whole roof holds its breath. Score a hit, then signal it, and your hawk screams across the sky."
+      },
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "archery_glide",
+                  "inputs": {
+                    "X": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    },
+                    "Y": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "archery_take_shots",
+                      "fields": {
+                        "N": "3"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "archery_when_space",
+              "x": 340,
+              "y": 32,
+              "fields": {
+                "KEY": "space"
+              },
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "controls_if",
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "archery_touching",
+                          "fields": {
+                            "RING": "gold"
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "archery_add_score",
+                          "inputs": {
+                            "N": {
+                              "shadow": {
+                                "type": "math_number",
+                                "fields": {
+                                  "NUM": 200
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "archery_broadcast",
+                              "fields": {
+                                "MSG": "hit"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "archery_glide",
+                  "inputs": {
+                    "X": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    },
+                    "Y": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "archery_take_shots",
+                      "fields": {
+                        "N": "3"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "archery_when_space",
+              "x": 340,
+              "y": 32,
+              "fields": {
+                "KEY": "space"
+              },
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "controls_if",
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "archery_touching",
+                          "fields": {
+                            "RING": "gold"
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "archery_add_score",
+                          "inputs": {
+                            "N": {
+                              "shadow": {
+                                "type": "math_number",
+                                "fields": {
+                                  "NUM": 200
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "the-tallest-tower",
+      "title": "The Tallest Tower",
+      "stepType": "practice",
+      "estimatedMinutes": 7,
+      "conceptIds": [
+        "motion",
+        "variables",
+        "events",
+        "conditionals",
+        "broadcasting"
+      ],
+      "instructions": "The Shadow's last device sits atop the tallest tower. Put it all together inside **when SPACE**: read each ring with ifs, signal your hits, and take your shots to reach **700** and relight the city centre.",
+      "hints": [
+        "This is the boss shot. No single skill wins it, you need the whole kit.",
+        "Inside when SPACE, chain your ring ifs to score, then broadcast each hit.",
+        "Drive the score to 700, Run, and press SPACE for each shot to relight the centre."
+      ],
+      "stageType": "archery",
+      "stageConfig": {
+        "winMode": "show",
+        "scoreTarget": 700,
+        "requireBlockType": [
+          "archery_when_space",
+          "archery_take_shots",
+          "controls_if",
+          "archery_touching",
+          "archery_broadcast"
+        ],
+        "forcingHint": "Put it all together inside when space: read the ring with if-checks, signal each hit, and take your shots to reach 700.",
+        "mascot": {
+          "hawk": true
+        },
+        "assets": {
+          "bg": "/demo/archery/bg-blaze.webp"
+        },
+        "reticle": {
+          "drift": 25
+        }
+      },
+      "toolbox": "archery-5",
+      "theory": {
+        "title": "The Tallest Tower",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/demo/archery/p-bigshow.png",
+            "imageDescription": "Night: Cole alone on the tallest rooftop under a huge moon and neon, bow drawn for the biggest shot, the whole city below.",
+            "caption": "Everything together. Reach 700 and relight the city centre.",
+            "say": "The Shadow's last device sits atop the central tower, the tallest in the city, guarding the biggest target you have ever faced. This is everything at once: read the live rings, stack the score, and signal the city. Hit 700 and the whole centre roars back to light, and the Shadow is out of moves."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "**The full kit**",
+              "text": "Read each ring with **if**, add to your **score**, and **broadcast** the all-clear. Every skill in one program to take the tallest tower."
+            }
+          }
+        ],
+        "body": "Word spread. Tonight the whole city is watching the highest roof, and Vega steps back. This one is yours, kid. One round, everything you have learned. Drive the score to 700."
+      },
+      "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "archery_glide",
+                  "inputs": {
+                    "X": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    },
+                    "Y": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "archery_take_shots",
+                      "fields": {
+                        "N": "5"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "archery_when_space",
+              "x": 340,
+              "y": 32,
+              "fields": {
+                "KEY": "space"
+              },
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "controls_if",
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "archery_touching",
+                          "fields": {
+                            "RING": "gold"
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "archery_add_score",
+                          "inputs": {
+                            "N": {
+                              "shadow": {
+                                "type": "math_number",
+                                "fields": {
+                                  "NUM": 200
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "controls_if",
+                        "inputs": {
+                          "IF0": {
+                            "block": {
+                              "type": "archery_touching",
+                              "fields": {
+                                "RING": "red"
+                              }
+                            }
+                          },
+                          "DO0": {
+                            "block": {
+                              "type": "archery_add_score",
+                              "inputs": {
+                                "N": {
+                                  "shadow": {
+                                    "type": "math_number",
+                                    "fields": {
+                                      "NUM": 150
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "controls_if",
+                            "inputs": {
+                              "IF0": {
+                                "block": {
+                                  "type": "archery_touching",
+                                  "fields": {
+                                    "RING": "blue"
+                                  }
+                                }
+                              },
+                              "DO0": {
+                                "block": {
+                                  "type": "archery_add_score",
+                                  "inputs": {
+                                    "N": {
+                                      "shadow": {
+                                        "type": "math_number",
+                                        "fields": {
+                                          "NUM": 100
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "next": {
+                              "block": {
+                                "type": "controls_if",
+                                "inputs": {
+                                  "IF0": {
+                                    "block": {
+                                      "type": "archery_touching",
+                                      "fields": {
+                                        "RING": "black"
+                                      }
+                                    }
+                                  },
+                                  "DO0": {
+                                    "block": {
+                                      "type": "archery_add_score",
+                                      "inputs": {
+                                        "N": {
+                                          "shadow": {
+                                            "type": "math_number",
+                                            "fields": {
+                                              "NUM": 50
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "archery_broadcast",
+                                    "fields": {
+                                      "MSG": "hit"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "archery_glide",
+                  "inputs": {
+                    "X": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    },
+                    "Y": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "archery_take_shots",
+                      "fields": {
+                        "N": "5"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "archery_when_space",
+              "x": 340,
+              "y": 32,
+              "fields": {
+                "KEY": "space"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "the-marksmans-test",
+      "title": "The Marksman's Test",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 4,
+      "instructions": "Answer all five to prove you are a true marksman, then press Next.",
+      "stageType": "teach",
+      "theory": {
+        "title": "The Marksman's Test",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "Which block steers your aim onto a target?",
+            "teacherNote": "Motion.",
+            "options": [
+              {
+                "label": "glide to x, y",
+                "correct": true,
+                "feedback": "Yes, glide moves your aim to any spot."
+              },
+              {
+                "label": "add to score",
+                "correct": false,
+                "feedback": "That changes volts, not aim."
+              },
+              {
+                "label": "broadcast",
+                "correct": false,
+                "feedback": "That sends a signal, not the aim."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "What keeps track of your total volts?",
+            "teacherNote": "Variables.",
+            "options": [
+              {
+                "label": "the score variable",
+                "correct": true,
+                "feedback": "Right, the score variable remembers your total."
+              },
+              {
+                "label": "a glide block",
+                "correct": false,
+                "feedback": "Glide moves the aim, it does not count."
+              },
+              {
+                "label": "the reticle",
+                "correct": false,
+                "feedback": "The reticle is your aim, not the count."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "What fires your shot the moment you press the key?",
+            "teacherNote": "Events.",
+            "options": [
+              {
+                "label": "when SPACE pressed",
+                "correct": true,
+                "feedback": "Yes, the event fires on your key press."
+              },
+              {
+                "label": "if touching gold",
+                "correct": false,
+                "feedback": "That checks a colour, it does not fire on a key."
+              },
+              {
+                "label": "broadcast",
+                "correct": false,
+                "feedback": "That sends a signal, not a shot."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "Only gold is live. What makes you fire only on gold?",
+            "teacherNote": "Conditionals.",
+            "options": [
+              {
+                "label": "if touching gold",
+                "correct": true,
+                "feedback": "Right, the if checks the colour before firing."
+              },
+              {
+                "label": "add to score",
+                "correct": false,
+                "feedback": "That adds volts, it does not check."
+              },
+              {
+                "label": "glide to x, y",
+                "correct": false,
+                "feedback": "That moves the aim, it does not choose."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "How do you light every far rooftop at the same moment?",
+            "teacherNote": "Broadcast.",
+            "options": [
+              {
+                "label": "broadcast the all-clear",
+                "correct": true,
+                "feedback": "Yes, one broadcast reaches every rooftop at once."
+              },
+              {
+                "label": "glide to each one",
+                "correct": false,
+                "feedback": "Too slow, and you cannot reach them all."
+              },
+              {
+                "label": "add to score",
+                "correct": false,
+                "feedback": "That changes volts, it sends no signal."
+              }
+            ]
+          }
+        ],
+        "body": "You nailed it. Vega folds his arms, proud. You can shoot, he says. But a real marksman knows WHY it works. Five last questions, one for each skill."
+      },
+      "conceptIds": [
+        "motion",
+        "variables",
+        "events",
+        "conditionals",
+        "broadcasting"
+      ]
+    },
+    {
+      "id": "you-are-hawkeye",
+      "title": "You are Hawkeye",
+      "stepType": "celebrate",
+      "estimatedMinutes": 3,
+      "instructions": "Tap through the story, then press Next.",
+      "stageType": "teach",
+      "theory": {
+        "title": "You Are Hawkeye",
+        "beats": [
+          {
+            "type": "celebrate",
+            "image": "/demo/archery/p-hawkeye.png",
+            "imageDescription": "Cole triumphant on the rooftop, bow raised, a real hawk circling above the neon skyline as the city celebrates.",
+            "caption": "The city is lit. The crowd chants your name. You are Hawkeye.",
+            "say": "The last beacon flares and the whole city snaps back to light, block after block, brighter than before. Down in the streets the crowd looks up and starts to chant, HAWK-EYE, HAWK-EYE, as the hawk circles once over your head. The Shadow is gone, the towers burn gold against the dawn, and Vega just nods. Tonight a nobody kid became the sharpest name in the city. You are Hawkeye."
+          },
+          {
+            "type": "recap",
+            "explainer": {
+              "term": "What you learned tonight",
+              "text": "Five coding powers relit the whole city. Say them out loud, like a coder. They work in every program you will ever build, not just archery. And when a turret misfired, you squashed the bug too.",
+              "points": [
+                "🎯 Aim: steer the shot onto the beacon (motion)",
+                "🔢 Power: 200 volts a shot to fill the grid (variables)",
+                "⚡ Timing: the arrow flies on your SPACE (events)",
+                "🚦 Read: fire only on the live gold ring (if / else)",
+                "📡 Signal: one broadcast lights every rooftop (broadcast)"
+              ],
+              "pointsLayout": "journey"
+            },
+            "teacherNote": "The lesson close. Point at each stop and ask 'where did we use this tonight?' Kids answer with the mission moment (the first beacon, Main Street, the breakers, the live ring, the all-clear)."
+          },
+          {
+            "type": "story",
+            "image": "/demo/archery/onb-5-become.png",
+            "imageDescription": "Cole in his hero outfit on the rooftop, hawk circling, ready for what's next over the neon city.",
+            "caption": "The city is saved.",
+            "say": "Dawn breaks gold over a city that is whole again. Every beacon burns bright, the Shadow is gone, and the streets below are safe. You did it, Hawkeye. Tonight, a nobody kid saved the whole city, and this is only the beginning."
+          }
+        ],
+        "body": "Bullseye after bullseye. The crowd below starts to chant, and a real hawk circles the roof. Vega just smiles. They have got a name for you now, kid. Hawkeye."
+      },
+      "conceptIds": [
+        "motion",
+        "variables",
+        "events",
+        "conditionals",
+        "broadcasting",
+        "debugging"
+      ]
+    }
+  ]
+}

@@ -139,6 +139,19 @@ const rt = {
       if (over) break;
     }
   },
+  // Archery (ArcheryStage, G5-6). glideArrow/nudgeAim = MOTION; addScore =
+  // VARIABLES; aimRound = the EVENTS driver (keeps the program alive N SPACE
+  // shots); touching = the CONDITIONALS ring sensor. broadcastArchery pops the
+  // mascot on stage AND fires the kid's `when I get` handlers (BROADCAST).
+  glideArrow: (x: number, y: number) => rpc("glideArrow", { x, y }),
+  nudgeAim: (dir: string) => rpc("nudgeAim", { dir }),
+  addScore: (n: number) => rpc("addScore", { n }),
+  aimRound: (shots: number) => rpc("aimRound", { shots }),
+  touching: (color: string) => rpc<boolean>("touching", { color }),
+  broadcastArchery: async (msg: string) => {
+    await rpc("archeryBroadcast", { msg });
+    for (const h of whenHandlers.get(msg) ?? []) await h();
+  },
   // WorkshopStage, record the kid's description for one rocket part
   // (nose / body / fins). The worker BUFFERS these and, when the program
   // finishes, stitches all three into ONE prompt → ONE AI image → ONE credit.
@@ -166,6 +179,13 @@ self.addEventListener("message", (e: MessageEvent) => {
   if (msg?.type === "tap") {
     // Character-tapped event, fire each registered handler.
     onTap?.(msg.spriteId ?? "MY_PET");
+    return;
+  }
+  if (msg?.type === "key") {
+    // Archery SPACE press → fire the kid's `when space` hat(s), registered
+    // under "key:<key>". Fire-and-forget (guarded by `stopped` inside rpc).
+    if (stopped) return;
+    for (const h of whenHandlers.get(`key:${msg.key}`) ?? []) h().catch(() => {});
     return;
   }
   if (msg?.type === "stop") {

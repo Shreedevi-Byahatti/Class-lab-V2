@@ -121,6 +121,18 @@ export type StageHandlers = {
   exitReceiver?(msg: string): void;
   beginRound?(): { message: string; done: boolean };
   endRound?(): { over: boolean };
+  /** Archery (ArcheryStage, G5-6). glideArrow/nudgeAim steer the reticle
+   *  (MOTION); addScore raises the stage-owned score box (VARIABLES); aimRound
+   *  is the driver that keeps the program alive for N SPACE shots (EVENTS);
+   *  touching(color) is the geometry-backed ring sensor (CONDITIONALS);
+   *  archeryBroadcast pops the mascot + marks the loop win (BROADCAST). shoot()
+   *  (above, shared with shootout) looses the arrow. No-op safe. */
+  glideArrow?(x: number, y: number): Promise<void>;
+  nudgeAim?(dir: string): Promise<void>;
+  addScore?(n: number): Promise<void>;
+  aimRound?(shots: number): Promise<void>;
+  touching?(color: string): Promise<boolean>;
+  archeryBroadcast?(msg: string): Promise<void>;
   /** Shootout read-and-react sensors — is the (mirror) keeper / a defender
    *  covering `lane` this round? Synchronous read; false off a shootout stage. */
   keeperDiving?(lane: string): boolean;
@@ -469,6 +481,32 @@ export class AppLabRun {
             if (typeof stage.turn === "function") await stage.turn(Number(msg.deg ?? 90));
             return reply();
           }
+          case "glideArrow": {
+            // Archery — steer the reticle to (x,y). MOTION. No halt.
+            if (typeof stage.glideArrow === "function") await stage.glideArrow(Number(msg.x ?? 0), Number(msg.y ?? 0));
+            return reply();
+          }
+          case "nudgeAim": {
+            if (typeof stage.nudgeAim === "function") await stage.nudgeAim(String(msg.dir ?? "up"));
+            return reply();
+          }
+          case "addScore": {
+            if (typeof stage.addScore === "function") await stage.addScore(Number(msg.n ?? 0));
+            return reply();
+          }
+          case "aimRound": {
+            // Archery driver — keep the program alive for N SPACE shots.
+            if (typeof stage.aimRound === "function") await stage.aimRound(Number(msg.shots ?? 1));
+            return reply();
+          }
+          case "touching": {
+            const on = typeof stage.touching === "function" ? await stage.touching(String(msg.color ?? "gold")) : false;
+            return reply(on);
+          }
+          case "archeryBroadcast": {
+            if (typeof stage.archeryBroadcast === "function") await stage.archeryBroadcast(String(msg.msg ?? "hit"));
+            return reply();
+          }
           case "setAim": {
             // Shootout (ShootoutStage) — SET the aim variable. Can't win → no halt.
             if (typeof stage.setAim === "function") await stage.setAim(String(msg.dir ?? "centre"));
@@ -578,6 +616,12 @@ export class AppLabRun {
   /** Notify the Worker of a character-tap (Phase 2 wires this). */
   tap(spriteId: string): void {
     this.worker?.postMessage({ type: "tap", spriteId });
+  }
+
+  /** Notify the Worker of a key press (archery SPACE → the kid's `when space`
+   *  hat, registered under "key:<key>"). */
+  pressKey(key: string): void {
+    this.worker?.postMessage({ type: "key", key });
   }
 
   /**
