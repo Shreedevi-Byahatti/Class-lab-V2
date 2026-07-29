@@ -42,25 +42,25 @@
             "type": "story",
             "image": "/demo/archery/onb-1-runaway.png",
             "imageDescription": "An ordinary city kid in a grey hoodie on a neon street at dusk, looking up at the rooftops where an archer hero leaps.",
-            "caption": "A city kid with **sharp eyes**",
-            "say": "Meet Cole. An ordinary city kid with nothing but sharp eyes, who dreams of the rooftops where a masked archer never misses. Tonight, that dream begins."
+            "caption": "The kid who never looks away",
+            "say": "Meet Cole. No home, no team, just the sharpest eyes in the city. Every night he climbs the fire escape to watch a masked archer flip across the rooftops, landing shots nobody else could dream of."
           },
           {
             "type": "story",
             "image": "/demo/archery/onb-3-the-act.png",
             "imageDescription": "A veteran archer on a rooftop firing a glowing trick shot at a target above the neon skyline while Cole watches.",
-            "caption": "You have got the **eye**, kid",
-            "say": "A veteran archer named Vega spots Cole watching his every shot from the street below. You have got the eye, he says. Meet me on the roof, and I will train you."
+            "caption": "Tonight, the hero looks back",
+            "say": "That archer is Vega, the rooftop legend. And tonight, mid-shot, he spots the kid who never misses a thing. You have been watching me for weeks, he calls down. You have got the eye. Get up here."
           },
           {
             "type": "concept",
             "explainer": {
-              "term": "You will learn 5 marksman skills",
-              "text": "Steady your **aim**, keep **score**, **time** your shot, **read** the target, and call the **signature shot**. Each one is a real coding power. Let's get on the roof and pick up the bow."
+              "term": "Five skills make a marksman",
+              "text": "To shoot like Vega you master five skills: steady your **aim**, keep **score**, **time** the shot, **read** the target, and call your **signature**. Each one is real code. Let's climb."
             }
           }
         ],
-        "body": "Meet Cole. An ordinary city kid with nothing but sharp eyes, who dreams of the rooftops where a masked archer never misses. Tonight, that dream begins."
+        "body": "Meet Cole. No home, no team, just the sharpest eyes in the city. Every night he climbs the fire escape to watch a masked archer flip across the rooftops, landing shots nobody else could dream of."
       }
     },
     {
@@ -72,6 +72,11 @@
         "motion"
       ],
       "instructions": "Drag a glide block and send the aim to the target. Try x 0, y 0, dead centre. Then press Run.",
+      "hints": [
+        "Open the Aim drawer and drag a glide block under the green flag.",
+        "Set both numbers to 0 so the aim goes to the gold centre.",
+        "Press Run and watch the aim glide onto the target."
+      ],
       "stageType": "archery",
       "stageConfig": {
         "winMode": "aim",
@@ -91,8 +96,8 @@
             "type": "story",
             "image": "/demo/archery/p-pickup.png",
             "imageDescription": "Vega hands Cole his first bow on a rooftop range; the aim wobbles.",
-            "caption": "Vega hands you your **first bow**",
-            "say": "Up on the rooftop range, your first job: steer the drifting aim onto the target. One glide block, pick a spot, and Run."
+            "caption": "Vega hands you the bow",
+            "say": "On the rooftop range, Vega presses a bow into your hands. First job, he says: just hold the sight on the target. It drifts, everyone's does. Steady it. One glide block, pick a spot, and Run."
           },
           {
             "type": "concept",
@@ -105,13 +110,13 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Your block is real code",
+              "term": "In Python, that's move_to(x, y)",
               "text": "A **glide** block is a real command: `move_to(x, y)`. The two numbers are its **coordinates**, where to send the aim. Real programmers move things this exact way.",
               "image": "/demo/archery/dg-glide-code.png"
             }
           }
         ],
-        "body": "The target is a grid. **(0, 0)** is the bullseye, dead centre. Bigger numbers move the aim away from it. Steer the aim with a **glide** block."
+        "body": "On the rooftop range, Vega presses a bow into your hands. First job, he says: just hold the sight on the target. It drifts, everyone's does. Steady it. One glide block, pick a spot, and Run."
       },
       "solutionBlocks": {
         "blocks": {
@@ -158,6 +163,11 @@
         "motion"
       ],
       "instructions": "Glide the aim right onto the gold bullseye at x 0, y 0. Nudge blocks can fine-tune it. Press Run.",
+      "hints": [
+        "Drag a glide block and set x to 0 and y to 0.",
+        "Small numbers stay near the middle; (0, 0) is the gold.",
+        "Run to check the aim lands right on the gold."
+      ],
       "stageType": "archery",
       "stageConfig": {
         "winMode": "aim",
@@ -174,8 +184,8 @@
             "type": "story",
             "image": "/demo/archery/p-steady.png",
             "imageDescription": "Cole steadies his breath on a rooftop, bow drawn calm, aim locked on the gold bullseye, neon city behind.",
-            "caption": "Put it exactly where you **want** it",
-            "say": "Anyone can wave a bow around. A marksman puts the aim exactly where they want it. Steer onto the gold."
+            "caption": "Put it exactly where you want",
+            "say": "Waving a bow around is easy, Vega says. A marksman puts the sight EXACTLY where they want it. Steer your aim right onto the gold, dead centre."
           },
           {
             "type": "concept",
@@ -185,7 +195,7 @@
             }
           }
         ],
-        "body": "Want the gold? Aim for **(0, 0)**. A spot like (60, 60) lands way out on the black. Small numbers stay near the centre."
+        "body": "Waving a bow around is easy, Vega says. A marksman puts the sight EXACTLY where they want it. Steer your aim right onto the gold, dead centre."
       },
       "solutionBlocks": {
         "blocks": {
@@ -232,6 +242,11 @@
         "variables"
       ],
       "instructions": "Aim at the gold, then drag add 200 to score. Reach 200. Press Run.",
+      "hints": [
+        "First aim at the gold with a glide to 0, 0.",
+        "Open the Score drawer, drag add to score, and set it to 200.",
+        "Run to bank 200 points."
+      ],
       "stageType": "archery",
       "stageConfig": {
         "winMode": "score",
@@ -249,8 +264,8 @@
             "type": "story",
             "image": "/demo/archery/p-score.png",
             "imageDescription": "Cole looses a glowing arrow into the gold while a holographic scoreboard lights up and the hawk swoops in.",
-            "caption": "Every arrow is worth **points**",
-            "say": "On the range, every arrow counts. Aim at the gold, then add 200 to your score, and watch the number climb."
+            "caption": "Now make it count",
+            "say": "Good, Vega grins, tapping a glowing scoreboard. Now every arrow is worth points. Hit the gold, then bank it. Aim at the centre and add 200 to your score."
           },
           {
             "type": "concept",
@@ -263,13 +278,13 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Your block is real code",
+              "term": "In Python, that's score = score + 200",
               "text": "The add block is a real line of code: `score = score + 200`. It takes the old score, adds 200, and saves it back. That is how every game keeps score.",
               "image": "/demo/archery/dg-add-code.png"
             }
           }
         ],
-        "body": "**Score** is a box holding a number. **Add** puts more in, and it **remembers** between shots. Gold is worth 200."
+        "body": "Good, Vega grins, tapping a glowing scoreboard. Now every arrow is worth points. Hit the gold, then bank it. Aim at the centre and add 200 to your score."
       },
       "solutionBlocks": {
         "blocks": {
@@ -331,6 +346,11 @@
         "variables"
       ],
       "instructions": "Add points again and again to reach 600. Each add makes the box grow. Press Run.",
+      "hints": [
+        "Each add to score grows the total from where it was.",
+        "Stack three add 200 blocks to reach 600.",
+        "Run and watch the score climb."
+      ],
       "stageType": "archery",
       "stageConfig": {
         "winMode": "score",
@@ -348,8 +368,8 @@
             "type": "story",
             "image": "/demo/archery/p-climb.png",
             "imageDescription": "Cole nails shot after shot as a glowing score hologram climbs high, the hawk soaring over the neon skyline.",
-            "caption": "The city lights up as your **score climbs**",
-            "say": "The whole rooftop lights up as your score climbs. Reach 600 across several perfect shots."
+            "caption": "The city starts to notice",
+            "say": "Shot after shot your score climbs, and down in the street people stop to watch the new kid on Vega's roof. Keep banking points until you reach 600."
           },
           {
             "type": "concept",
@@ -359,7 +379,7 @@
             }
           }
         ],
-        "body": "Every time you **add**, the box grows from where it was. Three golds = 200 + 200 + 200 = 600. The variable keeps a running total."
+        "body": "Shot after shot your score climbs, and down in the street people stop to watch the new kid on Vega's roof. Keep banking points until you reach 600."
       },
       "solutionBlocks": {
         "blocks": {
@@ -451,6 +471,11 @@
         "events"
       ],
       "instructions": "Build: when SPACE pressed, loose the arrow. Add take 3 shots under the flag. Run, aim, and press SPACE to fire.",
+      "hints": [
+        "From the Shoot drawer, grab when space pressed and loose the arrow.",
+        "Put loose the arrow INSIDE the when space pressed block.",
+        "Add take 3 shots under the flag, Run, then press SPACE to fire."
+      ],
       "stageType": "archery",
       "stageConfig": {
         "winMode": "shoot",
@@ -468,8 +493,8 @@
             "type": "story",
             "image": "/demo/archery/p-cue.png",
             "imageDescription": "A tight shot of Cole at full draw on a rooftop at night, breath held, the split-second before release.",
-            "caption": "The arrow flies when **you** say",
-            "say": "Timing is everything up here. The arrow flies when YOU say, not before. Fire on your cue: the SPACE key."
+            "caption": "Fire on your cue",
+            "say": "A real marksman shoots when HE decides, not a moment before, Vega says. From now on the arrow flies only when you hit SPACE. Time it."
           },
           {
             "type": "concept",
@@ -482,13 +507,13 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Your block is real code",
+              "term": "In Python, that's an event handler",
               "text": "when space pressed is a real **event handler**: `on_key(\"space\")` names code to run later, the exact moment the key is pressed. Games use this for every button.",
               "image": "/demo/archery/dg-event-code.png"
             }
           }
         ],
-        "body": "A **when space pressed** block sleeps until YOU press the key, then runs instantly. That is an **event**: code that waits for a moment."
+        "body": "A real marksman shoots when HE decides, not a moment before, Vega says. From now on the arrow flies only when you hit SPACE. Time it."
       },
       "solutionBlocks": {
         "blocks": {
@@ -540,8 +565,8 @@
             "type": "story",
             "image": "/demo/archery/p-halftime.png",
             "imageDescription": "Cole and Vega take a breather on a rooftop ledge at night, the city glittering behind them.",
-            "caption": "A breather on the **rooftop**",
-            "say": "Halfway to the big showdown. Vega checks what you have learned before the hardest tricks."
+            "caption": "Halfway. Vega tests you",
+            "say": "Vega tosses you a water. Halfway to the big one, he says. Before the hard tricks, prove you have been listening. Three quick questions."
           },
           {
             "type": "question",
@@ -616,7 +641,7 @@
             ]
           }
         ],
-        "body": "Halfway to the big showdown. Vega checks what you have learned before the hardest tricks."
+        "body": "Vega tosses you a water. Halfway to the big one, he says. Before the hard tricks, prove you have been listening. Three quick questions."
       },
       "conceptIds": [
         "events"
@@ -631,6 +656,11 @@
         "conditionals"
       ],
       "instructions": "Inside when-space: IF arrow on gold, add 200. Aim, press SPACE, reach 200.",
+      "hints": [
+        "Build a when space pressed block with an if block inside it.",
+        "Use the ring sensor: if arrow on gold, then add 200.",
+        "Aim at the gold, add take 1 shot under the flag, Run and press SPACE."
+      ],
       "stageType": "archery",
       "stageConfig": {
         "winMode": "score",
@@ -650,8 +680,8 @@
             "type": "story",
             "image": "/demo/archery/p-read.png",
             "imageDescription": "Cole studies the target rings on a rooftop, the gold glowing brightest, reading where the arrow landed.",
-            "caption": "Read the ring, then **decide**",
-            "say": "Gold is worth most, black the least. A marksman reads WHERE the arrow lands and scores it right."
+            "caption": "Read the ring",
+            "say": "The arrow will not always land on gold, Vega warns. A marksman READS where it lands and scores it right. Gold is worth most, black the least. Check the ring, then score it."
           },
           {
             "type": "concept",
@@ -664,13 +694,13 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Your block is real code",
+              "term": "In Python, that's an if statement",
               "text": "An if block is a real **if statement**: `if ring == \"gold\": score += 200`. The code inside runs only when the question is true. Every app makes decisions this way.",
               "image": "/demo/archery/dg-if-code.png"
             }
           }
         ],
-        "body": "An **if** block checks a question. **If** the arrow is on gold, **then** add 200. The ring sensor answers true or false."
+        "body": "The arrow will not always land on gold, Vega warns. A marksman READS where it lands and scores it right. Gold is worth most, black the least. Check the ring, then score it."
       },
       "solutionBlocks": {
         "blocks": {
@@ -765,6 +795,11 @@
         "conditionals"
       ],
       "instructions": "Add if-checks for red 150, blue 100 and black 50 too. Take 5 shots and reach 400. The aim drifts, so read whichever ring it lands on. Run.",
+      "hints": [
+        "Add a separate if block for each colour: gold, red, blue, black.",
+        "Match the points: gold 200, red 150, blue 100, black 50.",
+        "The aim drifts, so each shot reads a different ring. Take 5 shots to reach 400."
+      ],
       "stageType": "archery",
       "stageConfig": {
         "winMode": "score",
@@ -786,8 +821,8 @@
             "type": "story",
             "image": "/demo/archery/p-nevermiss.png",
             "imageDescription": "Cole mid trick-shot, a fan of arrows clustered in the gold of a rooftop target, the hawk soaring.",
-            "caption": "Read every ring **without thinking**",
-            "say": "Trick after trick, Cole reads every ring in a blink. Give your code an if-check for each colour."
+            "caption": "Never miss a ring",
+            "say": "Trick after trick, you read every ring in a blink: gold, red, blue, black. Give your code a check for each colour so no shot goes unscored. Climb to 400."
           },
           {
             "type": "concept",
@@ -797,7 +832,7 @@
             }
           }
         ],
-        "body": "Real code handles every case. **If** gold add 200, **if** red add 150, **if** blue add 100, **if** black add 50."
+        "body": "Trick after trick, you read every ring in a blink: gold, red, blue, black. Give your code a check for each colour so no shot goes unscored. Climb to 400."
       },
       "solutionBlocks": {
         "blocks": {
@@ -982,6 +1017,11 @@
         "broadcasting"
       ],
       "instructions": "After scoring, signal hit. A signal wakes up every when I get block. Score a hit and signal it.",
+      "hints": [
+        "Score a hit first: if arrow on gold, add 200.",
+        "Right after the add, drop in a signal hit block.",
+        "Run and press SPACE; your signal makes the hawk swoop in."
+      ],
       "stageType": "archery",
       "stageConfig": {
         "winMode": "loop",
@@ -998,8 +1038,8 @@
             "type": "story",
             "image": "/demo/archery/p-call.png",
             "imageDescription": "Cole theatrically calls his shot, pointing across the rooftops; the hawk screeches a signal.",
-            "caption": "Cole's signature: he **calls** the shot",
-            "say": "Cole's signature move: he calls the shot, the hawk screeches, and a fresh arrow nocks. Score a hit, then signal it."
+            "caption": "Call your shot",
+            "say": "This is the move that makes a legend. You point, you call the shot, and the whole roof holds its breath. Score a hit, then signal it, and your hawk screams across the sky."
           },
           {
             "type": "concept",
@@ -1012,13 +1052,13 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "Your block is real code",
+              "term": "In Python, that's message passing",
               "text": "Signal is real **message passing**: `send(\"hit\")` wakes every listener waiting on \"hit\". This is how the parts of a big program talk to each other.",
               "image": "/demo/archery/dg-broadcast-code.png"
             }
           }
         ],
-        "body": "**Broadcast** sends a message. Every **when I get** block listening for it springs to life at once."
+        "body": "This is the move that makes a legend. You point, you call the shot, and the whole roof holds its breath. Score a hit, then signal it, and your hawk screams across the sky."
       },
       "solutionBlocks": {
         "blocks": {
@@ -1121,6 +1161,11 @@
         "conditionals"
       ],
       "instructions": "Highest rooftop, one round. Put it all together: aim, take 5 shots, read the target with ifs, and signal your hits. Reach 700.",
+      "hints": [
+        "Put it all together: aim, take 5 shots, read every ring with ifs, and signal your hits.",
+        "Reuse the if-chain from Never miss inside when space pressed.",
+        "Drive the score to 700, Run and press SPACE for each shot."
+      ],
       "stageType": "archery",
       "stageConfig": {
         "winMode": "show",
@@ -1148,8 +1193,8 @@
             "type": "story",
             "image": "/demo/archery/p-bigshow.png",
             "imageDescription": "Night: Cole alone on the tallest rooftop under a huge moon and neon, bow drawn for the biggest shot, the whole city below.",
-            "caption": "The rooftop **showdown**",
-            "say": "The biggest shot of the night. One round on the highest rooftop, everything together, the whole city watching. Drive the score to 800."
+            "caption": "The rooftop showdown",
+            "say": "Word spread. Tonight the whole city is watching the highest roof, and Vega steps back. This one is yours, kid. One round, everything you have learned. Drive the score to 700."
           },
           {
             "type": "concept",
@@ -1159,7 +1204,7 @@
             }
           }
         ],
-        "body": "Aim (**motion**), keep **score** (variables), fire on **SPACE** (events), **read** each ring (if/else), and **signal** your hits (broadcast). Five powers, one round."
+        "body": "Word spread. Tonight the whole city is watching the highest roof, and Vega steps back. This one is yours, kid. One round, everything you have learned. Drive the score to 700."
       },
       "solutionBlocks": {
         "blocks": {
@@ -1357,8 +1402,8 @@
             "type": "story",
             "image": "/demo/archery/p-coachseye.png",
             "imageDescription": "Vega gives Cole a final rooftop test, pointing at the target.",
-            "caption": "One last test from **Vega**",
-            "say": "You have hit the big shot. Now prove you know WHY it works. Five questions, one for each marksman skill."
+            "caption": "Vega's last test",
+            "say": "You nailed it. Vega folds his arms, proud. You can shoot, he says. But a real marksman knows WHY it works. Five last questions, one for each skill."
           },
           {
             "type": "question",
@@ -1481,7 +1526,7 @@
             ]
           }
         ],
-        "body": "You have hit the big shot. Now prove you know WHY it works. Five questions, one for each marksman skill."
+        "body": "You nailed it. Vega folds his arms, proud. You can shoot, he says. But a real marksman knows WHY it works. Five last questions, one for each skill."
       },
       "conceptIds": [
         "motion",
@@ -1505,8 +1550,8 @@
             "type": "celebrate",
             "image": "/demo/archery/p-hawkeye.png",
             "imageDescription": "Cole triumphant on the rooftop, bow raised, a real hawk circling above the neon skyline as the city celebrates.",
-            "caption": "The city calls you **HAWKEYE**",
-            "say": "Bullseye after bullseye. The whole city is watching, and a real hawk circles overhead. Vega grins. From tonight, the kid who never misses has a name: Hawkeye."
+            "caption": "The city has a name for you",
+            "say": "Bullseye after bullseye. The crowd below starts to chant, and a real hawk circles the roof. Vega just smiles. They have got a name for you now, kid. Hawkeye."
           },
           {
             "type": "concept",
@@ -1520,11 +1565,11 @@
             "type": "story",
             "image": "/demo/archery/onb-5-become.png",
             "imageDescription": "Cole in his hero outfit on the rooftop, hawk circling, ready for what's next over the neon city.",
-            "caption": "Your next mission is **coming**",
-            "say": "This rooftop was just the beginning. The city's greatest marksman is only getting started. Ship it, champ!"
+            "caption": "This was only the beginning",
+            "say": "One roof down, a whole city to protect. Vega nods you toward the skyline. The greatest marksman the city has ever seen is only getting started. Go."
           }
         ],
-        "body": "Bullseye after bullseye. The whole city is watching, and a real hawk circles overhead. Vega grins. From tonight, the kid who never misses has a name: Hawkeye."
+        "body": "Bullseye after bullseye. The crowd below starts to chant, and a real hawk circles the roof. Vega just smiles. They have got a name for you now, kid. Hawkeye."
       },
       "conceptIds": [
         "motion",
