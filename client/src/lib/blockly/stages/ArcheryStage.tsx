@@ -298,6 +298,12 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
         // shoot fired without a press having landed one (defensive) — land it now
         landArrow(st.current.shotX, st.current.shotY);
       }
+      // A `shoot` AUTO-SCORES the ring it hit: the events step is `when space ->
+      // shoot` with no add_score, so without this the Score badge never moved even
+      // though each shot flashed its points. Score-mode steps use add_score
+      // instead (no shoot block), so there is no double count.
+      const pts = scoreAt(st.current.shotX, st.current.shotY, rings);
+      if (pts > 0) { st.current.score += pts; tweenScore(st.current.score); }
       await sleep(200);
     },
     // driver: keep the program alive while the kid takes `shots` SPACE presses.

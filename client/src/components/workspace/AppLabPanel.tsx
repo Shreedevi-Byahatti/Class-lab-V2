@@ -404,6 +404,14 @@ export function AppLabPanel({
       },
     });
     workspaceRef.current = ws;
+    // DEV-only: expose the live workspace + a loader for headless browser
+    // verification (load a solution, Run, read the stage). Guarded by
+    // import.meta.env.DEV so it is tree-shaken out of the production build.
+    if (import.meta.env.DEV) {
+      const w = window as unknown as { __ws?: Blockly.WorkspaceSvg; __loadWs?: (s: object) => number };
+      w.__ws = ws;
+      w.__loadWs = (s: object) => { ws.clear(); Blockly.serialization.workspaces.load(s, ws); return ws.getAllBlocks(false).length; };
+    }
     // Expose the workspace to whatever parent passed an out-ref. Used by
     // AppLabSidebarToolbox so its category clicks can drive THIS workspace.
     if (workspaceRefOut) workspaceRefOut.current = ws;
