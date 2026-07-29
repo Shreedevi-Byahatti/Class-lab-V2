@@ -3,7 +3,7 @@
   "title": "Hawkeye: One Night to Save the City",
   "subtitle": "The city is going dark, tower by tower, and a masked rival called the Shadow is behind it. As Cole, the kid with the sharpest eyes in the city, fire the signal-arrows that relight the beacons and beat the Shadow to dawn, one coding power at a time: aim, power, timing, read the rings, and signal the city, with a sneaky bug to squash on the way.",
   "ageBand": "5-6",
-  "estimatedMinutes": 64,
+  "estimatedMinutes": 62,
   "stage": "archery",
   "toolbox": "archery-1",
   "sidebarMode": "stepFocus",
@@ -1861,43 +1861,6 @@
       ]
     },
     {
-      "id": "what-you-learned",
-      "title": "What You Learned",
-      "stepType": "reflect",
-      "estimatedMinutes": 2,
-      "conceptIds": [
-        "motion",
-        "variables",
-        "events",
-        "conditionals",
-        "broadcasting",
-        "debugging"
-      ],
-      "theory": {
-        "title": "What You Learned",
-        "beats": [
-          {
-            "type": "recap",
-            "explainer": {
-              "term": "What you learned tonight",
-              "text": "Five coding powers relit the whole city. Say them out loud, like a coder. They work in every program you will ever build, not just archery. And when a turret misfired, you squashed the bug too.",
-              "points": [
-                "🎯 Aim: steer the shot onto the beacon (motion)",
-                "🔢 Power: 200 volts a shot to fill the grid (variables)",
-                "⚡ Timing: the arrow flies on your SPACE (events)",
-                "🚦 Read: fire only on the live gold ring (if / else)",
-                "📡 Signal: one broadcast lights every rooftop (broadcast)"
-              ],
-              "pointsLayout": "journey"
-            },
-            "teacherNote": "The lesson close. Point at each stop and ask 'where did we use this tonight?' Kids answer with the mission moment (the first beacon, Main Street, the breakers, the live ring, the all-clear)."
-          }
-        ],
-        "body": "Five coding powers relit the city: aim, power, timing, read the ring, and signal. And you squashed a bug along the way. Every one works in real code."
-      },
-      "instructions": "Read your five coding powers, then press Next."
-    },
-    {
       "id": "you-are-hawkeye",
       "title": "You are Hawkeye",
       "stepType": "celebrate",
@@ -1915,11 +1878,27 @@
             "say": "The last beacon flares and the whole city snaps back to light, block after block, brighter than before. Down in the streets the crowd looks up and starts to chant, HAWK-EYE, HAWK-EYE, as the hawk circles once over your head. The Shadow is gone, the towers burn gold against the dawn, and Vega just nods. Tonight a nobody kid became the sharpest name in the city. You are Hawkeye."
           },
           {
+            "type": "recap",
+            "explainer": {
+              "term": "What you learned tonight",
+              "text": "Five coding powers relit the whole city. Say them out loud, like a coder. They work in every program you will ever build, not just archery. And when a turret misfired, you squashed the bug too.",
+              "points": [
+                "🎯 Aim: steer the shot onto the beacon (motion)",
+                "🔢 Power: 200 volts a shot to fill the grid (variables)",
+                "⚡ Timing: the arrow flies on your SPACE (events)",
+                "🚦 Read: fire only on the live gold ring (if / else)",
+                "📡 Signal: one broadcast lights every rooftop (broadcast)"
+              ],
+              "pointsLayout": "journey"
+            },
+            "teacherNote": "The lesson close. Point at each stop and ask 'where did we use this tonight?' Kids answer with the mission moment (the first beacon, Main Street, the breakers, the live ring, the all-clear)."
+          },
+          {
             "type": "story",
             "image": "/demo/archery/onb-5-become.png",
             "imageDescription": "Cole in his hero outfit on the rooftop, hawk circling, ready for what's next over the neon city.",
-            "caption": "The boy who never missed became the hero who never misses.",
-            "say": "Sunrise breaks gold over a city that never stays dark for long. Somewhere out there the Shadow is planning the next move, but tonight belongs to you. Rest your bow, Hawkeye. The city is watching its new hero, and your story is only beginning."
+            "caption": "The city is saved.",
+            "say": "Dawn breaks gold over a city that is whole again. Every beacon burns bright, the Shadow is gone, and the streets below are safe. You did it, Hawkeye. Tonight, a nobody kid saved the whole city, and this is only the beginning."
           }
         ],
         "body": "Bullseye after bullseye. The crowd below starts to chant, and a real hawk circles the roof. Vega just smiles. They have got a name for you now, kid. Hawkeye."
@@ -1929,7 +1908,8 @@
         "variables",
         "events",
         "conditionals",
-        "broadcasting"
+        "broadcasting",
+        "debugging"
       ]
     }
   ]
