@@ -64,7 +64,9 @@ function execBody(head, st) {
 function play(step) {
   const cfg = step.stageConfig ?? {};
   const drift = cfg.reticle?.drift ?? 0;
-  const st = { x: -60, y: -60, sx: -60, sy: -60, score: 0, shots: 0, hits: 0, moved: false, shotThisRun: false, broadcastFired: false };
+  // honor the configured reticle start (matches ArcheryStage: startX ?? -60)
+  const sx0 = cfg.reticle?.startX ?? -60, sy0 = cfg.reticle?.startY ?? -60;
+  const st = { x: sx0, y: sy0, sx: sx0, sy: sy0, score: 0, shots: 0, hits: 0, moved: false, shotThisRun: false, broadcastFired: false };
   const sb = step.solutionBlocks;
   const flag = findTop(sb, "event_when_flag_clicked");
   const hats = findTops(sb, "archery_when_space");
@@ -96,5 +98,15 @@ for (const s of steps) {
   const n = findTop(s.solutionBlocks, "event_when_flag_clicked")?.next ? "y" : (findTops(s.solutionBlocks, "archery_when_space").length ? "hat" : "?");
   console.log(`${s.id.padEnd(24)} ${(cfg.winMode ?? "score").padEnd(7)} ${String(cfg.scoreTarget ?? "-").padStart(6)} ${String(drift).padStart(5)} ${String(n).padStart(6)}  ${pct}%   ${ok ? "PASS" : "FAIL <<<"}`);
 }
+// Debug-step self-proof: the SEEDED buggy program MUST lose, or the fix isn't required.
+const dbg = data.tasks.find((t) => t.id === "the-turret-misfires");
+if (dbg?.starterBlocks) {
+  const buggyWins = play({ ...dbg, solutionBlocks: dbg.starterBlocks });
+  const fixedWins = play(dbg);
+  const ok = !buggyWins && fixedWins;
+  console.log(`\nDEBUG self-proof (the-turret-misfires): buggy starter -> ${buggyWins ? "WON" : "LOST"}, fixed -> ${fixedWins ? "WON" : "LOST"}  ${ok ? "✓ (fix is required)" : "✗"}`);
+  if (!ok) allOk = false;
+}
+
 console.log("\n" + (allOk ? "ALL STEPS WINNABLE ✓" : "SOME STEPS BROKEN ✗"));
 process.exit(allOk ? 0 : 1);

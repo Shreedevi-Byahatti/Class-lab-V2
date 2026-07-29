@@ -3,31 +3,25 @@
     "id": "archery-game",
     "tasks": [
       {
-        "id": "pick-up-the-bow",
+        "id": "light-the-first-beacon",
         "conceptIds": [
           "motion"
         ]
       },
       {
-        "id": "every-shot-counts",
+        "id": "power-the-grid",
         "conceptIds": [
           "variables"
         ]
       },
       {
-        "id": "climbing-score",
-        "conceptIds": [
-          "variables"
-        ]
-      },
-      {
-        "id": "loose-on-cue",
+        "id": "beat-the-breakers",
         "conceptIds": [
           "events"
         ]
       },
       {
-        "id": "halftime-check",
+        "id": "vegas-check",
         "conceptIds": [
           "motion",
           "variables",
@@ -35,25 +29,32 @@
         ]
       },
       {
-        "id": "read-the-target",
+        "id": "read-the-live-wire",
         "conceptIds": [
           "conditionals"
         ]
       },
       {
-        "id": "never-miss",
+        "id": "the-turret-misfires",
+        "conceptIds": [
+          "debugging",
+          "conditionals"
+        ]
+      },
+      {
+        "id": "clear-the-whole-panel",
         "conceptIds": [
           "conditionals"
         ]
       },
       {
-        "id": "call-your-shot",
+        "id": "signal-the-city",
         "conceptIds": [
           "broadcasting"
         ]
       },
       {
-        "id": "the-big-show",
+        "id": "the-tallest-tower",
         "conceptIds": [
           "motion",
           "variables",
@@ -63,7 +64,7 @@
         ]
       },
       {
-        "id": "the-final-test",
+        "id": "the-marksmans-test",
         "conceptIds": [
           "motion",
           "variables",
