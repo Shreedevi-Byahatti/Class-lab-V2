@@ -74,6 +74,17 @@
         ]
       },
       {
+        "id": "what-you-learned",
+        "conceptIds": [
+          "motion",
+          "variables",
+          "events",
+          "conditionals",
+          "broadcasting",
+          "debugging"
+        ]
+      },
+      {
         "id": "you-are-hawkeye",
         "conceptIds": [
           "motion",

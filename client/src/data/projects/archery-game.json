@@ -3,7 +3,7 @@
   "title": "Hawkeye: One Night to Save the City",
   "subtitle": "The city is going dark, tower by tower, and a masked rival called the Shadow is behind it. As Cole, the kid with the sharpest eyes in the city, fire the signal-arrows that relight the beacons and beat the Shadow to dawn, one coding power at a time: aim, power, timing, read the rings, and signal the city, with a sneaky bug to squash on the way.",
   "ageBand": "5-6",
-  "estimatedMinutes": 62,
+  "estimatedMinutes": 64,
   "stage": "archery",
   "toolbox": "archery-1",
   "sidebarMode": "stepFocus",
@@ -31,7 +31,7 @@
     {
       "id": "the-night-the-lights-died",
       "title": "The Night the Lights Died",
-      "stepType": "teach",
+      "stepType": "story",
       "estimatedMinutes": 3,
       "instructions": "Tap through the story, then press Next.",
       "stageType": "teach",
@@ -453,13 +453,6 @@
         "title": "Vega's Check",
         "beats": [
           {
-            "type": "story",
-            "image": "/demo/archery/p-halftime.png",
-            "imageDescription": "Cole and Vega take a breather on a rooftop ledge at night, the city glittering behind them.",
-            "caption": "Vega tests what you have learned. Answer three, then move out.",
-            "say": "Vega swings onto your ledge, breathing hard, and grins. Three lights already, kid. Before we push deeper into the Shadow's dark, show me the basics are locked. Three quick questions, then you are back to work."
-          },
-          {
             "type": "question",
             "caption": "Which block moves your aim onto a beacon?",
             "teacherNote": "Motion recall.",
@@ -731,7 +724,7 @@
     {
       "id": "the-turret-misfires",
       "title": "The Turret Misfires",
-      "stepType": "practice",
+      "stepType": "debug",
       "estimatedMinutes": 6,
       "conceptIds": [
         "debugging",
@@ -1747,13 +1740,6 @@
         "title": "The Marksman's Test",
         "beats": [
           {
-            "type": "story",
-            "image": "/demo/archery/p-coachseye.png",
-            "imageDescription": "Vega gives Cole a final rooftop test, pointing at the target.",
-            "caption": "Five questions, one per skill. Pass, and you earn the name.",
-            "say": "Dawn is minutes away and the city is nearly whole again. Vega lowers his bow and looks at you differently now. One last test, marksman. Answer these and the name is yours. Five questions, one for every skill you mastered tonight."
-          },
-          {
             "type": "question",
             "caption": "Which block steers your aim onto a target?",
             "teacherNote": "Motion.",
@@ -1875,6 +1861,43 @@
       ]
     },
     {
+      "id": "what-you-learned",
+      "title": "What You Learned",
+      "stepType": "reflect",
+      "estimatedMinutes": 2,
+      "conceptIds": [
+        "motion",
+        "variables",
+        "events",
+        "conditionals",
+        "broadcasting",
+        "debugging"
+      ],
+      "theory": {
+        "title": "What You Learned",
+        "beats": [
+          {
+            "type": "recap",
+            "explainer": {
+              "term": "What you learned tonight",
+              "text": "Five coding powers relit the whole city. Say them out loud, like a coder. They work in every program you will ever build, not just archery. And when a turret misfired, you squashed the bug too.",
+              "points": [
+                "🎯 Aim: steer the shot onto the beacon (motion)",
+                "🔢 Power: 200 volts a shot to fill the grid (variables)",
+                "⚡ Timing: the arrow flies on your SPACE (events)",
+                "🚦 Read: fire only on the live gold ring (if / else)",
+                "📡 Signal: one broadcast lights every rooftop (broadcast)"
+              ],
+              "pointsLayout": "journey"
+            },
+            "teacherNote": "The lesson close. Point at each stop and ask 'where did we use this tonight?' Kids answer with the mission moment (the first beacon, Main Street, the breakers, the live ring, the all-clear)."
+          }
+        ],
+        "body": "Five coding powers relit the city: aim, power, timing, read the ring, and signal. And you squashed a bug along the way. Every one works in real code."
+      },
+      "instructions": "Read your five coding powers, then press Next."
+    },
+    {
       "id": "you-are-hawkeye",
       "title": "You are Hawkeye",
       "stepType": "celebrate",
@@ -1890,13 +1913,6 @@
             "imageDescription": "Cole triumphant on the rooftop, bow raised, a real hawk circling above the neon skyline as the city celebrates.",
             "caption": "The city is lit. The crowd chants your name. You are Hawkeye.",
             "say": "The last beacon flares and the whole city snaps back to light, block after block, brighter than before. Down in the streets the crowd looks up and starts to chant, HAWK-EYE, HAWK-EYE, as the hawk circles once over your head. The Shadow is gone, the towers burn gold against the dawn, and Vega just nods. Tonight a nobody kid became the sharpest name in the city. You are Hawkeye."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Five coding powers",
-              "text": "You steered the aim (motion), powered the grid (variables), fired on your cue (events), read the rings (conditionals), and signalled the city (broadcast). And when a turret misfired, you squashed the bug. That is real coding."
-            }
           },
           {
             "type": "story",
