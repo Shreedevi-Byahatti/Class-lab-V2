@@ -758,7 +758,7 @@ export function ExplainerSlide({
         </div>
       ) : null}
       {text ? (
-        <p className="font-semibold max-w-[560px]" style={{ fontSize: 15.5, lineHeight: 1.5, color: "var(--ctp-text)" }}>{renderCaption(text)}</p>
+        <p className="font-semibold max-w-[640px]" style={{ fontSize: 15.5, lineHeight: 1.5, color: "var(--ctp-text)" }}>{renderCaption(text)}</p>
       ) : null}
 
       {image ? (

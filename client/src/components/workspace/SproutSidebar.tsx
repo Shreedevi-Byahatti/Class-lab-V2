@@ -443,7 +443,7 @@ export function SproutSidebar({
           style={{ background: "#fff", borderBottom: "1px solid #eef1f6" }}
         >
           <div className="flex items-center justify-between gap-2 mb-1.5">
-            <h3 className="min-w-0 truncate text-[14px] font-extrabold" style={{ color: "#3a3f55" }}>
+            <h3 className="min-w-0 text-[14px] font-extrabold leading-tight" style={{ color: "#3a3f55", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", overflowWrap: "break-word" }}>
               {currentTask.title}
             </h3>
             <button

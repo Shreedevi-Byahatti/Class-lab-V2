@@ -3,7 +3,7 @@
   "title": "Hawkeye: The Origin",
   "subtitle": "Train Cole, a sharp-eyed city kid, into a rooftop archer hero who never misses: steer the aim, keep score, time the shot, read the target, and call the signature shot, one real coding power at a time.",
   "ageBand": "5-6",
-  "estimatedMinutes": 62,
+  "estimatedMinutes": 57,
   "stage": "archery",
   "toolbox": "archery-1",
   "sidebarMode": "stepFocus",
@@ -40,14 +40,14 @@
         "beats": [
           {
             "type": "story",
-            "image": "/demo/archery/onb-1-runaway.png",
+            "image": "/demo/archery/p-runaway.png",
             "imageDescription": "An ordinary city kid in a grey hoodie on a neon street at dusk, looking up at the rooftops where an archer hero leaps.",
             "caption": "The kid who never looks away",
             "say": "Meet Cole. No home, no team, just the sharpest eyes in the city. Every night he climbs the fire escape to watch a masked archer flip across the rooftops, landing shots nobody else could dream of."
           },
           {
             "type": "story",
-            "image": "/demo/archery/onb-3-the-act.png",
+            "image": "/demo/archery/p-spotted.png",
             "imageDescription": "A veteran archer on a rooftop firing a glowing trick shot at a target above the neon skyline while Cole watches.",
             "caption": "Tonight, the hero looks back",
             "say": "That archer is Vega, the rooftop legend. And tonight, mid-shot, he spots the kid who never misses a thing. You have been watching me for weeks, he calls down. You have got the eye. Get up here."
@@ -103,7 +103,7 @@
             "type": "concept",
             "explainer": {
               "term": "Coordinates aim the arrow",
-              "text": "The target is a grid. **(0, 0)** is the bullseye, dead centre. Bigger numbers move the aim away from it. Steer the aim with a **glide** block.",
+              "text": "**(0, 0)** is the bullseye, dead centre. The bigger the numbers, the further out the aim lands.",
               "image": "/demo/archery/dg-coords.png"
             }
           },
@@ -111,91 +111,12 @@
             "type": "concept",
             "explainer": {
               "term": "In Python, that's move_to(x, y)",
-              "text": "A **glide** block is a real command: `move_to(x, y)`. The two numbers are its **coordinates**, where to send the aim. Real programmers move things this exact way.",
+              "text": "The two numbers are its **coordinates**: where to send the aim. Real code moves things this exact way.",
               "image": "/demo/archery/dg-glide-code.png"
             }
           }
         ],
         "body": "On the rooftop range, Vega presses a bow into your hands. First job, he says: just hold the sight on the target. It drifts, everyone's does. Steady it. One glide block, pick a spot, and Run."
-      },
-      "solutionBlocks": {
-        "blocks": {
-          "languageVersion": 0,
-          "blocks": [
-            {
-              "type": "event_when_flag_clicked",
-              "x": 32,
-              "y": 32,
-              "next": {
-                "block": {
-                  "type": "archery_glide",
-                  "inputs": {
-                    "X": {
-                      "shadow": {
-                        "type": "math_number",
-                        "fields": {
-                          "NUM": 0
-                        }
-                      }
-                    },
-                    "Y": {
-                      "shadow": {
-                        "type": "math_number",
-                        "fields": {
-                          "NUM": 0
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        }
-      }
-    },
-    {
-      "id": "steady-hands",
-      "title": "Steady hands",
-      "stepType": "practice",
-      "estimatedMinutes": 5,
-      "conceptIds": [
-        "motion"
-      ],
-      "instructions": "Glide the aim right onto the gold bullseye at x 0, y 0. Nudge blocks can fine-tune it. Press Run.",
-      "hints": [
-        "Drag a glide block and set x to 0 and y to 0.",
-        "Small numbers stay near the middle; (0, 0) is the gold.",
-        "Run to check the aim lands right on the gold."
-      ],
-      "stageType": "archery",
-      "stageConfig": {
-        "winMode": "aim",
-        "requireBlockType": [
-          "archery_glide"
-        ],
-        "forcingHint": "Glide the aim toward the centre, try x 0, y 0."
-      },
-      "toolbox": "archery-1",
-      "theory": {
-        "title": "Steady hands",
-        "beats": [
-          {
-            "type": "story",
-            "image": "/demo/archery/p-steady.png",
-            "imageDescription": "Cole steadies his breath on a rooftop, bow drawn calm, aim locked on the gold bullseye, neon city behind.",
-            "caption": "Put it exactly where you want",
-            "say": "Waving a bow around is easy, Vega says. A marksman puts the sight EXACTLY where they want it. Steer your aim right onto the gold, dead centre."
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Small numbers, near the centre",
-              "text": "Want the gold? Aim for **(0, 0)**. A spot like (60, 60) lands way out on the black. Small numbers stay near the centre."
-            }
-          }
-        ],
-        "body": "Waving a bow around is easy, Vega says. A marksman puts the sight EXACTLY where they want it. Steer your aim right onto the gold, dead centre."
       },
       "solutionBlocks": {
         "blocks": {
@@ -279,7 +200,7 @@
             "type": "concept",
             "explainer": {
               "term": "In Python, that's score = score + 200",
-              "text": "The add block is a real line of code: `score = score + 200`. It takes the old score, adds 200, and saves it back. That is how every game keeps score.",
+              "text": "It takes the old score, adds 200, and saves it back. That is how every game keeps score.",
               "image": "/demo/archery/dg-add-code.png"
             }
           }
@@ -509,7 +430,7 @@
             "type": "concept",
             "explainer": {
               "term": "In Python, that's an event handler",
-              "text": "when space pressed is a real **event handler**: `on_key(\"space\")` names code to run later, the exact moment the key is pressed. Games use this for every button.",
+              "text": "It names the code to run the exact moment the key is pressed. Games use this for every button.",
               "image": "/demo/archery/dg-event-code.png"
             }
           }
@@ -719,7 +640,7 @@
             "type": "concept",
             "explainer": {
               "term": "In Python, that's an if statement",
-              "text": "An if block is a real **if statement**: `if ring == \"gold\": score += 200`. The code inside runs only when the question is true. Every app makes decisions this way.",
+              "text": "The code inside runs only when the question is **true**. Every app makes decisions this way.",
               "image": "/demo/archery/dg-if-code.png"
             }
           }
@@ -1184,7 +1105,7 @@
             "type": "concept",
             "explainer": {
               "term": "In Python, that's message passing",
-              "text": "Signal is real **message passing**: `send(\"hit\")` wakes every listener waiting on \"hit\". This is how the parts of a big program talk to each other.",
+              "text": "One signal wakes every listener waiting on it. This is how the parts of a big program talk.",
               "image": "/demo/archery/dg-broadcast-code.png"
             }
           }

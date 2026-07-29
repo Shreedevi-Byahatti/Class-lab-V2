@@ -567,14 +567,25 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
           </div>
         )}
 
-        {/* the hawk companion swoops in on hits/broadcasts (bigger on the finale) */}
+        {/* the hawk SWOOPS IN and perches on TOP of the target board after a hit
+            (a purposeful landing centred over the board, not a random corner pop).
+            The outer div positions it on the rim; the inner img plays the swoop. */}
         {mascot && (
-          <img
-            src={mascotSrc}
-            alt="hawk companion"
-            className="absolute bottom-1 right-1 z-20"
-            style={{ height: isHawk ? "36%" : "28%", filter: "drop-shadow(0 3px 6px rgba(0,0,0,.4))", animation: "ar-hawk .5s ease-out" }}
-          />
+          <div
+            className="absolute z-20 pointer-events-none"
+            style={{
+              left: "50%",
+              top: `calc(49% - ${Math.round(targetPx * 0.55)}px)`,
+              transform: "translate(-50%, -88%)",
+              height: Math.round(targetPx * (isHawk ? 0.5 : 0.4)),
+            }}
+          >
+            <img
+              src={mascotSrc}
+              alt="hawk companion"
+              style={{ height: "100%", filter: "drop-shadow(0 5px 8px rgba(0,0,0,.45))", animation: "ar-hawk .55s ease-out" }}
+            />
+          </div>
         )}
     </div>
   );
