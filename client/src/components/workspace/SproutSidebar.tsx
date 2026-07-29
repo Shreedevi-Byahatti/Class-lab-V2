@@ -636,11 +636,16 @@ export function SproutSidebar({
             // reticle + score; the kid codes motion/variables/events/if-else/
             // broadcast. archery-game.json runs in stepFocus/SproutSidebar.
             return (
-              <ArcheryStage
-                key={currentTask.id}
-                ref={mazeStageRef}
-                config={currentTask.stageConfig as unknown as ArcheryConfig}
-              />
+              // absolute inset-0 so the stage (and its cover backdrop) fills the
+              // rail's full height regardless of the flex-column h-full resolution
+              // — otherwise the white container shows as bands above/below.
+              <div className="absolute inset-0">
+                <ArcheryStage
+                  key={currentTask.id}
+                  ref={mazeStageRef}
+                  config={currentTask.stageConfig as unknown as ArcheryConfig}
+                />
+              </div>
             );
           }
           return renderFinaleCard();

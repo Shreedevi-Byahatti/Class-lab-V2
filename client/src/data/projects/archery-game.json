@@ -74,7 +74,7 @@
       "instructions": "Add a **glide to x, y** block and steer your aim onto the beacon in the middle of the tower, then press Run to light it.",
       "hints": [
         "The beacon sits dead centre, but your aim starts off to the side. You have to MOVE it there.",
-        "Open the Aim drawer and drag a **glide to x, y** block under the green flag.",
+        "Open the Aim drawer and drag a glide to x, y block under the green flag.",
         "Set both numbers to 0 so your aim lands on the beacon at the centre, then Run."
       ],
       "stageType": "archery",
@@ -168,8 +168,8 @@
       "instructions": "Use **add to score** to pump 200 volts in for each beacon. Stack three of them to reach **600** and light Main Street.",
       "hints": [
         "Main Street needs 600 volts. Each beacon gives 200. That is three beacons.",
-        "Open the Score drawer and drag an **add to score** block set to 200.",
-        "Add three **add to score** blocks, 200 each, then Run. Watch the volts climb to 600."
+        "Open the Score drawer and drag an add to score block set to 200.",
+        "Add three add to score blocks, 200 each, then Run. Watch the volts climb to 600."
       ],
       "stageType": "archery",
       "stageConfig": {
@@ -340,8 +340,8 @@
       "instructions": "Put your shot inside a **when SPACE** block and keep the take shots block, so the arrow flies the moment YOU press the key, not when the program starts.",
       "hints": [
         "Your arrow should wait for YOUR signal, not fire on its own. That is an event.",
-        "Grab a **when SPACE pressed** block and put **shoot** inside it.",
-        "Keep the **take shots** block so you can fire, then Run and press SPACE to loose an arrow."
+        "Grab a when SPACE pressed block and put shoot inside it.",
+        "Keep the take shots block so you can fire, then Run and press SPACE to loose an arrow."
       ],
       "stageType": "archery",
       "stageConfig": {
@@ -545,7 +545,7 @@
       "instructions": "Build an **if touching gold** block with a shot inside, so your arrow only fires when your aim is on the live gold wire. Score off the gold to arm the panel.",
       "hints": [
         "Four wires hang open, but only gold carries power. Check the colour before you fire.",
-        "Inside your **when SPACE** block, drop an **if touching gold** block.",
+        "Inside your when SPACE block, drop an if touching gold block.",
         "Put your fire-and-score shot inside the if, aim at the gold, and Run. Only gold makes it fire."
       ],
       "stageType": "archery",
@@ -740,8 +740,8 @@
       "instructions": "Vega's turret is aimed and firing, but the volts stay on 0. That is a bug. Read its **if** block: it is checking the wrong colour. Change the colour to **gold** so it hits the live wire, then Run to reach 600 volts.",
       "hints": [
         "Run it and watch. The arrows land on the gold, but the volts stay 0. So the if is never firing.",
-        "An **if** only runs when its question is true. The aim is on gold. Look inside the if: what colour is it checking?",
-        "The sensor says blue, but blue is a dead wire. Click the ring dropdown and change blue to **gold**, then Run again."
+        "An if only runs when its question is true. The aim is on gold. Look inside the if: what colour is it checking?",
+        "The sensor says blue, but blue is a dead wire. Click the ring dropdown and change blue to gold, then Run again."
       ],
       "stageType": "archery",
       "stageConfig": {
@@ -942,7 +942,7 @@
       "instructions": "Build a rule for **every** ring: if gold add 200, if red add 150, if blue add 100, if black add 50. Take your shots and reach 400 to blaze the district.",
       "hints": [
         "Four colours, four different values. One if cannot cover them all.",
-        "Inside **when SPACE**, chain an **if touching** block for each colour: gold, red, blue, black.",
+        "Inside when SPACE, chain an if touching block for each colour: gold, red, blue, black.",
         "Match the points: gold 200, red 150, blue 100, black 50. The aim drifts, so read whatever ring you land on."
       ],
       "stageType": "archery",
@@ -1221,7 +1221,7 @@
       "instructions": "Land your scoring shot, then add a **broadcast** block so the hawk carries your all-clear and every far rooftop lights at once. Keep the take shots block so you can fire.",
       "hints": [
         "You cannot reach the far districts by aiming. You need ONE signal that reaches them all.",
-        "Inside **when SPACE**, score a hit, then drop a **broadcast** block right after.",
+        "Inside when SPACE, score a hit, then drop a broadcast block right after.",
         "Score first so the beacon is charged, then broadcast. Run and press SPACE to send the hawk out."
       ],
       "stageType": "archery",
