@@ -491,15 +491,35 @@ function stripMarkup(s: string): string {
 
 /** **bold** → highlighted signal word (pink, slightly bigger). */
 function renderCaption(text: string): React.ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
-    part.startsWith("**") && part.endsWith("**") ? (
-      <span key={i} style={{ color: "var(--snap-pink)" }}>
-        {part.slice(2, -2)}
-      </span>
-    ) : (
-      <span key={i}>{part}</span>
-    ),
-  );
+  // split on **pink-bold** AND `inline code`; anything else passes through verbatim
+  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, i) => {
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return (
+        <span key={i} style={{ color: "var(--snap-pink)" }}>
+          {part.slice(2, -2)}
+        </span>
+      );
+    }
+    if (part.startsWith("`") && part.endsWith("`") && part.length > 1) {
+      return (
+        <code
+          key={i}
+          style={{
+            fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+            fontSize: "0.92em",
+            padding: "0.05em 0.34em",
+            borderRadius: 5,
+            background: "var(--ctp-surface0, rgba(120,120,140,.16))",
+            color: "var(--ctp-blue, #1971c2)",
+            fontWeight: 700,
+          }}
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    return <span key={i}>{part}</span>;
+  });
 }
 
 /** Inline MCQ for a question beat, renders in the slide canvas (no popup).

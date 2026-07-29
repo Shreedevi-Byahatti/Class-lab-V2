@@ -29,7 +29,8 @@
       "category": "python",
       "level": "basic",
       "icon": "📦",
-      "summary": "A name that points at a value you can reuse later."
+      "summary": "A name that points at a value you can reuse later.",
+      "body": "A **variable** is a box with a name on it. You put a value inside, and the box **remembers** it until you change it.\n\nThe most common one in a game is the **score**. You make a box called `score`, start it at 0, and every time you win points you **change** it: `score = score + 200`. The box keeps the running total for you.\n\n## Two moves\n- **Set** puts a value in the box (start the score at 0).\n- **Change** adds to what is already there (the score climbs on a hit).\n\n## See it everywhere\n- A scoreboard at a match\n- The coins counter in a game\n- Your age, it changes once a year\n\n## Watch out\nThe box holds ONE value at a time. Change it and the old value is gone, replaced by the new one."
     },
     {
       "id": "data-types",

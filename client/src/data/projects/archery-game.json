@@ -3,7 +3,7 @@
   "title": "Hawkeye: The Origin",
   "subtitle": "Train Cole, a sharp-eyed city kid, into a rooftop archer hero who never misses: steer the aim, keep score, time the shot, read the target, and call the signature shot, one real coding power at a time.",
   "ageBand": "5-6",
-  "estimatedMinutes": 60,
+  "estimatedMinutes": 62,
   "stage": "archery",
   "toolbox": "archery-1",
   "sidebarMode": "stepFocus",
@@ -470,20 +470,21 @@
       "conceptIds": [
         "events"
       ],
-      "instructions": "Build: when SPACE pressed, loose the arrow. Add take 3 shots under the flag. Run, aim, and press SPACE to fire.",
+      "instructions": "The flag already takes 3 shots. Now build: when SPACE pressed, loose the arrow. Run, aim, and press SPACE to fire.",
       "hints": [
         "From the Shoot drawer, grab when space pressed and loose the arrow.",
         "Put loose the arrow INSIDE the when space pressed block.",
-        "Add take 3 shots under the flag, Run, then press SPACE to fire."
+        "The take 3 shots block is already under the flag. Run, then press SPACE to fire."
       ],
       "stageType": "archery",
       "stageConfig": {
         "winMode": "shoot",
         "requireBlockType": [
           "archery_when_space",
-          "archery_shoot"
+          "archery_shoot",
+          "archery_take_shots"
         ],
-        "forcingHint": "Put shoot inside a when space pressed block, then take some shots."
+        "forcingHint": "Put shoot inside a when space pressed block, then add a take shots block so you can fire."
       },
       "toolbox": "archery-3",
       "theory": {
@@ -538,6 +539,26 @@
               "type": "event_when_flag_clicked",
               "x": 32,
               "y": 240,
+              "next": {
+                "block": {
+                  "type": "archery_take_shots",
+                  "fields": {
+                    "N": "3"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "x": 32,
+              "y": 32,
               "next": {
                 "block": {
                   "type": "archery_take_shots",
@@ -644,6 +665,8 @@
         "body": "Vega tosses you a water. Halfway to the big one, he says. Before the hard tricks, prove you have been listening. Three quick questions."
       },
       "conceptIds": [
+        "motion",
+        "variables",
         "events"
       ]
     },
@@ -655,11 +678,11 @@
       "conceptIds": [
         "conditionals"
       ],
-      "instructions": "Inside when-space: IF arrow on gold, add 200. Aim, press SPACE, reach 200.",
+      "instructions": "The when-space block is ready for you. Inside it, add: IF arrow on gold, add 200. Aim, press SPACE, reach 200.",
       "hints": [
-        "Build a when space pressed block with an if block inside it.",
+        "Inside the when space pressed block, drop an if block.",
         "Use the ring sensor: if arrow on gold, then add 200.",
-        "Aim at the gold, add take 1 shot under the flag, Run and press SPACE."
+        "The glide and take 1 shot are already set up. Just Run and press SPACE."
       ],
       "stageType": "archery",
       "stageConfig": {
@@ -668,9 +691,10 @@
         "requireBlockType": [
           "controls_if",
           "archery_touching",
-          "archery_when_space"
+          "archery_when_space",
+          "archery_take_shots"
         ],
-        "forcingHint": "Use an if block with a ring sensor to score by ring."
+        "forcingHint": "Use an if block with a ring sensor inside when space, and keep the take shots block so you can fire."
       },
       "toolbox": "archery-4",
       "theory": {
@@ -784,6 +808,57 @@
             }
           ]
         }
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "archery_glide",
+                  "inputs": {
+                    "X": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    },
+                    "Y": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "archery_take_shots",
+                      "fields": {
+                        "N": "1"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "archery_when_space",
+              "x": 340,
+              "y": 32,
+              "fields": {
+                "KEY": "space"
+              }
+            }
+          ]
+        }
       }
     },
     {
@@ -794,21 +869,24 @@
       "conceptIds": [
         "conditionals"
       ],
-      "instructions": "Add if-checks for red 150, blue 100 and black 50 too. Take 5 shots and reach 400. The aim drifts, so read whichever ring it lands on. Run.",
+      "instructions": "Inside when-space, add an if-check for EACH ring: gold 200, red 150, blue 100, black 50. Take 5 shots and reach 400. The aim drifts, so read whichever ring it lands on. Run.",
       "hints": [
         "Add a separate if block for each colour: gold, red, blue, black.",
         "Match the points: gold 200, red 150, blue 100, black 50.",
-        "The aim drifts, so each shot reads a different ring. Take 5 shots to reach 400."
+        "The aim drifts, so each shot lands on a different ring. Your 5 shots must reach 400."
       ],
       "stageType": "archery",
       "stageConfig": {
         "winMode": "score",
         "scoreTarget": 400,
         "requireBlockType": [
+          "archery_glide",
+          "archery_when_space",
+          "archery_take_shots",
           "controls_if",
           "archery_touching"
         ],
-        "forcingHint": "Add an if + ring sensor for each colour, then score to 500.",
+        "forcingHint": "Glide to the centre, then add an if + ring sensor for each colour and take your shots to reach 400.",
         "reticle": {
           "drift": 35
         }
@@ -1006,6 +1084,57 @@
             }
           ]
         }
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "archery_glide",
+                  "inputs": {
+                    "X": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    },
+                    "Y": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "archery_take_shots",
+                      "fields": {
+                        "N": "5"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "archery_when_space",
+              "x": 340,
+              "y": 32,
+              "fields": {
+                "KEY": "space"
+              }
+            }
+          ]
+        }
       }
     },
     {
@@ -1016,9 +1145,9 @@
       "conceptIds": [
         "broadcasting"
       ],
-      "instructions": "After scoring, signal hit. A signal wakes up every when I get block. Score a hit and signal it.",
+      "instructions": "The gold hit is already scored for you. Now, right after the add, signal hit. A signal wakes up every when I get block.",
       "hints": [
-        "Score a hit first: if arrow on gold, add 200.",
+        "The gold if-check and add 200 are already there. Find the add block.",
         "Right after the add, drop in a signal hit block.",
         "Run and press SPACE; your signal makes the hawk swoop in."
       ],
@@ -1026,9 +1155,11 @@
       "stageConfig": {
         "winMode": "loop",
         "requireBlockType": [
+          "archery_when_space",
+          "archery_take_shots",
           "archery_broadcast"
         ],
-        "forcingHint": "Score a hit, then use signal to call it."
+        "forcingHint": "Inside when space, score a hit and then use signal to call it. Keep the take shots block so you can fire."
       },
       "toolbox": "archery-5",
       "theory": {
@@ -1150,6 +1281,89 @@
             }
           ]
         }
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "archery_glide",
+                  "inputs": {
+                    "X": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    },
+                    "Y": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "archery_take_shots",
+                      "fields": {
+                        "N": "3"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "archery_when_space",
+              "x": 340,
+              "y": 32,
+              "fields": {
+                "KEY": "space"
+              },
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "controls_if",
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "archery_touching",
+                          "fields": {
+                            "RING": "gold"
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "archery_add_score",
+                          "inputs": {
+                            "N": {
+                              "shadow": {
+                                "type": "math_number",
+                                "fields": {
+                                  "NUM": 200
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
       }
     },
     {
@@ -1158,12 +1372,16 @@
       "stepType": "practice",
       "estimatedMinutes": 7,
       "conceptIds": [
-        "conditionals"
+        "motion",
+        "variables",
+        "events",
+        "conditionals",
+        "broadcasting"
       ],
-      "instructions": "Highest rooftop, one round. Put it all together: aim, take 5 shots, read the target with ifs, and signal your hits. Reach 700.",
+      "instructions": "Highest rooftop, one round. The aim and 5 shots are set. Inside when-space, put it all together: read the target with ifs and signal your hits. Reach 700.",
       "hints": [
-        "Put it all together: aim, take 5 shots, read every ring with ifs, and signal your hits.",
-        "Reuse the if-chain from Never miss inside when space pressed.",
+        "Inside when space pressed, read every ring with ifs and signal each hit.",
+        "Reuse the if-chain from Never miss, then add a signal after each score.",
         "Drive the score to 700, Run and press SPACE for each shot."
       ],
       "stageType": "archery",
@@ -1172,9 +1390,12 @@
         "scoreTarget": 700,
         "requireBlockType": [
           "archery_when_space",
-          "controls_if"
+          "archery_take_shots",
+          "controls_if",
+          "archery_touching",
+          "archery_broadcast"
         ],
-        "forcingHint": "Use your shot + if-checks to read every ring and reach 800.",
+        "forcingHint": "Put it all together inside when space: read the ring with if-checks, signal each hit, and take your shots to reach 700.",
         "mascot": {
           "hawk": true
         },
@@ -1382,6 +1603,57 @@
                     }
                   }
                 }
+              }
+            }
+          ]
+        }
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "archery_glide",
+                  "inputs": {
+                    "X": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    },
+                    "Y": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "archery_take_shots",
+                      "fields": {
+                        "N": "5"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "archery_when_space",
+              "x": 340,
+              "y": 32,
+              "fields": {
+                "KEY": "space"
               }
             }
           ]

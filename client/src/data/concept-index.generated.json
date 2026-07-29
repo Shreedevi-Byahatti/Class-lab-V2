@@ -35,6 +35,8 @@
       {
         "id": "halftime-check",
         "conceptIds": [
+          "motion",
+          "variables",
           "events"
         ]
       },
@@ -59,7 +61,11 @@
       {
         "id": "the-big-show",
         "conceptIds": [
-          "conditionals"
+          "motion",
+          "variables",
+          "events",
+          "conditionals",
+          "broadcasting"
         ]
       },
       {
