@@ -216,8 +216,17 @@ export function ConceptBeatsPlayer({
   // working" ×3 (the tap targets were clipped). Text renders smaller on those
   // screens but COMPLETE — and the root density zoom scales it back up
   // physically. 0.5 floor = pathological-viewport backstop only.
+  // Text-only beats (no image/scene/model/diagram/example/counter/points) must NOT
+  // upscale into a huge block floating in an empty card — cap them near 1.0. Beats
+  // with a visual anchor still grow to fill the board.
+  const _ex = beat?.explainer as (typeof beat)["explainer"] & { model?: unknown; diagram?: unknown; numberLine?: unknown; example?: unknown; counter?: unknown; points?: unknown[] } | undefined;
+  const beatHasVisual = !!(
+    beat?.image || beat?.scene || beat?.figure || beat?.recipe || beat?.options || beat?.interaction ||
+    _ex?.image || _ex?.model || _ex?.diagram || _ex?.numberLine || _ex?.example || _ex?.counter || (_ex?.points?.length)
+  );
+  const maxScale = beatHasVisual ? 1.6 : 1.2;
   const contentScale = classicFit && fitBox
-    ? Math.round(Math.min(1.6, Math.max(0.5, fitBox.h / 420)) * 100) / 100
+    ? Math.round(Math.min(maxScale, Math.max(0.5, fitBox.h / 420)) * 100) / 100
     : 1;
   useEffect(() => {
     if (classicFit && fitBox && onBoardWidth) onBoardWidth(fitBox.w);
@@ -960,7 +969,7 @@ export function ImageSlide({ src, caption, say }: { src: string; caption?: strin
       )}
       {caption && !broken && (
         <div className={`absolute left-1/2 -translate-x-1/2 bottom-3 px-4 py-2 rounded-xl backdrop-blur-md text-center ${say ? "w-[min(96%,620px)]" : "max-w-[98%]"}`} style={{ background: "rgba(8,8,18,0.66)", color: "white", boxShadow: "0 8px 22px rgba(0,0,0,0.5)" }}>
-          <div className={`text-[15px] sm:text-[16px] font-extrabold leading-tight ${say ? "" : "whitespace-nowrap"}`}>{renderCaption(caption)}</div>
+          <div className="text-[15px] sm:text-[16px] font-extrabold leading-tight" style={{ textWrap: "balance" }}>{renderCaption(caption)}</div>
           {say && (
             <p
               className="mt-1 text-[12.5px] font-medium leading-snug"

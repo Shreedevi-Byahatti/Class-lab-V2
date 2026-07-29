@@ -877,7 +877,7 @@ const ARCH_AIM = {
 };
 const ARCH_SCORE = {
   kind: "category", name: "Score", colour: "#ff922b",
-  contents: [{ kind: "block", type: "archery_add_score", inputs: { N: { shadow: { type: "math_number", fields: { NUM: 100 } } } } }],
+  contents: [{ kind: "block", type: "archery_add_score", inputs: { N: { shadow: { type: "math_number", fields: { NUM: 200 } } } } }],
 };
 const ARCH_SHOOT = {
   kind: "category", name: "Shoot", colour: "#f6c445",
@@ -906,6 +906,11 @@ export const TOOLBOX_ARCHERY_2 = { kind: "categoryToolbox", contents: [ARCH_STAR
 export const TOOLBOX_ARCHERY_3 = { kind: "categoryToolbox", contents: [ARCH_START, ARCH_SHOOT, ARCH_AIM, ARCH_SCORE, ARCH_MATH] };
 export const TOOLBOX_ARCHERY_4 = { kind: "categoryToolbox", contents: [ARCH_START, ARCH_SHOOT, ARCH_DECIDE, ARCH_AIM, ARCH_SCORE, ARCH_MATH] };
 export const TOOLBOX_ARCHERY_5 = { kind: "categoryToolbox", contents: [ARCH_START, ARCH_SHOOT, ARCH_DECIDE, ARCH_SIGNAL, ARCH_AIM, ARCH_SCORE, ARCH_MATH] };
+// DEBUG step ("The Turret Misfires"): the whole task is to flip the pre-placed
+// ring-sensor dropdown blue -> gold. Deliberately NO Aim (glide) and NO Score
+// (add) drawers, so the kid can't re-aim onto blue or bare-stack the score to
+// bypass the fix — the parked-on-gold `if` is the only path to the target.
+export const TOOLBOX_ARCHERY_DEBUG = { kind: "categoryToolbox", contents: [ARCH_START, ARCH_SHOOT, ARCH_DECIDE] };
 
 const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> = {
   "archery-1": TOOLBOX_ARCHERY_1,
@@ -913,6 +918,7 @@ const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> =
   "archery-3": TOOLBOX_ARCHERY_3,
   "archery-4": TOOLBOX_ARCHERY_4,
   "archery-5": TOOLBOX_ARCHERY_5,
+  "archery-debug": TOOLBOX_ARCHERY_DEBUG,
   "shootout-1": TOOLBOX_SHOOTOUT_1,
   "shootout-2": TOOLBOX_SHOOTOUT_2,
   "shootout-3": TOOLBOX_SHOOTOUT_3,
