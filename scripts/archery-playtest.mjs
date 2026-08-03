@@ -18,7 +18,9 @@ const scoreAt = (x, y) => { const i = ringIndexAt(dist(x, y)); return i >= 0 ? D
 const colorAt = (x, y) => { const i = ringIndexAt(dist(x, y)); return i >= 0 ? DEFAULT_RINGS[i].color : ""; };
 function evaluateWin(mode, s, target = 200) {
   switch (mode) {
-    case "aim": return s.moved && dist(s.x, s.y) <= BOARD_R ? "win" : "unforced";
+    case "aim":
+      if (s.reachedTargets && s.reachedTargets.length) return s.moved && s.reachedTargets.every(Boolean) ? "win" : "unforced";
+      return s.moved && dist(s.x, s.y) <= BOARD_R ? "win" : "unforced";
     case "shoot": return s.shotThisRun && s.hits > 0 ? "win" : "unforced";
     case "loop": return s.broadcastFired && s.score > 0 ? "win" : "unforced";
     default: return s.score >= target ? "win" : "unforced";
@@ -33,10 +35,14 @@ function findTop(sb, type) { return (sb?.blocks?.blocks ?? []).find((b) => b.typ
 function findTops(sb, type) { return (sb?.blocks?.blocks ?? []).filter((b) => b.type === type); }
 
 // walk the flag stack: apply glide (sets base aim) and read take_shots (N presses)
+function markTargets(st) {
+  if (!st.aimTargets) return;
+  st.aimTargets.forEach((t, i) => { if (Math.hypot(st.x - t.x, st.y - t.y) <= (t.tol ?? 12)) st.reachedTargets[i] = true; });
+}
 function runFlag(flag, st) {
   let n = 0, b = flag?.next?.block;
   while (b) {
-    if (b.type === "archery_glide") { st.x = clamp(numOf(b.inputs?.X)); st.y = clamp(numOf(b.inputs?.Y)); st.moved = true; }
+    if (b.type === "archery_glide") { st.x = clamp(numOf(b.inputs?.X)); st.y = clamp(numOf(b.inputs?.Y)); st.moved = true; markTargets(st); }
     else if (b.type === "archery_add_score") st.score += numOf(b.inputs?.N);
     else if (b.type === "archery_take_shots") n = Number(b.fields?.N ?? 1) || 1;
     else if (b.type === "archery_shoot") resolve(st);
@@ -66,7 +72,8 @@ function play(step) {
   const drift = cfg.reticle?.drift ?? 0;
   // honor the configured reticle start (matches ArcheryStage: startX ?? -60)
   const sx0 = cfg.reticle?.startX ?? -60, sy0 = cfg.reticle?.startY ?? -60;
-  const st = { x: sx0, y: sy0, sx: sx0, sy: sy0, score: 0, shots: 0, hits: 0, moved: false, shotThisRun: false, broadcastFired: false };
+  const st = { x: sx0, y: sy0, sx: sx0, sy: sy0, score: 0, shots: 0, hits: 0, moved: false, shotThisRun: false, broadcastFired: false,
+    aimTargets: cfg.aimTargets, reachedTargets: (cfg.aimTargets ?? []).map(() => false) };
   const sb = step.solutionBlocks;
   const flag = findTop(sb, "event_when_flag_clicked");
   const hats = findTops(sb, "archery_when_space");

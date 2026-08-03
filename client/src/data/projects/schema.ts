@@ -598,6 +598,12 @@ const ArcheryConfig = z
      *  so scoring is a taught VARIABLE move, not automatic. Default (true)
      *  auto-scores the hit (the events step relies on that). */
     shootScores: z.boolean().optional(),
+    /** Coordinate-literacy aim: named beacons the kid must glide the reticle onto
+     *  (EACH). With winMode "aim", the win is "reached every target", not just "on
+     *  the board" — so the kid practises real (x, y) values, not only (0, 0). */
+    aimTargets: z
+      .array(z.object({ x: z.number(), y: z.number(), tol: z.number().positive().optional() }).strict())
+      .optional(),
     /** Concentric rings, outermost→innermost, each `{ points, color }`. Defaults
      *  to gold 200 / red 150 / blue 100 / black 50 when omitted. */
     rings: z

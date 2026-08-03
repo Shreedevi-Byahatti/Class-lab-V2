@@ -71,19 +71,29 @@
       "conceptIds": [
         "motion"
       ],
-      "instructions": "Add a glide to x, y block to rest your aim on the beacon, then Run to wake it up.",
+      "instructions": "Add a glide block for each beacon, at (-50, 30) then (60, -40), then Run to light both.",
       "hints": [
-        "The beacon sits dead centre, but your aim starts off to the side. You have to MOVE it there.",
-        "Open the Aim drawer and drag a glide to x, y block under the green flag.",
-        "Set both numbers to 0 so your aim lands on the beacon at the centre, then Run."
+        "Two beacons glow, each with its own (x, y) label. Land your aim on BOTH.",
+        "Set the first glide to x -50, y 30 to match the first beacon's label.",
+        "Add a second glide to x 60, y -40 for the other beacon, then Run to light both."
       ],
       "stageType": "archery",
       "stageConfig": {
         "winMode": "aim",
+        "aimTargets": [
+          {
+            "x": -50,
+            "y": 30
+          },
+          {
+            "x": 60,
+            "y": -40
+          }
+        ],
         "requireBlockType": [
           "archery_glide"
         ],
-        "forcingHint": "Use a glide block to move the aim onto the target.",
+        "forcingHint": "Add a glide block for each beacon and land your aim on both.",
         "reticle": {
           "drift": 0
         },
@@ -99,14 +109,14 @@
             "type": "story",
             "image": "/demo/archery/p-steady.png",
             "imageDescription": "Vega hands Cole his first bow on a rooftop range; the aim wobbles.",
-            "caption": "Aim onto the beacon.\nWatch it wake up.",
-            "say": "One dead beacon glows faint on the near rooftop, waiting for a spark. Your aim starts off to the side, and a marksman steers the sight home. Slide your reticle until it rests right on that beacon and the light flickers awake. No shooting yet, tonight is all about the aim."
+            "caption": "Two beacons to light.\nGlide onto each.",
+            "say": "Two dead beacons glow faint on the rooftops, each pinned to its own spot on the board and labelled with its (x, y). Your aim starts off to the side. Slide your reticle onto the first beacon, then the second, and both flicker awake. No shooting yet, tonight is all about the aim."
           },
           {
             "type": "concept",
             "explainer": {
-              "term": "**Motion** moves your aim",
-              "text": "**(0, 0)** is dead centre, right on the beacon. The bigger the numbers, the further out your aim lands.",
+              "term": "**Motion** + coordinates",
+              "text": "**x** moves your aim left and right, **y** moves it up and down. **(0, 0)** is dead centre. Read each beacon's (x, y) and glide to the same numbers.",
               "image": "/demo/archery/dg-coords.png"
             }
           },
@@ -119,9 +129,67 @@
             }
           }
         ],
-        "body": "On the rooftop range, Vega presses a bow into your hands. First job, he says, is just to hold the sight on the target. It drifts, everyone's aim does. Steady it. One glide block, pick a spot, and Run. You will not shoot yet, only aim."
+        "body": "On the rooftop range, Vega presses a bow into your hands. First job, he says, is just to hold the sight on a target. Read a beacon's numbers, glide there, then do the second. You will not shoot yet, only aim."
       },
       "solutionBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "archery_glide",
+                  "inputs": {
+                    "X": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": -50
+                        }
+                      }
+                    },
+                    "Y": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 30
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "archery_glide",
+                      "inputs": {
+                        "X": {
+                          "shadow": {
+                            "type": "math_number",
+                            "fields": {
+                              "NUM": 60
+                            }
+                          }
+                        },
+                        "Y": {
+                          "shadow": {
+                            "type": "math_number",
+                            "fields": {
+                              "NUM": -40
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "starterBlocks": {
         "blocks": {
           "languageVersion": 0,
           "blocks": [
