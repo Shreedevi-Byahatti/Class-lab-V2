@@ -593,6 +593,11 @@ const ArcheryConfig = z
     winMode: z.enum(["aim", "score", "shoot", "readRing", "loop", "show"]).optional(),
     scoreTarget: z.number().int().positive().optional(),
     totalShots: z.number().int().positive().optional(),
+    /** When false, `shoot` (loose the arrow) does NOT auto-score its ring — the
+     *  kid must bank points explicitly (`when SPACE { shoot; add 200 to score }`),
+     *  so scoring is a taught VARIABLE move, not automatic. Default (true)
+     *  auto-scores the hit (the events step relies on that). */
+    shootScores: z.boolean().optional(),
     /** Concentric rings, outermost→innermost, each `{ points, color }`. Defaults
      *  to gold 200 / red 150 / blue 100 / black 50 when omitted. */
     rings: z

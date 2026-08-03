@@ -47,6 +47,7 @@ export type ArcheryConfig = {
   winMode?: WinMode;
   scoreTarget?: number;
   totalShots?: number;
+  shootScores?: boolean;
   rings?: Ring[];
   reticle?: { startX?: number; startY?: number; glideSecs?: number; drift?: number };
   requireBlockType?: string[];
@@ -300,10 +301,14 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
       }
       // A `shoot` AUTO-SCORES the ring it hit: the events step is `when space ->
       // shoot` with no add_score, so without this the Score badge never moved even
-      // though each shot flashed its points. Score-mode steps use add_score
-      // instead (no shoot block), so there is no double count.
-      const pts = scoreAt(st.current.shotX, st.current.shotY, rings);
-      if (pts > 0) { st.current.score += pts; tweenScore(st.current.score); }
+      // though each shot flashed its points. Pure score-mode steps use add_score
+      // instead (no shoot block), so there is no double count. The variables step
+      // teaches `when SPACE { shoot; add 200 to score }` — it sets shootScores:false
+      // so `shoot` DOESN'T auto-score and the explicit add_score is the only score.
+      if (config?.shootScores !== false) {
+        const pts = scoreAt(st.current.shotX, st.current.shotY, rings);
+        if (pts > 0) { st.current.score += pts; tweenScore(st.current.score); }
+      }
       await sleep(200);
     },
     // driver: keep the program alive while the kid takes `shots` SPACE presses.

@@ -276,27 +276,32 @@
       "stepType": "practice",
       "estimatedMinutes": 5,
       "conceptIds": [
-        "variables"
+        "variables",
+        "events"
       ],
-      "instructions": "Stack three add to score blocks of 200, then Run to reach 600 volts.",
+      "instructions": "After loose the arrow, add a 200 to score block, then Run and press SPACE to bank 600.",
       "hints": [
-        "Main Street needs 600 volts. Each beacon gives 200. That is three beacons.",
-        "Open the Score drawer and drag an add to score block set to 200.",
-        "Add three add to score blocks, 200 each, then Run. Watch the volts climb to 600."
+        "Each beacon is 200 volts. Now you loose an arrow AND bank its 200 to reach 600.",
+        "Inside when SPACE, right after loose the arrow, drop an add to score block set to 200.",
+        "Run and press SPACE three times: 200 + 200 + 200 = 600, and Main Street lights."
       ],
       "stageType": "archery",
       "stageConfig": {
         "winMode": "score",
         "scoreTarget": 600,
+        "shootScores": false,
         "requireBlockType": [
-          "archery_add_score"
+          "archery_when_space",
+          "archery_shoot",
+          "archery_add_score",
+          "archery_take_shots"
         ],
-        "forcingHint": "Main Street needs 600 volts. Use add to score to pump 200 in per beacon, and stack three of them.",
+        "forcingHint": "Inside when space, loose the arrow then add 200 to score. Keep the take shots block so you can fire.",
         "assets": {
           "bg": "/demo/archery/bg-night.webp"
         }
       },
-      "toolbox": "archery-2",
+      "toolbox": "archery-3",
       "theory": {
         "title": "Power the Grid",
         "beats": [
@@ -304,14 +309,14 @@
             "type": "story",
             "image": "/demo/archery/p-score.png",
             "imageDescription": "Cole looses a glowing arrow into the gold while a holographic scoreboard lights up and the hawk swoops in.",
-            "caption": "200 volts a beacon.\nStack three for 600.",
-            "say": "Main Street is stone dark, and its grid needs 600 volts to wake up. Every beacon you light pumps 200 volts into the line, so one is not enough. Light beacon after beacon, adding power each time, until the grid hits 600 and Main Street blazes back on."
+            "caption": "200 volts a shot.\nBank three to hit 600.",
+            "say": "Main Street is stone dark, and its grid needs 600 volts to wake up. Now every arrow you loose into a beacon banks 200 volts, but one shot is not enough. Loose an arrow, add its 200, and do it again until the grid hits 600 and Main Street blazes back on."
           },
           {
             "type": "concept",
             "explainer": {
               "term": "**Variables** keep the score",
-              "text": "A **score** variable remembers your total. **Add to score** stacks more volts on with every beacon.",
+              "text": "A **score** variable remembers your total. **Add to score** stacks more volts on with every shot.",
               "image": "/demo/archery/dg-score-box.png"
             }
           },
@@ -324,7 +329,7 @@
             }
           }
         ],
-        "body": "Now that you can loose an arrow on cue, Vega taps a glowing scoreboard. Every hit is worth points. Bank 200 volts for each beacon and stack them up to power Main Street to 600."
+        "body": "Now that you can fire on cue, Vega taps a glowing scoreboard. Every arrow you land is worth 200 volts. Loose the arrow, then bank 200 to score, three times, to power Main Street to 600."
       },
       "solutionBlocks": {
         "blocks": {
@@ -357,42 +362,35 @@
                   },
                   "next": {
                     "block": {
-                      "type": "archery_add_score",
-                      "inputs": {
-                        "N": {
-                          "shadow": {
-                            "type": "math_number",
-                            "fields": {
-                              "NUM": 200
-                            }
-                          }
-                        }
-                      },
-                      "next": {
-                        "block": {
-                          "type": "archery_add_score",
-                          "inputs": {
-                            "N": {
-                              "shadow": {
-                                "type": "math_number",
-                                "fields": {
-                                  "NUM": 200
-                                }
-                              }
-                            }
-                          },
-                          "next": {
-                            "block": {
-                              "type": "archery_add_score",
-                              "inputs": {
-                                "N": {
-                                  "shadow": {
-                                    "type": "math_number",
-                                    "fields": {
-                                      "NUM": 200
-                                    }
-                                  }
-                                }
+                      "type": "archery_take_shots",
+                      "fields": {
+                        "N": "3"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "archery_when_space",
+              "x": 340,
+              "y": 32,
+              "fields": {
+                "KEY": "space"
+              },
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "archery_shoot",
+                    "next": {
+                      "block": {
+                        "type": "archery_add_score",
+                        "inputs": {
+                          "N": {
+                            "shadow": {
+                              "type": "math_number",
+                              "fields": {
+                                "NUM": 200
                               }
                             }
                           }
@@ -434,6 +432,29 @@
                         }
                       }
                     }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "archery_take_shots",
+                      "fields": {
+                        "N": "3"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "archery_when_space",
+              "x": 340,
+              "y": 32,
+              "fields": {
+                "KEY": "space"
+              },
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "archery_shoot"
                   }
                 }
               }
