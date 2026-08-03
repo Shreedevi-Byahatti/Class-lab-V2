@@ -69,7 +69,9 @@ const toPct = (v: number) => 50 + (v / BOARD_R) * 45;
 function clampToBoard(x: number, y: number): { x: number; y: number } {
   const d = Math.hypot(x, y);
   if (d <= BOARD_R || d === 0) return { x, y };
-  const s = BOARD_R / d;
+  // clamp just INSIDE the rim (not exactly BOARD_R) so a clamped shot always
+  // scores the black ring instead of float-rounding to dist>90 = a 0 miss.
+  const s = (BOARD_R - 0.5) / d;
   return { x: x * s, y: y * s };
 }
 

@@ -868,6 +868,15 @@ const ARCH_MATH = {
   kind: "category", name: "Numbers", colour: "#5b80a5",
   contents: [{ kind: "block", type: "math_number", fields: { NUM: 0 } }],
 };
+// Numbers + `pick random` — only the "Eyes in the Dark" step (S8) unlocks it, so
+// the reporter doesn't clutter the earlier fixed-coordinate steps.
+const ARCH_MATH_RND = {
+  kind: "category", name: "Numbers", colour: "#5b80a5",
+  contents: [
+    { kind: "block", type: "math_number", fields: { NUM: 0 } },
+    { kind: "block", type: "archery_pick_random", inputs: { MIN: { shadow: { type: "math_number", fields: { NUM: -80 } } }, MAX: { shadow: { type: "math_number", fields: { NUM: 80 } } } } },
+  ],
+};
 const ARCH_AIM = {
   kind: "category", name: "Aim", colour: "#7c3aed",
   contents: [
@@ -906,6 +915,8 @@ export const TOOLBOX_ARCHERY_2 = { kind: "categoryToolbox", contents: [ARCH_STAR
 export const TOOLBOX_ARCHERY_3 = { kind: "categoryToolbox", contents: [ARCH_START, ARCH_SHOOT, ARCH_AIM, ARCH_SCORE, ARCH_MATH] };
 export const TOOLBOX_ARCHERY_4 = { kind: "categoryToolbox", contents: [ARCH_START, ARCH_SHOOT, ARCH_DECIDE, ARCH_AIM, ARCH_SCORE, ARCH_MATH] };
 export const TOOLBOX_ARCHERY_5 = { kind: "categoryToolbox", contents: [ARCH_START, ARCH_SHOOT, ARCH_DECIDE, ARCH_SIGNAL, ARCH_AIM, ARCH_SCORE, ARCH_MATH] };
+// S8 "Eyes in the Dark": read-all-rings kit + `pick random` in Numbers.
+export const TOOLBOX_ARCHERY_RANDOM = { kind: "categoryToolbox", contents: [ARCH_START, ARCH_SHOOT, ARCH_DECIDE, ARCH_AIM, ARCH_SCORE, ARCH_MATH_RND] };
 // DEBUG step ("The Turret Misfires"): the whole task is to flip the pre-placed
 // ring-sensor dropdown blue -> gold. Deliberately NO Aim (glide) and NO Score
 // (add) drawers, so the kid can't re-aim onto blue or bare-stack the score to
@@ -918,6 +929,7 @@ const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> =
   "archery-3": TOOLBOX_ARCHERY_3,
   "archery-4": TOOLBOX_ARCHERY_4,
   "archery-5": TOOLBOX_ARCHERY_5,
+  "archery-random": TOOLBOX_ARCHERY_RANDOM,
   "archery-debug": TOOLBOX_ARCHERY_DEBUG,
   "shootout-1": TOOLBOX_SHOOTOUT_1,
   "shootout-2": TOOLBOX_SHOOTOUT_2,

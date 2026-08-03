@@ -29,7 +29,17 @@ function evaluateWin(mode, s, target = 200) {
 
 // ── Blockly-solution interpreter over a modeled ArcheryStage ──
 const clamp = (v) => Math.max(-BOARD_R, Math.min(BOARD_R, v));
-const numOf = (inp) => Number(inp?.shadow?.fields?.NUM ?? inp?.block?.fields?.NUM ?? 0);
+// radial clamp matching ArcheryStage.clampToBoard (drift/aim can't fly off-board)
+function clampBoard(x, y) { const d = Math.hypot(x, y); if (d <= BOARD_R || d === 0) return [x, y]; const s = (BOARD_R - 0.5) / d; return [x * s, y * s]; }
+const numOf = (inp) => {
+  const blk = inp?.block;
+  if (blk?.type === "archery_pick_random") { // random reporter: a fresh value per read
+    const lo = Number(blk.inputs?.MIN?.shadow?.fields?.NUM ?? -80);
+    const hi = Number(blk.inputs?.MAX?.shadow?.fields?.NUM ?? 80);
+    return Math.floor(Math.random() * (hi - lo + 1)) + lo;
+  }
+  return Number(inp?.shadow?.fields?.NUM ?? inp?.block?.fields?.NUM ?? 0);
+};
 
 function findTop(sb, type) { return (sb?.blocks?.blocks ?? []).find((b) => b.type === type); }
 function findTops(sb, type) { return (sb?.blocks?.blocks ?? []).filter((b) => b.type === type); }
@@ -81,7 +91,7 @@ function play(step) {
   // set shown pos = aim (+ optional flag-side shoots already used st.x/y as sx? use aim)
   const presses = Math.max(N, hats.length ? 1 : 0);
   for (let i = 0; i < presses; i++) {
-    if (drift) { const a = Math.random() * 6.283, b = Math.random() * 6.283; st.sx = st.x + Math.sin(a) * drift; st.sy = st.y + Math.cos(b) * drift; }
+    if (drift) { const a = Math.random() * 6.283, b = Math.random() * 6.283; [st.sx, st.sy] = clampBoard(st.x + Math.sin(a) * drift, st.y + Math.cos(b) * drift); }
     else { st.sx = st.x; st.sy = st.y; }
     for (const h of hats) execBody(h.inputs?.DO?.block, st);
   }

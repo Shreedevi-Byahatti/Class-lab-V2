@@ -45,6 +45,7 @@
       {
         "id": "clear-the-whole-panel",
         "conceptIds": [
+          "randomness",
           "conditionals"
         ]
       },

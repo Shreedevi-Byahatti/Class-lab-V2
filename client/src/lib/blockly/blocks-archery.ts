@@ -25,6 +25,7 @@ const COLOR_VAR = "#ff922b"; // variables (orange)
 const COLOR_EVENT = "#f6c445"; // events (gold)
 const COLOR_SENSE = "#22a6b3"; // sensing/conditionals (teal)
 const COLOR_CAST = "#e64980"; // broadcast (pink)
+const COLOR_NUM = "#0ca678"; // numbers / pick random (green)
 
 /** Ring sensor output type — deliberately Boolean so it plugs into `if`. */
 
@@ -71,6 +72,25 @@ Blockly.Blocks["archery_nudge"] = {
 javascriptGenerator.forBlock["archery_nudge"] = function (block) {
   const dir = block.getFieldValue("DIR") || "up";
   return `await rt.nudgeAim("${dir}");\n`;
+};
+
+// ── NUMBERS: pick a random number (why the aim jumps around in the dark) ──────
+// A Number reporter that plugs into glide's x/y. Math.random runs in the worker's
+// generated JS (available in a Web Worker), so it needs NO stage RPC.
+Blockly.Blocks["archery_pick_random"] = {
+  init(this: Blockly.Block) {
+    this.appendValueInput("MIN").setCheck("Number").appendField("pick random");
+    this.appendValueInput("MAX").setCheck("Number").appendField("to");
+    this.setInputsInline(true);
+    this.setOutput(true, "Number");
+    this.setColour(COLOR_NUM);
+    this.setTooltip("A different number every time, between the two you pick. This is how the aim jumps around in the dark!");
+  },
+};
+javascriptGenerator.forBlock["archery_pick_random"] = function (block) {
+  const lo = javascriptGenerator.valueToCode(block, "MIN", Order.NONE) || "0";
+  const hi = javascriptGenerator.valueToCode(block, "MAX", Order.NONE) || "0";
+  return [`(Math.floor(Math.random() * (((${hi}) - (${lo})) + 1)) + (${lo}))`, Order.ATOMIC];
 };
 
 // ── VARIABLES: add to the score box ─────────────────────────────────────────
