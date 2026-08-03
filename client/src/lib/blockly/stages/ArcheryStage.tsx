@@ -10,6 +10,9 @@ import {
   colorAt,
   evaluateWin,
   isAtTarget,
+  shadowRoundShots,
+  duelDecided,
+  SHADOW_TAUNTS,
   type Ring,
   type WinMode,
 } from "./archerySim";
@@ -20,6 +23,8 @@ import {
   playArcheryHit,
   playArcheryMiss,
   playHawkScreech,
+  playShadowArrow,
+  playDuelWin,
 } from "../../sfx";
 
 /**
@@ -50,6 +55,7 @@ export type ArcheryConfig = {
   totalShots?: number;
   shootScores?: boolean;
   aimTargets?: { x: number; y: number; tol?: number }[];
+  duel?: { totalRounds: number; roundShots: number; shadowSpread: number[] };
   rings?: Ring[];
   reticle?: { startX?: number; startY?: number; glideSecs?: number; drift?: number };
   requireBlockType?: string[];
@@ -114,6 +120,17 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
   const [muted, setMutedState] = useState(() => isMuted());
   // per-beacon "lit" state for the multi-coord aim render (mirrors st.reachedTargets)
   const [reached, setReached] = useState<boolean[]>(() => aimTargets.map(() => false));
+  // ── The Duel (winMode "versus") render state ──
+  const duelCfg = config?.duel;
+  const [duel, setDuel] = useState<{
+    round: number; totalRounds: number; myRounds: number; shadowRounds: number;
+    phase: "kid" | "shadow" | "roundEnd" | "matchEnd"; myRoundScore: number;
+    shadowRoundScore: number; taunt: string; won: boolean | null;
+  } | null>(null);
+  const [shadowArrows, setShadowArrows] = useState<{ x: number; y: number; color: string }[]>([]);
+  // Broadcasting payoff (winMode "loop", S9): each broadcast replays a left-to-right
+  // rooftop-beacon sweep — the kid literally SEES one signal reach many receivers.
+  const [sweepId, setSweepId] = useState(0);
 
   // measured stage box → size the target off the SHORTER dimension so it stays
   // fully visible + consistently sized on any rail width / screen height (the
@@ -134,6 +151,7 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
     score: 0, shots: 0, hits: 0, presses: 0, streak: 0,
     moved: false, shotThisRun: false, broadcastFired: false, running: false,
     reachedTargets: aimTargets.map(() => false) as boolean[],
+    duelWon: false,
   });
 
   // After a glide/nudge, light any beacon the reticle now sits on (multi-coord aim).
@@ -150,6 +168,7 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
   };
   const driftRaf = useRef<number | null>(null);
   const genRef = useRef(0); // run generation — bumped each reset() so a stale aimRound stops
+  const duelKidTurnRef = useRef(false); // in a duel, true only during the kid's shooting window
   const scoreDisp = useRef(0); // animated (counting-up) score value
   const fxId = useRef(0);
   const t0 = useRef(0);
@@ -221,12 +240,16 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
   function reset() {
     stopDrift();
     genRef.current += 1; // any in-flight aimRound from a prior run now stops
+    duelKidTurnRef.current = false;
     st.current = {
       x: startX, y: startY, driftX: startX, driftY: startY, shotX: startX, shotY: startY,
       score: 0, shots: 0, hits: 0, presses: 0, streak: 0,
       moved: false, shotThisRun: false, broadcastFired: false, running: false,
       reachedTargets: aimTargets.map(() => false),
+      duelWon: false,
     };
+    setDuel(null);
+    setShadowArrows([]);
     scoreDisp.current = 0;
     setReticle(startX, startY);
     setScore(0);
@@ -235,6 +258,7 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
     setArrows([]);
     setFx(null);
     setReached(aimTargets.map(() => false));
+    setSweepId(0);
     startDrift();
   }
 
@@ -268,6 +292,72 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
       setTimeout(() => setFx((f) => (f && f.id === id ? null : f)), 520);
     }
     return { points, color };
+  }
+
+  // ── THE DUEL (winMode "versus"): the kid AIMS, the Shadow SPRAYS. ──
+  // Plant one of the Shadow's arrows (violet) at a genuinely-random spot.
+  function landShadowArrow(x: number, y: number, color: string) {
+    setShadowArrows((a) => [...a, { x, y, color: color || "black" }]);
+    playShadowArrow(); // colder, darker than the kid's thwack — the ear hears "theirs"
+    shake(2);
+  }
+
+  // Best-of-N round loop. Each round: wait for the kid's `roundShots` SPACE presses
+  // (their code scores them), then fire the Shadow's `roundShots` REAL random arrows
+  // one by one (Math.random, never scripted), compare the two round scores, award a
+  // round + a taunt. The kid wins by aiming while the Shadow sprays — skill vs luck.
+  async function runDuel() {
+    if (!duelCfg) return;
+    const { totalRounds, roundShots, shadowSpread } = duelCfg;
+    const myGen = genRef.current;
+    st.current.running = true;
+    let myRounds = 0, shadowRounds = 0, myTotal = 0, shadowTotal = 0;
+    setDuel({ round: 0, totalRounds, myRounds, shadowRounds, phase: "kid", myRoundScore: 0, shadowRoundScore: 0, taunt: "", won: null });
+    await sleep(600);
+    for (let round = 0; round < totalRounds && genRef.current === myGen; round++) {
+      // YOUR TURN — the kid presses SPACE roundShots times; their hat scores each
+      setShadowArrows([]); setArrows([]);
+      setDuel((d) => d && { ...d, round, phase: "kid", myRoundScore: 0, shadowRoundScore: 0, taunt: "" });
+      const startScore = st.current.score, startPresses = st.current.presses;
+      duelKidTurnRef.current = true; // open the kid's shooting window
+      for (let guard = 0; guard < 2400 && genRef.current === myGen; guard++) {
+        if (st.current.presses - startPresses >= roundShots) break;
+        await sleep(50);
+      }
+      duelKidTurnRef.current = false; // close it; the last in-flight shot still settles below
+      if (genRef.current !== myGen) return;
+      await sleep(450);
+      const myRoundScore = Math.max(0, st.current.score - startScore);
+      myTotal += myRoundScore;
+      setDuel((d) => d && { ...d, myRoundScore });
+      // SHADOW'S TURN — genuinely random shots, thunked in one at a time
+      setDuel((d) => d && { ...d, phase: "shadow" });
+      await sleep(550);
+      const shots = shadowRoundShots(roundShots, shadowSpread[Math.min(round, shadowSpread.length - 1)]);
+      let shadowRoundScore = 0;
+      for (const shot of shots) {
+        if (genRef.current !== myGen) return;
+        landShadowArrow(shot.x, shot.y, shot.color);
+        shadowRoundScore += shot.points;
+        setDuel((d) => d && { ...d, shadowRoundScore });
+        await sleep(560);
+      }
+      shadowTotal += shadowRoundScore;
+      // COMPARE the round
+      let taunt: string;
+      if (myRoundScore > shadowRoundScore) { myRounds++; taunt = SHADOW_TAUNTS.kidWon[round % SHADOW_TAUNTS.kidWon.length]; }
+      else if (shadowRoundScore > myRoundScore) { shadowRounds++; taunt = SHADOW_TAUNTS.shadowWon[round % SHADOW_TAUNTS.shadowWon.length]; }
+      else taunt = "A tie!";
+      setDuel((d) => d && { ...d, phase: "roundEnd", myRounds, shadowRounds, taunt });
+      await sleep(1900);
+      const dec = duelDecided(myRounds, shadowRounds, round + 1, totalRounds, myTotal, shadowTotal);
+      if (dec.over) { st.current.duelWon = dec.won; break; }
+    }
+    if (genRef.current !== myGen) return;
+    const won = st.current.duelWon;
+    setDuel((d) => d && { ...d, phase: "matchEnd", won });
+    if (won) { setMascot(true); playDuelWin(); playHawkScreech(); shake(8); }
+    st.current.running = false;
   }
 
   const handlers: StageHandlers = {
@@ -342,6 +432,8 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
     // `if touching → add_score` with no shoot, so counting shoots would hang.
     // Tied to the run generation so Stop / the next Run halts it immediately.
     aimRound: async (shots: number) => {
+      // In the Duel, `take shots` starts the best-of-N round loop vs the Shadow.
+      if (winMode === "versus" && duelCfg) { await runDuel(); return; }
       const target = Math.max(1, Number(shots) || 1);
       const myGen = genRef.current;
       st.current.running = true;
@@ -368,6 +460,7 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
     archeryBroadcast: async (_msg: string) => {
       st.current.broadcastFired = true;
       setMascot(true);
+      setSweepId((n) => n + 1); // one signal → the rooftop beacons light in sequence
       playHawkScreech(); // the signature "call your shot" / finale scream
       setTimeout(() => setMascot(false), 1100);
       await sleep(120);
@@ -390,6 +483,7 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
           shotThisRun: st.current.shotThisRun,
           broadcastFired: st.current.broadcastFired,
           reachedTargets: aimTargets.length ? st.current.reachedTargets : undefined,
+          duelWon: st.current.duelWon,
         },
         scoreTarget,
       ),
@@ -407,6 +501,9 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
       if (tag === "INPUT" || tag === "TEXTAREA" || el?.isContentEditable) return; // don't hijack typing
       e.preventDefault(); // SPACE is the game's shoot control (Enter still works for buttons)
       st.current.presses += 1;
+      // In the Duel, SPACE only shoots on the kid's turn — an out-of-turn mash while
+      // "THE SHADOW FIRES" must NOT plant a kid arrow, flash, or run the scoring hat.
+      if (duelCfg && !duelKidTurnRef.current) return;
       if (st.current.running) {
         // freeze the (possibly drifting) aim so the whole shot scores one ring
         const sx = drift ? st.current.driftX : st.current.x;
@@ -456,6 +553,16 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
     </svg>
   );
 
+  // The Shadow's arrow — same silhouette, violet fletch + dark shaft, so it reads
+  // instantly as "theirs, not yours" on the shared board.
+  const ShadowArrowMark = () => (
+    <svg width="24" height="24" viewBox="0 0 24 24" style={{ display: "block" }}>
+      <line x1="22" y1="2" x2="11" y2="13" stroke="#2b0a4a" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M19.5 0.5 L23.5 3.5 L19 5 Z" fill="#b197fc" />
+      <circle cx="11" cy="13" r="3.2" fill="#7c3aed" stroke="#e9d8fd" strokeWidth="1.3" />
+    </svg>
+  );
+
   const flashStreakLabel = flash ? streakLabel(flash.streak) : "";
 
   return (
@@ -467,6 +574,10 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
         @keyframes ar-pulse { from { transform: translate(-50%,-50%) scale(.5); opacity:.85 } to { transform: translate(-50%,-50%) scale(1.9); opacity:0 } }
         @keyframes ar-spark { to { transform: translate(var(--dx), var(--dy)) scale(.3); opacity:0 } }
         @keyframes ar-hawk { 0% { transform: translateX(120%) rotate(-14deg); opacity:0 } 35% { opacity:1 } 60% { transform: translateX(-6%) rotate(4deg); opacity:1 } 100% { transform: translateX(0) rotate(0); opacity:1 } }
+        @keyframes ar-shadow-land { 0% { transform: translate(-50%,-50%) scale(2.4) rotate(-18deg); opacity:0 } 55% { opacity:1 } 100% { transform: translate(-50%,-50%) scale(1) rotate(0); opacity:1 } }
+        @keyframes ar-taunt { 0% { transform: translate(-50%,-50%) scale(.6) rotate(-4deg); opacity:0 } 25% { transform: translate(-50%,-50%) scale(1.05) rotate(2deg); opacity:1 } 85% { opacity:1 } 100% { opacity:0 } }
+        @keyframes ar-relight { 0% { opacity:0 } 100% { opacity:.85 } }
+        @keyframes ar-beacon { 0% { transform: translate(-50%,-50%) scale(.3); opacity:0 } 45% { transform: translate(-50%,-50%) scale(1.4); opacity:1 } 100% { transform: translate(-50%,-50%) scale(1); opacity:.95 } }
       `}</style>
 
       {/* painterly neon-rooftop backdrop (same world as the story panels), FULL-BLEED
@@ -482,13 +593,118 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
         }}
       />
 
-      {/* score badge (emoji-free: a tiny CSS target glyph) */}
-      <div className="absolute top-2 left-2 px-3 py-1.5 rounded-full text-[15px] font-black z-20 flex items-center gap-1.5" style={{ background: "#212529", color: "#ffd43b", boxShadow: "0 4px 12px rgba(0,0,0,.35)" }}>
-        <span style={{ width: 16, height: 16, borderRadius: "50%", background: "#e03131", border: "2px solid #fff", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
-          <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#ffd43b" }} />
-        </span>
-        Score: {score}
-      </div>
+      {/* SIGNAL SWEEP (broadcasting payoff, S9): one broadcast → the rooftop beacons
+          light left-to-right across the skyline. Re-keyed by sweepId so every
+          broadcast replays the cascade; the stagger IS "one message, many receivers". */}
+      {sweepId > 0 && (
+        <div key={sweepId} className="absolute inset-0 z-10 pointer-events-none">
+          {[
+            { x: 9, y: 34 }, { x: 22, y: 24 }, { x: 35, y: 30 }, { x: 50, y: 20 },
+            { x: 65, y: 29 }, { x: 78, y: 23 }, { x: 91, y: 33 },
+          ].map((b, i) => (
+            <span
+              key={i}
+              style={{
+                position: "absolute", left: `${b.x}%`, top: `${b.y}%`,
+                width: 12, height: 12, borderRadius: "50%",
+                background: "radial-gradient(circle, #fff6d8 0%, #ffd43b 55%, #ff922b 100%)",
+                boxShadow: "0 0 12px 4px rgba(255,212,59,.85)",
+                opacity: 0,
+                animation: `ar-beacon .5s ease-out ${i * 95}ms both`,
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* score badge (emoji-free: a tiny CSS target glyph). Hidden during the Duel —
+          the round scoreboard owns the score story there, so this would just crowd it. */}
+      {!duel && (
+        <div className="absolute top-2 left-2 px-3 py-1.5 rounded-full text-[15px] font-black z-20 flex items-center gap-1.5" style={{ background: "#212529", color: "#ffd43b", boxShadow: "0 4px 12px rgba(0,0,0,.35)" }}>
+          <span style={{ width: 16, height: 16, borderRadius: "50%", background: "#e03131", border: "2px solid #fff", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+            <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#ffd43b" }} />
+          </span>
+          Score: {score}
+        </div>
+      )}
+
+      {/* ── THE DUEL vs THE SHADOW — dual scoreboard, turn hand-off, taunt, result ── */}
+      {duel && (
+        <>
+          {/* round scoreboard: YOU ★ [pips]  ·  ROUND n/N  ·  ◉ SHADOW [pips] */}
+          <div className="absolute top-2 left-1/2 -translate-x-1/2 z-30 flex items-stretch gap-3 px-4 py-2 rounded-2xl" style={{ background: "rgba(8,8,18,.85)", boxShadow: "0 6px 18px rgba(0,0,0,.45)" }}>
+            <div className="flex flex-col items-center justify-center">
+              <div className="flex items-center gap-1.5">
+                <span style={{ color: "#ffd43b", fontWeight: 900, fontSize: 13, letterSpacing: ".05em" }}>YOU</span>
+                <span style={{ color: "#ffd43b", fontSize: 14, lineHeight: 1 }}>★</span>
+              </div>
+              <div className="flex gap-1 mt-1">
+                {Array.from({ length: duel.totalRounds }).map((_, i) => (
+                  <span key={i} style={{ width: 9, height: 9, borderRadius: "50%", background: i < duel.myRounds ? "#ffd43b" : "rgba(255,212,59,.20)", boxShadow: i < duel.myRounds ? "0 0 7px #ffd43b" : "none", transition: "background .3s, box-shadow .3s" }} />
+                ))}
+              </div>
+            </div>
+            <div className="flex flex-col items-center justify-center px-1" style={{ borderLeft: "1px solid rgba(255,255,255,.12)", borderRight: "1px solid rgba(255,255,255,.12)", paddingLeft: 12, paddingRight: 12 }}>
+              <span style={{ color: "#adb5bd", fontWeight: 800, fontSize: 9, letterSpacing: ".1em" }}>ROUND</span>
+              <span style={{ color: "#fff", fontWeight: 900, fontSize: 15, lineHeight: 1.1 }}>{Math.min(duel.round + 1, duel.totalRounds)}<span style={{ color: "#868e96", fontSize: 11 }}>/{duel.totalRounds}</span></span>
+            </div>
+            <div className="flex flex-col items-center justify-center">
+              <div className="flex items-center gap-1.5">
+                <span style={{ color: "#b197fc", fontSize: 14, lineHeight: 1 }}>◉</span>
+                <span style={{ color: "#b197fc", fontWeight: 900, fontSize: 13, letterSpacing: ".05em" }}>SHADOW</span>
+              </div>
+              <div className="flex gap-1 mt-1">
+                {Array.from({ length: duel.totalRounds }).map((_, i) => (
+                  <span key={i} style={{ width: 9, height: 9, borderRadius: "50%", background: i < duel.shadowRounds ? "#7c3aed" : "rgba(124,58,237,.20)", boxShadow: i < duel.shadowRounds ? "0 0 7px #7c3aed" : "none", transition: "background .3s, box-shadow .3s" }} />
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* turn indicator */}
+          {(duel.phase === "kid" || duel.phase === "shadow") && (
+            <div className="absolute top-[66px] left-1/2 -translate-x-1/2 z-30 px-3.5 py-1.5 rounded-full" style={{ background: duel.phase === "kid" ? "rgba(230,180,20,.94)" : "rgba(124,58,237,.94)", boxShadow: "0 4px 12px rgba(0,0,0,.4)" }}>
+              <span style={{ color: duel.phase === "kid" ? "#1a1400" : "#fff", fontWeight: 900, fontSize: 13, letterSpacing: ".02em" }}>
+                {duel.phase === "kid" ? "YOUR TURN. Take your shots!" : "THE SHADOW FIRES…"}
+              </span>
+            </div>
+          )}
+
+          {/* live round tally (during the Shadow's turn + at round end) */}
+          {(duel.phase === "shadow" || duel.phase === "roundEnd") && (
+            <div className="absolute top-[102px] left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-3 py-1 rounded-full text-[13px] font-black" style={{ background: "rgba(8,8,18,.7)" }}>
+              <span style={{ color: "#ffd43b" }}>You {duel.myRoundScore}</span>
+              <span style={{ color: "#868e96", fontWeight: 700 }}>vs</span>
+              <span style={{ color: "#b197fc" }}>Shadow {duel.shadowRoundScore}</span>
+            </div>
+          )}
+
+          {/* the Shadow's taunt at round end */}
+          {duel.phase === "roundEnd" && duel.taunt && (
+            <div key={`taunt-${duel.round}`} className="absolute left-1/2 top-[40%] z-30" style={{ transform: "translate(-50%,-50%)", animation: "ar-taunt 1.9s ease-out both" }}>
+              <div className="px-4 py-2 rounded-2xl text-center" style={{ background: "rgba(43,10,74,.94)", border: "1.5px solid #7c3aed", boxShadow: "0 6px 20px rgba(124,58,237,.5)" }}>
+                <div style={{ color: "#e9d8fd", fontWeight: 900, fontSize: 18 }}>“{duel.taunt}”</div>
+                <div style={{ color: "#b197fc", fontWeight: 700, fontSize: 10, letterSpacing: ".08em", marginTop: 1 }}>THE SHADOW</div>
+              </div>
+            </div>
+          )}
+
+          {/* match end — city-relight victory or a friendly replay nudge */}
+          {duel.phase === "matchEnd" && (
+            <div className="absolute inset-0 z-40 flex items-center justify-center" style={{ background: "rgba(6,6,16,.58)" }}>
+              {duel.won && <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(circle at 50% 58%, rgba(255,221,102,.55), transparent 62%)", animation: "ar-relight 1.2s ease-out both" }} />}
+              <div className="relative text-center px-6 py-5 rounded-3xl mx-4" style={{ background: "rgba(8,8,18,.92)", boxShadow: "0 10px 40px rgba(0,0,0,.6)" }}>
+                <div style={{ fontSize: 24, fontWeight: 900, color: duel.won ? "#ffd43b" : "#b197fc", textShadow: "0 2px 10px rgba(0,0,0,.6)" }}>
+                  {duel.won ? "THE CITY IS SAVED!" : "THE SHADOW TAKES THIS ONE"}
+                </div>
+                <div style={{ marginTop: 6, fontSize: 13.5, fontWeight: 700, color: "#dee2e6" }}>
+                  {duel.won ? "You out-shot the Shadow. Dawn breaks over the skyline." : "Regroup and run it back. Read every ring."}
+                </div>
+              </div>
+            </div>
+          )}
+        </>
+      )}
 
       {/* mute toggle (matches the ShootoutStage discipline; sfx is mute-aware) */}
       <button
@@ -588,6 +804,15 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
           {arrows.map((a, i) => (
             <div key={i} style={{ position: "absolute", left: `${toPct(a.x)}%`, top: `${toPct(a.y)}%`, transform: "translate(-50%,-50%)", filter: "drop-shadow(0 1px 2px rgba(0,0,0,.5))" }}>
               <ArrowMark />
+            </div>
+          ))}
+
+          {/* the SHADOW's arrows — violet, thunk in one at a time, visibly scattered
+              (genuinely random spray; the contrast with the kid's tight group is the
+              felt lesson: skill beats luck). Each pops with a quick land animation. */}
+          {shadowArrows.map((a, i) => (
+            <div key={`sh-${i}`} style={{ position: "absolute", left: `${toPct(a.x)}%`, top: `${toPct(a.y)}%`, transform: "translate(-50%,-50%)", animation: "ar-shadow-land .32s cubic-bezier(.2,1.4,.4,1) both", filter: "drop-shadow(0 0 5px rgba(124,58,237,.75))" }}>
+              <ShadowArrowMark />
             </div>
           ))}
 

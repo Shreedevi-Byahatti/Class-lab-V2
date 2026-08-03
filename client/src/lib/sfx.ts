@@ -368,3 +368,33 @@ export function playHawkScreech(): void {
     note(c, 2650, 70, 40, "square", 0.02);
   } catch { /* fire-and-forget */ }
 }
+
+/** The Shadow's arrow — a darker, colder cousin of the kid's thwack: a low
+ *  descending whoosh + a dull dissonant thud. Fires on each of the Shadow's
+ *  random shots in the Duel so the ear hears "theirs, not yours". ~200 ms. */
+export function playShadowArrow(): void {
+  if (isMuted()) return;
+  const c = getCtx();
+  if (!c) return;
+  try {
+    sweep(c, 520, 150, 150, 0, "sawtooth", 0.07); // cold down-whoosh
+    note(c, 98, 180, 60, "sine", 0.14);           // low thud
+    note(c, 104, 120, 60, "square", 0.03);         // a touch of menace (dissonant beat)
+  } catch { /* fire-and-forget */ }
+}
+
+/** The Duel victory — the city relights. A rising warm swell under a bright
+ *  C-E-G-C climb, bigger than a single-ring hit: the "dawn breaks" payoff. ~1.7 s. */
+export function playDuelWin(): void {
+  if (isMuted()) return;
+  const c = getCtx();
+  if (!c) return;
+  try {
+    sweep(c, 220, 660, 1400, 0, "triangle", 0.09); // the relight swell, low → bright
+    note(c, 523.25, 240, 120, "sawtooth", 0.10);
+    note(c, 659.25, 240, 340, "sawtooth", 0.10);
+    note(c, 783.99, 260, 560, "sawtooth", 0.11);
+    note(c, 1046.5, 760, 800, "sawtooth", 0.12);
+    note(c, 2093, 260, 1040, "sine", 0.06);        // a high sparkle on top
+  } catch { /* fire-and-forget */ }
+}
