@@ -9,15 +9,15 @@
         ]
       },
       {
-        "id": "power-the-grid",
-        "conceptIds": [
-          "variables"
-        ]
-      },
-      {
         "id": "beat-the-breakers",
         "conceptIds": [
           "events"
+        ]
+      },
+      {
+        "id": "power-the-grid",
+        "conceptIds": [
+          "variables"
         ]
       },
       {
