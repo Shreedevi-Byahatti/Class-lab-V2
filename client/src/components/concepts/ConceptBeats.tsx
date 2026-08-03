@@ -943,7 +943,11 @@ export function ImageSlide({ src, caption, say }: { src: string; caption?: strin
   // across steps (same key), it would hide the NEXT step's valid image.
   useEffect(() => { setBroken(false); }, [src]);
   return (
-    <div className="absolute inset-0 overflow-hidden rounded-2xl">
+    /* NO own corner radius: the image fills inset-0 and the parent board
+     * (ConceptBeatsPlayer stage) clips it with its own overflow-hidden +
+     * radius, so the crop always matches the LabConcepts board exactly
+     * (a self-radius here sits ~1px inside the board's border → mismatch). */
+    <div className="absolute inset-0 overflow-hidden">
       {broken ? (
         /* No art yet → a clean, FULL-BLEED slide showing the beat's text (same
          *  full-bleed treatment as the L1 unplugged beats, no floating card /
@@ -969,7 +973,7 @@ export function ImageSlide({ src, caption, say }: { src: string; caption?: strin
       )}
       {caption && !broken && (
         <div className={`absolute left-1/2 -translate-x-1/2 bottom-3 px-4 py-2 rounded-xl backdrop-blur-md text-center ${say ? "w-[min(96%,620px)]" : "max-w-[98%]"}`} style={{ background: "rgba(8,8,18,0.66)", color: "white", boxShadow: "0 8px 22px rgba(0,0,0,0.5)" }}>
-          <div className="text-[15px] sm:text-[16px] font-extrabold leading-tight" style={{ textWrap: "balance" }}>{renderCaption(caption)}</div>
+          <div className="text-[15px] sm:text-[16px] font-extrabold leading-tight" style={{ textWrap: "balance", whiteSpace: "pre-line" }}>{renderCaption(caption)}</div>
           {say && (
             <p
               className="mt-1 text-[12.5px] font-medium leading-snug"

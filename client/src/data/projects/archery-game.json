@@ -42,14 +42,14 @@
             "type": "story",
             "image": "/demo/archery/p-blackout.png",
             "imageDescription": "A dark, moonlit blackout skyline: the city plunged into darkness with only a lone distant beacon glowing.",
-            "caption": "The city is going dark. Only you can shoot.",
+            "caption": "The city is going dark.\nOnly you can shoot.",
             "say": "One by one, tower by tower, the city is going dark tonight, and nobody knows why. A masked rival called the Shadow is snuffing every beacon to work unseen before sunrise. High on the rooftops the veteran archer Vega is pinned down and cannot make the shots. But he has seen your eyes, and there are no sharper eyes in the city than yours."
           },
           {
             "type": "story",
             "image": "/demo/archery/p-spotted.png",
             "imageDescription": "Vega, the veteran archer, kneels on a dark blacked-out rooftop and locks eyes with Cole, a hooded city kid.",
-            "caption": "Vega picks you. One night. Save the city.",
+            "caption": "Vega picks you.\nOne night to save it.",
             "say": "Vega swings across the gap and locks eyes with you. You have watched every shot I ever made, he says. Now the city needs YOUR eye. Light the beacons district by district and beat the Shadow to sunrise. Ready your bow, marksman. It starts now."
           },
           {
@@ -99,7 +99,7 @@
             "type": "story",
             "image": "/demo/archery/p-steady.png",
             "imageDescription": "Vega hands Cole his first bow on a rooftop range; the aim wobbles.",
-            "caption": "Steer your aim onto the beacon to wake it.",
+            "caption": "Aim onto the beacon.\nWatch it wake up.",
             "say": "One dead beacon glows faint on the near rooftop, waiting for a spark. Your aim starts off to the side, and a marksman steers the sight home. Slide your reticle until it rests right on that beacon and the light flickers awake. No shooting yet, tonight is all about the aim."
           },
           {
@@ -192,7 +192,7 @@
             "type": "story",
             "image": "/demo/archery/p-cue.png",
             "imageDescription": "A tight shot of Cole at full draw on a rooftop at night, breath held, the split-second before release.",
-            "caption": "The arrow flies when YOU press SPACE, not before.",
+            "caption": "The arrow flies\nwhen YOU press SPACE.",
             "say": "The Shadow jammed the breakers, and the only power flows when you fire on your own cue. A green flag will not do it. YOU choose the instant: draw your breath, watch the panel, and hit SPACE to loose the arrow exactly when you mean to."
           },
           {
@@ -304,7 +304,7 @@
             "type": "story",
             "image": "/demo/archery/p-score.png",
             "imageDescription": "Cole looses a glowing arrow into the gold while a holographic scoreboard lights up and the hawk swoops in.",
-            "caption": "200 volts per beacon. Stack three to hit 600.",
+            "caption": "200 volts a beacon.\nStack three for 600.",
             "say": "Main Street is stone dark, and its grid needs 600 volts to wake up. Every beacon you light pumps 200 volts into the line, so one is not enough. Light beacon after beacon, adding power each time, until the grid hits 600 and Main Street blazes back on."
           },
           {
@@ -564,7 +564,7 @@
             "type": "story",
             "image": "/demo/archery/p-read.png",
             "imageDescription": "Cole studies the target rings on a rooftop, the gold glowing brightest, reading where the arrow landed.",
-            "caption": "Only gold is live. Fire only on the gold ring.",
+            "caption": "Only gold is live.\nFire only on gold.",
             "say": "The beacon's control glows with four coloured rings, and only the gold one is live. Hit a dead ring and the beacon stays dark, so you have to read the colour before you shoot. Teach your bow one rule: if your aim is on gold, fire and score, and skip the dead rings."
           },
           {
@@ -765,7 +765,7 @@
             "type": "story",
             "image": "/demo/archery/p-turret.png",
             "imageDescription": "Vega's mounted auto-turret misfires past a gold target in a shower of sparks while Cole and Vega look puzzled.",
-            "caption": "The turret reads the wrong ring. Fix it.",
+            "caption": "Wrong ring, no score.\nFind it and fix it.",
             "say": "The Shadow got to Vega's backup turret and crossed its wiring. It fires on its own, and it looks perfect, but watch the volts: they never move. The machine is doing exactly what it was told, and what it was told is wrong. Your job tonight is not to shoot. It is to find the Shadow's bug."
           },
           {
@@ -965,7 +965,7 @@
             "type": "story",
             "image": "/demo/archery/p-nevermiss.png",
             "imageDescription": "Cole mid trick-shot, a fan of arrows clustered in the gold of a rooftop target, the hawk soaring.",
-            "caption": "Every colour scores. Read all four rings.",
+            "caption": "Every colour scores.\nRead all four rings.",
             "say": "A whole district panel lights up in front of you, every colour live at once: gold 200, red 150, blue 100, black 50. One rule is not enough anymore. Your aim drifts on the rooftop wind, so build a rule for every ring, take your shots, and drain the panel until the district blazes."
           },
           {
@@ -1238,7 +1238,7 @@
             "type": "story",
             "image": "/demo/archery/p-call.png",
             "imageDescription": "Cole theatrically calls his shot, pointing across the rooftops; the hawk screeches a signal.",
-            "caption": "Score, then signal. One call lights every roof.",
+            "caption": "Score, then signal.\nOne call, every roof.",
             "say": "The Shadow jammed your signal, so the far districts are still black and out of your range. There is one way to reach them all at once: score a hit to charge the beacon, then broadcast the all-clear. The message races out, and every rooftop listening for it lights up together behind the hawk's wings."
           },
           {
@@ -1483,7 +1483,7 @@
             "type": "story",
             "image": "/demo/archery/p-bigshow.png",
             "imageDescription": "Night: Cole alone on the tallest rooftop under a huge moon and neon, bow drawn for the biggest shot, the whole city below.",
-            "caption": "The full kit. Reach 700 to relight the centre.",
+            "caption": "Everything at once.\nReach 700 to win.",
             "say": "The Shadow's last device sits atop the central tower, the tallest in the city, guarding the biggest target you have ever faced. This is everything at once: read the live rings, stack the score, and signal the city. Hit 700 and the whole centre roars back to light, and the Shadow is out of moves."
           },
           {
@@ -1874,7 +1874,7 @@
             "type": "celebrate",
             "image": "/demo/archery/p-hawkeye.png",
             "imageDescription": "Cole triumphant on the rooftop, bow raised, a real hawk circling above the neon skyline as the city celebrates.",
-            "caption": "The city is lit. You are Hawkeye.",
+            "caption": "The city is lit.\nYou are Hawkeye.",
             "say": "The last beacon flares and the whole city snaps back to light, block after block, brighter than before. Down in the streets the crowd looks up and starts to chant, HAWK-EYE, HAWK-EYE, as the hawk circles once over your head. The Shadow is gone, the towers burn gold against the dawn, and Vega just nods. Tonight a nobody kid became the sharpest name in the city. You are Hawkeye."
           },
           {
@@ -1897,7 +1897,7 @@
             "type": "story",
             "image": "/demo/archery/onb-5-become.png",
             "imageDescription": "Cole in his hero outfit on the rooftop, hawk circling, ready for what's next over the neon city.",
-            "caption": "The city is saved.",
+            "caption": "The Shadow is gone.\nThe city is saved.",
             "say": "Dawn breaks gold over a city that is whole again. Every beacon burns bright, the Shadow is gone, and the streets below are safe. You did it, Hawkeye. Tonight, a nobody kid saved the whole city, and this is only the beginning."
           }
         ],
