@@ -71,7 +71,7 @@
       "conceptIds": [
         "motion"
       ],
-      "instructions": "Add a **glide to x, y** block to rest your aim on the beacon, then Run to wake it up.",
+      "instructions": "Add a glide to x, y block to rest your aim on the beacon, then Run to wake it up.",
       "hints": [
         "The beacon sits dead centre, but your aim starts off to the side. You have to MOVE it there.",
         "Open the Aim drawer and drag a glide to x, y block under the green flag.",
@@ -165,7 +165,7 @@
       "conceptIds": [
         "events"
       ],
-      "instructions": "Put a **loose the arrow** block inside **when SPACE**, then Run and press SPACE to fire.",
+      "instructions": "Put a loose the arrow block inside when SPACE, then Run and press SPACE to fire.",
       "hints": [
         "Your arrow should wait for YOUR signal, not fire on its own. That is an event.",
         "Grab a when SPACE pressed block and put the loose the arrow! block inside it.",
@@ -278,7 +278,7 @@
       "conceptIds": [
         "variables"
       ],
-      "instructions": "Stack three **add to score** blocks of 200, then Run to reach 600 volts.",
+      "instructions": "Stack three add to score blocks of 200, then Run to reach 600 volts.",
       "hints": [
         "Main Street needs 600 volts. Each beacon gives 200. That is three beacons.",
         "Open the Score drawer and drag an add to score block set to 200.",
@@ -535,7 +535,7 @@
       "conceptIds": [
         "conditionals"
       ],
-      "instructions": "Inside **when SPACE**, add an **if arrow on gold?** block, then Run and press SPACE to score gold.",
+      "instructions": "Inside when SPACE, add an if arrow on gold? block, then Run and press SPACE to score gold.",
       "hints": [
         "Four rings glow, but only gold carries the power. Check the colour before you fire.",
         "Inside your when space pressed block, drop an if block with an arrow on gold? sensor.",
@@ -730,7 +730,7 @@
         "debugging",
         "conditionals"
       ],
-      "instructions": "Run and watch: the turret's **if** checks the wrong ring, scoring 0. Fix the ring.",
+      "instructions": "Run and watch: the turret's if checks the wrong ring, scoring 0. Fix the ring.",
       "hints": [
         "Run it and watch. The arrows land on the gold, but the volts stay on 0. So the if is never firing.",
         "An if only runs when its question is true. The aim is on gold. Look inside the if: what colour is it checking?",
@@ -932,7 +932,7 @@
       "conceptIds": [
         "conditionals"
       ],
-      "instructions": "Inside **when SPACE**, add an **if** for each ring, then Run and press SPACE to score them all.",
+      "instructions": "Inside when SPACE, add an if for each ring, then Run and press SPACE to score them all.",
       "hints": [
         "Four colours, four different values. One if cannot cover them all.",
         "Inside when SPACE, chain an if touching block for each colour: gold, red, blue, black.",
@@ -1211,7 +1211,7 @@
       "conceptIds": [
         "broadcasting"
       ],
-      "instructions": "After you score, add a **signal** block, then Run and press SPACE to light every rooftop.",
+      "instructions": "After you score, add a signal block, then Run and press SPACE to light every rooftop.",
       "hints": [
         "You cannot reach the far districts by aiming. You need ONE signal that reaches them all.",
         "Inside when SPACE, score a hit, then drop a signal block right after.",
@@ -1447,7 +1447,7 @@
         "conditionals",
         "broadcasting"
       ],
-      "instructions": "Inside **when SPACE**, read each ring, score, and **signal**, then Run and press SPACE to reach 700.",
+      "instructions": "Inside when SPACE, read each ring, score, and signal, then Run and press SPACE to reach 700.",
       "hints": [
         "This is the boss shot. No single skill wins it, you need the whole kit.",
         "Inside when SPACE, chain your ring ifs to score, then broadcast each hit.",
