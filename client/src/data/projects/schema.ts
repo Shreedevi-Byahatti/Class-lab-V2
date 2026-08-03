@@ -715,6 +715,10 @@ const TheoryBeat = z.object({
     .object({
       term: z.string().optional(),
       image: z.string().optional(),
+      /** Real Blockly render: a workspace serialization (same shape as
+       *  solutionBlocks) shown as the ACTUAL palette block(s), not stylized art —
+       *  rendered offscreen to an inline SVG in the explainer's visual slot. */
+      blocks: z.unknown().optional(),
       text: z.string(),
       points: z.array(z.string()).optional(),
       /** CODED teaching visuals so the "learn" moment SHOWS the idea:

@@ -727,6 +727,72 @@ function UnequalPizza({ size = 96 }: { size?: number }) {
  *  pizza + number line), a stepped `example`, and a `counter` non-example (❌).
  *  Content must FIT the 420px card, so a dense concept is authored as TWO beats
  *  (definition+model, then example+counter) rather than one scrolling slide. */
+/**
+ * Renders the ACTUAL palette block(s) from a Blockly serialization (same shape as
+ * solutionBlocks) as an inline SVG — so a Learn beat shows the real block the kid
+ * will drag, never a stylized stand-in. Uses an offscreen read-only Zelos
+ * workspace (the AppLabSidebarToolbox capture technique). Blockly + the archery
+ * block defs are dynamic-imported so this costs nothing on lessons that never use
+ * it, and it fails soft (renders nothing) if a block type isn't registered.
+ */
+function BlockBeat({ blocks }: { blocks: unknown }) {
+  const [svg, setSvg] = useState<string>("");
+  const [failed, setFailed] = useState(false);
+  const key = JSON.stringify(blocks);
+  useEffect(() => {
+    let cancelled = false;
+    type PreviewWs = { dispose(): void; getCanvas(): SVGGElement; getParentSvg(): SVGElement };
+    let ws: PreviewWs | null = null;
+    let hidden: HTMLDivElement | null = null;
+    (async () => {
+      try {
+        const Blockly = await import("blockly/core");
+        await import("@/lib/blockly/blocks-archery"); // register the archery block defs
+        hidden = document.createElement("div");
+        hidden.style.cssText = "position:absolute;left:-99999px;top:-99999px;width:900px;height:700px;pointer-events:none;";
+        document.body.appendChild(hidden);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const injected = Blockly.inject(hidden, { renderer: "zelos", readOnly: true, sounds: false, trashcan: false, move: { scrollbars: false, drag: false, wheel: false } }) as any;
+        ws = injected as PreviewWs;
+        // Append the FIRST top block at the origin (transform-free) and capture its
+        // own svgRoot — the proven useBlockPreviews technique. (Loading a whole
+        // workspace instead puts a transform on the canvas that misaligns the bbox.)
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const state = blocks as any;
+        const list = state?.blocks?.blocks ?? (state?.type ? [state] : []);
+        if (!list.length) throw new Error("no blocks");
+        const first = { ...list[0] }; delete first.x; delete first.y;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const block = Blockly.serialization.blocks.append(first, injected) as any;
+        block?.render?.();
+        const svgRoot: SVGGElement | undefined = block?.getSvgRoot?.();
+        if (!svgRoot) throw new Error("no svgRoot");
+        const bbox = svgRoot.getBBox();
+        if (bbox.width < 1 || bbox.height < 1) throw new Error("empty render");
+        const defs = injected.getParentSvg().querySelector("defs")?.outerHTML ?? "";
+        const pad = 6;
+        const vbW = bbox.width + pad * 2, vbH = bbox.height + pad * 2;
+        const s =
+          `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(vbW)}" height="${Math.ceil(vbH)}" ` +
+          `viewBox="${bbox.x - pad} ${bbox.y - pad} ${vbW} ${vbH}" ` +
+          `style="display:block;max-width:100%;height:auto;">${defs}${svgRoot.outerHTML}</svg>`;
+        if (!cancelled) setSvg(s);
+      } catch (e) {
+        if (!cancelled) setFailed(true);
+        if (typeof console !== "undefined") console.warn("[BlockBeat] render failed", e);
+      } finally {
+        try { ws?.dispose(); } catch { /* ignore */ }
+        hidden?.remove();
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [key]);
+  if (failed) return null;
+  return svg
+    ? <div className="w-auto" style={{ maxWidth: "min(560px,100%)", maxHeight: 210 }} dangerouslySetInnerHTML={{ __html: svg }} />
+    : <div style={{ height: 56 }} aria-hidden />;
+}
+
 export function ExplainerSlide({
   term,
   text,
@@ -734,6 +800,7 @@ export function ExplainerSlide({
   pointsLayout,
   diagram,
   image,
+  blocks,
   model,
   numberLine,
   example,
@@ -749,6 +816,8 @@ export function ExplainerSlide({
   /** An authored diagram PNG (comic lessons) shown in the same slot as
    *  `diagram` — contained, never cropped, no story-caption pill. */
   image?: string;
+  /** A Blockly serialization rendered as the REAL palette block(s). */
+  blocks?: unknown;
   model?: { n: number; m?: number; word?: string };
   numberLine?: { ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] };
   example?: { title?: string; steps: { n: number; shaded?: number; label: string }[] };
@@ -781,6 +850,9 @@ export function ExplainerSlide({
           draggable={false}
         />
       ) : null}
+
+      {/* the REAL palette block(s), rendered by Blockly (not stylized art) */}
+      {blocks ? <BlockBeat blocks={blocks} /> : null}
 
       {/* World Cup coded concept diagram (registry-keyed; other lessons don't set it). */}
       {DiagramCmp ? <DiagramCmp /> : null}

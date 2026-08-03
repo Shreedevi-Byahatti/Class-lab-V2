@@ -123,9 +123,36 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "In Python, that's move_to(x, y)",
-              "text": "The two numbers are the **coordinates**: where to send the aim. Real code moves things this exact way.",
-              "image": "/demo/archery/dg-glide-code.png"
+              "term": "This is the real block",
+              "text": "Drag **glide the arrow to x y** and type the beacon's numbers. In Python it is aim.move_to(x, y).",
+              "blocks": {
+                "blocks": {
+                  "languageVersion": 0,
+                  "blocks": [
+                    {
+                      "type": "archery_glide",
+                      "inputs": {
+                        "X": {
+                          "shadow": {
+                            "type": "math_number",
+                            "fields": {
+                              "NUM": 0
+                            }
+                          }
+                        },
+                        "Y": {
+                          "shadow": {
+                            "type": "math_number",
+                            "fields": {
+                              "NUM": 0
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
             }
           }
         ],
@@ -391,9 +418,28 @@
           {
             "type": "concept",
             "explainer": {
-              "term": "In Python, that's score = score + 200",
-              "text": "It takes the old total, adds 200, and saves it back. That is how every game keeps score.",
-              "image": "/demo/archery/dg-add-code.png"
+              "term": "This is the real block",
+              "text": "**add 200 to score** banks the volts. In Python it is score = score + 200.",
+              "blocks": {
+                "blocks": {
+                  "languageVersion": 0,
+                  "blocks": [
+                    {
+                      "type": "archery_add_score",
+                      "inputs": {
+                        "N": {
+                          "shadow": {
+                            "type": "math_number",
+                            "fields": {
+                              "NUM": 200
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
             }
           }
         ],
@@ -1063,7 +1109,65 @@
             "type": "concept",
             "explainer": {
               "term": "**Random** means you can't predict it",
-              "text": "**pick random -80 to 80** gives a different number every time. Two of them send the aim jumping anywhere, so you must read whatever ring it hits."
+              "text": "**pick random -80 to 80** gives a different number every time. Two of them send the aim jumping anywhere, so you must read whatever ring it hits.",
+              "blocks": {
+                "blocks": {
+                  "languageVersion": 0,
+                  "blocks": [
+                    {
+                      "type": "archery_glide",
+                      "inputs": {
+                        "X": {
+                          "block": {
+                            "type": "archery_pick_random",
+                            "inputs": {
+                              "MIN": {
+                                "shadow": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": -80
+                                  }
+                                }
+                              },
+                              "MAX": {
+                                "shadow": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 80
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "Y": {
+                          "block": {
+                            "type": "archery_pick_random",
+                            "inputs": {
+                              "MIN": {
+                                "shadow": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": -80
+                                  }
+                                }
+                              },
+                              "MAX": {
+                                "shadow": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 80
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
             }
           }
         ],
