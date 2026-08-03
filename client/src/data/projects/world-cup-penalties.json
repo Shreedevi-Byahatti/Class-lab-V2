@@ -2,7 +2,7 @@
   "id": "world-cup-penalties",
   "title": "World Cup Shootout",
   "subtitle": "Code every kick. Beat the keeper. Win the World Cup.",
-  "ageBand": "3-5",
+  "ageBand": "3-4",
   "estimatedMinutes": 68,
   "stage": "shootout",
   "toolbox": "shootout-1",
@@ -915,26 +915,53 @@
         "beats": [
           {
             "type": "question",
-            "teacherNote": "Q2 tests that ONLY blocks under a when-hat run when the event fires.",
-            "caption": "A block sits OUTSIDE your 🔔 when-block. Does it run?",
-            "say": "A shoot block is just floating on the canvas, not inside your when-the-whistle-blows rule. Does it run when the whistle goes?",
+            "teacherNote": "Event scope, shown as CODE (the teacher's ask): the loose 💪 set power to 5 is NOT inside the whistle hat, so the whistle runs only the inside 💪 set power to 3. Answer: power = 3.",
+            "caption": "The whistle blows. What is 💪 power now?",
+            "say": "One 💪 set power to 5 sits loose on the canvas. The other is INSIDE when the whistle blows. When the whistle goes, what is power?",
+            "figure": {
+              "kind": "blockStack",
+              "blocks": [
+                { "label": "💪 set power to 5", "tone": "value", "detached": true },
+                {
+                  "label": "🔔 when the whistle blows",
+                  "tone": "event",
+                  "inside": [
+                    { "label": "💪 set power to 3", "tone": "value" },
+                    { "label": "⚽ shoot", "tone": "value" }
+                  ]
+                }
+              ]
+            },
             "options": [
               {
-                "label": "No. Only blocks INSIDE run",
+                "label": "3",
                 "correct": true,
-                "feedback": "Right! The event runs what is inside. A loose block is skipped."
+                "feedback": "Right! The whistle runs only what is INSIDE its block, so power becomes 3. The loose block is skipped."
               },
               {
-                "label": "Yes. Every block always runs",
-                "feedback": "Not quite. Only blocks inside the when-block run. Try again."
+                "label": "5",
+                "feedback": "The loose 💪 set power to 5 is not inside the whistle block, so it is skipped. Power becomes 3. Try again.",
+                "misconception": "Thinks a loose block outside the hat still runs on the event."
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Loops checkpoint (the concept had no check; step 4 fires before loops debut). Tests write-once-run-many: ONE shoot inside repeat 5 = five kicks.",
-            "caption": "ONE ⚽ shoot sits inside 🔁 repeat 5. How many kicks?",
-            "say": "Coach asks: back in the qualifier, your 🔁 repeat 5 had just ONE ⚽ shoot block inside it. How many kicks did your program take?",
+            "teacherNote": "Loops, shown as CODE: ONE ⚽ shoot inside 🔁 repeat 5 = five kicks (write once, run many).",
+            "caption": "How many kicks does this code take?",
+            "say": "Read the code. Your 🔁 repeat 5 has just ONE ⚽ shoot block inside it. How many kicks does the program take?",
+            "figure": {
+              "kind": "blockStack",
+              "blocks": [
+                {
+                  "label": "🔁 repeat 5",
+                  "tone": "loop",
+                  "inside": [
+                    { "label": "⚽ shoot", "tone": "value" }
+                  ]
+                }
+              ]
+            },
             "options": [
               {
                 "label": "5 kicks",
@@ -943,24 +970,41 @@
               },
               {
                 "label": "1 kick",
-                "feedback": "The loop re-runs its inside: one shoot in repeat 5 kicks 5 times. Try again."
+                "feedback": "The loop re-runs its inside: one shoot in repeat 5 kicks 5 times. Try again.",
+                "misconception": "Counts the blocks written, not the times the loop runs them."
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Branch semantics: YES → THEN, NO → ELSE. Exactly one branch runs per check.",
-            "caption": "Your if question answers YES. Which branch runs?",
-            "say": "Your if asks 'is the keeper on the left?' and this round the answer is YES. Which branch does the program run?",
+            "teacherNote": "Branch semantics shown as CODE: keeper on the left = YES = the THEN branch = 🎯 aim right (aim AWAY from the keeper). NO would run ELSE.",
+            "caption": "The keeper is on the LEFT. Which 🎯 aim runs?",
+            "say": "Read the if. The keeper IS on the left, so the answer is YES. Which branch runs?",
+            "figure": {
+              "kind": "blockStack",
+              "blocks": [
+                {
+                  "label": "🧩 if 🧤 keeper on the LEFT?",
+                  "tone": "decision",
+                  "inside": [
+                    { "label": "🎯 aim RIGHT", "tone": "value" }
+                  ],
+                  "elseInside": [
+                    { "label": "🎯 aim LEFT", "tone": "value" }
+                  ]
+                }
+              ]
+            },
             "options": [
               {
-                "label": "The THEN branch",
+                "label": "🎯 aim RIGHT (the THEN branch)",
                 "correct": true,
-                "feedback": "Right! YES runs THEN. NO runs ELSE. One branch each time."
+                "feedback": "Right! YES runs the THEN branch. You aim RIGHT, away from the keeper."
               },
               {
-                "label": "Both branches",
-                "feedback": "An if picks ONE path: YES runs THEN, NO runs ELSE. Never both. Try again."
+                "label": "🎯 aim LEFT (the ELSE branch)",
+                "feedback": "ELSE only runs on NO. The answer is YES, so THEN runs: aim RIGHT. Try again.",
+                "misconception": "Swaps THEN and ELSE."
               }
             ]
           }

@@ -6,7 +6,7 @@ import { XP_AWARDS } from "@/lib/profile";
 import { apiPlayEvent } from "@/lib/api";
 import { isStudentSession } from "@/lib/studentSession";
 import { quizKey, getQuizAnswer, saveQuizAnswer, type QuizAnswer } from "@/lib/quizProgress";
-import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
+import type { LessonTheoryBeat, SnippetBlock } from "@/components/workspace/LessonSidebar";
 import { RecipeCard } from "@/components/concepts/RecipeCard";
 import { LESSON_DIAGRAMS, JOURNEY_ICONS, WcChampionsScene } from "@/components/concepts/LessonDiagrams";
 import { LESSON_INTERACTIONS } from "@/components/concepts/LessonInteractions";
@@ -542,7 +542,68 @@ const MAX_TRIES = 2; // first attempt + one retry
 /** A coded diagram above a question's options — reuses the shared fraction kit so a
  *  word problem is CONCRETE (two pizzas to compare, a number line, or one pizza),
  *  never floating text. */
+// Faithful mini code-block palette (mirrors the shootout block colours) so a
+// `blockStack` quiz figure reads as the REAL code the child built, not a diagram.
+const SNIPPET_TONE: Record<string, string> = {
+  event: "#FFAB19", // when-hat amber
+  loop: "#F2A63B", // repeat gold
+  decision: "#FF6680", // if pink
+  value: "#2f9e44", // set/shoot/aim green
+};
+const snippetColour = (t?: string) => SNIPPET_TONE[t ?? ""] ?? "#5C81A6";
+
+function SnippetBlockView({ b }: { b: SnippetBlock }) {
+  const c = snippetColour(b.tone);
+  const hasBody = !!(b.inside?.length || b.elseInside?.length);
+  return (
+    <div style={{ marginTop: b.detached ? 12 : 4 }}>
+      <div
+        style={{
+          display: "inline-block",
+          background: c,
+          color: "#fff",
+          fontWeight: 800,
+          fontSize: 13,
+          lineHeight: 1.35,
+          padding: "6px 12px",
+          borderRadius: hasBody ? "10px 10px 4px 0" : 10,
+          boxShadow: "0 2px 0 rgba(0,0,0,0.18)",
+          border: b.detached ? "2px dashed rgba(255,255,255,0.6)" : "none",
+        }}
+      >
+        {b.label}
+      </div>
+      {hasBody && (
+        <div style={{ borderLeft: `10px solid ${c}`, background: "rgba(0,0,0,0.05)", borderRadius: "0 0 8px 8px", padding: "2px 6px 6px 8px", marginLeft: 2 }}>
+          {(b.inside ?? []).map((k, i) => (
+            <SnippetBlockView key={i} b={k} />
+          ))}
+          {!!b.elseInside?.length && (
+            <>
+              <div style={{ display: "inline-block", marginTop: 6, background: c, color: "#fff", fontWeight: 800, fontSize: 12, padding: "3px 12px", borderRadius: 8, boxShadow: "0 2px 0 rgba(0,0,0,0.18)" }}>else</div>
+              {b.elseInside.map((k, i) => (
+                <SnippetBlockView key={`e${i}`} b={k} />
+              ))}
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function BlockStackFigure({ blocks }: { blocks: SnippetBlock[] }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "2px 0" }}>
+      {blocks.map((b, i) => (
+        <SnippetBlockView key={i} b={b} />
+      ))}
+    </div>
+  );
+}
+
 function QuestionFigure({ figure }: { figure: NonNullable<LessonTheoryBeat["figure"]> }) {
+  if (figure.kind === "blockStack") return <BlockStackFigure blocks={figure.blocks} />;
   if (figure.kind === "comparePizzas") {
     return (
       <div className="flex items-end justify-center gap-8">
