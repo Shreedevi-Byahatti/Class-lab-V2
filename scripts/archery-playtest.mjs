@@ -23,8 +23,29 @@ function evaluateWin(mode, s, target = 200) {
       return s.moved && dist(s.x, s.y) <= BOARD_R ? "win" : "unforced";
     case "shoot": return s.shotThisRun && s.hits > 0 ? "win" : "unforced";
     case "loop": return s.broadcastFired && s.score > 0 ? "win" : "unforced";
+    case "versus": return s.duelWon ? "win" : "unforced";
     default: return s.score >= target ? "win" : "unforced";
   }
+}
+
+// ── Duel model (mirrors archerySim shadowRoundShots + duelDecided) ──
+function shadowRoundShots(shots, spread) {
+  let total = 0;
+  for (let i = 0; i < shots; i++) {
+    const ang = Math.random() * 6.283, r = Math.random() * spread;
+    let x = Math.cos(ang) * r, y = Math.sin(ang) * r;
+    const d = Math.hypot(x, y);
+    if (d > BOARD_R) { const k = (BOARD_R - 0.5) / d; x *= k; y *= k; }
+    total += scoreAt(x, y);
+  }
+  return total;
+}
+function duelDecided(myR, shR, played, total, myT, shT) {
+  const clinch = Math.floor(total / 2) + 1;
+  if (myR >= clinch) return { over: true, won: true };
+  if (shR >= clinch) return { over: true, won: false };
+  if (played >= total) return { over: true, won: myR > shR || (myR === shR && myT >= shT) };
+  return { over: false, won: false };
 }
 
 // ── Blockly-solution interpreter over a modeled ArcheryStage ──
@@ -99,18 +120,52 @@ function play(step) {
   return evaluateWin(cfg.winMode ?? "score", winSt, cfg.scoreTarget ?? 200) === "win";
 }
 
+// The Duel (winMode "versus"): actually run the best-of-N vs the RANDOM Shadow —
+// the kid aims/reads rings each round, the Shadow sprays. Returns duelWon so the
+// "PASS" reflects real duel winnability (target >=95%), not just "the kid scores".
+function playDuel(step) {
+  const cfg = step.stageConfig ?? {}, duel = cfg.duel;
+  const drift = cfg.reticle?.drift ?? 0;
+  const sx0 = cfg.reticle?.startX ?? -60, sy0 = cfg.reticle?.startY ?? -60;
+  const st = { x: sx0, y: sy0, sx: sx0, sy: sy0, score: 0, shots: 0, hits: 0, moved: false, shotThisRun: false, broadcastFired: false, aimTargets: cfg.aimTargets, reachedTargets: [] };
+  const sb = step.solutionBlocks;
+  const flag = findTop(sb, "event_when_flag_clicked");
+  const hats = findTops(sb, "archery_when_space");
+  if (flag) runFlag(flag, st); // glide sets the base aim (centre)
+  let myRounds = 0, shadowRounds = 0, myTotal = 0, shadowTotal = 0;
+  for (let round = 0; round < duel.totalRounds; round++) {
+    const before = st.score;
+    for (let s = 0; s < duel.roundShots; s++) {
+      if (drift) { const a = Math.random() * 6.283, b = Math.random() * 6.283; [st.sx, st.sy] = clampBoard(st.x + Math.sin(a) * drift, st.y + Math.cos(b) * drift); }
+      else { st.sx = st.x; st.sy = st.y; }
+      for (const h of hats) execBody(h.inputs?.DO?.block, st);
+    }
+    const myRoundScore = st.score - before;
+    const spread = duel.shadowSpread[Math.min(round, duel.shadowSpread.length - 1)];
+    const shadowScore = shadowRoundShots(duel.roundShots, spread);
+    myTotal += myRoundScore; shadowTotal += shadowScore;
+    if (myRoundScore > shadowScore) myRounds++; else if (shadowScore > myRoundScore) shadowRounds++;
+    const dec = duelDecided(myRounds, shadowRounds, round + 1, duel.totalRounds, myTotal, shadowTotal);
+    if (dec.over) { st.duelWon = dec.won; break; }
+  }
+  return !!st.duelWon;
+}
+
 const data = JSON.parse(readFileSync(new URL("../client/src/data/projects/archery-game.json", import.meta.url)));
 const steps = data.tasks.filter((t) => t.stageType === "archery");
 let allOk = true;
-console.log("step                     winMode  target drift  shots  win% (200 runs)");
+console.log("step                     winMode  target drift  shots  win%  (versus: 2000 runs, >=95%; else 200, =100%)");
 for (const s of steps) {
   const cfg = s.stageConfig ?? {};
   const drift = cfg.reticle?.drift ?? 0;
   if (!s.solutionBlocks) { console.log(`${s.id.padEnd(24)} NO solutionBlocks`); allOk = false; continue; }
-  const runs = drift ? 200 : 1;
-  let wins = 0; for (let i = 0; i < runs; i++) if (play(s)) wins++;
+  const isVersus = cfg.winMode === "versus";
+  // the Duel is a random-opponent game (target >=95% winnable, not 100%); big-N to
+  // tighten the estimate. Every other step is 100%-winnable with the taught solution.
+  const runs = isVersus ? 2000 : drift ? 200 : 1;
+  let wins = 0; for (let i = 0; i < runs; i++) if ((isVersus ? playDuel : play)(s)) wins++;
   const pct = Math.round((wins / runs) * 100);
-  const ok = pct === 100;
+  const ok = isVersus ? pct >= 95 : pct === 100;
   if (!ok) allOk = false;
   const n = findTop(s.solutionBlocks, "event_when_flag_clicked")?.next ? "y" : (findTops(s.solutionBlocks, "archery_when_space").length ? "hat" : "?");
   console.log(`${s.id.padEnd(24)} ${(cfg.winMode ?? "score").padEnd(7)} ${String(cfg.scoreTarget ?? "-").padStart(6)} ${String(drift).padStart(5)} ${String(n).padStart(6)}  ${pct}%   ${ok ? "PASS" : "FAIL <<<"}`);

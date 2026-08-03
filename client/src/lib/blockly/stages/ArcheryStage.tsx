@@ -168,6 +168,7 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
   };
   const driftRaf = useRef<number | null>(null);
   const genRef = useRef(0); // run generation — bumped each reset() so a stale aimRound stops
+  const duelKidTurnRef = useRef(false); // in a duel, true only during the kid's shooting window
   const scoreDisp = useRef(0); // animated (counting-up) score value
   const fxId = useRef(0);
   const t0 = useRef(0);
@@ -239,6 +240,7 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
   function reset() {
     stopDrift();
     genRef.current += 1; // any in-flight aimRound from a prior run now stops
+    duelKidTurnRef.current = false;
     st.current = {
       x: startX, y: startY, driftX: startX, driftY: startY, shotX: startX, shotY: startY,
       score: 0, shots: 0, hits: 0, presses: 0, streak: 0,
@@ -317,10 +319,12 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
       setShadowArrows([]); setArrows([]);
       setDuel((d) => d && { ...d, round, phase: "kid", myRoundScore: 0, shadowRoundScore: 0, taunt: "" });
       const startScore = st.current.score, startPresses = st.current.presses;
+      duelKidTurnRef.current = true; // open the kid's shooting window
       for (let guard = 0; guard < 2400 && genRef.current === myGen; guard++) {
         if (st.current.presses - startPresses >= roundShots) break;
         await sleep(50);
       }
+      duelKidTurnRef.current = false; // close it; the last in-flight shot still settles below
       if (genRef.current !== myGen) return;
       await sleep(450);
       const myRoundScore = Math.max(0, st.current.score - startScore);
@@ -497,6 +501,9 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
       if (tag === "INPUT" || tag === "TEXTAREA" || el?.isContentEditable) return; // don't hijack typing
       e.preventDefault(); // SPACE is the game's shoot control (Enter still works for buttons)
       st.current.presses += 1;
+      // In the Duel, SPACE only shoots on the kid's turn — an out-of-turn mash while
+      // "THE SHADOW FIRES" must NOT plant a kid arrow, flash, or run the scoring hat.
+      if (duelCfg && !duelKidTurnRef.current) return;
       if (st.current.running) {
         // freeze the (possibly drifting) aim so the whole shot scores one ring
         const sx = drift ? st.current.driftX : st.current.x;
@@ -658,7 +665,7 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
           {(duel.phase === "kid" || duel.phase === "shadow") && (
             <div className="absolute top-[66px] left-1/2 -translate-x-1/2 z-30 px-3.5 py-1.5 rounded-full" style={{ background: duel.phase === "kid" ? "rgba(230,180,20,.94)" : "rgba(124,58,237,.94)", boxShadow: "0 4px 12px rgba(0,0,0,.4)" }}>
               <span style={{ color: duel.phase === "kid" ? "#1a1400" : "#fff", fontWeight: 900, fontSize: 13, letterSpacing: ".02em" }}>
-                {duel.phase === "kid" ? "YOUR TURN — take your shots!" : "THE SHADOW FIRES…"}
+                {duel.phase === "kid" ? "YOUR TURN. Take your shots!" : "THE SHADOW FIRES…"}
               </span>
             </div>
           )}
@@ -677,7 +684,7 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
             <div key={`taunt-${duel.round}`} className="absolute left-1/2 top-[40%] z-30" style={{ transform: "translate(-50%,-50%)", animation: "ar-taunt 1.9s ease-out both" }}>
               <div className="px-4 py-2 rounded-2xl text-center" style={{ background: "rgba(43,10,74,.94)", border: "1.5px solid #7c3aed", boxShadow: "0 6px 20px rgba(124,58,237,.5)" }}>
                 <div style={{ color: "#e9d8fd", fontWeight: 900, fontSize: 18 }}>“{duel.taunt}”</div>
-                <div style={{ color: "#b197fc", fontWeight: 700, fontSize: 10, letterSpacing: ".08em", marginTop: 1 }}>— THE SHADOW</div>
+                <div style={{ color: "#b197fc", fontWeight: 700, fontSize: 10, letterSpacing: ".08em", marginTop: 1 }}>THE SHADOW</div>
               </div>
             </div>
           )}
@@ -691,7 +698,7 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
                   {duel.won ? "THE CITY IS SAVED!" : "THE SHADOW TAKES THIS ONE"}
                 </div>
                 <div style={{ marginTop: 6, fontSize: 13.5, fontWeight: 700, color: "#dee2e6" }}>
-                  {duel.won ? "You out-shot the Shadow. Dawn breaks over the skyline." : "Regroup and run it back — read every ring."}
+                  {duel.won ? "You out-shot the Shadow. Dawn breaks over the skyline." : "Regroup and run it back. Read every ring."}
                 </div>
               </div>
             </div>

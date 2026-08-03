@@ -642,7 +642,13 @@ const ArcheryConfig = z
     /** Real-art PNG/SVG overrides: the target board + the reticle sprite. */
     assets: z.object({ target: z.string().optional(), reticle: z.string().optional(), bg: z.string().optional() }).strict().optional(),
   })
-  .strict();
+  .strict()
+  // versus mode (the Duel) needs a `duel` config; without it the stage never runs
+  // the rounds and the step can never register a win — a silent soft-lock.
+  .refine((d) => d.winMode !== "versus" || d.duel !== undefined, {
+    message: "versus mode (the Duel) needs a `duel` config, or the step soft-locks",
+    path: ["duel"],
+  });
 
 const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> = {
   maze: MazeConfig,
