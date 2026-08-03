@@ -900,7 +900,7 @@
           {
             "type": "story",
             "image": "/demo/archery/p-turret.png",
-            "imageDescription": "Vega's mounted auto-turret misfires past a gold target in a shower of sparks while Cole and Vega look puzzled.",
+            "imageDescription": "The Shadow slinks away after sabotaging Vega's turret, which misfires wide of the gold ring in sparks while Cole and Vega look on.",
             "caption": "Wrong ring, no score.\nFind it and fix it.",
             "say": "The Shadow got to Vega's backup turret and crossed its wiring. It fires on its own, and it looks perfect, but watch the volts: they never move. The machine is doing exactly what it was told, and what it was told is wrong. Your job tonight is not to shoot. It is to find the Shadow's bug."
           },
@@ -1101,8 +1101,8 @@
         "beats": [
           {
             "type": "story",
-            "image": "/demo/archery/p-nevermiss.png",
-            "imageDescription": "Cole mid trick-shot, a fan of arrows clustered in the gold of a rooftop target, the hawk soaring.",
+            "image": "/demo/archery/p-dark.png",
+            "imageDescription": "On a near pitch-dark rooftop the Shadow (a hooded silhouette) has cut the power; Cole aims blind and his arrows scatter all over the target.",
             "caption": "The lights are out.\nRead every ring.",
             "say": "The Shadow killed the power to the whole district, and now you are shooting blind. Your aim starts somewhere random and drifts, so you cannot control where each arrow lands. Make the aim wander with pick random, then teach your bow to read EVERY ring it lands on, and drain the panel in the dark."
           },
@@ -1502,7 +1502,7 @@
           {
             "type": "story",
             "image": "/demo/archery/p-call.png",
-            "imageDescription": "Cole theatrically calls his shot, pointing across the rooftops; the hawk screeches a signal.",
+            "imageDescription": "Cole's bright signal-arrow and the hawk blast through the Shadow's blue-violet signal jamming; far rooftops light up in a chain.",
             "caption": "Score, then signal.\nOne call, every roof.",
             "say": "The Shadow jammed your signal, so the far districts are still black and out of your range. There is one way to reach them all at once: score a hit to charge the beacon, then broadcast the all-clear. The message races out, and every rooftop listening for it lights up together behind the hawk's wings."
           },
