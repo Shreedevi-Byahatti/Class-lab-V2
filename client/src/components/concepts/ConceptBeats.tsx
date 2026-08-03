@@ -747,7 +747,9 @@ function BlockBeat({ blocks }: { blocks: unknown }) {
     (async () => {
       try {
         const Blockly = await import("blockly/core");
+        await import("blockly/blocks"); // register standard shadow blocks (math_number, controls_if)
         await import("@/lib/blockly/blocks-archery"); // register the archery block defs
+        if (cancelled) return; // unmounted during the async imports — don't inject
         hidden = document.createElement("div");
         hidden.style.cssText = "position:absolute;left:-99999px;top:-99999px;width:900px;height:700px;pointer-events:none;";
         document.body.appendChild(hidden);

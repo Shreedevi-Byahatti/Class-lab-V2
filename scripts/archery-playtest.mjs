@@ -52,7 +52,7 @@ function markTargets(st) {
 function runFlag(flag, st) {
   let n = 0, b = flag?.next?.block;
   while (b) {
-    if (b.type === "archery_glide") { st.x = clamp(numOf(b.inputs?.X)); st.y = clamp(numOf(b.inputs?.Y)); st.moved = true; markTargets(st); }
+    if (b.type === "archery_glide") { [st.x, st.y] = clampBoard(numOf(b.inputs?.X), numOf(b.inputs?.Y)); st.moved = true; markTargets(st); }
     else if (b.type === "archery_add_score") st.score += numOf(b.inputs?.N);
     else if (b.type === "archery_take_shots") n = Number(b.fields?.N ?? 1) || 1;
     else if (b.type === "archery_shoot") resolve(st);

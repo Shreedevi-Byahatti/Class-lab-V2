@@ -65,7 +65,7 @@
     },
     {
       "id": "light-the-first-beacon",
-      "title": "Light the First Beacon",
+      "title": "Light the Beacons",
       "stepType": "practice",
       "estimatedMinutes": 5,
       "conceptIds": [
@@ -1096,14 +1096,14 @@
       },
       "toolbox": "archery-random",
       "theory": {
-        "title": "Clear the Whole Panel",
+        "title": "Eyes in the Dark",
         "beats": [
           {
             "type": "story",
             "image": "/demo/archery/p-nevermiss.png",
             "imageDescription": "Cole mid trick-shot, a fan of arrows clustered in the gold of a rooftop target, the hawk soaring.",
             "caption": "The lights are out.\nRead every ring.",
-            "say": "The Shadow killed the power to the whole district, and now you are shooting blind. Your aim jumps to random spots you cannot control, so a single rule will not do. Make the aim wander with pick random, then teach your bow to read EVERY ring it lands on, and drain the panel in the dark."
+            "say": "The Shadow killed the power to the whole district, and now you are shooting blind. Your aim starts somewhere random and drifts, so you cannot control where each arrow lands. Make the aim wander with pick random, then teach your bow to read EVERY ring it lands on, and drain the panel in the dark."
           },
           {
             "type": "concept",
@@ -2138,7 +2138,7 @@
             "type": "recap",
             "explainer": {
               "term": "What you learned tonight",
-              "text": "Five coding powers relit the whole city. Say them out loud, like a coder. They work in every program you will ever build, not just archery. And when a turret misfired, you squashed the bug too.",
+              "text": "Five coding powers relit the whole city. Say them out loud, like a coder. They work in every program you will ever build, not just archery. You squashed a turret's bug, and when the Shadow cut the lights you let the aim go random and read every ring.",
               "points": [
                 "🎯 Aim: steer the shot onto the beacon (motion)",
                 "⚡ Timing: the arrow flies on your SPACE (events)",
