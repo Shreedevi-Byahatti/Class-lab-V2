@@ -17,7 +17,8 @@
       {
         "id": "power-the-grid",
         "conceptIds": [
-          "variables"
+          "variables",
+          "events"
         ]
       },
       {
@@ -44,6 +45,7 @@
       {
         "id": "clear-the-whole-panel",
         "conceptIds": [
+          "randomness",
           "conditionals"
         ]
       },
@@ -70,7 +72,9 @@
           "variables",
           "events",
           "conditionals",
-          "broadcasting"
+          "broadcasting",
+          "randomness",
+          "debugging"
         ]
       },
       {

@@ -16,6 +16,15 @@
 export type Ring = { points: number; color: string };
 export type WinMode = "aim" | "score" | "shoot" | "readRing" | "loop" | "show";
 
+/** A named coordinate the aim step wants the kid to land on (coordinate literacy:
+ *  glide to (-50,30) then (60,-40)). `tol` = how close counts as reached. */
+export type AimTarget = { x: number; y: number; tol?: number };
+export const AIM_TOL = 12;
+/** Is the reticle (x,y) close enough to an aim target to count as reached? */
+export function isAtTarget(x: number, y: number, t: AimTarget): boolean {
+  return Math.hypot(x - t.x, y - t.y) <= (t.tol ?? AIM_TOL);
+}
+
 /** Outermost → innermost is how the JSON lists them; the LAST ring is the
  *  bullseye (gold). Default matches the Scratch: gold 200 / red 150 / blue 100 /
  *  black 50. Outer-radius per ring is derived by even division of the board. */
@@ -75,6 +84,7 @@ export type ArcherySimState = {
   moved: boolean; // has a motion block run this program (for winMode "aim")
   shotThisRun: boolean; // has SPACE/shoot fired (for winMode "shoot")
   broadcastFired: boolean; // has a broadcast run (for winMode "loop")
+  reachedTargets?: boolean[]; // per-aimTarget: reached this run (for multi-coord aim)
 };
 
 /** Default reticle start — MUST match ArcheryStage's default (a black-ring hit,
@@ -110,7 +120,10 @@ export function resolveShot(s: ArcherySimState, rings: Ring[] = DEFAULT_RINGS): 
 export function evaluateWin(mode: WinMode | undefined, s: ArcherySimState, scoreTarget = 200): "win" | "unforced" {
   switch (mode) {
     case "aim":
-      // Level 1: just steer the reticle onto the board (near-ish the centre).
+      // Multi-coord aim: the kid must glide the reticle onto EACH named beacon
+      // (coordinate literacy). Otherwise (no targets): just reach the board.
+      if (s.reachedTargets && s.reachedTargets.length)
+        return s.moved && s.reachedTargets.every(Boolean) ? "win" : "unforced";
       return s.moved && distFromCentre(s.x, s.y) <= BOARD_R ? "win" : "unforced";
     case "shoot":
       // Level 3: fire an arrow (on SPACE) that lands a scoring hit.

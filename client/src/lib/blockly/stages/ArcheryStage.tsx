@@ -9,6 +9,7 @@ import {
   scoreAt,
   colorAt,
   evaluateWin,
+  isAtTarget,
   type Ring,
   type WinMode,
 } from "./archerySim";
@@ -47,6 +48,8 @@ export type ArcheryConfig = {
   winMode?: WinMode;
   scoreTarget?: number;
   totalShots?: number;
+  shootScores?: boolean;
+  aimTargets?: { x: number; y: number; tol?: number }[];
   rings?: Ring[];
   reticle?: { startX?: number; startY?: number; glideSecs?: number; drift?: number };
   requireBlockType?: string[];
@@ -66,7 +69,9 @@ const toPct = (v: number) => 50 + (v / BOARD_R) * 45;
 function clampToBoard(x: number, y: number): { x: number; y: number } {
   const d = Math.hypot(x, y);
   if (d <= BOARD_R || d === 0) return { x, y };
-  const s = BOARD_R / d;
+  // clamp just INSIDE the rim (not exactly BOARD_R) so a clamped shot always
+  // scores the black ring instead of float-rounding to dist>90 = a 0 miss.
+  const s = (BOARD_R - 0.5) / d;
   return { x: x * s, y: y * s };
 }
 
@@ -83,6 +88,8 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
   const drift = config?.reticle?.drift ?? 0;
   const startX = config?.reticle?.startX ?? -60;
   const startY = config?.reticle?.startY ?? -60;
+  // Coordinate-literacy aim: beacons the kid must glide onto (each).
+  const aimTargets = config?.aimTargets ?? [];
 
   // Painterly neon-rooftop backdrop (default so every step gets the scene without
   // per-task config). The backdrop's centre is deliberately clear; the crisp,
@@ -105,6 +112,8 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
   const [fx, setFx] = useState<{ id: number; gold: boolean } | null>(null); // burst overlay
   const [reticleBroken, setReticleBroken] = useState(false);
   const [muted, setMutedState] = useState(() => isMuted());
+  // per-beacon "lit" state for the multi-coord aim render (mirrors st.reachedTargets)
+  const [reached, setReached] = useState<boolean[]>(() => aimTargets.map(() => false));
 
   // measured stage box → size the target off the SHORTER dimension so it stays
   // fully visible + consistently sized on any rail width / screen height (the
@@ -124,7 +133,21 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
     x: startX, y: startY, driftX: startX, driftY: startY, shotX: startX, shotY: startY,
     score: 0, shots: 0, hits: 0, presses: 0, streak: 0,
     moved: false, shotThisRun: false, broadcastFired: false, running: false,
+    reachedTargets: aimTargets.map(() => false) as boolean[],
   });
+
+  // After a glide/nudge, light any beacon the reticle now sits on (multi-coord aim).
+  const markAimTargets = () => {
+    if (!aimTargets.length) return;
+    let changed = false;
+    aimTargets.forEach((t, i) => {
+      if (!st.current.reachedTargets[i] && isAtTarget(st.current.x, st.current.y, t)) {
+        st.current.reachedTargets[i] = true;
+        changed = true;
+      }
+    });
+    if (changed) setReached([...st.current.reachedTargets]);
+  };
   const driftRaf = useRef<number | null>(null);
   const genRef = useRef(0); // run generation — bumped each reset() so a stale aimRound stops
   const scoreDisp = useRef(0); // animated (counting-up) score value
@@ -202,6 +225,7 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
       x: startX, y: startY, driftX: startX, driftY: startY, shotX: startX, shotY: startY,
       score: 0, shots: 0, hits: 0, presses: 0, streak: 0,
       moved: false, shotThisRun: false, broadcastFired: false, running: false,
+      reachedTargets: aimTargets.map(() => false),
     };
     scoreDisp.current = 0;
     setReticle(startX, startY);
@@ -210,6 +234,7 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
     setMascot(false);
     setArrows([]);
     setFx(null);
+    setReached(aimTargets.map(() => false));
     startDrift();
   }
 
@@ -268,6 +293,7 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
         setReticle(fromX + ((dest.x - fromX) * i) / steps, fromY + ((dest.y - fromY) * i) / steps);
         await sleep(18);
       }
+      markAimTargets(); // light any beacon we glided onto (multi-coord aim)
     },
     nudgeAim: async (dir: string) => {
       st.current.moved = true;
@@ -276,6 +302,7 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
       const ny = st.current.y + (dir === "up" ? -step : dir === "down" ? step : 0);
       const c = clampToBoard(nx, ny);
       setReticle(c.x, c.y);
+      markAimTargets();
       await sleep(120);
     },
 
@@ -300,10 +327,14 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
       }
       // A `shoot` AUTO-SCORES the ring it hit: the events step is `when space ->
       // shoot` with no add_score, so without this the Score badge never moved even
-      // though each shot flashed its points. Score-mode steps use add_score
-      // instead (no shoot block), so there is no double count.
-      const pts = scoreAt(st.current.shotX, st.current.shotY, rings);
-      if (pts > 0) { st.current.score += pts; tweenScore(st.current.score); }
+      // though each shot flashed its points. Pure score-mode steps use add_score
+      // instead (no shoot block), so there is no double count. The variables step
+      // teaches `when SPACE { shoot; add 200 to score }` — it sets shootScores:false
+      // so `shoot` DOESN'T auto-score and the explicit add_score is the only score.
+      if (config?.shootScores !== false) {
+        const pts = scoreAt(st.current.shotX, st.current.shotY, rings);
+        if (pts > 0) { st.current.score += pts; tweenScore(st.current.score); }
+      }
       await sleep(200);
     },
     // driver: keep the program alive while the kid takes `shots` SPACE presses.
@@ -358,6 +389,7 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
           moved: st.current.moved,
           shotThisRun: st.current.shotThisRun,
           broadcastFired: st.current.broadcastFired,
+          reachedTargets: aimTargets.length ? st.current.reachedTargets : undefined,
         },
         scoreTarget,
       ),
@@ -510,6 +542,23 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
             };
             return <div key={r.color} style={c} />;
           })}
+
+          {/* multi-coord aim beacons: a glow + (x, y) label the kid must glide onto;
+              lights up gold the moment the reticle lands on it (coordinate literacy) */}
+          {aimTargets.map((t, i) => (
+            <div key={`beacon-${i}`} style={{ position: "absolute", left: `${toPct(t.x)}%`, top: `${toPct(t.y)}%`, transform: "translate(-50%,-50%)", pointerEvents: "none", textAlign: "center", zIndex: 3 }}>
+              <div style={{
+                width: 16, height: 16, borderRadius: "50%", margin: "0 auto",
+                background: reached[i] ? "#ffe066" : "rgba(255,255,255,.35)",
+                border: `2px solid ${reached[i] ? "#fff" : "rgba(255,255,255,.75)"}`,
+                boxShadow: reached[i] ? "0 0 14px 4px #ffd43b" : "0 1px 3px rgba(0,0,0,.45)",
+                transition: "background .25s, box-shadow .25s",
+              }} />
+              <div style={{ marginTop: 2, fontSize: 11, fontWeight: 800, color: "#fff", textShadow: "0 1px 3px rgba(0,0,0,.85)", whiteSpace: "nowrap" }}>
+                ({t.x}, {t.y})
+              </div>
+            </div>
+          ))}
 
           {/* gold-bullseye burst: an expanding ring + radial sparks */}
           {fx?.gold && (

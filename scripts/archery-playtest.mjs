@@ -18,7 +18,9 @@ const scoreAt = (x, y) => { const i = ringIndexAt(dist(x, y)); return i >= 0 ? D
 const colorAt = (x, y) => { const i = ringIndexAt(dist(x, y)); return i >= 0 ? DEFAULT_RINGS[i].color : ""; };
 function evaluateWin(mode, s, target = 200) {
   switch (mode) {
-    case "aim": return s.moved && dist(s.x, s.y) <= BOARD_R ? "win" : "unforced";
+    case "aim":
+      if (s.reachedTargets && s.reachedTargets.length) return s.moved && s.reachedTargets.every(Boolean) ? "win" : "unforced";
+      return s.moved && dist(s.x, s.y) <= BOARD_R ? "win" : "unforced";
     case "shoot": return s.shotThisRun && s.hits > 0 ? "win" : "unforced";
     case "loop": return s.broadcastFired && s.score > 0 ? "win" : "unforced";
     default: return s.score >= target ? "win" : "unforced";
@@ -27,16 +29,30 @@ function evaluateWin(mode, s, target = 200) {
 
 // ── Blockly-solution interpreter over a modeled ArcheryStage ──
 const clamp = (v) => Math.max(-BOARD_R, Math.min(BOARD_R, v));
-const numOf = (inp) => Number(inp?.shadow?.fields?.NUM ?? inp?.block?.fields?.NUM ?? 0);
+// radial clamp matching ArcheryStage.clampToBoard (drift/aim can't fly off-board)
+function clampBoard(x, y) { const d = Math.hypot(x, y); if (d <= BOARD_R || d === 0) return [x, y]; const s = (BOARD_R - 0.5) / d; return [x * s, y * s]; }
+const numOf = (inp) => {
+  const blk = inp?.block;
+  if (blk?.type === "archery_pick_random") { // random reporter: a fresh value per read
+    const lo = Number(blk.inputs?.MIN?.shadow?.fields?.NUM ?? -80);
+    const hi = Number(blk.inputs?.MAX?.shadow?.fields?.NUM ?? 80);
+    return Math.floor(Math.random() * (hi - lo + 1)) + lo;
+  }
+  return Number(inp?.shadow?.fields?.NUM ?? inp?.block?.fields?.NUM ?? 0);
+};
 
 function findTop(sb, type) { return (sb?.blocks?.blocks ?? []).find((b) => b.type === type); }
 function findTops(sb, type) { return (sb?.blocks?.blocks ?? []).filter((b) => b.type === type); }
 
 // walk the flag stack: apply glide (sets base aim) and read take_shots (N presses)
+function markTargets(st) {
+  if (!st.aimTargets) return;
+  st.aimTargets.forEach((t, i) => { if (Math.hypot(st.x - t.x, st.y - t.y) <= (t.tol ?? 12)) st.reachedTargets[i] = true; });
+}
 function runFlag(flag, st) {
   let n = 0, b = flag?.next?.block;
   while (b) {
-    if (b.type === "archery_glide") { st.x = clamp(numOf(b.inputs?.X)); st.y = clamp(numOf(b.inputs?.Y)); st.moved = true; }
+    if (b.type === "archery_glide") { [st.x, st.y] = clampBoard(numOf(b.inputs?.X), numOf(b.inputs?.Y)); st.moved = true; markTargets(st); }
     else if (b.type === "archery_add_score") st.score += numOf(b.inputs?.N);
     else if (b.type === "archery_take_shots") n = Number(b.fields?.N ?? 1) || 1;
     else if (b.type === "archery_shoot") resolve(st);
@@ -66,7 +82,8 @@ function play(step) {
   const drift = cfg.reticle?.drift ?? 0;
   // honor the configured reticle start (matches ArcheryStage: startX ?? -60)
   const sx0 = cfg.reticle?.startX ?? -60, sy0 = cfg.reticle?.startY ?? -60;
-  const st = { x: sx0, y: sy0, sx: sx0, sy: sy0, score: 0, shots: 0, hits: 0, moved: false, shotThisRun: false, broadcastFired: false };
+  const st = { x: sx0, y: sy0, sx: sx0, sy: sy0, score: 0, shots: 0, hits: 0, moved: false, shotThisRun: false, broadcastFired: false,
+    aimTargets: cfg.aimTargets, reachedTargets: (cfg.aimTargets ?? []).map(() => false) };
   const sb = step.solutionBlocks;
   const flag = findTop(sb, "event_when_flag_clicked");
   const hats = findTops(sb, "archery_when_space");
@@ -74,7 +91,7 @@ function play(step) {
   // set shown pos = aim (+ optional flag-side shoots already used st.x/y as sx? use aim)
   const presses = Math.max(N, hats.length ? 1 : 0);
   for (let i = 0; i < presses; i++) {
-    if (drift) { const a = Math.random() * 6.283, b = Math.random() * 6.283; st.sx = st.x + Math.sin(a) * drift; st.sy = st.y + Math.cos(b) * drift; }
+    if (drift) { const a = Math.random() * 6.283, b = Math.random() * 6.283; [st.sx, st.sy] = clampBoard(st.x + Math.sin(a) * drift, st.y + Math.cos(b) * drift); }
     else { st.sx = st.x; st.sy = st.y; }
     for (const h of hats) execBody(h.inputs?.DO?.block, st);
   }
