@@ -55,6 +55,9 @@ export function ringIndexAt(dist: number, rings: Ring[] = DEFAULT_RINGS): number
   return -1;
 }
 
+/** A short taunt the Shadow throws after a round (kid perspective). */
+export const SHADOW_TAUNTS = { kidWon: ["Lucky.", "Not bad.", "Hmph."], shadowWon: ["Too slow.", "My turn.", "Missed."] };
+
 /** Distance of a reticle (x,y) from the bullseye centre. */
 export function distFromCentre(x: number, y: number): number {
   return Math.hypot(x, y);
@@ -123,17 +126,20 @@ export function resolveShot(s: ArcherySimState, rings: Ring[] = DEFAULT_RINGS): 
  *  scores at least black). `spread` tightens each round (config.duel.shadowSpread)
  *  for rising tension; a kid who AIMS at the centre still out-scores the Shadow's
  *  spray — skill beats luck. rng is injectable so the playtest is deterministic-ish. */
-export function shadowRoundScore(shots: number, spread: number, rng: () => number = Math.random): number {
-  let s = 0;
+export function shadowRoundShots(shots: number, spread: number, rng: () => number = Math.random): { x: number; y: number; points: number; color: string }[] {
+  const out: { x: number; y: number; points: number; color: string }[] = [];
   for (let i = 0; i < shots; i++) {
     const ang = rng() * Math.PI * 2;
     const r = rng() * spread;
     let x = Math.cos(ang) * r, y = Math.sin(ang) * r;
     const d = Math.hypot(x, y);
     if (d > BOARD_R) { const k = (BOARD_R - 0.5) / d; x *= k; y *= k; } // clamp onto the board
-    s += scoreAt(x, y);
+    out.push({ x, y, points: scoreAt(x, y), color: colorAt(x, y) });
   }
-  return s;
+  return out;
+}
+export function shadowRoundScore(shots: number, spread: number, rng: () => number = Math.random): number {
+  return shadowRoundShots(shots, spread, rng).reduce((s, a) => s + a.points, 0);
 }
 
 /** Best-of-N match decision from the round-win tallies + running totals.

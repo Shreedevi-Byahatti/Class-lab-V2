@@ -1702,34 +1702,41 @@
     },
     {
       "id": "the-tallest-tower",
-      "title": "The Tallest Tower",
+      "title": "The Duel",
       "stepType": "practice",
       "estimatedMinutes": 7,
       "conceptIds": [
         "motion",
-        "variables",
         "events",
         "conditionals",
-        "broadcasting"
+        "variables"
       ],
-      "instructions": "Inside when SPACE, read each ring, score, and signal, then Run and press SPACE to reach 700.",
+      "instructions": "Inside when SPACE, read the ring with if and add to score. Run, take your shots, and out-score the Shadow over 3 rounds.",
       "hints": [
-        "This is the boss shot. No single skill wins it, you need the whole kit.",
-        "Inside when SPACE, chain your ring ifs to score, then broadcast each hit.",
-        "Drive the score to 700, Run, and press SPACE for each shot to relight the centre."
+        "This is the duel. You aim and read every ring. The Shadow only sprays random arrows.",
+        "Inside when SPACE, chain your ring ifs and add each ring's points to score.",
+        "Aim for gold and red on every shot. Win 2 of the 3 rounds and the city is saved."
       ],
       "stageType": "archery",
       "stageConfig": {
-        "winMode": "show",
-        "scoreTarget": 700,
+        "winMode": "versus",
+        "duel": {
+          "totalRounds": 3,
+          "roundShots": 3,
+          "shadowSpread": [
+            80,
+            65,
+            50
+          ]
+        },
         "requireBlockType": [
           "archery_when_space",
           "archery_take_shots",
           "controls_if",
           "archery_touching",
-          "archery_broadcast"
+          "archery_add_score"
         ],
-        "forcingHint": "Put it all together inside when space: read the ring with if-checks, signal each hit, and take your shots to reach 700.",
+        "forcingHint": "Put it together inside when space: read the ring with if-checks and add its points to your score, then take your shots to out-score the Shadow.",
         "mascot": {
           "hawk": true
         },
@@ -1737,29 +1744,29 @@
           "bg": "/demo/archery/bg-blaze.webp"
         },
         "reticle": {
-          "drift": 25
+          "drift": 20
         }
       },
       "toolbox": "archery-5",
       "theory": {
-        "title": "The Tallest Tower",
+        "title": "The Duel",
         "beats": [
           {
             "type": "story",
-            "image": "/demo/archery/p-bigshow.png",
-            "imageDescription": "Night: Cole alone on the tallest rooftop under a huge moon and neon, bow drawn for the biggest shot, the whole city below.",
-            "caption": "Everything at once.\nReach 700 to win.",
-            "say": "The Shadow's last device sits atop the central tower, the tallest in the city, guarding the biggest target you have ever faced. This is everything at once: read the live rings, stack the score, and signal the city. Hit 700 and the whole centre roars back to light, and the Shadow is out of moves."
+            "image": "/demo/archery/p-shadow.png",
+            "imageDescription": "Dusk rooftops: the hooded Shadow crouches on one ledge, bow ready, facing Cole across the gap with a target between them, the neon city glowing behind and the hawk overhead.",
+            "caption": "The Shadow steps out.\nBest of 3 wins the city.",
+            "say": "The last beacon is dark, and the Shadow finally steps into the light with its bow drawn. No more sabotage. Just two archers, one target, three rounds. You aim and read every ring. The Shadow only sprays wild, random arrows and trusts luck. Out-score it in two of the three rounds and dawn is yours."
           },
           {
             "type": "concept",
             "explainer": {
-              "term": "**The full kit**",
-              "text": "Read each ring with **if**, add to your **score**, and **broadcast** the all-clear. Every skill in one program to take the tallest tower."
+              "term": "**Read, score, repeat**",
+              "text": "Each round you take your shots, read every ring with **if**, and bank the points in your **score**. Beat the Shadow's random spray in two rounds out of three."
             }
           }
         ],
-        "body": "Word spread. Tonight the whole city is watching the highest roof, and Vega steps back. This one is yours, kid. One round, everything you have learned. Drive the score to 700."
+        "body": "This is it. The Shadow flails with luck. You win with skill. Inside when SPACE, read the ring and add its points to your score. Take your shots each round and out-score the Shadow to save the city."
       },
       "solutionBlocks": {
         "blocks": {
@@ -1794,7 +1801,7 @@
                     "block": {
                       "type": "archery_take_shots",
                       "fields": {
-                        "N": "5"
+                        "N": "3"
                       }
                     }
                   }
@@ -1920,14 +1927,6 @@
                                       }
                                     }
                                   }
-                                },
-                                "next": {
-                                  "block": {
-                                    "type": "archery_broadcast",
-                                    "fields": {
-                                      "MSG": "hit"
-                                    }
-                                  }
                                 }
                               }
                             }
@@ -1975,7 +1974,7 @@
                     "block": {
                       "type": "archery_take_shots",
                       "fields": {
-                        "N": "5"
+                        "N": "3"
                       }
                     }
                   }
@@ -2157,9 +2156,31 @@
                 "feedback": "The aim was fine, the bug was in the code."
               }
             ]
+          },
+          {
+            "type": "question",
+            "caption": "In the duel, the Shadow sprayed random arrows. How did you beat it?",
+            "teacherNote": "The duel. Skill beats luck.",
+            "options": [
+              {
+                "label": "Aim and read every ring",
+                "correct": true,
+                "feedback": "Yes. You aimed for gold and read each ring, so skill beat the Shadow's luck."
+              },
+              {
+                "label": "Shoot as fast as you can",
+                "correct": false,
+                "feedback": "Speed alone misses. The Shadow was already fast, and still random."
+              },
+              {
+                "label": "Hope for better luck",
+                "correct": false,
+                "feedback": "Luck is the Shadow's game. You win by aiming and reading the rings."
+              }
+            ]
           }
         ],
-        "body": "You nailed it. Vega folds his arms, proud. You can shoot, he says. But a real marksman knows WHY it works. Five last questions, one for each skill."
+        "body": "You nailed it. Vega folds his arms, proud. You can shoot, he says. But a real marksman knows WHY it works. A few last questions, one for each skill you learned."
       },
       "conceptIds": [
         "motion",
@@ -2192,7 +2213,7 @@
             "type": "recap",
             "explainer": {
               "term": "What you learned tonight",
-              "text": "Five coding powers relit the whole city. Say them out loud, like a coder. They work in every program you will ever build, not just archery. You squashed a turret's bug, and when the Shadow cut the lights you let the aim go random and read every ring.",
+              "text": "Five coding powers relit the whole city. Say them out loud, like a coder. They work in every program you will ever build, not just archery. You squashed a turret's bug, and when the Shadow cut the lights you let the aim go random and read every ring. Then you faced the Shadow head to head and out-shot it, round for round, to save the city.",
               "points": [
                 "🎯 Aim: steer the shot onto the beacon (motion)",
                 "⚡ Timing: the arrow flies on your SPACE (events)",

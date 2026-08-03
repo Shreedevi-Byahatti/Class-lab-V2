@@ -59,10 +59,9 @@
         "id": "the-tallest-tower",
         "conceptIds": [
           "motion",
-          "variables",
           "events",
           "conditionals",
-          "broadcasting"
+          "variables"
         ]
       },
       {
