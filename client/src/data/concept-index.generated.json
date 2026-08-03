@@ -24,8 +24,8 @@
         "id": "vegas-check",
         "conceptIds": [
           "motion",
-          "variables",
-          "events"
+          "events",
+          "variables"
         ]
       },
       {

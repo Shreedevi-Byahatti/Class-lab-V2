@@ -1,7 +1,7 @@
 {
   "id": "archery-game",
   "title": "Hawkeye: One Night to Save the City",
-  "subtitle": "The city is going dark, tower by tower, and a masked rival called the Shadow is behind it. As Cole, the kid with the sharpest eyes in the city, fire the signal-arrows that relight the beacons and beat the Shadow to dawn, one coding power at a time: aim, power, timing, read the rings, and signal the city, with a sneaky bug to squash on the way.",
+  "subtitle": "The city is going dark, tower by tower, and a masked rival called the Shadow is behind it. As Cole, the kid with the sharpest eyes in the city, fire the signal-arrows that relight the beacons and beat the Shadow to dawn, one coding power at a time: aim, timing, power, read the rings, and signal the city, with a sneaky bug to squash on the way.",
   "ageBand": "5-6",
   "estimatedMinutes": 62,
   "stage": "archery",
@@ -10,15 +10,15 @@
   "outcomes": {
     "skills": [
       "Steer the aim with motion and coordinates",
-      "Keep a running score in a variable",
       "Trigger code on a key-press event",
+      "Keep a running score in a variable",
       "Read a value and branch with if/else",
       "Send and receive broadcast messages"
     ],
     "concepts": [
       "Coordinates place things on a 2D stage",
-      "A variable is a box that remembers a number",
       "Events run code the moment something happens",
+      "A variable is a box that remembers a number",
       "if/else makes decisions from a true/false test",
       "Broadcasts let sprites talk to each other"
     ],
@@ -523,8 +523,8 @@
       },
       "conceptIds": [
         "motion",
-        "variables",
-        "events"
+        "events",
+        "variables"
       ]
     },
     {
@@ -1884,14 +1884,14 @@
               "text": "Five coding powers relit the whole city. Say them out loud, like a coder. They work in every program you will ever build, not just archery. And when a turret misfired, you squashed the bug too.",
               "points": [
                 "🎯 Aim: steer the shot onto the beacon (motion)",
-                "🔢 Power: 200 volts a shot to fill the grid (variables)",
                 "⚡ Timing: the arrow flies on your SPACE (events)",
+                "🔢 Power: 200 volts a shot to fill the grid (variables)",
                 "🚦 Read: fire only on the live gold ring (if / else)",
                 "📡 Signal: one broadcast lights every rooftop (broadcast)"
               ],
               "pointsLayout": "journey"
             },
-            "teacherNote": "The lesson close. Point at each stop and ask 'where did we use this tonight?' Kids answer with the mission moment (the first beacon, Main Street, the breakers, the live ring, the all-clear)."
+            "teacherNote": "The lesson close. Point at each stop and ask 'where did we use this tonight?' Kids answer with the mission moment (the first beacon, the breakers, Main Street, the live ring, the all-clear)."
           },
           {
             "type": "story",

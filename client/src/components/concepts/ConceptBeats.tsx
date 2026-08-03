@@ -959,7 +959,7 @@ export function ImageSlide({ src, caption, say }: { src: string; caption?: strin
         >
           <div style={{ fontSize: 50, opacity: 0.5 }} aria-hidden>🖼️</div>
           {caption && (
-            <div style={{ fontSize: 22, fontWeight: 800, color: "#334155", lineHeight: 1.3, maxWidth: 460 }}>
+            <div style={{ fontSize: 22, fontWeight: 800, color: "#334155", lineHeight: 1.3, maxWidth: 460, whiteSpace: "pre-line" }}>
               {renderCaption(caption)}
             </div>
           )}
