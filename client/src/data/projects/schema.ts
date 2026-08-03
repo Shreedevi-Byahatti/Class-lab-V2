@@ -590,7 +590,7 @@ const ArcheryConfig = z
      *  aim=reticle reaches the board · score=reach scoreTarget · shoot=fire on
      *  SPACE · readRing=score-by-ring correct · loop=broadcast fires the mascot ·
      *  show=full-round to scoreTarget. */
-    winMode: z.enum(["aim", "score", "shoot", "readRing", "loop", "show"]).optional(),
+    winMode: z.enum(["aim", "score", "shoot", "readRing", "loop", "show", "versus"]).optional(),
     scoreTarget: z.number().int().positive().optional(),
     totalShots: z.number().int().positive().optional(),
     /** When false, `shoot` (loose the arrow) does NOT auto-score its ring — the
@@ -603,6 +603,18 @@ const ArcheryConfig = z
      *  the board" — so the kid practises real (x, y) values, not only (0, 0). */
     aimTargets: z
       .array(z.object({ x: z.number(), y: z.number(), tol: z.number().positive().optional() }).strict())
+      .optional(),
+    /** The Duel (winMode "versus"): a best-of-N vs the Shadow, who fires
+     *  `roundShots` GENUINELY RANDOM arrows each round within a radius from
+     *  `shadowSpread` (one per round, tightening for rising tension). The kid wins
+     *  by AIMING while the Shadow sprays — skill beats luck, tuned ~95%+ winnable. */
+    duel: z
+      .object({
+        totalRounds: z.number().int().positive(),
+        roundShots: z.number().int().positive(),
+        shadowSpread: z.array(z.number().positive()).min(1),
+      })
+      .strict()
       .optional(),
     /** Concentric rings, outermost→innermost, each `{ points, color }`. Defaults
      *  to gold 200 / red 150 / blue 100 / black 50 when omitted. */

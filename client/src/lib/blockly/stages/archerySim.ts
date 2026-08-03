@@ -14,7 +14,7 @@
  */
 
 export type Ring = { points: number; color: string };
-export type WinMode = "aim" | "score" | "shoot" | "readRing" | "loop" | "show";
+export type WinMode = "aim" | "score" | "shoot" | "readRing" | "loop" | "show" | "versus";
 
 /** A named coordinate the aim step wants the kid to land on (coordinate literacy:
  *  glide to (-50,30) then (60,-40)). `tol` = how close counts as reached. */
@@ -85,6 +85,7 @@ export type ArcherySimState = {
   shotThisRun: boolean; // has SPACE/shoot fired (for winMode "shoot")
   broadcastFired: boolean; // has a broadcast run (for winMode "loop")
   reachedTargets?: boolean[]; // per-aimTarget: reached this run (for multi-coord aim)
+  duelWon?: boolean; // the kid led the Shadow after the match (for winMode "versus")
 };
 
 /** Default reticle start — MUST match ArcheryStage's default (a black-ring hit,
@@ -116,6 +117,35 @@ export function resolveShot(s: ArcherySimState, rings: Ring[] = DEFAULT_RINGS): 
   return { points, color };
 }
 
+// ── Duel vs the Shadow (winMode "versus") ───────────────────────────────────
+/** One round of the Shadow's fire: `shots` GENUINELY RANDOM arrows within radius
+ *  `spread`, scored by the same ring geometry (clamped onto the board so each
+ *  scores at least black). `spread` tightens each round (config.duel.shadowSpread)
+ *  for rising tension; a kid who AIMS at the centre still out-scores the Shadow's
+ *  spray — skill beats luck. rng is injectable so the playtest is deterministic-ish. */
+export function shadowRoundScore(shots: number, spread: number, rng: () => number = Math.random): number {
+  let s = 0;
+  for (let i = 0; i < shots; i++) {
+    const ang = rng() * Math.PI * 2;
+    const r = rng() * spread;
+    let x = Math.cos(ang) * r, y = Math.sin(ang) * r;
+    const d = Math.hypot(x, y);
+    if (d > BOARD_R) { const k = (BOARD_R - 0.5) / d; x *= k; y *= k; } // clamp onto the board
+    s += scoreAt(x, y);
+  }
+  return s;
+}
+
+/** Best-of-N match decision from the round-win tallies + running totals.
+ *  Kid wins on more round-wins; a round-tie falls back to the higher total. */
+export function duelDecided(myRounds: number, shadowRounds: number, roundsPlayed: number, totalRounds: number, myTotal: number, shadowTotal: number): { over: boolean; won: boolean } {
+  const clinch = Math.floor(totalRounds / 2) + 1; // 2 of 3
+  if (myRounds >= clinch) return { over: true, won: true };
+  if (shadowRounds >= clinch) return { over: true, won: false };
+  if (roundsPlayed >= totalRounds) return { over: true, won: myRounds > shadowRounds || (myRounds === shadowRounds && myTotal >= shadowTotal) };
+  return { over: false, won: false };
+}
+
 /** Evaluate a level's win condition given its mode + the end-of-run state. */
 export function evaluateWin(mode: WinMode | undefined, s: ArcherySimState, scoreTarget = 200): "win" | "unforced" {
   switch (mode) {
@@ -133,6 +163,10 @@ export function evaluateWin(mode: WinMode | undefined, s: ArcherySimState, score
       // if→add_score inside the when-space hat). Scoring is on `score`, not the
       // physical `hits` (which only shoot() sets), so check score, not hits.
       return s.broadcastFired && s.score > 0 ? "win" : "unforced";
+    case "versus":
+      // The Duel: the kid led the Shadow after the best-of-3 (the stage runs the
+      // rounds + the random Shadow, and sets duelWon on the final round).
+      return s.duelWon ? "win" : "unforced";
     case "score":
     case "readRing":
     case "show":
