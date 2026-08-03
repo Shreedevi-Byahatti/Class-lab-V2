@@ -13,13 +13,13 @@
       "Trigger code on a key-press event",
       "Keep a running score in a variable",
       "Read a value and branch with if/else",
-      "Send and receive broadcast messages"
+      "Send a broadcast that signals every rooftop at once"
     ],
     "concepts": [
       "Coordinates place things on a 2D stage",
       "Events run code the moment something happens",
       "A variable is a box that remembers a number",
-      "if/else makes decisions from a true/false test",
+      "An if makes a decision from a true/false test",
       "Broadcasts let sprites talk to each other"
     ],
     "tools": [
@@ -262,7 +262,7 @@
       ],
       "instructions": "Put a loose the arrow block inside when SPACE, then Run and press SPACE to fire.",
       "hints": [
-        "Your arrow should wait for YOUR signal, not fire on its own. That is an event.",
+        "Your arrow should wait for YOUR cue, not fire on its own. That is an event.",
         "Grab a when SPACE pressed block and put the loose the arrow! block inside it.",
         "Keep the take shots block so you can fire, then Run and press SPACE to loose an arrow."
       ],
@@ -274,12 +274,12 @@
           "archery_shoot",
           "archery_take_shots"
         ],
-        "forcingHint": "Put shoot inside a when space pressed block, then add a take shots block so you can fire.",
+        "forcingHint": "Put loose the arrow inside a when SPACE block, then add a take shots block so you can fire.",
         "assets": {
           "bg": "/demo/archery/bg-night.webp"
         }
       },
-      "toolbox": "archery-3",
+      "toolbox": "archery-events",
       "theory": {
         "title": "Beat the Breakers",
         "beats": [
@@ -670,11 +670,11 @@
       "conceptIds": [
         "conditionals"
       ],
-      "instructions": "Inside when SPACE, add an if arrow on gold? block, then Run and press SPACE to score gold.",
+      "instructions": "Inside when SPACE, add an if arrow on gold? block that adds 200 to score, then Run.",
       "hints": [
         "Four rings glow, but only gold carries the power. Check the colour before you fire.",
         "Inside your when space pressed block, drop an if block with an arrow on gold? sensor.",
-        "Put your fire-and-score shot inside the if, aim at the gold, and Run. Only gold makes it fire."
+        "Put an add 200 to score block inside the if, aim at the gold, and Run. Only gold scores."
       ],
       "stageType": "archery",
       "stageConfig": {
@@ -684,7 +684,8 @@
           "controls_if",
           "archery_touching",
           "archery_when_space",
-          "archery_take_shots"
+          "archery_take_shots",
+          "archery_add_score"
         ],
         "forcingHint": "Use an if block with a ring sensor inside when space, and keep the take shots block so you can fire.",
         "assets": {
@@ -1168,6 +1169,13 @@
                   ]
                 }
               }
+            }
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "**Read** every ring",
+              "text": "You cannot pick where a random shot lands, so add an **if** for gold, red, blue AND black, and score whatever ring it hits."
             }
           }
         ],
@@ -1991,7 +1999,7 @@
       "title": "The Marksman's Test",
       "stepType": "checkpoint",
       "estimatedMinutes": 4,
-      "instructions": "Answer all five to prove you are a true marksman, then press Next.",
+      "instructions": "Answer all seven to prove you are a true marksman, then press Next.",
       "stageType": "teach",
       "theory": {
         "title": "The Marksman's Test",
@@ -2105,6 +2113,50 @@
                 "feedback": "That changes volts, it sends no signal."
               }
             ]
+          },
+          {
+            "type": "question",
+            "caption": "The Shadow cut the lights. What made your aim jump to a new spot each time?",
+            "teacherNote": "Randomness.",
+            "options": [
+              {
+                "label": "pick random",
+                "correct": true,
+                "feedback": "Yes, pick random gives a different number, so the aim jumps."
+              },
+              {
+                "label": "glide to x, y",
+                "correct": false,
+                "feedback": "That sends the aim to ONE spot you choose, not a random one."
+              },
+              {
+                "label": "add to score",
+                "correct": false,
+                "feedback": "That banks volts, it does not move the aim."
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "caption": "A turret fired but the score stayed on 0. What is a coder's first move?",
+            "teacherNote": "Debugging.",
+            "options": [
+              {
+                "label": "Run it, watch, and find the bug",
+                "correct": true,
+                "feedback": "Right, a good coder runs it, watches, finds the wrong step, and fixes it."
+              },
+              {
+                "label": "Add more points",
+                "correct": false,
+                "feedback": "That hides the problem, it does not fix the bug."
+              },
+              {
+                "label": "Aim somewhere else",
+                "correct": false,
+                "feedback": "The aim was fine, the bug was in the code."
+              }
+            ]
           }
         ],
         "body": "You nailed it. Vega folds his arms, proud. You can shoot, he says. But a real marksman knows WHY it works. Five last questions, one for each skill."
@@ -2114,7 +2166,9 @@
         "variables",
         "events",
         "conditionals",
-        "broadcasting"
+        "broadcasting",
+        "randomness",
+        "debugging"
       ]
     },
     {
@@ -2143,7 +2197,7 @@
                 "🎯 Aim: steer the shot onto the beacon (motion)",
                 "⚡ Timing: the arrow flies on your SPACE (events)",
                 "🔢 Power: 200 volts a shot to fill the grid (variables)",
-                "🚦 Read: fire only on the live gold ring (if / else)",
+                "🚦 Read: fire only on the live gold ring (conditionals)",
                 "📡 Signal: one broadcast lights every rooftop (broadcast)"
               ],
               "pointsLayout": "journey"

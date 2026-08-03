@@ -912,6 +912,8 @@ const ARCH_SIGNAL = {
 };
 export const TOOLBOX_ARCHERY_1 = { kind: "categoryToolbox", contents: [ARCH_START, ARCH_AIM, ARCH_MATH] };
 export const TOOLBOX_ARCHERY_2 = { kind: "categoryToolbox", contents: [ARCH_START, ARCH_AIM, ARCH_SCORE, ARCH_MATH] };
+// S3 events: shoot on cue, NO Score drawer yet (variables first appear in S4).
+export const TOOLBOX_ARCHERY_EVENTS = { kind: "categoryToolbox", contents: [ARCH_START, ARCH_SHOOT, ARCH_AIM, ARCH_MATH] };
 export const TOOLBOX_ARCHERY_3 = { kind: "categoryToolbox", contents: [ARCH_START, ARCH_SHOOT, ARCH_AIM, ARCH_SCORE, ARCH_MATH] };
 export const TOOLBOX_ARCHERY_4 = { kind: "categoryToolbox", contents: [ARCH_START, ARCH_SHOOT, ARCH_DECIDE, ARCH_AIM, ARCH_SCORE, ARCH_MATH] };
 export const TOOLBOX_ARCHERY_5 = { kind: "categoryToolbox", contents: [ARCH_START, ARCH_SHOOT, ARCH_DECIDE, ARCH_SIGNAL, ARCH_AIM, ARCH_SCORE, ARCH_MATH] };
@@ -926,6 +928,7 @@ export const TOOLBOX_ARCHERY_DEBUG = { kind: "categoryToolbox", contents: [ARCH_
 const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> = {
   "archery-1": TOOLBOX_ARCHERY_1,
   "archery-2": TOOLBOX_ARCHERY_2,
+  "archery-events": TOOLBOX_ARCHERY_EVENTS,
   "archery-3": TOOLBOX_ARCHERY_3,
   "archery-4": TOOLBOX_ARCHERY_4,
   "archery-5": TOOLBOX_ARCHERY_5,

@@ -72,7 +72,9 @@
           "variables",
           "events",
           "conditionals",
-          "broadcasting"
+          "broadcasting",
+          "randomness",
+          "debugging"
         ]
       },
       {
