@@ -2005,72 +2005,6 @@
         "beats": [
           {
             "type": "question",
-            "caption": "Which block steers your aim onto a target?",
-            "teacherNote": "Motion.",
-            "options": [
-              {
-                "label": "glide to x, y",
-                "correct": true,
-                "feedback": "Yes, glide moves your aim to any spot."
-              },
-              {
-                "label": "add to score",
-                "correct": false,
-                "feedback": "That changes volts, not aim."
-              },
-              {
-                "label": "broadcast",
-                "correct": false,
-                "feedback": "That sends a signal, not the aim."
-              }
-            ]
-          },
-          {
-            "type": "question",
-            "caption": "What fires your shot the moment you press the key?",
-            "teacherNote": "Events.",
-            "options": [
-              {
-                "label": "when SPACE pressed",
-                "correct": true,
-                "feedback": "Yes, the event fires on your key press."
-              },
-              {
-                "label": "if touching gold",
-                "correct": false,
-                "feedback": "That checks a colour, it does not fire on a key."
-              },
-              {
-                "label": "broadcast",
-                "correct": false,
-                "feedback": "That sends a signal, not a shot."
-              }
-            ]
-          },
-          {
-            "type": "question",
-            "caption": "What keeps track of your total volts?",
-            "teacherNote": "Variables.",
-            "options": [
-              {
-                "label": "the score variable",
-                "correct": true,
-                "feedback": "Right, the score variable remembers your total."
-              },
-              {
-                "label": "a glide block",
-                "correct": false,
-                "feedback": "Glide moves the aim, it does not count."
-              },
-              {
-                "label": "the reticle",
-                "correct": false,
-                "feedback": "The reticle is your aim, not the count."
-              }
-            ]
-          },
-          {
-            "type": "question",
             "caption": "Only gold is live. What makes you fire only on gold?",
             "teacherNote": "Conditionals.",
             "options": [
@@ -2093,23 +2027,23 @@
           },
           {
             "type": "question",
-            "caption": "How do you light every far rooftop at the same moment?",
-            "teacherNote": "Broadcast.",
+            "caption": "A turret fired but the score stayed on 0. What is a coder's first move?",
+            "teacherNote": "Debugging.",
             "options": [
               {
-                "label": "broadcast the all-clear",
+                "label": "Run it, watch, and find the bug",
                 "correct": true,
-                "feedback": "Yes, one broadcast reaches every rooftop at once."
+                "feedback": "Right, a good coder runs it, watches, finds the wrong step, and fixes it."
               },
               {
-                "label": "glide to each one",
+                "label": "Add more points",
                 "correct": false,
-                "feedback": "Too slow, and you cannot reach them all."
+                "feedback": "That hides the problem, it does not fix the bug."
               },
               {
-                "label": "add to score",
+                "label": "Aim somewhere else",
                 "correct": false,
-                "feedback": "That changes volts, it sends no signal."
+                "feedback": "The aim was fine, the bug was in the code."
               }
             ]
           },
@@ -2137,23 +2071,23 @@
           },
           {
             "type": "question",
-            "caption": "A turret fired but the score stayed on 0. What is a coder's first move?",
-            "teacherNote": "Debugging.",
+            "caption": "How do you light every far rooftop at the same moment?",
+            "teacherNote": "Broadcast.",
             "options": [
               {
-                "label": "Run it, watch, and find the bug",
+                "label": "broadcast the all-clear",
                 "correct": true,
-                "feedback": "Right, a good coder runs it, watches, finds the wrong step, and fixes it."
+                "feedback": "Yes, one broadcast reaches every rooftop at once."
               },
               {
-                "label": "Add more points",
+                "label": "glide to each one",
                 "correct": false,
-                "feedback": "That hides the problem, it does not fix the bug."
+                "feedback": "Too slow, and you cannot reach them all."
               },
               {
-                "label": "Aim somewhere else",
+                "label": "add to score",
                 "correct": false,
-                "feedback": "The aim was fine, the bug was in the code."
+                "feedback": "That changes volts, it sends no signal."
               }
             ]
           },
