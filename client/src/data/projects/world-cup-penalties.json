@@ -915,53 +915,27 @@
         "beats": [
           {
             "type": "question",
-            "teacherNote": "Event scope, shown as CODE (the teacher's ask): the loose 💪 set power to 5 is NOT inside the whistle hat, so the whistle runs only the inside 💪 set power to 3. Answer: power = 3.",
-            "caption": "The whistle blows. What is 💪 power now?",
-            "say": "One 💪 set power to 5 sits loose on the canvas. The other is INSIDE when the whistle blows. When the whistle goes, what is power?",
-            "figure": {
-              "kind": "blockStack",
-              "blocks": [
-                { "label": "💪 set power to 5", "tone": "value", "detached": true },
-                {
-                  "label": "🔔 when the whistle blows",
-                  "tone": "event",
-                  "inside": [
-                    { "label": "💪 set power to 3", "tone": "value" },
-                    { "label": "⚽ shoot", "tone": "value" }
-                  ]
-                }
-              ]
-            },
+            "teacherNote": "Event scope: only blocks INSIDE the when-the-whistle-blows rule run each round; a block left outside it is skipped.",
+            "caption": "Only the blocks INSIDE 🔔 when the whistle blows run each round. A block sits OUTSIDE it. Does it run?",
+            "say": "The referee runs what is inside your when-the-whistle-blows rule. A block is floating outside it. Does that outside block run when the whistle blows?",
             "options": [
               {
-                "label": "3",
+                "label": "No, only the blocks inside run",
                 "correct": true,
-                "feedback": "Right! The whistle runs only what is INSIDE its block, so power becomes 3. The loose block is skipped."
+                "feedback": "Right! The event runs what is INSIDE its rule. A block left outside is skipped."
               },
               {
-                "label": "5",
-                "feedback": "The loose 💪 set power to 5 is not inside the whistle block, so it is skipped. Power becomes 3. Try again.",
+                "label": "Yes, every block runs",
+                "feedback": "Not quite. Only the blocks inside the when-block run each round. A loose block is skipped. Try again.",
                 "misconception": "Thinks a loose block outside the hat still runs on the event."
               }
             ]
           },
           {
             "type": "question",
-            "teacherNote": "Loops, shown as CODE: ONE ⚽ shoot inside 🔁 repeat 5 = five kicks (write once, run many).",
-            "caption": "How many kicks does this code take?",
-            "say": "Read the code. Your 🔁 repeat 5 has just ONE ⚽ shoot block inside it. How many kicks does the program take?",
-            "figure": {
-              "kind": "blockStack",
-              "blocks": [
-                {
-                  "label": "🔁 repeat 5",
-                  "tone": "loop",
-                  "inside": [
-                    { "label": "⚽ shoot", "tone": "value" }
-                  ]
-                }
-              ]
-            },
+            "teacherNote": "Loops: ONE ⚽ shoot inside 🔁 repeat 5 = five kicks (write once, run many).",
+            "caption": "🔁 repeat 5 runs the block inside it 5 times. ONE ⚽ shoot is inside. How many kicks?",
+            "say": "Your 🔁 repeat 5 has just ONE ⚽ shoot block inside it. It runs the inside 5 times. How many kicks does the program take?",
             "options": [
               {
                 "label": "5 kicks",
@@ -977,24 +951,9 @@
           },
           {
             "type": "question",
-            "teacherNote": "Branch semantics shown as CODE: keeper on the left = YES = the THEN branch = 🎯 aim right (aim AWAY from the keeper). NO would run ELSE.",
-            "caption": "The keeper is on the LEFT. Which 🎯 aim runs?",
-            "say": "Read the if. The keeper IS on the left, so the answer is YES. Which branch runs?",
-            "figure": {
-              "kind": "blockStack",
-              "blocks": [
-                {
-                  "label": "🧩 if 🧤 keeper on the LEFT?",
-                  "tone": "decision",
-                  "inside": [
-                    { "label": "🎯 aim RIGHT", "tone": "value" }
-                  ],
-                  "elseInside": [
-                    { "label": "🎯 aim LEFT", "tone": "value" }
-                  ]
-                }
-              ]
-            },
+            "teacherNote": "Branch semantics: keeper on the left = YES = the THEN branch = 🎯 aim right (aim AWAY from the keeper). NO would run ELSE.",
+            "caption": "🧩 if 🧤 keeper on the left? then 🎯 aim RIGHT, else 🎯 aim LEFT. The keeper IS on the left. Which aim runs?",
+            "say": "Read the if: when the keeper is on the left, it aims RIGHT, otherwise it aims LEFT. This round the keeper is on the left. Which aim runs?",
             "options": [
               {
                 "label": "🎯 aim RIGHT (the THEN branch)",

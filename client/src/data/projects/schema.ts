@@ -670,30 +670,6 @@ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> =
 // Theory (the story/teaching panel)
 // ---------------------------------------------------------------------------
 
-/** One faithful, stylised code block for a `blockStack` figure — the REAL block
- *  the child built, shown above a quiz question so "how does this code work?" is
- *  read, not remembered. `inside`/`elseInside` render a C-wrap body (hat / loop /
- *  if-else); `detached` renders a block sitting apart (a loose block, not in a
- *  hat). Colour comes from `tone` (mirrors the shootout palette). */
-type SnippetBlockShape = {
-  label: string;
-  tone?: "event" | "loop" | "decision" | "value";
-  inside?: SnippetBlockShape[];
-  elseInside?: SnippetBlockShape[];
-  detached?: boolean;
-};
-const SnippetBlock: z.ZodType<SnippetBlockShape> = z.lazy(() =>
-  z
-    .object({
-      label: z.string().min(1),
-      tone: z.enum(["event", "loop", "decision", "value"]).optional(),
-      inside: z.array(SnippetBlock).optional(),
-      elseInside: z.array(SnippetBlock).optional(),
-      detached: z.boolean().optional(),
-    })
-    .strict(),
-);
-
 const TheoryBeat = z.object({
   scene: z.string().optional(),
   image: z.string().optional(),
@@ -735,9 +711,6 @@ const TheoryBeat = z.object({
         ticks: z.number().int().positive(),
         marks: z.array(z.object({ n: z.number().int().positive(), m: z.number().int().nonnegative(), label: z.string().optional(), tone: z.enum(["a", "b"]).optional() }).refine((mk) => mk.m <= mk.n, { message: "numberLine mark: m must be <= n" })).min(1).max(2),
       }),
-      // A faithful mini code block-stack shown above a question — "read the code",
-      // not "remember the answer" (the shootout code-interpretation quiz).
-      z.object({ kind: z.literal("blockStack"), blocks: z.array(SnippetBlock).min(1) }),
     ])
     .optional(),
   /** ASSESSMENT METADATA (question beats). `concept`: the ONE registry concept

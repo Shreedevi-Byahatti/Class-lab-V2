@@ -83,16 +83,6 @@ export type LessonTaskTheory = {
   beats?: LessonTheoryBeat[];
 };
 
-/** One faithful, stylised code block for a `blockStack` quiz figure (the shootout
- *  code-interpretation quiz). Mirrors `SnippetBlock` in projects/schema.ts. */
-export type SnippetBlock = {
-  label: string;
-  tone?: "event" | "loop" | "decision" | "value";
-  inside?: SnippetBlock[];
-  elseInside?: SnippetBlock[];
-  detached?: boolean;
-};
-
 export type LessonTheoryBeat = {
   /** Scene id registered in ConceptBeats.tsx, e.g. "loops-stack". Omitted on
    *  question beats (the MCQ panel replaces the scene). */
@@ -136,8 +126,7 @@ export type LessonTheoryBeat = {
   figure?:
     | { kind: "pizza"; n: number; shaded?: number }
     | { kind: "comparePizzas"; a: { n: number; shaded?: number; label?: string }; b: { n: number; shaded?: number; label?: string } }
-    | { kind: "numberLine"; ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] }
-    | { kind: "blockStack"; blocks: SnippetBlock[] };
+    | { kind: "numberLine"; ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] };
   /** When present, this beat is a hands-on micro-interaction (e.g. "tiny-step":
    *  tap a command, watch Tiny obey). Advancing is gated until it's done. */
   interaction?: string;
