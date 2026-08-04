@@ -623,7 +623,7 @@
         "events"
       ],
       "toolbox": "shootout-5",
-      "instructions": "Put 💪 power 3 + ⚽ shoot inside 🔔 when the whistle blows. Put 🏁 start the shootout under the flag!",
+      "instructions": "Put 💪 power 3 + ⚽ shoot inside 🔔 when the whistle blows, then press ▶. The ref blows the whistle each round!",
       "success": "The referee runs your rule two rounds in a row. Two whistles, two goals.",
       "intendedSolution": "when 🟢 flag → 🏁 start the shootout. Separately: 🔔 when the whistle blows → 💪 set power to 3; ⚽ shoot. The ref fires your handler and you score the open goal.",
       "commonError": "Puts the kick under the green flag instead of inside the whistle handler, so the ref never fires it.",
@@ -676,7 +676,6 @@
         "powerMax": 5,
         "keeperName": "Keeper Kova",
         "requireBlockType": [
-          "shootout_play",
           "event_when_whistle",
           "shootout_set_power",
           "shootout_shoot"
@@ -687,18 +686,6 @@
         "blocks": {
           "languageVersion": 0,
           "blocks": [
-            {
-              "type": "event_when_flag_clicked",
-              "id": "flag5",
-              "x": 24,
-              "y": 24,
-              "next": {
-                "block": {
-                  "type": "shootout_play",
-                  "id": "play5"
-                }
-              }
-            },
             {
               "type": "event_when_whistle",
               "id": "wh5",
@@ -725,7 +712,19 @@
           ]
         }
       },
-      "introducesConcept": "events"
+      "introducesConcept": "events",
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_whistle",
+              "x": 40,
+              "y": 40
+            }
+          ]
+        }
+      }
     },
     {
       "id": "shake-the-marker",
@@ -803,7 +802,6 @@
         "powerMax": 5,
         "keeperName": "Keeper Kova",
         "requireBlockType": [
-          "shootout_play",
           "event_when_whistle",
           "shootout_keeper_diving",
           "controls_if",
@@ -817,18 +815,6 @@
         "blocks": {
           "languageVersion": 0,
           "blocks": [
-            {
-              "type": "event_when_flag_clicked",
-              "id": "flagM",
-              "x": 24,
-              "y": 24,
-              "next": {
-                "block": {
-                  "type": "shootout_play",
-                  "id": "playM"
-                }
-              }
-            },
             {
               "type": "event_when_whistle",
               "id": "whM",
@@ -893,7 +879,19 @@
           ]
         }
       },
-      "introducesConcept": "conditionals"
+      "introducesConcept": "conditionals",
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_whistle",
+              "x": 40,
+              "y": 40
+            }
+          ]
+        }
+      }
     },
     {
       "id": "knockout-check",
@@ -1053,7 +1051,6 @@
         "powerMax": 5,
         "keeperName": "Keeper Mira",
         "requireBlockType": [
-          "shootout_play",
           "event_when_whistle",
           "shootout_keeper_diving",
           "controls_if",
@@ -1068,18 +1065,6 @@
         "blocks": {
           "languageVersion": 0,
           "blocks": [
-            {
-              "type": "event_when_flag_clicked",
-              "id": "flag9",
-              "x": 24,
-              "y": 24,
-              "next": {
-                "block": {
-                  "type": "shootout_play",
-                  "id": "play9"
-                }
-              }
-            },
             {
               "type": "event_when_whistle",
               "id": "wh9",
@@ -1148,18 +1133,6 @@
         "blocks": {
           "languageVersion": 0,
           "blocks": [
-            {
-              "type": "event_when_flag_clicked",
-              "id": "dbgflag9",
-              "x": 24,
-              "y": 24,
-              "next": {
-                "block": {
-                  "type": "shootout_play",
-                  "id": "dbgplay9"
-                }
-              }
-            },
             {
               "type": "event_when_whistle",
               "id": "dbgwh9",
@@ -1461,7 +1434,6 @@
         "keeperName": "Keeper Mira",
         "strikerSheet": "strikerChampion",
         "requireBlockType": [
-          "shootout_play",
           "event_when_whistle",
           "shootout_keeper_diving",
           "controls_if",
@@ -1475,18 +1447,6 @@
         "blocks": {
           "languageVersion": 0,
           "blocks": [
-            {
-              "type": "event_when_flag_clicked",
-              "id": "flag10",
-              "x": 24,
-              "y": 24,
-              "next": {
-                "block": {
-                  "type": "shootout_play",
-                  "id": "play10"
-                }
-              }
-            },
             {
               "type": "event_when_whistle",
               "id": "wh10",
@@ -1547,6 +1507,18 @@
                   }
                 }
               }
+            }
+          ]
+        }
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_whistle",
+              "x": 40,
+              "y": 40
             }
           ]
         }
