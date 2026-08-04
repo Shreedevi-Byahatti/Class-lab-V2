@@ -68,6 +68,9 @@ const rt = {
   winPrize: (score: number, target: number, prompt: string) =>
     rpc("winPrize", { score, target, prompt }),
   // Maze / grid movement
+  // Youngest mode: STATEMENT_PREFIX emits `await rt.highlight('<blockId>')` before
+  // each statement so the chip strip can light up the step running right now.
+  highlight: (blockId: string) => rpc("highlight", { blockId }),
   move: (direction: "up" | "down" | "left" | "right") => rpc("move", { direction }),
   // Tiny-world verbs, leap a gap, call for Pib
   jump: () => rpc("jump"),

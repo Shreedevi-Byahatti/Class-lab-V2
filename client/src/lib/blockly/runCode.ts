@@ -48,12 +48,18 @@ const HAT_BLOCKS = [
  */
 export function generateRunCode(
   ws: Blockly.Workspace | null | undefined,
-  { strict = true }: { strict?: boolean } = {},
+  { strict = true, highlight = false }: { strict?: boolean; highlight?: boolean } = {},
 ): string {
   if (!ws) return "";
   const hats = ws.getTopBlocks(true).filter((b) => HAT_BLOCKS.includes(b.type));
   if (hats.length === 0) return strict ? "" : javascriptGenerator.workspaceToCode(ws);
   javascriptGenerator.init(ws);
+  // Youngest mode: emit `await rt.highlight('<id>')` before EACH statement so the
+  // chip strip lights up the step running right now. Restored after generation so
+  // no other lesson's code carries the prefix.
+  const gen = javascriptGenerator as unknown as { STATEMENT_PREFIX?: string | null };
+  const prevPrefix = gen.STATEMENT_PREFIX;
+  if (highlight) gen.STATEMENT_PREFIX = "await rt.highlight(%1);\n"; // Blockly quotes %1 (the block id)
   // Register event handlers BEFORE the long-running program runs. The `when 🟢`
   // hat and the `when 🔔 whistle` DRIVER hat both emit an AWAITED, long-running
   // program (the flag body's walk; the whistle hat's `rt.playShootout()`); the
@@ -71,5 +77,7 @@ export function generateRunCode(
       return Array.isArray(c) ? String(c[0]) : String(c);
     })
     .join("");
-  return javascriptGenerator.finish(body);
+  const finished = javascriptGenerator.finish(body);
+  gen.STATEMENT_PREFIX = prevPrefix; // restore so no other lesson is affected
+  return finished;
 }

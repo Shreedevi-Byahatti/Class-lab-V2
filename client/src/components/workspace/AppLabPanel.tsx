@@ -307,6 +307,8 @@ export function AppLabPanel({
   }
 
   const [status, setStatus] = useState<"idle" | "running" | "error" | "notyet">("idle");
+  // Youngest: the Blockly block id currently executing (drives the chip glow).
+  const [highlightId, setHighlightId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   // Teacher key popover (🗝️ next to Play) — facilitators only.
   const [showTeacherKey, setShowTeacherKey] = useState(false);
@@ -631,8 +633,9 @@ export function AppLabPanel({
     stage.handlers.resetScore?.();
     // Hat semantics: the flag is required (only the flag/tap stacks run, loose
     // blocks are ignored), EXCEPT Robo, whose live programs may predate it.
-    const code = generateRunCode(workspaceRef.current, { strict: !isRoboProject(projectId) });
+    const code = generateRunCode(workspaceRef.current, { strict: !isRoboProject(projectId), highlight: experience === "youngest" });
     setErrorMsg(null);
+    setHighlightId(null);
     const ecosystem: EcosystemHandlers = {
       useAsset: async (filename) => {
         const asset = (project?.assetIds ?? [])
@@ -650,6 +653,7 @@ export function AppLabPanel({
       ecosystem,
       // Kit designer (workshop theme "kit") flushes a football-jersey prompt.
       paintTheme: (stageConfig as { theme?: "rocket" | "kit" } | undefined)?.theme,
+      onHighlight: (blockId) => setHighlightId(blockId),
       onStatus: (s, err) => {
         if (s === "running") setStatus("running");
         else if (s === "done") {
@@ -962,7 +966,7 @@ export function AppLabPanel({
           {/* Youngest mode: the raw Blockly canvas (hat + stacked blocks) is
            *  hidden above; the child's program shows as a clean horizontal chip
            *  strip + big Move buttons, and each chip lights up as Robo runs it. */}
-          {experience === "youngest" && <YoungestBlockTray workspaceRef={workspaceRef} status={status} />}
+          {experience === "youngest" && <YoungestBlockTray workspaceRef={workspaceRef} status={status} highlightId={highlightId} />}
 
           {/* Floating action cluster, Play / Reset / Share. Anchored to the
            *  TOP-RIGHT of the workspace canvas: the seed "when green flag

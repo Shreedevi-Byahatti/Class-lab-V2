@@ -10,7 +10,11 @@ import * as Blockly from "blockly/core";
  *   • a simple HORIZONTAL chip strip showing the moves they've tapped, and
  *   • big Move buttons — ONE tap appends the move (auto-connected under the
  *     hidden flag hat) and it shows up as the next chip.
- * Statement blocks, flat sequences only (the four Move blocks) — nothing to nest.
+ *
+ * "Watch it come alive": as the program runs, the real executing block id comes
+ * in via `highlightId` (Blockly STATEMENT_PREFIX → rt.highlight → onHighlight),
+ * so the exact chip Robo is doing lights up — and on a crash it FREEZES on the
+ * step that went wrong, which is the debugging moment.
  */
 
 const FLAG_HAT = "event_when_flag_clicked";
@@ -18,13 +22,15 @@ type Dir = "up" | "right" | "down" | "left";
 const TYPE_TO_DIR: Record<string, Dir> = { movement_up: "up", movement_right: "right", movement_down: "down", movement_left: "left" };
 const DIR_ROTATE: Record<Dir, number> = { up: -90, right: 0, down: 90, left: 180 };
 
-/** Read the move sequence the child has built (the stack under the flag hat). */
-function readMoves(ws: Blockly.WorkspaceSvg): Dir[] {
+type Step = { id: string; dir: Dir };
+
+/** Read the move sequence (block id + direction) under the flag hat. */
+function readSteps(ws: Blockly.WorkspaceSvg): Step[] {
   const hat = ws.getTopBlocks(false).find((b) => b.type === FLAG_HAT);
-  const out: Dir[] = [];
+  const out: Step[] = [];
   for (let b = hat?.getNextBlock(); b; b = b.getNextBlock()) {
     const d = TYPE_TO_DIR[b.type];
-    if (d) out.push(d);
+    if (d) out.push({ id: b.id, dir: d });
   }
   return out;
 }
@@ -84,13 +90,13 @@ const BUTTONS: { dir: Dir; type: string; label: string }[] = [
 export function YoungestBlockTray({
   workspaceRef,
   status,
+  highlightId,
 }: {
   workspaceRef: React.MutableRefObject<Blockly.WorkspaceSvg | null>;
   status?: "idle" | "running" | "error" | "notyet";
+  highlightId?: string | null;
 }) {
-  const [moves, setMoves] = useState<Dir[]>([]);
-  // Which step is executing right now (the chip that lights up). -1 = idle.
-  const [runStep, setRunStep] = useState(-1);
+  const [steps, setSteps] = useState<Step[]>([]);
 
   // Keep the chip strip in sync with the (hidden) workspace.
   useEffect(() => {
@@ -101,7 +107,7 @@ export function YoungestBlockTray({
     const attach = () => {
       ws = workspaceRef.current;
       if (!ws) { if (tries++ < 60) timer = window.setTimeout(attach, 100); return; }
-      cb = () => { if (ws) setMoves(readMoves(ws)); };
+      cb = () => { if (ws) setSteps(readSteps(ws)); };
       cb();
       ws.addChangeListener(cb);
     };
@@ -109,23 +115,7 @@ export function YoungestBlockTray({
     return () => { if (timer) window.clearTimeout(timer); if (ws && cb) try { ws.removeChangeListener(cb); } catch { /* ignore */ } };
   }, [workspaceRef]);
 
-  // "Watch it come alive": while the program runs, light up each step in turn,
-  // paced to the maze's step time (STEP_MS in MazeStage). This is the whole
-  // point — the child SEES their program run, in order.
-  useEffect(() => {
-    if (status !== "running") { setRunStep(-1); return; }
-    const STEP_MS = 600;
-    let i = 0;
-    setRunStep(0);
-    const t = window.setInterval(() => {
-      i += 1;
-      if (i >= moves.length) { window.clearInterval(t); return; }
-      setRunStep(i);
-    }, STEP_MS);
-    return () => window.clearInterval(t);
-    // moves is stable during a run (the child isn't tapping); keyed on status only.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status]);
+  const running = status === "running";
 
   return (
     <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-2.5 px-4 pb-4 pt-4 pointer-events-none">
@@ -134,37 +124,40 @@ export function YoungestBlockTray({
         className="pointer-events-auto flex items-center gap-2 rounded-2xl px-3.5 min-h-[52px] max-w-[92%] overflow-x-auto thin-scroll"
         style={{ background: "rgba(255,255,255,0.07)", border: "1.5px solid rgba(255,255,255,0.14)" }}
       >
-        {moves.length === 0 ? (
+        {steps.length === 0 ? (
           <span style={{ color: "rgba(255,255,255,0.55)", fontWeight: 700, fontSize: 13 }}>Tap a button to add a step</span>
         ) : (
-          moves.map((d, i) => {
-            const live = i === runStep;
+          steps.map((s) => {
+            const live = !!highlightId && s.id === highlightId;
             return (
               <div
-                key={i}
+                key={s.id}
                 className="shrink-0 flex items-center justify-center rounded-xl"
                 style={{
                   width: 38, height: 38,
                   background: live ? "linear-gradient(135deg, #ffd75e, #ffb020)" : "linear-gradient(135deg, #5CA9FF, #3E86F0)",
                   border: "2px solid rgba(255,255,255,0.85)",
                   transform: live ? "scale(1.2)" : "scale(1)",
-                  boxShadow: live ? "0 0 0 3px rgba(255,226,120,0.6), 0 0 16px rgba(255,196,60,0.8)" : "none",
+                  boxShadow: live ? "0 0 0 3px rgba(255,226,120,0.6), 0 0 16px rgba(255,196,60,0.85)" : "none",
                   transition: "transform .15s, box-shadow .15s, background .15s",
                 }}
               >
-                <Arrow rotate={DIR_ROTATE[d]} size={22} w={3} stroke={live ? "#5a3a00" : "white"} />
+                <Arrow rotate={DIR_ROTATE[s.dir]} size={22} w={3} stroke={live ? "#5a3a00" : "white"} />
               </div>
             );
           })
         )}
       </div>
 
-      {/* The big Move buttons + a forgiving Oops. */}
-      <div className="pointer-events-auto flex items-center gap-3 rounded-3xl px-4 py-3" style={{ background: "rgba(255,255,255,0.10)", border: "1.5px solid rgba(255,255,255,0.18)" }}>
+      {/* The big Move buttons + a forgiving Oops. Dimmed while the program runs. */}
+      <div
+        className="pointer-events-auto flex items-center gap-3 rounded-3xl px-4 py-3"
+        style={{ background: "rgba(255,255,255,0.10)", border: "1.5px solid rgba(255,255,255,0.18)", opacity: running ? 0.5 : 1, transition: "opacity .2s" }}
+      >
         {BUTTONS.map((m) => (
           <button
             key={m.dir}
-            onClick={() => appendUnderFlag(workspaceRef.current, m.type)}
+            onClick={() => !running && appendUnderFlag(workspaceRef.current, m.type)}
             aria-label={`Move ${m.label}`}
             className="press-bounce flex flex-col items-center justify-center rounded-2xl"
             style={{ width: 70, height: 70, background: "linear-gradient(135deg, #5CA9FF, #3E86F0)", color: "white", border: "3px solid rgba(255,255,255,0.9)", boxShadow: "0 6px 16px rgba(62,134,240,0.5), inset 0 -3px 0 rgba(0,0,0,0.18)" }}
@@ -174,7 +167,7 @@ export function YoungestBlockTray({
           </button>
         ))}
         <button
-          onClick={() => removeLast(workspaceRef.current)}
+          onClick={() => !running && removeLast(workspaceRef.current)}
           aria-label="Remove the last block"
           className="press-bounce flex flex-col items-center justify-center rounded-2xl ml-1"
           style={{ width: 62, height: 70, background: "rgba(255,255,255,0.16)", color: "white", border: "3px solid rgba(255,255,255,0.5)" }}

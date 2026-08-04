@@ -164,6 +164,10 @@ export type RunOpts = {
   ecosystem: EcosystemHandlers;
   /** Called on every status change so the UI can flip Run ↔ Stop. */
   onStatus?(s: "running" | "done" | "error", err?: string): void;
+  /** Fired just before each statement runs, with the Blockly block id (youngest
+   *  mode only — the generator emits `rt.highlight(id)` via STATEMENT_PREFIX). The
+   *  chip strip uses it to light up the step Robo is executing right now. */
+  onHighlight?(blockId: string): void;
   /** Workshop build theme — "kit" flushes the buffered paint blocks into a
    *  football-JERSEY AI prompt (+ printed name) instead of the rocket (P4). */
   paintTheme?: "rocket" | "kit";
@@ -197,6 +201,7 @@ export function warmRuntimeWorker(): void {
 export class AppLabRun {
   private worker: Worker | null;
   private onStatus?: RunOpts["onStatus"];
+  private onHighlight?: RunOpts["onHighlight"];
   // Fires if the worker never sends a single message back, see below.
   private watchdog: ReturnType<typeof setTimeout> | null = null;
   // Buffered rocket-part descriptions. The kid drags THREE paint blocks
@@ -214,6 +219,7 @@ export class AppLabRun {
   constructor(generatedCode: string, opts: RunOpts) {
     this.worker = new RuntimeWorker();
     this.onStatus = opts.onStatus;
+    this.onHighlight = opts.onHighlight;
 
     const worker = this.worker;
     const { stage, ecosystem } = opts;
@@ -287,6 +293,10 @@ export class AppLabRun {
       const fail = (error: string) => worker.postMessage({ type: "rpc-reply", id, error });
       try {
         switch (msg.type) {
+          case "highlight":
+            // Non-blocking: light up the chip for this step, reply at once.
+            this.onHighlight?.(String(msg.blockId ?? ""));
+            return reply();
           case "say":
             await stage.say(String(msg.text ?? ""), Number(msg.durationSec ?? 2));
             return reply();
