@@ -90,26 +90,26 @@ for (const hat of ["event_when_whistle", "event_when_receive", "event_when_saved
   check(`${hat} in AppLabPanel.tsx HAT_TYPES`, appLabSrc.includes(`"${hat}"`));
 }
 
-// 6. (P2) every world-driven Act-2 task pre-places shootout_play in its starter —
-//    the driver must run, and with the new hats ensureHat won't restore a deleted flag.
-// Starters are GONE (Robo purity: the seed hat is the whole canvas). The
-// driver stays REACHABLE via section 4 above (requireBlockType ⊆ palette
-// covers shootout_play + the whistle hat); here we pin the two remaining
-// invariants: no starterBlocks sneak back in, and every world-driven
-// solution actually uses the driver.
-console.log("\nP2 Act-2 starter-less + driver in solution:");
+// 6. (P2) every world-driven Act-2/final task ships a SCAFFOLD 🔔 whistle hat and
+//    its solution roots on that hat, which AUTO-DRIVES the rounds
+//    (drivesRounds=true in blocks-shootout-events.ts appends `rt.playShootout()`).
+//    The retired two-block `shootout_play` driver must NOT reappear — a G3-4 kid
+//    should not juggle a separate start-the-shootout block.
+console.log("\nP2 Act-2 scaffold whistle-hat + whistle-driven solution:");
+const rootTypes = (blocks) => (blocks?.blocks?.blocks ?? []).map((b) => b.type);
 for (const task of lesson.tasks) {
   if (task.stageType !== "shootout" || !task.stageConfig?.worldDriven) continue;
-  // DEBUG steps deliberately ship a full broken plan the child fixes; their
+  // DEBUG steps deliberately ship a FULL broken plan the child fixes; their
   // starter contract (present + mirrors the solution + LOSES at the documented
   // score) is proven in shootout-starter-qa.mjs instead.
   if (task.stepType === "debug") {
-    check(`'${task.id}' is a debug step (broken starter proven in starter-qa)`, !!task.starterBlocks);
+    check(`'${task.id}' debug ships a broken starter`, !!task.starterBlocks);
   } else {
-    check(`'${task.id}' ships NO starterBlocks`, task.starterBlocks === undefined);
+    check(`'${task.id}' ships a scaffold 🔔 whistle hat`, rootTypes(task.starterBlocks).includes("event_when_whistle"));
   }
   const solution = JSON.stringify(task.solutionBlocks || {});
-  check(`'${task.id}' solution uses shootout_play`, solution.includes("shootout_play"));
+  check(`'${task.id}' solution roots on 🔔 event_when_whistle (the driver)`, rootTypes(task.solutionBlocks).includes("event_when_whistle"));
+  check(`'${task.id}' solution does NOT use retired shootout_play`, !solution.includes("shootout_play"));
 }
 
 // ── (Act 3) read-and-react static invariants ──

@@ -178,7 +178,8 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
     const gen = genRef.current;
     const sim = simRef.current;
     setMyScore(sim.myScore);
-    setRivalScore(sim.rivalScore);
+    // NB: the rival's score is ticked LATER, with its own banner (see below), not
+    // here — otherwise the chip pops during the child's own kick and spoils the reveal.
     setRoundNum(sim.round);
     setPower(sim.power);
     setBand(sim.currentBand);
@@ -250,6 +251,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
     if (shootoutMode && !sim.won) {
       const rivalScored = sim.rivalScore > prevRivalRef.current;
       prevRivalRef.current = sim.rivalScore;
+      setRivalScore(sim.rivalScore); // tick the chip WITH its banner, not during the kid's kick
       setRivalFlash(rivalScored ? "goal" : "save");
       if (rivalScored) playCrowdAww();
       else playCrowdRoar();
@@ -257,6 +259,7 @@ export const ShootoutStage = forwardRef<MazeStageRef, Props>(function ShootoutSt
       if (gen === genRef.current) setRivalFlash(null);
     } else {
       prevRivalRef.current = sim.rivalScore;
+      setRivalScore(sim.rivalScore); // final / non-shootout: keep the chip in sync
     }
   };
 

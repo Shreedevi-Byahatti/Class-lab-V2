@@ -21,7 +21,7 @@ import { MazeStage, type MazeStageRef, type MazeConfig } from "@/lib/blockly/sta
 import { ScavengeStage, type ScavengeConfig } from "@/lib/blockly/stages/ScavengeStage";
 import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";
 import { ShootoutStage } from "@/lib/blockly/stages/ShootoutStage";
-import { type ShootoutConfig } from "@/lib/blockly/stages/shootoutSim";
+import { type ShootoutConfig, resolveStrikerConfig } from "@/lib/blockly/stages/shootoutSim";
 import { ArcheryStage, type ArcheryConfig } from "@/lib/blockly/stages/ArcheryStage";
 import { CockpitStage, type CockpitConfig } from "@/lib/blockly/stages/CockpitStage";
 import { ToyRoomStage, type ToyRoomConfig } from "@/lib/blockly/stages/ToyRoomStage";
@@ -1238,7 +1238,9 @@ export function AppLabPanel({
               ) : stageType === "shootout" ? (
                 <ShootoutStage
                   ref={mazeStageRef}
-                  config={(stageConfig ?? { winMode: "tally", goalTarget: 3 }) as ShootoutConfig}
+                  // Same striker personalization as SproutSidebar (one shared helper),
+                  // so parity can't depend on which render path a project uses.
+                  config={resolveStrikerConfig((stageConfig ?? { winMode: "tally", goalTarget: 3 }) as ShootoutConfig, project?.characterSheet)}
                 />
               ) : stageType === "archery" ? (
                 <ArcheryStage

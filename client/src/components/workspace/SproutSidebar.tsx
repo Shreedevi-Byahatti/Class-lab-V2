@@ -13,6 +13,7 @@ import { PizzaStage, type PizzaConfig, type RailFocus, type RailTime } from "@/l
 import { ShootoutStage } from "@/lib/blockly/stages/ShootoutStage";
 import { ArcheryStage, type ArcheryConfig } from "@/lib/blockly/stages/ArcheryStage";
 import type { ShootoutConfig } from "@/lib/blockly/stages/shootoutSim";
+import { resolveStrikerConfig } from "@/lib/blockly/stages/shootoutSim";
 import type { RailReaction, RailCast } from "@/lib/blockly/stages/pizzaScene";
 import type { LessonProject, LessonTask } from "./LessonSidebar";
 
@@ -627,18 +628,10 @@ export function SproutSidebar({
               <ShootoutStage
                 key={currentTask.id}
                 ref={mazeStageRef}
-                config={(() => {
-                  // Personalization: the child's picked striker fills the plain
-                  // default; an authored strikerSheet (the final's champion kit)
-                  // still wins, so the reward look survives — but a girl-picker
-                  // gets the GIRL champion kit, so the reward matches their player.
-                  const cfg = currentTask.stageConfig as (Record<string, unknown> & { strikerSheet?: string }) | undefined;
-                  const chosen = ps?.characterSheet?.strikerSheet;
-                  if (cfg?.strikerSheet === "strikerChampion" && chosen === "strikerGirl")
-                    return { ...cfg, strikerSheet: "strikerGirlChampion" } as unknown as ShootoutConfig;
-                  if (chosen && cfg && !cfg.strikerSheet) return { ...cfg, strikerSheet: chosen } as unknown as ShootoutConfig;
-                  return cfg as unknown as ShootoutConfig;
-                })()}
+                // Personalization (shared with AppLabPanel via resolveStrikerConfig):
+                // the child's picked striker fills the plain default and a girl-picker
+                // gets the GIRL champion kit at the final, so the reward matches her.
+                config={resolveStrikerConfig(currentTask.stageConfig as unknown as ShootoutConfig, ps?.characterSheet)}
               />
             );
           }

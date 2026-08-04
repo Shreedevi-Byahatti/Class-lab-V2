@@ -216,6 +216,7 @@ function WorldCupArticle() {
           <li><span className="e">⏱️</span><div><b>13 steps, about an hour, zero setup.</b> Open it in a room and go.</div></li>
           <li><span className="e">🧠</span><div><b>Teaches four coding ideas in order:</b> variables, then loops, then events, then if/then/else.</div></li>
           <li><span className="e">🎨</span><div><b>Students design their own kit with AI</b>, then win a penalty shootout to take the cup.</div></li>
+          <li><span className="e">⚽</span><div><b>Every child picks their own striker,</b> a boy or a girl, who lifts the World Cup in a matching kit.</div></li>
           <li><span className="e">🙌</span><div><b>You don't need to code.</b> The lesson teaches itself on screen; you just cheer them on.</div></li>
         </ul>
       </div>
@@ -226,7 +227,7 @@ function WorldCupArticle() {
       <Shot
         src="/tiny/football/keeper-leap.png"
         alt="A quarter-final penalty: the keeper dives to the left as the striker lines up the ball"
-        caption="Step 8 · Read the keeper: he's diving left"
+        caption="Step 8 · Read his jump: Kova dives left"
         pins={[{ n: 1, x: "30%", y: "30%" }, { n: 2, x: "61%", y: "50%" }, { n: 3, x: "50%", y: "68%" }]}
         notes={[
           [1, "<b>The keeper commits LEFT.</b> He leans to a corner before the kick, and the student's whole job is to spot it."],
@@ -256,7 +257,7 @@ function WorldCupArticle() {
       <div className="wn-steps">
         <div className="wn-step"><div className="when">0-5 min</div><div className="what"><b>Set the scene.</b> "We're going to the World Cup, and you're going to code your way there." Open the room, share the play link.</div></div>
         <div className="wn-step"><div className="when">5-55 min</div><div className="what"><b>They play; you circulate.</b> Each concept is taught on screen right before it's needed. Let them read, try, and retry; the lesson is designed to be self-guided.</div></div>
-        <div className="wn-step"><div className="when">watch for</div><div className="what"><b>Step 8, "Read the keeper"</b> is the first real if/then/else. If a student stalls, the built-in hints nudge them along one step at a time, so you don't have to explain conditionals.</div></div>
+        <div className="wn-step"><div className="when">watch for</div><div className="what"><b>Step 8, "Read his jump"</b> is the first real if/then/else. If a student stalls, the built-in hints nudge them along one step at a time, so you don't have to explain conditionals.</div></div>
         <div className="wn-step"><div className="when">last 5</div><div className="what"><b>Celebrate the cup.</b> Have a few students show their kit and their winning shootout. Talking it through is where the concepts stick.</div></div>
       </div>
 

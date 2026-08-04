@@ -14,9 +14,12 @@ const HAT_BLOCKS = [
   // so the stage knows the handlers before the `walk` under the flag runs.
   "event_when_drip",
   "event_when_clutter",
-  // Shootout, the referee/give-and-go event hats. They compile to
-  // `registerWhen(...)` and (like the tap/hazard hats) sort BEFORE the flag hat,
-  // so every handler is registered before `shootout_play` fires the rounds.
+  // Shootout, the referee/give-and-go event hats. `event_when_receive/saved/goal`
+  // compile to `registerWhen(...)` and sort BEFORE the drivers so their handlers
+  // register first. `event_when_whistle` DRIVES the rounds itself (it emits
+  // `registerWhen(...)` + an awaited `rt.playShootout()`), so it sorts LAST with
+  // the flag hat, ensuring a sibling receive handler is registered before the
+  // rounds run.
   "event_when_whistle",
   "event_when_receive",
   "event_when_saved",
@@ -51,15 +54,17 @@ export function generateRunCode(
   const hats = ws.getTopBlocks(true).filter((b) => HAT_BLOCKS.includes(b.type));
   if (hats.length === 0) return strict ? "" : javascriptGenerator.workspaceToCode(ws);
   javascriptGenerator.init(ws);
-  // Register event handlers BEFORE the flag body runs. The `when 🟢` hat emits
-  // an AWAITED, long-running program; the tap hats emit `registerTap(...)`
-  // (instant, non-blocking). If the flag hat is compiled first (it's the seeded
-  // block at the top), its walk runs to completion before registerTap ever
-  // executes, so a tap DURING the walk (the whole L4 dodge mechanic) hits a
-  // null handler and does nothing. Emit the flag hat LAST so onTap is set first.
+  // Register event handlers BEFORE the long-running program runs. The `when 🟢`
+  // hat and the `when 🔔 whistle` DRIVER hat both emit an AWAITED, long-running
+  // program (the flag body's walk; the whistle hat's `rt.playShootout()`); the
+  // tap/receive hats emit instant `registerTap/registerWhen(...)`. If a driver
+  // hat compiles first, its run finishes before those handlers register, so a
+  // tap/receive DURING the run hits a null handler (the L4 dodge; a future
+  // give-and-go). Emit BOTH driver hats LAST so every handler is set first.
+  const isDriverHat = (t: string) => t === "event_when_flag_clicked" || t === "event_when_whistle";
   const ordered = hats
     .slice()
-    .sort((a, b) => (a.type === "event_when_flag_clicked" ? 1 : 0) - (b.type === "event_when_flag_clicked" ? 1 : 0));
+    .sort((a, b) => (isDriverHat(a.type) ? 1 : 0) - (isDriverHat(b.type) ? 1 : 0));
   const body = ordered
     .map((b) => {
       const c = javascriptGenerator.blockToCode(b);
