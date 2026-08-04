@@ -79,7 +79,7 @@
         "theme": "meadow"
       },
       "theory": {
-        "title": "Events, when ▶️ Play is clicked",
+        "title": "Wake up Robo!",
         "graphic": "events",
         "body": "Programs don't run on their own, they wait for something to happen. We call that something an **event**.\n\nThe green-flag block at the top of your code is an event. It means: *when ▶️ Play is clicked, run the blocks below me.*\n\nEvery app on your phone works this way. Tap an icon → it opens. Press a key → it types. **When X happens, do Y**, that's event-driven thinking, and it's everywhere.",
         "beats": [
@@ -146,7 +146,7 @@
         "theme": "meadow"
       },
       "theory": {
-        "title": "Sequencing, order matters",
+        "title": "Walk Robo to the door",
         "graphic": "sequencing",
         "body": "Code runs from the **top down**, one block at a time. The first block runs first. The second runs second. Stack them in the wrong order and Robo walks the wrong way.\n\nThree ⬆️ Move-up blocks means three steps up, but only if they're stacked into Robo's plan, in order.\n\n**Sequencing** sounds simple, but it's the foundation under every program ever written. A recipe, a dance, a video game, all just steps, in the right order.",
         "beats": [
@@ -212,7 +212,7 @@
         }
       },
       "theory": {
-        "title": "Mixing directions",
+        "title": "Turn to reach Whiskers",
         "body": "Real paths aren't straight lines, they have **turns**. To reach Whiskers 🐱 you mixed ⬆️ up with ➡️ right, in just the right order.\n\nThis is still **sequencing**, but now every single block matters even more. Swap two blocks and Robo ends up somewhere totally different.\n\nThe trick real coders use: **trace the path first** with your finger, THEN place the blocks. Plan, then build. It works for a tiny maze and for a million-line app.",
         "beats": [
           {
@@ -280,7 +280,7 @@
         }
       },
       "theory": {
-        "title": "Loops, the magic time-saver",
+        "title": "One block, many steps!",
         "graphic": "loops",
         "body": "A **loop** repeats blocks for you. `repeat 5 times → ⬆️` does the exact same thing as five ⬆️ blocks stacked, but you only placed ONE.\n\nChange the 5 to 100 and Robo moves 100 tiles. Tapping 100 times? No thanks!\n\nLoops are everywhere in real code. A hundred stars twinkling in a game, a list with a million names, an app checking for new messages every second, all loops underneath. One small block, repeated. That's power.",
         "beats": [
@@ -349,7 +349,7 @@
         }
       },
       "theory": {
-        "title": "You're a coder now",
+        "title": "You're a coder now!",
         "beats": [
           {
             "scene": "party-trio",

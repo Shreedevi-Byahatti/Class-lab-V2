@@ -82,6 +82,7 @@ export function ConceptBeatsPlayer({
   taskId,
   fill = false,
   immersive = false,
+  youngest = false,
   showNarration = false,
   className = "",
   onFinish,
@@ -92,6 +93,12 @@ export function ConceptBeatsPlayer({
   /** Immersive layout: the board fills the panel and the caption + dots +
    *  Next button overlay the bottom over a scrim (more room for content). */
   immersive?: boolean;
+  /** Youngest tier: the 50/50 youngest panel is much TALLER than a classic
+   *  4:3 card, so the card is width-bound and leaves vertical slack. Allowing a
+   *  near-square (down to 1:1) card lets it grow taller → contentScale rises →
+   *  the illustration + caption fill the panel instead of floating small. The
+   *  slide still fills fitBox.h exactly, so nothing clips. */
+  youngest?: boolean;
   /** codeLab: display each beat's `say` as readable story text under the
    *  caption. Voice is disabled product-wide, so without this the narrative
    *  never reaches the student and beats read as disconnected captions. */
@@ -216,7 +223,7 @@ export function ConceptBeatsPlayer({
   // Classic fill mode sizes the card to the panel (fitBox), then scales the
   // authored ~420px slide to match so content grows with the board instead of
   // floating small on big screens. Immersive + non-fill are unchanged.
-  const { ref: fitRef, box: fitBox } = useFitBox(4 / 3, 16 / 9);
+  const { ref: fitRef, box: fitBox } = useFitBox(youngest ? 1 : 4 / 3, 16 / 9);
   const classicFit = fill && !immersive;
   // EXACT-fit scale: slides are authored at a ~420px design height, and the
   // card clips overflow — so the scale must NEVER floor above what fits. The

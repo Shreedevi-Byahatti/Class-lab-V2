@@ -32,6 +32,7 @@ export type LabConceptsContent =
 export function LabConceptsPanel({
   content,
   immersive = false,
+  youngest = false,
   onPrev,
   onNext,
   position,
@@ -45,6 +46,10 @@ export function LabConceptsPanel({
   content: LabConceptsContent;
   /** Immersive layout: full-bleed board with the title + step-nav overlaid. */
   immersive?: boolean;
+  /** Youngest tier (experience:"youngest"): a resize/legibility pass — the beat
+   *  card grows taller to fill the tall 50/50 panel and the title is larger. The
+   *  panel's DESIGN is unchanged; only sizes differ. Absent → today's behaviour. */
+  youngest?: boolean;
   /** When provided, replaces the Close button with [<] / [>] arrows that
    *  jump between consecutive theory/quiz tasks in the lesson. */
   onPrev?: () => void;
@@ -71,7 +76,7 @@ export function LabConceptsPanel({
     return <EmptyState />;
   }
   if (content.kind === "theory") {
-    return <TheoryBody {...content} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} finishLabel={finishLabel} showFinish={showFinish} showNarration={showNarration} immersive={immersive} />;
+    return <TheoryBody {...content} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} finishLabel={finishLabel} showFinish={showFinish} showNarration={showNarration} immersive={immersive} youngest={youngest} />;
   }
   if (content.kind === "quiz") {
     return <QuizBody {...content} onPrev={onPrev} onNext={onNext} position={position} />;
@@ -397,11 +402,14 @@ function TheoryBody({
   showFinish = false,
   showNarration = false,
   immersive,
+  youngest = false,
 }: {
   theory: LessonTaskTheory;
   conceptIds?: string[];
   /** Immersive layout: full-bleed board with overlaid title/caption/nav. */
   immersive?: boolean;
+  /** Youngest tier: taller beat card (fills the tall panel) + larger title. */
+  youngest?: boolean;
   /** Concept id this slide INTRODUCES (vs. merely references). Drives the
    *  NEW pip on the beats-mode medallion. */
   introducesConcept?: string;
@@ -472,11 +480,11 @@ function TheoryBody({
                   onPick={() => setOpenConceptId(primaryConcept.id)}
                 />
               )}
-              <h2 className="hero-text text-2xl leading-tight truncate">{theory.title}</h2>
+              <h2 className={`hero-text ${youngest ? "text-[30px]" : "text-2xl"} leading-tight truncate`}>{theory.title}</h2>
             </div>
             <NavStrip position={position} onPrev={onPrev} onNext={onNext} />
           </div>
-          <ConceptBeatsPlayer immersive={immersive} showNarration={showNarration} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="flex-1 min-h-0 mt-3" onFinish={onLetsTry} finishLabel={finishLabel} onBoardWidth={setBoardW} />
+          <ConceptBeatsPlayer immersive={immersive} youngest={youngest} showNarration={showNarration} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="flex-1 min-h-0 mt-3" onFinish={onLetsTry} finishLabel={finishLabel} onBoardWidth={setBoardW} />
         </div>
         {openConceptId && (() => {
           const c = getConcept(openConceptId);

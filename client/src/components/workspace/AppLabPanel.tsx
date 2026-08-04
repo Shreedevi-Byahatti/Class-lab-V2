@@ -974,6 +974,7 @@ export function AppLabPanel({
               allowRepeat={(stageConfig as { allowRepeat?: boolean } | undefined)?.allowRepeat}
               onRun={onRun}
               onStop={onStop}
+              onReset={onReset}
             />
           )}
 
@@ -1053,6 +1054,9 @@ export function AppLabPanel({
                 <ToolbarTip>{status === "running" ? "Stop" : "Play"}</ToolbarTip>
               </button>
             )}
+            {/* Youngest: Reset lives in the tap dock ("Start over"), so the
+             *  floating Reset is hidden here to avoid two reset controls. */}
+            {experience !== "youngest" && (
             <button
               onClick={onReset}
               disabled={showPetPicker || status === "running"}
@@ -1069,7 +1073,10 @@ export function AppLabPanel({
               <span aria-hidden>↺</span>
               <ToolbarTip>Reset</ToolbarTip>
             </button>
-            {hints && hints.length > 0 && (
+            )}
+            {/* Youngest: no self-serve Hint — the child is 5-6 and the teacher/
+             *  parent IS the hint system; a faint 44px button just adds clutter. */}
+            {experience !== "youngest" && hints && hints.length > 0 && (
               <div className="pointer-events-auto relative">
                 <button
                   onClick={() => { setHintOpen((o) => !o); if (hintRevealed === 0) setHintRevealed(1); }}

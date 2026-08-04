@@ -139,6 +139,15 @@ function StepperBtn({ label, onTap }: { label: string; onTap: () => void }) {
     </button>
   );
 }
+/** Circular "start over" arrow — reads as reset to a nonreader far better than the word. */
+function StartOverIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden>
+      <path d="M5.5 8 A7 7 0 1 1 4.8 13.6" fill="none" stroke="#7C8AA6" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M5.5 8 L4 4 M5.5 8 L9.6 6.6" fill="none" stroke="#7C8AA6" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 const BUTTONS: { dir: Dir; type: string; label: string }[] = [
   { dir: "up", type: "movement_up", label: "Up" },
@@ -154,6 +163,7 @@ export function YoungestBlockTray({
   allowRepeat,
   onRun,
   onStop,
+  onReset,
 }: {
   workspaceRef: React.MutableRefObject<Blockly.WorkspaceSvg | null>;
   status?: "idle" | "running" | "error" | "notyet";
@@ -163,6 +173,9 @@ export function YoungestBlockTray({
    *  5-year-old's controls are all in one place. */
   onRun?: () => void;
   onStop?: () => void;
+  /** "Start over" lives in the dock too (far left, away from GO), so every
+   *  control a child touches is in this one warm console. */
+  onReset?: () => void;
 }) {
   const [steps, setSteps] = useState<Step[]>([]);
 
@@ -185,14 +198,15 @@ export function YoungestBlockTray({
   const running = status === "running";
 
   return (
-    <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-1.5 px-4 pb-3 pt-2 pointer-events-none">
-      {/* The program: a simple left-to-right strip of the steps so far. */}
+    <div className="absolute inset-0 z-20 flex flex-col items-stretch gap-2 px-4 pt-2.5 pb-3 pointer-events-none">
+      {/* ── PROGRAM TRACK: a recessed "story track" lane so the plan reads
+       *  left→right and an empty program still looks intentional, not broken. ── */}
       <div
-        className="pointer-events-auto flex items-center gap-2 rounded-2xl px-3.5 min-h-[52px] max-w-[92%] overflow-x-auto thin-scroll"
-        style={{ background: "rgba(255,255,255,0.07)", border: "1.5px solid rgba(255,255,255,0.14)" }}
+        className="pointer-events-auto shrink-0 flex items-center gap-2 rounded-2xl px-3 overflow-x-auto thin-scroll"
+        style={{ height: 46, background: "#FBEEDD", border: "1.5px solid #F1DCC0", boxShadow: "inset 0 2px 6px rgba(120,80,30,0.15)" }}
       >
         {steps.length === 0 ? (
-          <span style={{ color: "rgba(255,255,255,0.55)", fontWeight: 700, fontSize: 13 }}>Tap a button to add a step</span>
+          <span style={{ color: "#B08968", fontWeight: 800, fontSize: 14 }}>Tap an arrow to add a step →</span>
         ) : (
           steps.map((s) => {
             const live = !!highlightId && (s.id === highlightId || s.childId === highlightId);
@@ -201,11 +215,11 @@ export function YoungestBlockTray({
                 key={s.id}
                 className="shrink-0 flex items-center justify-center gap-0.5 rounded-xl px-1"
                 style={{
-                  minWidth: s.count != null ? 96 : 38, height: 40,
+                  minWidth: s.count != null ? 100 : 40, height: 38,
                   background: live ? "linear-gradient(135deg, #ffd75e, #ffb020)" : (s.count != null ? "linear-gradient(135deg, #34d399, #10b981)" : "linear-gradient(135deg, #5CA9FF, #3E86F0)"),
-                  border: "2px solid rgba(255,255,255,0.85)",
-                  transform: live ? "scale(1.2)" : "scale(1)",
-                  boxShadow: live ? "0 0 0 3px rgba(255,226,120,0.6), 0 0 16px rgba(255,196,60,0.85)" : "none",
+                  border: "2px solid #ffffff",
+                  transform: live ? "scale(1.18)" : "scale(1)",
+                  boxShadow: live ? "0 0 0 3px rgba(255,226,120,0.6), 0 0 16px rgba(255,196,60,0.85)" : "0 2px 5px rgba(60,40,10,0.18)",
                   transition: "transform .15s, box-shadow .15s, background .15s",
                 }}
               >
@@ -227,63 +241,85 @@ export function YoungestBlockTray({
         )}
       </div>
 
-      {/* Big Move buttons + optional Repeat + a forgiving Oops. Dimmed while running. */}
-      <div
-        className="pointer-events-auto flex items-center gap-3 rounded-3xl px-4 py-3"
-        style={{ background: "rgba(255,255,255,0.10)", border: "1.5px solid rgba(255,255,255,0.18)", opacity: running ? 0.5 : 1, transition: "opacity .2s" }}
-      >
-        {BUTTONS.map((m) => (
+      {/* ── CONTROL ROW: Start-over · arrow-pad · (repeat) · Undo · GO hero.
+       *  Three legible zones on the warm console; GO is the biggest, warmest
+       *  thing so a nonreader's eye lands on it first. ── */}
+      <div className="pointer-events-auto flex-1 min-h-0 flex items-center justify-center gap-2.5">
+        {/* Start over — secondary, far LEFT so it's never fat-fingered mid-play. */}
+        {onReset && (
           <button
-            key={m.dir}
-            onClick={() => !running && appendUnderFlag(workspaceRef.current, m.type)}
-            aria-label={`Move ${m.label}`}
-            className="press-bounce flex flex-col items-center justify-center rounded-2xl"
-            style={{ width: 68, height: 68, background: "linear-gradient(135deg, #5CA9FF, #3E86F0)", color: "white", border: "3px solid rgba(255,255,255,0.9)", boxShadow: "0 6px 16px rgba(62,134,240,0.5), inset 0 -3px 0 rgba(0,0,0,0.18)" }}
+            onClick={() => !running && onReset()}
+            aria-label="Start over"
+            className="press-bounce shrink-0 flex flex-col items-center justify-center rounded-2xl"
+            style={{ width: 58, height: 66, background: "#ffffff", color: "#7C8AA6", border: "2px solid #E4C9B4", opacity: running ? 0.5 : 1, transition: "opacity .2s" }}
           >
-            <Arrow rotate={DIR_ROTATE[m.dir]} size={30} />
-            <span style={{ fontSize: 11, fontWeight: 800, marginTop: -2 }}>{m.label}</span>
-          </button>
-        ))}
-        {allowRepeat && (
-          <button
-            onClick={() => !running && addRepeat(workspaceRef.current)}
-            aria-label="Repeat Up"
-            className="press-bounce flex flex-col items-center justify-center rounded-2xl"
-            style={{ width: 72, height: 68, background: "linear-gradient(135deg, #34d399, #10b981)", color: "white", border: "3px solid rgba(255,255,255,0.9)", boxShadow: "0 6px 16px rgba(16,185,129,0.5), inset 0 -3px 0 rgba(0,0,0,0.18)" }}
-          >
-            <RepeatIcon />
-            <span style={{ fontSize: 10.5, fontWeight: 800, marginTop: -2 }}>Repeat</span>
+            <StartOverIcon />
+            <span style={{ fontSize: 10.5, fontWeight: 800, marginTop: 1 }}>Start&nbsp;over</span>
           </button>
         )}
+
+        {/* Arrows grouped on a soft-blue plate — a control cluster, not loose keys. */}
+        <div
+          className="shrink-0 flex items-center gap-2 rounded-3xl px-2.5 py-2"
+          style={{ background: "#EAF2FF", border: "1.5px solid #D3E4FF", opacity: running ? 0.5 : 1, transition: "opacity .2s" }}
+        >
+          {BUTTONS.map((m) => (
+            <button
+              key={m.dir}
+              onClick={() => !running && appendUnderFlag(workspaceRef.current, m.type)}
+              aria-label={`Move ${m.label}`}
+              className="press-bounce flex flex-col items-center justify-center rounded-2xl"
+              style={{ width: 70, height: 70, background: "linear-gradient(135deg, #5CA9FF, #3E86F0)", color: "white", border: "3px solid #ffffff", boxShadow: "0 6px 14px rgba(62,134,240,0.45), inset 0 -3px 0 rgba(0,0,0,0.18)" }}
+            >
+              <Arrow rotate={DIR_ROTATE[m.dir]} size={32} />
+              <span style={{ fontSize: 11, fontWeight: 800, marginTop: -2 }}>{m.label}</span>
+            </button>
+          ))}
+          {allowRepeat && (
+            <button
+              onClick={() => !running && addRepeat(workspaceRef.current)}
+              aria-label="Repeat Up"
+              className="press-bounce flex flex-col items-center justify-center rounded-2xl"
+              style={{ width: 74, height: 70, background: "linear-gradient(135deg, #34d399, #10b981)", color: "white", border: "3px solid #ffffff", boxShadow: "0 6px 14px rgba(16,185,129,0.45), inset 0 -3px 0 rgba(0,0,0,0.18)" }}
+            >
+              <RepeatIcon />
+              <span style={{ fontSize: 10.5, fontWeight: 800, marginTop: -2 }}>Repeat</span>
+            </button>
+          )}
+        </div>
+
+        {/* Undo — the child's safety net, now a real amber control (not white-on-white). */}
         <button
           onClick={() => !running && removeLast(workspaceRef.current)}
           aria-label="Remove the last block"
-          className="press-bounce flex flex-col items-center justify-center rounded-2xl ml-1"
-          style={{ width: 60, height: 68, background: "rgba(255,255,255,0.16)", color: "white", border: "3px solid rgba(255,255,255,0.5)" }}
+          className="press-bounce shrink-0 flex flex-col items-center justify-center rounded-2xl"
+          style={{ width: 66, height: 70, background: "linear-gradient(135deg, #FBA94C, #F59E0B)", color: "white", border: "3px solid #ffffff", boxShadow: "0 6px 14px rgba(245,158,11,0.45), inset 0 -3px 0 rgba(0,0,0,0.18)", opacity: running ? 0.5 : 1, transition: "opacity .2s" }}
         >
           <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden>
-            <path d="M9 5 L4 10 L9 15 M4 10 H15 a5 5 0 0 1 0 10 H9" fill="none" stroke="white" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M9 5 L4 10 L9 15 M4 10 H15 a5 5 0 0 1 0 10 H9" fill="none" stroke="white" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          <span style={{ fontSize: 11, fontWeight: 800, marginTop: -1 }}>Oops</span>
+          <span style={{ fontSize: 11, fontWeight: 800, marginTop: 0 }}>Undo</span>
         </button>
 
-        {/* The big GO / STOP — in the same row as the arrows, so all controls are
-         *  in one place. Breathes when idle so it's obviously the thing to press. */}
+        {/* The GO / STOP hero — on its own soft plate in the right zone, breathing
+         *  when idle so it's obviously the thing to press. */}
         {onRun && (
-          <button
-            onClick={() => (running ? onStop?.() : onRun?.())}
-            aria-label={running ? "Stop" : "Play"}
-            className="press-bounce flex items-center justify-center rounded-full ml-4"
-            style={{
-              width: 84, height: 84, fontSize: 24, fontWeight: 900, letterSpacing: running ? 0 : 1, color: "white",
-              background: running ? "linear-gradient(135deg, #FF3344, #E03060)" : "linear-gradient(135deg, #00C853, #2EBC4F)",
-              border: "4px solid white",
-              boxShadow: running ? "0 8px 22px rgba(255,51,68,0.5)" : "0 8px 22px rgba(0,200,83,0.55)",
-              animation: !running ? "rlf-gopulse 1.8s ease-in-out infinite" : undefined,
-            }}
-          >
-            {running ? "⏹" : "GO"}
-          </button>
+          <div className="shrink-0 rounded-full p-1.5 ml-1" style={{ background: running ? "#FFF1F1" : "#ECFDF5" }}>
+            <button
+              onClick={() => (running ? onStop?.() : onRun?.())}
+              aria-label={running ? "Stop" : "Play"}
+              className="press-bounce flex items-center justify-center rounded-full"
+              style={{
+                width: 96, height: 96, fontSize: 27, fontWeight: 900, letterSpacing: running ? 0 : 1, color: "white",
+                background: running ? "linear-gradient(135deg, #FF3344, #E03060)" : "linear-gradient(135deg, #22C55E, #16A34A)",
+                border: "4px solid white",
+                boxShadow: running ? "0 8px 22px rgba(255,51,68,0.5)" : "0 10px 24px rgba(34,197,94,0.55), inset 0 -4px 0 rgba(0,0,0,0.18)",
+                animation: !running ? "rlf-gopulse 1.8s ease-in-out infinite" : undefined,
+              }}
+            >
+              {running ? "⏹" : "GO"}
+            </button>
+          </div>
         )}
       </div>
     </div>

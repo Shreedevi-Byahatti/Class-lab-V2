@@ -44,7 +44,7 @@ export function TopNav() {
   // Lazy-load the lesson JSON when we're in a workspace, so the workspace
   // nav can show the project title + live unlocked-concepts counter without
   // duplicating the load (Vite caches dynamic imports).
-  const [lessonMeta, setLessonMeta] = useState<{ title: string; conceptIds: string[]; ageBand?: string } | null>(null);
+  const [lessonMeta, setLessonMeta] = useState<{ title: string; conceptIds: string[]; ageBand?: string; experience?: string } | null>(null);
   useEffect(() => {
     if (!projectId) { setLessonMeta(null); return; }
     let cancelled = false;
@@ -54,10 +54,17 @@ export function TopNav() {
       const conceptIds = Array.from(new Set(
         (lesson.tasks ?? []).flatMap((t: { conceptIds?: string[] }) => t.conceptIds ?? []),
       )) as string[];
-      setLessonMeta({ title: lesson.title, conceptIds, ageBand: lesson.ageBand });
+      setLessonMeta({ title: lesson.title, conceptIds, ageBand: lesson.ageBand, experience: lesson.experience });
     }).catch(() => { if (!cancelled) setLessonMeta(null); });
     return () => { cancelled = true; };
   }, [projectId]);
+
+  // Youngest tier (experience:"youngest", e.g. robo-junior): a 5-6yo demo with a
+  // parent watching. The adult gamification chrome — coins wallet, XP/level, and
+  // the "coder #<tag>" handle — is unreadable to the child and reads like a
+  // dashboard to the parent, so we strip it from the workspace bar. The lesson
+  // title, the "Concepts unlocked" learning pill, and Replay-story stay.
+  const isYoungest = inWorkspace && lessonMeta?.experience === "youngest";
 
   // Count concepts the student has unlocked THROUGH THIS PROJECT, not
   // globally. profile.concepts is a global mastery map, but a concept
@@ -151,16 +158,16 @@ export function TopNav() {
        *  FROM EVERYONE, it lets you generate outside any lesson, which has
        *  no pedagogical purpose and would unbalance the daily credit cap.
        *  Generation happens inside lessons (e.g. paint-rocket) or not at all. */}
-      <CreditCounter />
-      <div className="h-6 w-px mx-1" style={{ backgroundColor: "var(--ctp-crust)" }} />
+      {!isYoungest && <CreditCounter />}
+      {!isYoungest && <div className="h-6 w-px mx-1" style={{ backgroundColor: "var(--ctp-crust)" }} />}
       {/* In-room presence avatars, only renders when the user is in a
        *  workspace AND that workspace is room-scoped. Self-hides for the
        *  sandbox. Teacher can click a student avatar to live-peek. */}
       {inWorkspace && <RoomAvatarStrip />}
       {inWorkspace && <LeaveRoomPill />}
       <ExitStudentButton />
-      <LevelPill />
-      <ProfileWidget onOpenSettings={() => setOpen("settings")} />
+      {!isYoungest && <LevelPill />}
+      {!isYoungest && <ProfileWidget onOpenSettings={() => setOpen("settings")} />}
 
       {open === "settings" && <SettingsModal onClose={() => setOpen(null)} />}
     </header>
