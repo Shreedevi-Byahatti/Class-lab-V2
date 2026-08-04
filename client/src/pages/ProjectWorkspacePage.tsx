@@ -8,6 +8,7 @@ import { EditorTabs, EditorTab, PSEUDO_TAB } from "@/components/workspace/Editor
 import { ConsolePanel, ConsoleEntry } from "@/components/workspace/ConsolePanel";
 import { LessonSidebar, LessonProject, LessonTask } from "@/components/workspace/LessonSidebar";
 import { SproutSidebar } from "@/components/workspace/SproutSidebar";
+import { YoungestWorkspace } from "@/components/workspace/YoungestWorkspace";
 import { ShellSidebar } from "@/components/workspace/ShellSidebar";
 import { CodeLabSidebar } from "@/components/workspace/CodeLabSidebar";
 import type { MazeStageRef } from "@/lib/blockly/stages/MazeStage";
@@ -960,6 +961,10 @@ export function ProjectWorkspacePage() {
   // (the teacher still teaches) + BlockLab + the bug Report; drop only LabChat +
   // LabBoard. The normal stepFocus layout is preserved — no bespoke workspace.
   const isYoungest = (lesson as { experience?: string }).experience === "youngest";
+  // Youngest: current step + neighbours, for the stage-first Play view's nav.
+  const youngestTaskIdx = isYoungest ? lesson.tasks.findIndex((t) => t.id === project?.currentTaskId) : -1;
+  const youngestTask = youngestTaskIdx >= 0 ? lesson.tasks[youngestTaskIdx] : undefined;
+  const youngestIsDone = !!project?.currentTaskId && (project?.completedTaskIds?.includes(project.currentTaskId) ?? false);
 
   // ── Panel nodes built ONCE and shared by both layouts: EditorTabs
   //    (stepList / stepFocus) and WorkspaceShell (the new "shell" mode).
@@ -1232,7 +1237,23 @@ export function ProjectWorkspacePage() {
             chatbotPanel={isYoungest ? undefined : chatbotNode}
             whiteboardPanel={isCodeLab || isYoungest ? undefined : whiteboardNode}
             conceptsPanel={conceptsNode}
-            appLabPanel={isCodeLab ? undefined : appLabNode}
+            appLabPanel={isCodeLab ? undefined : (
+              // Youngest: the BlockLab tab IS the stage-first Play view — the maze
+              // is the hero (fills the middle) with the tap dock below; the empty
+              // code canvas is gone. LabConcepts stays a sibling tab.
+              isYoungest ? (
+                <YoungestWorkspace
+                  mazeStageRef={mazeStageRef}
+                  task={youngestTask}
+                  isDone={youngestIsDone}
+                  stepIndex={youngestTaskIdx}
+                  stepCount={lesson.tasks.length}
+                  onPrev={youngestTaskIdx > 0 ? () => selectTask(lesson.tasks[youngestTaskIdx - 1].id) : undefined}
+                  onNext={youngestTaskIdx < lesson.tasks.length - 1 ? () => selectTask(lesson.tasks[youngestTaskIdx + 1].id) : undefined}
+                  appLab={appLabNode}
+                />
+              ) : appLabNode
+            )}
             appLabTab={isMathStage ? { label: "🍕 Nonna's Pizza", text: "Nonna's Pizza", tint: "#e8853a" } : undefined}
           />
         </div>
@@ -1377,6 +1398,10 @@ export function ProjectWorkspacePage() {
           }}
           onCtaAction={handleTaskCta}
         />
+      ) : lesson.sidebarMode === "stepFocus" && isYoungest ? (
+        // Youngest tier: NO right rail — the maze is the hero inside the BlockLab
+        // tab (YoungestWorkspace), so a separate small rail-maze would duplicate it.
+        null
       ) : lesson.sidebarMode === "stepFocus" ? (
         // Sprout-tier: one step at a time + embedded stage + prev/next arrows.
         // Robot Home et al.

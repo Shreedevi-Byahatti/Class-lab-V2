@@ -152,11 +152,17 @@ export function YoungestBlockTray({
   status,
   highlightId,
   allowRepeat,
+  onRun,
+  onStop,
 }: {
   workspaceRef: React.MutableRefObject<Blockly.WorkspaceSvg | null>;
   status?: "idle" | "running" | "error" | "notyet";
   highlightId?: string | null;
   allowRepeat?: boolean;
+  /** The big GO / STOP lives in the tap dock (same row as the arrows) so a
+   *  5-year-old's controls are all in one place. */
+  onRun?: () => void;
+  onStop?: () => void;
 }) {
   const [steps, setSteps] = useState<Step[]>([]);
 
@@ -260,6 +266,25 @@ export function YoungestBlockTray({
           </svg>
           <span style={{ fontSize: 11, fontWeight: 800, marginTop: -1 }}>Oops</span>
         </button>
+
+        {/* The big GO / STOP — in the same row as the arrows, so all controls are
+         *  in one place. Breathes when idle so it's obviously the thing to press. */}
+        {onRun && (
+          <button
+            onClick={() => (running ? onStop?.() : onRun?.())}
+            aria-label={running ? "Stop" : "Play"}
+            className="press-bounce flex items-center justify-center rounded-full ml-3"
+            style={{
+              width: 76, height: 76, fontSize: 22, fontWeight: 900, letterSpacing: running ? 0 : 1, color: "white",
+              background: running ? "linear-gradient(135deg, #FF3344, #E03060)" : "linear-gradient(135deg, #00C853, #2EBC4F)",
+              border: "4px solid white",
+              boxShadow: running ? "0 8px 22px rgba(255,51,68,0.5)" : "0 8px 22px rgba(0,200,83,0.55)",
+              animation: !running ? "rlf-gopulse 1.8s ease-in-out infinite" : undefined,
+            }}
+          >
+            {running ? "⏹" : "GO"}
+          </button>
+        )}
       </div>
     </div>
   );

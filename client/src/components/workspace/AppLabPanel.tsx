@@ -972,6 +972,8 @@ export function AppLabPanel({
               status={status}
               highlightId={highlightId}
               allowRepeat={(stageConfig as { allowRepeat?: boolean } | undefined)?.allowRepeat}
+              onRun={onRun}
+              onStop={onStop}
             />
           )}
 
@@ -1027,32 +1029,30 @@ export function AppLabPanel({
                 )}
               </div>
             )}
-            <button
-              onClick={status === "running" ? onStop : onRun}
-              disabled={showPetPicker}
-              aria-label={status === "running" ? "Stop" : "Play"}
-              className={`group pointer-events-auto relative ${experience === "youngest" ? "w-[76px] h-[76px]" : "w-11 h-11"} rounded-full inline-flex items-center justify-center transition-all press-bounce disabled:opacity-40 disabled:cursor-not-allowed`}
-              style={{
-                fontSize: experience === "youngest" ? 22 : 19,
-                fontWeight: 900,
-                background: status === "running"
-                  ? "linear-gradient(135deg, #FF3344, #E03060)"
-                  : "linear-gradient(135deg, #00C853, #2EBC4F)",
-                color: "white",
-                border: experience === "youngest" ? "4px solid white" : "3px solid white",
-                boxShadow: status === "running"
-                  ? "0 6px 18px rgba(255,51,68,0.5), inset 0 -3px 0 rgba(0,0,0,0.18)"
-                  : experience === "youngest"
-                    ? "0 8px 24px rgba(0,200,83,0.6), inset 0 -4px 0 rgba(0,0,0,0.2)"
+            {/* Youngest: the GO lives in the tap dock (YoungestBlockTray), so the
+             *  floating Play is hidden here to avoid two run buttons. */}
+            {experience !== "youngest" && (
+              <button
+                onClick={status === "running" ? onStop : onRun}
+                disabled={showPetPicker}
+                aria-label={status === "running" ? "Stop" : "Play"}
+                className="group pointer-events-auto relative w-11 h-11 rounded-full inline-flex items-center justify-center transition-all press-bounce disabled:opacity-40 disabled:cursor-not-allowed"
+                style={{
+                  fontSize: 19,
+                  background: status === "running"
+                    ? "linear-gradient(135deg, #FF3344, #E03060)"
+                    : "linear-gradient(135deg, #00C853, #2EBC4F)",
+                  color: "white",
+                  border: "3px solid white",
+                  boxShadow: status === "running"
+                    ? "0 6px 18px rgba(255,51,68,0.5), inset 0 -3px 0 rgba(0,0,0,0.18)"
                     : "0 6px 18px rgba(0,200,83,0.5), inset 0 -3px 0 rgba(0,0,0,0.18)",
-                animation: experience === "youngest" && status !== "running" ? "rlf-gopulse 1.8s ease-in-out infinite" : undefined,
-              }}
-            >
-              {experience === "youngest"
-                ? <span aria-hidden style={{ letterSpacing: status === "running" ? 0 : 1 }}>{status === "running" ? "⏹" : "GO"}</span>
-                : <span aria-hidden>{status === "running" ? "⏹" : "▶️"}</span>}
-              {experience !== "youngest" && <ToolbarTip>{status === "running" ? "Stop" : "Play"}</ToolbarTip>}
-            </button>
+                }}
+              >
+                <span aria-hidden>{status === "running" ? "⏹" : "▶️"}</span>
+                <ToolbarTip>{status === "running" ? "Stop" : "Play"}</ToolbarTip>
+              </button>
+            )}
             <button
               onClick={onReset}
               disabled={showPetPicker || status === "running"}
