@@ -57,7 +57,7 @@ export type ArcheryConfig = {
   aimTargets?: { x: number; y: number; tol?: number }[];
   duel?: { totalRounds: number; roundShots: number; shadowSpread: number[] };
   rings?: Ring[];
-  reticle?: { startX?: number; startY?: number; glideSecs?: number; drift?: number };
+  reticle?: { startX?: number; startY?: number; glideSecs?: number; drift?: number; sequence?: { x: number; y: number }[] };
   requireBlockType?: string[];
   forcingHint?: string;
   mascot?: { emoji?: string; image?: string; hawk?: boolean };
@@ -91,9 +91,13 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
   const rings = config?.rings && config.rings.length ? config.rings : DEFAULT_RINGS;
   const winMode = config?.winMode;
   const scoreTarget = config?.scoreTarget ?? 200;
-  const drift = config?.reticle?.drift ?? 0;
-  const startX = config?.reticle?.startX ?? -60;
-  const startY = config?.reticle?.startY ?? -60;
+  // A deterministic aim TOUR: the reticle sits on sequence[0] and steps to the
+  // next position after each shot — so a "hit gold, then red, then blue" step
+  // actually visits every ring (drift alone can't reach the outer rings).
+  const sequence = config?.reticle?.sequence ?? null;
+  const drift = sequence ? 0 : (config?.reticle?.drift ?? 0);
+  const startX = sequence?.[0]?.x ?? config?.reticle?.startX ?? -60;
+  const startY = sequence?.[0]?.y ?? config?.reticle?.startY ?? -60;
   // Coordinate-literacy aim: beacons the kid must glide onto (each).
   const aimTargets = config?.aimTargets ?? [];
 
@@ -168,6 +172,7 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
   };
   const driftRaf = useRef<number | null>(null);
   const genRef = useRef(0); // run generation — bumped each reset() so a stale aimRound stops
+  const seqIdx = useRef(0); // position in the deterministic aim tour (config.reticle.sequence)
   const duelKidTurnRef = useRef(false); // in a duel, true only during the kid's shooting window
   const scoreDisp = useRef(0); // animated (counting-up) score value
   const fxId = useRef(0);
@@ -240,6 +245,7 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
   function reset() {
     stopDrift();
     genRef.current += 1; // any in-flight aimRound from a prior run now stops
+    seqIdx.current = 0; // restart the aim tour at sequence[0]
     duelKidTurnRef.current = false;
     st.current = {
       x: startX, y: startY, driftX: startX, driftY: startY, shotX: startX, shotY: startY,
@@ -511,6 +517,11 @@ export const ArcheryStage = forwardRef<ArcheryStageRef, { config?: ArcheryConfig
         st.current.shotX = sx;
         st.current.shotY = sy;
         landArrow(sx, sy);
+        // deterministic ring tour: step the aim to the next position for the NEXT shot
+        if (sequence && seqIdx.current < sequence.length - 1) {
+          seqIdx.current += 1;
+          setReticle(sequence[seqIdx.current].x, sequence[seqIdx.current].y);
+        }
       }
       window.dispatchEvent(new CustomEvent("archery:key", { detail: { key: "space" } }));
     };
