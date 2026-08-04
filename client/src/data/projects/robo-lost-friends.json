@@ -1,72 +1,72 @@
 {
   "id": "robo-lost-friends",
   "title": "Robo & the Lost Friends",
-  "subtitle": "Tap to walk Robo and bring his lost friends home!",
+  "subtitle": "Build a plan, press GO, and bring Robo's lost friends home!",
   "ageBand": "K-1",
   "experience": "youngest",
-  "estimatedMinutes": 15,
+  "estimatedMinutes": 18,
   "stage": "maze",
   "sidebarMode": "stepFocus",
   "thumbnail": "/robo/world/friend-star.png",
   "outcomes": {
     "skills": [
-      "Tap Move blocks to walk Robo across the meadow",
-      "Put the blocks in the right order, one after another"
+      "Build a plan out of tap blocks, then press GO to run it",
+      "Put the steps in the right order (sequencing)",
+      "Turn corners and go around things",
+      "Find the mistake in a plan and fix it (debugging)",
+      "Use a Repeat block to do one step many times (loops)"
     ],
     "concepts": [
-      "Events, tap Play to start",
-      "Sequencing, order matters"
-    ],
-    "tools": [
-      "ClassLab BlockLab (tap-to-connect, no dragging)"
+      "Events, a plan runs when you press GO",
+      "Sequencing, order matters",
+      "Debugging, find and fix the mistake",
+      "Loops, one block, many times"
     ]
   },
+  "crew": [
+    { "id": "star", "name": "Twinkle", "emoji": "⭐", "tagline": "the little star", "voiceLine": "You found me! Yay!" },
+    { "id": "firefly", "name": "Flicker", "emoji": "✨", "tagline": "the firefly", "voiceLine": "You lit up my way home!" },
+    { "id": "moon", "name": "Luna", "emoji": "🌙", "tagline": "the moon", "voiceLine": "You went around and found me!" },
+    { "id": "cloud", "name": "Puff", "emoji": "☁️", "tagline": "the cloud", "voiceLine": "You fixed the plan!" },
+    { "id": "comet", "name": "Zoom", "emoji": "☄️", "tagline": "the comet", "voiceLine": "You climbed all the way up!" }
+  ],
   "tasks": [
     {
       "id": "wake-robo",
       "title": "Wake up, Robo!",
-      "whatYoullLearn": "Tap your very first block",
+      "whatYoullLearn": "A plan runs when you press GO",
       "conceptIds": ["events"],
       "introducesConcept": "events",
-      "instructions": "Tap the Up button ONE time. Then tap the big green Play button!",
+      "instructions": "Tap Up to add a step to Robo's plan. Then press the big GO button!",
       "estimatedMinutes": 3,
-      "hints": [
-        "Tap the blue Up button at the bottom, just once.",
-        "Now tap the big green Play button to make Robo go."
-      ],
+      "hints": ["Tap the blue Up button to put an Up step in the plan.", "Now press GO and watch Robo follow the plan up to the star."],
       "toolbox": "robo-lost-friends",
+      "rescuesFriend": "star",
       "stageType": "maze",
       "stageConfig": {
         "gridSize": { "cols": 3, "rows": 3 },
         "startPos": { "x": 1, "y": 2 },
-        "targetPos": { "x": 1, "y": 1 },
+        "targetPos": { "x": 1, "y": 0 },
         "obstacles": [],
         "crashOnWall": false,
         "theme": "garden-night",
         "targetEmoji": "⭐",
         "robotEmoji": "🤖",
-        "assets": {
-          "floor": "/robo/world/floor-twilight.png",
-          "target": "/robo/world/friend-star.png",
-          "robotSheet": "/robo/world/robo-sheet.png",
-          "floorBg": "#151d38"
-        }
+        "assets": { "floor": "/robo/world/floor-twilight.png", "target": "/robo/world/friend-star.png", "robotSheet": "/robo/world/robo-sheet.png", "floorBg": "#151d38" }
       },
       "stepType": "practice"
     },
     {
-      "id": "find-first-friend",
-      "title": "Walk to the friend",
-      "whatYoullLearn": "Blocks run in order",
+      "id": "find-firefly",
+      "title": "Find the firefly",
+      "whatYoullLearn": "Steps run in order",
       "conceptIds": ["sequencing"],
       "introducesConcept": "sequencing",
-      "instructions": "Tap Up THREE times to walk all the way up. Then tap Play!",
+      "instructions": "The firefly is three steps up. Tap Up three times, then press GO!",
       "estimatedMinutes": 3,
-      "hints": [
-        "Count the squares up to the friend: one, two, three.",
-        "Tap the Up button three times, then tap Play."
-      ],
+      "hints": ["Count the squares up to the firefly: one, two, three.", "Tap Up three times, then press GO. Watch each step light up in order."],
       "toolbox": "robo-lost-friends",
+      "rescuesFriend": "firefly",
       "stageType": "maze",
       "stageConfig": {
         "gridSize": { "cols": 5, "rows": 5 },
@@ -75,49 +75,98 @@
         "obstacles": [],
         "crashOnWall": false,
         "theme": "garden-night",
-        "targetEmoji": "⭐",
+        "targetEmoji": "✨",
         "robotEmoji": "🤖",
-        "assets": {
-          "floor": "/robo/world/floor-twilight.png",
-          "target": "/robo/world/friend-star.png",
-          "robotSheet": "/robo/world/robo-sheet.png",
-          "floorBg": "#151d38"
-        }
+        "assets": { "floor": "/robo/world/floor-twilight.png", "target": "/robo/world/friend-firefly.png", "robotSheet": "/robo/world/robo-sheet.png", "floorBg": "#151d38" }
       },
       "stepType": "practice"
     },
     {
-      "id": "around-the-rock",
-      "title": "Around the rock",
-      "whatYoullLearn": "Mix Up and Right",
+      "id": "around-the-crystal",
+      "title": "Around the crystal",
+      "whatYoullLearn": "Turn a corner",
       "conceptIds": ["sequencing"],
-      "instructions": "A bush is in the way! Tap Up, then Right, to walk around it to the friend.",
-      "estimatedMinutes": 3,
-      "hints": [
-        "Trace the path with your finger first: up, then across.",
-        "Tap Up to climb, then tap Right to reach the friend. Then Play!"
-      ],
+      "instructions": "Mix Up and Right to turn the corner and reach the moon. Tap Up, Up, Right, Right, then GO!",
+      "estimatedMinutes": 4,
+      "hints": ["Trace the path with your finger first: up the side, then across the top.", "Tap Up, Up, Right, Right. Then press GO."],
       "toolbox": "robo-lost-friends",
+      "rescuesFriend": "moon",
       "stageType": "maze",
       "stageConfig": {
         "gridSize": { "cols": 5, "rows": 5 },
         "startPos": { "x": 0, "y": 4 },
         "targetPos": { "x": 2, "y": 2 },
-        "obstacles": [{ "x": 0, "y": 2 }, { "x": 1, "y": 3 }],
+        "obstacles": [{ "x": 1, "y": 4 }],
         "crashOnWall": false,
         "theme": "garden-night",
-        "targetEmoji": "⭐",
+        "targetEmoji": "🌙",
         "wallEmoji": "💎",
         "robotEmoji": "🤖",
-        "assets": {
-          "floor": "/robo/world/floor-twilight.png",
-          "wall": "/robo/world/crystal.png",
-          "target": "/robo/world/friend-star.png",
-          "robotSheet": "/robo/world/robo-sheet.png",
-          "floorBg": "#151d38"
-        }
+        "assets": { "floor": "/robo/world/floor-twilight.png", "wall": "/robo/world/crystal.png", "target": "/robo/world/friend-moon.png", "robotSheet": "/robo/world/robo-sheet.png", "floorBg": "#151d38" }
       },
       "stepType": "practice"
+    },
+    {
+      "id": "fix-the-plan",
+      "title": "Fix Robo's plan",
+      "whatYoullLearn": "Find and fix the mistake",
+      "conceptIds": ["debugging"],
+      "introducesConcept": "debugging",
+      "instructions": "This plan is wrong! Press GO and watch where Robo bumps. Then tap Oops and fix it to reach the cloud.",
+      "estimatedMinutes": 4,
+      "hints": ["Press GO first. Robo bumps the crystal on the last step, and that step lights up.", "Tap Oops to remove the wrong step, then tap Up so Robo climbs straight to the cloud."],
+      "toolbox": "robo-lost-friends",
+      "rescuesFriend": "cloud",
+      "starterBlocks": { "blocks": { "blocks": [ { "type": "event_when_flag_clicked", "x": 24, "y": 24, "next": { "block": { "type": "movement_up", "next": { "block": { "type": "movement_up", "next": { "block": { "type": "movement_right" } } } } } } } ] } },
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": { "cols": 5, "rows": 5 },
+        "startPos": { "x": 2, "y": 4 },
+        "targetPos": { "x": 2, "y": 1 },
+        "obstacles": [{ "x": 3, "y": 2 }],
+        "crashOnWall": true,
+        "theme": "garden-night",
+        "targetEmoji": "☁️",
+        "wallEmoji": "💎",
+        "robotEmoji": "🤖",
+        "assets": { "floor": "/robo/world/floor-twilight.png", "wall": "/robo/world/crystal.png", "target": "/robo/world/friend-cloud.png", "robotSheet": "/robo/world/robo-sheet.png", "floorBg": "#151d38" }
+      },
+      "stepType": "debug"
+    },
+    {
+      "id": "the-long-climb",
+      "title": "The long climb",
+      "whatYoullLearn": "One block, many times",
+      "conceptIds": ["loops"],
+      "introducesConcept": "loops",
+      "instructions": "The comet is WAY up! Tap the Repeat button to climb many steps with ONE block. Then press GO!",
+      "estimatedMinutes": 4,
+      "hints": ["Tap the Repeat Up button. Each tap makes Robo climb one more step, with just one block.", "Keep tapping Repeat until it reaches the comet's number, then press GO."],
+      "toolbox": "robo-lost-friends",
+      "rescuesFriend": "comet",
+      "stageType": "maze",
+      "stageConfig": {
+        "gridSize": { "cols": 5, "rows": 8 },
+        "startPos": { "x": 2, "y": 7 },
+        "targetPos": { "x": 2, "y": 1 },
+        "obstacles": [],
+        "crashOnWall": false,
+        "allowRepeat": true,
+        "theme": "garden-night",
+        "targetEmoji": "☄️",
+        "robotEmoji": "🤖",
+        "assets": { "floor": "/robo/world/floor-twilight.png", "target": "/robo/world/friend-comet.png", "robotSheet": "/robo/world/robo-sheet.png", "floorBg": "#151d38" }
+      },
+      "stepType": "practice"
+    },
+    {
+      "id": "glow-party",
+      "title": "The glow party!",
+      "whatYoullLearn": "Everyone is home",
+      "conceptIds": ["events"],
+      "instructions": "You brought everyone home! Tap the friends to light up the party.",
+      "estimatedMinutes": 2,
+      "stepType": "celebrate"
     }
   ]
 }

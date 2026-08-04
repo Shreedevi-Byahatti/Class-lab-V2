@@ -232,15 +232,33 @@
         ]
       },
       {
-        "id": "find-first-friend",
+        "id": "find-firefly",
         "conceptIds": [
           "sequencing"
         ]
       },
       {
-        "id": "around-the-rock",
+        "id": "around-the-crystal",
         "conceptIds": [
           "sequencing"
+        ]
+      },
+      {
+        "id": "fix-the-plan",
+        "conceptIds": [
+          "debugging"
+        ]
+      },
+      {
+        "id": "the-long-climb",
+        "conceptIds": [
+          "loops"
+        ]
+      },
+      {
+        "id": "glow-party",
+        "conceptIds": [
+          "events"
         ]
       }
     ]

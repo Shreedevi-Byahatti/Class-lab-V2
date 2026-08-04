@@ -1198,6 +1198,10 @@ export function ProjectWorkspacePage() {
           task={currentTask}
           isDone={currentIsDone}
           appLab={appLabNode}
+          celebrate={(currentTask as { stepType?: string } | undefined)?.stepType === "celebrate"}
+          onFinish={() => {
+            if (currentTask) { stopTimer(projectId, currentTask.id); markTaskComplete(projectId, currentTask.id); }
+          }}
         />
       ) : (<>
       {/* Files sidebar hides ENTIRELY on the BlockLab tab, the kid said

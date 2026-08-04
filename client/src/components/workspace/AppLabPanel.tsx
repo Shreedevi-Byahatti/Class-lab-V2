@@ -966,7 +966,7 @@ export function AppLabPanel({
           {/* Youngest mode: the raw Blockly canvas (hat + stacked blocks) is
            *  hidden above; the child's program shows as a clean horizontal chip
            *  strip + big Move buttons, and each chip lights up as Robo runs it. */}
-          {experience === "youngest" && <YoungestBlockTray workspaceRef={workspaceRef} status={status} highlightId={highlightId} />}
+          {experience === "youngest" && <YoungestBlockTray workspaceRef={workspaceRef} status={status} highlightId={highlightId} allowRepeat={(stageConfig as { allowRepeat?: boolean } | undefined)?.allowRepeat} />}
 
           {/* Floating action cluster, Play / Reset / Share. Anchored to the
            *  TOP-RIGHT of the workspace canvas: the seed "when green flag

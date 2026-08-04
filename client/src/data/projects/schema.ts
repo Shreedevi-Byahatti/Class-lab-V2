@@ -85,6 +85,8 @@ const MazeConfig = z
     wallEmoji: z.string().optional(),
     counterLabel: z.string().optional(),
     crashOnWall: z.boolean().optional(),
+    /** Youngest loop step: show the "Repeat" chip-maker in the tap tray. */
+    allowRepeat: z.boolean().optional(),
     fogOfWar: z.boolean().optional(),
     visionRadius: z.number().int().positive().optional(),
     /** VARIABLE (L6), a child-authored counter that gates the win. The
