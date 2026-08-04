@@ -931,7 +931,7 @@ export function AppLabPanel({
       // unaffected, Blockly renders it as a child of the workspace SVG,
       // not the toolbox HTML.
       className={`h-full w-full flex flex-col applab-merged-toolbox${experience === "youngest" ? " applab-youngest" : ""}`}
-      style={{ background: "var(--ctp-base)" }}
+      style={{ background: experience === "youngest" ? "transparent" : "var(--ctp-base)" }}
     >
       {/* Body: Blockly editor (left) + draggable divider + Stage (right).
        *  The top toolbar strip is gone, Play / Reset / Share now float
@@ -951,7 +951,7 @@ export function AppLabPanel({
          *  area on mount. */}
         <div
           className="relative min-w-0"
-          style={{ flex: 1, minHeight: 0, overflow: "hidden", background: "var(--ctp-base)" }}
+          style={{ flex: 1, minHeight: 0, overflow: "hidden", background: experience === "youngest" ? "transparent" : "var(--ctp-base)" }}
         >
           <div
             ref={containerRef}
