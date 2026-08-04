@@ -1273,7 +1273,7 @@
       "instructions": "The aim JUMPS to a random spot each shot with pick random. Add an if for EVERY ring — gold, red, blue, black — so no shot is wasted, then reach 600 Volt in 5 shots.",
       "hints": [
         "The aim won't hold still — pick random makes it jump to a new ring each shot. You can't predict it, so cover every ring.",
-        "Add four if blocks: gold add 200, red add 150, blue add 100, black add 50. Then, at the end of when space, glide to pick random -65 to 65 for x and y so the aim jumps each shot.",
+        "Add four if blocks: gold add 200, red add 150, blue add 100, black add 50. Then, at the end of when space, glide to pick random -58 to 58 for x and y so the aim jumps each shot.",
         "Every shot lands somewhere. With an if for every ring, none is wasted — reach 600 Volt in 5 shots."
       ],
       "stageType": "archery",
@@ -1295,7 +1295,7 @@
           "archery_touching",
           "archery_add_score"
         ],
-        "forcingHint": "Cover EVERY ring with an if inside when space, then glide to pick random -65 to 65 so the aim jumps each shot. Keep the take shots block.",
+        "forcingHint": "Cover EVERY ring with an if inside when space, then glide to pick random -58 to 58 so the aim jumps each shot. Keep the take shots block.",
         "assets": {
           "bg": "/demo/archery/bg-blackout.webp"
         }
@@ -1535,7 +1535,7 @@
                                               "shadow": {
                                                 "type": "math_number",
                                                 "fields": {
-                                                  "NUM": -65
+                                                  "NUM": -58
                                                 }
                                               }
                                             },
@@ -1543,7 +1543,7 @@
                                               "shadow": {
                                                 "type": "math_number",
                                                 "fields": {
-                                                  "NUM": 65
+                                                  "NUM": 58
                                                 }
                                               }
                                             }
@@ -1558,7 +1558,7 @@
                                               "shadow": {
                                                 "type": "math_number",
                                                 "fields": {
-                                                  "NUM": -65
+                                                  "NUM": -58
                                                 }
                                               }
                                             },
@@ -1566,7 +1566,7 @@
                                               "shadow": {
                                                 "type": "math_number",
                                                 "fields": {
-                                                  "NUM": 65
+                                                  "NUM": 58
                                                 }
                                               }
                                             }
