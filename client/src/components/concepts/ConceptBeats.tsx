@@ -67,6 +67,15 @@ function useFitBox(minRatio: number, maxRatio: number) {
   return { ref, box };
 }
 
+/** Story frames with a girl-striker variant, shown to a girl-picker so the "this
+ *  is YOU" beats match the player they chose (parity with the sprite + finale).
+ *  Keyed by the authored (boy) image; the value is the girl twin. */
+const GIRL_VARIANT_IMAGES: Record<string, string> = {
+  "/tiny/football/first-goal.png": "/tiny/football/first-goal-girl.png",
+  "/tiny/football/the-decider.png": "/tiny/football/the-decider-girl.png",
+  "/tiny/football/kit-studio.png": "/tiny/football/kit-studio-girl.png",
+};
+
 export function ConceptBeatsPlayer({
   beats,
   projectId,
@@ -109,6 +118,8 @@ export function ConceptBeatsPlayer({
   // Question beats gate "Next" until the correct option is tapped.
   const [solved, setSolved] = useState(false);
   const awardXp = useStore((s) => s.awardXp);
+  // A girl-picker sees the girl variant of the "this is YOU" story frames.
+  const pickedStriker = useStore((s) => (projectId ? s.projects[projectId]?.characterSheet?.strikerSheet : undefined));
   // Bump this when a question is answered so the panel re-reads durable state.
   const [, forceSync] = useState(0);
 
@@ -331,7 +342,7 @@ export function ConceptBeatsPlayer({
               <RecipeCard {...beat.recipe} />
             </div>
           ) : beat.image ? (
-            <ImageSlide src={beat.image} caption={beat.caption} say={showNarration ? beat.say : undefined} />
+            <ImageSlide src={pickedStriker === "strikerGirl" && GIRL_VARIANT_IMAGES[beat.image] ? GIRL_VARIANT_IMAGES[beat.image] : beat.image} caption={beat.caption} say={showNarration ? beat.say : undefined} />
           ) : beat.explainer ? (
             <ExplainerSlide {...beat.explainer} />
           ) : Scene ? (
